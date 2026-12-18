@@ -33,12 +33,3 @@ export const Leads = ({
   ) : (
     ''
   );
-
-/* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour, as the host draws it */
-export const ItemIcon = ({
-  host,
-  item,
-}: {
-  host: ToolHost;
-  item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>;
-}): VNode => host.symbols.itemIcon(item);

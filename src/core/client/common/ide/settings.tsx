@@ -14,18 +14,6 @@ export interface CollaborationShown {
   defaults: { relays: string; stun: string; turn: string };
 }
 
-/* what the field that searches the settings finds this section by, beside the name of its page */
-export const COLLABORATION_WORDS = [
-  'Signalling relays',
-  'Nostr',
-  'STUN servers',
-  'TURN server',
-  'Name at the TURN server',
-  'Credential at the TURN server',
-  'Shared drawing',
-  'Connection',
-] as const;
-
 export const CollaborationSettings = (shown: CollaborationShown): VNode => (
   <div class="set-section" id="set-collaborate">
     <label for="set-relays">Signalling relays, one per line</label>

@@ -1,11 +1,11 @@
-/* The prompt queue (etalii.adp spec 111): its file shown as the designer of its entries (view.tsx), which
+/* The prompt queue (etalii.adp spec 111): its file shown as the designer of its entries (opened.tsx), which
    writes every change as one change of the text, and keeps a person's tab, search and width of the Type column in this
    browser. */
 import { h } from 'preact';
 import { draw, type Edits, type Item, type Tool, type ToolHost } from '../../../../core/client/common/tool/kit';
 import type { PromptQueueDocument } from '../document';
 import { filterOf, widthOf } from './filter';
-import { QueueView, type Together } from './view.tsx';
+import { QueueView, type Together } from './opened.tsx';
 
 const takes = (host: ToolHost, what: () => Edits): void => {
   try {

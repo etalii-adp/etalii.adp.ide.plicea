@@ -9,7 +9,7 @@ import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import type { PageDocument } from '../document';
 import { safeHtml, safeSheet, Widths, type DeepReadonly } from '../../../../core/client/common/tool/kit';
 
-type Section = DeepReadonly<PageDocument['sections'][number]>;
+type ShownSection = DeepReadonly<PageDocument['sections'][number]>;
 /* What a section shows, in a tree of its own with the style sheet of its page. */
 const Shown = ({ html, sheet }: { html: string; sheet: CSSStyleSheet }): VNode => {
   const host = useRef<HTMLDivElement>(null);
@@ -41,7 +41,7 @@ const SectionBox = ({
   pick,
   open,
 }: {
-  section: Section;
+  section: ShownSection;
   sheet: CSSStyleSheet;
   at: number;
   on: boolean;
@@ -81,7 +81,7 @@ export const Page = ({
   pick,
   open,
 }: {
-  sections: readonly Section[];
+  sections: readonly ShownSection[];
   css: string;
   width: number | null;
   picked: number;

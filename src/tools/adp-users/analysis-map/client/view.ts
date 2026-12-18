@@ -3,8 +3,8 @@
    shows and hides them, and the Properties change, order and remove the one that is marked. A feature that is clicked
    shows in the Properties as its data has it; the data itself is where it is changed. */
 import { h, type VNode } from 'preact';
-import { newLayerId, type MapDocument, type MapLayer } from '../document';
-import { COLOURS, MapView } from './view.tsx';
+import { newLayerId, type MapDocument, type MapLayer, LAYER_COLOURS } from '../document';
+import { MapView } from './view.tsx';
 import {
   Waiting,
   type Item,
@@ -22,13 +22,10 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
-/* what a map reads of its layers, and the sheet of a feature, which is the data's */
-import { featureSheet, DRAW_WAYS } from '../../library-geo/client/public';
-import type { MapAt, MapEdit, MapTogether } from '../../library-geo/client/public';
+import { featureSheet, DRAW_WAYS, type MapAt, type MapEdit, type MapTogether } from '../../library-geo/client/public';
 import { hearSources, linkOf, type GeoEdit } from '../../library-geo/public';
 import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-gis-geojson/client/public';
-import type { ReadLayer } from './layers';
-import { geoItems, readLayers } from './layers';
+import { type ReadLayer, geoItems, readLayers } from './layers';
 
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
   presence: () => host.collaboration.presence(item),
@@ -50,6 +47,7 @@ const changeable = (
   !read.layer.hidden &&
   !host.hierarchy.lockedWhy(read.item) &&
   !host.hierarchy.unwritable(read.item);
+
 const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly ReadLayer[]): MapEdit | undefined => {
   if (shown.locked) return undefined;
   const of = (element: string): { read: ReadLayer; id: string } | undefined => {
@@ -129,6 +127,7 @@ const setBase = (doc: MapDocument, id: string | undefined): void => {
   if (id) doc.base = id;
   else delete doc.base;
 };
+
 /* What the Properties say of a map view beside what they say of every item: the base layer it is drawn over, its own
    choice kept in it, or what the Settings say. It is changed as the button beside the zoom changes it, one step of
    the map view's history, and not where the map view cannot be changed. */
@@ -321,6 +320,7 @@ export const view: Tool = toolBy(host => {
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'table', 'map'] as const;
+
 /* whether it shows as a map or as a table is kept in the map view itself */
 export const kept: KeptView<MapDocument> = {
   among: ['table', 'map'],
@@ -328,3 +328,6 @@ export const kept: KeptView<MapDocument> = {
   set: (doc, view) => void (doc.shows = view === 'table' ? 'table' : 'map'),
   empty: () => ({ layers: [] }),
 };
+
+/* the colours a layer can have; the layers of a map get them by turns */
+export const COLOURS = LAYER_COLOURS;

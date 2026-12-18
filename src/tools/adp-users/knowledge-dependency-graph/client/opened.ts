@@ -2,7 +2,7 @@
    taken away at once, and the Properties of a node and of a dependency (etalii.adp definitions/diagrams/
    dependency-graph.dis, its forms). A graph that is still in the form Plicea kept before is read as one of now, and
    written so by its first change. */
-import { Dependencies, placeAt, WAYS } from './view.tsx';
+import { Dependencies, WAYS } from './opened.tsx';
 import type { DependencyDocument, DependencyState } from '../document';
 import {
   addDependency,
@@ -18,6 +18,7 @@ import {
   turn,
   upgrade,
   whyNotDependency,
+  BOX,
 } from './operations';
 import {
   choice,
@@ -28,10 +29,13 @@ import {
   type Sheets,
   toolBy,
   type Tool,
+  type Point,
 } from '../../../../core/client/common/tool/kit';
+import { laidOut } from './layout';
 
 /* how the document is changed */
 type Change = Sheets<DependencyDocument>['change'];
+
 /* a change of a graph that is one from before is a change of the one of now it is */
 const upgrading =
   (change: Change): Change =>
@@ -40,6 +44,7 @@ const upgrading =
       upgrade(doc);
       return by(doc);
     }, pick);
+
 /* the document as it shows: the one of now */
 const shownOf = (doc: DeepReadonly<DependencyDocument>): DeepReadonly<DependencyDocument> =>
   current(doc) as DeepReadonly<DependencyDocument>;
@@ -52,6 +57,7 @@ const numberOf = (text: string, whole: boolean): number | undefined => {
   const number = Number(value);
   return Number.isFinite(number) && (!whole || Number.isSafeInteger(number)) ? number : undefined;
 };
+
 /* a number as the Properties show it: with four decimals at most */
 const shown = (value: number): string => String(Math.round(value * 10_000) / 10_000);
 
@@ -260,3 +266,9 @@ export const view: Tool = toolBy(host =>
     },
   }),
 );
+
+/* where the document places a point of the graph as it shows */
+export const placeAt = (doc: DeepReadonly<DependencyDocument>, at: Point): Point => {
+  const { moved } = laidOut(doc);
+  return { x: Math.round(at.x - moved.x), y: at.y - moved.y - BOX.height / 2 };
+};

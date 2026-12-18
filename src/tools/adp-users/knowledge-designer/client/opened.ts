@@ -3,13 +3,13 @@
    link names an item. */
 import { h, type VNode } from 'preact';
 import { useEffect } from 'preact/hooks';
-import { COLOURS, OFFERED, signOf, TYPES, type Related, type TableShown } from './parts.tsx';
-import { linkableFrom } from './cells.tsx';
+import { COLOURS, OFFERED, signOf, TYPES, type Related, type TableShown } from './parts';
+import { linkableFrom } from './cells';
 import { itemsOf, lastLinked, useLinked, withElements, type Linked } from './linked';
 import { rolledUp, rollupCalculations, rollupNames, rollupShows, rollupSources, type Reach } from './rollup';
 import { keptIds } from '../../../../core/platform/ids';
 import { calculationName } from './calculations';
-import { conditionOf, filterIn, setValue, Table } from './view.tsx';
+import { conditionOf, filterIn, Table } from './opened.tsx';
 import {
   activeView,
   addItem,
@@ -46,16 +46,19 @@ import {
   valueOf,
   type Named,
   type TableValue,
+  KEYS,
 } from './query';
-import type {
-  KnowledgeTableDocument,
-  TableCalculation,
-  TableProperty,
-  TablePropertyType,
-  TableRow,
-  TableView,
+import {
+  type KnowledgeTableDocument,
+  type TableCalculation,
+  type TableProperty,
+  type TablePropertyType,
+  type TableRow,
+  type TableView,
+  HIERARCHICAL_NAME,
+  PROJECT,
+  type TableCell,
 } from '../document';
-import { HIERARCHICAL_NAME, PROJECT } from '../document';
 import {
   choice,
   removes,
@@ -78,9 +81,11 @@ const emptyTable = (): KnowledgeTableDocument => ({
   views: [{ id: 'all', name: 'All' }],
   rows: [],
 });
+
 /* The view that shows of a table that cannot be changed, or that is shared with others, by the id of its item: the
    view such a table is left in is not written, so it is of the window. */
 const showing = new Map<string, string>();
+
 /* The place of the view of a table that shows: the view the table was left in, which the table keeps, and for a
    table that cannot be changed or is shared the one that was last chosen in this window. */
 const viewOf = (item: Item, doc: Doc | null | undefined, locked = false): number => {
@@ -103,6 +108,7 @@ const togetherOf = (host: ToolHost, item: Item): NonNullable<TableShown['togethe
 
 /* the tables of the project: the items a relation can name rows of */
 const tables = (host: ToolHost): readonly Item[] => host.hierarchy.ofTool('table');
+
 /* What a relation can name, each with what it is called: the rows of this table, of the other knowledge tables, the
    items of the other documents whose items can be linked (as they were last read), and the items of the project; and
    what it names now where that is none of them. */
@@ -121,6 +127,7 @@ const targetsOf = (host: ToolHost, item: Item, now: string | undefined): Choice[
     ? [...targets, [now, host.hierarchy.byId(now)?.name ?? now]]
     : targets;
 };
+
 /* what the rows a relation names can be shown and searched by: their title, or a property of their table; items are
    shown by their names */
 const showsOf = (related: Related): Choice[] =>
@@ -130,6 +137,7 @@ const showsOf = (related: Related): Choice[] =>
         ...(related.doc?.properties ?? []).filter(one => !one.title).map((one): Choice => [one.id, one.name]),
       ]
     : [['', 'Name']];
+
 /* The id a relation of a file of before names a row or item by, where it named it by a key (disk.ts, convertLinks):
    a row of a knowledge table by its id where the key is @ and that id, and an item of another document by the id it
    has there, where it has one. */
@@ -142,6 +150,7 @@ const idByKey =
     const found = itemsOf(linked, property.target).find(one => one.key === key && one.key !== '@');
     return found?.id;
   };
+
 /* whether a table of before is still held as it was: marked converted, or naming a row or item by a key an id is known
    for */
 const keyed = (doc: Doc, idOf: ReturnType<typeof idByKey>): boolean =>
@@ -187,6 +196,7 @@ const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
     });
     const late = setTimeout(() => end(null), 3000);
   });
+
 /* How many rows of the other knowledge tables of the project relate to some rows of a table: each row that names
    one of them in a cell of a relation to that table, once. */
 async function relatingTo(host: ToolHost, item: Item, rows: readonly string[]): Promise<number> {
@@ -246,8 +256,10 @@ const rowShown = (
       rolling.delete(working);
     }
   });
+
 /* the rollups being worked out for rowShown, by table, rollup and row */
 const rolling = new Set<string>();
+
 /* what a table names outside itself is called: a row of another table as the relation shows it, and an item by its
    name */
 const namesOf = (host: ToolHost, item: Item, doc: Doc): Named => ({
@@ -355,6 +367,7 @@ function addRow(doc: KnowledgeTableDocument, view: number): string {
   }
   return `r.${id}`;
 }
+
 /* An operation of the table is tried on a copy first: one that is refused says why and nothing is written, and
    neither is one that leaves the table as it is. It answers the table as the operation leaves it, where it is
    written. */
@@ -365,13 +378,16 @@ function tried(
 ): KnowledgeTableDocument | undefined {
   return attempted(host, doc, by).after;
 }
+
 /* the table of an item as the operations that are on their way to the storage leave it, while there are any */
 const aheads = new Map<string, Ahead<KnowledgeTableDocument>>();
+
 const aheadOf = (id: string): Ahead<KnowledgeTableDocument> => {
   const ahead = aheads.get(id) ?? new Ahead<KnowledgeTableDocument>();
   aheads.set(id, ahead);
   return ahead;
 };
+
 /* The same, with whether the operation was refused. */
 function attempted(
   host: ToolHost,
@@ -384,6 +400,7 @@ function attempted(
   if (outcome.refused) return { refused: true };
   return { after: JSON.stringify(after) === JSON.stringify(doc) ? undefined : after, refused: false };
 }
+
 /* the first sort of a view is set or taken away; the sorts after it stay */
 function sortBy(view: TableView, sort: { property: string; descending?: boolean } | undefined): void {
   const rest = (view.sorts ?? []).slice(1);
@@ -395,6 +412,7 @@ function sortBy(view: TableView, sort: { property: string; descending?: boolean 
     : rest;
   view.sorts = sorts.length ? sorts : undefined;
 }
+
 /* the first condition of a view's filter is set or taken away; what is after it stays */
 function filterBy(doc: KnowledgeTableDocument, view: TableView, property: string, is: string): void {
   const first = view.filter?.[0];
@@ -997,3 +1015,28 @@ export const view: Tool = toolBy(host =>
     },
   }),
 );
+
+/* gives a row a value for a property, under the key of the property's type; an empty one is no value, and the row
+   has no cell for it then */
+export function setValue(
+  row: TableRow,
+  property: Pick<TableProperty, 'id' | 'type' | 'limit'>,
+  value: TableValue,
+): void {
+  const cells = row.cells ?? [];
+  const at = cells.findIndex(cell => cell.property === property.id);
+  const list = typeof value === 'object' ? value : [];
+  const empty = value === '' || value === false || (typeof value === 'object' && !list.length);
+  const cell: TableCell = { property: property.id };
+  if (property.type === 'multipleSelection') cell.options = list.map(option => ({ option }));
+  else if (property.type === 'relation') cell.rows = list.map(one => ({ row: one }));
+  else if (property.type === 'checkbox') cell.checked = true;
+  else if (property.type === 'number') cell.number = Number(value);
+  else cell[KEYS[property.type] as 'text'] = String(value);
+  if (empty) {
+    if (at >= 0) cells.splice(at, 1);
+  } else if (at >= 0) cells[at] = cell;
+  else cells.push(cell);
+  if (cells.length) row.cells = cells;
+  else delete row.cells;
+}

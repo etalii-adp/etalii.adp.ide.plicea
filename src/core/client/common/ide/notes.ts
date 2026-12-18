@@ -6,13 +6,12 @@
 import { $maybe, clamp, hit } from '../dom';
 import { Clicks, follow, still } from '../drag';
 import { toast } from '../popups';
-import { read, tick } from '../tool/shared/markdown';
+import { read, tick, type Line } from '../tool/shared/markdown';
 import { byId, fromLink, linkOf, lockedWhy, unwritable } from './model';
 import { layoutOf } from './card-places';
 import { editSeveral } from './tools/shared';
 import type { Typed } from '../tool/shared/note-text';
-import { formatted, keyOnNote, putTyped, typedIn } from '../tool/shared/note.tsx';
-import type { NoteActions, NoteView } from './notes.tsx';
+import { formatted, keyOnNote, putTyped, typedIn, type StickyActions } from '../tool/shared/note';
 import { settle, state } from './state';
 import { inTurn, project, refused, storage } from './storage';
 import type { Item, Note, NoteBox, NoteChange, Point, PropSheet, View } from './types';
@@ -30,40 +29,52 @@ export interface Stage {
 
 /* how small and how large a note can be, and how large a new one is; the storage holds a note to the same */
 const SMALLEST = { width: 120, height: 72 };
+
 const LARGEST = 1200;
+
 const FRESH = { width: 220, height: 150 };
 
 let stage: Stage | null = null;
+
 /* the selected note, by its id; the note that is typed in with its text as far as it was typed; the note that is being
    moved or resized, with where it is and how large while it is */
 let selected: string | null = null;
+
 let editing: { id: string; draft: string; from: string } | null = null;
+
 let moving: { id: string; box: NoteBox } | null = null;
+
 /* what the Properties show of the selected note: while they show something else, no note is selected */
 let sheet: PropSheet | null = null;
+
 /* the clicks on the notes, to tell a double click */
 const clicks = new Clicks();
 
 const noteOf = (id: string | null): Note | undefined =>
   id ? stage?.level.notes?.find(note => note.id === id) : undefined;
+
 /* the item a note shows in the place of its card, where it is one of an item that is still on the level */
 const itemOf = (note: Note | undefined, level: Item | undefined = stage?.level): Item | undefined => {
   const item = note?.of ? byId(note.of) : undefined;
   return item && item.parent === level ? item : undefined;
 };
+
 /* the text of a note: its own, or the text of the file of the item it shows; undefined while that is on its way */
 const textOf = (note: Note): string | undefined => {
   if (!note.of) return note.text;
   const item = itemOf(note);
   return item ? project.content.text(item) : '';
 };
+
 /* The note that shows an item of a level in the place of its card: the first one, where a merge left two. */
 export const noteFor = (level: Item, item: Item): Note | undefined => level.notes?.find(note => note.of === item.id);
+
 /* why a note of an item cannot be typed in, where its file is not written */
 const fileLocked = (note: Note): string | null => {
   const item = itemOf(note);
   return item ? (lockedWhy(item) ?? unwritable(item)) : null;
 };
+
 /* the linked repository that makes the notes of a level read-only: one the level is, or is in */
 const lockOf = (level: Item): Item | null => linkOf(level);
 
@@ -127,11 +138,13 @@ function show(): void {
   }
   stage?.paint();
 }
+
 /* after a note changed: the level is modified, which the Explorer, the Commit tool window and the bars show as the
    stores they read tell them */
 function changed(): void {
   show();
 }
+
 const change = (id: string, what: NoteChange): Promise<void> => {
   const level = stage?.level;
   return level
@@ -166,6 +179,7 @@ export function showNotes(on: Stage): void {
   if (stage && stage.level.id !== on.level.id) leaveNotes(null);
   stage = on;
 }
+
 /* The document area shows something else from here on, or with next the canvas of that level: what was typed is handed
    over, and no note is selected. */
 export function leaveNotes(next: Item | null): void {
@@ -181,6 +195,7 @@ export function leaveNotes(next: Item | null): void {
 
 /* true while a note is selected: the canvas marks no card then */
 export const noteSelected = (): boolean => !!selected && state.inspected === sheet && !!noteOf(selected);
+
 /* the notes of the canvas as it draws them now */
 export function noteViews(): NoteView[] {
   const level = stage?.level;
@@ -221,9 +236,11 @@ export function noteViews(): NoteView[] {
     ];
   });
 }
+
 /* where the notes are and how large, for a canvas that fits everything it holds */
 export const noteBoxes = (level: Item): NoteBox[] =>
   (level.notes ?? []).map(note => ({ x: note.x, y: note.y, width: note.width, height: note.height }));
+
 /* the colours a note can have, by name; the first is the one a new note gets */
 export const noteColours = (): readonly string[] => storage.catalogue.options('note-colours');
 
@@ -231,6 +248,7 @@ const fieldOf = (id: string): HTMLTextAreaElement | null => {
   const surface = stage?.surface();
   return surface ? $maybe<HTMLTextAreaElement>(`.note[data-note="${id}"] textarea`, surface) : null;
 };
+
 /* selects a note, or none */
 export function selectNote(id: string | null): void {
   if (editing && editing.id !== id) commit();
@@ -239,6 +257,7 @@ export function selectNote(id: string | null): void {
   if (!id) clicks.forget();
   show();
 }
+
 /* starts typing in a note: its text shows as Markdown, with the caret at its end */
 function edit(id: string): void {
   const note = noteOf(id);
@@ -468,6 +487,7 @@ export async function addNote(at?: Point): Promise<void> {
 
 /* how large an item shown as a note is at first */
 const SHOWN = { width: 320, height: 240 };
+
 /* Shows an item of a level as a note in the place of its card, where its card is; the note is selected where the
    canvas of the level shows. */
 export async function showAsNote(item: Item): Promise<void> {
@@ -490,6 +510,7 @@ export async function showAsNote(item: Item): Promise<void> {
     refused(error);
   }
 }
+
 /* Shows an item that shows as a note as its card again, where the note was. */
 export async function showAsCard(item: Item): Promise<void> {
   const level = item.parent;
@@ -504,3 +525,28 @@ export async function showAsCard(item: Item): Promise<void> {
     refused(error);
   }
 }
+
+/* A note as the canvas shows it now: box is where it is and how large, which differs from the note's own while it is
+   moved; draft is its text as far as it was typed, while it is edited; lines are its text as read; when says when it
+   was added, in a few words and in full; locked is a note that cannot be changed. text is what it says: its own text,
+   or the text of the file of the item it shows (item), which is coming while that is on its way; place is where that
+   item is among the items of the level, and fileLocked says that its file is not written. */
+export interface NoteView {
+  note: Note;
+  box: NoteBox;
+  selected: boolean;
+  editing: boolean;
+  draft: string;
+  text: string;
+  coming: boolean;
+  lines: readonly Line[];
+  when: string;
+  whenInFull: string;
+  locked: boolean;
+  item?: Item;
+  place?: number;
+  fileLocked?: boolean;
+}
+
+/* what a note asks for, each with the id of the note */
+export type NoteActions = StickyActions;

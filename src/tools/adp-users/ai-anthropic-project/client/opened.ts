@@ -4,7 +4,7 @@ import { h } from 'preact';
 import { draw, type Tool } from '../../../../core/client/common/tool/kit';
 import { chosenOf, type ClaudeProjectDocument } from '../document';
 import { keySet, sourceOf } from './tool-settings';
-import { ProjectView } from './view.tsx';
+import { ProjectView } from './opened.tsx';
 
 export const view: Tool = (area, item, host) => {
   const doc = host.hierarchy.doc<ClaudeProjectDocument>(item);

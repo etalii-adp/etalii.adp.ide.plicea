@@ -121,26 +121,19 @@ export {
 export {
   Add,
   Arrow,
-  GRID,
   LevelHead,
   Steady,
-  placeOver,
-  middle,
-  intoView,
-  middleOf,
   Nothing,
   Remove,
   Required,
-  REVEAL,
   Ruler,
   Search,
-  showMiddle,
   Side,
   Surface,
-  useZoom,
   Waiting,
   ZoomBar,
 } from './shared/shared.tsx';
+export { GRID, placeOver, middle, intoView, middleOf, REVEAL, showMiddle, useZoom } from './shared/shared';
 /* selecting on a canvas, and drawing arrows on one: the same on every canvas */
 export {
   idsOf,
@@ -157,18 +150,22 @@ export {
   useLive,
   selectingOf,
   wayOfKey,
-} from './shared/select.tsx';
-export { ArrowEnds, relate, thingAt } from './shared/relate.tsx';
-export { ItemIcon, Leads } from './leads.tsx';
+} from './shared/select';
+export { ArrowEnds } from './shared/relate.tsx';
+export { relate, thingAt } from './shared/relate';
+export { Leads } from './leads.tsx';
+export { ItemIcon } from './leads';
 /* what a tool draws of a collaboration (spec 102) */
 export { Figure, PointerMark, PresenceRow, SelectionFrame } from './presence.tsx';
 
 export { safeHtml, safeSheet } from './shared/safe-html';
 /* what the rich views of the text documents share (spec 107): a document drawn as its blocks, typed in where it is read */
-export { RichText, type Form, type RichFormat, type ShownNode } from './shared/rich.tsx';
+export { RichText } from './shared/rich.tsx';
+export { type Form, type RichFormat, type ShownNode } from './shared/rich';
 export { richLinks } from './shared/rich-links';
 /* a note, as the canvas draws one: its look, its bar and how its Markdown is typed, for a tool with notes of its own */
-export { formatted, keyOnNote, putTyped, StickyNote, typedIn, type StickyActions } from './shared/note.tsx';
+export { StickyNote } from './shared/note.tsx';
+export { formatted, keyOnNote, putTyped, typedIn, type StickyActions } from './shared/note';
 export { read as readMarkdown, tick as tickMarkdown } from './shared/markdown';
 /* when something was added, in a few words and in full */
 export { inFull, whenOf } from '../../../storage/text';
@@ -184,7 +181,8 @@ export { Tab, TabCount, TabStrip } from './shared/tabs.tsx';
 /* what a row of a tree says after its item's name, on the name's baseline (common/css/base.css) */
 export { RowNote } from './shared/row-note.tsx';
 /* how many commits there are to take in and to push, drawn as the title bar draws them */
-export { SyncCount, type SyncWay } from './shared/sync-count.tsx';
+export { SyncCount } from './shared/sync-count.tsx';
+export { type SyncWay } from './shared/sync-count';
 /* the one animated sign that something is being worked on, in the colour of its text and at any size */
 export { InfinitySpark } from './shared/infinity-spark.tsx';
 export { RemoteSetup } from './shared/repository';

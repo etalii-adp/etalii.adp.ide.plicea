@@ -1,4 +1,4 @@
-import { MindMap } from './view.tsx';
+import { MindMap } from './opened.tsx';
 import type { MindMapDocument } from '../document';
 import {
   addChild,
@@ -21,8 +21,8 @@ import {
   setMode,
   TEXT_MODES,
 } from './operations';
-import { noteMark, noteMarked } from './notes.tsx';
-import { laidOut } from './view.tsx';
+import { noteMark, noteMarked } from './notes';
+import { laidOut } from './opened.tsx';
 import { inFull, removes, typed, toolBy, type Tool } from '../../../../core/client/common/tool/kit';
 
 const named = (word: string): string => word[0].toUpperCase() + word.slice(1);

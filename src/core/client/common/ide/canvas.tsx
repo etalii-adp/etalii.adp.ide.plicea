@@ -3,7 +3,8 @@
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { iconColour, KINDS } from './kinds';
-import { NoteCard, type NoteActions, type NoteView } from './notes.tsx';
+import { NoteCard } from './notes.tsx';
+import { type NoteActions, type NoteView } from './notes';
 import { worstSeverity } from './severity';
 import { Arrow, LevelHead, Steady, ZoomBar } from '../tool/shared/shared.tsx';
 import type { Presence } from '../tool/contract';

@@ -3,6 +3,7 @@
    password, each with the start code. */
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
+import { IN_BROWSER } from './forms';
 
 /* choose gets the provider that was clicked */
 export const Providers = ({ names, choose }: { names: readonly string[]; choose: (name: string) => void }): VNode => (
@@ -42,10 +43,6 @@ export const AccountLinks = ({ resets = true }: { resets?: boolean }): VNode => 
     ) : null}
   </div>
 );
-
-/* what the online version's sign-in page says of its accounts (FR-037) */
-export const IN_BROWSER =
-  'Accounts of the online version are kept in this browser only: nothing of them leaves it, and a forgotten password cannot be reset.';
 
 /* first is true while the computer has no account: there is no sign-in to go back to then. inBrowser is the online version's:
    no start code, the password twice, and where the account is kept (FR-032, FR-037) */

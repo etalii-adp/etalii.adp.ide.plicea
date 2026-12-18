@@ -82,8 +82,8 @@ import {
   type Editing,
   type Quantifier,
 } from '../model/edit';
-import { EntityList } from './rows';
-import { OwlGraph } from './graph';
+import { EntityList } from './rows.tsx';
+import { OwlGraph } from './graph.tsx';
 import { COLOUR_OF, HEADER, elementOf, entityOf, ontologyOfItem, type OwlBox, type OwlTab } from './shared';
 import { changed } from './operations';
 

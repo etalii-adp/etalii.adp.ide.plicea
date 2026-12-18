@@ -1,11 +1,43 @@
 /* The Commit tool window, and "Commit" and "Rollback" wherever they are asked for. Its tab "Shelf" is drawn by
    shelf.ts. */
 import { Fragment, h } from 'preact';
-import { $, $$, $maybe, clamp, draw } from '../../../../core/client/common/tool/kit';
-import { follow } from '../../../../core/client/common/tool/kit';
-import { dialog, menu, toast } from '../../ide-git/client/public';
-import { type MenuEntry } from '../../../../core/client/common/tool/kit';
-import { type Changelist, type Done, type FileOf, type Item } from '../../../../core/client/common/tool/kit';
+import {
+  $,
+  $$,
+  $maybe,
+  clamp,
+  draw,
+  follow,
+  type MenuEntry,
+  type Changelist,
+  type Done,
+  type FileOf,
+  type Item,
+  KEYS,
+  pressed,
+  type Vcs,
+} from '../../../../core/client/common/tool/kit';
+import {
+  dialog,
+  menu,
+  toast,
+  body,
+  show,
+  askPush,
+  showHistory,
+  asText,
+  byId,
+  fileUnder,
+  storedAsFiles,
+  openDoc,
+  annotate,
+  diffLocal,
+  askConflicts,
+  own,
+  state,
+  act,
+  project,
+} from '../../ide-git/client/public';
 import { CHANGES } from '../../../../core/storage/changes';
 import {
   ChangelistForm,
@@ -19,19 +51,8 @@ import {
   type CommitList,
   type CommitRow,
   type CommitTab,
-  type Rolled,
 } from './commit.tsx';
-import { body, show } from '../../ide-git/client/public';
-import { KEYS, pressed } from '../../../../core/client/common/tool/kit';
-import { askPush, showHistory } from '../../ide-git/client/public';
-import { asText, byId, fileUnder, storedAsFiles } from '../../ide-git/client/public';
-import { openDoc } from '../../ide-git/client/public';
 import { askShelve, shelfView, shelveSilently } from './shelf';
-import { annotate } from '../../ide-git/client/public';
-import { diffLocal } from '../../ide-git/client/public';
-import { askConflicts } from '../../ide-git/client/public';
-import { own, state } from '../../ide-git/client/public';
-import { act, project } from '../../ide-git/client/public';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 const mine = own();
@@ -39,16 +60,23 @@ const mine = own();
 /* What a person ticked in or out of the next commit, by item and file. Nothing is in until it is ticked, by its box or
    by asking for "Commit"; what was ticked stays so until it is ticked again or the file is no longer changed. */
 const chosen = new Map<string, boolean>();
+
 /* the changelists and items that do not show what is under them, and the row that is selected, each by its key */
 const closed = new Set<string>();
+
 let selected = '';
+
 /* how high the commit message is, in pixels: as it starts, and as the bar over it was dragged to */
 const MESSAGE_HEIGHT = 64;
+
 let messageHeight = MESSAGE_HEIGHT;
+
 /* the tab that shows, of the two there are once something is shelved */
 let tab: CommitTab = 'commit';
+
 /* whether the next commit replaces the last one, and the message that was typed before it was asked to */
 let amend = false;
+
 let typed = '';
 
 /* the changelists with their files, and the files git does not track below them */
@@ -73,7 +101,9 @@ function listed(): CommitList[] {
     lists.push({ id: '', name: 'Unversioned Files', active: false, unversioned: true, groups: git.unversioned });
   return lists;
 }
+
 const ticked = (itemId: string, file: string): boolean => chosen.get(fileKey(itemId, file)) ?? false;
+
 /* the rows that show: a changelist, the items under it where it is open, and the files of an item that is */
 function shownOf(lists: readonly CommitList[]): CommitLine[] {
   const lines: CommitLine[] = [];
@@ -104,6 +134,7 @@ function shownOf(lists: readonly CommitList[]): CommitLine[] {
   });
   return lines;
 }
+
 /* the files of a row: of a changelist, of an item in it, or the one file */
 function filesOf(lists: readonly CommitList[], row: CommitRow): Rolled[] {
   const list = lists[row.list];
@@ -121,11 +152,13 @@ function filesOf(lists: readonly CommitList[], row: CommitRow): Rolled[] {
 function shown(): void {
   mine.changed();
 }
+
 const then = (command: Promise<Done>): void => {
   void act(command).then(done => {
     if (done) shown();
   });
 };
+
 /* asks git again what is changed */
 const refresh = (): void => void project.git.load().then(shown);
 
@@ -162,11 +195,13 @@ export function rollback(asked: readonly FileOf[]): void {
     'Close',
   );
 }
+
 /* every changed file git tracks */
 const everyChange = (): Rolled[] =>
   project.git.changes.flatMap(change =>
     change.files.map(file => ({ item: change.item, file: file.file, vcs: file.vcs })),
   );
+
 /* "Rollback" by its key or from the toolbar: of the row that is selected while the tool window has the keyboard, and
    of every change otherwise */
 export function rollbackSelected(): void {
@@ -181,6 +216,7 @@ export function rollbackSelected(): void {
    files are deleted from the Commit part, since no commit keeps them and nothing else would. */
 const allNew = (list: CommitList, files: readonly Rolled[]): boolean =>
   files.length > 0 && (list.unversioned || files.every(file => file.vcs === 'A'));
+
 /* "Delete": new files are deleted from disk, once it is confirmed; git forgets an added one first */
 function deleteNew(files: readonly Rolled[]): void {
   dialog(
@@ -194,6 +230,7 @@ function deleteNew(files: readonly Rolled[]): void {
 /* the changelist of a name, as it is listed */
 const named = (name: string): CommitList | undefined =>
   listed().find(list => !list.unversioned && list.name.toLowerCase() === name.trim().toLowerCase());
+
 function newChangelist(): void {
   dialog('New Changelist', h(ChangelistForm, { name: '', asksActive: true }), 'OK', form =>
     then(
@@ -201,11 +238,13 @@ function newChangelist(): void {
     ),
   );
 }
+
 function editChangelist(list: CommitList): void {
   dialog('Edit Changelist', h(ChangelistForm, { name: list.name, asksActive: false }), 'OK', form =>
     then(project.git.renameChangelist(list.id, $<HTMLInputElement>('#cl-n', form).value)),
   );
 }
+
 /* "Move to Another Changelist": to one that is there, or to a new one of the name that is typed */
 function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
   const lists = listed().filter(list => !list.unversioned);
@@ -229,6 +268,7 @@ function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
     },
   );
 }
+
 /* "Show Diff": what is checked out beside the file of a row as it is on disk, in a tab of the document area. A file
    in conflict has no such difference: what becomes of it is asked. */
 function showDiff(line: CommitLine | undefined): void {
@@ -236,6 +276,7 @@ function showDiff(line: CommitLine | undefined): void {
   if (of && line.file!.vcs === 'C') askConflicts();
   else if (of) diffLocal(of.file, of.name, line.file!.was);
 }
+
 /* the file of a row as git is asked for it, and what it is called */
 const fileIn = (line: CommitLine): { file: FileOf; name: string } | undefined =>
   line.group && line.file
@@ -244,6 +285,7 @@ const fileIn = (line: CommitLine): { file: FileOf; name: string } | undefined =>
         name: line.file.file.slice(line.file.file.lastIndexOf('/') + 1),
       }
     : undefined;
+
 /* what the file of a row opens as in the editor, where it opens there as a text: the item itself, or a file in the
    folder of an item that is kept as one */
 function textOf(line: CommitLine): Item | undefined {
@@ -254,6 +296,7 @@ function textOf(line: CommitLine): Item | undefined {
   const opens = !within ? item : line.file.file.includes('/') ? undefined : fileUnder(item, line.file.file);
   return opens && asText(opens) ? opens : undefined;
 }
+
 /* "Annotate with Git Blame": the file of a row in the editor, each line with the commit that last changed it */
 function annotateFile(line: CommitLine): void {
   const opens = textOf(line);
@@ -261,6 +304,7 @@ function annotateFile(line: CommitLine): void {
   openDoc(opens, 'editor');
   annotate(opens);
 }
+
 /* "Jump to Source": the item a row is of, in the document area */
 function jump(line: CommitLine): void {
   const item = line.group && byId(line.group.item.id);
@@ -550,4 +594,11 @@ export function renderCommit(): void {
       }),
     ),
   );
+}
+
+/* a file whose changes can be taken back: the item it is of, its path in that item's folder, and what git says of it */
+export interface Rolled {
+  readonly item: Item;
+  readonly file: string;
+  readonly vcs: Vcs;
 }

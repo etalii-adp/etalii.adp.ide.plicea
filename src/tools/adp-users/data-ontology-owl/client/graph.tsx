@@ -21,7 +21,6 @@ import {
   follow,
   onPlane,
   RELATION,
-  relationWays,
   selectingOf,
   Side,
   still,
@@ -40,29 +39,9 @@ import { entitiesOf, LABEL, objectsOf, shownName, SUB_CLASS, type EntitySort } f
 import { addEntity, renameEntity, setAnnotation, setLinked, type Editing } from '../model/edit';
 import { changed } from './operations';
 import { renamedTo } from './properties';
-import { across, edgeOf, graphOf, NODE, type EdgeKind, type GraphNode } from './layout';
+import { across, edgeOf, graphOf, NODE, type GraphNode } from './layout';
 import { COLOUR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
-
-/* the ways to work on the Diagram: select, or draw the arrows between its nodes */
-export const WAYS = relationWays(
-  'Click a class, an individual or an arrow to select it, Shift-click to add to the selection, and drag over the empty diagram to select with a frame',
-  'Drag from a class to the class it is a kind of, between a class and an individual to make it one of the class, or from an individual to another to say what it has',
-);
-
-/* the click that follows letting go of an arrow is no click on the diagram, which would select nothing */
-function swallowClick(): void {
-  const swallow = (event: Event): void => {
-    event.stopPropagation();
-    event.preventDefault();
-  };
-  addEventListener('click', swallow, { capture: true, once: true });
-  setTimeout(() => removeEventListener('click', swallow, true), 0);
-}
-
-/* whether the Diagram shows the individuals too, as it was last chosen in this browser */
-const PEOPLE = 'owl-graph-individuals';
-/* and the arrows of the object properties */
-const HAS = 'owl-graph-properties';
+import { WAYS, swallowClick, PEOPLE, HAS, HEAD, SAYS } from './graph';
 
 /* the arrowheads: hollow for subClassOf and a type, as UML draws what something is; filled for the object properties */
 const Heads = (): VNode => (
@@ -75,18 +54,6 @@ const Heads = (): VNode => (
     </marker>
   </defs>
 );
-const HEAD: Readonly<Record<EdgeKind, string>> = {
-  sub: 'owl-is',
-  type: 'owl-is',
-  assertion: 'owl-has',
-  property: 'owl-has',
-};
-const SAYS: Readonly<Record<EdgeKind, string>> = {
-  sub: 'Is a subclass of',
-  type: 'Is an individual of',
-  assertion: 'Has, by an object property',
-  property: 'Object property, from its domain to its range',
-};
 
 export const OwlGraph = ({
   host,

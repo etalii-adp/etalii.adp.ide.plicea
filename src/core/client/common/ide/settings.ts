@@ -13,7 +13,7 @@ import { visitsClone } from '../connect';
 import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
 import { $ } from '../dom';
 import { dialog, toast } from '../popups';
-import { entryIdsIn } from '../settings/entries.tsx';
+import { entryIdsIn } from '../settings/entries';
 import type { EntryColumn } from '../tool/types';
 import { keyOf } from '../keys';
 import { portal, type OwnSettings } from './portal';
@@ -41,13 +41,16 @@ import {
   whereOf,
   type LevelName,
 } from './layered';
-import { NOT_SET_FROM, SettingsDialog, withPanels, type SettingRow } from '../settings/dialog.tsx';
-import { COLLABORATION_WORDS, CollaborationSettings, type CollaborationShown } from './settings.tsx';
+import { SettingsDialog } from '../settings/dialog.tsx';
+import { NOT_SET_FROM, withPanels, type SettingRow } from '../settings/dialog';
+import { CollaborationSettings, type CollaborationShown } from './settings.tsx';
 import { failed } from './failed';
 import { storage } from './storage';
 
 const RELAY = /^wss?:\/\/[^\s,]+$/;
+
 const STUN = /^stuns?:[^\s,]+$/;
+
 const TURN = /^turns?:[^\s,]+$/;
 
 const linesOf = (text: string): string[] =>
@@ -89,6 +92,7 @@ interface Staged {
   key: string;
   value: string | boolean | undefined;
 }
+
 const stagedKey = (level: LevelName, key: string): string => level + ' ' + key;
 
 /* what a level sets of a setting, with the changes that wait for OK */
@@ -98,6 +102,7 @@ function valueWith(staged: ReadonlyMap<string, Staged>, level: LevelName, key: s
   const setting = settingOf(key);
   return setting ? valueAt(level, setting) : undefined;
 }
+
 /* The secrets the entries of a list hold, as the secret columns keep them for each entry: what each is kept by, and
    those you or the host instance hold, with the changes that wait for OK. */
 function entrySecrets(
@@ -121,8 +126,10 @@ function entrySecrets(
   const locked = secretsLockedWhy();
   return { secretsAs: prefix, secretsSet: set, ...(locked ? { secretsLocked: locked } : {}) };
 }
+
 /* the changes that wait for OK while the rows are made */
 let stagedNow: ReadonlyMap<string, Staged> = new Map();
+
 /* the rows of every page, as they hold with the changes that wait for OK */
 function rowsOf(
   staged: ReadonlyMap<string, Staged>,
@@ -386,3 +393,15 @@ export function openSettings(page: string = PAGES.appearance): void {
     },
   );
 }
+
+/* what the field that searches the settings finds this section by, beside the name of its page */
+export const COLLABORATION_WORDS = [
+  'Signalling relays',
+  'Nostr',
+  'STUN servers',
+  'TURN server',
+  'Name at the TURN server',
+  'Credential at the TURN server',
+  'Shared drawing',
+  'Connection',
+] as const;

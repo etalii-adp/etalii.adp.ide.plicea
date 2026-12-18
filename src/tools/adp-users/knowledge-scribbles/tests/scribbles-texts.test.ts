@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { ALIGNS, FONTS, WEIGHTS } from '../document';
-import { memoBack, WEIGHT_VALUES, writtenAs } from '../client/objects.tsx';
+import { memoBack, WEIGHT_VALUES, writtenAs } from '../client/objects';
 
 const FOLDER = 'src/tools/adp-users/knowledge-scribbles/client';
 const view = readFileSync(`${FOLDER}/view.css`, 'utf8');

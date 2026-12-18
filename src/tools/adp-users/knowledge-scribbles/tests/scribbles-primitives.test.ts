@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import type { ScribblesDocument, ScribblesLine, ScribblesShape } from '../document';
 import { amongOf, endOn, routeOf, under } from '../client/geometry';
-import { shapeLook } from '../client/objects.tsx';
+import { shapeLook } from '../client/objects';
 import { addLine, addShape, move, scale, setLook, turn } from '../client/operations';
 import {
   addPrimitive,

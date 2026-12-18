@@ -14,7 +14,8 @@ import {
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
 import type { FlowDocument, StepType } from './document';
-import { Flow, GRID, TYPE_COLOURS, type NameLabel } from './flow.tsx';
+import { Flow } from './flow.tsx';
+import { GRID, TYPE_COLOURS, type NameLabel } from './flow';
 
 /* the step that was clicked, by its place, and the item it is of, for each view: a diagram of another item starts
    with none, and the same one drawn again, as once the storage told of a change, keeps it */
@@ -142,4 +143,4 @@ export const flow =
     paint(area, item, host);
   };
 export type * from './document';
-export type { NameLabel } from './flow.tsx';
+export type { NameLabel } from './flow';

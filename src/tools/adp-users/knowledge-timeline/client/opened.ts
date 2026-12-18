@@ -1,7 +1,7 @@
 /* The timeline's tool as the document area runs it: its view, what the Toolbox adds and where, what Select All and
    Delete do, and the sheet of the Properties of an element and of a connection. A time typed in the Properties is
    taken where it reads and keeps the element's times in one form; otherwise the reason is told and nothing changes. */
-import { Timeline, WAYS } from './view.tsx';
+import { Timeline, WAYS } from './opened.tsx';
 import type { TimelineDocument } from '../document';
 import {
   addElement,

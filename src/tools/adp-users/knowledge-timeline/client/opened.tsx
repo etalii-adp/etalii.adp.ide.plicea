@@ -4,7 +4,7 @@
    end on its row, a moment a diamond with its label beside it, and a connection a curve from the end of one element
    into the begin of what it leads to, which loops forward where that begins earlier.
 
-   It is selected in and moved as every canvas is (common/tool/shared/select.tsx): a click selects an element or a
+   It is selected in and moved as every canvas is (common/tool/shared/select.ts): a click selects an element or a
    connection, Shift or Ctrl adds it, a frame drawn from the empty surface selects what it touches, and a drag moves
    what is selected by whole days (by whole seconds where its times carry a time of day) and whole rows, as one step
    of Undo. A selected period has a grip on each edge, which moves that edge alone and stops at the other one. A drag

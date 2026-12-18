@@ -1,5 +1,5 @@
 /* The GitHub Spec Kit designer (etalii.adp spec 112): the item's file names the folder of a Spec Kit project, whose
-   files are files of the item's level; the designer (view.tsx) reads them through the page, keeps the last text
+   files are files of the item's level; the designer (opened.tsx) reads them through the page, keeps the last text
    of each while it is read again, and saves a tick of a task as one save of its tasks.md. Where a person was in it is
    kept as the page keeps the look of a document. */
 import { h } from 'preact';
@@ -7,7 +7,7 @@ import { draw, type Item, type Tool, type ToolHost } from '../../../../core/clie
 import type { SpecKitDocument } from '../document';
 import { ticked } from './tasks';
 import { sharedOfText, sharedText, type SharedSpecKit } from '../document';
-import { NO_LOOK, SpecKitView, type Look, type Read, type Together } from './view.tsx';
+import { NO_LOOK, SpecKitView, type Look, type Read, type Together } from './opened.tsx';
 import { highlight } from '../../../base/library-designers/client/public';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a

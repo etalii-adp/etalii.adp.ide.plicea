@@ -44,8 +44,8 @@ import {
   spaceHeld,
   toggled,
   wayOfKey,
-} from '../tool/shared/select.tsx';
-import { relate as relateFrom, thingAt } from '../tool/shared/relate.tsx';
+} from '../tool/shared/select';
+import { relate as relateFrom, thingAt } from '../tool/shared/relate';
 
 /* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture
    that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of
@@ -862,7 +862,7 @@ const on: CanvasActions = {
 };
 
 /* the ways to work on a canvas whose arrows are its own: select and move, or draw arrows between its items
-   (common/tool/shared/select.tsx, as every canvas has them) */
+   (common/tool/shared/select.ts, as every canvas has them) */
 const CANVAS_WAYS: readonly ToolboxGroup[] = relationWays(
   'Click an item or an arrow to select it, Shift-click to add to the selection, drag over the empty canvas to select with a frame, drag what is selected to move it, and drag with the right button or with Space held to move around',
   'Drag from one item to another to draw an arrow between them; drag an end of a selected arrow to another item to change it',

@@ -7,7 +7,7 @@
    A node has an anchor on each side. A drag from the right one to another node makes the dragged node depend on that
    one; from the left one the other way round, as what depends on a node comes in at its left. Let go on the empty
    canvas, it makes a new node there as well, as one change. With the way Relation a drag from anywhere on a node draws
-   as its right anchor does. It is selected in as every canvas is (common/tool/shared/select.tsx): a click selects a
+   as its right anchor does. It is selected in as every canvas is (common/tool/shared/select.ts): a click selects a
    node or a dependency, Shift or Ctrl adds it, a frame drawn on the empty canvas selects the nodes it touches, and a
    drag moves what is selected, across freely and onto the row nearest to where it goes. F2 or a double click renames a
    node or relabels a dependency in place, Tab adds a node to the right of the one selected and Enter one under it, the
@@ -63,7 +63,6 @@ import {
   selectingOf,
   useLive,
   wayOfKey,
-  type DeepReadonly,
   type Doing,
   type MenuEntry,
   type Point,
@@ -88,12 +87,6 @@ export const WAYS = relationWays(
   'Drag from one node to another to make the first depend on the second; let go on the empty graph to make the node it depends on there',
 );
 
-/* where the document places a point of the graph as it shows */
-export const placeAt = (doc: DeepReadonly<DependencyDocument>, at: Point): Point => {
-  const { moved } = laidOut(doc);
-  return { x: Math.round(at.x - moved.x), y: at.y - moved.y - BOX.height / 2 };
-};
-
 /* how far an arrow key moves a node: across, and by rows */
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
@@ -105,6 +98,7 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 /* how far a node is, where it says so in a way the tool knows, and the colour of that */
 const stateOf = (state: string | undefined): DependencyState =>
   state !== undefined && Object.hasOwn(STATES, state) ? (state as DependencyState) : 'todo';
+
 const colourOf = (state: string | undefined): string => `var(--${STATES[stateOf(state)].colour})`;
 
 /* the arrowheads of the dependencies, filled in the colour of their line: that of how far the node that depends is */

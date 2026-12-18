@@ -7,7 +7,6 @@ import type { VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type {
   KnowledgeTableDocument,
-  TableCell,
   TableCondition,
   TableFilter,
   TableOperator,
@@ -47,20 +46,14 @@ import {
   FilterItem,
   FindBox,
 } from '../../library-filter-bar/client/public';
-import { Cell, sheetKeys, start } from './cells.tsx';
-import { Headers, looksOf, Options, placeFrozen } from './columns.tsx';
-import { RowLead, rowLines, Selected, Sums } from './rows.tsx';
-import {
-  COLOURS,
-  dragAmong,
-  Handle,
-  menuUnder,
-  signOf,
-  typedIn,
-  wasDragged,
-  type Of,
-  type TableShown,
-} from './parts.tsx';
+import { Cell } from './cells.tsx';
+import { sheetKeys, start } from './cells';
+import { Headers, Options } from './columns.tsx';
+import { looksOf, placeFrozen } from './columns';
+import { RowLead, Selected, Sums } from './rows.tsx';
+import { rowLines } from './rows';
+import { Handle } from './parts.tsx';
+import { COLOURS, dragAmong, menuUnder, signOf, typedIn, wasDragged, type Of, type TableShown } from './parts';
 import {
   columnsIn,
   comparesNothing,
@@ -95,8 +88,11 @@ import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
+
 type Property = DeepReadonly<TableProperty>;
+
 type Row = DeepReadonly<TableRow>;
+
 type View = DeepReadonly<TableView>;
 
 /* what a view filters by: the first condition of its filter, as the property and the value a row has to have for it.
@@ -120,6 +116,7 @@ export function filterIn(doc: Doc, view: View | undefined): { property: Property
       return undefined;
   }
 }
+
 /* the condition that asks a property to have a value */
 export function conditionOf(property: Property, is: string): TableCondition {
   const by = property.id;
@@ -132,30 +129,6 @@ export function conditionOf(property: Property, is: string): TableCondition {
       ? { property: by, operator: 'equals', number: Number(is) }
       : { property: by, operator: 'is-empty' };
   return { property: by, operator: 'is', [KEYS[property.type]]: is };
-}
-/* gives a row a value for a property, under the key of the property's type; an empty one is no value, and the row
-   has no cell for it then */
-export function setValue(
-  row: TableRow,
-  property: Pick<TableProperty, 'id' | 'type' | 'limit'>,
-  value: TableValue,
-): void {
-  const cells = row.cells ?? [];
-  const at = cells.findIndex(cell => cell.property === property.id);
-  const list = typeof value === 'object' ? value : [];
-  const empty = value === '' || value === false || (typeof value === 'object' && !list.length);
-  const cell: TableCell = { property: property.id };
-  if (property.type === 'multipleSelection') cell.options = list.map(option => ({ option }));
-  else if (property.type === 'relation') cell.rows = list.map(one => ({ row: one }));
-  else if (property.type === 'checkbox') cell.checked = true;
-  else if (property.type === 'number') cell.number = Number(value);
-  else cell[KEYS[property.type] as 'text'] = String(value);
-  if (empty) {
-    if (at >= 0) cells.splice(at, 1);
-  } else if (at >= 0) cells[at] = cell;
-  else cells.push(cell);
-  if (cells.length) row.cells = cells;
-  else delete row.cells;
 }
 
 /* what a comparison is called, between a property and what it is compared with */
@@ -181,6 +154,7 @@ export const COMPARES: Record<TableOperator, string> = {
   'is-empty': 'is empty',
   'is-not-empty': 'is not empty',
 };
+
 /* What a condition of a filter says, in words: an option by its name, a related row by its title; a group of
    conditions by how many it holds. Nothing for a condition by a property that is gone. */
 export function saysOf(doc: Doc, one: DeepReadonly<TableFilter>, names: Named): string {
@@ -193,6 +167,7 @@ export function saysOf(doc: Doc, one: DeepReadonly<TableFilter>, names: Named): 
   const value = comparesNothing(one.operator) ? [] : saidOf(doc, property, held(one, property.type), names);
   return [property.name, COMPARES[one.operator], value.join(', ')].filter(Boolean).join(' ');
 }
+
 /* the value a condition compares with, under the key a cell of its property would use; no value is no key */
 function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefined): Compared {
   const list = listOf(value);
@@ -214,14 +189,18 @@ function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefi
 /* the editors of a view, which open one at a time in a popup under what opened them: what each is called, and its
    sign */
 type Editing = 'columns' | 'filter' | 'sort' | 'group';
+
 const EDITORS: readonly (readonly [Editing, string, string])[] = [
   ['columns', 'Property visibility', 'eye'],
   ['filter', 'Filter', 'filter'],
   ['sort', 'Sort', 'up'],
   ['group', 'Group', 'list'],
 ];
+
 const TITLE_STAYS = 'The column that names a row is always there.';
+
 const GONE_PROPERTY = 'A property that is no longer in the table';
+
 /* the properties of a table as the lines of a menu, each choosing itself */
 const propertiesAs = (properties: readonly Property[], choose: (property: Property) => void): MenuEntry[] =>
   properties.map(property => ({
@@ -549,6 +528,7 @@ const Condition = ({
     </ConditionLine>
   );
 };
+
 /* The conditions of a view, or of a group of them: whether all have to match or any one is enough, each condition
    and each group in it, and what adds one. A group is in a group as deep as the table allows, and no deeper. */
 const Conditions = ({
@@ -721,6 +701,7 @@ const GroupLabel = ({ group, by }: { group: TableGroup; by: Property | undefined
   ) : (
     <span class="km-label">{group.label}</span>
   );
+
 /* a group goes a place up or down among the groups that show: after the one two before it, or after the next */
 const moveAmong = (
   { shown, view }: Of,
@@ -836,13 +817,17 @@ interface SheetLine {
   row?: string;
   draw: () => VNode;
 }
+
 /* how tall a row is until one was drawn, and the line of the calculations of a group */
 const ROW_TALL = 33;
+
 const SUMS_TALL = 27;
+
 const sumOf = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
 
 /* the button the editors are chosen with, which a popup that nothing else opened stands under */
 const SETTINGS = '#km-settings';
+
 /* what the popup of an editor is called */
 const title = (open: string, options: string | undefined): string =>
   open === 'options' ? `Options of ${options ?? ''}` : (EDITORS.find(([editor]) => editor === open)?.[1] ?? '');
@@ -906,6 +891,7 @@ const EditorPopup = ({ from, close, children }: { from: string; close: () => voi
 /* Whether the last press, before a context menu the press of the right button, was in a field that was being typed
    in: the press itself puts the focus in a field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */
 let typing = false;
+
 const pressedIn = (event: MouseEvent): void => {
   const field = (event.target as Element | null)?.closest('input,textarea,[contenteditable="true"]');
   typing =
