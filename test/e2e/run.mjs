@@ -1562,6 +1562,27 @@ await test('wizard: a slow storage shows that the project is being made, and one
   assert((await closed.locator('.pj-row').count()) === before, 'a project that was refused is listed');
 });
 
+await test('ide: a project that takes a while shows the waiting splash within a moment, not a hidden page', async (context, errors) => {
+  const page = await newPage(context, errors);
+  page.setDefaultTimeout(20000);
+  await page.goto(site.url + 'projects/index.html?backend=slow:2500');
+  await ready(page);
+  await page.locator('.pj-row').first().dblclick();
+  await page.waitForURL(/ide/);
+  await page.locator('#doc .skel-splash').waitFor();
+  /* long before the project or the page's own limit of three seconds, the page with its splash can be seen */
+  await page.waitForFunction(() => getComputedStyle(document.body).opacity === '1', null, { timeout: 1500 });
+  assert(
+    !(await page.evaluate(() => document.documentElement.classList.contains('drawn'))),
+    'the project was there before the splash could be seen',
+  );
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  assert(
+    !(await page.evaluate(() => document.documentElement.classList.contains('waiting'))),
+    'the page still says it waits once the project is there',
+  );
+});
+
 await test('ide: while the project is on its way every part shows its skeleton, which the project takes the place of without moving anything', async (context, errors) => {
   const page = await newPage(context, errors);
   page.setDefaultTimeout(20000);

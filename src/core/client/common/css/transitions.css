@@ -26,6 +26,10 @@ html.back::view-transition-new(root) {
 html:not(.ready) body {
   opacity: 0;
 }
+/* the IDE shows its skeleton and waiting splash while its project is on its way (ide/skeleton.ts) */
+html.waiting:not(.ready) body {
+  opacity: 1;
+}
 html.ready body {
   animation: 0.36s cubic-bezier(0.2, 0.7, 0.2, 1) backwards adp-turn-in;
 }
