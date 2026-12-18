@@ -14,9 +14,9 @@ import {
   typeOf,
 } from '../../../../../test/support/for-tools';
 
-/* the knowledge tables of the examples: three in the project that opens, four in the knowledge management example
-   and three in the field service app, each a file of its level that reads as a table, and what a table names is there */
-test('the examples hold their ten knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
+/* the knowledge tables of the examples: three in the project that opens, five in the knowledge management example
+   and four in the field service app, each a file of its level that reads as a table, and what a table names is there */
+test('the examples hold their twelve knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
   const tables: [string, string, string][] = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
@@ -25,9 +25,11 @@ test('the examples hold their ten knowledge tables, each an element of its level
     [KNOWLEDGE, 'knowledge/stakeholders.adp', 'Stakeholders'],
     [KNOWLEDGE, 'knowledge/milestones.adp', 'Milestones'],
     [KNOWLEDGE, 'knowledge/risks.adp', 'Risks'],
+    [KNOWLEDGE, 'decide/decision-log.adp', 'Decision log'],
     [FIELD_SERVICE, 'knowledge/technicians.adp', 'Technicians'],
     [FIELD_SERVICE, 'knowledge/visit-kinds.adp', 'Kinds of visit'],
     [FIELD_SERVICE, 'knowledge/field-risks.adp', 'Risks in the field'],
+    [FIELD_SERVICE, 'plan/decision-log.adp', 'Decision log'],
   ];
   /* every knowledge table of the examples is in the list: none is there that this test does not read */
   const kept = Object.entries(examples)

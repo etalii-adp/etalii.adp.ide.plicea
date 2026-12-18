@@ -3,7 +3,7 @@ id: 65o9m1gg9ozquxmcms05xb612
 name: "Explore"
 kind: adp/structure-area@0.0.1
 icon: compass
-accepts: [adp/knowledge-mind-map, adp/knowledge-technology-radar, adp/knowledge-hype-cycle-graph, adp/knowledge-causal-loop, adp/knowledge-wardley-map, adp/knowledge-base, adp/knowledge-designer, adp/knowledge-scribbles, adp/document-markdown, adp/structure-group]
+accepts: [adp/knowledge-mind-map, adp/knowledge-technology-radar, adp/knowledge-hype-cycle-graph, adp/knowledge-causal-loop, adp/knowledge-wardley-map, adp/knowledge-designer, adp/knowledge-scribbles, adp/document-markdown, adp/structure-group]
 children:
   - { id: 4ku6ccqgm42sq739vgoyqde9o, file: app-ideas.mm, name: "What the app could do", kind: adp/knowledge-mind-map@0.0.1 }
   - { id: pvz62al43m1zt8po04zkm2xtf, file: second-visits.cld, name: "Why a visit is made twice", kind: adp/knowledge-causal-loop@0.0.1 }

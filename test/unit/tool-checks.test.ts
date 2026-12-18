@@ -26,7 +26,6 @@ test('every tool with a file format of its own has a check', () => {
     'graphquery',
     'graphview',
     'schema',
-    'knowledgebase',
     'hypecycle',
     'requirements',
     'promptqueue',
@@ -81,10 +80,6 @@ test('each check says what is wrong, with where, and nothing of a file that is r
     'layers[0].colour is not "blue" or "green" or "orange" or "purple" or "teal" or "yellow" or "red" or "muted"',
     'zoom is not from 3 to 18, as close as the map shows',
   ]);
-  assert.deepEqual(
-    await check('knowledgebase', { properties: [{ name: 'Title', type: 'title' }], entries: [{ cells: ['a', 'b'] }] }),
-    ['entries[0] has 2 cells, and there are 1 properties'],
-  );
   assert.deepEqual(await check('hypecycle', { trends: [{ name: 'T', at: 120, plateau: 'soon' }] }), [
     'trends[0].at is not a number from 0 to 100',
     'trends[0].plateau is not "under 2 years" or "2 to 5 years" or "5 to 10 years" or "over 10 years" or "obsolete before"',

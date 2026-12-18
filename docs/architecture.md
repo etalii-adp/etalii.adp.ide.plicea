@@ -700,7 +700,7 @@ flowchart LR
   file --> fiWeb["Theme"]
   file --> fiSrc["TypeScript file · C# file · Python file · Source file"]
   file --> fiDep["Environment · Validation procedure"]
-  file --> fiKn["Mind map · Timeline · Dependency graph · Cascading dependency graph · Knowledge base ·<br/>Knowledge table · Technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical requirements"]
+  file --> fiKn["Mind map · Timeline · Dependency graph · Cascading dependency graph ·<br/>Knowledge table · Technology radar · Gartner hype cycle graph ·<br/>Wardley map · Causal loop diagram · Hierarchical requirements"]
   file --> fiPl["Data store · Message channel · Platform service"]
   file --> fiDoc["Document"]
 ```
@@ -725,7 +725,7 @@ flowchart LR
 
   designer --> gForm["form (tools/base/library-designers/form)<br/>Data source · AI model · Agent · Component · Theme ·<br/>Environment · Data store · Message channel · Platform service"]
   designer --> gCheck["check (tools/base/library-designers/check)<br/>Evaluation set · Test suite · Validation procedure"]
-  designer --> gOwn["entity · schema · dash · page · kgraph · geodata · knowledge · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge base · Knowledge table · Hierarchical requirements"]
+  designer --> gOwn["entity · schema · dash · page · kgraph · geodata · table · reqs<br/>Entity type · Schema · Analysis view · Web page · Knowledge graph ·<br/>GeoJSON data · Knowledge table · Hierarchical requirements"]
 
   editor --> eCode["code (tools/base/library-designers/code, drawn by common/ide/tools/code)<br/>Prompt · Notebook · Query · Vocabulary ·<br/>TypeScript file · C# file · Python file · Source file · File"]
   editor --> eGq["graphquery (common/ide/tools/code + library-graph-query)<br/>Graph query"]
