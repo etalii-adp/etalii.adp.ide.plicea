@@ -39,6 +39,7 @@ export const kind = {
     'timeline',
     'depgraph',
     'cascade',
+    'orgchart',
     'knowledgebase',
     'knowledgetable',
     'scribbles',
