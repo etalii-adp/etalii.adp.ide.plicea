@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cml xmlns="http://www.xml-cml.org/schema">
+  <molecule id="m6umn05hro5oh4ajcpb8erf63t" title="Ethylene carbonate">
+    <atomArray>
+      <atom id="a3823unt4o7dq1tjjxm0mt7b1y" elementType="O" x2="-1.36" y2="-1.8715"/>
+      <atom id="a1t89zp3vaure6scwuxdxmy06b" elementType="C" x2="-0.478" y2="-0.658"/>
+      <atom id="a4nxwninh35l4wgt0xqknv8t1i" elementType="O" x2="-0.942" y2="0.7686"/>
+      <atom id="aaqtfk5ox4mgrnc86gnlgv3xtt" elementType="C" x2="0.272" y2="1.6503"/>
+      <atom id="aah07quizt8s2yxyfvxri2s8ub" elementType="C" x2="1.486" y2="0.7686"/>
+      <atom id="acmhygj8mpjftco5ku0qlwix1i" elementType="O" x2="1.022" y2="-0.658"/>
+    </atomArray>
+    <bondArray>
+      <bond id="bc8xbg0bdh7oeejp9erkw1pplw" atomRefs2="a3823unt4o7dq1tjjxm0mt7b1y a1t89zp3vaure6scwuxdxmy06b" order="2"/>
+      <bond id="b4o31lme033x7e5pgzu31yjlg8" atomRefs2="a1t89zp3vaure6scwuxdxmy06b a4nxwninh35l4wgt0xqknv8t1i" order="1"/>
+      <bond id="bd7t9x8tgjir3w5zoe70ctjxda" atomRefs2="a4nxwninh35l4wgt0xqknv8t1i aaqtfk5ox4mgrnc86gnlgv3xtt" order="1"/>
+      <bond id="b1umgicedxe62htnqwpftgb13u" atomRefs2="aaqtfk5ox4mgrnc86gnlgv3xtt aah07quizt8s2yxyfvxri2s8ub" order="1"/>
+      <bond id="bf3cge2pnjroql54dum4n5nnf0" atomRefs2="aah07quizt8s2yxyfvxri2s8ub acmhygj8mpjftco5ku0qlwix1i" order="1"/>
+      <bond id="b581swkeuvjeoh82o61xcipmiq" atomRefs2="a1t89zp3vaure6scwuxdxmy06b acmhygj8mpjftco5ku0qlwix1i" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="mbcqorjwmysggdqxuxndil5o01" title="Dimethyl carbonate">
+    <atomArray>
+      <atom id="acytx2toxsa1isewv9e0evemur" elementType="C" x2="4.293" y2="-0.375"/>
+      <atom id="a493581rdxqbdzlt1te3x7nq6e" elementType="O" x2="5.592" y2="-1.125"/>
+      <atom id="aerpjvl37yecte3nbd1rte2qhz" elementType="C" x2="6.891" y2="-0.375"/>
+      <atom id="aajkrj7n3e7k6rqsx4ysra8j7d" elementType="O" x2="8.19" y2="-1.125"/>
+      <atom id="a6zznifp9razek9pi6jud29c23" elementType="O" x2="6.891" y2="1.125"/>
+      <atom id="abj5gqil6b35fpu848kopheodz" elementType="C" x2="8.19" y2="1.875"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b1649tf6tgn2umvbywgl7wducr" atomRefs2="acytx2toxsa1isewv9e0evemur a493581rdxqbdzlt1te3x7nq6e" order="1"/>
+      <bond id="b5lfj07u8jqfaibfibh6ii5ej1" atomRefs2="a493581rdxqbdzlt1te3x7nq6e aerpjvl37yecte3nbd1rte2qhz" order="1"/>
+      <bond id="bbs9n2u5z2qczih86ykyi1nrhx" atomRefs2="aerpjvl37yecte3nbd1rte2qhz aajkrj7n3e7k6rqsx4ysra8j7d" order="2"/>
+      <bond id="beasuczumtc4peeeztfc0bsaxa" atomRefs2="aerpjvl37yecte3nbd1rte2qhz a6zznifp9razek9pi6jud29c23" order="1"/>
+      <bond id="b63jaz0z94g52nnifygp1gv4dm" atomRefs2="a6zznifp9razek9pi6jud29c23 abj5gqil6b35fpu848kopheodz" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="mb72ofm81ct1j9hmsuor0dulmq" title="Vinylene carbonate">
+    <atomArray>
+      <atom id="ab4quxqw24kviloewub3s53xwy" elementType="O" x2="10.997" y2="-1.8715"/>
+      <atom id="ab3ptrmgw0xrbcwjnyvigwjgsc" elementType="C" x2="11.879" y2="-0.658"/>
+      <atom id="ab0x0sf4cg4skser560p5lew8c" elementType="O" x2="11.416" y2="0.7686"/>
+      <atom id="abxnla9ytvly31pc1xsdpigaya" elementType="C" x2="12.629" y2="1.6503"/>
+      <atom id="aenztwqgch1cdp2cqta9dd3hub" elementType="C" x2="13.843" y2="0.7686"/>
+      <atom id="a5lhh2b4di3wbwv9wqxcdjvcki" elementType="O" x2="13.379" y2="-0.658"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b01opna6z7y267b1s410t8oeot" atomRefs2="ab4quxqw24kviloewub3s53xwy ab3ptrmgw0xrbcwjnyvigwjgsc" order="2"/>
+      <bond id="b0qwq9wo7bs1aktsrv669au7mm" atomRefs2="ab3ptrmgw0xrbcwjnyvigwjgsc ab0x0sf4cg4skser560p5lew8c" order="1"/>
+      <bond id="b29mhv685nbe4eic25r9ek8d77" atomRefs2="ab0x0sf4cg4skser560p5lew8c abxnla9ytvly31pc1xsdpigaya" order="1"/>
+      <bond id="bd2pgd47a4z9v19w0lklfsbl1b" atomRefs2="abxnla9ytvly31pc1xsdpigaya aenztwqgch1cdp2cqta9dd3hub" order="2"/>
+      <bond id="bd3jq6wjung5tu1wbb8bl0810u" atomRefs2="aenztwqgch1cdp2cqta9dd3hub a5lhh2b4di3wbwv9wqxcdjvcki" order="1"/>
+      <bond id="belgo7fjx6dwl7ibsb15hcnm91" atomRefs2="ab3ptrmgw0xrbcwjnyvigwjgsc a5lhh2b4di3wbwv9wqxcdjvcki" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="m7vvo5466lnitvbiybdxvsidgj" title="Lithium ion">
+    <atomArray>
+      <atom id="a307kjbkiqi7bc2050am7nlp8i" elementType="Li" x2="17.85" y2="0" formalCharge="1"/>
+    </atomArray>
+  </molecule>
+  <molecule id="m8r5lx51q1oqrlw9ea84pv4ij7" title="Hexafluorophosphate">
+    <atomArray>
+      <atom id="a4wngq09ml84mger2k3qst19ui" elementType="F" x2="22.116" y2="0.75"/>
+      <atom id="a57js2x3bvsx0nlpunca1g2kgd" elementType="P" x2="23.415" y2="0" formalCharge="-1"/>
+      <atom id="aadvzsaohho845gbwa7vgqpqcs" elementType="F" x2="22.116" y2="-0.75"/>
+      <atom id="a4nwjxfk7t9yr7le48avo0ec53" elementType="F" x2="23.415" y2="-1.5"/>
+      <atom id="aa11zladwvw5ojkk55w3zfzey1" elementType="F" x2="24.714" y2="-0.75"/>
+      <atom id="a2trjg2z4v6uywubxqsb84y5xf" elementType="F" x2="24.714" y2="0.75"/>
+      <atom id="a9y22mx5ibc6u7x61a19iekily" elementType="F" x2="23.415" y2="1.5"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b2u7tc5she9uujszpes5cig74k" atomRefs2="a4wngq09ml84mger2k3qst19ui a57js2x3bvsx0nlpunca1g2kgd" order="1"/>
+      <bond id="b1s6e2dx0dlfvap0ywvvey7do4" atomRefs2="a57js2x3bvsx0nlpunca1g2kgd aadvzsaohho845gbwa7vgqpqcs" order="1"/>
+      <bond id="bdcchgl8rb7r3gpf3412wa86f3" atomRefs2="a57js2x3bvsx0nlpunca1g2kgd a4nwjxfk7t9yr7le48avo0ec53" order="1"/>
+      <bond id="baq24k5pbk6sdgatqrkwmtzk8y" atomRefs2="a57js2x3bvsx0nlpunca1g2kgd aa11zladwvw5ojkk55w3zfzey1" order="1"/>
+      <bond id="b19ash79nueiqv99qo69qb3pey" atomRefs2="a57js2x3bvsx0nlpunca1g2kgd a2trjg2z4v6uywubxqsb84y5xf" order="1"/>
+      <bond id="b9p0e5ud940zmjrcd63dry3fqh" atomRefs2="a57js2x3bvsx0nlpunca1g2kgd a9y22mx5ibc6u7x61a19iekily" order="1"/>
+    </bondArray>
+  </molecule>
+</cml>

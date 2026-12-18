@@ -1,0 +1,132 @@
+/* What a structural formula draws inside the document area: bonds as lines in the colour of the text, an atom's label
+   in its element's colour on a halo of the editor's background that hides the bonds behind it, the captions of the
+   molecules quiet under them, and what is selected in the accent's colour. */
+.cml-plane {
+  position: relative;
+  touch-action: none;
+}
+.cml-plane svg .cml-bond line {
+  stroke: var(--fg);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.cml-plane svg .cml-bond line.dashed {
+  stroke-dasharray: 3 3;
+}
+.cml-plane svg .cml-bond polygon {
+  fill: var(--fg);
+  stroke: var(--fg);
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+.cml-plane svg .cml-atom text {
+  font: 600 14px var(--ui);
+  stroke: var(--editor);
+  stroke-width: 5px;
+  paint-order: stroke;
+}
+.cml-plane svg .cml-atom tspan.cml-sub,
+.cml-plane svg .cml-atom tspan.cml-sup {
+  font-size: 10px;
+}
+.cml-plane svg .cml-problem {
+  fill: color-mix(in srgb, var(--red) 18%, transparent);
+  stroke: var(--red);
+  stroke-width: 1.5;
+}
+.cml-plane svg .cml-caption text {
+  font: 11px var(--ui);
+  fill: var(--muted);
+  stroke: var(--editor);
+  stroke-width: 4px;
+  paint-order: stroke;
+}
+.cml-plane svg .cml-caption text.cml-title {
+  font: 600 12px var(--ui);
+  fill: var(--fg);
+}
+/* what is selected */
+.cml-plane svg line.cml-picked {
+  stroke: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+.cml-plane svg circle.cml-picked-atom {
+  fill: color-mix(in srgb, var(--accent) 45%, transparent);
+  stroke: none;
+}
+.cml-plane svg rect.cml-frame {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+/* a bond being drawn from an atom */
+.cml-plane svg line.cml-band {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 5 4;
+}
+/* what the pointer selects by */
+.cml-plane svg .cml-hit {
+  fill: transparent;
+  stroke: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+.cml-plane svg line.cml-hit {
+  stroke-width: 10;
+  pointer-events: stroke;
+}
+.cml-plane svg circle.cml-hit:hover {
+  fill: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.cml-plane svg line.cml-hit:hover {
+  stroke: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.cml-plane.relating {
+  cursor: crosshair;
+}
+.cml-plane.relating svg .cml-hit {
+  cursor: crosshair;
+}
+.cml-plane.erasing svg .cml-hit:hover {
+  fill: color-mix(in srgb, var(--red) 30%, transparent);
+  stroke: color-mix(in srgb, var(--red) 30%, transparent);
+}
+.cml-plane.cml-moving svg .cml-hit {
+  cursor: grabbing;
+}
+/* what an empty formula says */
+.cml-hint {
+  position: absolute;
+  left: 40px;
+  top: 40px;
+  max-width: 420px;
+  color: var(--muted);
+  font: 13px var(--ui);
+  pointer-events: none;
+}
+.cml-others {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+/* an entry of the Toolbox */
+svg.cml-entry text {
+  font: 700 11px var(--ui);
+}
+svg.cml-entry text.cml-word {
+  font: 600 8px var(--ui);
+}
+svg.cml-entry path,
+svg.cml-entry polygon,
+svg.cml-entry circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+}
+svg.cml-entry polygon.cml-filled {
+  fill: currentColor;
+}
