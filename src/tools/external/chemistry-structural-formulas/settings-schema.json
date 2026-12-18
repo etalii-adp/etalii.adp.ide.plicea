@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/chemistry-structural-formulas/settings-schema.json",
+  "title": "Chemistry Structural Formula Designer",
+  "description": "The settings of a structural formula of the Chemistry Structural Formula Designer, as the .adp file of its level keeps them: its file, *.cml, holds only its Chemical Markup Language, so it has no folder of its own, and its id and name are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/chemistry-structural-formulas@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .cml.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.cml$"
+    }
+  },
+  "unevaluatedProperties": false
+}

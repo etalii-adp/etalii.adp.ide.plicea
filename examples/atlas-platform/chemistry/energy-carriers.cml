@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cml xmlns="http://www.xml-cml.org/schema">
+  <molecule id="m8tp03zuz91wp0n3y81jy69813" title="Hydrogen">
+    <atomArray>
+      <atom id="a3djju8zeskkwimmrdo7qf0vma" elementType="H" x2="-0.649" y2="0.375"/>
+      <atom id="a5a7olo615w4g5uprdh6v6ci2d" elementType="H" x2="0.649" y2="-0.375"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b20fsksjioma5qwfm3rw1lca8k" atomRefs2="a3djju8zeskkwimmrdo7qf0vma a5a7olo615w4g5uprdh6v6ci2d" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="m8oi6qeu7epexcgso3i3bf6mc8" title="Methane">
+    <atomArray>
+      <atom id="adv3dp4fubc7v6rep4umupfse4" elementType="C" x2="4.8" y2="0"/>
+    </atomArray>
+  </molecule>
+  <molecule id="meury0eyg8de5snond3hru83db" title="Ammonia">
+    <atomArray>
+      <atom id="abrff7wcpjcxrjpcjami6cdiyf" elementType="N" x2="9.6" y2="0"/>
+    </atomArray>
+  </molecule>
+  <molecule id="m0yh89fkll4aqrbtj3rnesf6ka" title="Methanol">
+    <atomArray>
+      <atom id="a1dxaylfegzvs2f1cn89ajy6bn" elementType="C" x2="13.75" y2="0.375"/>
+      <atom id="aaehcrft5ni06g8w5klba1wbh9" elementType="O" x2="15.05" y2="-0.375"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b0kjapvliidggqvenm6f22m77r" atomRefs2="a1dxaylfegzvs2f1cn89ajy6bn aaehcrft5ni06g8w5klba1wbh9" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="mekc0jwdq0cr53n3a4ana0ksw4" title="Dimethyl ether">
+    <atomArray>
+      <atom id="aand8yutrt48opdr9e4gwviqi4" elementType="C" x2="18" y2="0.25"/>
+      <atom id="aa0fsg76hfl9zwx1rsqiyylvn3" elementType="O" x2="19.299" y2="-0.5"/>
+      <atom id="a07oqeoakbsw7yreh0eopit4ji" elementType="C" x2="20.598" y2="0.25"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b9ilk3lq9fclw5bqcyok88ud0q" atomRefs2="aand8yutrt48opdr9e4gwviqi4 aa0fsg76hfl9zwx1rsqiyylvn3" order="1"/>
+      <bond id="bax6dd8mlzl555k2af94p3ogyi" atomRefs2="aa0fsg76hfl9zwx1rsqiyylvn3 a07oqeoakbsw7yreh0eopit4ji" order="1"/>
+    </bondArray>
+  </molecule>
+</cml>
