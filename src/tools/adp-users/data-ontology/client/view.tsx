@@ -9,12 +9,7 @@ import {
   type Relation,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-/* how wide the box of an entity type is, and the margin around the diagram */
-export const BOX = { width: 170, margin: 24 } as const;
-const { width: boxWidth, margin } = BOX;
-/* how high the box of an entity type is: its name, and a line for each attribute */
-export const heightOf = (entity: Item): number => 38 + (entity.attributes?.length ?? 0) * 19;
+import { viewWith, boxWidth, margin, heightOf } from './view';
 
 /* the line of a relation, from the side of one box to the side of the other, with its label in the middle */
 const Line = ({ relation: [from, to, label], at }: { relation: Relation; at: (entity: Item) => Point }): VNode => {
@@ -119,3 +114,9 @@ export const Thumb = () => (
     <path d="M54 9h80M40 16l40 8M150 16l-40 8" />
   </>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Ontology });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };

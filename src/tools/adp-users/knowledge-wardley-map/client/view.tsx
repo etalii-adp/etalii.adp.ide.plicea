@@ -10,28 +10,11 @@ import {
   Surface,
   selectingOf,
   useLive,
-  type Point,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-/* the plane the map is drawn on */
-const PLANE = { width: 740, height: 470, left: 60, right: 680, top: 30, bottom: 410 } as const;
-/* the stages of evolution, each a quarter of the way */
-export const STAGES = ['Genesis', 'Custom built', 'Product and rental', 'Commodity and utility'];
-export const stageOf = (evolution: number): string => STAGES[Math.min(3, Math.max(0, Math.floor(evolution * 4)))];
-
-const x = (evolution: number): number => PLANE.left + evolution * (PLANE.right - PLANE.left);
-const y = (visibility: number): number => PLANE.top + (1 - visibility) * (PLANE.bottom - PLANE.top);
-
-/* a part of the way from 0 to 1, to two places */
-const part = (value: number): number => Math.round(Math.min(1, Math.max(0, value)) * 100) / 100;
-/* how visible and how evolved a place on the plane is */
-export const placeAt = (at: Point): { visibility: number; evolution: number } => ({
-  visibility: part(1 - (at.y - PLANE.top) / (PLANE.bottom - PLANE.top)),
-  evolution: part((at.x - PLANE.left) / (PLANE.right - PLANE.left)),
-});
+import { viewWith, PLANE, STAGES, x, y, placeAt } from './view';
 
 export const Wardley = ({
   host,
@@ -183,3 +166,9 @@ export const Thumb = () => (
     <circle cx="146" cy="13" r="3" />
   </>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Wardley });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };

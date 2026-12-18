@@ -13,15 +13,7 @@ import { Side } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { urlOf, useOf } from '../document';
 import { openInBrowser } from './links';
-
-/* whether the page runs in the desktop app, which shows websites that refuse to be framed elsewhere */
-const framesAnyWebsite = (): boolean =>
-  (globalThis as { pliceaApp?: { framesAnyWebsite?: boolean } }).pliceaApp?.framesAnyWebsite === true;
-
-/* what the row says in a browser, where a website may refuse to be shown */
-export const REFUSED = 'Unable to show the web page? The website probably does not allow it';
-
-const SANDBOX = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
+import { viewWith, framesAnyWebsite, REFUSED, SANDBOX } from './view';
 
 /* the symbol buttons beside the breadcrumbs, and what is said before them */
 const Buttons = ({ url, reload, hint }: { url: string; reload?: () => void; hint: string }): VNode => (
@@ -96,3 +88,9 @@ export const Thumb = () => (
     <path d="M62 13h68M67 9h2M72 9h2M70 22h36M70 28h48M70 34h28M118 5v14l4-3 4 3V5" />
   </>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ BookmarkView });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };

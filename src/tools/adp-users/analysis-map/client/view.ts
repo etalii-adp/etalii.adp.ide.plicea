@@ -4,7 +4,6 @@
    shows in the Properties as its data has it; the data itself is where it is changed. */
 import { h, type VNode } from 'preact';
 import { newLayerId, type MapDocument, type MapLayer, LAYER_COLOURS } from '../document';
-import { MapView } from './view.tsx';
 import {
   Waiting,
   type Item,
@@ -23,7 +22,7 @@ import {
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
 import { featureSheet, DRAW_WAYS, type MapAt, type MapEdit, type MapTogether } from '../../library-geo/client/public';
-import { hearSources, linkOf, type GeoEdit } from '../../library-geo/public';
+import { hearSources, linkOf, type GeoEdit, type BaseLayer } from '../../library-geo/public';
 import { baseChoice, baseFor, basesMenu, baseWrong } from '../../data-gis-geojson/client/public';
 import { type ReadLayer, geoItems, readLayers } from './layers';
 
@@ -181,142 +180,152 @@ const menuOf =
 /* the whole zoom each map shows, by its item, as it last said it */
 const zooms = new Map<string, number>();
 
-export const view: Tool = toolBy(host => {
-  /* a source that comes later, as the code of NATO Vector Graphics data, or that has more to show, draws the map again */
-  hearSources(() => host.shell.redraw());
-  return host.shell.editor<MapDocument>({
-    View: (shown: Shown<MapDocument>): VNode => {
-      const { item, doc } = shown;
-      const layers = doc ? readLayers(host, doc, shown.named, () => host.shell.redraw(), zooms.get(item.id)) : [];
-      if (!layers) return h(Waiting, { key: item.id }) as VNode;
-      const opens: MapAt | null =
-        doc?.at && doc.zoom !== undefined ? { at: [doc.at[0], doc.at[1]], zoom: doc.zoom } : null;
-      return h(MapView, {
-        ...shown,
-        layers,
-        edit: editOf(host, shown, layers),
-        together: togetherOf(host, item),
-        menu: menuOf(host, item, layers),
-        zoomed: (zoom: number) => {
-          const step = Math.round(zoom);
-          if (zooms.get(item.id) === step) return;
-          zooms.set(item.id, step);
-          host.shell.redraw();
-        },
-        base: baseFor(host, doc?.base),
-        /* the base layer is the map view's own, kept in it, where it chooses one; one it cannot show is a warning in the
+/* the tool, drawn with the components of its template (view.tsx), which hands them in */
+export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): Tool =>
+  toolBy(host => {
+    /* a source that comes later, as the code of NATO Vector Graphics data, or that has more to show, draws the map again */
+    hearSources(() => host.shell.redraw());
+    return host.shell.editor<MapDocument>({
+      View: (shown: Shown<MapDocument>): VNode => {
+        const { item, doc } = shown;
+        const layers = doc ? readLayers(host, doc, shown.named, () => host.shell.redraw(), zooms.get(item.id)) : [];
+        if (!layers) return h(Waiting, { key: item.id }) as VNode;
+        const opens: MapAt | null =
+          doc?.at && doc.zoom !== undefined ? { at: [doc.at[0], doc.at[1]], zoom: doc.zoom } : null;
+        return h(MapView, {
+          ...shown,
+          layers,
+          edit: editOf(host, shown, layers),
+          together: togetherOf(host, item),
+          menu: menuOf(host, item, layers),
+          zoomed: (zoom: number) => {
+            const step = Math.round(zoom);
+            if (zooms.get(item.id) === step) return;
+            zooms.set(item.id, step);
+            host.shell.redraw();
+          },
+          base: baseFor(host, doc?.base),
+          /* the base layer is the map view's own, kept in it, where it chooses one; one it cannot show is a warning in the
            Problems, and the map shows what the Settings say */
-        baseWrong: baseWrong(host, doc?.base),
-        chooseBase: (x: number, y: number) =>
-          host.shell.menu(
-            basesMenu(host, baseFor(host, doc?.base), doc?.base, id => void shown.change(doc => void setBase(doc, id))),
-            x,
-            y,
+          baseWrong: baseWrong(host, doc?.base),
+          chooseBase: (x: number, y: number) =>
+            host.shell.menu(
+              basesMenu(
+                host,
+                baseFor(host, doc?.base),
+                doc?.base,
+                id => void shown.change(doc => void setBase(doc, id)),
+              ),
+              x,
+              y,
+            ),
+          where: left.has(item.id) ? (left.get(item.id) ?? null) : opens,
+          remember: where => void left.set(item.id, where),
+        }) as VNode;
+      },
+      empty: () => ({ layers: [] }),
+      onto: 'the map',
+      /* the Toolbox draws features in the data of a layer, and moves, reshapes and takes away what it shows */
+      ways: DRAW_WAYS,
+      offers: [{ title: 'Map', entries: [{ id: 'layer', label: 'Layer', icon: 'layers', colour: 'green' }] }],
+      /* a layer that is added goes over the others, and shows the first data of the project no layer shows yet */
+      add: doc => {
+        const shows = doc.layers.map(layer => layer.data);
+        const data = geoItems(host).find(item => !shows.includes(item.id));
+        doc.layers.unshift({
+          id: newLayerId(),
+          name: free(
+            data?.name ?? 'New layer',
+            doc.layers.map(layer => layer.name),
           ),
-        where: left.has(item.id) ? (left.get(item.id) ?? null) : opens,
-        remember: where => void left.set(item.id, where),
-      }) as VNode;
-    },
-    empty: () => ({ layers: [] }),
-    onto: 'the map',
-    /* the Toolbox draws features in the data of a layer, and moves, reshapes and takes away what it shows */
-    ways: DRAW_WAYS,
-    offers: [{ title: 'Map', entries: [{ id: 'layer', label: 'Layer', icon: 'layers', colour: 'green' }] }],
-    /* a layer that is added goes over the others, and shows the first data of the project no layer shows yet */
-    add: doc => {
-      const shows = doc.layers.map(layer => layer.data);
-      const data = geoItems(host).find(item => !shows.includes(item.id));
-      doc.layers.unshift({
-        id: newLayerId(),
-        name: free(
-          data?.name ?? 'New layer',
-          doc.layers.map(layer => layer.name),
-        ),
-        data: data?.id,
-        colour: COLOURS[doc.layers.length % COLOURS.length],
-      });
-      return 'l.0';
-    },
-    sheet: (doc, element, sheets) => {
-      const { change, locked, named } = sheets;
-      const [what, place, ...rest] = element.split('.');
-      const at = Number(place);
-      const layer = doc.layers[at];
-      if (!layer) return null;
-      const read = readLayers(host, doc, named, () => host.shell.redraw())?.[at];
-      if (what === 'f')
-        return read?.data && read.item
-          ? featureSheet(
-              read.data,
-              rest.join('.'),
-              { host, item: read.item, named: () => undefined, change: () => Promise.resolve(), locked: true },
-              layer.name,
-            )
-          : null;
-      const mine = (doc: MapDocument): MapLayer => doc.layers[at];
-      const tick = (on: boolean, set: (layer: MapLayer, on: boolean) => void): PropField => ({
-        field: on ? 'true' : '',
-        tick: true,
-        lock: locked,
-        set: to => void change(doc => set(mine(doc), !!to)),
-      });
-      /* puts the layer one place higher or lower, and keeps it marked */
-      const put = (by: number) => (): void =>
-        void change(doc => void doc.layers.splice(at + by, 0, ...doc.layers.splice(at, 1)), `l.${at + by}`);
-      const order: PropRow[] = [];
-      if (at > 0) order.push(['', { action: 'Move up', icon: 'up', run: put(-1) }]);
-      if (at < doc.layers.length - 1) order.push(['', { action: 'Move down', icon: 'down', run: put(1) }]);
-      return {
-        icon: 'layers',
-        colour: layer.colour,
-        title: layer.name,
-        subtitle: 'Layer',
-        groups: [
-          [
-            'Layer',
+          data: data?.id,
+          colour: COLOURS[doc.layers.length % COLOURS.length],
+        });
+        return 'l.0';
+      },
+      sheet: (doc, element, sheets) => {
+        const { change, locked, named } = sheets;
+        const [what, place, ...rest] = element.split('.');
+        const at = Number(place);
+        const layer = doc.layers[at];
+        if (!layer) return null;
+        const read = readLayers(host, doc, named, () => host.shell.redraw())?.[at];
+        if (what === 'f')
+          return read?.data && read.item
+            ? featureSheet(
+                read.data,
+                rest.join('.'),
+                { host, item: read.item, named: () => undefined, change: () => Promise.resolve(), locked: true },
+                layer.name,
+              )
+            : null;
+        const mine = (doc: MapDocument): MapLayer => doc.layers[at];
+        const tick = (on: boolean, set: (layer: MapLayer, on: boolean) => void): PropField => ({
+          field: on ? 'true' : '',
+          tick: true,
+          lock: locked,
+          set: to => void change(doc => set(mine(doc), !!to)),
+        });
+        /* puts the layer one place higher or lower, and keeps it marked */
+        const put = (by: number) => (): void =>
+          void change(doc => void doc.layers.splice(at + by, 0, ...doc.layers.splice(at, 1)), `l.${at + by}`);
+        const order: PropRow[] = [];
+        if (at > 0) order.push(['', { action: 'Move up', icon: 'up', run: put(-1) }]);
+        if (at < doc.layers.length - 1) order.push(['', { action: 'Move down', icon: 'down', run: put(1) }]);
+        return {
+          icon: 'layers',
+          colour: layer.colour,
+          title: layer.name,
+          subtitle: 'Layer',
+          groups: [
             [
-              ['Name', typed(layer.name, name => void change(doc => void (mine(doc).name = name || 'Layer')), locked)],
+              'Layer',
               [
-                'Data',
-                choice(
-                  named(layer.data)?.id ?? '',
-                  [['', 'Nothing'], ...geoItems(host).map((item): [string, string] => [item.id, item.name])],
-                  id => void change(doc => void (mine(doc).data = id || undefined)),
-                  locked,
-                ),
+                [
+                  'Name',
+                  typed(layer.name, name => void change(doc => void (mine(doc).name = name || 'Layer')), locked),
+                ],
+                [
+                  'Data',
+                  choice(
+                    named(layer.data)?.id ?? '',
+                    [['', 'Nothing'], ...geoItems(host).map((item): [string, string] => [item.id, item.name])],
+                    id => void change(doc => void (mine(doc).data = id || undefined)),
+                    locked,
+                  ),
+                ],
+                [
+                  'Colour',
+                  choice(layer.colour, COLOURS, colour => void change(doc => void (mine(doc).colour = colour)), locked),
+                ],
+                ['Shown', tick(!layer.hidden, (layer, on) => void (layer.hidden = on ? undefined : true))],
+                ['Names', tick(!!layer.labels, (layer, on) => void (layer.labels = on || undefined))],
               ],
-              [
-                'Colour',
-                choice(layer.colour, COLOURS, colour => void change(doc => void (mine(doc).colour = colour)), locked),
-              ],
-              ['Shown', tick(!layer.hidden, (layer, on) => void (layer.hidden = on ? undefined : true))],
-              ['Names', tick(!!layer.labels, (layer, on) => void (layer.labels = on || undefined))],
             ],
-          ],
-          [
-            'Filter',
             [
+              'Filter',
               [
-                'Keeps',
-                typed(
-                  layer.filter ?? '',
-                  text => void change(doc => void (mine(doc).filter = text.trim() || undefined)),
-                  locked,
-                  true,
-                ),
+                [
+                  'Keeps',
+                  typed(
+                    layer.filter ?? '',
+                    text => void change(doc => void (mine(doc).filter = text.trim() || undefined)),
+                    locked,
+                    true,
+                  ),
+                ],
+                read?.wrong
+                  ? ['Wrong', read.wrong, true]
+                  : ['Shows', read ? `${read.kept.length} of ${read.all.length} features` : ''],
               ],
-              read?.wrong
-                ? ['Wrong', read.wrong, true]
-                : ['Shows', read ? `${read.kept.length} of ${read.all.length} features` : ''],
             ],
+            !locked && order.length > 0 && ['Order', order],
+            removes('layer', () => void change(doc => void doc.layers.splice(at, 1), ''), locked),
           ],
-          !locked && order.length > 0 && ['Order', order],
-          removes('layer', () => void change(doc => void doc.layers.splice(at, 1), ''), locked),
-        ],
-      };
-    },
+        };
+      },
+    });
   });
-});
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'table', 'map'] as const;
@@ -331,3 +340,25 @@ export const kept: KeptView<MapDocument> = {
 
 /* the colours a layer can have; the layers of a map get them by turns */
 export const COLOURS = LAYER_COLOURS;
+
+/* how wide the box of the layers is on the map, with the room at its sides */
+export const LAYERS_WIDE = 284;
+
+/* layers is what the layers of the map hold and keep, where is where the map was left, null for a map that shows
+   everything it has, and remember is told where it is taken; edit changes the features in the data of the layers, where
+   it can */
+export interface MapShown extends Shown<MapDocument> {
+  layers: readonly ReadLayer[];
+  where: MapAt | null;
+  remember: (where: MapAt | null) => void;
+  edit?: MapEdit;
+  base: BaseLayer;
+  /* what is wrong with the base layer the map view chose, which the Problems list */
+  baseWrong?: string;
+  chooseBase: (x: number, y: number) => void;
+  /* what the map shows of the others while it is shared (spec 102), and its context menu */
+  together?: MapTogether;
+  menu?: (x: number, y: number, element: string) => void;
+  /* told the zoom the map shows (MapPlane) */
+  zoomed?: (zoom: number) => void;
+}

@@ -2,26 +2,10 @@
    beside it, the drawing of what the query finds in the knowledge graph the view is in, and beside the breadcrumbs the
    types that show. */
 import type { VNode } from 'preact';
-import type { KnowledgeGraphDocument } from '../../library-graph-query/public';
-import type { GraphLayout } from '../../library-graph-query/public';
-import type { GraphViewDocument } from '../document';
-import { LevelHead, Side, Surface, type DeepReadonly, type Shown } from '../../../../core/client/common/tool/kit';
+import { LevelHead, Side, Surface } from '../../../../core/client/common/tool/kit';
 import { Legend, Plane, typesIn } from '../../library-graph-query/client/public';
-import { partOf, type Found } from '../../library-graph-query/public';
-
-/* what each way of laying a graph out is called */
-export const LAYOUTS: readonly (readonly [GraphLayout, string])[] = [
-  ['layers', 'Layers'],
-  ['rings', 'Rings'],
-  ['web', 'Web'],
-];
-
-/* graph is the knowledge graph the view is in, null when it is in none; found is what its query finds there, or what
-   is wrong with the query, and null for a view that asks nothing yet */
-export interface ViewShown extends Shown<GraphViewDocument> {
-  graph: DeepReadonly<KnowledgeGraphDocument> | null;
-  found: Found | { error: string } | null;
-}
+import { partOf } from '../../library-graph-query/public';
+import { viewWith, LAYOUTS, type ViewShown } from './view';
 
 export const GraphView = ({ item, doc, graph, found, picked, pick, locked, change, up }: ViewShown): VNode => {
   const layout = doc?.layout ?? 'layers';
@@ -97,3 +81,6 @@ export const GraphView = ({ item, doc, graph, found, picked, pick, locked, chang
     </div>
   );
 };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ GraphView });

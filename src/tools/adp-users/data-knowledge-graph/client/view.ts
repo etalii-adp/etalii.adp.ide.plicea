@@ -1,5 +1,6 @@
-import type { KnowledgeGraphDocument } from '../document';
-import { addNode, COLOURS, Manage } from './view.tsx';
+import type { Shown } from '../../../../core/client/common/tool/kit';
+import type { VNode } from 'preact';
+import type { KnowledgeGraphDocument, GraphNode, GraphValue } from '../document';
 import {
   choice,
   free,
@@ -8,190 +9,237 @@ import {
   type PropGroup,
   toolBy,
   type Tool,
+  type DeepReadonly,
 } from '../../../../core/client/common/tool/kit';
 import { nodeSheet } from './shared';
+import { newShortGuidBeside } from '../../../../core/platform/ids';
 
-export const view: Tool = toolBy(host =>
-  host.shell.editor<KnowledgeGraphDocument>({
-    View: Manage,
-    empty: () => ({ types: [], relations: [], nodes: [], edges: [] }),
-    onto: 'the knowledge graph',
-    offers: [
-      { title: 'Graph', entries: [{ id: 'node', label: 'Node', icon: 'network', colour: 'purple' }] },
-      {
-        title: 'Types',
-        entries: [
-          { id: 'type', label: 'Node type', icon: 'shapes', colour: 'purple' },
-          { id: 'relation', label: 'Relation type', icon: 'link', colour: 'purple' },
-        ],
+/* the tool, drawn with the components of its template (view.tsx), which hands them in */
+export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocument>) => VNode }): Tool =>
+  toolBy(host =>
+    host.shell.editor<KnowledgeGraphDocument>({
+      View: Manage,
+      empty: () => ({ types: [], relations: [], nodes: [], edges: [] }),
+      onto: 'the knowledge graph',
+      offers: [
+        { title: 'Graph', entries: [{ id: 'node', label: 'Node', icon: 'network', colour: 'purple' }] },
+        {
+          title: 'Types',
+          entries: [
+            { id: 'type', label: 'Node type', icon: 'shapes', colour: 'purple' },
+            { id: 'relation', label: 'Relation type', icon: 'link', colour: 'purple' },
+          ],
+        },
+      ],
+      /* a node that is added is of the type of what is marked: a node, or a type */
+      add: (doc, { entry, picked }) => {
+        if (entry === 'type') {
+          const name = free(
+            'New type',
+            doc.types.map(type => type.name),
+          );
+          return `t.${doc.types.push({ name, colour: COLOURS[doc.types.length % COLOURS.length], properties: [] }) - 1}`;
+        }
+        if (entry === 'relation') {
+          if (!doc.types.length) doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
+          const name = free(
+            'relatesTo',
+            doc.relations.map(relation => relation.name),
+          );
+          return `r.${doc.relations.push({ name, from: doc.types[0].name, to: doc.types[0].name }) - 1}`;
+        }
+        const type = picked.startsWith('n.')
+          ? doc.nodes.find(node => node.id === picked.slice(2))?.type
+          : picked.startsWith('t.')
+            ? doc.types[Number(picked.slice(2))]?.name
+            : undefined;
+        return addNode(doc, type);
       },
-    ],
-    /* a node that is added is of the type of what is marked: a node, or a type */
-    add: (doc, { entry, picked }) => {
-      if (entry === 'type') {
-        const name = free(
-          'New type',
-          doc.types.map(type => type.name),
-        );
-        return `t.${doc.types.push({ name, colour: COLOURS[doc.types.length % COLOURS.length], properties: [] }) - 1}`;
-      }
-      if (entry === 'relation') {
-        if (!doc.types.length) doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
-        const name = free(
-          'relatesTo',
-          doc.relations.map(relation => relation.name),
-        );
-        return `r.${doc.relations.push({ name, from: doc.types[0].name, to: doc.types[0].name }) - 1}`;
-      }
-      const type = picked.startsWith('n.')
-        ? doc.nodes.find(node => node.id === picked.slice(2))?.type
-        : picked.startsWith('t.')
-          ? doc.types[Number(picked.slice(2))]?.name
-          : undefined;
-      return addNode(doc, type);
-    },
-    sheet: (doc, element, sheets) => {
-      const { change, locked } = sheets;
-      const what = element.slice(0, 1);
-      const at = Number(element.slice(2));
-      if (what === 'n') return nodeSheet(doc, element.slice(2), sheets);
-      if (what === 'e') {
-        const edge = doc.edges[at];
-        if (!edge) return null;
-        const nameOf = (id: string): string => doc.nodes.find(node => node.id === id)?.name ?? id;
-        return {
-          icon: 'link',
-          title: `${nameOf(edge[0])} ${edge[1]} ${nameOf(edge[2])}`,
-          subtitle: 'Relation',
-          groups: [
-            [
-              'Relation',
+      sheet: (doc, element, sheets) => {
+        const { change, locked } = sheets;
+        const what = element.slice(0, 1);
+        const at = Number(element.slice(2));
+        if (what === 'n') return nodeSheet(doc, element.slice(2), sheets);
+        if (what === 'e') {
+          const edge = doc.edges[at];
+          if (!edge) return null;
+          const nameOf = (id: string): string => doc.nodes.find(node => node.id === id)?.name ?? id;
+          return {
+            icon: 'link',
+            title: `${nameOf(edge[0])} ${edge[1]} ${nameOf(edge[2])}`,
+            subtitle: 'Relation',
+            groups: [
               [
-                ['From', nameOf(edge[0])],
-                ['Relation', edge[1]],
-                ['To', nameOf(edge[2])],
+                'Relation',
+                [
+                  ['From', nameOf(edge[0])],
+                  ['Relation', edge[1]],
+                  ['To', nameOf(edge[2])],
+                ],
               ],
+              removes('relation', () => void change(doc => void doc.edges.splice(at, 1), ''), locked),
             ],
-            removes('relation', () => void change(doc => void doc.edges.splice(at, 1), ''), locked),
-          ],
-        };
-      }
-      if (what === 't') {
-        const type = doc.types[at];
-        if (!type) return null;
-        const used = doc.nodes.some(node => node.type === type.name);
-        const group: PropGroup = [
-          'Node type',
-          [
-            [
-              'Name',
-              typed(
-                type.name,
-                to =>
-                  void change(doc => {
-                    const name = to.trim();
-                    const was = doc.types[at].name;
-                    if (!name || doc.types.some(one => one.name === name)) return;
-                    /* everything that names the type goes on naming it */
-                    doc.types[at].name = name;
-                    for (const node of doc.nodes) if (node.type === was) node.type = name;
-                    for (const relation of doc.relations) {
-                      if (relation.from === was) relation.from = name;
-                      if (relation.to === was) relation.to = name;
-                    }
-                  }),
-                locked,
-              ),
-            ],
-            [
-              'Colour',
-              choice(type.colour, COLOURS, colour => void change(doc => void (doc.types[at].colour = colour)), locked),
-            ],
-            [
-              'Properties',
-              typed(
-                type.properties.join(', '),
-                text =>
-                  void change(doc => {
-                    doc.types[at].properties = [...new Set(text.split(',').map(one => one.trim()))].filter(Boolean);
-                  }),
-                locked,
-              ),
-            ],
-            ['Nodes', String(doc.nodes.filter(node => node.type === type.name).length)],
-          ],
-        ];
-        return {
-          icon: 'shapes',
-          colour: type.colour,
-          title: type.name,
-          subtitle: 'Node type',
-          groups: [
-            group,
-            host.properties.leads(type.link, sheets, (doc, link) => void (doc.types[at].link = link)),
-            /* a type that nodes are of stays */
-            !used &&
-              removes(
-                'node type',
-                () =>
-                  void change(doc => {
-                    doc.types.splice(at, 1);
-                    doc.relations = doc.relations.filter(one => one.from !== type.name && one.to !== type.name);
-                  }, ''),
-                locked,
-              ),
-          ],
-        };
-      }
-      const relation = doc.relations[at];
-      if (what !== 'r' || !relation) return null;
-      const used = doc.edges.some(edge => edge[1] === relation.name);
-      const types = doc.types.map(type => type.name);
-      return {
-        icon: 'link',
-        title: relation.name,
-        subtitle: 'Relation type',
-        groups: [
-          [
-            'Relation type',
+          };
+        }
+        if (what === 't') {
+          const type = doc.types[at];
+          if (!type) return null;
+          const used = doc.nodes.some(node => node.type === type.name);
+          const group: PropGroup = [
+            'Node type',
             [
               [
                 'Name',
                 typed(
-                  relation.name,
+                  type.name,
                   to =>
                     void change(doc => {
-                      const name = to.trim().replace(/\s+/g, '');
-                      const was = doc.relations[at].name;
-                      if (!name || doc.relations.some(one => one.name === name)) return;
-                      doc.relations[at].name = name;
-                      for (const edge of doc.edges) if (edge[1] === was) edge[1] = name;
+                      const name = to.trim();
+                      const was = doc.types[at].name;
+                      if (!name || doc.types.some(one => one.name === name)) return;
+                      /* everything that names the type goes on naming it */
+                      doc.types[at].name = name;
+                      for (const node of doc.nodes) if (node.type === was) node.type = name;
+                      for (const relation of doc.relations) {
+                        if (relation.from === was) relation.from = name;
+                        if (relation.to === was) relation.to = name;
+                      }
                     }),
                   locked,
                 ),
               ],
               [
-                'From',
+                'Colour',
                 choice(
-                  relation.from,
-                  types,
-                  from => void change(doc => void (doc.relations[at].from = from)),
-                  locked || used,
+                  type.colour,
+                  COLOURS,
+                  colour => void change(doc => void (doc.types[at].colour = colour)),
+                  locked,
                 ),
               ],
               [
-                'To',
-                choice(relation.to, types, to => void change(doc => void (doc.relations[at].to = to)), locked || used),
+                'Properties',
+                typed(
+                  type.properties.join(', '),
+                  text =>
+                    void change(doc => {
+                      doc.types[at].properties = [...new Set(text.split(',').map(one => one.trim()))].filter(Boolean);
+                    }),
+                  locked,
+                ),
               ],
-              ['Relations', String(doc.edges.filter(edge => edge[1] === relation.name).length)],
+              ['Nodes', String(doc.nodes.filter(node => node.type === type.name).length)],
             ],
+          ];
+          return {
+            icon: 'shapes',
+            colour: type.colour,
+            title: type.name,
+            subtitle: 'Node type',
+            groups: [
+              group,
+              host.properties.leads(type.link, sheets, (doc, link) => void (doc.types[at].link = link)),
+              /* a type that nodes are of stays */
+              !used &&
+                removes(
+                  'node type',
+                  () =>
+                    void change(doc => {
+                      doc.types.splice(at, 1);
+                      doc.relations = doc.relations.filter(one => one.from !== type.name && one.to !== type.name);
+                    }, ''),
+                  locked,
+                ),
+            ],
+          };
+        }
+        const relation = doc.relations[at];
+        if (what !== 'r' || !relation) return null;
+        const used = doc.edges.some(edge => edge[1] === relation.name);
+        const types = doc.types.map(type => type.name);
+        return {
+          icon: 'link',
+          title: relation.name,
+          subtitle: 'Relation type',
+          groups: [
+            [
+              'Relation type',
+              [
+                [
+                  'Name',
+                  typed(
+                    relation.name,
+                    to =>
+                      void change(doc => {
+                        const name = to.trim().replace(/\s+/g, '');
+                        const was = doc.relations[at].name;
+                        if (!name || doc.relations.some(one => one.name === name)) return;
+                        doc.relations[at].name = name;
+                        for (const edge of doc.edges) if (edge[1] === was) edge[1] = name;
+                      }),
+                    locked,
+                  ),
+                ],
+                [
+                  'From',
+                  choice(
+                    relation.from,
+                    types,
+                    from => void change(doc => void (doc.relations[at].from = from)),
+                    locked || used,
+                  ),
+                ],
+                [
+                  'To',
+                  choice(
+                    relation.to,
+                    types,
+                    to => void change(doc => void (doc.relations[at].to = to)),
+                    locked || used,
+                  ),
+                ],
+                ['Relations', String(doc.edges.filter(edge => edge[1] === relation.name).length)],
+              ],
+            ],
+            !used && removes('relation type', () => void change(doc => void doc.relations.splice(at, 1), ''), locked),
           ],
-          !used && removes('relation type', () => void change(doc => void doc.relations.splice(at, 1), ''), locked),
-        ],
-      };
-    },
-  }),
-);
+        };
+      },
+    }),
+  );
 
 /* the ways it shows, in the order of their buttons: the one it opens in is the last */
 export const shows = ['text', 'canvas', 'table'] as const;
+
+export type Doc = DeepReadonly<KnowledgeGraphDocument>;
+
+export type Shows = 'nodes' | 'relations' | 'types';
+
+export const TABS: readonly (readonly [Shows, string])[] = [
+  ['nodes', 'Nodes'],
+  ['relations', 'Relations'],
+  ['types', 'Types'],
+];
+
+/* the colours the types of a graph get by turns */
+export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', 'red'];
+
+/* Adds a node of a type to a graph and says what it is called as an element. A graph without types gets one first. */
+export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
+  if (!doc.types.length) doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
+  const of = doc.types.find(one => one.name === type) ?? doc.types[0];
+  /* a new id: a ShortGuid, as every id (src/core/platform/ids.ts) */
+  const id = newShortGuidBeside(doc.nodes.map(node => node.id));
+  doc.nodes.push({
+    id,
+    type: of.name,
+    name: free(
+      `New ${of.name.toLowerCase()}`,
+      doc.nodes.map(node => node.name),
+    ),
+  });
+  return `n.${id}`;
+}
+
+/* what a node says for a property, as a text */
+export const said = (node: DeepReadonly<GraphNode>, property: string): GraphValue | '' => node.values?.[property] ?? '';

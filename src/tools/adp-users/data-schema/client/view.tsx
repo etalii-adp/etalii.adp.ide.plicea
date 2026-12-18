@@ -11,23 +11,8 @@ import {
   type Item,
   type ToolHost,
 } from '../../../../core/client/common/tool/kit';
+import { viewWith, type SchemaActions, chosen } from './view';
 
-/* the texts of a field, by their column: its name, its type, its constraint and what it maps to */
-export type TextColumn = 0 | 1 | 3 | 4;
-/* what the designer asks for: a field is named by its place */
-export interface SchemaActions {
-  setting: (setting: keyof SchemaSettings, value: string) => void;
-  text: (at: number, column: TextColumn, value: string) => void;
-  required: (at: number, on: boolean) => void;
-  remove: (at: number) => void;
-  add: () => void;
-  open: (item: Item) => void;
-  /* marks the field a mapping is typed in as right or wrong, by what it holds now */
-  mark: (field: HTMLInputElement, maps: string) => void;
-}
-
-/* a list to choose from: the one that is chosen, where a value the list lacks shows as its first, and what it offers */
-const chosen = (list: readonly string[], value: string): string => (list.includes(value) ? value : list[0]);
 const offered = (list: readonly string[]): VNode[] => list.map(option => <option>{option}</option>);
 
 /* json is the JSON Schema as the lines of the highlighter, when that is what shows; formats, compatibilities and types
@@ -208,3 +193,9 @@ export const Schema = ({
 
 /* the small picture of the tool on the card of an item on a canvas, drawn in the card's own strokes */
 export const Thumb = () => <path d="M4 3h184v36H4zM4 15h184M4 27h184M70 3v36M130 3v36" />;
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Schema });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };

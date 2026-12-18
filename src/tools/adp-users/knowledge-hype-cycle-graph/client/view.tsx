@@ -14,94 +14,13 @@ import {
   Surface,
   selectingOf,
   useLive,
-  isMonth,
   monthName,
   monthOf,
-  monthText,
   type DeepReadonly,
-  type Point,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
-
-type Trend = HypeGraphDocument['trends'][number];
-type Trigger = HypeGraphDocument['triggers'][number];
-
-/* how wide a month is, and how wide in a graph of many years; how high a row and a banner in it; the room for the
-   names before the first banner; the margin around the plane */
-const GRID = { month: 5, narrow: 4, row: 44, banner: 24, names: 190, margin: 18 } as const;
-/* the phases a trend goes through after its peak, each with its colour */
-export const PHASES = [
-  ['Peak', 'yellow'],
-  ['Trough', 'muted'],
-  ['Slope', 'orange'],
-  ['Plateau', 'green'],
-] as const;
-
-/* One phase of a trend as it is drawn: from which month up to which. */
-interface Phase {
-  name: string;
-  colour: string;
-  from: number;
-  to: number;
-}
-/* The phases a trend shows: as many as it says, from the peak on. A phase ends where the trend says it does, and the
-   phases are equally long where it does not. */
-export function phasesOf(trend: DeepReadonly<Trend>): Phase[] {
-  const start = monthOf(trend.start);
-  const stop = Math.max(start, monthOf(trend.stop)) + 1;
-  const count = Math.min(4, Math.max(1, Math.round(trend.phases) || 1));
-  const ends = [trend.peakEnd, trend.troughEnd, trend.slopeEnd];
-  let from = start;
-  return Array.from({ length: count }, (_, i) => {
-    const given = ends[i];
-    const even = start + ((stop - start) * (i + 1)) / count;
-    const to =
-      i === count - 1 ? stop : Math.min(stop, Math.max(from, given && isMonth(given) ? monthOf(given) + 1 : even));
-    const phase = { name: PHASES[i][0], colour: PHASES[i][1], from, to };
-    from = to;
-    return phase;
-  });
-}
-
-/* A graph as it is laid out: the January it begins with, how many months it shows, and how wide each of them is. */
-function laidOut(doc: DeepReadonly<HypeGraphDocument>) {
-  const times = [
-    ...doc.trends.flatMap(trend => [monthOf(trend.start), monthOf(trend.stop)]),
-    ...doc.triggers.map(trigger => monthOf(trigger.at)),
-  ];
-  const first = Math.floor(Math.min(...times) / 12) * 12;
-  const count = (Math.floor(Math.max(...times) / 12) + 1) * 12 - first;
-  const wide = count > 360 ? GRID.narrow : GRID.month;
-  const rows = Math.max(...doc.trends.map(trend => trend.row), ...doc.triggers.map(trigger => trigger.row)) + 1;
-  return { first, count, wide, rows };
-}
-/* the month and the row at a point of the plane */
-export const placeAt = (doc: DeepReadonly<HypeGraphDocument>, at: Point): { month: number; row: number } => {
-  const { first, wide } = laidOut(doc);
-  return {
-    month: first + Math.floor((at.x - GRID.names) / wide),
-    row: Math.max(0, Math.floor((at.y - GRID.margin) / GRID.row)),
-  };
-};
-/* moves a trend so many months and so many rows, with where its phases end */
-export function moveTrend(trend: Trend, months: number, rows: number): void {
-  const moved = (month: string): string => monthText(monthOf(month) + months);
-  trend.start = moved(trend.start);
-  trend.stop = moved(trend.stop);
-  if (trend.peakEnd) trend.peakEnd = moved(trend.peakEnd);
-  if (trend.troughEnd) trend.troughEnd = moved(trend.troughEnd);
-  if (trend.slopeEnd) trend.slopeEnd = moved(trend.slopeEnd);
-  trend.row = Math.max(0, trend.row + rows);
-}
-export function moveTrigger(trigger: Trigger, months: number, rows: number): void {
-  trigger.at = monthText(monthOf(trigger.at) + months);
-  trigger.row = Math.max(0, trigger.row + rows);
-}
-
-/* an arrow that leaves and arrives straight up or down */
-const bent = (x1: number, y1: number, x2: number, y2: number): string =>
-  `M${x1.toFixed(1)} ${y1}C${x1.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${(y1 + y2) / 2} ${x2.toFixed(1)} ${y2}`;
+import { viewWith, type Trend, GRID, PHASES, phasesOf, laidOut, moveTrend, moveTrigger, bent } from './view';
 
 export const HypeGraph = ({
   host,
@@ -310,3 +229,9 @@ export const Thumb = () => (
     <path d="M36 3v10M62 3v10M88 17v10M120 17v10" opacity=".6" />
   </>
 );
+
+/* the tool, drawn with this template */
+export const view = viewWith({ HypeGraph });
+
+/* the small picture on the card of an item of it on a canvas */
+export { Thumb as thumb };
