@@ -3,7 +3,7 @@
    which says how many, sets one property for all of them, deletes them and clears the selection; and the line of the
    calculations under the rows, and under those of every group. */
 import type { VNode } from 'preact';
-import type { KnowledgeTableDocument, TableCalculation, TableProperty, TablePropertyType, TableRow } from '../document';
+import type { KnowledgeTableDocument, TablePropertyType } from '../document';
 import {
   addItem,
   calculate,
@@ -19,60 +19,12 @@ import {
   SORTED,
   type Outcome,
 } from './operations';
-import type { ColumnLook } from './columns.tsx';
-import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './parts.tsx';
-import { calculated, calculationsOf, keyOfRow } from './query';
-import { CALCULATIONS } from './calculations';
-import { $, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
+import type { ColumnLook } from './columns';
+import { dragAmong, menuUnder, signOf, wasDragged, type Of } from './parts';
+import { calculated, calculationsOf } from './query';
+import { $, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-type Doc = DeepReadonly<KnowledgeTableDocument>;
-type Property = DeepReadonly<TableProperty>;
-type Row = DeepReadonly<TableRow>;
-
-/* ---- a row among the others ---- */
-
-/* the row a row comes after when it is put before another one: the one that stands before that one in the table,
-   or none where that one is the first */
-const beforeOf = (doc: Doc, id: string): string | undefined =>
-  doc.rows[doc.rows.findIndex(one => one.id === id) - 1]?.id;
-
-/* The menu of a row, the same on its handle and on the row itself (its context menu): what moves it among the rows
-   that show, Link, which links it with an item of another document (ide-links), Delete, and Collaborate, where the page
-   offers it. In a view with a sort the sort gives the order, and the menu says why the row does not move. */
-export function rowLines({ shown, doc, view }: Of, row: Row, among: readonly Row[]): MenuEntry[] {
-  const { act, locked } = shown;
-  const no = locked ? 'The table cannot be changed.' : null;
-  const sorted = !!view.sorts?.length;
-  const at = among.indexOf(row);
-  const [above, under] = [among[at - 1], among[at + 1]];
-  const mine = (): string => `r.${row.id}`;
-  const together = shown.together?.offer();
-  return [
-    {
-      label: 'Move up',
-      icon: 'up',
-      disabled: no ?? (sorted ? SORTED : !above),
-      action: () => above && act(table => moveRow(table, view.id, row.id, beforeOf(doc, above.id)), mine),
-    },
-    {
-      label: 'Move down',
-      icon: 'down',
-      disabled: no ?? (sorted ? SORTED : !under),
-      action: () => under && act(table => moveRow(table, view.id, row.id, under.id), mine),
-    },
-    '-',
-    shown.host.links.entry(shown.item, keyOfRow(row), no),
-    {
-      label: 'Delete',
-      icon: 'x',
-      disabled: no,
-      action: () => shown.remove([row.id]),
-    },
-    !!together && '-',
-    together,
-  ];
-}
+import { type Property, type Row, beforeOf, rowLines, calledOf } from './rows';
 
 /* What the first cell of a row has before its value: the handle of the row and the box that selects it. The handle
    is dragged to take the row to another place among the rows, and pressed for the menu of the row (rowLines). In a
@@ -141,6 +93,7 @@ const field = (type: TablePropertyType): VNode | undefined =>
   ) : type === 'text' || type === 'number' || type === 'dateTime' ? (
     <input class="in" id="km-value" type="text" autocomplete="off" />
   ) : undefined;
+
 /* What sets one property for the rows that are selected, as the lines of a menu: an option, a tick, or a value that
    is asked. Each is one step, which one Undo takes back. A relation and a link are set in their cells. */
 function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
@@ -264,18 +217,6 @@ export const Selected = ({
     </button>
   </div>
 );
-
-/* ---- the calculations ---- */
-
-/* a box that is ticked is not empty, and is called what it is */
-const OF_BOXES: Partial<Record<TableCalculation, readonly [string, string]>> = {
-  'count-empty': ['Count unchecked', 'Unchecked'],
-  'count-not-empty': ['Count checked', 'Checked'],
-  'percent-empty': ['Percent unchecked', 'Unchecked'],
-  'percent-not-empty': ['Percent checked', 'Checked'],
-};
-const calledOf = (property: Property, calculation: TableCalculation): readonly [string, string] =>
-  (property.type === 'checkbox' && OF_BOXES[calculation]) || CALCULATIONS[calculation];
 
 /* The line of the calculations under some rows, which are the rows in sight or those of one group: under each column
    what its calculation is called and comes to, where the view keeps one for it that suits its type. A press on it

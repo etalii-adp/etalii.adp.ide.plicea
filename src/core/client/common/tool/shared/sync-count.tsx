@@ -3,13 +3,7 @@
    that the title bar and the Git tool window cannot come to draw it in two ways. */
 import type { VNode } from 'preact';
 import { ico } from '../../symbols';
-
-/* the icon and the colour of each way: behind is what there is to take in, ahead what there is to push */
-export const SYNC_MARKS = {
-  behind: { icon: 'update', colour: 'c-blue' },
-  ahead: { icon: 'push', colour: 'c-green' },
-} as const;
-export type SyncWay = keyof typeof SYNC_MARKS;
+import { SYNC_MARKS, type SyncWay } from './sync-count';
 
 /* the icon of a way and the count beside it, which is left out where there is nothing */
 export const SyncCount = ({ way, count }: { way: SyncWay; count: number }): VNode => (

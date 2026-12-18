@@ -7,9 +7,7 @@ import type { VNode } from 'preact';
 import type { Collaborator, Presence } from './contract';
 import { FIGURE_ICONS } from './figures';
 import { Steady } from './shared/shared.tsx';
-
-/* the colour of an avatar, as CSS takes it */
-export const avatarColour = (colour: string): string => `var(--${colour})`;
+import { avatarColour } from './presence';
 
 /* an avatar: its figure on a disc of its colour */
 export const Figure = ({ figure, colour, size = 22 }: { figure: string; colour: string; size?: number }): VNode => (

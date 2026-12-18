@@ -526,6 +526,8 @@ await probe(
   async () => {
     const out = 'test/out/e2e/probe-git.mjs';
     await build({
+      /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+      resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
       stdin: {
         contents: `export { runGit, GitRefused } from './src/core/git/program/run';
           export { Refused } from './src/core/storage/backend';`,

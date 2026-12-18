@@ -14,7 +14,7 @@ import { SETTINGS_FILE } from '../../../../storage/rules';
 import { act, inTurn, project } from '../storage';
 import { takesEdits } from '../edits';
 import { toolboxPart } from '../given-parts';
-import { idsOf, pickedOf, SELECT } from '../../tool/shared/select.tsx';
+import { idsOf, pickedOf, SELECT } from '../../tool/shared/select';
 import type { Choice, DeepReadonly, DocMode, Edits, Falsy, Item, PropGroup, PropSheet, ToolboxGroup } from '../types';
 import { Unread, Waiting } from '../../tool/shared/shared.tsx';
 import {
@@ -182,7 +182,7 @@ export function unread(item: Item, doc: unknown): boolean {
    item. offers is what the Toolbox adds to the tool, and add puts an entry into the document and says which element
    that is. The document of an item nothing was written of yet is empty(). A tool with ways offers them in the Toolbox
    (Select, Relation) and is told which is chosen. A tool with a selection has several elements selected at once
-   (select.tsx), kept in picked separated by a space: it says what all of them are (all) and how they are taken away
+   (select.ts), kept in picked separated by a space: it says what all of them are (all) and how they are taken away
    (remove), which the Edit menu's Select All and Delete do, and the Properties show what several selected have in
    common, and that they can be removed. */
 export function editor<T>(tool: {

@@ -22,7 +22,8 @@ import {
   type ScribblesRoute,
   type ScribblesWeight,
 } from '../document';
-import { colourOf, measure, Sketch } from './objects.tsx';
+import { Sketch } from './objects.tsx';
+import { colourOf, measure } from './objects';
 import { primitiveOf, primitivesBy, spelled } from './primitives';
 import {
   addLine,
@@ -45,7 +46,7 @@ import {
   type Look,
   type SharedLook,
 } from './operations';
-import { Scribbles, type Deed } from './view.tsx';
+import { Scribbles, type Deed } from './opened.tsx';
 import { AREA_ERASER, chooseWay, chosen, ERASER_SIZES, eraserOf, isLine, isPen, isText } from './ways';
 import { LABEL, lineLookOf, lineWay, lookOf, MEMO, SELECT, setEraserOf } from './ways';
 import { setLineLookOf, setLookOf, setTextLookOf, sized, textLookOf, wayIcon, wayName, WAYS } from './ways';

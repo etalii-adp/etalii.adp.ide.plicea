@@ -41,6 +41,8 @@ const keep = args.includes('--keep');
 /* the writer and the reader, as the program and the storage in the page have them */
 const bundle = resolve('test/out/merge/disk.mjs');
 await build({
+  /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+  resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
   stdin: {
     contents: [
       "import './test/unit/tools-given';",

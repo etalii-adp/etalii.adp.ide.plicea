@@ -12,7 +12,8 @@ import { PAGES } from '../common/ide/layered';
 import type { OwnSettings } from '../common/ide/portal';
 import { openSettings } from '../common/ide/settings';
 import { project, storage } from '../common/ide/storage';
-import { GIT_PATH, GitSettings, saying } from './git-settings.tsx';
+import { GitSettings } from './git-settings.tsx';
+import { GIT_PATH, saying } from './git-settings';
 
 /* the notice that git cannot be run, by the name git storage shows and closes it by (git-missing.ts) */
 export const GIT_NOTICE = 'git-missing';

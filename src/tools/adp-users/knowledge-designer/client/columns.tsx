@@ -4,21 +4,12 @@
    a few that belong together, in one change. */
 import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type {
-  KnowledgeTableDocument,
-  TableCalculation,
-  TableProperty,
-  TablePropertyType,
-  TableView,
-} from '../document';
-import { HIERARCHICAL_NAME, ITSELF, PROJECT } from '../document';
+import { type TablePropertyType, HIERARCHICAL_NAME, ITSELF, PROJECT } from '../document';
 import {
   addCondition,
   addOption,
-  addProperty,
   addSort,
   changePropertyType,
-  createRelation,
   deleteOption,
   deleteProperty,
   duplicateProperty,
@@ -26,8 +17,6 @@ import {
   groupBy,
   moveColumn,
   moveOption,
-  moveProperty,
-  NARROWEST,
   PLAIN,
   recolourOption,
   renameOption,
@@ -42,99 +31,30 @@ import {
   unfreeze,
   ungroup,
   usesOf,
-  type Outcome,
 } from './operations';
-import {
-  COLOURS,
-  dragAmong,
-  Handle,
-  menuUnder,
-  signOf,
-  typedIn,
-  TYPES,
-  wasDragged,
-  type Of,
-  type TableShown,
-} from './parts.tsx';
+import { Handle } from './parts.tsx';
+import { COLOURS, dragAmong, menuUnder, signOf, typedIn, TYPES, wasDragged, type Of, type TableShown } from './parts';
 import { comparisonsOf, groupable } from './query';
 import type { Linked } from './linked';
 import { rollupCalculations, rollupNames, rollupShows, rollupSources } from './rollup';
 import { calculationName } from './calculations';
-import { $, follow, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
+import { $, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-type Doc = DeepReadonly<KnowledgeTableDocument>;
-type Property = DeepReadonly<TableProperty>;
-type View = DeepReadonly<TableView>;
-
-/* the types a property is of: the nine of the Knowledge designer, and the rollup */
-export const EVERY_TYPE: readonly TablePropertyType[] = [
-  'text',
-  'number',
-  'checkbox',
-  'date',
-  'dateTime',
-  'time',
-  'selection',
-  'multipleSelection',
-  'relation',
-  'rollup',
-];
-/* the types the menu of a column changes it to: a relation is made with the table it names rows of, and a rollup with
-   what it fetches */
-const CHANGED_TO = EVERY_TYPE.filter(type => type !== 'relation' && type !== 'rollup');
-/* the colours an option is given, the plain one first, and what each is called */
-export const PALETTE: readonly (readonly [string, string])[] = [
-  [PLAIN, 'Default'],
-  ['orange', 'Orange'],
-  ['yellow', 'Yellow'],
-  ['green', 'Green'],
-  ['blue', 'Blue'],
-  ['purple', 'Purple'],
-  ['red', 'Red'],
-  ['teal', 'Teal'],
-];
-const selects = (property: Property): boolean => property.type === 'selection' || property.type === 'multipleSelection';
-
-/* ---- how a column is drawn ---- */
-
-/* How the cells of a column are drawn in a view: as wide as the view says, wrapped where it says so, and kept in
-   sight where the view freezes the columns up to it. frozen is its place among the frozen ones. */
-export interface ColumnLook {
-  class: string;
-  style: Record<string, string> | undefined;
-  frozen: number | undefined;
-}
-export function looksOf(view: View, properties: readonly Property[]): (property: Property) => ColumnLook {
-  const upTo = properties.findIndex(one => one.id === view.freeze);
-  return property => {
-    const column = view.columns?.find(one => one.property === property.id);
-    const at = properties.indexOf(property);
-    const frozen = at <= upTo ? at : undefined;
-    const width = column?.width ? `${Math.max(NARROWEST, column.width)}px` : undefined;
-    const style = {
-      ...(width ? { width, minWidth: width, maxWidth: width } : {}),
-      ...(frozen === undefined ? {} : { left: `var(--km-left-${frozen})` }),
-    };
-    return {
-      class:
-        (width ? ' sized' : '') +
-        (column?.wrap ? ' wraps' : '') +
-        (frozen === undefined ? '' : ' km-frozen') +
-        (frozen === upTo ? ' km-edge' : ''),
-      style: Object.keys(style).length ? style : undefined,
-      frozen,
-    };
-  };
-}
-/* Says how far from the left each frozen column of a sheet stays: as far as the frozen ones before it are wide. */
-export function placeFrozen(sheet: HTMLElement | null): void {
-  let left = 0;
-  sheet?.querySelectorAll<HTMLElement>('thead th.km-frozen').forEach((head, i) => {
-    sheet.style.setProperty(`--km-left-${i}`, `${left}px`);
-    left += head.getBoundingClientRect().width;
-  });
-}
+import {
+  type Doc,
+  type Property,
+  EVERY_TYPE,
+  CHANGED_TO,
+  PALETTE,
+  selects,
+  looksOf,
+  relationIn,
+  rollupIn,
+  insert,
+  orAdded,
+  viewIn,
+  resize,
+} from './columns';
 
 /* ---- a new property ---- */
 
@@ -210,14 +130,7 @@ const RelationAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNo
     </>
   );
 };
-/* what a relation was asked, as the dialog holds it */
-const relationIn = (
-  form: HTMLElement,
-): { target: string | undefined; limit: 'one' | undefined; shows: string | undefined } => ({
-  target: $<HTMLSelectElement>('#kp-table', form).value || undefined,
-  limit: $<HTMLSelectElement>('#kp-limit', form).value === 'one' ? 'one' : undefined,
-  shows: $<HTMLSelectElement>('#kp-by', form).value || undefined,
-});
+
 /* What a rollup is asked: what it fetches from, what it shows of each (a property of the table it fetches rows of,
    or of linked rows one by its name) and whether it shows each value or a calculation of them. */
 const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => {
@@ -300,15 +213,7 @@ const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode
     </>
   );
 };
-/* what a rollup was asked, as the dialog holds it */
-const rollupIn = (
-  form: HTMLElement,
-): { via: string; shows: string; nameFrom: string; calculate: TableCalculation | '' } => ({
-  nameFrom: form.querySelector<HTMLSelectElement>('#kp-named')?.value ?? '',
-  via: $<HTMLSelectElement>('#kp-via', form).value,
-  shows: $<HTMLInputElement | HTMLSelectElement>('#kp-shows', form).value.trim(),
-  calculate: $<HTMLSelectElement>('#kp-calculate', form).value as TableCalculation | '',
-});
+
 /* what a new property is asked: its name, then its type, and for a relation or a rollup what it is asked */
 const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
   const [type, setType] = useState<TablePropertyType>(EVERY_TYPE[0]);
@@ -331,31 +236,7 @@ const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
     </>
   );
 };
-/* A new property where the view shows it: after the column to its left, first where it has none to its left (null),
-   or last (undefined). Among the properties of the table it comes after that one too, and a view that lists its
-   columns is told where it goes. */
-function insert(
-  table: KnowledgeTableDocument,
-  view: string,
-  name: string,
-  type: TablePropertyType,
-  after: string | null | undefined,
-  relation?: { target: string | undefined; limit: 'one' | undefined; shows: string | undefined },
-  own?: string,
-): Outcome {
-  const added = relation
-    ? createRelation(table, name, {
-        target: relation.target === own ? undefined : relation.target,
-        limit: relation.limit,
-        shows: relation.shows,
-        after: after ?? undefined,
-      })
-    : addProperty(table, name, type, after ?? undefined);
-  if (!added.made) return added;
-  if (after === null) moveProperty(table, added.made);
-  if (after !== undefined) moveColumn(table, view, added.made, after ?? undefined);
-  return added;
-}
+
 /* Asks the name and the type of a new property, and for a relation its table and how many rows a cell holds, and
    adds it there. Nothing is written before it is confirmed. */
 export function askProperty({ shown, view }: Of, after: string | null | undefined): void {
@@ -373,6 +254,7 @@ export function askProperty({ shown, view }: Of, after: string | null | undefine
     );
   });
 }
+
 /* "Edit relation": the table a relation names rows of and how many rows a cell holds, as one change once it is
    confirmed. */
 function askRelation({ shown }: Of, property: Property): void {
@@ -402,14 +284,6 @@ function askRollup({ shown }: Of, property: Property): void {
   });
   $<HTMLSelectElement>('.dlg #kp-via').focus();
 }
-/* what was made, unless what is done after it is refused */
-const orAdded = (then: Outcome, added: Outcome): Outcome => (then.refused ? then : added);
-
-/* ---- the headers ---- */
-
-/* the view of a table that is being changed, by its id */
-const viewIn = (table: KnowledgeTableDocument, id: string): TableView | undefined =>
-  table.views.find(one => one.id === id);
 
 /* The menu of a column: what changes the property, what the view does with it, how its column shows, and what is
    beside it. An entry that does not apply to the column is not offered. */
@@ -528,46 +402,6 @@ function linesOf(
           : remove(),
     },
   ];
-}
-
-/* The right border of a header is dragged: the column follows the pointer, never narrower than a column may be, and
-   its width is written once, when the border is let go. */
-function resize(event: PointerEvent, { shown, view }: Of, property: string): void {
-  const head = (event.currentTarget as HTMLElement).parentElement;
-  const sheet = head?.closest('table');
-  if (event.button !== 0 || !head || !sheet) return;
-  event.stopPropagation();
-  event.preventDefault();
-  /* the cells of the column: its header, those of the rows, and those of the lines of the calculations */
-  const cells = [
-    ...sheet.querySelectorAll<HTMLElement>(
-      `[data-col="${CSS.escape(property)}"], [data-sum="${CSS.escape(property)}"]`,
-    ),
-  ];
-  const was = cells.map(cell => cell.getAttribute('style'));
-  const from = head.getBoundingClientRect().width;
-  let width = Math.round(from);
-  const back = (): void =>
-    cells.forEach((cell, i) => {
-      const style = was[i];
-      if (style === null) cell.removeAttribute('style');
-      else cell.setAttribute('style', style);
-      cell.classList.toggle('sized', cell.dataset.sized === '1');
-    });
-  follow(event, event.currentTarget as HTMLElement, {
-    move(dx) {
-      width = Math.max(NARROWEST, Math.round(from + dx));
-      for (const cell of cells) {
-        cell.style.width = cell.style.minWidth = cell.style.maxWidth = `${width}px`;
-        cell.classList.add('sized');
-      }
-    },
-    up() {
-      if (width === Math.round(from)) back();
-      else shown.act(table => setColumn(table, view.id, property, { width }));
-    },
-    cancel: back,
-  });
 }
 
 /* The headers of the columns a view shows, which end in the button that adds a property. A press on a header opens

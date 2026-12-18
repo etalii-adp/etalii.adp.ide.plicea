@@ -2,23 +2,7 @@
    of the git the program runs, "Test", what runs now or why none can, and "Download and Install" where git is missing
    and the program can install it. It is handed what it shows and what its buttons ask for (git.ts). */
 import type { VNode } from 'preact';
-import type { GitInfo } from '../../storage';
-
-export const GIT_PATH = 'set-git-path';
-/* what the online version answers for its git (server/admin.ts): nothing is run there, so nothing is set */
-export const IN_PAGE = 'The git in this page';
-
-/* what is said of a git that was looked at */
-export const saying = (git: GitInfo): string =>
-  git.problem ? git.problem : `${git.version || 'git'}${git.found ? `, at ${git.found}` : ''}`;
-
-export interface GitShown {
-  git: GitInfo | undefined;
-  said: string;
-  busy: boolean;
-  test: () => void;
-  install: () => void;
-}
+import { GIT_PATH, IN_PAGE, saying, type GitShown } from './git-settings';
 
 export const GitSettings = ({ git, said, busy, test, install }: GitShown): VNode => (
   <div class="set-section" id="set-git">

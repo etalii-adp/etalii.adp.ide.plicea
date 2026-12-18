@@ -211,6 +211,8 @@ export async function packageTool(
     };
     /* what the code takes of what Plicea lends, read from the code bundled with the lent modules left as imports */
     const taking = await build({
+      /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+      resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
       ...options,
       write: false,
       plugins: [lend(resolve(folder), new Set(lent[side]), side, { external: true })],
@@ -222,6 +224,8 @@ export async function packageTool(
        client.js. The program runs the service side as one file (src/service/adp-workspace.ts). */
     const split = side === 'client';
     const made = await build({
+      /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+      resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
       ...options,
       ...(split
         ? { outdir: into, splitting: true, entryNames: '[name]', chunkNames: 'client-[hash]' }

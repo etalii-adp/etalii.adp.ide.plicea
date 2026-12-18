@@ -3,122 +3,22 @@
    the page that is chosen, with the level its changes are kept at. It is made of parts that are drawn here once: the
    field that searches, the tree of the pages, the level picker, the rows of the settings, and a section a page draws
    itself, such as Collaboration, which the field finds by the names of its fields. Its style is settings.css. */
-import type { ComponentChild, VNode } from 'preact';
+import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
 import { found } from './search';
 import { Entries, EntriesAdd } from './entries.tsx';
-import type { EntryColumn } from '../tool/types';
-
-/* a setting as a row of a page: what holds of it, the level that says so, what the level changes are kept at sets of
-   it, and the other commands that have the same key, for a key */
-export interface SettingRow {
-  key: string;
-  label: string;
-  /* what the setting is for, said in a tooltip beside its name */
-  about?: string;
-  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries';
-  options?: readonly (readonly [string, string])[];
-  /* what a text field shows where it is left empty */
-  placeholder?: string;
-  /* of a list of entries (entries.tsx): the columns of each entry, what a secret of an entry is kept by before its
-     column and id, and the secrets of its entries that you or the host instance hold */
-  columns?: readonly EntryColumn[];
-  secretsAs?: string;
-  secretsSet?: readonly string[];
-  /* why the secrets of its entries cannot be kept here, where they cannot */
-  secretsLocked?: string;
-  value: string | boolean;
-  from: string;
-  /* whether the level that is chosen sets it, so that it can be taken away there */
-  setHere: boolean;
-  clashes: readonly string[];
-  /* the key of the setting whose row it is drawn on, where it has no row of its own */
-  besideOf?: string;
-  /* the setting drawn on this row beside its own field, as a tool's version beside whether it is used */
-  beside?: SettingRow;
-  /* the key of the row it is drawn under, in that row's panel, where it has no row of its own on the page */
-  under?: string;
-  /* the settings drawn under this row, folded until the row is opened: a tool's settings panel under its row of
-     Tools */
-  panel?: readonly SettingRow[];
-  /* shown only while the row of this key holds one of these values */
-  shownWhen?: { readonly key: string; readonly is: readonly string[] };
-  /* why the level that is chosen cannot set it, where it cannot: its field is then not to be changed */
-  locked?: string;
-  /* what the row says below its field, as that it is not used while another connection is chosen: a state, not a
-     description, so it stays in sight */
-  note?: string;
-  /* what a tooltip on the row's name says, as the tools a tool depends on, one to a line */
-  tip?: string;
-}
-/* what the row says where nothing sets it, and where only the default does */
-export const NOT_SET_FROM = 'Not set';
-/* a level the changes can be kept at: its name, where it is kept, and why it cannot be written here, where it cannot */
-export interface LevelChoice {
-  id: string;
-  name: string;
-  where: string;
-  locked: string;
-}
-/* A page that draws its fields itself and keeps them in its own way, not at a level: what the field that searches
-   finds it by (the names of its fields), what it says above its fields, where it is kept included, and the fields.
-   Its name is said once: by the heading of the dialog on its page, and by a heading of its own while the field searches. Its fields stay in the
-   dialog while another page is shown, so that OK reads them wherever the dialog is. */
-export interface SettingsSection {
-  page: string;
-  words: readonly string[];
-  /* what the page is about, said in a tooltip beside its name */
-  about: string;
-  content: ComponentChild;
-}
-export interface SettingsShown {
-  pages: readonly string[];
-  page: string;
-  /* what the page is about, said in a tooltip beside its name */
-  about: string;
-  sought: string;
-  levels: readonly LevelChoice[];
-  level: string;
-  rows: readonly (SettingRow & { page: string })[];
-  sections: readonly SettingsSection[];
-}
-export interface SettingsActions {
-  page: (page: string) => void;
-  seek: (text: string) => void;
-  level: (level: string) => void;
-  /* changes a setting at the level that is chosen; undefined takes it away there */
-  change: (key: string, value: string | boolean | undefined) => void;
-  /* a key that was pressed in the field of a command's key, as the Keymap writes it */
-  record: (event: KeyboardEvent) => string;
-}
-
-/* Puts each row that goes under another in that row's panel, in the order the rows come in; a row whose row is not
-   shown stays a row of its own. */
-export function withPanels<Row extends SettingRow>(rows: readonly Row[]): Row[] {
-  const keys = new Set(rows.map(row => row.key));
-  const goesUnder = (row: Row): boolean => !!row.under && row.under !== row.key && keys.has(row.under);
-  const values = new Map(rows.map(row => [row.key, String(row.value)] as const));
-  /* a row shown only while another holds one of some values is left out while it does not */
-  const hidden = (row: Row): boolean =>
-    !!row.shownWhen && !row.shownWhen.is.includes(values.get(row.shownWhen.key) ?? '');
-  return rows
-    .filter(row => !goesUnder(row) && !hidden(row))
-    .map(row => {
-      const panel = rows.filter(one => goesUnder(one) && one.under === row.key && !hidden(one));
-      return panel.length ? { ...row, panel } : row;
-    });
-}
-/* whether a row is found by what is typed in the field that searches: by its own words, or by those of a setting in its
-   panel */
-const rowFound = (sought: string, row: SettingRow & { page?: string }): boolean =>
-  found(sought, [
-    row.label,
-    ...(row.page ? [row.page] : []),
-    ...(row.about ? [row.about] : []),
-    ...(row.beside ? [row.beside.label] : []),
-  ]);
+import {
+  type SettingRow,
+  NOT_SET_FROM,
+  type LevelChoice,
+  type SettingsShown,
+  type SettingsActions,
+  rowFound,
+  secretSet,
+  type Fold,
+} from './dialog';
 
 export const SearchField = ({ sought, seek }: { sought: string; seek: (text: string) => void }): VNode => (
   <input
@@ -195,9 +95,6 @@ export const LevelPicker = ({
     </div>
   );
 };
-
-/* whether a secret is held: what holds of it is true where a level holds it, and what was typed where it waits for OK */
-const secretSet = (row: SettingRow): boolean => row.value === true || (typeof row.value === 'string' && !!row.value);
 
 const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
   row.kind === 'entries' ? (
@@ -310,10 +207,6 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       }}
     />
   );
-
-/* how a row shows the panel under it: open, folded, or none, with room kept for the button that opens one where other
-   rows of the page have a panel, so that their names line up */
-export type Fold = 'open' | 'folded' | 'none';
 
 export const SettingRowShown = ({
   row,

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PALETTE } from '../document';
-import { colourOf } from '../client/objects.tsx';
+import { colourOf } from '../client/objects';
 
 /* the token the surface of a drawing has as its colour (.sc in src/tools/adp-users/knowledge-scribbles/client/tools.css) */
 const SURFACE = 'editor';

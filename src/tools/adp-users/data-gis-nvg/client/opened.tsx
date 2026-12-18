@@ -10,8 +10,10 @@ import { anchorGuide, graphicFigure, scaleAt } from '../../library-mil-sym/clien
 import { withRemoved } from '../format/edit';
 import { keyOf, type NvgBox } from './shared';
 import { added, drawnXml, placesOf, reshaped, rewrite } from './operations';
-import { LABELS_LOOK, NvgMap } from './map';
-import { documentOf, Elements } from './rows';
+import { LABELS_LOOK } from './map';
+import { NvgMap } from './map.tsx';
+import { documentOf } from './rows';
+import { Elements } from './rows.tsx';
 import { entryShape, measuredXml, sizeShown } from './toolbox';
 import { DEFAULT_SYMBOL_SIZE, drawingHintsOf, symbolSetOf, symbolSizeOf } from './tool-settings';
 import { labelSymbols, sizeSymbols } from './layers';

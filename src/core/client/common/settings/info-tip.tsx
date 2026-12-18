@@ -5,25 +5,7 @@
 import type { VNode } from 'preact';
 import { useId, useRef, useState } from 'preact/hooks';
 import { ico } from '../symbols';
-
-/* how far from the icon and from the edges of the window the tooltip is kept, and how wide it is at most */
-const GAP = 6;
-const EDGE = 8;
-const WIDTH = 420;
-
-interface Place {
-  left: number;
-  top: number;
-  above: boolean;
-}
-
-/* where the tooltip goes for an icon: below it, or above it where the window has more room there */
-function placeOf(icon: DOMRect): Place {
-  const width = Math.min(WIDTH, window.innerWidth - 2 * EDGE);
-  const left = Math.max(EDGE, Math.min(icon.left, window.innerWidth - width - EDGE));
-  const above = icon.bottom > window.innerHeight * 0.6;
-  return { left, top: above ? window.innerHeight - icon.top + GAP : icon.bottom + GAP, above };
-}
+import { type Place, placeOf } from './info-tip';
 
 /* warn draws a warning sign in place of the info icon, for what cannot be done rather than what something is for */
 export const InfoTip = ({ text, label, warn = false }: { text: string; label: string; warn?: boolean }): VNode => {

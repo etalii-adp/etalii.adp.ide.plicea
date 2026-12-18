@@ -4,37 +4,8 @@
    text of that block of the rich view); the others' are drawn over the block they are in. */
 import type { VNode } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
-import type { Collaborator, Doing, Presence } from '../contract';
-import type { MenuEntry } from '../../popups';
-
-/* what a rich view asks of a collaboration, for the document it shows */
-export interface RichTogether {
-  /* the entry "Collaborate", where the page offers one */
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
-}
-
-/* a caret as it travels */
-export interface CaretAt {
-  block: number;
-  from: number;
-  to: number;
-}
-export const caretLine = (at: CaretAt | null): string | null => (at ? JSON.stringify(at) : null);
-/* the caret a line says, where it is one */
-export function caretOf(line: string | undefined): CaretAt | null {
-  if (!line) return null;
-  try {
-    const at = JSON.parse(line) as Partial<CaretAt>;
-    const whole = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
-    return whole(at.block) && whole(at.from) && whole(at.to) ? { block: at.block, from: at.from, to: at.to } : null;
-  } catch {
-    return null;
-  }
-}
+import type { Collaborator } from '../contract';
+import { type CaretAt, caretOf, placeOf } from './carets';
 
 /* The carets of the others that are in one block, drawn over it: a bar where the caret is, a band over what is
    selected, and the name. Drawn after the block, as its sibling in its row. */
@@ -83,17 +54,3 @@ export const Carets = ({ index, others }: { index: number; others: readonly Coll
   });
   return here.length ? <div class="rich-carets" ref={host} aria-hidden="true" /> : null;
 };
-
-/* the text node and the offset in it at a place in the text content of an element */
-export function placeOf(root: Node, at: number): { node: Node; offset: number } {
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  let left = at;
-  let last: Node | null = null;
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const length = node.textContent?.length ?? 0;
-    if (left <= length) return { node, offset: left };
-    left -= length;
-    last = node;
-  }
-  return last ? { node: last, offset: last.textContent?.length ?? 0 } : { node: root, offset: root.childNodes.length };
-}

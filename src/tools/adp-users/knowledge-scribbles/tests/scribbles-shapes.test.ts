@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ScribblesShape } from '../document';
 import { dashesOf } from '../client/geometry';
-import { shapeLook } from '../client/objects.tsx';
+import { shapeLook } from '../client/objects';
 import { primitives, spelled } from '../client/primitives';
 
 const shape = (primitive: string, more: Partial<ScribblesShape> = {}): ScribblesShape => ({

@@ -89,6 +89,8 @@ const explorer = async page => {
 /* the examples as a repository of their own, published as one commit, behind the relay's code */
 export async function standIn() {
   await build({
+    /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+    resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
     entryPoints: ['test/unit/relayed.ts'],
     bundle: true,
     plugins: [toolSources()],

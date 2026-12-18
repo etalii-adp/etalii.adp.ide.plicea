@@ -8,6 +8,8 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const SHARED = join('src', 'core', 'client', 'common', 'tool', 'shared', 'tabs.tsx');
+/* and the module beside it, which walks the row with the arrow keys */
+const SHARED_MODULE = join('src', 'core', 'client', 'common', 'tool', 'shared', 'tabs.ts');
 const SHEET = join('src', 'core', 'client', 'common', 'css', 'tabs.css');
 /* the one place beside it where a row of tabs is written: the open documents' row of the IDE page, which the document
    area draws its Tabs into */
@@ -27,7 +29,7 @@ const files = (folder: string, ending: RegExp): string[] =>
 test('only the shared tabs say role="tab" or role="tablist"', () => {
   const found: string[] = [];
   for (const file of files('src', /\.(ts|tsx|html)$/)) {
-    if (file === SHARED) continue;
+    if (file === SHARED || file === SHARED_MODULE) continue;
     readFileSync(file, 'utf8')
       .split(/\r?\n/)
       .forEach((line, at) => {

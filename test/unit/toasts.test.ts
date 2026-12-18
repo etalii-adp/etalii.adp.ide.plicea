@@ -25,7 +25,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   'src/core/client/common/ide/tools/merge.ts': { calls: 1, why: 'all conflicts are resolved (confirmation)' },
   'src/core/client/common/page.ts': { calls: 1, why: 'what is not available yet (hint)' },
   'src/core/client/projects/projects.ts': { calls: 6, why: 'the Projects page shows no Problems (Peter, 2026-12-13)' },
-  'src/tools/adp-users/ai-prompt-queue/client/view.tsx': { calls: 2, why: 'what was copied (confirmation)' },
+  'src/tools/adp-users/ai-prompt-queue/client/opened.tsx': { calls: 2, why: 'what was copied (confirmation)' },
   'src/tools/adp-users/analysis-map/client/view.ts': {
     calls: 2,
     why: 'where a drawing goes, or that it needs a layer (hints)',
@@ -40,7 +40,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   },
   'src/tools/adp-users/knowledge-scribbles/client/opened.ts': { calls: 1, why: 'a colour typed in that is no colour' },
   'src/tools/adp-users/knowledge-timeline/client/opened.ts': { calls: 2, why: 'a time typed in that is refused' },
-  'src/tools/adp-users/knowledge-timeline/client/view.tsx': {
+  'src/tools/adp-users/knowledge-timeline/client/opened.tsx': {
     calls: 2,
     why: 'an end typed in that is refused, a connection to itself',
   },
@@ -49,7 +49,7 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 1,
     why: 'a file not read yet: try again in a moment (hint)',
   },
-  'src/tools/github/github-spec-kit/client/view.tsx': {
+  'src/tools/github/github-spec-kit/client/opened.tsx': {
     calls: 2,
     why: 'where a file opens (hint), what was copied (confirmation)',
   },

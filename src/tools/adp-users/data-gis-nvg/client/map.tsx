@@ -6,19 +6,10 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { LevelHead, Side, Search, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { DRAW_WAYS, MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../library-geo/client/public';
-import type { BaseLayer, GeoFeature } from '../../library-geo/public';
-import type { NvgDocument } from '../format/read';
-import { allOf } from '../format/read';
+import type { BaseLayer } from '../../library-geo/public';
+import { type NvgDocument, allOf } from '../format/read';
 import { drawSymbols, markedFeatures } from './layers';
-
-/* the name under which this browser keeps whether the maps of NVG data say the labels of their elements (host.shell.look):
-   they do unless it was turned off with the button beside the search (Peter, 2026-12-18) */
-export const LABELS_LOOK = 'nvg-labels';
-
-const says = (feature: GeoFeature, looked: string): boolean =>
-  !looked ||
-  Object.values(feature.properties).some(value => String(value).toLowerCase().includes(looked)) ||
-  feature.id.toLowerCase().includes(looked);
+import { says } from './map';
 
 export const NvgMap = ({
   document,

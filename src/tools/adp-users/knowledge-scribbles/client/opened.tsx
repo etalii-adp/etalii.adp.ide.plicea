@@ -69,7 +69,8 @@ import {
   type Frame,
   type Handle,
 } from './geometry';
-import { colourOf, measure, Objects, type Typed } from './objects.tsx';
+import { Objects } from './objects.tsx';
+import { colourOf, measure, type Typed } from './objects';
 import { addLabel, addLine, addMemo, addStroke, eraseArea, eraseStrokes, move as moveBy } from './operations';
 import { scale, setBend, setEnd, setText, turn } from './operations';
 import type { Added, Drawn, LineLook, TextLook } from './operations';
@@ -514,7 +515,7 @@ export const Scribbles = ({
      and what the element that is typed in is told. */
   const [typing, type] = useState<{ object: ScribblesObject; fresh?: TextLook; typed: Typed } | null>(null);
   /* Shift held while the pointer is over the drawing chooses Select for as long as it is held, as on every canvas
-     (common/tool/shared/select.tsx); a gesture that is going on when Shift is let go ends first */
+     (common/tool/shared/select.ts); a gesture that is going on when Shift is let go ends first */
   const shift = useHeldSelect(() => ({
     way,
     locked: !!locked || !!typing,

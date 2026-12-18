@@ -12,7 +12,8 @@ import type { ChosenProject } from '../document';
 import type { Message, NoUsage, Part, Usage, Window } from '../format/read';
 import { followOf } from './links';
 import { closeReading, forgetKept, readingOf, send, type Reading } from './live';
-import { STATES, ThreadRows, whenOf } from './rows';
+import { STATES, whenOf } from './rows';
+import { ThreadRows } from './rows.tsx';
 
 export interface ProjectProps {
   readonly host: ToolHost;

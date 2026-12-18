@@ -4,7 +4,7 @@
    is, by n: and its id, so that the Properties show it. Every change is a change of the document, one step of Undo. */
 import type { VNode } from 'preact';
 import { useRef, useState } from 'preact/hooks';
-import type { MindMapDocument, MindNote } from '../document';
+import type { MindMapDocument } from '../document';
 import { changeNote, NOTE_COLOURS, noteOf, noteSized, removeNote } from './operations';
 import {
   inFull,
@@ -24,21 +24,7 @@ import {
   type Shown,
   type StickyActions,
 } from '../../../../core/client/common/tool/kit';
-
-/* how an element of the map that is a note is named: n: and the note's id */
-export const NOTE_MARK = 'n:';
-export const noteMark = (id: string): string => NOTE_MARK + id;
-export const noteMarked = (picked: string): string | null =>
-  picked.startsWith(NOTE_MARK) ? picked.slice(NOTE_MARK.length) : null;
-
-/* a note as the plane draws it: where, and how large */
-export interface DrawnNote {
-  note: DeepReadonly<MindNote>;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
+import { noteMark, noteMarked, type DrawnNote } from './notes';
 
 /* The notes of the map that shows: what draws them, and what a key does to the one that is selected. */
 export function useNotes({

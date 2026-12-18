@@ -2,17 +2,8 @@
 import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { LOGOS } from './logos';
-import type { RemoteSetup } from './repository';
+import { type RemoteSetup, FIELDS } from './repository';
 
-/* the label of a field a hosting service asks */
-const FIELDS: Record<string, string> = {
-  owner: 'Owner',
-  organization: 'Organization',
-  project: 'Project',
-  namespace: 'Namespace',
-  workspace: 'Workspace',
-  name: 'Repository',
-};
 /* Where the project's repository goes (spec 106): a hosting service with what its address needs, another address, or
    not now. The address that is written is shown and can be changed; a service's page for a new repository opens in a
    new tab, with the name to type there where its address takes none. */

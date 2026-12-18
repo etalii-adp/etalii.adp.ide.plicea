@@ -23,6 +23,8 @@ async function kindOf(folder) {
   const file = ['tool.ts', 'kind.ts', 'disk/kind.ts'].map(one => join(folder, one)).find(one => existsSync(one));
   if (!file) return undefined;
   const made = await build({
+    /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+    resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
     entryPoints: [file],
     bundle: true,
     format: 'esm',
@@ -45,6 +47,8 @@ async function languageIn(folder) {
   if (!existsSync(file))
     throw new Error(`${folder}/client/client.ts says a language, which is not in its client/language.ts`);
   const made = await build({
+    /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+    resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
     entryPoints: [file],
     bundle: true,
     format: 'esm',

@@ -11,146 +11,35 @@
 import type { VNode } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import {
-  COLOUR_VALUE,
   DEFAULTS,
-  NO_FILL,
   type ScribblesAlign,
   type ScribblesLine,
-  type ScribblesLineEnd,
   type ScribblesObject,
   type ScribblesShape,
   type ScribblesStroke,
   type ScribblesText,
-  type ScribblesWeight,
   type ScribblesWords,
 } from '../document';
+import { amongOf, brushOutline, dashesOf, PEN_LOOKS, said, smoothPath, stacked, type Among } from './geometry';
+import { type Primitive, primitiveOf, type Stretched, stretched } from './primitives';
+import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import {
-  amongOf,
-  brushOutline,
-  dashesOf,
-  PEN_LOOKS,
-  routeOf,
-  said,
-  smoothPath,
-  stacked,
-  type Among,
-  type Measure,
-} from './geometry';
-import { type Form, type Primitive, primitiveOf, type Stretched, stretched } from './primitives';
-import { markOf, type Tip } from './routes';
-import { type DeepReadonly } from '../../../../core/client/common/tool/kit';
+  colourOf,
+  placed,
+  type Written,
+  writtenAs,
+  type Typed,
+  caretAt,
+  untold,
+  memoBack,
+  NONE,
+  filled,
+  shapeLook,
+  SKETCH,
+  type LineLook,
+  lineLook,
+} from './objects';
 
-/* the colours of the palette that are a colour the concept has under another name */
-const NAMED: Record<string, string> = { ink: 'fg', grey: 'muted' };
-/* a colour as it is drawn: one of the palette in the colour the theme that shows has for it, or its value */
-export const colourOf = (colour: string | undefined): string => {
-  const name = colour ?? DEFAULTS.colour;
-  return COLOUR_VALUE.test(name) ? name : `var(--${NAMED[name] ?? name})`;
-};
-
-/* where an object is and how far it is turned about the middle of its box */
-export const placed = (box: { x: number; y: number; width?: number; height?: number; rotation?: number }): string =>
-  `translate(${said(box.x)} ${said(box.y)})` +
-  (box.rotation ? ` rotate(${said(box.rotation)} ${said((box.width ?? 0) / 2)} ${said((box.height ?? 0) / 2)})` : '');
-
-/* ---- texts (research R14) --------------------------------------------------------------------------------------- */
-
-/* how heavy the letters of a weight are */
-export const WEIGHT_VALUES: Readonly<Record<ScribblesWeight, number>> = {
-  light: 300,
-  normal: 400,
-  semibold: 600,
-  bold: 700,
-};
-/* how the letters of a text are: their size, their weight and whether they are italic */
-const lettersOf = (words: DeepReadonly<ScribblesWords>): string =>
-  `font-size:${said(words.textSize ?? DEFAULTS.textSize)}px;` +
-  `font-weight:${WEIGHT_VALUES[words.weight ?? DEFAULTS.weight]};` +
-  `font-style:${words.italic ? 'italic' : 'normal'}`;
-/* What a text is written with, as the element that holds it says it: its font by its name, its alignment, its
-   letters and their colour, and the background of a memo that has one. */
-export interface Written {
-  'data-font': string;
-  'data-align': string;
-  style: string;
-}
-export const writtenAs = (
-  words: DeepReadonly<ScribblesWords>,
-  colour: string | undefined,
-  align: ScribblesAlign,
-  back?: string,
-): Written => ({
-  'data-font': words.font ?? DEFAULTS.font,
-  'data-align': words.align ?? align,
-  style: `${lettersOf(words)};color:${colourOf(colour)}${back ? `;background:${back}` : ''}`,
-});
-
-/* What measures a text in the page (Measure): an element that is written as a text is drawn and that nobody sees says
-   how wide and how high it is. What was measured is kept, as the same texts are asked for with every drawing. */
-let ruler: HTMLElement | null = null;
-const MEASURED = new Map<string, readonly [number, number]>();
-const MOST_MEASURED = 4000;
-export const measure: Measure = (words, wrap) => {
-  const letters = lettersOf(words);
-  const font = words.font ?? DEFAULTS.font;
-  const key = [font, letters, wrap ?? '', words.text ?? ''].join('\u0000');
-  const was = MEASURED.get(key);
-  if (was) return was;
-  if (!ruler?.isConnected) {
-    ruler = document.createElement('div');
-    ruler.id = 'sc-ruler';
-    ruler.setAttribute('aria-hidden', 'true');
-    document.body.append(ruler);
-  }
-  ruler.className = wrap === undefined ? 'sc-text' : 'sc-text wraps';
-  ruler.dataset.font = font;
-  ruler.style.cssText = wrap === undefined ? letters : `${letters};width:${said(wrap)}px`;
-  /* a text that says nothing is as high as a line of it */
-  ruler.textContent = words.text || '\u200b';
-  const box = ruler.getBoundingClientRect();
-  const is = [words.text ? box.width : 0, box.height] as const;
-  if (MEASURED.size >= MOST_MEASURED) MEASURED.clear();
-  MEASURED.set(key, is);
-  return is;
-};
-
-/* A text that is typed in place (FR-034): the object it is the text of, by its id, where on the page the caret goes,
-   which is where it was clicked, or the end of the text, and what is told once it is left: what it says then, and
-   whether the focus went nowhere. */
-export interface Typed {
-  id: string;
-  at?: { x: number; y: number };
-  done: (text: string, nowhere: boolean) => void;
-}
-/* puts the caret into an element that is edited: at a place of the page that is within it, or at its end */
-function caretAt(element: HTMLElement, at?: { x: number; y: number }): void {
-  const selection = getSelection();
-  if (!selection) return;
-  let range: Range | null = null;
-  if (at) {
-    const page = document as Document & {
-      caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
-      caretRangeFromPoint?: (x: number, y: number) => Range | null;
-    };
-    const position = page.caretPositionFromPoint?.(at.x, at.y);
-    if (position && element.contains(position.offsetNode)) {
-      range = document.createRange();
-      range.setStart(position.offsetNode, position.offset);
-    } else {
-      const found = page.caretRangeFromPoint?.(at.x, at.y);
-      if (found && element.contains(found.startContainer)) range = found;
-    }
-    range?.collapse(true);
-  }
-  if (!range) {
-    range = document.createRange();
-    range.selectNodeContents(element);
-    range.collapse(false);
-  }
-  selection.removeAllRanges();
-  selection.addRange(range);
-}
-const untold = (event: Event): void => event.stopPropagation();
 /* The text of an object while it is typed: the element it is drawn in, which the browser edits as plain text. What it
    says is put into it once, and nothing draws it again while it is typed in. Escape leaves it, and so does the focus
    going elsewhere; however it is left, what it says is told once. A press, a double click and the menu of the browser
@@ -211,6 +100,7 @@ const Typing = ({
     />
   );
 };
+
 /* what an object says, written as it says: as it is, or as the element that is typed in */
 const Words = ({
   words,
@@ -236,14 +126,7 @@ const Words = ({
     </div>
   );
 };
-/* What the background of a memo is drawn as: nothing for none, a value as it was chosen, and a colour of the palette
-   as a tint of it on the surface, so that what the memo says is read on it in both themes whatever colour it is
-   written in. */
-export const memoBack = (fill: string | undefined): string | undefined => {
-  const name = fill ?? DEFAULTS.fill;
-  if (name === NO_FILL) return undefined;
-  return COLOUR_VALUE.test(name) ? name : `color-mix(in srgb, ${colourOf(name)} 30%, var(--editor))`;
-};
+
 /* A label or a memo (FR-032): a label is as large as what it says, which is measured where it is drawn and handed
    with it (sizedBy), and a memo wraps what it says in its box, on its background. The background is that of the
    element that holds what the memo says, which is as high as the box at the least: while more is typed than the box
@@ -273,6 +156,7 @@ const Text = ({ text, typed }: { text: DeepReadonly<ScribblesText>; typed?: Type
     </g>
   );
 };
+
 /* The text a shape carries (FR-035): wrapped in the part of the box its primitive has for one, in the middle of it,
    and turned and moved with the shape, in whose drawing it is. */
 const ShapeText = ({
@@ -297,6 +181,7 @@ const ShapeText = ({
     </div>
   </foreignObject>
 );
+
 /* The text a connection line carries (FR-035): at the middle of its route, wherever its ends are, on the colour of
    the surface so that the line does not go through it. */
 const LineText = ({
@@ -372,36 +257,6 @@ const Stroke = ({ stroke }: { stroke: DeepReadonly<ScribblesStroke> }): VNode =>
   );
 };
 
-/* How a shape looks: the forms of its primitive at the size of its box, each with what it is filled with, and the
-   line all of them are drawn with. A form is brought to the size by its numbers and not by a scale of what is drawn,
-   so the line is as wide at every size. Nothing for a shape of a primitive the tool has not, which is not handed to it
-   (reads.ts). */
-export interface ShapeLook {
-  colour: string;
-  width: number;
-  dashes: string | undefined;
-  forms: { form: Stretched; fill: string }[];
-}
-const NONE = 'none';
-/* what a form is filled with: the fill of its shape, which can be none, the colour of its line, or nothing */
-const filled = (form: DeepReadonly<Form>, fill: string, colour: string): string =>
-  form.is === 'line' || form.paint === 'none' ? NONE : form.paint === 'line' ? colour : fill;
-export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | undefined {
-  const primitive = primitiveOf(shape.primitive);
-  if (!primitive) return undefined;
-  const width = shape.size ?? DEFAULTS.size;
-  const colour = colourOf(shape.colour);
-  const fill = (shape.fill ?? DEFAULTS.fill) === NO_FILL ? NONE : colourOf(shape.fill);
-  return {
-    colour,
-    width,
-    dashes: dashesOf(shape.dash ?? DEFAULTS.dash, width, 'round'),
-    forms: primitive.forms.map(form => ({
-      form: stretched(form as Form, shape.width, shape.height),
-      fill: filled(form, fill, colour),
-    })),
-  };
-}
 /* a form as the SVG has it */
 const formed = (form: Stretched, fill: string): VNode => {
   switch (form.is) {
@@ -417,8 +272,7 @@ const formed = (form: Stretched, fill: string): VNode => {
       return <line x1={form.x1} y1={form.y1} x2={form.x2} y2={form.y2} />;
   }
 };
-/* how large a primitive is drawn where the Toolbox offers it, at most: so wide and so high */
-const SKETCH = [22, 16] as const;
+
 /* A primitive as the Toolbox shows it (FR-015): its forms, as large as fits with the proportions it is dropped with,
    in the colour of the text beside it. What a shape fills is not filled, and what is filled with the line is. */
 export const Sketch = ({ primitive }: { primitive: Primitive }): VNode => {
@@ -471,43 +325,6 @@ const Shape = ({ shape, typed }: { shape: DeepReadonly<ScribblesShape>; typed?: 
   );
 };
 
-/* What a connection line is drawn with (FR-020, FR-022, FR-023): its colour, the width of its line and its dash
-   pattern, the path of its route from where its ends are now, the middle of that route, and what is drawn at its
-   begin and at its end, each a path that is put where the end is and turned the way the line points there. */
-export interface LineLook {
-  colour: string;
-  width: number;
-  dashes: string | undefined;
-  d: string;
-  middle: readonly [number, number];
-  marks: { at: 'begin' | 'end'; d: string; fill: string; placed: string }[];
-}
-export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineLook {
-  const colour = colourOf(line.colour);
-  const width = line.size ?? DEFAULTS.size;
-  const route = routeOf(line, among);
-  const marks: LineLook['marks'] = [];
-  const mark = (at: 'begin' | 'end', type: ScribblesLineEnd, tip: Tip): void => {
-    const of = markOf(type, width);
-    if (of)
-      marks.push({
-        at,
-        d: of.d,
-        fill: of.filled ? colour : NONE,
-        placed: `translate(${said(tip.x)} ${said(tip.y)}) rotate(${said(tip.angle)})`,
-      });
-  };
-  mark('begin', line.begin ?? DEFAULTS.end, route.begin);
-  mark('end', line.end ?? DEFAULTS.end, route.end);
-  return {
-    colour,
-    width,
-    dashes: dashesOf(line.dash ?? DEFAULTS.dash, width, 'round'),
-    d: route.d,
-    middle: route.middle,
-    marks,
-  };
-}
 /* a line as its look says: its route, which alone has the stroke type, and what is at its ends */
 export const LineDrawn = ({ look }: { look: LineLook }): VNode => (
   <>
@@ -517,6 +334,7 @@ export const LineDrawn = ({ look }: { look: LineLook }): VNode => (
     ))}
   </>
 );
+
 /* A connection line, between where its ends are now: an end that is on an anchor point of a shape is there however
    the shape was moved, turned or scaled. What it says is at the middle of its route. */
 const Line = ({ line, among, typed }: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed }): VNode => {
@@ -552,6 +370,7 @@ const drawn = (object: DeepReadonly<ScribblesObject>, among: Among, typed?: Type
   ) : (
     <Text text={object} typed={typed} />
   );
+
 /* An object is drawn again when it is another object than it was; a line also when a shape one of its ends is on is
    another one, as its route starts from where that shape is; and the object that is typed into when that begins and
    ends. */

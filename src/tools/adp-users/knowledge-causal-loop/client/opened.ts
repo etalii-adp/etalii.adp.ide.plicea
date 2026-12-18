@@ -1,4 +1,4 @@
-import { CausalLoops, placeAt, WAYS, CANVAS } from './view.tsx';
+import { CausalLoops, WAYS, CANVAS } from './opened.tsx';
 import type { CausalLoopDocument, CausalScenario, Inspection } from '../document';
 import {
   addLoop,
@@ -52,9 +52,12 @@ import {
   type Sheets,
   toolBy,
   type Tool,
+  type Point,
 } from '../../../../core/client/common/tool/kit';
+import { laidOut } from './layout';
 
 type Link = CausalLoopDocument['links'][number];
+
 /* how the document is changed */
 type Change = Sheets<CausalLoopDocument>['change'];
 
@@ -143,6 +146,7 @@ function deltaRows(
     }
   });
 }
+
 /* what each change of a scenario is said to be of its variable, arrow or loop */
 const KIND_LABELS: Record<ScenarioDelta['kind'], string> = {
   pressure: 'pressure',
@@ -157,6 +161,7 @@ const KIND_LABELS: Record<ScenarioDelta['kind'], string> = {
   'loop-added': 'added',
   'loop-removed': 'taken away',
 };
+
 /* the scenario that is selected, as a choice among the scenarios and None */
 const selecting = (doc: DeepReadonly<CausalLoopDocument>, change: Change, locked: boolean): PropRow => [
   'Selected',
@@ -524,3 +529,9 @@ export const view: Tool = toolBy(host =>
     },
   }),
 );
+
+/* where the document places what is at a point of the diagram as it shows */
+export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point => {
+  const { moved } = laidOut(doc);
+  return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
+};

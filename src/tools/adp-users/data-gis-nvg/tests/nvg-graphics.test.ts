@@ -9,7 +9,8 @@ import { graphicFigure, scaleAt, symbolCatalogue, type CatalogueSymbol } from '.
 import { graphicShape } from '../../library-mil-sym/client/public';
 import { readNvg } from '../format/read';
 import { figureInputs, nvgSource } from '../client/layers';
-import { entryXml, toolboxGroups } from '../client/toolbox';
+import { entryXml } from '../client/toolbox';
+import { toolboxGroups } from '../client/toolbox.tsx';
 
 const fileOf = (xml: string): string =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">\n  ${xml}\n</nvg>\n`;

@@ -2,13 +2,7 @@
    looked at in the same three. */
 import type { VNode } from 'preact';
 import { Side } from './shared.tsx';
-
-/* the widths, the widest first: it is the one a page is looked at in before another was chosen */
-export const WIDTHS: readonly (readonly [width: number, name: string])[] = [
-  [880, 'Desktop'],
-  [620, 'Tablet'],
-  [360, 'Phone'],
-];
+import { WIDTHS } from './widths';
 
 /* the buttons; width is the one chosen, and none before one was */
 export const Widths = ({

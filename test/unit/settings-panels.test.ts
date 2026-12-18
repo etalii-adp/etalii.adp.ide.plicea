@@ -2,7 +2,7 @@
    the tool's row of Tools, in the order they come in, and a setting whose row is not shown stays a row of its own. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { withPanels, type SettingRow } from '../../src/core/client/common/settings/dialog.tsx';
+import { withPanels, type SettingRow } from '../../src/core/client/common/settings/dialog';
 import { needsTip } from '../../src/core/client/common/ide/layered.ts';
 
 const row = (key: string, under?: string): SettingRow => ({

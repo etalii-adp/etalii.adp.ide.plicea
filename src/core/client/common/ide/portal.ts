@@ -15,7 +15,7 @@ import type {
 } from '../tool/contract';
 import type { Language } from '../../../platform/client/language';
 import type { MenuEntry } from '../popups';
-import type { SettingsSection } from '../settings/dialog.tsx';
+import type { SettingsSection } from '../settings/dialog';
 import type { Item, PanelId } from './types';
 import type { LentImports } from '../../../loader/loaded';
 

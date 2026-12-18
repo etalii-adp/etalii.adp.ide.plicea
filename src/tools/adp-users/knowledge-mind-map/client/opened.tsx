@@ -12,7 +12,8 @@ import { h, type VNode } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
 import { sizeOf } from './sizes';
-import { noteMark, noteMarked, useNotes } from './notes.tsx';
+import { useNotes } from './notes.tsx';
+import { noteMark, noteMarked } from './notes';
 import {
   addChild,
   addNote,

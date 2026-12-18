@@ -11,7 +11,8 @@ import { startPage } from '../common/page';
 import { reason } from '../common/reason';
 import { visit } from '../../storage';
 import { connect } from '../common/connect';
-import { AccountLinks, CreateAccount, IN_BROWSER, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
+import { AccountLinks, CreateAccount, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
+import { IN_BROWSER } from '../common/sign-in/forms';
 import { say } from '../common/sign-in/say';
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);

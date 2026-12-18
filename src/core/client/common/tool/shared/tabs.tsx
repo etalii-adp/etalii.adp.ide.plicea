@@ -7,43 +7,7 @@
    than tabs.css that names a tab. A new row of tabs is a TabStrip of Tabs. */
 import type { ButtonHTMLAttributes, ComponentChildren, TargetedMouseEvent, VNode } from 'preact';
 import { ico } from '../../symbols';
-
-/* the tabs of the row a tab is in: those of its own row, not of a row inside one of them */
-const rowOf = (tab: HTMLElement): HTMLElement[] => {
-  const list = tab.closest('[role="tablist"]');
-  return list
-    ? [...list.querySelectorAll<HTMLElement>('[role="tab"]')].filter(one => one.closest('[role="tablist"]') === list)
-    : [tab];
-};
-
-/* where a key moves to in a row of tabs (WAI-ARIA, tabs with automatic activation): Left and Right the tab before and
-   after, round, Home and End the first and the last; any other key moves nowhere */
-const KEYS: Readonly<Record<string, (at: number, of: number) => number>> = {
-  ArrowLeft: (at, of) => (at - 1 + of) % of,
-  ArrowRight: (at, of) => (at + 1) % of,
-  Home: () => 0,
-  End: (_at, of) => of - 1,
-};
-
-/* the keys of a tab: one of KEYS chooses the tab it moves to and puts the focus there, and Delete closes a tab that
-   can be closed */
-const keyed = (event: KeyboardEvent, close: (() => void) | undefined): void => {
-  const tab = event.currentTarget as HTMLElement;
-  if (event.key === 'Delete' && close) {
-    event.preventDefault();
-    close();
-    return;
-  }
-  const move = KEYS[event.key];
-  if (!move || event.altKey || event.ctrlKey || event.metaKey) return;
-  const row = rowOf(tab);
-  const next = row[move(row.indexOf(tab), row.length)];
-  if (!next) return;
-  event.preventDefault();
-  event.stopPropagation();
-  next.focus();
-  if (next !== tab) next.click();
-};
+import { keyed } from './tabs';
 
 /* a row of tabs; `inline` where it stands in a bar that has the line under it already (the document area's tabs, a
    toolbar of a tool, the row of the breadcrumbs), and is then as high as that bar */

@@ -3,8 +3,8 @@
    hold its name, its state and why it is in it, its knockout threshold and its warning threshold as sliders (the
    warning may be none), and whether it is critical. The Properties of a dependency, and of several things selected at
    once of which some are dependencies, hold the route of their lines. */
-import { Cascading, placeAt, WAYS } from './view.tsx';
-import type { CascadingDocument } from '../document';
+import { Cascading, WAYS } from './opened.tsx';
+import type { CascadingDocument, CascadingRoute } from '../document';
 import {
   addDependency,
   addElement,
@@ -24,7 +24,6 @@ import {
 } from './operations';
 import { cascade, STATES, whySaid } from './cascade';
 import { LEAST, MOST, ROUTES, STRAIGHT } from '../disk/values';
-import type { CascadingRoute } from '../document';
 import {
   choice,
   type DeepReadonly,
@@ -36,7 +35,9 @@ import {
   type Sheets,
   toolBy,
   type Tool,
+  type Point,
 } from '../../../../core/client/common/tool/kit';
+import { laidOut } from './layout';
 
 /* a tick of the Properties */
 const ticked = (value: boolean, set: (on: boolean) => void, locked: boolean): PropField => ({
@@ -45,6 +46,7 @@ const ticked = (value: boolean, set: (on: boolean) => void, locked: boolean): Pr
   lock: locked,
   set: on => set(!!on),
 });
+
 /* what each route of a dependency's line is called */
 const ROUTE_NAMES: Record<CascadingRoute, string> = {
   straight: 'Straight',
@@ -52,6 +54,7 @@ const ROUTE_NAMES: Record<CascadingRoute, string> = {
   angled: 'Angled',
   rounded: 'Rounded',
 };
+
 /* the row of the route of the lines of some dependencies: their route where they have one, none where they differ */
 function routeRow(
   doc: DeepReadonly<CascadingDocument>,
@@ -67,6 +70,7 @@ function routeRow(
     locked,
   );
 }
+
 /* the warning threshold an element gets when a warning is turned on: halfway between its knockout threshold and all
    of its inputs healthy */
 const warningFor = (knockout: number): number => Math.round((knockout + 100) / 2);
@@ -257,3 +261,9 @@ export const view: Tool = toolBy(host =>
     },
   }),
 );
+
+/* where the document places a point of the graph as it shows */
+export const placeAt = (doc: DeepReadonly<CascadingDocument>, at: Point): Point => {
+  const { moved } = laidOut(doc);
+  return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
+};

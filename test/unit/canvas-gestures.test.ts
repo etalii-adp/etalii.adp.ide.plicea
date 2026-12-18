@@ -113,9 +113,9 @@ test('no canvas turns the wheel or tells the button that moves it by itself', ()
 });
 
 /* A click beside everything selects nothing, on every canvas (Peter, 2026-12-15): one piece, besideEverything
-   (select.tsx), that Surface, the canvas of a level and a map hand their presses on the ground to. */
+   (select.ts), that Surface, the canvas of a level and a map hand their presses on the ground to. */
 test('a click on the ground of a canvas selects nothing; a press that moves, adds or is on an element does not', async () => {
-  const { besideEverything } = await import('../../src/core/client/common/tool/shared/select.tsx');
+  const { besideEverything } = await import('../../src/core/client/common/tool/shared/select');
   const heard = new Map<string, (event: unknown) => void>();
   const real = { add: globalThis.addEventListener, remove: globalThis.removeEventListener };
   Object.assign(globalThis, {
@@ -172,7 +172,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   const surface = readFileSync('src/core/client/common/tool/shared/shared.tsx', 'utf8');
   assert.match(surface, /\n  unpick: \(\) => void;/);
   /* Scribbles finds what is under the pointer itself, and a click where nothing is selects nothing */
-  const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/client/view.tsx', 'utf8');
+  const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/client/opened.tsx', 'utf8');
   assert.match(scribbles, /if \(on \|\| selected\.length\) select\(on \? \[on\] : \[\]\);/);
   assert.deepEqual(found, []);
 });

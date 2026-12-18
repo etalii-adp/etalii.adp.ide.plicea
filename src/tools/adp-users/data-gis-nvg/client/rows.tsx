@@ -5,41 +5,11 @@ import type { VNode } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { LevelHead, Search, Side, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
-import { schemeOf } from '../../library-mil-sym/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { ELEMENT } from './shared';
-import { allOf, readNvg, type NvgDocument, type NvgElement } from '../format/read';
+import { allOf } from '../format/read';
 import { drawSymbols, symbolNameOf } from './layers';
-
-/* the last document of each item that could be read, by the item's id, and the text it was read from */
-const readable = new Map<string, { text: string; document: NvgDocument }>();
-/* the document of a text, read once for each text: where it breaks, the last one that could be read, with the fault */
-export function documentOf(item: Item, text: string): { document: NvgDocument; stale?: NvgDocument['fault'] } {
-  const kept = readable.get(item.id);
-  if (kept?.text === text) return { document: kept.document };
-  const document = readNvg(text);
-  if (!document.fault) {
-    readable.set(item.id, { text, document });
-    return { document };
-  }
-  return kept ? { document: kept.document, stale: document.fault } : { document, stale: document.fault };
-}
-
-/* what a row of the table says of an element, in the words a search finds */
-const said = (element: NvgElement): string =>
-  [
-    element.type,
-    element.key,
-    element.label ?? '',
-    element.symbol ? `${element.symbol.scheme}:${element.symbol.code}` : '',
-    symbolNameOf(element) ?? '',
-    element.content ?? '',
-    ...Object.entries(element.modifiers).map(([name, value]) => `${name} ${value}`),
-  ]
-    .join(' ')
-    .toLowerCase();
-const standardOf = (element: NvgElement): string =>
-  element.symbol ? (schemeOf(element.symbol.scheme)?.label ?? element.symbol.scheme) : '';
+import { documentOf, said, standardOf } from './rows';
 
 export const Elements = ({
   host,

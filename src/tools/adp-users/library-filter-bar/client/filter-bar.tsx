@@ -6,14 +6,7 @@
    itself. Their looks are in src/core/client/common/ide/css/tools.css. */
 import type { ComponentChildren, VNode } from 'preact';
 import { ico } from '../../../ide/ide-symbols/client/public';
-
-/* a field that is typed in as soon as it shows, all of it selected */
-const typedIn = (field: HTMLInputElement | null): void => {
-  if (!field || field.dataset.on) return;
-  field.dataset.on = '1';
-  field.focus();
-  field.select();
-};
+import { typedIn } from './filter-bar';
 
 /* An item of the bar: what it says opens its editor, and its × takes it away; a tool that cannot be changed only says
    it. `says` and `at` name it for the tests and for the editor it opens. */

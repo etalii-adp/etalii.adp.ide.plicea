@@ -1,5 +1,5 @@
 /* The Music Engraving Designer (etalii.adp spec 120): the score is the text of its file, read with the files it
-   includes, and shown as the pages of sheet music its engraver lays out (view.tsx). Which book shows, how its pages
+   includes, and shown as the pages of sheet music its engraver lays out (opened.tsx). Which book shows, how its pages
    show, the zoom and the page in sight are kept as the page keeps the look of a document. A new score starts as the
    starter says (disk/starter.ts). */
 import { h, type VNode } from 'preact';
@@ -8,8 +8,9 @@ import { starter } from '../disk/starter';
 import { signSheet } from './properties';
 import { edit } from './operations';
 import { scoreOf, signOf } from './shared';
-import { entryEdit, toolboxGroups } from './toolbox.tsx';
-import { MusicPages, NO_LOOK, signAt, type Look } from './view.tsx';
+import { toolboxGroups } from './toolbox.tsx';
+import { entryEdit } from './toolbox';
+import { MusicPages, NO_LOOK, signAt, type Look } from './opened.tsx';
 
 /* where a person was in a score, kept as the page keeps the look of a document */
 const LOOK = (id: string): string => `music-engraving-look-${id}`;

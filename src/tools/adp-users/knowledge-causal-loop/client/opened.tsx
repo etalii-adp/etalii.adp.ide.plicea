@@ -5,7 +5,7 @@
    102), their pointers and what they marked show on it, with the row of who takes part at the bottom, and a click on
    one of them follows where that one looks.
 
-   It is selected in and drawn on as every canvas is (common/tool/shared/select.tsx, relate.tsx): with Select a click
+   It is selected in and drawn on as every canvas is (common/tool/shared/select.ts, relate.tsx): with Select a click
    selects a variable, a loop or an arrow alone, Shift or Ctrl adds it or takes it out, a drag from the empty surface
    selects what its frame touches, and a drag of what is selected moves all of it. With Relation a drag from one
    variable to another draws the arrow of a cause between them, which raises what it leads to until it is said
@@ -55,7 +55,6 @@ import {
   selectingOf,
   useLive,
   wayOfKey,
-  type DeepReadonly,
   type Doing,
   type MenuEntry,
   type Point,
@@ -79,12 +78,6 @@ export const WAYS = relationWays(
   'Click a variable, a loop or an arrow to select it, Shift-click to add to the selection, drag over the empty diagram to select with a frame, and drag what is selected to move it',
   'Drag from one variable to another to draw the arrow of a cause between them; drag an end of a selected arrow to another variable to change it',
 );
-
-/* where the document places what is at a point of the diagram as it shows */
-export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point => {
-  const { moved } = laidOut(doc);
-  return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
-};
 
 /* What the diagram itself is selected as, when its empty surface is clicked: no variable or arrow is, and its sheet in
    the Properties holds what the diagram as a whole has — the external pressure of its originating variables and its

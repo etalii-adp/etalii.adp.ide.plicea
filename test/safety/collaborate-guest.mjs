@@ -22,6 +22,8 @@ const relay = await startRelay();
 const site = await serve(resolve('dist/pages'));
 const hostileDir = await mkdtemp(join(tmpdir(), 'adp-hostile-'));
 await build({
+  /* a module is read by its name as its .ts file, a template only by its extension (README, Templates) */
+  resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
   entryPoints: [resolve('test/safety/collaborate-hostile.ts')],
   bundle: true,
   plugins: [toolSources()],

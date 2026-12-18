@@ -8,7 +8,7 @@
    a drag from the right one (out) to another element makes that one depend on it, from the left one (in) the other way
    round; let go on the empty canvas, it makes a new element there as well, as one change. With the way Relation a drag
    from anywhere on an element draws as its right anchor does. It is selected in as every canvas is
-   (common/tool/shared/select.tsx), and moved with the canvas's one mouse map: a click selects, Shift or Ctrl adds, a
+   (common/tool/shared/select.ts), and moved with the canvas's one mouse map: a click selects, Shift or Ctrl adds, a
    frame drawn on the empty canvas selects what it touches, a drag moves what is selected, and the right button moves
    the canvas and opens the context menu. F2 or a double click renames an element in place, Tab adds an element to the
    right of the one selected and Enter one under it, the arrows move what is selected, and Delete, the Edit menu's,
@@ -61,7 +61,6 @@ import {
   selectingOf,
   useLive,
   wayOfKey,
-  type DeepReadonly,
   type Doing,
   type MenuEntry,
   type Point,
@@ -85,12 +84,6 @@ export const WAYS = relationWays(
   'Drag from one element to another to make the second depend on the first; let go on the empty graph to make the element that depends on it there',
 );
 
-/* where the document places a point of the graph as it shows */
-export const placeAt = (doc: DeepReadonly<CascadingDocument>, at: Point): Point => {
-  const { moved } = laidOut(doc);
-  return { x: Math.round(at.x - moved.x), y: Math.round(at.y - moved.y) };
-};
-
 /* how far an arrow key moves an element */
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
   ArrowLeft: [-1, 0],
@@ -100,6 +93,7 @@ const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 };
 
 const colourOf = (state: CascadingState): string => `var(--${STATES[state].colour})`;
+
 const GREEN: Cascaded = { state: 'green', inputs: 0, red: 0 };
 
 /* the arrowheads of the dependencies, filled in the colour of their line */

@@ -1,5 +1,5 @@
 /* Designer: an OWL ontology, stored as Turtle, after Protégé. Its entities show on a tab of their sort, as a hierarchy
-   or a list, beside the description of the one marked (view.tsx), and are changed there, in the Properties
+   or a list, beside the description of the one marked (opened.tsx), and are changed there, in the Properties
    (properties.ts), from the Toolbox and by their context menu, each change written into the text of its file as one
    command (model/edit.ts). The Toolbox adds a class, an object, data or annotation property, an individual or a
    datatype: under the entity of its sort that is marked, and an individual of the class that is marked. An entity's
@@ -19,7 +19,7 @@ import { keyOfEntity, ontologyOfText, SORTS, SORT_NAMES, type EntitySort } from 
 import { addEntity, edited, removeEntity, removeTriple, type Editing } from '../model/edit';
 import { COLOUR_OF, HEADER, elementOf, entityOf, type OwlBox } from './shared';
 import { changed, remade } from './operations';
-import { OwlDesigner } from './view.tsx';
+import { OwlDesigner } from './opened.tsx';
 import { WAYS } from './graph';
 import { tripleOfEdge } from './layout';
 import { owlSheet } from './properties';

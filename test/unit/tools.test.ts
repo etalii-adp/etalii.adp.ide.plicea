@@ -128,9 +128,12 @@ const OWN = [
   'view.tsx',
   'view.css',
   'opened.ts',
+  'opened.tsx',
   'thumb.tsx',
   'parts.tsx',
+  'parts.ts',
   'objects.tsx',
+  'objects.ts',
   'geometry.ts',
   'routes.ts',
   'ways.ts',
@@ -143,8 +146,11 @@ const OWN = [
   'primitives-people.ts',
   'primitives-symbols.ts',
   'columns.tsx',
+  'columns.ts',
   'cells.tsx',
+  'cells.ts',
   'rows.tsx',
+  'rows.ts',
   'safe.ts',
   'blocks.ts',
   'links.ts',
@@ -153,11 +159,13 @@ const OWN = [
   'query.ts',
   'shared.ts',
   'graph.tsx',
+  'graph.ts',
   'layout.ts',
   'times.ts',
   'lark.ts',
   'geo.ts',
   'map.tsx',
+  'map.ts',
   'draw.ts',
   'bases.ts',
   'feature.ts',
@@ -168,6 +176,7 @@ const OWN = [
   'project.ts',
   'tasks.ts',
   'markdown.tsx',
+  'markdown.ts',
   'language.ts',
   'live.ts',
   'properties.ts',
@@ -187,6 +196,7 @@ const OWN = [
   /* the rows of a military symbol's code in Properties, and the toolbox's symbols (NVG) */
   'symbol-rows.ts',
   'toolbox.tsx',
+  'toolbox.ts',
   /* a page of its own a tool writes as a file, with its template copied from elsewhere */
   'flow-page',
   /* how a tool lays out what it draws on pages, as the music engraving designer's engraver (engrave/) */
@@ -202,6 +212,7 @@ const OWN = [
   'pages.ts',
   /* the notes of a diagram, drawn as a canvas draws its own, and how large an element is drawn (mind map) */
   'notes.tsx',
+  'notes.ts',
   'sizes.ts',
 ];
 /* the folders of the tools of the sets */
@@ -350,6 +361,7 @@ test('a tool the pages show has a folder of the pages with its view, and no fold
       `${folder} holds a file no folder of a tool has`,
     );
     assert.ok(!files.includes('view.tsx') || files.includes('view.ts'), `${folder}: a template of no view`);
+    assert.ok(!files.includes('opened.tsx') || files.includes('opened.ts'), `${folder}: a template of nothing opened`);
   }
   /* what opens in a tool has the view of that tool, and nothing else has one */
   for (const kind of KINDS) {

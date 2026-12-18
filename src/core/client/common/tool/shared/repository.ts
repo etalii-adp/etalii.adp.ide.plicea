@@ -81,3 +81,13 @@ export class RemoteSetup {
     return '';
   }
 }
+
+/* the label of a field a hosting service asks */
+export const FIELDS: Record<string, string> = {
+  owner: 'Owner',
+  organization: 'Organization',
+  project: 'Project',
+  namespace: 'Namespace',
+  workspace: 'Workspace',
+  name: 'Repository',
+};
