@@ -604,6 +604,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
         submenu: [
           {
             label: 'Nothing: to the Top',
+            icon: 'up',
             disabled: parent < 0 ? 'It is at the top.' : null,
             action: () => run(d => moveUnder(d, at, undefined)),
           },
