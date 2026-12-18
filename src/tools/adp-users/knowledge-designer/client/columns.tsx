@@ -3,7 +3,6 @@
    new property is asked; and the panel of the options of a selection. Each gesture is one operation of the table, or
    a few that belong together, in one change. */
 import type { VNode } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import { type TablePropertyType, HIERARCHICAL_NAME, ITSELF, PROJECT } from '../document';
 import {
   addCondition,
@@ -20,7 +19,6 @@ import {
   PLAIN,
   recolourOption,
   renameOption,
-  renameProperty,
   setColumn,
   setParentRelation,
   setRollup,
@@ -35,8 +33,7 @@ import {
 import { Handle } from './parts.tsx';
 import { COLOURS, dragAmong, menuUnder, signOf, typedIn, TYPES, wasDragged, type Of, type TableShown } from './parts';
 import { comparisonsOf, groupable } from './query';
-import type { Linked } from './linked';
-import { rollupCalculations, rollupNames, rollupShows, rollupSources } from './rollup';
+import { rollupNames, rollupSources } from './rollup';
 import { calculationName } from './calculations';
 import { $, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
@@ -47,13 +44,16 @@ import {
   CHANGED_TO,
   PALETTE,
   selects,
-  looksOf,
   relationIn,
   rollupIn,
   insert,
   orAdded,
   viewIn,
   resize,
+  useRelationAsked,
+  useRollupAsked,
+  useNewProperty,
+  useHeaders,
 } from './columns';
 
 /* ---- a new property ---- */
@@ -62,21 +62,9 @@ import {
    items of another document whose items can be linked, or the items of the project; whether a cell holds one or any
    number; and, of rows, the property they are shown and searched by. The documents are read as the dialog opens.
    Nothing is asked of the other table or document. */
-const RelationAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => {
-  const [documents, read] = useState<Linked>(shown.linked);
-  const [target, setTarget] = useState(of?.target ?? '');
-  useEffect(() => {
-    shown.host.links
-      .documents()
-      .then(read)
-      .catch(() => undefined);
-  }, []);
-  const tables = new Set(shown.tables.map(one => one.id));
-  const offered = documents.filter(one => one.itemId !== shown.item.id && !tables.has(one.itemId));
-  const known = !target || target === PROJECT || tables.has(target) || offered.some(one => one.itemId === target);
-  /* the table whose rows it names, and so the properties a row can be shown by */
-  const named = shown.related({ ...(of ?? { id: '', name: '', type: 'relation' }), target: target || undefined });
-  const properties = named.kind === 'rows' ? (named.doc?.properties ?? []) : [];
+const RelationAsked = (props: { shown: TableShown; of?: Property }): VNode => {
+  const { target, setTarget, offered, known, named, properties, shown, of } = useRelationAsked(props);
+
   return (
     <>
       <label for="kp-table">Relates to</label>
@@ -133,16 +121,9 @@ const RelationAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNo
 
 /* What a rollup is asked: what it fetches from, what it shows of each (a property of the table it fetches rows of,
    or of linked rows one by its name) and whether it shows each value or a calculation of them. */
-const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode => {
-  const doc = shown.doc!;
-  const [via, setVia] = useState(of?.via ?? rollupSources(doc)[0]?.[0] ?? '');
-  const [showing, setShowing] = useState(of?.via === via ? (of?.shows ?? '') : '');
-  const shows = rollupShows(doc, { via }, shown.reach);
-  const calculations = rollupCalculations(
-    doc,
-    { ...(of ?? { id: '', name: '', type: 'rollup' }), via, shows: showing || undefined },
-    shown.reach,
-  );
+const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
+  const { doc, via, setVia, showing, setShowing, shows, calculations, shown, of } = useRollupAsked(props);
+
   return (
     <>
       <label for="kp-via">Fetches from</label>
@@ -215,8 +196,9 @@ const RollupAsked = ({ shown, of }: { shown: TableShown; of?: Property }): VNode
 };
 
 /* what a new property is asked: its name, then its type, and for a relation or a rollup what it is asked */
-const NewProperty = ({ shown }: { shown: TableShown }): VNode => {
-  const [type, setType] = useState<TablePropertyType>(EVERY_TYPE[0]);
+const NewProperty = (props: { shown: TableShown }): VNode => {
+  const { type, setType, shown } = useNewProperty(props);
+
   return (
     <>
       <label for="kp-name">Name</label>
@@ -408,33 +390,23 @@ function linesOf(
    the menu of its column, a header is dragged to another place among the headers, and its right border is dragged to
    make the column wider or narrower. A property is named in its header. A table that cannot be changed has the
    headers alone. */
-export const Headers = ({
-  shown,
-  doc,
-  view,
-  properties,
-  naming,
-  open,
-  all,
-}: Of & {
-  properties: readonly Property[];
-  /* the property that is being named, if one is */
-  naming: string;
-  open: { rename: (property: string) => void; options: (property: string) => void; filter: (property: string) => void };
-  /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
+export const Headers = (
+  props: Of & {
+    properties: readonly Property[];
+    /* the property that is being named, if one is */
+    naming: string;
+    open: {
+      rename: (property: string) => void;
+      options: (property: string) => void;
+      filter: (property: string) => void;
+    };
+    /* whether every row that shows is selected, and what selects them all or none; nothing in a table that cannot be
      changed */
-  all?: { on: boolean; select: (on: boolean) => void };
-}): VNode => {
-  const { picked, pick, locked, act } = shown;
-  const of: Of = { shown, doc, view };
-  const look = looksOf(view, properties);
-  /* the name that was typed is the property's, unless it is left with Escape; it is asked once */
-  const named = (id: string, field: HTMLInputElement, keep: boolean): void => {
-    if (field.dataset.done) return;
-    field.dataset.done = '1';
-    open.rename('');
-    if (keep) act(table => renameProperty(table, id, field.value));
-  };
+    all?: { on: boolean; select: (on: boolean) => void };
+  },
+): VNode => {
+  const { picked, pick, locked, act, of, look, named, shown, view, properties, naming, open, all } = useHeaders(props);
+
   return (
     <tr>
       {properties.map((property, at) => {

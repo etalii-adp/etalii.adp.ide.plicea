@@ -2,7 +2,6 @@
    selected; beside the log, once an update brought something in, "Update Info". With them, what "Update Project"
    and "Git Reset" ask. */
 import type { ComponentChild, VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
 import {
   type Vcs,
@@ -29,6 +28,7 @@ import {
   type HistoryRow,
   type OutgoingRow,
   type OutgoingFolder,
+  usePushForm,
 } from './git-shared';
 
 /* the commits a branch has to take in or to push, where it has any: the title bar's arrow in its colour, and how many */
@@ -551,16 +551,7 @@ export const ResetAsk = ({ branch, upstream, ahead }: { branch: string; upstream
    and the commits that go out under it; on the right the files of what is selected there, folder by folder with how
    many files each holds. The line is selected at first, and shows the files of all of the commits. filesOf gives the
    files of a commit by its place in the list, and of all of them for -1. */
-export const PushForm = ({
-  define,
-  branch,
-  remote,
-  remoteBranch,
-  isNew,
-  rows,
-  filesOf,
-  count,
-}: {
+export const PushForm = (props: {
   /* what is asked of a repository with no remote, or nothing */
   define: ComponentChild;
   branch: string;
@@ -571,7 +562,8 @@ export const PushForm = ({
   filesOf: (commit: number) => readonly OutgoingFolder[];
   count: (files: number) => string;
 }): VNode => {
-  const [chosen, choose] = useState(-1);
+  const { chosen, choose, define, branch, remote, remoteBranch, isNew, rows, filesOf, count } = usePushForm(props);
+
   return (
     <>
       {define}

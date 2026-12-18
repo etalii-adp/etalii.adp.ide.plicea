@@ -1,7 +1,6 @@
 /* What the Properties tool window looks like: a head that says what the sheet is of, and groups of rows, each a label
    with a text or a control. */
 import { Fragment, type VNode } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
 import { page } from './reach';
 import type {
@@ -18,59 +17,28 @@ import type {
   PropSwatches,
   ViewMode,
 } from '../../../../core/client/common/tool/kit';
-import { DIFFERS, SHOWN, leafOf, pathOf, popAt } from './window-shared';
+import { DIFFERS, SHOWN, leafOf, pathOf, popAt, useSeek, useSlider, useStepper } from './window-shared';
 
-const Seek = ({ control, label }: { control: PropField; label: string }): VNode => {
-  const [open, setOpen] = useState(false);
-  const [typed, type] = useState('');
-  const [at, go] = useState(0);
-  /* where the list stands on the page: it is fixed there, over every panel, rather than inside the Properties, which
-     would cut it off (and scroll to show it) where it reaches past their bottom */
-  const [where, place] = useState('');
-  const box = useRef<HTMLSpanElement>(null);
-  const options = control.options ?? [];
-  const chosen = options.find(([value]) => value === control.field);
-  const words = typed.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const found = words.length
-    ? options.filter(([, name]) => words.every(word => name.toLowerCase().includes(word)))
-    : options;
-  const shown = found.slice(0, SHOWN);
-  useEffect(() => {
-    if (!open) return;
-    const away = (event: PointerEvent): void => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
-    };
-    /* the list is fixed on the page, so it follows its field when a box that holds the field is scrolled (as the
-       Properties, also by the browser when the field is focused), and closes once the field is out of sight; a scroll
-       of anything else, as a table beside the Properties, leaves it where it is */
-    const moved = (event: Event): void => {
-      const scrolled = event.target instanceof Document ? event.target.documentElement : event.target;
-      const field = box.current;
-      if (!(scrolled instanceof Node) || !field || scrolled === field || !scrolled.contains(field)) return;
-      const r = field.getBoundingClientRect();
-      const seen = scrolled instanceof Element ? scrolled.getBoundingClientRect() : null;
-      const out =
-        r.height === 0 ||
-        r.bottom < 0 ||
-        r.top > innerHeight ||
-        (!!seen && (r.bottom < seen.top || r.top > seen.bottom));
-      if (out) setOpen(false);
-      else place(popAt(field));
-    };
-    const shut = (): void => setOpen(false);
-    addEventListener('pointerdown', away, true);
-    addEventListener('scroll', moved, true);
-    addEventListener('resize', shut);
-    return () => {
-      removeEventListener('pointerdown', away, true);
-      removeEventListener('scroll', moved, true);
-      removeEventListener('resize', shut);
-    };
-  }, [open]);
-  const choose = (value: string): void => {
-    setOpen(false);
-    if (value !== control.field) control.set(value);
-  };
+const Seek = (props: { control: PropField; label: string }): VNode => {
+  const {
+    open,
+    setOpen,
+    typed,
+    type,
+    at,
+    go,
+    where,
+    place,
+    box,
+    options,
+    chosen,
+    found,
+    shown,
+    choose,
+    control,
+    label,
+  } = useSeek(props);
+
   return (
     <span class="pseek" ref={box}>
       <button
@@ -289,13 +257,9 @@ const Swatches = ({ control, label }: { control: PropSwatches; label: string }):
 );
 
 /* a number between two bounds: the slider shows what it holds while it is dragged, and tells it once it is let go */
-const Slider = ({ control, label }: { control: PropSlider; label: string }): VNode => {
-  const [held, hold] = useState<number | null>(null);
-  const shown = held ?? control.slider.value;
-  const said =
-    control.slider.unset && held === null
-      ? 'Not set'
-      : (control.slider.step < 1 ? shown.toFixed(2) : String(shown)) + (control.slider.unit ?? '');
+const Slider = (props: { control: PropSlider; label: string }): VNode => {
+  const { hold, shown, said, control, label } = useSlider(props);
+
   return (
     <span class="pslider" data-f={label}>
       <input
@@ -318,13 +282,9 @@ const Slider = ({ control, label }: { control: PropSlider; label: string }): VNo
 };
 
 /* a value stepped through a list: − at the left of the value it holds and + at its right */
-const Stepper = ({ control, label }: { control: PropStepper; label: string }): VNode => {
-  const at = control.among.indexOf(control.stepper);
-  const go = (by: number): void => {
-    const to =
-      at < 0 ? (by > 0 ? 0 : control.among.length - 1) : Math.min(control.among.length - 1, Math.max(0, at + by));
-    if (to !== at && control.among[to] !== undefined) control.set(control.among[to]);
-  };
+const Stepper = (props: { control: PropStepper; label: string }): VNode => {
+  const { at, go, control, label } = useStepper(props);
+
   return (
     <span class="pstep" data-f={label}>
       <button

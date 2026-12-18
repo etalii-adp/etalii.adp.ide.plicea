@@ -1,6 +1,8 @@
 /* What canvas.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
-import type { Point } from './types';
+import type { Point, Item } from './types';
+import { worstSeverity } from './severity';
+import { KINDS } from './kinds';
 
 /* what the canvas asks for: what the pointer, the wheel and the keys do on the plane get the event, for where it
    happened and with what; the buttons say what they are for */
@@ -36,4 +38,11 @@ export interface Arrows {
   band: string | null;
   /* the arrows can be picked, drawn and changed: a level whose arrows are not the relations of a model */
   editable: boolean;
+}
+
+/* what Card shows and what its events do, worked out before it is drawn */
+export function useCard({ item, place, at, selected }: { item: Item; place: number; at: Point; selected: boolean }) {
+  const severity = worstSeverity(item);
+  const kind = KINDS[item.kind];
+  return { severity, kind, item, place, at, selected };
 }

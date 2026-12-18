@@ -22,8 +22,6 @@ import {
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { iri, RDF_TYPE, type Term, type Triple, tripleKey } from '../format/turtle';
 import {
-  BUILT_IN_DATATYPES,
-  CHARACTERISTICS,
   DIFFERENT_FROM,
   DISJOINT_WITH,
   DOMAIN,
@@ -38,7 +36,6 @@ import {
   SORT_NAMES,
   SUB_CLASS,
   assertionsOf,
-  characteristicsOf,
   entitiesOf,
   instancesOf,
   ownOf,
@@ -66,45 +63,31 @@ import {
   viewWith,
   disjointGroupsOf,
   TABS,
-  type Option,
   type Field,
   optionsOf,
   type Describing,
   elementOfTerm,
   ANNOTATION_FIELDS,
-  isStructural,
-  restrictionFields,
-  addRestrictionOf,
   treeWidth,
   resized,
   tabOf,
+  useAdder,
+  useSection,
+  useAnnotations,
+  useClassDescription,
+  usePropertyDescription,
+  useOntologyDescription,
 } from './opened';
 
 /* The row that adds to a section, under its title once its + is pressed: its fields, and Add, which hands their values
    over and closes it; Escape closes it too. */
-const Adder = ({
-  fields,
-  add,
-  close,
-}: {
+const Adder = (props: {
   fields: readonly Field[];
   add: (values: readonly string[]) => void;
   close: () => void;
 }): VNode => {
-  const [values, set] = useState<string[]>(() => fields.map(field => ('options' in field ? '' : '')));
-  const first = useRef<HTMLElement | null>(null);
-  useEffect(() => first.current?.focus(), []);
-  const listed = fields.map(field =>
-    'options' in field ? (typeof field.options === 'function' ? field.options(values) : field.options) : [],
-  );
-  /* a list shows its first choice until one is chosen */
-  const shown = values.map((value, index) => value || (listed[index]![0]?.[0] ?? ''));
-  const setAt = (index: number, value: string): void =>
-    set(values.map((one, at) => (at === index ? value : at > index && 'options' in fields[at]! ? '' : one)));
-  const done = (): void => {
-    add(shown);
-    close();
-  };
+  const { values, first, listed, shown, setAt, done, fields, close } = useAdder(props);
+
   return (
     <div
       class="owl-adder"
@@ -154,19 +137,14 @@ const Adder = ({
 };
 
 /* A section of a description: its title with its +, where something can be added, the row that adds, and its lines. */
-const Section = ({
-  title,
-  fields,
-  add,
-  children,
-}: {
+const Section = (props: {
   title: string;
   fields?: readonly Field[];
   add?: (values: readonly string[]) => void;
   children?: ComponentChildren;
 }): VNode => {
-  const [adding, setAdding] = useState(false);
-  const empty = !children || (Array.isArray(children) && !children.flat().filter(Boolean).length);
+  const { adding, setAdding, empty, title, fields, add, children } = useSection(props);
+
   return (
     <section class="owl-section" data-section={title}>
       <h4>
@@ -230,9 +208,9 @@ function linesOf(describing: Describing, subject: Term, predicate: string, keep?
 }
 
 /* the annotations of a subject, which every description starts with */
-const Annotations = ({ describing, subject }: { describing: Describing; subject: Term }): VNode => {
-  const { ontology, edit } = describing;
-  const own = ownOf(ontology, subject).filter(one => !isStructural(ontology, one));
+const Annotations = (props: { describing: Describing; subject: Term }): VNode => {
+  const { ontology, edit, own, subject } = useAnnotations(props);
+
   return (
     <Section
       title="Annotations"
@@ -256,42 +234,10 @@ const Annotations = ({ describing, subject }: { describing: Describing; subject:
 };
 
 /* the description of a class */
-const ClassDescription = ({ describing }: { describing: Describing }): VNode => {
-  const { ontology, value, edit, go } = describing;
-  const subject = iri(value);
-  const classes = optionsOf(ontology, 'class').filter(([one]) => one !== value);
-  const classOrRestriction: Field[] = [
-    {
-      options: [
-        ['class', 'A class'],
-        ['restriction', 'A restriction'],
-      ],
-      label: 'What',
-    },
-    ...restrictionFields(ontology).map((field, index): Field =>
-      'options' in field
-        ? {
-            ...field,
-            options: values =>
-              values[0] === 'class'
-                ? index === 0
-                  ? classes
-                  : []
-                : typeof field.options === 'function'
-                  ? field.options(values.slice(1))
-                  : field.options,
-          }
-        : { ...field, when: values => values[0] === 'restriction' && (field.when?.(values.slice(1)) ?? true) },
-    ),
-  ];
-  const adding =
-    (predicate: string, equivalent: boolean) =>
-    (values: readonly string[]): void =>
-      edit?.(editing =>
-        values[0] === 'class'
-          ? setLinked(editing, value, predicate, values[1]!, true)
-          : addRestrictionOf(editing, value, values.slice(1), equivalent),
-      );
+const ClassDescription = (props: { describing: Describing }): VNode => {
+  const { ontology, value, edit, go, subject, classes, classOrRestriction, adding, describing } =
+    useClassDescription(props);
+
   return (
     <>
       <Annotations describing={describing} subject={subject} />
@@ -333,22 +279,10 @@ const ClassDescription = ({ describing }: { describing: Describing }): VNode => 
 };
 
 /* the description of an object, a data or an annotation property */
-const PropertyDescription = ({ describing }: { describing: Describing }): VNode => {
-  const { ontology, value, sort, edit } = describing;
-  const subject = iri(value);
-  const same = optionsOf(ontology, sort).filter(([one]) => one !== value);
-  const classes = optionsOf(ontology, 'class');
-  const ranges: Option[] =
-    sort === 'dataProperty'
-      ? [
-          ...BUILT_IN_DATATYPES.map((one): Option => [one, shortName(ontology, one)]),
-          ...optionsOf(ontology, 'datatype'),
-        ]
-      : classes;
-  const linking = (predicate: string) => (values: readonly string[]) =>
-    values[0] && edit?.(editing => setLinked(editing, value, predicate, values[0]!, true));
-  const characteristics = CHARACTERISTICS.filter(([, , sorts]) => sorts.includes(sort));
-  const has = new Set(characteristicsOf(ontology, value));
+const PropertyDescription = (props: { describing: Describing }): VNode => {
+  const { value, sort, edit, subject, same, classes, ranges, linking, characteristics, has, describing } =
+    usePropertyDescription(props);
+
   return (
     <>
       <Annotations describing={describing} subject={subject} />
@@ -519,22 +453,12 @@ const IndividualDescription = ({ describing }: { describing: Describing }): VNod
 };
 
 /* the ontology itself: its IRI, its version IRI, its imports, its annotations, its prefixes and its metrics */
-const OntologyDescription = ({
-  ontology,
-  edit,
-}: {
+const OntologyDescription = (props: {
   ontology: Ontology;
   edit?: (make: (editing: Editing) => void) => void;
 }): VNode => {
-  const { header } = ontology;
-  const describing: Describing = {
-    ontology,
-    value: header.iri ?? '',
-    sort: 'class',
-    ...(edit ? { edit } : {}),
-    go: () => undefined,
-  };
-  const subject = header.subject ?? iri('');
+  const { header, describing, subject, ontology, edit } = useOntologyDescription(props);
+
   return (
     <div class="owl-describe owl-header scroll">
       <h3>{header.iri ?? 'This ontology has no IRI'}</h3>

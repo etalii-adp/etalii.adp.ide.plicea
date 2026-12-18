@@ -4,21 +4,11 @@
 import type { VNode } from 'preact';
 import { LevelHead, Side, Surface } from '../../../../core/client/common/tool/kit';
 import { Legend, Plane, typesIn } from '../../library-graph-query/client/public';
-import { partOf } from '../../library-graph-query/public';
-import { viewWith, LAYOUTS, type ViewShown } from './view';
+import { viewWith, LAYOUTS, type ViewShown, useGraphView } from './view';
 
-export const GraphView = ({ item, doc, graph, found, picked, pick, locked, change, up }: ViewShown): VNode => {
-  const layout = doc?.layout ?? 'layers';
-  const part = graph && found && 'nodes' in found ? partOf(graph, found.nodes) : null;
-  const says = !graph
-    ? 'A graph view shows a part of a knowledge graph. This one is in none.'
-    : !found
-      ? 'This graph view asks nothing yet. Type a query over it, such as MATCH (a)-[]->(b).'
-      : 'error' in found
-        ? found.error
-        : found.nodes.length
-          ? ''
-          : 'The query finds nothing in the knowledge graph.';
+export const GraphView = (props: ViewShown): VNode => {
+  const { layout, part, says, item, doc, graph, found, picked, pick, locked, change, up } = useGraphView(props);
+
   return (
     <div class="tool">
       <Side>{graph && part ? <Legend types={typesIn(graph.types, part)} /> : ''}</Side>

@@ -1,29 +1,22 @@
 /* What the table of the users of a data folder looks like: a row for each, with what its file and the program say of
    it, searched by the field beside the breadcrumbs. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { when } from '../../admin-user/client/public';
 import { Search, Side } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { viewWith, type UserRow, stateOf, holds } from './view';
+import { viewWith, type UserRow, stateOf, useUsers } from './view';
 
 /* selected is the id of the user that is selected; pick gets the user whose row was clicked, and open the one whose
    row was clicked twice */
-export const Users = ({
-  rows,
-  selected,
-  states,
-  pick,
-  open,
-}: {
+export const Users = (props: {
   rows: readonly UserRow[];
   selected: string;
   states: boolean;
   pick: (id: string) => void;
   open: (id: string) => void;
 }): VNode => {
-  const [sought, find] = useState('');
-  const shown = rows.filter(row => holds(row, sought.trim().toLowerCase()));
+  const { sought, find, shown, rows, selected, states, pick, open } = useUsers(props);
+
   return (
     <div class="tool">
       <Side>

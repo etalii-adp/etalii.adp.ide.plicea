@@ -44,7 +44,7 @@ import {
   whyNotEnd,
   type Finding,
 } from './operations';
-import { GRID, laidOut, placed, stretch, ticks, type Laid } from './layout';
+import { GRID, laidOut, placed, stretch, type Laid } from './layout';
 import { DAY, hasClock, readTime, textLike } from './times';
 import {
   addsToSelection,
@@ -62,7 +62,6 @@ import {
   follow,
   middleOf,
   onPlane,
-  placeOver,
   selectingOf,
   showMiddle,
   still,
@@ -70,7 +69,6 @@ import {
   thingAt,
   useHeldSelect,
   useLive,
-  useZoom,
   wayOfKey,
   type DeepReadonly,
   type MenuEntry,
@@ -78,62 +76,16 @@ import {
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
-import { viewWith, type Together, WAYS, connectionPath, outOf, into, titleOf } from './opened';
+import { viewWith, type Together, WAYS, connectionPath, outOf, into, titleOf, useTimeRuler } from './opened';
 
 /* The ruler at the bottom of the room: as wide as the diagram is zoomed, saying round times as often as there is room
    for each, a year more strongly. It is drawn on a layer of its own over the document area (Steady), out of what a
    tween zooms, pans and fades, and is laid each time over the place it keeps at the bottom of the surface, which goes
    across with the plane: so it stays where it is while one item or level gives way to another. Where it is laid is
    measured without what a tween does to the surface, by how much the tween scales it. */
-const TimeRuler = ({ laid }: { laid: Laid }): VNode => {
-  const zoom = useZoom();
-  const place = useRef<HTMLDivElement>(null);
-  const clip = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const shown = ticks(laid.timeAt(0), laid.timeAt(laid.width), laid.per * zoom);
-  const width = laid.width * zoom;
-  useLayoutEffect(() => {
-    const kept = place.current;
-    const surface = kept?.closest<HTMLElement>('.surf');
-    if (!kept || !surface) return undefined;
-    const lay = (): void => {
-      const [room, ruler] = [clip.current, strip.current];
-      const held = room?.parentElement;
-      const at = placeOver(surface);
-      if (!room || !ruler) return;
-      /* without a layer over the document area the ruler is drawn in its place, which it takes */
-      if (!held?.classList.contains('steady') || !at) {
-        kept.style.display = 'none';
-        return;
-      }
-      const [box, on] = [surface.getBoundingClientRect(), kept.getBoundingClientRect()];
-      const scale = box.width / (surface.offsetWidth || 1) || 1;
-      Object.assign(room.style, {
-        left: `${at.left - parseFloat(held.style.left || '0')}px`,
-        top: `${at.top - parseFloat(held.style.top || '0')}px`,
-        width: `${surface.clientWidth}px`,
-        height: `${surface.clientHeight}px`,
-      });
-      Object.assign(ruler.style, {
-        left: `${(on.left - box.left) / scale}px`,
-        top: `${(on.top - box.top) / scale}px`,
-      });
-    };
-    lay();
-    /* the plane is moved by its style or by scrolling the surface, and the room and the place change size */
-    surface.addEventListener('scroll', lay);
-    const moved = new MutationObserver(lay);
-    const plane = surface.querySelector(':scope > .pl');
-    if (plane) moved.observe(plane, { attributes: true, attributeFilter: ['style'] });
-    const sized = new ResizeObserver(lay);
-    sized.observe(surface);
-    sized.observe(kept);
-    return () => {
-      surface.removeEventListener('scroll', lay);
-      moved.disconnect();
-      sized.disconnect();
-    };
-  });
+const TimeRuler = (props: { laid: Laid }): VNode => {
+  const { zoom, place, clip, strip, shown, width, laid } = useTimeRuler(props);
+
   return (
     <>
       <div class="km-ruler km-ruler-place" ref={place} style={`width:${width}px`} aria-hidden="true" />

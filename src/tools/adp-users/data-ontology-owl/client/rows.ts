@@ -11,6 +11,7 @@ import {
   childrenOf,
   rootsOf,
 } from '../model/owl';
+import type { ToolHost, Item } from '../../../../core/client/common/tool/kit';
 
 /* what a search finds an entity by */
 export function saidOf(ontology: Ontology, entity: Entity): string {
@@ -81,3 +82,42 @@ export const NONE: Readonly<Record<EntitySort, string>> = {
   individual: 'This ontology has no individuals yet. Add one from the Toolbox.',
   datatype: 'This ontology declares no datatypes of its own.',
 };
+
+/* what EntityList shows and what its events do, worked out before it is drawn */
+export function useEntityList({
+  host,
+  item,
+  ontology,
+  sort,
+  search,
+  shut,
+  fold,
+  picked,
+  pick,
+  menu,
+}: {
+  host?: ToolHost;
+  item: Item;
+  ontology: Ontology;
+  sort: EntitySort;
+  search: string;
+  /* the branches folded shut, each by its parent and its entity */
+  shut: ReadonlySet<string>;
+  fold: (key: string) => void;
+  picked: string;
+  pick: (element: string) => void;
+  /* opens the context menu of an entity at a point of the page; false where it has nothing to offer */
+  menu: (element: string, x: number, y: number) => boolean;
+}) {
+  const looked = search.trim().toLowerCase();
+  const rows = rowsOf(ontology, sort, shut, looked ? entity => saidOf(ontology, entity).includes(looked) : undefined);
+  const top =
+    sort === 'class'
+      ? 'owl:Thing'
+      : sort === 'objectProperty'
+        ? 'owl:topObjectProperty'
+        : sort === 'dataProperty'
+          ? 'owl:topDataProperty'
+          : '';
+  return { looked, rows, top, host, item, ontology, sort, fold, picked, pick, menu };
+}

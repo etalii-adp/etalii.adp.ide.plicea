@@ -2,44 +2,15 @@
    query found in the knowledge graph it is in when it was last run, as a table or as a drawing, as the row of views says. What runs it is
    beside the breadcrumbs. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { LevelHead, Side, Surface } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { Plane } from '../../library-graph-query/client/public';
-import { partOf } from '../../library-graph-query/public';
-import { viewWith, type QueryShown } from './view';
+import { viewWith, type QueryShown, useGraphQuery } from './view';
 
-export const GraphQuery = ({
-  item,
-  doc,
-  shows: way,
-  graph,
-  found,
-  lines,
-  picked,
-  pick,
-  locked,
-  change,
-  up,
-}: QueryShown): VNode => {
-  const ran = doc?.text ?? '';
-  /* what is typed and not run yet; nothing of that kind when it is what was run */
-  const [typed, type] = useState<string | null>(null);
-  const text = typed ?? ran;
-  const shows = way === 'graph' ? 'graph' : 'table';
-  const run = (): void => {
-    type(null);
-    if (text !== ran) void change(doc => void (doc.text = text), '');
-  };
-  const marked = picked.startsWith('n.') ? picked.slice(2) : '';
-  const part = graph && found && 'nodes' in found ? partOf(graph, found.nodes) : null;
-  const says = !graph
-    ? 'A graph query asks a knowledge graph. This one is in none.'
-    : !found
-      ? 'This query asks nothing yet. A query starts with MATCH.'
-      : 'error' in found
-        ? found.error
-        : '';
+export const GraphQuery = (props: QueryShown): VNode => {
+  const { type, text, shows, run, marked, part, says, item, graph, found, lines, pick, locked, up } =
+    useGraphQuery(props);
+
   return (
     <div class="tool">
       <Side>

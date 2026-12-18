@@ -9,9 +9,11 @@ import {
   type Doing,
 } from '../../../../core/client/common/tool/kit';
 import { type SpecKitDocument, sharedOfText, sharedText, type SharedSpecKit } from '../document';
-import { ticked, type TaskFile } from './tasks';
+import { ticked, type TaskFile, type Task } from './tasks';
 import { highlight } from '../../../base/library-designers/client/public';
 import type { Tab, Stage, Feature } from './project';
+import { useMemo } from 'preact/hooks';
+import { treeOf, headingsOf } from '../../../base/library-markdown/client/public';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */
@@ -244,3 +246,45 @@ export const MARKS: Readonly<Record<Tab, string>> = {
   Tasks: 'T',
   Other: '',
 };
+
+/* what Bar shows and what its events do, worked out before it is drawn */
+export function useBar(props: { done: number; all: number; small?: boolean }) {
+  const share = percent(props.done, props.all);
+  return { share, props };
+}
+
+/* what Marks shows and what its events do, worked out before it is drawn */
+export function useMarks(props: { feature: Feature }) {
+  const has = new Set(props.feature.documents.map(one => one.tab));
+  return { has };
+}
+
+/* what Card shows and what its events do, worked out before it is drawn */
+export function useCard(props: { known: Known; open: () => void }) {
+  const { known } = props;
+  return { known, props };
+}
+
+/* what Reading shows and what its events do, worked out before it is drawn */
+export function useReading(props: {
+  text: string;
+  path: string;
+  follow: (path: string | undefined, address: string) => void;
+}) {
+  const tree = useMemo(() => treeOf(props.text), [props.text]);
+  const headings = useMemo(() => headingsOf(tree), [tree]);
+  return { tree, headings, props };
+}
+
+/* what TaskRow shows and what its events do, worked out before it is drawn */
+export function useTaskRow(props: {
+  task: Task;
+  selected: boolean;
+  locked: string | null;
+  select: (event: MouseEvent) => void;
+  tick: (done: boolean) => void;
+  menu: (event: MouseEvent) => void;
+}) {
+  const { task } = props;
+  return { task, props };
+}

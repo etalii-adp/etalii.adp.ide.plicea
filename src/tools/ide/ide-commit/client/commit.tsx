@@ -3,7 +3,6 @@
    selected by a click and have a tick each for whether they go into the commit, and the message with its buttons.
    Over it, where something is shelved, the tabs "Commit" and "Shelf". Beside it, what its dialogs ask. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { ico } from '../../ide-symbols/client/public';
 import { RowNote, Sash, Tab, TabStrip, type ChangedFile, KEYS } from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from '../../ide-git/client/public';
@@ -20,9 +19,10 @@ import {
   whereOf,
   movedFrom,
   rowClass,
-  COUNTED,
   keysOf,
-  useTicks,
+  useCommit,
+  useShelveForm,
+  useRollbackForm,
 } from './commit-shared';
 
 /* a button of a toolbar: an icon that says what it does where the pointer rests on it */
@@ -102,20 +102,7 @@ const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; fi
 /* lines are the rows that show and selected the key of the one that is selected; picked is how many files go into
    the commit. unavailable says why git cannot be asked, where it cannot, operation what the repository is in the
    middle of, and conflicts how many files are in conflict. */
-export const Commit = ({
-  branch,
-  operation,
-  conflicts,
-  unavailable,
-  lines,
-  selected,
-  picked,
-  message,
-  amend,
-  recent,
-  box,
-  on,
-}: {
+export const Commit = (props: {
   /* how high the commit message is, in pixels */
   box: number;
   branch: string;
@@ -130,8 +117,23 @@ export const Commit = ({
   recent: number;
   on: CommitActions;
 }): VNode => {
-  const tracked = lines.some(line => !line.list.unversioned && line.ticks.length);
-  const file = lines.some(line => line.key === selected && line.file);
+  const {
+    tracked,
+    file,
+    branch,
+    operation,
+    conflicts,
+    unavailable,
+    lines,
+    selected,
+    picked,
+    message,
+    amend,
+    recent,
+    box,
+    on,
+  } = useCommit(props);
+
   return (
     <>
       <div class="cm-h">
@@ -345,16 +347,13 @@ const TickedChanges = ({
 
 /* What "Shelve Changes" asks: every change, of which the ones that were asked for are ticked, and the name they are
    set aside under, which a JetBrains IDE asks for as a commit message. */
-export const ShelveForm = ({
-  lists,
-  asked,
-  name,
-}: {
+export const ShelveForm = (props: {
   lists: readonly CommitList[];
   asked: ReadonlySet<string>;
   name: string;
 }): VNode => {
-  const [ticked, tick] = useTicks(asked);
+  const { ticked, tick, lists, name } = useShelveForm(props);
+
   return (
     <>
       <TickedChanges lists={lists} ticked={ticked} tick={tick} />
@@ -368,19 +367,9 @@ export const ShelveForm = ({
 /* What "Rollback" asks: every change, as the tree the Commit tool window has, with a tick for whether it is taken
    back, of which the ones that were asked for are ticked; how many that are; and whether a file that was added and
    never committed is deleted, where it otherwise stays as a file git does not track. */
-export const RollbackForm = ({ lists, asked }: { lists: readonly CommitList[]; asked: ReadonlySet<string> }): VNode => {
-  const [ticked, tick] = useTicks(asked);
-  const [deletes, setDeletes] = useState(false);
-  const every = lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => ({ group, file }))));
-  const counts = COUNTED.map(
-    ([word, states]) =>
-      [
-        every.filter(one => states.includes(one.file.vcs) && ticked.has(fileKey(one.group.item.id, one.file.file)))
-          .length,
-        word,
-      ] as const,
-  ).filter(([count]) => count);
-  const added = counts.some(([, word]) => word === 'added');
+export const RollbackForm = (props: { lists: readonly CommitList[]; asked: ReadonlySet<string> }): VNode => {
+  const { ticked, tick, deletes, setDeletes, counts, added, lists } = useRollbackForm(props);
+
   return (
     <>
       <TickedChanges lists={lists} ticked={ticked} tick={tick} />

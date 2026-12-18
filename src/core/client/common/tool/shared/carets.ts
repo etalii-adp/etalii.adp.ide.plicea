@@ -1,7 +1,8 @@
 /* What the template carets.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import type { MenuEntry } from '../../popups';
-import type { Presence, Doing } from '../contract';
+import type { Presence, Doing, Collaborator } from '../contract';
+import { useRef, useLayoutEffect } from 'preact/hooks';
 
 /* what a rich view asks of a collaboration, for the document it shows */
 export interface RichTogether {
@@ -46,4 +47,51 @@ export function placeOf(root: Node, at: number): { node: Node; offset: number } 
     last = node;
   }
   return last ? { node: last, offset: last.textContent?.length ?? 0 } : { node: root, offset: root.childNodes.length };
+}
+
+/* what Carets shows and what its events do, worked out before it is drawn */
+export function useCarets({ index, others }: { index: number; others: readonly Collaborator[] }) {
+  const host = useRef<HTMLDivElement>(null);
+  const here = others
+    .map(one => ({ one, at: caretOf(one.live) }))
+    .filter((there): there is { one: Collaborator; at: CaretAt } => !!there.at && there.at.block === index);
+  useLayoutEffect(() => {
+    const at = host.current;
+    const row = at?.parentElement;
+    const block = row?.querySelector<HTMLElement>(':scope > .rich-block');
+    if (!at || !row || !block) return;
+    at.textContent = '';
+    const box = row.getBoundingClientRect();
+    for (const { one, at: caret } of here) {
+      const length = block.textContent?.length ?? 0;
+      const start = placeOf(block, Math.min(caret.from, length));
+      const end = placeOf(block, Math.min(caret.to, length));
+      const range = document.createRange();
+      try {
+        range.setStart(start.node, start.offset);
+        range.setEnd(end.node, end.offset);
+      } catch {
+        continue;
+      }
+      const rects = [...range.getClientRects()];
+      const first = rects[0] ?? block.getBoundingClientRect();
+      for (const rect of rects.length > 1 || caret.to > caret.from ? rects : []) {
+        const band = document.createElement('span');
+        band.className = 'rich-caret-band';
+        band.style.cssText = `left:${rect.left - box.left}px;top:${rect.top - box.top}px;width:${rect.width}px;height:${rect.height}px;background:${one.colour}`;
+        at.append(band);
+      }
+      const bar = document.createElement('span');
+      bar.className = 'rich-caret';
+      bar.dataset.name = one.name;
+      bar.style.cssText = `left:${first.left - box.left}px;top:${first.top - box.top}px;height:${first.height || 18}px;border-color:${one.colour}`;
+      const name = document.createElement('span');
+      name.className = 'rich-caret-name';
+      name.textContent = one.name;
+      name.style.background = one.colour;
+      bar.append(name);
+      at.append(bar);
+    }
+  });
+  return { host, here };
 }

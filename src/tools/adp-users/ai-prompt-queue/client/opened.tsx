@@ -60,10 +60,9 @@ import {
   prompts,
   entries,
   grown,
-  historyKey,
-  historyStep,
   typing,
   under,
+  useTyped,
 } from './opened';
 
 /* A field typed in: what is typed is its own until it is left, so that the view drawn again meanwhile, as when another
@@ -72,14 +71,7 @@ import {
    history of the typing in every field of the page, and taking a step of it back would change another entry's field
    behind the queue's back, where the file never hears of it. What was typed is handed over first, so that it is the
    step Undo takes back, and the caret stays in the field. */
-const Typed = ({
-  value,
-  many,
-  commit,
-  undo,
-  field,
-  ...rest
-}: {
+const Typed = (props: {
   value: string;
   many?: boolean;
   commit: (to: string) => void;
@@ -93,23 +85,8 @@ const Typed = ({
   'data-field'?: string;
   rows?: number;
 }): VNode => {
-  const [draft, typeIn] = useState<string | null>(null);
-  const done = (to: string): void => {
-    typeIn(null);
-    if (to !== value) commit(to);
-  };
-  const step = (event: Event, redo: boolean | undefined): void => {
-    if (redo === undefined) return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (rest.readOnly) return;
-    done((event.currentTarget as HTMLInputElement | HTMLTextAreaElement).value);
-    undo(redo);
-  };
-  const steps = {
-    onKeyDown: (event: KeyboardEvent): void => step(event, historyKey(event)),
-    onBeforeInput: (event: InputEvent): void => step(event, historyStep(event)),
-  };
+  const { draft, typeIn, done, steps, value, many, field, rest } = useTyped(props);
+
   return many ? (
     <textarea
       {...rest}

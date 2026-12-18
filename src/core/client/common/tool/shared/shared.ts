@@ -1,8 +1,8 @@
 /* What the template shared.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import { PLANE, ZOOM_STEP } from './zoom';
-import { createContext } from 'preact';
-import { useContext } from 'preact/hooks';
+import { createContext, type ComponentChildren } from 'preact';
+import { useContext, useRef, useState, useLayoutEffect } from 'preact/hooks';
 import { movesFromAnywhere, menuAfterPress } from './gestures';
 import { spaceHeld } from './select';
 import { isTaken, still } from '../../drag';
@@ -202,3 +202,115 @@ export function pan(event: PointerEvent, surface: HTMLElement, of: string): void
 export const RULED = { month: 34, year: 44 };
 
 export const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/* what Surface shows and what its events do, worked out before it is drawn */
+export function useSurface({
+  of,
+  ruled,
+  opens = middle,
+  menu,
+  band,
+  unpick,
+  stretch,
+  bar,
+  children,
+}: {
+  of: string;
+  /* what the diagram adds to the bar that zooms it, left of its buttons (as the button that animates moving) */
+  bar?: ComponentChildren;
+  ruled?: boolean;
+  stretch?: (factor: number, across: number) => number | undefined;
+  opens?: (surface: HTMLElement | null) => void;
+  menu?: (event: MouseEvent) => void;
+  band?: ((elements: readonly string[], adds: boolean) => void) | undefined;
+  /* selects nothing: a click beside everything (besideEverything), locked or not */
+  unpick: () => void;
+  children: ComponentChildren;
+}) {
+  const room = useRef<HTMLDivElement>(null);
+  const [, redraw] = useState(0);
+  const [clear, keep] = useState<{ right: number; bottom: number } | null>(null);
+  /* what the next drawing has to put right: the point of the room that stays where it is, or the diagram opened anew */
+  const next = useRef<{ x: number; y: number; onX: number; onY: number } | 'opens' | null>(null);
+  const zoom = zoomed.get(of) ?? 1;
+  const to = (level: number, x?: number, y?: number): void => {
+    const surface = room.current;
+    const plane = surface?.querySelector('.dg');
+    const now = Math.min(ZOOM.most, Math.max(ZOOM.least, level));
+    if (!surface || !plane || now === zoom) return;
+    const [box, on] = [surface.getBoundingClientRect(), plane.getBoundingClientRect()];
+    const [at, down] = [x ?? box.left + surface.clientWidth / 2, y ?? box.top + surface.clientHeight / 2];
+    /* the point of the page that stays where it is, and where on the diagram, as it is drawn, that point is */
+    next.current = { x: at, y: down, onX: (at - on.left) / zoom, onY: (down - on.top) / zoom };
+    zoomed.set(of, now);
+    redraw(count => count + 1);
+  };
+  const fit = (): void => {
+    const surface = room.current;
+    const plane = surface?.querySelector<HTMLElement>('.dg');
+    if (!surface || !plane) return;
+    const [box, around] = [plane.getBoundingClientRect(), getComputedStyle(surface)];
+    const ruler = surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0;
+    const wide = surface.clientWidth - parseFloat(around.paddingLeft) - parseFloat(around.paddingRight);
+    const high = surface.clientHeight - parseFloat(around.paddingTop) - parseFloat(around.paddingBottom) - ruler;
+    const level = Math.min(1, wide / (box.width / zoom), high / (box.height / zoom));
+    next.current = 'opens';
+    zoomed.set(of, Math.min(ZOOM.most, Math.max(ZOOM.least, Math.floor(level * 100) / 100)));
+    redraw(count => count + 1);
+  };
+  useLayoutEffect(() => {
+    const surface = room.current;
+    if (!surface) return;
+    const held = next.current;
+    next.current = null;
+    if (held === 'opens') {
+      delete surface.dataset.middle;
+      shifts.delete(of);
+      place(surface, of, zoom);
+      opens(surface);
+    } else if (held) {
+      const on = surface.querySelector('.dg')?.getBoundingClientRect();
+      if (on) {
+        const was = movedOf(of);
+        shifts.set(of, {
+          x: was.x - (on.left + held.onX * zoom - held.x),
+          y: was.y - (on.top + held.onY * zoom - held.y),
+        });
+      }
+    } else opens(surface);
+    place(surface, of, zoom);
+    /* the bar stays off the ruler */
+    const has = !!surface.querySelector('.dg');
+    const right = surface.offsetWidth - surface.clientWidth;
+    const bottom =
+      surface.offsetHeight -
+      surface.clientHeight +
+      (surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0);
+    if (!has) {
+      if (clear) keep(null);
+    } else if (!clear || clear.right !== right || clear.bottom !== bottom) keep({ right, bottom });
+  });
+  return { room, redraw, clear, next, zoom, to, fit, of, ruled, menu, band, unpick, stretch, bar, children };
+}
+
+/* what Ruler shows and what its events do, worked out before it is drawn */
+export function useRuler({
+  first,
+  count,
+  months,
+  at,
+  width,
+}: {
+  first: number;
+  count: number;
+  months?: boolean;
+  at: (month: number) => number;
+  width: number;
+}) {
+  const zoom = useContext(Zoomed);
+  const wide = (at(first + 1) - at(first)) * zoom;
+  const named = months && wide >= RULED.month;
+  /* where the years are too close to each be said, every second, fifth or tenth is */
+  const every = [1, 2, 5, 10].find(years => years * 12 * wide >= RULED.year) ?? 20;
+  return { zoom, named, every, first, count, at, width };
+}

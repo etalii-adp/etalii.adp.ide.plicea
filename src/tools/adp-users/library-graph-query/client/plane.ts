@@ -1,6 +1,8 @@
 /* What the template plane.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
 import type { ReadGraph } from '../query';
+import type { GraphLayout } from '../graph';
+import { place } from '../layout';
 
 /* how large the dot of a node is, from its middle, how far an arrow stops before it, and how long a relation is at
    least for its name to fit on it */
@@ -17,3 +19,31 @@ export const typesIn = (types: Types, graph: ReadGraph): Types =>
   types.filter(type => graph.nodes.some(node => node.type === type.name));
 
 export const colourOf = (types: Types, type: string): string => types.find(one => one.name === type)?.colour ?? 'muted';
+
+/* what Plane shows and what its events do, worked out before it is drawn */
+export function usePlane({
+  graph,
+  types,
+  layout,
+  moved,
+  picked,
+  pick,
+  move,
+}: {
+  graph: ReadGraph;
+  types: Types;
+  layout: GraphLayout;
+  moved?: Readonly<Record<string, { x: number; y: number }>>;
+  picked: string;
+  pick: (id: string) => void;
+  move?: (id: string, to: { x: number; y: number }) => void;
+}) {
+  const { at, width, height } = place(
+    graph.nodes.map(node => node.id),
+    graph.edges.map(([from, , to]) => [from, to]),
+    layout,
+    moved,
+  );
+  const named = graph.edges.length <= NAMED;
+  return { at, width, height, named, graph, types, picked, pick, move };
+}

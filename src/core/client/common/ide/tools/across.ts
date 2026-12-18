@@ -2,6 +2,8 @@
    holds only what is drawn. */
 
 /* what a line of text is in: an element of the class tx, whose text is in a span of its own that is moved across */
+import { useRef, useLayoutEffect } from 'preact/hooks';
+
 const LINES = '.tx > .ac';
 
 /* how far the texts of a group are moved across, kept on the element they are all in as --across */
@@ -31,4 +33,26 @@ export function wheel(event: WheelEvent, room: HTMLElement, group: string): void
   event.preventDefault();
   const left = Math.max(0, Math.min(bar.scrollWidth - bar.clientWidth, bar.scrollLeft + by));
   moveTo(room, group, left);
+}
+
+/* what Across shows and what its events do, worked out before it is drawn */
+export function useAcross({ group, room }: { group: string; room: string }) {
+  const bar = useRef<HTMLDivElement>(null);
+  const wide = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const own = bar.current;
+    const inner = wide.current;
+    const around = own?.closest<HTMLElement>(room);
+    if (!own || !inner || !around) return;
+    inner.style.width = `${own.clientWidth + overflowOf(around)}px`;
+    const left = parseFloat(around.style.getPropertyValue('--across')) || 0;
+    const most = Math.max(0, inner.offsetWidth - own.clientWidth);
+    moveTo(around, group, Math.min(left, most));
+    /* the first scrollbar of the group takes the wheel for all of them */
+    if (around.querySelector(`.ac-bar[data-across="${group}"]`) !== own) return;
+    const turned = (event: WheelEvent): void => wheel(event, around, group);
+    around.addEventListener('wheel', turned, { passive: false });
+    return () => around.removeEventListener('wheel', turned);
+  });
+  return { bar, wide, group, room };
 }

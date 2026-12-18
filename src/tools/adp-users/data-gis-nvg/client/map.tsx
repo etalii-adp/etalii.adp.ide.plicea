@@ -2,31 +2,14 @@
    library-geo's map, a symbol drawn as its picture by library-mil-sym, once that is loaded (a plain marker until then,
    and where it cannot be drawn), on the base layer its entry says or else the Settings of maps. */
 import type { VNode } from 'preact';
-import { useEffect, useMemo, useState } from 'preact/hooks';
 import { LevelHead, Side, Search, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { DRAW_WAYS, MapPlane, type MapAt, type MapEdit, type MapTogether } from '../../library-geo/client/public';
+import { DRAW_WAYS, MapPlane, type MapEdit, type MapTogether } from '../../library-geo/client/public';
 import type { BaseLayer } from '../../library-geo/public';
-import { type NvgDocument, allOf } from '../format/read';
-import { drawSymbols, markedFeatures } from './layers';
-import { says } from './map';
+import type { NvgDocument } from '../format/read';
+import { says, useNvgMap } from './map';
 
-export const NvgMap = ({
-  document,
-  size,
-  colour,
-  base,
-  chooseBase,
-  picked,
-  pick,
-  menu,
-  up,
-  edit,
-  choose,
-  together,
-  labels,
-  showLabels,
-}: {
+export const NvgMap = (props: {
   document: NvgDocument;
   /* how large its symbols are drawn, in pixels (layers.ts, sizeSymbols): drawn again when it changes */
   size: number;
@@ -49,23 +32,28 @@ export const NvgMap = ({
   labels: boolean;
   showLabels: (on: boolean) => void;
 }): VNode => {
-  const [where, move] = useState<MapAt | null>(null);
-  const [search, find] = useState('');
-  const [drawn, redraw] = useState(0);
-  /* the whole zoom the map shows: its tactical graphics are drawn for it */
-  const [zoom, zoomTo] = useState<number | undefined>(undefined);
-  const step = zoom === undefined ? undefined : Math.round(zoom);
-  useEffect(() => {
-    let gone = false;
-    void drawSymbols(allOf(document.elements), step).then(came => {
-      if (came && !gone) redraw(count => count + 1);
-    });
-    return () => {
-      gone = true;
-    };
-  }, [document, step, size, labels]);
-  const features = useMemo(() => markedFeatures(document, step), [document, drawn, step, size, labels]);
-  const looked = search.trim().toLowerCase();
+  const {
+    where,
+    move,
+    search,
+    find,
+    zoomTo,
+    features,
+    looked,
+    colour,
+    base,
+    chooseBase,
+    picked,
+    pick,
+    menu,
+    up,
+    edit,
+    choose,
+    together,
+    labels,
+    showLabels,
+  } = useNvgMap(props);
+
   return (
     <div class="tool nvg">
       <Side>

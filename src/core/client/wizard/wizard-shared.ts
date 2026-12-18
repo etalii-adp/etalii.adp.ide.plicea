@@ -2,6 +2,7 @@
    template imports nothing of its module, which draws it, so what both read is here. */
 
 /* one line of the hierarchy a project would start with */
+
 export interface Level {
   name: string;
   kind: string;
@@ -14,4 +15,25 @@ export interface Level {
 export interface Drawn {
   icon: string;
   colour: string;
+}
+
+/* what Steps shows and what its events do, worked out before it is drawn */
+export function useSteps({
+  labels,
+  step,
+  reached,
+  sized,
+  skipped,
+  go,
+}: {
+  labels: readonly string[];
+  step: number;
+  reached: number;
+  sized: boolean;
+  skipped: boolean;
+  go: (step: number) => void;
+}) {
+  /* a step a copy of an example asks nothing in */
+  const asksNothing = (i: number): boolean => skipped && i > 0 && i < labels.length - 2;
+  return { asksNothing, labels, step, reached, sized, go };
 }

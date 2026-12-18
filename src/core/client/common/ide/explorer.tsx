@@ -3,41 +3,16 @@
 import type { VNode } from 'preact';
 import { hit } from '../dom';
 import { ico } from '../symbols';
-import { iconColour, KINDS } from './kinds';
-import { asFile, disabledBy, disk, repositoryOf, storedAsFiles } from './model';
-import { worstSeverity } from './severity';
+import { iconColour } from './kinds';
+import { disk, repositoryOf } from './model';
 import type { Item } from './types';
 import { Figure } from '../tool/presence.tsx';
 import { RowNote } from '../tool/shared/row-note.tsx';
-import { gitPart } from './given-parts';
-import { type TreeLine, type Naming, DROPS, depthIn, type ExplorerActions } from './explorer-shared';
+import { type TreeLine, type Naming, DROPS, depthIn, type ExplorerActions, useRow } from './explorer-shared';
 
-const Row = ({
-  line: { item, depth, has, open },
-  selected,
-  naming,
-  on,
-}: {
-  line: TreeLine;
-  selected: boolean;
-  naming: Naming | null;
-  on: ExplorerActions;
-}): VNode => {
-  const isFile = !item.pseudo && asFile(item);
-  const box = item.children || (!item.pseudo && storedAsFiles(item));
-  const icon = item.pseudo
-    ? item.entries
-      ? 'folder'
-      : 'file'
-    : isFile
-      ? box
-        ? 'folder'
-        : 'file'
-      : item.icon || KINDS[item.kind].icon;
-  const severity = item.pseudo ? null : worstSeverity(item);
-  /* what git says of an item, its status and the branch of a linked repository, only where a tool holds git (page-parts.ts) */
-  const git = !!gitPart();
-  const disabled = disabledBy(item);
+const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; on: ExplorerActions }): VNode => {
+  const { isFile, icon, severity, git, disabled, item, depth, has, open, selected, naming, on } = useRow(props);
+
   return (
     <div
       class={'row' + (selected ? ' sel' : '') + (item.ignored ? ' ign' : '') + (disabled ? ' dis' : '')}

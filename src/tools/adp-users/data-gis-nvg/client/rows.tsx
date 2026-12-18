@@ -2,25 +2,14 @@
    its type, key, label and symbol, what the symbol stands for once library-mil-sym named it, and its standard. The text is read whenever it changed; while it is not
    well-formed XML, the last document that could be read stays shown, marked as out of date, with where the text breaks. */
 import type { VNode } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import { LevelHead, Search, Side, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { ELEMENT } from './shared';
-import { allOf } from '../format/read';
-import { drawSymbols, symbolNameOf } from './layers';
-import { documentOf, said, standardOf } from './rows';
+import { symbolNameOf } from './layers';
+import { standardOf, useElements } from './rows';
 
-export const Elements = ({
-  host,
-  item,
-  text,
-  up,
-  picked,
-  pick,
-  menu,
-  add,
-}: {
+export const Elements = (props: {
   /* where the page gives none, no element shows whether it is linked */
   host?: ToolHost;
   item: Item;
@@ -34,22 +23,8 @@ export const Elements = ({
   /* adds a point, as the button under the table does; none where the data cannot be changed */
   add?: () => void;
 }): VNode => {
-  const [search, find] = useState('');
-  const { document, stale } = documentOf(item, text);
-  /* what the symbols stand for comes once library-mil-sym is loaded, and the table is drawn again with it */
-  const [, named] = useState(0);
-  useEffect(() => {
-    let gone = false;
-    void drawSymbols(allOf(document.elements)).then(came => {
-      if (came && !gone) named(count => count + 1);
-    });
-    return () => {
-      gone = true;
-    };
-  }, [document]);
-  const looked = search.trim().toLowerCase();
-  const all = allOf(document.elements);
-  const found = looked ? all.filter(element => said(element).includes(looked)) : all;
+  const { search, find, stale, all, found, host, item, up, picked, pick, menu, add } = useElements(props);
+
   return (
     <div class="tool nvg">
       <Side>

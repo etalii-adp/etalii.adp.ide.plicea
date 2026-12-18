@@ -2,7 +2,7 @@
    searches what shows, the header of a level, the bar that zooms, the surface of a diagram, which is zoomed and fitted,
    the parts of a table of rows, and the arrowhead of a diagram. */
 import { render, type ComponentChildren, type VNode } from 'preact';
-import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { ico } from '../../symbols';
 import { isTaken } from '../../drag';
 import { besideEverything, drawBand, spaceHeld } from './select';
@@ -10,17 +10,16 @@ import { framesOnEmpty, wheelTurn } from './gestures';
 import {
   OVER,
   laidOut,
-  middle,
   ZOOM,
-  zoomed,
   Zoomed,
   shifts,
   movedOf,
   shifted,
   place,
   pan,
-  RULED,
   MONTHS,
+  useSurface,
+  useRuler,
 } from './shared';
 
 /* What a tool shows beside the breadcrumbs, at their right: a switch, a button or a legend. It is drawn there for as
@@ -184,17 +183,7 @@ export const ZoomBar = ({
    moves the plane): it is handed the factor and where across the plane the pointer is, in the units of the plane, and
    answers where that place is across once it is drawn again, so that it stays under the pointer, or nothing where it
    did not change. */
-export const Surface = ({
-  of,
-  ruled,
-  opens = middle,
-  menu,
-  band,
-  unpick,
-  stretch,
-  bar,
-  children,
-}: {
+export const Surface = (props: {
   of: string;
   /* what the diagram adds to the bar that zooms it, left of its buttons (as the button that animates moving) */
   bar?: ComponentChildren;
@@ -207,69 +196,9 @@ export const Surface = ({
   unpick: () => void;
   children: ComponentChildren;
 }): VNode => {
-  const room = useRef<HTMLDivElement>(null);
-  const [, redraw] = useState(0);
-  const [clear, keep] = useState<{ right: number; bottom: number } | null>(null);
-  /* what the next drawing has to put right: the point of the room that stays where it is, or the diagram opened anew */
-  const next = useRef<{ x: number; y: number; onX: number; onY: number } | 'opens' | null>(null);
-  const zoom = zoomed.get(of) ?? 1;
-  const to = (level: number, x?: number, y?: number): void => {
-    const surface = room.current;
-    const plane = surface?.querySelector('.dg');
-    const now = Math.min(ZOOM.most, Math.max(ZOOM.least, level));
-    if (!surface || !plane || now === zoom) return;
-    const [box, on] = [surface.getBoundingClientRect(), plane.getBoundingClientRect()];
-    const [at, down] = [x ?? box.left + surface.clientWidth / 2, y ?? box.top + surface.clientHeight / 2];
-    /* the point of the page that stays where it is, and where on the diagram, as it is drawn, that point is */
-    next.current = { x: at, y: down, onX: (at - on.left) / zoom, onY: (down - on.top) / zoom };
-    zoomed.set(of, now);
-    redraw(count => count + 1);
-  };
-  const fit = (): void => {
-    const surface = room.current;
-    const plane = surface?.querySelector<HTMLElement>('.dg');
-    if (!surface || !plane) return;
-    const [box, around] = [plane.getBoundingClientRect(), getComputedStyle(surface)];
-    const ruler = surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0;
-    const wide = surface.clientWidth - parseFloat(around.paddingLeft) - parseFloat(around.paddingRight);
-    const high = surface.clientHeight - parseFloat(around.paddingTop) - parseFloat(around.paddingBottom) - ruler;
-    const level = Math.min(1, wide / (box.width / zoom), high / (box.height / zoom));
-    next.current = 'opens';
-    zoomed.set(of, Math.min(ZOOM.most, Math.max(ZOOM.least, Math.floor(level * 100) / 100)));
-    redraw(count => count + 1);
-  };
-  useLayoutEffect(() => {
-    const surface = room.current;
-    if (!surface) return;
-    const held = next.current;
-    next.current = null;
-    if (held === 'opens') {
-      delete surface.dataset.middle;
-      shifts.delete(of);
-      place(surface, of, zoom);
-      opens(surface);
-    } else if (held) {
-      const on = surface.querySelector('.dg')?.getBoundingClientRect();
-      if (on) {
-        const was = movedOf(of);
-        shifts.set(of, {
-          x: was.x - (on.left + held.onX * zoom - held.x),
-          y: was.y - (on.top + held.onY * zoom - held.y),
-        });
-      }
-    } else opens(surface);
-    place(surface, of, zoom);
-    /* the bar stays off the ruler */
-    const has = !!surface.querySelector('.dg');
-    const right = surface.offsetWidth - surface.clientWidth;
-    const bottom =
-      surface.offsetHeight -
-      surface.clientHeight +
-      (surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0);
-    if (!has) {
-      if (clear) keep(null);
-    } else if (!clear || clear.right !== right || clear.bottom !== bottom) keep({ right, bottom });
-  });
+  const { room, redraw, clear, next, zoom, to, fit, of, ruled, menu, band, unpick, stretch, bar, children } =
+    useSurface(props);
+
   return (
     <>
       <div
@@ -448,24 +377,15 @@ export const Unread = (): VNode => (
    where at says how far across a month is. A January says its year; the other months say their name when months
    asks for that and the surface is zoomed so that there is room for a name. The ruler is as wide as its diagram is
    zoomed, and as high and as readable as it always is. */
-export const Ruler = ({
-  first,
-  count,
-  months,
-  at,
-  width,
-}: {
+export const Ruler = (props: {
   first: number;
   count: number;
   months?: boolean;
   at: (month: number) => number;
   width: number;
 }): VNode => {
-  const zoom = useContext(Zoomed);
-  const wide = (at(first + 1) - at(first)) * zoom;
-  const named = months && wide >= RULED.month;
-  /* where the years are too close to each be said, every second, fifth or tenth is */
-  const every = [1, 2, 5, 10].find(years => years * 12 * wide >= RULED.year) ?? 20;
+  const { zoom, named, every, first, count, at, width } = useRuler(props);
+
   return (
     <div class="km-ruler" style={`width:${width * zoom}px`}>
       {Array.from({ length: count }, (_, i) => first + i).map(month =>

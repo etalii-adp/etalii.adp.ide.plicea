@@ -6,6 +6,7 @@ import type { Of } from './parts';
 import { SORTED, moveRow } from './operations';
 import { keyOfRow } from './query';
 import { CALCULATIONS } from './calculations';
+import type { ColumnLook } from './columns';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -69,3 +70,44 @@ const OF_BOXES: Partial<Record<TableCalculation, readonly [string, string]>> = {
 
 export const calledOf = (property: Property, calculation: TableCalculation): readonly [string, string] =>
   (property.type === 'checkbox' && OF_BOXES[calculation]) || CALCULATIONS[calculation];
+
+/* what RowLead shows and what its events do, worked out before it is drawn */
+export function useRowLead({
+  of,
+  row,
+  among,
+  selected,
+  select,
+}: {
+  of: Of;
+  row: Row;
+  /* the rows the row stands among, in the order they show: those of the sheet, or those of its group */
+  among: readonly Row[];
+  selected: boolean;
+  select: (on: boolean) => void;
+}) {
+  const { shown, doc, view } = of;
+  const { act } = shown;
+  const sorted = !!view.sorts?.length;
+  const mine = (): string => `r.${row.id}`;
+  return { shown, doc, view, act, sorted, mine, of, row, among, selected, select };
+}
+
+/* what Sums shows and what its events do, worked out before it is drawn */
+export function useSums({
+  of: { shown, view },
+  properties,
+  rows,
+  look,
+  group,
+}: {
+  of: Of;
+  properties: readonly Property[];
+  rows: readonly Row[];
+  look: (property: Property) => ColumnLook;
+  /* the key of the group the rows are of, where they are those of a group */
+  group?: string;
+}) {
+  const { act, locked } = shown;
+  return { act, locked, shown, view, properties, rows, look, group };
+}

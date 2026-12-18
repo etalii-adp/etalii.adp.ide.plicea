@@ -5,23 +5,13 @@
    is drawn the first time it comes near the sight, and only again where the score changed. What the score holds and
    the designer keeps without drawing is named above the pages, hatched. A click on a note, chord or rest marks it. */
 import type { VNode } from 'preact';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import {
-  addsToSelection,
-  idsOf,
-  moveButton,
-  pickedOf,
-  Side,
-  toggled,
-  ZoomBar,
-  type MenuEntry,
-  type Shown,
-} from '../../../../core/client/common/tool/kit';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { pickedOf, Side, ZoomBar, type MenuEntry, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { UNIT, type Engraving } from '../../library-vexflow/client/public';
 import type { Engraved } from './engrave/engrave';
 import { exportPdf, exportSvg } from './export';
-import { play, sounding as soundingNow, stop } from './play';
+import { play, stop } from './play';
 import { beside, startOfEmpty } from '../format/edit';
 import {
   COMMANDS,
@@ -44,18 +34,14 @@ import {
   LEAST,
   MOST,
   STEP,
-  CONTEXT_BUTTON,
-  PIXELS_PER_MM,
   loaded,
   across,
   zoomOf,
   zoomed,
-  drawPage,
-  signAt,
   markSounding,
   pageOfFrom,
-  mark,
   markAs,
+  usePages,
 } from './opened';
 
 export const MusicPages = ({
@@ -408,16 +394,7 @@ const PageIndicator = ({
 };
 
 /* the pages of the book that show, each drawn when it first comes near the sight */
-const Pages = ({
-  engraved,
-  engraver,
-  look,
-  keep,
-  room,
-  picked,
-  pick,
-  menu,
-}: {
+const Pages = (props: {
   engraved: Engraved;
   engraver: Engraving;
   look: Look;
@@ -427,166 +404,8 @@ const Pages = ({
   pick: (element: string) => void;
   menu: (x: number, y: number, under: string | undefined) => void;
 }): VNode => {
-  const zoom = zoomOf(look, engraved, room);
-  const { sheet } = engraved;
-  /* a staff space in pixels, at this zoom */
-  const space = (zoom * PIXELS_PER_MM) / sheet.perMillimetre;
-  const one = Math.min(look.page, engraved.pages.length - 1);
-  const shown = look.mode === 'one' ? [one] : engraved.pages.map((_, index) => index);
-  const holder = useRef<HTMLDivElement>(null);
-  /* which sheets are drawn, for the engraving they were drawn of: a page turned to again in a sheet of its own is
-     drawn again */
-  const drawn = useMemo(() => new WeakSet<Element>(), [engraved]);
-  /* what is selected when a page is drawn, which may be chosen after the engraving it is drawn of, as what the first
-     edit of a new score adds is */
-  const pickedNow = useRef(picked);
-  pickedNow.current = picked;
-  useEffect(() => {
-    const element = holder.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(
-      entries => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const target = entry.target as HTMLDivElement;
-          const number = Number(target.dataset.page);
-          if (drawn.has(target)) continue;
-          drawn.add(target);
-          drawPage(target.querySelector<HTMLDivElement>('.me-ink')!, engraved.pages[number]!, engraved, engraver);
-          mark(target, pickedNow.current);
-          markSounding(target, soundingNow());
-        }
-      },
-      { root: element.parentElement, rootMargin: '100% 0px' },
-    );
-    element.querySelectorAll('.me-sheet').forEach(page => observer.observe(page));
-    return () => observer.disconnect();
-  }, [engraved, look.mode, look.mode === 'one' ? look.page : -1]);
-  /* the page in sight, kept as the person scrolls */
-  useEffect(() => {
-    const scroller = holder.current?.parentElement;
-    if (!scroller || look.mode === 'one') return;
-    const scrolled = (): void => {
-      const middle = scroller.getBoundingClientRect().top + scroller.clientHeight / 3;
-      let page = 0;
-      for (const sheetElement of scroller.querySelectorAll<HTMLElement>('.me-sheet'))
-        if (sheetElement.getBoundingClientRect().top <= middle) page = Number(sheetElement.dataset.page);
-      if (page !== look.page) keep({ ...look, page });
-    };
-    scroller.addEventListener('scroll', scrolled, { passive: true });
-    return () => scroller.removeEventListener('scroll', scrolled);
-  }, [look]);
-  /* Ctrl (or Cmd) and the wheel, and so a pinch of a touchpad, zoom; the wheel alone turns the pages */
-  useEffect(() => {
-    const scroller = holder.current?.parentElement;
-    if (!scroller) return;
-    const wheel = (event: WheelEvent): void => {
-      if (!event.ctrlKey && !event.metaKey) return;
-      event.preventDefault();
-      const by = Math.exp(-event.deltaY / 300);
-      keep({ ...look, zoom: Math.max(LEAST, Math.min(MOST, zoom * by)) });
-    };
-    scroller.addEventListener('wheel', wheel, { passive: false });
-    return () => scroller.removeEventListener('wheel', wheel);
-  }, [look, zoom]);
-  useEffect(() => {
-    if (holder.current) mark(holder.current, picked);
-  }, [picked, engraved]);
-  /* the pages move with the right button held, as every canvas does (Settings, Canvas) */
-  const [frame, framed] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
-  /* The mouse as on every canvas: the button that moves the canvas (Settings, Canvas) moves the pages, a right click
-     that did not move opens the context menu, a click selects a sign (Shift or Ctrl adds it or takes it out), and a left
-     drag from beside the signs draws a frame that selects what it touches. */
-  /* what a click would select shows under the pointer, looked up once a frame */
-  const hovering = useRef(0);
-  const hovered = (event: PointerEvent): void => {
-    if (event.buttons || hovering.current) return;
-    const { clientX, clientY } = event;
-    hovering.current = requestAnimationFrame(() => {
-      hovering.current = 0;
-      const under = signAt(clientX, clientY);
-      if (holder.current) markAs(holder.current, 'me-hover', under ? [under] : []);
-    });
-  };
-  const pressed = (event: PointerEvent): void => {
-    const scroller = holder.current?.parentElement;
-    if (!scroller || !holder.current) return;
-    (scroller.closest('.me') as HTMLElement | null)?.focus({ preventScroll: true });
-    const under = signAt(event.clientX, event.clientY);
-    const start = { x: event.clientX, y: event.clientY, left: scroller.scrollLeft, top: scroller.scrollTop };
-    if (event.button === moveButton() || event.button === CONTEXT_BUTTON) {
-      let moved = false;
-      const moves = event.button === moveButton();
-      const move = (to: PointerEvent): void => {
-        moved ||= Math.abs(to.clientX - start.x) + Math.abs(to.clientY - start.y) > 3;
-        if (!moves) return;
-        scroller.scrollLeft = start.left - (to.clientX - start.x);
-        scroller.scrollTop = start.top - (to.clientY - start.y);
-      };
-      const up = (): void => {
-        removeEventListener('pointermove', move);
-        removeEventListener('pointerup', up);
-      };
-      addEventListener('pointermove', move);
-      addEventListener('pointerup', up);
-      if (event.button === CONTEXT_BUTTON)
-        addEventListener(
-          'contextmenu',
-          menuEvent => {
-            menuEvent.preventDefault();
-            if (!moved) menu(menuEvent.clientX, menuEvent.clientY, under);
-          },
-          { once: true, capture: true },
-        );
-      return;
-    }
-    if (event.button !== 0) return;
-    const adds = addsToSelection(event);
-    const ids = idsOf(picked);
-    if (under) {
-      pick(adds ? pickedOf(toggled(ids, signOf(under))) : signOf(under));
-      return;
-    }
-    const box = holder.current.getBoundingClientRect();
-    const corner = { x: event.clientX - box.left, y: event.clientY - box.top };
-    let dragged = false;
-    const move = (to: PointerEvent): void => {
-      const x = to.clientX - box.left;
-      const y = to.clientY - box.top;
-      dragged ||= Math.abs(x - corner.x) + Math.abs(y - corner.y) > 3;
-      if (dragged)
-        framed({
-          x: Math.min(x, corner.x),
-          y: Math.min(y, corner.y),
-          width: Math.abs(x - corner.x),
-          height: Math.abs(y - corner.y),
-        });
-    };
-    const up = (to: PointerEvent): void => {
-      removeEventListener('pointermove', move);
-      removeEventListener('pointerup', up);
-      framed(null);
-      if (!dragged) {
-        if (!adds) pick('');
-        return;
-      }
-      const left = Math.min(to.clientX, start.x);
-      const right = Math.max(to.clientX, start.x);
-      const top = Math.min(to.clientY, start.y);
-      const bottom = Math.max(to.clientY, start.y);
-      const touched = [...holder.current!.querySelectorAll('[data-from]:not([data-sign^="staff-"])')]
-        .filter(sign => {
-          const at = sign.getBoundingClientRect();
-          return at.right >= left && at.left <= right && at.bottom >= top && at.top <= bottom;
-        })
-        .map(sign => signOf(sign.getAttribute('data-from')!));
-      pick(pickedOf(adds ? [...new Set([...ids, ...touched])] : [...new Set(touched)]));
-    };
-    addEventListener('pointermove', move);
-    addEventListener('pointerup', up);
-  };
-  const width = sheet.width * space;
-  const height = sheet.height * space;
+  const { sheet, space, shown, holder, frame, hovered, pressed, width, height, look } = usePages(props);
+
   return (
     <div
       class={`me-pages-of me-${look.mode}`}

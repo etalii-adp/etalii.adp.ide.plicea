@@ -7,26 +7,12 @@
    point; a tactical graphic of several as a line or an area of as many places as it takes at least, in the middle of
    what the data has, which the map then reshapes. Each entry shows its symbol as mil-sym-ts draws it. */
 import type { VNode } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
 import type { ToolboxEntry, ToolboxGroup } from '../../../../core/client/common/tool/kit';
-import { symbolPicture } from '../../library-mil-sym/client/public';
-import { glyphs, FORMATIONS, formationCode, catalogueOf, placedOnce, hintOf } from './toolbox';
+import { FORMATIONS, formationCode, catalogueOf, placedOnce, hintOf, useGlyph } from './toolbox';
 
-const Glyph = ({ scheme, code }: { scheme: string; code: string }): VNode => {
-  const key = `${scheme}:${code}`;
-  const [svg, drew] = useState(glyphs.get(key));
-  useEffect(() => {
-    if (glyphs.has(key)) return void drew(glyphs.get(key));
-    let gone = false;
-    void symbolPicture(scheme, code, {}, 18).then(
-      picture => {
-        glyphs.set(key, picture?.svg ?? null);
-        if (!gone) drew(picture?.svg ?? null);
-      },
-      () => glyphs.set(key, null),
-    );
-    return () => void (gone = true);
-  }, [key]);
+const Glyph = (props: { scheme: string; code: string }): VNode => {
+  const { svg } = useGlyph(props);
+
   return svg ? (
     <img
       class="nvg-glyph"

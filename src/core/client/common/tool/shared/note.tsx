@@ -6,7 +6,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { Markdown } from './markdown.tsx';
 import { capital } from '../../../../storage/text';
-import { type Format, type StickyView, type StickyActions, keepFocus } from './note';
+import { type Format, type StickyView, type StickyActions, keepFocus, useStickyNote } from './note';
 
 /* the buttons of the bar while a note is typed in; their icons are made when they are drawn, once the page has its
    symbols */
@@ -21,18 +21,9 @@ const FORMATS: readonly (readonly [Format, title: string, shows: () => string | 
 ];
 
 /* colours are the colours a note can have, by name */
-export const StickyNote = ({
-  view,
-  colours,
-  on,
-}: {
-  view: StickyView;
-  colours: readonly string[];
-  on: StickyActions;
-}): VNode => {
-  const field = (event: Event): HTMLTextAreaElement | null =>
-    (event.currentTarget as HTMLElement).closest('.note')!.querySelector('textarea');
-  const head = view.head;
+export const StickyNote = (props: { view: StickyView; colours: readonly string[]; on: StickyActions }): VNode => {
+  const { field, head, view, colours, on } = useStickyNote(props);
+
   return (
     <div
       class={`note n-${view.colour}${view.selected ? ' on' : ''}${view.editing ? ' editing' : ''}${head ? ' of' : ''}`}

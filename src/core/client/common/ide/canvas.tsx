@@ -5,14 +5,13 @@ import { ico } from '../symbols';
 import { iconColour, KINDS } from './kinds';
 import { NoteCard } from './notes.tsx';
 import type { NoteActions, NoteView } from './notes';
-import { worstSeverity } from './severity';
 import { Arrow, LevelHead, Steady, ZoomBar } from '../tool/shared/shared.tsx';
 import type { Presence } from '../tool/contract';
 import { PresenceRow } from '../tool/presence.tsx';
 import { portal } from './portal';
 import type { Item, Point, View } from './types';
 import { ZOOM_STEP } from '../tool/shared/zoom';
-import type { CanvasActions, Arrows } from './canvas-shared';
+import { type CanvasActions, type Arrows, useCard } from './canvas-shared';
 
 /* the small picture on the card of an item whose tool is one of the page's own (the tools other tools are made of, and
    the text that every other item without a picture of its own shows); a tool of its own folder gives its own
@@ -33,9 +32,9 @@ const THUMB: Readonly<Record<string, () => VNode>> & { doc: () => VNode } = {
 };
 
 /* the card of an item: what it is, and what it holds, its attributes or a picture of its tool */
-const Card = ({ item, place, at, selected }: { item: Item; place: number; at: Point; selected: boolean }): VNode => {
-  const severity = worstSeverity(item);
-  const kind = KINDS[item.kind];
+const Card = (props: { item: Item; place: number; at: Point; selected: boolean }): VNode => {
+  const { severity, kind, item, place, at, selected } = useCard(props);
+
   return (
     <div
       class={'card' + (selected ? ' on' : '')}

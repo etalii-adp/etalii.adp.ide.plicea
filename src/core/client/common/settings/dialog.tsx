@@ -4,10 +4,8 @@
    field that searches, the tree of the pages, the level picker, the rows of the settings, and a section a page draws
    itself, such as Collaboration, which the field finds by the names of its fields. Its style is settings.css. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
-import { found } from './search';
 import { Entries, EntriesAdd } from './entries.tsx';
 import {
   type SettingRow,
@@ -18,6 +16,8 @@ import {
   rowFound,
   secretSet,
   type Fold,
+  useLevelPicker,
+  useSettingsDialog,
 } from './dialog';
 
 export const SearchField = ({ sought, seek }: { sought: string; seek: (text: string) => void }): VNode => (
@@ -62,16 +62,13 @@ export const PageTree = ({
   </div>
 );
 
-export const LevelPicker = ({
-  levels,
-  level,
-  choose,
-}: {
+export const LevelPicker = (props: {
   levels: readonly LevelChoice[];
   level: string;
   choose: (level: string) => void;
 }): VNode => {
-  const chosen = levels.find(one => one.id === level);
+  const { chosen, levels, level, choose } = useLevelPicker(props);
+
   return (
     <div class="st-levels">
       <span>Store changes in</span>
@@ -328,36 +325,9 @@ export const SettingRowShown = ({
   );
 };
 
-export const SettingsDialog = ({ shown, on }: { shown: SettingsShown; on: SettingsActions }): VNode => {
-  const level = shown.levels.find(one => one.id === shown.level);
-  const seeking = !!shown.sought;
-  /* the rows whose panel is open: none until one is opened; while the field searches, every panel with a setting it
-     finds */
-  const [opened, open] = useState<ReadonlySet<string>>(new Set());
-  const rows = seeking
-    ? shown.rows.filter(
-        row => rowFound(shown.sought, row) || (row.panel ?? []).some(one => rowFound(shown.sought, one)),
-      )
-    : shown.rows.filter(row => row.page === shown.page);
-  /* a row with no panel has no button before its name, so its name starts where the button of a row with one does */
-  const foldOf = (row: SettingRow): Fold =>
-    !row.panel?.length
-      ? 'none'
-      : opened.has(row.key) || (seeking && row.panel.some(one => rowFound(shown.sought, one)))
-        ? 'open'
-        : 'folded';
-  const toggle = (key: string): void =>
-    open(now => {
-      const next = new Set(now);
-      if (!next.delete(key)) next.add(key);
-      return next;
-    });
-  /* the pages of their own that are shown: the one that is chosen, or, while the field searches, each it finds */
-  const sections = shown.sections.filter(section =>
-    seeking ? found(shown.sought, [section.page, ...section.words]) : section.page === shown.page,
-  );
-  /* where only pages of their own are shown, no level is chosen: each keeps its fields in its own way */
-  const own = sections.length > 0 && !rows.length;
+export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsActions }): VNode => {
+  const { level, seeking, rows, foldOf, toggle, sections, own, shown, on } = useSettingsDialog(props);
+
   return (
     <div class="st-dialog" id="settings">
       <div class="st-side">

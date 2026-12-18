@@ -3,6 +3,7 @@
 import type { ThreadState, Thread } from '../format/read';
 import type { ToolHost, Item, MenuEntry } from '../../../../core/client/common/tool/kit';
 import { type Reading, forgetKept } from './live';
+import { useState, useRef, useMemo } from 'preact/hooks';
 
 export const STATES: Readonly<Record<ThreadState, string>> = {
   running: 'At work',
@@ -53,4 +54,34 @@ export function threadMenu(host: ToolHost, item: Item, reading: Reading, thread:
     '-',
     { label: 'Forget Kept Data', icon: 'trash', action: () => void forgetKept(host, item, reading) },
   ];
+}
+
+/* what ThreadRows shows and what its events do, worked out before it is drawn */
+export function useThreadRows({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }) {
+  const [search, setSearch] = useState('');
+  const [finding, setFinding] = useState(false);
+  const [state, setState] = useState<ThreadState | ''>('');
+  const [top, setTop] = useState(0);
+  const [height, setHeight] = useState(600);
+  const list = useRef<HTMLDivElement>(null);
+  const shown = useMemo(() => threadsShown(reading.threads, search, state), [reading.threads, search, state]);
+  const { first, last } = rowsDrawn(shown.length, top, height);
+  return {
+    search,
+    setSearch,
+    finding,
+    setFinding,
+    state,
+    setState,
+    setTop,
+    height,
+    setHeight,
+    list,
+    shown,
+    first,
+    last,
+    host,
+    item,
+    reading,
+  };
 }

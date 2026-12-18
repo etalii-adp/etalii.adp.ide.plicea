@@ -125,6 +125,91 @@ class KeptBlock extends Component<BlockProps> {
 }
 
 export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
+  const {
+    text,
+    format,
+    together,
+    shared,
+    locked,
+    others,
+    blocks,
+    drawn,
+    root,
+    onInput,
+    mark,
+    form,
+    onKeyDown,
+    onClick,
+    onFocusOut,
+    onContextMenu,
+    onPaste,
+  } = useRichText(props);
+
+  return (
+    <div class={'tool rich' + (props.className ? ' ' + props.className : '')}>
+      {/* the bar of formats stays where it is while the document area tweens, over the document as the controls of a
+         canvas are */}
+      <Steady>
+        {locked ? (
+          <div class="rich-head rich-locked">{locked}</div>
+        ) : (
+          <div class="rich-head rich-bar" role="toolbar" aria-label="Formats">
+            {BAR.filter(button => !button.form || format.forms.includes(button.form)).map(button => (
+              <button
+                key={button.label}
+                type="button"
+                class={'rich-button rich-' + (button.mark ?? button.form)}
+                title={`${button.label} (${button.keys})`}
+                aria-label={button.label}
+                onMouseDown={event => event.preventDefault()}
+                onClick={() => (button.mark ? mark(button.mark) : form(button.form!))}
+              >
+                {button.icon}
+              </button>
+            ))}
+          </div>
+        )}
+      </Steady>
+      <div class="scroll">
+        <article
+          ref={root}
+          class={blocks.length > MANY ? 'prose rich-doc rich-many' : 'prose rich-doc'}
+          style={props.width ? `max-width:${props.width}px` : undefined}
+          onInput={onInput}
+          onKeyDown={onKeyDown}
+          onClick={onClick}
+          onFocusOut={onFocusOut}
+          onPaste={onPaste}
+          onContextMenu={onContextMenu}
+        >
+          {blocks.slice(0, drawn).map((block, index) => (
+            <KeptBlock
+              key={index}
+              index={index}
+              source={text.slice(block.start, block.end)}
+              nodes={() => format.shown(block, text)}
+              editable={block.editable && !locked}
+              type={block.type}
+              picture={props.picture}
+              extra={
+                others.length || props.extra ? (
+                  <>
+                    {props.extra?.(index)}
+                    {others.length ? <Carets index={index} others={others} /> : null}
+                  </>
+                ) : undefined
+              }
+            />
+          ))}
+        </article>
+      </div>
+      {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
+    </div>
+  );
+}
+
+/* what RichText shows and what its events do, worked out before it is drawn */
+export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   /* what this view wrote itself is shown at once, before the page draws it again: a paragraph split by Enter is two
      blocks for the next key, and a block a person emptied is gone */
   const [own, setOwn] = useState<{ text: string; given: string } | null>(null);
@@ -428,66 +513,24 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
     event.preventDefault();
     document.execCommand('insertText', false, event.clipboardData?.getData('text/plain') ?? '');
   };
-
-  return (
-    <div class={'tool rich' + (props.className ? ' ' + props.className : '')}>
-      {/* the bar of formats stays where it is while the document area tweens, over the document as the controls of a
-         canvas are */}
-      <Steady>
-        {locked ? (
-          <div class="rich-head rich-locked">{locked}</div>
-        ) : (
-          <div class="rich-head rich-bar" role="toolbar" aria-label="Formats">
-            {BAR.filter(button => !button.form || format.forms.includes(button.form)).map(button => (
-              <button
-                key={button.label}
-                type="button"
-                class={'rich-button rich-' + (button.mark ?? button.form)}
-                title={`${button.label} (${button.keys})`}
-                aria-label={button.label}
-                onMouseDown={event => event.preventDefault()}
-                onClick={() => (button.mark ? mark(button.mark) : form(button.form!))}
-              >
-                {button.icon}
-              </button>
-            ))}
-          </div>
-        )}
-      </Steady>
-      <div class="scroll">
-        <article
-          ref={root}
-          class={blocks.length > MANY ? 'prose rich-doc rich-many' : 'prose rich-doc'}
-          style={props.width ? `max-width:${props.width}px` : undefined}
-          onInput={onInput}
-          onKeyDown={onKeyDown}
-          onClick={onClick}
-          onFocusOut={onFocusOut}
-          onPaste={onPaste}
-          onContextMenu={onContextMenu}
-        >
-          {blocks.slice(0, drawn).map((block, index) => (
-            <KeptBlock
-              key={index}
-              index={index}
-              source={text.slice(block.start, block.end)}
-              nodes={() => format.shown(block, text)}
-              editable={block.editable && !locked}
-              type={block.type}
-              picture={props.picture}
-              extra={
-                others.length || props.extra ? (
-                  <>
-                    {props.extra?.(index)}
-                    {others.length ? <Carets index={index} others={others} /> : null}
-                  </>
-                ) : undefined
-              }
-            />
-          ))}
-        </article>
-      </div>
-      {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
-    </div>
-  );
+  return {
+    text,
+    format,
+    together,
+    shared,
+    locked,
+    others,
+    blocks,
+    drawn,
+    root,
+    onInput,
+    mark,
+    form,
+    onKeyDown,
+    onClick,
+    onFocusOut,
+    onContextMenu,
+    onPaste,
+    props,
+  };
 }

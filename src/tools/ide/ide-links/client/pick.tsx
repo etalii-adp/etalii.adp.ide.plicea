@@ -4,21 +4,13 @@
    names above it and its document. What is typed searches them all; the arrows move through the lines, Enter or a
    press chooses one, and Escape or Tab closes the list. A tool draws it in a popup of its own. */
 import type { VNode } from 'preact';
-import { useState } from 'preact/hooks';
 import type { LinkableDocument, LinkableItem } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../ide-symbols/client/public';
-import { type Picked, SHOWN, linesOf } from './pick';
+import { type Picked, useProjectPicker } from './pick';
 
 /** The list of @: the documents and items of the project that offered keeps, searched by what is typed, which starts
     as start. choose is told the one that is chosen; done closes the list. */
-export const ProjectPicker = ({
-  documents,
-  offered = () => true,
-  start = '',
-  asks = 'Search for a document or an item',
-  choose,
-  done,
-}: {
+export const ProjectPicker = (props: {
   documents: readonly LinkableDocument[];
   offered?: (document: LinkableDocument, item: LinkableItem) => boolean;
   start?: string;
@@ -26,18 +18,8 @@ export const ProjectPicker = ({
   choose: (picked: Picked) => void;
   done: () => void;
 }): VNode => {
-  const [query, ask] = useState(start);
-  const [at, mark] = useState(0);
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  const found = linesOf(documents, offered)
-    .filter(line => words.every(word => line.said.includes(word)))
-    .slice(0, SHOWN);
-  const marked = Math.min(at, found.length - 1);
-  const take = (line: (typeof found)[number] | undefined): void => {
-    if (!line) return;
-    done();
-    choose(line.picked);
-  };
+  const { query, ask, mark, found, marked, take, asks, done } = useProjectPicker(props);
+
   return (
     <div class="menu lk-pick" role="listbox" aria-label={asks}>
       <div class="lk-pick-q">

@@ -9,7 +9,7 @@
    another site. The text that is typed is the same element, which the browser edits where it lies, at the zoom and
    the turn of its object. */
 import type { VNode } from 'preact';
-import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
+import { useMemo } from 'preact/hooks';
 import {
   DEFAULTS,
   type ScribblesAlign,
@@ -20,16 +20,14 @@ import {
   type ScribblesText,
   type ScribblesWords,
 } from '../document';
-import { amongOf, brushOutline, dashesOf, PEN_LOOKS, said, smoothPath, stacked, type Among } from './geometry';
+import { brushOutline, dashesOf, PEN_LOOKS, said, smoothPath, stacked, type Among } from './geometry';
 import { type Primitive, primitiveOf, type Stretched, stretched } from './primitives';
 import type { DeepReadonly } from '../../../../core/client/common/tool/kit';
 import {
   colourOf,
   placed,
   type Written,
-  writtenAs,
   type Typed,
-  caretAt,
   untold,
   memoBack,
   NONE,
@@ -37,45 +35,21 @@ import {
   shapeLook,
   SKETCH,
   type LineLook,
-  lineLook,
+  useTyping,
+  useWords,
+  useText,
+  useSketch,
+  useLine,
+  useObjects,
 } from './objects';
 
 /* The text of an object while it is typed: the element it is drawn in, which the browser edits as plain text. What it
    says is put into it once, and nothing draws it again while it is typed in. Escape leaves it, and so does the focus
    going elsewhere; however it is left, what it says is told once. A press, a double click and the menu of the browser
    within it are its own and not the surface's. */
-const Typing = ({
-  says,
-  written,
-  wraps,
-  typed,
-}: {
-  says: string;
-  written: Written;
-  wraps: boolean;
-  typed: Typed;
-}): VNode => {
-  const field = useRef<HTMLDivElement>(null);
-  const left = useRef(false);
-  const leave = (nowhere: boolean): void => {
-    if (left.current) return;
-    left.current = true;
-    typed.done(field.current?.innerText ?? says, nowhere);
-  };
-  useLayoutEffect(() => {
-    const element = field.current;
-    if (!element) return undefined;
-    element.textContent = says;
-    try {
-      element.contentEditable = 'plaintext-only';
-    } catch {
-      /* a browser that edits no plain text edits what it has: what is pasted is put in as plain text below */
-      element.contentEditable = 'true';
-    }
-    element.focus({ preventScroll: true });
-    caretAt(element, typed.at);
-    return () => leave(false);
-  }, []);
+const Typing = (props: { says: string; written: Written; wraps: boolean; typed: Typed }): VNode => {
+  const { field, leave, written, wraps } = useTyping(props);
+
   return (
     <div
       ref={field}
@@ -102,14 +76,7 @@ const Typing = ({
 };
 
 /* what an object says, written as it says: as it is, or as the element that is typed in */
-const Words = ({
-  words,
-  colour,
-  align,
-  wraps,
-  back,
-  typed,
-}: {
+const Words = (props: {
   words: DeepReadonly<ScribblesWords>;
   colour: string | undefined;
   align: ScribblesAlign;
@@ -117,7 +84,8 @@ const Words = ({
   back?: string;
   typed?: Typed;
 }): VNode => {
-  const written = writtenAs(words, colour, align, back);
+  const { written, words, wraps, typed } = useWords(props);
+
   return typed ? (
     <Typing key="typed" says={words.text ?? ''} written={written} wraps={wraps} typed={typed} />
   ) : (
@@ -131,9 +99,9 @@ const Words = ({
    with it (sizedBy), and a memo wraps what it says in its box, on its background. The background is that of the
    element that holds what the memo says, which is as high as the box at the least: while more is typed than the box
    holds, the background is under all of it. Both are turned about the middle of their box. */
-const Text = ({ text, typed }: { text: DeepReadonly<ScribblesText>; typed?: Typed }): VNode => {
-  const memo = (text.form ?? DEFAULTS.form) === 'memo';
-  const [width, height] = [Math.max(1, text.width ?? 0), Math.max(1, text.height ?? 0)];
+const Text = (props: { text: DeepReadonly<ScribblesText>; typed?: Typed }): VNode => {
+  const { memo, width, height, text, typed } = useText(props);
+
   return (
     <g
       data-el={text.id}
@@ -275,9 +243,9 @@ const formed = (form: Stretched, fill: string): VNode => {
 
 /* A primitive as the Toolbox shows it (FR-015): its forms, as large as fits with the proportions it is dropped with,
    in the colour of the text beside it. What a shape fills is not filled, and what is filled with the line is. */
-export const Sketch = ({ primitive }: { primitive: Primitive }): VNode => {
-  const by = Math.min(SKETCH[0] / primitive.width, SKETCH[1] / primitive.height);
-  const [width, height] = [primitive.width * by, primitive.height * by];
+export const Sketch = (props: { primitive: Primitive }): VNode => {
+  const { width, height, primitive } = useSketch(props);
+
   return (
     <svg
       class="sc-sketch"
@@ -337,8 +305,9 @@ export const LineDrawn = ({ look }: { look: LineLook }): VNode => (
 
 /* A connection line, between where its ends are now: an end that is on an anchor point of a shape is there however
    the shape was moved, turned or scaled. What it says is at the middle of its route. */
-const Line = ({ line, among, typed }: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed }): VNode => {
-  const look = lineLook(line, among);
+const Line = (props: { line: DeepReadonly<ScribblesLine>; among: Among; typed?: Typed }): VNode => {
+  const { look, line, typed } = useLine(props);
+
   return (
     <g
       data-el={line.id}
@@ -393,16 +362,13 @@ const Drawn = ({
 /* The objects of a drawing, from the one that lies under all to the one that lies over all. among is the objects an
    end of a line may be on, where those are more than the ones that are drawn here; typed is the text that is typed in
    place, of the object of these it is the text of. */
-export const Objects = ({
-  objects,
-  among,
-  typed,
-}: {
+export const Objects = (props: {
   objects: readonly DeepReadonly<ScribblesObject>[];
   among?: Among;
   typed?: Typed;
 }): VNode => {
-  const all = useMemo(() => among ?? amongOf(objects), [objects, among]);
+  const { all, objects, typed } = useObjects(props);
+
   return (
     <>
       {stacked(objects).map(object => (

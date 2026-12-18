@@ -10,7 +10,14 @@ import { safeHtml, safeSheet, Widths } from '../../../../core/client/common/tool
 import { viewWith, type ShownSection } from './view';
 
 /* What a section shows, in a tree of its own with the style sheet of its page. */
-const Shown = ({ html, sheet }: { html: string; sheet: CSSStyleSheet }): VNode => {
+const Shown = (props: { html: string; sheet: CSSStyleSheet }): VNode => {
+  const { host } = useShown(props);
+
+  return <div class="bx" ref={host} />;
+};
+
+/* what Shown shows and what its events do, worked out before it is drawn */
+export function useShown({ html, sheet }: { html: string; sheet: CSSStyleSheet }) {
   const host = useRef<HTMLDivElement>(null);
   const built = useMemo(() => safeHtml(html), [html]);
   useLayoutEffect(() => {
@@ -28,8 +35,8 @@ const Shown = ({ html, sheet }: { html: string; sheet: CSSStyleSheet }): VNode =
     },
     [],
   );
-  return <div class="bx" ref={host} />;
-};
+  return { host };
+}
 
 /* A section of the page: its box with its name on its mark, and in it what the section shows. */
 const SectionBox = ({

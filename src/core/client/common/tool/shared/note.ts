@@ -96,3 +96,19 @@ export function putTyped(field: HTMLTextAreaElement, to: Typed): void {
   field.setSelectionRange(to.from, to.to);
   field.focus();
 }
+
+/* what StickyNote shows and what its events do, worked out before it is drawn */
+export function useStickyNote({
+  view,
+  colours,
+  on,
+}: {
+  view: StickyView;
+  colours: readonly string[];
+  on: StickyActions;
+}) {
+  const field = (event: Event): HTMLTextAreaElement | null =>
+    (event.currentTarget as HTMLElement).closest('.note')!.querySelector('textarea');
+  const head = view.head;
+  return { field, head, view, colours, on };
+}

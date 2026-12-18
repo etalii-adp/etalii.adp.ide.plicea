@@ -1,9 +1,12 @@
 import { type VNode, h } from 'preact';
-import { draw, type Tool, type ToolHost, type Item } from '../../../../core/client/common/tool/kit';
+import { draw, type Tool, type ToolHost, type Item, follow } from '../../../../core/client/common/tool/kit';
 import { chosenOf, type ClaudeProjectDocument, type ChosenProject } from '../document';
 import { keySet, sourceOf } from './tool-settings';
 import type { Window, Usage, NoUsage } from '../format/read';
 import { whenOf } from './rows';
+import { type Reading, readingOf, closeReading } from './live';
+import { useRef, useEffect, useState } from 'preact/hooks';
+import { followOf } from './links';
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith =
@@ -68,3 +71,43 @@ export const usageText = (usage: Usage | NoUsage | undefined): string =>
       : [windowText('5-hour limit', usage.fiveHour), windowText('Weekly limit', usage.week)]
           .filter(Boolean)
           .join(' · ');
+
+/* what Conversation shows and what its events do, worked out before it is drawn */
+export function useConversation({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }) {
+  const thread = reading.threads.find(one => one.id === reading.chosen);
+  const said = reading.chosen ? reading.messages.get(reading.chosen) : undefined;
+  const end = useRef<HTMLDivElement>(null);
+  const count = said?.items.length ?? 0;
+  /* a conversation that grows shows its newest message, as a chat does */
+  useEffect(() => end.current?.scrollIntoView({ block: 'end' }), [reading.chosen, count]);
+  const followLink = followOf(host, item, reading);
+  return { thread, said, end, followLink, host, item, reading };
+}
+
+/* what Shown shows and what its events do, worked out before it is drawn */
+export function useShown({
+  host,
+  item,
+  chosen,
+  source,
+}: {
+  host: ToolHost;
+  item: Item;
+  chosen: ChosenProject;
+  source: string;
+}) {
+  const reading = readingOf(host, item, chosen.id);
+  useEffect(() => () => closeReading(host, item), [item.id]);
+  const [width, setWidth] = useState(() => listWidth(host.shell.looked(WIDTH)));
+  const grab = (event: PointerEvent): void => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const from = width;
+    let now = from;
+    follow(event, event.currentTarget as HTMLElement, {
+      move: dx => setWidth((now = listWidth(from + dx))),
+      up: () => host.shell.look(WIDTH, now),
+    });
+  };
+  return { reading, width, grab, host, item, chosen, source };
+}

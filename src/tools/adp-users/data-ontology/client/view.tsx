@@ -9,25 +9,12 @@ import {
   type Relation,
 } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
-import { viewWith, boxWidth, margin, heightOf } from './view';
+import { viewWith, margin, heightOf, useLine, useOntology } from './view';
 
 /* the line of a relation, from the side of one box to the side of the other, with its label in the middle */
-const Line = ({ relation: [from, to, label], at }: { relation: Relation; at: (entity: Item) => Point }): VNode => {
-  const fromX = margin + at(from).x;
-  const fromY = margin + at(from).y;
-  const toX = margin + at(to).x;
-  const toY = margin + at(to).y;
-  const dx = toX - fromX;
-  const dy = toY - fromY;
-  let start: [number, number];
-  let end: [number, number];
-  if (Math.abs(dx) > Math.abs(dy)) {
-    start = [fromX + (dx > 0 ? boxWidth : 0), fromY + heightOf(from) / 2];
-    end = [toX + (dx > 0 ? -2 : boxWidth + 2), toY + heightOf(to) / 2];
-  } else {
-    start = [fromX + boxWidth / 2, fromY + (dy > 0 ? heightOf(from) : 0)];
-    end = [toX + boxWidth / 2, toY + (dy > 0 ? -2 : heightOf(to) + 2)];
-  }
+const Line = (props: { relation: Relation; at: (entity: Item) => Point }): VNode => {
+  const { start, end, label } = useLine(props);
+
   return (
     <>
       <line marker-end="url(#ar)" x1={start[0]} y1={start[1]} x2={end[0]} y2={end[1]} />
@@ -40,17 +27,7 @@ const Line = ({ relation: [from, to, label], at }: { relation: Relation; at: (en
 
 /* at says where an entity type stands; marked is the one that is marked, by its id; pick gets the one that was clicked,
    and open the one that was clicked twice */
-export const Ontology = ({
-  item,
-  entities,
-  relations,
-  at,
-  marked,
-  pick,
-  unpick,
-  open,
-  up,
-}: {
+export const Ontology = (props: {
   item: Item;
   entities: readonly Item[];
   relations: readonly Relation[];
@@ -62,8 +39,8 @@ export const Ontology = ({
   open: (entity: Item) => void;
   up: (() => void) | undefined;
 }): VNode => {
-  const width = margin * 2 + boxWidth + Math.max(0, ...entities.map(entity => at(entity).x));
-  const h = margin * 2 + Math.max(0, ...entities.map(entity => at(entity).y + heightOf(entity)));
+  const { width, h, item, entities, relations, at, marked, pick, unpick, open, up } = useOntology(props);
+
   return (
     <div class="tool">
       <div class="tbody">

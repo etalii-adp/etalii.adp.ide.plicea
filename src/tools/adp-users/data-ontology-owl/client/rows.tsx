@@ -9,20 +9,9 @@ import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { shownName, typesOf, type EntitySort, type Ontology } from '../model/owl';
 import { COLOUR_OF, elementOf } from './shared';
-import { saidOf, rowsOf, NONE } from './rows';
+import { NONE, useEntityList } from './rows';
 
-export const EntityList = ({
-  host,
-  item,
-  ontology,
-  sort,
-  search,
-  shut,
-  fold,
-  picked,
-  pick,
-  menu,
-}: {
+export const EntityList = (props: {
   host?: ToolHost;
   item: Item;
   ontology: Ontology;
@@ -36,16 +25,8 @@ export const EntityList = ({
   /* opens the context menu of an entity at a point of the page; false where it has nothing to offer */
   menu: (element: string, x: number, y: number) => boolean;
 }): VNode => {
-  const looked = search.trim().toLowerCase();
-  const rows = rowsOf(ontology, sort, shut, looked ? entity => saidOf(ontology, entity).includes(looked) : undefined);
-  const top =
-    sort === 'class'
-      ? 'owl:Thing'
-      : sort === 'objectProperty'
-        ? 'owl:topObjectProperty'
-        : sort === 'dataProperty'
-          ? 'owl:topDataProperty'
-          : '';
+  const { looked, rows, top, host, item, ontology, sort, fold, picked, pick, menu } = useEntityList(props);
+
   return (
     <div class="owl-list scroll" role="tree" aria-label="Entities">
       {top ? (

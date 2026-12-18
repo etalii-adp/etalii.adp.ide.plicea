@@ -1,41 +1,19 @@
 /* What menus, toasts and dialogs look like, and what a click in one of them does. */
 import type { ComponentChild, VNode } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
 import { hit } from './dom';
 import { ico } from './symbols';
 import type { MenuEntry, MenuItem } from './menus';
-import { leadOf, type KeptSize } from './popups-shared';
+import { leadOf, type KeptSize, useMenuLine, useMenu, useDialog } from './popups-shared';
 
 /* one line of a menu; a line with a submenu shows it while it is open */
-export const MenuLine = ({
-  item,
-  open,
-  toggle,
-  choose,
-}: {
+export const MenuLine = (props: {
   item: MenuItem;
   open: boolean;
   toggle: () => void;
   choose: (item: MenuItem) => void;
 }): VNode => {
-  const disabled = !!item.disabled;
-  const why = typeof item.disabled === 'string' ? item.disabled : null;
-  /* the submenu that is read once the menu shows (MenuItem.later) */
-  const [came, setCame] = useState<MenuEntry[] | null>(null);
-  useEffect(() => {
-    if (!item.later || disabled) return;
-    let shown = true;
-    item.later().then(
-      entries => {
-        if (shown && entries.some(Boolean)) setCame(entries);
-      },
-      () => undefined,
-    );
-    return () => {
-      shown = false;
-    };
-  }, [item, disabled]);
-  const submenu = (item.submenu ?? came) && !disabled ? (item.submenu ?? came) : null;
+  const { disabled, why, submenu, item, open, toggle, choose } = useMenuLine(props);
+
   return (
     <button
       class={
@@ -83,8 +61,9 @@ export const MenuLine = ({
 };
 
 /* a menu: lines, headings and separators; one submenu is open at a time */
-export const Menu = ({ items, choose }: { items: readonly MenuEntry[]; choose: (item: MenuItem) => void }): VNode => {
-  const [open, setOpen] = useState(-1);
+export const Menu = (props: { items: readonly MenuEntry[]; choose: (item: MenuItem) => void }): VNode => {
+  const { open, setOpen, items, choose } = useMenu(props);
+
   return (
     <div class="menu" role="menu">
       {items.map((item, i) =>
@@ -145,19 +124,7 @@ export const Notice = ({
   </div>
 );
 
-export const Dialog = ({
-  title,
-  body,
-  ok,
-  leave,
-  cancel,
-  confirm,
-  other,
-  more,
-  disabled,
-  wide,
-  sizeKept,
-}: {
+export const Dialog = (props: {
   title: string;
   body: ComponentChild;
   ok: string;
@@ -176,36 +143,9 @@ export const Dialog = ({
   /* the dialog can be resized, from its size as it opens as the least, and the size chosen is kept in this browser under this name */
   sizeKept?: KeptSize;
 }): VNode => {
-  const [open, setOpen] = useState(false);
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    const element = form.current;
-    if (!sizeKept || !element) return;
-    /* the size it opens at is the least; from then on the content fills what the person drags it to */
-    const least = element.getBoundingClientRect();
-    element.style.minWidth = `${least.width}px`;
-    element.style.minHeight = `${least.height}px`;
-    element.style.height = `${least.height}px`;
-    element.classList.add('sized');
-    const kept = sizeKept.get();
-    if (kept) {
-      element.style.width = `${Math.max(kept.width, least.width)}px`;
-      element.style.height = `${Math.max(kept.height, least.height)}px`;
-    }
-    const watch = new ResizeObserver(() => {
-      /* a dialog taken out of the page is not resized */
-      if (!element.isConnected) return;
-      const now = element.getBoundingClientRect();
-      if (!now.width || !now.height) return;
-      sizeKept.set({ width: Math.round(now.width), height: Math.round(now.height) });
-    });
-    /* the opening size is not a choice: observe once the first layout is done */
-    const start = setTimeout(() => watch.observe(element), 0);
-    return () => {
-      clearTimeout(start);
-      watch.disconnect();
-    };
-  }, []);
+  const { open, setOpen, form, title, body, ok, leave, cancel, confirm, other, more, disabled, wide, sizeKept } =
+    useDialog(props);
+
   return (
     <div class="veil">
       <form

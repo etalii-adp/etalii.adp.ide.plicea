@@ -3,6 +3,7 @@
 import type { EntryColumn } from '../tool/types';
 import type { ComponentChild } from 'preact';
 import { found } from './search';
+import { useState } from 'preact/hooks';
 
 /* a setting as a row of a page: what holds of it, the level that says so, what the level changes are kept at sets of
    it, and the other commands that have the same key, for a key */
@@ -126,3 +127,51 @@ export const secretSet = (row: SettingRow): boolean =>
 /* how a row shows the panel under it: open, folded, or none, with room kept for the button that opens one where other
    rows of the page have a panel, so that their names line up */
 export type Fold = 'open' | 'folded' | 'none';
+
+/* what LevelPicker shows and what its events do, worked out before it is drawn */
+export function useLevelPicker({
+  levels,
+  level,
+  choose,
+}: {
+  levels: readonly LevelChoice[];
+  level: string;
+  choose: (level: string) => void;
+}) {
+  const chosen = levels.find(one => one.id === level);
+  return { chosen, levels, level, choose };
+}
+
+/* what SettingsDialog shows and what its events do, worked out before it is drawn */
+export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: SettingsActions }) {
+  const level = shown.levels.find(one => one.id === shown.level);
+  const seeking = !!shown.sought;
+  /* the rows whose panel is open: none until one is opened; while the field searches, every panel with a setting it
+     finds */
+  const [opened, open] = useState<ReadonlySet<string>>(new Set());
+  const rows = seeking
+    ? shown.rows.filter(
+        row => rowFound(shown.sought, row) || (row.panel ?? []).some(one => rowFound(shown.sought, one)),
+      )
+    : shown.rows.filter(row => row.page === shown.page);
+  /* a row with no panel has no button before its name, so its name starts where the button of a row with one does */
+  const foldOf = (row: SettingRow): Fold =>
+    !row.panel?.length
+      ? 'none'
+      : opened.has(row.key) || (seeking && row.panel.some(one => rowFound(shown.sought, one)))
+        ? 'open'
+        : 'folded';
+  const toggle = (key: string): void =>
+    open(now => {
+      const next = new Set(now);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+  /* the pages of their own that are shown: the one that is chosen, or, while the field searches, each it finds */
+  const sections = shown.sections.filter(section =>
+    seeking ? found(shown.sought, [section.page, ...section.words]) : section.page === shown.page,
+  );
+  /* where only pages of their own are shown, no level is chosen: each keeps its fields in its own way */
+  const own = sections.length > 0 && !rows.length;
+  return { level, seeking, rows, foldOf, toggle, sections, own, shown, on };
+}

@@ -11,19 +11,12 @@ import type {
   WorkspaceInfo,
 } from '../../storage';
 import { plural } from '../../storage/text';
-import type { Level, Drawn } from './wizard-shared';
+import { type Level, type Drawn, useSteps } from './wizard-shared';
 
 /* the steps at the side: the one the wizard is at, the ones that are done, and the ones that cannot be gone to yet.
    skipped says the project is made as a copy of an example, which the steps between the first and the last two (its
    name, and where its repository goes) ask nothing about. */
-const Steps = ({
-  labels,
-  step,
-  reached,
-  sized,
-  skipped,
-  go,
-}: {
+const Steps = (props: {
   labels: readonly string[];
   step: number;
   reached: number;
@@ -31,8 +24,8 @@ const Steps = ({
   skipped: boolean;
   go: (step: number) => void;
 }): VNode => {
-  /* a step a copy of an example asks nothing in */
-  const asksNothing = (i: number): boolean => skipped && i > 0 && i < labels.length - 2;
+  const { asksNothing, labels, step, reached, sized, go } = useSteps(props);
+
   return (
     <>
       {labels.map((label, i) => (
