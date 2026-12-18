@@ -11,6 +11,7 @@ import { MODULES as SERVING } from 'plicea:lent/serve';
 import { lendModules, type Statements } from '../../loader/loaded';
 import { packagedSet, type PackageModule } from '../../loader/packaged';
 import { provideStores } from './store-host';
+import { log } from '../../log';
 import type { StoreHost } from '../../platform/service/store-host';
 
 export { PACKAGES } from '../../loader/packaged';
@@ -19,7 +20,11 @@ export { PACKAGES } from '../../loader/packaged';
    answers them with the statements of every tool, which a project that runs a version of a tool of its own takes the
    others of. */
 export async function packagedTools(module: PackageModule): Promise<{ tools: GivenTools; statements: Statements }> {
-  const { sets, statements, readers, serves } = await packagedSet<StoreHost>(module, { serving: true });
+  const { sets, statements, readers, serves } = await packagedSet<StoreHost>(module, {
+    serving: true,
+    /* a tool that lacks a tool it cannot run without is written down before the code of any tool runs */
+    lacking: words => log.error('tools', words),
+  });
   const tools: GivenTools = { ...sets, readers };
   provideTools(tools);
   provideStores(serves);

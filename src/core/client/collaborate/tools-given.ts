@@ -10,6 +10,7 @@ import { MODULES_LATER } from 'plicea:lent/service-later';
 import { lendLater, setOfPackages } from '../../loader/loaded';
 import { packagedSet, PACKAGES } from '../../loader/packaged';
 import { givePageTools } from '../common/page-tools-given';
+import { log } from '../../log';
 
 /* what the service side of a package asks of Plicea's own, lent when a package first takes it */
 lendLater(MODULES_LATER);
@@ -23,7 +24,9 @@ export const READS: Record<string, (document: unknown) => string | undefined> = 
 /* done once the sets are given: the modules of the packages, as they are served beside the folder of this page, and the
    tools of the page */
 export const toolsGiven: Promise<void> = Promise.all([
-  packagedSet(path => import(/* @vite-ignore */ new URL(`../${PACKAGES}/${path}`, location.href).href)),
+  packagedSet(path => import(/* @vite-ignore */ new URL(`../${PACKAGES}/${path}`, location.href).href), {
+    lacking: words => log.error('tools', words),
+  }),
   givePageTools(),
 ]).then(([{ sets, readers }]) => {
   Object.assign(READS, sets.user.reads);
