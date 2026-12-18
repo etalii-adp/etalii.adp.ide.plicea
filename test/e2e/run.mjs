@@ -1010,11 +1010,18 @@ await test('agent: an empty project is answered as well, and a slow storage show
   await slow.keyboard.press('Enter');
   await slow.locator('.ag-msg.mine .ag-text', { hasText: 'Who changed what lately?' }).waitFor({ timeout: 400 });
   assert((await slow.locator('.ag-dots').count()) === 1, 'nothing shows that the agent is asked');
+  /* while the agent works, the send button is the button that stops it */
+  assert(
+    (await slow.locator('#ag-stop').count()) === 1 && (await slow.locator('#ag-send').count()) === 0,
+    'the send button does not turn into Stop while the agent works',
+  );
   await answered(slow, 1);
   assert(
     (await slow.locator('.ag-msg.mine').count()) === 1 && (await slow.locator('.ag-dots').count()) === 0,
     'the question shows twice, or the agent still seems to answer',
   );
+  await slow.locator('#ag-send').waitFor({ timeout: 15_000 });
+  assert((await slow.locator('#ag-stop').count()) === 0, 'Stop stays once the agent is done');
   /* a storage that takes no changes refuses the question in words, and the question is still in the field; in a browser of its own, since the storage in the browser keeps the window and the conversation of the tab before */
   const closed = await newPage(await newContext(), errors);
   await closed.goto(site.url + 'ide/index.html?backend=slow:read-only');

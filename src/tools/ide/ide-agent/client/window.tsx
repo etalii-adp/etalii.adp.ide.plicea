@@ -18,6 +18,8 @@ export interface Talk {
   waiting: boolean;
   /* the agent's answer is still coming in, in the last message */
   streaming: boolean;
+  /* the agent works on a question of the conversation, or one is on its way: the send button is a Stop button then */
+  working: boolean;
   hint: string;
   unsendable: boolean;
 }
@@ -53,6 +55,8 @@ const Where = ({ path }: { path: readonly string[] }): VNode =>
 export interface AgentActions {
   search: () => void;
   say: (text: string) => void;
+  /* stops the agent answering */
+  stop: () => void;
   typed: (text: string) => void;
   about: () => void;
   open: (itemId: string) => void;
@@ -294,9 +298,23 @@ export const Agent = ({
             }
           }}
         />
-        <button class="ib" id="ag-send" title="Send (Enter)" disabled={talk.unsendable}>
-          {ico('enter')}
-        </button>
+        {/* while the agent works, the send button is the button that stops it */}
+        {talk.working ? (
+          <button
+            type="button"
+            class="ib ag-stop"
+            id="ag-stop"
+            title="Stop"
+            aria-label="Stop the agent"
+            onClick={on.stop}
+          >
+            {ico('stop')}
+          </button>
+        ) : (
+          <button class="ib" id="ag-send" title="Send (Enter)" disabled={talk.unsendable}>
+            {ico('enter')}
+          </button>
+        )}
       </div>
     </form>
   </div>

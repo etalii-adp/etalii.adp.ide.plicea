@@ -12,6 +12,8 @@ service Agent {
   rpc Ask(AskRequest) returns (Asked);
   rpc Rename(RenameConversationRequest) returns (Done);
   rpc Delete(ConversationRef) returns (Done);
+  // Stops the agent answering in a conversation: what it said so far is kept, and the conversation takes questions again.
+  rpc Stop(ConversationRef) returns (Done);
 }
 
 enum Author {

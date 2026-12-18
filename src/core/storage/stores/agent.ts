@@ -122,6 +122,10 @@ export class AgentStore {
   rename(id: string, title: string): Promise<Done> {
     return this.call(Agent.method.rename, { conversationId: id, title });
   }
+  /* stops the agent answering in a conversation; what it said so far stays */
+  stop(id: string): Promise<Done> {
+    return this.call(Agent.method.stop, { conversationId: id });
+  }
   remove(id: string): Promise<Done> {
     return this.call(Agent.method.delete, { conversationId: id });
   }

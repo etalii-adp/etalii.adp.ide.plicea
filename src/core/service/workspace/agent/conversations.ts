@@ -37,6 +37,8 @@ const PART = 200;
 const MENTIONS = 20;
 /* the agent itself, as the one who caused a change */
 const AGENT: Call = { id: '', user: 'Agent' };
+/* what an answer the person stopped ends with */
+export const STOPPED = '(Stopped.)';
 
 /* how often what an agent said so far is told to the windows, at most */
 const PARTIAL_MS = 120;
@@ -144,6 +146,9 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     );
   };
 
+  /* the answers being worked on, each with what stops it where the person asks */
+  const running = new Map<Conversation, AbortController>();
+
   /* The agent's answer to a question, said in its conversation when it is still there; a failure is its answer too.
      What it says while it answers shows as it comes, in a message of its own that grows, told to the windows at most
      every PARTIAL_MS and kept once the answer is whole. */
@@ -183,12 +188,19 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       }
       tellSoon();
     };
-    const said = await answering(conversation, asked, aboutId, partial, part).catch((error: unknown): Answer => ({
-      text: error instanceof Error ? error.message : String(error),
-      itemIds: [],
-      steps: [],
-    }));
+    const stop = new AbortController();
+    running.set(conversation, stop);
+    const said = await answering(conversation, asked, aboutId, partial, part, stop.signal).catch(
+      (error: unknown): Answer => ({
+        text: error instanceof Error ? error.message : String(error),
+        itemIds: [],
+        steps: [],
+      }),
+    );
     if (later) clearTimeout(later);
+    if (running.get(conversation) === stop) running.delete(conversation);
+    /* the person stopped it: the conversation was closed then, with what the agent had said so far */
+    if (stop.signal.aborted) return;
     /* an answer that arrives after the program stopped the project is not kept: the conversation stays as it was left,
        answering, and the part that starts again answers it */
     if (project.stopped || !talk.conversations.includes(conversation)) return;
@@ -262,6 +274,24 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     tell(project, talk, call, found);
     void answer(project, talk, found, answering, text, aboutId, aboutId ? cut(request.aboutPart.trim(), PART) : '');
     return { conversationId: found.about!.id };
+  });
+  /* the person stops the agent answering: the answer ends with what it said so far, marked as stopped, and the
+     conversation takes questions again; the agent is told to stop working on it */
+  server.on(Agent.method.stop, async (request, call) => {
+    const project = await opened(request, call);
+    const talk = await talkOf(project);
+    const found = conversationOf(talk, request.conversationId);
+    if (!found.about!.answering) return {};
+    running.get(found)?.abort();
+    running.delete(found);
+    const last = found.messages.at(-1);
+    if (last?.author === Author.AGENT) {
+      last.text = last.text ? `${last.text}\n\n${STOPPED}` : STOPPED;
+      found.about!.last = cut(last.text, LAST);
+    } else say(found, Author.AGENT, STOPPED, [], []);
+    found.about!.answering = false;
+    tell(project, talk, call, found);
+    return {};
   });
   server.on(Agent.method.rename, async (request, call) => {
     const project = await opened(request, call);

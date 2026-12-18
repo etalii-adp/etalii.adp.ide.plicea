@@ -408,6 +408,69 @@ test('the Agent tool window talks with the agent the settings name (spec 115): a
   close();
 });
 
+test('Stop ends the answer the agent works on: what it said stays, the model is let go, and it is asked again', async () => {
+  const folder = join(await tempFolder('agent-stop'), 'shop');
+  await write(folder, SHOP);
+  const { page, projectId, close } = await opened(folder);
+  const call = page.wire.call.bind(page.wire);
+  const set = (key: string, value: string) =>
+    call(Layers.method.set, { projectId, layer: Layer.WORKSPACE, key, value: JSON.stringify(value) });
+  const read = (conversationId: string) => call(Agent.method.readConversation, { projectId, conversationId });
+  const until = async (done: () => boolean | Promise<boolean>, what: string): Promise<void> => {
+    for (let tries = 0; tries < 400; tries++) {
+      if (await done()) return;
+      await soon(25);
+    }
+    throw new Error(what);
+  };
+
+  /* a model that takes the first question and never answers it, and answers the next at once */
+  const { createServer } = await import('node:http');
+  let asked = 0;
+  let letGo = false;
+  const server = createServer((request, response) => {
+    const first = ++asked === 1;
+    request.resume();
+    request.on('end', () => {
+      if (first) {
+        response.on('close', () => (letGo = true));
+        return;
+      }
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ choices: [{ message: { content: 'Answer 2' } }] }));
+    });
+  });
+  await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
+  await set('agent.connection', 'api');
+  await set('agent.model.api', 'openai-compatible');
+  await set('agent.model.endpoint', `http://127.0.0.1:${(server.address() as { port: number }).port}/v1`);
+  await set('agent.model.name', 'local-1');
+
+  const { conversationId } = await call(Agent.method.ask, { projectId, text: 'Hello?' });
+  await until(() => asked === 1, 'the model was not asked');
+  assert.equal((await read(conversationId)).about?.answering, true);
+  await call(Agent.method.stop, { projectId, conversationId });
+  const stopped = await read(conversationId);
+  assert.equal(stopped.about?.answering, false);
+  assert.deepEqual(
+    stopped.messages.map(message => message.text),
+    ['Hello?', '(Stopped.)'],
+  );
+  await until(() => letGo, 'the request to the model was not let go');
+  /* a conversation that is not answering is stopped once more without harm */
+  await call(Agent.method.stop, { projectId, conversationId });
+
+  /* it takes the next question, and the stopped answer comes back to change nothing */
+  await call(Agent.method.ask, { projectId, conversationId, text: 'And now?' });
+  await until(async () => (await read(conversationId)).about?.answering === false, 'the agent did not answer');
+  assert.deepEqual(
+    (await read(conversationId)).messages.map(message => message.text),
+    ['Hello?', '(Stopped.)', 'And now?', 'Answer 2'],
+  );
+  server.close();
+  close();
+});
+
 test('the agent reads and changes a causal loop diagram through its functions (an experiment): a model, then a coding agent over MCP', async () => {
   const folder = join(await tempFolder('agent-tools'), 'shop');
   const cld = {

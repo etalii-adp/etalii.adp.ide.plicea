@@ -48,6 +48,7 @@ let talk: Talk = {
   pending: null,
   waiting: false,
   streaming: false,
+  working: false,
   hint: 'Ask about this project',
   unsendable: false,
 };
@@ -62,6 +63,8 @@ let shown = '';
 /* a question that is on its way to the storage: that it is, its text, and how much the conversation held when it
    left */
 let sending = false;
+/* Stop was pressed while the question was still on its way: the answer is stopped as soon as it is asked */
+let stopAsked = false;
 /* what the tool window keeps for itself: a question on its way, the search; the part that draws it reads it */
 let kept: PartOwn | undefined;
 const mine = (): PartOwn => (kept ??= reach().own());
@@ -101,6 +104,12 @@ const showConversation = (id: string): void => {
 const on: AgentActions = {
   search: () => mine().changed(),
   say: text => say(text),
+  /* stops the agent answering in the conversation that is open, or as soon as the question on its way is asked */
+  stop: () => {
+    const id = reach().state.conversationId;
+    if (id && project().agent.conversation(id)?.answering) void act(project().agent.stop(id));
+    else if (sending) stopAsked = true;
+  },
   /* a question can be sent once there is one */
   typed: text => {
     talk = { ...talk, unsendable: sending || !text.trim() };
@@ -246,6 +255,7 @@ function say(text: string): void {
     .then(
       id => {
         reach().state.conversationId = id;
+        if (stopAsked) void act(project().agent.stop(id));
       },
       (error: unknown) => {
         refused(error);
@@ -255,6 +265,7 @@ function say(text: string): void {
     )
     .finally(() => {
       sending = false;
+      stopAsked = false;
       mine().changed();
     });
 }
@@ -308,6 +319,7 @@ export function renderAgent(): void {
     alive,
     pending: sending && (said?.length ?? 0) <= heldAtSend ? pending : null,
     waiting: (!!open?.answering && !streaming) || sending,
+    working: !!open?.answering || sending,
     streaming,
     hint: open ? 'Ask a follow-up' : 'Ask about this project',
     unsendable: sending || !(drawn && field().value.trim()) || !!open?.answering,
