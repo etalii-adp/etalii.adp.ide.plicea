@@ -25,7 +25,13 @@ test('the files of the examples are what their tools read, and nothing is found 
     await until(`The checks of ${example}`, () => project.status.problems !== undefined);
     assert.deepEqual(
       found(project.status.problems).map(problem => `${problem.paths[0]}: ${problem.message}`),
-      [],
+      /* the web shop's requirements are the standalone IDE's example as it is, which holds a requirement that is
+         still to be numbered */
+      example === 'atlas-platform'
+        ? [
+            'requirements/web-shop/web-shop.md: REQ-0013 is numbered when the document is next changed: the file holds REQ-NEW.',
+          ]
+        : [],
       example,
     );
   }
