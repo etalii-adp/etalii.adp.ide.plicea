@@ -3204,8 +3204,8 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await page.waitForFunction(() => {
     const cards = document.querySelectorAll('#doc .card');
     return (
-      cards.length === 16 &&
-      cards[15].classList.contains('on') &&
+      cards.length === 17 &&
+      cards[16].classList.contains('on') &&
       document.querySelectorAll('#doc .card.on').length === 1
     );
   });

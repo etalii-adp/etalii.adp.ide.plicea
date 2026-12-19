@@ -1,0 +1,44 @@
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" data-adp-sheet="1">
+  <mtable columnalign="left" rowspacing="1em">
+    <mtr data-adp-card="c5ayl4rbjlugdx4wug3nbl78xm" data-adp-x="40" data-adp-y="40" data-adp-label="Discriminant" data-adp-definition="">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="samt630hbrgfaf094sye6chdmt"><mtd><mi>Δ</mi></mtd><mtd><mrow><mo>=</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>4</mn><mi>a</mi><mi>c</mi></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="cb0ywwnviti4h7jkkelmffhcqm" data-adp-x="40" data-adp-y="180" data-adp-numbered="">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s292vp2kijmnp2jrb0xqdq7bcd"><mtd><mrow><mi>a</mi><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mi>b</mi><mi>x</mi><mo>+</mo><mi>c</mi></mrow></mtd><mtd><mrow><mo>=</mo><mn>0</mn></mrow></mtd></mtr>
+          <mtr data-adp-step="se4eop9ho9jkfm7znk6az7w4l6" data-adp-why="divide by a, which is not 0"><mtd><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mfrac><mi>b</mi><mi>a</mi></mfrac><mi>x</mi><mo>+</mo><mfrac><mi>c</mi><mi>a</mi></mfrac></mrow></mtd><mtd><mrow><mo>=</mo><mn>0</mn></mrow></mtd></mtr>
+          <mtr data-adp-step="s868v9uohw3d4sr819a98kvekw" data-adp-why="add b²/4a² to both sides, take c/a over"><mtd><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mfrac><mi>b</mi><mi>a</mi></mfrac><mi>x</mi><mo>+</mo><mfrac><msup><mi>b</mi><mn>2</mn></msup><mrow><mn>4</mn><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac></mrow></mtd><mtd><mrow><mo>=</mo><mfrac><msup><mi>b</mi><mn>2</mn></msup><mrow><mn>4</mn><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac><mo>−</mo><mfrac><mi>c</mi><mi>a</mi></mfrac></mrow></mtd></mtr>
+          <mtr data-adp-step="se3h5pidq0qep4tiwiq7dp9bwj" data-adp-why="complete the square"><mtd><msup><mrow><mo>(</mo><mi>x</mi><mo>+</mo><mfrac><mi>b</mi><mrow><mn>2</mn><mi>a</mi></mrow></mfrac><mo>)</mo></mrow><mn>2</mn></msup></mtd><mtd><mrow><mo>=</mo><mfrac><mi>Δ</mi><mrow><mn>4</mn><msup><mi>a</mi><mn>2</mn></msup></mrow></mfrac></mrow></mtd></mtr>
+          <mtr data-adp-step="s544ml95n3tdms1km5ipt7e6ks" data-adp-why="take the square root"><mtd><mrow><mi>x</mi><mo>+</mo><mfrac><mi>b</mi><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd><mtd><mrow><mo>=</mo><mo>±</mo><mfrac><msqrt><mi>Δ</mi></msqrt><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>
+          <mtr data-adp-step="s55qqxw45e35ahswnvp1cg1jaq" data-adp-why="subtract b/2a"><mtd><mi>x</mi></mtd><mtd><mrow><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>Δ</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="ceqxllf5gp19gy0miyic7nrejr" data-adp-x="560" data-adp-y="220" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s61n67okilzv692dv3vqe0wuxf" data-adp-why="two real roots"><mtd><mi>Δ</mi></mtd><mtd><mrow><mo>&gt;</mo><mn>0</mn><mo>⇒</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>Δ</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="c8jqwx8b8qx5e54pr3b5zip8j5" data-adp-x="560" data-adp-y="360" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s6x1doa5kc7b1dor3dlri18uzk" data-adp-why="one double root"><mtd><mi>Δ</mi></mtd><mtd><mrow><mo>=</mo><mn>0</mn><mo>⇒</mo><mi>x</mi><mo>=</mo><mo>−</mo><mfrac><mi>b</mi><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="ccgal468r0gh6a45wbtwx84nfa" data-adp-x="560" data-adp-y="500" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s32xu1i8g3qvd1helbfs0388st" data-adp-why="two complex roots"><mtd><mi>Δ</mi></mtd><mtd><mrow><mo>&lt;</mo><mn>0</mn><mo>⇒</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><mi>i</mi><msqrt><mo>−</mo><mi>Δ</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+  </mtable>
+</math>

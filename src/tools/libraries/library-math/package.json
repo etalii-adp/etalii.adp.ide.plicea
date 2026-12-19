@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-library-math",
   "version": "0.0.1",
-  "description": "What Plicea's math designers share: formulas as MathML and linear text, the keyboard that builds them up as they are typed, and sheets of formula cards and derivations on an infinite canvas.",
+  "description": "What Plicea's math designers share: formulas as MathML and as linear text, the keyboard that builds a formula up as it is typed, and sheets of formula cards and derivations on an infinite canvas.",
   "keywords": [
     "plicea",
     "plicea-tool",

@@ -129,13 +129,16 @@ export function whyParts(sheet: Sheet, why: string): ({ text: string } | { text:
   return parts;
 }
 
-/* the name a step defines: a single identifier (with its scripts) before = or ≔ */
-function definedBy(step: Step, always: boolean): string | undefined {
+/* The name a step defines: a single identifier (with its scripts) before ≔ or ≝ anywhere, before = in a card of
+   definitions, and before = in the first step of a card that is no branch; a later step name = … of a chain is a result of the
+   derivation, not a definition. */
+function definedBy(step: Step, always: boolean, first = true): string | undefined {
   const row = step.formula;
   const at = row.findIndex(isRelation);
   const relation = row[at];
   if (at !== 1 || relation?.kind !== 'token') return undefined;
-  if (!always && relation.text !== '=' && relation.text !== '≔' && relation.text !== '≝') return undefined;
+  const assigns = relation.text === '≔' || relation.text === '≝';
+  if (!always && !assigns && !(first && relation.text === '=')) return undefined;
   return nameOf(row[0]!);
 }
 /** The name an item is, as definitions and uses are matched: an identifier, with its subscript. */
@@ -161,8 +164,8 @@ export interface Place {
 export function definitionsOf(sheet: Sheet): Map<string, Place[]> {
   const found = new Map<string, Place[]>();
   for (const card of sheet.cards)
-    for (const step of card.steps) {
-      const name = definedBy(step, !!card.definition);
+    for (const [at, step] of card.steps.entries()) {
+      const name = definedBy(step, !!card.definition, at === 0 && !card.from);
       if (!name) continue;
       found.set(name, [...(found.get(name) ?? []), { card: card.id, step: step.id, path: [], at: 0 }]);
     }

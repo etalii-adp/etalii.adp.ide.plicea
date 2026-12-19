@@ -48,6 +48,10 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 1,
     why: 'the SMILES that was copied (confirmation)',
   },
+  'src/tools/external/science-math-mathml/client/opened.ts': {
+    calls: 1,
+    why: 'the formula that was copied (confirmation)',
+  },
   'src/tools/external/github/github-spec-kit/client/opened.ts': {
     calls: 3,
     why: 'a file not read yet: try again in a moment, where a file opens (hints), what was copied (confirmation)',

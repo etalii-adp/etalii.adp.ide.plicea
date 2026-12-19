@@ -28,6 +28,7 @@ import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
 import { LINKS_ABOUT, linkTools } from './links';
 import { namedFunctionTools } from '../tool-functions';
 import type { AgentTool, AgentToolAnswer } from './function';
+import { documentFunctionFaults, schemaFaults } from './schemas';
 
 export type { AgentTool, AgentToolAnswer };
 
@@ -318,42 +319,46 @@ export async function agentTools(
   /* the tool of the document in focus, whose functions are always shown; another's a model may have to look for */
   const focused = aboutId ? opened.disk.node(aboutId) : undefined;
   const focusedForm = focused && formOf(opened, focused);
+  /* a function whose parameters a model's API would refuse is left out, so that it does not stop the agent; Problems
+     says which (schemas.ts, stores/status.ts) */
   const own: AgentTool[] = forms.flatMap(form =>
-    form.functions.map((one): AgentTool => ({
-      name: `${form.name}_${one.name}`,
-      description: one.meta ? toldOf(one.description, one.meta, true) : one.description,
-      title: one.meta?.title,
-      effect: one.meta?.effect,
-      family: form.name,
-      deferrable: form !== focusedForm,
-      parameters: {
-        type: 'object',
-        properties: { item: ITEM, ...one.parameters.properties },
-        required: ['item', ...(one.parameters.required ?? [])],
-      },
-      run: async args => {
-        const { node, form: its } = await documentOf(String(args.item ?? ''));
-        if (its !== form) throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
-        const kept = one.keeps ? await keptFor(node, form, one.keeps, args) : undefined;
-        return changeForAgent(workspace, opened, nextCall(), node.id, text => {
-          const kind = opened.disk.kind(node)?.name;
-          const done = one.run(form.read(text), args, {
-            keys: node.found.keys,
-            settings: kind ? opened.disk.toolSettingsOf(kind) : undefined,
-            ...(kept ? { kept } : {}),
+    form.functions
+      .filter(one => !documentFunctionFaults(one.parameters).length)
+      .map((one): AgentTool => ({
+        name: `${form.name}_${one.name}`,
+        description: one.meta ? toldOf(one.description, one.meta, true) : one.description,
+        title: one.meta?.title,
+        effect: one.meta?.effect,
+        family: form.name,
+        deferrable: form !== focusedForm,
+        parameters: {
+          type: 'object',
+          properties: { item: ITEM, ...one.parameters.properties },
+          required: ['item', ...(one.parameters.required ?? [])],
+        },
+        run: async args => {
+          const { node, form: its } = await documentOf(String(args.item ?? ''));
+          if (its !== form) throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
+          const kept = one.keeps ? await keptFor(node, form, one.keeps, args) : undefined;
+          return changeForAgent(workspace, opened, nextCall(), node.id, text => {
+            const kind = opened.disk.kind(node)?.name;
+            const done = one.run(form.read(text), args, {
+              keys: node.found.keys,
+              settings: kind ? opened.disk.toolSettingsOf(kind) : undefined,
+              ...(kept ? { kept } : {}),
+            });
+            return {
+              text: done.document === undefined ? undefined : form.write(done.document),
+              label: done.label && `Agent: ${done.label}`,
+              answer: {
+                said: done.said,
+                changed: done.document === undefined ? [] : [node.id],
+                step: done.label ? `${done.label} in ${node.found.name}` : undefined,
+              } satisfies AgentToolAnswer,
+            };
           });
-          return {
-            text: done.document === undefined ? undefined : form.write(done.document),
-            label: done.label && `Agent: ${done.label}`,
-            answer: {
-              said: done.said,
-              changed: done.document === undefined ? [] : [node.id],
-              step: done.label ? `${done.label} in ${node.found.name}` : undefined,
-            } satisfies AgentToolAnswer,
-          };
-        });
-      },
-    })),
+        },
+      })),
   );
   const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
   const links = linkTools(workspace, opened.disk.id, nextCall);
@@ -369,7 +374,7 @@ export async function agentTools(
     ),
     ...own,
     ...named.map(({ meta, ...one }): AgentTool => ({ ...one, description: toldOf(one.description, meta) })),
-  ];
+  ].filter(one => !schemaFaults(one.parameters).length);
 
   const about = aboutId ? opened.disk.node(aboutId) : undefined;
   const aboutForm = about && formOf(opened, about);
