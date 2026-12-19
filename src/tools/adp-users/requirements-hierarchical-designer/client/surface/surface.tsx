@@ -7,7 +7,9 @@ import { FindingList } from './finding-list.tsx';
 import { HierarchySurfaceBox } from './box.tsx';
 import { HierarchySurfaceTrail } from './trail.tsx';
 import { ColumnEdge } from './column-edge.tsx';
+import { After, Side, StatusNote } from '../../../../../core/client/common/tool/kit';
 import { FilterBar } from './filter-bar.tsx';
+import { SortMenu } from './sort-menu.tsx';
 import { queryText, sortOf, withSort } from './filter-query';
 import { NoteList } from './note-list.tsx';
 import {
@@ -89,10 +91,58 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
     filters,
     sortKeys,
     trail,
+    panel,
+    setPanel,
+    togglePanel,
   } = useHierarchySurface(props);
+  const sort = sortOf(words);
+  const narrows = queryText(withSort(words, '')).trim();
+  const shown = entries.filter(narrowing.shows).length;
   return (
     <div class="hs-surface" aria-busy={pendingEdits > 0} onKeyDown={onKeyDown}>
-      <HierarchySurfaceTrail title={model.title} path={trail} focused={inside ? null : focused} onFocus={setFocus} />
+      {/* the trail goes on after the breadcrumbs of the document, in their row */}
+      <After>
+        <HierarchySurfaceTrail path={trail} focused={inside ? null : focused} onFocus={setFocus} />
+      </After>
+      {/* what narrows and sorts the page is two buttons at the right of that row, each with a panel under it */}
+      {filters !== undefined && (
+        <Side>
+          <span class="hs-header-tools whole">
+            <button
+              type="button"
+              class={`btn hs-header-button${narrows !== '' ? ' hs-applied' : ''}`}
+              aria-haspopup="dialog"
+              aria-label="Filter"
+              aria-expanded={panel?.kind === 'filter'}
+              title={narrows === '' ? 'Filter' : `Filter: ${narrows}`}
+              onClick={event => togglePanel('filter', event.currentTarget)}
+            >
+              <span class="mdi mdi-filter-variant" aria-hidden="true" />
+              {narrows !== '' && <span class="hs-header-value">{narrows}</span>}
+            </button>
+            <button
+              type="button"
+              class={`btn hs-header-button${sort !== '' ? ' hs-applied' : ''}`}
+              aria-haspopup="listbox"
+              aria-label="Sort"
+              aria-expanded={panel?.kind === 'sort'}
+              title={sort === '' ? 'Sort' : `Sorted by ${sortKeys.find(key => key.key === sort)?.label ?? sort}`}
+              onClick={event => togglePanel('sort', event.currentTarget)}
+            >
+              <span class="mdi mdi-sort" aria-hidden="true" />
+              {sort !== '' && (sortKeys.find(key => key.key === sort)?.label ?? sort)}
+            </button>
+          </span>
+        </Side>
+      )}
+      {/* how many requirements show is said in the status bar */}
+      {filters !== undefined && (
+        <StatusNote>
+          {shown === entries.length
+            ? `${entries.length} ${filters.entries}`
+            : `${shown} of ${entries.length} ${filters.entries}`}
+        </StatusNote>
+      )}
       {conflict && field !== null && <ConflictBar onShowFile={closeField} onKeepText={() => setConflict(false)} />}
       {field !== null && !index.byId.has(field.nodeId) && (
         // The file no longer has the node the field is open on, so its box is gone; the text is kept here instead,
@@ -114,22 +164,36 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
           <span class="mdi mdi-lock-outline" aria-hidden="true" /> {model.readOnlyReason}
         </p>
       )}
-      {filters !== undefined && (
-        <FilterBar
-          text={query}
-          onChange={setQuery}
-          sort={sortOf(words)}
-          onSort={key => setQuery(queryText(withSort(words, key)))}
-          sortKeys={sortKeys}
-          stored={model.filters}
-          filters={filters}
-          shown={entries.filter(narrowing.shows).length}
-          total={entries.length}
-          canEdit={!readOnly}
-          onGesture={onGesture}
-          labels={definition.labels}
-          optionLists={model.optionLists}
-        />
+      {filters !== undefined && panel !== null && (
+        <div
+          class="hs-panel hs-tokens"
+          role={panel.kind === 'filter' ? 'dialog' : undefined}
+          aria-label={panel.kind === 'filter' ? 'Filter' : undefined}
+          style={{ top: `${panel.top}px`, right: `${panel.right}px` }}
+        >
+          {panel.kind === 'filter' ? (
+            <FilterBar
+              text={query}
+              onChange={setQuery}
+              sortKeys={sortKeys}
+              stored={model.filters}
+              filters={filters}
+              canEdit={!readOnly}
+              onGesture={onGesture}
+              labels={definition.labels}
+              optionLists={model.optionLists}
+            />
+          ) : (
+            <SortMenu
+              keys={sortKeys}
+              value={sort}
+              onChange={key => {
+                setQuery(queryText(withSort(words, key)));
+                setPanel(null);
+              }}
+            />
+          )}
+        </div>
       )}
       <FindingList findings={model.findings} onSelect={reveal} />
       <div class="hs-page" ref={pageRef} role="tree" aria-label={model.title} tabIndex={0}>

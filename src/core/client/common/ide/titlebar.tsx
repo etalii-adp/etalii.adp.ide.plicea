@@ -114,6 +114,8 @@ export const Status = ({
     </button>
     <span class="st mono hide-s" title="Hidden item ID">{`ID ${id}`}</span>
     <span class="st hide-s">{view}</span>
+    {/* what the tool that shows says of its document (StatusNote of the tool kit draws it here) */}
+    <span class="st hide-s" id="status-tool" role="status"></span>
     {code ? <span class="st hide-s">Ln 1, Col 1 · LF · UTF-8</span> : ''}
     <span class="st hide-s">
       {ico('link')}

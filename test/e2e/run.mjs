@@ -6185,6 +6185,75 @@ await test('editing: every other tool of knowledge management is changed in the 
   assert((await countOf(page, '[data-el="REQ-0007"]')) >= 1, 'the item did not get the next requirement');
 });
 
+await test('requirements: the trail goes on after the breadcrumbs, the filter and the sort are buttons beside them with a panel each, and the status bar says how many requirements show', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await charging(page);
+  await openTool(page, 'Smart charging requirements');
+  await page.locator('#doc .hs-box').first().waitFor();
+  const said = () => page.locator('#status-tool').innerText();
+  const trail = () => page.locator('#crumb-more button').allInnerTexts();
+  assert(
+    (await page.locator('#doc .hs-trail, #doc .hs-filter-bar, #doc .hs-filter-count').count()) === 0,
+    'the page still has a trail, a filter bar or a count of its own over the items',
+  );
+  assert((await said()) === '6 requirements', `the status bar says of the requirements: ${await said()}`);
+  assert((await trail()).length === 0, 'a trail shows while nothing is selected or focused');
+  /* an item is on the background of the page, as a requirement is */
+  const grounds = await page.evaluate(() =>
+    ['.hs-level-box .hs-box', '.hs-entry .hs-box'].map(
+      selector => getComputedStyle(document.querySelector('#doc ' + selector)).backgroundColor,
+    ),
+  );
+  assert(grounds[0] === grounds[1], `an item has another background than a requirement: ${grounds}`);
+  /* the trail follows what is selected, after the breadcrumbs and in their row */
+  await page
+    .locator('#doc [data-el="REQ-0005"]')
+    .first()
+    .click({ position: { x: 60, y: 8 } });
+  await page.waitForFunction(() => document.querySelectorAll('#crumb-more button').length === 1);
+  assert((await trail())[0].startsWith('ITEM-0004 '), `the trail of REQ-0005 is ${await trail()}`);
+  const row = await page.evaluate(() => {
+    const top = selector => Math.round(document.querySelector(selector).getBoundingClientRect().top);
+    return [top('#crumbs button.cur'), top('#crumb-more button'), top('.hs-header-button')];
+  });
+  assert(
+    Math.abs(row[0] - row[1]) <= 1 && Math.abs(row[0] - row[2]) <= 6,
+    `the trail and the buttons are not in the row of the breadcrumbs: ${row}`,
+  );
+  /* the filter is typed in the panel under its button, and narrows the page as it is typed */
+  await page.locator('.hs-header-button[aria-label="Filter"]').click();
+  await page.locator('.hs-panel .hs-filter-query:focus').waitFor();
+  await page.keyboard.type('#must');
+  assert(
+    (await page.locator('.hs-panel .hs-filter-query').inputValue()) === '#must',
+    `the field of the filter holds ${await page.locator('.hs-panel .hs-filter-query').inputValue()}`,
+  );
+  await page.waitForFunction(() => document.querySelector('#status-tool').textContent === '3 of 6 requirements');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.locator('.hs-panel').waitFor({ state: 'detached' });
+  assert(
+    (await page.locator('.hs-header-button[aria-label="Filter"]').innerText()).trim() === '#must',
+    'the button of the filter does not say what narrows the page',
+  );
+  /* the sort is picked from the panel under its button, which closes with the pick */
+  await page.locator('.hs-header-button[aria-label="Sort"]').click();
+  await page.locator('.hs-panel .hs-panel-row', { hasText: 'Title' }).click();
+  await page.locator('.hs-panel').waitFor({ state: 'detached' });
+  assert(
+    (await page.locator('.hs-header-button[aria-label="Sort"]').innerText()).trim() === 'Title',
+    'the button of the sort does not say what the page is sorted by',
+  );
+  /* another document takes the trail, the buttons and the words of the status bar away */
+  await openTool(page, 'Rollout roadmap');
+  await page.waitForFunction(
+    () =>
+      document.querySelector('#crumb-more').children.length === 0 &&
+      document.querySelector('#status-tool').textContent === '' &&
+      !document.querySelector('.hs-header-button'),
+  );
+});
+
 await test('timeline: its ruler is a layer of its own, which stays where it is while the timeline comes in, and lies over its place at the bottom of the surface wherever the plane goes', (_context, errors) =>
   withMotion(errors, async page => {
     await expand(page, 'Delivery');

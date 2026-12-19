@@ -40,14 +40,14 @@
   gap: 2px;
   overflow: hidden;
 }
-.crumbs .path button {
+.crumbs :is(.path, .more) button {
   padding: 1px 5px;
   border-radius: 4px;
   display: inline-flex;
   gap: 5px;
   align-items: center;
 }
-.crumbs .path button:hover {
+.crumbs :is(.path, .more) button:hover {
   background: var(--hover);
   color: var(--fg);
 }
@@ -57,6 +57,35 @@
 }
 .crumbs .cur {
   color: var(--fg);
+}
+/* What a tool goes on with after the breadcrumbs, where it is a path of its own inside the document: it reads as the
+   breadcrumbs do and follows them at once, and it is what gives way where the row has no room, from its end. Without
+   it the breadcrumbs take the room. */
+.crumbs .more {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow: hidden;
+  margin-left: -10px;
+}
+.crumbs .more:empty {
+  display: none;
+}
+.crumbs:has(.more:not(:empty)) .path {
+  flex: 0 0 auto;
+}
+/* the step that shows is whole, and the ones before it give way */
+.crumbs .more button.cur {
+  flex-shrink: 0;
+}
+.crumbs .more button {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: inline-block;
+  flex: 0 1 auto;
 }
 /* What a tool adds is as high as the switch at the right of the tabs is, and written as large: a switch is that switch
    and a button or a search is as high as it, so the row is as high with it as without. Where the row has no room for

@@ -27,6 +27,41 @@ export const Side = ({ children }: { children: ComponentChildren }): null => {
   return null;
 };
 
+/* What a tool goes on with after the breadcrumbs: the path inside its document down to what it shows, each step a
+   button after a chevron, as the breadcrumbs are. It is drawn there for as long as the tool shows, and is gone with
+   it. */
+export const After = ({ children }: { children: ComponentChildren }): null => {
+  useLayoutEffect(() => {
+    const more = document.getElementById('crumb-more');
+    if (more) render(<>{children}</>, more);
+  });
+  useLayoutEffect(
+    () => () => {
+      const more = document.getElementById('crumb-more');
+      if (more) render(null, more);
+    },
+    [],
+  );
+  return null;
+};
+
+/* What a tool says of its document in the status bar, in a few words, as how many of its elements show. It is said
+   there for as long as the tool shows, and is gone with it. */
+export const StatusNote = ({ children }: { children: ComponentChildren }): null => {
+  useLayoutEffect(() => {
+    const note = document.getElementById('status-tool');
+    if (note) render(<>{children}</>, note);
+  });
+  useLayoutEffect(
+    () => () => {
+      const note = document.getElementById('status-tool');
+      if (note) render(null, note);
+    },
+    [],
+  );
+  return null;
+};
+
 /* The field that searches what shows, with its icon before it: find gets what is typed, as it is typed. It is as high
    as the switch at the right of the tabs, so it fits the row of the breadcrumbs. */
 export const Search = ({
