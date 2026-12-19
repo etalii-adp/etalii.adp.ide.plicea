@@ -14,12 +14,16 @@ test('every carried file is the one PROVENANCE.md names, byte for byte', () => {
   const rows = [...readFileSync(FOLDER + 'PROVENANCE.md', 'utf8').matchAll(/^\| ([\w.]+) \| ([0-9a-f]{64}) \|$/gm)];
   const named = new Map(rows.map(row => [row[1]!, row[2]!]));
   const carried = [
-    ...Object.keys(DICTIONARIES).filter(name => name !== 'plicea_sheet1').map(name => `${name}.ocd`),
+    ...Object.keys(DICTIONARIES)
+      .filter(name => name !== 'plicea_sheet1')
+      .map(name => `${name}.ocd`),
     ...Object.keys(SIGNATURES).map(name => `${name}.sts`),
   ];
   assert.deepEqual(carried.sort(), [...named.keys()].sort());
   for (const file of carried) {
-    const sum = createHash('sha256').update(readFileSync(FOLDER + file)).digest('hex');
+    const sum = createHash('sha256')
+      .update(readFileSync(FOLDER + file))
+      .digest('hex');
     assert.equal(sum, named.get(file), file);
     const name = file.replace(/\.\w+$/, '');
     const text = file.endsWith('.ocd') ? DICTIONARIES[name] : SIGNATURES[name];
@@ -43,12 +47,18 @@ test('every carried dictionary is read, with its symbols and examples', () => {
   assert.equal(index.symbol('nums1', 'pi')!.role, 'constant');
   assert.equal(index.symbol('calculus1', 'defint')!.role, 'application');
   assert.ok(read.reduce((sum, one) => sum + one.objects.length, 0) >= 300, 'the examples and properties are found');
-  assert.ok(read.every(one => one.symbols.length > 0 || one.name === 'altenc'), 'no dictionary is read empty');
+  assert.ok(
+    read.every(one => one.symbols.length > 0 || one.name === 'altenc'),
+    'no dictionary is read empty',
+  );
 });
 
 test('symbols are found by name, by cd.name and by description', () => {
   const index = carriedIndex();
-  assert.deepEqual(searched(index, 'sin', 2).map(one => `${one.cd}.${one.name}`), ['transc1.sin', 'transc1.sinh']);
+  assert.deepEqual(
+    searched(index, 'sin', 2).map(one => `${one.cd}.${one.name}`),
+    ['transc1.sin', 'transc1.sinh'],
+  );
   assert.equal(searched(index, 'calculus1.defint', 1)[0]!.name, 'defint');
   assert.ok(searched(index, 'binomial').some(one => one.cd === 'combinat1' && one.name === 'binomial'));
   assert.ok(searched(index, 'least common multiple').some(one => one.name === 'lcm'));

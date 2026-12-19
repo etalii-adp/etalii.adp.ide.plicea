@@ -207,9 +207,33 @@ const TABLE: Readonly<Record<string, Form>> = {
 
 /* the transcendental functions, all drawn by their usual names */
 for (const name of [
-  'sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'sinh', 'cosh', 'tanh', 'sech', 'csch', 'coth',
-  'arcsin', 'arccos', 'arctan', 'arcsec', 'arccsc', 'arccot', 'arcsinh', 'arccosh', 'arctanh', 'arcsech', 'arccsch',
-  'arccoth', 'exp', 'ln', 'log',
+  'sin',
+  'cos',
+  'tan',
+  'sec',
+  'csc',
+  'cot',
+  'sinh',
+  'cosh',
+  'tanh',
+  'sech',
+  'csch',
+  'coth',
+  'arcsin',
+  'arccos',
+  'arctan',
+  'arcsec',
+  'arccsc',
+  'arccot',
+  'arcsinh',
+  'arccosh',
+  'arctanh',
+  'arcsech',
+  'arccsch',
+  'arccoth',
+  'exp',
+  'ln',
+  'log',
 ])
   (TABLE as Record<string, Form>)[`transc1.${name}`] = fn(name);
 
@@ -259,7 +283,7 @@ const PREFIX: Readonly<Record<string, string>> = {
   '∇': 'veccalc1.grad',
   '∀': 'quant1.forall',
   '∃': 'quant1.exists',
-  'λ': 'fns1.lambda',
+  λ: 'fns1.lambda',
 };
 const POSTFIX: Readonly<Record<string, string>> = { '!': 'integer1.factorial' };
 
@@ -310,7 +334,9 @@ export function notationsOf(
       const found = WORDS[text];
       return found ? { symbol: symbolOf(found), ...(AMBIGUOUS.has(text) ? { ambiguous: true } : {}) } : undefined;
     },
-    binds: symbol => index.symbol(symbol.cd, symbol.name)?.role === 'binder' || TABLE[`${symbol.cd}.${symbol.name}`]?.kind === 'binder',
+    binds: symbol =>
+      index.symbol(symbol.cd, symbol.name)?.role === 'binder' ||
+      TABLE[`${symbol.cd}.${symbol.name}`]?.kind === 'binder',
     ...(referenceName ? { referenceName } : {}),
   };
 }

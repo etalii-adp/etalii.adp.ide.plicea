@@ -324,13 +324,20 @@ export function omXml(om: Om, layout: Layout = ONE_LINE): string {
     `<${tag}${open}>` + parts.map(part => eol + indent + step + part).join('') + eol + indent + `</${tag}>`;
   switch (om.kind) {
     case 'OMS':
-      return `<OMS${attributes([['cdbase', om.cdbase], ['cd', om.cd], ['name', om.name]])}${idOf(om)}/>`;
+      return `<OMS${attributes([
+        ['cdbase', om.cdbase],
+        ['cd', om.cd],
+        ['name', om.name],
+      ])}${idOf(om)}/>`;
     case 'OMV':
       return `<OMV name="${escaped(om.name)}"${idOf(om)}/>`;
     case 'OMI':
       return `<OMI${idOf(om)}>${escaped(om.text)}</OMI>`;
     case 'OMF':
-      return `<OMF${attributes([['dec', om.dec], ['hex', om.hex]])}${idOf(om)}/>`;
+      return `<OMF${attributes([
+        ['dec', om.dec],
+        ['hex', om.hex],
+      ])}${idOf(om)}/>`;
     case 'OMSTR':
       return `<OMSTR${idOf(om)}>${escaped(om.text)}</OMSTR>`;
     case 'OMB':
@@ -340,9 +347,17 @@ export function omXml(om: Om, layout: Layout = ONE_LINE): string {
     case 'OMFOREIGN':
       return `<OMFOREIGN${attributes([['encoding', om.encoding]])}${idOf(om)}>${om.xml}</OMFOREIGN>`;
     case 'OMA':
-      return block('OMA', idOf(om), [om.head, ...om.args].map(child => omXml(child, deeper)));
+      return block(
+        'OMA',
+        idOf(om),
+        [om.head, ...om.args].map(child => omXml(child, deeper)),
+      );
     case 'OME':
-      return block('OME', idOf(om), [om.symbol, ...om.args].map(child => omXml(child, deeper)));
+      return block(
+        'OME',
+        idOf(om),
+        [om.symbol, ...om.args].map(child => omXml(child, deeper)),
+      );
     case 'OMBIND': {
       const varLayout = { ...deeper, indent: deeper.indent + step };
       const vars =
@@ -496,7 +511,9 @@ export function boundName(om: Om): string | undefined {
 /** The value of an attribution by its key, and the object attributed, through nested attributions. */
 export function attributionOf(om: Om, cd: string, name: string): Om | undefined {
   if (om.kind !== 'OMATTR') return undefined;
-  return om.pairs.find(pair => pair.key.cd === cd && pair.key.name === name)?.value ?? attributionOf(om.object, cd, name);
+  return (
+    om.pairs.find(pair => pair.key.cd === cd && pair.key.name === name)?.value ?? attributionOf(om.object, cd, name)
+  );
 }
 /** What an object is under every attribution around it. */
 export const bare = (om: Om): Om => (om.kind === 'OMATTR' ? bare(om.object) : om);

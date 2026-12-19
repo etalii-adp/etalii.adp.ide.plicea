@@ -33,7 +33,13 @@ export const items: ItemsForm<string> = {
       }
       for (const { step, om } of steps) {
         if (read.form === 'sheet') {
-          found.push({ key: step.id, ...(ID.test(step.id) ? { id: step.id } : {}), name: short(popcornOf(om), step.id), path: [name], what: 'Step' });
+          found.push({
+            key: step.id,
+            ...(ID.test(step.id) ? { id: step.id } : {}),
+            name: short(popcornOf(om), step.id),
+            path: [name],
+            what: 'Step',
+          });
           seen.add(step.id);
         }
         for (const { om: one } of walked(om)) {
@@ -72,7 +78,8 @@ export const items: ItemsForm<string> = {
       const notations = notationsOf();
       const read = readSheet(now, notations);
       const card = read.sheet.cards.find(one => one.id === (update.newId ?? update.key));
-      if (card && read.form === 'sheet') now = sheetText(read, withCardMarks(read.sheet, card.id, { label: update.name || null }), notations);
+      if (card && read.form === 'sheet')
+        now = sheetText(read, withCardMarks(read.sheet, card.id, { label: update.name || null }), notations);
     }
     return now;
   },

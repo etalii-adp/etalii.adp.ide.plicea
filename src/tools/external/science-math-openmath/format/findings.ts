@@ -29,9 +29,17 @@ export function findingsOf(text: string, index: DictionaryIndex): OmFinding[] {
   if (!text.trim()) return [];
   const read = readOpenMath(text);
   if (read.fault)
-    return [{ severity: 'error', message: `This is no well-formed XML: ${read.fault.message}`, line: read.fault.line, column: read.fault.column }];
+    return [
+      {
+        severity: 'error',
+        message: `This is no well-formed XML: ${read.fault.message}`,
+        line: read.fault.line,
+        column: read.fault.column,
+      },
+    ];
   const found: OmFinding[] = read.faults.map(fault => ({ severity: 'error' as const, ...fault }));
-  const at = (om: Om): { line: number; column: number } => (om.span ? placeOf(text, om.span.start) : { line: 1, column: 1 });
+  const at = (om: Om): { line: number; column: number } =>
+    om.span ? placeOf(text, om.span.start) : { line: 1, column: 1 };
   const say = (severity: 'error' | 'warning', om: Om, message: string, id?: string): void => {
     found.push({ severity, message, ...at(om), ...(id ? { id } : {}) });
   };
@@ -65,31 +73,62 @@ export function findingsOf(text: string, index: DictionaryIndex): OmFinding[] {
 
   /* symbols, signatures and binders */
   const stepIds = new Set<string>();
-  for (const { om } of all) if (om.kind === 'OMATTR' && om.id && om.pairs.some(pair => pair.key.kind === 'OMS' && pair.key.cd === SHEET_CD && (pair.key.name === 'step' || pair.key.name === 'relation'))) stepIds.add(om.id);
+  for (const { om } of all)
+    if (
+      om.kind === 'OMATTR' &&
+      om.id &&
+      om.pairs.some(
+        pair =>
+          pair.key.kind === 'OMS' &&
+          pair.key.cd === SHEET_CD &&
+          (pair.key.name === 'step' || pair.key.name === 'relation'),
+      )
+    )
+      stepIds.add(om.id);
   for (const { om, owner } of all) {
     if (om.kind === 'OMS') {
       if (om.cd === SHEET_CD && index.symbol(om.cd, om.name)) continue;
-      if (!index.dictionaries.has(om.cd)) say('warning', om, `The dictionary ${om.cd} is not known here, so ${om.cd}.${om.name} is not checked.`, owner);
-      else if (!index.symbol(om.cd, om.name)) say('error', om, `The dictionary ${om.cd} has no symbol ${om.name}.`, owner);
+      if (!index.dictionaries.has(om.cd))
+        say('warning', om, `The dictionary ${om.cd} is not known here, so ${om.cd}.${om.name} is not checked.`, owner);
+      else if (!index.symbol(om.cd, om.name))
+        say('error', om, `The dictionary ${om.cd} has no symbol ${om.name}.`, owner);
     }
     if (om.kind === 'OMA' && om.head.kind === 'OMS') {
       const arity = index.symbol(om.head.cd, om.head.name)?.arity;
       const count = om.args.length;
       if (arity && (count < arity.min || (arity.max !== undefined && count > arity.max))) {
-        const takes = arity.max === undefined ? `at least ${arity.min}` : arity.min === arity.max ? `${arity.min}` : `${arity.min} to ${arity.max}`;
-        say('warning', om, `${om.head.cd}.${om.head.name} takes ${takes} ${takes === '1' ? 'argument' : 'arguments'}, and is given ${count}.`, owner);
+        const takes =
+          arity.max === undefined
+            ? `at least ${arity.min}`
+            : arity.min === arity.max
+              ? `${arity.min}`
+              : `${arity.min} to ${arity.max}`;
+        say(
+          'warning',
+          om,
+          `${om.head.cd}.${om.head.name} takes ${takes} ${takes === '1' ? 'argument' : 'arguments'}, and is given ${count}.`,
+          owner,
+        );
       }
     }
     if (om.kind === 'OMBIND') {
       if (!om.vars.length) say('error', om, 'A binder binds no variable.', owner);
-      const names = om.vars.map(one => (one.kind === 'OMATTR' ? one.object : one)).map(one => (one.kind === 'OMV' ? one.name : ''));
+      const names = om.vars
+        .map(one => (one.kind === 'OMATTR' ? one.object : one))
+        .map(one => (one.kind === 'OMV' ? one.name : ''));
       const twice = names.find((name, n) => name && names.indexOf(name) !== n);
       if (twice) say('error', om, `The variable ${twice} is bound twice by one binder.`, owner);
     }
     if (isEmptyPlace(om)) say('warning', om, 'A place of a formula is still empty.', owner);
     if (om.kind === 'OMATTR')
       for (const pair of om.pairs)
-        if (pair.key.kind === 'OMS' && pair.key.cd === SHEET_CD && pair.key.name === 'from' && pair.value.kind === 'OMSTR' && !stepIds.has(pair.value.text))
+        if (
+          pair.key.kind === 'OMS' &&
+          pair.key.cd === SHEET_CD &&
+          pair.key.name === 'from' &&
+          pair.value.kind === 'OMSTR' &&
+          !stepIds.has(pair.value.text)
+        )
           say('warning', om, `This card goes on from the step ${pair.value.text}, which is not on the sheet.`, om.id);
   }
   return found;

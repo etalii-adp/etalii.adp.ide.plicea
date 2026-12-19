@@ -22,9 +22,17 @@ test('two people changing different cards at once both keep what they changed', 
   const hostText = run(newExampleFile(), 'replace_formula', { step: 's1', popcorn: '($y + 1) ^ 2' });
   const guestText = run(newExampleFile(), 'set_step', { step: 's4', why: 'a field axiom' });
   const host = openmath.sharedOf(hostText, start);
-  let held: Shared = applied(start, mergedChange(start, sentChange(changeOf(start, host, openmath.lines), start, openmath.lines), openmath.lines), openmath.lines);
+  let held: Shared = applied(
+    start,
+    mergedChange(start, sentChange(changeOf(start, host, openmath.lines), start, openmath.lines), openmath.lines),
+    openmath.lines,
+  );
   const guest = openmath.sharedOf(guestText, start);
-  held = applied(held, mergedChange(held, sentChange(changeOf(start, guest, openmath.lines), start, openmath.lines), openmath.lines), openmath.lines);
+  held = applied(
+    held,
+    mergedChange(held, sentChange(changeOf(start, guest, openmath.lines), start, openmath.lines), openmath.lines),
+    openmath.lines,
+  );
   const notations = notationsOf();
   const cards = readSheet(openmath.docOf(held) as string, notations).sheet.cards;
   assert.equal(popcornOf(stepMeaning(cards[0]!.steps[0]!, notations).om), '($y + 1)^2');

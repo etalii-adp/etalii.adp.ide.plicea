@@ -89,7 +89,8 @@ export interface PopcornFault {
   readonly line?: number;
   readonly column?: number;
 }
-export type PopcornRead = { readonly om: Om; readonly fault?: undefined } | { readonly om?: undefined; readonly fault: PopcornFault };
+export type PopcornRead =
+  { readonly om: Om; readonly fault?: undefined } | { readonly om?: undefined; readonly fault: PopcornFault };
 
 /* the object a text of Popcorn writes, or what is wrong with it */
 export function readPopcorn(text: string): PopcornRead {
@@ -102,7 +103,9 @@ export function readPopcorn(text: string): PopcornRead {
     if (at.line === undefined) return { fault: { message: String((error as Error).message ?? error) } };
     if (!at.token) return { fault: { message: 'This is not a sign of Popcorn.', line: at.line, column: at.column } };
     if (at.token.type === '$END') return { fault: { message: 'The formula ends before it is complete.' } };
-    return { fault: { message: `${JSON.stringify(at.token.value)} is not expected here.`, line: at.line, column: at.column } };
+    return {
+      fault: { message: `${JSON.stringify(at.token.value)} is not expected here.`, line: at.line, column: at.column },
+    };
   }
   try {
     return { om: objectOf(tree.children[0]!) };
@@ -216,7 +219,8 @@ function chained(children: readonly Node[], names: Record<string, string>, joins
   for (let n = 1; n < children.length; n += 2) {
     const name = names[signOf(children[n]!)]!;
     const next = objectOf(children[n + 1]!);
-    if (name === joins && GATHERED.has(acc) && acc.kind === 'OMA' && acc.head.kind === 'OMS' && acc.head.name === joins) acc = gathered(oma(acc.head, ...acc.args, next));
+    if (name === joins && GATHERED.has(acc) && acc.kind === 'OMA' && acc.head.kind === 'OMS' && acc.head.name === joins)
+      acc = gathered(oma(acc.head, ...acc.args, next));
     else acc = name === joins ? gathered(oma(oms('arith1', name), acc, next)) : oma(oms('arith1', name), acc, next);
   }
   return acc;
@@ -236,7 +240,23 @@ const pairsOf = (tree: Tree) =>
 /* ---- writing ---- */
 
 /* how tightly each operator binds: the higher, the tighter */
-const P = { block: 10, assign: 20, implies: 30, equivalent: 40, or: 50, and: 60, relation: 70, interval: 80, sum: 90, product: 100, ratio: 110, neg: 120, power: 130, postfix: 140, atom: 150 } as const;
+const P = {
+  block: 10,
+  assign: 20,
+  implies: 30,
+  equivalent: 40,
+  or: 50,
+  and: 60,
+  relation: 70,
+  interval: 80,
+  sum: 90,
+  product: 100,
+  ratio: 110,
+  neg: 120,
+  power: 130,
+  postfix: 140,
+  atom: 150,
+} as const;
 interface Operator {
   readonly sign: string;
   readonly at: number;
@@ -316,14 +336,20 @@ function writtenPlain(om: Om): Written {
     case 'OMFOREIGN':
       throw new Error('Popcorn cannot write this.');
     case 'OME':
-      return { text: `${om.symbol.cd}.${om.symbol.name}!(${om.args.map(arg => written(arg).text).join(', ')})`, at: P.postfix };
+      return {
+        text: `${om.symbol.cd}.${om.symbol.name}!(${om.args.map(arg => written(arg).text).join(', ')})`,
+        at: P.postfix,
+      };
     case 'OMATTR': {
       const pairs = om.pairs.map(pair => `${pair.key.cd}.${pair.key.name} -> ${written(pair.value).text}`).join(', ');
       return { text: `${inBrackets(written(om.object), P.postfix)}{${pairs}}`, at: P.postfix };
     }
     case 'OMBIND': {
       const vars = om.vars.map(variable => written(variable).text).join(', ');
-      return { text: `${inBrackets(written(om.binder), P.postfix)}[${vars} -> ${written(om.body).text}]`, at: P.postfix };
+      return {
+        text: `${inBrackets(written(om.binder), P.postfix)}[${vars} -> ${written(om.body).text}]`,
+        at: P.postfix,
+      };
     }
     case 'OMA':
       return writtenApplication(om.head, om.args);
@@ -346,13 +372,17 @@ function writtenApplication(head: Om, args: readonly Om[]): Written {
       const w = written(arg);
       /* an operand of the same strength is bracketed where reading would gather it otherwise */
       if (operator.many) return inBrackets(w, operator.at + 1);
-      if (operator.right) return inBrackets(w, n === 0 ? operator.at + 1 : operator.at === P.power ? P.neg : operator.at);
+      if (operator.right)
+        return inBrackets(w, n === 0 ? operator.at + 1 : operator.at === P.power ? P.neg : operator.at);
       if (operator.left) return inBrackets(w, n === 0 ? operator.at : operator.at + 1);
       return inBrackets(w, operator.at + 1);
     });
     return { text: parts.join(operator.sign), at: operator.at };
   }
-  return { text: `${inBrackets(written(head), P.postfix)}(${args.map(arg => written(arg).text).join(', ')})`, at: P.postfix };
+  return {
+    text: `${inBrackets(written(head), P.postfix)}(${args.map(arg => written(arg).text).join(', ')})`,
+    at: P.postfix,
+  };
 }
 
 /* the number the hexadecimal of 64 bits writes */

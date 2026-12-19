@@ -3,10 +3,21 @@
    object; and every sheet written is read back as the same sheet. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { addCard, moved, removed, withWhy, readOpenMath, sameOm, isSymbol, bare, rowOfOm, omv } from '../../../libraries/library-math/public';
+import {
+  addCard,
+  moved,
+  removed,
+  withWhy,
+  readOpenMath,
+  sameOm,
+  isSymbol,
+  bare,
+  rowOfOm,
+  omv,
+} from '../../../libraries/library-math/public';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { notationsOf } from '../format/notations';
-import { readSheet, sheetText, stepMeaning } from '../format/sheet';
+import { readSheet, sheetDocument, sheetText, stepMeaning } from '../format/sheet';
 
 const notations = notationsOf();
 
@@ -14,14 +25,20 @@ test('the starters read as the sheets they are', () => {
   const example = readSheet(newExampleFile(), notations);
   assert.equal(example.form, 'sheet');
   assert.deepEqual(example.faults, []);
-  assert.deepEqual(example.sheet.cards.map(card => [card.id, card.steps.length, card.label]), [
-    ['c1', 3, 'Square of a sum'],
-    ['c2', 1, 'Commutativity of multiplication'],
-  ]);
+  assert.deepEqual(
+    example.sheet.cards.map(card => [card.id, card.steps.length, card.label]),
+    [
+      ['c1', 3, 'Square of a sum'],
+      ['c2', 1, 'Commutativity of multiplication'],
+    ],
+  );
   const second = example.sheet.cards[0]!.steps[1]!;
   assert.equal(second.why, 'definition of the square');
   const meaning = stepMeaning(second, notations);
   assert.ok(meaning.relation && isSymbol(meaning.relation, 'relation1', 'eq'));
+  /* both are written as the designer writes a sheet */
+  assert.equal(sheetDocument(example.sheet, notations), newExampleFile());
+  assert.equal(sheetDocument({ cards: [], frames: [] }, notations), newEmptyFile());
   const empty = readSheet(newEmptyFile(), notations);
   assert.equal(empty.form, 'sheet');
   assert.deepEqual(empty.sheet.cards, []);
@@ -42,7 +59,10 @@ test('an unchanged sheet keeps its text, and a change keeps the rest of it', () 
   sheet = addCard(sheet, { x: 400, y: 40 }, [rowOfOm(omv('y'), notations)]).sheet;
   const changed = readSheet(sheetText(read, sheet, notations), notations);
   assert.deepEqual(changed.faults, []);
-  assert.deepEqual(changed.sheet.cards.map(card => card.id), ['c1', sheet.cards[1]!.id]);
+  assert.deepEqual(
+    changed.sheet.cards.map(card => card.id),
+    ['c1', sheet.cards[1]!.id],
+  );
   assert.equal(changed.sheet.cards[0]!.steps[2]!.why, 'expanding');
   assert.equal(changed.sheet.cards[1]!.x, 400);
 });

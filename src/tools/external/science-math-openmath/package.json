@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-science-math-openmath",
   "version": "0.0.1",
-  "description": "A designer for mathematics by its meaning: formulas written as OpenMath writes them, typed with the keyboard and placed as cards on an infinite canvas, with derivation steps, definitions and frames, kept in a file of OpenMath.",
+  "description": "A designer for mathematics by what it means: formulas typed as they are written on paper, kept as OpenMath, the standard that says what each symbol of a formula is by its content dictionary.",
   "keywords": [
     "plicea",
     "plicea-tool",
@@ -25,8 +25,7 @@
     "*.js",
     "style.css",
     "settings-schema.json",
-    "docs/",
-    "cd/"
+    "docs/"
   ],
   "peerDependencies": {
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",

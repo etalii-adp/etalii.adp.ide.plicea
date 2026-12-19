@@ -16,7 +16,9 @@ const run = (doc: string, name: string, args: Record<string, unknown>) => {
 };
 const notations = notationsOf();
 const stepsOf = (doc: string) =>
-  readSheet(doc, notations).sheet.cards.flatMap(card => card.steps.map(step => ({ card: card.id, id: step.id, ...stepMeaning(step, notations), why: step.why })));
+  readSheet(doc, notations).sheet.cards.flatMap(card =>
+    card.steps.map(step => ({ card: card.id, id: step.id, ...stepMeaning(step, notations), why: step.why })),
+  );
 
 test('every function says what it does and asks for typed values, never a text of JSON nor one named item', () => {
   assert.equal(agent.functions.length, 16);
@@ -75,7 +77,10 @@ test('terms are replaced, defined, put back and renamed, and the sheet is arrang
 test('what is wrong in what was asked is refused with why', () => {
   const doc = newExampleFile();
   assert.throws(() => run(doc, 'add_formula', { popcorn: '$x + ' }), /no formula of Popcorn: The formula ends/);
-  assert.throws(() => run(doc, 'add_step', { after: 's1', popcorn: '1', relation: 'relation1.nope' }), /no dictionary here has the symbol/i);
+  assert.throws(
+    () => run(doc, 'add_step', { after: 's1', popcorn: '1', relation: 'relation1.nope' }),
+    /no dictionary here has the symbol/i,
+  );
   assert.throws(() => run(doc, 'add_step', { after: 'nothing', popcorn: '1' }), /No card or step has the id "nothing"/);
   assert.throws(() => run(doc, 'replace_term', { step: 's1', term: '9.9', popcorn: '1' }), /no term at 9\.9/);
   assert.throws(() => run(doc, 'remove', { ids: ['zz'] }), /Nothing has the id zz/);

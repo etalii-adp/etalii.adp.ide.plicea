@@ -358,6 +358,17 @@ const IMAGES = [
     },
   },
   {
+    file: 'science-math-openmath.png',
+    tools: ['science-math-openmath'],
+    example: 'Atlas Platform',
+    path: ['Science', 'Losses on a feeder'],
+    fit: true,
+    ready: '#doc .mm-sheet .mm-chain math',
+    act: async page => {
+      await page.locator('#doc .mm-sheet tr[data-step]').nth(2).click();
+    },
+  },
+  {
     file: 'owl-ontology.png',
     tools: ['data-ontology-owl'],
     example: 'Atlas Platform',

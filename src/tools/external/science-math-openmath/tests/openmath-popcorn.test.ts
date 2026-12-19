@@ -3,7 +3,23 @@
    back as the same object. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { mapped, readOpenMath, sameOm, unwritten, omXml, oma, oms, omv, omi, ombind, omattr, ome, omr, withId, type Om } from '../../../libraries/library-math/public';
+import {
+  mapped,
+  readOpenMath,
+  sameOm,
+  unwritten,
+  omXml,
+  oma,
+  oms,
+  omv,
+  omi,
+  ombind,
+  omattr,
+  ome,
+  omr,
+  withId,
+  type Om,
+} from '../../../libraries/library-math/public';
 import { carriedDictionaries } from '../format/dictionaries';
 import { popcornOf, readPopcorn } from '../format/popcorn';
 
@@ -28,14 +44,24 @@ test('what is typed means what it says', () => {
     ['-$x', oma(oms('arith1', 'unary_minus'), omv('x'))],
     ['$x ^ -1', oma(oms('arith1', 'power'), omv('x'), omi(-1))],
     ['transc1.sin($x)', oma(oms('transc1', 'sin'), omv('x'))],
-    ['fns1.lambda[$x -> $x ^ 2]', ombind(oms('fns1', 'lambda'), [omv('x')], oma(oms('arith1', 'power'), omv('x'), omi(2)))],
+    [
+      'fns1.lambda[$x -> $x ^ 2]',
+      ombind(oms('fns1', 'lambda'), [omv('x')], oma(oms('arith1', 'power'), omv('x'), omi(2))),
+    ],
     ['$x{cdbase.type -> setname1.R}', omattr([{ key: oms('cdbase', 'type'), value: oms('setname1', 'R') }], omv('x'))],
     ['aritherror.division_by_zero!($x)', ome(oms('aritherror', 'division_by_zero'), omv('x'))],
     ['#f1', omr('#f1')],
     ['($x + 1):f1', withId(oma(plus, omv('x'), omi(1)), 'f1')],
     ['[1, 2]', oma(oms('list1', 'list'), omi(1), omi(2))],
     ['{1, 2}', oma(oms('set1', 'set'), omi(1), omi(2))],
-    ['$x = 1 and $y < 2', oma(oms('logic1', 'and'), oma(oms('relation1', 'eq'), omv('x'), omi(1)), oma(oms('relation1', 'lt'), omv('y'), omi(2)))],
+    [
+      '$x = 1 and $y < 2',
+      oma(
+        oms('logic1', 'and'),
+        oma(oms('relation1', 'eq'), omv('x'), omi(1)),
+        oma(oms('relation1', 'lt'), omv('y'), omi(2)),
+      ),
+    ],
     ['1 // 3', oma(oms('nums1', 'rational'), omi(1), omi(3))],
     ['1 .. 10', oma(oms('interval1', 'interval'), omi(1), omi(10))],
     ['0x1F', omi('x1F')],
@@ -54,7 +80,8 @@ test('what is wrong is said with where', () => {
 });
 
 /* a float is the same number however its decimals are written: Popcorn writes 10 as 10.0 */
-const valued = (om: Om): Om => (om.kind === 'OMF' && om.dec !== undefined ? { ...om, dec: String(Number(om.dec)) } : mapped(om, valued));
+const valued = (om: Om): Om =>
+  om.kind === 'OMF' && om.dec !== undefined ? { ...om, dec: String(Number(om.dec)) } : mapped(om, valued);
 
 test('every object of the carried dictionaries that Popcorn writes is read back as it was', () => {
   let count = 0;
@@ -67,7 +94,8 @@ test('every object of the carried dictionaries that Popcorn writes is read back 
         if (text === undefined) continue;
         count++;
         const again = readPopcorn(text);
-        if (!again.om || !sameOm(valued(plain), valued(again.om))) wrong.push(`${dictionary.name}: ${text}\n  ${again.fault?.message ?? omXml(again.om!)}`);
+        if (!again.om || !sameOm(valued(plain), valued(again.om)))
+          wrong.push(`${dictionary.name}: ${text}\n  ${again.fault?.message ?? omXml(again.om!)}`);
       }
   assert.ok(count > 300, `only ${count} objects`);
   assert.deepEqual(wrong.slice(0, 10), []);

@@ -6,14 +6,7 @@
 import { readXml, elementsOf, textOf, attributeOf, type XmlElement } from '../../../libraries/library-math/public';
 import { DICTIONARIES, SIGNATURES } from '../cd/files';
 
-export type Role =
-  | 'application'
-  | 'binder'
-  | 'attribution'
-  | 'semantic-attribution'
-  | 'error'
-  | 'constant'
-  | 'unknown';
+export type Role = 'application' | 'binder' | 'attribution' | 'semantic-attribution' | 'error' | 'constant' | 'unknown';
 
 /* how many arguments a symbol applied takes; max is undefined where it takes any number */
 export interface Arity {
@@ -127,7 +120,10 @@ function aritiesOf(text: string): Map<string, Arity | 'constant'> {
     }
     const args = parts.slice(1, -1);
     const many = args.some(
-      arg => arg.local === 'OMA' && elementsOf(arg)[0] && ['nassoc', 'nary'].includes(attributeOf(elementsOf(arg)[0]!, 'name') ?? ''),
+      arg =>
+        arg.local === 'OMA' &&
+        elementsOf(arg)[0] &&
+        ['nassoc', 'nary'].includes(attributeOf(elementsOf(arg)[0]!, 'name') ?? ''),
     );
     const fixed = args.length - (many ? 1 : 0);
     found.set(name, many ? { min: fixed } : { min: fixed, max: fixed });
@@ -170,7 +166,8 @@ export function indexOf(project: readonly string[] = []): DictionaryIndex {
   }
   const ordered = [...all.values()].sort((a, b) => subjectRank(a) - subjectRank(b) || a.name.localeCompare(b.name));
   const bySymbol = new Map<string, SymbolEntry>();
-  for (const dictionary of ordered) for (const symbol of dictionary.symbols) bySymbol.set(`${symbol.cd}.${symbol.name}`, symbol);
+  for (const dictionary of ordered)
+    for (const symbol of dictionary.symbols) bySymbol.set(`${symbol.cd}.${symbol.name}`, symbol);
   return {
     dictionaries: new Map(ordered.map(one => [one.name, one])),
     symbol: (cd, name) => bySymbol.get(`${cd}.${name}`),
@@ -184,11 +181,28 @@ export const carriedIndex = (): DictionaryIndex => (base ??= indexOf());
 
 /* words people search with for symbols whose names are short for them */
 const NAMED: Readonly<Record<string, string>> = {
-  sine: 'sin', cosine: 'cos', tangent: 'tan', logarithm: 'log', 'natural logarithm': 'ln', exponential: 'exp',
-  derivative: 'diff', differentiate: 'diff', integral: 'int', integrate: 'int', 'square root': 'root',
-  absolute: 'abs', 'absolute value': 'abs',
-  equals: 'eq', 'less than': 'lt', 'greater than': 'gt', 'not equal': 'neq', 'for all': 'forall', 'there exists': 'exists',
-  function: 'lambda', 'greatest common divisor': 'gcd', 'least common multiple': 'lcm',
+  sine: 'sin',
+  cosine: 'cos',
+  tangent: 'tan',
+  logarithm: 'log',
+  'natural logarithm': 'ln',
+  exponential: 'exp',
+  derivative: 'diff',
+  differentiate: 'diff',
+  integral: 'int',
+  integrate: 'int',
+  'square root': 'root',
+  absolute: 'abs',
+  'absolute value': 'abs',
+  equals: 'eq',
+  'less than': 'lt',
+  'greater than': 'gt',
+  'not equal': 'neq',
+  'for all': 'forall',
+  'there exists': 'exists',
+  function: 'lambda',
+  'greatest common divisor': 'gcd',
+  'least common multiple': 'lcm',
 };
 
 /** The symbols that match what is typed: the name itself first, then names that start with it, names that hold it,

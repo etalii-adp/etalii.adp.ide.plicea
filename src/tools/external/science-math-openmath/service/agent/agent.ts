@@ -7,7 +7,13 @@
    a distance as numbers. Each change answers what it made, by its ids, and what is wrong afterwards. Nothing here reads
    a disk. */
 import type { AgentDone, AgentForm, AgentFunction, AgentParameter } from '../../../../../core/platform/service/agent';
-import { agentFunction as fn, numberArg, textArg, textsArg, withMeta } from '../../../../../core/platform/service/agent-kit';
+import {
+  agentFunction as fn,
+  numberArg,
+  textArg,
+  textsArg,
+  withMeta,
+} from '../../../../../core/platform/service/agent-kit';
 import {
   addBranch,
   addCard,
@@ -64,10 +70,21 @@ const TERM: AgentParameter = {
 };
 const RELATION: AgentParameter = {
   type: 'string',
-  description: 'The relation of the step to the one before, as a symbol cd.name: relation1.eq (=, the default), relation1.leq, relation1.lt, relation1.approx, logic1.implies, logic1.equivalent and so on.',
+  description:
+    'The relation of the step to the one before, as a symbol cd.name: relation1.eq (=, the default), relation1.leq, relation1.lt, relation1.approx, logic1.implies, logic1.equivalent and so on.',
 };
-const WHY: AgentParameter = { type: 'string', maxLength: 400, description: 'Why the step follows, in a few words; a label as (1) names the card it refers to.' };
-const CARDS: AgentParameter = { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 500, description: 'Cards, by their ids as read_sheet lists them.' };
+const WHY: AgentParameter = {
+  type: 'string',
+  maxLength: 400,
+  description: 'Why the step follows, in a few words; a label as (1) names the card it refers to.',
+};
+const CARDS: AgentParameter = {
+  type: 'array',
+  items: { type: 'string' },
+  minItems: 1,
+  maxItems: 500,
+  description: 'Cards, by their ids as read_sheet lists them.',
+};
 
 /* the notation of the carried dictionaries, made once */
 let kept: Notations | undefined;
@@ -89,7 +106,8 @@ function symbolArg(args: Args, name: string, optional = false): OMS | undefined 
   if (!text) return undefined;
   const [, cd, symbol] = /^([A-Za-z_]\w*)\.([A-Za-z_]\w*)$/.exec(text) ?? [];
   if (!cd || !symbol) throw new Error(`${name} is a symbol written cd.name, as relation1.eq.`);
-  if (!carriedIndex().symbol(cd, symbol)) throw new Error(`No dictionary here has the symbol ${text}; find_symbols finds one by a word.`);
+  if (!carriedIndex().symbol(cd, symbol))
+    throw new Error(`No dictionary here has the symbol ${text}; find_symbols finds one by a word.`);
   return oms(cd, symbol);
 }
 function placeArg(args: Args): { x: number; y: number } | undefined {
@@ -101,7 +119,11 @@ function placeArg(args: Args): { x: number; y: number } | undefined {
 }
 
 const symbolSaid = (symbol: SymbolEntry): string => {
-  const arity = symbol.arity ? (symbol.arity.max === undefined ? `, ${symbol.arity.min} or more arguments` : `, ${symbol.arity.min === symbol.arity.max ? symbol.arity.min : `${symbol.arity.min} to ${symbol.arity.max}`} arguments`) : '';
+  const arity = symbol.arity
+    ? symbol.arity.max === undefined
+      ? `, ${symbol.arity.min} or more arguments`
+      : `, ${symbol.arity.min === symbol.arity.max ? symbol.arity.min : `${symbol.arity.min} to ${symbol.arity.max}`} arguments`
+    : '';
   return `${symbol.cd}.${symbol.name} (${symbol.role}${arity}): ${symbol.description.replace(/\s+/g, ' ').trim()}`;
 };
 
@@ -117,39 +139,75 @@ export function describe(doc: Doc): string {
     `${sheet.cards.length} card${sheet.cards.length === 1 ? '' : 's'}${read.form === 'objects' ? ' (the file holds formulas with no canvas; the first change writes it as a sheet)' : ''}.`,
   ];
   for (const card of readingOrder(sheet)) {
-    const marks = [card.label && `label "${card.label}"`, card.numbered && 'numbered', card.definition && 'definition', card.frame && `in frame ${card.frame}`, card.from && `branches from step ${card.from}`].filter(Boolean);
+    const marks = [
+      card.label && `label "${card.label}"`,
+      card.numbered && 'numbered',
+      card.definition && 'definition',
+      card.frame && `in frame ${card.frame}`,
+      card.from && `branches from step ${card.from}`,
+    ].filter(Boolean);
     lines.push('', `Card ${card.id} at (${card.x}, ${card.y})${marks.length ? `, ${marks.join(', ')}` : ''}:`);
     for (const step of card.steps) {
       const { om, relation } = stepMeaning(step, notations());
       const text = popcornOf(om) ?? '(holds what Popcorn cannot write)';
-      lines.push(`  step ${step.id}: ${relation ? `${relation.cd}.${relation.name} ` : ''}${text}${step.why ? `   [why: ${step.why}]` : ''}`);
+      lines.push(
+        `  step ${step.id}: ${relation ? `${relation.cd}.${relation.name} ` : ''}${text}${step.why ? `   [why: ${step.why}]` : ''}`,
+      );
     }
   }
   if (sheet.frames.length)
-    lines.push('', 'Frames:', ...sheet.frames.map(frame => `- ${frame.id} "${frame.title}" at (${frame.x}, ${frame.y}), ${frame.width} by ${frame.height}${frame.collapsed ? ', collapsed' : ''}`));
+    lines.push(
+      '',
+      'Frames:',
+      ...sheet.frames.map(
+        frame =>
+          `- ${frame.id} "${frame.title}" at (${frame.x}, ${frame.y}), ${frame.width} by ${frame.height}${frame.collapsed ? ', collapsed' : ''}`,
+      ),
+    );
   const findings = findingsOf(doc, carriedIndex());
-  if (findings.length) lines.push('', 'Problems:', ...findings.map(finding => `- ${finding.severity}: ${finding.message} (line ${finding.line})`));
+  if (findings.length)
+    lines.push(
+      '',
+      'Problems:',
+      ...findings.map(finding => `- ${finding.severity}: ${finding.message} (line ${finding.line})`),
+    );
   return lines.join('\n');
 }
 
 /* the text after a change, and what is said of it: what it made, and the errors now */
-function changed(doc: Doc, label: string, change: (sheet: Sheet, read: SheetRead) => { sheet: Sheet; said: string }): AgentDone<Doc> {
+function changed(
+  doc: Doc,
+  label: string,
+  change: (sheet: Sheet, read: SheetRead) => { sheet: Sheet; said: string },
+): AgentDone<Doc> {
   const read = readSheet(doc, notations());
-  if (read.unreadable) throw new Error(`The file is not well-formed XML (${read.unreadable.message}); change it as text first.`);
+  if (read.unreadable)
+    throw new Error(`The file is not well-formed XML (${read.unreadable.message}); change it as text first.`);
   const done = change(read.sheet, read);
   const text = sheetText(read, done.sheet, notations());
   const errors = findingsOf(text, carriedIndex()).filter(finding => finding.severity === 'error');
-  const said = errors.length ? `${done.said} Problems now: ${errors.map(finding => finding.message).join(' ')}` : done.said;
+  const said = errors.length
+    ? `${done.said} Problems now: ${errors.map(finding => finding.message).join(' ')}`
+    : done.said;
   return { said, document: text, label };
 }
 const shown = (om: Om): string => popcornOf(om) ?? 'the formula';
 
 export const functions: readonly AgentFunction<Doc>[] = [
-  fn('read_sheet', 'Reads the sheet: every card with its id, place and marks, its steps as Popcorn with their relations and reasons, the frames, and what is wrong.', {}, [], doc => ({ said: describe(doc) })),
+  fn(
+    'read_sheet',
+    'Reads the sheet: every card with its id, place and marks, its steps as Popcorn with their relations and reasons, the frames, and what is wrong.',
+    {},
+    [],
+    doc => ({ said: describe(doc) }),
+  ),
   fn(
     'find_symbols',
     'Finds symbols of the content dictionaries by a word of their name or description, as plus, sine or derivative.',
-    { query: { type: 'string', minLength: 1, maxLength: 200, description: 'A word or a few words.' }, limit: { type: 'integer', minimum: 1, maximum: 50, description: 'How many at most; 20 where not given.' } },
+    {
+      query: { type: 'string', minLength: 1, maxLength: 200, description: 'A word or a few words.' },
+      limit: { type: 'integer', minimum: 1, maximum: 50, description: 'How many at most; 20 where not given.' },
+    },
     ['query'],
     (_doc, args) => {
       const found = searched(carriedIndex(), textArg(args, 'query'), numberArg(args, 'limit', true) ?? 20);
@@ -159,27 +217,41 @@ export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'describe_symbol',
     'Describes one symbol: its role, its arguments and what its dictionary says of it.',
-    { cd: { type: 'string', minLength: 1, description: 'Its dictionary, as arith1.' }, name: { type: 'string', minLength: 1, description: 'Its name, as plus.' } },
+    {
+      cd: { type: 'string', minLength: 1, description: 'Its dictionary, as arith1.' },
+      name: { type: 'string', minLength: 1, description: 'Its name, as plus.' },
+    },
     ['cd', 'name'],
     (_doc, args) => {
       const cd = textArg(args, 'cd');
       const name = textArg(args, 'name');
       const symbol = carriedIndex().symbol(cd, name);
-      if (!symbol) throw new Error(`No dictionary here has the symbol ${cd}.${name}; find_symbols finds one by a word.`);
+      if (!symbol)
+        throw new Error(`No dictionary here has the symbol ${cd}.${name}; find_symbols finds one by a word.`);
       return { said: symbolSaid(symbol) };
     },
   ),
   fn(
     'add_formula',
     'Adds a card with a formula, at a place or below the others.',
-    { popcorn: POPCORN, x: { type: 'number', description: 'Where across, in pixels of the canvas.' }, y: { type: 'number', description: 'Where down, in pixels of the canvas.' }, label: { type: 'string', maxLength: 120, description: 'A label the card is shown and referred to by.' } },
+    {
+      popcorn: POPCORN,
+      x: { type: 'number', description: 'Where across, in pixels of the canvas.' },
+      y: { type: 'number', description: 'Where down, in pixels of the canvas.' },
+      label: { type: 'string', maxLength: 120, description: 'A label the card is shown and referred to by.' },
+    },
     ['popcorn'],
     (doc, args) => {
       const om = formulaArg(args, 'popcorn');
       const label = textArg(args, 'label', true);
       const at = placeArg(args);
       return changed(doc, 'Add formula', sheet => {
-        const made = addCard(sheet, at ?? besideAll(sheet), [stepRow(om, undefined, notations())], label ? { label } : {});
+        const made = addCard(
+          sheet,
+          at ?? besideAll(sheet),
+          [stepRow(om, undefined, notations())],
+          label ? { label } : {},
+        );
         return { sheet: made.sheet, said: `Added card ${made.card} with step ${made.steps[0]}: ${shown(om)}.` };
       });
     },
@@ -187,7 +259,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'add_step',
     'Adds a step that goes on from another (or at the end of a card), with its relation to the step before and why it follows.',
-    { after: { type: 'string', minLength: 1, description: 'A step to put it after, or a card to put it at the end of, by id.' }, popcorn: POPCORN, relation: RELATION, why: WHY },
+    {
+      after: {
+        type: 'string',
+        minLength: 1,
+        description: 'A step to put it after, or a card to put it at the end of, by id.',
+      },
+      popcorn: POPCORN,
+      relation: RELATION,
+      why: WHY,
+    },
     ['after', 'popcorn'],
     (doc, args) => {
       const after = textArg(args, 'after');
@@ -198,7 +279,10 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const where = stepOf(sheet, after) ? { step: after } : cardOf(sheet, after) ? { card: after } : undefined;
         if (!where) throw new Error(`No card or step has the id "${after}".`);
         const made = addStep(sheet, where, stepRow(om, relation, notations()));
-        return { sheet: why ? withWhy(made.sheet, made.step, why) : made.sheet, said: `Added step ${made.step}: ${relation.name} ${shown(om)}.` };
+        return {
+          sheet: why ? withWhy(made.sheet, made.step, why) : made.sheet,
+          said: `Added step ${made.step}: ${relation.name} ${shown(om)}.`,
+        };
       });
     },
   ),
@@ -214,7 +298,10 @@ export const functions: readonly AgentFunction<Doc>[] = [
       return changed(doc, 'Add branch', sheet => {
         stepNamed(sheet, from);
         const made = addBranch(sheet, from, 320, stepRow(om, relation, notations()));
-        return { sheet: made.sheet, said: `Added card ${made.card} branching from step ${from}, with step ${made.step}.` };
+        return {
+          sheet: made.sheet,
+          said: `Added card ${made.card} branching from step ${from}, with step ${made.step}.`,
+        };
       });
     },
   ),
@@ -226,7 +313,10 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const step = textArg(args, 'step');
       const om = formulaArg(args, 'popcorn');
-      return changed(doc, 'Replace formula', sheet => ({ sheet: withMeaning(sheet, step, () => om, notations()), said: `Step ${step} is now ${shown(om)}.` }));
+      return changed(doc, 'Replace formula', sheet => ({
+        sheet: withMeaning(sheet, step, () => om, notations()),
+        said: `Step ${step} is now ${shown(om)}.`,
+      }));
     },
   ),
   fn(
@@ -240,14 +330,24 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const om = formulaArg(args, 'popcorn');
       return changed(doc, 'Replace term', sheet => {
         const next = replacedTerm(sheet, step, term, om, notations());
-        return { sheet: next, said: `Step ${step} is now ${shown(stepMeaning(stepNamed(next, step), notations()).om)}.` };
+        return {
+          sheet: next,
+          said: `Step ${step} is now ${shown(stepMeaning(stepNamed(next, step), notations()).om)}.`,
+        };
       });
     },
   ),
   fn(
     'set_step',
     'Sets the relation of a step to the one before and why it follows.',
-    { step: STEP, relation: { ...RELATION, description: `${RELATION.description} none takes the relation away, for the first step of a card.` }, why: { ...WHY, description: `${WHY.description} Empty takes it away.` } },
+    {
+      step: STEP,
+      relation: {
+        ...RELATION,
+        description: `${RELATION.description} none takes the relation away, for the first step of a card.`,
+      },
+      why: { ...WHY, description: `${WHY.description} Empty takes it away.` },
+    },
     ['step'],
     (doc, args) => {
       const step = textArg(args, 'step');
@@ -269,7 +369,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'make_definition',
     'Makes a term of a step a definition of its own: a card beside it assigns the term to a name, and the step refers to it by that name.',
-    { step: STEP, term: TERM, name: { type: 'string', minLength: 1, maxLength: 40, description: 'The name it is defined as, a word as f or area.' } },
+    {
+      step: STEP,
+      term: TERM,
+      name: {
+        type: 'string',
+        minLength: 1,
+        maxLength: 40,
+        description: 'The name it is defined as, a word as f or area.',
+      },
+    },
     ['step', 'term', 'name'],
     (doc, args) => {
       const step = textArg(args, 'step');
@@ -277,36 +386,60 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const name = textArg(args, 'name');
       return changed(doc, 'Make definition', sheet => {
         const made = madeDefinition(sheet, step, term, name, notations());
-        return { sheet: made.sheet, said: `Defined ${name} as ${made.definition} on card ${made.card}; step ${step} refers to it as #${made.definition}.` };
+        return {
+          sheet: made.sheet,
+          said: `Defined ${name} as ${made.definition} on card ${made.card}; step ${step} refers to it as #${made.definition}.`,
+        };
       });
     },
   ),
   fn(
     'put_definition_back',
     'Puts a definition back where it is used: every reference to it is replaced by what it assigns, and its step goes.',
-    { definition: { type: 'string', minLength: 1, description: 'The id of the definition, as read_sheet shows it after a colon.' } },
+    {
+      definition: {
+        type: 'string',
+        minLength: 1,
+        description: 'The id of the definition, as read_sheet shows it after a colon.',
+      },
+    },
     ['definition'],
     (doc, args) => {
       const definition = textArg(args, 'definition');
-      return changed(doc, 'Put definition back', sheet => ({ sheet: putBack(sheet, definition, notations()), said: `Put ${definition} back where it was used.` }));
+      return changed(doc, 'Put definition back', sheet => ({
+        sheet: putBack(sheet, definition, notations()),
+        said: `Put ${definition} back where it was used.`,
+      }));
     },
   ),
   fn(
     'rename_variable',
     'Renames a variable everywhere in a step, bound or free.',
-    { step: STEP, from: { type: 'string', minLength: 1, description: 'The variable as it is named now, without $.' }, to: { type: 'string', minLength: 1, maxLength: 40, description: 'Its new name, without $.' } },
+    {
+      step: STEP,
+      from: { type: 'string', minLength: 1, description: 'The variable as it is named now, without $.' },
+      to: { type: 'string', minLength: 1, maxLength: 40, description: 'Its new name, without $.' },
+    },
     ['step', 'from', 'to'],
     (doc, args) => {
       const step = textArg(args, 'step');
       const from = textArg(args, 'from').replace(/^\$/, '');
       const to = textArg(args, 'to').replace(/^\$/, '');
-      return changed(doc, 'Rename variable', sheet => ({ sheet: renamedVariable(sheet, step, from, to, notations()), said: `Renamed ${from} to ${to} in step ${step}.` }));
+      return changed(doc, 'Rename variable', sheet => ({
+        sheet: renamedVariable(sheet, step, from, to, notations()),
+        said: `Renamed ${from} to ${to} in step ${step}.`,
+      }));
     },
   ),
   fn(
     'set_attribution',
     'Sets an attribution on a term of a step, as its type, or takes it away where no value is given.',
-    { step: STEP, term: TERM, key: { type: 'string', minLength: 1, description: 'The key, a symbol cd.name of role attribution, as sts.type.' }, popcorn: { ...POPCORN, description: `Its value. ${POPCORN.description}`, minLength: 0 } },
+    {
+      step: STEP,
+      term: TERM,
+      key: { type: 'string', minLength: 1, description: 'The key, a symbol cd.name of role attribution, as sts.type.' },
+      popcorn: { ...POPCORN, description: `Its value. ${POPCORN.description}`, minLength: 0 },
+    },
     ['step', 'term', 'key'],
     (doc, args) => {
       const step = textArg(args, 'step');
@@ -322,7 +455,11 @@ export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'move_cards',
     'Moves cards (and frames, with the cards in them) by a distance.',
-    { cards: { ...CARDS, description: 'Cards or frames, by their ids.' }, dx: { type: 'number', description: 'How far across, in pixels; right is positive.' }, dy: { type: 'number', description: 'How far down, in pixels; down is positive.' } },
+    {
+      cards: { ...CARDS, description: 'Cards or frames, by their ids.' },
+      dx: { type: 'number', description: 'How far across, in pixels; right is positive.' },
+      dy: { type: 'number', description: 'How far down, in pixels; down is positive.' },
+    },
     ['cards', 'dx', 'dy'],
     (doc, args) => {
       const ids = textsArg(args, 'cards');
@@ -354,12 +491,22 @@ export const functions: readonly AgentFunction<Doc>[] = [
   fn(
     'remove',
     'Removes cards, steps or frames; a card whose last step goes, goes, and a frame that goes leaves its cards.',
-    { ids: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 500, description: 'Cards, steps or frames, by their ids.' } },
+    {
+      ids: {
+        type: 'array',
+        items: { type: 'string' },
+        minItems: 1,
+        maxItems: 500,
+        description: 'Cards, steps or frames, by their ids.',
+      },
+    },
     ['ids'],
     (doc, args) => {
       const ids = textsArg(args, 'ids');
       return changed(doc, 'Remove', sheet => {
-        const unknown = ids.filter(id => !cardOf(sheet, id) && !stepOf(sheet, id) && !sheet.frames.some(frame => frame.id === id));
+        const unknown = ids.filter(
+          id => !cardOf(sheet, id) && !stepOf(sheet, id) && !sheet.frames.some(frame => frame.id === id),
+        );
         if (unknown.length) throw new Error(`Nothing has the id ${unknown.join(', ')}.`);
         return { sheet: removed(sheet, ids), said: `Removed ${ids.join(', ')}.` };
       });

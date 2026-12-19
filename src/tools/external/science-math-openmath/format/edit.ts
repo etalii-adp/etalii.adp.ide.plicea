@@ -4,7 +4,12 @@
    again from its meaning, its relation kept. */
 import {
   addCard,
+  formulaOfLinear,
   isSymbol,
+  meaningOf,
+  readOpenMath,
+  sameOm,
+  unwritten,
   mapped,
   oma,
   omAt,
@@ -25,11 +30,13 @@ import {
   type OMS,
   type Om,
   type OmPath,
+  type Item,
   type Row,
   type Sheet,
   type Step,
 } from '../../../libraries/library-math/public';
-import { relationToken, stepMeaning } from './sheet';
+import { readPopcorn } from './popcorn';
+import { readSheet, relationToken, sheetText, stepMeaning } from './sheet';
 
 const ASSIGN = oms('prog1', 'assignment');
 
@@ -68,7 +75,12 @@ export function withMeaning(sheet: Sheet, step: string, change: (om: Om) => Om, 
 
 /** The sheet with a term of a step replaced. */
 export function replacedTerm(sheet: Sheet, step: string, term: string, by: Om, notations: Notations): Sheet {
-  return withMeaning(sheet, step, om => withOmAt(om, termPath(om, term), old => (old.id && !by.id ? withId(by, old.id) : by)), notations);
+  return withMeaning(
+    sheet,
+    step,
+    om => withOmAt(om, termPath(om, term), old => (old.id && !by.id ? withId(by, old.id) : by)),
+    notations,
+  );
 }
 
 /* an id not yet given in the sheet, from a name */
@@ -97,7 +109,8 @@ export function madeDefinition(
   name: string,
   notations: Notations,
 ): { sheet: Sheet; definition: string; card: string } {
-  if (!/^[A-Za-z_][\w]*$/.test(name)) throw new Error('A definition is named by a word of letters, digits and _, as f or area.');
+  if (!/^[A-Za-z_][\w]*$/.test(name))
+    throw new Error('A definition is named by a word of letters, digits and _, as f or area.');
   const where = stepOf(sheet, step);
   if (!where) throw new Error(`No step has the id "${step}".`);
   const meaning = stepMeaning(where.step, notations);
@@ -106,7 +119,15 @@ export function madeDefinition(
   const taken = omAt(meaning.om, path)!;
   const id = freshId(sheet, notations, name);
   const definition = withId(oma(ASSIGN, omv(name), { ...taken, id: undefined } as Om), id);
-  const withReference = withFormula(sheet, step, stepRow(withOmAt(meaning.om, path, () => omr(`#${id}`)), meaning.relation, notations));
+  const withReference = withFormula(
+    sheet,
+    step,
+    stepRow(
+      withOmAt(meaning.om, path, () => omr(`#${id}`)),
+      meaning.relation,
+      notations,
+    ),
+  );
   const made = addCard(withReference, { x: where.card.x, y: where.card.y - 100 }, [rowOfOm(definition, notations)], {
     definition: true,
     ...(where.card.frame ? { frame: where.card.frame } : {}),
@@ -135,8 +156,7 @@ export function putBack(sheet: Sheet, definition: string, notations: Notations):
   const put = (om: Om): Om => (om.kind === 'OMR' && referenced(om.href) === definition ? filled : mapped(om, put));
   let now = sheet;
   for (const card of sheet.cards)
-    for (const step of card.steps)
-      if (step.id !== owner) now = withMeaning(now, step.id, put, notations);
+    for (const step of card.steps) if (step.id !== owner) now = withMeaning(now, step.id, put, notations);
   return removed(now, [owner]);
 }
 
@@ -157,13 +177,23 @@ export function renamedVariable(sheet: Sheet, step: string, from: string, to: st
 }
 
 /** Sets an attribution of a term of a step, or takes it away where no value is given (FR-038). */
-export function attributed(sheet: Sheet, step: string, term: string, key: OMS, value: Om | undefined, notations: Notations): Sheet {
+export function attributed(
+  sheet: Sheet,
+  step: string,
+  term: string,
+  key: OMS,
+  value: Om | undefined,
+  notations: Notations,
+): Sheet {
   return withMeaning(
     sheet,
     step,
     om =>
       withOmAt(om, termPath(om, term), old => {
-        const pairs = old.kind === 'OMATTR' ? old.pairs.filter(pair => !(pair.key.cd === key.cd && pair.key.name === key.name)) : [];
+        const pairs =
+          old.kind === 'OMATTR'
+            ? old.pairs.filter(pair => !(pair.key.cd === key.cd && pair.key.name === key.name))
+            : [];
         const object = old.kind === 'OMATTR' ? old.object : old;
         const next = value ? [...pairs, { key, value }] : pairs;
         return next.length ? { ...omattr(next, object), ...(old.id ? { id: old.id } : {}) } : object;
@@ -180,3 +210,49 @@ export const termsOf = (om: Om): { path: string; om: Om }[] =>
 export const variablesOf = (om: Om): string[] => [
   ...new Set([...walked(om)].flatMap(({ om: one }) => (one.kind === 'OMV' ? [one.name] : []))),
 ];
+
+/** Changes the sheet of a file by an operation, and answers the text it is then with what the operation answered. A
+    file that is no XML is refused: it is changed in its text alone. */
+export function edited<R>(
+  text: string,
+  operation: (sheet: Sheet) => { sheet: Sheet; made?: R },
+  notations: Notations,
+): { text: string; made: R | undefined } {
+  const read = readSheet(text, notations);
+  if (read.unreadable)
+    throw new Error(`The file is not well-formed XML (${read.unreadable.message}), so it is changed in its text only.`);
+  const done = operation(read.sheet);
+  return { text: sheetText(read, done.sheet, notations), made: done.made };
+}
+
+/** A formula from what a person wrote: OpenMath XML where it starts with <, else Popcorn, else linear text (a subset of
+    LaTeX, as x^2 + \frac{1}{2}). */
+export function formulaFrom(text: string, notations: Notations): Item[] {
+  const source = text.trim();
+  if (source.startsWith('<')) {
+    const wrapped = /^<OMOBJ/.test(source)
+      ? source
+      : `<OMOBJ xmlns="http://www.openmath.org/OpenMath">${source}</OMOBJ>`;
+    const read = readOpenMath(
+      wrapped.includes('xmlns')
+        ? wrapped
+        : wrapped.replace('<OMOBJ', '<OMOBJ xmlns="http://www.openmath.org/OpenMath"'),
+    );
+    const om = read.objects[0]?.om;
+    if (!om) throw new Error(`The OpenMath is not well-formed: ${read.fault?.message ?? 'it holds no object'}.`);
+    return rowOfOm(om, notations);
+  }
+  const popcorn = readPopcorn(source);
+  if (popcorn.om) return rowOfOm(popcorn.om, notations);
+  if (/[$]|\b[A-Za-z_]\w*\.[A-Za-z_]/.test(source)) throw new Error(`This is no Popcorn: ${popcorn.fault.message}`);
+  return formulaOfLinear(source);
+}
+
+/** The path, in what a step means, of the term a part of its formula is: the first term of the step that means the
+    same as the part. */
+export function termOfItems(step: Step, items: readonly Item[], notations: Notations): OmPath | undefined {
+  const wanted = unwritten(meaningOf(items, notations).om);
+  const om = stepMeaning(step, notations).om;
+  for (const { om: one, path } of walked(om)) if (path.length && sameOm(unwritten(one), wanted)) return path;
+  return undefined;
+}

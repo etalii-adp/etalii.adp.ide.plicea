@@ -54,7 +54,12 @@ test('every kind of object is read, with its span', () => {
   assert.equal(om.kind, 'OMATTR');
   assert.equal(om.id, 'a1');
   assert.equal(SAMPLE.slice(om.span!.start, om.span!.start + 7), '<OMATTR');
-  assert.deepEqual(attributionOf(om, 'sts', 'type'), { kind: 'OMS', cd: 'setname1', name: 'R', span: (attributionOf(om, 'sts', 'type') as Om).span });
+  assert.deepEqual(attributionOf(om, 'sts', 'type'), {
+    kind: 'OMS',
+    cd: 'setname1',
+    name: 'R',
+    span: (attributionOf(om, 'sts', 'type') as Om).span,
+  });
   const body = omAt(om, [2])!;
   assert.equal(body.kind, 'OMBIND');
   assert.equal(boundName(omAt(om, [2, 1])!), 'x');
@@ -69,7 +74,13 @@ test('every kind of object is read, with its span', () => {
   const foreign = omAt(om, [2, 2, 7])!;
   assert.equal(foreign.kind === 'OMFOREIGN' && foreign.xml, '\\alpha');
   assert.deepEqual(pathOfId(om, 't'), [2, 2]);
-  assert.deepEqual([...idsOf(om)], [['a1', 1], ['t', 1]]);
+  assert.deepEqual(
+    [...idsOf(om)],
+    [
+      ['a1', 1],
+      ['t', 1],
+    ],
+  );
 });
 
 test('an object written and read again is the same object', () => {
@@ -94,18 +105,29 @@ test('a stream of objects and an element of objects are both read', () => {
   const two = '<OMOBJ xmlns="http://www.openmath.org/OpenMath"><OMI>3</OMI></OMOBJ>';
   const stream = readOpenMath(`${one}\n${two}\n`);
   assert.equal(stream.fault, undefined);
-  assert.deepEqual(stream.objects.map(read => read.om.kind), ['OMV', 'OMI']);
-  assert.equal(`${one}\n${two}\n`.slice(stream.objects[1]!.element.span.start, stream.objects[1]!.element.span.end), two);
+  assert.deepEqual(
+    stream.objects.map(read => read.om.kind),
+    ['OMV', 'OMI'],
+  );
+  assert.equal(
+    `${one}\n${two}\n`.slice(stream.objects[1]!.element.span.start, stream.objects[1]!.element.span.end),
+    two,
+  );
   const held = readOpenMath(`<list>${one}${two}</list>`);
   assert.equal(held.objects.length, 2);
 });
 
 test('what is wrong is said with its line, and the rest is still read', () => {
-  const read = readOpenMath('<OMOBJ xmlns="http://www.openmath.org/OpenMath">\n<OMA><OMS cd="a"/><OMI>q</OMI></OMA></OMOBJ>');
+  const read = readOpenMath(
+    '<OMOBJ xmlns="http://www.openmath.org/OpenMath">\n<OMA><OMS cd="a"/><OMI>q</OMI></OMA></OMOBJ>',
+  );
   assert.equal(read.objects.length, 1);
-  assert.deepEqual(read.faults.map(fault => [fault.line, fault.message]), [
-    [2, 'OMS needs a cd and a name.'],
-    [2, '"q" is no integer.'],
-  ]);
+  assert.deepEqual(
+    read.faults.map(fault => [fault.line, fault.message]),
+    [
+      [2, 'OMS needs a cd and a name.'],
+      [2, '"q" is no integer.'],
+    ],
+  );
   assert.ok(readOpenMath('<OMOBJ>').fault);
 });
