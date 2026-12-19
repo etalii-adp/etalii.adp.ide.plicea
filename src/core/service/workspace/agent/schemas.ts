@@ -5,8 +5,7 @@
    id of the document would be taken for its own value. A function whose parameters are wrong is left out of what the
    agent is offered, and Problems says which and why (stores/status.ts), so that one wrong function does not stop the
    agent. */
-import Ajv2020 from 'ajv/dist/2020.js';
-import type { AgentParameters, AgentSchema } from '../../../platform/service/agent';
+import type { AgentParameters } from '../../../platform/service/agent';
 import { agentForms } from '../../../loader/service/agents';
 import { userTools } from '../../../loader/set';
 
@@ -15,19 +14,45 @@ export const DOCUMENT_PARAMETER = 'item';
 
 /* the names of parameters the models' APIs take (Anthropic's rule for a property, which the others take too) */
 const NAME = /^[A-Za-z0-9_.-]{1,64}$/;
+const TYPES = new Set(['string', 'number', 'integer', 'boolean', 'array', 'object']);
+const BOUNDS = ['minLength', 'maxLength', 'minItems', 'maxItems'] as const;
 
-let ajv: Ajv2020 | undefined;
-const metaSchema = (): Ajv2020 => (ajv ??= new Ajv2020({ strict: false, logger: false }));
-
-/* the names of the members of an object, at every depth, with where each is */
-function namesOf(properties: Readonly<Record<string, AgentSchema>> | undefined, path: string): [string, string][] {
-  const found: [string, string][] = [];
-  for (const [name, schema] of Object.entries(properties ?? {})) {
-    found.push([name, `${path}${name}`]);
-    found.push(...namesOf(schema.properties, `${path}${name}.`));
-    if (schema.items) found.push(...namesOf(schema.items.properties, `${path}${name}[].`));
+/* What is wrong with one schema, at every depth, held to JSON Schema 2020-12 as far as AgentSchema reaches. It is
+   written out rather than compiled from the meta-schema, as a validator such as Ajv compiles code, which the page of
+   the online version and a guest's page may not run (their Content Security Policy refuses eval); the unit test holds
+   it to the meta-schema itself (test/unit/agent-schemas.test.ts). */
+function faultsOf(schema: unknown, at: string, faults: string[]): void {
+  if (typeof schema !== 'object' || schema === null || Array.isArray(schema)) {
+    faults.push(`${at} is no schema`);
+    return;
   }
-  return found;
+  const one = schema as Record<string, unknown>;
+  if (!TYPES.has(one.type as string)) faults.push(`${at} has no type JSON Schema knows (${String(one.type)})`);
+  if (one.description !== undefined && typeof one.description !== 'string') faults.push(`${at}.description is no text`);
+  for (const key of BOUNDS)
+    if (one[key] !== undefined && !(Number.isInteger(one[key]) && (one[key] as number) >= 0))
+      faults.push(`${at}.${key} is no whole number of 0 or more`);
+  for (const key of ['minimum', 'maximum'] as const)
+    if (one[key] !== undefined && !(typeof one[key] === 'number' && Number.isFinite(one[key])))
+      faults.push(`${at}.${key} is no number`);
+  if (one.enum !== undefined && !Array.isArray(one.enum)) faults.push(`${at}.enum is no list`);
+  if (one.items !== undefined) faultsOf(one.items, `${at}[]`, faults);
+  if (one.properties !== undefined) {
+    if (typeof one.properties !== 'object' || one.properties === null || Array.isArray(one.properties))
+      faults.push(`${at}.properties is no object`);
+    else
+      for (const [name, member] of Object.entries(one.properties)) {
+        const path = at ? `${at}.${name}` : name;
+        if (!NAME.test(name)) faults.push(`${path} is no name of a parameter an API takes`);
+        faultsOf(member, path, faults);
+      }
+  }
+  if (one.required !== undefined) {
+    if (!Array.isArray(one.required) || one.required.some(name => typeof name !== 'string'))
+      faults.push(`${at || 'the parameters'}: required is no list of names`);
+    else if (new Set(one.required).size !== one.required.length)
+      faults.push(`${at || 'the parameters'}: required names a parameter twice`);
+  }
 }
 
 /** What is wrong with the parameters of a function as a model's API reads them, in words; none where nothing is. The
@@ -35,14 +60,8 @@ function namesOf(properties: Readonly<Record<string, AgentSchema>> | undefined, 
 export function schemaFaults(parameters: AgentParameters): string[] {
   const sent: unknown = JSON.parse(JSON.stringify(parameters));
   const faults: string[] = [];
-  if (!metaSchema().validateSchema(sent as object))
-    faults.push(
-      ...(metaSchema().errors ?? []).map(
-        error => `${error.instancePath || '/'} ${error.message ?? 'is not JSON Schema 2020-12'}`,
-      ),
-    );
-  for (const [name, at] of namesOf(parameters.properties, ''))
-    if (!NAME.test(name)) faults.push(`${at} is no name of a parameter an API takes`);
+  faultsOf(sent, '', faults);
+  if ((sent as { type?: unknown }).type !== 'object') faults.push('the parameters are no object');
   return faults;
 }
 
