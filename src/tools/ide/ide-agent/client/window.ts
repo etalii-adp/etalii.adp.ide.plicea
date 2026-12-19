@@ -2,7 +2,14 @@
    question is asked of the selected item unless that is switched off; the agent's answer arrives a moment later, and
    names the items it is about. */
 import { h } from 'preact';
-import { $, draw, type Item, type PartOwn, type PropSheet } from '../../../../core/client/common/tool/kit';
+import {
+  $,
+  draw,
+  type Item,
+  type PartOwn,
+  type PropSheet,
+  type WindowButton,
+} from '../../../../core/client/common/tool/kit';
 import { Agent, AgentButtons, RenameConversation } from './window.tsx';
 import { type About, type AgentActions, type Listing, type Talk } from './window-shared';
 import { page } from './reach';
@@ -167,23 +174,27 @@ async function mention(field: HTMLTextAreaElement): Promise<void> {
   field.classList.remove('open');
 }
 
+/* a new conversation, which the field is ready to start */
+function fresh(): void {
+  reach().state.conversationId = '';
+  reach().state.showsConversations = false;
+  field().focus();
+}
+/* the list of the conversations, in place of the one that shows, or that one again */
+function all(): void {
+  reach().state.showsConversations = !reach().state.showsConversations;
+  if (reach().state.showsConversations) search().focus();
+}
+/* What stands where a document has its ways, while the tool window shows as a document of the document area (Peter,
+   2026-12-19): the buttons of its header, with what they say. */
+export const agentAsDocument = (): readonly WindowButton[] => [
+  { label: 'New conversation', icon: 'plus', run: fresh },
+  { label: 'Conversations', icon: 'clock', on: !!page()?.state.showsConversations, run: all },
+];
+
 /* draws the tool window from its parts as they are */
 function paint(): void {
-  draw(
-    $('[data-pa]', element()),
-    h(AgentButtons, {
-      lists: reach().state.showsConversations,
-      fresh: () => {
-        reach().state.conversationId = '';
-        reach().state.showsConversations = false;
-        field().focus();
-      },
-      all: () => {
-        reach().state.showsConversations = !reach().state.showsConversations;
-        if (reach().state.showsConversations) search().focus();
-      },
-    }),
-  );
+  draw($('[data-pa]', element()), h(AgentButtons, { lists: reach().state.showsConversations, fresh, all }));
   draw(body(), h(Agent, { title, lists: reach().state.showsConversations, talk, listing, about, mentions, on }));
   drawn = true;
 }

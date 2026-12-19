@@ -9,6 +9,7 @@ The Agent window of the IDE: a conversation with the AI agent of your choice abo
 - Ask about the project, what is wrong in it, what changed and who changed what.
 - Ask about the selected item, and let the agent change documents through their tools.
 - Keep conversations and go back to earlier ones.
+- Show the agent as a document beside your other documents: choose "Document panel" in the menu of its button or of the three dots of its window, and start a new conversation or open earlier ones with the buttons above it.
 
 ---
 

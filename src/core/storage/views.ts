@@ -600,6 +600,8 @@ export interface WindowState {
   agentConversationId: string;
   /* the groups the document area is split into; nothing while it is one group, which tabIds and documentId are */
   editors?: EditorsKept;
+  /* the tool windows that show as a document of the document area, in place of their place among the docks */
+  documentWindows: string[];
 }
 
 /* a document as a tool reads it: nothing in it can be written to; a tool that changes one makes a copy and hands it to

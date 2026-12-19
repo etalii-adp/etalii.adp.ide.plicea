@@ -37,6 +37,7 @@ export class WorkbenchStore {
     git: { branch: '', user: '', days: 0 },
     runTargetId: '',
     agentConversationId: '',
+    documentWindows: [],
   };
   private kept = '';
   private timer: ReturnType<typeof setTimeout> | undefined;
@@ -71,6 +72,7 @@ export class WorkbenchStore {
       commitMessage: snapshot.commitMessage,
       agentConversationId: snapshot.agentConversationId,
       editors: snapshot.editors ? editorsOf(snapshot.editors) : undefined,
+      documentWindows: [...snapshot.documentWindows],
     };
     this.kept = JSON.stringify(this.state);
   }

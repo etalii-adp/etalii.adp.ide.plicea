@@ -6,7 +6,7 @@ import { lastLayout, personal, type WindowState } from '../../../storage';
 import { alive, byId, nearest, ROOT } from './model';
 import { type Docked, layoutFrom, PLACES, type Shown } from './places';
 import { project } from './storage';
-import type { DocMode, GitLog, Item, PropSheet, Severity, View } from './types';
+import type { DocMode, GitLog, Item, PanelId, PropSheet, Severity, View } from './types';
 import { keptLayout, layoutOf, settledLayout, type Layout } from './split-layout';
 
 export interface State {
@@ -43,6 +43,9 @@ export interface State {
   /* the place each tool window is docked at, and which one each place shows */
   docks: Docked;
   active: Shown;
+  /* the tool windows that show as a document of the document area (window-documents.ts); each keeps its place among
+     the docks, which it goes back to */
+  windowDocuments: PanelId[];
   /* the filters of the Git log, and the commit that is selected in it, by its hash: the newest one where none is.
      root is the linked repository whose log shows, by the id of its link, and nothing for the project's own. */
   /* the log of the Git tool window (tool/types.ts, GitLog) */
@@ -83,6 +86,7 @@ const MEMBERS = [
   'shownSeverities',
   'docks',
   'active',
+  'windowDocuments',
   'git',
   'runTarget',
   'conversationId',
@@ -202,6 +206,7 @@ export function bindState(): void {
     ) as Record<Severity, boolean>,
     docks: dock,
     active: act,
+    windowDocuments: (saved.documentWindows ?? []).filter((id): id is PanelId => id in dock),
     git: {
       root: EVERY_ROOT,
       branch: saved.git.branch || null,
@@ -256,6 +261,7 @@ export function windowState(): WindowState {
     runTargetId: state.runTarget?.id ?? '',
     commitMessage: state.commitMessage,
     agentConversationId: state.conversationId,
+    documentWindows: [...state.windowDocuments],
   };
 }
 /* hands the state to the workbench store, which keeps it a moment later */

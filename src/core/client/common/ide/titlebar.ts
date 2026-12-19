@@ -13,7 +13,7 @@ import { PAGES } from './layered';
 import { openSettings } from './settings';
 import { fullScreen, isFullScreen } from './browser';
 import { toggleAnimated } from './canvas';
-import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
+import { isShown, PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename, saveAsEntry } from './explorer';
 import { EDITS, editEntries } from './edits';
 import { KEYS, keyScope, listenKeys } from '../keys';
@@ -177,7 +177,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     ...panelIds().map(id => ({
       label: PANELS[id][0],
       get checked() {
-        return state.active[state.docks[id]] === id;
+        return isShown(id);
       },
       action: () => toggle(id),
     })),
