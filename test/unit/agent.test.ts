@@ -88,7 +88,7 @@ test('a question starts a conversation, and the answer arrives later as a change
   const answer = messages[1];
   assert.equal(messages.length, 2);
   assert.ok(!project.agent.conversations[0].answering);
-  assert.match(answer.text, /^Validation finds 2 errors, 4 warnings and 3 notes in /);
+  assert.match(answer.text, /^Validation finds 2 errors, 3 warnings and 3 notes in /);
   assert.ok(answer.items.length > 0 && answer.steps.length === 2);
   /* another window of the same person has the conversation as well, and neither page was told to draw everything again */
   assert.equal(other.project.agent.conversations[0].id, id);
@@ -132,7 +132,7 @@ test('the agent answers from the project as it is', async () => {
   assert.match(await ask('Hello'), /holds 227 items under Ingestion, /);
   /* once the item with the error is gone, so is what the agent says of it */
   await project.solution.remove(pipeline);
-  assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 4 warnings and 3 notes in /);
+  assert.match(await ask('Any problems here?', ingestion), /^Validation finds 1 error, 3 warnings and 3 notes in /);
   /* a follow-up is said in the same conversation */
   const id = await project.agent.ask('What changed?');
   await said(project, id, 2);

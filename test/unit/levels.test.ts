@@ -285,7 +285,7 @@ test('a window opens with the items it kept the ids of and the levels it had ope
   assert.ok(project.git.changes.length > 0 && project.git.changes.length <= git.roots[0].changes.length);
   assert.ok(project.git.changes.every(change => project.solution.has(change.item)));
   assert.ok(project.git.changes.filter(change => change.item.vcs).length >= 2);
-  assert.equal(project.status.problems.length, 9);
+  assert.equal(project.status.problems.length, 8);
   assert.ok(project.status.problems.every(problem => project.solution.has(problem.item)));
   const deep = project.status.problems.map(problem => problem.item).filter(item => depth(item) > 1);
   assert.ok(deep.length > 0);

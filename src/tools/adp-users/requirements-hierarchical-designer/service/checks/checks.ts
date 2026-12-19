@@ -12,11 +12,16 @@ import { readRegistration, registrationPath } from '../../format/registration';
 export const checks: FindingChecks = async ({ text, name, beside }) => {
   /* a file still in the form the tool had before is no fault: the designer reads it, and writes it anew */
   if (fromFormer(text) !== undefined) return [];
-  const found: Finding[] = readBody(text).findings.map(finding => ({
-    message: finding.message,
-    severity: finding.severity === 'error' ? 'error' : 'warning',
-    line: finding.line,
-  }));
+  /* An entry written with NEW in place of its number is no fault: it is how an entry is added to the file as text,
+     and the designer numbers it with the next change. The designer says so over the document; the Problems list
+     what somebody has to put right. */
+  const found: Finding[] = readBody(text)
+    .findings.filter(finding => !(finding.code === 'std.missingId' && finding.severity === 'warning'))
+    .map(finding => ({
+      message: finding.message,
+      severity: finding.severity === 'error' ? 'error' : 'warning',
+      line: finding.line,
+    }));
   const registration = name && beside ? await beside(registrationPath(name)) : undefined;
   if (registration !== undefined && readRegistration(registration).unreadable)
     found.push({

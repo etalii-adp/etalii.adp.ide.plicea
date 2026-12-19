@@ -102,15 +102,15 @@ test('Link lists the numbered entries with the items above each, and a linked en
 
 test('what is wrong with the file is found at its lines, and a file beside it that is no registration is reported', async () => {
   const beside = (text: string | undefined) => ({ text: WEB_SHOP, name: 'web-shop.md', beside: async () => text });
-  assert.deepEqual(await checks(beside(WEB_SHOP_REGISTRATION) as never), [
-    {
-      message: 'REQ-0013 is numbered when the document is next changed: the file holds REQ-NEW.',
-      severity: 'warning',
-      line: 44,
-    },
-  ]);
+  /* the requirement the web shop holds without a number is no fault: the designer numbers it */
+  assert.deepEqual(await checks(beside(WEB_SHOP_REGISTRATION) as never), []);
+  const faulty = await checks({
+    ...beside(WEB_SHOP_REGISTRATION),
+    text: WEB_SHOP.replace('- ITEM-0001 ', '- REQ-0099 '),
+  } as never);
+  assert.ok(faulty.some(finding => /stands in no item/.test((finding as { message: string }).message)));
   const other = await checks(beside('nonsense\n\tx') as never);
-  assert.equal(other.length, 2);
-  assert.match((other[1] as { message: string }).message, /web-shop\.adp is not the registration of this document/);
+  assert.equal(other.length, 1);
+  assert.match((other[0] as { message: string }).message, /web-shop\.adp is not the registration of this document/);
   assert.ok(userTools().checks?.requirements);
 });

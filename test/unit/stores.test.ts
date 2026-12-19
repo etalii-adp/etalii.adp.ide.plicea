@@ -429,7 +429,7 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
 
 test('validation and runs answer in words, and the window keeps its state', async () => {
   const one = await page();
-  assert.match((await one.project.status.validate()).message, /^Read \d+ items again: 2 errors, 4 warnings$/);
+  assert.match((await one.project.status.validate()).message, /^Read \d+ items again: 2 errors, 3 warnings$/);
   assert.match((await one.project.status.run(named(one.project, 'Pipeline regression'))).message, / queued on /);
   assert.match((await one.project.status.run(one.project.status.defaultRun!, true)).message, / started$/);
   const state = {

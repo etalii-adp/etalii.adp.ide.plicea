@@ -114,12 +114,7 @@ test('a page opens Atlas as the examples’ person, with the history, the enviro
   /* what the environment finds wrong shows in the Problems, each on the item it names */
   assert.deepEqual(
     status.problems.map(problem => [problem.message, solution.items.find(item => item.id === problem.itemId)?.name]),
-    [
-      /* what the check of a tool finds in a document of the examples comes before what the environment tells: the web
-         shop of the standalone IDE's examples holds a requirement that has no number yet */
-      ['REQ-0013 is numbered when the document is next changed: the file holds REQ-NEW.', 'Web shop requirements'],
-      ...parts.problems.map(problem => [problem.message, problem.item]),
-    ],
+    parts.problems.map(problem => [problem.message, problem.item]),
   );
   await page.wire.call(Status.method.run, { projectId: atlas.id, itemId: target!.id, scope: RunScope.TARGET });
   const ran = await page.wire.call(Status.method.read, { projectId: atlas.id });

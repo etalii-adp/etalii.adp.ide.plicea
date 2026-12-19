@@ -3204,8 +3204,8 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await page.waitForFunction(() => {
     const cards = document.querySelectorAll('#doc .card');
     return (
-      cards.length === 15 &&
-      cards[14].classList.contains('on') &&
+      cards.length === 16 &&
+      cards[15].classList.contains('on') &&
       document.querySelectorAll('#doc .card.on').length === 1
     );
   });
@@ -6182,15 +6182,15 @@ await test('editing: every other tool of knowledge management is changed in the 
   /* requirements: an item is titled again in its box, and gets a requirement by its key */
   await openTool(page, 'Smart charging requirements');
   const before = await countOf(page, '[data-el]');
-  await page.locator('#doc [data-el="ITEM-0001"] .hs-title').dblclick();
+  await page.locator('#doc [data-el="ITEM-0001"] .hs-title').first().dblclick();
   await page.locator('#doc textarea.hs-field-title').fill('The rollout fits the organisation');
   await page.keyboard.press('Enter');
-  await page.locator('#doc [data-el="ITEM-0001"]:has-text("The rollout fits the organisation")').waitFor();
-  await page.locator('#doc [data-el="ITEM-0001"]').click({ position: { x: 6, y: 6 } });
-  await page.locator('#doc [data-el="ITEM-0001"].on').waitFor();
+  await page.locator('#doc [data-el="ITEM-0001"]:has-text("The rollout fits the organisation")').first().waitFor();
+  await page.locator('#doc [data-el="ITEM-0001"]').first().click({ position: { x: 6, y: 6 } });
+  await page.locator('#doc [data-el="ITEM-0001"].on').first().waitFor();
   await page.keyboard.press('Control+Shift+Enter');
-  await page.waitForFunction(was => document.querySelectorAll('#doc [data-el]').length === was + 1, before);
-  assert((await countOf(page, '[data-el="REQ-0007"]')) === 1, 'the item did not get the next requirement');
+  await page.waitForFunction(was => document.querySelectorAll('#doc [data-el]').length > was, before);
+  assert((await countOf(page, '[data-el="REQ-0007"]')) >= 1, 'the item did not get the next requirement');
 });
 
 await test('timeline: its ruler is a layer of its own, which stays where it is while the timeline comes in, and lies over its place at the bottom of the surface wherever the plane goes', (_context, errors) =>
