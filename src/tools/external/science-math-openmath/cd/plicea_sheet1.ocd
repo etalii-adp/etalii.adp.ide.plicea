@@ -1,0 +1,89 @@
+<CD xmlns="http://www.openmath.org/OpenMathCD">
+<CDComment>
+  The symbols by which a sheet of the OpenMath Designer of Plicea (etalii.adp spec 122) keeps its cards, their places,
+  derivation steps, branches, labels and frames, as attributions of the formulas. They do not change what a formula means.
+  Not a dictionary of the OpenMath Society. Licence: Apache-2.0.
+</CDComment>
+<CDName>plicea_sheet1</CDName>
+<CDBase>https://plicea.net/cd</CDBase>
+<CDURL>https://plicea.net/cd/plicea_sheet1.ocd</CDURL>
+<CDReviewDate>2026-12-19</CDReviewDate>
+<CDStatus>private</CDStatus>
+<CDDate>2026-12-19</CDDate>
+<CDVersion>1</CDVersion>
+<CDRevision>0</CDRevision>
+<Description>The layout of a sheet of formulas on an infinite canvas.</Description>
+
+<CDDefinition>
+<Name>frames</Name>
+<Role>attribution</Role>
+<Description>The frames of a sheet: a list of frame applications, attributed to the list of its cards.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>frame</Name>
+<Role>application</Role>
+<Description>Applied to a frame's id (a string), its left, top, width and height (floating-point numbers) and its title (a string), a titled frame of the canvas. As the attribution of a card, the id of the frame it is in.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>place</Name>
+<Role>attribution</Role>
+<Description>The place of a card on the canvas: a list of its left and top, floating-point numbers.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>step</Name>
+<Role>attribution</Role>
+<Description>Marks a step of a card's derivation chain, the first one, which relates to nothing before it.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>relation</Name>
+<Role>attribution</Role>
+<Description>The relation of a step to the step before it: a symbol of a relation, such as relation1.eq, relation1.leq or logic1.implies.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>why</Name>
+<Role>attribution</Role>
+<Description>The justification of a step, a string; a label of another card in it, such as (1), names that card.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>label</Name>
+<Role>attribution</Role>
+<Description>A card's label, a string.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>numbered</Name>
+<Role>attribution</Role>
+<Description>Present on a card that is numbered in reading order where it has no label of its own; its value is logic1.true.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>definition</Name>
+<Role>attribution</Role>
+<Description>Present on a card whose steps define a name; its value is logic1.true.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>from</Name>
+<Role>attribution</Role>
+<Description>The id of the step of another card a card branches from, a string.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>collapsed</Name>
+<Role>attribution</Role>
+<Description>Present on a frame that is shown collapsed; its value is logic1.true.</Description>
+</CDDefinition>
+
+<CDDefinition>
+<Name>marks</Name>
+<Role>attribution</Role>
+<Description>The readings a person chose where typed text had two meanings: a list of strings, each a symbol (cd.name) or v:name for a variable.</Description>
+</CDDefinition>
+
+</CD>
