@@ -3,6 +3,7 @@
    store, which can be taken back. A note of an item is a Markdown document of the level shown as a note in the place
    of its card: its colour, place and size are kept with the level as a note's are, and its text is the document's
    file, which typing in it changes as the document's own tool does. */
+import { KEYS, pressed } from '../keys';
 import { $maybe, clamp, hit } from '../dom';
 import { Clicks, follow, still } from '../drag';
 import { toast } from '../popups';
@@ -349,10 +350,10 @@ export const noteActions: NoteActions = {
 export function noteKey(event: KeyboardEvent): boolean {
   if (!noteSelected() || !selected || editing) return false;
   /* Delete takes a note of an item away no more than it takes the item away: the item shows as a card from its menu */
-  if (event.key === 'Delete' || event.key === 'Backspace') {
+  if (pressed(event, KEYS.remove)) {
     if (noteOf(selected)?.of) return false;
     remove(selected);
-  } else if (event.key === 'Enter' || event.key === 'F2') edit(selected);
+  } else if (pressed(event, KEYS.open) || pressed(event, KEYS.rename)) edit(selected);
   else if (event.key === 'Escape') selectNote(null);
   else return false;
   event.preventDefault();

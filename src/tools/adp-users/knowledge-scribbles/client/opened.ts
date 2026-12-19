@@ -122,6 +122,7 @@ import {
   joined as besides,
   moveButton,
   menuAfterPress,
+  type KeyScope,
 } from '../../../../core/client/common/tool/kit';
 import {
   type Frame,
@@ -2085,37 +2086,32 @@ export function useScribbles({
   /* the keys of the surface, while it has the focus: a way, a size, Space to move the surface, and Escape, which gives
      up the stroke that is being drawn or the gesture on what is selected, or selects nothing. With something
      selected an arrow moves it by one unit, by ten with Shift held. The keys of the Edit menu's commands, Delete
-     among them, are answered where the menu's are (common/ide/edits.ts) */
-  const key = (event: KeyboardEvent): void => {
-    /* a key that is pressed in the text that is typed is that text's */
-    if (event.target !== event.currentTarget) return;
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
-    const to = WAY_KEYS[event.key.toLowerCase()];
-    const arrow = ARROWS[event.key];
-    if (event.key === ' ') {
-      event.preventDefault();
-      if (!event.repeat && !pen.current) hold(true);
-    } else if (event.key === 'Escape') {
-      if (pen.current) giveUp();
-      else if (rub.current) giveUpRub();
-      else if (acting.current) letGo();
-      else if (selected.length) select([]);
-    } else if (locked) return;
-    else if (event.key === 'Enter' && way === SELECT && marked.length === 1 && marked[0].type !== 'stroke') {
-      /* what is selected alone and can say something is typed into, with the caret at the end of what it says */
-      event.preventDefault();
-      typeInto(marked[0]);
-    } else if (arrow && ids.length && way === SELECT) {
-      event.preventDefault();
-      const far = event.shiftKey ? NUDGE_FAR : NUDGE;
-      void did('move', ids, doc => moveBy(doc, ids, arrow[0] * far, arrow[1] * far));
-    } else if (to) {
-      event.preventDefault();
-      choose(to);
-    } else if (event.key === '[' || event.key === ']') {
-      event.preventDefault();
-      sized(event.key === ']' ? 1 : -1);
-    }
+     among them, are answered where the menu's are (common/ide/edits.ts); all of them where the focus is (keys.ts) */
+  const keys: KeyScope = {
+    keys: event => {
+      if (event.ctrlKey || event.metaKey || event.altKey) return false;
+      const to = WAY_KEYS[event.key.toLowerCase()];
+      const arrow = ARROWS[event.key];
+      if (event.key === ' ') {
+        if (!event.repeat && !pen.current) hold(true);
+      } else if (event.key === 'Escape') {
+        if (pen.current) giveUp();
+        else if (rub.current) giveUpRub();
+        else if (acting.current) letGo();
+        else if (selected.length) select([]);
+        else return false;
+      } else if (locked) return false;
+      else if (event.key === 'Enter' && way === SELECT && marked.length === 1 && marked[0].type !== 'stroke')
+        /* what is selected alone and can say something is typed into, with the caret at the end of what it says */
+        typeInto(marked[0]);
+      else if (arrow && ids.length && way === SELECT) {
+        const far = event.shiftKey ? NUDGE_FAR : NUDGE;
+        void did('move', ids, doc => moveBy(doc, ids, arrow[0] * far, arrow[1] * far));
+      } else if (to) choose(to);
+      else if (event.key === '[' || event.key === ']') sized(event.key === ']' ? 1 : -1);
+      else return false;
+      return true;
+    },
   };
   /* What is drawn in its place, and what is drawn on the layer of the selection while it is moved. A line that is
      drawn again meanwhile is in neither: one that follows the layer, and one that shows as it would be. */
@@ -2198,7 +2194,7 @@ export function useScribbles({
     press,
     move,
     release,
-    key,
+    keys,
     below,
     above,
     into,

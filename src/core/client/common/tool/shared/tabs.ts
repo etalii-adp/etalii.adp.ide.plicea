@@ -1,5 +1,6 @@
 /* What the template tabs.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
+import { KEYS as COMMANDS, pressed } from '../../keys';
 
 /* the tabs of the row a tab is in: those of its own row, not of a row inside one of them */
 const rowOf = (tab: HTMLElement): HTMLElement[] => {
@@ -11,23 +12,23 @@ const rowOf = (tab: HTMLElement): HTMLElement[] => {
 
 /* where a key moves to in a row of tabs (WAI-ARIA, tabs with automatic activation): Left and Right the tab before and
    after, round, Home and End the first and the last; any other key moves nowhere */
-const KEYS: Readonly<Record<string, (at: number, of: number) => number>> = {
+const MOVES: Readonly<Record<string, (at: number, of: number) => number>> = {
   ArrowLeft: (at, of) => (at - 1 + of) % of,
   ArrowRight: (at, of) => (at + 1) % of,
   Home: () => 0,
   End: (_at, of) => of - 1,
 };
 
-/* the keys of a tab: one of KEYS chooses the tab it moves to and puts the focus there, and Delete closes a tab that
+/* the keys of a tab: one of MOVES chooses the tab it moves to and puts the focus there, and the key of Delete closes a tab that
    can be closed */
 export const keyed = (event: KeyboardEvent, close: (() => void) | undefined): void => {
   const tab = event.currentTarget as HTMLElement;
-  if (event.key === 'Delete' && close) {
+  if (close && pressed(event, COMMANDS.remove)) {
     event.preventDefault();
     close();
     return;
   }
-  const move = KEYS[event.key];
+  const move = MOVES[event.key];
   if (!move || event.altKey || event.ctrlKey || event.metaKey) return;
   const row = rowOf(tab);
   const next = row[move(row.indexOf(tab), row.length)];

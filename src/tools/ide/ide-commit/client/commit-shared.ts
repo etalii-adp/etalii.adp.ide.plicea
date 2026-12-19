@@ -1,6 +1,6 @@
 /* What commit.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
-import type { Item, ChangedFile, Vcs } from '../../../../core/client/common/tool/kit';
+import type { KeyScope, Item, ChangedFile, Vcs } from '../../../../core/client/common/tool/kit';
 import { crumbsOf } from '../../ide-git/client/public';
 import { useState } from 'preact/hooks';
 
@@ -51,8 +51,8 @@ export interface CommitActions {
   menu: (row: CommitRow, x: number, y: number) => void;
   /* a double click on a row */
   act: (row: CommitRow) => void;
-  /* a key that is pressed while the list has the keyboard */
-  key: (event: KeyboardEvent) => void;
+  /* the keys of the list: the commands of the selected row's menu, and the arrows (keys.ts) */
+  keys: KeyScope;
   message: (text: string) => void;
   /* the messages committed with before, under a button */
   recent: (button: HTMLElement) => void;

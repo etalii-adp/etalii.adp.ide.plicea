@@ -8330,12 +8330,12 @@ await test('mind map: keys add, rename, move, fold and delete a node, its contex
   await page.keyboard.type('Typed');
   await page.keyboard.press('Enter');
   await page.locator('#doc [data-el="r.0.0.0"]', { hasText: 'Typed' }).waitFor();
-  /* the arrow keys walk back to it, Ctrl+Down moves it among its siblings */
+  /* the arrow keys walk back to it, Alt+Shift+Down moves it among its siblings */
   await page.keyboard.press('ArrowLeft');
   await page.locator('#doc .kn.on[data-el="r.0.0"]').waitFor();
-  await page.keyboard.press('Control+ArrowDown');
+  await page.keyboard.press('Alt+Shift+ArrowDown');
   await page.locator('#doc .kn.on[data-el="r.0.1"]').waitFor();
-  assert((await under('r.0'))[1] === was[0], 'Ctrl+Down did not move the node one down');
+  assert((await under('r.0'))[1] === was[0], 'Alt+Shift+Down did not move the node one down');
   /* Space folds it, and says how many branches do not show */
   await page.keyboard.press(' ');
   await page.locator('#doc .km-fold.folded[data-fold="r.0.1"]', { hasText: '1' }).waitFor();
@@ -8411,17 +8411,17 @@ await test('mind map: a node goes under another node with everything under it, d
   );
   equal(await count('r.1'), was + 1, 'the node it was dragged onto has one more branch');
   await page.locator(`#doc .kn.on[data-el="r.1.${was}"]`).waitFor();
-  /* Ctrl and the arrow towards the central topic takes it out again, next to the node it was under */
+  /* Alt+Shift and the arrow towards the central topic takes it out again, next to the node it was under */
   const towards =
     (await page.locator('#doc .kn[data-el="r.1"]').boundingBox()).x >
     (await page.locator('#doc .kn[data-el="r"]').boundingBox()).x
       ? 'Left'
       : 'Right';
-  await page.keyboard.press(`Control+Arrow${towards}`);
+  await page.keyboard.press(`Alt+Shift+Arrow${towards}`);
   await page.waitForFunction(said => document.querySelector('#doc .kn[data-el="r.2"]')?.textContent === said, moved);
   equal(await text('r.1'), target, 'the node it was under stays where it was');
-  /* and Ctrl and the arrow away from it puts it under the branch before it again */
-  await page.keyboard.press(`Control+Arrow${towards === 'Left' ? 'Right' : 'Left'}`);
+  /* and Alt+Shift and the arrow away from it puts it under the branch before it again */
+  await page.keyboard.press(`Alt+Shift+Arrow${towards === 'Left' ? 'Right' : 'Left'}`);
   await page.waitForFunction(
     ([at, said]) => document.querySelector(`#doc .kn[data-el="${at}"]`)?.textContent === said,
     [`r.1.${was}`, moved],

@@ -33,6 +33,7 @@ import {
   Surface,
   onPlane,
   type Shown,
+  keyScope,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { viewWith, type Together, connectionPath, outOf, into, titleOf, useTimeRuler, useTimeline } from './opened';
@@ -130,7 +131,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
     boxOf,
     others,
     actions,
-    key,
+    keys,
   } = shown;
 
   const field = (key: string, label: string): VNode => (
@@ -157,7 +158,12 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
     />
   );
   return (
-    <div class="tool" onKeyDown={key} onPointerEnter={() => held.over(true)} onPointerLeave={() => held.over(false)}>
+    <div
+      class="tool"
+      ref={keyScope(keys)}
+      onPointerEnter={() => held.over(true)}
+      onPointerLeave={() => held.over(false)}
+    >
       <div
         class="tbody"
         onPointerDown={event => {

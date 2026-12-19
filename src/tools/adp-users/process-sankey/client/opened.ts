@@ -71,7 +71,8 @@ import {
   take,
   thingAt,
   useHeldSelect,
-  wayOfKey,
+  KEYS,
+  canvasKeys,
 } from '../../../../core/client/common/tool/kit';
 import { GEOMETRY, laidOut, type Bar } from './layout';
 
@@ -637,7 +638,7 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       return [
         {
           label: `Delete ${all.length} Selected`,
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, all)),
@@ -651,14 +652,14 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       return [
         {
           label: 'Increase Value',
-          shortcut: '+',
+          shortcut: KEYS.increase,
           icon: 'plus',
           disabled: no,
           action: () => run(d => stepValue(d, at, 1)),
         },
         {
           label: 'Decrease Value',
-          shortcut: '-',
+          shortcut: KEYS.decrease,
           icon: 'minus',
           disabled: no || whyNotLess(doc, at),
           action: () => run(d => stepValue(d, at, -1)),
@@ -684,7 +685,7 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
         '-',
         {
           label: 'Delete',
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, [element])),
@@ -696,7 +697,7 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     if (!node) return [];
     const columns = Math.max(1, ...laidOut(doc).bars.map(bar => bar.column + 1)) + 1;
     return [
-      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
+      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
       /* linked with an item of another document (ide-links), by its id */
       host.links.entry(item, node.id, no),
       '-',
@@ -719,7 +720,7 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       {
         label: 'Add Node After It',
         icon: 'plus',
-        shortcut: 'Enter',
+        shortcut: KEYS.addSibling,
         disabled: no,
         action: () => run(d => addNode(d, undefined, d.nodes[at].column, at + 1), true),
       },
@@ -749,13 +750,13 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       '-',
       {
         label: 'Move Up',
-        shortcut: 'Ctrl+Up',
+        shortcut: KEYS.moveUp,
         disabled: no || whyNotAmong(doc, at, -1),
         action: () => run(d => moveAmong(d, at, -1)),
       },
       {
         label: 'Move Down',
-        shortcut: 'Ctrl+Down',
+        shortcut: KEYS.moveDown,
         disabled: no || whyNotAmong(doc, at, 1),
         action: () => run(d => moveAmong(d, at, 1)),
       },
@@ -763,7 +764,7 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       {
         label: 'Delete',
         sub: removalSaid(doc, at),
-        shortcut: 'Del',
+        shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
         action: () => run(d => removeElements(d, [element])),
@@ -785,53 +786,32 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     rename(null);
   };
   const laid = doc ? laidOut(doc) : null;
-  /* the keys: a way by its key, Escape for what is selected, F2 renames the node selected alone, Enter adds a node after
-     it, Up and Down walk its column and with Ctrl move it there, Left and Right walk along its flows, and + and - step
-     the value of the flow selected; Delete is the Edit menu's */
-  const key = (event: KeyboardEvent): void => {
-    if (!doc || !laid || renaming || (event.target as Element).closest('input,textarea,select')) return;
-    const control = event.ctrlKey || event.metaKey;
-    const to = locked ? undefined : wayOfKey(event, WAYS);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (selecting.key(event)) return;
-    if (selecting.ids.length > 1) return;
-    const [what, place] = (selecting.ids[0] ?? '').split('.');
-    const at = Number(place);
-    if (what === 'f' && doc.flows[at]) {
-      if (event.key === '+' || event.key === '=' || event.key === '-') {
-        event.preventDefault();
-        run(d => stepValue(d, at, event.key === '-' ? -1 : 1));
+  /* the keys of the diagram, as every canvas has them (keys.ts), and the arrows, which walk a column and along the
+     flows */
+  const keys = canvasKeys({
+    selecting,
+    actions,
+    renaming,
+    ways: WAYS,
+    locked,
+    choose,
+    more: event => {
+      if (!doc || !laid || !event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey)
+        return false;
+      if (event.shiftKey || selecting.ids.length > 1) return false;
+      const [what, place] = (selecting.ids[0] ?? '').split('.');
+      const at = Number(place);
+      if (what === 'f' && doc.flows[at]) return false;
+      if (what === 'n' && doc.nodes[at]) {
+        const next = walked(doc, at, event.key);
+        if (next >= 0) pick(`n.${next}`);
+        return true;
       }
-      return;
-    }
-    if (what !== 'n' || !doc.nodes[at]) {
-      if (event.key.startsWith('Arrow') && laid.bars[0]) {
-        event.preventDefault();
-        pick(`n.${laid.bars[0].at}`);
-      }
-      return;
-    }
-    if (event.key.startsWith('Arrow') && !event.altKey) {
-      event.preventDefault();
-      if (control) {
-        if (event.key === 'ArrowUp' || event.key === 'ArrowDown')
-          run(d => moveAmong(d, at, event.key === 'ArrowUp' ? -1 : 1));
-        return;
-      }
-      const next = walked(doc, at, event.key);
-      if (next >= 0) pick(`n.${next}`);
-    } else if (event.key === 'F2') {
-      event.preventDefault();
-      if (!locked) rename(`n.${at}`);
-    } else if (event.key === 'Enter' && !control) {
-      event.preventDefault();
-      run(d => addNode(d, undefined, d.nodes[at].column, at + 1), true);
-    }
-  };
+      if (!laid.bars[0]) return false;
+      pick(`n.${laid.bars[0].at}`);
+      return true;
+    },
+  });
   /* Draws a flow from a node to the pointer, and once it is let go makes it: on another node, a flow from the first to
      the second; on the node itself or beside every node, nothing. */
   const connect = (event: PointerEvent, at: number): void => {
@@ -976,7 +956,7 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     held,
     selecting,
     findingOf,
-    key,
+    keys,
     menu,
     everything,
     pressNode,

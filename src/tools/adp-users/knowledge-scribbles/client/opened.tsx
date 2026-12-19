@@ -71,6 +71,7 @@ import {
   PresenceRow,
   SelectionFrame,
   type Collaborator,
+  keyScope,
 } from '../../../../core/client/common/tool/kit';
 import { LinkIcon } from '../../../ide/ide-links/client/public';
 import { liveOf } from './live';
@@ -257,7 +258,7 @@ export const Scribbles = (
     press,
     move,
     release,
-    key,
+    keys,
     below,
     above,
     into,
@@ -298,7 +299,7 @@ export const Scribbles = (
       <Ends line={lone} among={all} zoom={now.k} />
     ) : null;
   return (
-    <div class="tool">
+    <div class="tool" ref={keyScope(keys)}>
       <div
         class={`sc${draws || joins || (types && way === MEMO) ? ' draw' : types ? ' write' : erases ? ' erase' : way === SELECT && !space ? ' select' : ''}${panning ? ' pan' : ''}`}
         id="sc"
@@ -335,7 +336,6 @@ export const Scribbles = (
           onPointerUp={release}
           onPointerCancel={release}
           onLostPointerCapture={release}
-          onKeyDown={key}
           onKeyUp={event => {
             if (event.key === ' ') hold(false);
           }}

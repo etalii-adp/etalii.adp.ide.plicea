@@ -2,6 +2,7 @@
    window and the dialog that links a repository. The icon picker is ide-symbols' (src/tools/ide/ide-symbols/client/picker.tsx). */
 import type { VNode } from 'preact';
 import { hit } from '../dom';
+import { keyScope } from '../keys';
 import { ico } from '../symbols';
 import { iconColour } from './kinds';
 import { disk, repositoryOf } from './model';
@@ -141,7 +142,15 @@ export const Explorer = ({
         onInput={event => on.search(event.currentTarget.value)}
       />
     </div>
-    <div class="tree" id="tree" tabindex={0} role="tree" aria-label="Explorer" onKeyDown={on.key} onScroll={on.scroll}>
+    <div
+      class="tree"
+      id="tree"
+      tabindex={0}
+      role="tree"
+      aria-label="Explorer"
+      ref={keyScope(on.keys)}
+      onScroll={on.scroll}
+    >
       {above ? <div key="above" style={'height:' + above + 'px'} /> : null}
       {lines.flatMap(line => {
         const named = naming?.item === line.item ? naming : null;

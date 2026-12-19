@@ -6,7 +6,7 @@ import type { VNode } from 'preact';
 import { ico } from '../../ide-symbols/client/public';
 import { tool } from './commit.tsx';
 import { files, onRow } from './commit-shared';
-import { KEYS, RowNote } from '../../../../core/client/common/tool/kit';
+import { KEYS, keyScope, RowNote } from '../../../../core/client/common/tool/kit';
 import { type ShelfLine, type ShelfActions, nameOf, folderOf } from './shelf-shared';
 
 /* lines are the rows that show and selected the key of the one that is selected; when words how long ago a shelved
@@ -36,7 +36,7 @@ export const Shelf = ({
         {tool('sf-collapse', 'fold', 'Collapse All', () => on.unfold(false))}
       </span>
     </div>
-    <div class="cm-list" role="tree" aria-label="Shelf" tabindex={0} onKeyDown={on.key}>
+    <div class="cm-list" role="tree" aria-label="Shelf" tabindex={0} ref={keyScope(on.keys)}>
       {lines.map(line => (
         <div
           class={

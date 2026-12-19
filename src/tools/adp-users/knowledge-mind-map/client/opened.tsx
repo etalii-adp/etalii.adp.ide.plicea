@@ -23,6 +23,7 @@ import {
   curve,
   curveLeft,
   onPlane,
+  keyScope,
   type Shown,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
@@ -70,12 +71,12 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     typed,
     actions,
     everything,
-    key,
+    keys,
     press,
   } = shown;
 
   return (
-    <div class="tool" onKeyDown={key}>
+    <div class="tool" ref={keyScope(keys)}>
       <div
         class="tbody"
         onPointerDown={event => {

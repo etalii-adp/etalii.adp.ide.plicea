@@ -2,7 +2,7 @@
    library-geo's map, a symbol drawn as its picture by library-mil-sym, once that is loaded (a plain marker until then,
    and where it cannot be drawn), on the base layer its entry says or else the Settings of maps. */
 import type { VNode } from 'preact';
-import { LevelHead, Side, Search, wayOfKey } from '../../../../core/client/common/tool/kit';
+import { keyScope, LevelHead, Side, Search, wayOfKey } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { DRAW_WAYS, MapPlane, type MapEdit, type MapTogether } from '../../../libraries/library-geo/client/public';
 import type { BaseLayer } from '../../../libraries/library-geo/public';
@@ -70,14 +70,13 @@ export const NvgMap = (props: {
       </Side>
       <div
         class="tbody"
-        onKeyDown={event => {
-          if ((event.target as Element).closest('input,textarea,select')) return;
-          const to = edit ? wayOfKey(event, DRAW_WAYS) : undefined;
-          if (to) {
-            event.preventDefault();
-            choose?.(to);
-          }
-        }}
+        ref={keyScope({
+          keys: event => {
+            const to = edit ? wayOfKey(event, DRAW_WAYS) : undefined;
+            if (to) choose?.(to);
+            return !!to;
+          },
+        })}
       >
         <MapPlane
           layers={[

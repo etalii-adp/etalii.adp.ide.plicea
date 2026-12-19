@@ -4,7 +4,7 @@
    menu and the keys of a tool that takes none are as they were. A command is what runs it, or the words that say why
    it cannot be run now. */
 import type { MenuEntry } from '../popups';
-import { KEYS, pressed } from '../keys';
+import { KEYS } from '../keys';
 
 import { EDITS, type EditCommand, type Edits } from '../tool/types';
 export { EDITS, type EditCommand, type Edits };
@@ -26,14 +26,4 @@ export function editEntries(which: readonly EditCommand[]): MenuEntry[] {
     const shortcut = KEYS[command];
     return typeof run === 'function' ? { label, shortcut, action: run } : { label, shortcut, disabled: run };
   });
-}
-/* A key press that is the key of a command the document takes runs it, where it can be run. Answers whether the press
-   was the key of a command that is taken: the browser then does nothing of its own with it. */
-export function editKey(event: KeyboardEvent): boolean {
-  const now = editsNow();
-  const found = EDITS.find(([command]) => now[command] !== undefined && pressed(event, KEYS[command]));
-  if (!found) return false;
-  const run = now[found[0]];
-  if (typeof run === 'function') run();
-  return true;
 }

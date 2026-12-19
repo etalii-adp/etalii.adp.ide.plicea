@@ -4,7 +4,15 @@
    Over it, where something is shelved, the tabs "Commit" and "Shelf". Beside it, what its dialogs ask. */
 import type { VNode } from 'preact';
 import { ico } from '../../ide-symbols/client/public';
-import { RowNote, Sash, Tab, TabStrip, type ChangedFile, KEYS } from '../../../../core/client/common/tool/kit';
+import {
+  RowNote,
+  Sash,
+  Tab,
+  TabStrip,
+  type ChangedFile,
+  KEYS,
+  keyScope,
+} from '../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from '../../ide-git/client/public';
 import {
   type CommitGroup,
@@ -157,7 +165,7 @@ export const Commit = (props: {
       ) : (
         ''
       )}
-      <div class="cm-list" role="tree" aria-label="Changes" tabindex={0} onKeyDown={on.key}>
+      <div class="cm-list" role="tree" aria-label="Changes" tabindex={0} ref={keyScope(on.keys)}>
         {unavailable ? (
           <div class="hint">{unavailable}</div>
         ) : (

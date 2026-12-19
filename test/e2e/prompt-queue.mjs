@@ -247,7 +247,7 @@ await test('an entry is added and typed in, moved with Alt+arrows, and deleted w
     `the file ends with the entry:\n${text}`,
   );
   await entry(page, 5).locator('.pq-grip').click();
-  await page.keyboard.press('Alt+ArrowUp');
+  await page.keyboard.press('Alt+Shift+ArrowUp');
   await settled(
     page,
     () => document.querySelector('#doc .pq-row[data-at="4"] .pq-type')?.value === 'Docs',

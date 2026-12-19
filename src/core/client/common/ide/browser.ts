@@ -10,7 +10,6 @@
    A browser keeps a few shortcuts to itself whatever a page does: a new tab or window, closing one, switching tabs,
    quitting. Chromium hands over those as well while the page is in full screen or runs as an installed app (its
    Keyboard Lock), so the IDE asks for them there; View, Enter Full Screen and F11 put the IDE in full screen. */
-import { KEYS, pressed } from '../keys';
 import { copiesSelection, textMenu } from './clipboard';
 
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -73,9 +72,8 @@ export function ownTheBrowser(): void {
   addEventListener(
     'keydown',
     event => {
-      if (!shortcut(event)) return;
-      event.preventDefault();
-      if (pressed(event, KEYS.fullScreen) && !event.repeat) fullScreen();
+      /* the IDE's own commands, Full Screen among them, are answered where the focus is (keys.ts, listenKeys) */
+      if (shortcut(event)) event.preventDefault();
     },
     true,
   );

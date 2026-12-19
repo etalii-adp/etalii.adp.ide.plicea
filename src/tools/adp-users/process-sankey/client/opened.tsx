@@ -25,6 +25,7 @@ import {
   SelectionFrame,
   Surface,
   type Shown,
+  keyScope,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { GEOMETRY } from './layout';
@@ -77,7 +78,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
   return (
     <div
       class="tool"
-      onKeyDown={diagram.key}
+      ref={keyScope(diagram.keys)}
       onPointerEnter={() => diagram.held.over(true)}
       onPointerLeave={() => diagram.held.over(false)}
     >
