@@ -16,6 +16,7 @@ test('every tool with a file format of its own has a check', () => {
     'timeline',
     'depgraph',
     'orgchart',
+    'sankey',
     'causalloop',
     'mindmap',
     'geodata',
