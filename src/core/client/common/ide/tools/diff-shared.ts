@@ -1,5 +1,13 @@
 /* What diff.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Piece } from '../../../../git/diff/words';
+
+/* a line of one text: its number, its text, and where only some of it changed, its pieces */
+export interface DiffLine {
+  number: number;
+  text: string;
+  pieces?: readonly Piece[];
+}
 
 /* A line of the viewer. Side by side it is a line of each text, or of one alone; unified it is a line of one. kind
    says what it is: the same in both, changed, added, or deleted; at is the difference it is of, counted from 0. */
@@ -7,8 +15,8 @@ export interface DiffRow {
   kind: '' | 'changed' | 'added' | 'deleted';
   at: number;
   /* the line's number and text before, and after: nothing where that text has no such line */
-  before?: { number: number; text: string };
-  after?: { number: number; text: string };
+  before?: DiffLine;
+  after?: DiffLine;
 }
 
 export interface DiffShown {
@@ -31,7 +39,7 @@ export interface DiffActions {
   go: (by: -1 | 1) => void;
 }
 
-export type Line = { number: number; text: string } | undefined;
+export type Line = DiffLine | undefined;
 
 /* the first row of a difference is found by its number: between two differences is a line both texts have */
 export const first = (rows: readonly DiffRow[], at: number): boolean => at === 0 || !rows[at - 1].kind;

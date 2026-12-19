@@ -1,5 +1,6 @@
 /* What merge.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { Piece } from '../../../../git/diff/words';
 
 /* a file of "Conflicts": what it is known by, its name, where the item it is of is, and what each side did to it, in a
    word */
@@ -31,7 +32,14 @@ export interface MergeBlock {
   change: number;
   kind: '' | 'changed' | 'added' | 'deleted' | 'conflict';
   waits: boolean;
-  lines: readonly { number: number; text: string }[];
+  lines: readonly MergeLine[];
+}
+
+/* a line of a side: its number, its text, and where only some of it changed from what both started from, its pieces */
+export interface MergeLine {
+  number: number;
+  text: string;
+  pieces?: readonly Piece[];
 }
 
 export interface MergeShown {

@@ -18,6 +18,9 @@ export const libraryIcons: Record<string, string> = {
   grid: '<path d="M2 2h4.500v4.500H2zM9.500 2H14v4.500H9.500zM2 9.500h4.500V14H2zM9.500 9.500H14V14H9.500z"/>',
   tree: '<path d="M3 2.500h4v3H3zM9 6.500h4v3H9zM9 11h4v3H9zM5 5.500v7h4M5 8h4"/>',
   org: '<path d="M6 2h4v3H6zM1.500 11h4v3h-4zM10.500 11h4v3h-4zM8 5v3M3.500 11V8h9v3"/>',
+  /* two bars, and the bands that flow from the one to the other */
+  sankey:
+    '<path d="M2.500 2v12M13.500 2v4.500M13.500 9v5M2.500 4c6 0 5-.500 11-.500M2.500 7.500c6 0 5 3.500 11 3.500M2.500 11.500c6 0 5 1 11 1"/>',
   bookmark: '<path d="M4 2h8v12.500L8 11l-4 3.500z"/>',
   star: '<path d="M8 1.800l1.900 3.900 4.300.6-3.100 3 .7 4.300L8 11.600l-3.800 2 .7-4.300-3.100-3 4.300-.6z"/>',
   flag: '<path d="M3.500 14.500V2M3.500 2.500h9l-2 3 2 3h-9"/>',
@@ -211,7 +214,7 @@ const portfolio: [category: string, icons: string][] = [
   ],
   [
     'Flow and delivery',
-    'flow:Pipeline;flow steps process|split:Split;branch fork route|merge:Merge;combine|cycle:Cycle;loop refresh sync retry|route:Route;path journey|queue:Queue;backlog buffer|gate:Gate;approval checkpoint|zap:Trigger;event lightning fast|bell:Alert;notification bell|clock:Schedule;time clock|calendar:Calendar;date planning|hourglass:Hourglass;wait timeout duration|rocket:Release;launch deploy rocket|server:Server;environment host machine|network:Network;topology nodes cluster|balance:Balance;scales load balancer compare|gauge:Gauge;performance speed|wall:Firewall;wall barrier|signal:Signal;wifi wireless connectivity|power:Power;on off switch|terminal:Terminal;console shell command|branch:Branch;git version|commit:Commit;change revision|history:History;log audit versions|play:Run;start play|pause:Pause;hold|stop:Stop;halt end|truck:Delivery;shipping logistics truck|send:Send;publish submit outbox',
+    'flow:Pipeline;flow steps process|sankey:Sankey;flows quantities bands energy money|split:Split;branch fork route|merge:Merge;combine|cycle:Cycle;loop refresh sync retry|route:Route;path journey|queue:Queue;backlog buffer|gate:Gate;approval checkpoint|zap:Trigger;event lightning fast|bell:Alert;notification bell|clock:Schedule;time clock|calendar:Calendar;date planning|hourglass:Hourglass;wait timeout duration|rocket:Release;launch deploy rocket|server:Server;environment host machine|network:Network;topology nodes cluster|balance:Balance;scales load balancer compare|gauge:Gauge;performance speed|wall:Firewall;wall barrier|signal:Signal;wifi wireless connectivity|power:Power;on off switch|terminal:Terminal;console shell command|branch:Branch;git version|commit:Commit;change revision|history:History;log audit versions|play:Run;start play|pause:Pause;hold|stop:Stop;halt end|truck:Delivery;shipping logistics truck|send:Send;publish submit outbox',
   ],
   [
     'Modelling and AI',

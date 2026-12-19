@@ -3,6 +3,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { Across } from './across.tsx';
+import { ChangedWords } from './changed-words.tsx';
 import { type DiffShown, type DiffActions, type Line, first, marked } from './diff-shared';
 
 const Number = ({ line, kind }: { line: Line; kind: string }): VNode => (
@@ -11,7 +12,15 @@ const Number = ({ line, kind }: { line: Line; kind: string }): VNode => (
 
 /* side by side a text is moved across by the scrollbar under its side, in a span of its own */
 const Text = ({ line, kind }: { line: Line; kind: string }): VNode => (
-  <td class={'tx' + (line ? ' ' + kind : ' none')}>{line ? <span class="ac">{line.text}</span> : ''}</td>
+  <td class={'tx' + (line ? ' ' + kind : ' none')}>
+    {line ? (
+      <span class="ac">
+        <ChangedWords text={line.text} pieces={line.pieces} />
+      </span>
+    ) : (
+      ''
+    )}
+  </td>
 );
 
 export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions }): VNode => (
@@ -69,7 +78,9 @@ export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions })
                 <tr class={marked(shown, at)} data-d={row.kind && first(shown.rows, at) ? row.at : undefined}>
                   <td class={'no ' + row.kind}>{row.before?.number ?? ''}</td>
                   <td class={'no ' + row.kind}>{row.after?.number ?? ''}</td>
-                  <td class={'tx ' + row.kind}>{(row.after ?? row.before)!.text}</td>
+                  <td class={'tx ' + row.kind}>
+                    <ChangedWords text={(row.after ?? row.before)!.text} pieces={(row.after ?? row.before)!.pieces} />
+                  </td>
                 </tr>
               ) : (
                 <tr class={marked(shown, at)} data-d={row.kind && first(shown.rows, at) ? row.at : undefined}>
