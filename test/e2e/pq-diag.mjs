@@ -89,7 +89,9 @@ async function test(name, body) {
         }),
       );
       console.log('FAIL DIAG ' + d.replace(/\n/g, ' '));
-      console.log('FAIL CONSOLE ' + JSON.stringify(globalThis.__logs.slice(-120)));
+      console.log(
+        'FAIL CONSOLE ' + JSON.stringify(globalThis.__logs.filter(x => !/CALL|EVT|PORT in/.test(x)).slice(-150)),
+      );
     } catch (e) {
       console.log('FAIL DIAG failed', e.message);
     }
@@ -133,6 +135,7 @@ const settled = (page, check, what) =>
   });
 /* the text of the queue as its Text view shows it, and back to the Designer view */
 const textOf = async page => {
+  await page.evaluate(() => console.log('MARK textOf ' + Math.round(performance.now())));
   /* what was just changed is on its way to the storage, which the Text view reads: the page says while it waits for
      an answer (etalii.adp spec 109) */
   await page.waitForFunction(() => !document.documentElement.hasAttribute('data-storage-waiting'));
@@ -379,6 +382,7 @@ await test('the tabs and the search keep their rows, act on those alone, and sta
   /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
      Text and Designer may bring the queue back as Text: what is checked here is the tab, in the Designer view */
   /* drawn, not ready: the page shows itself as ready after 3 s even when it has not drawn the reopened document yet */
+  await page.evaluate(() => console.log('MARK reload ' + Math.round(performance.now())));
   await page.reload();
   await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
@@ -415,6 +419,7 @@ await test('the Type column is made wider and narrower by dragging its border, a
   await page.mouse.up();
   const wider = await width();
   assert(Math.abs(wider - (was + 120)) <= 4, `the column is 120 pixels wider: ${was} became ${wider}`);
+  await page.evaluate(() => console.log('MARK reload ' + Math.round(performance.now())));
   await page.reload();
   await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
@@ -446,6 +451,7 @@ await test('the Type header sorts the rows by type, ascending, descending and as
   /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
      Text and Designer may bring the queue back as Text: what is checked here is the sort, in the Designer view */
   /* drawn, not ready: the page shows itself as ready after 3 s even when it has not drawn the reopened document yet */
+  await page.evaluate(() => console.log('MARK reload ' + Math.round(performance.now())));
   await page.reload();
   await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();

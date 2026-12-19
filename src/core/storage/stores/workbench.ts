@@ -70,10 +70,18 @@ export class WorkbenchStore {
   /* keeps the window's state a moment from now; read is asked for it then, so a run of changes is read once */
   keepSoon(read: () => WindowState): void {
     this.next = read;
-    this.timer ??= setTimeout(() => this.keepNow(), KEEP_MS);
+    // eslint-disable-next-line no-console
+    console.log(`KEEPSOON ${Math.round(performance.now())} pending=${this.timer !== undefined}`);
+    this.timer ??= setTimeout(() => {
+      // eslint-disable-next-line no-console
+      console.log(`KEEPTIMER ${Math.round(performance.now())}`);
+      this.keepNow();
+    }, KEEP_MS);
   }
   /* keeps it at once, as when the page is left */
   keepNow(): void {
+    // eslint-disable-next-line no-console
+    console.log(`KEEPNOW0 ${Math.round(performance.now())} next=${!!this.next}`);
     clearTimeout(this.timer);
     this.timer = undefined;
     if (!this.next) return;
