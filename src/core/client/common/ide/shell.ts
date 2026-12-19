@@ -19,6 +19,7 @@ import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
 import { saveTyped } from './tools/code';
 import { conflictsFollow } from './tools/merge';
 import { dropSkeleton, showSkeleton } from './skeleton';
+import { mountWindowDocuments } from './window-documents';
 
 /* A part of the page: it reads the stores it names, what every part shows (state.ts pageChanged), and what it draws
    reads besides; it is drawn again when any of that changed. */
@@ -59,6 +60,7 @@ export async function startShell(): Promise<boolean> {
   mountDocks();
   mountExplorer();
   mountDocumentArea();
+  mountWindowDocuments();
   mountTitlebar();
   addEventListener('resize', () => state.fitCanvas?.(true));
   /* the window's state is kept at once when the page is left */

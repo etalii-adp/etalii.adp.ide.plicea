@@ -36,7 +36,8 @@ function found(query: Query): readonly Item[] {
   return items;
 }
 /* true while an item is part of the hierarchy; a file is as long as the item it belongs to is */
-export const alive = (item: Item): boolean => (item.pseudo ? alive(ownerOf(item)) : project.solution.has(item));
+export const alive = (item: Item): boolean =>
+  item.pseudo ? !retired.has(item) && alive(ownerOf(item)) : project.solution.has(item);
 /* the nearest item that is still there: the item itself, or what it was in */
 export const nearest = (item: Item): Item => {
   for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) if (alive(ancestor)) return ancestor;
@@ -217,7 +218,12 @@ const pseudoFile = (parent: Item, name: string, ignored = false): Item => {
    of a file. It is made once per key, and what says what it is, such as "Difference". */
 const tabs = new Map<string, Item>();
 const tabWhat = new WeakMap<Item, string>();
-export function tabItem(key: string, name: string, what: string): Item {
+/* the tabs that are gone for now, as the tab of a tool window that went back to the docks: what holds one lets go of it
+   as it lets go of an item that was removed (state.ts settle) */
+const retired = new WeakSet<Item>();
+export const retireTab = (tab: Item): void => void retired.add(tab);
+export const reviveTab = (tab: Item): void => void retired.delete(tab);
+export function tabItem(key: string, name: string, what: string, icon = 'diff'): Item {
   let tab = tabs.get(key);
   if (!tab) {
     tab = {
@@ -226,7 +232,7 @@ export function tabItem(key: string, name: string, what: string): Item {
       kind: FILE,
       parent: ROOT,
       id: shortGuidOf('tab/' + key),
-      icon: 'diff',
+      icon,
       ignored: false,
     };
     tabs.set(key, tab);
@@ -237,6 +243,9 @@ export function tabItem(key: string, name: string, what: string): Item {
 }
 /* what a tab that is no item and no file is, or nothing for an item or a file */
 export const tabOf = (item: Item): string | undefined => tabWhat.get(item);
+/* what the tab of a tool window that shows as a document is (window-documents.ts) */
+export const WINDOW_TAB = 'Tool window';
+export const isWindowTab = (item: Item): boolean => tabOf(item) === WINDOW_TAB;
 /* true for what opens as a text in the editor: a file that is no folder and holds text, and an item of a kind that is
    edited as text */
 export const asText = (item: Item): boolean =>

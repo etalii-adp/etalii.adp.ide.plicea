@@ -337,6 +337,11 @@ html {
   flex-direction: column;
   container-type: inline-size;
 }
+/* a tool window that shows as a document of the document area: its tab says what it is, and its buttons stand where a
+   document has its ways, so it has no header there */
+.panel.as-document > .ph {
+  display: none;
+}
 .ph {
   height: 34px;
   flex: none;
