@@ -17,7 +17,7 @@ import {
   withIds,
 } from './splits';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
-import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
+import { Crumbs, Disabled, Modes, Tabs, WindowButtons } from './document-area.tsx';
 import { KINDS, WORD } from './kinds';
 import { holdLevels } from './levels';
 import { SETTINGS_FILE } from '../../../storage/rules';
@@ -37,6 +37,9 @@ import type { Tool } from './tools/shared';
 import { step, visited } from './trail';
 import type { Item } from './types';
 import { choose, viewOf, viewsOf } from './views';
+import { buttonsOf, drawWindow, takeWindowsFrom, windowOf } from './window-documents';
+import type { WindowButton } from '../tool/contract';
+import type { PanelId } from './types';
 
 /* the editor of a file of the File System view, which is of no kind */
 const fileTool = codeTool();
@@ -173,6 +176,39 @@ let inTool: Item | null = null;
 export function renderEditor(): void {
   void state.redrawn.view;
   const item = state.document;
+  const decided = decide(item);
+  const window = decided.window;
+  untracked(() => {
+    /* A group the document area is split into that shows the same item is drawn again with it, so the two show it
+       alike while it changes in one; it is drawn first, so what the active one says to the Toolbox and the
+       Properties is what holds. A tool window is in one place only: the group that shows it as well keeps it where it
+       was drawn. A group that drew a tool window that has gone from it since, to another group, draws what it shows
+       now. */
+    for (const group of inactiveGroups())
+      if (group.document === item && !window) drawIn(group.group, item, decided);
+      else if (group.document !== item && (owed.has(group.group) || leftBy(group.group, group.document))) {
+        owed.add(group.group);
+        drawIn(group.group, group.document, decide(group.document));
+      }
+    drawEditor(item, decided, true);
+    drewIn.set(activeGroupId(), item);
+    owed.delete(activeGroupId());
+  });
+}
+/* what each group of the document area drew last, by the id of the group; and the groups a tool window left that are
+   drawn with the active one until they are the active one, as the tool of what they show now may arrive later */
+const drewIn = new Map<string, Item>();
+const owed = new Set<string>();
+const leftBy = (group: string, now: Item): boolean => {
+  const was = drewIn.get(group);
+  return !!was && was !== now && !!windowOf(was);
+};
+const drawIn = (group: string, item: Item, decided: Shows): void => {
+  withIds(group, () => drawEditor(item, decided, false));
+  drewIn.set(group, item);
+};
+/* what an item shows as, and what draws it */
+function decide(item: Item): Shows {
   const views = viewsOf(item);
   const shows = viewOf(item);
   const kindTool = KINDS[item.kind].tool;
@@ -224,15 +260,11 @@ export function renderEditor(): void {
               : kindTool
                 ? WORD[kindTool]
                 : '';
-  const decided = { views, shows, word, ownFile, asFolder, levelView, view };
-  untracked(() => {
-    /* A group the document area is split into that shows the same item is drawn again with it, so the two show it
-       alike while it changes in one; it is drawn first, so what the active one says to the Toolbox and the
-       Properties is what holds. */
-    for (const group of inactiveGroups())
-      if (group.document === item) withIds(group.group, () => drawEditor(item, decided, false));
-    drawEditor(item, decided, true);
-  });
+  /* a tool window that shows as a document (window-documents.ts) has its own buttons where a document has its ways, and
+     what they read is read here */
+  const window = windowOf(item);
+  const buttons = window ? buttonsOf(window) : null;
+  return { views, shows, word, ownFile, asFolder, levelView, view, window, buttons };
 }
 /* what renderEditor decided the open item shows as */
 interface Shows {
@@ -243,14 +275,16 @@ interface Shows {
   asFolder: boolean;
   levelView: Tool | undefined;
   view: Tool | undefined;
+  window: PanelId | undefined;
+  buttons: readonly WindowButton[] | null;
 }
 function drawEditor(
   item: Item,
-  { views, shows, word, ownFile, asFolder, levelView, view }: Shows,
+  { views, shows, word, ownFile, asFolder, levelView, view, window, buttons }: Shows,
   active: boolean,
 ): void {
   if (active) visited(item, shows ?? 'editor');
-  draw($('#dm'), h(Modes, { views, shows, choose }));
+  draw($('#dm'), buttons ? h(WindowButtons, { buttons }) : h(Modes, { views, shows, choose }));
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
   renderDisabled(shows === 'canvas' ? levelOf(item) : item);
@@ -258,11 +292,13 @@ function drawEditor(
      does; an item that shows in its tool is zoomed into from the level it is in, out of to a level above it, and
      panned to from what is beside it */
   const area = $('#doc');
+  /* a tool window that showed here as a document goes before anything else is drawn in its place */
+  takeWindowsFrom(area, window);
   const level = shows === 'canvas' ? levelOf(item) : null;
   const shownLevel = level || (item.children && !item.pseudo && !isBox(item) ? item : null);
   const from = state.canvasLevel ?? inTool;
   /* nothing moves where another group of the document area became the active one, or a group shows it beside it */
-  const still = !active || takeSwitched();
+  const still = !active || takeSwitched() || !!window || (!!from && !!windowOf(from));
   const motion =
     !still && from && from !== (shownLevel ?? item) && state.animated
       ? tween(from, shownLevel ?? item, area, !!shownLevel)
@@ -273,11 +309,13 @@ function drawEditor(
   leaveCanvas(level);
   /* what is drawn next says what the Toolbox offers for it; until it does, nothing can be added. It says as well
      what it takes of the commands for what is selected in it; until it does, it takes none */
-  toolboxPart().show(toolboxPart().offerFor(item, level ? 'Canvas' : word));
+  /* a tool window that shows as a document has nothing to add to */
+  toolboxPart().show(window ? null : toolboxPart().offerFor(item, level ? 'Canvas' : word));
   takesEdits(null);
   /* each draws the item as a piece of the page of its own: another item, or the same one in another way, starts from
      nothing */
   if (level) renderCanvas(area, level);
+  else if (window) drawWindow(area, window);
   else if (item.entries) contentsTool(area, item);
   else if (isDiff(item)) diffTool(area, item);
   else if (isMerge(item)) mergeTool(area, item);

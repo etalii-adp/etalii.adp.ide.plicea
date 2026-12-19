@@ -3,7 +3,7 @@
 import { sharing } from './sharing';
 import { show } from './docks';
 import { shownNow } from './following';
-import { asText, fileUnder, ROOT } from './model';
+import { asText, fileUnder, isWindowTab, ROOT } from './model';
 import { PLACES_OF } from './places';
 import { portal } from './portal';
 import { changes, state, toolChanged, update } from './state';
@@ -26,8 +26,13 @@ export function openDoc(item: Item, mode?: DocMode): void {
   const before = state.document;
   /* one change of the window: the parts that show it are drawn once, with all of it */
   changes(() => {
-    state.document = state.selected = item;
-    state.inspected = null;
+    state.document = item;
+    /* a tool window that shows as a document is no item to select: what is selected stays, so the Agent still asks of
+       it */
+    if (!isWindowTab(item)) {
+      state.selected = item;
+      state.inspected = null;
+    }
     const chosen = state.documentModes[item.id];
     if (mode && !item.pseudo && (mode !== 'editor' || !chosen || chosen === 'canvas'))
       update('documentModes', all => void (all[item.id] = mode));

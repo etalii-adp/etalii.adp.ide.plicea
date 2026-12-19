@@ -13,7 +13,7 @@ import { $, draw } from '../dom';
 import { follow, still } from '../drag';
 import { KEYS } from '../keys';
 import type { MenuEntry } from '../popups';
-import { byId } from './model';
+import { byId, isWindowTab } from './model';
 import { openDoc } from './open';
 import { portal } from './portal';
 import {
@@ -240,6 +240,8 @@ const activeGroup = (layout: Layout): Group | undefined => groupOf(layout, activ
 /* Opens an item in a new group beside the active one: right of it or below it. move takes the item out of the active
    group, as Split and Move does; the active group keeps it otherwise, as Split Right does. */
 export function splitWith(side: Side, item: Item = state.document, move = false, before = false): void {
+  /* a tool window that shows as a document is in one place only: it is moved, never shown twice */
+  if (isWindowTab(item)) move = true;
   const layout = held();
   const group = activeGroup(layout);
   if (!group || (move && !movable(group, item))) return;
@@ -253,6 +255,7 @@ type Destination = string | { at: string; side: Side; before: boolean };
 /* Moves a tab from one group to another, or to a new group at a side of a group; keep leaves it in the group it was in
    as well. A group whose last tab leaves goes, and the other part of its split takes its place. */
 export function moveTab(item: Item, from: string, to: Destination, keep = false): void {
+  if (isWindowTab(item)) keep = false;
   let layout = held();
   let active: string;
   if (typeof to === 'string') {
@@ -373,13 +376,15 @@ export function splitEntries(item: Item = state.document): MenuEntry[] {
   const group = activeGroup(held());
   const canMove = !!group && movable(group, item);
   const split = isSplit();
+  /* a tool window that shows as a document is in one place only: it is split and moved, never opened twice */
+  const once = isWindowTab(item);
   return [
-    { label: 'Split Right', shortcut: KEYS.splitRight, action: () => splitWith('right', item) },
-    { label: 'Split Down', action: () => splitWith('down', item) },
+    !once && { label: 'Split Right', shortcut: KEYS.splitRight, action: () => splitWith('right', item) },
+    !once && { label: 'Split Down', action: () => splitWith('down', item) },
     { label: 'Split and Move Right', disabled: !canMove, action: () => splitWith('right', item, true) },
     { label: 'Split and Move Down', disabled: !canMove, action: () => splitWith('down', item, true) },
     split && { label: 'Move to Opposite Group', action: () => toOpposite(item) },
-    split && { label: 'Open in Opposite Group', action: () => toOpposite(item, true) },
+    split && !once && { label: 'Open in Opposite Group', action: () => toOpposite(item, true) },
     split && { label: 'Unsplit', action: unsplit },
     split && { label: 'Unsplit All', action: unsplitAll },
   ];
