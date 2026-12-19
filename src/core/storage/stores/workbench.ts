@@ -1,9 +1,22 @@
 /* The workbench: a window's own state, such as the selection, the open tabs and where the tool windows are. It is read
    when the window opens and kept a moment after it changed; nobody else is told of it. */
 import { create } from '@bufbuild/protobuf';
-import { Workbench, WorkbenchSnapshotSchema } from '../gen/adp/storage/v1/workbench_pb';
+import { type EditorLayout, Workbench, WorkbenchSnapshotSchema } from '../gen/adp/storage/v1/workbench_pb';
 import type { Link, ProjectCall } from '../link';
-import type { WindowState } from '../views';
+import type { EditorsKept, WindowState } from '../views';
+
+/* the groups of the document area as the window keeps them, from what was read */
+const editorsOf = (read: EditorLayout): EditorsKept => ({
+  tabIds: [...read.tabIds],
+  documentId: read.documentId,
+  active: read.active,
+  split: read.split,
+  ratio: read.ratio,
+  parts: read.parts.map(editorsOf),
+});
+/* every id of an item the groups name */
+const idsOf = (kept: EditorsKept | undefined): string[] =>
+  kept ? [kept.documentId, ...kept.tabIds, ...kept.parts.flatMap(idsOf)].filter(Boolean) : [];
 
 /* how long after a change it is kept, so a run of changes is one write */
 const KEEP_MS = 300;
@@ -57,14 +70,15 @@ export class WorkbenchStore {
       runTargetId: snapshot.runTargetId,
       commitMessage: snapshot.commitMessage,
       agentConversationId: snapshot.agentConversationId,
+      editors: snapshot.editors ? editorsOf(snapshot.editors) : undefined,
     };
     this.kept = JSON.stringify(this.state);
   }
 
   /* the ids of the items the state names, wherever they are in the hierarchy */
   named(): string[] {
-    const { selectedId, documentId, runTargetId, tabIds } = this.state;
-    return [selectedId, documentId, runTargetId, ...tabIds];
+    const { selectedId, documentId, runTargetId, tabIds, editors } = this.state;
+    return [selectedId, documentId, runTargetId, ...tabIds, ...idsOf(editors)];
   }
 
   /* keeps the window's state a moment from now; read is asked for it then, so a run of changes is read once */

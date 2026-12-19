@@ -56,6 +56,10 @@ export const DEFAULT_KEYS = {
   stepDownFar: 'Ctrl+Down',
   /* the context menu of what has the focus, where it opens beside it */
   contextMenu: 'Shift+F10, ContextMenu',
+  /* the document area split in groups of tabs (ide/splits.ts): Split Right as VS Code has it, and a JetBrains IDE's
+     Open in Right Split from the Explorer */
+  splitRight: 'Ctrl+\\',
+  openInRightSplit: 'Shift+Enter',
 } as const;
 export type Command = keyof typeof DEFAULT_KEYS;
 /* the keys as they are now: the defaults, with what the Keymap sets in their place */
@@ -114,6 +118,8 @@ export const COMMAND_NAMES: Record<Command, string> = {
   stepUpFar: 'Step Up Further',
   stepDownFar: 'Step Down Further',
   contextMenu: 'Show Context Menu',
+  splitRight: 'Split Right',
+  openInRightSplit: 'Open in Right Split',
 };
 /* A key press as the Keymap writes it, as Ctrl+Shift+K: the keys held down first, then the key. A press of a key that
    is held down alone, as Shift, is no key of a command. */

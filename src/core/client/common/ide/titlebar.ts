@@ -35,6 +35,7 @@ import { problemsPart } from './given-parts';
 import { own, state } from './state';
 import { act, project, refused, storage, turnsWaiting } from './storage';
 import { goingEntries } from './tools/merge';
+import { editorTabsEntries, oneGroup } from './splits';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 const mine = own();
@@ -278,11 +279,13 @@ const menus = (): Record<string, MenuEntry[]> => ({
     {
       label: 'Close All Tabs',
       action: () => {
+        oneGroup();
         state.tabs = [];
         sharing().stopAll();
         openDoc(ROOT);
       },
     },
+    !portal.guest && { label: 'Editor Tabs', submenu: editorTabsEntries() },
   ],
   Help: [
     {
@@ -555,7 +558,8 @@ export function mountTitlebar(): void {
      the commands it takes for what is selected in the document that shows (edits.ts), and then the IDE's own commands,
      those its menus show beside their keys. Rename and Move of the Edit menu are the Explorer's, whose keys it answers
      itself; Rollback is the Commit window's and the Explorer's, and answers anywhere as it did. */
-  keyScope({ commands: () => editEntries(EDITS.map(([command]) => command)) })($('#doc'));
+  /* every group of the document area takes them, as the document area is split into groups (splits.ts) */
+  keyScope({ commands: () => editEntries(EDITS.map(([command]) => command)) })($('#editors'));
   listenKeys({
     global: () => [
       /* Undo and Redo ask the history itself, which the Edit menu may not have heard of yet, as right after a change */

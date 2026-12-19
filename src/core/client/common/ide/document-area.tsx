@@ -2,29 +2,45 @@
    breadcrumbs. */
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
-import { Tab } from '../tool/shared/tabs.tsx';
+import { Tab, TabStrip } from '../tool/shared/tabs.tsx';
 import type { Item } from './types';
 import { VIEWS, type View } from './views';
 import { tabIcon, tabColour } from './document-area-shared';
 
-/* the tabs, each the shared Tab (tool/shared/tabs.tsx) that every row of tabs is made of; show gets the item of the tab that was clicked, close the one whose cross was */
+/* The tabs of a group of the document area, each the shared Tab (tool/shared/tabs.tsx) that every row of tabs is made
+   of, in the shared TabStrip; the active group's row is #tabs. show gets the item of the tab that was clicked, close
+   the one whose cross was, and menu the one the context menu was asked for, with where. */
 export const Tabs = ({
   tabs,
   open,
+  active,
   show,
   close,
+  menu,
   shared,
 }: {
   tabs: readonly Item[];
   open: Item;
+  active: boolean;
   show: (item: Item) => void;
   close: (item: Item) => void;
+  menu: (item: Item, x: number, y: number) => void;
   /* how many take part in a document that is shared with others (spec 102), and 0 for one that is not */
   shared: (item: Item) => number;
 }): VNode => (
-  <>
+  <TabStrip label="Open documents" inline id={active ? 'tabs' : undefined}>
     {tabs.map(tab => (
-      <Tab key={tab.id} on={tab === open} data-id={tab.id} choose={() => show(tab)} close={() => close(tab)}>
+      <Tab
+        key={tab.id}
+        on={tab === open}
+        data-id={tab.id}
+        choose={() => show(tab)}
+        close={() => close(tab)}
+        onContextMenu={event => {
+          event.preventDefault();
+          menu(tab, event.clientX, event.clientY);
+        }}
+      >
         {ico(tabIcon(tab), tabColour(tab))}
         <span class={'tab-name' + (tab.vcs ? ' nm v' + tab.vcs : '')}>{tab.name}</span>
         {shared(tab) ? (
@@ -34,7 +50,7 @@ export const Tabs = ({
         ) : null}
       </Tab>
     ))}
-  </>
+  </TabStrip>
 );
 
 /* the ways an item shows, each a button with its icon, in their order: the one it shows in is on */

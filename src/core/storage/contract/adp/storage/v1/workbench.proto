@@ -23,6 +23,21 @@ message GitFilter {
   uint32 days = 3;
 }
 
+// The document area split into groups of tabs, as a JetBrains IDE splits its editor: a group, or a split of two parts
+// side by side or one above the other.
+message EditorLayout {
+  // A group: its open tabs, the item it shows, and whether it is the active one.
+  repeated string tab_ids = 1;
+  string document_id = 2;
+  bool active = 3;
+  // A split: "right" puts its parts side by side, "down" one above the other; empty for a group.
+  string split = 4;
+  // How much of the split the first part takes, between 0 and 1.
+  double ratio = 5;
+  // The two parts of a split.
+  repeated EditorLayout parts = 6;
+}
+
 message WorkbenchSnapshot {
   // The selected item, the item the document area shows, and the open tabs.
   string selected_id = 1;
@@ -47,6 +62,8 @@ message WorkbenchSnapshot {
   optional string commit_message = 13;
   // The conversation the Agent tool window shows; empty for one that was not started yet.
   string agent_conversation_id = 14;
+  // The groups the document area is split into; unset while it is one group, which tab_ids and document_id are.
+  EditorLayout editors = 15;
 }
 
 message WriteWorkbenchRequest {

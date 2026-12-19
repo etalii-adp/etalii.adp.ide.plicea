@@ -571,6 +571,16 @@ export interface CanvasView {
   y: number;
   k: number;
 }
+/* the groups of tabs the document area is split into, as they are kept: a group has its tabs and what it shows, a split
+   its two parts, side by side (right) or one above the other (down), and how much of it the first takes */
+export interface EditorsKept {
+  tabIds: string[];
+  documentId: string;
+  active: boolean;
+  split: string;
+  ratio: number;
+  parts: EditorsKept[];
+}
 /* a window's own state, as it is kept between visits; every id is the id of an item */
 export interface WindowState {
   selectedId: string;
@@ -588,6 +598,8 @@ export interface WindowState {
   commitMessage?: string;
   /* the conversation the Agent tool window shows; empty for one that was not started yet */
   agentConversationId: string;
+  /* the groups the document area is split into; nothing while it is one group, which tabIds and documentId are */
+  editors?: EditorsKept;
 }
 
 /* a document as a tool reads it: nothing in it can be written to; a tool that changes one makes a copy and hands it to

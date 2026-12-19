@@ -22,8 +22,14 @@
   border-bottom: 0;
 }
 /* the open documents' row takes what the bar leaves beside the buttons of the views */
-.tabbar > .tabs {
+.tabbar > .tabs,
+.tabbar > .open-documents > .tabs {
   flex: 1;
+}
+/* in a group of the document area that is not the active one, the tab that shows has a muted line under it, as an
+   editor window of a JetBrains IDE that does not have the focus has */
+.ed-split .ed-group:not(.active) .tab.on {
+  border-bottom-color: var(--muted);
 }
 .tab {
   flex: none;

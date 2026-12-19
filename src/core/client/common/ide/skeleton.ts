@@ -92,7 +92,7 @@ export function showSkeleton(): void {
   draw($('#stripe-r'), stripe('right-top', 'right-bottom', 'bottom-right'));
   put('#menus', h(SkeletonMenus, {}));
   put('#v-ide .titlebar', h(SkeletonRight, {}));
-  put('#tabs', h(SkeletonTabs, {}));
+  put('#editors .open-documents', h(SkeletonTabs, {}));
   put('#dm', h('span', { class: 'skel-part skel-inline' }, h(SkeletonModes, {})));
   put('#crumbs', h(SkeletonCrumbs, {}));
   put('#doc', h(SkeletonDocument, {}));

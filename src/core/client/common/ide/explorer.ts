@@ -16,6 +16,7 @@ import { openIn } from './app';
 import { failed } from './failed';
 import type { FileOf } from './types';
 import { KEYS } from '../keys';
+import { openInRightSplit } from './splits';
 import { acceptsOf, iconColour, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
 import { noteFor, showAsCard, showAsNote } from './notes';
@@ -726,6 +727,13 @@ export const saveAsEntry = (item: Item): MenuEntry[] =>
       ]
     : [];
 /* the context menu of an item: what it offers depends on the item */
+/* opens the item in the group right of the active one, as IntelliJ's Open in Right Split (splits.ts) */
+function rightSplitEntry(item: Item): MenuEntry[] {
+  return portal.guest
+    ? []
+    : [{ label: 'Open in Right Split', shortcut: KEYS.openInRightSplit, action: () => openInRightSplit(item) }];
+}
+
 /* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
 export const contextMenu = (item: Item): MenuEntry[] =>
   portal.itemMenu ? portal.itemMenu(item, ofTools(item)) : ofTools(item);
@@ -749,6 +757,7 @@ function shellMenu(item: Item): MenuEntry[] {
         submenu: [{ label: 'File', icon: 'file', action: () => newFile(at.owner, at.folder) }],
       },
       { label: 'Open', shortcut: KEYS.open, action: () => openDoc(item) },
+      ...rightSplitEntry(item),
       ...openInOf(item),
       ...convertEntries(item),
       ...adoptEntries(item),
@@ -795,6 +804,7 @@ function shellMenu(item: Item): MenuEntry[] {
           : newEntries(item),
     },
     { label: 'Open', shortcut: KEYS.open, icon: pure ? 'canvas' : 'edit', action: () => openDoc(item) },
+    ...rightSplitEntry(item),
     ...(asFiles ? openInOf(item) : []),
     /* a level opens as the table of what it holds; what shows as no canvas itself is shown in the canvas of its
        level */

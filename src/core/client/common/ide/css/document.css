@@ -10,6 +10,12 @@
   gap: 8px;
 }
 /* the tabs themselves are common/css/tabs.css, which every row of tabs shares */
+/* what holds a group's row of tabs, which takes what the bar leaves beside the buttons of the views */
+.tabbar .open-documents {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+}
 /* the row of views of what shows: nothing where there is none */
 .tabbar .seg {
   align-self: center;
