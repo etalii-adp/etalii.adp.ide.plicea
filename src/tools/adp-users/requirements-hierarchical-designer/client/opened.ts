@@ -32,7 +32,7 @@ interface Shown {
 }
 
 /* what the page hands the designer of one item */
-export interface DesignerPage {
+export interface RequirementsPage {
   host: ToolHost;
   item: Item;
   /* the text of the file, and of the registration beside it, where it has one */
@@ -83,7 +83,7 @@ async function saved(host: ToolHost, item: Item, applied: Applied, from: Shown, 
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */
 export const viewWith =
-  ({ Designer }: { Designer: (props: DesignerPage) => VNode }): Tool =>
+  ({ Designer }: { Designer: (props: RequirementsPage) => VNode }): Tool =>
   (area, item, host) => {
     const doc = host.hierarchy.doc<RequirementsDocument>(item);
     if (doc === undefined) {
@@ -147,7 +147,7 @@ const shortcutOf = (node: SurfaceNode | undefined, chord: HierarchySurfaceChord)
         : 'addRequirementBelow';
 
 /* what the designer of an item shows and does, for its template */
-export function useDesigner(page: DesignerPage, LinkMark: (props: { go: (from: HTMLElement) => void }) => VNode) {
+export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (from: HTMLElement) => void }) => VNode) {
   const { host, item, locked, bodyName, save } = page;
   /* what a gesture made of the texts, shown until the page hands them back: the page draws at once, and a gesture made
      meanwhile is made on it */

@@ -3,7 +3,7 @@
 import { PresenceRow } from '../../../../core/client/common/tool/kit';
 import { LinkIcon } from '../../../ide/ide-links/client/public';
 import { hierarchicalRequirementSurface } from './definition';
-import { type DesignerPage, useDesigner, viewWith } from './opened';
+import { type RequirementsPage, useDesigner, viewWith } from './opened';
 import { Extras } from './surface/extras';
 import { HierarchySurface } from './surface/surface.tsx';
 
@@ -14,7 +14,7 @@ const LinkMark = ({ go }: { go: (from: HTMLElement) => void }) => (
   </span>
 );
 
-function Designer(page: DesignerPage) {
+function Designer(page: RequirementsPage) {
   const { model, onGesture, onShortcut, selected, onSelectNode, pending, shared, follow, extras, onMenu } = useDesigner(
     page,
     LinkMark,
