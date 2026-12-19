@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cml xmlns="http://www.xml-cml.org/schema">
+  <molecule id="m782y5ohw7fnzgasd2l59187z9" title="Monoethanolamine (MEA)">
+    <atomArray>
+      <atom id="a5hmu4yu48bh64isecqnje0oyb" elementType="N" x2="-1.949" y2="0.375"/>
+      <atom id="acffe05m5740v9x80qdy814ygq" elementType="C" x2="-0.649" y2="-0.375"/>
+      <atom id="a1l6pvgd1ri0khyhxdwbgv0u5k" elementType="C" x2="0.649" y2="0.375"/>
+      <atom id="a33qzlz8u6kn7zdc0zlkbncqan" elementType="O" x2="1.949" y2="-0.375"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b4uhqcbt5tf3vlce3yaetjb97n" atomRefs2="a5hmu4yu48bh64isecqnje0oyb acffe05m5740v9x80qdy814ygq" order="1"/>
+      <bond id="b76dvn9wlu584nqzum893fdvpk" atomRefs2="acffe05m5740v9x80qdy814ygq a1l6pvgd1ri0khyhxdwbgv0u5k" order="1"/>
+      <bond id="b3p150j53h8cy1mar26nu8ayx3" atomRefs2="a1l6pvgd1ri0khyhxdwbgv0u5k a33qzlz8u6kn7zdc0zlkbncqan" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="m0y6v9szxqzjpemr8mv8l4t8jm" title="Piperazine">
+    <atomArray>
+      <atom id="a3ajgt9xmy1ig4gjz2wg7s68s0" elementType="C" x2="5.52" y2="-1.299"/>
+      <atom id="af5dmdjyt7zpor22u1erhc4nbc" elementType="C" x2="4.77" y2="0"/>
+      <atom id="a4san100pyd4r4cg0ygn2ajjwf" elementType="N" x2="5.52" y2="1.299"/>
+      <atom id="aai9u2urukdt87244sqzonzj6g" elementType="C" x2="7.02" y2="1.299"/>
+      <atom id="a8t28nn1q7e1bbar3t1q7dz59e" elementType="C" x2="7.77" y2="0"/>
+      <atom id="a76i2bg170d9zjg9nmdx6tgqzq" elementType="N" x2="7.02" y2="-1.299"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b7t3v0lwu9pknqm6ykn90i34ol" atomRefs2="a3ajgt9xmy1ig4gjz2wg7s68s0 af5dmdjyt7zpor22u1erhc4nbc" order="1"/>
+      <bond id="b6luthze3v93iny9cbgwc8ktc1" atomRefs2="af5dmdjyt7zpor22u1erhc4nbc a4san100pyd4r4cg0ygn2ajjwf" order="1"/>
+      <bond id="b7dfpnk2zw1jm7gor47vya75li" atomRefs2="a4san100pyd4r4cg0ygn2ajjwf aai9u2urukdt87244sqzonzj6g" order="1"/>
+      <bond id="b26zwq66w0vnv39r76ru0niohm" atomRefs2="aai9u2urukdt87244sqzonzj6g a8t28nn1q7e1bbar3t1q7dz59e" order="1"/>
+      <bond id="b2i6hng7eaatirr3yj1ppcmun8" atomRefs2="a8t28nn1q7e1bbar3t1q7dz59e a76i2bg170d9zjg9nmdx6tgqzq" order="1"/>
+      <bond id="b4uhwi7ykqnhl1dgl37gbiu046" atomRefs2="a3ajgt9xmy1ig4gjz2wg7s68s0 a76i2bg170d9zjg9nmdx6tgqzq" order="1"/>
+    </bondArray>
+  </molecule>
+  <molecule id="mceccwu8p5fxs9pkvgxpqrdmu7" title="Carbon dioxide">
+    <atomArray>
+      <atom id="a2wcrlot3dselge4zv1mbl81e8" elementType="O" x2="10.17" y2="0.75"/>
+      <atom id="a2kwn9naapqnusdhhtw6k8yhk4" elementType="C" x2="11.469" y2="0"/>
+      <atom id="a8swk5v7ir1v6wwshhwxuw15pl" elementType="O" x2="12.768" y2="-0.75"/>
+    </atomArray>
+    <bondArray>
+      <bond id="b3ryzhh1e61bynv8rl6q111unr" atomRefs2="a2wcrlot3dselge4zv1mbl81e8 a2kwn9naapqnusdhhtw6k8yhk4" order="2"/>
+      <bond id="b92nnnfj0v7joecf77i26hc53h" atomRefs2="a2kwn9naapqnusdhhtw6k8yhk4 a8swk5v7ir1v6wwshhwxuw15pl" order="2"/>
+    </bondArray>
+  </molecule>
+  <molecule id="m2gjp62d79sn71htl26n8vzb3v" title="MEA carbamate">
+    <atomArray>
+      <atom id="aatazk8hxrlnm9ltmydfhbny5m" elementType="O" x2="15.168" y2="0.1071"/>
+      <atom id="adw7a07fu461bd31ala9yjbecp" elementType="C" x2="16.467" y2="-0.6429"/>
+      <atom id="aam6gd8dzt1xs289q1b4redsup" elementType="C" x2="17.766" y2="0.1071"/>
+      <atom id="a5kngku9t8f4fa0a8xk3zw8srs" elementType="N" x2="19.065" y2="-0.6429"/>
+      <atom id="a1hjn7995cbxlvjapjgthspvy8" elementType="C" x2="20.364" y2="0.1071"/>
+      <atom id="a0yg0yzgfg6gle79zenddpi62e" elementType="O" x2="21.663" y2="-0.6429"/>
+      <atom id="a88oixqfapguv361bnb1xfdn2k" elementType="O" x2="20.364" y2="1.6071" formalCharge="-1"/>
+    </atomArray>
+    <bondArray>
+      <bond id="beybzs7yo6l0e0yoe7ogdivjvz" atomRefs2="aatazk8hxrlnm9ltmydfhbny5m adw7a07fu461bd31ala9yjbecp" order="1"/>
+      <bond id="bdxne1bs193xwou51u4g9bbszm" atomRefs2="adw7a07fu461bd31ala9yjbecp aam6gd8dzt1xs289q1b4redsup" order="1"/>
+      <bond id="b5zyxmwiqoxcks7ggry3vrjep4" atomRefs2="aam6gd8dzt1xs289q1b4redsup a5kngku9t8f4fa0a8xk3zw8srs" order="1"/>
+      <bond id="bdxexrppuetuuhpxp5l5v1v54y" atomRefs2="a5kngku9t8f4fa0a8xk3zw8srs a1hjn7995cbxlvjapjgthspvy8" order="1"/>
+      <bond id="bc81bufu47ghf2vtry8nwfb4yc" atomRefs2="a1hjn7995cbxlvjapjgthspvy8 a0yg0yzgfg6gle79zenddpi62e" order="2"/>
+      <bond id="bapxzszida3llmb1w0a7a3j78y" atomRefs2="a1hjn7995cbxlvjapjgthspvy8 a88oixqfapguv361bnb1xfdn2k" order="1"/>
+    </bondArray>
+  </molecule>
+</cml>

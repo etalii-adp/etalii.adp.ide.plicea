@@ -329,6 +329,16 @@ const IMAGES = [
     ready: '#doc .me-room svg',
   },
   {
+    file: 'chemistry-structural-formulas.png',
+    tools: ['chemistry-structural-formulas'],
+    example: 'Atlas Platform',
+    path: ['Chemistry', 'Electrolyte of the grid batteries'],
+    ready: '#doc .cml .cml-bond',
+    act: async page => {
+      await page.locator('#doc .cml rect.cml-hit[data-el^="m:"]').first().click();
+    },
+  },
+  {
     file: 'owl-ontology.png',
     tools: ['data-ontology-owl'],
     example: 'Atlas Platform',

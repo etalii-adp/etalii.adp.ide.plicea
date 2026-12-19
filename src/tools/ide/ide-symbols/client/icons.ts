@@ -154,6 +154,9 @@ export const ICONS: Record<string, string> = {
   note: '<path d="M2.500 2.500h11v7l-4 4h-7zM13.500 9.500h-4v4M5 6h6M5 9h2.500"/>',
   /* two beamed notes, the family Arts (the Music Engraving Designer, etalii.adp spec 120) */
   music: '<path d="M6 12.500V3.500l7.500-2V11M6 6.500l7.500-2"/>' + circle(4.5, 12.5, 1.5) + circle(12, 11, 1.5),
+  /* a ring of six atoms with a bond hanging from it, as a structural formula draws benzene with a group on it */
+  molecule:
+    '<path d="M7 4.500l3.500 2v4L7 12.500l-3.500-2v-4zM5 9.800V7.200M9 9.800V7.200M10.500 6.500l3-1.800V1.500"/>',
   /* a ribbon bookmark, the Website bookmark */
   bookmark: '<path d="M4 1.500h8v13L8 11l-4 3.500z"/>',
   /* a circling arrow: load again, the Website bookmark's Reload */
