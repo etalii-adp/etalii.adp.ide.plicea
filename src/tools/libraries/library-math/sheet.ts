@@ -4,7 +4,7 @@
    labelled, numbered in reading order, marked as definitions and gathered in titled frames; a sub-term may be folded
    under a name. Definitions and their uses are not kept: they are found in the formulas.
 
-   Every change here is pure: a sheet in, a sheet out, with what it made. Each designer reads its file into a sheet and
+   Every change here is pure: a sheet in, a sheet out, with what it made. Each math tool reads its file into a sheet and
    writes the changes back (the MathML designer by splices of the card rows of its .mml file). */
 import { newShortGuidBeside } from '../../../core/platform/ids';
 import {

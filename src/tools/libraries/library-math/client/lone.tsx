@@ -1,5 +1,5 @@
 /* A lone formula drawn where another tool shows one (etalii.adp spec 121, FR-066a), as a Markdown cell of a notebook
-   shows $…$ and $$…$$: from its LaTeX, read as far as the linear text of the designers reads it (linear.ts), or from
+   shows $…$ and $$…$$: from its LaTeX, read as far as the math tools read linear text (linear.ts), or from
    its MathML. Nothing in it can be edited. What cannot be read is shown as it was written, in red. */
 import { h, type VNode } from 'preact';
 import { rowOfNodes, type Row } from '../formula';
