@@ -4,7 +4,7 @@
    an id object:id. The operators stand for the symbols of the official content dictionaries, as om2popcorn writes
    them:
 
-     ;  prog1.block          :=  prog1.assign        ==>  logic1.implies     <=>  logic1.equivalent
+     ;  prog1.block          :=  prog1.assignment        ==>  logic1.implies     <=>  logic1.equivalent
      or logic1.or            and logic1.and          = != < <= > >=  relation1
      .. interval1.interval   + - arith1.plus, minus  * /  arith1.times, divide
      // nums1.rational       |  complex1.complex_cartesian                   ^  arith1.power
@@ -133,7 +133,7 @@ function objectOf(node: Node): Om {
     case 'block':
       return oma(oms('prog1', 'block'), ...c.map(objectOf));
     case 'assign':
-      return oma(oms('prog1', 'assign'), at(0), at(1));
+      return oma(oms('prog1', 'assignment'), at(0), at(1));
     case 'implies':
       return oma(oms('logic1', 'implies'), at(0), at(1));
     case 'equivalent':
@@ -248,7 +248,7 @@ interface Operator {
 }
 const INFIX: Record<string, Operator> = {
   'prog1.block': { sign: '; ', at: P.block, many: true },
-  'prog1.assign': { sign: ' := ', at: P.assign, right: true },
+  'prog1.assignment': { sign: ' := ', at: P.assign, right: true },
   'logic1.implies': { sign: ' ==> ', at: P.implies },
   'logic1.equivalent': { sign: ' <=> ', at: P.equivalent },
   'logic1.or': { sign: ' or ', at: P.or, many: true },

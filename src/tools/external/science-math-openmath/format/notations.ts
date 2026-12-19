@@ -129,7 +129,7 @@ const TABLE: Readonly<Record<string, Form>> = {
   'linalg1.vectorproduct': infix('×', 40, 'none'),
   /* cases and programs */
   'piece1.piecewise': { kind: 'piecewise', piece: oms('piece1', 'piece'), otherwise: oms('piece1', 'otherwise') },
-  'prog1.assign': infix('≔', 9, 'none'),
+  'prog1.assignment': infix('≔', 9, 'none'),
   /* statistics */
   's_data1.mean': fn('mean'),
   's_data1.sdev': fn('sdev'),
@@ -247,8 +247,8 @@ const INFIX: Readonly<Record<string, string>> = {
   '∩': 'set1.intersect',
   '∖': 'set1.setdiff',
   '∘': 'fns1.compose',
-  '≔': 'prog1.assign',
-  ':=': 'prog1.assign',
+  '≔': 'prog1.assignment',
+  ':=': 'prog1.assignment',
   '⊗': 'linalg1.outerproduct',
   '∣': 'integer1.factorof',
 };

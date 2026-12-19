@@ -108,8 +108,8 @@ export function readDictionary(text: string, signatures?: string, own = true): D
   };
 }
 
-/* the arity of each symbol of a signature file: mapsto with its arguments and its result; an argument nassoc(...) takes
-   any number of its kind; a signature that is no mapsto is a constant's */
+/* the arity of each symbol of a signature file: mapsto with its arguments and its result; an argument nassoc(...) or nary(...)
+   takes any number of its kind; a signature that is no mapsto is a constant's */
 function aritiesOf(text: string): Map<string, Arity | 'constant'> {
   const found = new Map<string, Arity | 'constant'>();
   const root = readXml(text).root;
@@ -127,7 +127,7 @@ function aritiesOf(text: string): Map<string, Arity | 'constant'> {
     }
     const args = parts.slice(1, -1);
     const many = args.some(
-      arg => arg.local === 'OMA' && elementsOf(arg)[0] && attributeOf(elementsOf(arg)[0]!, 'name') === 'nassoc',
+      arg => arg.local === 'OMA' && elementsOf(arg)[0] && ['nassoc', 'nary'].includes(attributeOf(elementsOf(arg)[0]!, 'name') ?? ''),
     );
     const fixed = args.length - (many ? 1 : 0);
     found.set(name, many ? { min: fixed } : { min: fixed, max: fixed });
@@ -182,10 +182,20 @@ let base: DictionaryIndex | undefined;
 /** The index of the carried dictionaries alone, kept. */
 export const carriedIndex = (): DictionaryIndex => (base ??= indexOf());
 
+/* words people search with for symbols whose names are short for them */
+const NAMED: Readonly<Record<string, string>> = {
+  sine: 'sin', cosine: 'cos', tangent: 'tan', logarithm: 'log', 'natural logarithm': 'ln', exponential: 'exp',
+  derivative: 'diff', differentiate: 'diff', integral: 'int', integrate: 'int', 'square root': 'root',
+  absolute: 'abs', 'absolute value': 'abs',
+  equals: 'eq', 'less than': 'lt', 'greater than': 'gt', 'not equal': 'neq', 'for all': 'forall', 'there exists': 'exists',
+  function: 'lambda', 'greatest common divisor': 'gcd', 'least common multiple': 'lcm',
+};
+
 /** The symbols that match what is typed: the name itself first, then names that start with it, names that hold it,
-    cd.name that start with it, and descriptions that hold every word of it. */
+    cd.name that start with it, and descriptions that hold every word of it. A word people say for a symbol whose name
+    is short for it, as sine or derivative, is searched as that name. */
 export function searched(index: DictionaryIndex, query: string, limit = 20): SymbolEntry[] {
-  const asked = query.trim().toLowerCase();
+  const asked = NAMED[query.trim().toLowerCase()] ?? query.trim().toLowerCase();
   if (!asked) return index.symbols.slice(0, limit);
   const words = asked.split(/\s+/);
   const scored: { symbol: SymbolEntry; score: number; at: number }[] = [];
