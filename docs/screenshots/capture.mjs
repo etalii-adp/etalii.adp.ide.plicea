@@ -280,10 +280,11 @@ const IMAGES = [
     fit: true,
   },
   {
-    file: 'hierarchical-requirements.png',
-    tools: ['knowledge-requirements'],
-    example: 'Smart Charging Strategy',
-    path: ['Plan', 'Smart charging requirements'],
+    file: 'hierarchical-requirement-designer.png',
+    tools: ['requirements-hierarchical-designer'],
+    example: 'Atlas Platform',
+    path: ['Requirements', 'Web shop', 'Web shop requirements'],
+    ready: '#doc .hs-box',
   },
   {
     file: 'timeline.png',

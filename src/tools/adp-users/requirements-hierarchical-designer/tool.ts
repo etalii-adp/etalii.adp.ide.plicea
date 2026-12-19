@@ -1,0 +1,46 @@
+/* The Hierarchical Requirement Designer, as the catalogue has it: the designer etalii/hierarchical-requirement of the
+   standalone IDE (etalii.adp definitions/designers/hierarchical-requirement.md), with the same page and the same
+   files: one Markdown file of items and the requirements in them, and a registration beside it. It took the place of
+   the tool knowledge-requirements, whose name it still reads. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../../core/platform/kind';
+
+export const kind = {
+  name: 'requirements',
+  called: 'requirements-hierarchical-designer',
+  formerly: ['knowledge-requirements'],
+  label: 'Hierarchical Requirement Designer',
+  icon: 'reqtree',
+  colour: 'blue',
+  stored: '.requirements.md',
+  tool: 'reqs',
+  word: 'Designer',
+  files: true,
+  text: true,
+  areas: ['Knowledge management'],
+  offer: {
+    id: 'requirements',
+    option: 'Hierarchical Requirement Designer',
+    about: 'Requirements in a hierarchy of items, with tags, categories and states',
+    item: 'Requirements',
+    itemAbout: 'The parts of a subject as items, and the requirements in them.',
+  },
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 450;
+/* where it stands among the tools a team thinks with, as the New Project wizard offers them */
+export const offered = 10;
+/* the system tools of the IDE it reaches (src/core/loader/system.ts) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, offered, needs } satisfies ToolShared;

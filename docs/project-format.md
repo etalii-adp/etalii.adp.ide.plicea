@@ -901,3 +901,20 @@ dependencies:
 The file is read with a grammar of its own, an LALR(1) grammar of Lark: a line is a key with its value, a key that a list follows, or `- { ... }`, an entry of that list. A line the grammar does not take, a key that is not one of the above, a value out of its range or a key written twice is an error that names its line, and the file opens as text until it is right. A dependency that names an element that is not there, an element with itself as input, a dependency written twice, two elements with one id and a warning threshold at or below the knockout threshold are warnings in the Problems.
 
 The state of each element is worked out from the file and never written: a critical element is red; an element is red when at least one of its inputs is red and the share of its inputs that are still healthy (not red) is at most its knockout threshold; it is yellow when it is not red, has a warning threshold, at least one of its inputs is red and that share is at most the warning threshold; it is green otherwise. Where dependencies go round in a circle, an element of the circle turns red only through a red input from outside it: the states are worked out by turning red, round after round, every element whose inputs make it red, until none turns.
+
+## 18. A requirement document: a Markdown file with its registration beside it
+
+A document of the Hierarchical Requirement Designer (`adp/requirements-hierarchical-designer@0.0.1`) is the two files the designer `etalii/hierarchical-requirement` of ADP keeps, in the form its definition gives ([`definitions/designers/hierarchical-requirement.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/hierarchical-requirement.md)), so the same files open in every host that has the designer. `src/tools/adp-users/requirements-hierarchical-designer/format/` reads and writes them.
+
+| File | Holds |
+| --- | --- |
+| `<name>.md` | The document: a Markdown file whose first line is `<!-- ded: 0.2 designer: etalii/hierarchical-requirement -->` and whose second, `<!-- last: ITEM-nnnn REQ-nnnn -->`, holds the last number given of each kind. Under `## Requirements` every bullet is an item (`ITEM-0001`) or a requirement (`REQ-0001`), nested by its indent, with its tags (`#name`), and for a requirement its category (`category:name`) and state (`state:name`), at the end of its first line and its description on the lines under it. Under `## Assessments` every bullet is a question, remark, warning or idea about one entry. |
+| `<name>.adp` | The registration: its first line is `etalii/hierarchical-requirement` alone, and under it the blocks `tags`, `categories` and `states` (a colour for each name), `collapsed`, `filters` and `widths` hold how the document is shown. It is written with the first change of what it holds, and a document without one is shown with what the designer starts from. |
+
+The level names the Markdown file as its element (`file: web-shop.md`). The registration is no element and no document of its own: an `.adp` whose first line is a designer's name alone is a file beside the elements, which the listing of a folder shows as a file and never reads as the settings of a level or as a knowledge table (`isRegistration` in `src/core/storage/rules.ts`).
+
+Every change the designer, an agent or a collaboration makes is one edit of the lines it concerns: every other line of the file stays as it was, with its line endings. A number is given by the designer, never changed and never used again; a bullet written with `ITEM-NEW` or `REQ-NEW` is numbered with the next change.
+
+Plicea keeps one thing in the document that the definition does not name: where an entry is linked with an item of another document, the id they share is kept on a third comment line, `<!-- links: REQ-0003=<id> -->`, which other hosts read as a line of the text above the lists and leave as it is.
+
+A document of the tool this one replaced, `adp/knowledge-requirements@0.0.1`, a JSON file of goals and requirements, is still read: it is shown as the items and requirements it holds, and written in this form with its first change.

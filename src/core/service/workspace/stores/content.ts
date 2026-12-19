@@ -211,6 +211,8 @@ export async function saving(
   base: string,
   written: string,
   byTool = false,
+  /* true for a file beside the elements, which its first save makes where it is not there */
+  beside = false,
 ): Promise<{ version: string; step?: Step }> {
   const { disk } = opened;
   await disk.ready();
@@ -227,6 +229,15 @@ export async function saving(
     unwritten = await fixed(file, await stat(file));
   } catch (error) {
     if (error instanceof Refused) throw error;
+    /* A file beside the elements that is not there and was read as not there is made by its first save, as the
+       registration a tool keeps beside its document (rules.ts, isRegistration); taking the command back takes the
+       file away again. A document of an item is never made this way: its item is, by adding it. */
+    if (beside && base === '' && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+      const made = new TextEncoder().encode(written);
+      if (text.tooLarge(made.length, path))
+        throw new Refused('invalid', `${path} is not saved. ${text.tooLargeSaid(path)}`);
+      return { version: text.versionOf(made), step: { do: 'write', path, bytes: made, base: null } };
+    }
     throw new Refused('gone', `${path} is no longer there.`);
   }
   if (unwritten) throw new Refused(READ_ONLY, `${path} is read-only on disk. Nothing was written.`);
@@ -500,21 +511,26 @@ export function serveContent(workspace: Workspace): void {
       request.documents.map(async document => {
         if (!document.ownerId) {
           const node = await nodeOf(project.disk, document.itemId);
-          return { ...writtenTo(project.disk, node), name: node.found.name };
+          return { ...writtenTo(project.disk, node), beside: false, name: node.found.name };
         }
         const owner = await nodeOf(project.disk, document.ownerId);
         if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
         if (!document.path) throw new Refused('invalid', `A file in ${owner.found.name} is named by its path.`);
-        return { path: join(owner.path, document.path), byTool: false, name: document.path.split('/').pop() ?? '' };
+        return {
+          path: join(owner.path, document.path),
+          byTool: false,
+          beside: true,
+          name: document.path.split('/').pop() ?? '',
+        };
       }),
     );
     if (new Set(files.map(file => file.path)).size !== files.length)
       throw new Refused('invalid', 'A document is written once in a command.');
     return inTurn(project, async () => {
       const saved: Awaited<ReturnType<typeof saving>>[] = [];
-      for (const [at, { path, byTool }] of files.entries()) {
+      for (const [at, { path, byTool, beside }] of files.entries()) {
         const { baseVersion, text: now } = request.documents[at];
-        saved.push(await saving(project, path, baseVersion, now, byTool));
+        saved.push(await saving(project, path, baseVersion, now, byTool, beside));
       }
       const steps = saved.flatMap(one => (one.step ? [one.step] : []));
       const paths = files.map(one => one.path);

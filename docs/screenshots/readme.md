@@ -67,7 +67,7 @@ Each image is copied as well into the `docs/` folder of every tool it shows (`sr
 | `knowledge-table.png` | Atlas Platform → Delivery → Release work | The work of the releases as a table: name, release, state, area and owner as labels and people, the days left, and the totals under the columns. |
 | `hype-cycle-graph.png` | Smart Charging Strategy → Explore → Technology hype cycle | The technologies as bars through the phases of the hype over the years, with the events on them and the filter by tag above. |
 | `mind-map.png` | Smart Charging Strategy → Explore → Charging options | Smart charging in the middle with its branches to both sides, each branch in its colour. |
-| `hierarchical-requirements.png` | Smart Charging Strategy → Plan → Smart charging requirements | The goals and their requirements as an indented list, each with its id, priority and state. |
+| `hierarchical-requirement-designer.png` | Atlas Platform → Requirements → Web shop → Web shop requirements | The parts of a web shop as items in columns from left to right, with the requirements in them: each with its number, its tags, its category and its state, and an assessment's icon where one is open. |
 | `timeline.png` | Smart Charging Strategy → Plan → Rollout roadmap | The elements and moments of the rollout on the scale of months, with the links between them. |
 | `wardley-map.png` | Smart Charging Strategy → Decide → Charging value chain | The components of the value chain from the visible to the invisible and from genesis to commodity, with the links between them. |
 | `validation-procedure.png` | Atlas Platform → Quality → Validation procedures → Data quality rules | The rules of the procedure as a table, each with its result, owner and duration, and Run All. |

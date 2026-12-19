@@ -134,6 +134,10 @@ const OWN = [
   'thumb.tsx',
   'parts.tsx',
   'parts.ts',
+  /* the hierarchy surface of ADP's designers, the page of the Hierarchical Requirement Designer as the standalone IDE
+     has it, each part a template with its module, and the definition the surface draws by */
+  'surface',
+  'definition.ts',
   'objects.tsx',
   'objects.ts',
   'geometry.ts',

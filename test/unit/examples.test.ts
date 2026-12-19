@@ -63,7 +63,7 @@ const TOOLS: [option: string, name: string, kind: string, holds: string][] = [
   ['km-hypecycle', 'Technology radar', 'hypecycle', 'trends'],
   ['km-wardley', 'Wardley map', 'wardley', 'components'],
   ['km-causalloop', 'Causal loops', 'causalloop', 'variables'],
-  ['km-requirements', 'Requirements', 'requirements', 'requirements'],
+  ['km-requirements', 'Requirements', 'requirements', '## Requirements'],
   ['km-cascade', 'Failure cascade', 'cascade', 'elements'],
   ['km-orgchart', 'Organization structure', 'orgchart', 'units'],
 ];
@@ -98,7 +98,9 @@ test('the wizard asks about knowledge management for every kind of solution, and
     const item = area.children!.find(child => child.name === name)!;
     assert.ok(storage.catalogue.kinds[kind].tool, `${kind} has no tool`);
     const doc = await read(project, item);
-    assert.ok(doc && doc[holds], `${name} starts with no ${holds}`);
+    /* a document that is a text holds a heading, and every other one a list */
+    const held = typeof doc === 'string' ? (doc as string).includes(holds) : doc?.[holds];
+    assert.ok(held, `${name} starts with no ${holds}`);
     assert.deepEqual(links(doc), [], `${name} starts with a link to an item that is not there`);
   }
   /* a starter is about the item it is in */
@@ -162,7 +164,7 @@ test('the wizard offers the project that opens, the knowledge management example
     assert.ok(one.branch);
     assert.doesNotMatch(one.summary, /\{\{/);
   }
-  assert.match(storage.catalogue.examples[0].summary, /^Platform · 13 areas, \d+ items/);
+  assert.match(storage.catalogue.examples[0].summary, /^Platform · 14 areas, \d+ items/);
   assert.equal(storage.catalogue.examples[0].branch, opens.branch);
 });
 
@@ -209,6 +211,13 @@ test('a copy of the knowledge management example has its ten tools in four areas
   for (const tool of tools) {
     const holds = TOOLS.find(one => one[2] === tool.kind)![3];
     const doc = await read(project, tool);
+    /* the requirements are a text, the file of ADP's designer, which names no item of the project: the others lead
+       to it */
+    if (typeof doc === 'string') {
+      assert.ok((doc as string).includes(holds), `${tool.name} has no ${holds}`);
+      leads.set(tool.id, new Set());
+      continue;
+    }
     assert.ok(doc && doc[holds], `${tool.name} has no ${holds}`);
     const to = links(doc);
     assert.ok(to.length >= 1, `${tool.name} leads nowhere`);

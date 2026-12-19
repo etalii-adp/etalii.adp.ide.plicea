@@ -4708,7 +4708,7 @@ const KNOWLEDGE = [
   ['hypecycle', 'Technology radar', 'Diagram', 5],
   ['wardley', 'Wardley map', 'Diagram', 5],
   ['causalloop', 'Causal loops', 'Diagram', 6],
-  ['requirements', 'Requirements', 'Table', 4],
+  ['requirements', 'Requirements', 'Designer', 4],
   ['cascade', 'Failure cascade', 'Diagram', 4],
   ['orgchart', 'Organization structure', 'Diagram', 9],
 ];
@@ -4882,22 +4882,27 @@ await test('examples: the wizard makes a project as a copy of an example, withou
     'Rollout dependencies',
     'Rollout roadmap',
   ];
+  const REQUIREMENTS = 'Smart charging requirements';
   const ledTo = new Set();
   for (const name of tools) {
     await openTool(page, name);
+    /* a requirement document shows the levels that fit its width, as the standalone IDE does: four of its entries */
+    const least = name === REQUIREMENTS ? 4 : 5;
     await page
       .locator('#doc [data-el]')
-      .nth(4)
+      .nth(least - 1)
       .waitFor()
       .catch(() => undefined);
-    assert((await page.locator('#doc [data-el]').count()) >= 5, `${name} shows fewer than five elements`);
+    assert((await page.locator('#doc [data-el]').count()) >= least, `${name} shows fewer than ${least} elements`);
     assert((await cutOff(page)) === 0, `${name} draws a name off the left of its surface`);
+    /* a requirement document holds items and requirements, as the standalone IDE keeps them, and leads nowhere */
+    if (name === REQUIREMENTS) continue;
     const links = page.locator('#doc .kl');
     assert((await links.count()) >= 1, `${name} leads to no other item`);
     for (const title of await links.evaluateAll(list => list.map(link => link.title)))
       ledTo.add(title.replace(/^Open /, ''));
   }
-  for (const name of tools) assert(ledTo.has(name), `no tool leads to ${name}`);
+  for (const name of tools) assert(name === REQUIREMENTS || ledTo.has(name), `no tool leads to ${name}`);
   /* a link opens the item it names, in a tab of its own, and the way back is the tab it was clicked in */
   await openTool(page, 'Charging options');
   const link = page.locator('#doc .kl').first();
@@ -6174,20 +6179,18 @@ await test('editing: every other tool of knowledge management is changed in the 
   await entry(page, 'entry').dblclick();
   await mark(page, 7).and(page.locator('.on')).waitFor();
   assert((await countOf(page, '[data-el]')) === 8, 'an entry that was added is not drawn');
-  /* requirements: a goal is worded again, and gets a requirement */
+  /* requirements: an item is titled again in its box, and gets a requirement by its key */
   await openTool(page, 'Smart charging requirements');
-  await markRow(page, '1');
-  await properties(page);
-  await typeIn(page, 'Title', 'The rollout fits the organisation');
-  await page.locator('#doc [data-el="1"]:has-text("The rollout fits the organisation")').waitFor();
-  await toolbox(page);
-  await entry(page, 'requirement').dblclick();
-  await page.locator('#doc [data-el="1.2"].on').waitFor();
-  assert(
-    (await countOf(page, '[data-el]')) === 11 &&
-      (await countOf(page, '[data-el="0"], [data-el="1"], [data-el="2"]')) === 2,
-    `the requirements are ${await countOf(page, '[data-el]')}, under more or fewer than 2 goals`,
-  );
+  const before = await countOf(page, '[data-el]');
+  await page.locator('#doc [data-el="ITEM-0001"] .hs-title').dblclick();
+  await page.locator('#doc textarea.hs-field-title').fill('The rollout fits the organisation');
+  await page.keyboard.press('Enter');
+  await page.locator('#doc [data-el="ITEM-0001"]:has-text("The rollout fits the organisation")').waitFor();
+  await page.locator('#doc [data-el="ITEM-0001"]').click({ position: { x: 6, y: 6 } });
+  await page.locator('#doc [data-el="ITEM-0001"].on').waitFor();
+  await page.keyboard.press('Control+Shift+Enter');
+  await page.waitForFunction(was => document.querySelectorAll('#doc [data-el]').length === was + 1, before);
+  assert((await countOf(page, '[data-el="REQ-0007"]')) === 1, 'the item did not get the next requirement');
 });
 
 await test('timeline: its ruler is a layer of its own, which stays where it is while the timeline comes in, and lies over its place at the bottom of the surface wherever the plane goes', (_context, errors) =>
