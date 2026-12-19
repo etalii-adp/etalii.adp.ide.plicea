@@ -98,3 +98,44 @@
   width: 10px;
   height: 10px;
 }
+/* A row whose tabs do not fit ends in an arrow that lists the tabs that are hidden (Peter, 2026-12-19, after IntelliJ
+   and Rider). It stays at the row's right end while the row scrolls, over the tabs that scroll under it, and a tab the
+   row scrolls to stops short of it. */
+.tabs.over {
+  min-width: 28px;
+  scroll-padding-inline-end: 28px;
+}
+/* a row with no room left for a tab, as one of a narrow group of a split document area, keeps its arrow */
+.tabbar > .open-documents:has(> .tabs.over) {
+  min-width: 28px;
+}
+.tabs .tabs-more {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+  box-shadow: -6px 0 6px -4px var(--bg);
+  color: var(--muted);
+  cursor: pointer;
+}
+.tabs .tabs-more:hover,
+.tabs .tabs-more.open {
+  background: var(--hover);
+  color: var(--fg);
+}
+.tabs .tabs-more .i {
+  width: 16px;
+  height: 16px;
+}
+/* the tab that is chosen, in the list of the hidden tabs */
+.hidden-tabs .mi.on {
+  font-weight: 600;
+}
