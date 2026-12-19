@@ -31,7 +31,10 @@ async function test(name, body) {
   const errors = [];
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
-  if (process.env.SLOW) { const cdp = await context.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) }); }
+  if (process.env.SLOW) {
+    const cdp = await context.newCDPSession(page);
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) });
+  }
   globalThis.__page = page;
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
@@ -40,7 +43,23 @@ async function test(name, body) {
     console.log(`ok - ${name}`);
   } catch (error) {
     failed++;
-    try { console.log('DIAG', await page.evaluate(() => JSON.stringify({ cls: document.documentElement.className, doc: document.querySelector('#doc')?.outerHTML.slice(0, 800), crumbs: document.querySelector('.crumbs')?.textContent, tabs: [...document.querySelectorAll('.tabs [role=tab], .doc-tabs .tab')].map(t => t.textContent).slice(0,10) }))); } catch (e) { console.log('DIAG failed', e.message); }
+    try {
+      console.log(
+        'DIAG',
+        await page.evaluate(() =>
+          JSON.stringify({
+            cls: document.documentElement.className,
+            doc: document.querySelector('#doc')?.outerHTML.slice(0, 800),
+            crumbs: document.querySelector('.crumbs')?.textContent,
+            tabs: [...document.querySelectorAll('.tabs [role=tab], .doc-tabs .tab')]
+              .map(t => t.textContent)
+              .slice(0, 10),
+          }),
+        ),
+      );
+    } catch (e) {
+      console.log('DIAG failed', e.message);
+    }
     console.log(
       `not ok - ${name}\n  ${String(error?.stack ?? error)
         .split('\n')
