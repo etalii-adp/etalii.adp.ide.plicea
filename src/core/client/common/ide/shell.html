@@ -20,11 +20,13 @@
       <div class="mid">
         <div class="up">
           <div class="dock" id="dock-left"><div class="dock-g" id="place-left-top"></div><div class="split-in" data-between="left"></div><div class="dock-g" id="place-left-bottom"></div></div><div class="split" data-split="left"></div>
-          <main class="ed">
-            <div class="tabbar"><div class="tabs inline" id="tabs" role="tablist" aria-label="Open documents"></div><div class="seg" id="dm"></div></div>
-            <div class="crumbs"><div class="path" id="crumbs"></div><div class="more" id="crumb-more"></div><div class="side" id="crumb-side"></div></div>
-            <div class="doc" id="doc"></div>
-            <div class="doc-over" id="doc-over"></div>
+          <main class="ed" id="editors">
+            <div class="ed-group active">
+              <div class="tabbar"><div class="open-documents"></div><div class="seg" id="dm"></div></div>
+              <div class="crumbs"><div class="path" id="crumbs"></div><div class="more" id="crumb-more"></div><div class="side" id="crumb-side"></div></div>
+              <div class="doc" id="doc"></div>
+              <div class="doc-over" id="doc-over"></div>
+            </div>
           </main>
           <div class="split" data-split="right"></div><div class="dock" id="dock-right"><div class="dock-g" id="place-right-top"></div><div class="split-in" data-between="right"></div><div class="dock-g" id="place-right-bottom"></div></div>
         </div>

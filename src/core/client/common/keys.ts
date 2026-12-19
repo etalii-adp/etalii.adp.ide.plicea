@@ -39,6 +39,10 @@ export const DEFAULT_KEYS = {
   forward: 'Ctrl+Up',
   backward: 'Ctrl+Down',
   toBack: 'Ctrl+Shift+Down',
+  /* the document area split in groups of tabs (ide/splits.ts): Split Right as VS Code has it, and a JetBrains IDE's
+     Open in Right Split from the Explorer */
+  splitRight: 'Ctrl+\\',
+  openInRightSplit: 'Shift+Enter',
 } as const;
 export type Command = keyof typeof DEFAULT_KEYS;
 /* the keys as they are now: the defaults, with what the Keymap sets in their place */
@@ -84,6 +88,8 @@ export const COMMAND_NAMES: Record<Command, string> = {
   forward: 'Bring Forward',
   backward: 'Send Backward',
   toBack: 'Send to Back',
+  splitRight: 'Split Right',
+  openInRightSplit: 'Open in Right Split',
 };
 /* A key press as the Keymap writes it, as Ctrl+Shift+K: the keys held down first, then the key. A press of a key that
    is held down alone, as Shift, is no key of a command. */

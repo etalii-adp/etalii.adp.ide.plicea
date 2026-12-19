@@ -3,6 +3,18 @@ import { untracked } from '@preact/signals-core';
 import { h } from 'preact';
 import { sharing, sharingShown, tabsShared } from './sharing';
 import { $, $maybe, draw } from '../dom';
+import { menu } from '../popups';
+import {
+  activeGroupId,
+  closeGroup,
+  holderOf,
+  inactiveGroups,
+  isSplit,
+  mountSplits,
+  splitEntries,
+  takeSwitched,
+  withIds,
+} from './splits';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
 import { Crumbs, Disabled, Modes, Tabs } from './document-area.tsx';
 import { KINDS, WORD } from './kinds';
@@ -35,17 +47,47 @@ const show = (item: Item): void => {
   const now = byId(item.id);
   if (now) openDoc(now);
 };
-/* closes a tab; when it was the open one, the tab before it opens */
+/* Closes a tab; when it was the open one, the tab before it opens. The last tab of a group that the document area is
+   split into closes the group, as in a JetBrains IDE. */
 function close(tab: Item): void {
   const item = byId(tab.id);
   if (!item) return;
   const i = state.tabs.indexOf(item);
+  if (state.tabs.length === 1 && i === 0 && isSplit()) {
+    sharing().closed(item);
+    if (closeGroup()) return;
+  }
   update('tabs', tabs => void tabs.splice(i, 1));
   /* a shared document that is closed is no longer shared (FR-034); a shared hierarchy stays shared, as it is shared
      from the Explorer */
   sharing().closed(item);
   if (state.document === item) openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
   else renderEditor();
+}
+/* Closes the other tabs of the group, or every tab of it, as the menu of a tab offers; the item that stays, if any,
+   shows. */
+function closeOthers(keep: Item | null): void {
+  for (const tab of [...state.tabs]) if (tab !== keep) sharing().closed(tab);
+  if (!keep && closeGroup()) return;
+  state.tabs = keep ? [keep] : [];
+  openDoc(keep ?? ROOT);
+}
+/* the context menu of a tab: closing it and the others, and splitting the document area with it */
+function tabMenu(tab: Item, x: number, y: number): void {
+  const item = byId(tab.id);
+  /* the shared view of a collaboration offers no menu on its tabs (spec 102) */
+  if (!item || portal.guest) return;
+  menu(
+    [
+      { label: 'Close', action: () => close(item) },
+      { label: 'Close Other Tabs', disabled: state.tabs.length < 2, action: () => closeOthers(item) },
+      { label: 'Close All Tabs', action: () => closeOthers(null) },
+      '-',
+      ...splitEntries(item),
+    ],
+    x,
+    y,
+  );
 }
 /* how many take part in a document that is shared with others, and 0 for one that is not (spec 102) */
 const sharedBy = (item: Item): number => sharing().sharedBy(item);
@@ -74,8 +116,10 @@ export function mountDocumentArea(): void {
     tabsShared.changed();
   });
   mountFollowing(openDoc);
-  $('#doc').addEventListener('pointerup', event => {
+  mountSplits();
+  $('#editors').addEventListener('pointerup', event => {
     if (event.button !== 3 && event.button !== 4) return;
+    if (!(event.target instanceof Element) || !event.target.closest('.doc')) return;
     const to = step(event.button === 3 ? -1 : 1);
     if (to) openDoc(to.item, to.item.pseudo ? undefined : to.mode);
   });
@@ -85,7 +129,9 @@ export function mountDocumentArea(): void {
    there only while something is disabled. */
 function renderDisabled(item: Item): void {
   const problem = disabledBy(item);
-  let line = $maybe('#doc-disabled');
+  /* each group of the document area has its own line, over its own document */
+  const area = $('#doc');
+  let line = area.previousElementSibling?.id === 'doc-disabled' ? (area.previousElementSibling as HTMLElement) : null;
   if (!problem) {
     line?.remove();
     return;
@@ -94,7 +140,7 @@ function renderDisabled(item: Item): void {
     line = document.createElement('div');
     line.id = 'doc-disabled';
     line.className = 'disabled-by';
-    $('#doc').before(line);
+    area.before(line);
   }
   const action = problem.action;
   draw(
@@ -167,7 +213,15 @@ export function renderEditor(): void {
               : kindTool
                 ? WORD[kindTool]
                 : '';
-  untracked(() => drawEditor(item, { views, shows, word, ownFile, asFolder, levelView, view }));
+  const decided = { views, shows, word, ownFile, asFolder, levelView, view };
+  untracked(() => {
+    /* A group the document area is split into that shows the same item is drawn again with it, so the two show it
+       alike while it changes in one; it is drawn first, so what the active one says to the Toolbox and the
+       Properties is what holds. */
+    for (const group of inactiveGroups())
+      if (group.document === item) withIds(group.group, () => drawEditor(item, decided, false));
+    drawEditor(item, decided, true);
+  });
 }
 /* what renderEditor decided the open item shows as */
 interface Shows {
@@ -179,8 +233,12 @@ interface Shows {
   levelView: Tool | undefined;
   view: Tool | undefined;
 }
-function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelView, view }: Shows): void {
-  visited(item, shows ?? 'editor');
+function drawEditor(
+  item: Item,
+  { views, shows, word, ownFile, asFolder, levelView, view }: Shows,
+  active: boolean,
+): void {
+  if (active) visited(item, shows ?? 'editor');
   draw($('#dm'), h(Modes, { views, shows, choose }));
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
@@ -192,8 +250,10 @@ function drawEditor(item: Item, { views, shows, word, ownFile, asFolder, levelVi
   const level = shows === 'canvas' ? levelOf(item) : null;
   const shownLevel = level || (item.children && !item.pseudo && !isBox(item) ? item : null);
   const from = state.canvasLevel ?? inTool;
+  /* nothing moves where another group of the document area became the active one, or a group shows it beside it */
+  const still = !active || takeSwitched();
   const motion =
-    from && from !== (shownLevel ?? item) && state.animated
+    !still && from && from !== (shownLevel ?? item) && state.animated
       ? tween(from, shownLevel ?? item, area, !!shownLevel)
       : null;
   state.fitCanvas = null;
@@ -228,9 +288,17 @@ export function renderTabs(): void {
   tabsShared.read();
   const tabs = state.tabs;
   const item = state.document;
+  /* every group the document area is split into has its row of tabs: the active one's is the window's tabs, each other
+     one's what it holds */
+  const others = state.editors && inactiveGroups();
   untracked(() => {
     counted = tabs.map(sharedBy).join();
-    draw($('#tabs'), h(Tabs, { tabs, open: item, show, close, shared: sharedBy }));
+    const row = (id: string, tabs: readonly Item[], open: Item, active: boolean): void => {
+      const holder = holderOf(id);
+      if (holder) draw(holder, h(Tabs, { tabs, open, active, show, close, menu: tabMenu, shared: sharedBy }));
+    };
+    row(activeGroupId(), tabs, item, true);
+    for (const group of others) row(group.group, group.tabs, group.document, false);
     $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 }

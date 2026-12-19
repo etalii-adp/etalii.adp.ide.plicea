@@ -7,12 +7,16 @@ import { alive, byId, nearest, ROOT } from './model';
 import { type Docked, layoutFrom, PLACES, type Shown } from './places';
 import { project } from './storage';
 import type { DocMode, GitLog, Item, PropSheet, Severity, View } from './types';
+import { keptLayout, layoutOf, settledLayout, type Layout } from './split-layout';
 
 export interface State {
   /* the selected item, and the item the document area shows */
   selected: Item;
   document: Item;
   tabs: Item[];
+  /* the groups of tabs the document area is split into (splits.ts), and the one of them that is active: its tabs and
+     the item it shows are tabs and document above, and what the tree holds of it is what it held when it was left */
+  editors: Layout;
   /* the ids of the items that are expanded in the Explorer */
   expanded: Set<string>;
   /* tool or canvas, per item, where it differs from what its kind gives */
@@ -64,6 +68,7 @@ const MEMBERS = [
   'selected',
   'document',
   'tabs',
+  'editors',
   'expanded',
   'documentModes',
   'search',
@@ -174,10 +179,13 @@ export function bindState(): void {
   const saved = project.workbench.state;
   const item = (id: string): Item | undefined => project.solution.byId(id);
   const [dock, act] = layoutFrom(saved.docks, saved.active);
+  const document = item(saved.documentId) ?? ROOT;
+  const tabs = saved.tabIds.map(item).filter((item): item is Item => !!item);
   fillState({
     selected: item(saved.selectedId) ?? ROOT,
-    document: item(saved.documentId) ?? ROOT,
-    tabs: saved.tabIds.map(item).filter((item): item is Item => !!item),
+    document,
+    tabs,
+    editors: layoutOf(saved.editors, item, { tabs, document }),
     expanded: new Set(saved.expandedIds),
     documentModes: { ...saved.documentModes } as Record<string, DocMode>,
     search: '',
@@ -236,6 +244,7 @@ export function windowState(): WindowState {
     selectedId: kept(state.selected),
     documentId: kept(state.document),
     tabIds: state.tabs.filter(tab => !tab.pseudo && alive(tab)).map(tab => tab.id),
+    editors: keptLayout(state.editors, { tabs: state.tabs, document: state.document }, kept),
     expandedIds: [...state.expanded].filter(id => !!project.solution.byId(id)),
     documentModes: { ...state.documentModes },
     views: { ...state.views },
@@ -266,6 +275,7 @@ export function settle(): void {
 }
 function settleNow(): void {
   state.tabs = state.tabs.filter(alive);
+  state.editors = settledLayout(state.editors, alive, nearest);
   if (!alive(state.document)) {
     state.document = nearest(state.document);
     state.inspected = null;

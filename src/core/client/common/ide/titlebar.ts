@@ -20,6 +20,7 @@ import { KEYS, pressed } from '../keys';
 import { KINDS, startedKinds } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
+import { editorTabsEntries, oneGroup, splitWith } from './splits';
 import { portal } from './portal';
 import { gitPart, linksPart } from './given-parts';
 import { openAbout } from './about';
@@ -275,9 +276,12 @@ const menus = (): Record<string, MenuEntry[]> => ({
   ],
   Window: [
     { label: 'Restore Default Layout', action: resetLayout },
+    /* splitting the document area into groups of tabs, as a JetBrains IDE's Window > Editor Tabs */
+    !portal.guest && { label: 'Editor Tabs', submenu: editorTabsEntries() },
     {
       label: 'Close All Tabs',
       action: () => {
+        oneGroup();
         state.tabs = [];
         sharing().stopAll();
         openDoc(ROOT);
@@ -566,6 +570,9 @@ export function mountTitlebar(): void {
       next();
     } else if (!event.altKey && !typing && target instanceof Element && target.closest('#doc') && editKey(event)) {
       event.preventDefault();
+    } else if (!portal.guest && pressed(event, KEYS.splitRight)) {
+      event.preventDefault();
+      splitWith('right');
     } else if (pressed(event, KEYS.push)) {
       /* before the key of the commit, which it is with one key more held down */
       event.preventDefault();

@@ -11,9 +11,6 @@ const SHARED = join('src', 'core', 'client', 'common', 'tool', 'shared', 'tabs.t
 /* and the module beside it, which walks the row with the arrow keys */
 const SHARED_MODULE = join('src', 'core', 'client', 'common', 'tool', 'shared', 'tabs.ts');
 const SHEET = join('src', 'core', 'client', 'common', 'css', 'tabs.css');
-/* the one place beside it where a row of tabs is written: the open documents' row of the IDE page, which the document
-   area draws its Tabs into */
-const SHELL = join('src', 'core', 'client', 'common', 'ide', 'shell.html');
 
 const files = (folder: string, ending: RegExp): string[] =>
   readdirSync(folder, { withFileTypes: true }).flatMap(entry =>
@@ -34,7 +31,6 @@ test('only the shared tabs say role="tab" or role="tablist"', () => {
       .split(/\r?\n/)
       .forEach((line, at) => {
         if (!/\brole\s*[=:]\s*\{?\s*(['"`])tab(list)?\1/.test(line)) return;
-        if (file === SHELL && /id="tabs"/.test(line)) return;
         found.push(`${file}:${at + 1} ${line.trim()}`);
       });
   }

@@ -47,6 +47,7 @@ import {
   tabOf,
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
+import { openInRightSplit } from './splits';
 import { portal } from './portal';
 import { toolHost } from './tool-host';
 import { sharing, sharingShown } from './sharing';
@@ -153,7 +154,10 @@ const on: ExplorerActions = {
       treeElement.focus();
     };
     /* Alt+Shift with an arrow gives the item another place in its level; the arrow alone goes to another row */
-    if (pressed(event, KEYS.moveUp) || pressed(event, KEYS.moveDown)) {
+    if (pressed(event, KEYS.openInRightSplit) && !portal.guest) {
+      event.preventDefault();
+      if (item) openInRightSplit(item);
+    } else if (pressed(event, KEYS.moveUp) || pressed(event, KEYS.moveDown)) {
       event.preventDefault();
       if (item) void moveBy(item, pressed(event, KEYS.moveUp) ? -1 : 1);
     } else if (event.key === 'ArrowDown') {
@@ -751,6 +755,12 @@ const ofTools = (item: Item): MenuEntry[] =>
     : shellMenu(item).filter(
         entry => typeof entry !== 'object' || !entry || !('label' in entry) || entry.label !== 'Git',
       );
+/* Open in Right Split, as a JetBrains IDE's project view has it: the item in the group at the right of the active one,
+   or in a new group there (splits.ts) */
+const rightSplitEntry = (item: Item): MenuEntry[] =>
+  portal.guest
+    ? []
+    : [{ label: 'Open in Right Split', shortcut: KEYS.openInRightSplit, action: () => openInRightSplit(item) }];
 function shellMenu(item: Item): MenuEntry[] {
   if (item.pseudo) {
     const at = folderFor(item);
@@ -764,6 +774,7 @@ function shellMenu(item: Item): MenuEntry[] {
         submenu: [{ label: 'File', icon: 'file', action: () => newFile(at.owner, at.folder) }],
       },
       { label: 'Open', shortcut: KEYS.open, action: () => openDoc(item) },
+      ...rightSplitEntry(item),
       ...openInOf(item),
       ...convertEntries(item),
       ...adoptEntries(item),
@@ -810,6 +821,7 @@ function shellMenu(item: Item): MenuEntry[] {
           : newEntries(item),
     },
     { label: 'Open', shortcut: KEYS.open, icon: pure ? 'canvas' : 'edit', action: () => openDoc(item) },
+    ...rightSplitEntry(item),
     ...(asFiles ? openInOf(item) : []),
     /* a level opens as the table of what it holds; what shows as no canvas itself is shown in the canvas of its
        level */

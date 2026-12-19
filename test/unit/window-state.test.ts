@@ -30,6 +30,7 @@ function open(): void {
       selected: root,
       document: root,
       tabs: [root],
+      editors: { group: 'g0', tabs: [root], document: root },
       expanded: new Set(['root']),
       documentModes: {},
       search: '',

@@ -5,6 +5,11 @@
 const RULES: readonly (readonly [RegExp, string])[] = [
   [/^(Delete|Remove)\b/, 'trash'],
   [/^(Rename|Relabel|Edit)\b/, 'edit'],
+  /* the document area split into groups of tabs (splits.ts), before Move and Open below */
+  [
+    /^(Split|Unsplit|Editor Tabs|Go to (Next|Previous) Splitter|Open in (Right Split|Opposite Group)|Move to Opposite Group)\b/,
+    'window',
+  ],
   [/^Move (Up|up)\b/, 'up'],
   [/^Move (Down|down)\b/, 'down'],
   [/^(Move|Insert) left\b/, 'left'],
