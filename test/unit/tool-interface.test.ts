@@ -184,10 +184,6 @@ const USED_BY_ONE: Record<string, string> = {
   'hierarchy.setEntryKey':
     'sets a key the entry of an item carries in the .adp, for any tool whose kind declares such keys',
   'hierarchy.saveFile': 'saves such a file, as any tool of a folder does',
-  'hierarchy.saveFiles':
-    'saves several texts as one step of Undo, for any tool whose document is spread over files that one edit changes together',
-  'hierarchy.onItsWay':
-    'has Undo wait for a change still being made, for any tool whose edit waits for the one before it to be written',
   'hierarchy.state': 'what is known of the file of a document, for any tool that shows it',
   'shell.closePopup': 'the popups of the page, which any tool opens',
   'shell.popup': 'the popups of the page, which any tool opens',

@@ -86,13 +86,12 @@ test('each check says what is wrong, with where, and nothing of a file that is r
     'trends[0].plateau is not "under 2 years" or "2 to 5 years" or "5 to 10 years" or "over 10 years" or "obsolete before"',
   ]);
   assert.deepEqual(
-    await check('requirements', {
-      requirements: [{ id: 'R', title: 'A', children: [{ id: 'R', title: 'B', state: 'Done' }] }],
-    }),
-    [
-      'requirements[0].children[0].state is not "Draft" or "Approved" or "Implemented" or "Verified"',
-      'the id "R" is carried by 2 requirements; an id is carried by one',
-    ],
+    await check(
+      'requirements',
+      undefined,
+      '<!-- ded: 0.2 designer: etalii/hierarchical-requirement -->\n# R\n\n## Requirements\n\n- REQ-0001 Alone\n- ITEM-0001\n',
+    ),
+    ['REQ-0001 stands in no item: a requirement stands in an item.', 'ITEM-0001 has no title.'],
   );
   assert.deepEqual(
     await check('geodata', {

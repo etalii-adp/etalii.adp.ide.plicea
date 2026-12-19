@@ -50,6 +50,7 @@ import {
   diskOf,
   inSentence,
   isAdpDocument,
+  isRegistration,
   PREVIEW_FILE,
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
@@ -399,7 +400,7 @@ export class DiskProject {
     return settings;
   }
   /* a file that is an .adp of its own as it reads: the document of its kind, with what identifies it */
-  private async documentAt(path: string): Promise<DocumentRead> {
+  private async documentAt(path: string): Promise<DocumentRead | undefined> {
     let bytes: Uint8Array;
     try {
       bytes = await this.readFilled(await this.absolute(path));
@@ -411,6 +412,8 @@ export class DiskProject {
     if ('notText' in read) return { error: read.notText };
     if (hasConflictMarkers(read.text)) this.conflicted.add(path);
     else this.conflicted.delete(path);
+    /* a registration is the file of the tool it names, beside the elements: no document of its own */
+    if (isRegistration(read.text)) return undefined;
     return readDocument(read.text);
   }
   /* the level of a folder element, read from disk; was is the level as it was read before, whose elements stay the
@@ -433,6 +436,10 @@ export class DiskProject {
         if (isAdpDocument(entry.name)) {
           const path = join(node.path, entry.name);
           const document = await this.documentAt(path);
+          if (!document) {
+            listing.push({ name: entry.name, folder: false });
+            continue;
+          }
           listing.push({ name: entry.name, folder: false, document });
           /* a document its file reads as and its tool does not read whole is an error of its own: it is named by
              what identifies it, and repaired as text */

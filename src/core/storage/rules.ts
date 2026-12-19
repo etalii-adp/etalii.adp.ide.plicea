@@ -13,6 +13,12 @@ export const PREVIEW_FILE = 'preview.cache';
    and .user.adp what a person set for themselves. */
 export const isAdpDocument = (name: string): boolean =>
   name.endsWith(SETTINGS_FILE) && name !== SETTINGS_FILE && name !== USER_SETTINGS_FILE;
+/* A registration (etalii.adp FBL, the .adp registration): a file with that ending too, beside the file of another format
+   that a tool reads and writes, whose first line names the tool type alone, as etalii/hierarchical-requirement. It is
+   no document of its own and no settings of Plicea: a file beside the elements, which its tool reads with its
+   document. */
+export const isRegistration = (text: string): boolean =>
+  /^\uFEFF?[a-z0-9][a-z0-9.-]*\/[a-z0-9][a-z0-9.-]*[ \t]*(\r?\n|$)/.test(text);
 
 /* a name made into a file name */
 export const slug = (text: string): string =>
