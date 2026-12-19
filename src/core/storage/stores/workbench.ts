@@ -80,6 +80,8 @@ export class WorkbenchStore {
     const state = this.next();
     const text = JSON.stringify(state);
     this.next = null;
+    // eslint-disable-next-line no-console
+    console.log(`KEEPNOW ${Math.round(performance.now())} same=${text === this.kept} doc=${state.documentId}`);
     if (text === this.kept) return;
     this.kept = text;
     /* a write that does not arrive is no loss: the next change writes the whole state again */
