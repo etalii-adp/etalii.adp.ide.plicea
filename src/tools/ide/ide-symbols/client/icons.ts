@@ -119,6 +119,9 @@ export const ICONS: Record<string, string> = {
     '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="10" y="4" width="3" height="4" fill="currentColor" stroke="none"/>',
   'place-right-bottom':
     '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="10" y="8" width="3" height="4" fill="currentColor" stroke="none"/>',
+  /* the document area, where a tool window can show as a document: the window, with its middle filled */
+  'place-document':
+    '<rect x="1.5" y="2.5" width="13" height="11" rx="1"/><rect x="5" y="4" width="6" height="8" fill="currentColor" stroke="none"/>',
   /* "Update Project" and "Push" as a JetBrains IDE draws them: an arrow that comes in from the upper right, and one
      that goes out to it */
   update: '<path d="M12 4l-7.500 7.500M4.500 6v5.500H10"/>',

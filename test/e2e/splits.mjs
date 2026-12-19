@@ -160,6 +160,41 @@ await test('Unsplit All brings every tab into one group, and the window keeps it
   assert(!(await sides(page)).length, 'no split is left');
 });
 
+await test("the splitter between groups looks like the docks' splitters, and dragging it gives one group more room", async page => {
+  await open(page, 'Ingestion');
+  await splitRight(page, 'Ingestion');
+  await groupsAre(page, 2);
+  /* the same bar as between the Explorer and the document area (Peter, 2026-12-19): its size, its cursor, nothing
+     drawn until it is hovered, and the line under it is the border of the part at its right */
+  const looks = await page.evaluate(() => {
+    const of = element => {
+      const style = getComputedStyle(element);
+      return [style.width, style.cursor, style.backgroundColor, style.opacity, style.zIndex].join(' ');
+    };
+    const bar = document.querySelector('#editors .ed-splitter');
+    return {
+      bar: of(bar),
+      dock: of(document.querySelector('.split[data-split="left"]')),
+      line: getComputedStyle(bar.nextElementSibling).borderLeftWidth,
+    };
+  });
+  assert(looks.bar === looks.dock, `the splitter looks like ${looks.bar}, the docks' like ${looks.dock}`);
+  assert(looks.line === '1px', `the line between the groups is ${looks.line}`);
+  const bar = await page.locator('#editors .ed-splitter').boundingBox();
+  const width = () =>
+    page
+      .locator('#editors .ed-group')
+      .first()
+      .evaluate(group => group.offsetWidth);
+  const was = await width();
+  await page.mouse.move(bar.x + bar.width / 2, bar.y + bar.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(bar.x + bar.width / 2 - 120, bar.y + bar.height / 2, { steps: 6 });
+  await page.mouse.up();
+  const now = await width();
+  assert(Math.abs(was - 120 - now) < 8, `the left group went from ${was} px to ${now} px, not 120 px narrower`);
+});
+
 await browser.close();
 await site.close();
 process.exit(failed ? 1 : 0);

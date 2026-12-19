@@ -39,10 +39,30 @@ const first: Partial<Record<DockId, number>> = {};
 /* how small a group may be made, in pixels */
 const LEAST = 80;
 
-/* the menu of a tool window, in its header and on its button of a stripe: the place it goes to, and in or out of
-   sight */
+/* What a tool window that shows as a document of the document area needs of it (window-documents.ts), handed here
+   once the page mounts it, so that the docks import nothing of opening, which imports them: whether a tool window can
+   show as one, showing it as one, opening and closing its tab, and taking it back to the docks. */
+export interface AsDocument {
+  offered(id: PanelId): boolean;
+  enter(id: PanelId): void;
+  open(id: PanelId): void;
+  close(id: PanelId): void;
+  leave(id: PanelId): void;
+  shows(id: PanelId): boolean;
+}
+let asDocument: AsDocument | null = null;
+export const documentsAre = (given: AsDocument): void => void (asDocument = given);
+/* whether a tool window shows as a document of the document area, in place of its place among the docks */
+export const inDocument = (id: PanelId): boolean => !!asDocument && state.windowDocuments.includes(id);
+/* whether a tool window is in sight: in its place, or as the document that shows */
+export const isShown = (id: PanelId): boolean =>
+  inDocument(id) ? asDocument!.shows(id) : state.active[state.docks[id]] === id;
+
+/* the menu of a tool window, in its header and on its button of a stripe: the place it goes to, the document area
+   where it can show as a document, and in or out of sight */
 const whereTo = (id: PanelId, x: number, y: number): void => {
-  const shown = state.active[state.docks[id]] === id;
+  const shown = isShown(id);
+  const asOne = inDocument(id);
   menu(
     [
       { heading: 'Move ' + PANELS[id][0] + ' to' },
@@ -50,9 +70,15 @@ const whereTo = (id: PanelId, x: number, y: number): void => {
       ...PLACES.map(place => ({
         label: PLACE_NAMES[place],
         icon: 'place-' + place,
-        disabled: state.docks[id] === place,
+        disabled: !asOne && state.docks[id] === place,
         action: () => move(id, place),
       })),
+      !!asDocument?.offered(id) && {
+        label: 'Document panel',
+        icon: 'place-document',
+        disabled: asOne,
+        action: () => asDocument!.enter(id),
+      },
       '-',
       { label: shown ? 'Hide' : 'Show', action: () => toggle(id) },
     ],
@@ -134,16 +160,28 @@ export function layout(): void {
     $('#place-' + one).style.flex = up && low && first[dock] ? `0 0 ${first[dock]}px` : '';
   }
   for (const id of panelIds()) {
+    /* one that shows as a document is where the document area put it, and in no place of the docks */
+    if (inDocument(id)) {
+      if (panelElements[id].parentElement?.classList.contains('dock-g')) panelElements[id].remove();
+      continue;
+    }
     const place = state.docks[id];
+    panelElements[id].classList.remove('as-document');
     $('#place-' + place).append(panelElements[id]);
     panelElements[id].hidden = state.active[place] !== id;
   }
+  drawStripes();
+  requestAnimationFrame(() => state.fitCanvas?.(true));
+}
+/* The stripes: the buttons of the tool windows, each on where its tool window is in sight. They are drawn by
+   themselves as well, as when the document that shows changed, which may be a tool window that shows as one. */
+export function drawStripes(): void {
   const group = (place: PlaceId): StripeGroup => ({
     place,
     title: PLACE_NAMES[place],
     buttons: panelIds()
       .filter(id => state.docks[id] === place)
-      .map((id): StripeButton => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: state.active[place] === id })),
+      .map((id): StripeButton => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: isShown(id) })),
   });
   const toggled = (id: string): void => {
     if (!dragged) toggle(id as PanelId);
@@ -173,25 +211,33 @@ export function layout(): void {
       more: asked,
     }),
   );
-  requestAnimationFrame(() => state.fitCanvas?.(true));
 }
 export function toggle(id: PanelId): void {
+  /* one that shows as a document opens its tab, or closes it where it is the document that shows */
+  if (inDocument(id)) return isShown(id) ? asDocument!.close(id) : asDocument!.open(id);
   const place = state.docks[id];
   update('active', all => void (all[place] = state.active[place] === id ? null : id));
   layout();
 }
 export function show(id: PanelId): void {
+  if (inDocument(id)) return asDocument!.open(id);
   update('active', all => void (all[state.docks[id]] = id));
   layout();
 }
 /* moves a tool window to another place and shows it there; the place it leaves shows another of its own */
 export function move(id: PanelId, place: PlaceId): void {
+  /* one that shows as a document leaves the document area for the place, and shows there */
+  if (inDocument(id)) {
+    asDocument!.leave(id);
+    if (state.docks[id] === place) return show(id);
+  }
   if (state.docks[id] === place) return;
   moveTo(state.docks, state.active, id, place);
   layout();
 }
 /* puts every tool window back where a new window has it, in sides and groups of the size they start with */
 export function resetLayout(): void {
+  for (const id of state.windowDocuments) asDocument?.leave(id);
   const [dock, act] = defaultLayout();
   state.docks = dock;
   state.active = act;

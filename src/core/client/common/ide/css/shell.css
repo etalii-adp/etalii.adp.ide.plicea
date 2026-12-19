@@ -208,12 +208,14 @@ html {
   border-left: 1px solid var(--border);
 }
 .split,
-.split-in {
+.split-in,
+.ed-splitter {
   flex: none;
   z-index: 3;
   touch-action: none;
 }
-.split-in {
+.split-in,
+.ed-split[data-side='down'] > .ed-splitter {
   height: 6px;
   margin: -3px 0;
   cursor: row-resize;
@@ -225,7 +227,8 @@ html {
   cursor: col-resize;
 }
 .split[data-split='left'],
-.split[data-split='right'] {
+.split[data-split='right'],
+.ed-split[data-side='right'] > .ed-splitter {
   width: 6px;
   margin: 0 -3px;
   cursor: col-resize;
@@ -236,7 +239,8 @@ html {
   cursor: row-resize;
 }
 .split:hover,
-.split-in:hover {
+.split-in:hover,
+.ed-splitter:hover {
   background: var(--accent);
   opacity: 0.5;
 }
@@ -272,30 +276,13 @@ html {
   min-width: 0;
   min-height: 0;
 }
-.ed-splitter {
-  flex: none;
-  z-index: 4;
-  touch-action: none;
-  background: var(--line);
+/* the line between two parts is the second part's border, as between the docks' groups; the splitter over it is the
+   docks' own (above) */
+.ed-split[data-side='right'] > .ed-splitter + * {
+  border-left: 1px solid var(--border);
 }
-.ed-split[data-side='right'] > .ed-splitter {
-  width: 1px;
-  margin: 0 -2px;
-  border: solid transparent;
-  border-width: 0 2px;
-  background-clip: padding-box;
-  cursor: col-resize;
-}
-.ed-split[data-side='down'] > .ed-splitter {
-  height: 1px;
-  margin: -2px 0;
-  border: solid transparent;
-  border-width: 2px 0;
-  background-clip: padding-box;
-  cursor: row-resize;
-}
-.ed-splitter:hover {
-  background-color: var(--accent);
+.ed-split[data-side='down'] > .ed-splitter + * {
+  border-top: 1px solid var(--border);
 }
 /* where a tab that is dragged goes when it is let go: the side of a group it splits off, or the whole of the group it
    joins */
@@ -336,6 +323,11 @@ html {
   display: flex;
   flex-direction: column;
   container-type: inline-size;
+}
+/* a tool window that shows as a document of the document area: its tab says what it is, and its buttons stand where a
+   document has its ways, so it has no header there */
+.panel.as-document > .ph {
+  display: none;
 }
 .ph {
   height: 34px;

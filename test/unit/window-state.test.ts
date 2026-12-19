@@ -45,6 +45,7 @@ function open(): void {
       shownSeverities: { error: true, warning: true, info: true },
       docks: {} as State['docks'],
       active: {} as State['active'],
+      windowDocuments: [],
       git: { root: '*', branch: null, user: null, days: null, search: '', selected: '', selectedOf: '' },
       runTarget: null,
       conversationId: '',

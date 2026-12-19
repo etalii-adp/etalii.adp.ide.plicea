@@ -64,6 +64,8 @@ message WorkbenchSnapshot {
   string agent_conversation_id = 14;
   // The groups the document area is split into; unset while it is one group, which tab_ids and document_id are.
   EditorLayout editors = 15;
+  // The tool windows that show as a document of the document area, in place of their place among the docks.
+  repeated string document_windows = 16;
 }
 
 message WriteWorkbenchRequest {

@@ -4,6 +4,7 @@ import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { Tab, TabStrip } from '../tool/shared/tabs.tsx';
 import type { Item } from './types';
+import type { WindowButton } from '../tool/contract';
 import { VIEWS, type View } from './views';
 import { tabIcon, tabColour } from './document-area-shared';
 
@@ -74,6 +75,19 @@ export const Modes = ({
       >
         {ico(VIEWS[view][1])}
         {VIEWS[view][0]}
+      </button>
+    ))}
+  </>
+);
+
+/* the buttons of a tool window that shows as a document, in the place of the ways a document shows, each with its icon
+   and what it says (PartDrawn.document) */
+export const WindowButtons = ({ buttons }: { buttons: readonly WindowButton[] }): VNode => (
+  <>
+    {buttons.map(button => (
+      <button key={button.label} data-wb={button.label} class={button.on ? 'on' : ''} onClick={() => button.run()}>
+        {ico(button.icon)}
+        {button.label}
       </button>
     ))}
   </>
