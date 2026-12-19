@@ -160,14 +160,14 @@ const functions: readonly AgentFunction<Doc>[] = [
     'add_item',
     'Adds an item: a part of the subject, which holds requirements and further items. It is added at the end of the item it goes into, or of the top, and is given the next number.',
     {
-      item: { ...ITEM, description: 'The item it goes into, by its number; at the top where none is given.' },
+      into: { ...ITEM, description: 'The item it goes into, by its number; at the top where none is given.' },
       title: TITLE,
       description: DESCRIPTION,
       tags: TAGS,
     },
     ['title'],
     (before, args) => {
-      const into = textArg(args, 'item', true);
+      const into = textArg(args, 'into', true);
       const target = into ? itemNamed(readBody(before), into).id : '';
       const added = done(before, into ? 'addItem' : 'addTopItem', target);
       const said: string[] = [];
@@ -178,10 +178,17 @@ const functions: readonly AgentFunction<Doc>[] = [
   agentFunction<Doc>(
     'add_requirement',
     'Adds a requirement to an item, at the end of the requirements it has. It is given the next number.',
-    { item: ITEM, title: TITLE, description: DESCRIPTION, tags: TAGS, category: CATEGORY, state: STATE },
-    ['item', 'title'],
+    {
+      into: { ...ITEM, description: 'The item it goes into, by its number.' },
+      title: TITLE,
+      description: DESCRIPTION,
+      tags: TAGS,
+      category: CATEGORY,
+      state: STATE,
+    },
+    ['into', 'title'],
     (before, args) => {
-      const target = itemNamed(readBody(before), textArg(args, 'item')).id;
+      const target = itemNamed(readBody(before), textArg(args, 'into')).id;
       const added = done(before, 'addRequirement', target);
       const said: string[] = [];
       const text = setDetails(added.text, added.added ?? '', args, said);
@@ -210,14 +217,14 @@ const functions: readonly AgentFunction<Doc>[] = [
     'Moves an item or a requirement, with everything in it, into another item or to the top, after an entry there or to the start. A requirement is always in an item.',
     {
       entry: ENTRY,
-      item: { ...ITEM, description: 'The item it goes into, by its number; the top where none is given.' },
+      into: { ...ITEM, description: 'The item it goes into, by its number; the top where none is given.' },
       after: { ...ENTRY, description: 'The entry there it comes after, by its number; the start where none is given.' },
     },
     ['entry'],
     (before, args) => {
       const body = readBody(before);
       const entry = entryNamed(body, textArg(args, 'entry'));
-      const into = textArg(args, 'item', true);
+      const into = textArg(args, 'into', true);
       const after = textArg(args, 'after', true);
       const moved = done(before, entry.item ? 'moveItem' : 'moveRequirement', entry.id, {
         item: into ? itemNamed(body, into).id : '',
