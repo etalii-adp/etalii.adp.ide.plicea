@@ -750,9 +750,15 @@ export interface PartDrawn {
   readonly stores: readonly string[];
   draw(): void;
   /* Where a tool window can show as a document of the document area as well (the "Document panel" of the menu of its
-     button and its header): the buttons that stand where a document has the ways it shows, in their order. What they
-     read is read where the document area is drawn, so it is drawn again when that changed. */
-  document?(): readonly WindowButton[];
+     button and its header): what it has there. What they read is read where the document area is drawn, so it is drawn
+     again when that changed. */
+  document?(): WindowDocument;
+}
+/* What a tool window that shows as a document has: the buttons that stand where a document has the ways it shows, in
+   their order, and the buttons it has beside the breadcrumbs, at their right, each as its icon */
+export interface WindowDocument {
+  readonly ways: readonly WindowButton[];
+  readonly side?: readonly WindowButton[];
 }
 /* a button of a tool window that shows as a document, where a document has the ways it shows: what it says, its icon,
    whether it is on, and what it does */
