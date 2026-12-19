@@ -86,4 +86,10 @@
 <Description>The readings a person chose where typed text had two meanings: a list of strings, each a symbol (cd.name) or v:name for a variable.</Description>
 </CDDefinition>
 
+<CDDefinition>
+<Name>empty</Name>
+<Role>error</Role>
+<Description>A place of a formula that is still to be filled in, written as an error with no arguments, plicea_sheet1.empty, so that a formula being typed is an OpenMath object while it is unfinished.</Description>
+</CDDefinition>
+
 </CD>
