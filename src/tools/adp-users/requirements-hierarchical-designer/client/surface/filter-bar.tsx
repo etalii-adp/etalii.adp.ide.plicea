@@ -1,17 +1,16 @@
 import { focused } from './events';
 import { ITEM_PREFIX } from './filter-query';
-import { SortMenu } from './sort-menu.tsx';
 import { type FilterBarProps, useFilterBar } from './filter-bar';
 
 /**
- * The bar above the page that narrows and sorts it (FR-019, FR-020, FR-048): a query typed in the notation of DESL
- * section 7.7.3, applied as it is typed, the sort menu, and the filters the document stores, each applied by picking it.
+ * What narrows the page (FR-019, FR-048), in the panel under the header's filter button: a query typed in the notation
+ * of DESL section 7.7.3, applied as it is typed, and the filters the document stores, each applied by picking it.
  * The applied query is stored under a name, and the stored filter it is renamed or removed; those three are gestures, the
  * rest writes nothing (FR-049). The word being typed is completed from a list under the field: the labels' members with
  * their prefixes, the prefixes, and the sort keys; Tab or Enter takes the one marked, a click any.
  */
 export function FilterBar(props: FilterBarProps) {
-  const { text, onChange, sort, onSort, sortKeys, stored, filters, shown, total, canEdit, onGesture, labels } = props;
+  const { text, onChange, stored, canEdit, onGesture, labels } = props;
   const {
     naming,
     name,
@@ -32,8 +31,7 @@ export function FilterBar(props: FilterBarProps) {
     onNameKey,
   } = useFilterBar(props);
   return (
-    <div class="hs-filter-bar" role="search" aria-label="Narrow and sort">
-      <span class="mdi mdi-filter-variant" aria-hidden="true" />
+    <div class="hs-filter-bar" role="search" aria-label="Narrow">
       <span class="hs-filter-field">
         <input
           ref={field}
@@ -82,27 +80,6 @@ export function FilterBar(props: FilterBarProps) {
           </ul>
         )}
       </span>
-      <SortMenu keys={sortKeys} value={sort} onChange={onSort} />
-      {stored.length > 0 && (
-        <select
-          aria-label="Stored filters"
-          class="hs-stored-filters"
-          value={applied?.id ?? ''}
-          onInput={event => {
-            const filter = stored.find(candidate => candidate.id === event.currentTarget.value);
-            if (filter !== undefined) {
-              onChange(filter.query);
-            }
-          }}
-        >
-          <option value="">Stored filters</option>
-          {stored.map(filter => (
-            <option key={filter.id} value={filter.id}>
-              {filter.name}
-            </option>
-          ))}
-        </select>
-      )}
       {naming !== null ? (
         <input
           type="text"
@@ -165,9 +142,21 @@ export function FilterBar(props: FilterBarProps) {
           <span class="mdi mdi-close" aria-hidden="true" />
         </button>
       )}
-      <span class="hs-filter-count" role="status">
-        {shown === total ? `${total} ${filters.entries}` : `${shown} of ${total} ${filters.entries}`}
-      </span>
+      {stored.length > 0 && (
+        <ul class="hs-panel-list hs-stored-filters" role="listbox" aria-label="Stored filters">
+          {stored.map(filter => (
+            <li key={filter.id} role="option" aria-selected={filter.id === applied?.id}>
+              <button type="button" class="hs-panel-row" title={filter.query} onClick={() => onChange(filter.query)}>
+                <span
+                  class={`mdi ${filter.id === applied?.id ? 'mdi-check' : 'mdi-bookmark-outline'}`}
+                  aria-hidden="true"
+                />
+                {filter.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -129,6 +129,8 @@ export {
   Ruler,
   Search,
   Side,
+  After,
+  StatusNote,
   Surface,
   Waiting,
   ZoomBar,

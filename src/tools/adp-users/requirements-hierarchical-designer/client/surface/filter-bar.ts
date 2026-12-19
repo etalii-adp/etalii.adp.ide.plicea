@@ -1,5 +1,5 @@
 import { type KeyboardEvent } from './events';
-import { useMemo, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { type SurfaceFilter, type SurfaceModel } from '../../format/model';
 import { type HierarchySurfaceFilters, type HierarchySurfaceLabelDefinition } from './definition';
 import { DOCUMENT_TARGET } from './list-editing';
@@ -10,16 +10,10 @@ export interface FilterBarProps {
   /** The query applied, as typed. */
   text: string;
   onChange: (text: string) => void;
-  /** The sort key the query holds, or empty. */
-  sort: string;
-  onSort: (key: string) => void;
   sortKeys: readonly SortKey[];
   /** The filters the document stores, in their order. */
   stored: readonly SurfaceFilter[];
   filters: HierarchySurfaceFilters;
-  /** How many entries the page shows, and of how many; equal when nothing narrows. */
-  shown: number;
-  total: number;
   /** Whether a filter can be stored, renamed and removed: false while the document cannot be changed. */
   canEdit: boolean;
   onGesture: (operation: string, targetId: string, params: Readonly<Record<string, string>>) => unknown;
@@ -39,6 +33,8 @@ export function useFilterBar(props: FilterBarProps) {
   const applied = stored.find(filter => filter.query === text.trim());
   const { operations, params } = filters;
   const field = useRef<HTMLInputElement>(null);
+  // The panel opens on a press of its button, for typing at once.
+  useEffect(() => field.current?.focus(), []);
   // Where the caret is while the field has the focus; null while it has not, when nothing is offered.
   const [caret, setCaret] = useState<number | null>(null);
   const [active, setActive] = useState(0);

@@ -332,6 +332,9 @@ html {
   border-radius: 4px;
   flex: none;
 }
+#status-tool:empty {
+  display: none;
+}
 button.st:hover {
   background: var(--hover);
   color: var(--fg);

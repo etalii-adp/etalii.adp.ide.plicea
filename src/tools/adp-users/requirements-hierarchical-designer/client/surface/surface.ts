@@ -39,6 +39,13 @@ export interface HierarchySurfaceProps {
 /** Whether a node's id is its number, which a gesture can name; `line/<n>` ids last only as long as one model. */
 export const isLineId = (id: string) => id.startsWith('line/');
 
+/** A panel that hangs under a button of the header: which one, and where from the top and the right of the window. */
+export interface HeaderPanel {
+  kind: 'filter' | 'sort';
+  top: number;
+  right: number;
+}
+
 /* what HierarchySurface shows and does, for its template */
 export function useHierarchySurface(props: HierarchySurfaceProps) {
   const { model, definition, onGesture, onShortcut, selectedNode, onSelectNode, pendingEdits = 0 } = props;
@@ -57,6 +64,38 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
   const [openNotes, setOpenNotes] = useState('');
   // The query the bar applies, as typed; it is the page's own, never sent until it is stored.
   const [query, setQuery] = useState('');
+  // The panel open under the header's buttons, the filter's or the sort's, and where its button ends.
+  const [panel, setPanel] = useState<HeaderPanel | null>(null);
+  const togglePanel = useCallback((kind: HeaderPanel['kind'], from: HTMLElement) => {
+    const box = from.getBoundingClientRect();
+    setPanel(current =>
+      current?.kind === kind ? null : { kind, top: box.bottom + 4, right: Math.max(8, innerWidth - box.right) },
+    );
+  }, []);
+  const panelOpen = panel !== null;
+  useEffect(() => {
+    if (!panelOpen) {
+      return;
+    }
+    // A press beside the panel and its buttons closes it, and so does Escape.
+    const pressed = (event: PointerEvent) => {
+      const at = event.target instanceof Element ? event.target : null;
+      if (at?.closest('.hs-panel, .hs-header-tools') == null) {
+        setPanel(null);
+      }
+    };
+    const keyed = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setPanel(null);
+      }
+    };
+    document.addEventListener('pointerdown', pressed, true);
+    document.addEventListener('keydown', keyed);
+    return () => {
+      document.removeEventListener('pointerdown', pressed, true);
+      document.removeEventListener('keydown', keyed);
+    };
+  }, [panelOpen]);
   const words = useMemo(() => parseQuery(query, definition.labels), [query, definition.labels]);
   const narrowing = useMemo(() => narrowingOf(model, index, words), [model, index, words]);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -375,6 +414,9 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
     filters,
     sortKeys,
     trail,
+    panel,
+    setPanel,
+    togglePanel,
   };
 }
 

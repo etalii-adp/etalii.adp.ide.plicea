@@ -35,7 +35,6 @@
   height: 100%;
   overflow: auto;
   box-sizing: border-box;
-  padding: 12px 16px;
   font-size: var(--fs);
 }
 .hs-surface *,
@@ -61,6 +60,9 @@
 }
 .mdi-alert-outline {
   --mdi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16'/%3E%3C/svg%3E");
+}
+.mdi-bookmark-outline {
+  --mdi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17,18L12,15.82L7,18V5H17M17,3H7A2,2 0 0,0 5,5V21L12,18L19,21V5C19,3.89 18.1,3 17,3Z'/%3E%3C/svg%3E");
 }
 .mdi-bookmark-plus-outline {
   --mdi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M17,18V5H7V18L12,15.82L17,18M17,3A2,2 0 0,1 19,5V21L12,18L5,21V5C5,3.89 5.9,3 7,3H17M11,7H13V9H15V11H13V13H11V11H9V9H11V7Z'/%3E%3C/svg%3E");
@@ -300,23 +302,18 @@
   font-size: 13px;
 }
 
-/* The trail scrolls with the page's header, not the page (R10). */
-.hs-trail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 2px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--color-border);
+/* The trail goes on after the breadcrumbs of the document, in their row, and reads as they do: a chevron and a button
+   for each level, the one that is the page's left edge in the colour of the text (R10). */
+.hs-trail-separator,
+.hs-finding-line {
+  color: var(--color-text-muted);
 }
 
-.hs-trail-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
+.hs-trail-separator {
+  flex: none;
+  font-size: 14px;
 }
 
-.hs-trail-link,
 .hs-finding-link {
   padding: 0;
   border: none;
@@ -325,15 +322,6 @@
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
-}
-
-.hs-trail-separator,
-.hs-finding-line {
-  color: var(--color-text-muted);
-}
-
-.hs-trail-current {
-  font-weight: 600;
 }
 
 .hs-read-only {
@@ -453,8 +441,11 @@
   cursor: default;
 }
 
-.hs-level-box .hs-box {
-  background: var(--color-surface-raised);
+/* An item is on the background of the page as a requirement is, and the line at the left of what it holds sets it
+   apart from it, down to the end of the item, also beside the place where an entry is added. */
+.hs-level-content {
+  margin-left: -1px;
+  border-left: 1px solid var(--color-border);
 }
 
 .hs-box.hs-selected {
@@ -1229,15 +1220,99 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-bottom: 1px solid var(--color-border);
+  padding: 8px;
+  color: var(--color-text-muted);
+}
+
+/* The two buttons at the right of the breadcrumbs, which open what narrows and what sorts the page: each says what is
+   applied, in the accent's colour while something is. */
+.hs-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hs-header-button {
+  max-width: 260px;
+}
+
+.hs-header-button.hs-applied {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.hs-header-button.hs-applied > .mdi {
+  color: var(--accent);
+}
+
+.hs-header-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+/* The panel under one of them, over the page: it hangs from its button's right end. */
+.hs-panel {
+  position: fixed;
+  z-index: 40;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 180px;
+  max-width: min(440px, calc(100vw - 16px));
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+
+.hs-panel .hs-filter-bar {
+  width: 420px;
+  max-width: 100%;
+}
+
+.hs-panel-list {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+}
+
+.hs-filter-bar > .hs-panel-list {
+  flex: 0 0 100%;
+  max-height: 240px;
+  overflow: auto;
+  margin: 2px -8px -8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.hs-panel-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 12px;
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.hs-panel-row:hover,
+.hs-panel-row:focus-visible {
+  background: var(--color-surface-raised);
+  outline: none;
+}
+
+.hs-panel-row > .mdi {
   color: var(--color-text-muted);
 }
 
 .hs-filter-query,
-.hs-filter-name,
-.hs-sort select,
-.hs-stored-filters {
+.hs-filter-name {
   box-sizing: border-box;
   height: 24px;
   padding: 0 6px;
@@ -1310,17 +1385,9 @@
 }
 
 .hs-filter-query:focus-visible,
-.hs-filter-name:focus-visible,
-.hs-sort select:focus-visible,
-.hs-stored-filters:focus-visible {
+.hs-filter-name:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: -1px;
-}
-
-.hs-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
 }
 
 .hs-filter-button {
@@ -1340,12 +1407,6 @@
 .hs-filter-button:hover {
   background: var(--color-surface-raised);
   color: var(--color-text);
-}
-
-.hs-filter-count {
-  margin-inline-start: auto;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
 /* a list that is searched (SearchList.css) */
