@@ -39,7 +39,11 @@ test('a changed step rewrites only its card, and a new card is added at the end 
   const text = newExampleFile();
   const read = readMml(text);
   const card = read.sheet.cards[0]!;
-  const changed = withWhy(withFormula(read.sheet, card.steps[2]!.id, formulaFrom('x = 2')), card.steps[2]!.id, 'halve both sides');
+  const changed = withWhy(
+    withFormula(read.sheet, card.steps[2]!.id, formulaFrom('x = 2')),
+    card.steps[2]!.id,
+    'halve both sides',
+  );
   const added = addCard(changed, { x: 400, y: 40 }, [formulaFrom('y = \\frac{1}{2}x^2')]);
   const now = written(read, added.sheet);
   assert.ok(now.startsWith(text.slice(0, text.indexOf('<mtr data-adp-card'))));
@@ -56,7 +60,10 @@ test('steps align on their relation in the file: the left side in one cell, the 
   const read = readMml(newEmptyFile());
   const made = addCard(read.sheet, { x: 0, y: 0 }, [formulaFrom('a^2 + b^2 = c^2'), formulaFrom('\\sin x')]);
   const text = written(read, made.sheet);
-  assert.match(text, /<mtd><mrow><msup><mi>a<\/mi><mn>2<\/mn><\/msup><mo>\+<\/mo><msup><mi>b<\/mi><mn>2<\/mn><\/msup><\/mrow><\/mtd><mtd><mrow><mo>=<\/mo>/);
+  assert.match(
+    text,
+    /<mtd><mrow><msup><mi>a<\/mi><mn>2<\/mn><\/msup><mo>\+<\/mo><msup><mi>b<\/mi><mn>2<\/mn><\/msup><\/mrow><\/mtd><mtd><mrow><mo>=<\/mo>/,
+  );
   assert.match(text, /<mtd columnspan="2">/);
   const back = readMml(text);
   assert.equal(linearOf(back.sheet.cards[0]!.steps[0]!.formula), 'a^2+b^2=c^2');
@@ -74,15 +81,24 @@ test('a file of plain MathML opens as one card, and becomes a sheet when it is c
 });
 
 test('what is wrong is found on its line: markup, children, names defined twice and empty places', () => {
-  assert.match(findingsOfText('<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn></mfrac></math>')[0]!.message, /mfrac has 1 child elements, where it takes 2/);
+  assert.match(
+    findingsOfText('<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn></mfrac></math>')[0]!.message,
+    /mfrac has 1 child elements, where it takes 2/,
+  );
   assert.match(findingsOfText('<math><mi>x</mi>')[0]!.message, /not well-formed/);
   const twice = edited(newEmptyFile(), sheet => {
     const one = addCard(sheet, { x: 0, y: 0 }, [formulaFrom('v = 1'), formulaFrom('\\frac{}{2}')]).sheet;
     return { sheet: addCard(one, { x: 0, y: 400 }, [formulaFrom('v = 2')]).sheet };
   }).text;
   const messages = findingsOfText(twice).map(finding => finding.message);
-  assert.ok(messages.some(message => /v is defined twice/.test(message)), messages.join(' | '));
-  assert.ok(messages.some(message => /placeholder/.test(message)), messages.join(' | '));
+  assert.ok(
+    messages.some(message => /v is defined twice/.test(message)),
+    messages.join(' | '),
+  );
+  assert.ok(
+    messages.some(message => /placeholder/.test(message)),
+    messages.join(' | '),
+  );
 });
 
 test('every agent function says what it does and asks for typed values, never a text of JSON nor an item', () => {
@@ -112,7 +128,10 @@ test('the agent writes a derivation step by step, branches, folds and reads it b
   doc = run(doc, 'set_property', { step: second.id, path: [], at: 0, name: 'mathcolor', value: 'red' }).document!;
   assert.match(doc, /mathcolor="red"/);
   assert.throws(() => run(doc, 'replace_step', { step: 'nothing', formula: 'x' }), /No step has the id/);
-  assert.throws(() => run(doc, 'set_property', { step: second.id, path: [], at: 0, name: 'onclick', value: 'x' }), /name is one of/);
+  assert.throws(
+    () => run(doc, 'set_property', { step: second.id, path: [], at: 0, name: 'onclick', value: 'x' }),
+    /name is one of/,
+  );
 });
 
 test('cards and steps are items to link to, named by their labels and linear text', () => {

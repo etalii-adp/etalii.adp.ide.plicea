@@ -81,14 +81,15 @@ const LINES: readonly Choice[] = [
 ];
 
 /** Changes a sheet by an operation, as one step of Undo; what refuses it is said in the Problems. */
-export function changeBy(sheets: Pick<Sheets<MmlBox>, 'host' | 'item' | 'change'>, operation: (sheet: Sheet) => Sheet, pick?: string): Promise<void> {
+export function changeBy(
+  sheets: Pick<Sheets<MmlBox>, 'host' | 'item' | 'change'>,
+  operation: (sheet: Sheet) => Sheet,
+  pick?: string,
+): Promise<void> {
   return sheets
-    .change(
-      box => {
-        box.text = edited(box.text, sheet => ({ sheet: operation(sheet) })).text;
-      },
-      pick,
-    )
+    .change(box => {
+      box.text = edited(box.text, sheet => ({ sheet: operation(sheet) })).text;
+    }, pick)
     .catch(error => sheets.host.problems.failed(sheets.item, saidOf(error)));
 }
 
@@ -120,18 +121,61 @@ export function sheetOf(doc: DeepReadonly<MmlBox>, element: string, sheets: Shee
         [
           'Card',
           [
-            ['Label', typed(card.label ?? '', value => run(now => withCardMarks(now, card.id, { label: value.trim() || null })), locked)],
-            ['Numbered', choice(card.numbered ? 'yes' : '', YES_NO, value => run(now => withCardMarks(now, card.id, { numbered: !!value })), locked)],
-            ['Definition', choice(card.definition ? 'yes' : '', YES_NO, value => run(now => withCardMarks(now, card.id, { definition: !!value })), locked)],
-            ...(card.from ? ([['Branches from', linearOf(stepOf(sheet, card.from)?.step.formula ?? []) || card.from]] as PropRow[]) : []),
-            ...(card.frame ? ([['Frame', sheet.frames.find(one => one.id === card.frame)?.title ?? card.frame]] as PropRow[]) : []),
+            [
+              'Label',
+              typed(
+                card.label ?? '',
+                value => run(now => withCardMarks(now, card.id, { label: value.trim() || null })),
+                locked,
+              ),
+            ],
+            [
+              'Numbered',
+              choice(
+                card.numbered ? 'yes' : '',
+                YES_NO,
+                value => run(now => withCardMarks(now, card.id, { numbered: !!value })),
+                locked,
+              ),
+            ],
+            [
+              'Definition',
+              choice(
+                card.definition ? 'yes' : '',
+                YES_NO,
+                value => run(now => withCardMarks(now, card.id, { definition: !!value })),
+                locked,
+              ),
+            ],
+            ...(card.from
+              ? ([['Branches from', linearOf(stepOf(sheet, card.from)?.step.formula ?? []) || card.from]] as PropRow[])
+              : []),
+            ...(card.frame
+              ? ([['Frame', sheet.frames.find(one => one.id === card.frame)?.title ?? card.frame]] as PropRow[])
+              : []),
           ],
         ],
         [
           'Place',
           [
-            ['X', numbered(String(card.x), value => run(now => moved(now, [card.id], (Number(value) || 0) - card.x, 0)), locked, { step: 8 })],
-            ['Y', numbered(String(card.y), value => run(now => moved(now, [card.id], 0, (Number(value) || 0) - card.y)), locked, { step: 8 })],
+            [
+              'X',
+              numbered(
+                String(card.x),
+                value => run(now => moved(now, [card.id], (Number(value) || 0) - card.x, 0)),
+                locked,
+                { step: 8 },
+              ),
+            ],
+            [
+              'Y',
+              numbered(
+                String(card.y),
+                value => run(now => moved(now, [card.id], 0, (Number(value) || 0) - card.y)),
+                locked,
+                { step: 8 },
+              ),
+            ],
           ],
         ],
       ],
@@ -179,10 +223,37 @@ export function sheetOf(doc: DeepReadonly<MmlBox>, element: string, sheets: Shee
         [
           'Frame',
           [
-            ['Title', typed(frame.title, value => run(now => withFrame(now, frame.id, { title: value.trim() })), locked)],
-            ['Collapsed', choice(frame.collapsed ? 'yes' : '', YES_NO, value => run(now => withFrame(now, frame.id, { collapsed: !!value })), locked)],
-            ['Width', numbered(String(frame.width), value => run(now => withFrame(now, frame.id, { width: Math.max(80, Number(value) || frame.width) })), locked, { min: 80, step: 8 })],
-            ['Height', numbered(String(frame.height), value => run(now => withFrame(now, frame.id, { height: Math.max(48, Number(value) || frame.height) })), locked, { min: 48, step: 8 })],
+            [
+              'Title',
+              typed(frame.title, value => run(now => withFrame(now, frame.id, { title: value.trim() })), locked),
+            ],
+            [
+              'Collapsed',
+              choice(
+                frame.collapsed ? 'yes' : '',
+                YES_NO,
+                value => run(now => withFrame(now, frame.id, { collapsed: !!value })),
+                locked,
+              ),
+            ],
+            [
+              'Width',
+              numbered(
+                String(frame.width),
+                value => run(now => withFrame(now, frame.id, { width: Math.max(80, Number(value) || frame.width) })),
+                locked,
+                { min: 80, step: 8 },
+              ),
+            ],
+            [
+              'Height',
+              numbered(
+                String(frame.height),
+                value => run(now => withFrame(now, frame.id, { height: Math.max(48, Number(value) || frame.height) })),
+                locked,
+                { min: 48, step: 8 },
+              ),
+            ],
           ],
         ],
       ],
@@ -191,7 +262,11 @@ export function sheetOf(doc: DeepReadonly<MmlBox>, element: string, sheets: Shee
 }
 
 /* the sheet of one item of a formula: what MathML lets be said of how it looks */
-function itemSheet(sheet: Sheet, part: { step: string; path: string; at: number }, sheets: Sheets<MmlBox>): PropSheet | null {
+function itemSheet(
+  sheet: Sheet,
+  part: { step: string; path: string; at: number },
+  sheets: Sheets<MmlBox>,
+): PropSheet | null {
   const found = stepOf(sheet, part.step);
   if (!found) return null;
   const path = pathOfKey(part.path);
@@ -230,7 +305,8 @@ function itemSheet(sheet: Sheet, part: { step: string; path: string; at: number 
         ['Space after', typed(value('rspace'), set('rspace'), locked)],
       ],
     ]);
-  if (item.kind === 'box' && item.shape === 'frac') groups.push(['Fraction', [['Line thickness', typed(value('linethickness'), set('linethickness'), locked)]]]);
+  if (item.kind === 'box' && item.shape === 'frac')
+    groups.push(['Fraction', [['Line thickness', typed(value('linethickness'), set('linethickness'), locked)]]]);
   if (item.kind === 'box' && item.shape === 'table')
     groups.push([
       'Table',
@@ -241,11 +317,21 @@ function itemSheet(sheet: Sheet, part: { step: string; path: string; at: number 
         ['Frame', choice(value('frame'), LINES, set('frame'), locked)],
       ],
     ]);
-  return { icon: 'sigma', colour: 'indigo', title: itemSaid(item), subtitle: `In ${linearOf(found.step.formula)}`, groups };
+  return {
+    icon: 'sigma',
+    colour: 'indigo',
+    title: itemSaid(item),
+    subtitle: `In ${linearOf(found.step.formula)}`,
+    groups,
+  };
 }
 
 /** What the Properties show for several selected at once: how many cards and steps, and putting the cards in a frame. */
-export function severalOf(doc: DeepReadonly<MmlBox>, elements: readonly string[], sheets: Sheets<MmlBox>): readonly (PropGroup | Falsy)[] {
+export function severalOf(
+  doc: DeepReadonly<MmlBox>,
+  elements: readonly string[],
+  sheets: Sheets<MmlBox>,
+): readonly (PropGroup | Falsy)[] {
   const { read } = readOf(doc.text);
   const cards = elements.filter(id => cardOf(read.sheet, id));
   const steps = elements.filter(id => stepOf(read.sheet, id));
@@ -267,7 +353,11 @@ export function severalOf(doc: DeepReadonly<MmlBox>, elements: readonly string[]
               ],
               [
                 'Delete',
-                { action: 'Delete Selected', icon: 'trash', run: () => void changeBy(sheets, now => removed(now, elements), '') },
+                {
+                  action: 'Delete Selected',
+                  icon: 'trash',
+                  run: () => void changeBy(sheets, now => removed(now, elements), ''),
+                },
               ],
             ] as PropRow[])
           : []),

@@ -84,7 +84,10 @@ export const frameXml = (frame: Frame, indent: string): string =>
 
 /** A whole file of a sheet. */
 export function sheetXml(sheet: Sheet, end = '\n'): string {
-  const rows = [...sheet.frames.map(frame => frameXml(frame, '    ')), ...sheet.cards.map(card => cardXml(card, '    ', '  ', end))];
+  const rows = [
+    ...sheet.frames.map(frame => frameXml(frame, '    ')),
+    ...sheet.cards.map(card => cardXml(card, '    ', '  ', end)),
+  ];
   return [
     `<math xmlns="${MATHML}" display="block" ${SHEET}="1">`,
     '  <mtable columnalign="left" rowspacing="1em">',

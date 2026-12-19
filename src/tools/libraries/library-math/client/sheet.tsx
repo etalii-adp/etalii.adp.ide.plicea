@@ -67,11 +67,11 @@ export function extentOf(
     ...sheet.frames,
   ];
   if (!boxes.length) return { left: 0, top: 0, width: 900, height: 600 };
-  const left = Math.min(...boxes.map(one => one.x)) - 200;
-  const top = Math.min(...boxes.map(one => one.y)) - 160;
-  const right = Math.max(...boxes.map(one => one.x + one.width)) + 400;
-  const bottom = Math.max(...boxes.map(one => one.y + one.height)) + 300;
-  return { left, top, width: Math.max(900, right - left), height: Math.max(600, bottom - top) };
+  const left = Math.min(...boxes.map(one => one.x)) - 40;
+  const top = Math.min(...boxes.map(one => one.y)) - 40;
+  const right = Math.max(...boxes.map(one => one.x + one.width)) + 60;
+  const bottom = Math.max(...boxes.map(one => one.y + one.height)) + 40;
+  return { left, top, width: Math.max(400, right - left), height: Math.max(240, bottom - top) };
 }
 
 /* the formula of a step as it shows: aligned on its relation, or across both columns where it has none */

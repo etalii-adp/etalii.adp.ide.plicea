@@ -33,7 +33,9 @@ export const WAYS: readonly ToolboxGroup[] = [
 export type Entry = Omit<ToolboxEntry, 'drawing'> & { command: Command };
 
 /** The palettes of the Toolbox, each command an entry; the less used ones folded. */
-export function entryGroups(commands: readonly Command[] = COMMANDS): readonly { title: string; folded?: boolean; entries: Entry[] }[] {
+export function entryGroups(
+  commands: readonly Command[] = COMMANDS,
+): readonly { title: string; folded?: boolean; entries: Entry[] }[] {
   return PALETTES.map(title => ({
     title,
     ...(title === 'Structures' || title === 'Relations' || title === 'Operators' ? {} : { folded: true }),

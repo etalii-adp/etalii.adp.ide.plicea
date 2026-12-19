@@ -19,21 +19,21 @@
         </mtable>
       </mtd>
     </mtr>
-    <mtr data-adp-card="ceqxllf5gp19gy0miyic7nrejr" data-adp-x="460" data-adp-y="348" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
+    <mtr data-adp-card="ceqxllf5gp19gy0miyic7nrejr" data-adp-x="560" data-adp-y="220" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
       <mtd>
         <mtable columnalign="right left" displaystyle="true">
           <mtr data-adp-step="s61n67okilzv692dv3vqe0wuxf" data-adp-why="two real roots"><mtd><mi>Δ</mi></mtd><mtd><mrow><mo>&gt;</mo><mn>0</mn><mo>⇒</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><msqrt><mi>Δ</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>
         </mtable>
       </mtd>
     </mtr>
-    <mtr data-adp-card="c8jqwx8b8qx5e54pr3b5zip8j5" data-adp-x="460" data-adp-y="468" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
+    <mtr data-adp-card="c8jqwx8b8qx5e54pr3b5zip8j5" data-adp-x="560" data-adp-y="360" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
       <mtd>
         <mtable columnalign="right left" displaystyle="true">
           <mtr data-adp-step="s6x1doa5kc7b1dor3dlri18uzk" data-adp-why="one double root"><mtd><mi>Δ</mi></mtd><mtd><mrow><mo>=</mo><mn>0</mn><mo>⇒</mo><mi>x</mi><mo>=</mo><mo>−</mo><mfrac><mi>b</mi><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>
         </mtable>
       </mtd>
     </mtr>
-    <mtr data-adp-card="ccgal468r0gh6a45wbtwx84nfa" data-adp-x="460" data-adp-y="588" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
+    <mtr data-adp-card="ccgal468r0gh6a45wbtwx84nfa" data-adp-x="560" data-adp-y="500" data-adp-from="se3h5pidq0qep4tiwiq7dp9bwj">
       <mtd>
         <mtable columnalign="right left" displaystyle="true">
           <mtr data-adp-step="s32xu1i8g3qvd1helbfs0388st" data-adp-why="two complex roots"><mtd><mi>Δ</mi></mtd><mtd><mrow><mo>&lt;</mo><mn>0</mn><mo>⇒</mo><msub><mi>x</mi><mrow><mn>1</mn><mo>,</mo><mn>2</mn></mrow></msub><mo>=</mo><mfrac><mrow><mo>−</mo><mi>b</mi><mo>±</mo><mi>i</mi><msqrt><mo>−</mo><mi>Δ</mi></msqrt></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>

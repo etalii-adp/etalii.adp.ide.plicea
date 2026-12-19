@@ -208,7 +208,12 @@ function readRow(reader: Reader, stop: () => boolean): Item[] {
     if (!read) continue;
     const last = read.at(-1);
     /* a closing sign closes its fence first, so that a script after it is the fence's: (a+b)^2 */
-    if (read.length === 1 && last?.kind === 'token' && last.tag === 'mo' && (last.text.startsWith('\\right') || CLOSING.has(last.text))) {
+    if (
+      read.length === 1 &&
+      last?.kind === 'token' &&
+      last.tag === 'mo' &&
+      (last.text.startsWith('\\right') || CLOSING.has(last.text))
+    ) {
       items = fenced([...items, last], false);
       items.push(...scripted(reader, [items.pop()!]));
       continue;

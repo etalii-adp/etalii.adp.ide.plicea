@@ -32,7 +32,13 @@ export const items: ItemsForm<string> = {
         });
     }
     for (const frame of read.sheet.frames)
-      found.push({ key: frame.id, ...(ID.test(frame.id) ? { id: frame.id } : {}), name: frame.title || frame.id, path: [], what: 'Frame' });
+      found.push({
+        key: frame.id,
+        ...(ID.test(frame.id) ? { id: frame.id } : {}),
+        name: frame.title || frame.id,
+        path: [],
+        what: 'Frame',
+      });
     return found;
   },
   update(text, update) {
@@ -71,7 +77,9 @@ export const items: ItemsForm<string> = {
       next = {
         cards: next.cards.map(one => (newId && one.frame === frame.id ? { ...one, frame: newId } : one)),
         frames: next.frames.map(one =>
-          one.id !== frame.id ? one : { ...one, ...(newId ? { id: newId } : {}), ...(update.name ? { title: update.name } : {}) },
+          one.id !== frame.id
+            ? one
+            : { ...one, ...(newId ? { id: newId } : {}), ...(update.name ? { title: update.name } : {}) },
         ),
       };
     /* a row whose id changed is written as a new one: its old row goes, and the new one is added at the end */

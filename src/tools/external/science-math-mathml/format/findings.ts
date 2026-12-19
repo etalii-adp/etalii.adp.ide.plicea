@@ -38,7 +38,8 @@ const CHILDREN: Readonly<Record<string, number>> = {
   munderover: 3,
 };
 const DEPRECATED: Readonly<Record<string, string>> = {
-  mfenced: 'mfenced is deprecated: write its signs as mo in an mrow (the designer does so when the formula is changed).',
+  mfenced:
+    'mfenced is deprecated: write its signs as mo in an mrow (the designer does so when the formula is changed).',
 };
 
 /* the checks of the markup itself */
@@ -50,11 +51,19 @@ function markupOf(read: MmlRead): MmlFinding[] {
     const at = { line: element.line, column: element.column };
     if (!inAnnotation) {
       if (!KNOWN.has(element.local))
-        found.push({ severity: 'warning', message: `MathML has no element ${element.local}; it is kept but not drawn.`, ...at });
+        found.push({
+          severity: 'warning',
+          message: `MathML has no element ${element.local}; it is kept but not drawn.`,
+          ...at,
+        });
       const wanted = CHILDREN[element.local];
       const count = elementsOf(element).length;
       if (wanted !== undefined && count !== wanted)
-        found.push({ severity: 'error', message: `${element.local} has ${count} child elements, where it takes ${wanted}.`, ...at });
+        found.push({
+          severity: 'error',
+          message: `${element.local} has ${count} child elements, where it takes ${wanted}.`,
+          ...at,
+        });
       const deprecated = DEPRECATED[element.local];
       if (deprecated) found.push({ severity: 'warning', message: deprecated, ...at });
     }
@@ -79,7 +88,12 @@ function canvasOf(read: MmlRead): MmlFinding[] {
   for (const [name, places] of definitionsOf(sheet))
     if (places.length > 1)
       for (const place of places.slice(1))
-        found.push({ severity: 'warning', message: `${name} is defined twice on the sheet.`, ...placeOf(place.card), element: place.step });
+        found.push({
+          severity: 'warning',
+          message: `${name} is defined twice on the sheet.`,
+          ...placeOf(place.card),
+          element: place.step,
+        });
   for (const [name, places] of undefinedNames(sheet))
     found.push({
       severity: 'warning',
@@ -91,13 +105,28 @@ function canvasOf(read: MmlRead): MmlFinding[] {
   for (const card of sheet.cards)
     for (const step of card.steps) {
       if (emptySlots(step.formula).length && step.formula.length)
-        found.push({ severity: 'warning', message: 'A placeholder of this step is left empty.', ...placeOf(card.id), element: step.id });
+        found.push({
+          severity: 'warning',
+          message: 'A placeholder of this step is left empty.',
+          ...placeOf(card.id),
+          element: step.id,
+        });
       for (const { token } of tokensOf(step.formula))
         if (token.tag === 'mi' && token.text.startsWith('\\'))
-          found.push({ severity: 'warning', message: `${token.text} is no command the designer knows; it is kept as text.`, ...placeOf(card.id), element: step.id });
+          found.push({
+            severity: 'warning',
+            message: `${token.text} is no command the designer knows; it is kept as text.`,
+            ...placeOf(card.id),
+            element: step.id,
+          });
       for (const label of step.why?.match(/\(\d+\)/g) ?? [])
         if (!labels.has(label))
-          found.push({ severity: 'warning', message: `The justification names ${label}, which is the label of no card.`, ...placeOf(card.id), element: step.id });
+          found.push({
+            severity: 'warning',
+            message: `The justification names ${label}, which is the label of no card.`,
+            ...placeOf(card.id),
+            element: step.id,
+          });
     }
   return found;
 }

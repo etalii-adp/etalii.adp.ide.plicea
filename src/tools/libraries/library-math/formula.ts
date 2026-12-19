@@ -209,6 +209,8 @@ export function itemsOf(element: XmlElement, text: string): Item[] {
     });
     return [box('fence', [body], { open: attributes.open ?? '(', close: attributes.close ?? ')' })];
   }
+  /* a square root takes any number of children, as an mrow it infers */
+  if (local === 'msqrt') return [box('sqrt', [rowOfNodes(element.children, text)], { attributes })];
   const shape = SHAPES[local];
   if (shape) {
     if (children.length !== SLOTS[shape as keyof typeof SLOTS]) return [rawOf(element, text)];
@@ -220,7 +222,6 @@ export function itemsOf(element: XmlElement, text: string): Item[] {
       ),
     ];
   }
-  if (local === 'msqrt') return [box('sqrt', [rowOfNodes(element.children, text)], { attributes })];
   if (local === 'mtable') {
     const rows = children.filter(one => one.local === 'mtr' || one.local === 'mlabeledtr');
     if (rows.length !== children.length) return [rawOf(element, text)];
@@ -263,7 +264,11 @@ function fenceOf(element: XmlElement, text: string): Box | undefined {
   const closing = last.local === 'mo' && CLOSES.has(textOf(last).trim());
   if (!opening || !closing) return undefined;
   const inner = element.children.filter(one => one !== first && one !== last);
-  return box('fence', [rowOfNodes(inner, text)], { open: textOf(first).trim(), close: textOf(last).trim(), attributes });
+  return box('fence', [rowOfNodes(inner, text)], {
+    open: textOf(first).trim(),
+    close: textOf(last).trim(),
+    attributes,
+  });
 }
 
 /* --------------------------------------------------------------------------------------------- writing MathML */

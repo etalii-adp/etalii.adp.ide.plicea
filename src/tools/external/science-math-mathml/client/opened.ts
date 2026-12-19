@@ -117,7 +117,13 @@ interface Typing {
 const typingIn = new Map<string, (entry: string) => boolean>();
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in with the Toolbox's groups */
-export const viewWith = ({ MathSheet, toolboxGroups }: { MathSheet: (props: MathShown) => VNode; toolboxGroups: () => readonly ToolboxGroup[] }): Tool =>
+export const viewWith = ({
+  MathSheet,
+  toolboxGroups,
+}: {
+  MathSheet: (props: MathShown) => VNode;
+  toolboxGroups: () => readonly ToolboxGroup[];
+}): Tool =>
   toolBy(host => {
     const groups = toolboxGroups();
     return host.shell.editor<MmlBox>({
@@ -168,7 +174,12 @@ export const viewWith = ({ MathSheet, toolboxGroups }: { MathSheet: (props: Math
       selection: {
         all: doc => readOf(doc.text).read.sheet.cards.map(card => card.id),
         remove: (box, elements) => {
-          box.text = editedSheet(box.text, sheet => removed(sheet, elements.map(one => partsOfKey(one)?.step ?? one)));
+          box.text = editedSheet(box.text, sheet =>
+            removed(
+              sheet,
+              elements.map(one => partsOfKey(one)?.step ?? one),
+            ),
+          );
         },
         several: severalOf,
       },
@@ -203,7 +214,9 @@ const keyOf = (event: KeyboardEvent): Key => ({
 
 /* the next free name of a fold: A, B, C … */
 const foldName = (sheet: Sheet): string => {
-  const taken = new Set(sheet.cards.flatMap(card => card.steps.flatMap(step => foldsOf(step.formula).map(fold => fold.name))));
+  const taken = new Set(
+    sheet.cards.flatMap(card => card.steps.flatMap(step => foldsOf(step.formula).map(fold => fold.name))),
+  );
   for (const letter of 'ABCDEFGHJKLMNPQRSTUVWXYZ') if (!taken.has(letter)) return letter;
   return `F${taken.size + 1}`;
 };
@@ -212,7 +225,19 @@ const foldName = (sheet: Sheet): string => {
 const REST = 700;
 
 /** What MathSheet shows and what its events do, worked out before it is drawn. */
-export function useMathSheet({ host, item, doc, picked, pick, locked, change, way, choose, together, groups }: MathShown) {
+export function useMathSheet({
+  host,
+  item,
+  doc,
+  picked,
+  pick,
+  locked,
+  change,
+  way,
+  choose,
+  together,
+  groups,
+}: MathShown) {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
   useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
@@ -582,7 +607,12 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
     }
     return best;
   };
-  const ARROWS: Readonly<Record<string, [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  const ARROWS: Readonly<Record<string, [number, number]>> = {
+    ArrowLeft: [-1, 0],
+    ArrowRight: [1, 0],
+    ArrowUp: [0, -1],
+    ArrowDown: [0, 1],
+  };
   const keys: KeyScope = {
     commands: () => (selecting.ids.length && !typingNow.current ? actions(selecting.ids) : []),
     keys: event => {
@@ -590,7 +620,10 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
       const control = event.ctrlKey || event.metaKey;
       const ids = selecting.ids;
       const one = ids.length === 1 ? ids[0]! : undefined;
-      const stepId = one ? (partsOfKey(one)?.step ?? (stepOf(sheet, one) ? one : sheet.cards.find(card => card.id === one)?.steps.at(-1)?.id)) : undefined;
+      const stepId = one
+        ? (partsOfKey(one)?.step ??
+          (stepOf(sheet, one) ? one : sheet.cards.find(card => card.id === one)?.steps.at(-1)?.id))
+        : undefined;
       if (stepId && writable && (event.key === 'Enter' || event.key === 'F2') && !control) {
         begin(stepId);
         return true;
@@ -603,14 +636,19 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
       }
       const arrow = ARROWS[event.key];
       if (arrow && event.altKey) {
-        const from = sheet.cards.find(card => card.id === one) ?? (one ? stepOf(sheet, one)?.card : undefined) ?? readingOrder(sheet)[0];
+        const from =
+          sheet.cards.find(card => card.id === one) ??
+          (one ? stepOf(sheet, one)?.card : undefined) ??
+          readingOrder(sheet)[0];
         const to = from && (from.id === one || stepOf(sheet, one ?? '') ? nearest(from, arrow[0], arrow[1]) : from);
         if (to) pick(to.id);
         return true;
       }
       if (arrow && control && ids.length && !locked) {
         const by = event.shiftKey ? 1 : 8;
-        const cards = ids.filter(id => sheet.cards.some(card => card.id === id) || sheet.frames.some(frame => frame.id === id));
+        const cards = ids.filter(
+          id => sheet.cards.some(card => card.id === id) || sheet.frames.some(frame => frame.id === id),
+        );
         if (cards.length) void run(now => moved(now, cards, arrow[0] * by, arrow[1] * by));
         return true;
       }
@@ -663,11 +701,28 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
         { label: 'Branch From Here', icon: 'branch', disabled: no, action: () => branchFrom(step.step.id) },
       );
       for (const fold of folds)
-        entries.push({ label: `Unfold ${fold.name}`, icon: 'unfold', disabled: no, action: () => void run(now => unfolded(now, step.step.id, fold.name)) });
+        entries.push({
+          label: `Unfold ${fold.name}`,
+          icon: 'unfold',
+          disabled: no,
+          action: () => void run(now => unfolded(now, step.step.id, fold.name)),
+        });
       entries.push(
         '-',
-        { label: 'Copy as LaTeX', icon: 'copy', action: () => copy(linearOf(step.step.formula), linearOf(step.step.formula)) },
-        { label: 'Copy as MathML', icon: 'code', action: () => copy(`<math xmlns="http://www.w3.org/1998/Math/MathML">${step.step.formula.map(itemXml).join('')}</math>`, 'the MathML') },
+        {
+          label: 'Copy as LaTeX',
+          icon: 'copy',
+          action: () => copy(linearOf(step.step.formula), linearOf(step.step.formula)),
+        },
+        {
+          label: 'Copy as MathML',
+          icon: 'code',
+          action: () =>
+            copy(
+              `<math xmlns="http://www.w3.org/1998/Math/MathML">${step.step.formula.map(itemXml).join('')}</math>`,
+              'the MathML',
+            ),
+        },
       );
     }
     if (card) {
@@ -690,9 +745,21 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
           label: 'Show As',
           icon: 'eye',
           submenu: [
-            { label: 'Notation', icon: view === 'notation' ? 'check' : 'sigma', action: () => showAs(card.id, 'notation') },
-            { label: 'Linear Text', icon: view === 'linear' ? 'check' : 'text-label', action: () => showAs(card.id, 'linear') },
-            { label: 'Expression Tree', icon: view === 'tree' ? 'check' : 'graph', action: () => showAs(card.id, 'tree') },
+            {
+              label: 'Notation',
+              icon: view === 'notation' ? 'check' : 'sigma',
+              action: () => showAs(card.id, 'notation'),
+            },
+            {
+              label: 'Linear Text',
+              icon: view === 'linear' ? 'check' : 'text-label',
+              action: () => showAs(card.id, 'linear'),
+            },
+            {
+              label: 'Expression Tree',
+              icon: view === 'tree' ? 'check' : 'graph',
+              action: () => showAs(card.id, 'tree'),
+            },
           ],
         },
       );
@@ -720,7 +787,15 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => void run(now => removed(now, ids.map(one => partsOfKey(one)?.step ?? one)), ''),
+        action: () =>
+          void run(
+            now =>
+              removed(
+                now,
+                ids.map(one => partsOfKey(one)?.step ?? one),
+              ),
+            '',
+          ),
       },
       ...offered(),
     );
@@ -787,14 +862,19 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
     const on = (event.target as Element).closest('[data-el]')?.getAttribute('data-el') ?? undefined;
     if (on && !selecting.on(on)) pick(on);
     const ids = on ? (selecting.on(on) ? selecting.ids : [on]) : [];
-    host.shell.menu(ids.length ? actions(ids) : everything(plane.current ? pointOf(event) : undefined), event.clientX, event.clientY);
+    host.shell.menu(
+      ids.length ? actions(ids) : everything(plane.current ? pointOf(event) : undefined),
+      event.clientX,
+      event.clientY,
+    );
   };
 
   /* --------------------------------------------------------------------------------------------- shared */
 
   /* the pointer of this page, told to the others while the sheet is shared */
   const pointed = (event: PointerEvent): void => {
-    if (shared && plane.current) together?.report({ pointer: onPlane(plane.current, { x: event.clientX, y: event.clientY }) });
+    if (shared && plane.current)
+      together?.report({ pointer: onPlane(plane.current, { x: event.clientX, y: event.clientY }) });
   };
   const away = (): void => {
     if (shared) together?.report({ pointer: null });
@@ -818,7 +898,12 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
     const outer = plane.current.getBoundingClientRect();
     const rect = element.getBoundingClientRect();
     const zoom = Number(plane.current.closest<HTMLElement>('[data-zoom]')?.dataset.zoom) || 1;
-    return { x: (rect.left - outer.left) / zoom, y: (rect.top - outer.top) / zoom, width: rect.width / zoom, height: rect.height / zoom };
+    return {
+      x: (rect.left - outer.left) / zoom,
+      y: (rect.top - outer.top) / zoom,
+      width: rect.width / zoom,
+      height: rect.height / zoom,
+    };
   };
 
   /* --------------------------------------------------------------------------------------------- marks */
@@ -848,7 +933,8 @@ export function useMathSheet({ host, item, doc, picked, pick, locked, change, wa
   const marksOf = (step: Step): Marks => ({ open, ...(marked.has(step.id) ? { marked: marked.get(step.id)! } : {}) });
   const problems = new Map<string, string>();
   for (const finding of findings)
-    if (finding.element && !problems.has(finding.element) && !finding.message.startsWith('Hint:')) problems.set(finding.element, finding.message);
+    if (finding.element && !problems.has(finding.element) && !finding.message.startsWith('Hint:'))
+      problems.set(finding.element, finding.message);
   /* the items of formulas selected with their keys, marked as selected */
   const pickedItem = selecting.ids.map(partsOfKey).find(Boolean);
   if (pickedItem && !typing) {

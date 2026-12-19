@@ -7,7 +7,14 @@
    While the sheet is shared with others (spec 102), their pointers and what they selected show on it, with the row of
    who takes part at the bottom. Everything this draws is worked out in opened.ts (useMathSheet). */
 import type { VNode } from 'preact';
-import { keyScope, LevelHead, PointerMark, PresenceRow, SelectionFrame, Surface } from '../../../../core/client/common/tool/kit';
+import {
+  keyScope,
+  LevelHead,
+  PointerMark,
+  PresenceRow,
+  SelectionFrame,
+  Surface,
+} from '../../../../core/client/common/tool/kit';
 import { linearOf } from '../../../libraries/library-math/public';
 import { SheetPlane } from '../../../libraries/library-math/client/public';
 import { treeOf } from '../format/edit';
@@ -23,7 +30,13 @@ export const MathSheet = (props: MathShown): VNode => {
   /* the cards shown as linear text or as their tree are drawn as such: their steps as code */
   const asText = sheet.cards.filter(card => f.viewOf(card.id) !== 'notation');
   return (
-    <div class="tool mml" tabIndex={-1} ref={keyScope(f.keys)} onPointerEnter={() => f.held.over(true)} onPointerLeave={() => f.held.over(false)}>
+    <div
+      class="tool mml"
+      tabIndex={-1}
+      ref={keyScope(f.keys)}
+      onPointerEnter={() => f.held.over(true)}
+      onPointerLeave={() => f.held.over(false)}
+    >
       <div class="tbody" onPointerDown={f.unfollow} onPointerUp={f.looked} onWheel={f.looked}>
         <LevelHead up={up} />
         <Surface of={item.id} unpick={f.unpick} band={locked ? undefined : f.band} menu={f.menu}>

@@ -1,16 +1,18 @@
-<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" alttext="P_loss = 3 (S / (sqrt(3) U_L))^2 R">
   <mrow>
     <msub><mi>P</mi><mtext>loss</mtext></msub>
     <mo>=</mo>
     <mn>3</mn>
     <mo>&#x2062;</mo>
     <msup>
-      <mfenced open="(" close=")">
+      <mrow>
+        <mo>(</mo>
         <mfrac>
           <mi>S</mi>
           <mrow><msqrt><mn>3</mn></msqrt><mo>&#x2062;</mo><msub><mi>U</mi><mtext>L</mtext></msub></mrow>
         </mfrac>
-      </mfenced>
+        <mo>)</mo>
+      </mrow>
       <mn>2</mn>
     </msup>
     <mo>&#x2062;</mo>

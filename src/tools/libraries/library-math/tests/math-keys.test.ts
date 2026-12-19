@@ -17,7 +17,8 @@ import {
   type Key,
 } from '../keys';
 import { linearOf, formulaOfLinear } from '../linear';
-import { emptySlots, slotXml, rowItemsXml } from '../formula';
+import { emptySlots, slotXml, rowItemsXml, rowOf } from '../formula';
+import { readXml } from '../xml';
 
 /* types a text, sign by sign; {Name} presses a key, with + for Shift and ^ for Control (as {^+ArrowUp}) */
 function typing(text: string, state: Editing = editingOf([])): Editing {
@@ -173,4 +174,11 @@ test('linear text reads back as the formula it was written from', () => {
   assert.equal(linearOf(formulaOfLinear('\\left(x+\\frac{b}{2a}\\right)^2=0')), '(x+\\frac{b}{2a})^2=0');
   assert.equal(slotXml(formulaOfLinear('x^2')), '<msup><mi>x</mi><mn>2</mn></msup>');
   assert.equal(rowItemsXml(formulaOfLinear('\\sin x')), '<mi>sin</mi><mo>\u2061</mo><mi>x</mi>');
+});
+
+test('a square root of several children reads as one root of their row, not as markup kept as it was', () => {
+  const text = '<msqrt><mo>−</mo><mi>Δ</mi></msqrt>';
+  const [item] = rowOf(readXml(text).root!, text);
+  assert.equal(item?.kind, 'box');
+  assert.equal(linearOf([item!]), '\\sqrt{-\\Delta}');
 });
