@@ -6222,8 +6222,12 @@ await test('requirements: the trail goes on after the breadcrumbs, the filter an
   );
   /* the filter is typed in the panel under its button, and narrows the page as it is typed */
   await page.locator('.hs-header-button[aria-label="Filter"]').click();
-  await page.locator('.hs-panel .hs-filter-query').waitFor();
+  await page.locator('.hs-panel .hs-filter-query:focus').waitFor();
   await page.keyboard.type('#must');
+  assert(
+    (await page.locator('.hs-panel .hs-filter-query').inputValue()) === '#must',
+    `the field of the filter holds ${await page.locator('.hs-panel .hs-filter-query').inputValue()}`,
+  );
   await page.waitForFunction(() => document.querySelector('#status-tool').textContent === '3 of 6 requirements');
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
