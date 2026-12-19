@@ -1,6 +1,7 @@
 /* What the plain text editor looks like: the text as highlighted lines. */
 import type { VNode } from 'preact';
 import { SkeletonLines } from '../skeleton.tsx';
+import { ChangedWords } from './changed-words.tsx';
 import type { Blame, OnDisk } from './code-shared';
 
 /* The highlighted lines of a text. The highlighter (code.ts) marks a text up as the text of HTML, so the lines are
@@ -69,7 +70,7 @@ export const CodeEditor = ({
         {onDisk.difference.map(line => (
           <div class={line.mark === '-' ? 'theirs' : line.mark === '+' ? 'mine' : line.mark === '…' ? 'left-out' : ''}>
             <b>{line.mark}</b>
-            {line.text}
+            <ChangedWords text={line.text} pieces={line.pieces} />
           </div>
         ))}
       </div>

@@ -13,9 +13,10 @@ import { openDoc } from '../open';
 import { state, toolChanged, update } from '../state';
 import { act, onConflicts, project } from '../storage';
 import { Conflicts, Merge } from './merge.tsx';
-import { type ConflictRow, type MergeBlock, type MergeSide } from './merge-shared';
+import { type ConflictRow, type MergeBlock, type MergeLine, type MergeSide } from './merge-shared';
 import type { PageTool } from './shared';
 import * as three from '../../../../git/diff/three-way';
+import { changedWithin } from '../../../../git/diff/words';
 
 /* what the repository is in the middle of, as a command names it */
 const NAMES: Record<string, string> = {
@@ -229,12 +230,15 @@ function close(item: Item): void {
 function blocksOf(merge: three.Merging, side: MergeSide): MergeBlock[] {
   let [number, change] = [0, -1];
   return merge.chunks.map(chunk => {
-    const lines = chunk[side].map(text => ({ number: ++number, text }));
-    if (chunk.kind === 'same') return { change: -1, kind: '', waits: false, lines };
+    const numbered = (): MergeLine[] => chunk[side].map(text => ({ number: ++number, text }));
+    if (chunk.kind === 'same') return { change: -1, kind: '', waits: false, lines: numbered() };
     change++;
     /* what the other side alone changed is to this side what both started from */
     if (chunk.kind !== 'both' && chunk.kind !== 'conflict' && chunk.kind !== side)
-      return { change, kind: '', waits: false, lines };
+      return { change, kind: '', waits: false, lines: numbered() };
+    /* what this side changed within the lines both started from, word by word */
+    const within = changedWithin(chunk.base, chunk[side]).come;
+    const lines = numbered().map((line, at) => (within[at] ? { ...line, pieces: within[at] } : line));
     return {
       change,
       kind:

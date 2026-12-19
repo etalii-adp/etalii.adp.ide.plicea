@@ -4,6 +4,8 @@
 import type { VNode } from 'preact';
 import { ico } from '../../symbols';
 import { Across } from './across.tsx';
+import { ChangedWords } from './changed-words.tsx';
+import type { Piece } from '../../../../git/diff/words';
 import {
   type ConflictRow,
   type ConflictsActions,
@@ -110,10 +112,18 @@ const Pane = (props: {
       </button>
     </span>
   );
-  const line = (block: MergeBlock, first: boolean, number: number | '', text: string): VNode => (
+  const line = (
+    block: MergeBlock,
+    first: boolean,
+    number: number | '',
+    text: string,
+    pieces?: readonly Piece[],
+  ): VNode => (
     <div class={'mg-l' + (number === '' ? ' none' : '')}>
       <span class="tx">
-        <span class="ac">{text}</span>
+        <span class="ac">
+          <ChangedWords text={text} pieces={pieces} />
+        </span>
       </span>
       <span class="no">{number}</span>
       {block.kind && block.waits && first ? does(block) : <span class="do" />}
@@ -134,7 +144,7 @@ const Pane = (props: {
             data-c={block.change >= 0 ? block.change : undefined}
           >
             {block.lines.length
-              ? block.lines.map((one, index) => line(block, !index, one.number, one.text))
+              ? block.lines.map((one, index) => line(block, !index, one.number, one.text, one.pieces))
               : block.kind
                 ? line(block, true, '', '')
                 : ''}

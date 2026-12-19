@@ -2224,6 +2224,26 @@ await test('the difference of a file is a tab of the editor, side by side and un
       },
       'the difference after the file was written again',
     );
+    /* what changed within a line is marked word by word, in a deeper blue, as JetBrains and GitHub do; a line that has
+       nothing left of what it said is not */
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nFirst.\nTwo and a half!\nThree.\nFour.\nFive.\n');
+    const words = page => page.locator('#doc .diff td.tx .cw').allTextContents();
+    await shows(page, [' and a half'], 'the words that changed within a line', 2 * SOON, words);
+    equal(
+      await page.evaluate(() => {
+        const [line, word] = ['#doc .diff td.tx.changed', '#doc .diff td.tx.changed .cw'].map(
+          select => getComputedStyle(document.querySelector(select)).backgroundColor,
+        );
+        return line !== word && word !== 'rgba(0, 0, 0, 0)';
+      }),
+      true,
+      'the words that changed are of a deeper shade than their line',
+    );
+    await page.selectOption('#df-view', 'unified');
+    await shows(page, [' and a half'], 'the words that changed, unified', 2 * SOON, words);
+    await page.selectOption('#df-view', 'side');
+    await writeFile(join(clone.folder, NOTE), '# Release notes\n\nOne.\nTwo!\nThree.\nFour.\nFive.\n');
+    await shows(page, [], 'no words marked once the file is as it was', 2 * SOON, words);
     /* a double click on the file is "Show Diff" too, and shows the tab that is there */
     await page.locator('#tabs .tab').first().click();
     assert((await tabShown(page)) !== 'Diff: release-notes.md', 'another tab shows before the double click');

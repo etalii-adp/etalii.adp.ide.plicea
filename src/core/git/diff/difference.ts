@@ -3,11 +3,40 @@
    alone is marked -, a line of the second alone +, and of the lines that are the same only a few around a change are
    shown. Nothing here knows a page. */
 import { stepsWithin } from './lines';
+import { changedWithin, type Piece } from './words';
 
 export interface DifferenceLine {
   /* a line both texts have, a line of the first alone, a line of the second alone, or lines that are left out */
   mark: ' ' | '-' | '+' | '…';
   text: string;
+  /* where only some of a line of one text alone changed, its pieces */
+  pieces?: readonly Piece[];
+}
+
+/* the lines with what changed within each run of lines of one text alone, word by word */
+function withWords(lines: readonly DifferenceLine[]): DifferenceLine[] {
+  const out = [...lines];
+  for (let at = 0; at < out.length;) {
+    if (out[at].mark === ' ') {
+      at++;
+      continue;
+    }
+    let end = at;
+    while (end < out.length && out[end].mark !== ' ') end++;
+    const run = out.slice(at, end);
+    const [gone, come] = [run.filter(line => line.mark === '-'), run.filter(line => line.mark === '+')];
+    const within = changedWithin(
+      gone.map(line => line.text),
+      come.map(line => line.text),
+    );
+    let [g, c] = [0, 0];
+    for (let line = at; line < end; line++) {
+      const pieces = out[line].mark === '-' ? within.gone[g++] : within.come[c++];
+      if (pieces) out[line] = { ...out[line], pieces };
+    }
+    at = end;
+  }
+  return out;
 }
 
 /* how many lines that are the same show before and after a change */
@@ -39,7 +68,7 @@ export function compared(first: readonly string[], second: readonly string[]): D
 /* The difference between two texts as lines to show: every line that is in one of them alone, with a few lines around
    it, and one line in the place of the lines that are left out. Nothing where the texts are the same. */
 export function difference(first: string, second: string): DifferenceLine[] {
-  const lines = compared(first.split('\n'), second.split('\n'));
+  const lines = withWords(compared(first.split('\n'), second.split('\n')));
   const shown = lines.map(() => false);
   lines.forEach((line, at) => {
     if (line.mark === ' ') return;

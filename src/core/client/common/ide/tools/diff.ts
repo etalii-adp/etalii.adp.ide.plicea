@@ -9,8 +9,10 @@ import { state } from '../state';
 import { project } from '../storage';
 import { plural } from '../../../../storage/text';
 import { compared } from '../../../../git/diff/difference';
+import { changedWithin } from '../../../../git/diff/words';
 import { Difference } from './diff.tsx';
-import { type DiffRow } from './diff-shared';
+import { type DiffLine, type DiffRow } from './diff-shared';
+import type { Pieces } from '../../../../git/diff/words';
 import type { PageTool } from './shared';
 
 /* what the file as it is on disk is called beside a commit */
@@ -114,16 +116,24 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
     for (; at < marked.length && marked[at].mark !== ' '; at++)
       (marked[at].mark === '-' ? gone : come).push(marked[at].text);
     const kind = gone.length && come.length ? 'changed' : gone.length ? 'deleted' : 'added';
+    /* what changed within the lines of the difference, word by word */
+    const within = changedWithin(gone, come);
+    const lineOf = (number: number, text: string, pieces: Pieces): DiffLine =>
+      pieces ? { number, text, pieces } : { number, text };
     if (unified) {
-      for (const text of gone) rows.push({ kind: 'deleted', at: count, before: { number: ++left, text } });
-      for (const text of come) rows.push({ kind: 'added', at: count, after: { number: ++right, text } });
+      gone.forEach((text, line) =>
+        rows.push({ kind: 'deleted', at: count, before: lineOf(++left, text, within.gone[line]) }),
+      );
+      come.forEach((text, line) =>
+        rows.push({ kind: 'added', at: count, after: lineOf(++right, text, within.come[line]) }),
+      );
     } else
       for (let line = 0; line < Math.max(gone.length, come.length); line++)
         rows.push({
           kind: line < gone.length && line < come.length ? kind : line < gone.length ? 'deleted' : 'added',
           at: count,
-          ...(line < gone.length ? { before: { number: ++left, text: gone[line] } } : {}),
-          ...(line < come.length ? { after: { number: ++right, text: come[line] } } : {}),
+          ...(line < gone.length ? { before: lineOf(++left, gone[line], within.gone[line]) } : {}),
+          ...(line < come.length ? { after: lineOf(++right, come[line], within.come[line]) } : {}),
         });
     count++;
   }
