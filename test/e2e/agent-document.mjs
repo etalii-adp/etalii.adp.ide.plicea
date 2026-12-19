@@ -2,7 +2,7 @@
 
    "Document panel" in the menu of the Agent's button on its stripe, and in the menu of the three dots of its header,
    shows it as a tab of the document area, without its header: where a document has its ways (Text, Canvas, ...) it
-   has "New conversation" and "Conversations". Another document takes its place and its tab brings it back, with what
+   has "Chat" and "History", and "New conversation" is an icon beside the breadcrumbs. Another document takes its place and its tab brings it back, with what
    is selected kept; the window keeps it there when it is opened again, and a place of the menu takes it back to the
    docks. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
@@ -56,6 +56,7 @@ const shown = page =>
       inDoc: !!panel && document.querySelector('#doc').contains(panel) && !panel.hidden,
       header: !!panel && getComputedStyle(panel.querySelector('.ph')).display !== 'none',
       buttons: [...document.querySelectorAll('#dm button')].map(button => button.textContent),
+      side: [...document.querySelectorAll('#crumb-side [data-wb]')].map(button => button.title),
       ways: document.querySelectorAll('#dm [data-dm]').length,
       docked: !!panel?.closest('.dock-g'),
     };
@@ -67,21 +68,28 @@ async function toDocument(page, from) {
   await page.waitForFunction(() => document.querySelector('#tabs .tab.on .tab-name')?.textContent === 'Agent');
 }
 
-await test('Document panel of the stripe button shows the Agent as a document, with its two buttons', async page => {
+await test('Document panel of the stripe button shows the Agent as a document, with Chat and History', async page => {
   const before = await shown(page);
   assert(!before.tab && !before.inDoc, 'the Agent starts among the docks');
   await toDocument(page, 'stripe');
   const now = await shown(page);
   assert(now.tab && now.on && now.inDoc && !now.docked, 'the Agent is the document that shows: ' + JSON.stringify(now));
   assert(!now.header, 'it shows no header of a tool window');
-  assert(now.buttons.join() === 'New conversation,Conversations' && !now.ways, 'its buttons: ' + now.buttons.join());
+  assert(now.buttons.join() === 'Chat,History' && !now.ways, 'its buttons: ' + now.buttons.join());
+  assert(now.side.join() === 'New conversation', 'beside the breadcrumbs: ' + now.side.join());
+  assert(await page.locator('#dm button.on', { hasText: 'Chat' }).count(), 'Chat is on');
   assert(await stripeButton(page).evaluate(button => button.classList.contains('on')), 'its stripe button is on');
-  await page.locator('#dm button', { hasText: 'Conversations' }).click();
+  await page.locator('#dm button', { hasText: 'History' }).click();
   await page.locator('#doc .ag-list').waitFor();
-  assert(await page.locator('#dm button.on', { hasText: 'Conversations' }).count(), 'Conversations is on');
-  await page.locator('#dm button', { hasText: 'New conversation' }).click();
+  assert(await page.locator('#dm button.on', { hasText: 'History' }).count(), 'History is on');
+  await page.locator('#dm button', { hasText: 'Chat' }).click();
   await page.locator('#doc .ag-hello').waitFor();
-  assert(!(await page.locator('#dm button.on').count()), 'no button is on for a new conversation');
+  assert(await page.locator('#dm button.on', { hasText: 'Chat' }).count(), 'Chat is on again');
+  await page.locator('#dm button', { hasText: 'History' }).click();
+  await page.locator('#doc .ag-list').waitFor();
+  await page.locator('#crumb-side [data-wb="New conversation"]').click();
+  await page.locator('#doc .ag-hello').waitFor();
+  assert(await page.locator('#dm button.on', { hasText: 'Chat' }).count(), 'a new conversation is a chat');
 });
 
 await test('Document panel of the three dots, another document in its place, and its tab back', async page => {
@@ -92,11 +100,11 @@ await test('Document panel of the three dots, another document in its place, and
   await page.locator('#tabs .tab.on .tab-name', { hasText: 'Ingestion' }).waitFor();
   let now = await shown(page);
   assert(now.tab && !now.on && !now.inDoc && !now.docked, 'Ingestion took its place: ' + JSON.stringify(now));
-  assert(!now.buttons.includes('Conversations'), 'Ingestion has its own ways');
+  assert(!now.buttons.includes('History') && !now.side.length, 'Ingestion has its own ways, and nothing of the Agent');
   await page.locator('#tabs .tab', { hasText: 'Agent' }).click();
   await page.waitForFunction(() => document.querySelector('#tabs .tab.on .tab-name')?.textContent === 'Agent');
   now = await shown(page);
-  assert(now.inDoc && now.buttons.join() === 'New conversation,Conversations', 'its tab brought it back');
+  assert(now.inDoc && now.buttons.join() === 'Chat,History' && now.side.length === 1, 'its tab brought it back');
   assert(await row(page, 'Ingestion').evaluate(one => one.classList.contains('sel')), 'Ingestion is still selected');
 });
 
@@ -130,13 +138,14 @@ await test('the Agent is split and moved to another group, never shown twice', a
       tabs: [...group.querySelectorAll('.open-documents .tab .tab-name')].map(name => name.textContent),
       agent: !!group.querySelector('.doc [data-panel="agent"]'),
       buttons: [...group.querySelectorAll('.seg button')].map(button => button.textContent),
+      side: group.querySelectorAll('.side [data-wb]').length,
     })),
   );
   assert(
     !groups[0].tabs.includes('Agent') && !groups[0].agent,
     'the left group let go of it: ' + JSON.stringify(groups),
   );
-  assert(!groups[0].buttons.includes('Conversations'), 'the left group shows its own document');
+  assert(!groups[0].buttons.includes('History') && !groups[0].side, 'the left group shows its own document');
   assert(groups[1].tabs.join() === 'Agent' && groups[1].agent, 'the right group shows it');
 });
 

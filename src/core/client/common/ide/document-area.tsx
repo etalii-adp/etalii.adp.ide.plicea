@@ -82,6 +82,24 @@ export const Modes = ({
 
 /* the buttons of a tool window that shows as a document, in the place of the ways a document shows, each with its icon
    and what it says (PartDrawn.document) */
+/* the buttons a tool window that shows as a document has beside the breadcrumbs: each its icon, and what it says as
+   its title */
+export const WindowSide = ({ buttons }: { buttons: readonly WindowButton[] }): VNode => (
+  <>
+    {buttons.map(button => (
+      <button
+        key={button.label}
+        class={'ib' + (button.on ? ' on' : '')}
+        data-wb={button.label}
+        title={button.label}
+        aria-label={button.label}
+        onClick={() => button.run()}
+      >
+        {ico(button.icon)}
+      </button>
+    ))}
+  </>
+);
 export const WindowButtons = ({ buttons }: { buttons: readonly WindowButton[] }): VNode => (
   <>
     {buttons.map(button => (

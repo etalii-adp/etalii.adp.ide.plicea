@@ -17,7 +17,7 @@ import {
   withIds,
 } from './splits';
 import { leaveCanvas, markCanvas, play, renderCanvas, tween } from './canvas';
-import { Crumbs, Disabled, Modes, Tabs, WindowButtons } from './document-area.tsx';
+import { Crumbs, Disabled, Modes, Tabs, WindowButtons, WindowSide } from './document-area.tsx';
 import { KINDS, WORD } from './kinds';
 import { holdLevels } from './levels';
 import { SETTINGS_FILE } from '../../../storage/rules';
@@ -38,7 +38,7 @@ import { step, visited } from './trail';
 import type { Item } from './types';
 import { choose, viewOf, viewsOf } from './views';
 import { buttonsOf, drawWindow, takeWindowsFrom, windowOf } from './window-documents';
-import type { WindowButton } from '../tool/contract';
+import type { WindowDocument } from '../tool/contract';
 import type { PanelId } from './types';
 
 /* the editor of a file of the File System view, which is of no kind */
@@ -276,7 +276,7 @@ interface Shows {
   levelView: Tool | undefined;
   view: Tool | undefined;
   window: PanelId | undefined;
-  buttons: readonly WindowButton[] | null;
+  buttons: WindowDocument | null;
 }
 function drawEditor(
   item: Item,
@@ -284,7 +284,7 @@ function drawEditor(
   active: boolean,
 ): void {
   if (active) visited(item, shows ?? 'editor');
-  draw($('#dm'), buttons ? h(WindowButtons, { buttons }) : h(Modes, { views, shows, choose }));
+  draw($('#dm'), buttons ? h(WindowButtons, { buttons: buttons.ways }) : h(Modes, { views, shows, choose }));
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
   renderDisabled(shows === 'canvas' ? levelOf(item) : item);
@@ -312,6 +312,9 @@ function drawEditor(
   /* a tool window that shows as a document has nothing to add to */
   toolboxPart().show(window ? null : toolboxPart().offerFor(item, level ? 'Canvas' : word));
   takesEdits(null);
+  /* what a tool window that showed as a document had beside the breadcrumbs goes with it, before a tool draws there */
+  const side = $('#crumb-side');
+  if (!buttons && side.querySelector('[data-wb]')) draw(side, null);
   /* each draws the item as a piece of the page of its own: another item, or the same one in another way, starts from
      nothing */
   if (level) renderCanvas(area, level);
@@ -325,6 +328,9 @@ function drawEditor(
   else if (isBox(item) || asFolder) contentsTool(area, item);
   else if (view) view(area, item, toolHost);
   else draw(area, null);
+  /* what a tool window that shows as a document has beside the breadcrumbs is there while it shows, once what
+     showed before took its own away; a tool draws there itself */
+  if (buttons) draw($('#crumb-side'), h(WindowSide, { buttons: buttons.side ?? [] }));
   toolboxPart().render();
   if (motion) play(motion, area);
   holdLevels();
