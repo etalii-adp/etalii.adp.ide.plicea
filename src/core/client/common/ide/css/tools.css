@@ -339,6 +339,28 @@
 .diff-body td.deleted {
   background: color-mix(in srgb, var(--dim) 22%, transparent);
 }
+/* what changed within a line is marked word by word, in a deeper shade of the colour of its line, as JetBrains and
+   GitHub do */
+.cw {
+  border-radius: 2px;
+}
+.diff-body td.changed .cw,
+.mg-c.changed .cw {
+  background: color-mix(in srgb, var(--blue) 30%, transparent);
+}
+.diff-body td.added .cw,
+.mg-c.added .cw,
+.code.difference .mine .cw {
+  background: color-mix(in srgb, var(--green) 32%, transparent);
+}
+.diff-body td.deleted .cw,
+.mg-c.deleted .cw {
+  background: color-mix(in srgb, var(--dim) 34%, transparent);
+}
+.code.difference .theirs .cw,
+.mg-c.conflict .cw {
+  background: color-mix(in srgb, var(--red) 30%, transparent);
+}
 /* where one text has a line and the other has none, the place of the line that is not there is hatched */
 .diff-body td.none {
   background: repeating-linear-gradient(
