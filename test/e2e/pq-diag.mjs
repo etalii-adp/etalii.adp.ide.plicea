@@ -42,6 +42,11 @@ async function test(name, body) {
       if (!(data instanceof Uint8Array)) return;
       let t = '';
       for (const b of data) t += b >= 32 && b < 127 ? String.fromCharCode(b) : '.';
+      if (dir === 'out') {
+        const m = t.match(/adp\.storage\.v1\.([A-Za-z]+\/[A-Za-z]+)/);
+        if (m && !/Workbench/.test(m[1])) console.log('CALL ' + Math.round(performance.now()) + ' ' + m[1]);
+      } else if (/Solution|Levels|Changed|Event/i.test(t.slice(0, 200)))
+        console.log('EVT ' + Math.round(performance.now()) + ' ' + t.replace(/\.{3,}/g, '~').slice(0, 120));
       const wb = /Workbench/i.test(t);
       if (wb || (dir === 'in' && window.__wb > 0)) {
         window.__wb = wb ? 3 : window.__wb - 1;
@@ -61,7 +66,7 @@ async function test(name, body) {
     };
     addEventListener('pagehide', () => console.log('PAGEHIDE ' + Math.round(performance.now())));
   });
-  page.on('console', m => globalThis.__logs.push(m.type() + ': ' + m.text().slice(0, 200)));
+  page.on('console', m => globalThis.__logs.push(m.type() + ': ' + m.text().slice(0, 260)));
   page.on('framenavigated', f => f === page.mainFrame() && globalThis.__logs.push('nav ' + f.url()));
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
@@ -84,7 +89,7 @@ async function test(name, body) {
         }),
       );
       console.log('FAIL DIAG ' + d.replace(/\n/g, ' '));
-      console.log('FAIL CONSOLE ' + JSON.stringify(globalThis.__logs.slice(-40)));
+      console.log('FAIL CONSOLE ' + JSON.stringify(globalThis.__logs.slice(-120)));
     } catch (e) {
       console.log('FAIL DIAG failed', e.message);
     }
@@ -108,8 +113,10 @@ const opened = async page => {
   await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
   await expand(page, 'AI');
   await expand(page, 'Prompts');
+  await page.evaluate(() => console.log('MARK click ' + Math.round(performance.now())));
   await row(page, QUEUE).click();
   await page.locator('#doc .pq-row[data-at]').first().waitFor();
+  await page.evaluate(() => console.log('MARK shown ' + Math.round(performance.now())));
 };
 const entry = (page, at) => page.locator(`#doc .pq-row[data-at="${at}"]`);
 /* the entries as the view shows them: their state and their type */
