@@ -6186,7 +6186,10 @@ await test('editing: every other tool of knowledge management is changed in the 
   await page.locator('#doc textarea.hs-field-title').fill('The rollout fits the organisation');
   await page.keyboard.press('Enter');
   await page.locator('#doc [data-el="ITEM-0001"]:has-text("The rollout fits the organisation")').first().waitFor();
-  await page.locator('#doc [data-el="ITEM-0001"]').first().click({ position: { x: 6, y: 6 } });
+  await page
+    .locator('#doc [data-el="ITEM-0001"]')
+    .first()
+    .click({ position: { x: 6, y: 6 } });
   await page.locator('#doc [data-el="ITEM-0001"].on').first().waitFor();
   await page.keyboard.press('Control+Shift+Enter');
   await page.waitForFunction(was => document.querySelectorAll('#doc [data-el]').length > was, before);
