@@ -86,6 +86,17 @@ const textOf = async page => {
   await page.locator('#doc .pq-row[data-at]').first().waitFor();
   return text;
 };
+/* The page again, with the queue open as it was. The window's state, with the document that is open, is kept 300 ms
+   after it changed (storage/stores/workbench.ts, KEEP_MS), and what the page keeps as it goes away is a write the
+   reloaded page can read before it arrives: a reload right after the queue opened brought the project's root back on
+   busy runners. So the reload waits until the state was kept. Then it waits for drawn, not ready: the page shows itself
+   as ready after 3 s even when it has not drawn the reopened document yet. */
+const reloaded = async page => {
+  await page.waitForTimeout(500);
+  await page.waitForFunction(() => !document.documentElement.hasAttribute('data-storage-waiting'));
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+};
 const STARTING = ['processed Fix', 'processing Docs', 'prepared Feature', 'prepared Test', 'prepared '];
 
 await test('the queue opens with its header and a row for each entry, in its states', async page => {
@@ -321,9 +332,7 @@ await test('the tabs and the search keep their rows, act on those alone, and sta
   await settled(page, () => document.querySelectorAll('#doc .pq-row[data-at]').length === 3, 'Prepared again');
   /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
      Text and Designer may bring the queue back as Text: what is checked here is the tab, in the Designer view */
-  /* drawn, not ready: the page shows itself as ready after 3 s even when it has not drawn the reopened document yet */
-  await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await reloaded(page);
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
   if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
@@ -358,8 +367,7 @@ await test('the Type column is made wider and narrower by dragging its border, a
   await page.mouse.up();
   const wider = await width();
   assert(Math.abs(wider - (was + 120)) <= 4, `the column is 120 pixels wider: ${was} became ${wider}`);
-  await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await reloaded(page);
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
   if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
@@ -388,9 +396,7 @@ await test('the Type header sorts the rows by type, ascending, descending and as
   same(await page.locator('#doc .pq-grip').first().getAttribute('draggable'), 'false', 'sorted rows are not dragged');
   /* the view the page reopens a document in is kept a moment after it is chosen, so a reload right after textOf's
      Text and Designer may bring the queue back as Text: what is checked here is the sort, in the Designer view */
-  /* drawn, not ready: the page shows itself as ready after 3 s even when it has not drawn the reopened document yet */
-  await page.reload();
-  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await reloaded(page);
   await page.locator('#doc .pq-row[data-at], #doc .code').first().waitFor();
   const designer = page.locator('#dm button[data-dm="designer"]');
   if (!(await designer.evaluate(button => button.classList.contains('on')))) await designer.click();
