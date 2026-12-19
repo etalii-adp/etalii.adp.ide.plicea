@@ -220,10 +220,6 @@ export function fillState(start: State, keeps = true): void {
   let first = true;
   stopKeeping = effect(() => {
     const now = windowState();
-    // eslint-disable-next-line no-console
-    console.log(
-      `EFFECT ${Math.round(performance.now())} first=${first} doc=${state.document?.id} name=${state.document?.name} alive=${alive(state.document)} kept=${now.documentId}`,
-    );
     if (first) {
       first = false;
       return;
