@@ -2,7 +2,8 @@
 import { untracked } from '@preact/signals-core';
 import { h } from 'preact';
 import { sharing, sharingShown, tabsShared } from './sharing';
-import { $, $maybe, draw } from '../dom';
+import { $, $maybe, draw, tellDrawFailures } from '../dom';
+import { failed } from './failed';
 import { menu } from '../popups';
 import {
   activeGroupId,
@@ -95,6 +96,9 @@ const sharedBy = (item: Item): number => sharing().sharedBy(item);
 let counted = '';
 let summed = '';
 
+/* the failures to draw already said in the Problems */
+const told = new Set<string>();
+
 /* The back and forward buttons of a mouse step along the trail while the pointer is over the document area, a canvas or
    a tool alike: back shows what showed before, forward what was stepped back from. The browser's own answer to those
    buttons is taken away for the whole page (browser.ts), and with it the mouse events of such a button: a browser gives
@@ -117,6 +121,13 @@ export function mountDocumentArea(): void {
   });
   mountFollowing(openDoc);
   mountSplits();
+  /* what failed while it was drawn is drawn afresh (dom.ts, Guarded) and said in the Problems, once for each message */
+  tellDrawFailures(error => {
+    const message = `Part of the window failed to draw and was drawn again: ${error instanceof Error ? error.message : String(error)}`;
+    if (told.has(message)) return;
+    told.add(message);
+    failed(message);
+  });
   $('#editors').addEventListener('pointerup', event => {
     if (event.button !== 3 && event.button !== 4) return;
     if (!(event.target instanceof Element) || !event.target.closest('.doc')) return;
