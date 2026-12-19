@@ -37,6 +37,30 @@ async function test(name, body) {
   }
   globalThis.__page = page;
   globalThis.__logs = [];
+  await context.addInitScript(() => {
+    const show = (dir, data) => {
+      if (!(data instanceof Uint8Array)) return;
+      let t = '';
+      for (const b of data) t += b >= 32 && b < 127 ? String.fromCharCode(b) : '.';
+      const wb = /Workbench/i.test(t);
+      if (wb || (dir === 'in' && window.__wb > 0)) {
+        window.__wb = wb ? 3 : window.__wb - 1;
+        console.log(
+          'PORT ' + dir + ' ' + Math.round(performance.now()) + ' ' + t.replace(/\.{3,}/g, '~').slice(0, 400),
+        );
+      }
+    };
+    const send = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (data, ...rest) {
+      show('out', data);
+      if (!this.__seen) {
+        this.__seen = true;
+        this.addEventListener('message', event => show('in', event.data));
+      }
+      return send.call(this, data, ...rest);
+    };
+    addEventListener('pagehide', () => console.log('PAGEHIDE ' + Math.round(performance.now())));
+  });
   page.on('console', m => globalThis.__logs.push(m.type() + ': ' + m.text().slice(0, 200)));
   page.on('framenavigated', f => f === page.mainFrame() && globalThis.__logs.push('nav ' + f.url()));
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
@@ -60,7 +84,7 @@ async function test(name, body) {
         }),
       );
       console.log('FAIL DIAG ' + d.replace(/\n/g, ' '));
-      console.log('FAIL CONSOLE ' + JSON.stringify(globalThis.__logs.slice(-15)));
+      console.log('FAIL CONSOLE ' + JSON.stringify(globalThis.__logs.slice(-40)));
     } catch (e) {
       console.log('FAIL DIAG failed', e.message);
     }
