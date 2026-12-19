@@ -36,6 +36,9 @@ async function test(name, body) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.SLOW) });
   }
   globalThis.__page = page;
+  globalThis.__logs = [];
+  page.on('console', m => globalThis.__logs.push(m.type() + ': ' + m.text().slice(0, 200)));
+  page.on('framenavigated', f => f === page.mainFrame() && globalThis.__logs.push('nav ' + f.url()));
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await body(page);
@@ -44,21 +47,22 @@ async function test(name, body) {
   } catch (error) {
     failed++;
     try {
-      console.log(
-        'DIAG',
-        await page.evaluate(() =>
-          JSON.stringify({
-            cls: document.documentElement.className,
-            doc: document.querySelector('#doc')?.outerHTML.slice(0, 800),
-            crumbs: document.querySelector('.crumbs')?.textContent,
-            tabs: [...document.querySelectorAll('.tabs [role=tab], .doc-tabs .tab')]
-              .map(t => t.textContent)
-              .slice(0, 10),
-          }),
-        ),
+      const d = await page.evaluate(() =>
+        JSON.stringify({
+          url: location.href,
+          cls: document.documentElement.className,
+          wait: document.documentElement.getAttribute('data-storage-waiting'),
+          doc: (document.querySelector('#doc')?.outerHTML ?? 'NO #doc').slice(0, 600),
+          dm: [...document.querySelectorAll('#dm button')].map(
+            b => b.dataset.dm + (b.classList.contains('on') ? '*' : ''),
+          ),
+          body: document.body.innerText.slice(0, 500),
+        }),
       );
+      console.log('FAIL DIAG ' + d.replace(/\n/g, ' '));
+      console.log('FAIL CONSOLE ' + JSON.stringify(globalThis.__logs.slice(-15)));
     } catch (e) {
-      console.log('DIAG failed', e.message);
+      console.log('FAIL DIAG failed', e.message);
     }
     console.log(
       `not ok - ${name}\n  ${String(error?.stack ?? error)
