@@ -8,3 +8,4 @@ export * from './keys';
 export * from './linear';
 export * from './sheet';
 export * from './meaning';
+export * from './notation';
