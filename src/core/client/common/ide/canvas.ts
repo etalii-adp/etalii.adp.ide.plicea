@@ -836,6 +836,8 @@ const on: CanvasActions = {
   keys: {
     /* the commands of the one card that is selected, as its menu has them, unless an arrow is picked */
     commands: () => {
+      /* a note that is selected has the keys, as Enter types in it (notes.ts, noteKey) */
+      if (noteSelected()) return [];
       const canvas = live;
       const chosen = chosenNow().filter(id => canvas?.items.some(item => item.id === id));
       const item = chosen.length === 1 && !canvas?.edges.some(edge => edge.key === canvas.picked) && byId(chosen[0]);

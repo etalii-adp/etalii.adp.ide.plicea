@@ -558,12 +558,16 @@ export function mountTitlebar(): void {
   keyScope({ commands: () => editEntries(EDITS.map(([command]) => command)) })($('#doc'));
   listenKeys({
     global: () => [
+      /* Undo and Redo ask the history itself, which the Edit menu may not have heard of yet, as right after a change */
+      { label: 'Undo', shortcut: KEYS.undo, action: () => undo() },
+      { label: 'Redo', shortcut: KEYS.redo, action: () => undo(true) },
       ...Object.values(shownMenus())
         .flat()
         .filter(entry => !(entry && entry !== '-' && 'label' in entry && ['Rename', 'Move'].includes(entry.label))),
       { label: 'Rollback', shortcut: KEYS.rollback, action: () => gitPart()?.rollbackSelected() },
     ],
     open: (entries, x, y) => menu(entries as MenuEntry[], x, y),
-    blocked: () => !!$maybe('.veil, body > .menu'),
+    blocked: () => !!$maybe('.veil'),
+    popup: () => !!$maybe('body > .menu'),
   });
 }

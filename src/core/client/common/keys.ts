@@ -270,11 +270,13 @@ interface Listening {
   readonly global: () => readonly KeyedEntry[];
   /* opens the menu of a scope at a point of the page */
   readonly open: (entries: readonly KeyedEntry[], x: number, y: number) => void;
-  /* whether a popup or a dialog has the keys now */
+  /* whether a dialog has the keys now */
   readonly blocked: () => boolean;
+  /* whether a menu or a popup is open, which has the keys that are no command of the IDE's, as the arrows and Enter */
+  readonly popup: () => boolean;
 }
 /* Starts answering the keys, once for the page. */
-export function listenKeys({ global, open, blocked }: Listening): void {
+export function listenKeys({ global, open, blocked, popup }: Listening): void {
   /* the scope that had the focus or was pressed last */
   let active: Element | null = null;
   const remember = (event: Event): void => {
@@ -299,7 +301,7 @@ export function listenKeys({ global, open, blocked }: Listening): void {
   addEventListener(
     'keyup',
     event => {
-      if (event.key !== 'Shift' || !shiftAlone || blocked()) return;
+      if (event.key !== 'Shift' || !shiftAlone || blocked() || popup()) return;
       const now = performance.now();
       if (now - shiftDown > 300) return untapped();
       if (now - shiftAt < 400) {
@@ -318,6 +320,15 @@ export function listenKeys({ global, open, blocked }: Listening): void {
     shiftAlone = false;
     shiftAt = 0;
     if (event.isComposing || blocked()) return;
+    /* while a menu is open its keys are its own, and the IDE's commands that are pressed with Ctrl or Alt, as Undo, still
+       run, as the commands of what the menu is of do not */
+    if (popup()) {
+      if ((event.ctrlKey || event.metaKey || event.altKey) && runKeyed(global(), event)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      return;
+    }
     const target = event.target instanceof Element ? event.target : null;
     const lost = !target || target === document.body || target === document.documentElement;
     const typing = inField(target);

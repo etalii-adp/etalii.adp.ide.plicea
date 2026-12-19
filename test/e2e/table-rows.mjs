@@ -795,7 +795,7 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
     'the lines that are not offered for the first row',
     async () =>
       (await page.locator('body > .menu > .mi.dis').allInnerTexts()).map(words => words.replace(/\s+/g, ' ').trim()),
-    ['Move up'],
+    ['Move up Alt+Shift+Up'],
   );
   await closeMenu();
   /* the handle is dragged to after another row, and to before the first */

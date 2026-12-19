@@ -911,8 +911,8 @@ function shellMenu(item: Item): MenuEntry[] {
       icon: 'branch',
       submenu: [
         {
+          /* no key of its own: Ctrl+K is the IDE's Commit of the active changelist (Git menu), wherever the focus is */
           label: 'Commit',
-          shortcut: KEYS.commit,
           disabled: changed(item) || changedFiles(item).length ? null : 'No local changes',
           action: () => gitPart()?.commit([...changedFiles(item), ...changedFiles(item, project.git.unversioned)]),
         },
