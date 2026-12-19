@@ -255,6 +255,13 @@ const IMAGES = [
     fit: true,
   },
   {
+    file: 'sankey-diagram.png',
+    tools: ['process-sankey'],
+    example: 'Atlas Platform',
+    path: ['Data analysis', 'Energy flows'],
+    fit: true,
+  },
+  {
     file: 'knowledge-table.png',
     tools: ['knowledge-designer', 'library-filter-bar'],
     example: 'Atlas Platform',

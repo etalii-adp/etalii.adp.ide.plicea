@@ -40,6 +40,7 @@ export const kind = {
     'depgraph',
     'cascade',
     'orgchart',
+    'sankey',
     'knowledgetable',
     'scribbles',
     'hypecycle',

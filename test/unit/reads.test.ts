@@ -54,8 +54,9 @@ test('every file of the examples that such a tool reads is read by it, and is la
     }
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
-     two dependency graphs, the two timelines and the organization structure, and the nine of the Field Service App */
-  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 27);
+     two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, and the nine of
+     the Field Service App */
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 30);
 });
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {
@@ -142,6 +143,33 @@ test('an organization structure is units, each maybe under another, and the line
       [doc => (doc.units[1].folded = 'yes'), 'units[1].folded is not true or false'],
       [doc => (doc.lines[0].type = 'boss'), 'lines[0].type is not "dotted" or "member" or "works-with"'],
       [doc => delete doc.lines[0].to, 'lines[0].to is missing'],
+    ],
+  );
+});
+
+test('a Sankey diagram is its version, nodes by their ids and the flows between them, each maybe with a value', () => {
+  refusals(
+    'sankey',
+    {
+      sankey: 1,
+      format: '{value} GWh',
+      'flow-color': 'source',
+      thickness: 1.25,
+      nodes: [
+        { id: 'a', name: 'Wind', color: 'teal', note: 'at sea', column: 1, description: 'Farms', link: 'an id' },
+        { id: 'b', name: 'Grid', format: '{value}' },
+      ],
+      flows: [{ id: 'f', from: 'a', to: 'b', value: 4200, step: 100, color: '#336699', description: 'Power' }],
+    },
+    [
+      [doc => delete doc.sankey, 'sankey is missing'],
+      [doc => delete doc.nodes, 'nodes is missing'],
+      [doc => delete doc.flows, 'flows is missing'],
+      [doc => delete doc.nodes[0].id, 'nodes[0].id is missing'],
+      [doc => (doc.nodes[1].name = 2), 'nodes[1].name is not a text'],
+      [doc => (doc.nodes[0].column = 'first'), 'nodes[0].column is not a number'],
+      [doc => (doc.flows[0].value = 'much'), 'flows[0].value is not a number'],
+      [doc => delete doc.flows[0].to, 'flows[0].to is missing'],
     ],
   );
 });
