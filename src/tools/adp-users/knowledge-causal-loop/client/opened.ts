@@ -26,7 +26,8 @@ import {
   showMiddle,
   middleOf,
   onPlane,
-  wayOfKey,
+  KEYS,
+  canvasKeys,
   relate,
   thingAt,
   addsToSelection,
@@ -808,7 +809,7 @@ export function useCausalLoops({
       return [
         {
           label: `Delete ${all.length} selected`,
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, all)),
@@ -859,7 +860,7 @@ export function useCausalLoops({
         '-',
         {
           label: 'Delete',
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, [element])),
@@ -871,7 +872,7 @@ export function useCausalLoops({
       const loop = doc.loops[at];
       if (!loop) return [];
       return [
-        { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
+        { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
         {
           label: 'Type',
           submenu: (['R', 'B'] as const).map(type => ({
@@ -885,17 +886,29 @@ export function useCausalLoops({
         /* linked with an item of another document (ide-links): by its id, or by its place where it has none yet */
         host.links.entry(item, loop.id ?? `@o.${at}`, no),
         '-',
-        { label: 'Delete', shortcut: 'Del', icon: 'trash', disabled: no, action: () => run(d => removeLoop(d, at)) },
+        {
+          label: 'Delete',
+          shortcut: KEYS.remove,
+          icon: 'trash',
+          disabled: no,
+          action: () => run(d => removeLoop(d, at)),
+        },
         ...offered(),
       ];
     }
     if (!doc.variables[at]) return [];
     return [
-      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
+      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
       doc.variables.length > 1 && { label: 'Causes', submenu: causes(at) },
       host.links.entry(item, doc.variables[at].id ?? `@v.${at}`, no),
       '-',
-      { label: 'Delete', shortcut: 'Del', icon: 'trash', disabled: no, action: () => run(d => removeVariable(d, at)) },
+      {
+        label: 'Delete',
+        shortcut: KEYS.remove,
+        icon: 'trash',
+        disabled: no,
+        action: () => run(d => removeVariable(d, at)),
+      },
       ...offered(),
     ];
   };
@@ -911,25 +924,8 @@ export function useCausalLoops({
     if (locked || was === undefined || name === was) return;
     void change(d => void ((what === 'o' ? d.loops : d.variables)[at].name = name));
   };
-  /* the keys: a way by its key, Escape and the arrows for what is selected, and F2 renames what is selected alone;
-     Delete is the Edit menu's */
-  const key = (event: KeyboardEvent): void => {
-    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
-    const to = locked ? undefined : wayOfKey(event, WAYS);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (selecting.key(event)) return;
-    const [what, place] = picked.split('.');
-    const at = Number(place);
-    if (!(what === 'v' ? doc.variables[at] : what === 'o' ? doc.loops[at] : undefined)) return;
-    if (event.key === 'F2') {
-      event.preventDefault();
-      if (!locked) rename(picked);
-    }
-  };
+  /* the keys of the diagram, as every canvas has them (keys.ts) */
+  const keys = canvasKeys({ selecting, actions, renaming, ways: WAYS, locked, choose });
   /* where a point of the page is on the diagram, as the arrows are drawn */
   const drawnAt = (x: number, y: number): Point => {
     const on = plane.current ? onPlane(plane.current, { x, y }) : { x: 0, y: 0 };
@@ -1027,7 +1023,7 @@ export function useCausalLoops({
     pulledArrows,
     actions,
     typed,
-    key,
+    keys,
     relateFrom,
     pressVariable,
     lone,

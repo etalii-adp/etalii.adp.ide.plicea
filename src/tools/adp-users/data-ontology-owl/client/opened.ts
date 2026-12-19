@@ -16,6 +16,7 @@ import {
   follow,
   clamp,
   REVEAL,
+  KEYS,
 } from '../../../../core/client/common/tool/kit';
 import { newExampleFile } from '../disk/starter';
 import {
@@ -107,9 +108,12 @@ const UNDER: Readonly<Partial<Record<EntitySort, readonly [EntitySort, string]>>
 };
 
 /* the context menu of an entity: add under it, an individual of a class, Link, remove; and Collaborate */
-function menuOf(host: ToolHost, shown: Shown<OwlBox>): (element: string, x: number, y: number) => boolean {
+function menuOf(
+  host: ToolHost,
+  shown: Shown<OwlBox>,
+): ((element: string, x: number, y: number) => boolean) & { entries: (element: string) => MenuEntry[] } {
   const { item, change, pick } = shown;
-  return (element, x, y) => {
+  const entriesOf = (element: string): MenuEntry[] => {
     const entity = entityOf(element);
     const locked = host.hierarchy.lockedWhy(item) ?? null;
     const frozen = !!locked || shown.locked;
@@ -134,6 +138,7 @@ function menuOf(host: ToolHost, shown: Shown<OwlBox>): (element: string, x: numb
       ? [
           {
             label: 'Delete',
+            shortcut: KEYS.remove,
             icon: 'trash',
             disabled: frozen,
             action: () => void changed(host, item, change, editing => removeTriple(editing, triple), ''),
@@ -151,6 +156,7 @@ function menuOf(host: ToolHost, shown: Shown<OwlBox>): (element: string, x: numb
           '-',
           {
             label: 'Delete',
+            shortcut: KEYS.remove,
             icon: 'trash',
             disabled: frozen,
             action: () => void changed(host, item, change, editing => removeEntity(editing, entity.value), ''),
@@ -159,11 +165,18 @@ function menuOf(host: ToolHost, shown: Shown<OwlBox>): (element: string, x: numb
       : [...arrow, ...empty];
     const offer = host.collaboration.offer(item);
     if (offer) entries.push('-', offer);
-    if (!entries.some(one => one && one !== '-')) return false;
-    if (element && element !== shown.picked) pick(element);
-    host.shell.menu(entries, x, y);
-    return true;
+    return entries;
   };
+  return Object.assign(
+    (element: string, x: number, y: number): boolean => {
+      const entries = entriesOf(element);
+      if (!entries.some(one => one && one !== '-')) return false;
+      if (element && element !== shown.picked) pick(element);
+      host.shell.menu(entries, x, y);
+      return true;
+    },
+    { entries: entriesOf },
+  );
 }
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in */

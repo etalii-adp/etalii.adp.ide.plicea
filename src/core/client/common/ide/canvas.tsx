@@ -2,6 +2,7 @@
    corners. */
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
+import { keyScope } from '../keys';
 import { iconColour, KINDS } from './kinds';
 import { NoteCard } from './notes.tsx';
 import type { NoteActions, NoteView } from './notes';
@@ -137,7 +138,7 @@ export const Canvas = ({
       onPointerLeave={() => on.hover(false)}
       onWheel={on.wheel}
       onContextMenu={on.menu}
-      onKeyDown={on.key}
+      ref={keyScope(on.keys)}
     >
       <div class="plane" style={`transform:translate(${view.x}px,${view.y}px) scale(${view.k});--k:${view.k}`}>
         <svg>

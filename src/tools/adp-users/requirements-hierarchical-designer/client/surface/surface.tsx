@@ -7,7 +7,7 @@ import { FindingList } from './finding-list.tsx';
 import { HierarchySurfaceBox } from './box.tsx';
 import { HierarchySurfaceTrail } from './trail.tsx';
 import { ColumnEdge } from './column-edge.tsx';
-import { After, Side, StatusNote } from '../../../../../core/client/common/tool/kit';
+import { After, keyScope, Side, StatusNote } from '../../../../../core/client/common/tool/kit';
 import { FilterBar } from './filter-bar.tsx';
 import { SortMenu } from './sort-menu.tsx';
 import { queryText, sortOf, withSort } from './filter-query';
@@ -85,7 +85,7 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
     addTo,
     drag,
     remove,
-    onKeyDown,
+    keys,
     roots,
     entries,
     filters,
@@ -99,7 +99,7 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
   const narrows = queryText(withSort(words, '')).trim();
   const shown = entries.filter(narrowing.shows).length;
   return (
-    <div class="hs-surface" aria-busy={pendingEdits > 0} onKeyDown={onKeyDown}>
+    <div class="hs-surface" aria-busy={pendingEdits > 0} ref={keyScope(keys)}>
       {/* the trail goes on after the breadcrumbs of the document, in their row */}
       <After>
         <HierarchySurfaceTrail path={trail} focused={inside ? null : focused} onFocus={setFocus} />

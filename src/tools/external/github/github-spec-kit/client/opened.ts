@@ -7,6 +7,8 @@ import {
   type MenuEntry,
   type Presence,
   type Doing,
+  KEYS,
+  type KeyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { type SpecKitDocument, sharedOfText, sharedText, type SharedSpecKit } from '../document';
 import { ticked, type TaskFile, type Task, readTasks, promptOf } from './tasks';
@@ -397,23 +399,34 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
   const doneFeatures = known.filter(one => one.stage === 'done').length;
   const inProgress = known.filter(one => one.stage !== 'done').length;
   const current = look.feature ? byFolder.get(look.feature) : undefined;
-  const keys = (event: KeyboardEvent): void => {
-    if ((event.target as HTMLElement).closest('input, select, textarea')) return;
-    if (event.key === 'Escape') setSelected({ path: '', lines: [] });
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'c' && selected.lines.length) {
-      const one = known.find(k => k.feature.tasks === selected.path);
-      if (one?.tasks) {
-        event.preventDefault();
-        copy(
-          one.feature,
-          one.tasks.tasks.filter(t => selected.lines.includes(t.line)),
-        );
-      }
-    }
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a' && current?.tasks && look.tab === 'Tasks') {
-      event.preventDefault();
-      setSelected({ path: current.feature.tasks!, lines: current.tasks.tasks.map(t => t.line) });
-    }
+  /* the keys (keys.ts): Copy of the tasks that are selected, Select All of the tasks of the feature that shows, and
+     Escape, which selects none */
+  const keys: KeyScope = {
+    commands: () => {
+      const one = selected.lines.length ? known.find(k => k.feature.tasks === selected.path) : undefined;
+      return [
+        one?.tasks && {
+          label: 'Copy',
+          shortcut: KEYS.copy,
+          action: () =>
+            copy(
+              one.feature,
+              one.tasks!.tasks.filter(t => selected.lines.includes(t.line)),
+            ),
+        },
+        current?.tasks &&
+          look.tab === 'Tasks' && {
+            label: 'Select All',
+            shortcut: KEYS.selectAll,
+            action: () => setSelected({ path: current.feature.tasks!, lines: current.tasks!.tasks.map(t => t.line) }),
+          },
+      ];
+    },
+    keys: event => {
+      if (event.key !== 'Escape' || !selected.lines.length) return false;
+      setSelected({ path: '', lines: [] });
+      return true;
+    },
   };
   return {
     page,

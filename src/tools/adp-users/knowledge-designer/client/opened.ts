@@ -92,6 +92,8 @@ import {
   type ToolHost,
   type MenuEntry,
   type Collaborator,
+  KEYS as SHORTCUTS,
+  type KeyScope,
 } from '../../../../core/client/common/tool/kit';
 import { placeFrozen, looksOf } from './columns';
 import { rowLines } from './rows';
@@ -1586,31 +1588,36 @@ export function useTable(shown: TableShown) {
     if (picked !== `r.${row.id}`) pick(`r.${row.id}`);
     shown.host.shell.menu(rowLines(of, row, among), event.clientX, event.clientY);
   };
-  /* what the keys of the sheet do beside moving through it: a row under the one of a cell, where no sort places it,
-     and the rows that are selected deleted */
-  const keys = (event: KeyboardEvent): void =>
-    locked
-      ? undefined
-      : sheetKeys(event, {
-          addUnder: (row, column, group) =>
-            act(
-              /* in a group the row gets the value that puts it there, and where a sort gives the order no place */
-              table =>
-                newRow(table, {
-                  after: view.sorts?.length ? undefined : row,
-                  group: by && group !== undefined ? { property: by.id, key: group } : undefined,
-                }),
-              after => {
-                wanted.current = { row: madeIn(after), column };
-                return `r.${madeIn(after)}`;
-              },
-            ),
-          deleteSelected: () => {
-            if (!selected.length) return false;
-            shown.remove(selected);
-            return true;
-          },
-        });
+  /* The keys of the sheet (keys.ts): Delete of the rows that are ticked, and otherwise those of the menu of the row
+     that is picked where no group holds it; and besides them the keys that move through it, edit a cell (Enter, F2),
+     and add a row under the one of a cell (Shift+Enter), where no sort places it. */
+  const keys: KeyScope = {
+    commands: () => {
+      if (locked) return [];
+      if (selected.length)
+        return [{ label: 'Delete', shortcut: SHORTCUTS.remove, action: () => shown.remove(selected) }];
+      const row = !by && picked.startsWith('r.') ? rows.find(one => `r.${one.id}` === picked) : undefined;
+      return row ? rowLines(of, row, rows) : [];
+    },
+    fields: true,
+    keys: event =>
+      !locked &&
+      sheetKeys(event, {
+        addUnder: (row, column, group) =>
+          act(
+            /* in a group the row gets the value that puts it there, and where a sort gives the order no place */
+            table =>
+              newRow(table, {
+                after: view.sorts?.length ? undefined : row,
+                group: by && group !== undefined ? { property: by.id, key: group } : undefined,
+              }),
+            after => {
+              wanted.current = { row: madeIn(after), column };
+              return `r.${madeIn(after)}`;
+            },
+          ),
+      }),
+  };
   /* The lines of the sheet between its headers and what is under it: the rows, and in a view with groups the heading
      of each group, its rows, its line for a new row and its line of calculations. Each is drawn when it is in
      sight, or near it. */

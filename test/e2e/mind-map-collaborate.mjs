@@ -144,7 +144,7 @@ await test('mind map: a branch the guest adds and names shows at the host', asyn
 await test("mind map: the host's move and rename show at the guest", async () => {
   const branches = await branchesOf(host);
   await node(host, branches[1]).click();
-  await host.keyboard.press('ControlOrMeta+ArrowUp');
+  await host.keyboard.press('Alt+Shift+ArrowUp');
   await until(
     async () => (await branchesOf(ana))[0] === branches[1],
     async () => `the move does not show at the guest: ${(await branchesOf(ana)).join(', ')}`,

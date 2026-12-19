@@ -5,5 +5,5 @@
    own. */
 export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from '../dom';
 export { follow, still, take } from '../drag';
-export { KEYS, pressed } from '../keys';
+export { KEYS, keyScope, pressed, shownKeys, type KeyScope } from '../keys';
 export type { MenuEntry, MenuItem } from '../popups';

@@ -11,6 +11,7 @@ import {
   Tab as TabButton,
   TabStrip,
   type MenuEntry,
+  keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/client/public';
 import { Markdown } from '../../../../base/library-markdown/client/public';
@@ -742,7 +743,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             : overview();
 
   return (
-    <div class="tool sk" tabIndex={-1} onKeyDown={keys} onContextMenu={menuOfDesigner}>
+    <div class="tool sk" tabIndex={-1} ref={keyScope(keys)} onContextMenu={menuOfDesigner}>
       {/* the bar of the views stays where it is while the document area tweens, over the document as the controls of a
          canvas are */}
       <div class="sk-bar-room">

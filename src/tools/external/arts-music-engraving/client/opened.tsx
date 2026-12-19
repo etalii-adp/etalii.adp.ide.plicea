@@ -5,7 +5,7 @@
    is drawn the first time it comes near the sight, and only again where the score changed. What the score holds and
    the designer keeps without drawing is named above the pages, hatched. A click on a note, chord or rest marks it. */
 import type { VNode } from 'preact';
-import { Side, ZoomBar, type Shown } from '../../../../core/client/common/tool/kit';
+import { keyScope, Side, ZoomBar, type Shown } from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { UNIT, type Engraving } from '../../../libraries/library-vexflow/client/public';
 import type { Engraved } from './engrave/engrave';
@@ -62,7 +62,7 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
   } = presented;
 
   return (
-    <div class="tool me" tabIndex={-1} onKeyDown={keys}>
+    <div class="tool me" tabIndex={-1} ref={keyScope(keys)}>
       <Side>
         <span class="me-bar whole">
           {books.length > 1 ? (

@@ -14,7 +14,7 @@
 
    Where the ontology's text is no Turtle it shows as it was last read, and nothing can be changed on it. */
 import type { VNode } from 'preact';
-import { Arrow, Side, Surface, type Shown } from '../../../../core/client/common/tool/kit';
+import { Arrow, keyScope, Side, Surface, type Shown } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import type { EntitySort } from '../model/owl';
@@ -71,7 +71,7 @@ export const OwlGraph = (
     relating,
     connect,
     typed,
-    key,
+    keys,
     press,
     linked,
   } = shown;
@@ -79,7 +79,7 @@ export const OwlGraph = (
   return (
     <div
       class="tbody owl-graph"
-      onKeyDown={key}
+      ref={keyScope(keys)}
       onPointerEnter={() => held.over(true)}
       onPointerLeave={() => held.over(false)}
     >

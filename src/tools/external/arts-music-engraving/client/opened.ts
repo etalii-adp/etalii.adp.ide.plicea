@@ -13,6 +13,8 @@ import {
   idsOf,
   toggled,
   type MenuEntry,
+  KEYS,
+  type KeyScope,
 } from '../../../../core/client/common/tool/kit';
 import { newExampleFile } from '../disk/starter';
 import { signSheet } from './properties';
@@ -580,112 +582,105 @@ export function useMusicPages({
   const menu = (x: number, y: number, under: string | undefined): void => {
     const on = under && !froms.includes(under) ? [under] : froms;
     if (under && !froms.includes(under)) pick(signOf(under));
+    host.shell.menu(entriesOf(on), x, y);
+  };
+  /* what can be done to some signs: their context menu, whose keys are the score's while they are selected */
+  const entriesOf = (on: readonly string[]): MenuEntry[] => {
     const entry = (command: Command): MenuEntry => ({
       label: command.label,
       shortcut: command.shortcut,
       disabled: locked || (!on.length && !command.always) || (command.needs === 'two' && on.length < 2),
       action: () => act(command, on),
     });
-    host.shell.menu(
-      [
-        entry(COMMANDS.up),
-        entry(COMMANDS.down),
-        entry(COMMANDS.octaveUp),
-        entry(COMMANDS.octaveDown),
-        '-',
-        {
-          label: 'Change Duration',
-          icon: 'hourglass',
-          disabled: locked || !on.length,
-          submenu: [0, 1, 2, 3, 4, 5].flatMap(log => [0, 1].map(dots => entry(durationCommand(log, dots)))),
-        },
-        entry(COMMANDS.tie),
-        entry(COMMANDS.slur),
-        entry(COMMANDS.unmark),
-        '-',
-        entry(COMMANDS.chord),
-        entry(COMMANDS.voices),
-        '-',
-        entry(COMMANDS.rest),
-        '-',
-        {
-          label: 'Add Instrument',
-          icon: 'plus',
-          disabled: locked,
-          submenu: INSTRUMENTS.map(([name, clef]) => entry(instrumentCommand(name, clef))),
-        },
-        entry(REMOVE_INSTRUMENT),
-        '-',
-        {
-          label: 'Export Page as SVG',
-          icon: 'download',
-          disabled: !engraved || !engraver,
-          action: () =>
-            engraved &&
-            engraver &&
-            void exportSvg(host, item, engraved, engraver, Math.min(look.page, engraved.pages.length - 1), shownBook),
-        },
-        {
-          label: 'Export Book as PDF',
-          icon: 'download',
-          disabled: !engraved || !engraver,
-          action: () => engraved && engraver && void exportPdf(host, item, engraved, engraver, shownBook),
-        },
-      ],
-      x,
-      y,
-    );
+    return [
+      entry(COMMANDS.up),
+      entry(COMMANDS.down),
+      entry(COMMANDS.octaveUp),
+      entry(COMMANDS.octaveDown),
+      '-',
+      {
+        label: 'Change Duration',
+        icon: 'hourglass',
+        disabled: locked || !on.length,
+        submenu: [0, 1, 2, 3, 4, 5].flatMap(log => [0, 1].map(dots => entry(durationCommand(log, dots)))),
+      },
+      entry(COMMANDS.tie),
+      entry(COMMANDS.slur),
+      entry(COMMANDS.unmark),
+      '-',
+      entry(COMMANDS.chord),
+      entry(COMMANDS.voices),
+      '-',
+      entry(COMMANDS.rest),
+      '-',
+      {
+        label: 'Add Instrument',
+        icon: 'plus',
+        disabled: locked,
+        submenu: INSTRUMENTS.map(([name, clef]) => entry(instrumentCommand(name, clef))),
+      },
+      entry(REMOVE_INSTRUMENT),
+      '-',
+      {
+        label: 'Export Page as SVG',
+        icon: 'download',
+        disabled: !engraved || !engraver,
+        action: () =>
+          engraved &&
+          engraver &&
+          void exportSvg(host, item, engraved, engraver, Math.min(look.page, engraved.pages.length - 1), shownBook),
+      },
+      {
+        label: 'Export Book as PDF',
+        icon: 'download',
+        disabled: !engraved || !engraver,
+        action: () => engraved && engraver && void exportPdf(host, item, engraved, engraver, shownBook),
+      },
+    ];
   };
   /* the keys of what is selected: the arrows move it a step (with Ctrl an octave), the numbers set its duration (with
      Shift a dotted one), Delete makes it rest, Escape selects nothing and Ctrl+A every note of the book */
-  const keys = (event: KeyboardEvent): void => {
-    const control = event.ctrlKey || event.metaKey;
-    const command =
-      event.key === 'ArrowUp'
-        ? control
-          ? COMMANDS.octaveUp
-          : COMMANDS.up
-        : event.key === 'ArrowDown'
-          ? control
-            ? COMMANDS.octaveDown
-            : COMMANDS.down
-          : event.key === 'Delete' || event.key === 'Backspace'
-            ? COMMANDS.rest
-            : DURATION_KEYS[event.code.replace('Digit', '')] !== undefined && !control
-              ? durationCommand(DURATION_KEYS[event.code.replace('Digit', '')]!, event.shiftKey ? 1 : 0)
-              : undefined;
-    if (command && froms.length) {
-      event.preventDefault();
-      act(command);
-      return;
-    }
-    /* typing: a note name, r, a dot, + or - (research R7) */
-    const typed = !control && !event.altKey ? typedCommand(event.key) : undefined;
-    /* on an empty score a note name or r typed with nothing selected fills its first bar */
-    const empty = typed && !froms.length && /^[a-gr]$/.test(event.key) ? startOfEmpty(read.texts) : undefined;
-    if (typed && (froms.length || empty)) {
-      event.preventDefault();
-      act(typed, froms.length ? froms : [empty!]);
-      return;
-    }
-    /* Left and Right move the selection to the note before or after it in its voice */
-    if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && froms.length && !control) {
-      event.preventDefault();
-      const next = beside(read.texts, froms.at(-1)!, event.key === 'ArrowRight' ? 1 : -1);
-      if (next) pick(signOf(next));
-      return;
-    }
-    if (event.key === 'Escape' && picked) {
-      event.preventDefault();
-      pick('');
-    }
-    if (control && event.key.toLowerCase() === 'a' && room.current) {
-      event.preventDefault();
-      const all = [...room.current.querySelectorAll('[data-from]:not([data-sign^="staff-"])')].map(sign =>
-        signOf(sign.getAttribute('data-from')!),
-      );
-      pick(pickedOf([...new Set(all)]));
-    }
+  const keys: KeyScope = {
+    commands: () => [
+      ...(froms.length ? entriesOf(froms) : []),
+      {
+        label: 'Select All',
+        shortcut: KEYS.selectAll,
+        action: () => {
+          const all = [...(room.current?.querySelectorAll('[data-from]:not([data-sign^="staff-"])') ?? [])].map(sign =>
+            signOf(sign.getAttribute('data-from')!),
+          );
+          pick(pickedOf([...new Set(all)]));
+        },
+      },
+    ],
+    keys: event => {
+      const control = event.ctrlKey || event.metaKey;
+      const log = DURATION_KEYS[event.code.replace('Digit', '')];
+      if (log !== undefined && !control && !event.altKey && froms.length) {
+        act(durationCommand(log, event.shiftKey ? 1 : 0));
+        return true;
+      }
+      /* typing: a note name, r, a dot, + or - (research R7) */
+      const typed = !control && !event.altKey ? typedCommand(event.key) : undefined;
+      /* on an empty score a note name or r typed with nothing selected fills its first bar */
+      const empty = typed && !froms.length && /^[a-gr]$/.test(event.key) ? startOfEmpty(read.texts) : undefined;
+      if (typed && (froms.length || empty)) {
+        act(typed, froms.length ? froms : [empty!]);
+        return true;
+      }
+      /* Left and Right move the selection to the note before or after it in its voice */
+      if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && froms.length && !control && !event.altKey) {
+        const next = beside(read.texts, froms.at(-1)!, event.key === 'ArrowRight' ? 1 : -1);
+        if (next) pick(signOf(next));
+        return true;
+      }
+      if (event.key === 'Escape' && picked) {
+        pick('');
+        return true;
+      }
+      return false;
+    },
   };
   return {
     stop: 2 as const,

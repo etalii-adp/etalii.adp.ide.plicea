@@ -15,6 +15,8 @@ import {
   take,
   still,
   onPlane,
+  KEYS,
+  type KeyScope,
 } from '../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { MindMapDocument, MindNode, TextMode, MindNote } from '../document';
@@ -667,18 +669,18 @@ export function useMindMap({
     return [
       {
         label: 'Add Branch',
-        shortcut: 'Insert',
+        shortcut: KEYS.addChild,
         icon: 'plus',
         disabled: no,
         action: () => run(d => addChild(d, path), true),
       },
       !root && {
         label: 'Add Sibling',
-        shortcut: 'Enter',
+        shortcut: KEYS.addSibling,
         disabled: no,
         action: () => run(d => addSibling(d, path), true),
       },
-      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(path) },
+      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(path) },
       /* how its text shows: in the map's mode, or in one of its own */
       {
         label: 'Text Mode',
@@ -701,34 +703,34 @@ export function useMindMap({
       host.links.entry(item, one.id ?? `@${path}`, no),
       !!one.children?.length && {
         label: one.folded ? 'Expand' : 'Collapse',
-        shortcut: 'Space',
+        shortcut: KEYS.fold,
         disabled: no,
         action: () => run(d => toggleFold(d, path)),
       },
       !root && '-',
       !root && {
         label: 'Move Up',
-        shortcut: 'Ctrl+Up',
+        shortcut: KEYS.moveUp,
         disabled: no || (placeOf(path) === 0 ? 'It is the first.' : null),
         action: () => run(d => moveTo(d, path, placeOf(path) - 1)),
       },
       !root && {
         label: 'Move Down',
-        shortcut: 'Ctrl+Down',
+        shortcut: KEYS.moveDown,
         disabled: no || (placeOf(path) === siblings - 1 ? 'It is the last.' : null),
         action: () => run(d => moveTo(d, path, placeOf(path) + 1)),
       },
       !root && {
         label: 'Move In',
         sub: 'Under the branch before it',
-        shortcut: sideOf(path) < 0 ? 'Ctrl+Left' : 'Ctrl+Right',
+        shortcut: sideOf(path) < 0 ? KEYS.moveLeft : KEYS.moveRight,
         disabled: no || whyNotIn(doc, path),
         action: () => run(d => moveIn(d, path)),
       },
       !root && {
         label: 'Move Out',
         sub: 'Next to the node it is under',
-        shortcut: sideOf(path) < 0 ? 'Ctrl+Right' : 'Ctrl+Left',
+        shortcut: sideOf(path) < 0 ? KEYS.moveRight : KEYS.moveLeft,
         disabled: no || whyNotOut(doc, path),
         action: () => run(d => moveOut(d, path)),
       },
@@ -745,7 +747,7 @@ export function useMindMap({
       !root && '-',
       !root && {
         label: 'Delete',
-        shortcut: 'Del',
+        shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
         action: () => run(d => remove(d, path)),
@@ -793,52 +795,27 @@ export function useMindMap({
       ...offered(),
     ];
   };
-  const key = (event: KeyboardEvent): void => {
-    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
-    if (notes.key(event)) return;
-    const path = node(picked) ? picked : '';
-    const handled = (): void => {
-      event.preventDefault();
-      event.stopPropagation();
-    };
-    const control = event.ctrlKey || event.metaKey;
-    if (!path) {
-      if (event.key.startsWith('Arrow') && !control) {
-        handled();
-        mark('r');
+  /* The keys (keys.ts): those of the menu of the node or note that is selected, and besides them the arrows, which go
+     from node to node, or to the central topic where none is selected. */
+  const keys: KeyScope = {
+    commands: () => {
+      if (renaming) return [];
+      const notesNow = notes.commands();
+      return notesNow.length ? notesNow : node(picked) ? actions(picked) : [];
+    },
+    keys: event => {
+      if (renaming || notes.key(event)) return !renaming;
+      if (!event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+        return false;
+      const path = node(picked) ? picked : '';
+      if (!path) mark('r');
+      else {
+        const from = laid.current.find(one => one.path === path);
+        const to = from && walk(laid.current, from, event.key);
+        if (to) mark(to.path);
       }
-      return;
-    }
-    const root = path === 'r';
-    if (event.key.startsWith('Arrow') && !control && !event.altKey) {
-      handled();
-      const from = laid.current.find(one => one.path === path);
-      const to = from && walk(laid.current, from, event.key);
-      if (to) mark(to.path);
-    } else if (control && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
-      handled();
-      if (!root) run(d => moveTo(d, path, placeOf(path) + (event.key === 'ArrowUp' ? -1 : 1)));
-    } else if (control && !root && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-      handled();
-      /* the arrow away from the central topic moves it in, under the branch before it; towards it, out */
-      const outward = (event.key === 'ArrowRight' ? 1 : -1) === (sideOf(path) < 0 ? -1 : 1);
-      run(d => (outward ? moveIn(d, path) : moveOut(d, path)));
-    } else if (event.key === 'Insert' || (event.key === 'Tab' && !event.shiftKey && !control)) {
-      handled();
-      run(d => addChild(d, path), true);
-    } else if (event.key === 'Enter' && !control && !event.altKey) {
-      handled();
-      run(d => addSibling(d, path), true);
-    } else if (event.key === 'F2') {
-      handled();
-      if (!locked) rename(path);
-    } else if ((event.key === 'Delete' || event.key === 'Backspace') && !root) {
-      handled();
-      run(d => remove(d, path));
-    } else if (event.key === ' ') {
-      handled();
-      if (node(path)?.children?.length) run(d => toggleFold(d, path));
-    }
+      return true;
+    },
   };
   /* a node that is pressed and moved goes up or down among its siblings, which make room for it at once, or onto
      another node, which it goes under once it is let go there */
@@ -956,7 +933,7 @@ export function useMindMap({
     typed,
     actions,
     everything,
-    key,
+    keys,
     press,
   };
 }

@@ -14,6 +14,7 @@ import {
   monthName,
   monthOf,
   type Shown,
+  keyScope,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { viewWith, GRID, PHASES, phasesOf, bent, useHypeGraph } from './view';
@@ -55,7 +56,7 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
   } = shown;
 
   return (
-    <div class="tool" onKeyDown={event => selecting.key(event)}>
+    <div class="tool" ref={keyScope({ keys: selecting.key })}>
       <Side>
         <span class="km-legend hide-s">
           {PHASES.map(([name, colour]) => (

@@ -3,7 +3,7 @@
    saved as one command over the versions they were read as, one step of Undo, and refused whole, with nothing
    written, where any of them changed meanwhile. An edit that cannot be written is said in the Problems, never
    elsewhere, as is one made while the score is no whole text of LilyPond. */
-import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
+import { KEYS, type Item, type ToolHost } from '../../../../core/client/common/tool/kit';
 import {
   addDot,
   addStaff,
@@ -158,15 +158,46 @@ const step =
   (texts: Texts, froms: readonly string[]) =>
     transpose(texts, froms, steps, octaves);
 export const COMMANDS = {
-  up: { label: 'Up a Step', shortcut: 'Up', by: step(1) },
-  down: { label: 'Down a Step', shortcut: 'Down', by: step(-1) },
-  octaveUp: { label: 'Up an Octave', shortcut: 'Ctrl+Up', by: step(0, 1) },
-  octaveDown: { label: 'Down an Octave', shortcut: 'Ctrl+Down', by: step(0, -1) },
+  /* the keys are the Keymap's, read when a menu or a key asks for them */
+  up: {
+    label: 'Up a Step',
+    get shortcut() {
+      return KEYS.stepUp;
+    },
+    by: step(1),
+  },
+  down: {
+    label: 'Down a Step',
+    get shortcut() {
+      return KEYS.stepDown;
+    },
+    by: step(-1),
+  },
+  octaveUp: {
+    label: 'Up an Octave',
+    get shortcut() {
+      return KEYS.stepUpFar;
+    },
+    by: step(0, 1),
+  },
+  octaveDown: {
+    label: 'Down an Octave',
+    get shortcut() {
+      return KEYS.stepDownFar;
+    },
+    by: step(0, -1),
+  },
   tie: { label: 'Add Tie', by: (texts, froms) => addMark(texts, froms, '~') },
   slur: { label: 'Add Slur', needs: 'two', by: addSlur },
   chord: { label: 'Make Chord', needs: 'two', by: makeChord },
   voices: { label: 'Split into Voices', by: splitVoices },
-  rest: { label: 'Make Rest', shortcut: 'Delete', by: toRests },
+  rest: {
+    label: 'Make Rest',
+    get shortcut() {
+      return KEYS.remove;
+    },
+    by: toRests,
+  },
   unmark: { label: 'Remove Marks', by: (texts, froms) => removeMarks(texts, froms) },
 } satisfies Record<string, Command>;
 /* the instruments Add Instrument offers, each with the clef it is written in; the name is changed in the Properties of

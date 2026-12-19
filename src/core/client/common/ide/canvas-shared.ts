@@ -1,5 +1,6 @@
 /* What canvas.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { KeyScope } from '../keys';
 import type { Point, Item } from './types';
 import { worstSeverity } from './severity';
 import { KINDS } from './kinds';
@@ -11,7 +12,8 @@ export interface CanvasActions {
   press: (event: PointerEvent) => void;
   wheel: (event: WheelEvent) => void;
   menu: (event: MouseEvent) => void;
-  key: (event: KeyboardEvent) => void;
+  /* the keys of the canvas: the commands of the selected card's menu, and the keys of its ways, notes and arrows */
+  keys: KeyScope;
   up: () => void;
   animate: () => void;
   zoom: (by: number) => void;

@@ -69,7 +69,8 @@ import {
   take,
   thingAt,
   useHeldSelect,
-  wayOfKey,
+  KEYS,
+  canvasKeys,
 } from '../../../../core/client/common/tool/kit';
 import { BOX, laidOut, toPoint } from './layout';
 
@@ -510,7 +511,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
       return [
         {
           label: `Delete ${all.length} Selected`,
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, all)),
@@ -522,7 +523,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
       const line = doc.lines[at];
       if (!line) return [];
       return [
-        { label: 'Relabel', shortcut: 'F2', disabled: no, action: () => rename(element) },
+        { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
         {
           label: 'Type',
           disabled: no,
@@ -536,7 +537,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
         '-',
         {
           label: 'Delete',
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, [element])),
@@ -551,13 +552,13 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     const kids = childrenOf(doc, at).length;
     const parent = parentOf(doc, at);
     return [
-      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
+      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
       /* linked with an item of another document (ide-links), by its id */
       host.links.entry(item, unit.id, no),
       '-',
       {
         label: `Add ${TYPES[TYPES[type].below].label} Under It`,
-        shortcut: 'Tab',
+        shortcut: KEYS.addChild,
         icon: 'plus',
         disabled: no,
         action: () => run(d => addBelow(d, at), true),
@@ -565,7 +566,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
       { label: 'Add Under It', disabled: no, submenu: typesMenu(to => d => addBelow(d, at, to)) },
       {
         label: `Add ${TYPES[type].label} Beside It`,
-        shortcut: 'Enter',
+        shortcut: KEYS.addSibling,
         disabled: no,
         action: () => run(d => addBeside(d, at), true),
       },
@@ -581,20 +582,20 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
       },
       !!kids && {
         label: unit.folded ? 'Expand' : 'Collapse',
-        shortcut: 'Space',
+        shortcut: KEYS.fold,
         disabled: no,
         action: () => run(d => toggleFold(d, at)),
       },
       '-',
       {
         label: 'Move Left',
-        shortcut: 'Ctrl+Left',
+        shortcut: KEYS.moveLeft,
         disabled: no || whyNotAmong(doc, at, -1),
         action: () => run(d => moveAmong(d, at, -1)),
       },
       {
         label: 'Move Right',
-        shortcut: 'Ctrl+Right',
+        shortcut: KEYS.moveRight,
         disabled: no || whyNotAmong(doc, at, 1),
         action: () => run(d => moveAmong(d, at, 1)),
       },
@@ -623,7 +624,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
       {
         label: 'Delete',
         sub: below ? `With the ${below === 1 ? 'unit' : `${below} units`} under it` : undefined,
-        shortcut: 'Del',
+        shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
         action: () => run(d => removeElements(d, [element])),
@@ -651,59 +652,31 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     renamingNow.current = null;
     rename(null);
   };
-  /* the keys: a way by its key, Escape for what is selected, F2 renames what is selected alone, Tab adds a unit under
-     it and Enter one beside it, Space hides or shows what is under it, the arrows walk the chart and with Ctrl move a
-     unit among those beside it; Delete is the Edit menu's */
-  const key = (event: KeyboardEvent): void => {
-    if (!doc || renaming || (event.target as Element).closest('input,textarea,select')) return;
-    const control = event.ctrlKey || event.metaKey;
-    const to = locked ? undefined : wayOfKey(event, WAYS);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (selecting.key(event)) return;
-    if (selecting.ids.length > 1) return;
-    const [what, place] = (selecting.ids[0] ?? '').split('.');
-    const at = Number(place);
-    if (event.key.startsWith('Arrow') && !event.altKey && (what !== 'u' || !doc.units[at])) {
+  /* the keys of the chart, as every canvas has them (keys.ts), and the arrows, which walk the chart */
+  const keys = canvasKeys({
+    selecting,
+    actions,
+    renaming,
+    ways: WAYS,
+    locked,
+    choose,
+    more: event => {
+      if (!doc || !event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+        return false;
+      if (selecting.ids.length > 1) return false;
+      const [what, place] = (selecting.ids[0] ?? '').split('.');
+      const at = Number(place);
+      if (what === 'u' && doc.units[at]) {
+        const next = walked(doc, at, event.key);
+        if (next >= 0) pick(`u.${next}`);
+        return true;
+      }
       const first = topsOf(doc)[0];
-      if (first !== undefined && what !== 'l') {
-        event.preventDefault();
-        pick(`u.${first}`);
-      }
-      return;
-    }
-    if (what === 'l' && doc.lines[at] && event.key === 'F2') {
-      event.preventDefault();
-      if (!locked) rename(`l.${at}`);
-      return;
-    }
-    if (what !== 'u' || !doc.units[at]) return;
-    if (event.key.startsWith('Arrow') && !event.altKey) {
-      event.preventDefault();
-      if (control) {
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight')
-          run(d => moveAmong(d, at, event.key === 'ArrowLeft' ? -1 : 1));
-        return;
-      }
-      const next = walked(doc, at, event.key);
-      if (next >= 0) pick(`u.${next}`);
-    } else if (event.key === 'F2') {
-      event.preventDefault();
-      if (!locked) rename(`u.${at}`);
-    } else if ((event.key === 'Tab' && !event.shiftKey && !control) || event.key === 'Insert') {
-      event.preventDefault();
-      run(d => addBelow(d, at), true);
-    } else if (event.key === 'Enter' && !control) {
-      event.preventDefault();
-      run(d => addBeside(d, at), true);
-    } else if (event.key === ' ') {
-      event.preventDefault();
-      if (childrenOf(doc, at).length) run(d => toggleFold(d, at));
-    }
-  };
+      if (first === undefined || what === 'l') return false;
+      pick(`u.${first}`);
+      return true;
+    },
+  });
   const laid = doc ? laidOut(doc) : null;
   /* Draws a line from a unit to the pointer, and once it is let go makes it: on another unit, a dotted line from the
      first to the second; on the unit itself or beside every unit, nothing. */
@@ -845,7 +818,7 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     held,
     selecting,
     findingOf,
-    key,
+    keys,
     menu,
     everything,
     pressUnit,

@@ -1,7 +1,17 @@
 /* What a map view looks like: beside the breadcrumbs the search of its features, over it the filter of one of its layers, and under that the map, with the box of its layers at the top
    right, or the table of what that layer keeps. A layer or a feature that is clicked shows in the Properties. */
 import type { VNode } from 'preact';
-import { Leads, LevelHead, Nothing, Search, Side, wayOfKey } from '../../../../core/client/common/tool/kit';
+import {
+  KEYS,
+  keyScope,
+  Leads,
+  LevelHead,
+  Nothing,
+  pressed,
+  Search,
+  Side,
+  wayOfKey,
+} from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { GEOMETRY, linkOf, nameOf, says } from '../../../libraries/library-geo/public';
@@ -82,18 +92,17 @@ export const MapView = (props: MapShown): VNode => {
       {mode === 'map' ? (
         <div
           class="tbody"
-          onKeyDown={event => {
-            if ((event.target as Element).closest('input,textarea,select')) return;
-            const to = edit ? wayOfKey(event, DRAW_WAYS) : undefined;
-            if (to) {
-              event.preventDefault();
-              choose?.(to);
-            } else if (edit && (event.key === 'Delete' || event.key === 'Backspace') && picked.startsWith('f.')) {
-              /* a feature that is marked is taken out of its data */
-              event.preventDefault();
-              edit.erase(picked);
-            }
-          }}
+          ref={keyScope({
+            keys: event => {
+              const to = edit ? wayOfKey(event, DRAW_WAYS) : undefined;
+              if (to) choose?.(to);
+              else if (edit && pressed(event, KEYS.remove) && picked.startsWith('f.'))
+                /* a feature that is marked is taken out of its data */
+                edit.erase(picked);
+              else return false;
+              return true;
+            },
+          })}
         >
           <MapPlane
             layers={layers

@@ -2,7 +2,15 @@
    as it is evolved, with a line to what it needs. */
 import type { VNode } from 'preact';
 import type { WardleyDocument } from '../document';
-import { Arrow, Leads, LevelHead, Nothing, Surface, type Shown } from '../../../../core/client/common/tool/kit';
+import {
+  Arrow,
+  keyScope,
+  Leads,
+  LevelHead,
+  Nothing,
+  Surface,
+  type Shown,
+} from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { viewWith, PLANE, STAGES, x, y, useWardley } from './view';
@@ -20,7 +28,7 @@ export const Wardley = (props: Shown<WardleyDocument>): VNode => {
   const { host, item, pick, named, open, locked, up, doc, components, selecting } = shown;
 
   return (
-    <div class="tool" onKeyDown={event => selecting.key(event)}>
+    <div class="tool" ref={keyScope({ keys: selecting.key })}>
       <div class="tbody">
         <LevelHead up={up} />
         <Surface

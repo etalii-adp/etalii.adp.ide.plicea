@@ -27,6 +27,7 @@ import {
   SelectionFrame,
   Surface,
   type Shown,
+  keyScope,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { BOX } from './layout';
@@ -79,7 +80,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
   return (
     <div
       class="tool"
-      onKeyDown={chart.key}
+      ref={keyScope(chart.keys)}
       onPointerEnter={() => chart.held.over(true)}
       onPointerLeave={() => chart.held.over(false)}
     >

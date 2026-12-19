@@ -10,6 +10,9 @@ import {
   type Doing,
   type Collaborator,
   follow,
+  KEYS,
+  type KeyScope,
+  pressed,
 } from '../../../../core/client/common/tool/kit';
 import type { PromptQueueDocument } from '../document';
 import {
@@ -414,56 +417,56 @@ export function useQueueView(page: QueuePage) {
       select([entry.key]);
       anchor.current = entry.key;
     }
+    page.menu(entriesFor(on), event.clientX, event.clientY);
+  };
+  /* what can be done to some entries: their context menu, whose keys are the queue's while they are selected */
+  const entriesFor = (on: readonly number[]): MenuEntry[] => {
     const why = page.locked ?? undefined;
     const first = Math.min(...on);
     const last = Math.max(...on);
-    page.menu(
-      [
-        { label: 'Copy', shortcut: 'Ctrl+C', icon: 'copy', action: () => void copy(on) },
-        {
-          label: 'Copy + Set state to "Processing"',
-          icon: 'clipboard',
-          disabled: why,
-          action: () => void copy(on, true),
-        },
-        {
-          label: 'Set state',
-          icon: 'check',
-          disabled: why,
-          submenu: STATES.map(state => ({
-            label: STATE_NAMES[state],
-            icon: LOOKS[state].icon,
-            action: () => setState(on, state),
-          })),
-        },
-        '-',
-        { label: 'Add entry above', disabled: why, action: () => add(first, queue.entries[first]?.type ?? '') },
-        {
-          label: 'Add entry below',
-          shortcut: 'Ctrl+Enter',
-          disabled: why,
-          action: () => add(last + 1 < queue.entries.length ? last + 1 : undefined, queue.entries[last]?.type ?? ''),
-        },
-        '-',
-        {
-          label: 'Move up',
-          shortcut: 'Alt+↑',
-          disabled: why ?? (ordered ? NOT_MOVED : first === 0),
-          action: () => move(on, -1),
-        },
-        {
-          label: 'Move down',
-          shortcut: 'Alt+↓',
-          disabled: why ?? (ordered ? NOT_MOVED : last === queue.entries.length - 1),
-          action: () => move(on, 1),
-        },
-        '-',
-        { label: 'Delete', shortcut: 'Delete', disabled: why, action: () => remove(on) },
-        ...collaborateEntry(),
-      ],
-      event.clientX,
-      event.clientY,
-    );
+    return [
+      { label: 'Copy', shortcut: KEYS.copy, icon: 'copy', action: () => void copy(on) },
+      {
+        label: 'Copy + Set state to "Processing"',
+        icon: 'clipboard',
+        disabled: why,
+        action: () => void copy(on, true),
+      },
+      {
+        label: 'Set state',
+        icon: 'check',
+        disabled: why,
+        submenu: STATES.map(state => ({
+          label: STATE_NAMES[state],
+          icon: LOOKS[state].icon,
+          action: () => setState(on, state),
+        })),
+      },
+      '-',
+      { label: 'Add entry above', disabled: why, action: () => add(first, queue.entries[first]?.type ?? '') },
+      {
+        label: 'Add entry below',
+        shortcut: KEYS.addEntry,
+        disabled: why,
+        action: () => add(last + 1 < queue.entries.length ? last + 1 : undefined, queue.entries[last]?.type ?? ''),
+      },
+      '-',
+      {
+        label: 'Move up',
+        shortcut: KEYS.moveUp,
+        disabled: why ?? (ordered ? NOT_MOVED : first === 0),
+        action: () => move(on, -1),
+      },
+      {
+        label: 'Move down',
+        shortcut: KEYS.moveDown,
+        disabled: why ?? (ordered ? NOT_MOVED : last === queue.entries.length - 1),
+        action: () => move(on, 1),
+      },
+      '-',
+      { label: 'Delete', shortcut: KEYS.remove, disabled: why, action: () => remove(on) },
+      ...collaborateEntry(),
+    ];
   };
   /* the Edit menu and its keys, while the queue shows */
   const editsRef = useRef<() => Edits>(() => ({}));
@@ -485,38 +488,38 @@ export function useQueueView(page: QueuePage) {
     }
     caretTo('');
   }, [caret]);
-  const keys = (event: KeyboardEvent): void => {
-    if (typing(event.target)) {
-      /* Ctrl+Enter adds an entry below the one typed in, Escape leaves the typing */
-      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-        event.preventDefault();
-        /* what was typed is handed over first, so that the entry is added to the text that holds it */
-        (event.target as HTMLElement).blur();
-        const row = (event.target as HTMLElement).closest<HTMLElement>('[data-key]');
-        const entry = queue.entries.find(one => one.key === row?.dataset.key);
-        if (entry) add(entry.at + 1 < queue.entries.length ? entry.at + 1 : undefined, entry.type);
-        else add();
-      } else if (event.key === 'Escape') (event.target as HTMLElement).blur();
-      return;
-    }
-    if (event.key === 'Escape') select([]);
-    else if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-      const last = ats.at(-1);
-      add(
-        last !== undefined && last + 1 < queue.entries.length ? last + 1 : undefined,
-        queue.entries[last ?? -1]?.type,
-      );
-    } else if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown'))
-      move(ats, event.key === 'ArrowUp' ? -1 : 1);
-    else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
-      const at = shown.findIndex(entry => entry.key === anchor.current);
-      const next = shown[Math.max(0, Math.min(shown.length - 1, at + (event.key === 'ArrowUp' ? -1 : 1)))];
-      if (next) {
-        select([next.key]);
-        anchor.current = next.key;
-      }
-    } else return;
-    event.preventDefault();
+  /* in the prompt that is typed in, the key of Add Entry (Ctrl+Enter) adds an entry below it and Escape leaves the
+     typing */
+  const typingKeys = (event: KeyboardEvent): void => {
+    if (!typing(event.target)) return;
+    if (pressed(event, KEYS.addEntry)) {
+      event.preventDefault();
+      /* what was typed is handed over first, so that the entry is added to the text that holds it */
+      (event.target as HTMLElement).blur();
+      const row = (event.target as HTMLElement).closest<HTMLElement>('[data-key]');
+      const entry = queue.entries.find(one => one.key === row?.dataset.key);
+      if (entry) add(entry.at + 1 < queue.entries.length ? entry.at + 1 : undefined, entry.type);
+      else add();
+    } else if (event.key === 'Escape') (event.target as HTMLElement).blur();
+  };
+  /* the keys of the queue (keys.ts): those of the menu of the entries that are selected, and besides them Escape, which
+     selects none, and the arrows, which go from entry to entry */
+  const keys: KeyScope = {
+    commands: () =>
+      ats.length ? entriesFor(ats) : [{ shortcut: KEYS.addEntry, disabled: page.locked, action: () => add() }],
+    keys: event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+      if (event.key === 'Escape') select([]);
+      else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        const at = shown.findIndex(entry => entry.key === anchor.current);
+        const next = shown[Math.max(0, Math.min(shown.length - 1, at + (event.key === 'ArrowUp' ? -1 : 1)))];
+        if (next) {
+          select([next.key]);
+          anchor.current = next.key;
+        }
+      } else return false;
+      return true;
+    },
   };
   /* text pasted where nothing is typed is a new entry under the selection, or at the end */
   const paste = (event: ClipboardEvent): void => {
@@ -591,6 +594,7 @@ export function useQueueView(page: QueuePage) {
     menuOfQueue,
     menuOf,
     keys,
+    typingKeys,
     paste,
     resizeType,
     resetType,

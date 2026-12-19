@@ -26,6 +26,7 @@ import {
   Surface,
   onPlane,
   type Shown,
+  keyScope,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { viewWith, type Together, CANVAS, useCausalLoops } from './opened';
@@ -82,7 +83,7 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     pulledArrows,
     actions,
     typed,
-    key,
+    keys,
     relateFrom,
     pressVariable,
     lone,
@@ -119,7 +120,12 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     />
   );
   return (
-    <div class="tool" onKeyDown={key} onPointerEnter={() => held.over(true)} onPointerLeave={() => held.over(false)}>
+    <div
+      class="tool"
+      ref={keyScope(keys)}
+      onPointerEnter={() => held.over(true)}
+      onPointerLeave={() => held.over(false)}
+    >
       <div
         class="tbody"
         onPointerDown={event => {
