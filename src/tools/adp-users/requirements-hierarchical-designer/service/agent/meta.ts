@@ -15,7 +15,7 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
     effect: { does: 'adds' },
     examples: [
       {
-        item: 'ITEM-0001',
+        into: 'ITEM-0001',
         title: 'An order is confirmed by e-mail.',
         tags: ['mail'],
         category: 'functional',
