@@ -1,0 +1,31 @@
+/* What the MathML designer adds to the look of a sheet of mathematics (library-math's client/view.css draws the cards):
+   the plane it lies on, a card shown as linear text or as its tree, the pointers of others, and the formulas drawn on
+   the entries of the Toolbox. */
+.mml-plane {
+  position: relative;
+  touch-action: none;
+}
+.mml-plane.relating {
+  cursor: crosshair;
+}
+.mml-plane .mml-text pre {
+  margin: 2px 0;
+  font: 12px var(--mono);
+  color: var(--fg);
+  white-space: pre;
+}
+.mml-plane .mml-others {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mm-entry .mm-math {
+  font-size: 13px;
+}
+.tool.mml:focus {
+  outline: none;
+}

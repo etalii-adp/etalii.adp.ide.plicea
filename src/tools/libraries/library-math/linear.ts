@@ -202,14 +202,22 @@ export function formulaOfLinear(text: string): Item[] {
 
 /* items up to where a stop says, with fences matched within the row */
 function readRow(reader: Reader, stop: () => boolean): Item[] {
-  const items: Item[] = [];
+  let items: Item[] = [];
   while (!reader.done && !stop()) {
     const read = readAtom(reader, items);
     if (!read) continue;
+    const last = read.at(-1);
+    /* a closing sign closes its fence first, so that a script after it is the fence's: (a+b)^2 */
+    if (read.length === 1 && last?.kind === 'token' && last.tag === 'mo' && (last.text.startsWith('\\right') || CLOSING.has(last.text))) {
+      items = fenced([...items, last], false);
+      items.push(...scripted(reader, [items.pop()!]));
+      continue;
+    }
     items.push(...scripted(reader, read));
   }
   return fenced(items);
 }
+const CLOSING = new Set([')', ']']);
 
 /* an argument: in braces a row, else one atom */
 function readArgument(reader: Reader): Item[] {
@@ -416,7 +424,7 @@ function readEnvironment(reader: Reader, kind: string): Item {
 }
 
 /* the fences of a row: an opening sign and its closing one, or \left and \right, made into a fence */
-function fenced(items: Item[]): Item[] {
+function fenced(items: Item[], whole = true): Item[] {
   const out: Item[] = [];
   const opened: { at: number; open: string; left: boolean }[] = [];
   for (const item of items) {
@@ -444,7 +452,8 @@ function fenced(items: Item[]): Item[] {
     }
     out.push(item);
   }
-  /* what was opened and never closed stays the sign it is */
+  /* what was opened and never closed stays the sign it is, once the whole row is read */
+  if (!whole) return out;
   return out.map(item =>
     item.kind === 'token' && item.text.startsWith('\\left') ? token('mo', item.text.slice(5) || '.') : item,
   );

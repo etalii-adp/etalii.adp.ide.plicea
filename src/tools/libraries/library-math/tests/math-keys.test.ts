@@ -166,6 +166,11 @@ test('linear text reads back as the formula it was written from', () => {
     assert.equal(linearOf(formulaOfLinear(once)), once, text);
   }
   assert.equal(linearOf(formulaOfLinear('\\frac{a}{b}+\\sqrt[3]{x}')), '\\frac{a}{b}+\\sqrt[3]{x}');
+  /* a script after a closing sign belongs to the whole fence */
+  const squared = formulaOfLinear('(a+b)^2');
+  assert.equal(squared.length, 1);
+  assert.equal(squared[0]!.kind === 'box' && squared[0]!.shape, 'sup');
+  assert.equal(linearOf(formulaOfLinear('\\left(x+\\frac{b}{2a}\\right)^2=0')), '(x+\\frac{b}{2a})^2=0');
   assert.equal(slotXml(formulaOfLinear('x^2')), '<msup><mi>x</mi><mn>2</mn></msup>');
   assert.equal(rowItemsXml(formulaOfLinear('\\sin x')), '<mi>sin</mi><mo>\u2061</mo><mi>x</mi>');
 });

@@ -1,0 +1,37 @@
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" data-adp-sheet="1">
+  <mtable columnalign="left" rowspacing="1em">
+    <mtr data-adp-card="cdykd6hl6655yjlt7lx9wxk76w" data-adp-x="40" data-adp-y="60" data-adp-label="System" data-adp-in="f2pcj4p2rlw3a9l46gsy72ykfy">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s0zvfneva491erhoiq6r4289zg"><mtd><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>−</mo><mi>z</mi></mrow></mtd><mtd><mrow><mo>=</mo><mn>8</mn></mrow></mtd></mtr>
+          <mtr data-adp-step="sbtbn29d5x1trqsq6zwddr40xb"><mtd><mrow><mo>−</mo><mn>3</mn><mi>x</mi><mo>−</mo><mi>y</mi><mo>+</mo><mn>2</mn><mi>z</mi></mrow></mtd><mtd><mrow><mo>=</mo><mo>−</mo><mn>11</mn></mrow></mtd></mtr>
+          <mtr data-adp-step="s02cu3hr928r7imn84yex3t884"><mtd><mrow><mo>−</mo><mn>2</mn><mi>x</mi><mo>+</mo><mi>y</mi><mo>+</mo><mn>2</mn><mi>z</mi></mrow></mtd><mtd><mrow><mo>=</mo><mo>−</mo><mn>3</mn></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="c18x8oxbe3u2uq5c7tc05kj1tl" data-adp-x="40" data-adp-y="260" data-adp-numbered="" data-adp-in="f2pcj4p2rlw3a9l46gsy72ykfy">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s0ncwvjorhr5q9mm7nomj5xzoh" data-adp-why="the system as Ax = b"><mtd><mrow><mrow><mo>(</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>3</mn></mtd><mtd><mo>−</mo><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>2</mn></mtd><mtd><mn>1</mn></mtd><mtd><mn>2</mn></mtd></mtr></mtable><mo>)</mo></mrow><mrow><mo>(</mo><mtable><mtr><mtd><mi>x</mi></mtd></mtr><mtr><mtd><mi>y</mi></mtd></mtr><mtr><mtd><mi>z</mi></mtd></mtr></mtable><mo>)</mo></mrow></mrow></mtd><mtd><mrow><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>8</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>11</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>3</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow></mtd></mtr>
+          <mtr data-adp-step="sdmjizxm6zdatfj1avqmilbehw" data-adp-why="by Gaussian elimination"><mtd><mrow><mo>(</mo><mtable><mtr><mtd><mi>x</mi></mtd></mtr><mtr><mtd><mi>y</mi></mtd></mtr><mtr><mtd><mi>z</mi></mtd></mtr></mtable><mo>)</mo></mrow></mtd><mtd><mrow><mo>=</mo><mrow><mo>(</mo><mtable><mtr><mtd><mn>2</mn></mtd></mtr><mtr><mtd><mn>3</mn></mtd></mtr><mtr><mtd><mo>−</mo><mn>1</mn></mtd></mtr></mtable><mo>)</mo></mrow></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="ca8ivu1dtevrzxf5vkb5fzliua" data-adp-x="620" data-adp-y="60" data-adp-label="Determinant" data-adp-definition="">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s59l0rkzi3ppbbacs6i1d752dr"><mtd><mrow><mi>det</mi><mo>⁡</mo><mrow><mo>(</mo><mtable><mtr><mtd><mi>a</mi></mtd><mtd><mi>b</mi></mtd></mtr><mtr><mtd><mi>c</mi></mtd><mtd><mi>d</mi></mtd></mtr></mtable><mo>)</mo></mrow></mrow></mtd><mtd><mrow><mo>=</mo><mi>a</mi><mi>d</mi><mo>−</mo><mi>b</mi><mi>c</mi></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="c44f2xxanl7m3iv2go22b0fo9r" data-adp-x="620" data-adp-y="260">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s0nbc6w44gvisc9k7bvunu7asy" data-adp-why="along the first row"><mtd><mrow><mi>det</mi><mo>⁡</mo><mi>A</mi></mrow></mtd><mtd><mrow><mo>=</mo><mn>2</mn><mo>⋅</mo><mrow><mo>(</mo><mo>−</mo><mn>2</mn><mo>−</mo><mn>2</mn><mo>)</mo></mrow><mo>−</mo><mn>1</mn><mo>⋅</mo><mrow><mo>(</mo><mo>−</mo><mn>6</mn><mo>+</mo><mn>4</mn><mo>)</mo></mrow><mo>−</mo><mn>1</mn><mo>⋅</mo><mrow><mo>(</mo><mo>−</mo><mn>3</mn><mo>−</mo><mn>2</mn><mo>)</mo></mrow></mrow></mtd></mtr>
+          <mtr data-adp-step="s970grgzdt2oi2z41m20a84pdy" data-adp-why="not 0, so the system has one solution"><mtd><mrow/></mtd><mtd><mrow><mo>=</mo><mo>−</mo><mn>1</mn></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-frame="f2pcj4p2rlw3a9l46gsy72ykfy" data-adp-x="16" data-adp-y="12" data-adp-width="288" data-adp-height="384"><mtd><mtext>Power flow of three feeders</mtext></mtd></mtr>
+  </mtable>
+</math>

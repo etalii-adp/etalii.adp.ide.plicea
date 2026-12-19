@@ -252,7 +252,9 @@ export function itemsOf(element: XmlElement, text: string): Item[] {
 
 /* an mrow that is a fence: an mo that opens first and an mo that closes last, or one of them alone */
 function fenceOf(element: XmlElement, text: string): Box | undefined {
-  if (Object.keys(attributesOfElement(element)).length) return undefined;
+  /* a fold is a group of its own, whatever it holds */
+  const attributes = attributesOfElement(element);
+  if (attributes['data-adp-fold'] !== undefined) return undefined;
   const children = elementsOf(element);
   if (children.length < 2) return undefined;
   const first = children[0]!;
@@ -261,7 +263,7 @@ function fenceOf(element: XmlElement, text: string): Box | undefined {
   const closing = last.local === 'mo' && CLOSES.has(textOf(last).trim());
   if (!opening || !closing) return undefined;
   const inner = element.children.filter(one => one !== first && one !== last);
-  return box('fence', [rowOfNodes(inner, text)], { open: textOf(first).trim(), close: textOf(last).trim() });
+  return box('fence', [rowOfNodes(inner, text)], { open: textOf(first).trim(), close: textOf(last).trim(), attributes });
 }
 
 /* --------------------------------------------------------------------------------------------- writing MathML */
@@ -284,7 +286,7 @@ export function itemXml(item: Item): string {
   switch (item.shape) {
     case 'fence':
       return (
-        '<mrow>' +
+        `<mrow${attributesText(item.attributes)}>` +
         (item.open ? `<mo>${escaped(item.open)}</mo>` : '') +
         rowItemsXml(item.slots[0] ?? []) +
         (item.close ? `<mo>${escaped(item.close)}</mo>` : '') +

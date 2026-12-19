@@ -60,7 +60,7 @@ export function itemNode(item: Item, path: Path, at: number, marks: Marks): VNod
   const slots = item.slots;
   switch (item.shape) {
     case 'fence':
-      return el('mrow', placed(path, at, marks, { class: 'mm-fence' }), [
+      return el('mrow', { ...safeAttributes(item.attributes), ...placed(path, at, marks, { class: 'mm-fence' }) }, [
         item.open ? el('mo', { fence: 'true' }, item.open) : null,
         ...rowNodes(slots[0] ?? [], inside(0), marks),
         item.close ? el('mo', { fence: 'true' }, item.close) : null,

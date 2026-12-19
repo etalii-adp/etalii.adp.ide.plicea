@@ -160,6 +160,8 @@ export const ICONS: Record<string, string> = {
   /* a ring of six atoms with a bond hanging from it, as a structural formula draws benzene with a group on it */
   molecule:
     '<path d="M7 4.500l3.500 2v4L7 12.500l-3.500-2v-4zM5 9.800V7.200M9 9.800V7.200M10.500 6.500l3-1.800V1.500"/>',
+  /* a capital sigma, the sum: the family Science, the MathML Math Notation Designer (etalii.adp spec 121) */
+  sigma: '<path d="M12 3.500V2.500H4l4.500 5.500L4 13.500h8v-1"/>',
   /* a ribbon bookmark, the Website bookmark */
   bookmark: '<path d="M4 1.500h8v13L8 11l-4 3.500z"/>',
   /* a circling arrow: load again, the Website bookmark's Reload */
