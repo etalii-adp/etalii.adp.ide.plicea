@@ -22,7 +22,8 @@ import {
   showMiddle,
   middleOf,
   onPlane,
-  wayOfKey,
+  KEYS,
+  canvasKeys,
   take,
   follow,
   still,
@@ -452,7 +453,7 @@ export function useCascading({
       return [
         {
           label: `Delete ${all.length} Selected`,
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, all)),
@@ -467,7 +468,7 @@ export function useCascading({
         '-',
         {
           label: 'Delete',
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, [element])),
@@ -479,7 +480,7 @@ export function useCascading({
     if (!element_) return [];
     const going = attached(doc, at).length;
     return [
-      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
+      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
       /* linked with an item of another document (ide-links), by its id */
       host.links.entry(item, element_.id, no),
       {
@@ -491,16 +492,21 @@ export function useCascading({
       '-',
       {
         label: 'Add Element to the Right',
-        shortcut: 'Tab',
+        shortcut: KEYS.addChild,
         disabled: no,
         action: () => run(d => addRight(d, at), true),
       },
-      { label: 'Add Element Below', shortcut: 'Enter', disabled: no, action: () => run(d => addBelow(d, at), true) },
+      {
+        label: 'Add Element Below',
+        shortcut: KEYS.addSibling,
+        disabled: no,
+        action: () => run(d => addBelow(d, at), true),
+      },
       '-',
       {
         label: 'Delete',
         sub: going ? `With the ${going === 1 ? 'dependency' : `${going} dependencies`} attached to it` : undefined,
-        shortcut: 'Del',
+        shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
         action: () => run(d => removeElements(d, [element])),
@@ -516,42 +522,27 @@ export function useCascading({
     if (locked || was === undefined || text.trim() === was) return;
     void change(d => renameElement(d, at, text));
   };
-  const key = (event: KeyboardEvent): void => {
-    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
-    const control = event.ctrlKey || event.metaKey || event.altKey;
-    const to = locked ? undefined : wayOfKey(event, WAYS);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (selecting.key(event)) return;
-    const elements = selecting.ids.filter(one => one.startsWith('e.') && doc.elements[Number(one.slice(2))]);
-    const step = ARROWS[event.key];
-    if (step && elements.length && !control) {
-      event.preventDefault();
-      if (locked) return;
+  /* the keys of the graph, as every canvas has them (keys.ts), and the arrows, which move the selected elements by ten
+     points, by one with Shift */
+  const keys = canvasKeys({
+    selecting,
+    actions,
+    renaming,
+    ways: WAYS,
+    locked,
+    choose,
+    more: event => {
+      const step = !event.ctrlKey && !event.metaKey && !event.altKey && ARROWS[event.key];
+      const moving = selecting.ids.filter(one => one.startsWith('e.') && doc.elements[Number(one.slice(2))]);
+      if (!step || !moving.length) return false;
+      if (locked) return true;
       const far = event.shiftKey ? 1 : 10;
       void change(d => {
-        for (const one of elements) moveElement(d, Number(one.slice(2)), step[0] * far, step[1] * far);
+        for (const one of moving) moveElement(d, Number(one.slice(2)), step[0] * far, step[1] * far);
       }, picked);
-      return;
-    }
-    if (selecting.ids.length !== 1) return;
-    const [what, place] = picked.split('.');
-    const at = Number(place);
-    if (what !== 'e' || !doc.elements[at]) return;
-    if (event.key === 'F2') {
-      event.preventDefault();
-      if (!locked) rename(picked);
-    } else if (event.key === 'Tab' && !event.shiftKey && !control) {
-      event.preventDefault();
-      run(d => addRight(d, at), true);
-    } else if (event.key === 'Enter' && !control) {
-      event.preventDefault();
-      run(d => addBelow(d, at), true);
-    }
-  };
+      return true;
+    },
+  });
   /* Draws a dependency from an element's side (out: what it is let go on depends on it; in: it depends on what it is
      let go on) to the pointer, and once it is let go makes it. */
   const connect = (event: PointerEvent, at: number, out: boolean): void => {
@@ -647,7 +638,7 @@ export function useCascading({
     findingOf,
     actions,
     typed,
-    key,
+    keys,
     connect,
     pressElement,
     boxOf,

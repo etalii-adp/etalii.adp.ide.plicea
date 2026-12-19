@@ -11,6 +11,8 @@ import { useRef, useEffect, useState } from 'preact/hooks';
 import type { Shown } from '../parts';
 import { take } from '../../drag';
 import { addsToSelection } from './gestures';
+import type { KeyScope } from '../../keys';
+import type { MenuEntry } from '../../menus';
 
 /* the way in which what is clicked is selected and what is dragged is moved */
 export const SELECT = 'select';
@@ -325,7 +327,7 @@ export function selectingOf<T>(
       select([]);
       return true;
     }
-    const arrow = ARROWS[event.key];
+    const arrow = !event.ctrlKey && !event.metaKey && !event.altKey && ARROWS[event.key];
     if (arrow && options.nudge && !shown.locked && ids.some(id => mover(id))) {
       event.preventDefault();
       const far = event.shiftKey ? 10 : 1;
@@ -336,6 +338,28 @@ export function selectingOf<T>(
   };
   return { ids, on: element => ids.includes(element), press, band, key };
 }
+
+/* The keys of a canvas (keys.ts), the same in every tool that has one: those of the menu of what is selected alone,
+   where several are selected those of the Edit menu, which the document area answers for all of them, and besides them a way of the Toolbox by its key, Escape that selects nothing and the arrows that move what is selected.
+   While something is renamed the keys are its field's. more answers the keys a tool has besides, as the arrows that
+   walk from one element to the next. */
+export const canvasKeys = (canvas: {
+  readonly selecting: Selecting;
+  readonly actions: (element: string) => readonly MenuEntry[];
+  readonly renaming?: unknown;
+  readonly ways?: readonly ToolboxGroup[];
+  readonly locked?: unknown;
+  readonly choose?: (way: string) => void;
+  readonly more?: (event: KeyboardEvent) => boolean;
+}): KeyScope => ({
+  commands: () => (canvas.renaming || canvas.selecting.ids.length !== 1 ? [] : canvas.actions(canvas.selecting.ids[0])),
+  keys: event => {
+    if (canvas.renaming) return false;
+    const way = canvas.ways && !canvas.locked ? wayOfKey(event, canvas.ways) : undefined;
+    if (way) canvas.choose?.(way);
+    return !!way || canvas.selecting.key(event) || !!canvas.more?.(event);
+  },
+});
 
 /* which way an arrow key moves */
 export const ARROWS: Readonly<Record<string, readonly [number, number]>> = {

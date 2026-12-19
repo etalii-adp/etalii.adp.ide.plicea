@@ -12,7 +12,8 @@ import {
   still,
   onPlane,
   thingAt,
-  wayOfKey,
+  KEYS,
+  canvasKeys,
   addsToSelection,
 } from '../../../../core/client/common/tool/kit';
 import { type EdgeKind, graphOf, type GraphNode, edgeOf, NODE, across } from './layout';
@@ -73,7 +74,7 @@ export function useOwlGraph({
   choose,
   menu,
 }: Shown<OwlBox> & {
-  menu: (element: string, x: number, y: number) => boolean;
+  menu: ((element: string, x: number, y: number) => boolean) & { entries?: (element: string) => readonly MenuEntry[] };
 }) {
   const plane = useRef<HTMLDivElement>(null);
   const [people, showPeople] = useState(() => host.shell.looked(PEOPLE) !== false);
@@ -218,21 +219,28 @@ export function useOwlGraph({
       () => elementOf(node.sort, to),
     );
   };
-  const key = (event: KeyboardEvent): void => {
-    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
-    const to = frozen ? undefined : wayOfKey(event, WAYS);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (selecting.key(event)) return;
-    const entity = entityOf(picked);
-    if (event.key === 'F2' && entity && nodeOf.has(entity.value) && !frozen) {
-      event.preventDefault();
-      rename(picked);
-    }
-  };
+  /* the keys of the Diagram, as every canvas has them (keys.ts): those of the menu of what is selected, with F2 that
+     renames the entity of a node that is selected */
+  const keys = canvasKeys({
+    selecting,
+    renaming,
+    ways: WAYS,
+    locked: frozen,
+    choose,
+    actions: element => {
+      const entity = entityOf(element);
+      return [
+        ...(menu.entries?.(element) ?? []),
+        entity &&
+          nodeOf.has(entity.value) && {
+            label: 'Rename',
+            shortcut: KEYS.rename,
+            disabled: frozen ? 'locked' : null,
+            action: () => rename(element),
+          },
+      ];
+    },
+  });
   const press = (node: GraphNode) => {
     const pressed = selecting.press(node.element);
     return (event: PointerEvent): void => {
@@ -271,7 +279,7 @@ export function useOwlGraph({
     relating,
     connect,
     typed,
-    key,
+    keys,
     press,
     linked,
   };

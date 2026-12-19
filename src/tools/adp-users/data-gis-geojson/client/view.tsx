@@ -2,7 +2,15 @@
    the search of them beside the breadcrumbs. A feature that is clicked shows in the Properties, which change it. */
 import type { VNode } from 'preact';
 import type { GeoDocument } from '../document';
-import { LevelHead, Search, Side, wayOfKey, type Shown, type ToolHost } from '../../../../core/client/common/tool/kit';
+import {
+  keyScope,
+  LevelHead,
+  Search,
+  Side,
+  wayOfKey,
+  type Shown,
+  type ToolHost,
+} from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import {
@@ -127,14 +135,13 @@ export const GeoData = (
       ) : (
         <div
           class="tbody"
-          onKeyDown={event => {
-            if ((event.target as Element).closest('input,textarea,select')) return;
-            const to = locked ? undefined : wayOfKey(event, DRAW_WAYS);
-            if (to) {
-              event.preventDefault();
-              choose?.(to);
-            }
-          }}
+          ref={keyScope({
+            keys: event => {
+              const to = locked ? undefined : wayOfKey(event, DRAW_WAYS);
+              if (to) choose?.(to);
+              return !!to;
+            },
+          })}
         >
           <MapPlane
             layers={[

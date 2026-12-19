@@ -764,7 +764,13 @@ export async function rowsOfTechnologies(page, { read, moments = false }) {
   await handle(TECHNOLOGIES['smart-meters']).click();
   /* Collaborate comes last where the page offers it */
   const rowLines = async () => (await menuLines()).filter(name => name !== 'Collaborate');
-  await shows('the menu of the handle of a row', rowLines, ['Move up', 'Move down', 'Link', 'Delete']);
+  /* each line that has keys shows them, as the Keymap says them */
+  await shows('the menu of the handle of a row', rowLines, [
+    'Move up\nAlt+Shift+Up',
+    'Move down\nAlt+Shift+Down',
+    'Link',
+    'Delete\nDel',
+  ]);
   const handleLines = await menuLines();
   await closeMenu();
   /* the context menu of a row is the menu of its handle */

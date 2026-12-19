@@ -1,6 +1,6 @@
 /* What the template cells.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { DeepReadonly, Item } from '../../../../core/client/common/tool/kit';
+import { KEYS, pressed, type DeepReadonly, type Item } from '../../../../core/client/common/tool/kit';
 import type { TableProperty, TableRow } from '../document';
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
@@ -108,24 +108,25 @@ export function start(cell: HTMLElement): void {
   }
 }
 
-/* The keys of the sheet. On a cell: the arrows move to the cell beside, above and under it, Enter starts an edit,
-   Shift+Enter adds a row under the row of the cell, and Delete deletes the rows that are selected. In a field of a
+/* The keys of the sheet. On a cell: the arrows move to the cell beside, above and under it, Enter and the key of
+   Rename (F2) start an edit, and Shift+Enter adds a row under the row of the cell; Delete is a command of the rows'
+   menu (opened.ts). In a field of a
    cell the keys are the field's, which goes back to its cell on Enter and Escape. Tab goes to the next cell, and
    Shift+Tab to the one before, from a cell and from a field, which keeps what was typed. */
 export function sheetKeys(
   event: KeyboardEvent,
-  does: { addUnder: (row: string, column: string, group?: string) => void; deleteSelected: () => boolean },
-): void {
+  does: { addUnder: (row: string, column: string, group?: string) => void },
+): boolean {
   const place = placeOf(event.target as Element);
-  if (!place) return;
+  if (!place || event.ctrlKey || event.metaKey || event.altKey) return false;
   const { cell, line } = place;
-  const to = (other: HTMLElement | null | undefined): void => {
-    if (!other) return;
-    event.preventDefault();
+  const to = (other: HTMLElement | null | undefined): boolean => {
+    if (!other) return false;
     other.focus();
+    return true;
   };
   if (event.key === 'Tab') return to(cellBeside(cell, line, event.shiftKey ? -1 : 1));
-  if (event.target !== cell) return;
+  if (event.target !== cell) return false;
   const under = (step: 1 | -1): HTMLElement | null | undefined =>
     rowBeside(line, step)?.querySelector<HTMLElement>(`:scope > td[data-col="${CSS.escape(cell.dataset.col ?? '')}"]`);
   switch (event.key) {
@@ -138,14 +139,14 @@ export function sheetKeys(
     case 'ArrowDown':
       return to(under(1));
     case 'Enter':
-      event.preventDefault();
       if (event.shiftKey) does.addUnder(line.dataset.el?.slice(2) ?? '', cell.dataset.col ?? '', line.dataset.in);
       else start(cell);
-      return;
-    case 'Delete':
-      if (does.deleteSelected()) event.preventDefault();
-      return;
+      return true;
   }
+  /* the key that renames, as F2, types into the cell as well */
+  if (!pressed(event, KEYS.rename)) return false;
+  start(cell);
+  return true;
 }
 
 /* the items of the project a link of a table can name: every one that is in a level, but the table itself */

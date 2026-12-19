@@ -5,6 +5,7 @@ import type { MindMapDocument } from '../document';
 import { changeNote, noteOf, noteSized, removeNote } from './operations';
 import {
   inFull,
+  KEYS,
   keyOnNote,
   formatted,
   putTyped,
@@ -44,6 +45,8 @@ export interface DrawnNote {
    does to the one that is selected; shownOf says what one shows */
 export interface Notes {
   key: (event: KeyboardEvent) => boolean;
+  /* the menu of the note that is selected, whose keys are the map's while it is */
+  commands: () => MenuEntry[];
   press: (event: PointerEvent, id: string) => void;
   on: StickyActions;
   shownOf: (drawn: DrawnNote, now: Date) => StickyView;
@@ -225,37 +228,43 @@ export function useNotes({
     };
   };
   /* the menu of a note: Edit and Delete */
+  const entriesOf = (id: string): MenuEntry[] => {
+    const no = locked ? 'The mind map cannot be changed.' : null;
+    return [
+      { label: 'Edit', shortcut: KEYS.open, icon: 'edit', disabled: no, action: () => startEditing(id) },
+      '-',
+      { label: 'Delete', shortcut: KEYS.remove, icon: 'trash', disabled: no, action: () => remove(id) },
+    ];
+  };
   const menuOf = (id: string, event: MouseEvent): void => {
     if ((event.target as Element).closest('textarea')) return;
     event.preventDefault();
     event.stopPropagation();
     pick(noteMark(id));
-    const no = locked ? 'The mind map cannot be changed.' : null;
-    menu(
-      [
-        { label: 'Edit', shortcut: 'Enter', icon: 'edit', disabled: no, action: () => startEditing(id) },
-        '-',
-        { label: 'Delete', shortcut: 'Del', icon: 'trash', disabled: no, action: () => remove(id) },
-      ],
-      event.clientX,
-      event.clientY,
-    );
+    menu(entriesOf(id), event.clientX, event.clientY);
   };
   /* a double click types in a note, but not on its bar */
   const typeIn = (id: string, event: MouseEvent): void => {
     if (!(event.target as Element).closest('.nbar,textarea')) startEditing(id);
   };
 
-  /* Delete takes the selected note away, Enter and F2 type in it, and Escape selects nothing. */
+  /* the selected note's menu has its keys (keys.ts); F2 types in it too, and Escape selects nothing */
+  const commands = (): MenuEntry[] =>
+    selected && !editing && noteOf(doc, selected)
+      ? [
+          ...entriesOf(selected),
+          {
+            label: 'Edit',
+            shortcut: KEYS.rename,
+            disabled: locked ? 'locked' : null,
+            action: () => startEditing(selected),
+          },
+        ]
+      : [];
   const key = (event: KeyboardEvent): boolean => {
-    if (!selected || editing || !noteOf(doc, selected)) return false;
-    if (event.key === 'Delete' || event.key === 'Backspace') remove(selected);
-    else if (event.key === 'Enter' || event.key === 'F2') startEditing(selected);
-    else if (event.key === 'Escape') pick('');
-    else return false;
-    event.preventDefault();
-    event.stopPropagation();
+    if (!selected || editing || !noteOf(doc, selected) || event.key !== 'Escape') return false;
+    pick('');
     return true;
   };
-  return { key, press, on, shownOf, menuOf, typeIn };
+  return { key, commands, press, on, shownOf, menuOf, typeIn };
 }

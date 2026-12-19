@@ -1,6 +1,6 @@
 /* What the template rows.tsx works out without markup: its types, its constants and its helpers. The template
    holds only what is drawn. */
-import type { DeepReadonly, MenuEntry } from '../../../../core/client/common/tool/kit';
+import { KEYS, type DeepReadonly, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import type { KnowledgeTableDocument, TableProperty, TableRow, TableCalculation } from '../document';
 import type { Of } from './parts';
 import { SORTED, moveRow } from './operations';
@@ -35,12 +35,14 @@ export function rowLines({ shown, doc, view }: Of, row: Row, among: readonly Row
   return [
     {
       label: 'Move up',
+      shortcut: KEYS.moveUp,
       icon: 'up',
       disabled: no ?? (sorted ? SORTED : !above),
       action: () => above && act(table => moveRow(table, view.id, row.id, beforeOf(doc, above.id)), mine),
     },
     {
       label: 'Move down',
+      shortcut: KEYS.moveDown,
       icon: 'down',
       disabled: no ?? (sorted ? SORTED : !under),
       action: () => under && act(table => moveRow(table, view.id, row.id, under.id), mine),
@@ -49,6 +51,7 @@ export function rowLines({ shown, doc, view }: Of, row: Row, among: readonly Row
     shown.host.links.entry(shown.item, keyOfRow(row), no),
     {
       label: 'Delete',
+      shortcut: KEYS.remove,
       icon: 'x',
       disabled: no,
       action: () => shown.remove([row.id]),

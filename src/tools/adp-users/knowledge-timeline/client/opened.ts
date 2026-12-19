@@ -61,7 +61,7 @@ import { useRef, useLayoutEffect, useState, useEffect } from 'preact/hooks';
 import { $ } from '../../../../core/client/common/tool/kit';
 import { addAfter } from './operations';
 import { addBelow } from './operations';
-import { wayOfKey } from '../../../../core/client/common/tool/kit';
+import { KEYS, canvasKeys } from '../../../../core/client/common/tool/kit';
 
 /* every element and connection, as Select All selects them */
 const everything = (doc: DeepReadonly<TimelineDocument>): string[] => [
@@ -596,7 +596,7 @@ export function useTimeline(
       return [
         {
           label: `Delete ${all.length} selected`,
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeAll(d, all)),
@@ -608,11 +608,11 @@ export function useTimeline(
     const connection = connectionAt(doc, key);
     if (connection >= 0)
       return [
-        { label: 'Relabel', shortcut: 'F2', disabled: no, action: () => relabel(connection) },
+        { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => relabel(connection) },
         '-',
         {
           label: 'Remove relation',
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeAll(d, [key])),
@@ -625,7 +625,7 @@ export function useTimeline(
     const element = doc.elements[at];
     const count = connectionsOf(doc, at).length;
     return [
-      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(key) },
+      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(key) },
       element.end === undefined
         ? { label: 'Give it an end', disabled: no, action: () => giveEnd(at) }
         : { label: 'Remove its end', disabled: no, action: () => run(d => (delete d.elements[at].end, key)) },
@@ -634,17 +634,22 @@ export function useTimeline(
       '-',
       {
         label: 'Add element after',
-        shortcut: 'Tab',
+        shortcut: KEYS.addChild,
         icon: 'plus',
         disabled: no,
         action: () => run(d => addAfter(d, at), true),
       },
-      { label: 'Add element below', shortcut: 'Enter', disabled: no, action: () => run(d => addBelow(d, at), true) },
+      {
+        label: 'Add element below',
+        shortcut: KEYS.addSibling,
+        disabled: no,
+        action: () => run(d => addBelow(d, at), true),
+      },
       '-',
       arranging(),
       {
         label: count ? `Remove, with ${count === 1 ? 'its relation' : `its ${count} relations`}` : 'Remove',
-        shortcut: 'Del',
+        shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
         action: () => run(d => removeAll(d, [key])),
@@ -652,37 +657,8 @@ export function useTimeline(
       ...offered(),
     ];
   };
-  /* the keys: a way by its key, Escape for what is selected, F2 renames, Tab adds after and Enter below; Delete is
-     the Edit menu's */
-  const key = (event: KeyboardEvent): void => {
-    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
-    const to = locked ? undefined : wayOfKey(event, WAYS);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (selecting.key(event)) return;
-    if (selecting.ids.length !== 1) return;
-    const connection = connectionAt(doc, picked);
-    if (connection >= 0 && event.key === 'F2') {
-      event.preventDefault();
-      if (!locked) relabel(connection);
-      return;
-    }
-    const at = elementAt(doc, picked);
-    if (at < 0 || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === 'F2') {
-      event.preventDefault();
-      if (!locked) rename(picked);
-    } else if (event.key === 'Tab' && !event.shiftKey) {
-      event.preventDefault();
-      run(d => addAfter(d, at));
-    } else if (event.key === 'Enter') {
-      event.preventDefault();
-      run(d => addBelow(d, at));
-    }
-  };
+  /* the keys of the timeline, as every canvas has them (keys.ts) */
+  const keys = canvasKeys({ selecting, actions, renaming, ways: WAYS, locked, choose });
   return {
     stop: 1 as const,
     host,
@@ -727,6 +703,6 @@ export function useTimeline(
     boxOf,
     others,
     actions,
-    key,
+    keys,
   };
 }

@@ -1,6 +1,7 @@
 /* What menus, toasts and dialogs look like, and what a click in one of them does. */
 import type { ComponentChild, VNode } from 'preact';
 import { hit } from './dom';
+import { shownKeys } from './keys';
 import { ico } from './symbols';
 import type { MenuEntry, MenuItem } from './menus';
 import { leadOf, type KeptSize, useMenuLine, useMenu, useDialog } from './popups-shared';
@@ -46,7 +47,7 @@ export const MenuLine = (props: {
       )}
       {/* the shortcut of a line stays at its end where the line is out of use too; why it is, is then its title */}
       {item.shortcut ? (
-        <kbd>{item.shortcut}</kbd>
+        <kbd>{shownKeys(item.shortcut)}</kbd>
       ) : why ? (
         <span class="why">{why}</span>
       ) : item.hint ? (

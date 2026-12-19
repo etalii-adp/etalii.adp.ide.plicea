@@ -40,6 +40,8 @@ import {
   type Shown,
   type Tool,
   type ToolboxGroup,
+  KEYS,
+  type KeyScope,
 } from '../../../../core/client/common/tool/kit';
 import type { CmlBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
@@ -383,33 +385,34 @@ export function useStructuralFormula({
   };
 
   /* the keys: over an atom or a bond they work on it; else a way by its key, and Escape selects nothing */
-  const key = (event: KeyboardEvent): void => {
-    if ((event.target as Element).closest('input,textarea,select')) return;
-    const control = event.ctrlKey || event.metaKey || event.altKey;
-    const on = hovered.current;
-    if (on && !control && !locked && event.key.length === 1) {
-      const parts = partsOf(on);
-      const element = parts?.what === 'atom' ? elementOfKey(event.key) : undefined;
-      const known = element || /^[123+=-]$/.test(event.key);
-      if (parts && parts.what !== 'molecule' && known) {
-        event.preventDefault();
-        const target = parts.what === 'atom' ? { atom: on } : { bond: on };
-        run(structure => keyedOn(structure, event.key, target, element));
-        return;
+  /* the keys (keys.ts): those of the menu of what is selected, and besides them a letter or a bond's sign typed over
+     an atom or a bond, a way by its key, Escape and the arrows of what is selected */
+  const keys: KeyScope = {
+    commands: () => (selecting.ids.length ? actions(selecting.ids) : []),
+    keys: event => {
+      const control = event.ctrlKey || event.metaKey || event.altKey;
+      const on = hovered.current;
+      if (on && !control && !locked && event.key.length === 1) {
+        const parts = partsOf(on);
+        const element = parts?.what === 'atom' ? elementOfKey(event.key) : undefined;
+        const known = element || /^[123+=-]$/.test(event.key);
+        if (parts && parts.what !== 'molecule' && known) {
+          const target = parts.what === 'atom' ? { atom: on } : { bond: on };
+          run(structure => keyedOn(structure, event.key, target, element));
+          return true;
+        }
       }
-    }
-    const to = locked ? undefined : wayOfKey(event, [...WAYS, ...groups]);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (event.key === 'Escape' && chosen.what !== 'select') {
-      event.preventDefault();
-      choose?.(SELECT);
-      return;
-    }
-    selecting.key(event);
+      const to = locked ? undefined : wayOfKey(event, [...WAYS, ...groups]);
+      if (to) {
+        choose?.(to);
+        return true;
+      }
+      if (event.key === 'Escape' && chosen.what !== 'select') {
+        choose?.(SELECT);
+        return true;
+      }
+      return selecting.key(event);
+    },
   };
 
   /* the entry Collaborate, where the page offers it */
@@ -502,7 +505,7 @@ export function useStructuralFormula({
       '-',
       {
         label: keys.length > 1 ? `Delete ${keys.length} Selected` : 'Delete',
-        shortcut: 'Del',
+        shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
         action: () => run(structure => void removeParts(structure, keys), ''),
@@ -606,7 +609,7 @@ export function useStructuralFormula({
     whole,
     clicked,
     over,
-    key,
+    keys,
     menu,
     pointed,
     away,

@@ -50,7 +50,7 @@ import {
   linkedId,
   keyOfRow,
 } from './query';
-import { Tab, TabStrip, PresenceRow, type DeepReadonly } from '../../../../core/client/common/tool/kit';
+import { keyScope, Tab, TabStrip, PresenceRow, type DeepReadonly } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import {
@@ -993,7 +993,7 @@ export const Table = (shown: TableShown): VNode => {
               }
             />
           </thead>
-          <tbody onKeyDown={keys}>
+          <tbody ref={keyScope(keys)}>
             {drawn?.before ? gap('before', drawn.before) : ''}
             {(drawn ? lines.slice(drawn.first, drawn.last) : lines).map(one => one.draw())}
             {drawn?.after ? gap('after', drawn.after) : ''}

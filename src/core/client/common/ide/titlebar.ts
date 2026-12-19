@@ -1,7 +1,7 @@
 /* The title bar (menus, project and branch widgets, update and push, run, settings) and the status bar. */
 import { ignored } from '../../../log';
 import { h } from 'preact';
-import { $, draw } from '../dom';
+import { $, $maybe, draw } from '../dom';
 import { sharing } from './sharing';
 import { ico } from '../symbols';
 import { go } from '../nav';
@@ -15,8 +15,8 @@ import { fullScreen, isFullScreen } from './browser';
 import { toggleAnimated } from './canvas';
 import { PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename, saveAsEntry } from './explorer';
-import { editEntries, editKey } from './edits';
-import { KEYS, pressed } from '../keys';
+import { EDITS, editEntries } from './edits';
+import { KEYS, keyScope, listenKeys } from '../keys';
 import { KINDS, startedKinds } from './kinds';
 import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
@@ -289,7 +289,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
       label: 'Getting Started',
       action: () => window.open('https://plicea.net/docs/getting-started/', '_blank', 'noopener'),
     },
-    { label: 'Keyboard Shortcuts' },
+    { label: 'Keyboard Shortcuts', action: () => openSettings(PAGES.keymap) },
     { label: 'About Plicea', action: openAbout },
   ],
 });
@@ -551,40 +551,19 @@ export function mountTitlebar(): void {
   storage.onState(mine.changed);
   storage.onNotice(mine.changed);
 
-  /* Alt+C shows the open item in the next of its ways; Ctrl+Z and Ctrl+Y take a change back and do it again, except in a text
-     field, where they belong to the typing. The keys of the commands for what is selected in the document that shows
-     are that document's while the keys are pressed in it, where it takes them */
-  addEventListener('keydown', event => {
-    const target = event.target;
-    const typing =
-      target instanceof HTMLInputElement ||
-      target instanceof HTMLTextAreaElement ||
-      (target instanceof HTMLElement && target.isContentEditable);
-    const redo = pressed(event, KEYS.redo);
-    if (pressed(event, KEYS.flip)) {
-      event.preventDefault();
-      next();
-    } else if (!event.altKey && !typing && target instanceof Element && target.closest('#doc') && editKey(event)) {
-      event.preventDefault();
-    } else if (pressed(event, KEYS.push)) {
-      /* before the key of the commit, which it is with one key more held down */
-      event.preventDefault();
-      gitPart()?.push();
-    } else if (pressed(event, KEYS.commit)) {
-      event.preventDefault();
-      gitPart()?.commit();
-    } else if (pressed(event, KEYS.rollback)) {
-      event.preventDefault();
-      gitPart()?.rollbackSelected();
-    } else if (!portal.guest && pressed(event, KEYS.settings)) {
-      event.preventDefault();
-      openSettings();
-    } else if (pressed(event, KEYS.update)) {
-      event.preventDefault();
-      gitPart()?.update();
-    } else if (!event.altKey && !typing && (redo || pressed(event, KEYS.undo))) {
-      event.preventDefault();
-      undo(redo || event.shiftKey);
-    }
+  /* The keys answer where the focus is (keys.ts, listenKeys): the scope that has it first, then the document area with
+     the commands it takes for what is selected in the document that shows (edits.ts), and then the IDE's own commands,
+     those its menus show beside their keys. Rename and Move of the Edit menu are the Explorer's, whose keys it answers
+     itself; Rollback is the Commit window's and the Explorer's, and answers anywhere as it did. */
+  keyScope({ commands: () => editEntries(EDITS.map(([command]) => command)) })($('#doc'));
+  listenKeys({
+    global: () => [
+      ...Object.values(shownMenus())
+        .flat()
+        .filter(entry => !(entry && entry !== '-' && 'label' in entry && ['Rename', 'Move'].includes(entry.label))),
+      { label: 'Rollback', shortcut: KEYS.rollback, action: () => gitPart()?.rollbackSelected() },
+    ],
+    open: (entries, x, y) => menu(entries as MenuEntry[], x, y),
+    blocked: () => !!$maybe('.veil, body > .menu'),
   });
 }

@@ -15,7 +15,7 @@ import { gitPart, linksPart } from './given-parts';
 import { openIn } from './app';
 import { failed } from './failed';
 import type { FileOf } from './types';
-import { KEYS, pressed } from '../keys';
+import { KEYS } from '../keys';
 import { acceptsOf, iconColour, inSentence, KINDS } from './kinds';
 import { holdLevels } from './levels';
 import { noteFor, showAsCard, showAsNote } from './notes';
@@ -136,52 +136,37 @@ const on: ExplorerActions = {
     if (state.selected !== item) pick(item);
     menu(contextMenu(item), x, y);
   },
-  key: event => {
-    if ((event.target as Element).id === 'rn') return;
-    const treeElement = tree();
-    const rows = $$('.row', treeElement);
-    /* where the tree is not drawn whole, the row before or after is the one of the tree, drawn or not */
-    const i = drawn
-      ? shown.findIndex(line => line.item === state.selected)
-      : rows.findIndex(row => row.classList.contains('sel'));
-    const item = state.selected;
-    const moveTo = (j: number) => {
-      const row = drawn ? undefined : rows[clamp(j, 0, rows.length - 1)];
-      const to = drawn ? shown[clamp(j, 0, shown.length - 1)]?.item : row && itemOf(row);
-      if (to) openDoc(to);
-      showSelected();
-      treeElement.focus();
-    };
-    /* Alt+Shift with an arrow gives the item another place in its level; the arrow alone goes to another row */
-    if (pressed(event, KEYS.moveUp) || pressed(event, KEYS.moveDown)) {
-      event.preventDefault();
-      if (item) void moveBy(item, pressed(event, KEYS.moveUp) ? -1 : 1);
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      moveTo(i + 1);
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      moveTo(i - 1);
-    } else if (event.key === 'ArrowRight' && holdsShown(item)) {
-      expand(item, true);
-      mine.changed();
-    } else if (event.key === 'ArrowLeft') {
-      if (expanded(item) && holdsShown(item)) {
+  keys: {
+    commands: () => contextMenu(state.selected),
+    /* the arrows go to another row, and open or close one; the commands are those of the selected item's menu */
+    keys: event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+      const treeElement = tree();
+      const rows = $$('.row', treeElement);
+      /* where the tree is not drawn whole, the row before or after is the one of the tree, drawn or not */
+      const i = drawn
+        ? shown.findIndex(line => line.item === state.selected)
+        : rows.findIndex(row => row.classList.contains('sel'));
+      const item = state.selected;
+      const moveTo = (j: number) => {
+        const row = drawn ? undefined : rows[clamp(j, 0, rows.length - 1)];
+        const to = drawn ? shown[clamp(j, 0, shown.length - 1)]?.item : row && itemOf(row);
+        if (to) openDoc(to);
+        showSelected();
+        treeElement.focus();
+      };
+      if (event.key === 'ArrowDown') moveTo(i + 1);
+      else if (event.key === 'ArrowUp') moveTo(i - 1);
+      else if (event.key === 'ArrowRight' && holdsShown(item)) {
+        expand(item, true);
+        mine.changed();
+      } else if (event.key === 'ArrowLeft' && expanded(item) && holdsShown(item)) {
         expand(item, false);
         mine.changed();
-      } else if (item.parent) openDoc(item.parent);
-    } else if (pressed(event, KEYS.rename) && !item.pseudo && !lockedWhy(item)) {
-      event.preventDefault();
-      rename(item);
-    } else if (pressed(event, KEYS.move) && movable(item)) {
-      event.preventDefault();
-      void move(item);
-    } else if (pressed(event, KEYS.remove) && !item.pseudo && !lockedWhy(item) && item !== ROOT) void remove(item);
-    else if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
-      event.preventDefault();
-      const rect = (drawn ? $maybe('#tree .sel') : rows[i])?.getBoundingClientRect();
-      if (rect) menu(contextMenu(item), rect.left + 60, rect.bottom);
-    }
+      } else if (event.key === 'ArrowLeft' && item.parent) openDoc(item.parent);
+      else return false;
+      return true;
+    },
   },
   drag: id => {
     const item = byId(id);

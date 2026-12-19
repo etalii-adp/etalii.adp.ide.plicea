@@ -30,6 +30,7 @@ import {
   Surface,
   onPlane,
   type Shown,
+  keyScope,
 } from '../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { viewWith, type Together, colourOf, useCascading } from './opened';
@@ -95,7 +96,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     findingOf,
     actions,
     typed,
-    key,
+    keys,
     connect,
     pressElement,
     boxOf,
@@ -126,7 +127,12 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     />
   );
   return (
-    <div class="tool" onKeyDown={key} onPointerEnter={() => held.over(true)} onPointerLeave={() => held.over(false)}>
+    <div
+      class="tool"
+      ref={keyScope(keys)}
+      onPointerEnter={() => held.over(true)}
+      onPointerLeave={() => held.over(false)}
+    >
       <div
         class="tbody"
         onPointerDown={event => {

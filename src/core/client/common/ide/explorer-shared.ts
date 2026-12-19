@@ -1,5 +1,6 @@
 /* What explorer.tsx and the module that draws it both use, without markup: its types, its constants and its helpers. The
    template imports nothing of its module, which draws it, so what both read is here. */
+import type { KeyScope } from '../keys';
 import type { Item } from './types';
 import type { Collaborator } from '../tool/contract';
 import { asFile, storedAsFiles, disabledBy } from './model';
@@ -43,7 +44,8 @@ export interface ExplorerActions {
   search: (text: string) => void;
   click: (id: string, twisty: boolean) => void;
   menu: (id: string, x: number, y: number) => void;
-  key: (event: KeyboardEvent) => void;
+  /* the keys of the Explorer: the commands of the selected item's menu, and the arrows that walk the rows (keys.ts) */
+  keys: KeyScope;
   /* a row is taken hold of to be moved, is over another row, which says where it would go there (nothing where it
      cannot), by how far down that row the pointer is, and is let go */
   drag: (id: string) => boolean;

@@ -1,4 +1,5 @@
 /* Canvas mode: a card per child item on an infinite plane, with pan, zoom, drag and the tweens between levels. */
+import { KEYS, pressed } from '../keys';
 import { h } from 'preact';
 import { $, $$, $maybe, clamp, draw, elementOf, hit } from '../dom';
 import { Clicks, follow, still } from '../drag';
@@ -646,6 +647,56 @@ const clicks = new Clicks();
 export { toggleAnimated };
 onAnimated(() => paint());
 
+/* The keys of the canvas that are no command of a card's menu: those of a note that is selected, Delete and Escape of
+   an arrow that is picked, the key of a way, Escape that selects nothing, the arrows that move the selected cards by
+   one, by ten with Shift, and Backspace that goes up a level. Answers whether it took the press. */
+function key(event: KeyboardEvent): boolean {
+  const level = live?.level;
+  if (!level) return false;
+  if (noteKey(event)) return true;
+  const canvas = live!;
+  const picked = canvas.edges.find(edge => edge.key === canvas.picked);
+  if (picked && pressed(event, KEYS.remove)) {
+    canvas.picked = null;
+    const was = [canvas.items[picked.from].id, canvas.items[picked.to].id] as const;
+    void act(project.levels.setFlow(level, was, null)).then(() => paint());
+    return true;
+  }
+  if (picked && event.key === 'Escape') {
+    canvas.picked = null;
+    paint();
+    return true;
+  }
+  const way = editable(level) && wayOfKey(event, CANVAS_WAYS);
+  if (way) {
+    chooseWay(way);
+    return true;
+  }
+  const selected = chosenNow().filter(id => canvas.items.some(item => item.id === id));
+  if (event.key === 'Escape' && selected.length) {
+    choose([]);
+    return true;
+  }
+  const arrow = !event.ctrlKey && !event.metaKey && !event.altKey && ARROWS[event.key];
+  if (arrow && selected.length && !toolboxPart().lockedBy(level)) {
+    const far = event.shiftKey ? 10 : 1;
+    for (const id of selected) {
+      const j = canvas.items.findIndex(item => item.id === id);
+      canvas.places[j] = { x: canvas.places[j].x + arrow[0] * far, y: canvas.places[j].y + arrow[1] * far };
+    }
+    paint();
+    project.levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]]))).then(() => {
+      if (live === canvas) paint();
+    }, refused);
+    return true;
+  }
+  if (event.key === 'Backspace' && !event.ctrlKey && !event.altKey && level.parent) {
+    openDoc(level.parent, 'canvas');
+    return true;
+  }
+  return false;
+}
+
 const on: CanvasActions = {
   wheel: event => {
     const canvas = live;
@@ -782,55 +833,15 @@ const on: CanvasActions = {
     if (card && !chosenNow().includes(item.id)) choose([item.id]);
     menu(contextMenu(item), event.clientX, event.clientY);
   },
-  key: event => {
-    const level = live?.level;
-    /* a key in a field or on a button of a note is that field's or that button's */
-    if (!level || (event.target !== event.currentTarget && hit(event, 'input,textarea,button'))) return;
-    if (noteKey(event)) return;
-    /* the arrow that is picked: Delete takes it away, Escape lets go of it */
-    const canvas = live!;
-    const picked = canvas.edges.find(edge => edge.key === canvas.picked);
-    if (picked && (event.key === 'Delete' || event.key === 'Backspace')) {
-      event.preventDefault();
-      canvas.picked = null;
-      const was = [canvas.items[picked.from].id, canvas.items[picked.to].id] as const;
-      void act(project.levels.setFlow(level, was, null)).then(() => paint());
-      return;
-    }
-    if (picked && event.key === 'Escape') {
-      canvas.picked = null;
-      paint();
-      return;
-    }
-    /* a way by its key; Escape selects no card, and an arrow key moves the selected cards by one, by ten with Shift */
-    const way = editable(level) && wayOfKey(event, CANVAS_WAYS);
-    if (way) {
-      event.preventDefault();
-      chooseWay(way);
-      return;
-    }
-    const selected = chosenNow().filter(id => canvas.items.some(item => item.id === id));
-    if (event.key === 'Escape' && selected.length) {
-      choose([]);
-      return;
-    }
-    const arrow = ARROWS[event.key];
-    if (arrow && selected.length && !toolboxPart().lockedBy(level)) {
-      event.preventDefault();
-      const far = event.shiftKey ? 10 : 1;
-      for (const id of selected) {
-        const j = canvas.items.findIndex(item => item.id === id);
-        canvas.places[j] = { x: canvas.places[j].x + arrow[0] * far, y: canvas.places[j].y + arrow[1] * far };
-      }
-      paint();
-      project.levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]]))).then(() => {
-        if (live === canvas) paint();
-      }, refused);
-      return;
-    }
-    if (event.key === 'Enter' && state.selected !== state.document && inside(state.selected, level))
-      openDoc(state.selected, state.selected.children ? 'canvas' : 'editor');
-    if (event.key === 'Backspace' && level.parent) openDoc(level.parent, 'canvas');
+  keys: {
+    /* the commands of the one card that is selected, as its menu has them, unless an arrow is picked */
+    commands: () => {
+      const canvas = live;
+      const chosen = chosenNow().filter(id => canvas?.items.some(item => item.id === id));
+      const item = chosen.length === 1 && !canvas?.edges.some(edge => edge.key === canvas.picked) && byId(chosen[0]);
+      return item ? contextMenu(item) : [];
+    },
+    keys: event => key(event),
   },
   up: () => {
     const level = live?.level;

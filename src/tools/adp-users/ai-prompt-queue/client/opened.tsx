@@ -6,7 +6,15 @@
    entries. Every change is a splice of the file's text (queue.ts), written as one step of Undo. */
 import type { VNode, RefObject } from 'preact';
 import { Markdown } from '../../../base/library-markdown/client/public';
-import { PresenceRow, Tab, TabCount, TabStrip } from '../../../../core/client/common/tool/kit';
+import {
+  KEYS,
+  keyScope,
+  PresenceRow,
+  shownKeys as keysOf,
+  Tab,
+  TabCount,
+  TabStrip,
+} from '../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide/ide-symbols/client/public';
 import { FindBox } from '../../../libraries/library-filter-bar/client/public';
 import { filtering, NEXT_SORT, STATE_NAMES, TAB_NAMES, TABS } from './filter';
@@ -211,6 +219,7 @@ export const QueueView = (page: QueuePage): VNode => {
     menuOfQueue,
     menuOf,
     keys,
+    typingKeys,
     paste,
     resizeType,
     resetType,
@@ -332,7 +341,14 @@ export const QueueView = (page: QueuePage): VNode => {
         );
 
   return (
-    <div class="tool pq" tabIndex={-1} onKeyDown={keys} onPaste={paste} onContextMenu={menuOfQueue}>
+    <div
+      class="tool pq"
+      tabIndex={-1}
+      ref={keyScope(keys)}
+      onKeyDown={typingKeys}
+      onPaste={paste}
+      onContextMenu={menuOfQueue}
+    >
       <div class="scroll" ref={list}>
         <div class={'pq-head' + (unfolded ? ' open' : '')}>
           <div class="pq-line">
@@ -450,7 +466,7 @@ export const QueueView = (page: QueuePage): VNode => {
           )}
           {queue.entries.length === 0 && !locked ? (
             <div class="pq-none" data-hint>
-              Press Add entry or Ctrl+Enter to add your first prompt
+              {`Press Add entry or ${keysOf(KEYS.addEntry)} to add your first prompt`}
             </div>
           ) : (
             ''
@@ -475,7 +491,7 @@ export const QueueView = (page: QueuePage): VNode => {
                 overAt(null);
               }}
             >
-              <button class="lnk" id="pq-add" title="Ctrl+Enter" onClick={() => add()}>
+              <button class="lnk" id="pq-add" title={keysOf(KEYS.addEntry)} onClick={() => add()}>
                 {ico('plus')}
                 Add entry
               </button>

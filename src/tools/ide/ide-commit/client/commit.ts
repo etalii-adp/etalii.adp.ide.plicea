@@ -14,7 +14,6 @@ import {
   type FileOf,
   type Item,
   KEYS,
-  pressed,
   type Vcs,
 } from '../../../../core/client/common/tool/kit';
 import {
@@ -302,6 +301,9 @@ function jump(line: CommitLine): void {
 
 /* the menu of a row: what is done with its files, and with the changelist it is in */
 function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: number): void {
+  menu(rowEntries(lists, line), x, y);
+}
+function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[] {
   const { list, row } = line;
   const files = filesOf(lists, row);
   const git = project.git;
@@ -388,7 +390,7 @@ function rowMenu(lists: readonly CommitList[], line: CommitLine, x: number, y: n
       },
     );
   entries.push(line.group || !list.unversioned ? '-' : null, { label: 'Refresh', icon: 'fetch', action: refresh });
-  menu(entries, x, y);
+  return entries;
 }
 
 /* the first line of a message, short enough for a menu */
@@ -512,30 +514,36 @@ export function renderCommit(): void {
               : row.file === undefined
                 ? jump(lineOf(row))
                 : showDiff(lineOf(row)),
-          /* The arrows go from row to row and open and close one, the space bar ticks the selected row, and the keys of
-           its menu do what the menu does. A key that is pressed in a tick box is that box's own. */
-          key: event => {
-            const at = lines.findIndex(line => line.key === selected);
-            const line: CommitLine | undefined = lines[at];
-            const versioned = line && !line.list.unversioned;
-            if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
-            else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
-            else if (!line) return;
-            else if (event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
-            else if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && line.ticks.length)
-              tick(line.row, !line.ticks.every(Boolean));
-            else if (pressed(event, KEYS.rename) && versioned) editChangelist(line.list);
-            else if (pressed(event, KEYS.source) && line.group) jump(line);
-            else if (pressed(event, KEYS.diff) && line.file) showDiff(line);
-            else if (pressed(event, KEYS.moveToChangelist) && versioned && line.ticks.length)
-              moveToAnother(line.list, filesOf(lists, line.row));
-            else if (pressed(event, KEYS.addToVcs) && line.list.unversioned && line.ticks.length)
-              then(git.add(filesOf(lists, line.row)));
-            else if (pressed(event, KEYS.shelveSilently) && line.ticks.length) shelve();
-            else if (pressed(event, KEYS.remove) && line.group && allNew(line.list, filesOf(lists, line.row)))
-              deleteNew(filesOf(lists, line.row));
-            else return;
-            event.preventDefault();
+          /* The keys of a row's menu do what the menu does, and Shelve Silently what the button does; the arrows go
+             from row to row and open and close one, and the space bar ticks the selected row. A key that is pressed in
+             a tick box is that box's own. */
+          keys: {
+            commands: () => {
+              const line = lines.find(one => one.key === selected);
+              if (!line) return [];
+              return [
+                ...rowEntries(lists, line),
+                {
+                  label: 'Shelve Silently',
+                  shortcut: KEYS.shelveSilently,
+                  disabled: line.ticks.length ? null : 'Nothing is ticked',
+                  action: shelve,
+                },
+              ];
+            },
+            keys: event => {
+              if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+              const at = lines.findIndex(line => line.key === selected);
+              const line: CommitLine | undefined = lines[at];
+              if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
+              else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
+              else if (!line) return false;
+              else if (event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
+              else if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && line.ticks.length)
+                tick(line.row, !line.ticks.every(Boolean));
+              else return false;
+              return true;
+            },
           },
           message: text => {
             state.commitMessage = text;

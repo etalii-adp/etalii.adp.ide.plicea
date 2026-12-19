@@ -1,5 +1,5 @@
-import { type KeyboardEvent } from './events';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { KEYS, pressed, type KeyScope } from '../../../../../core/client/common/tool/kit';
 import { type SurfaceModel, type SurfaceNode } from '../../format/model';
 import { type HierarchySurfaceAdd, type HierarchySurfaceDefinition } from './definition';
 import { addedNode } from './add-control';
@@ -327,24 +327,25 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
     [model, index, definition.deletion, definition.operations.delete, onGesture],
   );
 
-  const onKeyDown = (event: KeyboardEvent) => {
-    // A field keeps its own keys, Enter and Delete among them.
-    const typing =
-      event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName);
-    const node = index.byId.get(selected);
-    if (typing || readOnly || node === undefined) {
-      return;
-    }
-    if (event.key === 'Delete') {
-      event.preventDefault();
-      remove(node);
-      return;
-    }
-    if (onShortcut !== undefined && (event.ctrlKey || event.metaKey) && definition.shortcutKeys.includes(event.key)) {
-      event.preventDefault();
-      const chord = { key: event.key, ctrl: true, shift: event.shiftKey, alt: event.altKey, meta: false };
-      add(() => onShortcut(node.id, chord));
-    }
+  // The keys of the surface (keys.ts): Delete takes the selected node away, and a chord of the definition goes to the
+  // backend as a shortcut; a field keeps its own keys, Enter and Delete among them.
+  const keys: KeyScope = {
+    keys: event => {
+      const node = index.byId.get(selected);
+      if (readOnly || node === undefined) {
+        return false;
+      }
+      if (pressed(event, KEYS.remove)) {
+        remove(node);
+        return true;
+      }
+      if (onShortcut !== undefined && (event.ctrlKey || event.metaKey) && definition.shortcutKeys.includes(event.key)) {
+        const chord = { key: event.key, ctrl: true, shift: event.shiftKey, alt: event.altKey, meta: false };
+        add(() => onShortcut(node.id, chord));
+        return true;
+      }
+      return false;
+    },
   };
 
   const roots = (
@@ -408,7 +409,7 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
     addTo,
     drag,
     remove,
-    onKeyDown,
+    keys,
     roots,
     entries,
     filters,

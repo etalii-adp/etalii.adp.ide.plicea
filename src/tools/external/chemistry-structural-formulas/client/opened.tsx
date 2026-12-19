@@ -9,7 +9,14 @@
    of who takes part at the bottom. Everything this draws is worked out in opened.ts (useStructuralFormula) and
    geometry.ts. */
 import type { VNode } from 'preact';
-import { LevelHead, PointerMark, PresenceRow, SelectionFrame, Surface } from '../../../../core/client/common/tool/kit';
+import {
+  keyScope,
+  LevelHead,
+  PointerMark,
+  PresenceRow,
+  SelectionFrame,
+  Surface,
+} from '../../../../core/client/common/tool/kit';
 import { toolboxGroups } from './toolbox.tsx';
 import { useStructuralFormula, viewWith, type FormulaShown } from './opened';
 
@@ -21,7 +28,7 @@ export const StructuralFormula = (props: FormulaShown): VNode => {
   return (
     <div
       class="tool cml"
-      onKeyDown={f.key}
+      ref={keyScope(f.keys)}
       onPointerEnter={() => f.held.over(true)}
       onPointerLeave={() => f.held.over(false)}
     >

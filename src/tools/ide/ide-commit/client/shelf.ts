@@ -7,7 +7,7 @@ import { CHANGES } from '../../../../core/storage/changes';
 import { agoOf } from '../../../../core/storage/text';
 import { ShelveForm } from './commit.tsx';
 import { fileKey, type CommitList } from './commit-shared';
-import { KEYS, pressed } from '../../../../core/client/common/tool/kit';
+import { KEYS, type MenuEntry } from '../../../../core/client/common/tool/kit';
 import { own } from '../../ide-git/client/public';
 import { DeleteShelved, Shelf, UnshelveForm } from './shelf.tsx';
 import { type ShelfLine } from './shelf-shared';
@@ -114,6 +114,19 @@ function linesOf(shelf: readonly Shelved[]): ShelfLine[] {
 /* the files a row names of its shelved change: the one file, or none, which is all of them */
 const pathsOf = (line: ShelfLine): string[] => (line.file ? [line.file.path] : []);
 
+/* the menu of a row of a shelved change, or of one of its files */
+function entriesOf(line: ShelfLine): MenuEntry[] {
+  const one = line.shelved;
+  if (!one) return [];
+  return [
+    { label: 'Unshelve', shortcut: KEYS.unshelve, icon: 'unshelve', action: () => askUnshelve(one, pathsOf(line)) },
+    { label: 'Unshelve Silently', shortcut: KEYS.unshelveSilently, action: () => silently(one, pathsOf(line)) },
+    !line.file && one.deleted && { label: 'Restore', action: () => then(project.git.restoreShelved(one.id)) },
+    !line.file && '-',
+    !line.file && { label: 'Delete', shortcut: KEYS.remove, action: () => remove(one) },
+  ];
+}
+
 /* the Shelf tab as it is now */
 export function shelfView(): ComponentChild {
   mine.read();
@@ -140,44 +153,26 @@ export function shelfView(): ComponentChild {
       toggle,
       menu: (line, x, y) => {
         select(line);
-        const one = line.shelved;
-        if (!one) return;
-        menu(
-          [
-            {
-              label: 'Unshelve',
-              shortcut: KEYS.unshelve,
-              icon: 'unshelve',
-              action: () => askUnshelve(one, pathsOf(line)),
-            },
-            {
-              label: 'Unshelve Silently',
-              shortcut: KEYS.unshelveSilently,
-              action: () => silently(one, pathsOf(line)),
-            },
-            !line.file && one.deleted && { label: 'Restore', action: () => then(project.git.restoreShelved(one.id)) },
-            !line.file && '-',
-            !line.file && { label: 'Delete', shortcut: KEYS.remove, action: () => remove(one) },
-          ],
-          x,
-          y,
-        );
+        const entries = entriesOf(line);
+        if (entries.length) menu(entries, x, y);
       },
       act: toggle,
-      /* the arrows go from row to row and open and close one, and the keys of a row's menu do what the menu does */
-      key: event => {
-        const at = lines.findIndex(line => line.key === selected);
-        const line: ShelfLine | undefined = lines[at];
-        if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
-        else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
-        else if (!line) return;
-        else if (event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
-        else if (!line.shelved) return;
-        else if (pressed(event, KEYS.unshelve)) askUnshelve(line.shelved, pathsOf(line));
-        else if (pressed(event, KEYS.unshelveSilently)) silently(line.shelved, pathsOf(line));
-        else if (pressed(event, KEYS.remove) && !line.file) remove(line.shelved);
-        else return;
-        event.preventDefault();
+      /* the keys of a row's menu do what the menu does, and the arrows go from row to row and open and close one */
+      keys: {
+        commands: () => {
+          const line = lines.find(one => one.key === selected);
+          return line ? entriesOf(line) : [];
+        },
+        keys: event => {
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+          const at = lines.findIndex(line => line.key === selected);
+          const line: ShelfLine | undefined = lines[at];
+          if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
+          else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
+          else if (line && event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
+          else return false;
+          return true;
+        },
       },
       silently: () => {
         const line = lines.find(one => one.key === selected);

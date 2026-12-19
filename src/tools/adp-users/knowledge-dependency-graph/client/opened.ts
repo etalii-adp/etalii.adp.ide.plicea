@@ -20,7 +20,8 @@ import {
   showMiddle,
   middleOf,
   onPlane,
-  wayOfKey,
+  KEYS,
+  canvasKeys,
   take,
   follow,
   still,
@@ -482,7 +483,7 @@ export function useDependencies({
       return [
         {
           label: `Delete ${all.length} Selected`,
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, all)),
@@ -493,12 +494,12 @@ export function useDependencies({
     if (what === 'd') {
       if (!doc.relations[at]) return [];
       return [
-        { label: 'Relabel', shortcut: 'F2', disabled: no, action: () => rename(element) },
+        { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
         { label: 'Turn Round', icon: 'relation', disabled: no, action: () => run(d => turn(d, at)) },
         '-',
         {
           label: 'Delete',
-          shortcut: 'Del',
+          shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
           action: () => run(d => removeElements(d, [element])),
@@ -509,17 +510,27 @@ export function useDependencies({
     if (!doc.elements[at]) return [];
     const going = attached(doc, at).length;
     return [
-      { label: 'Rename', shortcut: 'F2', disabled: no, action: () => rename(element) },
+      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
       /* linked with an item of another document (ide-links), by its id */
       host.links.entry(item, doc.elements[at].id, no),
       '-',
-      { label: 'Add Node to the Right', shortcut: 'Tab', disabled: no, action: () => run(d => addRight(d, at), true) },
-      { label: 'Add Node Below', shortcut: 'Enter', disabled: no, action: () => run(d => addBelow(d, at), true) },
+      {
+        label: 'Add Node to the Right',
+        shortcut: KEYS.addChild,
+        disabled: no,
+        action: () => run(d => addRight(d, at), true),
+      },
+      {
+        label: 'Add Node Below',
+        shortcut: KEYS.addSibling,
+        disabled: no,
+        action: () => run(d => addBelow(d, at), true),
+      },
       '-',
       {
         label: 'Delete',
         sub: going ? `With the ${going === 1 ? 'dependency' : `${going} dependencies`} attached to it` : undefined,
-        shortcut: 'Del',
+        shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
         action: () => run(d => removeElements(d, [element])),
@@ -536,44 +547,27 @@ export function useDependencies({
     if (locked || (what === 'n' && was === undefined) || text.trim() === (was ?? '')) return;
     void change(d => relabel(d, element, text));
   };
-  /* the keys: a way by its key, Escape for what is selected, F2 renames what is selected alone, Tab and Enter add a
-     node beside it, and the arrows move the nodes that are selected; Delete is the Edit menu's */
-  const key = (event: KeyboardEvent): void => {
-    if (renaming || (event.target as Element).closest('input,textarea,select')) return;
-    const control = event.ctrlKey || event.metaKey || event.altKey;
-    const to = locked ? undefined : wayOfKey(event, WAYS);
-    if (to) {
-      event.preventDefault();
-      choose?.(to);
-      return;
-    }
-    if (selecting.key(event)) return;
-    const nodes = selecting.ids.filter(element => element.startsWith('n.') && doc.elements[Number(element.slice(2))]);
-    const step = ARROWS[event.key];
-    if (step && nodes.length && !control) {
-      event.preventDefault();
-      if (locked) return;
+  /* the keys of the graph, as every canvas has them (keys.ts), and the arrows, which move the selected nodes by ten
+     points, by one with Shift */
+  const keys = canvasKeys({
+    selecting,
+    actions,
+    renaming,
+    ways: WAYS,
+    locked,
+    choose,
+    more: event => {
+      const step = !event.ctrlKey && !event.metaKey && !event.altKey && ARROWS[event.key];
+      const moving = selecting.ids.filter(one => one.startsWith('n.') && doc.elements[Number(one.slice(2))]);
+      if (!step || !moving.length) return false;
+      if (locked) return true;
       const far = event.shiftKey ? 1 : 10;
       void change(d => {
-        for (const element of nodes) moveNode(d, Number(element.slice(2)), step[0] * far, step[1] * ROW);
+        for (const one of moving) moveNode(d, Number(one.slice(2)), step[0] * far, step[1] * ROW);
       }, picked);
-      return;
-    }
-    if (selecting.ids.length !== 1) return;
-    const [what, place] = picked.split('.');
-    const at = Number(place);
-    if (!(what === 'n' ? doc.elements[at] : what === 'd' ? doc.relations[at] : undefined)) return;
-    if (event.key === 'F2') {
-      event.preventDefault();
-      if (!locked) rename(picked);
-    } else if (what === 'n' && event.key === 'Tab' && !event.shiftKey && !control) {
-      event.preventDefault();
-      run(d => addRight(d, at), true);
-    } else if (what === 'n' && event.key === 'Enter' && !control) {
-      event.preventDefault();
-      run(d => addBelow(d, at), true);
-    }
-  };
+      return true;
+    },
+  });
   /* Draws a dependency from a node's side (right: it depends on what it is let go on; left: what it is let go on
      depends on it) to the pointer, and once it is let go makes it: on another node, the dependency; on the empty
      canvas, a new node there and the dependency, as one change; on the node itself, nothing. */
@@ -678,7 +672,7 @@ export function useDependencies({
     findingOf,
     actions,
     typed,
-    key,
+    keys,
     connect,
     pressNode,
     boxOf,
