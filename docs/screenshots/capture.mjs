@@ -64,12 +64,6 @@ const IMAGES = [
     wait: page => page.locator('#doc .gm-point.gm-marked img.gm-mark').nth(5).waitFor({ timeout: 20000 }),
   },
   {
-    file: 'knowledge-base.png',
-    tools: ['knowledge-base'],
-    example: 'Smart Charging Strategy',
-    path: ['Decide', 'Decision log'],
-  },
-  {
     file: 'technology-radar.png',
     tools: ['gartner-technology-radar'],
     example: 'Smart Charging Strategy',

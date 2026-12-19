@@ -4703,7 +4703,6 @@ const KNOWLEDGE = [
   ['timeline', 'Timeline', 'Diagram', 5],
   ['dependencies', 'Dependency graph', 'Diagram', 6],
   ['designer', 'Knowledge', 'Table', 9],
-  ['knowledge', 'Knowledge base', 'Table', 3],
   ['hypegraph', 'Hype cycle graph', 'Diagram', 4],
   ['hypecycle', 'Technology radar', 'Diagram', 5],
   ['wardley', 'Wardley map', 'Diagram', 5],
@@ -4727,7 +4726,7 @@ const cutOff = page =>
     return [...surface.querySelectorAll('.kn')].filter(node => node.getBoundingClientRect().left < start).length;
   });
 
-await test('knowledge management: the wizard brings its twelve tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
+await test('knowledge management: the wizard brings its eleven tools, each opens with what it starts with, and an element shows in the Properties', async (context, errors) => {
   const page = await newPage(context, errors);
   /* in the browser, where a project the wizard made is still there on the next page */
   await page.goto(site.url + 'projects/index.html?backend=browser');
@@ -4739,7 +4738,7 @@ await test('knowledge management: the wizard brings its twelve tools, each opens
   assert(
     (await question.locator('.wz-opt').evaluateAll(list => list.map(o => o.dataset.opt))).join() ===
       KNOWLEDGE.map(tool => 'km-' + tool[0]).join(),
-    'knowledge management does not offer its twelve tools',
+    'knowledge management does not offer its eleven tools',
   );
   assert(
     (await question.locator('.wz-opt.on').count()) === 0,
@@ -6169,16 +6168,6 @@ await test('editing: every other tool of knowledge management is changed in the 
     (await countOf(page, '.dg > svg > path.km-line')) === 13,
     'a dependency let go on the empty graph made no node and dependency there',
   );
-  /* a knowledge base: an entry is answered */
-  await openTool(page, 'Decision log');
-  await markRow(page, 5);
-  await properties(page);
-  await typeIn(page, 'Status', 'Accepted');
-  await page.waitForFunction(() => document.querySelector('#doc [data-el="5"]').innerText.includes('Accepted'));
-  await toolbox(page);
-  await entry(page, 'entry').dblclick();
-  await mark(page, 7).and(page.locator('.on')).waitFor();
-  assert((await countOf(page, '[data-el]')) === 8, 'an entry that was added is not drawn');
   /* requirements: an item is titled again in its box, and gets a requirement by its key */
   await openTool(page, 'Smart charging requirements');
   const before = await countOf(page, '[data-el]');

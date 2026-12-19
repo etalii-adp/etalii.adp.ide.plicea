@@ -13,9 +13,9 @@ examples:
     branch: develop
   - id: knowledge
     folder: smart-charging-strategy
-    about: A grid operator thinks through smart charging, in ten linked tools.
+    about: A grid operator thinks through smart charging, in nine linked tools.
     icon: bulb
-    parts: [ Knowledge tables, Mind map, Hype cycle graph, Global technology radar, Causal loops, Wardley map, Knowledge base, Requirements, Timeline, Dependency graph ]
+    parts: [ Knowledge tables, Mind map, Hype cycle graph, Global technology radar, Causal loops, Wardley map, Requirements, Timeline, Dependency graph ]
     summary: Knowledge management · 15 items in 4 areas
     branch: main
   - id: field-service

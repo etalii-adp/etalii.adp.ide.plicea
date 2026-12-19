@@ -169,13 +169,19 @@ export async function relationsOfRisks(page, { read, step = async () => undefine
   await shows(
     'the tables a new relation can name rows of, this table first',
     async () => (await targets()).filter(name => name.startsWith('Rows of')),
-    ['Rows of this table', 'Rows of Technologies', 'Rows of Stakeholders', 'Rows of Milestones'],
+    [
+      'Rows of this table',
+      'Rows of Technologies',
+      'Rows of Stakeholders',
+      'Rows of Milestones',
+      'Rows of Decision log',
+    ],
   );
   await shows(
     'what a new relation names after the rows of the tables',
     async () => {
       const all = await targets();
-      return [all.slice(4).every(name => name.startsWith('Items of ')), all.at(-1)];
+      return [all.slice(5).every(name => name.startsWith('Items of ')), all.at(-1)];
     },
     [true, 'Items of the project'],
   );
