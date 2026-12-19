@@ -3,7 +3,7 @@ id: 0im5gyddv6wyd9d85j728yhei
 name: "Knowledge"
 kind: adp/structure-area@0.0.1
 icon: database
-accepts: [adp/knowledge-designer, adp/knowledge-base, adp/document-markdown, adp/structure-group]
+accepts: [adp/knowledge-designer, adp/document-markdown, adp/structure-group]
 children:
   - { id: 8vdb0e4m7x1wc95d6ic54funu, file: technologies.adp }
   - { id: 8cgx17v7s58v12vv0tdqyv5fv, file: stakeholders.adp }

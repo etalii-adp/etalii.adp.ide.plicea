@@ -41,7 +41,6 @@ export const kind = {
     'cascade',
     'orgchart',
     'sankey',
-    'knowledgebase',
     'knowledgetable',
     'scribbles',
     'hypecycle',

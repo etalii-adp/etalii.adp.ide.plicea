@@ -1,5 +1,5 @@
 /* Knowledge management in the New Project wizard, and its examples (etalii.adp spec 109, T036), on the program's
-   service on the examples: the option that brings the ten tools of knowledge management with a document each, and the
+   service on the examples: the option that brings the nine tools of knowledge management with a document each, and the
    knowledge management example a project is made of as a copy. That a copy is its example's files under a name of
    its own is real-create.test.ts's, and that the worker's file system keeps one is worker-examples.test.ts's. */
 import assert from 'node:assert/strict';
@@ -58,7 +58,6 @@ const TOOLS: [option: string, name: string, kind: string, holds: string][] = [
   ['km-timeline', 'Timeline', 'timeline', 'elements'],
   ['km-dependencies', 'Dependency graph', 'depgraph', 'elements'],
   ['km-designer', 'Knowledge', 'knowledgetable', 'rows'],
-  ['km-knowledge', 'Knowledge base', 'knowledgebase', 'properties'],
   ['km-hypegraph', 'Hype cycle graph', 'hypegraph', 'trends'],
   ['km-hypecycle', 'Technology radar', 'hypecycle', 'trends'],
   ['km-wardley', 'Wardley map', 'wardley', 'components'],
@@ -67,12 +66,12 @@ const TOOLS: [option: string, name: string, kind: string, holds: string][] = [
   ['km-cascade', 'Failure cascade', 'cascade', 'elements'],
   ['km-orgchart', 'Organization structure', 'orgchart', 'units'],
 ];
-/* the ten tools the knowledge management example was made with: the cascading dependency graph and the organization
+/* the nine tools the knowledge management example was made with: the cascading dependency graph and the organization
    structure came after it */
 const EXAMPLE_TOOLS = TOOLS.filter(tool => tool[2] !== 'cascade' && tool[2] !== 'orgchart');
 const copy = (name: string, exampleId: string) => ({ name, sizeId: '', optionIds: [], recipeIds: [], exampleId });
 
-test('the wizard asks about knowledge management for every kind of solution, and each of its twelve options brings one tool with a document to start from', async () => {
+test('the wizard asks about knowledge management for every kind of solution, and each of its eleven options brings one tool with a document to start from', async () => {
   const storage = await page();
   for (const size of storage.catalogue.sizes) {
     const question = storage.catalogue.questionsFor(size.id).find(asked => asked.title === 'Knowledge management');
@@ -166,7 +165,7 @@ test('the wizard offers the project that opens, the knowledge management example
   assert.equal(storage.catalogue.examples[0].branch, opens.branch);
 });
 
-test('a copy of the knowledge management example has its ten tools in four areas, each with a document, and their links tie them all together; its drawing is beside them', async () => {
+test('a copy of the knowledge management example has its nine tools in four areas, each with a document, and their links tie them all together; its drawing is beside them', async () => {
   const storage = await page();
   const made = await storage.projects.create(copy('Charging Copy', 'knowledge'));
   assert.equal(made.branch, 'main');
@@ -198,7 +197,7 @@ test('a copy of the knowledge management example has its ten tools in four areas
     root.children![0].children!.map(table => [table.name, table.kind]),
     ['Technologies', 'Stakeholders', 'Milestones', 'Risks'].map(name => [name, 'knowledgetable']),
   );
-  assert.equal(tools.length, EXAMPLE_TOOLS.length + 3);
+  assert.equal(tools.length, EXAMPLE_TOOLS.length + 4);
   /* the areas show their items along the arrows between them */
   for (const area of root.children!.slice(0, 4)) assert.ok(area.flows!.length >= 1, `${area.name} has no arrow`);
   assert.equal(root.flows!.length, 3);

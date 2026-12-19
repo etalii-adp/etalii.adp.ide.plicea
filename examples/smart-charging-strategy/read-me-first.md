@@ -8,7 +8,7 @@ Each area in the Explorer is one step of the thinking, and each item opens in th
 
 - **Knowledge**: the tables everything else builds on: the technologies, the stakeholders, the milestones and the risks, each row related to rows of the other tables.
 - **Explore**: a mind map of the options, the technologies over time in a hype cycle graph and on a radar, and a causal loop diagram of why streets get congested.
-- **Decide**: a Wardley map of the value chain, and a knowledge base that logs every decision, insight and open question.
+- **Decide**: a Wardley map of the value chain, and a knowledge table that logs every decision, insight and open question.
 - **Plan**: the requirements of smart charging, a timeline of the rollout, and a graph of what the rollout depends on.
 
 ## How the tools lead to each other
