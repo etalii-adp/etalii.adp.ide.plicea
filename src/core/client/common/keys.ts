@@ -285,14 +285,23 @@ export function listenKeys({ global, open, blocked }: Listening): void {
   };
   addEventListener('focusin', remember, true);
   addEventListener('pointerdown', remember, true);
-  /* Shift pressed and let go twice in a row, with no other key between */
+  /* Shift tapped twice in a row: pressed and let go at once, with no other key, no press of the pointer and no wheel
+     between, so that Shift held for a gesture, as a frame drawn with it, is no tap */
   let shiftAlone = false;
+  let shiftDown = 0;
   let shiftAt = 0;
+  const untapped = (): void => {
+    shiftAlone = false;
+    shiftAt = 0;
+  };
+  addEventListener('pointerdown', untapped, true);
+  addEventListener('wheel', untapped, { capture: true, passive: true });
   addEventListener(
     'keyup',
     event => {
       if (event.key !== 'Shift' || !shiftAlone || blocked()) return;
       const now = performance.now();
+      if (now - shiftDown > 300) return untapped();
       if (now - shiftAt < 400) {
         shiftAt = 0;
         runKeyed(global(), SHIFT_TWICE);
@@ -302,6 +311,7 @@ export function listenKeys({ global, open, blocked }: Listening): void {
   );
   addEventListener('keydown', event => {
     if (event.key === 'Shift') {
+      if (!event.repeat) shiftDown = performance.now();
       shiftAlone = !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey;
       return;
     }
