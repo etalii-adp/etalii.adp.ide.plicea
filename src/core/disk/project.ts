@@ -28,6 +28,8 @@ export interface Part {
   icon?: string;
   /* the colour its icon is drawn in, where that is not the colour of its kind */
   colour?: string;
+  /* the tools added to a file element, as the .NET XUnit Tests to a project file; a folder's are in its .adp */
+  tools?: string[];
   /* the keys its kind lets its entry carry, as the NVG version of a NATO Vector Graphics file (entry-keys.ts) */
   keys?: Record<string, string>;
   /* its name on disk, in the folder of its level */
@@ -141,6 +143,7 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
         const part: Part = { id: item.id, name: item.name, kind: item.kind, disk: item.disk, entered: item.entered };
         if (item.icon) part.icon = item.icon;
         if (item.colour) part.colour = item.colour;
+        if (!item.folder && item.tools?.length) part.tools = [...item.tools];
         if (item.keys) part.keys = { ...item.keys };
         if (item.adp) part.adp = true;
         if (item.folder) {
@@ -208,6 +211,7 @@ function entryOf(part: Part): Entry {
   const entry: Entry = { id: part.id, file: part.disk, name: part.name, kind: part.kind };
   if (part.icon) entry.icon = part.icon;
   if (part.colour) entry.colour = part.colour;
+  if (part.tools?.length) entry.tools = [...part.tools];
   if (part.keys && Object.keys(part.keys).length) entry.keys = { ...part.keys };
   return entry;
 }

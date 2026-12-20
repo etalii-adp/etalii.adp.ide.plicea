@@ -3,6 +3,7 @@ id: 2omumt3wnlbjcem0r4a4bjxiw
 name: "Tests"
 kind: adp/structure-group@0.0.1
 accepts: [adp/structure-group]
+tools: [adp/code-net-tests-xunit]
 children:
   - { id: dvgn4ecb3nkden8nsl0pdn8ra, folder: Atlas.Grid.Tests }
 canvas:

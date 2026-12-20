@@ -106,6 +106,9 @@ export interface Item {
   readonly colour?: string;
   /* the keys its kind lets the entry of its file carry, with their values (etalii.adp spec 117, FR-016) */
   readonly entryKeys?: Readonly<Record<string, string>>;
+  /* the tools added to it, as the .NET XUnit Tests to a solution: each the type of a tool without a version, as
+     adp/code-net-tests-xunit; the ways they add show on it alone */
+  readonly tools?: readonly string[];
   /* made and not yet given content */
   readonly fresh?: boolean;
   /* a level: the kinds it takes, and the repository it comes from */

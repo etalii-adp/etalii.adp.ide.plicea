@@ -36,7 +36,7 @@ export const VIEWS: Record<View, readonly [label: string, icon: string]> = {
 const levelViews = (item: Item): readonly View[] => [
   'text',
   'table',
-  ...portal.views.showsOf(item.kind),
+  ...portal.views.showsOf(item.kind, item),
   ...(portal.canvas ? (['canvas'] as const) : []),
 ];
 
@@ -53,7 +53,7 @@ export function viewsOf(item: Item): readonly View[] {
   const kind = KINDS[item.kind];
   if (!kind.tool) return item.children ? levelViews(item) : storedAsFiles(item) ? ['table'] : [];
   if (kind.tool === 'code' && !kind.files) return ['text'];
-  return portal.views.showsOf(item.kind);
+  return portal.views.showsOf(item.kind, item);
 }
 
 /* The way an item shows in: the one that was chosen for it in this window, where it is still one of its ways; or else
@@ -69,7 +69,7 @@ export function viewOf(item: Item): View | undefined {
     const of = kept.of(project.content.doc(item));
     if (of !== 'editor' && views.includes(of)) return of;
   }
-  const own = views.filter(view => !portal.views.addedOf?.(item.kind, view));
+  const own = views.filter(view => !portal.views.addedOf?.(item.kind, view, item));
   return chosen === 'editor' ? [...own].reverse().find(view => view !== 'canvas') : own.at(-1);
 }
 
@@ -86,8 +86,8 @@ export function choose(view: View): void {
      are drawn by something else, which knows nothing of an element that was marked */
   const ofTool = (one: View | undefined): boolean =>
     one !== 'canvas' &&
-    !(one && portal.views.addedOf?.(item.kind, one)) &&
-    (one !== 'text' || portal.views.ownTextOf(item.kind) || portal.views.showsOf(item.kind).length < 2);
+    !(one && portal.views.addedOf?.(item.kind, one, item)) &&
+    (one !== 'text' || portal.views.ownTextOf(item.kind) || portal.views.showsOf(item.kind, item).length < 2);
   if (!ofTool(was) || !ofTool(view)) state.inspected = null;
   if (kept?.among.includes(view) && !lockedWhy(item) && !unwritable(item)) {
     update('documentModes', all => void delete all[item.id]);

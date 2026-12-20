@@ -20,6 +20,7 @@ import {
   setAccepts,
   setColour,
   setEntryKey,
+  setTools,
   setIcon,
   setRef,
   type Worked,
@@ -247,6 +248,12 @@ export function serveSolution(workspace: Workspace): void {
   server.on(
     Solution.method.setEntryKey,
     change(async (disk, request) => setEntryKey(disk, await nodeOf(disk, request.itemId), request.key, request.value), {
+      message: '',
+    }),
+  );
+  server.on(
+    Solution.method.setTools,
+    change(async (disk, request) => setTools(disk, await nodeOf(disk, request.itemId), request.tools), {
       message: '',
     }),
   );

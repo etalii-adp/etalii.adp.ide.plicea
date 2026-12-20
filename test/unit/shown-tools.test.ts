@@ -72,3 +72,51 @@ test('the pages have the views of the tools that can be taken away only once a k
     'the tools that add ways did not come',
   );
 });
+
+test('a way a tool adds only where a person added it shows, offers its menu and its run configurations on those items alone, also on a level the page draws itself, and the tool is offered to add', async () => {
+  const { viewsOf } = await import('../../src/core/loader/client/page-views');
+  const view = (): void => {};
+  const tests = {
+    adds: (['netproj', 'group'] as const).map(kind => ({
+      kind,
+      way: 'tests' as const,
+      view,
+      added: '.NET XUnit Tests',
+      tool: 'adp/code-net-tests-xunit',
+      menu: () => [{ label: 'Run Tests', action: () => {} }],
+      runs: (items: readonly { id: string; name: string }[]) =>
+        items.map(item => ({ id: item.id, label: `Tests in ${item.name}`, run: () => {} })),
+    })),
+  } as unknown as ToolClient;
+  const shown = new ShownTools(
+    [['netproj', tool(['designer'])]],
+    new Map([['netproj', () => Promise.resolve(tool(['designer']))]]),
+    () => Promise.resolve([tests]),
+  );
+  await shown.want(['netproj']);
+  const views = viewsOf({ shown } as never);
+  const item = (kind: string, tools?: string[]) =>
+    ({ id: `${kind}-${tools ? 'on' : 'off'}`, name: kind, kind, tools }) as never;
+  const on = item('netproj', ['adp/code-net-tests-xunit']);
+  const off = item('netproj');
+  assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
+  assert.deepEqual(views.showsOf('netproj', off), ['designer']);
+  assert.equal(views.addedOf('netproj', 'tests', on), view);
+  assert.equal(views.addedOf('netproj', 'tests', off), undefined);
+  assert.deepEqual(views.addableTo(off), [{ tool: 'adp/code-net-tests-xunit', label: '.NET XUnit Tests' }]);
+  assert.deepEqual(
+    views
+      .menuOf('netproj')(on, {} as never)
+      .map(entry => (entry as { label: string }).label),
+    ['Run Tests'],
+  );
+  assert.deepEqual(views.menuOf('netproj')(off, {} as never), []);
+  assert.deepEqual(
+    views.runsOf('netproj')!([on, off], {} as never).map(one => one.label),
+    ['Tests in netproj'],
+  );
+  /* a group has no tool of its own: the page draws it, and what is added to it shows all the same */
+  assert.deepEqual(views.showsOf('group', item('group', ['adp/code-net-tests-xunit'])), ['tests']);
+  assert.deepEqual(views.showsOf('group', item('group')), []);
+  assert.deepEqual([...views.runsAddedTo()].sort(), ['group', 'netproj']);
+});

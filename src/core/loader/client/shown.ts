@@ -50,6 +50,10 @@ export class ShownTools {
   has(kind: string): boolean {
     return this.shown.has(kind) || (!this.placed.has(kind) && this.loads.has(kind));
   }
+  /* whether a kind is drawn by the page itself, with no tool of its own to bring, as a group or an area is */
+  ownless(kind: string): boolean {
+    return !this.shown.has(kind) && !this.bundled.has(kind) && !this.placed.has(kind) && !this.loads.has(kind);
+  }
   /* the tools that are here */
   here(): IterableIterator<ToolClient> {
     return this.shown.values();

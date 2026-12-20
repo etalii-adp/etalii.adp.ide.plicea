@@ -311,7 +311,6 @@ export const NetProject = (props: NetProjectShown): VNode => {
         configuration={p.configuration}
         choose={p.chooseConfiguration}
         runnable={p.runnable}
-        testable={p.testable}
         run={p.run}
         debug={p.debug}
       />

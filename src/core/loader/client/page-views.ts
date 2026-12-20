@@ -11,23 +11,37 @@ import type { ToolClient } from '../../platform/client/statement';
 export function viewsOf(tools: PageTools) {
   const shown = tools.shown;
   const of = (kind: string): ToolClient | undefined => shown.of(kind);
-  /* the ways the tools without a kind add to the kinds of others, of kinds that have a tool here, as far as they came */
-  const addedTo = (kind: string) =>
-    shown.shown.has(kind) ? shown.adding.flatMap(tool => tool.adds ?? []).filter(added => added.kind === kind) : [];
+  /* the ways the tools without a kind add to the kinds of others, of kinds that have a tool here or that the page draws
+     itself (a group, an area), as far as they came */
+  const addedToKind = (kind: string) =>
+    shown.shown.has(kind) || shown.ownless(kind)
+      ? shown.adding.flatMap(tool => tool.adds ?? []).filter(added => added.kind === kind)
+      : [];
+  /* of those, the ones an item shows: a way that shows only where its tool was added, where it was added to the item */
+  const addedTo = (kind: string, item?: Item) =>
+    addedToKind(kind).filter(added => !added.added || (!!item && !!added.tool && !!item.tools?.includes(added.tool)));
   return {
     /* the view of a kind; a kind that opens in no tool has none */
     viewOf: (kind: string): Tool | undefined => of(kind)?.view,
     /* the ways a kind shows in, in the order of their buttons: its tool's, and right of them those others add to it */
-    showsOf: (kind: string): NonNullable<ToolClient['shows']> => {
+    showsOf: (kind: string, item?: Item): NonNullable<ToolClient['shows']> => {
       const own = of(kind)?.shows ?? [];
-      const added = addedTo(kind)
+      const added = addedTo(kind, item)
         .map(one => one.way)
         .filter(way => !own.includes(way));
       return added.length ? [...own, ...added] : own;
     },
     /* what draws a way another tool adds to a kind, where it is one */
-    addedOf: (kind: string, way: string): Tool | undefined =>
-      of(kind)?.shows?.includes(way as never) ? undefined : addedTo(kind).find(one => one.way === way)?.view,
+    addedOf: (kind: string, way: string, item?: Item): Tool | undefined =>
+      of(kind)?.shows?.includes(way as never) ? undefined : addedTo(kind, item).find(one => one.way === way)?.view,
+    /* the tools a person can add to an item: those whose ways show only where they were added, to its kind */
+    addableTo: (item: Item): { tool: string; label: string }[] => [
+      ...new Map(
+        addedToKind(item.kind).flatMap(added =>
+          added.added && added.tool ? [[added.tool, { tool: added.tool, label: added.added }] as const] : [],
+        ),
+      ).values(),
+    ],
     /* where a kind keeps one of them in its document, if it does */
     keptOf: (kind: string): ToolClient['kept'] => of(kind)?.kept,
     /* whether the tool of a kind shows its text itself */
@@ -46,11 +60,31 @@ export function viewsOf(tools: PageTools) {
           : [],
       ),
     /* the run configurations the items of a kind offer the title bar, where its tool offers any */
-    runsOf: (kind: string): ToolClient['runs'] => of(kind)?.runs,
+    runsOf: (kind: string): ToolClient['runs'] => {
+      const own = of(kind)?.runs;
+      const added = addedToKind(kind).filter(one => one.runs);
+      if (!added.length) return own;
+      return (items, host) => [
+        ...(own ? own(items, host) : []),
+        ...added.flatMap(one =>
+          one.runs!(
+            items.filter(item => !one.added || (!!one.tool && !!item.tools?.includes(one.tool))),
+            host,
+          ),
+        ),
+      ];
+    },
+    /* the kinds the tools without a kind offer run configurations for */
+    runsAddedTo: (): readonly string[] => [
+      ...new Set(shown.adding.flatMap(tool => (tool.adds ?? []).filter(one => one.runs).map(one => one.kind))),
+    ],
     /* what the context menu of an item of a kind offers beside what every item has */
     menuOf: (kind: string): NonNullable<ToolClient['menu']> => {
-      const menus = [of(kind)?.menu, ...addedTo(kind).map(one => one.menu)].flatMap(menu => (menu ? [menu] : []));
-      return (item, host) => menus.flatMap(menu => menu(item, host));
+      const own = of(kind)?.menu;
+      return (item, host) =>
+        [own, ...addedTo(kind, item).map(one => one.menu)]
+          .flatMap(menu => (menu ? [menu] : []))
+          .flatMap(menu => menu(item, host));
     },
   };
 }

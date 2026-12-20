@@ -1,5 +1,5 @@
 /* What the .NET tools draw of building, testing and running, in their designers and their Tests view: the bar of
-   actions at the top (the configuration, Build, Run, Debug, Run Tests and Stop, as Rider's and Visual Studio's toolbars
+   actions at the top (the configuration, Build, Run, Debug and Stop, as Rider's and Visual Studio's toolbars
    offer them) and the output of the last build or run, as a console shows it. What it shows is worked out in
    runner.ts. */
 import type { VNode } from 'preact';
@@ -13,7 +13,6 @@ export const RunBar = ({
   configuration,
   choose,
   runnable,
-  testable,
   run,
   debug,
 }: {
@@ -21,9 +20,8 @@ export const RunBar = ({
   configurations: readonly string[];
   configuration: string;
   choose: (configuration: string) => void;
-  /* whether there is a program to start, and tests to run */
+  /* whether there is a program to start; tests are run by .NET XUnit Tests where a person added it */
   runnable: boolean;
-  testable: boolean;
   /* where a solution chooses which project runs, Run and Debug say so themselves */
   run: () => void;
   debug: () => void;
@@ -59,12 +57,6 @@ export const RunBar = ({
             Debug
           </button>
         </>
-      ) : null}
-      {testable ? (
-        <button type="button" class="btn net-test" disabled={busy} onClick={() => void runs.test(configuration)}>
-          {ico('beaker')}
-          Run Tests
-        </button>
       ) : null}
       {runs.running ? (
         <button type="button" class="btn net-stop" title="Stop" onClick={runs.stop}>

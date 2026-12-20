@@ -31,6 +31,8 @@ export interface Entry {
   kind?: string;
   icon?: string;
   colour?: string;
+  /* the tools added to a file element, as the .NET XUnit Tests to a project file: their types without a version */
+  tools?: string[];
   /* the keys its kind lets the entry of a file carry beside these (entry-keys.ts), as the version of NVG a NATO
      Vector Graphics file is read as; written after these, in the order its kind lists them */
   keys?: Record<string, string>;
@@ -122,6 +124,8 @@ export interface Settings {
   view?: View;
   showAllFiles?: boolean;
   accepts?: string[];
+  /* the tools added to it, as the .NET XUnit Tests to a folder of tests: their types without a version */
+  tools?: string[];
   link?: KeptLink;
   children: Entry[];
   /* what is on the canvas, in the order it was put there */
@@ -211,7 +215,15 @@ export const iconColour = (node: Node | null | undefined, what: string): string 
     : fail(`${what} is "${value}", and is one of ${iconColours().join(', ')}.`);
 };
 
-const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour'] as const;
+/* the tools added to an element: types of tools without a version, each once */
+const TOOL_TYPE = /^[a-z]+\/[a-z0-9]+(-[a-z0-9]+)*$/;
+function toolsOf(node: Node | null | undefined, what: string): string[] {
+  const tools = list(node, what).map((item, at) => text(item, `${what}, ${at + 1}`));
+  for (const tool of tools)
+    if (!TOOL_TYPE.test(tool)) fail(`${what} names "${tool}", which is no tool: a tool is named as adp/its-folder.`);
+  return [...new Set(tools)];
+}
+const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour', 'tools'] as const;
 function entryOf(keys: [string, Node | null][], what: string): Entry {
   /* the keys of its kind are known by the kind it names, and only a file's entry names one */
   const kind = keys.find(([key]) => key === 'kind')?.[1];
@@ -229,6 +241,7 @@ function entryOf(keys: [string, Node | null][], what: string): Entry {
   /* a kind named as it was called before is read as it is called now, and written so (ToolKind.formerly) */
   if (entry.kind) entry.kind = typeNow(entry.kind);
   if (found.has('colour')) entry.colour = iconColour(found.get('colour'), `${what}, colour`);
+  if (found.has('tools')) entry.tools = toolsOf(found.get('tools'), `${what}, tools`);
   for (const { key, schema } of own) {
     if (!found.has(key)) continue;
     const value = text(found.get(key), `${what}, ${key}`);
@@ -238,11 +251,12 @@ function entryOf(keys: [string, Node | null][], what: string): Entry {
   }
   for (const key of kept) (entry.keys ??= {})[key] = text(found.get(key), `${what}, ${key}`);
   if (!!entry.folder === !!entry.file) fail(`${what} names neither one folder nor one file.`);
-  if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour))
-    fail(`${what} is a folder: its name, kind, icon and colour are in the folder's own .adp.`);
+  if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour || entry.tools))
+    fail(`${what} is a folder: its name, kind, icon, colour and tools are in the folder's own .adp.`);
   if (entry.file && isAdpDocument(entry.file) && !entry.name && !entry.kind) {
     if (entry.icon) fail(`${what} is an .adp of its own: its icon is in that file.`);
     if (entry.colour) fail(`${what} is an .adp of its own: its colour is in that file.`);
+    if (entry.tools) fail(`${what} is an .adp of its own: its tools are in that file.`);
   } else if (entry.file && (!entry.name || !entry.kind)) fail(`${what} is a file and lacks its name or its kind.`);
   return entry;
 }
@@ -559,6 +573,7 @@ const SHARED = [
   'view',
   'showAllFiles',
   'accepts',
+  'tools',
   'link',
   'from',
   'components',
@@ -614,6 +629,7 @@ export const readSettings = (source: string): Read<Settings> =>
       settings.accepts = list(keys.get('accepts'), 'accepts').map((item, at) =>
         typeNow(text(item, `accepts, ${at + 1}`)),
       );
+    if (keys.has('tools')) settings.tools = toolsOf(keys.get('tools'), 'tools');
     if (keys.has('link')) settings.link = linkOf(keys.get('link'));
     if (keys.has('from')) settings.from = text(keys.get('from'), 'from');
     if (keys.has('components'))
@@ -650,6 +666,7 @@ export function plainOf(settings: Settings): Record<string, unknown> {
   if (settings.view !== undefined) plain.view = settings.view;
   if (settings.showAllFiles !== undefined) plain.showAllFiles = settings.showAllFiles;
   if (settings.accepts) plain.accepts = settings.accepts;
+  if (settings.tools) plain.tools = settings.tools;
   if (settings.link) plain.link = settings.link;
   /* the keys of a kind on an entry are checked as they are read (entry-keys.ts), and are not of the common form */
   if (settings.children.length) plain.children = settings.children.map(({ keys: _keys, ...entry }) => entry);
@@ -690,7 +707,7 @@ const entryLine = (entry: Entry): string =>
     ? `  - { id: ${word(entry.id)}, folder: ${word(entry.folder)} }`
     : entry.name === undefined && entry.kind === undefined
       ? `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')} }`
-      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.colour ? `, colour: ${word(entry.colour)}` : ''}${keysOf(entry)} }`;
+      : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.colour ? `, colour: ${word(entry.colour)}` : ''}${entry.tools?.length ? `, tools: [${entry.tools.map(word).join(', ')}]` : ''}${keysOf(entry)} }`;
 /* the keys of its kind an entry carries, in the order its kind lists them, then any its kind no longer names */
 function keysOf(entry: Entry): string {
   if (!entry.keys) return '';
@@ -741,6 +758,7 @@ export function writeSettings(settings: Settings): string {
   if (settings.view && settings.view !== 'logical') lines.push(`view: ${settings.view}`);
   if (settings.showAllFiles) lines.push('showAllFiles: true');
   if (settings.accepts) lines.push(`accepts: [${settings.accepts.map(word).join(', ')}]`);
+  if (settings.tools?.length) lines.push(`tools: [${settings.tools.map(word).join(', ')}]`);
   if (settings.link) {
     lines.push('link:', `  repository: ${word(settings.link.repository)}`);
     if (settings.link.ref) lines.push(`  ref: ${word(settings.link.ref)}`);
