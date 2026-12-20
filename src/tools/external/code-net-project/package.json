@@ -31,11 +31,8 @@
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-hierarchy": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-library-xml": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-library-dotnet": ">=0.0.1 <1.0.0",
-    "@etalii/adp-plicea-tool-ide-io": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
   },

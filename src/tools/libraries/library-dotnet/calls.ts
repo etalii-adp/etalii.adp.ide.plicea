@@ -88,8 +88,9 @@ const relativeIn = (folder: string, found: readonly BuildDiagnostic[]): BuildDia
 
 /* where the item's file is and what may be run there; refused where the program runs none */
 function placeOf(host: ToolServiceHost): { root: string; file: string } {
-  if (!host.where || !host.offered.processes) throw new Error(NO_PROGRAMS);
-  return host.where;
+  const { where, offered } = host;
+  if (!where || !offered.processes) throw new Error(NO_PROGRAMS);
+  return where;
 }
 /* a command's answer, refused in words where dotnet is not there */
 async function dotnet(io: ToolCallIo, root: string, cwd: string, words: readonly string[]) {

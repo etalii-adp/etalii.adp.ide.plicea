@@ -373,39 +373,5 @@ export function removeProjectReference(text: string, path: string): string {
 
 /** A new project file of a kind, as `dotnet new` writes one: a class library, a console application, a Windows
     Forms application, or a project of xUnit tests. */
-export type NewProjectKind = 'classlib' | 'console' | 'winforms' | 'xunit';
-export function newCsproj(kind: NewProjectKind, framework = 'net10.0'): string {
-  const windows = kind === 'winforms';
-  const properties = [
-    ...(kind === 'console' ? ['<OutputType>Exe</OutputType>'] : []),
-    ...(windows ? ['<OutputType>WinExe</OutputType>'] : []),
-    `<TargetFramework>${framework}${windows ? '-windows' : ''}</TargetFramework>`,
-    '<Nullable>enable</Nullable>',
-    ...(windows ? ['<UseWindowsForms>true</UseWindowsForms>'] : []),
-    '<ImplicitUsings>enable</ImplicitUsings>',
-    ...(kind === 'xunit' ? ['<IsPackable>false</IsPackable>'] : []),
-  ];
-  const lines = [
-    '<Project Sdk="Microsoft.NET.Sdk">',
-    '',
-    '  <PropertyGroup>',
-    ...properties.map(one => `    ${one}`),
-    '  </PropertyGroup>',
-  ];
-  if (kind === 'xunit')
-    lines.push(
-      '',
-      '  <ItemGroup>',
-      '    <PackageReference Include="coverlet.collector" Version="6.0.4" />',
-      '    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />',
-      '    <PackageReference Include="xunit" Version="2.9.3" />',
-      '    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />',
-      '  </ItemGroup>',
-      '',
-      '  <ItemGroup>',
-      '    <Using Include="Xunit" />',
-      '  </ItemGroup>',
-    );
-  lines.push('', '</Project>', '');
-  return lines.join('\n');
-}
+/** What a new project file holds, as `dotnet new` writes it (disk/public.ts, which the starters of the tools read). */
+export { newCsproj, type NewProjectKind } from './disk/public';
