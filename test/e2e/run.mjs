@@ -8834,6 +8834,9 @@ await test('music: a score of the examples opens as sheet music in the online ve
 
 await test('music: a person new to Plicea opens the Pathétique, marks a note and changes its pitch and its duration in the Properties, and Undo takes each back, with nothing wrong in Problems (etalii.adp spec 120, T039, T051)', async (context, errors) => {
   const page = await newPage(context, errors);
+  /* the score is engraved again after each edit and each Undo, which a busy runner takes seconds over (it failed the
+     merge queue twice at 5 s, and fails on one busy CPU locally) */
+  page.setDefaultTimeout(15000);
   await openScore(page, 'Beethoven - Piano Sonata No. 8 Pathétique, first movement');
   /* the first single note of the first page, marked with a click: the Properties say its pitch */
   const notes = page.locator('#doc [data-page="0"] [data-from]:not([data-sign^="staff-"])');
