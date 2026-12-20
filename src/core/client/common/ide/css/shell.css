@@ -73,6 +73,19 @@ html {
   border-radius: 6px;
   padding: 1px;
 }
+/* the list of run configurations under the run widget (runs.tsx): Run and Debug at the end of each line, as Rider's */
+.menu.runs {
+  min-width: 300px;
+}
+.run-line .run-acts {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 2px;
+}
+.run-line .run-acts .ib {
+  width: 22px;
+  height: 22px;
+}
 #burger {
   display: none;
 }

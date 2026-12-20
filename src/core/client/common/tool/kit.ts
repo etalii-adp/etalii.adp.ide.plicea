@@ -77,6 +77,7 @@ export type {
   PartOwn,
   PartState,
   Presence,
+  RunConfiguration,
   SharedPage,
   ToolHost,
   ProjectStorage,

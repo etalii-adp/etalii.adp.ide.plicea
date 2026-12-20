@@ -20,6 +20,8 @@ export const kind = {
   text: true,
   adopts: true,
   everywhere: true,
+  /* its items are run, built and tested from the run widget of the title bar (client/runs.ts) */
+  run: 'started',
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: before the .NET Project it holds */

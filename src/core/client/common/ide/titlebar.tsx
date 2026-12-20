@@ -41,13 +41,6 @@ export const BranchLabel = ({ branch, operation }: { branch: string; operation: 
 );
 
 /* what the run widget says: what the run button starts */
-export const RunLabel = ({ name }: { name: string }): VNode => (
-  <>
-    {ico('rocket', 'c-red')}
-    <span>{name}</span>
-  </>
-);
-
 export const Avatar = ({ initials }: { initials: string }): VNode => <span class="avatar">{initials}</span>;
 
 /* trail is where the selected item is in the hierarchy; view is how its level shows; code says that it is text with

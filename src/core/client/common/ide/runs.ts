@@ -1,0 +1,153 @@
+/* The run widget of the title bar, as Rider's and IntelliJ's (Peter, 2026-12-20): the run configuration that is chosen,
+   with Run, Debug and Stop beside it, and a list that opens under it with the configurations run last (Recent
+   Configurations), each with its own Run and Debug, and every configuration of the project under All Configurations,
+   by the heading its tool gives it.
+
+   The configurations come from the tools (ToolClient.runs): each kind whose items can be started (its tool.ts says run)
+   is read, its tool is loaded, and its tool says what its items offer; a kind whose tool offers none is started as the
+   project starts it (project.status.run), without Debug. Which one is chosen and which ran last is kept in this browser
+   for the project, as Rider keeps them in the workspace of a person. What this draws is in runs.tsx. */
+import { h } from 'preact';
+import { looks } from '../../../storage';
+import { $, draw } from '../dom';
+import { popupAt, closePopup } from '../popups';
+import type { RunConfiguration } from '../tool/kit';
+import { KINDS, startedKinds } from './kinds';
+import { ofKind, readOfKind } from './model';
+import { portal } from './portal';
+import { act, project } from './storage';
+import { toolHost } from './tool-host';
+import { RunsMenu, RunWidget } from './runs.tsx';
+
+/* how many configurations Recent Configurations lists */
+const RECENT = 5;
+/* how often the widget looks whether what it started still runs, while it does */
+const WHILE_RUNNING_MS = 1000;
+
+/** What this browser keeps of the run configurations of a project: the one chosen, with its label for the moment
+    before the configurations are read again, and those run last, the last first. */
+interface Kept {
+  readonly chosen?: string;
+  readonly label?: string;
+  readonly icon?: string;
+  readonly recent?: readonly string[];
+}
+const keptName = (): string => `runs:${project.info.id}`;
+const kept = (): Kept => (looks.get(keptName()) as Kept | null) ?? {};
+const keep = (change: Kept): void => looks.set(keptName(), { ...kept(), ...change });
+
+/* what the project starts by itself, for a kind whose tool offers no configurations */
+const startedBy = (kind: string): RunConfiguration[] =>
+  ofKind(kind).map(item => ({
+    id: item.id,
+    label: item.name,
+    icon: KINDS[kind].icon,
+    group: KINDS[kind].label + 's',
+    run: () => void act(project.status.run(item, true)),
+  }));
+
+/** Every run configuration of the project, read and asked of the tools as they are now. */
+export async function configurations(): Promise<RunConfiguration[]> {
+  const kinds = startedKinds();
+  await readOfKind(...kinds);
+  const present = kinds.filter(kind => ofKind(kind).length);
+  await portal.loadKinds?.(present);
+  return present.flatMap(kind => {
+    const runs = portal.views.runsOf?.(kind);
+    return runs ? [...runs(ofKind(kind), toolHost)] : startedBy(kind);
+  });
+}
+
+let known: readonly RunConfiguration[] = [];
+let ticking: ReturnType<typeof setInterval> | undefined;
+
+/* the configuration that is chosen, among those known: the one a person chose, else what the project starts by itself,
+   else the first */
+const chosen = (): RunConfiguration | undefined => {
+  const id = kept().chosen ?? project.status.defaultRun?.id;
+  return known.find(one => one.id === id) ?? known[0];
+};
+
+/** Draws the widget again: the chosen configuration's name and icon, and whether Debug and Stop are there. */
+export function redrawRuns(): void {
+  const now = chosen();
+  const was = kept();
+  draw(
+    $('#w-run'),
+    h(RunWidget, {
+      label: now?.label ?? was.label ?? 'Nothing to run',
+      icon: now?.icon ?? was.icon ?? 'rocket',
+    }),
+  );
+  $('#w-debug').hidden = !now?.debug;
+  $('#w-stop').hidden = !now?.stop;
+  /* while it runs, the widget looks again now and then, so that Stop goes when the program ends */
+  if (now?.stop && !ticking)
+    ticking = setInterval(() => {
+      void refresh();
+    }, WHILE_RUNNING_MS);
+  if (!now?.stop && ticking) {
+    clearInterval(ticking);
+    ticking = undefined;
+  }
+}
+
+/** Reads the configurations again and draws the widget. */
+export async function refresh(): Promise<readonly RunConfiguration[]> {
+  known = await configurations();
+  redrawRuns();
+  return known;
+}
+
+/* chooses a configuration, keeping its name for the next visit */
+const choose = (one: RunConfiguration): void => {
+  keep({ chosen: one.id, label: one.label, icon: one.icon });
+  redrawRuns();
+};
+/* runs a configuration, or starts it to be debugged, and lists it first under Recent Configurations */
+const start = (one: RunConfiguration, debug: boolean): void => {
+  keep({
+    chosen: one.id,
+    label: one.label,
+    icon: one.icon,
+    recent: [one.id, ...(kept().recent ?? []).filter(id => id !== one.id)].slice(0, RECENT),
+  });
+  if (debug) one.debug?.();
+  else one.run();
+  redrawRuns();
+  /* what was started says so a moment later, when its tool knows it runs */
+  setTimeout(() => void refresh(), WHILE_RUNNING_MS / 2);
+};
+
+/** Opens the list of configurations under the widget's button. */
+export async function openRuns(button: HTMLElement): Promise<void> {
+  const all = await refresh();
+  const recentIds = kept().recent ?? [];
+  const recent = recentIds.flatMap(id => all.filter(one => one.id === id));
+  popupAt(button, () =>
+    h(RunsMenu, {
+      recent: recent.length ? recent : all.slice(0, RECENT),
+      all,
+      chosen: chosen()?.id,
+      choose: one => {
+        closePopup();
+        choose(one);
+      },
+      start: (one, debug) => {
+        closePopup();
+        start(one, debug);
+      },
+    }),
+  );
+}
+
+/** Runs the chosen configuration, starts it to be debugged, or stops it: the buttons beside the widget. */
+export async function runChosen(debug: boolean): Promise<void> {
+  if (!known.length) await refresh();
+  const now = chosen();
+  if (now) start(now, debug);
+}
+export function stopChosen(): void {
+  chosen()?.stop?.();
+  setTimeout(() => void refresh(), WHILE_RUNNING_MS / 2);
+}

@@ -8,7 +8,18 @@ import { copied, looks, mergedText } from '../../../storage';
 import { closePopup, dialog, menu, popup, toast } from '../popups';
 import { editEntries, takesEdits } from './edits';
 import { iconColour, KINDS } from './kinds';
-import { addressOf, byId, byPath, everyItem, lockedWhy, ofKind, ofTool, readOnlyBy, repositoryOf, unwritable } from './model';
+import {
+  addressOf,
+  byId,
+  byPath,
+  everyItem,
+  lockedWhy,
+  ofKind,
+  ofTool,
+  readOnlyBy,
+  repositoryOf,
+  unwritable,
+} from './model';
 import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
 import { toolSetting } from './layered';

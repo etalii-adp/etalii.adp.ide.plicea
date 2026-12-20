@@ -840,6 +840,20 @@ export interface SharedFile {
 /* a way a tool shows an item in, apart from the text editor */
 export type ShownWay = Exclude<DocMode, 'editor'>;
 
+/* A run configuration a tool offers the title bar, as Rider's and IntelliJ's run widget lists them (Peter, 2026-12-20):
+   what it is called and its icon, the heading All Configurations lists it under, and what Run, Debug and Stop do. Its
+   id stays the same between visits, so that the one a person chose and the ones they ran last are found again. */
+export interface RunConfiguration {
+  readonly id: string;
+  readonly label: string;
+  readonly icon: string;
+  readonly group: string;
+  run(): void;
+  /* where it can be started to be debugged */
+  readonly debug?: () => void;
+  /* while what it started runs: how it is stopped */
+  readonly stop?: () => void;
+}
 /* the views of a tool set (src/core/loader/client/page-views.ts) */
 export interface ToolViews {
   viewOf: (kind: string) => Tool | undefined;
@@ -861,6 +875,8 @@ export interface ToolViews {
   namedTools?: () => readonly NamedSettings[];
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
+  /* the run configurations the items of a kind offer the title bar, where its tool offers any */
+  runsOf?: (kind: string) => ((items: readonly Item[], host: ToolHost) => readonly RunConfiguration[]) | undefined;
 }
 /* a tool without a kind that has settings of its own: the name they are kept under, what its row is called, and them */
 export interface NamedSettings {

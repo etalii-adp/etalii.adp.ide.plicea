@@ -17,18 +17,18 @@ import { isShown, PANELS, panelIds, resetLayout, show, toggle } from './docks';
 import { linkRepo, movable, move, newItemMenu, rename, saveAsEntry } from './explorer';
 import { EDITS, editEntries } from './edits';
 import { KEYS, keyScope, listenKeys } from '../keys';
-import { KINDS, startedKinds } from './kinds';
-import { binary, crumbsOf, linkedRepos, modeOf, ofKind, path, readOfKind, lockedWhy, ROOT, tabOf } from './model';
+import { KINDS } from './kinds';
+import { binary, crumbsOf, linkedRepos, modeOf, path, lockedWhy, ROOT, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
 import { portal } from './portal';
 import { gitPart, linksPart } from './given-parts';
 import { openAbout } from './about';
 import { withApp } from './app';
 import { followUpdates } from './app-updates';
-import { Avatar, BranchLabel, Menus, ProjectLabel, RunLabel, Status } from './titlebar.tsx';
+import { Avatar, BranchLabel, Menus, ProjectLabel, Status } from './titlebar.tsx';
+import { openRuns, refresh as refreshRuns, runChosen, stopChosen } from './runs';
 /* what the update and push buttons say, as the Git tool window says it too */
 import { SyncCount } from '../tool/shared/sync-count.tsx';
-import type { Item } from './types';
 import { next } from './views';
 import { undo, undoLabels } from './undo';
 import { problemsPart } from './given-parts';
@@ -382,9 +382,6 @@ export function renderStatus(): void {
   );
 }
 
-/* what the run button starts: what a person picked, or what the project starts by itself */
-const running = (): Item | null => state.runTarget ?? project.status.defaultRun;
-
 /* fills the title bar's buttons and wires them, with the shortcut that switches between tool and canvas */
 export function mountTitlebar(): void {
   const root = document.documentElement;
@@ -451,40 +448,16 @@ export function mountTitlebar(): void {
   draw($('#w-fetch'), ico('fetch'));
   $('#w-fetch').onclick = fetched;
 
-  const runButton = (): void => draw($('#w-run'), h(RunLabel, { name: running()?.name ?? 'Nothing to run' }));
-  /* what can be started: the items of a kind, under the name of that kind */
-  const runs = (kind: string): MenuEntry[] => {
-    const items = ofKind(kind);
-    return items.length
-      ? [
-          { heading: KINDS[kind].label + 's' },
-          ...items.map(item => ({
-            label: item.name,
-            checked: running() === item,
-            action: () => {
-              state.runTarget = item;
-              runButton();
-            },
-          })),
-        ]
-      : [];
-  };
-  /* a page that shows one project, which is no solution, has nothing to run */
+  /* the run widget (runs.ts): a page that shows one project, which is no solution, has nothing to run */
   if (portal.single) $('.runw').style.display = 'none';
-  if (!portal.single) runButton();
-  /* what can be started is anywhere in the project: it is read before the menu lists it */
-  $('#w-run').onclick = async event => {
-    const button = at(event);
-    /* the kinds that say an item of them can be started, in the order of the catalogue */
-    const started = startedKinds();
-    await readOfKind(...started);
-    menuAt(button, started.flatMap(runs));
-  };
+  if (!portal.single) void refreshRuns().catch(ignored('client/runs'));
+  $('#w-run').onclick = event => void openRuns(at(event));
   draw($('#w-go'), ico('play'));
-  $('#w-go').onclick = () => {
-    const item = running();
-    if (item) void act(project.status.run(item, true));
-  };
+  $('#w-go').onclick = () => void runChosen(false);
+  draw($('#w-debug'), ico('bug'));
+  $('#w-debug').onclick = () => void runChosen(true);
+  draw($('#w-stop'), ico('stop'));
+  $('#w-stop').onclick = stopChosen;
   draw($('#w-search'), ico('search'));
   $('#w-search').onclick = search;
 

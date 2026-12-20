@@ -8,6 +8,7 @@ import type {
   KeptView,
   MenuEntry,
   PropGroup,
+  RunConfiguration,
   Tool,
   ToolHost,
   ToolSetting,
@@ -60,4 +61,7 @@ export interface ToolClient {
   readonly menu?: (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the ways it adds to the kinds of other tools, where it has no kind of its own */
   readonly adds?: readonly AddedWay[];
+  /* the run configurations its items offer the run widget of the title bar: a program started, run to be debugged and
+     stopped, tests run; the items are those of its kind in the project */
+  readonly runs?: (items: readonly Item[], host: ToolHost) => readonly RunConfiguration[];
 }
