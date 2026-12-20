@@ -64,4 +64,8 @@ export interface ToolClient {
   /* the run configurations its items offer the run widget of the title bar: a program started, run to be debugged and
      stopped, tests run; the items are those of its kind in the project */
   readonly runs?: (items: readonly Item[], host: ToolHost) => readonly RunConfiguration[];
+  /* what it does when this version of it is unloaded from a page, as when the project runs another version
+     (src/core/loader/registry.ts): it lets go of what it holds beside its views, as timers, listeners of the window and
+     what it keeps in memory. Its views are closed by the page. A tool that holds nothing says nothing. */
+  readonly dispose?: () => void | Promise<void>;
 }
