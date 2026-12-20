@@ -2,6 +2,8 @@
 
 A designer for .NET projects: the SDK-style project files (`.csproj`) that Visual Studio, Rider and the dotnet CLI build, shown in the hierarchy wherever they sit and opened in a designer of their properties.
 
+![The Feeder calculator, a Windows Forms project, on the Application page of the designer](code-net-project.png)
+
 ## What you can do
 
 - Set what a project is built as (a class library, a console application or a Windows application), the frameworks it targets, its assembly name and root namespace, and whether it uses Windows Forms or WPF, on the Application page.
@@ -12,6 +14,8 @@ A designer for .NET projects: the SDK-style project files (`.csproj`) that Visua
 - See what the project file says wrong, and what a build finds wrong, in the Problems panel; a build error opens its file.
 - Edit the file as text whenever you like: the designer writes every change into the XML itself, so the file stays exactly what Visual Studio and Rider read.
 - Let the agent read the project and change its properties, packages and references, and work on a project together with others through Collaborate.
+
+![The run configurations of the title bar, with the project run and debugged from its line](code-net-run-configurations.png)
 
 ## Where it got its ideas
 

@@ -1,0 +1,4 @@
+# What a build and a run of tests write: never committed.
+bin/
+obj/
+TestResults/

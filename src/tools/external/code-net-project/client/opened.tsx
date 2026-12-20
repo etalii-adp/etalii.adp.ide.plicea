@@ -3,7 +3,7 @@
    project property pages lay a project out. A field is set when it is left or its choice changes. Everything this
    draws is worked out in opened.ts (useNetProject). */
 import type { VNode } from 'preact';
-import { LevelHead, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
+import { Tab, TabStrip } from '../../../../core/client/common/tool/kit';
 import { OutputPane, RunBar } from '../../../libraries/library-dotnet/client/public';
 import {
   IMPLICIT_USINGS,
@@ -305,7 +305,6 @@ export const NetProject = (props: NetProjectShown): VNode => {
   if (!p.project) return <div class="tool net"></div>;
   return (
     <div class="tool net">
-      <LevelHead up={props.up} />
       <RunBar
         runs={p.runs}
         configurations={p.configurations}

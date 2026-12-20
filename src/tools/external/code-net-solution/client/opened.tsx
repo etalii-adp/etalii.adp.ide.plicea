@@ -3,7 +3,7 @@
    the way Visual Studio's solution properties lay a solution out. A field is set when it is left or its choice changes.
    Everything this draws is worked out in opened.ts (useNetSolution). */
 import type { VNode } from 'preact';
-import { LevelHead, Tab, TabStrip } from '../../../../core/client/common/tool/kit';
+import { Tab, TabStrip } from '../../../../core/client/common/tool/kit';
 import { OutputPane, RunBar } from '../../../libraries/library-dotnet/client/public';
 import { PAGES, useNetSolution, useTyped, viewWith, type NetSolutionShown, type NetSolutionView } from './opened';
 
@@ -300,7 +300,6 @@ export const NetSolution = (props: NetSolutionShown): VNode => {
   if (!s.solution) return <div class="tool net"></div>;
   return (
     <div class="tool net">
-      <LevelHead up={props.up} />
       <RunBar
         runs={s.runs}
         configurations={s.buildTypes}

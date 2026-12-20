@@ -2,6 +2,8 @@
 
 A Tests view for .NET code: it lists the xUnit tests of a .NET solution, a .NET project or a whole folder of the hierarchy, runs them and shows what each came to.
 
+![The tests of the Atlas.Grid solution in its Tests view, one of them chosen](code-net-tests-xunit.png)
+
 ## What you can do
 
 - Open a solution, a project of tests or a folder that holds them as Tests: every `[Fact]` and `[Theory]` below it is listed as a tree of projects, classes and tests, as soon as it is written and before anything is built.
@@ -11,7 +13,7 @@ A Tests view for .NET code: it lists the xUnit tests of a .NET solution, a .NET 
 - Run the tests of anything from its context menu with Run Tests.
 - See the tests that the solution's and the project's designers ran as well: the view and the designers share their runs.
 
-Finding and running tests needs Plicea on your own computer with the .NET SDK installed.
+Running tests needs Plicea on your own computer with the .NET SDK installed; the online version lists the tests from the C# files of the project.
 
 ## Where it got its ideas
 

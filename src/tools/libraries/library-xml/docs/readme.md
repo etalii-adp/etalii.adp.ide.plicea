@@ -2,6 +2,8 @@
 
 What Plicea's tools that keep their files as XML share: the text read as its elements, each with where it is written, and changes made as splices of that text, so that everything a person or another program wrote around them stays as it was.
 
+![A .NET solution in its designer: its .slnx file is XML read and changed through this library](code-net-solution.png)
+
 ## What you can do
 
 - Read an XML file and know, for every element and attribute, the line and column it is written on.

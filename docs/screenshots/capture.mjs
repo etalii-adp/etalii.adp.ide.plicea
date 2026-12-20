@@ -32,6 +32,43 @@ const docsOf = tool => {
    open in the one shown, whether it is a map whose base tiles are waited for, whether to fit a diagram wider than the room (and zoom out where Fit leaves it wider), and what to wait for */
 const IMAGES = [
   {
+    file: 'code-net-solution.png',
+    tools: ['code-net-solution', 'library-dotnet', 'library-xml'],
+    example: 'Atlas Platform',
+    path: ['.NET code', 'Atlas.Grid'],
+    ready: '#doc .tool.net .net-grid',
+  },
+  {
+    file: 'code-net-project.png',
+    tools: ['code-net-project'],
+    example: 'Atlas Platform',
+    path: ['.NET code', 'Source', 'Feeder calculator', 'Atlas.Grid.Desktop'],
+    ready: '#doc .tool.net .form .fl',
+  },
+  {
+    file: 'code-net-tests-xunit.png',
+    tools: ['code-net-tests-xunit'],
+    example: 'Atlas Platform',
+    path: ['.NET code', 'Atlas.Grid'],
+    view: 'tests',
+    ready: '#doc .tool.xt .xt-row.xt-test',
+    act: async page => {
+      await page.locator('#doc .xt-row.xt-test').nth(4).click();
+    },
+  },
+  {
+    file: 'code-net-run-configurations.png',
+    tools: ['code-net-project', 'code-net-solution'],
+    example: 'Atlas Platform',
+    path: ['.NET code', 'Source', 'Feeder calculator', 'Atlas.Grid.Desktop'],
+    ready: '#doc .tool.net .form .fl',
+    act: async page => {
+      await page.locator('#w-run').click();
+      await page.locator('.menu.runs .mi', { hasText: 'All Configurations' }).click();
+      await page.locator('.menu.runs .mhead', { hasText: '.NET Tests' }).waitFor();
+    },
+  },
+  {
     file: 'prompt-queue.png',
     tools: ['ai-prompt-queue', 'library-markdown', 'library-filter-bar'],
     example: 'Atlas Platform',

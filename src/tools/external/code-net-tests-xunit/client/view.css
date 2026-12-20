@@ -32,7 +32,6 @@
 }
 .xt-row.on {
   background: var(--sel);
-  color: var(--sel-text);
 }
 .xt-row.xt-class {
   padding-left: 30px;

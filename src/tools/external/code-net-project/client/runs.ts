@@ -7,7 +7,6 @@ import type { Item, RunConfiguration, ToolHost } from '../../../../core/client/c
 import { isRunnable, isTestProject, readCsproj } from '../../../libraries/library-dotnet/public';
 import { dotnetOf, stateOf } from '../../../libraries/library-dotnet/client/public';
 import { kind } from '../tool';
-import type { CsprojBox } from '../document';
 
 const TYPE = `adp/${kind.called}`;
 
@@ -17,8 +16,9 @@ const configurationOf = (host: ToolHost, item: Item): string =>
 
 export const runs = (items: readonly Item[], host: ToolHost): RunConfiguration[] =>
   items.flatMap((item): RunConfiguration[] => {
-    const doc = host.hierarchy.doc<CsprojBox>(item);
-    const project = doc ? readCsproj(doc.text) : null;
+    /* the document of a project file is its text, as the hierarchy reads it */
+    const doc = host.hierarchy.doc<unknown>(item);
+    const project = typeof doc === 'string' ? readCsproj(doc) : null;
     const runner = () => dotnetOf(host, item, TYPE);
     if (project && isTestProject(project))
       return [

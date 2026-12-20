@@ -5,10 +5,18 @@
 
    A solution or a project is its own owner. A folder (a group or an area) owns nothing itself: its owners are the
    projects below it, or where it holds none, the solutions below it. What was found is kept per level for the page; what
-   ran is kept per owner by library-dotnet's runner, so a run started from the solution's designer shows here too. */
+   ran is kept per owner by library-dotnet's runner, so a run started from the solution's designer shows here too.
+
+   Where the owners' services cannot read folders (the online version), the tests are found in the C# files the
+   hierarchy holds beside each project file, as items of the kind C# file, so that they are listed there as well. */
 import type { Item, ToolHost } from '../../../../core/client/common/tool/kit';
 import {
+  isTestProject,
+  projectNameOf,
+  readCsproj,
+  readSlnx,
   testNameOf,
+  testsInSource,
   type Discovered,
   type FoundTest,
   type Outcome,
@@ -70,6 +78,60 @@ const tell = (): void => {
   for (const one of told) one();
 };
 
+/* the kind of a C# file of the hierarchy */
+const CSHARP = 'csharp';
+/* a document of the hierarchy as its text: a project, a solution or a C# file is read as text; undefined while it is on
+   its way */
+const textOf = (host: ToolHost, item: Item): string | undefined => {
+  const doc = host.hierarchy.doc<unknown>(item);
+  return typeof doc === 'string' ? doc : undefined;
+};
+/* the tests of a project file the hierarchy holds, in the C# files at or below its folder; null where it is no project
+   of tests, undefined while a file is on its way */
+function heldTests(host: ToolHost, owner: Owner, file: Item): FoundProject | null | undefined {
+  const text = textOf(host, file);
+  if (text === undefined) return undefined;
+  if (!isTestProject(readCsproj(text))) return null;
+  const folder = file.parent;
+  const sources = folder ? host.hierarchy.everyItem().filter(one => one.kind === CSHARP && isUnder(one, folder)) : [];
+  const tests: FoundTest[] = [];
+  for (const source of sources) {
+    /* a C# file is a document of the code tool, which holds no form of it: its text is read as a file of the level
+       that holds the project, by its address from the project's folder */
+    const read = host.hierarchy.file(folder!, host.hierarchy.addressOf(file, source));
+    if (read === undefined) return undefined;
+    const code = read.notText ? '' : read.text;
+    tests.push(...testsInSource(code).map(one => ({ ...one, file: host.hierarchy.addressOf(owner.item, source) })));
+  }
+  return {
+    path: host.hierarchy.addressOf(owner.item, file),
+    name: projectNameOf(host.hierarchy.addressOf(owner.item, file)),
+    tests,
+    owner,
+  };
+}
+/** The tests the hierarchy holds at a level, read by the page; undefined while a file is on its way. */
+export function testsHeld(host: ToolHost, level: Item): FoundProject[] | undefined {
+  const projects: FoundProject[] = [];
+  for (const owner of ownersOf(host, level)) {
+    const files =
+      owner.item.kind === project.name
+        ? [owner.item]
+        : (() => {
+            const text = textOf(host, owner.item);
+            if (text === undefined) return undefined;
+            return readSlnx(text).projects.flatMap(one => host.hierarchy.byPath(owner.item, one.path) ?? []);
+          })();
+    if (!files) return undefined;
+    for (const file of files) {
+      const one = heldTests(host, owner, file);
+      if (one === undefined) return undefined;
+      if (one) projects.push(one);
+    }
+  }
+  return projects;
+}
+
 /** What was found at a level; nothing until it was looked for. */
 export const foundAt = (level: Item): Found | undefined => found.get(level.id);
 
@@ -87,11 +149,37 @@ export async function discover(host: ToolHost, level: Item): Promise<Found> {
       refused = error instanceof Error ? error.message : String(error);
     }
   }
-  const now: Found = { finding: false, projects, refused: projects.length ? undefined : refused };
+  /* where the services read no folders, the hierarchy's C# files are read instead, once they are here */
+  const held = refused && !projects.length ? await heldOnceRead(host, level) : undefined;
+  const now: Found = held
+    ? { finding: false, projects: held }
+    : { finding: false, projects, refused: projects.length ? undefined : refused };
   found.set(level.id, now);
   tell();
   return now;
 }
+/* the tests the hierarchy holds at a level, waiting for its items and files to arrive, for a few seconds at most: the
+   items are found by a search that is answered later, and the files are read when first asked for, so it looks again
+   whenever a document arrives and every little while */
+async function heldOnceRead(host: ToolHost, level: Item): Promise<FoundProject[] | undefined> {
+  const now = testsHeld(host, level);
+  if (now?.some(one => one.tests.length)) return now;
+  return new Promise(resolve => {
+    const started = Date.now();
+    const look = (): void => {
+      const read = testsHeld(host, level);
+      const done = Date.now() - started >= HELD_WAIT_MS;
+      if (!done && !read?.some(one => one.tests.length)) return;
+      clearInterval(timer);
+      stop();
+      resolve(read);
+    };
+    const timer = setInterval(look, HELD_LOOK_MS);
+    const stop = host.hierarchy.onArrive(look);
+  });
+}
+const HELD_LOOK_MS = 250;
+const HELD_WAIT_MS = 5000;
 
 /** Calls back whenever what was found or what ran changes; answers how to stop. */
 export function watchTests(changed: () => void): () => void {

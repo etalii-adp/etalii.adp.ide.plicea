@@ -132,12 +132,13 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
       : null;
   const rows: ProjectRow[] = (solution?.projects ?? []).map(project => {
     const found = host.hierarchy.byPath(item, project.path);
-    const read = found ? host.hierarchy.doc<{ text: string }>(found) : undefined;
+    /* the document of a project file is its text, as the hierarchy reads it */
+    const read = found ? host.hierarchy.doc<unknown>(found) : undefined;
     return {
       project,
       name: project.displayName || projectNameOf(project.path),
       item: found,
-      runnable: read ? isRunnable(readCsproj(read.text)) : undefined,
+      runnable: typeof read === 'string' ? isRunnable(readCsproj(read)) : undefined,
     };
   });
   const held = new Set(rows.map(row => row.project.path.toLowerCase()));

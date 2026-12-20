@@ -2,6 +2,8 @@
 
 A designer for .NET solutions: the XML solution files (`.slnx`) that Visual Studio, Rider and the dotnet CLI open, shown in the hierarchy wherever they sit and opened in a designer of their projects, solution folders and configurations.
 
+![A solution of a class library, a Windows Forms application and its xUnit tests in the designer](code-net-solution.png)
+
 ## What you can do
 
 - See the projects a solution holds, open each one in the .NET Project designer, give it the name it shows by and put it in a solution folder, on the Projects page.
@@ -12,6 +14,8 @@ A designer for .NET solutions: the XML solution files (`.slnx`) that Visual Stud
 - See what the solution file says wrong, a project it names that is not there, and what a build finds wrong, in the Problems panel.
 - Edit the file as text whenever you like: the designer writes every change into the XML itself, so the file stays exactly what Visual Studio and Rider read.
 - Let the agent read the solution and change its projects, folders and configurations, and work on a solution together with others through Collaborate.
+
+![The run configurations of the title bar, with Build and All Tests of the solution](code-net-run-configurations.png)
 
 ## Where it got its ideas
 
