@@ -6,7 +6,16 @@
 # workflow of etalii.adp.ide.plicea.site does before it publishes them, and then run the tests, in
 # eight parts at once. Two unit tests read documents of etalii.adp, whose develop is checked out beside this repository.
 # The plicea-large job opens a folder with ten thousand files, in a repository with ten thousand commits, in the
-# program (etalii.adp spec 096, SC-013); on a pull request it runs when what it measures changed.
+# program (etalii.adp spec 096, SC-013).
+# Every change is tested in full once, in the merge queue, on what it makes of develop (Peter's choice of 2026-12-20,
+# after the CI time inventory of that day: a pull request took 48 minutes, and every change was tested in full three
+# times, on the pull request, in the queue and again on develop):
+# - a pull request gets a light run: the check of the types, the lint rules and the formatting, the build, the unit
+#   tests and the merge of two clones in the unit part, and the taking away of tools; where only the folders of some
+#   tools changed, only their unit tests and those of the tools that need them run beside those of test/unit/, and only
+#   they are taken away (.github/select-tests.mjs); the other parts report at once that they leave it to the queue;
+# - the merge queue runs every test;
+# - a change to develop runs no test: it is the commit the merge queue tested, since nothing reaches develop otherwise.
 name: Build
 
 on:
@@ -51,6 +60,7 @@ jobs:
   # into eight parts that run at once, each on a runner of its own: one after the other they took sixteen minutes.
   plicea:
     name: plicea (${{ matrix.part }})
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     # a part takes ten minutes at most; a test that hangs ends the part rather than holding a runner for hours
     timeout-minutes: 30
@@ -86,15 +96,28 @@ jobs:
     defaults:
       run:
         working-directory: plicea
+    env:
+      # on a pull request only the unit part runs, lightly; the others report at once, and run in the merge queue
+      RUNS: ${{ github.event_name != 'pull_request' || matrix.part == 'unit' }}
+      LIGHT: ${{ github.event_name == 'pull_request' }}
     steps:
       - uses: actions/checkout@v7
         with:
           path: plicea
+      - name: Leave the tests of this part to the merge queue
+        if: env.RUNS != 'true'
+        run: echo "On a pull request the ${{ matrix.part }} part runs nothing; the merge queue runs it before the merge."
+      - name: Choose the tests of the light run
+        id: select
+        if: env.LIGHT == 'true' && env.RUNS == 'true'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git fetch -q --no-tags --depth=1 origin "$BASE" && node .github/select-tests.mjs "$BASE"
       # The walks on the browser, on the wire and behind a WebSocket go the same steps as the one on memory and differ
-      # only in how a call reaches the storage: on a pull request they run where that code, or the walk, changed, and
-      # on develop always. The walks on memory and on a clone run always.
+      # only in how a call reaches the storage: in the merge queue they run where that code, or the walk, changed, and
+      # when the workflow is started by hand always. The walks on memory and on a clone run in the queue always.
       - name: See whether the walks on the other backends can find something
-        if: github.event_name != 'push' && startsWith(matrix.part, 'pages')
+        if: env.RUNS == 'true' && github.event_name != 'push' && startsWith(matrix.part, 'pages')
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
         run: |
@@ -105,6 +128,7 @@ jobs:
           fi
       # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp
       - uses: actions/checkout@v7
+        if: env.RUNS == 'true'
         with:
           repository: etalii-adp/etalii.adp
           ref: develop
@@ -113,36 +137,49 @@ jobs:
             definitions/designers
             specs/102-hosted-scribbles-collaborate
       - uses: actions/setup-node@v7
+        if: env.RUNS == 'true'
         with:
           node-version: '24'
       - run: npm ci
+        if: env.RUNS == 'true'
       - name: Check the types and build the pages
+        if: env.RUNS == 'true'
         run: npm run check
       - name: Check every page and its script are there
+        if: env.RUNS == 'true'
         run: for f in index.html login/index.html projects/index.html ide/index.html admin/index.html common/boot.js splash/splash.js login/login.js projects/projects.js ide/main.js; do test -s "dist/pages/$f" || { echo "dist/pages/$f is missing"; exit 1; }; done
       - name: Check the program is built, as one file
+        if: env.RUNS == 'true'
         run: test -s dist/workspace/adp-workspace.mjs || { echo "dist/workspace/adp-workspace.mjs is missing"; exit 1; }
       # the browser is kept between runs for the version of Playwright the lock file names; the system's libraries for
       # it are installed every time
       - uses: actions/cache@v6
+        if: env.RUNS == 'true'
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('plicea/package-lock.json') }}
       # the system's libraries come from the Ubuntu mirrors, which stall at times: .github/install-browser.sh says how
       - name: Install the browser the tests drive
+        if: env.RUNS == 'true'
         timeout-minutes: 18
         run: bash .github/install-browser.sh
       # a test script that hangs says where and ends, rather than holding the job until its limit (test/watchdog.mjs)
       - name: Run the tests of this part
+        if: env.RUNS == 'true' && steps.select.outputs.scope != 'docs'
         env:
           NODE_OPTIONS: --import=${{ github.workspace }}/plicea/test/watchdog.mjs
-        run: ${{ matrix.tests }}
+          # the tools whose unit tests run on a pull request (test/unit/run.mjs); * for all
+          UNIT_TOOLS: ${{ steps.select.outputs.tools || '*' }}
+        # on a pull request the unit tests and the merge of two clones; the browser tests run in the merge queue
+        run: ${{ env.LIGHT == 'true' && 'npm run test:unit && npm run test:merge' || matrix.tests }}
 
   # Every tool can be taken away by removing its folder, and one can be added by adding its folder (test/tools/), in two
-  # parts at once: in pages 1 it held that part six minutes longer than any other. On a pull request it runs where what
-  # it reads changed; elsewhere always. The job passes either way, so that it can be a required check.
+  # parts at once: in pages 1 it held that part six minutes longer than any other. In the merge queue it runs where what
+  # it reads changed; on a pull request where only the folders of some tools changed, only they are taken away
+  # (.github/select-tests.mjs). The job passes either way, so that it can be a required check.
   tools:
     name: tools (${{ matrix.shard }})
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -156,11 +193,23 @@ jobs:
       - uses: actions/checkout@v7
         with:
           path: plicea
+      - name: Choose the tools of the light run
+        id: select
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: git fetch -q --no-tags --depth=1 origin "$BASE" && node .github/select-tests.mjs "$BASE"
       - name: See whether what it reads changed
         id: changed
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          SCOPE: ${{ steps.select.outputs.scope }}
         run: |
+          if [ "$SCOPE" = docs ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Only documentation changed; the tools are taken away in the merge queue."
+            exit 0
+          fi
           read="src scripts examples test/tools test/unit test/support test/errors test/git test/git-settings.mjs test/temp-folder.mjs test/tsconfig.json tsconfig.json package.json package-lock.json .github/workflows/build.yml"
           if [ -n "$BASE" ] && git fetch -q --no-tags --depth=1 origin "$BASE" && ! git diff --name-only "$BASE" HEAD -- $read | grep -q .; then
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -194,13 +243,16 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         env:
           TOOLS_SHARD: ${{ matrix.shard }}
+          # on a pull request that changed only the folders of some tools, those tools; * for all
+          TOOLS_ONLY: ${{ steps.select.outputs.removable || '*' }}
         run: node test/tools/removable.mjs
 
   # A folder with ten thousand files in a repository with ten thousand commits opens with the first screen of the
   # Explorer and of the log there within two seconds (etalii.adp spec 096, SC-013). The repository is made by the test
   # and is not in this one. A job of its own, so that its seconds are measured on a runner that does nothing else; it
-  # is skipped where nothing it measures changed.
+  # is skipped where nothing it measures changed, and runs in the merge queue only.
   plicea-large:
+    if: github.event_name == 'merge_group' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -243,6 +295,7 @@ jobs:
   # score (tests/music-edits-lilypond.test.ts, SC-006). LilyPond runs here only, never in Plicea; it is taken from its
   # release on gitlab.com. On a pull request it runs when the examples, the designer or this file changed.
   music-reference:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -290,6 +343,7 @@ jobs:
   # (etalii.adp spec 123, FR-018). Python and nbformat run here only, never in Plicea. On a pull request it runs when
   # the tool or this file changed.
   notebook-reference:
+    if: github.event_name != 'push'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -329,9 +383,8 @@ jobs:
       macos: ${{ github.event_name == 'push' }}
 
   # Starts the Publish workflow of etalii.adp.ide.plicea.site for a change to develop, which builds and checks the pages
-  # itself, so it reaches plicea.net within two minutes. It does not wait for the tests of develop: the required checks
-  # are strict, so every pull request passed them on the develop it merged into, and the tests here confirm that again
-  # (relay, below, still waits for them) (etalii.adp spec 103, FR-006; Peter's choice of 2026-12-06 over the schedule,
+  # itself, so it reaches plicea.net within two minutes. There are no tests of develop to wait for: every change passed
+  # them in the merge queue, on the commit that develop then is (etalii.adp spec 103, FR-006; Peter's choice of 2026-12-06 over the schedule,
   # which GitHub did not run). The token is the secret PLICEA_SITE_DISPATCH_TOKEN: a fine-grained token with
   # "Actions: write" on etalii.adp.ide.plicea.site only. Without it the job says so and passes.
   publish:
@@ -354,9 +407,9 @@ jobs:
             -d '{"ref":"develop"}'
           echo "Publish of plicea.net started for ${{ github.sha }}."
 
+  # the relay of develop: the commit passed every test in the merge queue before it was merged
   relay:
     if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    needs: [plicea, tools, plicea-large]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
