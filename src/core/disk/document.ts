@@ -7,6 +7,7 @@
 import { allShared, once, toolsReady } from '../loader/set';
 import type { DiskForm, FormRead } from '../platform/disk';
 import type { DocumentIdentity } from './identity';
+import { kindKnown } from './entry-keys';
 import { toolOf } from '../platform/kind';
 
 export type { DocumentIdentity } from './identity';
@@ -38,9 +39,50 @@ const TABLE = (): Form => {
 
 /* the kind a file names on a line of its own, before anything of it is read */
 const KIND = /^kind:[ \t]*["']?([^\s"'#]+)/m;
+/* a value that stands on a line of its own under a key, as what identifies a document is written (identity.ts): a
+   word, or a text between quotes. It is read here without the YAML reader, which the pages that read no project do not
+   load, and only as far as naming the document takes. */
+function valueOf(source: string, key: string): string | undefined {
+  const found = new RegExp(`^${key}:[ \\t]*(.*?)[ \\t]*$`, 'm').exec(source)?.[1];
+  if (found === undefined || found === '') return undefined;
+  if (found.startsWith('"')) {
+    try {
+      return String(JSON.parse(found.replace(/"[ \t]+#.*$/, '"')));
+    } catch {
+      return undefined;
+    }
+  }
+  if (found.startsWith("'")) return /^'((?:[^']|'')*)'/.exec(found)?.[1]?.replaceAll("''", "'");
+  return found.replace(/[ \t]+#.*$/, '');
+}
+/* What a file that names a kind no tool here reads is read as (Peter, 2026-12-20): what identifies it alone, so that
+   it is an item under its own name of a kind nobody knows (level.ts, kindError), and never a file that "cannot be
+   read" in the words of another kind's form. What it holds beside that is its tool's, and is neither read nor
+   written until that tool is here. */
+const UNKNOWN: Form = {
+  read: source => {
+    const [id, name, kind] = ['id', 'name', 'kind'].map(key => valueOf(source, key));
+    if (!id || !name || !kind) return { error: `The file does not say its ${!id ? 'id' : !name ? 'name' : 'kind'}.` };
+    const lines = source.split('\n');
+    const first = lines.findIndex(line => !line.startsWith('#'));
+    const identity: DocumentIdentity = { header: lines.slice(0, Math.max(first, 0)), id, name, kind };
+    const [icon, colour] = ['icon', 'colour'].map(key => valueOf(source, key));
+    if (icon) identity.icon = icon;
+    if (colour) identity.colour = colour;
+    return { identity, document: {} };
+  },
+  write: () => {
+    throw new Error('A document of a kind that no tool here reads cannot be written.');
+  },
+  empty: () => ({}),
+};
 const formOf = (kind: string): Form => {
   const type = toolOf(kind);
-  return Object.hasOwn(FORMS(), type) ? FORMS()[type] : TABLE();
+  if (Object.hasOwn(FORMS(), type)) return FORMS()[type];
+  /* a file that names no kind is of the kind the tool set names for such files. One that names a kind no tool here
+     knows is read for what identifies it; where the tools did not say which kinds they know, or the form of a kind
+     they know is still on its way to a page (formsReady), it is read as before */
+  return kind && !kindKnown(kind) ? UNKNOWN : TABLE();
 };
 
 /* Done once the forms of the kinds of these types are here, where a page loads them when a document of a kind is first
@@ -69,7 +111,7 @@ export function withoutGone(source: string, held: (id: string) => boolean): stri
    is left as it is. */
 export function stampDocument(source: string, now: Omit<DocumentIdentity, 'header'>): string {
   const read = readDocument(source);
-  if ('error' in read) return source;
+  if ('error' in read || formOf(read.identity.kind) === UNKNOWN) return source;
   const identity: DocumentIdentity = { header: read.identity.header, id: now.id, name: now.name, kind: now.kind };
   if (now.icon) identity.icon = now.icon;
   if (now.colour) identity.colour = now.colour;

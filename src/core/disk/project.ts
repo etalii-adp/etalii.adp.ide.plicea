@@ -2,7 +2,7 @@
    as those texts again. It is for a project that is held whole, as an example is and as a new project is before it is
    on disk; a program on a real folder reads one level at a time with level.ts. Nothing here reads a disk. */
 import { isAdpDocument, isRegistration, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
-import { duplicateIds, join, settingsPath, userSettingsPath, type Carried, type DiskError } from './errors';
+import { duplicateIds, join, kindError, settingsPath, userSettingsPath, type Carried, type DiskError } from './errors';
 import { kindsByEnding, readLevel, type KindOnDisk, type Listed } from './level';
 import {
   readSettings,
@@ -185,6 +185,17 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
   };
   if (settings.icon) root.icon = settings.icon;
   if (settings.colour) root.colour = settings.colour;
+  /* the root is an item as its children are: a kind no tool here knows is said of it too, which no level above it
+     would say (Peter, 2026-12-20: a linked component whose tool was gone read as a group, and nothing said so) */
+  const wrong = settings.kind
+    ? kindError(
+        settings.kind,
+        kinds.map(kind => kind.type),
+        SETTINGS_FILE,
+        settings.id,
+      )
+    : undefined;
+  if (wrong) errors.push(wrong);
   errors.push(...duplicateIds(carried));
   return { root, errors };
 }

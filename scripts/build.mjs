@@ -110,7 +110,7 @@ for (const [served, sets] of Object.entries(toolSets)) {
   const styled = (
     await Promise.all(
       sets
-        .filter(set => !packagedSets.has(set))
+        .filter(set => !packagedSets.has(set) && existsSync(set))
         .map(async set =>
           (await readdir(set, { recursive: true }))
             .map(file => `${set}/${file.replaceAll('\\', '/')}`)
@@ -133,6 +133,9 @@ for (const [served, sets] of Object.entries(toolSets)) {
    (src/service/http.ts, FRAMED). */
 const PAGES_OF_TOOLS = 'tools/pages';
 for (const set of [...new Set(Object.values(toolSets).flat())]) {
+  /* a set whose folder is not there has no tools: git keeps no empty folder, so the last tool of a set takes the
+     folder with it */
+  if (!existsSync(set)) continue;
   for (const folder of (await readdir(set, { withFileTypes: true })).filter(entry => entry.isDirectory())) {
     const made = `${set}/${folder.name}/client/pages.ts`;
     if (!existsSync(made)) continue;
