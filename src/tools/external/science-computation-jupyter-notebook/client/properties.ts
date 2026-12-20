@@ -194,7 +194,7 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
 }
 
 function notebookSheet(doc: DeepReadonly<NotebookBox>, sheets: Sheets<NotebookBox>): PropSheet {
-  const { notebook, findings } = readOf(doc.text);
+  const { notebook } = readOf(doc.text);
   const { locked } = sheets;
   const kernel = kernelOf(notebook);
   const title = typeof notebook.metadata.title === 'string' ? notebook.metadata.title : '';
@@ -242,19 +242,6 @@ function notebookSheet(doc: DeepReadonly<NotebookBox>, sheets: Sheets<NotebookBo
       otherRows(notebook.metadata, KNOWN_NOTEBOOK_METADATA).length > 0 && [
         'Metadata',
         otherRows(notebook.metadata, KNOWN_NOTEBOOK_METADATA),
-      ],
-      findings.length > 0 && [
-        'Problems',
-        findings
-          .slice(0, 20)
-          .map(
-            finding =>
-              [finding.severity === 'error' ? 'Error' : 'Warning', finding.message, finding.severity === 'error'] as [
-                string,
-                string,
-                boolean,
-              ],
-          ),
       ],
     ],
   };
