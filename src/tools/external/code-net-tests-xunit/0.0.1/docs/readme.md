@@ -11,7 +11,7 @@ A Tests view for .NET code: it lists the xUnit tests of a .NET solution, a .NET 
 - See at a glance what passed, failed, was skipped or has not run yet, with how long each took and the counts over the whole tree.
 - Choose a test to read its message, stack trace and output, and the result of each case of a theory; double-click it to open the C# file it is written in.
 - Run the tests of anything from its context menu with Run Tests.
-- See the tests that the solution's and the project's designers ran as well: the view and the designers share their runs.
+- See the tests that the .NET Solution and .NET Project tools ran as well: the Tests view and those tools share their runs.
 
 Running tests needs Plicea on your own computer with the .NET SDK installed; the online version lists the tests from the C# files of the project.
 

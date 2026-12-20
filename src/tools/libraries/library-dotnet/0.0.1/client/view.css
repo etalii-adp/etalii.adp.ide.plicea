@@ -1,5 +1,6 @@
-/* What the .NET tools draw: the bar of actions above a designer or the Tests view, the output below it in the editor's
-   monospaced text, and, beside the forms of tools.css, the tables of the designers and the rows that add to them. */
+/* What the .NET tools draw: the bar of actions above a .NET solution, a .NET project or the Tests view, the output
+   below it in the editor's monospaced text, and, beside the forms of tools.css, their tables and the rows that add to
+   them. */
 .net-bar {
   display: flex;
   align-items: center;
