@@ -6,7 +6,7 @@
    what was typed is in the notebook's text. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, shownText } from './page.mjs';
+import { errorsTo, expand, quiet, row, shownText } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -131,7 +131,9 @@ await test('a cell dragged from the Toolbox or by its handle lands where the lin
   await page.waitForFunction(() => document.querySelector('#doc .jn-cell')?.classList.contains('jn-code'));
   assert((await page.locator('#doc .jn-land, #doc .jn-land-after').count()) === 0, 'the line stays after the drop');
 
-  /* a raw cell from the Toolbox, between the first and the second cell */
+  /* a raw cell from the Toolbox, between the first and the second cell, once the move is written: the Toolbox takes
+     a drop only for the document it was offered for, and a document written anew offers again */
+  await quiet(page);
   if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? ''))
     await page.locator('[data-tw="toolbox"]').click();
   const entry = page.locator('#toolbox [data-entry="cell:raw"]');
