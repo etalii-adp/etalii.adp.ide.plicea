@@ -143,8 +143,9 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
   await writeFile(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
   /* what a page reads of them before it loads any (src/core/loader/client/page-packages.ts), as a module of its own, so that
      a page takes in neither the tool.json of each nor the settings schemas */
-  const page = tools.map(({ tool, name, called, set, package: at, page: said }) => ({
+  const page = tools.map(({ tool, version, name, called, set, package: at, page: said }) => ({
     tool,
+    version,
     set,
     ...(name ? { name, called } : {}),
     package: at,

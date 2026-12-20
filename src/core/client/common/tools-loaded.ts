@@ -171,6 +171,8 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   const running = loaded.map(one => one.package.tool);
   if (running.length !== importing.size) unlendFacesOf(new Set(importing.keys()));
   PAGE_TOOLS.placeFaces(facesOf(running));
+  /* the versions that run now, which the guests of a collaboration are told (PageTools.versionOf) */
+  PAGE_TOOLS.runs(new Map(loaded.map(one => [one.package.tool, one.package.version])));
   facedBefore = running;
   PAGE_TOOLS.shown.place(placed);
   placeReads(readsOf);
