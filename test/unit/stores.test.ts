@@ -52,7 +52,7 @@ test('a project opens before git said anything, and what git says shows once it 
   const { storage, answer } = await heldGit();
   const applied: string[] = [];
   storage.onApplied(store => applied.push(store));
-  /* neither opening it nor what a page waits for before it draws waits for git */
+  /* neither opening it nor what a page waits for before it draws waits for git longer than a moment */
   const project = await storage.open(storage.projects.lastOpenedId, false);
   await project.settled();
   assert.ok(project.solution.root.children!.length > 5);
@@ -67,6 +67,31 @@ test('a project opens before git said anything, and what git says shows once it 
   assert.equal(project.git.unavailable, '');
   assert.ok(project.git.branch && project.git.refs.length && project.git.commits.length > 10);
   assert.ok(applied.includes('Git'), 'the parts that show git were not told of it');
+});
+
+test('a git that answers soon has answered when the project is open, so that the page is drawn once with it', async () => {
+  const world = await fresh();
+  /* what git says is kept from a first page, and given to the second one after a few hundredths of a second: git itself may start slowly here */
+  const said = new Map<string, unknown>();
+  const paged = async () => {
+    const { storage } = await world.storage();
+    const { backend } = (storage as unknown as { link: { backend: Backend } }).link;
+    const call = backend.call.bind(backend) as (...given: unknown[]) => Promise<unknown>;
+    backend.call = (async (...given: unknown[]) => {
+      const { name, parent } = given[0] as { name: string; parent: { name: string } };
+      if (parent.name !== 'Git') return call(...given);
+      if (!said.has(name)) said.set(name, await call(...given));
+      else await new Promise(done => setTimeout(done, 40));
+      return said.get(name);
+    }) as Backend['call'];
+    return storage;
+  };
+  const first = await paged();
+  await first.open(first.projects.lastOpenedId);
+  const storage = await paged();
+  const project = await storage.open(storage.projects.lastOpenedId, false);
+  assert.equal(project.git.known, true);
+  assert.ok(project.git.commits.length > 10);
 });
 
 test('a project opens where what git says cannot be read, and says why', async () => {

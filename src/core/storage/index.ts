@@ -40,6 +40,17 @@ export type { NoteAdded } from './stores/levels';
 export type { LayerValues, StoredLayer } from './stores/layers';
 export type { GitInfo, RepositoryInfo, SizeInfo, UserFacts } from './stores/admin';
 
+/* How long a page that is drawn before git answered waits for it all the same, in milliseconds. Where git starts
+   quickly, as on Linux, it is there by then: the page is drawn once, with it, and what git says has no turn after all
+   that the drawing asks of the program. */
+const GIT_AT_ONCE = 200;
+const soon = async (read: Promise<void>): Promise<void> => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const over = new Promise<void>(done => (timer = setTimeout(done, GIT_AT_ONCE)));
+  await Promise.race([read.catch(ignored('storage/index')), over]);
+  clearTimeout(timer);
+};
+
 /* the stores of one open project */
 export class ProjectStorage {
   readonly solution: SolutionStore;
@@ -79,8 +90,8 @@ export class ProjectStorage {
 
   /* Reads everything of the project: the hierarchy first, because the others say things about its items. The items
      they name are read by the end, wherever they are in the hierarchy; a page that reads more beside them says that
-     it waits for them itself (settled), and what git says is read beside it all and not waited for (gitRead): git is
-     several programs started one after the other, each up to 0.4 seconds on Windows. */
+     it waits for them itself (settled), and what git says is read beside it all and waited for a moment only (gitRead,
+     GIT_AT_ONCE): git is several programs started one after the other, each up to 0.4 seconds on Windows. */
   async load(settle = true): Promise<void> {
     /* what the window kept is read beside the hierarchy: it names items wherever they are, and the levels it had open */
     const kept = this.workbench.load();
@@ -94,7 +105,7 @@ export class ProjectStorage {
     this.gitRead.catch(ignored('storage/index'));
     await Promise.all([
       this.levels.load(),
-      settle ? this.gitRead : undefined,
+      settle ? this.gitRead : soon(this.gitRead),
       this.status.load(),
       content,
       kept.then(() => this.solution.restore(this.workbench.named(), this.workbench.state.expandedIds, this.workbench)),
