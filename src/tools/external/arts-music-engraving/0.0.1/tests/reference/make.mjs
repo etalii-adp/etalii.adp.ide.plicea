@@ -13,7 +13,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const root = resolve(here, '../../../../../..');
+const root = resolve(here, '../../../../../../..');
 const LILYPOND = process.env.LILYPOND || 'lilypond';
 const VERSION = '2.26.0';
 const CONVERT = join(dirname(LILYPOND), 'convert-ly');
