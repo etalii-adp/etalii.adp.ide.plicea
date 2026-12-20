@@ -370,8 +370,3 @@ export function removeProjectReference(text: string, path: string): string {
     refuse(`The project references no project ${slashed(path)}.`);
   return withoutItem(text, project, found.element);
 }
-
-/** A new project file of a kind, as `dotnet new` writes one: a class library, a console application, a Windows
-    Forms application, or a project of xUnit tests. */
-/** What a new project file holds, as `dotnet new` writes it (disk/public.ts, which the starters of the tools read). */
-export { newCsproj, type NewProjectKind } from './disk/public';

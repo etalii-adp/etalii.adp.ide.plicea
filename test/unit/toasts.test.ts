@@ -51,6 +51,14 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 1,
     why: 'the SMILES that was copied (confirmation)',
   },
+  'src/tools/external/code-net-tests-xunit/0.0.1/client/tests.ts': {
+    calls: 1,
+    why: 'how a run of the tests came out; each test that failed is in the Problems (confirmation)',
+  },
+  'src/tools/libraries/library-dotnet/0.0.1/client/runner.ts': {
+    calls: 2,
+    why: 'a .NET program started, and the exit code it ended with (confirmations)',
+  },
   'src/tools/external/science-math-mathml/0.0.1/client/opened.ts': {
     calls: 1,
     why: 'the formula that was copied (confirmation)',

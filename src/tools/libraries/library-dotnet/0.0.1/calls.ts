@@ -8,6 +8,7 @@
    The online version runs no programs, and a program without the .NET SDK cannot: both are said in words that tell a
    person what to do. Nothing here reads a disk or starts a process itself. */
 import type { AgentParameters } from '../../../../core/platform/service/agent';
+import { newShortGuid } from '../../../../core/platform/ids';
 import type {
   ToolCall,
   ToolCallIo,
@@ -157,7 +158,6 @@ async function testsOf(io: ToolCallIo, file: string, from: string): Promise<Test
 
 /* the programs that run, by their ids, to stop one */
 const running = new Map<string, { stop(): void }>();
-let counted = 0;
 
 /** The calls of a tool whose item is a solution or a project file: build, test, run and stop. */
 export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {
@@ -198,7 +198,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       const { root, file } = placeOf(host);
       const io = host.io(tool);
       const results = joined(folderOf(file), 'TestResults');
-      const prefix = `plicea-${Date.now().toString(36)}`;
+      const prefix = `plicea-${newShortGuid()}`;
       const words = [
         'test',
         file,
@@ -264,7 +264,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       const { root, file } = placeOf(host);
       const folder = folderOf(file);
       const target = options.solution ? joined(folder, ...(project ?? '').split(/[\\/]/)) : file;
-      const id = `run-${(++counted).toString(36)}-${Date.now().toString(36)}`;
+      const id = newShortGuid();
       const words = ['run', '--project', target, '-c', debug ? 'Debug' : configuration];
       let started: { stop(): void };
       try {

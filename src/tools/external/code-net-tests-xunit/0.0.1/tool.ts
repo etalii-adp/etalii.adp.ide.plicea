@@ -9,6 +9,8 @@ import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
 export const needs = [
   { tool: 'code-net-solution', range: '>=0.0.1 <1.0.0' },
   { tool: 'code-net-project', range: '>=0.0.1 <1.0.0' },
+  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
+  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-dotnet', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },

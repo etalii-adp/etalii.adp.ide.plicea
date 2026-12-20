@@ -10,9 +10,7 @@ import {
   addProjectReference,
   diagnosticsOf,
   isRunnable,
-  isTestProject,
   moveProject,
-  newCsproj,
   outputTypeOf,
   readCsproj,
   readSlnx,
@@ -172,14 +170,6 @@ test('packages and project references are added to their groups and taken away w
   assert.equal(readCsproj(referenced).projects[0]!.path, '../Atlas.Grid/Atlas.Grid.csproj');
   assert.equal(removeProjectReference(referenced, '../Atlas.Grid/Atlas.Grid.csproj'), PROJECT);
   assert.throws(() => addPackage(PROJECT, 'serilog'), /already/);
-});
-
-test('a new project of xUnit tests is a project of tests, and a WinForms one runs', () => {
-  assert.equal(isTestProject(readCsproj(newCsproj('xunit'))), true);
-  const forms = readCsproj(newCsproj('winforms'));
-  assert.equal(outputTypeOf(forms), 'WinExe');
-  assert.equal(isRunnable(forms), true);
-  assert.deepEqual(readCsproj(newCsproj('console')).findings, []);
 });
 
 test('what is wrong in a project file is said: no target framework, an output type .NET does not know', () => {

@@ -3,7 +3,7 @@
    say what is wrong on its line, and a project reference that leads nowhere. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { newEmptyFile, newExampleFile } from '../disk/starter';
+import { newCsproj, newEmptyFile, newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
 import { checks as checksOf } from '../service/checks/checks';
 import type { Finding } from '../../../../../core/platform/service/statement';
@@ -13,7 +13,13 @@ const checks = async (...args: Parameters<typeof checksOf>): Promise<Finding[]> 
   (await checksOf(...args)).map(
     one => (typeof one === 'string' ? { severity: 'error', message: one } : one) as Finding,
   );
-import { readCsproj, propertyOf } from '../../../../libraries/library-dotnet/0.0.1/public';
+import {
+  isRunnable,
+  isTestProject,
+  outputTypeOf,
+  propertyOf,
+  readCsproj,
+} from '../../../../libraries/library-dotnet/0.0.1/public';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -65,4 +71,12 @@ test('the checks say what is wrong, where, and a reference to a project that is 
   assert.ok(missing.some(one => /Gone\.csproj, which is not there/.test(one.message)));
   const there = await checks({ text: referencing, beside: async () => '<Project />' });
   assert.ok(!there.some(one => /not there/.test(one.message)));
+});
+
+test('a new project of xUnit tests is a project of tests, and a WinForms one runs', () => {
+  assert.equal(isTestProject(readCsproj(newCsproj('xunit'))), true);
+  const forms = readCsproj(newCsproj('winforms'));
+  assert.equal(outputTypeOf(forms), 'WinExe');
+  assert.equal(isRunnable(forms), true);
+  assert.deepEqual(readCsproj(newCsproj('console')).findings, []);
 });

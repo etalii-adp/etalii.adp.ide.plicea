@@ -9,7 +9,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
 import { EXITED, OUTPUT, type Built, type RunExited, type RunOutput, type StartedRun, type Tested } from '../calls';
-import type { BuildDiagnostic, TestRun } from '../results';
+import type { BuildDiagnostic, TestResult, TestRun } from '../results';
 
 /** A line a build or a program wrote. */
 export interface Written {
@@ -102,6 +102,16 @@ const problemsOf = (host: ToolHost, item: Item, found: readonly BuildDiagnostic[
     };
   });
 
+/* the tests that failed, each a problem of the item they ran from, which opens its Tests view */
+const failuresOf = (host: ToolHost, item: Item, results: readonly TestResult[]): ToolProblem[] =>
+  results
+    .filter(one => one.outcome === 'failed')
+    .map(one => ({
+      severity: 'error' as const,
+      message: `The test ${one.name} failed${one.message ? `: ${one.message.split('\n')[0]}` : '.'}`,
+      select: () => host.shell.openDoc(item, 'tests'),
+    }));
+
 /* hears what the service of a kind tells of the programs it runs, once for each kind */
 const hear = (host: ToolHost, type: string): void => {
   if (heard.has(type)) return;
@@ -154,7 +164,6 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
     try {
       const done = await host.service.call<Tested>(item, 'test', { configuration, tests });
       written(id, linesOf(done.tail));
-      host.problems.report(item, problemsOf(host, item, done.diagnostics));
       /* a run of some tests keeps what the others came to last time */
       const before = keptOf(id).state.tested;
       const fresh = new Set(done.run.results.map(one => one.name));
@@ -162,6 +171,8 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
         tests.length && before
           ? [...before.results.filter(one => !fresh.has(one.name)), ...done.run.results]
           : done.run.results;
+      /* the build's problems and every test that failed, which opens the Tests view */
+      host.problems.report(item, [...problemsOf(host, item, done.diagnostics), ...failuresOf(host, item, results)]);
       const tested: TestRun = {
         results,
         passed: results.filter(one => one.outcome === 'passed').length,
