@@ -1,0 +1,201 @@
+/* What a sheet of mathematics draws inside the document area (client/sheet.tsx): the cards on the plane, each a quiet
+   panel of the editor's colours with its steps aligned on their relation sign, the justifications in a muted column
+   beside them, labels at the right, branch lines from the step a card goes on from, frames with their titles, and
+   while a step is edited its caret, its selection and the completions of a \ typed. What is selected, and the step
+   being edited, are marked in the accent's colour; what is wrong in red, a definition with a line at its left. */
+.mm-sheet {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.mm-sheet .mm-branches {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.mm-sheet .mm-branches path {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 3;
+}
+.mm-card {
+  position: absolute;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--editor);
+  color: var(--fg);
+  cursor: default;
+  white-space: nowrap;
+}
+.mm-card.picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.mm-card.mm-definition {
+  border-left: 3px solid var(--teal);
+}
+.mm-card.mm-problem {
+  border-color: var(--red);
+}
+.mm-chain {
+  border-collapse: collapse;
+}
+.mm-chain td {
+  padding: 3px 0;
+  vertical-align: baseline;
+}
+.mm-chain td.mm-lhs {
+  text-align: right;
+}
+.mm-chain td.mm-rhs,
+.mm-chain td.mm-whole {
+  text-align: left;
+}
+.mm-chain td.mm-why {
+  padding-left: 20px;
+  color: var(--muted);
+  font: italic 12px var(--ui);
+}
+.mm-chain td.mm-why a {
+  color: var(--link);
+  cursor: pointer;
+  font-style: normal;
+}
+.mm-step {
+  cursor: text;
+}
+.mm-step.picked td.mm-lhs,
+.mm-step.picked td.mm-rhs,
+.mm-step.picked td.mm-whole {
+  background: var(--sel);
+}
+.mm-step.mm-problem td.mm-lhs,
+.mm-step.mm-problem td.mm-rhs,
+.mm-step.mm-problem td.mm-whole {
+  text-decoration: underline wavy var(--red);
+}
+.mm-math {
+  font-size: 18px;
+  display: inline-block;
+  math-style: normal;
+}
+.mm-math .mm-empty {
+  color: var(--muted);
+  opacity: 0.7;
+}
+.mm-math .mm-fold {
+  color: var(--purple);
+  cursor: pointer;
+}
+.mm-math .mm-raw {
+  color: var(--amber);
+}
+.mm-math .mm-bad,
+.mm-math .mm-unknown {
+  color: var(--red);
+}
+.mm-math .mm-defined {
+  color: var(--teal);
+}
+.mm-math .mm-used {
+  background: var(--hover);
+}
+.mm-math mi[mathcolor='red'] {
+  color: var(--red);
+}
+.mm-label {
+  position: absolute;
+  right: -44px;
+  top: 8px;
+  width: 38px;
+  color: var(--muted);
+  font: 13px var(--ui);
+}
+.mm-edit-marks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.mm-caret {
+  position: absolute;
+  width: 1.5px;
+  background: var(--accent);
+  animation: mm-blink 1.06s steps(1) infinite;
+}
+@keyframes mm-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.mm-selection {
+  position: absolute;
+  background: var(--sel);
+  opacity: 0.6;
+}
+.mm-command {
+  position: absolute;
+  z-index: 3;
+  min-width: 200px;
+  padding: 4px 0;
+  border: 1px solid var(--popb);
+  border-radius: 4px;
+  background: var(--pop);
+  box-shadow: var(--shadow);
+  font: 12px var(--ui);
+}
+.mm-command .mm-typed {
+  padding: 2px 8px;
+  color: var(--accent);
+  font-family: var(--mono);
+}
+.mm-command .mm-completion {
+  display: flex;
+  gap: 8px;
+  padding: 2px 8px;
+}
+.mm-command .mm-completion.first {
+  background: var(--sel);
+}
+.mm-command .mm-shows {
+  width: 18px;
+  text-align: center;
+}
+.mm-command .mm-title {
+  margin-left: auto;
+  color: var(--muted);
+}
+.mm-frame {
+  position: absolute;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+.mm-frame.picked {
+  border-color: var(--accent);
+}
+.mm-frame.collapsed {
+  border-style: solid;
+  background: var(--editor);
+}
+.mm-frame-title {
+  padding: 4px 10px;
+  color: var(--muted);
+  font: 600 12px var(--ui);
+  cursor: default;
+}
+.mm-hint {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  transform: translateX(-50%);
+  max-width: 420px;
+  color: var(--muted);
+  font: 13px var(--ui);
+  text-align: center;
+}

@@ -1,0 +1,47 @@
+{
+  "name": "@etalii/adp-plicea-tool-science-math-mathml",
+  "version": "0.0.1",
+  "description": "A designer for mathematics as it is written on paper: formulas typed in two dimensions on cards placed freely on an infinite canvas, derivations aligned on their equals signs, branches and frames, all kept in one file of MathML.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "external"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/external/science-math-mathml/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/external/science-math-mathml"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-links": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-library-math": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@etalii/adp-plicea-tool-ide-agent": {
+      "optional": true
+    },
+    "@etalii/adp-plicea-tool-collaborate": {
+      "optional": true
+    }
+  }
+}
