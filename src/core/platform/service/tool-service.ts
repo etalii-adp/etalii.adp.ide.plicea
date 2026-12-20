@@ -36,6 +36,9 @@ export interface ToolServiceHost {
   /** tells the pages that show an item of the tool's kind in the project, under a topic of the tool's own */
   push(topic: string, body: unknown): void;
   readonly offered: ToolOffer;
+  /** where the project and the file of the item are on the computer the program runs on, as absolute paths; none
+      where the project is no folder there, as in the online version */
+  readonly where?: { readonly root: string; readonly file: string };
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io(tool: ToolDeclaring): ToolCallIo;
@@ -70,6 +73,18 @@ export interface ToolCallIo {
     args: readonly string[],
     within: { readonly root: string; readonly cwd?: string; readonly timeoutMs?: number },
   ): Promise<{ readonly code: number; readonly out: string; readonly err: string }>;
+  /** starts a command that runs on (a program a person runs from the tool), telling what it says line by line and
+      how it ended; answers once it started, with how to stop it */
+  start(
+    command: string,
+    args: readonly string[],
+    within: {
+      readonly root: string;
+      readonly cwd?: string;
+      readonly env?: Readonly<Record<string, string>>;
+    },
+    told: { out(line: string, err: boolean): void; exit(code: number): void },
+  ): Promise<{ readonly pid: number; stop(): void }>;
   ask(address: string, init?: RequestInit): Promise<Response>;
 }
 

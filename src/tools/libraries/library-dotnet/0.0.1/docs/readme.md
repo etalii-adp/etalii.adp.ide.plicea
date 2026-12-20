@@ -1,0 +1,16 @@
+# .NET
+
+What Plicea's .NET tools share: solution files (`.slnx`) and project files (`.csproj`) read and changed as Visual Studio and Rider leave them, the xUnit tests of C# code, and building, testing and running with the dotnet CLI.
+
+![A .NET solution in its designer, read and changed through this library, with the bar that builds, runs and tests it](code-net-solution.png)
+
+## What you can do
+
+- Read a solution's projects, folders, build types and platforms, and a project's properties, packages and references, each with the line it is written on.
+- Change one of them while the rest of the file stays as it was, with its indentation, line endings and comments.
+- Find the xUnit tests of a C# file before anything is built.
+- Build, test and run with the .NET SDK of your computer, with the errors of a build and the results of the tests read back.
+
+---
+
+This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

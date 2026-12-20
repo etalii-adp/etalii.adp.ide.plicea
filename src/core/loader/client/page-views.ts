@@ -45,6 +45,8 @@ export function viewsOf(tools: PageTools) {
           ? [{ name: tool.named.name, label: tool.named.label, settings: tool.settings }]
           : [],
       ),
+    /* the run configurations the items of a kind offer the title bar, where its tool offers any */
+    runsOf: (kind: string): ToolClient['runs'] => of(kind)?.runs,
     /* what the context menu of an item of a kind offers beside what every item has */
     menuOf: (kind: string): NonNullable<ToolClient['menu']> => {
       const menus = [of(kind)?.menu, ...addedTo(kind).map(one => one.menu)].flatMap(menu => (menu ? [menu] : []));

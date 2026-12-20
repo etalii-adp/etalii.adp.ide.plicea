@@ -305,6 +305,14 @@ export function shownChildren(item: Item): Item[] {
 /* the item whose file a relative address in the document of another leads to (spec 107, FR-016): read from the folder
    of that document's file, or from the project's root folder where it begins with a slash; nothing for an address of
    the web or a mark in the same document */
+/* the relative address of one item's file as seen from the folder of another's, as byPath reads it back */
+export const addressOf = (from: Item, to: Item): string => {
+  const here = path(from).split('/').slice(0, -1);
+  const there = path(to).split('/');
+  let same = 0;
+  while (same < here.length && same < there.length - 1 && here[same] === there[same]) same++;
+  return [...here.slice(same).map(() => '..'), ...there.slice(same)].join('/');
+};
 export const byPath = (from: Item, address: string): Item | undefined => {
   if (/^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//') || address.startsWith('#')) return undefined;
   let plain: string;

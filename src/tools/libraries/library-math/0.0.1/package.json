@@ -26,5 +26,8 @@
     "style.css",
     "settings-schema.json",
     "docs/"
-  ]
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-library-xml": ">=0.0.1 <1.0.0"
+  }
 }

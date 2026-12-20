@@ -42,6 +42,7 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
       watch: () => () => undefined,
     },
     run: async () => ({ code: 0, out: '', err: '' }),
+    start: async () => ({ pid: 0, stop: () => {} }),
     ask: async () => new Response('', { status: 404 }),
   };
 }

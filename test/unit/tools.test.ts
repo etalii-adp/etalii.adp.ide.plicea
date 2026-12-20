@@ -173,6 +173,9 @@ const OWN = [
   'layout.ts',
   'times.ts',
   'lark.ts',
+  /* the run configurations a tool offers the title bar's run widget, and the tests a Tests view finds and runs */
+  'runs.ts',
+  'tests.ts',
   'geo.ts',
   'map.tsx',
   'map.ts',

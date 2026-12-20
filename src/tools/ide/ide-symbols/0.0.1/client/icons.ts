@@ -164,6 +164,10 @@ export const ICONS: Record<string, string> = {
     '<path d="M7 4.500l3.500 2v4L7 12.500l-3.500-2v-4zM5 9.800V7.200M9 9.800V7.200M10.500 6.500l3-1.800V1.500"/>',
   /* a capital sigma, the sum: the family Science, the MathML Math Notation Designer (etalii.adp spec 121) */
   sigma: '<path d="M12 3.500V2.500H4l4.500 5.500L4 13.500h8v-1"/>',
+  /* a bug, what Debug starts a program to find, and a hammer, what Build does: the run configurations of the title bar
+     and the .NET tools */
+  bug: '<path d="M5 6.500a3 3 0 016 0V10a3 3 0 01-6 0zM5 5L3.500 3.500M11 5l1.500-1.500M5 8H2M14 8h-3M5 11l-2 1.500M11 11l2 1.500M8 6.500V13"/>',
+  hammer: '<path d="M9 2.500l4.500 4.500-2 2L7 4.500zM8.500 6L2.500 12l1.500 1.500L10 7.500"/>',
   /* a ribbon bookmark, the Website bookmark */
   bookmark: '<path d="M4 1.500h8v13L8 11l-4 3.500z"/>',
   /* a circling arrow: load again, the Website bookmark's Reload */

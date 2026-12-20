@@ -1,0 +1,85 @@
+/* What the .NET tools draw: the bar of actions above a .NET solution, a .NET project or the Tests view, the output
+   below it in the editor's monospaced text, and, beside the forms of tools.css, their tables and the rows that add to
+   them. */
+.net-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.net-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.net-config {
+  width: auto;
+  min-width: 96px;
+}
+.net-doing {
+  margin-left: auto;
+  color: var(--muted);
+}
+.net-output {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+.net-output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.net-lines {
+  margin: 0;
+  padding: 4px 12px 10px;
+  max-height: 220px;
+  overflow: auto;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.net-lines .net-err {
+  color: var(--red);
+}
+
+.tool.net {
+  display: flex;
+  flex-direction: column;
+}
+.net-grid td,
+.net-grid th {
+  padding: 3px 6px;
+  text-align: left;
+}
+.net-grid th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.net-add {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.net-add .in {
+  flex: 1;
+}
+.net-none {
+  color: var(--muted);
+  margin: 2px 0;
+}
+.net-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
