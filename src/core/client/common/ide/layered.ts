@@ -65,7 +65,7 @@ export interface Setting {
   /* what the dialog says in a tooltip on the setting's name, as the tools a tool depends on, one to a line */
   readonly tip?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
-  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries';
+  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
   readonly options?: readonly (readonly [string, string])[];
   readonly placeholder?: string;
   readonly fallback: string | boolean;
@@ -118,6 +118,12 @@ export const AUTHOR_EMAIL = 'git.authorEmail';
 export const TOOL_KEY = 'tools.';
 /* the key of the setting that says which version of the tool of a kind is used */
 export const TOOL_VERSION_KEY = 'toolVersions.';
+/* the key of the button of the Tools page that has the places tools are found in read again; no level keeps it */
+export const TOOLS_RELOAD = 'toolLocations.reload';
+/* does what the button of an action of the dialog does: answers once it is done, and fails with why it could not */
+export async function actOn(key: string): Promise<void> {
+  if (key === TOOLS_RELOAD) await project?.layers.reloadTools();
+}
 /* the key of a setting a tool has of its own (ToolSetting), after the kind of the tool: toolSettings.<kind>.<key> */
 export const TOOL_SETTING_KEY = 'toolSettings.';
 /* the versions a tool can be chosen at: its newest release, or its newest preview. Every tool comes with Plicea and has
@@ -423,6 +429,16 @@ const TOOL_PLACES: readonly Setting[] = [
     kind: 'lines',
     fallback: '',
     placeholder: 'https://github.com/…',
+  },
+  {
+    key: TOOLS_RELOAD,
+    page: PAGES.tools,
+    label: 'Tools in these places',
+    about:
+      'Reload looks at the folders and repositories again now, and loads anew every tool whose package was added, taken away or changed there, without a restart.',
+    kind: 'button',
+    fallback: '',
+    placeholder: 'Reload',
   },
 ];
 /* What the version of the tool of a kind that the project runs depends on, in a tooltip on its name on Tools

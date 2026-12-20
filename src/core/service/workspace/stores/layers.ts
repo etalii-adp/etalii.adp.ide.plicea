@@ -312,7 +312,7 @@ export function serveLayers(workspace: Workspace): void {
     if (request.value) level[request.key] = request.value;
     else delete level[request.key];
     await writeLevel(file, level);
-    /* a level that changed what versions of tools the project runs, or where they are found, has them found again */
+    /* a level that changed what versions of tools the project runs, which are off, or where they are found, has them found again */
     if (workspace.tools && /^tool(Versions|Locations|s)\./.test(request.key)) {
       const tools = workspace.tools;
       await tools.follow(project.disk.id, project.disk.folder);
@@ -336,6 +336,14 @@ export function serveLayers(workspace: Workspace): void {
             .catch(() => undefined);
     }
     await tellAll(project, call);
+    return {};
+  });
+  /* Reload of Settings > Tools: the places tools are found in are looked at again now, and every project is given its
+     versions anew, so that a package that was added, taken away or changed there is found without a restart. Each
+     project whose versions changed tells its pages (tool-loading.ts). */
+  server.on(Layers.method.reloadTools, async (request, call) => {
+    await opened(request, call);
+    await workspace.tools?.reload();
     return {};
   });
   /* A person's own secret, kept for their account; the host instance's are its administrator's. What the snapshot

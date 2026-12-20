@@ -72,6 +72,20 @@ await test('a version of a tool in a folder the host instance names is listed, r
     await row(page, 'Platform map').click();
     await page.locator('#doc .km-mind').waitFor();
 
+    /* the package changes while its version stays: Reload of Settings > Tools has the program read the folder again,
+       and the page runs the changed code without being loaded again (ToolVersion.hash) */
+    await appendFile(join(made, 'client.js'), '\nglobalThis.mindMapOfThePackage = "0.2.0 changed";\n');
+    await settingsOpen(page);
+    await page.locator('[id="st-toolLocations.reload"]', { hasText: 'Reload' }).click();
+    await page.waitForFunction(() => globalThis.mindMapOfThePackage === '0.2.0 changed', null, { timeout: 15000 });
+    equal(
+      await page.locator('link[data-tool-version]').evaluateAll(links => links.map(link => link.dataset.toolVersion)),
+      ['knowledge-mind-map@0.2.0'],
+      'the styles of the version the project runs after Reload',
+    );
+    await ok(page);
+    await page.locator('#doc .km-mind').waitFor();
+
     /* the one Plicea comes with, chosen again, is the one that runs */
     await settingsOpen(page);
     await version.selectOption('0.0.1');

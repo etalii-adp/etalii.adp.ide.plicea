@@ -16,6 +16,9 @@ service Layers {
   // instance (by its administrator, at the administration portal) or for the account that calls (LAYER_USER), and
   // never told back: a snapshot names the secrets a level sets, without their values.
   rpc SetSecret(SetSecretRequest) returns (Done);
+  // Looks at the places tools are found in again, now, and loads anew every version whose package is another than the
+  // one that was loaded (ToolVersion.hash): the Reload of Settings > Tools. The snapshot that follows says what runs.
+  rpc ReloadTools(ProjectRef) returns (Done);
 }
 
 // The levels a page writes to here; a person's own is set by the identity's settings. The host instance is written
@@ -77,6 +80,9 @@ message ToolVersion {
   // Why the project does not run this version though a level chose it, in words: it could not be loaded, or what it
   // needs or takes is not there. Empty where it runs or was not chosen.
   string refused = 10;
+  // What its package holds, as a hash of its files, where the program read it: a package that changed at the same
+  // version has another, so that the program and its pages load it anew. Empty for the one Plicea comes with.
+  string hash = 11;
 }
 
 // A tool a version of a tool depends on: the tool, the versions of it that fit as an npm semantic version range

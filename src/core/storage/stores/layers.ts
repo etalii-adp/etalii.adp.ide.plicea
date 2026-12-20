@@ -45,6 +45,8 @@ export class LayersStore {
     readonly clientImports?: LentImports;
     /* why the project does not run it though a level chose it, where that is so */
     readonly refused?: string;
+    /* what its package holds, as a hash of its files, where the program read it */
+    readonly hash?: string;
   })[] = [];
   private readonly call: ProjectCall;
   private readonly listeners = new Set<() => void>();
@@ -84,6 +86,12 @@ export class LayersStore {
     });
   }
 
+  /* Has the storage look at the places tools are found in again and load anew what changed there (Settings > Tools,
+     Reload); the snapshot that follows says what runs. */
+  reloadTools(): Promise<Done> {
+    return this.call(Layers.method.reloadTools, {});
+  }
+
   /* Sets a secret of the agent's settings at the host instance or for the person, or removes it where value is empty.
      That it is set holds here at once; the value goes to the storage and is never told back. */
   setSecret(layer: 'host' | 'user', key: string, value: string): Promise<Done> {
@@ -109,7 +117,8 @@ export class LayersStore {
     };
     this.project = { values: { ...snapshot.project }, where: snapshot.projectWhere, locked: snapshot.projectLocked };
     this.toolVersions = snapshot.toolVersions.map(
-      ({ tool, version, location, preview, loaded, client, style, needs, clientImports, refused }) => ({
+      ({ tool, version, location, preview, loaded, client, style, needs, clientImports, refused, hash }) => ({
+        ...(hash ? { hash } : {}),
         tool,
         version,
         location,

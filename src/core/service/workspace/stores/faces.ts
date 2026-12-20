@@ -78,6 +78,8 @@ export type RunningVersion = ToolVersionThere & {
   clientImports?: string;
   /* why the project does not run it though a level chose it, where that is so */
   refused?: string;
+  /* what its package holds, as a hash of its files, where the program read it */
+  hash?: string;
 };
 /** The versions of tools each project runs (../tool-loading.ts, ProjectTools). */
 export interface ToolsRun {
@@ -86,6 +88,8 @@ export interface ToolsRun {
   problemsOf(projectId: string): readonly ToolProblem[];
   fileOf(path: string): Buffer | undefined;
   follow(projectId: string, projectFolder: string): Promise<void>;
+  /* looks at the places tools are found in again and gives every project its versions anew (Reload) */
+  reload(): Promise<void>;
 }
 
 /** What an agent says: its words, the items they name, and what it did to get there, a few words each. */
