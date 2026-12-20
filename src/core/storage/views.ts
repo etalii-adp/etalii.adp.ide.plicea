@@ -564,6 +564,7 @@ export type DocMode =
   | 'rich'
   | 'text'
   | 'visualize'
+  | 'tests'
   | 'compare'
   | 'resolve';
 export interface CanvasView {

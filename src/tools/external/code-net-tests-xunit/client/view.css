@@ -1,0 +1,84 @@
+/* What the Tests view draws inside the document area beside the bar of library-dotnet: the counts, the tree of
+   projects, classes and tests with their marks, and the details of the test that is chosen in the editor's monospaced
+   text. */
+.tool.xt {
+  display: flex;
+  flex-direction: column;
+}
+.xt-counts {
+  display: flex;
+  gap: 14px;
+  padding: 4px 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.xt-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.xt-tree {
+  padding: 4px 0;
+}
+.xt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px;
+  cursor: default;
+}
+.xt-row:hover {
+  background: var(--hover);
+}
+.xt-row.on {
+  background: var(--sel);
+  color: var(--sel-text);
+}
+.xt-row.xt-class {
+  padding-left: 30px;
+}
+.xt-row.xt-test {
+  padding-left: 48px;
+}
+.xt-project .xt-label {
+  font-weight: 600;
+}
+.xt-mark {
+  display: inline-flex;
+}
+.xt-dim {
+  color: var(--dim);
+}
+.xt-took {
+  margin-left: auto;
+  color: var(--muted);
+}
+.xt-none {
+  padding: 8px 12px;
+  color: var(--muted);
+}
+.xt-details {
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+}
+.xt-name,
+.xt-case {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.xt-details pre {
+  margin: 6px 0;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.xt-message {
+  color: var(--red);
+}
+.xt-stack,
+.xt-output {
+  color: var(--muted);
+}

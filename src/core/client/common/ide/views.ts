@@ -26,6 +26,7 @@ export const VIEWS: Record<View, readonly [label: string, icon: string]> = {
   rich: ['Rich text', 'doc'],
   text: ['Text', 'code'],
   visualize: ['Visualize', 'motion'],
+  tests: ['Tests', 'beaker'],
   compare: ['Compare', 'diff'],
   resolve: ['Resolve conflicts', 'resolve'],
 };

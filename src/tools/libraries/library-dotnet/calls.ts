@@ -16,6 +16,9 @@ import type {
   ToolServiceHost,
 } from '../../../core/platform/service/tool-service';
 import { diagnosticsOf, resultsOfTrx, type BuildDiagnostic, type TestResult, type TestRun } from './results';
+import { isTestProject, readCsproj } from './csproj';
+import { projectNameOf, readSlnx } from './slnx';
+import { testsInSource, type SourceTest } from './tests-source';
 
 /** What a build came to. */
 export interface Built {
@@ -28,6 +31,20 @@ export interface Built {
 /** What a run of tests came to: the build before it, and the results. */
 export interface Tested extends Built {
   readonly run: TestRun;
+}
+/** A project of tests and the tests its C# files hold, by the path of its project file from the item's folder. */
+export interface TestProject {
+  readonly path: string;
+  readonly name: string;
+  readonly tests: readonly FoundTest[];
+}
+/** A test as the source says it, with its C# file from the item's folder. */
+export interface FoundTest extends SourceTest {
+  readonly file: string;
+}
+/** What a solution or a project holds of tests. */
+export interface Discovered {
+  readonly projects: readonly TestProject[];
 }
 /** A program that was started, by the id its output is told under. */
 export interface StartedRun {
@@ -67,6 +84,8 @@ const CONFIGURATION = {
 /* the words for what cannot be done here */
 const NO_PROGRAMS =
   'Building, running and testing need Plicea on your own computer with the .NET SDK: the online version runs no programs.';
+const NO_FILES =
+  'Finding the tests needs Plicea on your own computer: the online version reads no folders of C# files.';
 const NO_SDK =
   'dotnet cannot be found: install the .NET SDK from https://dotnet.microsoft.com/download (9.0.200 or later reads .slnx files) and start Plicea again.';
 
@@ -87,9 +106,9 @@ const relativeIn = (folder: string, found: readonly BuildDiagnostic[]): BuildDia
   found.map(one => (one.file ? { ...one, file: fromFolder(folder, one.file) } : one));
 
 /* where the item's file is and what may be run there; refused where the program runs none */
-function placeOf(host: ToolServiceHost): { root: string; file: string } {
+function placeOf(host: ToolServiceHost, programs = true): { root: string; file: string } {
   const { where, offered } = host;
-  if (!where || !offered.processes) throw new Error(NO_PROGRAMS);
+  if (!where || (programs && !offered.processes)) throw new Error(programs ? NO_PROGRAMS : NO_FILES);
   return where;
 }
 /* a command's answer, refused in words where dotnet is not there */
@@ -102,6 +121,38 @@ async function dotnet(io: ToolCallIo, root: string, cwd: string, words: readonly
     if (error instanceof Error && /ENOENT/.test(error.message)) throw new Error(NO_SDK);
     throw error;
   }
+}
+
+/* the folders a walk for C# files leaves out: what a build writes, and what git and the IDEs keep */
+const LEFT_OUT = new Set(['bin', 'obj', 'TestResults', 'node_modules', '.git', '.vs', '.idea']);
+/* the most C# files a project is read for, so that a walk of a huge folder ends */
+const MOST_FILES = 2000;
+const decoded = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
+
+/* the C# files under a folder, by their whole paths */
+async function sourcesIn(io: ToolCallIo, folder: string, found: string[] = []): Promise<string[]> {
+  if (found.length >= MOST_FILES) return found;
+  const listed = await io.files.list(folder).catch(() => []);
+  for (const one of listed) {
+    if (one.folder) {
+      if (!LEFT_OUT.has(one.name)) await sourcesIn(io, joined(folder, one.name), found);
+    } else if (one.name.endsWith('.cs') && found.length < MOST_FILES) found.push(joined(folder, one.name));
+  }
+  return found;
+}
+/* the tests of a project file, where it is a project of tests: none where it is not, or cannot be read */
+async function testsOf(io: ToolCallIo, file: string, from: string): Promise<TestProject | null> {
+  const text = await io.files.read(file).then(decoded, () => null);
+  if (text === null || !isTestProject(readCsproj(text))) return null;
+  const tests: FoundTest[] = [];
+  for (const source of await sourcesIn(io, folderOf(file)))
+    tests.push(
+      ...testsInSource(await io.files.read(source).then(decoded, () => '')).map(one => ({
+        ...one,
+        file: fromFolder(from, source),
+      })),
+    );
+  return { path: fromFolder(from, file), name: projectNameOf(file), tests };
 }
 
 /* the programs that run, by their ids, to stop one */
@@ -250,5 +301,25 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       return { stopped: !!one };
     },
   };
-  return { build, test, run: start, stop };
+  const discover: ToolCall<Record<string, never>, Discovered> = {
+    title: options.solution ? 'Find the tests of the solution' : 'Find the tests of the project',
+    arguments: args({}),
+    async run(_, host) {
+      const { file } = placeOf(host, false);
+      const io = host.io(tool);
+      const folder = folderOf(file);
+      if (!options.solution) {
+        const one = await testsOf(io, file, folder);
+        return { projects: one ? [one] : [] };
+      }
+      const solution = readSlnx(decoded(await io.files.read(file)));
+      const projects: TestProject[] = [];
+      for (const project of solution.projects) {
+        const one = await testsOf(io, joined(folder, ...project.path.split('/')), folder);
+        if (one) projects.push(one);
+      }
+      return { projects };
+    },
+  };
+  return { build, test, run: start, stop, discover };
 }
