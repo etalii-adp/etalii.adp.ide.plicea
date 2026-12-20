@@ -71,4 +71,8 @@ export interface ToolService {
   /* what a tool without a kind offers the agent on no document (src/core/platform/service/functions.ts); its tool.ts
      names it (named) */
   readonly functions?: readonly ToolFunction[];
+  /* what it does when this version of it is unloaded while the program runs, as when a project runs another version or
+     the tool is taken away (src/core/loader/registry.ts): it lets go of what it holds open, as timers, watches and
+     connections. A tool that holds nothing says nothing. */
+  readonly dispose?: () => void | Promise<void>;
 }

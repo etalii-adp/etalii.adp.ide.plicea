@@ -60,4 +60,8 @@ export interface ToolClient {
   readonly menu?: (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the ways it adds to the kinds of other tools, where it has no kind of its own */
   readonly adds?: readonly AddedWay[];
+  /* what it does when this version of it is unloaded from a page, as when the project runs another version
+     (src/core/loader/registry.ts): it lets go of what it holds beside its views, as timers, listeners of the window and
+     what it keeps in memory. Its views are closed by the page. A tool that holds nothing says nothing. */
+  readonly dispose?: () => void | Promise<void>;
 }

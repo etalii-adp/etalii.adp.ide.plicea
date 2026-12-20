@@ -39,7 +39,9 @@ import {
   type Statements,
   type ToolPackage,
   type ToolVersionThere,
+  unlendFacesOf,
 } from '../../loader/loaded';
+import { LoadedRegistry, type Registered } from '../../loader/registry';
 import type { ToolKind, ToolNeed } from '../../platform/kind';
 import { HOST_SETTINGS, levelIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
 import type { Folders } from './system';
@@ -66,6 +68,8 @@ interface Found extends ToolVersionThere {
 /* what a project runs: its sets, the versions it runs, and what went wrong */
 interface Running {
   readonly signature: string;
+  /* the loaded versions it runs, by the keys they are entered in the registry with (tool@version@location) */
+  readonly keys: readonly string[];
   readonly given?: GivenTools;
   readonly versions: readonly RunningVersion[];
   readonly problems: readonly ToolProblem[];
@@ -104,6 +108,10 @@ export class ProjectTools implements ToolsRun {
   /* the tools Plicea does not come with that the program added for every project when it started (start) */
   private added: readonly { found: Found; loaded: LoadedTool }[] = [];
   private addedProblems: readonly ToolProblem[] = [];
+  /* what each loaded version registered, so that a version no project runs any more is unloaded (registry.ts) */
+  private readonly registry = new LoadedRegistry();
+  /* the versions a project is being given right now, by key and by how many: they are not unloaded meanwhile */
+  private readonly wanted = new Map<string, number>();
 
   constructor(
     private given: { folders: Folders; tools: GivenTools; statements: Statements },
@@ -226,9 +234,47 @@ export class ProjectTools implements ToolsRun {
     }));
   }
 
+  /* the loaded versions that are in memory now, with what each registered: what Settings and the tests read */
+  registered(): readonly Pick<Registered, 'tool' | 'version' | 'holds'>[] {
+    return [...this.registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
+  }
+  /* A project that is closed runs nothing any more: the versions it alone ran are unloaded. */
+  async forget(projectId: string): Promise<void> {
+    if (!this.running.delete(projectId)) return;
+    await this.unloadUnused(new Set());
+  }
+  /* Unloads every loaded version that no project runs, none is being given and the program did not add for all: its
+     tool's dispose is called and what it registered is taken back (registry.ts). Answers what failed. */
+  private async unloadUnused(also: ReadonlySet<string>, but?: string): Promise<ToolProblem[]> {
+    const keep = new Set<string>([
+      ...also,
+      ...this.wanted.keys(),
+      ...this.added.map(one => this.keyOf(one.found)),
+      /* but what the project that is being given its versions ran before */
+      ...[...this.running].flatMap(([projectId, one]) => (projectId === but ? [] : one.keys)),
+    ]);
+    return (await this.registry.retain(keep)).map(message => ({ message }));
+  }
+  private keyOf(one: Pick<ToolVersionThere, 'tool' | 'version' | 'location'>): string {
+    return `${one.tool}@${one.version}@${one.location}`;
+  }
+
   /* Makes the sets of a project again from what its levels say now: at once where nothing it runs changed, and after
-     the versions it chose were found and loaded otherwise. Its pages are told where what it runs changed. */
+     the versions it chose were found and loaded otherwise. Its pages are told where what it runs changed. A version
+     that no project runs after that is unloaded. */
   async follow(projectId: string, projectFolder: string): Promise<void> {
+    const wants: string[] = [];
+    try {
+      await this.followed(projectId, projectFolder, wants);
+    } finally {
+      for (const key of wants) {
+        const left = (this.wanted.get(key) ?? 1) - 1;
+        if (left > 0) this.wanted.set(key, left);
+        else this.wanted.delete(key);
+      }
+    }
+  }
+  private async followed(projectId: string, projectFolder: string, wants: string[]): Promise<void> {
     const { folders } = this.given;
     const host = await levelIn(join(folders.settings, HOST_SETTINGS));
     const workspace = await levelIn(join(folders.data, WORKSPACE_SETTINGS));
@@ -261,6 +307,8 @@ export class ProjectTools implements ToolsRun {
       `${one.tool}@${one.version}@${one.location}`;
     for (const one of chosen.values()) {
       if (!one.location) continue;
+      wants.push(keyOf(one));
+      this.wanted.set(keyOf(one), (this.wanted.get(keyOf(one)) ?? 0) + 1);
       try {
         loadedOf.set(one.tool, await this.load(one));
       } catch (error) {
@@ -293,12 +341,16 @@ export class ProjectTools implements ToolsRun {
       [...chosen.values()].filter(one => one.location).map(one => [one.tool, one.version, one.location]),
     );
     const was = this.running.get(projectId);
+    const keys = [...chosen.values()].filter(one => one.location && loadedOf.has(one.tool)).map(keyOf);
+    /* what this project ran and runs no more, and no other project runs, is unloaded before its sets are made again */
+    problems.push(...(await this.unloadUnused(new Set(keys), projectId)));
     const runs = (one: ToolVersionThere): boolean => {
       const running = chosen.get(one.tool);
       return !!running && running.version === one.version && running.location === one.location;
     };
     const next: Running = {
       signature,
+      keys,
       given: loaded.length ? this.withLoaded(loaded) : undefined,
       versions: [
         ...this.addedVersions(),
@@ -486,7 +538,28 @@ export class ProjectTools implements ToolsRun {
       tool?: LoadedTool['shared'];
     };
     if (!made.tool || made.tool.kind?.called !== one.tool) throw new Error(`its code is no tool ${one.tool}.`);
-    this.packages.set(`${one.tool}@${one.version}`, { folder, package: read });
+    const held = { folder, package: read };
+    this.packages.set(`${one.tool}@${one.version}`, held);
+    const key = this.keyOf(one);
+    const faces = Object.keys((made as { faces?: object }).faces ?? {});
+    await this.registry.enter(key, {
+      tool: one.tool,
+      version: one.version,
+      holds: {
+        kinds: made.tool.kind ? [made.tool.kind.name] : [],
+        faces,
+        functions: (made.service?.functions ?? []).map(each => each.name),
+        files: [folder],
+      },
+      ...(made.service?.dispose ? { dispose: made.service.dispose } : {}),
+      takeBack: () => {
+        /* loaded anew the next time it is chosen, its package no longer served, and its faces lent by what runs then */
+        this.loading.delete(key);
+        if (this.packages.get(`${one.tool}@${one.version}`) === held)
+          this.packages.delete(`${one.tool}@${one.version}`);
+        unlendFacesOf(new Set([one.tool]));
+      },
+    });
     return {
       package: read,
       shared: made.tool,

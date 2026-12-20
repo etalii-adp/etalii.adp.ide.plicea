@@ -14,6 +14,7 @@ import {
   sharedWithLoaded,
   type LoadedTool,
 } from '../../loader/loaded';
+import { LoadedRegistry } from '../../loader/registry';
 import { failed } from './ide/failed';
 import type { LoadedFiles } from './ide/portal';
 import { GIVEN_TO_PAGES, onFormsArrived, placeReads } from './tools-given';
@@ -34,6 +35,12 @@ const statementsOf = () => ({
   /* how the documents were shared, as far as that came already */
   served: Object.entries(PAGE_TOOLS.sharingOf).map(([type, collaborate]) => ({ type, tool: { collaborate } })),
 });
+/* what each version that runs on this page registered, so that one the project runs no more is unloaded: its own
+   dispose, then its style sheet (src/core/loader/registry.ts) */
+const registry = new LoadedRegistry();
+/* the versions that are loaded on this page now, with what each registered */
+export const loadedOnPage = () =>
+  [...registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
 /* what was taken in last, by tool@version, so that what did not change is not taken in again */
 let taken = '';
 /* the tools whose versions offered their faces last */
@@ -102,18 +109,29 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   }
   const placed = new Map<string, ToolClient | undefined>();
   const readsOf = new Map<string, LoadedTool['reads']>();
-  for (const link of document.querySelectorAll('link[data-tool-version]')) link.remove();
+  /* the versions that ran and run no more are unloaded, and Problems says what failed in that */
+  const keyOf = (one: LoadedTool): string => `${one.package.tool}@${one.package.version}`;
+  for (const message of await registry.retain(new Set(loaded.map(keyOf)))) failed(message);
   for (const one of loaded) {
     const kind = one.shared.kind!.name;
     placed.set(kind, one.client);
     readsOf.set(kind, one.reads);
+    if (registry.has(keyOf(one))) continue;
+    let link: HTMLLinkElement | undefined;
     if (one.package.style) {
-      const link = document.createElement('link');
+      link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = packageAddress(one.package.tool, one.package.version, one.package.style);
-      link.dataset.toolVersion = `${one.package.tool}@${one.package.version}`;
+      link.dataset.toolVersion = keyOf(one);
       document.head.append(link);
     }
+    await registry.enter(keyOf(one), {
+      tool: one.package.tool,
+      version: one.package.version,
+      holds: { kinds: [kind], styles: one.package.style ? [one.package.style] : [] },
+      ...(one.client?.dispose ? { dispose: one.client.dispose } : {}),
+      takeBack: () => link?.remove(),
+    });
   }
   /* the faces of the versions that run, and of the tools Plicea comes with for the rest */
   const running = loaded.map(one => one.package.tool);
