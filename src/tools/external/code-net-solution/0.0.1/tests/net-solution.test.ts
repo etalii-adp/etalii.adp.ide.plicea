@@ -5,7 +5,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
-import { checks } from '../service/checks/checks';
+import { checks as checksOf } from '../service/checks/checks';
+import type { Finding } from '../../../../../core/platform/service/statement';
+
+/* the checks' findings, each as a finding with its severity and message */
+const checks = async (...args: Parameters<typeof checksOf>): Promise<Finding[]> =>
+  (await checksOf(...args)).map(
+    one => (typeof one === 'string' ? { severity: 'error', message: one } : one) as Finding,
+  );
 import { readSlnx } from '../../../../libraries/library-dotnet/0.0.1/public';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
