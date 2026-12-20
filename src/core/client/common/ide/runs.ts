@@ -8,6 +8,7 @@
    project starts it (project.status.run), without Debug. Which one is chosen and which ran last is kept in this browser
    for the project, as Rider keeps them in the workspace of a person. What this draws is in runs.tsx. */
 import { h } from 'preact';
+import { ignored } from '../../../log';
 import { looks } from '../../../storage';
 import { $, draw } from '../dom';
 import { popupAt, closePopup } from '../popups';
@@ -75,7 +76,7 @@ export function redrawRuns(): void {
   draw(
     $('#w-run'),
     h(RunWidget, {
-      label: now?.label ?? was.label ?? 'Nothing to run',
+      label: now?.label ?? was.label ?? project.status.defaultRun?.name ?? 'Nothing to run',
       icon: now?.icon ?? was.icon ?? 'rocket',
     }),
   );
@@ -91,6 +92,17 @@ export function redrawRuns(): void {
     ticking = undefined;
   }
 }
+
+/** Draws the widget as this browser last knew it, and reads the configurations once the page has opened the project
+    and is idle: reading them loads the tools of the kinds that start, which the project does not wait for. */
+export function showRuns(): void {
+  redrawRuns();
+  const later = (): void => void refresh().catch(ignored('client/runs'));
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(later, { timeout: IDLE_AT_MOST_MS });
+  else setTimeout(later, IDLE_AT_MOST_MS);
+}
+/* how long the configurations wait for the page to be idle, at most */
+const IDLE_AT_MOST_MS = 5000;
 
 /** Reads the configurations again and draws the widget. */
 export async function refresh(): Promise<readonly RunConfiguration[]> {

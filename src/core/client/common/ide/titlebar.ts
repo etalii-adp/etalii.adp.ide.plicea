@@ -26,7 +26,7 @@ import { openAbout } from './about';
 import { withApp } from './app';
 import { followUpdates } from './app-updates';
 import { Avatar, BranchLabel, Menus, ProjectLabel, Status } from './titlebar.tsx';
-import { openRuns, refresh as refreshRuns, runChosen, stopChosen } from './runs';
+import { openRuns, runChosen, showRuns, stopChosen } from './runs';
 /* what the update and push buttons say, as the Git tool window says it too */
 import { SyncCount } from '../tool/shared/sync-count.tsx';
 import { next } from './views';
@@ -450,7 +450,7 @@ export function mountTitlebar(): void {
 
   /* the run widget (runs.ts): a page that shows one project, which is no solution, has nothing to run */
   if (portal.single) $('.runw').style.display = 'none';
-  if (!portal.single) void refreshRuns().catch(ignored('client/runs'));
+  if (!portal.single) showRuns();
   $('#w-run').onclick = event => void openRuns(at(event));
   draw($('#w-go'), ico('play'));
   $('#w-go').onclick = () => void runChosen(false);
