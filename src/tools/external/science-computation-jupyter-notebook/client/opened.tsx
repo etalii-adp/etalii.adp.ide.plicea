@@ -6,12 +6,13 @@
 import type { ComponentChildren, VNode } from 'preact';
 import { keyScope, LevelHead } from '../../../../core/client/common/tool/kit';
 import { highlight } from '../../../base/library-designers/client/public';
+import { ico } from '../../../ide/ide-symbols/client/public';
 import { headingsOf, Markdown, treeOf } from '../../../base/library-markdown/client/public';
 import { kernelOf, languageOf, type Cell } from '../format/model';
 import { OutputShown, type Formula } from './outputs';
 import { cellKey, languageNamed } from './shared';
 import { toolboxGroups } from './toolbox';
-import { useNotebook, viewWith, type NotebookShown } from './opened';
+import { landingIn, useNotebook, viewWith, type NotebookShown } from './opened';
 
 /* A formula, drawn as the LaTeX it is written in, set apart as math, until the math tools' library draws it
    (library-math, spec 121). */
@@ -64,13 +65,23 @@ export const Notebook = (props: NotebookShown): VNode => {
       return alt;
     };
 
-  const drop = (event: DragEvent, cell: Cell): void => {
+  /* cells dragged by their handle land where the line shows, before the cell whose middle is below the pointer */
+  const over = (event: DragEvent): void => {
+    if (!event.dataTransfer?.types.includes(DRAG) || f.locked) return;
+    event.preventDefault();
+    const at = landingIn(event.currentTarget as HTMLElement, event.clientY);
+    if (at !== f.landing) f.land(at);
+  };
+  const drop = (event: DragEvent): void => {
     const keys = event.dataTransfer?.getData(DRAG);
+    f.land(null);
     if (!keys) return;
     event.preventDefault();
-    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    const below = event.clientY > box.top + box.height / 2;
-    f.moveTo(keys.split(' '), cell.index + (below ? 1 : 0));
+    f.moveTo(keys.split(' '), landingIn(event.currentTarget as HTMLElement, event.clientY));
+  };
+  const left = (event: DragEvent): void => {
+    const to = event.relatedTarget as Node | null;
+    if (!to || !(event.currentTarget as HTMLElement).contains(to)) f.land(null);
   };
 
   /* a cell, drawn by a call rather than as a component of its own, so that the field typed in stays the same element */
@@ -91,7 +102,9 @@ export const Notebook = (props: NotebookShown): VNode => {
           `jn-cell jn-${cell.type}` +
           (chosen ? ' sel' : '') +
           (typing ? ' jn-typing' : '') +
-          (problem ? ' jn-wrong' : '')
+          (problem ? ' jn-wrong' : '') +
+          (f.landing === cell.index ? ' jn-land' : '') +
+          (f.landing === notebook.cells.length && cell.index === notebook.cells.length - 1 ? ' jn-land-after' : '')
         }
         data-cell={key}
         data-el={key}
@@ -99,10 +112,6 @@ export const Notebook = (props: NotebookShown): VNode => {
         onClick={event => f.click(event, cell)}
         onDblClick={() => (cell.type === 'markdown' || !typing ? f.enter(key) : undefined)}
         onContextMenu={event => f.menu(event, cell)}
-        onDragOver={event => {
-          if (event.dataTransfer?.types.includes(DRAG)) event.preventDefault();
-        }}
-        onDrop={event => drop(event, cell)}
       >
         <div class="jn-gutter">
           <span
@@ -113,8 +122,9 @@ export const Notebook = (props: NotebookShown): VNode => {
               const keys = chosen ? chosenKeys : [key];
               event.dataTransfer?.setData(DRAG, keys.join(' '));
             }}
+            onDragEnd={() => f.land(null)}
           >
-            ⋮⋮
+            {ico('grip')}
           </span>
           <span class="jn-prompt">{code ? `[${cell.count ?? ' '}]:` : TYPES[cell.type]}</span>
           <button
@@ -127,7 +137,7 @@ export const Notebook = (props: NotebookShown): VNode => {
               f.hide(cell, 'source', !inputHidden);
             }}
           >
-            {inputHidden ? '▸' : '▾'}
+            <span class={'jn-chev' + (inputHidden ? '' : ' open')}>{ico('chev')}</span>
           </button>
         </div>
         <div class="jn-main">
@@ -188,7 +198,7 @@ export const Notebook = (props: NotebookShown): VNode => {
                   f.hide(cell, 'outputs', !outputsHidden);
                 }}
               >
-                {outputsHidden ? '▸' : '▾'}
+                <span class={'jn-chev' + (outputsHidden ? '' : ' open')}>{ico('chev')}</span>
               </button>
               {outputsHidden ? (
                 <div class="jn-collapsed">
@@ -252,6 +262,9 @@ export const Notebook = (props: NotebookShown): VNode => {
                 if (event.target === event.currentTarget) f.unpick();
               }}
               onContextMenu={event => f.menu(event)}
+              onDragOver={over}
+              onDrop={drop}
+              onDragLeave={left}
             >
               {notebook.cells.map(cellShown)}
               {notebook.cells.length ? null : (

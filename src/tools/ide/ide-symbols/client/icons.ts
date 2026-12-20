@@ -87,6 +87,8 @@ export const ICONS: Record<string, string> = {
     circle(8, 8, 4.4) +
     '<path d="M8 1.500v2M8 12.500v2M1.500 8h2M12.500 8h2M3.400 3.400l1.400 1.400M11.200 11.200l1.400 1.400M3.400 12.600l1.400-1.400M11.200 4.800l1.400-1.400"/>',
   more: '<path d="M8 3.500h.01M8 8h.01M8 12.500h.01" stroke-width="2"/>',
+  /* two columns of dots: what is dragged by it moves (the handle of a cell of a notebook) */
+  grip: '<path d="M6 3.500h.01M10 3.500h.01M6 8h.01M10 8h.01M6 12.500h.01M10 12.500h.01" stroke-width="2"/>',
   minus: '<path d="M3.500 8h9"/>',
   chev: '<path d="M6 3.500L10.500 8 6 12.500"/>',
   plus: '<path d="M8 3v10M3 8h10"/>',

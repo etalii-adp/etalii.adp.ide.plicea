@@ -6,7 +6,7 @@
    what was typed is in the notebook's text. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { errorsTo, expand, row, shownText } from './page.mjs';
+import { errorsTo, expand, quiet, row, shownText } from './page.mjs';
 import { serve } from './serve.mjs';
 
 const site = await serve(resolve('dist/pages'));
@@ -100,6 +100,58 @@ await test('the keys of command mode add, type, remove, bring back and retype a 
   await page.waitForFunction(() => document.querySelectorAll('#doc .jn-cell')[2]?.querySelector('.jn-md'));
   await page.keyboard.press('ControlOrMeta+z');
   await page.waitForFunction(() => !document.querySelectorAll('#doc .jn-cell')[2]?.querySelector('.jn-md'));
+});
+
+await test('a cell dragged from the Toolbox or by its handle lands where the line shows', async page => {
+  await opened(page);
+  await counted(page, 6);
+  const middleOf = async locator => {
+    const box = await locator.boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  /* the gap between the first and the second cell */
+  const gap = async () => {
+    const one = await cells(page).nth(0).boundingBox();
+    const two = await cells(page).nth(1).boundingBox();
+    return { x: one.x + one.width / 2, y: (one.y + one.height + two.y) / 2 };
+  };
+  /* the second cell, dragged by its handle, before the first: both in sight, as a drag does not scroll */
+  await page.locator('#doc .jn-column').evaluate(column => (column.scrollTop = 0));
+  const second = await cells(page).nth(1).boundingBox();
+  const first = await cells(page).nth(0).boundingBox();
+  await page.mouse.move(second.x + 200, second.y + 10);
+  const handle = await middleOf(cells(page).nth(1).locator('.jn-handle'));
+  await page.mouse.move(handle.x, handle.y);
+  await page.mouse.down();
+  await page.mouse.move(handle.x + 10, handle.y - 5, { steps: 5 });
+  await page.mouse.move(first.x + 200, first.y + 5, { steps: 10 });
+  await page.locator('#doc .jn-cell.jn-land').waitFor();
+  assert((await cells(page).nth(0).getAttribute('class')).includes('jn-land'), 'the line is not before the first cell');
+  await page.mouse.up();
+  await page.waitForFunction(() => document.querySelector('#doc .jn-cell')?.classList.contains('jn-code'));
+  assert((await page.locator('#doc .jn-land, #doc .jn-land-after').count()) === 0, 'the line stays after the drop');
+
+  /* a raw cell from the Toolbox, between the first and the second cell, once the move is written: the Toolbox takes
+     a drop only for the document it was offered for, and a document written anew offers again */
+  await quiet(page);
+  if (!/\bon\b/.test((await page.locator('[data-tw="toolbox"]').getAttribute('class')) ?? ''))
+    await page.locator('[data-tw="toolbox"]').click();
+  const entry = page.locator('#toolbox [data-entry="cell:raw"]');
+  const from = await middleOf(entry);
+  const to = await gap();
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x - 40, from.y, { steps: 4 });
+  await page.mouse.move(to.x, to.y, { steps: 10 });
+  await page.locator('#doc .jn-cell.jn-land').waitFor();
+  assert(
+    (await cells(page).nth(1).getAttribute('class')).includes('jn-land'),
+    'the line is not before the second cell',
+  );
+  await page.mouse.up();
+  await counted(page, 7);
+  assert((await cells(page).nth(1).getAttribute('class')).includes('jn-raw'), 'the raw cell did not land second');
+  assert((await page.locator('#doc .jn-land, #doc .jn-land-after').count()) === 0, 'the line stays after the drop');
 });
 
 await browser.close();
