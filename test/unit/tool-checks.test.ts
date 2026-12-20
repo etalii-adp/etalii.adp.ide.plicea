@@ -17,6 +17,7 @@ test('every tool with a file format of its own has a check', () => {
     'depgraph',
     'orgchart',
     'sankey',
+    'abm',
     'causalloop',
     'mindmap',
     'geodata',
@@ -92,6 +93,18 @@ test('each check says what is wrong, with where, and nothing of a file that is r
       '<!-- ded: 0.2 designer: etalii/hierarchical-requirement -->\n# R\n\n## Requirements\n\n- REQ-0001 Alone\n- ITEM-0001\n',
     ),
     ['REQ-0001 stands in no item: a requirement stands in an item.', 'ITEM-0001 has no title.'],
+  );
+  assert.deepEqual(
+    await check(
+      'abm',
+      undefined,
+      '# Agent\n\n## Behavior\n\n- **Do in order:** Work\n  - **Check:** Ready\n    - **Do:** Too deep\n  - **Retry up to 0 times:** Again\n',
+    ),
+    [
+      '"Check: Ready" holds no children, but has 1. Make it a Do in order, or move them out.',
+      '"Retry up to 0 times" wraps exactly one child, but has 0. Add the node it applies to beneath it.',
+      'A Retry that allows no attempt never runs its child.',
+    ],
   );
   assert.deepEqual(
     await check('geodata', {
