@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OMOBJ xmlns="http://www.openmath.org/OpenMath" version="2.0">
+  <OMATTR>
+    <OMATP>
+      <OMS cd="plicea_sheet1" name="frames"/>
+      <OMA>
+        <OMS cd="list1" name="list"/>
+        <OMA>
+          <OMS cd="plicea_sheet1" name="frame"/>
+          <OMSTR>f86nfan7fnygrvnbl0b6on07u8</OMSTR>
+          <OMF dec="16"/>
+          <OMF dec="32"/>
+          <OMF dec="668"/>
+          <OMF dec="380"/>
+          <OMSTR>Losses on a feeder</OMSTR>
+        </OMA>
+      </OMA>
+    </OMATP>
+    <OMA>
+      <OMS cd="list1" name="list"/>
+      <OMATTR id="ce8lp6j8wypvq1ica2mukzj7hm">
+        <OMATP>
+          <OMS cd="plicea_sheet1" name="place"/>
+          <OMA>
+            <OMS cd="list1" name="list"/>
+            <OMF dec="40"/>
+            <OMF dec="80"/>
+          </OMA>
+          <OMS cd="plicea_sheet1" name="frame"/>
+          <OMSTR>f86nfan7fnygrvnbl0b6on07u8</OMSTR>
+          <OMS cd="plicea_sheet1" name="label"/>
+          <OMSTR>Power of a feeder</OMSTR>
+        </OMATP>
+        <OMA>
+          <OMS cd="list1" name="list"/>
+          <OMATTR id="s5u69g2eg921m2kmmktpbatiu9">
+            <OMATP>
+              <OMS cd="plicea_sheet1" name="step"/>
+              <OMSTR></OMSTR>
+            </OMATP>
+            <OMA>
+              <OMS cd="relation1" name="eq"/>
+              <OMV name="P"/>
+              <OMA>
+                <OMS cd="arith1" name="times"/>
+                <OMV name="V"/>
+                <OMV name="I"/>
+                <OMA>
+                  <OMS cd="transc1" name="cos"/>
+                  <OMV name="phi"/>
+                </OMA>
+              </OMA>
+            </OMA>
+          </OMATTR>
+        </OMA>
+      </OMATTR>
+      <OMATTR id="cey2nrij6gtlq5rjsp7f6vklcd">
+        <OMATP>
+          <OMS cd="plicea_sheet1" name="place"/>
+          <OMA>
+            <OMS cd="list1" name="list"/>
+            <OMF dec="40"/>
+            <OMF dec="220"/>
+          </OMA>
+          <OMS cd="plicea_sheet1" name="frame"/>
+          <OMSTR>f86nfan7fnygrvnbl0b6on07u8</OMSTR>
+          <OMS cd="plicea_sheet1" name="label"/>
+          <OMSTR>Loss in the line</OMSTR>
+        </OMATP>
+        <OMA>
+          <OMS cd="list1" name="list"/>
+          <OMATTR id="s2grs7qog1vi7qkewdtgzfd8bw">
+            <OMATP>
+              <OMS cd="plicea_sheet1" name="step"/>
+              <OMSTR></OMSTR>
+            </OMATP>
+            <OMA>
+              <OMS cd="relation1" name="eq"/>
+              <OMV name="P_loss"/>
+              <OMA>
+                <OMS cd="arith1" name="times"/>
+                <OMA>
+                  <OMS cd="arith1" name="power"/>
+                  <OMV name="I"/>
+                  <OMI>2</OMI>
+                </OMA>
+                <OMV name="R"/>
+              </OMA>
+            </OMA>
+          </OMATTR>
+          <OMATTR id="s4y4buo2fksdu09hrw58xcz753">
+            <OMATP>
+              <OMS cd="plicea_sheet1" name="relation"/>
+              <OMS cd="relation1" name="eq"/>
+              <OMS cd="plicea_sheet1" name="why"/>
+              <OMSTR>I from Power of a feeder</OMSTR>
+            </OMATP>
+            <OMA>
+              <OMS cd="arith1" name="times"/>
+              <OMA>
+                <OMS cd="arith1" name="power"/>
+                <OMA>
+                  <OMS cd="arith1" name="divide"/>
+                  <OMV name="P"/>
+                  <OMA>
+                    <OMS cd="arith1" name="times"/>
+                    <OMV name="V"/>
+                    <OMA>
+                      <OMS cd="transc1" name="cos"/>
+                      <OMV name="phi"/>
+                    </OMA>
+                  </OMA>
+                </OMA>
+                <OMI>2</OMI>
+              </OMA>
+              <OMV name="R"/>
+            </OMA>
+          </OMATTR>
+          <OMATTR id="s9e2kbuzlbaggqyxg4en84utwm">
+            <OMATP>
+              <OMS cd="plicea_sheet1" name="relation"/>
+              <OMS cd="relation1" name="eq"/>
+              <OMS cd="plicea_sheet1" name="why"/>
+              <OMSTR>squaring the quotient</OMSTR>
+            </OMATP>
+            <OMA>
+              <OMS cd="arith1" name="divide"/>
+              <OMA>
+                <OMS cd="arith1" name="times"/>
+                <OMA>
+                  <OMS cd="arith1" name="power"/>
+                  <OMV name="P"/>
+                  <OMI>2</OMI>
+                </OMA>
+                <OMV name="R"/>
+              </OMA>
+              <OMA>
+                <OMS cd="arith1" name="times"/>
+                <OMA>
+                  <OMS cd="arith1" name="power"/>
+                  <OMV name="V"/>
+                  <OMI>2</OMI>
+                </OMA>
+                <OMA>
+                  <OMS cd="arith1" name="power"/>
+                  <OMA>
+                    <OMS cd="transc1" name="cos"/>
+                    <OMV name="phi"/>
+                  </OMA>
+                  <OMI>2</OMI>
+                </OMA>
+              </OMA>
+            </OMA>
+          </OMATTR>
+        </OMA>
+      </OMATTR>
+      <OMATTR id="c90ur4fs4oyjr9m1o07q10gz47">
+        <OMATP>
+          <OMS cd="plicea_sheet1" name="place"/>
+          <OMA>
+            <OMS cd="list1" name="list"/>
+            <OMF dec="420"/>
+            <OMF dec="332"/>
+          </OMA>
+          <OMS cd="plicea_sheet1" name="frame"/>
+          <OMSTR>f86nfan7fnygrvnbl0b6on07u8</OMSTR>
+          <OMS cd="plicea_sheet1" name="from"/>
+          <OMSTR>s9e2kbuzlbaggqyxg4en84utwm</OMSTR>
+        </OMATP>
+        <OMA>
+          <OMS cd="list1" name="list"/>
+          <OMATTR id="s41r7pdtrleyou3bv76sjsk7rj">
+            <OMATP>
+              <OMS cd="plicea_sheet1" name="relation"/>
+              <OMS cd="relation1" name="leq"/>
+              <OMS cd="plicea_sheet1" name="why"/>
+              <OMSTR>at a power factor of 1</OMSTR>
+            </OMATP>
+            <OMA>
+              <OMS cd="arith1" name="divide"/>
+              <OMA>
+                <OMS cd="arith1" name="times"/>
+                <OMA>
+                  <OMS cd="arith1" name="power"/>
+                  <OMV name="P"/>
+                  <OMI>2</OMI>
+                </OMA>
+                <OMV name="R"/>
+              </OMA>
+              <OMA>
+                <OMS cd="arith1" name="power"/>
+                <OMV name="V"/>
+                <OMI>2</OMI>
+              </OMA>
+            </OMA>
+          </OMATTR>
+        </OMA>
+      </OMATTR>
+      <OMATTR id="cd6gy9k739hyghx9zl33op0q8k">
+        <OMATP>
+          <OMS cd="plicea_sheet1" name="place"/>
+          <OMA>
+            <OMS cd="list1" name="list"/>
+            <OMF dec="40"/>
+            <OMF dec="560"/>
+          </OMA>
+          <OMS cd="plicea_sheet1" name="label"/>
+          <OMSTR>Energy over a day</OMSTR>
+        </OMATP>
+        <OMA>
+          <OMS cd="list1" name="list"/>
+          <OMATTR id="s9k8i9zqx2mdbcqr4hth0o45fd">
+            <OMATP>
+              <OMS cd="plicea_sheet1" name="step"/>
+              <OMSTR></OMSTR>
+            </OMATP>
+            <OMA>
+              <OMS cd="relation1" name="eq"/>
+              <OMV name="E"/>
+              <OMA>
+                <OMS cd="calculus1" name="defint"/>
+                <OMA>
+                  <OMS cd="interval1" name="interval"/>
+                  <OMI>0</OMI>
+                  <OMV name="T"/>
+                </OMA>
+                <OMBIND>
+                  <OMS cd="fns1" name="lambda"/>
+                  <OMBVAR>
+                    <OMV name="t"/>
+                  </OMBVAR>
+                  <OMA>
+                    <OMV name="P"/>
+                    <OMV name="t"/>
+                  </OMA>
+                </OMBIND>
+              </OMA>
+            </OMA>
+          </OMATTR>
+        </OMA>
+      </OMATTR>
+      <OMATTR id="c5n2s17o3pg5g8gz70y224an0g">
+        <OMATP>
+          <OMS cd="plicea_sheet1" name="place"/>
+          <OMA>
+            <OMS cd="list1" name="list"/>
+            <OMF dec="700"/>
+            <OMF dec="560"/>
+          </OMA>
+          <OMS cd="plicea_sheet1" name="label"/>
+          <OMSTR>Pythagorean identity</OMSTR>
+        </OMATP>
+        <OMA>
+          <OMS cd="list1" name="list"/>
+          <OMATTR id="s9h82xovhshowj4fchgiok7ifg">
+            <OMATP>
+              <OMS cd="plicea_sheet1" name="step"/>
+              <OMSTR></OMSTR>
+            </OMATP>
+            <OMBIND>
+              <OMS cd="quant1" name="forall"/>
+              <OMBVAR>
+                <OMV name="x"/>
+              </OMBVAR>
+              <OMA>
+                <OMS cd="relation1" name="eq"/>
+                <OMA>
+                  <OMS cd="arith1" name="plus"/>
+                  <OMA>
+                    <OMS cd="arith1" name="power"/>
+                    <OMA>
+                      <OMS cd="transc1" name="sin"/>
+                      <OMV name="x"/>
+                    </OMA>
+                    <OMI>2</OMI>
+                  </OMA>
+                  <OMA>
+                    <OMS cd="arith1" name="power"/>
+                    <OMA>
+                      <OMS cd="transc1" name="cos"/>
+                      <OMV name="x"/>
+                    </OMA>
+                    <OMI>2</OMI>
+                  </OMA>
+                </OMA>
+                <OMI>1</OMI>
+              </OMA>
+            </OMBIND>
+          </OMATTR>
+        </OMA>
+      </OMATTR>
+    </OMA>
+  </OMATTR>
+</OMOBJ>

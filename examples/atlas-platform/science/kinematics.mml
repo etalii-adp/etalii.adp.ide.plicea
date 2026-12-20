@@ -1,0 +1,40 @@
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block" data-adp-sheet="1">
+  <mtable columnalign="left" rowspacing="1em">
+    <mtr data-adp-card="c5h3x92oc0ovymi0uw4ow6yexy" data-adp-x="40" data-adp-y="40" data-adp-label="Definitions" data-adp-definition="">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="sb7x17uyhgbevfu49gystbfuum"><mtd><mi>v</mi></mtd><mtd><mrow><mo>=</mo><mfrac><mrow><mi>d</mi><mi>s</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mrow></mtd></mtr>
+          <mtr data-adp-step="s1uxffe5hr0bln7fnripe24a4e"><mtd><mi>a</mi></mtd><mtd><mrow><mo>=</mo><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="c40i8oq83asoa4gi5f5ycqv9yk" data-adp-x="40" data-adp-y="220" data-adp-numbered="">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s7xs3uft4pr4lszl2sxpki9xwc"><mtd><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mtd><mtd><mrow><mo>=</mo><mi>a</mi></mrow></mtd></mtr>
+          <mtr data-adp-step="s3mm390xpl7yghzhrrt7uvnh2d" data-adp-why="integrate from 0 to t, a constant"><mtd><mi>v</mi></mtd><mtd><mrow><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mo>+</mo><mi>a</mi><mi>t</mi></mrow></mtd></mtr>
+          <mtr data-adp-step="scsucmzuox9qpelvml0wlpvsgr" data-adp-why="by the definition of v"><mtd><mfrac><mrow><mi>d</mi><mi>s</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac></mtd><mtd><mrow><mo>=</mo><msub><mi>v</mi><mn>0</mn></msub><mo>+</mo><mi>a</mi><mi>t</mi></mrow></mtd></mtr>
+          <mtr data-adp-step="se71jhtaw8c3u66xraaggwlsjf" data-adp-why="integrate again"><mtd><mi>s</mi></mtd><mtd><mrow><mo>=</mo><msub><mi>s</mi><mn>0</mn></msub><mo>+</mo><msub><mi>v</mi><mn>0</mn></msub><mi>t</mi><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>a</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="caqtf35dt03nh1equejza8z95t" data-adp-x="560" data-adp-y="220" data-adp-numbered="">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="sbqshjbhxtxzaxer49ask2wsc9" data-adp-why="from (1)"><mtd><mi>t</mi></mtd><mtd><mrow><mo>=</mo><mfrac><mrow><mi>v</mi><mo>−</mo><msub><mi>v</mi><mn>0</mn></msub></mrow><mi>a</mi></mfrac></mrow></mtd></mtr>
+          <mtr data-adp-step="s04xrf8co6ynylsroot59z5tzd" data-adp-why="put t into (1)"><mtd><msup><mi>v</mi><mn>2</mn></msup></mtd><mtd><mrow><mo>=</mo><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup><mo>+</mo><mn>2</mn><mi>a</mi><mrow><mo>(</mo><mi>s</mi><mo>−</mo><msub><mi>s</mi><mn>0</mn></msub><mo>)</mo></mrow></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-card="c2q4eassqvwy12t2tj8d996ezu" data-adp-x="560" data-adp-y="470" data-adp-label="Bus" data-adp-in="f0nt8ulknljq5x5u6c8jvftfbl">
+      <mtd>
+        <mtable columnalign="right left" displaystyle="true">
+          <mtr data-adp-step="s6gghl3afeif5pq53fjz9wef39" data-adp-why="by (2)"><mtd><mrow><mi>s</mi><mo>−</mo><msub><mi>s</mi><mn>0</mn></msub></mrow></mtd><mtd><mrow><mo>=</mo><mfrac><mrow><msup><mi>v</mi><mn>2</mn></msup><mo>−</mo><msubsup><mi>v</mi><mn>0</mn><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><mi>a</mi></mrow></mfrac></mrow></mtd></mtr>
+          <mtr data-adp-step="s4pn72076bmx4yrdpd0a71rd06" data-adp-why="v_0 = 20 m/s, a = -2.5 m/s², v = 0"><mtd><mrow/></mtd><mtd><mrow><mo>=</mo><mfrac><mrow><msup><mn>0</mn><mn>2</mn></msup><mo>−</mo><msup><mn>20</mn><mn>2</mn></msup></mrow><mrow><mn>2</mn><mo>⋅</mo><mrow><mo>(</mo><mo>−</mo><mn>2.5</mn><mo>)</mo></mrow></mrow></mfrac></mrow></mtd></mtr>
+          <mtr data-adp-step="s2186mn8axdx9yozh74d45lgfl" data-adp-why="metres to stop"><mtd><mrow/></mtd><mtd><mrow><mo>=</mo><mn>80</mn></mrow></mtd></mtr>
+        </mtable>
+      </mtd>
+    </mtr>
+    <mtr data-adp-frame="f0nt8ulknljq5x5u6c8jvftfbl" data-adp-x="536" data-adp-y="422" data-adp-width="288" data-adp-height="240"><mtd><mtext>Braking an electric bus</mtext></mtd></mtr>
+  </mtable>
+</math>

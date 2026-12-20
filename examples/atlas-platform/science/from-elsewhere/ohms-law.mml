@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">
+  <semantics>
+    <mrow>
+      <mi>P</mi>
+      <mo>=</mo>
+      <mi>U</mi>
+      <mo>&#x2062;</mo>
+      <mi>I</mi>
+      <mo>=</mo>
+      <mfrac>
+        <msup><mi>U</mi><mn>2</mn></msup>
+        <mi>R</mi>
+      </mfrac>
+    </mrow>
+    <annotation encoding="StarMath 5.0">P = U cdot I = {U^2} over R</annotation>
+  </semantics>
+</math>

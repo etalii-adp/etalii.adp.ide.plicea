@@ -4,9 +4,9 @@ Every element of a solution is of one kind. The `.adp` file of an element names 
 
 Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Prompt queue and Claude Project Viewer and Markdown document and Website bookmark and Spec Kit.
 
-In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: OWL Ontology, GeoJSON data, NATO Vector Graphics data, Map view, Prompt queue, Claude Project Viewer, Web page, Mind map, Timeline, Dependency graph, Cascading dependency graph, Knowledge table, Scribbles, Causal loop diagram, Hierarchical Requirement Designer, Music Engraving Designer, Chemistry Structural Formula Designer, Organization structure, Sankey diagram, Markdown document, Jupyter Notebook Editor, Website bookmark, HTML document, Spec Kit. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
+In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: OWL Ontology, GeoJSON data, NATO Vector Graphics data, Map view, Prompt queue, Claude Project Viewer, Web page, Mind map, Timeline, Dependency graph, Cascading dependency graph, Knowledge table, Scribbles, Causal loop diagram, Hierarchical Requirement Designer, Music Engraving Designer, Chemistry Structural Formula Designer, Organization structure, Sankey diagram, MathML Math Notation Designer, Markdown document, OpenMath Designer, Jupyter Notebook Editor, Website bookmark, HTML document, Spec Kit. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
 
-This file lists the 67 kinds of the catalogue (the `tool.ts` of each folder under `src/tools/adp-users/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
+This file lists the 69 kinds of the catalogue (the `tool.ts` of each folder under `src/tools/adp-users/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
 
 ## Structure
 
@@ -147,18 +147,20 @@ This file lists the 67 kinds of the catalogue (the `tool.ts` of each folder unde
 | --- | --- | --- | --- | --- |
 | Sankey diagram | `adp/process-sankey@0.0.1` | One file, `*.skv` | Diagram |  |
 
+## Science
+
+| Kind | Type | Kept as | Opens in | Takes |
+| --- | --- | --- | --- | --- |
+| MathML Math Notation Designer | `adp/science-math-mathml@0.0.1` | One file, `*.mml` | Designer |  |
+| OpenMath Designer | `adp/science-math-openmath@0.0.1` | One file, `*.omt` | Designer |  |
+| Jupyter Notebook Editor | `adp/science-computation-jupyter-notebook@0.0.1` | One file, `*.ipynb` | Editor |  |
+
 ## Document
 
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | Markdown document | `adp/document-markdown@0.0.1` | One file, `*.md` | Editor |  |
 | HTML document | `adp/document-html@0.0.1` | One file, `*.html` | Editor |  |
-
-## Science
-
-| Kind | Type | Kept as | Opens in | Takes |
-| --- | --- | --- | --- | --- |
-| Jupyter Notebook Editor | `adp/science-computation-jupyter-notebook@0.0.1` | One file, `*.ipynb` | Editor |  |
 
 ## Content
 

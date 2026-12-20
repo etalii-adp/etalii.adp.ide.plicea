@@ -166,6 +166,8 @@ await test("the splitter between groups looks like the docks' splitters, and dra
   await groupsAre(page, 2);
   /* the same bar as between the Explorer and the document area (Peter, 2026-12-19): its size, its cursor, nothing
      drawn until it is hovered, and the line under it is the border of the part at its right */
+  /* in the dark theme, where the editor's background is the docks' border colour */
+  await page.emulateMedia({ colorScheme: 'dark' });
   const looks = await page.evaluate(() => {
     const of = element => {
       const style = getComputedStyle(element);
@@ -175,11 +177,17 @@ await test("the splitter between groups looks like the docks' splitters, and dra
     return {
       bar: of(bar),
       dock: of(document.querySelector('.split[data-split="left"]')),
-      line: getComputedStyle(bar.nextElementSibling).borderLeftWidth,
+      /* a thin line that shows on the editor's background, in either theme (Peter, 2026-12-19) */
+      line: [
+        getComputedStyle(bar.nextElementSibling).borderLeftWidth,
+        getComputedStyle(bar.nextElementSibling).borderLeftColor,
+      ],
+      editor: getComputedStyle(document.querySelector('#editors')).backgroundColor,
     };
   });
   assert(looks.bar === looks.dock, `the splitter looks like ${looks.bar}, the docks' like ${looks.dock}`);
-  assert(looks.line === '1px', `the line between the groups is ${looks.line}`);
+  assert(looks.line[0] === '1px', `the line between the groups is ${looks.line[0]} wide`);
+  assert(looks.line[1] !== looks.editor, `the line between the groups is the editor's own colour, ${looks.editor}`);
   const bar = await page.locator('#editors .ed-splitter').boundingBox();
   const width = () =>
     page

@@ -8,7 +8,7 @@ import {
   type Item,
   type PartOwn,
   type PropSheet,
-  type WindowButton,
+  type WindowDocument,
 } from '../../../../core/client/common/tool/kit';
 import { Agent, AgentButtons, RenameConversation } from './window.tsx';
 import { type About, type AgentActions, type Listing, type Talk } from './window-shared';
@@ -185,12 +185,19 @@ function all(): void {
   reach().state.showsConversations = !reach().state.showsConversations;
   if (reach().state.showsConversations) search().focus();
 }
-/* What stands where a document has its ways, while the tool window shows as a document of the document area (Peter,
-   2026-12-19): the buttons of its header, with what they say. */
-export const agentAsDocument = (): readonly WindowButton[] => [
-  { label: 'New conversation', icon: 'plus', run: fresh },
-  { label: 'Conversations', icon: 'clock', on: !!page()?.state.showsConversations, run: all },
-];
+/* What it has while the tool window shows as a document of the document area (Peter, 2026-12-19): where a document has
+   its ways, the conversation (Chat) or the list of the conversations (History); beside the breadcrumbs, a new
+   conversation, as its icon. */
+export const agentAsDocument = (): WindowDocument => {
+  const lists = !!page()?.state.showsConversations;
+  return {
+    ways: [
+      { label: 'Chat', icon: 'chat', on: !lists, run: () => void (lists && all()) },
+      { label: 'History', icon: 'clock', on: lists, run: () => void (lists || all()) },
+    ],
+    side: [{ label: 'New conversation', icon: 'plus', run: fresh }],
+  };
+};
 
 /* draws the tool window from its parts as they are */
 function paint(): void {

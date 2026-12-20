@@ -4,7 +4,7 @@
    active, and is drawn where a document is, without its header; it keeps its place among the docks, and a place of
    that menu takes it back there. */
 import { draw } from '../dom';
-import type { WindowButton } from '../tool/contract';
+import type { WindowDocument } from '../tool/contract';
 import { effect, untracked } from '@preact/signals-core';
 import { documentsAre, drawStripes, layout, PANELS, panelElements, panelIds } from './docks';
 import { pageParts } from './given-parts';
@@ -31,13 +31,13 @@ export const windowOf = (item: Item): PanelId | undefined => (isWindowTab(item) 
 
 /* what the tool that draws a tool window says stands in the place of the ways a document shows, where it can show as
    one */
-const documentOf = (id: PanelId): (() => readonly WindowButton[]) | undefined =>
+const documentOf = (id: PanelId): (() => WindowDocument) | undefined =>
   pageParts()
     .flatMap(one => one.drawn ?? [])
     .find(drawn => drawn.window === id)?.document;
 const offered = (id: PanelId): boolean => !portal.guest && !!documentOf(id) && panelIds().includes(id);
-/* the buttons a tool window that shows as a document has where a document has its ways */
-export const buttonsOf = (id: PanelId): readonly WindowButton[] => documentOf(id)?.() ?? [];
+/* what a tool window that shows as a document has where a document has its ways, and beside the breadcrumbs */
+export const buttonsOf = (id: PanelId): WindowDocument => documentOf(id)?.() ?? { ways: [] };
 
 /* opens its tab, in the group that is active */
 function open(id: PanelId): void {

@@ -81,7 +81,7 @@ export type {
   ProjectStorage,
   Storage,
   UpdateMethod,
-  WindowButton,
+  WindowDocument,
 } from './contract';
 
 /* zooming a plane around a point */

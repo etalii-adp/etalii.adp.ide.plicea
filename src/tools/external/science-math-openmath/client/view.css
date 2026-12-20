@@ -1,0 +1,31 @@
+/* What the OpenMath designer adds to the look of a sheet of mathematics (library-math's client/view.css draws the
+   cards): the plane it lies on, a card shown as Popcorn or as its OpenMath, the pointers of others, the reading of an
+   ambiguous sign, and the formulas drawn on the entries of the Toolbox. */
+.omt-plane {
+  position: relative;
+  touch-action: none;
+}
+.omt-plane.relating {
+  cursor: crosshair;
+}
+.omt-plane .omt-text pre {
+  margin: 2px 0;
+  font: 12px var(--mono);
+  color: var(--fg);
+  white-space: pre;
+}
+.omt-plane .omt-others {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.omt-entry .mm-math {
+  font-size: 13px;
+}
+.tool.omt:focus {
+  outline: none;
+}
