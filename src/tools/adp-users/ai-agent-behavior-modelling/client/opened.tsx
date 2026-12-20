@@ -28,7 +28,7 @@ import { ItemLabel } from '../../../ide/ide-links/client/public';
 import { keywordOfNode } from '../format/body';
 import { NODE } from '../format/layout';
 import { colourOf, elementOf, spokenOf, useAbm, viewWith, type AbmShown } from './opened';
-import { shapeOf } from './shapes';
+import { shapeOf } from './geometry';
 
 /* the field the notes of a node are typed in, in the dialog Edit Notes opens */
 const NotesField = ({ value }: { value: string }): VNode => (
