@@ -17,8 +17,8 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   'src/core/client/common/ide/notes.ts': { calls: 1, why: 'what was done, with Undo (confirmation)' },
   'src/core/client/common/ide/save-as.ts': { calls: 5, why: 'saving, packing and what was saved (confirmations)' },
   'src/core/client/common/ide/settings.ts': {
-    calls: 1,
-    why: 'addresses typed in that are refused (one value typed in)',
+    calls: 2,
+    why: 'addresses typed in that are refused (one value typed in), and that the places of tools were read again (confirmation)',
   },
   'src/core/client/common/ide/storage.ts': { calls: 1, why: 'the words a command that was done answers with' },
   'src/core/client/common/ide/titlebar.ts': { calls: 1, why: 'the published version is being taken again' },

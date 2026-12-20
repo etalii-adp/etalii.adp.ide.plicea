@@ -12,7 +12,8 @@ export interface SettingRow {
   label: string;
   /* what the setting is for, said in a tooltip beside its name */
   about?: string;
-  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries';
+  /* an action is a button that does something now and keeps no value, as Reload of the Tools page */
+  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'action';
   options?: readonly (readonly [string, string])[];
   /* what a text field shows where it is left empty */
   placeholder?: string;
@@ -91,6 +92,8 @@ export interface SettingsActions {
   change: (key: string, value: string | boolean | undefined) => void;
   /* a key that was pressed in the field of a command's key, as the Keymap writes it */
   record: (event: KeyboardEvent) => string;
+  /* does what the button of an action does, by its key */
+  act: (key: string) => void;
 }
 
 /* Puts each row that goes under another in that row's panel, in the order the rows come in; a row whose row is not

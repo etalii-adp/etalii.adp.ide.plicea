@@ -100,6 +100,21 @@ export const service = { ...inner.service, dispose() { globalThis.toolUnloadTest
         .versionsOf('one')
         .some(each => each.tool === 'knowledge-timeline' && each.version === '0.6.0' && each.loaded),
     );
+    /* a package that changed at the same version is another: Reload loads it anew and unloads the one that ran */
+    const hashOf = () =>
+      tools.versionsOf('one').find(each => each.tool === 'knowledge-timeline' && each.version === '0.6.0')?.hash;
+    const before = hashOf();
+    assert.match(before ?? '', /^[0-9a-f]{16}$/);
+    await tools.reload();
+    assert.equal(hashOf(), before);
+    assert.deepEqual(counted.toolUnloadTest, { loaded: 1, disposed: 1 });
+    await writeFile(join(made, said.service), (await readFile(join(made, said.service), 'utf8')) + '// changed\n');
+    await tools.reload();
+    assert.notEqual(hashOf(), before);
+    assert.deepEqual(counted.toolUnloadTest, { loaded: 2, disposed: 2 });
+    assert.equal(tools.registered().length, 1);
+    counted.toolUnloadTest.disposed = 1;
+
     /* and a change of what a project runs unloads what it ran before */
     await choose(one, '0.0.1');
     await tools.follow('one', one);
