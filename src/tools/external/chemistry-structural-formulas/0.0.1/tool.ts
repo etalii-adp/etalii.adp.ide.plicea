@@ -1,0 +1,33 @@
+/* A structural formula, drawn and changed as chemists draw one (Peter, 2026-12-18): the molecules of one file of the
+   Chemical Markup Language (CML, .cml), their atoms and the bonds between them, shown as skeletal formulas and changed
+   with the Toolbox, the Properties, the keys over an atom or a bond and the agent. The first of the family Chemistry. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+
+export const kind = {
+  name: 'structural-formula',
+  called: 'chemistry-structural-formulas',
+  label: 'Chemistry Structural Formula Designer',
+  icon: 'molecule',
+  colour: 'teal',
+  stored: '.cml',
+  tool: 'structural-formula',
+  word: 'Designer',
+  files: true,
+  text: true,
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set: beside the music of the Arts */
+export const at = 456;
+/* the tools it depends on, each with the versions that fit and whether it runs without it
+   (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, needs } satisfies ToolShared;

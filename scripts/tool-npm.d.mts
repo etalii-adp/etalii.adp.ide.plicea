@@ -3,6 +3,7 @@
 export interface ToolFolder {
   set: string;
   tool: string;
+  version?: string;
   folder: string;
 }
 export const SCOPE: string;

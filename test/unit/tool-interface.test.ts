@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { needsIn, statementOf } from '../../scripts/tool-needs.mjs';
+import { needsIn, statementOf, versionOf } from '../../scripts/tool-needs.mjs';
 
 async function sources(dir: string): Promise<string[]> {
   const found: string[] = [];
@@ -27,7 +27,7 @@ const contractSources = async (): Promise<string[]> => [
 /* library-designers offers the tools made of it one face on the pages (library-designers/client/public.ts), which
    says each of its parts from its folder: what a tool imports of it is the parts whose names it imports, by the folders
    the face takes them from. */
-const DESIGNERS = 'src/tools/base/library-designers/';
+const DESIGNERS = 'src/tools/base/library-designers/0.0.1/';
 const DESIGNERS_FACE = `${DESIGNERS}client/public.ts`;
 const designersOf = async (): Promise<Map<string, string>> => {
   const face = await readFile(DESIGNERS_FACE, 'utf8');
@@ -42,11 +42,12 @@ const designersOf = async (): Promise<Map<string, string>> => {
 };
 /* the folders of the parts of library-designers a file imports through that face */
 const designersTakenIn = (text: string, designers: ReadonlyMap<string, string>): string[] =>
-  [...text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[./]+base\/library-designers\/client\/public'/g)].flatMap(m =>
-    m[1]!
-      .split(',')
-      .map(one => one.trim())
-      .flatMap(name => (designers.has(name) ? [designers.get(name)!] : [])),
+  [...text.matchAll(/import\s*\{([^}]*)\}\s*from\s*'[./]+base\/library-designers\/[\d.]+\/client\/public'/g)].flatMap(
+    m =>
+      m[1]!
+        .split(',')
+        .map(one => one.trim())
+        .flatMap(name => (designers.has(name) ? [designers.get(name)!] : [])),
   );
 const given = (text: string): string[] =>
   [...text.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)].flatMap(m =>
@@ -174,7 +175,7 @@ test('the contract imports nothing of the page', async () => {
 
 /* The core of the contract serves every tool alike (etalii.adp spec 110, FR-026): a member that a single tool uses is
    one that means something to any tool and that one tool happens to use, and is listed here with why; a member that
-   is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/base/library-designers/) counts as
+   is meaningful to one tool alone is no member of the contract. A generic designer (src/tools/base/library-designers/0.0.1/) counts as
    every tool that is built from it. The faces of the Toolbox and of the collaboration, the Edit menu and the clipboard
    are what a few tools need, and are not counted, nor is the administration, which the portal's tools alone reach. */
 const USED_BY_ONE: Record<string, string> = {
@@ -212,7 +213,7 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
   const folderOf = (file: string): string =>
     file
       .split('/')
-      .slice(0, file.startsWith('src/tools/base/library-designers/') ? 5 : 4)
+      .slice(0, file.startsWith('src/tools/base/library-designers/0.0.1/') ? 6 : 5)
       .join('/');
   /* the tools each generic designer is built into: the folders that import it */
   const designers = await designersOf();
@@ -230,7 +231,7 @@ test('no member of the core of the contract is meaningful for one tool alone (FR
   const users = new Map<string, Set<string>>();
   for (const [file, text] of texts) {
     const folder = folderOf(file);
-    const by = folder.startsWith('src/tools/base/library-designers/') ? builtInto(folder) : new Set([folder]);
+    const by = folder.startsWith('src/tools/base/library-designers/0.0.1/') ? builtInto(folder) : new Set([folder]);
     for (const m of text.matchAll(/\bhost\s*\.(\w+)\s*\.(\w+)/g))
       if (core.has(m[1]!) && !FEW.has(`${m[1]}.${m[2]}`))
         for (const one of by)
@@ -272,7 +273,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
   );
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;
   const SHARED = /^src\/tools\/(base\/library-designers\/|_client\/)/;
-  const SYMBOLS = 'src/tools/ide/ide-symbols/';
+  const SYMBOLS = 'src/tools/ide/ide-symbols/0.0.1/';
   const KIT = String.raw`from\s+'[./]+(?:core\/)?(?:client\/)?common\/tool\/kit'`;
   const resolve = async (from: string, named: string): Promise<string | undefined> => {
     const path = join(from, '..', named);
@@ -344,7 +345,7 @@ test('a tool names in its needs the IDE tools it reaches, and no other', async (
       continue;
     const folder = file
       .split('/')
-      .slice(0, nested ? 5 : 4)
+      .slice(0, nested ? 6 : 5)
       .join('/');
     (byFolder.get(folder) ?? byFolder.set(folder, []).get(folder)!).push(file);
   }
@@ -409,15 +410,8 @@ test('a tool needs the tools it imports and reaches, each in a range of versions
   const folders = new Map<string, string>();
   for (const set of SETS)
     for (const entry of await readdir(set, { withFileTypes: true }))
-      if (
-        entry.isDirectory() &&
-        !entry.name.startsWith('_') &&
-        (await readFile(join(set, entry.name, 'tool.ts'), 'utf8').then(
-          () => true,
-          () => false,
-        ))
-      )
-        folders.set(entry.name, join(set, entry.name));
+      if (entry.isDirectory() && !entry.name.startsWith('_') && versionOf(join(set, entry.name)))
+        folders.set(entry.name, join(set, entry.name, versionOf(join(set, entry.name))!));
   assert.ok(folders.size > 60, String(folders.size));
   const OPTIONAL_IDE = new Set(['ide-agent', 'ide-collaboration']);
   const IMPORT = /(?:from|import)\s+'(\.[^']+)'|import\(\s*'(\.[^']+)'\s*\)/g;

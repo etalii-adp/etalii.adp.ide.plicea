@@ -12,7 +12,7 @@
    (test/unit/tool-npm.test.ts runs the same check). */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { needsIn, statementOf } from './tool-needs.mjs';
+import { needsIn, statementOf, versionOf } from './tool-needs.mjs';
 
 export const SCOPE = '@etalii';
 export const PREFIX = 'adp-plicea-tool-';
@@ -30,16 +30,23 @@ export function comesWith(root = resolve('.')) {
   return version;
 }
 
-/* every tool folder, as { set, tool, folder } from the root, in the order of their paths: a folder of a set with a
-   tool.ts, and none that starts with _; a folder of a set without one holds tools of its own (src/tools/external/github/),
+/* every tool folder, as { set, tool, version, folder } from the root, in the order of their paths, the folder being that
+   of the version Plicea is built with (src/tools/<set>/<tool>/<version>/): a folder of a set with such a folder, and none that starts with _; a folder of a set without one holds tools of its own (src/tools/external/github/),
    which are of the set it names */
 export function toolFolders(root = resolve('.')) {
   const within = (set, at) =>
     readdirSync(join(root, TOOLS, at), { withFileTypes: true })
       .filter(one => one.isDirectory() && !one.name.startsWith('_'))
       .flatMap(one =>
-        existsSync(join(root, TOOLS, at, one.name, 'tool.ts'))
-          ? [{ set, tool: one.name, folder: `${TOOLS}/${at}/${one.name}` }]
+        versionOf(join(root, TOOLS, at, one.name))
+          ? [
+              {
+                set,
+                tool: one.name,
+                version: versionOf(join(root, TOOLS, at, one.name)),
+                folder: `${TOOLS}/${at}/${one.name}/${versionOf(join(root, TOOLS, at, one.name))}`,
+              },
+            ]
           : at === set
             ? within(one.name, `${at}/${one.name}`)
             : [],
@@ -68,7 +75,7 @@ export function firstSentence(markdown) {
 }
 
 /* the package.json of a tool, as an object in the order it is written */
-export function packageOf({ set, tool, folder }, root = resolve('.')) {
+export function packageOf({ set, tool, folder, version }, root = resolve('.')) {
   const readme = join(root, folder, 'docs', 'readme.md');
   if (!existsSync(readme)) throw new Error(`${folder} has no docs/readme.md`);
   const description = firstSentence(readFileSync(readme, 'utf8'));
@@ -77,7 +84,7 @@ export function packageOf({ set, tool, folder }, root = resolve('.')) {
   const optional = needs.filter(one => one.optional);
   return {
     name: packageName(tool),
-    version: comesWith(root),
+    version: version ?? comesWith(root),
     description,
     keywords: ['plicea', 'plicea-tool', 'adp', set],
     homepage: `https://github.com/${REPOSITORY}/blob/develop/${folder}/docs/readme.md`,

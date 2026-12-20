@@ -10,8 +10,8 @@
    Each need names a tool by its folder, the versions of it that fit as an npm semantic version range (range,
    https://docs.npmjs.com/cli/v6/using-npm/semver), and whether the tool runs without it (optional). Code that several tools share is a
    tool of its own too, without a kind (library-geo, library-graph-query), which they need as any other. */
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 
 /* the text of a list that a file exports under a name, from its [ to its matching ] */
 function listText(text, name) {
@@ -46,6 +46,49 @@ export function needsIn(text) {
     throw new Error(`the needs hold what is no { tool, range } of a tool: ${rest.trim()}`);
   return needs;
 }
+
+/* A tool's folder holds a folder for each version of it, named as the version (Peter, 2026-12-20):
+   src/tools/<set>/<tool>/<version>/, as knowledge-causal-loop/0.0.1/, which holds everything of the tool at that version,
+   its tool.ts and its package.json first. The version Plicea is built with is the newest there is a folder of. */
+const VERSION = /^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z.-]+)?$/;
+export function versionsOf(toolFolder) {
+  if (!existsSync(toolFolder)) return [];
+  return readdirSync(toolFolder, { withFileTypes: true })
+    .filter(one => one.isDirectory() && VERSION.test(one.name) && existsSync(join(toolFolder, one.name, 'tool.ts')))
+    .map(one => one.name)
+    .sort((a, b) => {
+      const [x, y] = [VERSION.exec(a), VERSION.exec(b)];
+      for (const at of [1, 2, 3]) if (x[at] !== y[at]) return Number(x[at]) - Number(y[at]);
+      /* a preview is before the release it precedes */
+      return a.includes('-') === b.includes('-') ? a.localeCompare(b) : a.includes('-') ? -1 : 1;
+    });
+}
+/* the version of a tool Plicea is built with: nothing where its folder has no version */
+export const versionOf = toolFolder => versionsOf(toolFolder).at(-1);
+/* The folder a tool's code is in, with the tool's name: of a tool's folder that of a version (the one asked for where
+   there is a folder of it, else the newest), and of a folder of a version itself. A folder with a tool.ts of its own
+   and no version is taken as it is, as a tool made elsewhere may be. Nothing where it is no tool's. */
+export function toolSource(folder, version) {
+  if (existsSync(join(folder, 'tool.ts')))
+    return VERSION.test(basename(folder))
+      ? { tool: basename(dirname(folder)), folder }
+      : { tool: basename(folder), folder };
+  const at = version && existsSync(join(folder, version, 'tool.ts')) ? version : versionOf(folder);
+  return at ? { tool: basename(folder), folder: join(folder, at) } : undefined;
+}
+/* A file of a tool by where it is without the folder of its version, src/tools/<set>/<tool>/..., from the root with /
+   between: the name its code is lent by and the rules are written for, which is the same at every version */
+const VERSIONED = /^(src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+)\/\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?=\/|$)/;
+export const versionless = file => file.replace(VERSIONED, '$1');
+/* and back: where that file is at the version Plicea is built with */
+const TOOL_FILE = /^(src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+)\/(.*)$/;
+export function versioned(root, name) {
+  const m = TOOL_FILE.exec(name);
+  const version = m && versionOf(join(root, m[1]));
+  return version ? `${m[1]}/${version}/${m[2]}` : name;
+}
+/* whether a folder is a tool's: it has a folder of a version */
+export const isTool = toolFolder => versionsOf(toolFolder).length > 0;
 
 /* what a tool's folder says of itself: its tool.ts; empty where it has none */
 export function statementOf(folder) {

@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'yaml';
-import { needsIn } from '../../scripts/tool-needs.mjs';
+import { needsIn, versionOf } from '../../scripts/tool-needs.mjs';
 import '../support/page-tools';
 import {
   kinds as kindsOf,
@@ -55,8 +55,9 @@ const BACK = 'src/tools/adp-users';
 const SETS = [BACK, 'src/tools/libraries', 'src/tools/external/github', 'src/tools/external'];
 /* the folder of the set a tool's folder is in */
 const homeOf = (folder: string): string => SETS.find(set => readdirSync(set).includes(folder)) ?? BACK;
-/* the folder of one tool */
-const at = (folder: string): string => `${homeOf(folder)}/${folder}`;
+/* the folder of one tool: that of the version Plicea is built with, in the tool's own (src/tools/<set>/<tool>/<version>/) */
+const at = (folder: string): string =>
+  `${homeOf(folder)}/${folder}/${versionOf(`${homeOf(folder)}/${folder}`) ?? ''}`.replace(/\/$/, '');
 /* the folders of each side, in a tool's folder (and in no set's folder, which has only tools and _ folders) */
 const SIDES = ['client', 'service'];
 /* what every folder of a tool has to be a package of npm: its package.json and its documentation, which
@@ -233,7 +234,7 @@ const foldersOfAll = (): string[] =>
           entry.isDirectory() && ![...SIDES, 'library-designers'].includes(entry.name) && !entry.name.startsWith('_'),
       )
       /* a folder of tools inside a set's folder (src/tools/external/github/) is no tool */
-      .filter(entry => existsSync(`${set}/${entry.name}/tool.ts`))
+      .filter(entry => versionOf(`${set}/${entry.name}`))
       .map(entry => entry.name),
   );
 /* a tool without a kind of its own: its tool.ts says no kind */

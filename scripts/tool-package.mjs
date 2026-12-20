@@ -1,5 +1,5 @@
 /* Makes a package of a version of a tool (src/core/loader/loaded.ts): node scripts/tool-package.mjs <folder of the tool> --version
-   <version> --out <folder> [--npm]. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are; the package is
+   <version> --out <folder> [--npm]. The tool's folder is one of src/tools/<set>/, as Plicea's own tools are, and its code is read from its folder of that version (src/tools/<set>/<tool>/<version>/), or of its newest where it has none of that version; the package is
    written to <folder>/<tool>/: tool.json, with the tools it depends on, client.js with what the pages read of it, service.js with what the service
    reads, serve.js with the services of the storage contract it answers where it answers any, and style.css with its styles where it has any. Put that folder in a folder Plicea looks in, or commit it at
    the root of a repository with the tag <tool>@<version>, and Plicea finds that version of the tool (the settings
@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lentModules, lentName, offeredFaces, reachedAs, resolved } from './tool-modules.mjs';
-import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
+import { diskPartsOf, needsIn, statementOf, toolSource } from './tool-needs.mjs';
 
 const ROOT = resolve('.');
 /* what each side's code holds of the tool, by the names src/core/loader/loaded.ts reads, from whichever file has it */
@@ -171,13 +171,14 @@ export function sideEntry(folder, side, root = ROOT) {
    With npm, it is a package of npm as well: the tool's package.json at that version (tool-npm.mjs), its settings
    schema, its docs/ folder and its readme as README.md beside what Plicea loads, ready for npm pack. */
 export async function packageTool(
-  folder,
+  given,
   version,
   out,
   { plicea = 'dev', metafiles, sides = ['client', 'service', 'serve'], npm = false } = {},
 ) {
-  const tool = basename(folder);
-  if (!existsSync(join(folder, 'tool.ts'))) throw new Error(`${folder} has no tool.ts: it is no folder of a tool.`);
+  const source = toolSource(given, version);
+  if (!source) throw new Error(`${given} has no tool.ts: it is no folder of a tool.`);
+  const { tool, folder } = source;
   const lent = lentModules(ROOT);
   const into = join(out, tool);
   mkdirSync(into, { recursive: true });

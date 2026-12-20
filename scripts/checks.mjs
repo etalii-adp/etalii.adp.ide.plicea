@@ -10,6 +10,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
 import { parse } from 'yaml';
 import { exampleData, exampleNamed } from './example.mjs';
+import { versionless, versionOf } from './tool-needs.mjs';
 
 const src = 'src/core';
 /* the code of Plicea: its core, its tools, and the program that is started (src/service/) */
@@ -64,12 +65,36 @@ const written = [storage + 'gen/', example + 'gen/'];
    pages, the storage or the program, and are held to none of their rules, as the tests of test/ are not */
 const TOOL_TESTS = /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/tests$/;
 
+/* A tool's files are in the folder of its version (Peter, 2026-12-20): src/tools/<set>/<tool>/<version>/. The rules
+   here are about a tool and its parts, whatever its version, so they read every file by where it is without that
+   folder, src/tools/<set>/<tool>/..., and every relative import as it reads from there (versionless); what they find
+   is said of the file where it really is. Nothing else here knows of versions. */
+export { versionless };
+const SPECIFIER = /(['"])(\.{1,2}\/[^'"\s]*)\1/g;
+export function versionlessTexts(texts) {
+  const plain = {};
+  const real = new Map();
+  for (const [file, text] of Object.entries(texts)) {
+    const at = versionless(file);
+    real.set(at, file);
+    plain[at] = text.replace(SPECIFIER, (whole, quote, named) => {
+      const reached = versionless(posix.join(posix.dirname(file), named));
+      let from = posix.relative(posix.dirname(at), reached);
+      if (!from.startsWith('.')) from = './' + from;
+      /* only a path that led through a version changes: every other text between quotes is left as it is */
+      const same = posix.join(posix.dirname(at), named) === reached;
+      return same ? whole : quote + from + (named.endsWith('/') ? '/' : '') + quote;
+    });
+  }
+  return { texts: plain, real };
+}
+
 async function files(dir) {
   const found = [];
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = dir + '/' + entry.name;
     if (entry.isDirectory()) {
-      if (!TOOL_TESTS.test(path)) found.push(...(await files(path)));
+      if (!TOOL_TESTS.test(versionless(path))) found.push(...(await files(path)));
     } else if (/\.(tsx?|html|css)$/.test(entry.name)) found.push(path);
   }
   return found;
@@ -713,7 +738,7 @@ export async function toolNames(root = '.') {
       if (!one.isDirectory() || one.name === 'client' || one.name === 'service' || one.name.startsWith('_')) continue;
       const at = posix.join(set.name, one.name);
       folders.push({ name: one.name, at });
-      if (!existsSync(posix.join(root, tools, at, 'tool.ts')))
+      if (!versionOf(posix.join(root, tools, at)))
         for (const inner of await readdir(posix.join(root, tools, at), { withFileTypes: true }))
           if (inner.isDirectory() && !inner.name.startsWith('_'))
             folders.push({ name: inner.name, at: posix.join(at, inner.name) });
@@ -721,7 +746,8 @@ export async function toolNames(root = '.') {
     for (const tool of folders) {
       /* a tool without a kind (etalii.adp spec 113, FR-009) is named by its folder alone, and says on its tool.ts
          whether it is a system tool */
-      const own = file => readFile(posix.join(root, tools, tool.at, file), 'utf8').catch(() => undefined);
+      const version = versionOf(posix.join(root, tools, tool.at)) ?? '';
+      const own = file => readFile(posix.join(root, tools, tool.at, version, file), 'utf8').catch(() => undefined);
       const text = await own('tool.ts');
       if (text === undefined) continue;
       if (/^\s*system: true,/m.test(text)) continue;
@@ -1108,14 +1134,20 @@ export function generatedIn(paths) {
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
-  const texts = {};
+  const read = {};
   for (const file of [
     ...(await files(src)),
     ...(await files(tools.slice(0, -1))),
     ...(await files(RELAY.slice(0, -1))),
     ...(await files(SERVICE.slice(0, -1))),
   ])
-    texts[file] = await readFile(file, 'utf8');
+    read[file] = await readFile(file, 'utf8');
+  const { texts, real } = versionlessTexts(read);
+  /* a finding starts with the file it is about, which is said where it really is */
+  const really = finding => {
+    const file = /^[^\s:]+/.exec(finding)?.[0];
+    return file && real.has(file) && real.get(file) !== file ? real.get(file) + finding.slice(file.length) : finding;
+  };
   for (const [file, text] of Object.entries(texts)) found.push(...findingsIn(file, text, names));
   const allowed = JSON.parse(await readFile('scripts/checks.names.json', 'utf8').catch(() => '{}'));
   delete allowed.$comment;
@@ -1137,7 +1169,7 @@ export async function checkBoundary() {
     ...cyclesIn(texts),
     ...crossingsIn(texts, crossing),
     ...coreReachesIn(texts, crossing),
-  ];
+  ].map(really);
 }
 
 if (process.argv[1]?.endsWith('checks.mjs')) {

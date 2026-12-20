@@ -15,7 +15,7 @@ import { assert, cloneOfExample, equal, inIde, newPage, runner, startProgram } f
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-const FIXTURES = 'src/tools/adp-users/ai-anthropic-project/tests/fixtures/claude';
+const FIXTURES = 'src/tools/adp-users/ai-anthropic-project/0.0.1/tests/fixtures/claude';
 const VIEWER = 'Claude sessions';
 const FILE = 'claude-sessions.claude-project.yaml';
 const HOUR = 3600;

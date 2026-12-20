@@ -7,13 +7,14 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
-import { checkBoundary } from './checks.mjs';
+import { checkBoundary, versionless } from './checks.mjs';
 import { examplesArchive } from './example.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
 import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
 import { steps } from './steps.mjs';
 import { writeToolIndex } from './tool-index.mjs';
 import { LOADABLE } from './tool-modules.mjs';
+import { versionOf } from './tool-needs.mjs';
 import { toolSources } from './tools.mjs';
 
 /* the pages: everything a browser loads is under src/core/client/; the storage and the service are built into them */
@@ -137,8 +138,9 @@ for (const set of [...new Set(Object.values(toolSets).flat())]) {
      folder with it */
   if (!existsSync(set)) continue;
   for (const folder of (await readdir(set, { withFileTypes: true })).filter(entry => entry.isDirectory())) {
-    const made = `${set}/${folder.name}/client/pages.ts`;
-    if (!existsSync(made)) continue;
+    const version = versionOf(`${set}/${folder.name}`);
+    const made = `${set}/${folder.name}/${version}/client/pages.ts`;
+    if (!version || !existsSync(made)) continue;
     const bundled = await build({
       entryPoints: [made],
       bundle: true,
@@ -352,8 +354,8 @@ for (const page of ['login/login', 'projects/projects', 'wizard/wizard']) {
   const loaded = loadedFirst(`${out}/${page}.js`).filter(
     f =>
       (TOOL_FOLDER.test(f) &&
-        !f.startsWith('src/tools/ide/ide-symbols/client/') &&
-        f !== 'src/tools/ide/ide-symbols/colours.ts') ||
+        !versionless(f).startsWith('src/tools/ide/ide-symbols/client/') &&
+        versionless(f) !== 'src/tools/ide/ide-symbols/colours.ts') ||
       (f.startsWith('src/core/service/') && f !== 'src/core/service/backends/names.ts') ||
       f.includes('node_modules/yaml/'),
   );

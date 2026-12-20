@@ -1,4 +1,4 @@
-/* What the page uses of the symbols of the IDE (the system tool ide-symbols, src/tools/ide/ide-symbols/client/): how an
+/* What the page uses of the symbols of the IDE (the system tool ide-symbols, src/tools/ide/ide-symbols/0.0.1/client/): how an
    icon is drawn, the icons a catalogue adds, the icon of a command of a menu, and the icon picker. The core imports no
    tool (etalii.adp spec 116, FR-039, FR-040): each page's entry point hands them at start-up (symbols-given.ts), and
    the page draws with what it was handed. */

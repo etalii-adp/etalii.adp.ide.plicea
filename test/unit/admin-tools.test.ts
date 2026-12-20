@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
+import { versionOf } from '../../scripts/tool-needs.mjs';
 import Ajv2020 from 'ajv/dist/2020.js';
 import { adminCatalogue } from '../../src/core/service/common/catalogue/admin';
 import { catalogue } from '../../src/core/service/common/catalogue';
@@ -12,7 +13,7 @@ import { placedIn } from '../../src/core/loader/relations';
 
 /* the folder of the set, with the folders of its tools */
 const BACK = 'src/tools/adp-admin';
-const declared = (folder: string): string => `${BACK}/${folder}`;
+const declared = (folder: string): string => `${BACK}/${folder}/${versionOf(`${BACK}/${folder}`)}`;
 const BASE = 'https://plicea.net/admin/tools/';
 const KINDS = adminCatalogue().kinds;
 const toolOf = (type: string): string => type.slice(0, type.indexOf('@'));
@@ -52,7 +53,7 @@ test('the administration portal has five kinds, each a folder with what its tool
   for (const kind of KINDS) {
     const folder = folderOf(kind.type);
     assert.deepEqual(
-      folders(`${BACK}/${folder}`).filter(one => !['disk', 'client', 'service', 'docs'].includes(one)),
+      folders(declared(folder)).filter(one => !['disk', 'client', 'service', 'docs'].includes(one)),
       [],
       `${folder} holds a folder of neither`,
     );
@@ -64,7 +65,7 @@ test('the administration portal has five kinds, each a folder with what its tool
     assert.equal(kind.name, folder, 'a kind is named as its folder');
     for (const needed of ['tool.ts', 'settings-schema.json'])
       assert.ok(readdirSync(declared(folder)).includes(needed), `${folder} has no ${needed}`);
-    assert.ok(readdirSync(`${BACK}/${folder}`).includes('tool.ts'), `${folder} has no tool.ts`);
+    assert.ok(readdirSync(declared(folder)).includes('tool.ts'), `${folder} has no tool.ts`);
   }
   /* a repository is one file, and every other kind a folder */
   assert.deepEqual(

@@ -1,0 +1,44 @@
+/* An entity type, as the catalogue has it. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+
+export const kind = {
+  name: 'entity',
+  called: 'data-entity',
+  label: 'Entity type',
+  icon: 'shapes',
+  colour: 'purple',
+  stored: '@',
+  tool: 'entity',
+  word: 'Designer',
+  options: {
+    'attribute-types': [
+      'text',
+      'int',
+      'decimal',
+      'date',
+      'datetime',
+      'boolean',
+      'enum',
+      'geo',
+      'kV',
+      'A',
+      'kVA',
+      'EUR',
+    ],
+  },
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 80;
+/* the tools it depends on, each with the versions that fit and whether it runs without it
+   (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
+export const needs = [
+  { tool: 'data-ontology', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-toolbox', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. */
+export const tool = { kind, at, needs } satisfies ToolShared;

@@ -8,7 +8,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gitIn } from '../unit/on-disk';
 import { exampleServer, opened, soon } from '../unit/support';
-import { writeTestNote } from './tools/test-note/disk/disk';
+import { writeTestNote } from './tools/test-note/0.0.1/disk/disk';
 
 export type Server = Awaited<ReturnType<typeof exampleServer>>;
 /* a service of its own for a test, as a change of one is not another's */

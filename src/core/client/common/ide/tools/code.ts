@@ -1,6 +1,6 @@
 /* Editor: plain text with light highlighting. It shows the stored form of an item, and the files of the File System
    view. The languages it knows are those the tools say (language.ts in the folder of a tool), and it highlights
-   them as the code designer does (src/tools/base/library-designers/code/), which tools show their text in. */
+   them as the code designer does (src/tools/base/library-designers/0.0.1/code/), which tools show their text in. */
 import { h } from 'preact';
 import { draw, escapeHtml } from '../../dom';
 import type { Language } from '../../../../platform/client/language';

@@ -41,18 +41,19 @@ const LISTENERS: Record<string, string> = {
   'src/core/client/common/keys.ts': 'the dispatcher',
   'src/core/client/common/popups.ts': 'a popup that is open',
   'src/core/client/common/ide/browser.ts': "keeps the browser from its own use of the IDE's keys",
-  'src/tools/adp-users/knowledge-causal-loop-visualization/client/flow-page/template.ts': 'a page of its own, no IDE',
+  'src/tools/adp-users/knowledge-causal-loop-visualization/0.0.1/client/flow-page/template.ts':
+    'a page of its own, no IDE',
   'src/core/client/common/tool/shared/select.ts': 'Shift and Space held, Escape of a drag',
   'src/core/client/splash/splash.ts': 'the splash, no IDE',
   'src/core/client/wizard/wizard.ts': 'the wizard, no IDE',
-  'src/tools/libraries/library-geo/client/map.ts': 'a shape being drawn',
-  'src/tools/ide/ide-toolbox/client/window.ts': 'a drag from the toolbox',
-  'src/tools/adp-users/data-gis-nvg/client/opened.ts': 'a symbol armed to be placed',
-  'src/tools/adp-users/knowledge-designer/client/opened.ts': 'a popup of a cell',
-  'src/tools/adp-users/requirements-hierarchical-designer/client/surface/surface.ts': 'a panel that is open',
-  'src/tools/adp-users/requirements-hierarchical-designer/client/surface/options-editor.ts': 'a popup',
-  'src/tools/adp-users/requirements-hierarchical-designer/client/surface/note-list.ts': 'a popup',
-  'src/tools/adp-users/requirements-hierarchical-designer/client/surface/confirm-dialog.ts': 'a dialog',
+  'src/tools/libraries/library-geo/0.0.1/client/map.ts': 'a shape being drawn',
+  'src/tools/ide/ide-toolbox/0.0.1/client/window.ts': 'a drag from the toolbox',
+  'src/tools/adp-users/data-gis-nvg/0.0.1/client/opened.ts': 'a symbol armed to be placed',
+  'src/tools/adp-users/knowledge-designer/0.0.1/client/opened.ts': 'a popup of a cell',
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/surface.ts': 'a panel that is open',
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/options-editor.ts': 'a popup',
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/note-list.ts': 'a popup',
+  'src/tools/adp-users/requirements-hierarchical-designer/0.0.1/client/surface/confirm-dialog.ts': 'a dialog',
 };
 test('no part of the page listens to the keys of the window but the dispatcher and what has them for a while', () => {
   const found = sources

@@ -4,7 +4,8 @@
    module Plicea lends. A module is named by its path from the root of the repository without its ending
    (src/core/client/common/tool/kit), and a package of npm by its name (preact). */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, posix, relative, sep } from 'node:path';
+import { dirname, join, posix, relative, resolve, sep } from 'node:path';
+import { versioned, versionless, versionOf } from './tool-needs.mjs';
 
 /* the sets whose tools can be loaded in another version: the user portal's */
 /* the sets whose tools can be loaded in another version: the user portal's, with the libraries its tools share and the
@@ -70,12 +71,11 @@ export function importsOf(text) {
   for (const match of text.matchAll(pattern)) named.push(match[1] ?? match[2]);
   return named.filter(one => !/\.(css|json)$/.test(one));
 }
-/* the name a module is lent by: its path from the root without its ending, or a package's name */
+/* the name a module is lent by: its path from the root without its ending, or a package's name. A file of a tool is
+   named without the folder of its version (tool-needs.mjs, versionless), so that a tool asks for another's public
+   face by one name whichever version of that tool runs. */
 export const lentName = (root, path) =>
-  relative(root, path)
-    .split(sep)
-    .join(posix.sep)
-    .replace(/(\/index)?\.tsx?$/, '');
+  versionless(relative(root, path).split(sep).join(posix.sep)).replace(/(\/index)?\.tsx?$/, '');
 
 /* What a file outside a tool's folder is to a package of the tool (etalii.adp spec 116, part I): the public face of
    another tool, which a package takes from the version of that tool that runs (src/core/loader/loaded.ts, lendFaces), named by
@@ -201,7 +201,8 @@ export function outsideOf(root, folder, side) {
   };
 }
 
-/* the folders of the tools of these sets: by default those that can be loaded in another version */
+/* the folders of the tools of these sets, each that of the version Plicea is built with (src/tools/<set>/<tool>/<version>/):
+   by default those that can be loaded in another version */
 export const loadableTools = (root, sets = LOADABLE) =>
   sets.flatMap(set =>
     existsSync(join(root, set))
@@ -209,8 +210,8 @@ export const loadableTools = (root, sets = LOADABLE) =>
           .filter(
             one => one.isDirectory() && !one.name.startsWith('_') && one.name !== 'client' && one.name !== 'service',
           )
-          .filter(one => existsSync(join(root, set, one.name, 'tool.ts')))
-          .map(one => join(root, set, one.name))
+          .filter(one => versionOf(join(root, set, one.name)))
+          .map(one => join(root, set, one.name, versionOf(join(root, set, one.name))))
       : [],
   );
 
@@ -237,10 +238,10 @@ const PAGE_HAS = name => name === 'preact' || name.startsWith('preact/') || name
 
 /* What the service side lends to a page that loads the service side of packages, as the shared view of a collaboration
    does: every module when a package first takes it (lendFor), so that the page carries none of them before. */
-export function laterText(modules) {
+export function laterText(modules, root = resolve('.')) {
   const from = 'src/core/loader/service';
   const pathOf = name => {
-    const path = name.startsWith('src/') ? posix.relative(from, name) : name;
+    const path = name.startsWith('src/') ? posix.relative(from, versioned(root, name)) : name;
     return path.startsWith('.') || !name.startsWith('src/') ? path : './' + path;
   };
   return `/* What Plicea lends the service side of a package a page loads (src/core/loader/loaded.ts, lendFor): the modules of
@@ -255,11 +256,11 @@ ${modules.map(name => `  '${name}': () => import('${pathOf(name)}'),`).join('\n'
 }
 
 /* the text of the module that lends a side's modules, plicea:lent/<side> (tools.mjs), read as if it were in src/core/loader/<side>/ */
-export function lendingText(side, modules) {
+export function lendingText(side, modules, root = resolve('.')) {
   const from = `src/core/loader/${side}`;
   const id = at => `m${at}`;
   const pathOf = name => {
-    const path = name.startsWith('src/') ? posix.relative(from, name) : name;
+    const path = name.startsWith('src/') ? posix.relative(from, versioned(root, name)) : name;
     return path.startsWith('.') || !name.startsWith('src/') ? path : './' + path;
   };
   const now = side === 'client' ? modules.filter(PAGE_HAS) : modules;

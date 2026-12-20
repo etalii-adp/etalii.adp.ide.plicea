@@ -1,4 +1,4 @@
-/* The ADP mark: the page's own, not an icon of the icon set (src/tools/ide/ide-symbols/), because it reads where the
+/* The ADP mark: the page's own, not an icon of the icon set (src/tools/ide/ide-symbols/0.0.1/), because it reads where the
    page is served from (pages.ts) and the frame draws it before any tool is loaded. */
 import type { VNode } from 'preact';
 import { markSrc } from './mark';

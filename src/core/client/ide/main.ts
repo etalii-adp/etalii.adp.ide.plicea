@@ -8,7 +8,7 @@ import { startStored } from '../common/away';
 import { startPage } from '../common/page';
 import { ownTheBrowser } from '../common/ide/browser';
 import { says } from '../common/ide/portal';
-import { highlight } from '../../../tools/base/library-designers/code/highlight';
+import { highlight } from '../../../tools/base/library-designers/0.0.1/code/highlight';
 import { startShell } from '../common/ide/shell';
 import { BASE_TOOLS, PAGE_TOOLS } from '../../loader/client/page-tools';
 import { languagesReady, loadKindsOf, onToolArrivedOf, propertiesOf, viewsOf } from '../../loader/client/page-views';

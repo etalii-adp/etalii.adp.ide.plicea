@@ -54,7 +54,7 @@ test('every appearance takes a seed of its own', () => {
 });
 
 test('the agent draws the infinity spark while it works, in place of the dots and the caret', () => {
-  const window = readFileSync('src/tools/ide/ide-agent/client/window.tsx', 'utf8');
+  const window = readFileSync('src/tools/ide/ide-agent/0.0.1/client/window.tsx', 'utf8');
   assert.match(window, /<InfinitySpark\b/);
   assert.doesNotMatch(window, /ag-dots/);
   const sheet = readFileSync('src/core/client/common/ide/css/agent.css', 'utf8');

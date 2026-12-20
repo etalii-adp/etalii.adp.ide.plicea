@@ -1,0 +1,1013 @@
+/* What the designer of a knowledge table looks like: the bar of its views, with the views as tabs, what the view that
+   shows is kept to and sorted by as items, the search and the settings of the view, whose editors open under the bar;
+   and the sheet: a column for each property with the sign of its type, a row for each thing that is known, under the
+   heading of its group where the view has groups, with every cell shown as its type asks and changed in its place, a
+   row that adds one, and under each column what it comes to. */
+import type { VNode } from 'preact';
+import type { KnowledgeTableDocument, TableCondition, TableFilter, TableOperator } from '../document';
+import {
+  addCondition,
+  addFilterGroup,
+  addRow,
+  addSort,
+  conditionAt,
+  groupBy,
+  hideEmptyGroups,
+  moveGroup,
+  moveSort,
+  moveView,
+  removeCondition,
+  removeSort,
+  setColumn,
+  setCondition,
+  setGroup,
+  setMatch,
+  setSortDirection,
+  ungroup,
+  unsetGroup,
+  type Outcome,
+} from './operations';
+import {
+  Conditions as SharedConditions,
+  ConditionLine,
+  FilterItem,
+  FindBox,
+} from '../../../../libraries/library-filter-bar/0.0.1/client/public';
+import { Cell } from './cells.tsx';
+import { Headers, Options } from './columns.tsx';
+import { RowLead, Selected, Sums } from './rows.tsx';
+import { Handle } from './parts.tsx';
+import { COLOURS, dragAmong, menuUnder, signOf, typedIn, wasDragged, type Of, type TableShown } from './parts';
+import {
+  comparesNothing,
+  comparisonsOf,
+  drawnOf,
+  groupable,
+  type NestedRow,
+  held,
+  NO_VALUE,
+  type TableGroup,
+  linkedId,
+  keyOfRow,
+} from './query';
+import { keyScope, Tab, TabStrip, PresenceRow, type DeepReadonly } from '../../../../../core/client/common/tool/kit';
+import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
+import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
+import {
+  viewWith,
+  type Doc,
+  type Property,
+  type Row,
+  COMPARES,
+  saysOf,
+  comparedOf,
+  type Editing,
+  EDITORS,
+  TITLE_STAYS,
+  GONE_PROPERTY,
+  propertiesAs,
+  type SheetLine,
+  SUMS_TALL,
+  title,
+  pressedIn,
+  moveAmong,
+  useEditorPopup,
+  useTabs,
+  useItems,
+  useCondition,
+  useConditions,
+  useSorts,
+  useGroups,
+  useTable,
+} from './opened';
+
+/* The tabs of the views, which end in the button that adds one. A press on the tab of another view shows that view,
+   and a press on the tab of the view that shows opens its menu; a tab is dragged to another place among the tabs, and
+   its menu moves it too. A view is named in its tab. */
+const Tabs = (props: { shown: TableShown; doc: Doc; naming: string; name: (view: string) => void }): VNode => {
+  const { picked, pick, locked, act, show, add, tabOf, lines, named, shown, doc, naming } = useTabs(props);
+
+  return (
+    <>
+      <TabStrip label="Views" inline>
+        {doc.views.map((one, i) =>
+          naming === one.id && !locked ? (
+            /* the tab of a view that is being named holds the field its name is typed in, which a button cannot hold: it
+             is drawn as the shared tab is (tabs.css) */
+            <span key={one.id} class="tab on km-view" data-el={`v.${i}`} data-key={one.id}>
+              {ico('sheet')}
+              <input
+                class="in km-name"
+                aria-label="Name of the view"
+                ref={typedIn(one.name)}
+                onKeyDown={event => {
+                  if (event.key !== 'Enter' && event.key !== 'Escape') return;
+                  event.stopPropagation();
+                  named(one.id, event.currentTarget, event.key === 'Enter');
+                }}
+                onBlur={event => named(one.id, event.currentTarget, true)}
+              />
+            </span>
+          ) : (
+            <Tab
+              key={one.id}
+              on={i === shown.view}
+              class={'km-view' + (picked === `v.${i}` ? ' pk' : '')}
+              data-el={`v.${i}`}
+              data-key={one.id}
+              onPointerDown={event =>
+                locked ||
+                dragAmong(event, event.currentTarget, true, after =>
+                  act(table => moveView(table, one.id, after), tabOf(one.id)),
+                )
+              }
+              choose={event => {
+                if (wasDragged()) return;
+                if (i !== shown.view) {
+                  show(one.id);
+                  return;
+                }
+                const tab = event.currentTarget;
+                if (picked !== `v.${i}`) pick(`v.${i}`);
+                if (!locked) menuUnder(shown.host, tab, lines(one, i));
+              }}
+            >
+              {ico('sheet')}
+              {one.name}
+            </Tab>
+          ),
+        )}
+      </TabStrip>
+      {locked ? (
+        ''
+      ) : (
+        <button class="ib" id="km-view" title="Add a view" onClick={() => add('view')}>
+          {ico('plus')}
+        </button>
+      )}
+    </>
+  );
+};
+
+/* The items of the bar: each sort of the view and each condition of its filter, in words. A press on one opens its
+   editor, and its × removes it; a table that cannot be changed only says them. */
+const Items = (props: Of & { edit: (editor: Editing, from: string) => void }): VNode => {
+  const { doc, view, edit, locked, act, names } = useItems(props);
+
+  const item = (
+    says: 'filter' | 'sort',
+    at: number,
+    icon: string,
+    words: string,
+    remove: (table: KnowledgeTableDocument) => Outcome,
+  ): VNode => (
+    <FilterItem
+      says={says}
+      at={at}
+      icon={icon}
+      words={words}
+      locked={!!locked}
+      open={() => edit(says, `.chip[data-says="${says}"][data-at="${at}"]`)}
+      remove={() => act(remove)}
+      openTitle={says === 'sort' ? 'Change the sorts' : 'Change the filter'}
+      removeTitle={says === 'sort' ? 'Remove this sort' : 'Remove this condition'}
+    />
+  );
+  return (
+    <>
+      {(view.filter ?? []).map((one, i) => {
+        const words = saysOf(doc, one, names);
+        return words ? item('filter', i, 'filter', words, table => removeCondition(table, view.id, [i])) : '';
+      })}
+      {(view.sorts ?? []).map((sort, i) => {
+        const property = doc.properties.find(one => one.id === sort.property);
+        return property
+          ? item('sort', i, sort.direction === 'descending' ? 'down' : 'up', property.name, table =>
+              removeSort(table, view.id, i),
+            )
+          : '';
+      })}
+    </>
+  );
+};
+
+/* The editor of the properties a view shows: each with a tick. The property that names a row is always shown. */
+const Columns = ({ shown, doc, view }: Of): VNode => (
+  <div class="km-list">
+    {doc.properties.map(property => {
+      const hidden =
+        !property.title && !!view.columns?.some(one => one.property === property.id && one.visible === false);
+      return (
+        <label key={property.id} class="fb-line" title={property.title ? TITLE_STAYS : undefined}>
+          <input
+            type="checkbox"
+            data-shows={property.id}
+            checked={!hidden}
+            disabled={!!property.title}
+            onChange={() => shown.act(table => setColumn(table, view.id, property.id, { visible: hidden }))}
+          />
+          {ico(signOf(property).icon)}
+          <span>{property.name}</span>
+        </label>
+      );
+    })}
+  </div>
+);
+
+/* One condition of a filter: its property, its comparison, of the ones the type of the property has, and what it
+   compares with, as that type is given. A condition by a property that is gone says so, and is only removed. */
+const Condition = (props: Of & { at: readonly number[]; condition: DeepReadonly<TableCondition> }): VNode => {
+  const presented = useCondition(props);
+  if (presented.stop === 0) {
+    const { key, remove } = presented;
+    return (
+      <ConditionLine at={key} remove={remove}>
+        <span class="km-none">{GONE_PROPERTY}</span>
+      </ConditionLine>
+    );
+  }
+  const { doc, view, at, condition, act, key, property, remove, first, set, offered, choices, label } = presented;
+
+  return (
+    <ConditionLine at={key} remove={remove}>
+      <select
+        class="in"
+        aria-label="Property"
+        data-by={key}
+        value={property.id}
+        onChange={event => {
+          const next = doc.properties.find(one => one.id === event.currentTarget.value);
+          if (!next) return;
+          /* another property is another condition: it is added, and this one goes */
+          act(table => {
+            const added = addCondition(table, view.id, at.slice(0, -1), {
+              property: next.id,
+              operator: comparisonsOf(next.type)[0],
+            });
+            return added.refused ? added : removeCondition(table, view.id, at);
+          });
+        }}
+      >
+        {doc.properties.map(one => (
+          <option value={one.id}>{one.name}</option>
+        ))}
+      </select>
+      <select
+        class="in"
+        aria-label="Comparison"
+        data-compares={key}
+        value={condition.operator}
+        onChange={event => {
+          const operator = event.currentTarget.value as TableOperator;
+          act(table =>
+            setCondition(
+              table,
+              view.id,
+              at,
+              operator,
+              comparesNothing(operator)
+                ? {}
+                : comparedOf(property, held(conditionAt(table, view.id, at) ?? condition, property.type)),
+            ),
+          );
+        }}
+      >
+        {(offered.includes(condition.operator) ? offered : [...offered, condition.operator]).map(operator => (
+          <option value={operator}>{COMPARES[operator]}</option>
+        ))}
+      </select>
+      {comparesNothing(condition.operator) ? (
+        ''
+      ) : choices ? (
+        <select
+          class="in"
+          aria-label={label}
+          data-value={key}
+          value={first}
+          onChange={event => {
+            const chosen = event.currentTarget.value;
+            set(property.type === 'selection' ? chosen : chosen ? [chosen] : []);
+          }}
+        >
+          <option value=""></option>
+          {(first && !choices.some(([id]) => id === first) ? [...choices, [first, first] as const] : choices).map(
+            ([id, name]) => (
+              <option value={id}>{name}</option>
+            ),
+          )}
+        </select>
+      ) : property.type === 'number' ? (
+        <input
+          class="in num"
+          aria-label={label}
+          data-value={key}
+          inputMode="decimal"
+          value={first}
+          onChange={event => {
+            const typed = event.currentTarget.value.trim();
+            if (!typed) set('');
+            else if (Number.isFinite(Number(typed))) set(Number(typed));
+            else event.currentTarget.value = first;
+          }}
+        />
+      ) : (
+        <input
+          class="in"
+          {...(property.type === 'date' ? { type: 'date' } : property.type === 'time' ? { type: 'time' } : {})}
+          aria-label={label}
+          data-value={key}
+          value={first}
+          onChange={event => set(event.currentTarget.value.trim())}
+        />
+      )}
+    </ConditionLine>
+  );
+};
+
+/* The conditions of a view, or of a group of them: whether all have to match or any one is enough, each condition
+   and each group in it, and what adds one. A group is in a group as deep as the table allows, and no deeper. */
+const Conditions = (
+  props: Of & { path: readonly number[]; list: readonly DeepReadonly<TableFilter>[]; match: 'all' | 'any' },
+): VNode => {
+  const { act, key, shown, doc, view, path, list, match } = useConditions(props);
+
+  return (
+    <SharedConditions
+      at={key}
+      match={match}
+      setMatch={to => act(table => setMatch(table, view.id, path, to))}
+      remove={path.length ? () => act(table => removeCondition(table, view.id, path)) : undefined}
+      adds={
+        <>
+          <button
+            class="lnk"
+            data-add="condition"
+            data-into={key}
+            onClick={event =>
+              menuUnder(
+                shown.host,
+                event.currentTarget,
+                propertiesAs(doc.properties, property =>
+                  act(table =>
+                    addCondition(table, view.id, path, {
+                      property: property.id,
+                      operator: comparisonsOf(property.type)[0],
+                    }),
+                  ),
+                ),
+              )
+            }
+          >
+            {ico('plus')}
+            Condition
+          </button>
+          {path.length < 2 ? (
+            <button
+              class="lnk"
+              data-add="group"
+              data-into={key}
+              onClick={() => act(table => addFilterGroup(table, view.id, path))}
+            >
+              {ico('plus')}
+              Group
+            </button>
+          ) : (
+            ''
+          )}
+        </>
+      }
+    >
+      {list.map((one, i) =>
+        'conditions' in one ? (
+          <Conditions
+            key={i}
+            shown={shown}
+            doc={doc}
+            view={view}
+            path={[...path, i]}
+            list={one.conditions}
+            match={one.match}
+          />
+        ) : (
+          <Condition key={i} shown={shown} doc={doc} view={view} at={[...path, i]} condition={one} />
+        ),
+      )}
+    </SharedConditions>
+  );
+};
+
+/* The editor of the sorts of a view, the first first: each with its direction, dragged to another place or moved by
+   its menu, and what adds one. */
+const Sorts = (props: Of): VNode => {
+  const { act, sorts, unsorted, shown, doc, view } = useSorts(props);
+
+  return (
+    <div class="km-list">
+      {sorts.map((sort, i) => {
+        const property = doc.properties.find(one => one.id === sort.property);
+        return (
+          <div key={i} class="fb-line km-sort" data-key={i} data-sort={i}>
+            <Handle
+              host={shown.host}
+              done={after => act(table => moveSort(table, view.id, i, after === undefined ? undefined : Number(after)))}
+              lines={() => [
+                {
+                  label: 'Move up',
+                  disabled: i === 0,
+                  action: () => act(table => moveSort(table, view.id, i, i < 2 ? undefined : i - 2)),
+                },
+                {
+                  label: 'Move down',
+                  disabled: i === sorts.length - 1,
+                  action: () => act(table => moveSort(table, view.id, i, i + 1)),
+                },
+                '-',
+                { label: 'Remove', action: () => act(table => removeSort(table, view.id, i)) },
+              ]}
+            />
+            {property ? (
+              <span class="km-what">
+                {ico(signOf(property).icon)}
+                {property.name}
+              </span>
+            ) : (
+              <span class="km-what km-none">{GONE_PROPERTY}</span>
+            )}
+            <select
+              class="in"
+              aria-label="Direction"
+              data-direction={i}
+              value={sort.direction ?? 'ascending'}
+              onChange={event => {
+                const to = event.currentTarget.value === 'descending' ? 'descending' : 'ascending';
+                act(table => setSortDirection(table, view.id, i, to));
+              }}
+            >
+              <option value="ascending">Ascending</option>
+              <option value="descending">Descending</option>
+            </select>
+            <span class="sp"></span>
+            <button
+              class="ib"
+              title="Remove this sort"
+              data-drop={i}
+              onClick={() => act(table => removeSort(table, view.id, i))}
+            >
+              {ico('x')}
+            </button>
+          </div>
+        );
+      })}
+      <div class="fb-line">
+        <button
+          class="lnk"
+          data-add="sort"
+          disabled={!unsorted.length}
+          onClick={event =>
+            menuUnder(
+              shown.host,
+              event.currentTarget,
+              propertiesAs(unsorted, property => act(table => addSort(table, view.id, property.id))),
+            )
+          }
+        >
+          {ico('plus')}
+          Sort
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/* what a group is called: an option as its tag, the rows without a value by what they have none of */
+const GroupLabel = ({ group, by }: { group: TableGroup; by: Property | undefined }): VNode =>
+  group.tag ? (
+    <span class={'pill c-' + (group.colour && COLOURS.includes(group.colour) ? group.colour : 'muted')}>
+      {group.label}
+    </span>
+  ) : group.key === NO_VALUE && !group.label ? (
+    <span class="km-none">No {by?.name ?? 'value'}</span>
+  ) : (
+    <span class="km-label">{group.label}</span>
+  );
+
+/* The editor of the grouping of a view: the property it is grouped by, whether the groups without rows are hidden,
+   the groups in their order, each with a tick that shows it, dragged to another place or moved by its menu, and what
+   shows every hidden group again. */
+const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }): VNode => {
+  const { act, of, by, keys, shown, doc, view, groups } = useGroups(props);
+
+  return (
+    <div class="km-list">
+      <label class="fb-line">
+        <span>Group by</span>
+        <select
+          class="in"
+          id="km-group-by"
+          value={by && groupable(by) ? by.id : ''}
+          onChange={event => {
+            const property = event.currentTarget.value;
+            act(table => (property ? groupBy(table, view.id, property) : ungroup(table, view.id)));
+          }}
+        >
+          <option value="">Nothing</option>
+          {doc.properties.filter(groupable).map(property => (
+            <option value={property.id}>{property.name}</option>
+          ))}
+        </select>
+      </label>
+      {groups ? (
+        <>
+          <label class="fb-line">
+            <input
+              type="checkbox"
+              id="km-hide-empty"
+              checked={!!view.hideEmptyGroups}
+              onChange={() => act(table => hideEmptyGroups(table, view.id, !view.hideEmptyGroups))}
+            />
+            <span>Hide empty groups</span>
+          </label>
+          {groups.map(group => {
+            const [up, down] = [moveAmong(of, groups, group, false), moveAmong(of, groups, group, true)];
+            return (
+              <div key={group.key} class="fb-line km-grp" data-key={group.key}>
+                <Handle
+                  host={shown.host}
+                  done={after => act(table => moveGroup(table, view.id, group.key, keys, after))}
+                  lines={() => [
+                    { label: 'Move up', disabled: !up, action: up },
+                    { label: 'Move down', disabled: !down, action: down },
+                  ]}
+                />
+                <input
+                  type="checkbox"
+                  aria-label="Show this group"
+                  data-group-shows={group.key}
+                  checked={!group.hidden}
+                  onChange={() =>
+                    act(table => (group.hidden ? unsetGroup : setGroup)(table, view.id, 'hiddenGroups', group.key))
+                  }
+                />
+                <GroupLabel group={group} by={by} />
+                <span class="km-count">{group.rows.length}</span>
+              </div>
+            );
+          })}
+          <div class="fb-line">
+            <button
+              class="lnk"
+              id="km-show-all"
+              disabled={!view.hiddenGroups?.length}
+              title={view.hiddenGroups?.length ? undefined : 'No group is hidden.'}
+              onClick={() =>
+                act(table => {
+                  let outcome: Outcome = {};
+                  for (const key of view.hiddenGroups ?? []) outcome = unsetGroup(table, view.id, 'hiddenGroups', key);
+                  return outcome;
+                })
+              }
+            >
+              {ico('eye')}
+              Show all groups
+            </button>
+          </div>
+        </>
+      ) : by?.type === 'relation' && by.parent ? (
+        <div class="fb-line c-muted" id="km-nests">
+          The rows show under the row they name in {by.name}.
+        </div>
+      ) : (
+        ''
+      )}
+    </div>
+  );
+};
+
+/* The popup an editor of the view opens in, as Notion opens them: under what opened it (from, a selector in the
+   table; the settings button where that is gone), kept inside the window and placed again as the window or the table
+   scrolls. Escape closes it, and so does a click outside it that is not on a menu or a dialog it raised, once that click
+   has done what it does there. */
+const EditorPopup = (props: { from: string; close: () => void; children: VNode }): VNode => {
+  const { box, children } = useEditorPopup(props);
+
+  return (
+    <div class="km-popup" ref={box}>
+      {children}
+    </div>
+  );
+};
+
+export const Table = (shown: TableShown): VNode => {
+  const presented = useTable(shown);
+  if (presented.stop === 0) {
+    return <div class="tool"></div>;
+  }
+  const {
+    picked,
+    pick,
+    locked,
+    add,
+    act,
+    search,
+    find,
+    finding,
+    seek,
+    edit,
+    naming,
+    name,
+    folds,
+    fold,
+    renaming,
+    rename,
+    opt,
+    from,
+    fromAt,
+    tick,
+    sheet,
+    wanted,
+    adding,
+    seen,
+    see,
+    talls,
+    part,
+    lineOf,
+    together,
+    shared,
+    doc,
+    view,
+    of,
+    properties,
+    groups,
+    by,
+    nested,
+    rows,
+    foldIn,
+    beside,
+    look,
+    pickedBy,
+    options,
+    open,
+    editWith,
+    header,
+    selected,
+    chosen,
+    select,
+    madeIn,
+    rowMenu,
+    keys,
+    tall,
+    onContextMenu,
+  } = presented;
+
+  /* the fold of a row that has rows under it, before its value, as far in as the row is deep */
+  const nest = (one: NestedRow, cell: VNode): VNode => {
+    const mine = `${view.id}/${one.row.id}`;
+    return (
+      <div class="km-nest" data-depth={one.depth} style={{ '--depth': String(one.depth) }}>
+        {one.parent ? (
+          <button
+            class={'tw' + (one.folded ? '' : ' open')}
+            title={one.folded ? 'Unfold the rows under this row' : 'Fold the rows under this row'}
+            aria-expanded={!one.folded}
+            data-fold={one.row.id}
+            onClick={event => {
+              event.stopPropagation();
+              if (locked) fold(one.folded ? folds.filter(other => other !== mine) : [...folds, mine]);
+              else act(table => (one.folded ? unsetGroup : setGroup)(table, view.id, 'collapsed', one.row.id));
+            }}
+          >
+            {ico('chev')}
+          </button>
+        ) : (
+          <span class="km-leaf"></span>
+        )}
+        {cell}
+      </div>
+    );
+  };
+  const line = (row: Row, key: string, among: readonly Row[], group?: string, under?: NestedRow): VNode => {
+    const other = pickedBy.get(`r.${row.id}`);
+    return (
+      <tr
+        key={key}
+        role="row"
+        class={
+          'clk' +
+          (picked === `r.${row.id}` ? ' on' : '') +
+          (chosen.has(row.id) ? ' sel' : '') +
+          (other ? ' co-picked' : '')
+        }
+        style={other ? `--av:var(--${other.colour})` : undefined}
+        data-picked-by={other?.id}
+        data-el={`r.${row.id}`}
+        data-key={row.id}
+        data-item={linkedId(row.id) ? row.id : undefined}
+        data-in={group}
+        aria-level={under ? under.depth + 1 : undefined}
+        aria-selected={chosen.has(row.id)}
+        onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
+        onMouseDown={pressedIn}
+        onContextMenu={event => rowMenu(event, row, among)}
+      >
+        {properties.map((property, at) => {
+          const drawn = look(property);
+          const given = <Cell shown={shown} property={property} row={row} wraps={drawn.class.includes(' wraps')} />;
+          /* the title of a row that is linked with an item of another document is followed by the link icon
+             (ide-links) */
+          const value = property.title ? (
+            <span class="km-titled">
+              <ItemLabel host={shown.host} item={shown.item} linkKey={keyOfRow(row)} name={given} />
+            </span>
+          ) : (
+            given
+          );
+          const cell = under && property === foldIn ? nest(under, value) : value;
+          return (
+            <td
+              key={property.id}
+              role="gridcell"
+              tabIndex={-1}
+              class={'t-' + (property.title ? 'title' : property.type) + drawn.class}
+              data-col={property.id}
+              data-sized={drawn.class.includes(' sized') ? '1' : undefined}
+              style={drawn.style}
+            >
+              {/* the first cell of a row has its handle and the box that selects it before its value, and the name
+               of another who has picked the row */}
+              {!at && other ? (
+                <span class="co-tag" data-id={other.id}>
+                  {other.name}
+                </span>
+              ) : null}
+              {at || locked ? (
+                cell
+              ) : (
+                <div class="km-first">
+                  <RowLead
+                    of={of}
+                    row={row}
+                    among={among}
+                    selected={chosen.has(row.id)}
+                    select={on => select([row.id], on)}
+                  />
+                  {cell}
+                </div>
+              )}
+            </td>
+          );
+        })}
+      </tr>
+    );
+  };
+  /* the line that adds a row: at the end of the table, and at the end of every group, where the row gets the value
+     that puts it in that group */
+  const adds = (group?: TableGroup): VNode => (
+    <tr key={group ? `n.${group.key}` : 'n'} class="km-new" data-new={group?.key}>
+      <td colSpan={properties.length}>
+        <button
+          id={group ? undefined : 'km-row'}
+          class={group ? 'km-row-in' : undefined}
+          onClick={() =>
+            group && by
+              ? act(
+                  table => addRow(table, { group: { property: by.id, key: group.key } }),
+                  after => {
+                    if (foldIn) wanted.current = { row: madeIn(after), column: foldIn.id, edit: true };
+                    return `r.${madeIn(after)}`;
+                  },
+                )
+              : ((adding.current = true), add('row'))
+          }
+        >
+          {ico('plus')}
+          New
+        </button>
+      </td>
+    </tr>
+  );
+  /* the heading of a group: its fold, what it is called, how many rows it has, and what moves and hides it. What is
+     folded is kept with the view, and in a table that cannot be changed with the window. */
+  const heading = (all: readonly TableGroup[], group: TableGroup, folded: boolean): VNode => {
+    const [up, down] = [moveAmong(of, all, group, false), moveAmong(of, all, group, true)];
+    const mine = `${view.id}/${group.key}`;
+    return (
+      <tr key={`g.${group.key}`} class="km-group" data-group={group.key}>
+        <td colSpan={properties.length}>
+          <div class="km-group-h">
+            <button
+              class={'tw' + (folded ? '' : ' open')}
+              title={folded ? 'Unfold this group' : 'Fold this group'}
+              aria-expanded={!folded}
+              onClick={() =>
+                locked
+                  ? fold(folded ? folds.filter(one => one !== mine) : [...folds, mine])
+                  : act(table => (folded ? unsetGroup : setGroup)(table, view.id, 'collapsed', group.key))
+              }
+            >
+              {ico('chev')}
+            </button>
+            <GroupLabel group={group} by={by} />
+            <span class="km-count">{group.rows.length}</span>
+            {locked ? (
+              ''
+            ) : (
+              <>
+                <button class="ib" title="Move this group up" data-move="up" disabled={!up} onClick={up}>
+                  {ico('up')}
+                </button>
+                <button class="ib" title="Move this group down" data-move="down" disabled={!down} onClick={down}>
+                  {ico('down')}
+                </button>
+                <button
+                  class="ib"
+                  title="Hide this group"
+                  data-move="hide"
+                  onClick={() => act(table => setGroup(table, view.id, 'hiddenGroups', group.key))}
+                >
+                  {ico('eye')}
+                </button>
+              </>
+            )}
+          </div>
+        </td>
+      </tr>
+    );
+  };
+  const lines: readonly SheetLine[] = nested
+    ? nested.map((one, at) => ({
+        tall,
+        row: one.row.id,
+        /* a row that is added under one of the keys gets the parent of the row it is added under */
+        draw: () => line(one.row, one.row.id, beside(at), one.under, one),
+      }))
+    : groups
+      ? groups
+          .filter(group => group.shows)
+          .flatMap(group => {
+            const folded = locked ? folds.includes(`${view.id}/${group.key}`) : group.folded;
+            return [
+              { tall, draw: () => heading(groups, group, folded) },
+              ...(folded
+                ? []
+                : [
+                    ...group.rows.map(row => ({
+                      tall,
+                      row: row.id,
+                      draw: () => line(row, `${group.key}/${row.id}`, group.rows, group.key),
+                    })),
+                    ...(locked ? [] : [{ tall, draw: () => adds(group) }]),
+                    {
+                      tall: SUMS_TALL,
+                      draw: () => (
+                        <Sums
+                          key={`s.${group.key}`}
+                          of={of}
+                          properties={properties}
+                          rows={group.rows}
+                          look={look}
+                          group={group.key}
+                        />
+                      ),
+                    },
+                  ]),
+            ];
+          })
+      : rows.map(row => ({ tall, row: row.id, draw: () => line(row, row.id, rows) }));
+  talls.current = lines.map(one => one.tall);
+  lineOf.current = element => lines.findIndex(one => one.row !== undefined && `r.${one.row}` === element);
+  const drawn = drawnOf(talls.current, seen.top, seen.height);
+  part.current = drawn;
+  /* what stands in the place of the lines that are not drawn, as tall as they are together */
+  const gap = (where: string, height: number): VNode => (
+    <tr key={`gap.${where}`} class="km-gap" aria-hidden="true">
+      <td colSpan={properties.length} style={{ height: `${height}px` }}></td>
+    </tr>
+  );
+  return (
+    <div class="tool km-table" onContextMenu={onContextMenu}>
+      <div class="tb km-views km-wraps fb-bar">
+        <Tabs shown={shown} doc={doc} naming={naming} name={name} />
+        <span class="sp"></span>
+        <Items {...of} edit={editWith} />
+        <FindBox id="km-find" title="Search this table" search={search} finding={finding} find={find} seek={seek} />
+        {locked ? (
+          ''
+        ) : (
+          <button
+            class={'ib' + (open ? ' on' : '')}
+            id="km-settings"
+            title="Settings of this view"
+            onClick={event =>
+              menuUnder(
+                shown.host,
+                event.currentTarget,
+                EDITORS.map(([editor, label, icon]) => ({
+                  label,
+                  icon,
+                  checked: open === editor,
+                  action: () => editWith(open === editor ? '' : editor),
+                })),
+              )
+            }
+          >
+            {ico('gear')}
+          </button>
+        )}
+      </div>
+      {open ? (
+        <EditorPopup from={from} close={() => editWith('')}>
+          <div
+            class="km-editor fb-editor km-pop"
+            data-editor={open}
+            role="dialog"
+            aria-label={title(open, options?.name)}
+          >
+            <div class="fb-line km-editor-h">
+              <b>{title(open, options?.name)}</b>
+              <span class="sp"></span>
+              <button class="ib" id="km-editor-x" title="Close" onClick={() => editWith('')}>
+                {ico('x')}
+              </button>
+            </div>
+            {options ? (
+              <Options shown={shown} doc={doc} property={options} />
+            ) : open === 'columns' ? (
+              <Columns {...of} />
+            ) : open === 'filter' ? (
+              <Conditions {...of} path={[]} list={view.filter ?? []} match={view.filterMatch ?? 'all'} />
+            ) : open === 'sort' ? (
+              <Sorts {...of} />
+            ) : (
+              <Groups {...of} groups={groups} />
+            )}
+          </div>
+        </EditorPopup>
+      ) : (
+        ''
+      )}
+      {selected.length ? <Selected of={of} rows={selected} clear={() => tick([])} /> : ''}
+      <div
+        class="scroll"
+        onWheel={() => shared?.following && together?.follow(null)}
+        onPointerDown={event => {
+          if (shared?.following && !(event.target as Element).closest('.co-row')) together?.follow(null);
+        }}
+        onScroll={event => {
+          const { scrollTop: top, clientHeight: height, scrollLeft: left } = event.currentTarget;
+          if (shared) together?.report({ view: { x: left, y: top, zoom: 1 } });
+          const next = drawnOf(talls.current, top, height);
+          if (next?.first !== part.current?.first || next?.last !== part.current?.last) see({ top, height });
+        }}
+      >
+        <table
+          class={'grid km-sheet' + (selected.length ? ' km-picking' : '')}
+          role="grid"
+          aria-rowcount={rows.length}
+          ref={sheet}
+        >
+          <thead>
+            <Headers
+              {...of}
+              properties={properties}
+              naming={renaming}
+              open={{
+                rename,
+                options: property => {
+                  edit('');
+                  fromAt(header(property));
+                  opt(property);
+                },
+                filter: property => editWith('filter', header(property)),
+              }}
+              all={
+                locked
+                  ? undefined
+                  : {
+                      on: rows.length > 0 && selected.length === rows.length,
+                      select: on =>
+                        select(
+                          rows.map(row => row.id),
+                          on,
+                        ),
+                    }
+              }
+            />
+          </thead>
+          <tbody ref={keyScope(keys)}>
+            {drawn?.before ? gap('before', drawn.before) : ''}
+            {(drawn ? lines.slice(drawn.first, drawn.last) : lines).map(one => one.draw())}
+            {drawn?.after ? gap('after', drawn.after) : ''}
+          </tbody>
+          <tfoot>
+            {locked ? '' : adds()}
+            <Sums of={of} properties={properties} rows={rows} look={look} />
+          </tfoot>
+        </table>
+      </div>
+      {shared ? <PresenceRow presence={shared} follow={id => together?.follow(id)} /> : null}
+    </div>
+  );
+};
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Table });

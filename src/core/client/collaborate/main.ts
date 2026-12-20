@@ -6,7 +6,7 @@
    out by the host. */
 import '../common/symbols-given';
 import { READS, toolsGiven } from './tools-given';
-import { highlight } from '../../../tools/base/library-designers/code/highlight';
+import { highlight } from '../../../tools/base/library-designers/0.0.1/code/highlight';
 import { h, type ComponentChild } from 'preact';
 import { $, elementOf } from '../common/dom';
 import { pageReady } from '../common/nav';

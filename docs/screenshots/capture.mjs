@@ -2,11 +2,12 @@
    after npm run build, or node docs/screenshots/capture.mjs --copy. Serves the built pages as the online version of Plicea does, opens each example project from the
    project overview, opens each document and saves the viewport. readme.md says what each image of this folder must show.
 
-   Each image of this folder is copied as well into the docs/ folder of the tools it shows (src/tools/<set>/<tool>/docs/),
+   Each image of this folder is copied as well into the docs/ folder of the tools it shows (src/tools/<set>/<tool>/<version>/docs/),
    whose readme.md shows it; the images of TOOL_IMAGES are taken for those folders alone, where the catalogue has no
    image of a tool: the IDE's system tools, the administration portal, and the kinds the examples hold none of, which
    are made in the online version to be shown. test/unit/tool-npm.test.ts holds the copies to this folder's images. */
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
+import { versionOf } from '../../scripts/tool-needs.mjs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -21,9 +22,9 @@ const VIEWPORT = { width: 1600, height: 1000 };
 /* the docs/ folder of a tool, by the name of its folder */
 const TOOLS = join(ROOT, 'src', 'tools');
 const docsOf = tool => {
-  const set = readdirSync(TOOLS).find(one => existsSync(join(TOOLS, one, tool, 'tool.ts')));
+  const set = readdirSync(TOOLS).find(one => versionOf(join(TOOLS, one, tool)));
   if (!set) throw new Error(`no tool ${tool} in src/tools`);
-  return join(TOOLS, set, tool, 'docs');
+  return join(TOOLS, set, tool, versionOf(join(TOOLS, set, tool)), 'docs');
 };
 
 /* per image: the example, the rows to open in the Explorer (the last one is the document, none for the project itself),

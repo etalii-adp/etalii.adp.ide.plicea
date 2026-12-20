@@ -10,7 +10,7 @@ import type { Backend } from '../../src/core/storage/backend';
 import type { Commit } from '../../src/core/storage/views';
 import { named, opened, refused, soon } from './support';
 import { fresh, NOTES, page, until, withNotes } from '../support/stores';
-import type { TestNoteDocument } from '../support/tools/test-note/document';
+import type { TestNoteDocument } from '../support/tools/test-note/0.0.1/document';
 
 test('a project opens with its hierarchy, and every store says something about its items', async () => {
   const { storage, project } = await page();

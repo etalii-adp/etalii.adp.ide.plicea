@@ -1,0 +1,25 @@
+/* A prompt, as the catalogue has it. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+
+export const kind = {
+  name: 'prompt',
+  called: 'ai-prompt',
+  label: 'Prompt',
+  icon: 'chat',
+  colour: 'orange',
+  stored: '.prompt.md',
+  tool: 'code',
+  word: 'Editor',
+  files: true,
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 170;
+/* the system tools of the IDE it reaches (src/core/loader/system.ts) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. */
+export const tool = { kind, at, needs } satisfies ToolShared;

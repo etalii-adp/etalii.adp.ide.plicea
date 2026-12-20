@@ -13,6 +13,7 @@ import { areas, recipes } from '../../src/core/service/common/catalogue/wizard';
 import { kindError } from '../../src/core/disk/errors';
 // @ts-expect-error the checks are a script of the build, without types of their own
 import { toolNames } from '../../scripts/checks.mjs';
+import { versionOf } from '../../scripts/tool-needs.mjs';
 
 /* the base set's folders: its own, and the IDE's system tools, which it gathers too */
 const BASE = ['src/tools/base', 'src/tools/ide'];
@@ -28,7 +29,9 @@ const UNPLACED = [...HOME.keys()];
 test('the base set has tools, and none of them has a kind', async () => {
   assert.ok(UNPLACED.length > 0, 'the base set has no tools');
   for (const folder of UNPLACED) {
-    const { tool } = (await import(`../../${HOME.get(folder)}/${folder}/tool.ts`)) as { tool: ToolShared };
+    const { tool } = (await import(
+      `../../${HOME.get(folder)}/${folder}/${versionOf(`${HOME.get(folder)}/${folder}`)}/tool.ts`
+    )) as { tool: ToolShared };
     assert.equal(tool.kind, undefined, `${folder} has a kind, so it could be placed in the hierarchy`);
   }
 });
@@ -61,7 +64,9 @@ test("the code that is no one tool's names no tool without a kind either, but a 
   const named = new Set(((await toolNames()) as readonly { folder: string }[]).map(one => one.folder));
   /* a system tool (src/core/loader/system.ts) is no tool that can be taken away, so the code may name it */
   for (const folder of UNPLACED) {
-    const { tool } = (await import(`../../${HOME.get(folder)}/${folder}/tool.ts`)) as { tool: ToolShared };
+    const { tool } = (await import(
+      `../../${HOME.get(folder)}/${folder}/${versionOf(`${HOME.get(folder)}/${folder}`)}/tool.ts`
+    )) as { tool: ToolShared };
     assert.equal(
       named.has(folder),
       !tool.system,

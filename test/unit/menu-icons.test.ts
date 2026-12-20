@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { menuIcon } from '../../src/tools/ide/ide-symbols/client/menu-icons';
+import { menuIcon } from '../../src/tools/ide/ide-symbols/0.0.1/client/menu-icons';
 
 const files = (folder: string): string[] =>
   readdirSync(folder).flatMap(name => {

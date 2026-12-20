@@ -1,6 +1,6 @@
 {
   "extends": "../../tsconfig.json",
   "compilerOptions": { "types": ["node"], "lib": ["ES2023", "DOM", "DOM.Iterable"] },
-  "include": [".", "../core", "../tools/base/git-storage/service", "../core/platform/service/store-host.ts", "../core/loader/sources.d.ts"],
+  "include": [".", "../core", "../tools/base/git-storage/*/service", "../core/platform/service/store-host.ts", "../core/loader/sources.d.ts"],
   "exclude": ["../core/client/worker"]
 }

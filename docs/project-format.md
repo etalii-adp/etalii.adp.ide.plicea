@@ -64,7 +64,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `components` | For a web page only: the names of the components that can be added to it, as a list on the key's own line | When it has any |
 | `sections` | For a web page only: what is known of each section beside its HTML, a line a section (section 12) | When it has any |
 
-The JSON Schema of each kind's `.adp` is the `settings-schema.json` at the root of that tool's folder (`src/tools/adp-users/<tool>/`), with what the kinds of every set share in `src/tools/tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
+The JSON Schema of each kind's `.adp` is the `settings-schema.json` at the root of that tool's folder (`src/tools/adp-users/<tool>/<version>/`), with what the kinds of every set share in `src/tools/tools-settings-common-schema.json`; a reader **MUST** check a file against the schema of the kind it names. A key the schema does not know is an error (section 9): a program does not guess what it means, and does not write a file it cannot read whole.
 
 Lines of comment before the first key are kept when a program writes the file. A comment anywhere else is not.
 
@@ -904,7 +904,7 @@ The state of each element is worked out from the file and never written: a criti
 
 ## 18. A requirement document: a Markdown file with its registration beside it
 
-A document of the Hierarchical Requirement Designer (`adp/requirements-hierarchical-designer@0.0.1`) is the two files the designer `etalii/hierarchical-requirement` of ADP keeps, in the form its definition gives ([`definitions/designers/hierarchical-requirement.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/hierarchical-requirement.md)), so the same files open in every host that has the designer. `src/tools/adp-users/requirements-hierarchical-designer/format/` reads and writes them.
+A document of the Hierarchical Requirement Designer (`adp/requirements-hierarchical-designer@0.0.1`) is the two files the designer `etalii/hierarchical-requirement` of ADP keeps, in the form its definition gives ([`definitions/designers/hierarchical-requirement.md`](https://github.com/etalii-adp/etalii.adp/blob/develop/definitions/designers/hierarchical-requirement.md)), so the same files open in every host that has the designer. `src/tools/adp-users/requirements-hierarchical-designer/0.0.1/format/` reads and writes them.
 
 | File | Holds |
 | --- | --- |

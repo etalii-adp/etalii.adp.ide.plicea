@@ -1,5 +1,5 @@
 /* What the Explorer looks like: its search field and the rows of the tree, what it adds to the header of its tool
-   window and the dialog that links a repository. The icon picker is ide-symbols' (src/tools/ide/ide-symbols/client/picker.tsx). */
+   window and the dialog that links a repository. The icon picker is ide-symbols' (src/tools/ide/ide-symbols/0.0.1/client/picker.tsx). */
 import type { VNode } from 'preact';
 import { hit } from '../dom';
 import { keyScope } from '../keys';

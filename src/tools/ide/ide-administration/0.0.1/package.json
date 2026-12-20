@@ -1,0 +1,30 @@
+{
+  "name": "@etalii/adp-plicea-tool-ide-administration",
+  "version": "0.0.1",
+  "description": "What the administration portal has that no project has: its users, their repositories and their sizes, and what an administrator does to an account.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "ide"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/ide/ide-administration/0.0.1/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/ide/ide-administration/0.0.1"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ]
+}

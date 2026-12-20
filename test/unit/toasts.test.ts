@@ -25,51 +25,54 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   'src/core/client/common/ide/tools/merge.ts': { calls: 1, why: 'all conflicts are resolved (confirmation)' },
   'src/core/client/common/page.ts': { calls: 1, why: 'what is not available yet (hint)' },
   'src/core/client/projects/projects.ts': { calls: 6, why: 'the Projects page shows no Problems (Peter, 2026-12-13)' },
-  'src/tools/adp-users/ai-prompt-queue/client/opened.ts': { calls: 2, why: 'what was copied (confirmation)' },
-  'src/tools/adp-users/analysis-map/client/view.ts': {
+  'src/tools/adp-users/ai-prompt-queue/0.0.1/client/opened.ts': { calls: 2, why: 'what was copied (confirmation)' },
+  'src/tools/adp-users/analysis-map/0.0.1/client/view.ts': {
     calls: 2,
     why: 'where a drawing goes, or that it needs a layer (hints)',
   },
-  'src/tools/adp-users/knowledge-causal-loop-visualization/client/visualize.ts': {
+  'src/tools/adp-users/knowledge-causal-loop-visualization/0.0.1/client/visualize.ts': {
     calls: 2,
     why: 'no variables to visualize yet (hint), and where it was saved (confirmation)',
   },
-  'src/tools/adp-users/knowledge-designer/client/opened.ts': {
+  'src/tools/adp-users/knowledge-designer/0.0.1/client/opened.ts': {
     calls: 1,
     why: 'an edit of the table refused (one value typed in)',
   },
-  'src/tools/adp-users/knowledge-scribbles/client/opened.ts': { calls: 1, why: 'a colour typed in that is no colour' },
-  'src/tools/adp-users/knowledge-timeline/client/opened.ts': {
+  'src/tools/adp-users/knowledge-scribbles/0.0.1/client/opened.ts': {
+    calls: 1,
+    why: 'a colour typed in that is no colour',
+  },
+  'src/tools/adp-users/knowledge-timeline/0.0.1/client/opened.ts': {
     calls: 4,
     why: 'a time typed in that is refused, an end typed in that is refused, a connection to itself',
   },
-  'src/tools/base/collaborate/client/panel.ts': { calls: 1, why: 'a name typed in that is too long or empty' },
-  'src/tools/external/chemistry-structural-formulas/client/opened.ts': {
+  'src/tools/base/collaborate/0.0.1/client/panel.ts': { calls: 1, why: 'a name typed in that is too long or empty' },
+  'src/tools/external/chemistry-structural-formulas/0.0.1/client/opened.ts': {
     calls: 1,
     why: 'the SMILES that was copied (confirmation)',
   },
-  'src/tools/external/science-math-mathml/client/opened.ts': {
+  'src/tools/external/science-math-mathml/0.0.1/client/opened.ts': {
     calls: 1,
     why: 'the formula that was copied (confirmation)',
   },
-  'src/tools/external/science-math-openmath/client/opened.ts': {
+  'src/tools/external/science-math-openmath/0.0.1/client/opened.ts': {
     calls: 1,
     why: 'the formula that was copied (confirmation)',
   },
-  'src/tools/external/github/github-spec-kit/client/opened.ts': {
+  'src/tools/external/github/github-spec-kit/0.0.1/client/opened.ts': {
     calls: 3,
     why: 'a file not read yet: try again in a moment, where a file opens (hints), what was copied (confirmation)',
   },
-  'src/tools/external/science-computation-jupyter-notebook/client/opened.ts': {
+  'src/tools/external/science-computation-jupyter-notebook/0.0.1/client/opened.ts': {
     calls: 1,
     why: 'what was copied (confirmation)',
   },
-  'src/tools/ide/ide-commit/client/commit.ts': { calls: 1, why: 'there is nothing to roll back (hint)' },
-  'src/tools/ide/ide-git/client/branches.ts': {
+  'src/tools/ide/ide-commit/0.0.1/client/commit.ts': { calls: 1, why: 'there is nothing to roll back (hint)' },
+  'src/tools/ide/ide-git/0.0.1/client/branches.ts': {
     calls: 2,
     why: 'what a checkout or a deleted branch did (confirmation)',
   },
-  'src/tools/ide/ide-git/client/git.ts': {
+  'src/tools/ide/ide-git/0.0.1/client/git.ts': {
     calls: 2,
     why: 'what a push did (confirmation), a remote typed in that is refused',
   },
