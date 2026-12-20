@@ -3,7 +3,10 @@
    time an agent is offered it, on this computer's own address alone and at a port the system gives; each session of
    an agent has an address of its own on it, with a secret no other program can guess, and is answered with the
    functions of the person and the project its conversation is in. It speaks the Streamable HTTP transport of MCP,
-   answering each request with JSON and keeping no stream open. A request from a web page is refused. */
+   answering each request with JSON. A client that asks for it with a GET is kept a stream open, on which it is told
+   that the functions of its session are others now (notifications/tools/list_changed): where the tools a project runs
+   changed between two questions, as when one is switched off, unloaded or added, it lists them again. A request from
+   a web page is refused. */
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { annotationsOf, type AgentTools } from './tools';
@@ -24,6 +27,8 @@ export class McpServer {
   private server?: Server;
   private port?: Promise<number>;
   private readonly bound = new Map<string, AgentTools>();
+  /* the streams the clients of a session keep open to be told on, by the session's secret */
+  private readonly streams = new Map<string, Set<ServerResponse>>();
 
   /** A new address for one session, answered with the functions it is bound to. */
   async open(): Promise<{ token: string; url: string }> {
@@ -33,12 +38,25 @@ export class McpServer {
   }
   /** The functions a session's address answers with: those of the question it is asked now. */
   bind(token: string, tools: AgentTools): void {
+    const before = this.bound.get(token);
     this.bound.set(token, tools);
+    const said = (of: AgentTools): string => JSON.stringify(of.tools.map(tool => [tool.name, tool.description]));
+    if (before && said(before) !== said(tools)) this.listChanged(token);
+  }
+  /** Tells the clients of a session, or of every session, that its functions are others now. */
+  listChanged(token?: string): void {
+    const message = `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' })}\n\n`;
+    for (const [of, streams] of this.streams)
+      if (!token || of === token) for (const stream of streams) stream.write(message);
   }
   close(token: string): void {
     this.bound.delete(token);
+    for (const stream of this.streams.get(token) ?? []) stream.end();
+    this.streams.delete(token);
   }
   stop(): void {
+    for (const streams of this.streams.values()) for (const stream of streams) stream.end();
+    this.streams.clear();
     this.bound.clear();
     this.server?.close();
     this.server = undefined;
@@ -69,6 +87,16 @@ export class McpServer {
     const tools = token ? this.bound.get(token) : undefined;
     if (!tools) return send(404);
     if (request.method === 'DELETE') return send(200);
+    /* the stream a client listens on for what the server tells it unasked (Streamable HTTP, GET) */
+    if (request.method === 'GET') {
+      if (!String(request.headers.accept ?? '').includes('text/event-stream')) return send(405);
+      response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
+      response.write(': open\n\n');
+      const streams = this.streams.get(token!) ?? this.streams.set(token!, new Set()).get(token!)!;
+      streams.add(response);
+      request.on('close', () => streams.delete(response));
+      return;
+    }
     if (request.method !== 'POST') return send(405);
     let text = '';
     try {
@@ -107,7 +135,7 @@ export class McpServer {
         const asked = String(message.params?.protocolVersion ?? '');
         return ok({
           protocolVersion: VERSIONS.includes(asked) ? asked : VERSIONS[0],
-          capabilities: { tools: { listChanged: false } },
+          capabilities: { tools: { listChanged: true } },
           serverInfo: { name: 'plicea', title: 'Plicea', version: '0.0.1' },
           instructions: tools.context,
         });

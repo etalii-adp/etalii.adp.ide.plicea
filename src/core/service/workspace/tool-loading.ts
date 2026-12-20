@@ -142,6 +142,8 @@ export class ProjectTools implements ToolsRun {
   private readonly watchers = new Map<string, FSWatcher>();
   private due: ReturnType<typeof setTimeout> | undefined;
   private reloading: Promise<void> = Promise.resolve();
+  /* the kinds of each project whose tool is another since its documents were last read again (turnedOf) */
+  private readonly turned = new Map<string, Set<string>>();
   private closed = false;
 
   constructor(
@@ -170,6 +172,13 @@ export class ProjectTools implements ToolsRun {
         ...this.addedVersions(),
       ]
     );
+  }
+  /* The kinds of a project whose tool is another since this was last asked, by name: their documents are read and
+     checked again with the tool that runs now (stores/layers.ts, toolsChanged). */
+  turnedOf(projectId: string): ReadonlySet<string> {
+    const kinds = this.turned.get(projectId) ?? new Set<string>();
+    this.turned.delete(projectId);
+    return kinds;
   }
   /* the tools a project switched off, by their folders, with those that cannot run without one of them */
   offOf(projectId: string): readonly string[] {
@@ -510,6 +519,25 @@ export class ProjectTools implements ToolsRun {
       ],
       problems,
     };
+    /* the kinds whose tool is another now: another version or package of it runs, or it was switched off or on */
+    const ran = (of: Running | undefined): Map<string, string> =>
+      new Map([
+        ...(of?.versions ?? [])
+          .filter(one => one.loaded)
+          .map(one => [one.tool, `${one.version}@${one.location}#${one.hash ?? ''}`] as const),
+        ...(of?.off ?? []).map(tool => [tool, 'off'] as const),
+      ]);
+    const [before, after] = [ran(was), ran(next)];
+    const others = new Set([...before.keys(), ...after.keys()].filter(tool => before.get(tool) !== after.get(tool)));
+    if (was && others.size) {
+      const names = [
+        ...this.kinds(),
+        ...this.added.flatMap(one => (one.loaded.shared.kind ? [one.loaded.shared.kind] : [])),
+      ]
+        .filter(kind => others.has(kind.called))
+        .map(kind => kind.name);
+      this.turned.set(projectId, new Set([...(this.turned.get(projectId) ?? []), ...names]));
+    }
     this.running.set(projectId, next);
     if (
       !was ||

@@ -66,6 +66,10 @@ test('a tool a project switched off does nothing for that project, with the tool
     await tools.follow('off', off);
     assert.deepEqual(told, ['off']);
     assert.deepEqual(tools.offOf('off'), []);
+    /* the documents of the kinds whose tool is another now are read and checked again, once */
+    assert.deepEqual([...tools.turnedOf('off')], ['causalloop']);
+    assert.deepEqual([...tools.turnedOf('off')], []);
+    assert.deepEqual([...tools.turnedOf('on')], []);
     assert.equal(
       tools.within('off', () => userTools()),
       whole,
