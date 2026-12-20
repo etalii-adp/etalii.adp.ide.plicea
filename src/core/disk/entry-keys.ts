@@ -26,6 +26,21 @@ let source: () => readonly (readonly object[])[] = () => [];
 export function entryKeysFrom(schemas: () => readonly (readonly object[])[]): void {
   source = schemas;
 }
+/* The kinds the tools that hold now know, by what each is called (its type after adp/, without a version): the tools
+   give them beside their schemas. Until they are given every kind counts as known, so that a reader that was given no
+   tools refuses a key it cannot place, as it always did. */
+let known: (() => ReadonlySet<string>) | undefined;
+export function kindsKnownFrom(called: () => ReadonlySet<string>): void {
+  known = called;
+}
+/* Whether a tool here knows the kind an entry names. The entry of a kind no tool knows keeps the keys it carries as
+   they are (settings.ts): they are its tool's, which is not here to say what they may hold, and the file they are in
+   holds the entries of other tools as well (Peter, 2026-12-20). */
+export function kindKnown(kind: string | undefined): boolean {
+  if (!kind || !known) return true;
+  return known().has(toolOf(kind).replace(/^adp\//, ''));
+}
+
 /* the keys of each kind of one set's schemas, by its type without a version, as adp/data-gis-nvg: made once a set */
 const made = new WeakMap<readonly object[], ReadonlyMap<string, readonly EntryKey[]>>();
 function keysIn(schemas: readonly object[]): ReadonlyMap<string, readonly EntryKey[]> {

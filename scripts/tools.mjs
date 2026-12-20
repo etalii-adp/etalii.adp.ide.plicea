@@ -323,7 +323,10 @@ function formerlyWritten(root) {
           .map(one => join(root, folder, one.name))
       : [],
   );
-  return { files, folders: folders.map(folder => join(root, folder)) };
+  /* a set's own folder is never taken away, however empty: the build reads every set by its folder, and a set whose
+     last tool was taken away is a set without tools (Peter, 2026-12-20) */
+  const sets = new Set([...SETS, TEST_SET].flatMap(set => set.of));
+  return { files, folders: folders.filter(folder => !sets.has(folder)).map(folder => join(root, folder)) };
 }
 
 if (process.argv[1]?.endsWith('tools.mjs')) {

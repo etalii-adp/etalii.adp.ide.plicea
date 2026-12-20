@@ -4,7 +4,7 @@
    changed on that entry's line alone. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { entryKeysFrom, entryKeysOf } from '../../src/core/disk/entry-keys';
+import { entryKeysFrom, entryKeysOf, kindsKnownFrom } from '../../src/core/disk/entry-keys';
 import { plainOf, readSettings, writeSettings, type Settings } from '../../src/core/disk/settings';
 
 const SCHEMAS = [
@@ -24,6 +24,8 @@ const SCHEMAS = [
   },
 ];
 entryKeysFrom(() => [SCHEMAS]);
+const KNOWN = new Set(['test-entry-keys', 'document-text', 'structure-group']);
+kindsKnownFrom(() => KNOWN);
 
 const LEVEL = (line: string): string =>
   [
@@ -97,4 +99,21 @@ test('setting a key rewrites only the line of its entry, with the keys in the or
   /* taken out again, the line is as it was */
   delete settings.children[1]!.keys;
   assert.equal(writeSettings(settings), before);
+});
+
+test('the entry of a kind no tool knows keeps its keys, and the file reads and writes back as it was', () => {
+  {
+    const text = LEVEL(
+      '  - { id: bbbb0000, file: area.nvg, name: "Area", kind: adp/data-gone@0.0.1, nvg: 2.0.2, zoom: far }',
+    );
+    const settings = read(text);
+    assert.equal(settings.children.length, 3);
+    assert.deepEqual(settings.children[1]?.keys, { nvg: '2.0.2', zoom: 'far' });
+    assert.equal(writeSettings(settings), text);
+    /* a kind a tool knows is held to its keys as before */
+    const found = readSettings(
+      LEVEL('  - { id: bbbb0000, file: b.txt, name: "B", kind: adp/document-text@0.0.1, nvg: 2.0.2 }'),
+    );
+    assert.match('error' in found ? found.error : '', /has the key "nvg", which its form does not know/);
+  }
 });

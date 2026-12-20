@@ -11,7 +11,7 @@ import { shortGuidOf } from '../storage/ids';
 import { isAdpDocument } from '../storage/rules';
 import { iconColours } from '../symbols';
 import { typeNow } from '../platform/formerly';
-import { entryKeysOf, entryValueFault } from './entry-keys';
+import { entryKeysOf, entryValueFault, kindKnown } from './entry-keys';
 
 export interface Place {
   x: number;
@@ -215,8 +215,14 @@ const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour'] as cons
 function entryOf(keys: [string, Node | null][], what: string): Entry {
   /* the keys of its kind are known by the kind it names, and only a file's entry names one */
   const kind = keys.find(([key]) => key === 'kind')?.[1];
-  const own = entryKeysOf(isScalar(kind) && typeof kind.value === 'string' ? kind.value : undefined);
-  const found = once(keys, what, [...ENTRY, ...own.map(one => one.key)]);
+  const named = isScalar(kind) && typeof kind.value === 'string' ? kind.value : undefined;
+  const own = entryKeysOf(named);
+  /* the keys of a kind no tool here knows are its tool's to judge: they are kept as they are, and written back so,
+     and the entry is an item of a kind nobody knows (level.ts, kindError) in a file that still reads */
+  const kept = kindKnown(named)
+    ? []
+    : keys.map(([key]) => key).filter(key => !(ENTRY as readonly string[]).includes(key));
+  const found = once(keys, what, [...ENTRY, ...own.map(one => one.key), ...kept]);
   const entry: Entry = { id: text(found.get('id'), `${what}, id`) };
   for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const)
     if (found.has(key)) entry[key] = text(found.get(key), `${what}, ${key}`);
@@ -230,6 +236,7 @@ function entryOf(keys: [string, Node | null][], what: string): Entry {
     if (fault) fail(`${what}, ${key} ${fault}.`);
     (entry.keys ??= {})[key] = value;
   }
+  for (const key of kept) (entry.keys ??= {})[key] = text(found.get(key), `${what}, ${key}`);
   if (!!entry.folder === !!entry.file) fail(`${what} names neither one folder nor one file.`);
   if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour))
     fail(`${what} is a folder: its name, kind, icon and colour are in the folder's own .adp.`);
