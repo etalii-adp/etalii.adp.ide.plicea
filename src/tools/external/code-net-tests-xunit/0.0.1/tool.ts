@@ -1,0 +1,19 @@
+/* The xUnit tests of .NET code, as Rider's unit test explorer, Visual Studio's Test Explorer and the C# Dev Kit's
+   Testing view show them (Peter, 2026-12-20): a Tests view added to a .NET solution, a .NET project and a folder of the
+   hierarchy, which lists the xUnit tests of every project of tests at or below it (project, class, test), runs them
+   (all, the failed ones, or those chosen) and shows what each came to, with its message, stack and output. It has no
+   kind of its own: it adds the way Tests to those kinds (client/client.ts), and the tests are found and run by the
+   service of the solution or project they are in, with the dotnet CLI of the computer the program runs on. */
+import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
+
+export const needs = [
+  { tool: 'code-net-solution', range: '>=0.0.1 <1.0.0' },
+  { tool: 'code-net-project', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-dotnet', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
+
+export const tool = { needs } satisfies ToolShared;

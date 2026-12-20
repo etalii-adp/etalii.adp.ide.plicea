@@ -167,7 +167,8 @@ export function processesOf(tool: Declaring) {
       throw new Error(`The arguments of ${command} are no list of texts.`);
     const root = await realpath(given(within.root));
     const cwd = await realpath(given(within.cwd ?? within.root));
-    if (cwd !== root && !cwd.startsWith(root + sep)) throw new Error(`${command} would run in ${cwd}, outside ${root}.`);
+    if (cwd !== root && !cwd.startsWith(root + sep))
+      throw new Error(`${command} would run in ${cwd}, outside ${root}.`);
     return cwd;
   }
   return {
