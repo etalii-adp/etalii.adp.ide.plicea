@@ -1,0 +1,145 @@
+/* What an agent behavior model draws inside the document area beside what the tools of knowledge management share
+   (ide/css/knowledge.css): each node in the shape of its kind, filled with a soft tint of its colour and framed in it,
+   its keyword in small capitals over its label, as the standalone IDE draws them; an item without a keyword dashed. The
+   lines from a parent to its children are thin, at right angles, with an arrow at the child. */
+.abm-diagram .abm-node {
+  touch-action: none;
+}
+.abm-diagram:not(.abm-moving) .abm-node {
+  transition:
+    left 0.12s,
+    top 0.12s;
+}
+.abm-diagram .abm-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.abm-diagram .abm-shape path.abm-outline {
+  fill: color-mix(in srgb, currentColor 22%, var(--bg));
+  stroke: currentColor;
+  stroke-width: 1.4;
+}
+.abm-diagram .abm-shape path.abm-outline.on {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+.abm-diagram .abm-implicit .abm-shape path.abm-outline {
+  stroke-dasharray: 4 3;
+}
+/* the keyword over the label, as large as the node, on its shape */
+.abm-diagram .abm-card {
+  position: relative;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  padding: 0 22px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: center;
+}
+.abm-diagram .abm-card:hover,
+.abm-diagram .abm-card.on {
+  border: 0;
+  box-shadow: none;
+}
+.abm-diagram .abm-keyword {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fg);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.abm-diagram .abm-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  min-width: 0;
+  font-size: 12px;
+}
+.abm-diagram .abm-label > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* a node with notes: a small mark in its corner */
+.abm-diagram .abm-notes-mark {
+  position: absolute;
+  right: 26px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* the lines from a parent to its children */
+.abm-diagram path.abm-joint {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.3;
+}
+/* a node that is dragged follows the pointer above the others */
+.abm-diagram .abm-dragged {
+  z-index: 3;
+  opacity: 0.85;
+}
+.abm-diagram.relating .abm-node {
+  cursor: crosshair;
+}
+/* the label typed in place */
+.abm-diagram .abm-edit {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  margin: 0 18px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+/* what a line that was let go was refused for */
+.abm-refused {
+  position: absolute;
+  left: 8px;
+  top: 4px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: var(--editor);
+  color: var(--red);
+  font-size: 12px;
+  pointer-events: none;
+}
+/* what is wrong with a node: an error red, a warning yellow */
+.abm-diagram .abm-error .abm-shape path.abm-outline {
+  stroke: var(--red);
+  stroke-dasharray: 5 3;
+}
+.abm-diagram .abm-warning .abm-shape path.abm-outline {
+  stroke: var(--yellow);
+}
+/* the notes typed in the dialog */
+.dlg textarea.abm-notes {
+  width: 100%;
+  min-height: 120px;
+  font: 12px var(--mono, monospace);
+  resize: vertical;
+}
+/* what the others do while the diagram is shared (spec 102): above the nodes, and in the way of no pointer */
+.abm-diagram > svg.abm-others {
+  z-index: 4;
+}

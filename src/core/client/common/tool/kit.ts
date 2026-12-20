@@ -65,6 +65,7 @@ export type {
 } from './types';
 export type { MenuEntry, MenuItem } from '../page-base';
 export type {
+  Adding,
   Collaborator,
   Doing,
   HostAdministration,

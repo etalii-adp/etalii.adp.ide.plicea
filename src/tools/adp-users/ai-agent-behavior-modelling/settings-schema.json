@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/ai-agent-behavior-modelling/settings-schema.json",
+  "title": "Agent Behavior Modelling",
+  "description": "The settings of an agent behavior model, as its .adp file keeps them. It is kept as one Markdown file, *.behavior.md or another *.md its entry names, so it has no folder of its own; where its rows were dragged to is in the registration beside that file, <name>.adp. The experiment writes no .adp file for it; this is what one would hold.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/ai-agent-behavior-modelling@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .md.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.md$"
+    }
+  },
+  "unevaluatedProperties": false
+}

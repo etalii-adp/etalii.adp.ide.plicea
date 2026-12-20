@@ -288,6 +288,14 @@ const IMAGES = [
     ready: '#doc .hs-box',
   },
   {
+    file: 'agent-behavior-modelling.png',
+    tools: ['ai-agent-behavior-modelling'],
+    example: 'Atlas Platform',
+    path: ['AI', 'Behavior models', 'Bug fixer', 'Bug fixer behavior'],
+    ready: '#doc .abm-node',
+    fit: true,
+  },
+  {
     file: 'timeline.png',
     tools: ['knowledge-timeline'],
     example: 'Smart Charging Strategy',

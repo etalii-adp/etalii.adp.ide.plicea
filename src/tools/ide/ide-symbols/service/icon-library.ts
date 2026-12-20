@@ -128,6 +128,9 @@ export const libraryIcons: Record<string, string> = {
   causalloop:
     '<path d="M3 6.500a5.200 5.200 0 019.500-2M13 9.500a5.200 5.200 0 01-9.500 2M12.800 2v2.800H10M3.200 14v-2.800H6"/>' +
     '<path d="M6.500 8h3M8 6.500v3"/>',
+  /* a behavior tree: a rounded node at the top that runs in order, and its children under it, the last behind a wrapper */
+  behavior:
+    '<path d="M6.500 1.500h3a1.500 1.500 0 0 1 0 3h-3a1.500 1.500 0 0 1 0-3zM8 4.500v2M3 6.500h10M3 6.500v2M13 6.500v1.200M1.500 8.500h3v3h-3zM11.800 7.700h2.400l1 1.400-1 1.400h-2.400l-1-1.400zM13 10.500v1.500M11.500 12h3v2.500h-3z"/>',
   reqtree: '<path d="M2 2.500h5v3H2zM6 8h5v3H6zM9 12h5v2.500H9zM3.500 5.500v4H6M7.500 11v2.200H9"/>',
   map: '<path d="M1.500 4l4-1.500 5 2 4-1.500v9l-4 1.500-5-2-4 1.500zM5.500 2.500V12M10.500 4.500V14"/>',
   compass: circle(8, 8, 6.2) + '<path d="M10.500 5.500L9 9l-3.500 1.500L7 7z"/>',
@@ -222,7 +225,7 @@ const portfolio: [category: string, icons: string][] = [
   ],
   [
     'Analysis',
-    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
+    'chart:Bar chart;dashboard metrics|trend:Trend;line growth kpi|pie:Pie chart;share distribution|scatter:Scatter plot;correlation points|kanban:Board;kanban columns status|timeline:Timeline;roadmap milestones|mindmap:Mind map;ideas branches brainstorm|depgraph:Dependency graph;depends order blocked|cascade:Cascading dependency graph;cascade failure knockout impact|hypecycle:Hype cycle;expectations maturity trends|hypegraph:Hype cycle graph;trends phases time|sheet:Knowledge table;rows properties views|wardley:Wardley map;value chain evolution strategy|causalloop:Causal loop;feedback reinforcing balancing system|reqtree:Requirements;hierarchy goals specification|behavior:Behavior tree;agent instructions behaviour|map:Map;geography region area|compass:Compass;navigate direction explore|target:Target;goal objective focus|eye:Eye;view watch monitor observe|eyeoff:Hidden;private invisible|search:Search;find lookup',
   ],
   [
     'Web and interface',
