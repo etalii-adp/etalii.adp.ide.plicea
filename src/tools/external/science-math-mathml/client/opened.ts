@@ -44,6 +44,7 @@ import {
   type Tool,
   type ToolboxGroup,
   KEYS,
+  pressed as pressedKeys,
   type KeyScope,
 } from '../../../../core/client/common/tool/kit';
 import type { MmlBox } from '../document';
@@ -624,7 +625,7 @@ export function useMathSheet({
         ? (partsOfKey(one)?.step ??
           (stepOf(sheet, one) ? one : sheet.cards.find(card => card.id === one)?.steps.at(-1)?.id))
         : undefined;
-      if (stepId && writable && (event.key === 'Enter' || event.key === 'F2') && !control) {
+      if (stepId && writable && (pressedKeys(event, KEYS.open) || pressedKeys(event, KEYS.rename))) {
         begin(stepId);
         return true;
       }

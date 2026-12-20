@@ -276,13 +276,14 @@ html {
   min-width: 0;
   min-height: 0;
 }
-/* the line between two parts is the second part's border, as between the docks' groups; the splitter over it is the
-   docks' own (above) */
+/* the line between two parts is the second part's border; the splitter over it is the docks' own (above). Two
+   documents share the editor's background, which --border is in the dark theme, so the line is the popups' border
+   that shows in both themes: the parts never seem to run into each other (Peter, 2026-12-19) */
 .ed-split[data-side='right'] > .ed-splitter + * {
-  border-left: 1px solid var(--border);
+  border-left: 1px solid var(--popb);
 }
 .ed-split[data-side='down'] > .ed-splitter + * {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--popb);
 }
 /* where a tab that is dragged goes when it is let go: the side of a group it splits off, or the whole of the group it
    joins */
