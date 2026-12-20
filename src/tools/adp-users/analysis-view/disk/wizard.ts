@@ -14,7 +14,7 @@ export const wizard = {
       elements: [
         group('Views', ['dashboard'], [item('Overview', 'dashboard')]),
         group('Queries', ['code']),
-        group('Notebooks', ['notebook']),
+        group('Notebooks', ['jupyter-notebook']),
       ],
       at: 35,
     },

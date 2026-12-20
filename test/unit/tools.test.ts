@@ -158,6 +158,9 @@ const OWN = [
   'rows.tsx',
   'rows.ts',
   'safe.ts',
+  /* what a notebook's cells left when they ran, drawn, with the colours of a terminal in them */
+  'outputs.tsx',
+  'ansi.ts',
   'blocks.ts',
   'links.ts',
   'operations.ts',

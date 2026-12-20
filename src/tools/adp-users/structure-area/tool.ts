@@ -24,7 +24,7 @@ export const kind = {
     'evalset',
     'dashboard',
     'code',
-    'notebook',
+    'jupyter-notebook',
     'page',
     'theme',
     'component',

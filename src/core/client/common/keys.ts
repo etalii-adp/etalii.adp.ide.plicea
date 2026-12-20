@@ -60,6 +60,26 @@ export const DEFAULT_KEYS = {
      Open in Right Split from the Explorer */
   splitRight: 'Ctrl+\\',
   openInRightSplit: 'Shift+Enter',
+  /* the commands of the cells of a notebook (etalii.adp spec 123, FR-028), as Jupyter has them while cells are chosen
+     rather than typed in; two presses written with a space between ("D D") are the same key twice in a row */
+  cellAbove: 'A',
+  cellBelow: 'B',
+  deleteCells: 'D D',
+  undeleteCells: 'Z',
+  toCode: 'Y',
+  toMarkdown: 'M',
+  toRaw: 'R',
+  nextCell: 'J',
+  previousCell: 'K',
+  extendUp: 'Shift+Up',
+  extendDown: 'Shift+Down',
+  cutCells: 'X',
+  copyCells: 'C',
+  pasteCells: 'V',
+  mergeCells: 'Shift+M',
+  splitCell: 'Ctrl+Shift+-, Ctrl+Shift+_',
+  editCell: 'Enter',
+  leaveCell: 'Escape',
 } as const;
 export type Command = keyof typeof DEFAULT_KEYS;
 /* the keys as they are now: the defaults, with what the Keymap sets in their place */
@@ -120,6 +140,24 @@ export const COMMAND_NAMES: Record<Command, string> = {
   contextMenu: 'Show Context Menu',
   splitRight: 'Split Right',
   openInRightSplit: 'Open in Right Split',
+  cellAbove: 'Insert Cell Above',
+  cellBelow: 'Insert Cell Below',
+  deleteCells: 'Delete Cells',
+  undeleteCells: 'Undo Cell Deletion',
+  toCode: 'Change to Code',
+  toMarkdown: 'Change to Markdown',
+  toRaw: 'Change to Raw',
+  nextCell: 'Next Cell',
+  previousCell: 'Previous Cell',
+  extendUp: 'Extend Selection Above',
+  extendDown: 'Extend Selection Below',
+  cutCells: 'Cut Cells',
+  copyCells: 'Copy Cells',
+  pasteCells: 'Paste Cells Below',
+  mergeCells: 'Merge Cells',
+  splitCell: 'Split Cell',
+  editCell: 'Edit Cell',
+  leaveCell: 'Leave Cell',
 };
 /* A key press as the Keymap writes it, as Ctrl+Shift+K: the keys held down first, then the key. A press of a key that
    is held down alone, as Shift, is no key of a command. */
@@ -163,6 +201,22 @@ export const pressesOf = (keys: string): string[][] =>
       if (one.endsWith('++')) return [...parts.slice(0, -2), '+'];
       return parts;
     });
+/* A command of two presses of one key in a row, as "D D" (Jupyter's delete): the press, where the keys are such a pair.
+   The scope that has such a command answers it, with twice() below; a menu shows the pair as it is written. */
+export const twicePressOf = (keys: string): string | undefined => {
+  const found = /^(\S+) \1$/.exec(keys.trim());
+  return found && found[1] !== 'Shift' ? found[1] : undefined;
+};
+/* Whether a press is the second of a pair of a command's keys within 800 ms of the first; the first is kept in last. */
+export function twice(event: KeyboardEvent, keys: string, last: { at: number; keys: string }): boolean {
+  const press = twicePressOf(keys);
+  if (!press || !pressed(event, press)) return false;
+  const now = performance.now();
+  const second = last.keys === keys && now - last.at < 800;
+  last.keys = second ? '' : keys;
+  last.at = second ? 0 : now;
+  return second;
+}
 /* the keys of a command as a menu shows them beside it: the first press it has */
 export const shownKeys = (keys: string | undefined): string => (keys ? (pressesOf(keys)[0] ?? []).join('+') : '');
 

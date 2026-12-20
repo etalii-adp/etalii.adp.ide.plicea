@@ -96,8 +96,8 @@ const IMAGES = [
     map: true,
   },
   {
-    file: 'notebook.png',
-    tools: ['analysis-notebook'],
+    file: 'jupyter-notebook.png',
+    tools: ['science-computation-jupyter-notebook'],
     example: 'Atlas Platform',
     path: ['Data analysis', 'Notebooks', 'Forecast error analysis'],
   },
