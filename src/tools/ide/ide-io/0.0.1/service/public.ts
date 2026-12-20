@@ -10,7 +10,7 @@
    Which faces a program offers is said once when it starts (offerIo): a program on a person's own computer offers
    them all, a deployment that others reach runs no processes unless ADP_TOOL_PROCESSES says so, and the online
    version, whose service runs in the page, loads none of this. */
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { watch as watchFolder } from 'node:fs';
 import { open, readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, isAbsolute, join, sep } from 'node:path';
@@ -140,20 +140,75 @@ export interface RunIn {
   readonly timeoutMs?: number;
 }
 
+/* what a command that was started says while it runs, line by line, and how it ended */
+export interface Told {
+  out(line: string, err: boolean): void;
+  exit(code: number): void;
+}
+/* a command that was started and runs on: its process, and stopping it */
+export interface Started {
+  readonly pid: number;
+  stop(): void;
+}
+/* how a command is started: as it runs, with what its environment has beside the program's own */
+export interface StartIn extends RunIn {
+  readonly env?: Readonly<Record<string, string>>;
+}
+
 /* the commands a tool may run: those it declares, in a folder inside the root it names */
 export function processesOf(tool: Declaring) {
+  /* the folder a command runs in, once it is held to be one the tool may run it in */
+  async function allowed(command: string, args: readonly string[], within: RunIn): Promise<string> {
+    if (!offer.processes)
+      throw new Error(`This Plicea runs no commands for its tools, so ${nameOf(tool)} cannot run ${command}.`);
+    if (!declares(tool.io?.commands ?? [], command))
+      throw new Error(`${nameOf(tool)} runs ${command}, which it does not declare (io.commands in its tool.ts).`);
+    if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string'))
+      throw new Error(`The arguments of ${command} are no list of texts.`);
+    const root = await realpath(given(within.root));
+    const cwd = await realpath(given(within.cwd ?? within.root));
+    if (cwd !== root && !cwd.startsWith(root + sep)) throw new Error(`${command} would run in ${cwd}, outside ${root}.`);
+    return cwd;
+  }
   return {
+    /* Starts a command that runs on, as a program a person runs from the tool does (a window of its own, a server), and
+       tells what it says line by line and how it ended. Answers once it started; refused where it cannot start, as
+       where the command is not installed. Stop ends it with what it started. */
+    async start(command: string, args: readonly string[], within: StartIn, told: Told): Promise<Started> {
+      const cwd = await allowed(command, args, within);
+      return new Promise<Started>((done, refuse) => {
+        const child = spawn(command, [...args], {
+          cwd,
+          shell: false,
+          windowsHide: true,
+          env: { ...process.env, ...within.env },
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+        const lines = (err: boolean) => {
+          let rest = '';
+          return (chunk: Buffer) => {
+            rest += chunk.toString();
+            const said = rest.split(/\r?\n/);
+            rest = said.pop() ?? '';
+            for (const line of said) told.out(line, err);
+          };
+        };
+        child.stdout.on('data', lines(false));
+        child.stderr.on('data', lines(true));
+        child.once('error', error => refuse(new Error(`${command} cannot be started: ${error.message}`)));
+        child.once('spawn', () =>
+          done({
+            pid: child.pid ?? 0,
+            stop: () => {
+              if (child.exitCode === null) child.kill();
+            },
+          }),
+        );
+        child.once('close', code => told.exit(typeof code === 'number' ? code : 1));
+      });
+    },
     async run(command: string, args: readonly string[], within: RunIn): Promise<Ran> {
-      if (!offer.processes)
-        throw new Error(`This Plicea runs no commands for its tools, so ${nameOf(tool)} cannot run ${command}.`);
-      if (!declares(tool.io?.commands ?? [], command))
-        throw new Error(`${nameOf(tool)} runs ${command}, which it does not declare (io.commands in its tool.ts).`);
-      if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string'))
-        throw new Error(`The arguments of ${command} are no list of texts.`);
-      const root = await realpath(given(within.root));
-      const cwd = await realpath(given(within.cwd ?? within.root));
-      if (cwd !== root && !cwd.startsWith(root + sep))
-        throw new Error(`${command} would run in ${cwd}, outside ${root}.`);
+      const cwd = await allowed(command, args, within);
       return new Promise<Ran>(done => {
         execFile(
           command,

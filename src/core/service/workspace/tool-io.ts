@@ -32,6 +32,7 @@ function noIo(tool: ToolDeclaring): ToolCallIo {
     home: '',
     files: { read: refuse, readFrom: refuse, list: refuse, watch: refuse },
     run: refuse,
+    start: refuse,
     ask: refuse,
   };
 }

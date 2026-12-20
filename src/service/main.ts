@@ -225,6 +225,7 @@ export async function start(
       home: homedir(),
       files,
       run: processesOf(tool).run,
+      start: processesOf(tool).start,
       ask: networkOf(tool, configured).ask,
     }),
   );

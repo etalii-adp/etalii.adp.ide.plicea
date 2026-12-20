@@ -59,7 +59,15 @@ export function serveToolCalls(workspace: Workspace): void {
         if (refused) throw new Refused('invalid', refused);
         return join(workspace.folders.data, 'tools', kind.called, account.id, ...keptName.split('/'));
       };
+      /* where the project and the item's file are, where the program runs on the folders of a computer */
+      const where = toolOffer().online
+        ? undefined
+        : await Promise.all([project.disk.absolute(''), project.disk.absolute(node.path)]).then(
+            ([root, file]) => ({ root, file }),
+            () => undefined,
+          );
       const host: ToolServiceHost = {
+        ...(where ? { where } : {}),
         item: node.id,
         project: project.disk.id,
         account: account.id,
