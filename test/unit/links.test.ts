@@ -126,6 +126,26 @@ test('a branch or a tag of the own repository is read from a clone in the data f
   assert.deepEqual((await readdir(join(data, kept, 'trees'))).sort(), ['features%2Fnext', 'main', 'v1']);
 });
 
+test('links that read one clone ask git for its branches and tags once, and again once they changed', async () => {
+  const { git, links, project, head } = await made();
+  git('tag', 'v1');
+  const first = await links.follow({ repository: '.', ref: 'main', root: 'parts/widget' }, [project]);
+  const asked = gitStarts().refs ?? 0;
+  const second = await links.follow({ repository: '.', ref: 'main', root: 'parts/gadget' }, [project]);
+  const tagged = await links.follow({ repository: '.', ref: 'v1', root: 'parts/widget' }, [project]);
+  assert.equal((gitStarts().refs ?? 0) - asked, 0, 'git was asked again for what it had said of the same clone.');
+  assert.deepEqual([second.refs, second.heads], [first.refs, first.heads]);
+  assert.equal(tagged.tag, true);
+
+  /* a branch that was made since is found, and so is where a branch stands now */
+  git('branch', 'features/next');
+  const next = await links.follow({ repository: '.', ref: 'features/next', root: 'parts/widget' }, [project]);
+  assert.deepEqual(next.refs, ['features/next', 'main', 'v1']);
+  git('commit', '--quiet', '--allow-empty', '-m', 'Later');
+  const updated = await links.follow({ repository: '.', ref: 'main', root: 'parts/widget' }, [project], true);
+  assert.equal(updated.commit, head());
+});
+
 test('a work tree stays at its commit until the link is updated, for another repository as for the own one', async () => {
   const { home, repository, git, data, links, project, head } = await made();
   /* another repository, by an address: a folder of this computer that is a bare repository */

@@ -20,7 +20,7 @@ import type { KeptLink } from '../../disk/settings';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { addTree, cloneBare, fetchAll, headCommit, refsOf, switchTreeTo } from '../../git/program/repository';
 import { changing, GitRefused } from '../../git/program/run';
-import type { RefRead } from '../../git/program/status';
+import { cloneRefs, type Kept, type RefRead } from '../../git/program/status';
 import { localPathOf } from './where';
 
 /* the repository a link's own file is in, as a link names it */
@@ -140,6 +140,8 @@ export class Links {
   private readonly failed = new Map<string, { at: number; why: string }>();
   /* when the remote of a clone was last asked for a branch or a tag it did not have */
   private readonly missed = new Map<string, number>();
+  /* what is kept of each clone from one link that reads it to the next: its branches and tags */
+  private readonly kept = new Map<string, Kept>();
   /* why a folder of this computer may not be read by a link of the project in a repository, where it may not: with a
      data folder, a link reads no folder of another account's (spec 101, FR-018; service.ts says it) */
   confine: ((folder: string, project: string) => string | undefined) | undefined;
@@ -199,7 +201,9 @@ export class Links {
           throw error;
         }
       }
-      const read = (): Promise<RefRead[]> => this.git(() => refsOf(clone), `${who} cannot be read.`);
+      const kept = this.kept.get(clone) ?? {};
+      this.kept.set(clone, kept);
+      const read = (): Promise<RefRead[]> => this.git(() => cloneRefs(clone, kept), `${who} cannot be read.`);
       const fetch = (): Promise<unknown> => this.git(() => fetchAll(clone), `${who} cannot be fetched.`);
       /* several links of one update that read the same repository ask its remote once */
       if (update && !this.asked?.has(clone)) {

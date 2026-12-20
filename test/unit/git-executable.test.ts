@@ -3,12 +3,15 @@
    places looked at besides the PATH, a path that was set and cannot be run, a git that is too old, the path kept in the
    settings folder, and the parts of installing that read what GitHub and the system say. */
 import assert from 'node:assert/strict';
-import { chmod, readFile, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, readFile, stat, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import {
   GIT_SETTINGS,
+  GIT_VERSIONS,
   gitCommand,
+  knownVersion,
+  knowVersionsIn,
   lookFor,
   placesOf,
   readGitPath,
@@ -80,6 +83,50 @@ test('the path that was set is kept in the settings folder and run from then on'
     await useGitPath('');
   }
   assert.equal(gitCommand(), 'git');
+});
+
+test('what a git said of its version is kept for the next start, and asked again once its file changed', async () => {
+  const settings = await tempFolder('git-versions');
+  const folder = await tempFolder('git-kept');
+  /* a program that says one version, and is another file with another version later: node stands in for git where a
+     script cannot be run as a program, as on Windows */
+  const windows = process.platform === 'win32';
+  const file = join(folder, windows ? 'git.exe' : 'git');
+  if (windows) await copyFile(process.execPath, file);
+  else {
+    await writeFile(file, '#!/bin/sh\necho "git version 2.40.0"\n');
+    await chmod(file, 0o755);
+  }
+  try {
+    await knowVersionsIn(settings);
+    assert.equal(await knownVersion(file), undefined);
+    const asked = await useGitPath(file, true);
+    assert.equal(asked.problem, '');
+    const kept = await readFile(join(settings, GIT_VERSIONS), 'utf8');
+
+    /* the next start takes what was kept and does not run the file: what was kept is changed here to show it */
+    await writeFile(join(settings, GIT_VERSIONS), kept.replace(/version: .*/, 'version: git version 9.8.7'));
+    await knowVersionsIn(settings);
+    assert.equal((await useGitPath(file, true)).version, '9.8.7');
+    /* who asks for it by name, as the administrator's Test, has it run */
+    assert.equal((await lookFor(file)).version, asked.version);
+
+    /* another file at the same path is asked again */
+    await writeFile(join(settings, GIT_VERSIONS), kept.replace(/version: .*/, 'version: git version 9.8.7'));
+    await knowVersionsIn(settings);
+    const { mtime } = await stat(file);
+    await utimes(file, mtime, new Date(mtime.getTime() + 60_000));
+    assert.equal(await knownVersion(file), undefined);
+    assert.equal((await useGitPath(file, true)).version, asked.version);
+
+    /* a file that says nothing that can be read is no reason not to start */
+    await writeFile(join(settings, GIT_VERSIONS), '- [');
+    await knowVersionsIn(settings);
+    assert.equal((await useGitPath(file, true)).version, asked.version);
+  } finally {
+    await knowVersionsIn(await tempFolder('git-versions-after'));
+    await useGitPath('');
+  }
 });
 
 test('the installer of Git for Windows is the one for the processor, checked against its SHA-256', () => {

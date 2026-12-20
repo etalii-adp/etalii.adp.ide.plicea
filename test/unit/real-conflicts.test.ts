@@ -4,15 +4,19 @@
    says what happened to it. */
 // tag: real git
 import assert from 'node:assert/strict';
+import { fromBinary } from '@bufbuild/protobuf';
 import { readFile, rename, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { ChangeState, Git, Operation } from '../../src/core/storage/gen/adp/storage/v1/git_pb';
 import { Status } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
+import { WatchedRoot } from '../../src/core/git/program/status';
+import { StatusSnapshotSchema } from '../../src/core/storage/gen/adp/storage/v1/status_pb';
 import { write } from './on-disk';
+import { told } from './program';
 import { refused } from './support';
 
-import { lines, opened, shop } from './real-shop';
+import { lines, opened, shop, until } from './real-shop';
 
 type Named = { itemId?: string; path?: string };
 
@@ -240,4 +244,41 @@ test('in a rebase yours is the commit that is rebased, a cherry-pick is aborted,
   assert.equal(await text('notes.md'), lines('one of main', 'nine of the shelf'));
   assert.equal((await refused(call(Git.method.conflict, { projectId, file: notes }))).code, 'gone');
   close();
+});
+
+test('a project that is opened in the middle of a merge says what is wrong before git answered, and the conflicts once it did', async () => {
+  const { folder, git } = await apart('git-conflicts-opened');
+  assert.throws(() => git('merge', '--quiet', 'side'));
+  /* git's answer is held back until the page has the other problems */
+  const state = WatchedRoot.prototype.state;
+  let answer!: () => void;
+  const held = new Promise<void>(done => (answer = done));
+  WatchedRoot.prototype.state = async function (this: WatchedRoot) {
+    await held;
+    return state.call(this);
+  };
+  try {
+    const { page, projectId, close } = await opened(folder);
+    const read = async (): Promise<string[]> =>
+      (await page.wire.call(Status.method.read, { projectId })).problems
+        .filter(problem => problem.code === 'conflict')
+        .flatMap(problem => problem.paths)
+        .sort();
+    /* the files that have the marks of a conflict in them are known from the files themselves */
+    assert.deepEqual(await read(), ['docs/both.md', 'notes.md']);
+    const THREE = ['docs/both.md', 'docs/plain/loose.txt', 'notes.md'];
+    answer();
+    await until('the conflicts are told', () =>
+      told(page.events, 'Status').some(
+        event =>
+          fromBinary(StatusSnapshotSchema, event.changes).problems.filter(problem => problem.code === 'conflict')
+            .length === THREE.length,
+      ),
+    );
+    assert.deepEqual(await read(), THREE);
+    close();
+  } finally {
+    answer();
+    WatchedRoot.prototype.state = state;
+  }
 });

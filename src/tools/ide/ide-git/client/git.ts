@@ -582,6 +582,8 @@ export function renderGit(): void {
   mine.read();
   const log = filters;
   const git = project.git;
+  /* until git said something first there is no branch, no log and no linked repository to show, or to keep the log to */
+  if (!git.known) return draw(body('git'), h('div', { class: 'hint' }, git.unavailable));
   const commits = git.commits;
   const now = new Date();
   const tabs = moreTabs();

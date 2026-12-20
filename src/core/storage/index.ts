@@ -54,6 +54,9 @@ export class ProjectStorage {
   readonly tools: ToolsStore;
   /* the levels of the settings of the Settings dialog that the storage keeps */
   readonly layers: LayersStore;
+  /* once what git says is there; refused where it cannot be read. A page that is drawn before it waits for nothing of
+     git's: the parts that show it are drawn again when it is there. */
+  gitRead: Promise<void> = Promise.resolve();
   private again: Promise<void> | null = null;
 
   constructor(
@@ -76,7 +79,8 @@ export class ProjectStorage {
 
   /* Reads everything of the project: the hierarchy first, because the others say things about its items. The items
      they name are read by the end, wherever they are in the hierarchy; a page that reads more beside them says that
-     it waits for them itself (settled). */
+     it waits for them itself (settled), and what git says is read beside it all and not waited for (gitRead): git is
+     several programs started one after the other, each up to 0.4 seconds on Windows. */
   async load(settle = true): Promise<void> {
     /* what the window kept is read beside the hierarchy: it names items wherever they are, and the levels it had open */
     const kept = this.workbench.load();
@@ -86,9 +90,11 @@ export class ProjectStorage {
     const content = this.content.load();
     content.catch(ignored('storage/index'));
     await hierarchy;
+    this.gitRead = settle ? this.git.load() : this.git.loadBeside();
+    this.gitRead.catch(ignored('storage/index'));
     await Promise.all([
       this.levels.load(),
-      this.git.load(),
+      settle ? this.gitRead : undefined,
       this.status.load(),
       content,
       kept.then(() => this.solution.restore(this.workbench.named(), this.workbench.state.expandedIds, this.workbench)),

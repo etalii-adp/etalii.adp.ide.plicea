@@ -14,7 +14,7 @@ import { ChangeState, Operation, RefKind } from '../../storage/gen/adp/storage/v
 import { whenOf } from '../../storage/text';
 import { gitHost, type GitTiming, type GitWatcher } from '../port';
 import { changesOf, GitRefused, gitTrace, gitWrites } from './run';
-import { onGitChanged, tooOld } from './executable';
+import { gitCommand, knownVersion, onGitChanged, tooOld } from './executable';
 import { git } from './answers';
 import { withMoves } from './moves';
 import { type Changed, type GitRoot, type RefRead, type RemoteRead, type RootRead } from '../port';
@@ -27,11 +27,12 @@ onGitChanged(() => {
   asked = undefined;
 });
 /* Why git cannot be asked, in words for the git views; empty where it can. It is looked at again after a minute, so
-   that a git that was installed meanwhile is found without starting the program again. */
+   that a git that was installed meanwhile is found without starting the program again. A git whose version is known is
+   not run for it. */
 export function gitMissing(now = Date.now()): Promise<string> {
   if (asked && now - asked.at < 60_000) return asked.why;
-  const why = git()
-    .version(process.cwd())
+  const why = knownVersion(gitCommand())
+    .then(version => version ?? git().version(process.cwd()))
     .then(tooOld, (error: unknown) => (error instanceof GitRefused ? error.words : String(error)));
   asked = { at: now, why };
   return why;
@@ -183,6 +184,14 @@ async function refsOf(
   const refs = await git().refs(repository);
   if (kept) Object.assign(kept, { refs, refsMark: mark });
   return refs;
+}
+
+/* The branches and tags of a clone the program keeps for links, kept as those of a root are: several links that read
+   one clone, and one that is read again, ask git once for as long as the clone's own files say the same. The clone has
+   its .git folder in it, so git is not asked where that is. */
+export function cloneRefs(clone: string, kept: Kept): Promise<RefRead[]> {
+  const own = join(clone, '.git');
+  return refsOf(clone, kept, refsMarkOf({ top: clone, own, common: own }));
 }
 
 /* The remotes: as they were kept where the configuration did not change, and from git where it did (spec 106,

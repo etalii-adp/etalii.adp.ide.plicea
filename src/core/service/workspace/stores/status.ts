@@ -3,6 +3,7 @@
    longer finds it. Something is started only where an environment is connected (shared.ts, EnvironmentPart): the
    program on a computer has none. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
+import { ignored } from '../../../log';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import type { DiskError, ErrorCode } from '../../../disk/errors';
@@ -111,6 +112,15 @@ export function serveStatus(workspace: Workspace): void {
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>
     workspace.opened.of(call, request.projectId);
 
+  /* what git said first of the conflicts of a project, once for all who asked before it did */
+  const conflictsFound = async (project: Opened, found: string[]): Promise<void> => {
+    if (project.conflictsKnown || project.stopped) return;
+    project.conflictsKnown = true;
+    if (found.join('\n') === project.conflicted.join('\n')) return;
+    project.conflicted = found;
+    await workspace.opened.tellStatus(project);
+  };
+
   server.on(
     Status.method.read,
     async (request, call) => {
@@ -118,7 +128,11 @@ export function serveStatus(workspace: Workspace): void {
       const { disk, revisions } = project;
       /* of a large project this is what its levels say; what its files say follows when they were looked at */
       await disk.ready();
-      project.conflicted = await project.git.state().then(conflictedIn, () => []);
+      /* Which files are in conflict is git's to say, which takes a second or more where the project was just opened: a
+         page that opens it is told what else is wrong, and of the conflicts, where there are any, once git said so. */
+      const conflicts = project.git.state().then(conflictedIn, (): string[] => []);
+      if (project.conflictsKnown) project.conflicted = await conflicts;
+      else void conflicts.then(found => conflictsFound(project, found)).catch(ignored('workspace/stores/status'));
       return { revision: revisions.status, ...(await statusOf(workspace, project)) };
     },
     true,

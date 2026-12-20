@@ -82,7 +82,8 @@ export const onConflicts = (ask: () => void): void => void (conflicts = ask);
    storage did not answer; the reason is shown then. A command that leaves files in conflict where none was, as a
    merge that stopped, has the page ask about them. */
 export async function act<T extends Done>(command: Promise<T>): Promise<T | null> {
-  const before = project.git.conflicts.length;
+  /* conflicts that were there before git said anything are none this command left */
+  const before = !project.git.known || project.git.conflicts.length;
   try {
     const done = await command;
     if (done.message) toast(done.message);
