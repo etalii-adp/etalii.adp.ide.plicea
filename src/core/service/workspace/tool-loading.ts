@@ -34,6 +34,7 @@ import {
   lendFor,
   lentNow,
   setWithLoaded,
+  setWithout,
   settleNeeds,
   type LoadedTool,
   type Statements,
@@ -51,6 +52,9 @@ export type { ToolProblem };
 
 /* the key of the setting that says which version of a kind's tool is used (src/core/client/common/ide/layered.ts) */
 const VERSION_KEY = 'toolVersions.';
+/* the key of the setting that switches a tool off, by the name of its kind or, of a tool without a kind, the name it
+   is called by (Settings > Tools, src/core/client/common/ide/layered.ts TOOL_KEY) */
+const OFF_KEY = 'tools.';
 /* how long what a place has is taken as it was last looked at */
 const LOOKED_FOR = 5 * 60_000;
 /* how deep in a folder a package is looked for */
@@ -70,6 +74,8 @@ interface Running {
   readonly signature: string;
   /* the loaded versions it runs, by the keys they are entered in the registry with (tool@version@location) */
   readonly keys: readonly string[];
+  /* the tools it switched off, by their folders */
+  readonly off?: readonly string[];
   readonly given?: GivenTools;
   readonly versions: readonly RunningVersion[];
   readonly problems: readonly ToolProblem[];
@@ -136,6 +142,10 @@ export class ProjectTools implements ToolsRun {
         ...this.addedVersions(),
       ]
     );
+  }
+  /* the tools a project switched off, by their folders, with those that cannot run without one of them */
+  offOf(projectId: string): readonly string[] {
+    return this.running.get(projectId)?.off ?? [];
   }
   /* what went wrong in finding and loading the versions a project chose, in words */
   problemsOf(projectId: string): readonly ToolProblem[] {
@@ -284,10 +294,38 @@ export class ProjectTools implements ToolsRun {
       const value = [project, workspace, host].map(level => valueOf(level, VERSION_KEY + kind.name)).find(one => one);
       choices.set(kind.called, typeof value === 'string' ? value : LATEST);
     }
+    /* the tools the project switched off, by their folders: as its project, workspace and host instance levels say,
+       the first that says anything, never a person's own, so that the program does the same for everyone in it. A
+       tool that cannot run without one of them is off with it, and Problems says so. */
+    const offSaid = (name: string): boolean =>
+      [project, workspace, host].map(level => valueOf(level, OFF_KEY + name)).find(one => one !== undefined) === false;
+    const named = this.given.statements.named ?? {};
+    const off = new Set<string>([
+      ...this.kinds()
+        .filter(kind => offSaid(kind.name))
+        .map(kind => kind.called),
+      ...Object.entries(named)
+        .filter(([, said]) => !said.kind && said.named && offSaid(said.named.name))
+        .map(([tool]) => tool),
+    ]);
+    const offWith: ToolProblem[] = [];
+    /* a system tool is never off: the IDE's own and the base's, which Plicea cannot run without */
+    const canBeOff = (tool: string): boolean => !named[tool]?.system && !named[tool]?.kind?.system;
+    for (let more = true; more;) {
+      more = false;
+      for (const [tool, needs] of Object.entries(this.bundledNeeds())) {
+        if (off.has(tool) || !canBeOff(tool)) continue;
+        const lacks = needs.find(need => !need.optional && off.has(need.tool));
+        if (!lacks) continue;
+        off.add(tool);
+        offWith.push({ message: `${tool} is switched off with ${lacks.tool}, which it cannot run without.` });
+        more = true;
+      }
+    }
     const folderPlaces = placesIn([workspace, host], TOOL_FOLDERS);
     const repositoryPlaces = placesIn([workspace, host], TOOL_REPOSITORIES);
     const { found, problems: notFound } = await this.find(folderPlaces, repositoryPlaces);
-    const problems: ToolProblem[] = [...this.addedProblems, ...notFound.map(message => ({ message }))];
+    const problems: ToolProblem[] = [...this.addedProblems, ...notFound.map(message => ({ message })), ...offWith];
     const added = new Set(this.added.map(one => one.found.tool));
     const there: Found[] = [...this.bundled(), ...found.filter(one => !added.has(one.tool))];
     const chosen = new Map<string, Found>();
@@ -306,7 +344,9 @@ export class ProjectTools implements ToolsRun {
     const keyOf = (one: Pick<ToolVersionThere, 'tool' | 'version' | 'location'>): string =>
       `${one.tool}@${one.version}@${one.location}`;
     for (const one of chosen.values()) {
-      if (!one.location) continue;
+      /* no version of a tool that is switched off is loaded: the one Plicea comes with stands for its kind */
+      if (off.has(one.tool)) chosen.set(one.tool, bundledOf(one.tool));
+      if (!one.location || off.has(one.tool)) continue;
       wants.push(keyOf(one));
       this.wanted.set(keyOf(one), (this.wanted.get(keyOf(one)) ?? 0) + 1);
       try {
@@ -337,9 +377,10 @@ export class ProjectTools implements ToolsRun {
       ...settled.warnings.map((message): ToolProblem => ({ message })),
     );
     const loaded = [...loadedOf.values()];
-    const signature = JSON.stringify(
+    const signature = JSON.stringify([
       [...chosen.values()].filter(one => one.location).map(one => [one.tool, one.version, one.location]),
-    );
+      [...off].sort(),
+    ]);
     const was = this.running.get(projectId);
     const keys = [...chosen.values()].filter(one => one.location && loadedOf.has(one.tool)).map(keyOf);
     /* what this project ran and runs no more, and no other project runs, is unloaded before its sets are made again */
@@ -351,7 +392,8 @@ export class ProjectTools implements ToolsRun {
     const next: Running = {
       signature,
       keys,
-      given: loaded.length ? this.withLoaded(loaded) : undefined,
+      given: loaded.length || off.size ? this.withLoaded(loaded, off) : undefined,
+      off: [...off].sort(),
       versions: [
         ...this.addedVersions(),
         ...there.map(({ tool, version, location, preview, needs }) => {
@@ -410,9 +452,9 @@ export class ProjectTools implements ToolsRun {
   private needsOfLoaded(one: LoadedTool): readonly ToolNeed[] {
     return one.package.needs !== undefined ? needsGiven(one.package.needs) : needsGiven(one.shared.needs);
   }
-  private withLoaded(loaded: readonly LoadedTool[]): GivenTools {
+  private withLoaded(loaded: readonly LoadedTool[], off: ReadonlySet<string> = new Set()): GivenTools {
     const { tools, statements } = this.given;
-    return { ...tools, user: setWithLoaded(tools.user, statements, loaded) };
+    return { ...tools, user: setWithout(setWithLoaded(tools.user, statements, loaded), statements, off) };
   }
 
   /* what the places have, as they were last looked at where that is recent */
