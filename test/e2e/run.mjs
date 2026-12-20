@@ -105,14 +105,13 @@ async function test(name, run) {
   } catch (e) {
     failed++;
     console.log(`FAIL  ${name}\n      ${String(e.message).split('\n').slice(0, 6).join('\n      ')}`);
-    /* with TRACE set, where in this file it failed */
-    if (process.env.TRACE)
-      console.log(
-        String(e.stack)
-          .split('\n')
-          .filter(line => line.includes('run.mjs'))
-          .join('\n'),
-      );
+    /* where in this file it failed: the first line of this file in the stack, so that a failure the merge queue met
+       once says which step it was (a waitFor of five that time out alike says nothing else); with TRACE set, every
+       line of it */
+    const here = String(e.stack)
+      .split('\n')
+      .filter(line => line.includes('run.mjs'));
+    if (here.length) console.log((process.env.TRACE ? here : here.slice(0, 1)).join('\n'));
   }
   clearTimeout(limit);
   /* a context whose page hangs may not close either */

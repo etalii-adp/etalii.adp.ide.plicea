@@ -26,6 +26,7 @@ import { versionOf } from '../../scripts/tool-needs.mjs';
 import { toolSources } from '../../scripts/tools.mjs';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { basename, dirname } from 'node:path';
 import { availableParallelism } from 'node:os';
 
 const given = process.argv.slice(2);
@@ -34,6 +35,11 @@ const set = given.includes('--fast') ? 'fast' : given.includes('--slow') ? 'slow
 const browserGit = given.includes('--browser-git');
 /* --shared runs the tests of what is no one tool's (test/unit/) and not those of the tools' folders */
 const shared = given.includes('--shared');
+/* UNIT_TOOLS names, separated by spaces, the tools whose tests run beside those of test/unit/: the Build workflow sets
+   it on a pull request that changed the folders of some tools and nothing else (.github/select-tests.mjs), to the
+   changed tools and every tool that needs one of them, or - for none. Unset or *, the tests of every tool run. */
+const unitTools = process.env.UNIT_TOOLS?.trim();
+const chosen = !unitTools || unitTools === '*' ? undefined : new Set(unitTools.split(/\s+/));
 const out = 'test/out/unit';
 /* where the tests are: test/unit/, and the tests/ folder of each tool (src/tools/<set>/<tool>/<version>/tests/), which holds the
    tests of that tool alone and goes with it when the tool is taken away. A test is named by its file, in whichever
@@ -57,6 +63,7 @@ const folders = [
         .filter(set => set.isDirectory())
         .flatMap(set => toolsIn(`${SETS}/${set.name}`))
         .filter(tool => existsSync(`${tool}/tests`))
+        .filter(tool => !chosen || chosen.has(basename(dirname(tool))))
         .map(tool => `${tool}/tests`)
         /* and the tests of a tool that need another tool it works without (tests/with-<tool>/), which go with that one */
         .flatMap(folder => [
