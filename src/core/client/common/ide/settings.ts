@@ -26,6 +26,7 @@ import {
   settableAt,
 } from '../../../storage/rules';
 import {
+  actOn,
   LEVEL_NAMES,
   LEVELS,
   lockedWhy,
@@ -310,6 +311,11 @@ const Body = ({
         redraw(count => count + 1);
       },
       record: keyOf,
+      act: key =>
+        void actOn(key).then(
+          () => toast('The places tools are found in were read again.'),
+          error => failed(`That could not be done: ${(error as Error).message}`),
+        ),
     },
   });
 };

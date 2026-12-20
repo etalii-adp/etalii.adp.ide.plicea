@@ -28,6 +28,8 @@ export interface LoadedFiles {
   readonly style: string;
   /* what its code takes of what the page lends (src/core/loader/loaded.ts), where its package says so */
   readonly clientImports?: LentImports;
+  /* what its package holds, as a hash of its files: another where the package changed at the same version */
+  readonly hash?: string;
 }
 
 export interface Portal {

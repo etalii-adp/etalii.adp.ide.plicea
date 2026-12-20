@@ -68,12 +68,17 @@ interface Found extends ToolVersionThere {
   readonly tag?: string;
   /* the tools it depends on, where that is known: of a version Plicea comes with, and of a package that was read */
   readonly needs?: readonly ToolNeed[];
+  /* what its package holds, as a hash of its files, where it is in a folder: a package that changed at the same
+     version is another, and is loaded anew */
+  readonly hash?: string;
 }
 /* what a project runs: its sets, the versions it runs, and what went wrong */
 interface Running {
   readonly signature: string;
   /* the loaded versions it runs, by the keys they are entered in the registry with (tool@version@location) */
   readonly keys: readonly string[];
+  /* the folder of the project, to give it its versions anew (reload) */
+  readonly folder?: string;
   /* the tools it switched off, by their folders */
   readonly off?: readonly string[];
   readonly given?: GivenTools;
@@ -100,6 +105,16 @@ const placesIn = (levels: readonly Record<string, string>[], key: string): strin
   }
   return [];
 };
+/* what a package holds, as a hash of the files of its folder by their names: its tool.json, its code and its styles */
+async function hashOf(folder: string): Promise<string> {
+  const hash = createHash('sha256');
+  const entries = await readdir(folder, { withFileTypes: true }).catch(() => []);
+  for (const entry of entries.filter(one => one.isFile()).sort((one, other) => (one.name < other.name ? -1 : 1))) {
+    hash.update(entry.name + '\0');
+    hash.update(await readFile(join(folder, entry.name)).catch(() => ''));
+  }
+  return hash.digest('hex').slice(0, 16);
+}
 const folderOf = (line: string): string =>
   resolve(line === '~' || /^~[\\/]/.test(line) ? homedir() + line.slice(1) : line);
 
@@ -265,8 +280,15 @@ export class ProjectTools implements ToolsRun {
     ]);
     return (await this.registry.retain(keep)).map(message => ({ message }));
   }
-  private keyOf(one: Pick<ToolVersionThere, 'tool' | 'version' | 'location'>): string {
-    return `${one.tool}@${one.version}@${one.location}`;
+  private keyOf(one: Pick<Found, 'tool' | 'version' | 'location' | 'hash'>): string {
+    return `${one.tool}@${one.version}@${one.location}#${one.hash ?? ''}`;
+  }
+  /* Looks at the places tools are found in again, now, and gives every project its versions anew (Settings > Tools,
+     Reload): a package that changed at the same version is loaded anew, the one that ran is unloaded, and the pages
+     of each project whose versions changed are told. */
+  async reload(): Promise<void> {
+    this.looked.clear();
+    for (const [projectId, one] of [...this.running]) if (one.folder) await this.follow(projectId, one.folder);
   }
 
   /* Makes the sets of a project again from what its levels say now: at once where nothing it runs changed, and after
@@ -341,8 +363,7 @@ export class ProjectTools implements ToolsRun {
     const loadedOf = new Map<string, LoadedTool>();
     /* why a chosen version is not run, by tool@version@location, said under its row of Settings › Tools */
     const refusedWhy = new Map<string, string>();
-    const keyOf = (one: Pick<ToolVersionThere, 'tool' | 'version' | 'location'>): string =>
-      `${one.tool}@${one.version}@${one.location}`;
+    const keyOf = (one: Pick<Found, 'tool' | 'version' | 'location' | 'hash'>): string => this.keyOf(one);
     for (const one of chosen.values()) {
       /* no version of a tool that is switched off is loaded: the one Plicea comes with stands for its kind */
       if (off.has(one.tool)) chosen.set(one.tool, bundledOf(one.tool));
@@ -378,7 +399,9 @@ export class ProjectTools implements ToolsRun {
     );
     const loaded = [...loadedOf.values()];
     const signature = JSON.stringify([
-      [...chosen.values()].filter(one => one.location).map(one => [one.tool, one.version, one.location]),
+      [...chosen.values()]
+        .filter(one => one.location)
+        .map(one => [one.tool, one.version, one.location, one.hash ?? '']),
       [...off].sort(),
     ]);
     const was = this.running.get(projectId);
@@ -392,11 +415,12 @@ export class ProjectTools implements ToolsRun {
     const next: Running = {
       signature,
       keys,
+      folder: projectFolder,
       given: loaded.length || off.size ? this.withLoaded(loaded, off) : undefined,
       off: [...off].sort(),
       versions: [
         ...this.addedVersions(),
-        ...there.map(({ tool, version, location, preview, needs }) => {
+        ...there.map(({ tool, version, location, preview, needs, hash }) => {
           const loaded = runs({ tool, version, location, preview });
           const pack = location ? this.packages.get(`${tool}@${version}`)?.package : undefined;
           return {
@@ -409,9 +433,10 @@ export class ProjectTools implements ToolsRun {
             ...(loaded && pack?.client ? { client: pack.client } : {}),
             ...(loaded && pack?.style ? { style: pack.style } : {}),
             ...(loaded && pack?.imports?.client ? { clientImports: JSON.stringify(pack.imports.client) } : {}),
-            ...(refusedWhy.has(keyOf({ tool, version, location }))
-              ? { refused: refusedWhy.get(keyOf({ tool, version, location })) }
+            ...(refusedWhy.has(keyOf({ tool, version, location, hash }))
+              ? { refused: refusedWhy.get(keyOf({ tool, version, location, hash })) }
               : {}),
+            ...(hash ? { hash } : {}),
           };
         }),
       ],
@@ -501,6 +526,7 @@ export class ProjectTools implements ToolsRun {
             preview: isPreview(read.version),
             folder,
             needs: needsGiven(read.needs),
+            hash: await hashOf(folder),
           });
         return;
       }
@@ -547,7 +573,7 @@ export class ProjectTools implements ToolsRun {
 
   /* a version that was found, loaded once: fetched where it is in a repository, and its service side imported */
   private load(one: Found): Promise<LoadedTool> {
-    const key = `${one.tool}@${one.version}@${one.location}`;
+    const key = this.keyOf(one);
     let going = this.loading.get(key);
     if (!going) {
       going = this.loaded(one);
@@ -576,7 +602,10 @@ export class ProjectTools implements ToolsRun {
     await lendFor(read.imports?.service);
     const missing = importsRefused(read.imports?.service, lentNow());
     if (missing) throw new Error(missing);
-    const made = (await import(pathToFileURL(file).href)) as Partial<Omit<LoadedTool, 'package'>> & {
+    /* a package that changed at the same version is imported by another address, so that Node loads it anew */
+    const made = (await import(pathToFileURL(file).href + (one.hash ? `?h=${one.hash}` : ''))) as Partial<
+      Omit<LoadedTool, 'package'>
+    > & {
       tool?: LoadedTool['shared'];
     };
     if (!made.tool || made.tool.kind?.called !== one.tool) throw new Error(`its code is no tool ${one.tool}.`);

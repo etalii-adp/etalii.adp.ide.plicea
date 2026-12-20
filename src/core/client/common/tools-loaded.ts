@@ -60,7 +60,7 @@ interface ClientSide {
    left out, and the program says why in the project's Problems. */
 export async function loadTools(versions: readonly LoadedFiles[]): Promise<boolean> {
   const now = versions
-    .map(one => `${one.tool}@${one.version}`)
+    .map(one => `${one.tool}@${one.version}#${one.hash ?? ''}`)
     .sort()
     .join(' ');
   if (now === taken) return false;
@@ -69,10 +69,16 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   /* the code of each version, loaded once: the public faces a version offers other tools are lent from it, also to the
      versions loaded with it, and no longer those of the version that ran before (src/core/loader/loaded.ts, lendFaces) */
   const importing = new Map<string, () => Promise<ClientSide>>();
-  for (const { tool, version, client } of versions) {
+  /* a package that changed at the same version is asked for at another address, so that the browser loads it anew */
+  const anew = (hash: string | undefined): string => (hash ? `?h=${hash}` : '');
+  const hashOf = new Map(versions.map(one => [`${one.tool}@${one.version}`, one.hash ?? '']));
+  for (const { tool, version, client, hash } of versions) {
     if (!client) continue;
     let coming: Promise<ClientSide> | undefined;
-    importing.set(tool, () => (coming ??= import(packageAddress(tool, version, client)) as Promise<ClientSide>));
+    importing.set(
+      tool,
+      () => (coming ??= import(packageAddress(tool, version, client) + anew(hash)) as Promise<ClientSide>),
+    );
   }
   const facesOf = (tools: Iterable<string>) =>
     new Map([...tools].map(tool => [tool, () => importing.get(tool)!().then(made => made.faces)] as const));
@@ -110,7 +116,8 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   const placed = new Map<string, ToolClient | undefined>();
   const readsOf = new Map<string, LoadedTool['reads']>();
   /* the versions that ran and run no more are unloaded, and Problems says what failed in that */
-  const keyOf = (one: LoadedTool): string => `${one.package.tool}@${one.package.version}`;
+  const keyOf = (one: LoadedTool): string =>
+    `${one.package.tool}@${one.package.version}#${hashOf.get(`${one.package.tool}@${one.package.version}`) ?? ''}`;
   for (const message of await registry.retain(new Set(loaded.map(keyOf)))) failed(message);
   for (const one of loaded) {
     const kind = one.shared.kind!.name;
@@ -121,8 +128,10 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     if (one.package.style) {
       link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = packageAddress(one.package.tool, one.package.version, one.package.style);
-      link.dataset.toolVersion = keyOf(one);
+      link.href =
+        packageAddress(one.package.tool, one.package.version, one.package.style) +
+        anew(hashOf.get(`${one.package.tool}@${one.package.version}`));
+      link.dataset.toolVersion = `${one.package.tool}@${one.package.version}`;
       document.head.append(link);
     }
     await registry.enter(keyOf(one), {
