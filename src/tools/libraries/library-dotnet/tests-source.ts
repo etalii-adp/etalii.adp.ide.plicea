@@ -25,7 +25,10 @@ export interface SourceTest {
 function blanked(text: string): string {
   return text.replace(
     /\/\/[^\n]*|\/\*[\s\S]*?\*\/|@"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)'/g,
-    found => (found.startsWith('"') || found.startsWith('$"') || found.startsWith('@"') ? '"' + ' '.repeat(Math.max(0, found.length - 2)) + '"' : found.replace(/[^\n]/g, ' ')),
+    found =>
+      found.startsWith('"') || found.startsWith('$"') || found.startsWith('@"')
+        ? '"' + ' '.repeat(Math.max(0, found.length - 2)) + '"'
+        : found.replace(/[^\n]/g, ' '),
   );
 }
 const lineAt = (text: string, offset: number): number => text.slice(0, offset).split('\n').length;
@@ -61,7 +64,10 @@ export function testsInSource(text: string): SourceTest[] {
   for (let match = attribute.exec(code); match; match = attribute.exec(code)) {
     /* the method the attribute is on: the next name followed by ( after the attributes and its modifiers */
     const after = code.slice(match.index + match[0].length);
-    const method = /^(?:\s*\[[^\]]*\])*\s*(?:(?:public|private|protected|internal|static|async|virtual|override|new|unsafe)\s+)*[\w<>[\],.?\s]+?\s+(\w+)\s*\(/.exec(after);
+    const method =
+      /^(?:\s*\[[^\]]*\])*\s*(?:(?:public|private|protected|internal|static|async|virtual|override|new|unsafe)\s+)*[\w<>[\],.?\s]+?\s+(\w+)\s*\(/.exec(
+        after,
+      );
     if (!method) continue;
     const at = match.index;
     const around = scopes.filter(scope => scope.start < at && at < scope.end);

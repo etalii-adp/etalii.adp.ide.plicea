@@ -78,7 +78,11 @@ export function readCsproj(text: string): MsProject {
   const findings: MsFinding[] = [];
   const empty = { document, properties, conditional, packages, projects, frameworks, findings };
   if (document.fault) {
-    findings.push({ severity: 'error', ...document.fault, message: `It is no well-formed XML: ${document.fault.message}` });
+    findings.push({
+      severity: 'error',
+      ...document.fault,
+      message: `It is no well-formed XML: ${document.fault.message}`,
+    });
     return empty;
   }
   const root = document.root!;
@@ -145,7 +149,11 @@ export function readCsproj(text: string): MsProject {
             });
           if (attributeOf(item, 'Include')) packageNames.set(include.toLowerCase(), item);
           if (version !== undefined && !version)
-            findings.push({ severity: 'warning', message: `The package ${include} has an empty Version.`, ...where(item) });
+            findings.push({
+              severity: 'warning',
+              message: `The package ${include} has an empty Version.`,
+              ...where(item),
+            });
           packages.push({
             name: include,
             ...(version ? { version } : {}),
@@ -169,7 +177,10 @@ export function readCsproj(text: string): MsProject {
       message: 'It names no TargetFramework, as net10.0: MSBuild builds no project without one.',
       ...where(root),
     });
-  for (const one of (framework ?? '').split(';').map(part => part.trim()).filter(Boolean))
+  for (const one of (framework ?? '')
+    .split(';')
+    .map(part => part.trim())
+    .filter(Boolean))
     if (!/^(net\d+\.\d+(-[a-z]+(\d+(\.\d+)*)?)?|netstandard\d\.\d|netcoreapp\d\.\d|net\d{2,3})$/.test(one))
       findings.push({
         severity: 'warning',
@@ -202,8 +213,7 @@ export type OutputType = (typeof OUTPUT_TYPES)[number];
 export const NULLABLE = ['enable', 'disable', 'warnings', 'annotations'];
 
 /** The value of a property that holds for a project, or nothing. */
-export const propertyOf = (project: MsProject, name: string): string | undefined =>
-  project.properties.get(name)?.value;
+export const propertyOf = (project: MsProject, name: string): string | undefined => project.properties.get(name)?.value;
 /** What a project is built as: what its OutputType says, else a library, as MSBuild takes it; a test project of the
     Microsoft.NET.Test.Sdk runs as its tests, which the dotnet CLI starts. */
 export function outputTypeOf(project: MsProject): OutputType {
@@ -217,13 +227,16 @@ export function isTestProject(project: MsProject): boolean {
   const said = propertyOf(project, 'IsTestProject')?.toLowerCase();
   if (said === 'true') return true;
   if (said === 'false') return false;
-  return project.packages.some(one => /^(Microsoft\.NET\.Test\.Sdk|xunit(\.v3)?|nunit|MSTest(\.TestFramework)?)$/i.test(one.name));
+  return project.packages.some(one =>
+    /^(Microsoft\.NET\.Test\.Sdk|xunit(\.v3)?|nunit|MSTest(\.TestFramework)?)$/i.test(one.name),
+  );
 }
 /** Whether a project's tests are xUnit's. */
 export const usesXunit = (project: MsProject): boolean =>
   project.packages.some(one => /^xunit(\.v3)?$|^xunit\.core$/i.test(one.name));
 /** Whether a project starts a program of its own: a console or a windows application that is no project of tests. */
-export const isRunnable = (project: MsProject): boolean => outputTypeOf(project) !== 'Library' && !isTestProject(project);
+export const isRunnable = (project: MsProject): boolean =>
+  outputTypeOf(project) !== 'Library' && !isTestProject(project);
 /** The target frameworks a project is built for. */
 export const frameworksOf = (project: MsProject): string[] =>
   (propertyOf(project, 'TargetFrameworks') ?? propertyOf(project, 'TargetFramework') ?? '')
@@ -280,7 +293,8 @@ function firstIn(text: string, parent: XmlElement, markup: string): string {
 function withItem(text: string, project: MsProject, kind: string, markup: string): string {
   const root = project.document.root!;
   const group = elementsOf(root).find(
-    one => one.local === 'ItemGroup' && !attributeOf(one, 'Condition') && elementsOf(one).some(item => item.local === kind),
+    one =>
+      one.local === 'ItemGroup' && !attributeOf(one, 'Condition') && elementsOf(one).some(item => item.local === kind),
   );
   if (group) return withChild(text, group, markup);
   return withChild(text, root, `<ItemGroup>\n  ${markup}\n</ItemGroup>`);
@@ -308,7 +322,12 @@ export function addPackage(text: string, name: string, version = ''): string {
   if (version.trim() && !VERSION.test(version.trim())) refuse(`${version} is no version of a NuGet package.`);
   const project = readable(text);
   if (packageOf(project, id)) refuse(`The project references ${id} already.`);
-  return withItem(text, project, 'PackageReference', emptyTag('PackageReference', { Include: id, Version: version.trim() }));
+  return withItem(
+    text,
+    project,
+    'PackageReference',
+    emptyTag('PackageReference', { Include: id, Version: version.trim() }),
+  );
 }
 /** A project file with the version of a package it references set, where the version is said in an attribute or an
     element of its own. */
@@ -336,7 +355,12 @@ export function addProjectReference(text: string, path: string): string {
   if (project.projects.some(one => one.path.toLowerCase() === clean.toLowerCase()))
     refuse(`The project references ${clean} already.`);
   /* Visual Studio writes the path with backslashes, which every platform's MSBuild reads */
-  return withItem(text, project, 'ProjectReference', emptyTag('ProjectReference', { Include: clean.replace(/\//g, '\\') }));
+  return withItem(
+    text,
+    project,
+    'ProjectReference',
+    emptyTag('ProjectReference', { Include: clean.replace(/\//g, '\\') }),
+  );
 }
 /** A project file without a reference to another project. */
 export function removeProjectReference(text: string, path: string): string {
@@ -361,7 +385,13 @@ export function newCsproj(kind: NewProjectKind, framework = 'net10.0'): string {
     '<ImplicitUsings>enable</ImplicitUsings>',
     ...(kind === 'xunit' ? ['<IsPackable>false</IsPackable>'] : []),
   ];
-  const lines = ['<Project Sdk="Microsoft.NET.Sdk">', '', '  <PropertyGroup>', ...properties.map(one => `    ${one}`), '  </PropertyGroup>'];
+  const lines = [
+    '<Project Sdk="Microsoft.NET.Sdk">',
+    '',
+    '  <PropertyGroup>',
+    ...properties.map(one => `    ${one}`),
+    '  </PropertyGroup>',
+  ];
   if (kind === 'xunit')
     lines.push(
       '',

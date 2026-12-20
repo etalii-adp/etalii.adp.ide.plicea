@@ -84,7 +84,12 @@ export function resultsOfTrx(text: string): TestRun {
   const walk = (element: XmlElement): void => {
     if (element.local === 'UnitTestResult') {
       const said = (attributeOf(element, 'outcome') ?? '').toLowerCase();
-      const outcome: Outcome = said === 'passed' ? 'passed' : said === 'failed' || said === 'error' || said === 'timeout' ? 'failed' : 'skipped';
+      const outcome: Outcome =
+        said === 'passed'
+          ? 'passed'
+          : said === 'failed' || said === 'error' || said === 'timeout'
+            ? 'failed'
+            : 'skipped';
       const output = elementsOf(element).find(one => one.local === 'Output');
       const message = childText(output, 'ErrorInfo', 'Message');
       const stack = childText(output, 'ErrorInfo', 'StackTrace');

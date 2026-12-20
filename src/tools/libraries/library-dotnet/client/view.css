@@ -1,0 +1,50 @@
+/* What the .NET tools draw of building, testing and running: the bar of actions above a designer or the Tests view,
+   and the output below it, in the editor's monospaced text. */
+.net-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.net-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.net-config {
+  width: auto;
+  min-width: 96px;
+}
+.net-doing {
+  margin-left: auto;
+  color: var(--muted);
+}
+.net-output {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+.net-output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.net-lines {
+  margin: 0;
+  padding: 4px 12px 10px;
+  max-height: 220px;
+  overflow: auto;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.net-lines .net-err {
+  color: var(--red);
+}

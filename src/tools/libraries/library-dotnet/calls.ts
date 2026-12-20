@@ -75,6 +75,16 @@ const separatorOf = (path: string): string => (path.includes('\\') && !path.incl
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')));
 const joined = (folder: string, ...parts: string[]): string => [folder, ...parts].join(separatorOf(folder));
 const tailOf = (text: string): string => text.split(/\r?\n/).slice(-TAIL_LINES).join('\n').trim();
+/* a diagnostic's file as a path from the folder of the item that was built, with forward slashes, so that a page finds
+   the item it is about; one outside that folder keeps its whole path */
+const fromFolder = (folder: string, path: string): string => {
+  const slashed = (one: string) => one.replaceAll('\\', '/');
+  const base = slashed(folder).replace(/\/$/, '') + '/';
+  const whole = slashed(path);
+  return whole.toLowerCase().startsWith(base.toLowerCase()) ? whole.slice(base.length) : whole;
+};
+const relativeIn = (folder: string, found: readonly BuildDiagnostic[]): BuildDiagnostic[] =>
+  found.map(one => (one.file ? { ...one, file: fromFolder(folder, one.file) } : one));
 
 /* where the item's file is and what may be run there; refused where the program runs none */
 function placeOf(host: ToolServiceHost): { root: string; file: string } {
@@ -113,7 +123,12 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         '-clp:NoSummary',
       ]);
       const output = `${ran.out}\n${ran.err}`;
-      return { ok: ran.code === 0, code: ran.code, diagnostics: diagnosticsOf(output), tail: tailOf(output) };
+      return {
+        ok: ran.code === 0,
+        code: ran.code,
+        diagnostics: relativeIn(folderOf(file), diagnosticsOf(output)),
+        tail: tailOf(output),
+      };
     },
   };
   const test: ToolCall<{ configuration?: string; tests?: string[] }, Tested> = {
@@ -122,8 +137,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       configuration: CONFIGURATION,
       tests: {
         type: 'array',
-        description:
-          'The full names of the tests to run (Namespace.Class.Method); every test where none is given.',
+        description: 'The full names of the tests to run (Namespace.Class.Method); every test where none is given.',
         items: { type: 'string', minLength: 1, maxLength: 400 },
         maxItems: 500,
       },
@@ -150,7 +164,9 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       /* each project of tests writes a file of its own, its name starting with the prefix */
       const found = await io.files.list(results).catch(() => []);
       const all: TestResult[] = [];
-      for (const one of found.filter(entry => !entry.folder && entry.name.startsWith(prefix) && entry.name.endsWith('.trx'))) {
+      for (const one of found.filter(
+        entry => !entry.folder && entry.name.startsWith(prefix) && entry.name.endsWith('.trx'),
+      )) {
         const bytes = await io.files.read(joined(results, one.name));
         all.push(...resultsOfTrx(new TextDecoder().decode(bytes)).results);
       }
@@ -160,7 +176,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         failed: all.filter(one => one.outcome === 'failed').length,
         skipped: all.filter(one => one.outcome === 'skipped').length,
       };
-      const diagnostics = diagnosticsOf(output);
+      const diagnostics = relativeIn(folderOf(file), diagnosticsOf(output));
       return {
         ok: ran.code === 0,
         code: ran.code,
@@ -172,23 +188,26 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
   };
   const start: ToolCall<{ configuration?: string; project?: string; debug?: boolean }, StartedRun> = {
     title: options.solution ? 'Run a project of the solution' : 'Run the project',
-    arguments: args({
-      configuration: CONFIGURATION,
-      debug: {
-        type: 'boolean',
-        description: 'Whether it is started to be debugged: built in Debug, with what it writes kept in full.',
+    arguments: args(
+      {
+        configuration: CONFIGURATION,
+        debug: {
+          type: 'boolean',
+          description: 'Whether it is started to be debugged: built in Debug, with what it writes kept in full.',
+        },
+        ...(options.solution
+          ? {
+              project: {
+                type: 'string',
+                description: 'The project to run, by the path of its project file as the solution names it.',
+                minLength: 1,
+                maxLength: 400,
+              },
+            }
+          : {}),
       },
-      ...(options.solution
-        ? {
-            project: {
-              type: 'string',
-              description: 'The project to run, by the path of its project file as the solution names it.',
-              minLength: 1,
-              maxLength: 400,
-            },
-          }
-        : {}),
-    }, options.solution ? ['project'] : []),
+      options.solution ? ['project'] : [],
+    ),
     async run({ configuration = 'Debug', project, debug }, host) {
       const { root, file } = placeOf(host);
       const folder = folderOf(file);
@@ -197,13 +216,18 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       const words = ['run', '--project', target, '-c', debug ? 'Debug' : configuration];
       let started: { stop(): void };
       try {
-        started = await host.io(tool).start('dotnet', words, { root, cwd: folderOf(target) }, {
-          out: (line, err) => host.push(OUTPUT, { run: id, line, err } satisfies RunOutput),
-          exit: code => {
-            running.delete(id);
-            host.push(EXITED, { run: id, code } satisfies RunExited);
+        started = await host.io(tool).start(
+          'dotnet',
+          words,
+          { root, cwd: folderOf(target) },
+          {
+            out: (line, err) => host.push(OUTPUT, { run: id, line, err } satisfies RunOutput),
+            exit: code => {
+              running.delete(id);
+              host.push(EXITED, { run: id, code } satisfies RunExited);
+            },
           },
-        });
+        );
       } catch (error) {
         if (error instanceof Error && /ENOENT/.test(error.message)) throw new Error(NO_SDK);
         throw error;
@@ -214,7 +238,10 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
   };
   const stop: ToolCall<{ run: string }, { stopped: boolean }> = {
     title: 'Stop a program that runs',
-    arguments: args({ run: { type: 'string', description: 'The id the program was started under.', minLength: 1, maxLength: 80 } }, ['run']),
+    arguments: args(
+      { run: { type: 'string', description: 'The id the program was started under.', minLength: 1, maxLength: 80 } },
+      ['run'],
+    ),
     run({ run }) {
       const one = running.get(run);
       one?.stop();

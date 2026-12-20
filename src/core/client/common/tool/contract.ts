@@ -320,6 +320,8 @@ export interface HostHierarchy {
   byId(id: string): Item | undefined;
   /* the item whose file a relative address in the document of another leads to, if any */
   byPath(from: Item, address: string): Item | undefined;
+  /* the relative address of an item's file from the folder of another's, as byPath reads it back */
+  addressOf(from: Item, to: Item): string;
   everyItem(): readonly Item[];
   ofKind(kind: string): Item[];
   ofTool(tool: ToolName): readonly Item[];

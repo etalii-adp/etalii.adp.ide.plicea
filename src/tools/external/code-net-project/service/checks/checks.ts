@@ -1,0 +1,30 @@
+/* What is wrong in a .NET project file, checked on the service whenever the file changes (library-dotnet, readCsproj):
+   where it is no well-formed XML or its root is no Project, an item that names nothing, and no target framework, as
+   errors; no Sdk, a target framework, an output type, a Nullable or an ImplicitUsings MSBuild does not know, a package
+   referenced twice or with an empty version, and a project it references that is not there, as warnings. Each is said
+   on the line it is written on. */
+import type { Finding, FindingChecks } from '../../../../../core/platform/service/statement';
+import { readCsproj } from '../../../../libraries/library-dotnet/public';
+
+export const checks: FindingChecks = async file => {
+  const project = readCsproj(file.text);
+  const found: Finding[] = project.findings.map(finding => ({
+    severity: finding.severity,
+    message: finding.message,
+    line: finding.line,
+    column: finding.column,
+  }));
+  /* a project it references is read beside it, where the service checks a file of the project */
+  if (file.beside)
+    for (const reference of project.projects) {
+      const there = await file.beside(reference.path).catch(() => undefined);
+      if (there === undefined)
+        found.push({
+          severity: 'warning',
+          message: `It references ${reference.path}, which is not there.`,
+          line: reference.element.line,
+          column: reference.element.column,
+        });
+    }
+  return found;
+};

@@ -1,0 +1,18 @@
+# .NET Project
+
+A designer for .NET projects: the SDK-style project files (`.csproj`) that Visual Studio, Rider and the dotnet CLI build, shown in the hierarchy wherever they sit and opened in a designer of their properties.
+
+## What you can do
+
+- Set what a project is built as (a class library, a console application or a Windows application), the frameworks it targets, its assembly name and root namespace, and whether it uses Windows Forms or WPF, on the Application page.
+- Turn on nullable reference types and implicit usings, choose the language version, define conditional symbols and decide how warnings are taken, on the Build page.
+- Describe the NuGet package it packs into on the Package page.
+- Add, change and remove NuGet packages and references to other projects of the hierarchy on the References page.
+- Build it, run it, start it to be debugged, run its tests and stop its program from the bar at the top or from the run configurations in the title bar, and read what it wrote on the Output page. Building and running need Plicea on your own computer with the .NET SDK installed.
+- See what the project file says wrong, and what a build finds wrong, in the Problems panel; a build error opens its file.
+- Edit the file as text whenever you like: the designer writes every change into the XML itself, so the file stays exactly what Visual Studio and Rider read.
+- Let the agent read the project and change its properties, packages and references, and work on a project together with others through Collaborate.
+
+## Where it got its ideas
+
+The pages follow Visual Studio's project property pages and Rider's project properties; the run and debug actions follow Rider's run configurations and the C# Dev Kit of Visual Studio Code.

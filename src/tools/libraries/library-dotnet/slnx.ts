@@ -88,7 +88,11 @@ export function readSlnx(text: string): Slnx {
   const platforms: string[] = [];
   const empty = { document, projects, folders, buildTypes, platforms, findings };
   if (document.fault) {
-    findings.push({ severity: 'error', ...document.fault, message: `It is no well-formed XML: ${document.fault.message}` });
+    findings.push({
+      severity: 'error',
+      ...document.fault,
+      message: `It is no well-formed XML: ${document.fault.message}`,
+    });
     return empty;
   }
   const root = document.root!;

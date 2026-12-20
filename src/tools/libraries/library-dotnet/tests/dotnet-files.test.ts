@@ -71,10 +71,11 @@ test('adding and removing a project changes its line alone', () => {
   assert.throws(() => addProject(SOLUTION, 'src/Atlas.Grid/Atlas.Grid.csproj'), /in the solution already/);
   /* a folder that is not there is made with it */
   const tools = readSlnx(addProject(SOLUTION, 'tools/Gen/Gen.csproj', 'tools'));
-  assert.deepEqual(
-    tools.projects.at(-1),
-    { ...tools.projects.at(-1), path: 'tools/Gen/Gen.csproj', folder: '/tools/' },
-  );
+  assert.deepEqual(tools.projects.at(-1), {
+    ...tools.projects.at(-1),
+    path: 'tools/Gen/Gen.csproj',
+    folder: '/tools/',
+  });
 });
 
 test('a project moves between folders with what its element said, and a removed folder leaves its projects', () => {
@@ -159,7 +160,11 @@ test('a property is set in its place, added to the first group without a conditi
 
 test('packages and project references are added to their groups and taken away with an empty group', () => {
   const added = addPackage(PROJECT, 'Polly', '8.5.0');
-  assert.ok(added.includes('    <PackageReference Include="Serilog" Version="4.2.0" />\n    <PackageReference Include="Polly" Version="8.5.0" />'));
+  assert.ok(
+    added.includes(
+      '    <PackageReference Include="Serilog" Version="4.2.0" />\n    <PackageReference Include="Polly" Version="8.5.0" />',
+    ),
+  );
   assert.equal(readCsproj(setPackageVersion(added, 'polly', '8.6.0')).packages[1]!.version, '8.6.0');
   assert.equal(removePackage(added, 'Polly'), PROJECT);
   const referenced = addProjectReference(PROJECT, '../Atlas.Grid/Atlas.Grid.csproj');
@@ -178,7 +183,9 @@ test('a new project of xUnit tests is a project of tests, and a WinForms one run
 });
 
 test('what is wrong in a project file is said: no target framework, an output type .NET does not know', () => {
-  const wrong = readCsproj('<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <OutputType>App</OutputType>\n  </PropertyGroup>\n</Project>');
+  const wrong = readCsproj(
+    '<Project Sdk="Microsoft.NET.Sdk">\n  <PropertyGroup>\n    <OutputType>App</OutputType>\n  </PropertyGroup>\n</Project>',
+  );
   assert.deepEqual(
     wrong.findings.map(one => one.message.replace(/[:,].*$/, '')),
     ['It names no TargetFramework', 'App is no OutputType of .NET'],
