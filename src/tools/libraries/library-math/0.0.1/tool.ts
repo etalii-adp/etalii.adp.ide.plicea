@@ -1,0 +1,12 @@
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. The library
+   of mathematics is what the math designers share (etalii.adp spec 121, FR-060 to FR-066a; spec 122): a formula as rows
+   of tokens and boxes with slots, read from and written as MathML presentation markup and as linear text; the keyboard
+   that builds a formula up as it is typed; the sheet of formula cards, derivation chains, branches, frames and folds on
+   an infinite canvas; and the drawing of both by the browser's own MathML. It knows no file of its own and has no kind:
+   it cannot be placed in the hierarchy (etalii.adp spec 113, FR-007). The tools that use it depend on it as on any tool. */
+import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
+
+/* the tools it depends on (src/core/platform/kind.ts, ToolNeed): none */
+export const needs = [] as const satisfies readonly ToolNeed[];
+
+export const tool = { needs } satisfies ToolShared;

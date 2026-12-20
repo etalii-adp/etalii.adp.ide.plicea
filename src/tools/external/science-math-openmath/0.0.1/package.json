@@ -1,0 +1,47 @@
+{
+  "name": "@etalii/adp-plicea-tool-science-math-openmath",
+  "version": "0.0.1",
+  "description": "A designer for mathematics by what it means: formulas typed as they are written on paper, kept as OpenMath, the standard that says what each symbol of a formula is by its content dictionary.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "external"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/external/science-math-openmath/0.0.1/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/external/science-math-openmath/0.0.1"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ],
+  "peerDependencies": {
+    "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-problems": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-links": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-collaboration": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-library-math": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-agent": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-collaborate": ">=0.0.1 <1.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@etalii/adp-plicea-tool-ide-agent": {
+      "optional": true
+    },
+    "@etalii/adp-plicea-tool-collaborate": {
+      "optional": true
+    }
+  }
+}

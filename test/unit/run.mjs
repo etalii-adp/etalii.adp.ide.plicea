@@ -22,6 +22,7 @@
    online version's browser's git (test/unit/browser-runner.ts, etalii.adp spec 105, T015). */
 import '../git-settings.mjs';
 import { build } from 'esbuild';
+import { versionOf } from '../../scripts/tool-needs.mjs';
 import { toolSources } from '../../scripts/tools.mjs';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -34,18 +35,20 @@ const browserGit = given.includes('--browser-git');
 /* --shared runs the tests of what is no one tool's (test/unit/) and not those of the tools' folders */
 const shared = given.includes('--shared');
 const out = 'test/out/unit';
-/* where the tests are: test/unit/, and the tests/ folder of each tool (src/tools/<set>/<tool>/tests/), which holds the
+/* where the tests are: test/unit/, and the tests/ folder of each tool (src/tools/<set>/<tool>/<version>/tests/), which holds the
    tests of that tool alone and goes with it when the tool is taken away. A test is named by its file, in whichever
    folder it is, so no two have one name. */
 const SETS = 'src/tools';
-/* the folders of the tools below a folder of tools: a folder with its tool.ts is a tool, and one without holds tools
-   (src/tools/external/github/) */
+/* the folders of the tools below a folder of tools, each that of the version Plicea is built with
+   (src/tools/<set>/<tool>/<version>/, tool-needs.mjs): a folder with a folder of a version is a tool, and one without
+   holds tools (src/tools/external/github/) */
 const toolsIn = folder =>
   readdirSync(folder, { withFileTypes: true })
     .filter(one => one.isDirectory() && !one.name.startsWith('_'))
-    .flatMap(one =>
-      existsSync(`${folder}/${one.name}/tool.ts`) ? [`${folder}/${one.name}`] : toolsIn(`${folder}/${one.name}`),
-    );
+    .flatMap(one => {
+      const version = versionOf(`${folder}/${one.name}`);
+      return version ? [`${folder}/${one.name}/${version}`] : toolsIn(`${folder}/${one.name}`);
+    });
 const folders = [
   'test/unit',
   ...(shared

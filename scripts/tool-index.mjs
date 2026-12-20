@@ -15,9 +15,6 @@ import { packageTool } from './tool-package.mjs';
 import { packagedTools } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
 
-/* the version every tool Plicea comes with is at (src/core/loader/loaded.ts, COMES_WITH) */
-const COMES_WITH = '0.0.1';
-
 /* what a tool's tool.ts says, read by running it: its kind and its place */
 async function kindOf(folder) {
   const file = ['tool.ts', 'kind.ts', 'disk/kind.ts'].map(one => join(folder, one)).find(one => existsSync(one));
@@ -98,9 +95,11 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     if (!said) continue;
     /* a tool without a kind is packaged too, and says only what it is (etalii.adp spec 113, FR-007) */
     const { kind, at } = said;
-    const tool = basename(folder);
-    const into = join(out, `${tool}@${COMES_WITH}`);
-    const made = await packageTool(folder, COMES_WITH, join(out, '.making'), {
+    /* the folder is that of the tool's version, in the tool's own: src/tools/<set>/<tool>/<version>/ */
+    const tool = basename(dirname(folder));
+    const version = basename(folder);
+    const into = join(out, `${tool}@${version}`);
+    const made = await packageTool(folder, version, join(out, '.making'), {
       plicea,
       metafiles,
     });
@@ -111,14 +110,14 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     tools.push({
       tool,
       ...(kind ? { type: `adp/${kind.name}`, name: kind.name, called: kind.called } : {}),
-      version: COMES_WITH,
-      set: relative(join(root, 'src', 'tools'), dirname(folder))
+      version: version,
+      set: relative(join(root, 'src', 'tools'), dirname(dirname(folder)))
         .split(sep)
         .join('/'),
       ...(at !== undefined ? { at } : {}),
       ...(kind ? { label: kind.label, icon: kind.icon, accepts: kind.takes ?? [] } : {}),
-      ...(existsSync(schema) ? { settingsSchema: `${tool}@${COMES_WITH}/settings-schema.json` } : {}),
-      package: `${tool}@${COMES_WITH}/`,
+      ...(existsSync(schema) ? { settingsSchema: `${tool}@${version}/settings-schema.json` } : {}),
+      package: `${tool}@${version}/`,
       /* what a page knows of it before its code came */
       ...(told.client ? { page: await pageSaidOf(folder, told, kind) } : {}),
     });

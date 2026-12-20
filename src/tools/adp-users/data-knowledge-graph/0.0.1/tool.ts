@@ -1,0 +1,31 @@
+/* A knowledge graph, as the catalogue has it. */
+import type { ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+
+export const kind = {
+  name: 'kgraph',
+  called: 'data-knowledge-graph',
+  label: 'Knowledge graph',
+  icon: 'network',
+  colour: 'purple',
+  stored: ['graph.yaml'],
+  tool: 'kgraph',
+  word: 'Designer',
+  takes: ['graphview', 'graphquery'],
+  shownFromText: true,
+  holdsFiles: true,
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set */
+export const at = 110;
+/* the tools it depends on, each with the versions that fit and whether it runs without it
+   (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-graph-query', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
+
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, needs } satisfies ToolShared;

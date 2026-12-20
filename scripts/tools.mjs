@@ -41,7 +41,7 @@ import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync } from 'node:f
 import { join, sep } from 'node:path';
 import { laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { sideEntry } from './tool-package.mjs';
-import { diskPartsOf, needsIn, statementOf } from './tool-needs.mjs';
+import { diskPartsOf, needsIn, statementOf, versionOf } from './tool-needs.mjs';
 
 /* the sets, each with the folders of its tools, and what a page calls its source of them (src/core/loader/
    client/page-tools.ts) */
@@ -108,43 +108,48 @@ function tools(root, set) {
       : []) {
       if (seen.has(folder)) throw new Error(`${seen.get(folder)} and ${of} both have a tool ${folder}`);
       seen.set(folder, of);
-      if (!has(root, `${of}/${folder}/tool.ts`))
+      /* everything of a tool is in the folder of its version (tool-needs.mjs, versionOf) */
+      const version = versionOf(join(root, of, folder));
+      if (!version)
         throw new Error(
-          `${of}/${folder} has no tool.ts: a tool's folder says what it is there (src/core/platform/kind.ts)`,
+          `${of}/${folder} has no folder of a version with a tool.ts, as ${of}/${folder}/0.0.1/tool.ts: a tool's folder says what it is there (src/core/platform/kind.ts)`,
         );
+      const at = `${of}/${folder}/${version}`;
       found.push({
         folder,
         of,
+        version,
+        at,
         id: folder.replace(/[^a-z0-9]/gi, '_'),
-        client: has(root, `${of}/${folder}/client/client.ts`),
+        client: has(root, `${at}/client/client.ts`),
         /* a tool whose client says what every page needs before it asks for any kind: the language its files are
            highlighted as, or what a link says of itself */
         says: saysOf(
-          /export const tool = \{([^}]*)\}/.exec(read(join(root, `${of}/${folder}/client/client.ts`)) ?? '')?.[1] ?? '',
+          /export const tool = \{([^}]*)\}/.exec(read(join(root, `${at}/client/client.ts`)) ?? '')?.[1] ?? '',
         ).map(name => {
           const file = SAID_FIRST[name];
-          if (!new RegExp(`^export const ${name}\\b`, 'm').test(read(join(root, `${of}/${folder}/${file}.ts`)) ?? ''))
-            throw new Error(`${of}/${folder}/client/client.ts says ${name}, which its ${file}.ts does not export`);
+          if (!new RegExp(`^export const ${name}\\b`, 'm').test(read(join(root, `${at}/${file}.ts`)) ?? ''))
+            throw new Error(`${at}/client/client.ts says ${name}, which its ${file}.ts does not export`);
           return name;
         }),
-        service: has(root, `${of}/${folder}/service/service.ts`),
+        service: has(root, `${at}/service/service.ts`),
         /* how its documents are shared and hold items of their own, where its service/service.ts takes them from the
            files of those capabilities, which a page then imports without the rest of the service */
-        ...capabilitiesOf(read(join(root, `${of}/${folder}/service/service.ts`)) ?? ''),
+        ...capabilitiesOf(read(join(root, `${at}/service/service.ts`)) ?? ''),
         /* a tool without a kind says none in its tool.ts (etalii.adp spec 113, FR-007) */
-        kind: /^export const kind\b/m.test(read(join(root, `${of}/${folder}/tool.ts`)) ?? ''),
-        named: namedIn(read(join(root, `${of}/${folder}/tool.ts`)), `${of}/${folder}/tool.ts`),
+        kind: /^export const kind\b/m.test(read(join(root, `${at}/tool.ts`)) ?? ''),
+        named: namedIn(read(join(root, `${at}/tool.ts`)), `${at}/tool.ts`),
         /* what its disk/ folder adds to what its tool.ts says (tool-needs.mjs, DISK_PARTS) */
-        disk: diskPartsOf(join(root, of, folder)),
-        document: has(root, `${of}/${folder}/document.ts`),
-        reads: has(root, `${of}/${folder}/client/reads.ts`),
+        disk: diskPartsOf(join(root, at)),
+        document: has(root, `${at}/document.ts`),
+        reads: has(root, `${at}/client/reads.ts`),
         /* the tool that reads a file that names no kind, whose form a page needs before it knows what a file is */
-        unnamed: diskPartsOf(join(root, of, folder)).some(([part]) => part === 'unnamed'),
-        reader: has(root, `${of}/${folder}/disk/html.ts`),
-        serve: has(root, `${of}/${folder}/service/serve.ts`),
-        part: has(root, `${of}/${folder}/client/part.ts`),
+        unnamed: diskPartsOf(join(root, at)).some(([part]) => part === 'unnamed'),
+        reader: has(root, `${at}/disk/html.ts`),
+        serve: has(root, `${at}/service/serve.ts`),
+        part: has(root, `${at}/client/part.ts`),
         /* the schema of the settings its .adp keeps, as JSON */
-        settings: read(join(root, `${of}/${folder}/settings-schema.json`)),
+        settings: read(join(root, `${at}/settings-schema.json`)),
       });
     }
   return found;
@@ -159,7 +164,7 @@ export function toolsOf(root, sets) {
       if (where.has(one.folder) && where.get(one.folder) !== set.at)
         throw new Error(`${where.get(one.folder)} and ${one.of} both have a tool ${one.folder}`);
       where.set(one.folder, set.at);
-      return { ...one, set: set.at, path: join(root, one.of, one.folder) };
+      return { ...one, set: set.at, path: join(root, one.at) };
     }),
   );
 }
@@ -265,22 +270,22 @@ export function toolSources(root = process.cwd()) {
     'plicea:test-tools': () => ({ contents: sourcesText(root, [TEST_SET]), resolveDir: root, loader: 'js' }),
     'plicea:page-tools': () => ({ contents: pageToolsText(root), resolveDir: root, loader: 'js' }),
     'plicea:lent/client': () => ({
-      contents: lendingText('client', lentOf(root).client),
+      contents: lendingText('client', lentOf(root).client, root),
       resolveDir: join(root, 'src', 'core', 'loader', 'client'),
       loader: 'ts',
     }),
     'plicea:lent/service': () => ({
-      contents: lendingText('service', lentOf(root).service),
+      contents: lendingText('service', lentOf(root).service, root),
       resolveDir: join(root, 'src', 'core', 'loader', 'service'),
       loader: 'ts',
     }),
     'plicea:lent/service-later': () => ({
-      contents: laterText(lentOf(root).service),
+      contents: laterText(lentOf(root).service, root),
       resolveDir: join(root, 'src', 'core', 'loader', 'service'),
       loader: 'ts',
     }),
     'plicea:lent/serve': () => ({
-      contents: lendingText('service', lentOf(root).serve),
+      contents: lendingText('service', lentOf(root).serve, root),
       resolveDir: join(root, 'src', 'core', 'loader', 'service'),
       loader: 'ts',
     }),

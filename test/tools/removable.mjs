@@ -26,7 +26,7 @@ import { cpus, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { copyOwn } from '../../scripts/own-files.mjs';
-import { needsIn } from '../../scripts/tool-needs.mjs';
+import { needsIn, versionOf } from '../../scripts/tool-needs.mjs';
 
 const run = promisify(execFile);
 const ROOT = resolve('.');
@@ -76,7 +76,7 @@ const setOf = new Map(
       ? readdirSync(set, { withFileTypes: true })
           .filter(one => one.isDirectory() && !SIDES.has(one.name) && !one.name.startsWith('_'))
           /* a folder of tools inside a set's folder (src/tools/external/github/) is no tool */
-          .filter(one => existsSync(`${set}/${one.name}/tool.ts`))
+          .filter(one => versionOf(`${set}/${one.name}`))
           .map(one => [one.name, set])
       : [],
   ),
@@ -84,7 +84,8 @@ const setOf = new Map(
 /* the system tools (system: true in their tool.ts, named in src/core/loader/system.ts) cannot be taken away, and are
    not tried */
 /* what a tool says of itself: its tool.ts */
-const said = folder => readFileSync(join(setOf.get(folder), folder, 'tool.ts'), 'utf8');
+const said = folder =>
+  readFileSync(join(setOf.get(folder), folder, versionOf(join(setOf.get(folder), folder)), 'tool.ts'), 'utf8');
 const isSystem = folder => /^\s*system: true,/m.test(said(folder));
 const folders = [...setOf.keys()].filter(folder => !isSystem(folder)).sort();
 /* the tools each tool cannot run without, as its tool.ts says (scripts/tool-needs.mjs): an optional one stays */
@@ -120,7 +121,10 @@ async function without(folder) {
     /* the tests of the tools that are left that need a tool that is gone (tests/with-<tool>/) go with it */
     for (const one of gone)
       for (const [other, set] of setOf)
-        rmSync(join(copy, set, other, 'tests', `with-${one}`), { recursive: true, force: true });
+        rmSync(join(copy, set, other, versionOf(join(set, other)), 'tests', `with-${one}`), {
+          recursive: true,
+          force: true,
+        });
     /* the tools that are left are found and checked as the build finds them (tools.mjs) */
     const failed = [];
     try {

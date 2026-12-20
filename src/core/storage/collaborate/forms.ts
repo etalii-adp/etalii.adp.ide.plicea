@@ -2,7 +2,7 @@
    objects with ids (patch.ts), how those objects are made into the document again, the text a guest is welcomed with,
    and the text a guest's page reads the document from. Each tool that is shared says how in the collaborate/ folder of
    its folder (src/tools/<set>/<tool>/service/collaborate/), collaborate gathers them
-   (src/tools/base/collaborate/forms.ts), and nothing here names one. Nothing here reads a
+   (src/tools/base/collaborate/0.0.1/forms.ts), and nothing here names one. Nothing here reads a
    disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../disk/identity';
 import type { Lines, Shared, SharedObject } from './patch';
@@ -30,7 +30,7 @@ export interface SharedForm {
   /* The files of the item's level a document shows besides its own text, of the paths of that level's files, as a
      Spec Kit shows the files of its project. Where a form says them, the document it shares is { text, files }: the
      page's document and the text of each file by its path, null where it is not shared; the host's page reads and
-     saves the files (src/tools/base/collaborate/client/session.ts). */
+     saves the files (src/tools/base/collaborate/0.0.1/client/session.ts). */
   files?(doc: unknown, paths: readonly string[]): readonly string[];
   /* the text a guest is welcomed with, and what it reads as */
   welcomeText(identity: DocumentIdentity, shared: Shared): string;
@@ -41,7 +41,7 @@ export interface SharedForm {
 }
 
 /* how a kind of item is shared, where it is one a collaboration shares: what collaborate hands the storage
-   (src/tools/base/collaborate/forms.ts) */
+   (src/tools/base/collaborate/0.0.1/forms.ts) */
 export type FormOf = (kind: string) => SharedForm | undefined;
 
 /* A document of a kind kept as JSON, as a tool describes it to collaborate's jsonForm: how its objects are lines, how
@@ -63,7 +63,7 @@ export interface JsonKind<D, O extends SharedObject> {
   companions?(doc: D): readonly string[];
 }
 
-/* What collaborate hands a tool that says how its document is shared (src/tools/base/collaborate/service/forms.ts):
+/* What collaborate hands a tool that says how its document is shared (src/tools/base/collaborate/0.0.1/service/forms.ts):
    the forms every text and every JSON document is shared with, and the order of a shared list. A tool imports none
    of it, so that it builds and works without collaborate, which then only shares nothing. */
 export interface SharingKit {

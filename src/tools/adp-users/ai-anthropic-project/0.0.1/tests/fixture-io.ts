@@ -1,0 +1,37 @@
+/* ide-io as the program hands it to the Claude Project Viewer, over the files of tests/fixtures (or a folder a test
+   made of them), with Anthropic answering what was recorded there, by path and page. Only tests read it. */
+import { readFileSync, readdirSync, statSync, watch } from 'node:fs';
+import type { ToolCallIo } from '../../../../../core/platform/service/tool-service';
+
+export const FIXTURES = 'src/tools/adp-users/ai-anthropic-project/0.0.1/tests/fixtures';
+export type Answers = Record<string, Record<string, unknown>>;
+
+/** The files of the fixtures as ide-io hands them to a tool, and Anthropic answering what was recorded, by path and page. */
+export function fixtureIo(answers: Answers = {}, stream = ''): ToolCallIo {
+  return {
+    home: '/home/me',
+    files: {
+      read: async path => new Uint8Array(readFileSync(path)),
+      readFrom: async (path, at, length) =>
+        new Uint8Array(readFileSync(path)).slice(at, length === undefined ? undefined : at + length),
+      list: async folder =>
+        readdirSync(folder).map(name => {
+          const told = statSync(`${folder}/${name}`);
+          return { name, folder: told.isDirectory(), size: told.size, changed: told.mtimeMs };
+        }),
+      watch: (folder, changed) => {
+        const watcher = watch(folder, (_event, name) => name && changed([String(name)]));
+        return () => watcher.close();
+      },
+    },
+    run: async () => ({ code: 0, out: '{}', err: '' }),
+    ask: async address => {
+      const url = new URL(address);
+      if (url.pathname.endsWith('/events/stream')) return new Response(stream, { status: 200 });
+      const pages = answers[url.pathname];
+      const page = url.searchParams.get('page') ?? '';
+      if (!pages || !(page in pages)) return new Response('{"error":{"message":"not recorded"}}', { status: 404 });
+      return new Response(JSON.stringify(pages[page]), { status: 200 });
+    },
+  };
+}

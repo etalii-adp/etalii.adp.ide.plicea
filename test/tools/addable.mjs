@@ -12,7 +12,8 @@ import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const ROOT = resolve('.');
-const SAMPLE = 'src/tools/adp-users/sample-addable';
+/* the folder of the sample tool's one version, as every tool's files are in (src/tools/<set>/<tool>/<version>/) */
+const SAMPLE = 'src/tools/adp-users/sample-addable/0.0.1';
 /* what the build writes and the type check reads, which no commit holds */
 const WRITTEN = ['src/core/storage/gen', 'src/core/service/example/gen'];
 
@@ -32,7 +33,7 @@ try {
   /* the sample tool: everything a tool says of itself, in its own folder */
   const files = {
     'tool.ts': `/* A sample tool, added by test/tools/addable.mjs. */
-import type { ToolKind, ToolShared } from '../../../core/platform/kind';
+import type { ToolKind, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'sampleaddable',
@@ -54,7 +55,7 @@ export const tool = { kind, at } satisfies ToolShared;
 
 export const newEmptyFile = newExampleFile;
 `,
-    'disk/wizard.ts': `import type { WizardPart } from '../../../../core/platform/kind';
+    'disk/wizard.ts': `import type { WizardPart } from '../../../../../core/platform/kind';
 
 export const wizard = {
   options: [{ question: 'delivery', id: 'sample', label: 'Sample', about: 'A sample tool', at: 90 }],
@@ -86,13 +87,13 @@ export const wizard = {
         null,
         2,
       ) + '\n',
-    'client/client.ts': `import type { ToolClient } from '../../../../core/platform/client/statement';
+    'client/client.ts': `import type { ToolClient } from '../../../../../core/platform/client/statement';
 import { shows, view } from './view';
 
 export const tool = { view, shows } satisfies ToolClient;
 `,
-    'client/view.ts': `import type { Tool } from '../../../../core/client/common/tool/kit';
-import { code } from '../../../base/library-designers/code';
+    'client/view.ts': `import type { Tool } from '../../../../../core/client/common/tool/kit';
+import { code } from '../../../../base/library-designers/0.0.1/code';
 
 export const view: Tool = code();
 
@@ -110,7 +111,7 @@ export const shows = ['text'] as const;
     throw new Error('tools.mjs did not find the sample tool');
   const changed = git(copy, 'status', '--porcelain')
     .split('\n')
-    .filter(line => line && !line.slice(3).startsWith(`${SAMPLE}/`));
+    .filter(line => line && !line.slice(3).startsWith(`${dirname(SAMPLE)}/`));
   if (changed.length)
     throw new Error(`adding a tool's folder changed committed files outside it:\n${changed.join('\n')}`);
   execFileSync(join(copy, 'node_modules/.bin/tsc'), ['--noEmit', '-p', '.'], { cwd: copy, stdio: 'inherit' });

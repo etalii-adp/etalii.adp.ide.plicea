@@ -172,7 +172,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   const surface = readFileSync('src/core/client/common/tool/shared/shared.tsx', 'utf8');
   assert.match(surface, /\n  unpick: \(\) => void;/);
   /* Scribbles finds what is under the pointer itself, and a click where nothing is selects nothing */
-  const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/client/opened.ts', 'utf8');
+  const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/0.0.1/client/opened.ts', 'utf8');
   assert.match(scribbles, /if \(on \|\| selected\.length\) select\(on \? \[on\] : \[\]\);/);
   assert.deepEqual(found, []);
 });
@@ -182,7 +182,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
    stood off from the pointer. Its box clips what goes past its edge, and a tool that scrolls to what it shows (reveal)
    scrolls nothing at or around a box that clips. */
 test('a map clips what goes past its edge, and nothing is scrolled to what is on it', () => {
-  const map = readFileSync('src/tools/adp-users/analysis-map/client/view.css', 'utf8');
+  const map = readFileSync('src/tools/adp-users/analysis-map/0.0.1/client/view.css', 'utf8');
   assert.match(map, /\.gm-map \{[^}]*overflow: clip;/);
   const parts = readFileSync('src/core/client/common/tool/parts.ts', 'utf8');
   const reveal = parts.slice(

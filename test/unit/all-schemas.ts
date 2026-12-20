@@ -2,6 +2,7 @@
    from the separate files: an .adp file is checked with the schema of the kind it names. No committed file names
    every tool (etalii.adp spec 110), so the tests that want them all make it here. */
 import { readFileSync, readdirSync } from 'node:fs';
+import { versionOf } from '../../scripts/tool-needs.mjs';
 import { kinds as kindsOf } from '../../src/core/service/common/catalogue/kinds';
 
 const KINDS = kindsOf();
@@ -33,7 +34,12 @@ export function allSchemas(): string {
     $defs: {
       common: read('src/tools/tools-settings-common-schema.json'),
       ...Object.fromEntries(
-        KINDS.map(kind => [folderOf(kind), read(`${homeOf(folderOf(kind))}/${folderOf(kind)}/${SETTINGS}`)]),
+        KINDS.map(kind => [
+          folderOf(kind),
+          read(
+            `${homeOf(folderOf(kind))}/${folderOf(kind)}/${versionOf(`${homeOf(folderOf(kind))}/${folderOf(kind)}`)}/${SETTINGS}`,
+          ),
+        ]),
       ),
     },
   };

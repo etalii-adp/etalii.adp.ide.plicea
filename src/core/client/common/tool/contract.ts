@@ -11,7 +11,7 @@
 
    No member of it is meaningful for one tool alone (etalii.adp spec 110, FR-026): what a single tool needs of the page
    is no member of the contract, and what several tools are built from that is no part of the page (the form, flow,
-   check and code designers, src/tools/base/library-designers/) they import themselves. test/unit/tool-interface.test.ts counts
+   check and code designers, src/tools/base/library-designers/0.0.1/) they import themselves. test/unit/tool-interface.test.ts counts
    which tools use each member and refuses one that a single tool uses, unless it lists it with its reason. */
 import type { ComponentChild, VNode } from 'preact';
 import type { Copied, personal, UpdateMethod } from '../../../storage/local';
@@ -340,7 +340,7 @@ export interface HostHierarchy {
 }
 
 /* ide-symbols, the symbols of the IDE: what of the icons needs the page. The icon set itself, the icon picker and the
-   icon of a command of a menu are ide-symbols' own (src/tools/ide/ide-symbols/client/public.ts), which a tool imports */
+   icon of a command of a menu are ide-symbols' own (src/tools/ide/ide-symbols/0.0.1/client/public.ts), which a tool imports */
 export interface HostSymbols {
   /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
   itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;

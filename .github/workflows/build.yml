@@ -276,7 +276,7 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         env:
           LILYPOND: ${{ runner.temp }}/lilypond-2.26.0/bin/lilypond
-        run: node src/tools/external/arts-music-engraving/tests/reference/make.mjs --check
+        run: node src/tools/external/arts-music-engraving/0.0.1/tests/reference/make.mjs --check
       - if: steps.changed.outputs.run == 'true'
         run: npm ci && npm run generate
       - name: Engrave what every kind of edit leaves
@@ -317,7 +317,7 @@ jobs:
         if: steps.changed.outputs.run == 'true'
         run: |
           python -m pip install --quiet nbformat==5.11.1
-          python -I src/tools/external/science-computation-jupyter-notebook/tests/reference/validate.py --check
+          python -I src/tools/external/science-computation-jupyter-notebook/0.0.1/tests/reference/validate.py --check
 
   # The download to host and the desktop app with its installers (outputs.yml), kept as artifacts of the run; a tag
   # vX.Y.Z attaches them to its GitHub release (release.yml).

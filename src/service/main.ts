@@ -15,7 +15,7 @@ import { attach, makeWorkspace } from '../core/service/workspace/service';
 import { startedOn } from '../core/service/workspace/stores/projects';
 import { realCatalogue } from '../core/service/workspace/stores/catalogue';
 import { deploymentOf, LOOPBACK, PUBLISHED_SHARED_VIEW, reachable } from '../core/service/workspace/deployment';
-import { files, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/service/public';
+import { files, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/0.0.1/service/public';
 import { offerToolCalls } from '../core/service/workspace/tool-calls';
 import { foldersOf, type Folders } from '../core/service/workspace/system';
 import { knowVersionsIn, readGitPath, useGitPath } from '../core/git/program/executable';

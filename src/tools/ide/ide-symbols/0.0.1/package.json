@@ -1,0 +1,30 @@
+{
+  "name": "@etalii/adp-plicea-tool-ide-symbols",
+  "version": "0.0.1",
+  "description": "The icons of Plicea: the icon set, the icons of the menus, the colours an icon is drawn in, and the icon picker.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "ide"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/ide/ide-symbols/0.0.1/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/ide/ide-symbols/0.0.1"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ]
+}

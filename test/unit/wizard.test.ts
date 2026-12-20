@@ -60,7 +60,9 @@ async function read<T>(project: ProjectStorage, x: Item): Promise<T | null> {
 /* the icons every page has, by the names in the module that draws them; it draws on a page, so it cannot be loaded
    here */
 const builtIn = new Set(
-  [...readFileSync('src/tools/ide/ide-symbols/client/icons.ts', 'utf8').matchAll(/^\s*([\w-]+):/gm)].map(m => m[1]),
+  [...readFileSync('src/tools/ide/ide-symbols/0.0.1/client/icons.ts', 'utf8').matchAll(/^\s*([\w-]+):/gm)].map(
+    m => m[1],
+  ),
 );
 /* an icon is drawn when the catalogue brings its drawing, or every page has it */
 const drawn = (storage: Storage, icon: string): boolean =>
