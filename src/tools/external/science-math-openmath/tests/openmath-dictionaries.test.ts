@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { DICTIONARIES, SIGNATURES } from '../cd/files';
+import { DICTIONARIES, SIGNATURES } from '../format/cd/files';
 import { carriedDictionaries, carriedIndex, indexOf, searched } from '../format/dictionaries';
 
-const FOLDER = 'src/tools/external/science-math-openmath/cd/';
+const FOLDER = 'src/tools/external/science-math-openmath/format/cd/';
 
 test('every carried file is the one PROVENANCE.md names, byte for byte', () => {
   const rows = [...readFileSync(FOLDER + 'PROVENANCE.md', 'utf8').matchAll(/^\| ([\w.]+) \| ([0-9a-f]{64}) \|$/gm)];

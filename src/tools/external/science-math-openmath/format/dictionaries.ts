@@ -4,7 +4,7 @@
    application takes. The index finds symbols by name and by the words of their descriptions, for the symbol list of the
    keyboard, the Toolbox, the agent and the checks. */
 import { readXml, elementsOf, textOf, attributeOf, type XmlElement } from '../../../libraries/library-math/public';
-import { DICTIONARIES, SIGNATURES } from '../cd/files';
+import { DICTIONARIES, SIGNATURES } from './cd/files';
 
 export type Role = 'application' | 'binder' | 'attribution' | 'semantic-attribution' | 'error' | 'constant' | 'unknown';
 
