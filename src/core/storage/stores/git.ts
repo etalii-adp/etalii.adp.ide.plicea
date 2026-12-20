@@ -77,8 +77,13 @@ const OPERATIONS: Partial<Record<Operation, string>> = {
   [Operation.REVERT]: 'Reverting',
 };
 
+/* what shows in place of what git says until it said it */
+const READING = 'Reading what git says of the project';
+
 export class GitStore {
   revision = 0;
+  /* whether git said anything yet: the page is drawn before it did (load beside the rest, storage/index.ts) */
+  known = false;
   /* the branch that is checked out, or the commit where none is, as it shows */
   branch = '';
   /* true where a tag or a commit is checked out, and no branch */
@@ -91,8 +96,8 @@ export class GitStore {
   operation = '';
   /* when the remotes were last asked, in a few words */
   fetched = '';
-  /* why git cannot be asked, where it cannot */
-  unavailable = '';
+  /* why git cannot be asked, where it cannot, and that it is being asked until it answered first */
+  unavailable = READING;
   /* why no git can be run on the computer of the program, or why its git will not do; empty where it can */
   gitMissing = '';
   refs: readonly GitRef[] = [];
@@ -148,6 +153,10 @@ export class GitStore {
   private readonly remote: ProjectCall;
   /* reads it again */
   readonly load: () => Promise<void>;
+  /* reads it the first time for a page that is drawn meanwhile: what this reads, the log with it, is nothing a page
+     waits for that waits for its items (Link.idle) */
+  readonly loadBeside: () => Promise<void>;
+  private beside: Promise<void>[] | null = null;
 
   constructor(
     private readonly link: Link,
@@ -168,6 +177,19 @@ export class GitStore {
       await read();
       await this.loadShelf();
       await link.idle();
+    };
+    this.loadBeside = async () => {
+      const logs: Promise<void>[] = (this.beside = []);
+      try {
+        await read();
+        await Promise.all([this.loadShelf(), ...logs]);
+      } catch (error) {
+        if (!this.known) this.unavailable = error instanceof Error ? error.message : String(error);
+        link.took('Git');
+        throw error;
+      } finally {
+        this.beside = null;
+      }
     };
     /* what git says of an item is said of the items that arrive later as well */
     solution.onArrived(() => this.last && this.take(this.last));
@@ -493,6 +515,7 @@ export class GitStore {
     const item = (id: string): Item | undefined => this.solution.seek(id);
     const root = snapshot.roots[0];
     this.last = snapshot;
+    this.known = true;
     this.revision = snapshot.revision;
     this.branch = root?.branch || root?.detached || '';
     this.detached = !!root && !root.branch && !!root.detached;
@@ -578,7 +601,9 @@ export class GitStore {
     );
     if (now !== this.logOf) {
       this.logOf = now;
-      this.link.busy(this.readLog());
+      const log = this.readLog();
+      if (this.beside) this.beside.push(log);
+      else this.link.busy(log);
     } else this.show();
   }
   /* what the storage is asked a part of the log with: the last days start at midnight, so many days ago */

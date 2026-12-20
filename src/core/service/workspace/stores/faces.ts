@@ -28,6 +28,8 @@ export interface Opened {
   levels: string;
   /* the files git said are in conflict when it was last told, each from the project's root folder */
   conflicted: string[];
+  /* whether git said so yet, since the project was opened */
+  conflictsKnown: boolean;
   /* the repositories its links read, as git was last told of them */
   linkedRoots: string;
   /* the changed files git named that the levels were read again for, each once while it stays changed */

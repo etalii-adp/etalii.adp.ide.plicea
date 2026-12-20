@@ -6,6 +6,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { PUSH_ACTION, REJECTED } from '../../src/core/storage';
+import type { Backend } from '../../src/core/storage/backend';
 import type { Commit } from '../../src/core/storage/views';
 import { named, opened, refused, soon } from './support';
 import { fresh, NOTES, page, until, withNotes } from '../support/stores';
@@ -30,6 +31,76 @@ test('a project opens with its hierarchy, and every store says something about i
   );
   assert.equal(project.workbench.state.tabIds.length, 4);
   assert.equal(project.history.undoLabel, '');
+});
+
+/* a page whose storage answers what git says only once it is let, or refuses it */
+async function heldGit() {
+  const { storage } = await (await fresh()).storage();
+  const { backend } = (storage as unknown as { link: { backend: Backend } }).link;
+  const call = backend.call.bind(backend) as (...given: unknown[]) => Promise<unknown>;
+  let answer!: (how: 'let' | 'refuse') => void;
+  const held = new Promise<'let' | 'refuse'>(done => (answer = done));
+  backend.call = (async (...given: unknown[]) => {
+    const { name, parent } = given[0] as { name: string; parent: { name: string } };
+    if (parent.name === 'Git' && (await held) === 'refuse' && name === 'Read') throw new Error('git is away');
+    return call(...given);
+  }) as Backend['call'];
+  return { storage, answer };
+}
+
+test('a project opens before git said anything, and what git says shows once it is there', async () => {
+  const { storage, answer } = await heldGit();
+  const applied: string[] = [];
+  storage.onApplied(store => applied.push(store));
+  /* neither opening it nor what a page waits for before it draws waits for git longer than a moment */
+  const project = await storage.open(storage.projects.lastOpenedId, false);
+  await project.settled();
+  assert.ok(project.solution.root.children!.length > 5);
+  assert.equal(project.git.known, false);
+  assert.match(project.git.unavailable, /^Reading what git says/);
+  assert.deepEqual([project.git.branch, project.git.commits.length], ['', 0]);
+
+  applied.length = 0;
+  answer('let');
+  await project.gitRead;
+  assert.equal(project.git.known, true);
+  assert.equal(project.git.unavailable, '');
+  assert.ok(project.git.branch && project.git.refs.length && project.git.commits.length > 10);
+  assert.ok(applied.includes('Git'), 'the parts that show git were not told of it');
+});
+
+test('a git that answers soon has answered when the project is open, so that the page is drawn once with it', async () => {
+  const world = await fresh();
+  /* what git says is kept from a first page, and given to the second one after a few hundredths of a second: git itself may start slowly here */
+  const said = new Map<string, unknown>();
+  const paged = async () => {
+    const { storage } = await world.storage();
+    const { backend } = (storage as unknown as { link: { backend: Backend } }).link;
+    const call = backend.call.bind(backend) as (...given: unknown[]) => Promise<unknown>;
+    backend.call = (async (...given: unknown[]) => {
+      const { name, parent } = given[0] as { name: string; parent: { name: string } };
+      if (parent.name !== 'Git') return call(...given);
+      if (!said.has(name)) said.set(name, await call(...given));
+      else await new Promise(done => setTimeout(done, 40));
+      return said.get(name);
+    }) as Backend['call'];
+    return storage;
+  };
+  const first = await paged();
+  await first.open(first.projects.lastOpenedId);
+  const storage = await paged();
+  const project = await storage.open(storage.projects.lastOpenedId, false);
+  assert.equal(project.git.known, true);
+  assert.ok(project.git.commits.length > 10);
+});
+
+test('a project opens where what git says cannot be read, and says why', async () => {
+  const { storage, answer } = await heldGit();
+  const project = await storage.open(storage.projects.lastOpenedId, false);
+  answer('refuse');
+  await assert.rejects(project.gitRead, /git is away/);
+  assert.equal(project.git.known, false);
+  assert.equal(project.git.unavailable, 'git is away');
 });
 
 test('an item that is deleted and brought back by Undo is the same object, where it was', async () => {

@@ -135,7 +135,7 @@ export function sheetOf(item: Item): PropSheet {
   const git: PropGroup | false = !!gitPart() && [
     'Git',
     [
-      ['Status', item.vcs ? STATUS[item.vcs] : 'Unchanged'],
+      ['Status', item.vcs ? STATUS[item.vcs] : project.git.known ? 'Unchanged' : ''],
       ['Branch', level?.link ? level.link.ref || project.git.branch : project.git.branch],
       ['Last change', item.lastChange ?? ''],
     ],

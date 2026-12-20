@@ -4,15 +4,22 @@
    PATH. Each is asked for its version, and the first that answers is the one the program runs from then on. What is
    wrong is said in words: none is found, the one that was set cannot be run, or it is older than the program needs.
 
+   What a git said of its version is kept in git-versions.yaml beside that, with when its file was last written: the
+   program asks it of the same file once, and not at every start (a start of git takes up to 0.4 seconds on Windows).
+
    The path that was set is kept in git.yaml in the settings folder of the program, beside the settings of the host
    instance, and never in a repository. */
 import { execFile } from 'node:child_process';
-import { join, win32 } from 'node:path';
+import { realpath, stat } from 'node:fs/promises';
+import { delimiter, isAbsolute, join, win32 } from 'node:path';
 import { parse, stringify } from 'yaml';
+import { ignored } from '../../log';
 import { gitHost } from '../port';
 
 /* the file that keeps the path of git the administrator set */
 export const GIT_SETTINGS = 'git.yaml';
+/* the file that keeps what each git that was asked said of its version */
+export const GIT_VERSIONS = 'git-versions.yaml';
 export const NO_GIT = 'git is not installed on this computer, or not where the program finds it.';
 
 /* the oldest git the program works with: merge-tree --write-tree is of 2.38 */
@@ -71,8 +78,96 @@ export function placesOf(platform: string, env: Record<string, string | undefine
   return [];
 }
 
-/* what a git says of its version, or why it cannot be run: execFile with no shell, as every git the program runs */
-function versionOf(command: string): Promise<{ version: string } | { why: string; missing: boolean }> {
+/* ---- the versions that are known ---------------------------------------------------------------------------------- */
+
+/* what a git said of its version, and how its file was then */
+interface KnownVersion {
+  version: string;
+  written: number;
+  size: number;
+}
+/* by the file that is run, as it really is */
+let known = new Map<string, KnownVersion>();
+/* the settings folder they are kept in; empty where they are kept for as long as the program runs */
+let knownIn = '';
+
+/* The file a command runs, and how it is now; undefined where it is not found, and for the git of macOS itself, which
+   only hands on to the one that xcode-select chose and stays the same file when that is another. */
+async function fileOf(
+  command: string,
+  env: Record<string, string | undefined> = process.env,
+): Promise<{ file: string; written: number; size: number } | undefined> {
+  const windows = process.platform === 'win32';
+  const places = isAbsolute(command)
+    ? [command]
+    : (env.PATH ?? env.Path ?? '')
+        .split(delimiter)
+        .map(folder => folder.replace(/^"(.*)"$/, '$1'))
+        .filter(isAbsolute)
+        .flatMap(folder => (windows ? ['.com', '.exe'] : ['']).map(end => join(folder, command + end)));
+  for (const place of places) {
+    const about = await stat(place).catch(() => null);
+    if (!about?.isFile() || (!windows && !(about.mode & 0o111))) continue;
+    if (process.platform === 'darwin' && place === '/usr/bin/git') return undefined;
+    return { file: await realpath(place).catch(() => place), written: about.mtimeMs, size: about.size };
+  }
+  return undefined;
+}
+/* What the git a command runs said of its version, where it was asked before and its file is the same since;
+   undefined where it has to be asked. */
+export async function knownVersion(command: string): Promise<string | undefined> {
+  if (!known.size) return undefined;
+  const now = await fileOf(command);
+  const then = now && known.get(now.file);
+  return then && then.written === now.written && then.size === now.size ? then.version : undefined;
+}
+/* reads what is known of the versions from the settings folder, and keeps it there from then on */
+export async function knowVersionsIn(settingsFolder: string): Promise<void> {
+  known = new Map();
+  knownIn = settingsFolder;
+  const text = await gitHost().read(join(settingsFolder, GIT_VERSIONS));
+  if (!text) return;
+  try {
+    const kept: unknown = parse(text);
+    for (const one of Array.isArray(kept) ? (kept as (Partial<KnownVersion> & { file?: unknown })[]) : [])
+      if (
+        typeof one?.file === 'string' &&
+        typeof one.version === 'string' &&
+        typeof one.written === 'number' &&
+        typeof one.size === 'number'
+      )
+        known.set(one.file, { version: one.version, written: one.written, size: one.size });
+  } catch {
+    /* a file that cannot be read says nothing: git is asked, and the file is written anew */
+  }
+}
+async function keepVersion(at: { file: string; written: number; size: number }, version: string): Promise<void> {
+  const { file, written, size } = at;
+  known.set(file, { version, written, size });
+  if (!knownIn) return;
+  const all = [...known].map(([path, one]) => ({ file: path, ...one }));
+  await gitHost()
+    .write(
+      join(knownIn, GIT_VERSIONS),
+      `# What each git Plicea ran said of its version, and how its file was then: it is asked again once that changed.\n${stringify(all)}`,
+    )
+    .catch(ignored('git/program/executable'));
+}
+
+/* what a git says of its version, or why it cannot be run, and keeps the version. With trusting, what is known of the
+   same file is taken for it and nothing is run. */
+async function versionOf(command: string, trusting: boolean): ReturnType<typeof askedVersion> {
+  const before = trusting ? await knownVersion(command) : undefined;
+  if (before !== undefined) return { version: before };
+  /* how the file is, is read before it is run, so that one that is replaced meanwhile is asked the next time */
+  const at = await fileOf(command);
+  const said = await askedVersion(command);
+  if (at && 'version' in said) await keepVersion(at, said.version);
+  return said;
+}
+
+/* asks a git for its version: execFile with no shell, as every git the program runs */
+function askedVersion(command: string): Promise<{ version: string } | { why: string; missing: boolean }> {
   return new Promise(done => {
     execFile(
       command,
@@ -96,20 +191,22 @@ function versionOf(command: string): Promise<{ version: string } | { why: string
 const numberOf = (said: string): string => /(\d+\.\d+(?:\.\d+)?)/.exec(said)?.[1] ?? said;
 
 /* Looks at a git: the one at path where a path is given, else the first that answers of the one on the PATH and the
-   places of the system. Nothing is kept. */
+   places of the system. Nothing is kept but their versions, which are asked of each unless trusting says that what is
+   known of the same file will do. */
 export async function lookFor(
   path: string,
   platform: string = process.platform,
   env: Record<string, string | undefined> = process.env,
+  trusting = false,
 ): Promise<GitExecutable> {
   if (path) {
-    const at = await versionOf(path);
+    const at = await versionOf(path, trusting);
     if ('why' in at) return { path, found: '', version: '', problem: `${path} cannot be run as git. ${at.why}` };
     return { path, found: path, version: numberOf(at.version), problem: tooOld(at.version) };
   }
   let firstOld: GitExecutable | undefined;
   for (const command of ['git', ...placesOf(platform, env)]) {
-    const at = await versionOf(command);
+    const at = await versionOf(command, trusting);
     if ('why' in at) continue;
     const found = { path, found: command, version: numberOf(at.version), problem: tooOld(at.version) };
     if (!found.problem) return found;
@@ -119,8 +216,8 @@ export async function lookFor(
 }
 
 /* Looks for git again, with the path that is set, and runs what it finds from then on. */
-export async function findGit(): Promise<GitExecutable> {
-  const now = await lookFor(set);
+export async function findGit(trusting = false): Promise<GitExecutable> {
+  const now = await lookFor(set, process.platform, process.env, trusting);
   const before = running;
   running = now.found || set || 'git';
   last = now;
@@ -141,10 +238,11 @@ export async function readGitPath(settingsFolder: string): Promise<string> {
     return '';
   }
 }
-/* takes the path that is set, as read or as the administrator set it, and looks for git with it */
-export async function useGitPath(path: string): Promise<GitExecutable> {
+/* takes the path that is set, as read or as the administrator set it, and looks for git with it; trusting is for the
+   start of the program, which asks no git for a version that is known */
+export async function useGitPath(path: string, trusting = false): Promise<GitExecutable> {
   set = path.trim();
-  return findGit();
+  return findGit(trusting);
 }
 /* keeps a path of git in the settings folder (empty: the program finds git itself), and runs that git */
 export async function setGitPath(settingsFolder: string, path: string): Promise<GitExecutable> {

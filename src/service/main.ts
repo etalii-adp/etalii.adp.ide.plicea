@@ -18,7 +18,7 @@ import { deploymentOf, LOOPBACK, PUBLISHED_SHARED_VIEW, reachable } from '../cor
 import { files, networkOf, offerIo, processesOf } from '../tools/ide/ide-io/service/public';
 import { offerToolCalls } from '../core/service/workspace/tool-calls';
 import { foldersOf, type Folders } from '../core/service/workspace/system';
-import { readGitPath, useGitPath } from '../core/git/program/executable';
+import { knowVersionsIn, readGitPath, useGitPath } from '../core/git/program/executable';
 import { VERSION } from '../core/service/version';
 import { ProjectTools } from '../core/service/workspace/tool-loading';
 import type { GivenTools } from '../core/loader/set';
@@ -235,7 +235,8 @@ export async function start(
   };
   const clock = { now: () => Date.now(), wait: (ms: number) => new Promise<void>(done => setTimeout(done, ms)) };
   /* the git it runs: the one the administrator set, else the one it finds; what is wrong with it is said below */
-  const git = await useGitPath(await readGitPath(folders.settings));
+  await knowVersionsIn(folders.settings);
+  const git = await useGitPath(await readGitPath(folders.settings), true);
   const setUp = await SetUp.open(folders, clock, newShortGuid);
   const workspace = await makeWorkspace({
     started,

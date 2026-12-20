@@ -11,7 +11,7 @@ import { PLACES_OF } from './places';
 import { bindState, pageChanged, settle, state, toolChanged, update } from './state';
 import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
-import { openStorage, project, storage } from './storage';
+import { openStorage, project, refused, storage } from './storage';
 import { portal } from './portal';
 import { pageParts } from './given-parts';
 import { startParts } from './page-parts';
@@ -129,5 +129,9 @@ export async function startShell(): Promise<boolean> {
      again for that */
   shown('tabs', ['Git', 'Solution'], renderTabs);
   shown('marks', [], markSelected);
+  /* What git says is not waited for above. The parts that read it are drawn when it is there; what else marks an item
+     as changed, as a card of the canvas, is drawn once more for it. */
+  const without = !project.git.known;
+  void project.gitRead.then(() => without && pageChanged(), refused);
   return true;
 }

@@ -123,6 +123,7 @@ export class OpenProjects implements OpenedProjects {
       ),
       levels: '',
       conflicted: [],
+      conflictsKnown: false,
       linkedRoots: linkedOf(disk),
       asked: new Set(),
       knowing: Promise.resolve(),
