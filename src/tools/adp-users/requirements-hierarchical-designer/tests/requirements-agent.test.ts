@@ -49,7 +49,7 @@ test('the agent adds, changes, moves and takes away entries, and the text it was
   assert.equal(item.said, 'Added the item ITEM-0008 "Returns".');
   assert.equal(entry(item.document!, 'ITEM-0008')?.parent, null);
   const added = run(WEB_SHOP, 'add_requirement', {
-    item: 'ITEM-0002',
+    into: 'ITEM-0002',
     title: 'Refunds in 5 days',
     category: 'functional',
     state: 'proposed',
@@ -65,7 +65,7 @@ test('the agent adds, changes, moves and takes away entries, and the text it was
     [entry(changed.document!, 'REQ-0001')!.title, entry(changed.document!, 'REQ-0001')!.state],
     ['Find', 'done'],
   );
-  const moved = run(WEB_SHOP, 'move_entry', { entry: 'REQ-0001', item: 'ITEM-0002' });
+  const moved = run(WEB_SHOP, 'move_entry', { entry: 'REQ-0001', into: 'ITEM-0002' });
   assert.equal(entry(moved.document!, 'REQ-0001')!.parent?.number, 'ITEM-0002');
   const removed = run(WEB_SHOP, 'remove_entry', { entry: 'ITEM-0006' });
   assert.equal(entry(removed.document!, 'ITEM-0006'), undefined);
@@ -75,7 +75,7 @@ test('the agent adds, changes, moves and takes away entries, and the text it was
 });
 
 test('a mistake is answered in words before anything changes', () => {
-  assert.throws(() => run(WEB_SHOP, 'add_requirement', { item: 'REQ-0001', title: 'x' }), /holds nothing/);
+  assert.throws(() => run(WEB_SHOP, 'add_requirement', { into: 'REQ-0001', title: 'x' }), /holds nothing/);
   assert.throws(() => run(WEB_SHOP, 'change_entry', { entry: 'REQ-0099', title: 'x' }), /No entry has the number/);
   assert.throws(() => run(WEB_SHOP, 'add_assessment', { entry: 'REQ-0001', kind: 'Rant', text: 'x' }), /no kind of/);
   assert.throws(() => run(WEB_SHOP, 'add_item', {}), /title/);

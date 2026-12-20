@@ -10,6 +10,7 @@ import { Severity, Status, type ProblemSchema } from '../../../storage/gen/adp/s
 import type { DiskProject } from '../project';
 import type { Opened } from './faces';
 import type { EnvironmentPart, Workspace } from './shared';
+import { agentFunctionFaults, faultSaid } from '../agent/schemas';
 
 type ProblemInit = MessageInitShape<typeof ProblemSchema>;
 
@@ -93,7 +94,16 @@ export async function statusOf(
     message,
     itemId: project.disk.root.id,
   }));
-  return { ...of, problems: [...problemsOf(project.disk, project.conflicted), ...tools, ...(of?.problems ?? [])] };
+  /* a function of a tool that the agent is not offered, as a model's API would refuse its parameters (agent/schemas.ts) */
+  const functions = agentFunctionFaults().map(({ name, faults }): ProblemInit => ({
+    severity: Severity.ERROR,
+    message: faultSaid(name, faults),
+    itemId: project.disk.root.id,
+  }));
+  return {
+    ...of,
+    problems: [...problemsOf(project.disk, project.conflicted), ...tools, ...functions, ...(of?.problems ?? [])],
+  };
 }
 
 export function serveStatus(workspace: Workspace): void {

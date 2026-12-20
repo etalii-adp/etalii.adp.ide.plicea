@@ -7,10 +7,24 @@
    than tabs.css that names a tab. A new row of tabs is a TabStrip of Tabs. */
 import type { ButtonHTMLAttributes, ComponentChildren, TargetedMouseEvent, VNode } from 'preact';
 import { ico } from '../../symbols';
-import { keyed } from './tabs';
+import { keyed, listKeyed, useOverflow, type HiddenTab } from './tabs';
+
+/* the list of the tabs of a row that are hidden, under its arrow, in the look of a menu: each tab with its name, the
+   one chosen in bold; the icon of its tab is put in its lead (tabs.ts). Up and Down move along it, Escape closes it. */
+const HiddenTabs = ({ tabs, close }: { tabs: readonly HiddenTab[]; close: () => void }): VNode => (
+  <div class="menu hidden-tabs" role="menu" aria-label="Hidden tabs" onKeyDown={event => listKeyed(event, close)}>
+    {tabs.map(hidden => (
+      <button type="button" class={'mi' + (hidden.on ? ' on' : '')} role="menuitem" onClick={hidden.pick}>
+        <span class="lead" />
+        <span>{hidden.name}</span>
+      </button>
+    ))}
+  </div>
+);
 
 /* a row of tabs; `inline` where it stands in a bar that has the line under it already (the document area's tabs, a
-   toolbar of a tool, the row of the breadcrumbs), and is then as high as that bar */
+   toolbar of a tool, the row of the breadcrumbs), and is then as high as that bar. Where its tabs do not fit, the
+   arrow at its end lists those that are hidden, as IntelliJ's and Rider's rows of editor tabs do. */
 export const TabStrip = ({
   label,
   inline,
@@ -24,11 +38,33 @@ export const TabStrip = ({
   id?: string;
   class?: string;
   children: ComponentChildren;
-}): VNode => (
-  <div class={'tabs' + (inline ? ' inline' : '') + (more ? ' ' + more : '')} id={id} role="tablist" aria-label={label}>
-    {children}
-  </div>
-);
+}): VNode => {
+  const { strip, over, press, key } = useOverflow(HiddenTabs);
+  return (
+    <div
+      ref={strip}
+      class={'tabs' + (inline ? ' inline' : '') + (over ? ' over' : '') + (more ? ' ' + more : '')}
+      id={id}
+      role="tablist"
+      aria-label={label}
+    >
+      {children}
+      {over ? (
+        <button
+          type="button"
+          class="tabs-more"
+          title="Show Hidden Tabs"
+          aria-label="Show Hidden Tabs"
+          tabIndex={-1}
+          onPointerDown={press}
+          onClick={key}
+        >
+          {ico('dropdown')}
+        </button>
+      ) : null}
+    </div>
+  );
+};
 
 /* a tab: `on` where it is the one chosen, `choose` what a click on it does, and `close`, where it can be closed, what
    its cross and Delete do (`closes` says what that is called, `closeId` names the cross) */
