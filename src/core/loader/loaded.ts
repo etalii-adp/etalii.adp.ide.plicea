@@ -373,6 +373,33 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
   return next;
 }
 
+/* A set without what these tools do, for a project that switched them off (Settings > Tools), each by its folder:
+   their kinds stay kinds, with their forms on disk, what keeps a document from being read and how documents hold and
+   link items, so that the hierarchy of the project reads as it did and an item of such a kind shows as its text. What
+   the tool does beyond that is not in the set: what it offers the agent (on its documents, and on none where it has no
+   kind), what its pages ask its service, what it checks of its files, how a collaboration shares its documents, and
+   its place among what the New Project wizard and the agent offer. */
+export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySet<string>): ToolSet {
+  if (!off.size) return set;
+  let next = set;
+  for (const shared of statements.shared) {
+    const kind = shared.kind;
+    if (!kind || !off.has(kind.called)) continue;
+    const type = typeOf(kind);
+    const gone = new Set(sharings(statements.served.find(one => one.type === type)?.tool));
+    next = {
+      ...next,
+      offered: next.offered.filter(each => each.name !== kind.name),
+      wizard: next.wizard.filter(part => part !== shared.wizard),
+      collaborate: next.collaborate.filter(sharing => !gone.has(sharing)),
+      agents: without(next.agents ?? {}, type),
+      calls: without(next.calls ?? {}, type),
+      checks: without(next.checks ?? {}, kind.name),
+    };
+  }
+  return { ...next, functions: (next.functions ?? []).filter(one => !off.has(one.tool)) };
+}
+
 /* the address a page loads a file of a loaded version from, at the program that loaded it */
 export const PACKAGES_PATH = '/plicea-tools/';
 export const packageAddress = (tool: string, version: string, file: string): string =>

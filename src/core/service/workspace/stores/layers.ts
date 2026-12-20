@@ -313,7 +313,7 @@ export function serveLayers(workspace: Workspace): void {
     else delete level[request.key];
     await writeLevel(file, level);
     /* a level that changed what versions of tools the project runs, or where they are found, has them found again */
-    if (workspace.tools && /^tool(Versions|Locations)\./.test(request.key)) {
+    if (workspace.tools && /^tool(Versions|Locations|s)\./.test(request.key)) {
       const tools = workspace.tools;
       await tools.follow(project.disk.id, project.disk.folder);
       /* the workspace's level holds for every project that does not say otherwise */
