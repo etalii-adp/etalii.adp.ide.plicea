@@ -30,6 +30,7 @@ export const needs = [
   { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-markdown', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];

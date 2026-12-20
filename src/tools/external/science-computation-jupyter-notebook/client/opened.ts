@@ -49,6 +49,21 @@ import { typeOfEntry } from './toolbox';
 export type NotebookShown = Shown<NotebookBox> & { groups: readonly ToolboxGroup[] };
 
 /* the tool, drawn with the components of its template (opened.tsx), which hands them in with the Toolbox's groups */
+/* Where something let go at a height of the page lands in a column of cells: before the first cell whose middle is
+   below it, or at the end. A drag from the Toolbox and a drag of cells both land by it, and the line drawn while
+   dragging shows the same place. */
+export const landingIn = (column: Element, y: number): number => {
+  const cells = [...column.querySelectorAll<HTMLElement>(':scope > .jn-cell')];
+  const at = cells.findIndex(cell => {
+    const box = cell.getBoundingClientRect();
+    return y < box.top + box.height / 2;
+  });
+  return at < 0 ? cells.length : at;
+};
+/* the column of cells under a point of the page, if any */
+const columnAt = (x: number, y: number): Element | null =>
+  document.elementFromPoint(x, y)?.closest('.jn-column') ?? null;
+
 export const viewWith = ({
   Notebook,
   toolboxGroups,
@@ -65,8 +80,9 @@ export const viewWith = ({
       onto: 'the notebook',
       offers: groups,
       search: 'Search cells',
-      /* an entry that is double-clicked or dropped is a new cell after the one that is chosen, else at the end */
-      add: (box, { entry, picked, item }) => {
+      /* an entry that is dropped is a new cell where it was let go; one that is double-clicked comes after the cell that
+         is chosen, else at the end */
+      add: (box, { entry, picked, item, dropped }) => {
         const type = typeOfEntry(entry);
         if (!type) return picked;
         try {
@@ -74,7 +90,12 @@ export const viewWith = ({
           const chosen = idsOf(picked)
             .map(key => indexOfKey(notebook, key))
             .filter((one): one is number => one !== undefined);
-          const at = chosen.length ? Math.max(...chosen) + 1 : notebook.cells.length;
+          const column = dropped ? columnAt(dropped.x, dropped.y) : null;
+          const at = column
+            ? landingIn(column, dropped!.y)
+            : chosen.length
+              ? Math.max(...chosen) + 1
+              : notebook.cells.length;
           const done = addCell(box.text, at, type);
           box.text = done.text;
           return keyAt(done.text, at);
@@ -123,6 +144,36 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const deleted = useRef<Deleted[]>([]);
   const chord = useRef({ at: 0, keys: '' });
   const column = useRef<HTMLDivElement>(null);
+  /* where what is being dragged would land, while it is dragged over the cells: a line is drawn there */
+  const [landing, land] = useState<number | null>(null);
+  /* an entry dragged from the Toolbox follows the pointer, and the document area is marked while it is over it */
+  useEffect(() => {
+    const move = (event: PointerEvent): void => {
+      const own = column.current;
+      if (!own || !own.closest('.tx-over')) return land(null);
+      const box = own.getBoundingClientRect();
+      const inside =
+        event.clientX >= box.left &&
+        event.clientX <= box.right &&
+        event.clientY >= box.top &&
+        event.clientY <= box.bottom;
+      land(inside ? landingIn(own, event.clientY) : null);
+    };
+    const done = (): void => land(null);
+    const key = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') land(null);
+    };
+    addEventListener('pointermove', move, true);
+    addEventListener('keydown', key, true);
+    addEventListener('pointerup', done, true);
+    addEventListener('pointercancel', done, true);
+    return () => {
+      removeEventListener('pointermove', move, true);
+      removeEventListener('keydown', key, true);
+      removeEventListener('pointerup', done, true);
+      removeEventListener('pointercancel', done, true);
+    };
+  }, []);
   const read = doc ? readOf(doc.text) : null;
 
   /* what is wrong is listed in the Problems while the notebook shows; picking one there chooses its cell */
@@ -542,6 +593,8 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     editing,
     keys,
     column,
+    landing,
+    land,
     menu,
     click,
     enter,

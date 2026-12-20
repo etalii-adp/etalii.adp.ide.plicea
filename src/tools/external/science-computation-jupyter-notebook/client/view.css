@@ -106,7 +106,7 @@
 }
 .jn-gutter {
   flex: none;
-  width: 86px;
+  width: 96px;
   display: flex;
   align-items: flex-start;
   gap: 2px;
@@ -115,15 +115,23 @@
   font: 12px/20px var(--mono);
 }
 .jn-handle {
-  width: 14px;
+  width: 20px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
   cursor: grab;
   opacity: 0;
-  letter-spacing: -3px;
   user-select: none;
+  color: var(--muted);
+}
+.jn-handle .i {
+  width: 16px;
+  height: 16px;
 }
 .jn-cell:hover .jn-handle,
 .jn-cell.sel .jn-handle {
-  opacity: 0.7;
+  opacity: 1;
 }
 .jn-prompt {
   flex: 1;
@@ -136,18 +144,61 @@
   text-transform: uppercase;
 }
 .jn-fold {
-  width: 16px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: grid;
+  place-items: center;
   padding: 0;
   border: 0;
+  border-radius: 3px;
   background: none;
   color: var(--muted);
   cursor: pointer;
   opacity: 0;
 }
+.jn-fold:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
 .jn-cell:hover .jn-fold,
 .jn-cell.sel .jn-fold {
   opacity: 1;
+}
+/* the chevron of the Explorer: pointing right when folded, down when open */
+.jn-chev {
+  display: grid;
+  place-items: center;
+}
+.jn-chev .i {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.1s;
+}
+.jn-chev.open .i {
+  transform: rotate(90deg);
+}
+/* where what is dragged lands: a line in the accent above the cell it goes before, or below the last */
+.jn-cell {
+  position: relative;
+}
+.jn-cell.jn-land::before,
+.jn-cell.jn-land-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 2;
+}
+.jn-cell.jn-land::before {
+  top: -3px;
+}
+.jn-cell.jn-land-after::after {
+  bottom: -3px;
 }
 .jn-main {
   flex: 1;
@@ -227,8 +278,8 @@
 }
 .jn-fold-out {
   position: absolute;
-  left: -20px;
-  top: 2px;
+  left: -26px;
+  top: 0;
 }
 .jn-output-list.jn-scrolled {
   max-height: 400px;
