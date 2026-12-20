@@ -60,6 +60,10 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 3,
     why: 'a file not read yet: try again in a moment, where a file opens (hints), what was copied (confirmation)',
   },
+  'src/tools/external/science-computation-jupyter-notebook/client/opened.ts': {
+    calls: 1,
+    why: 'what was copied (confirmation)',
+  },
   'src/tools/ide/ide-commit/client/commit.ts': { calls: 1, why: 'there is nothing to roll back (hint)' },
   'src/tools/ide/ide-git/client/branches.ts': {
     calls: 2,

@@ -6,8 +6,17 @@ import type { Nodes, Root } from 'mdast';
 import { headingsOf } from './markdown';
 
 /* A document drawn from its tree; a link is followed by follow, which says whether it led somewhere in the project.
-   With breaks, a line break inside a paragraph is drawn as one, as a conversation reads, rather than as a space. */
-export function Markdown(props: { tree: Root; follow: (address: string) => void; breaks?: boolean }): VNode {
+   With breaks, a line break inside a paragraph is drawn as one, as a conversation reads, rather than as a space. A
+   formula of a tree read with math is drawn by formula, which the tool that shows it hands (a notebook draws it with
+   the tool of its math), and else as the LaTeX it is written in. A picture is drawn by picture where it is handed, which
+   says what address it shows (a notebook's attachment), and else as its words. */
+export function Markdown(props: {
+  tree: Root;
+  follow: (address: string) => void;
+  breaks?: boolean;
+  formula?: (latex: string, display: boolean) => ComponentChildren;
+  picture?: (address: string, alt: string) => ComponentChildren;
+}): VNode {
   const ids = headingsOf(props.tree).map(one => one.id);
   let heading = 0;
   const draw = (node: Nodes, key: number): ComponentChildren => {
@@ -24,8 +33,17 @@ export function Markdown(props: { tree: Root; follow: (address: string) => void;
           </Tag>
         );
       }
-      case 'paragraph':
+      case 'paragraph': {
+        /* a formula alone in its paragraph ($$…$$ on one line, as notebooks write a display) is drawn as a display */
+        const only = node.children.length === 1 ? node.children[0] : undefined;
+        if (only?.type === 'inlineMath')
+          return (
+            <div key={key} class="mdv-math mdv-display">
+              {props.formula ? props.formula(only.value, true) : <code>{`$$${only.value}$$`}</code>}
+            </div>
+          );
         return <p key={key}>{inner()}</p>;
+      }
       case 'text':
         return props.breaks && node.value.includes('\n')
           ? node.value.split('\n').flatMap((line, at) => (at ? [<br key={`${key}-${at}`} />, line] : [line]))
@@ -90,7 +108,23 @@ export function Markdown(props: { tree: Root; follow: (address: string) => void;
           </a>
         );
       case 'image':
-        return <span key={key}>{node.alt ?? ''}</span>;
+        return props.picture ? (
+          <span key={key}>{props.picture(node.url, node.alt ?? '')}</span>
+        ) : (
+          <span key={key}>{node.alt ?? ''}</span>
+        );
+      case 'inlineMath':
+        return (
+          <span key={key} class="mdv-math">
+            {props.formula ? props.formula(node.value, false) : <code>{`$${node.value}$`}</code>}
+          </span>
+        );
+      case 'math':
+        return (
+          <div key={key} class="mdv-math mdv-display">
+            {props.formula ? props.formula(node.value, true) : <code>{`$$${node.value}$$`}</code>}
+          </div>
+        );
       case 'table': {
         const [head, ...rows] = node.children;
         return (

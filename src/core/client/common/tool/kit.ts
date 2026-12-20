@@ -178,7 +178,7 @@ export { Widths } from './shared/widths.tsx';
 
 /* the helpers of the DOM a tool draws with, dragging, and the names and ids a tool makes */
 export { $, $$, $maybe, clamp, draw, drop, escapeHtml, hit, raise, redraw } from '../page-base';
-export { KEYS, keyScope, pressed, shownKeys, type KeyScope } from '../page-base';
+export { KEYS, keyScope, pressed, shownKeys, twice, type KeyScope } from '../page-base';
 export { Sash } from './shared/sash.tsx';
 /* every row of tabs, the open documents' look (common/css/tabs.css): no tool draws a tab of its own */
 export { Tab, TabCount, TabStrip } from './shared/tabs.tsx';

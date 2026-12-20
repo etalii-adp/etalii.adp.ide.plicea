@@ -1,0 +1,275 @@
+/* What a Jupyter notebook looks like (etalii.adp spec 123, FR-007, FR-020 to FR-026): a line with its kernel, language
+   and version, the table of contents of its Markdown headings beside the column of its cells, and each cell with a
+   gutter (its handle, its run count, and what collapses its input and outputs), its text, and under a code cell the
+   outputs its last run left. A chosen cell is marked in the accent's colour, the cell typed in has a frame, and a cell
+   with a problem a red bar. Everything this draws is worked out in opened.ts (useNotebook). */
+import type { ComponentChildren, VNode } from 'preact';
+import { keyScope, LevelHead } from '../../../../core/client/common/tool/kit';
+import { highlight } from '../../../base/library-designers/client/public';
+import { headingsOf, Markdown, treeOf } from '../../../base/library-markdown/client/public';
+import { kernelOf, languageOf, type Cell } from '../format/model';
+import { OutputShown, type Formula } from './outputs';
+import { cellKey, languageNamed } from './shared';
+import { toolboxGroups } from './toolbox';
+import { useNotebook, viewWith, type NotebookShown } from './opened';
+
+/* A formula, drawn as the LaTeX it is written in, set apart as math, until the math tools' library draws it
+   (library-math, spec 121). */
+const formula: Formula = (latex: string, display: boolean): ComponentChildren => (
+  <code class={'jn-tex' + (display ? ' jn-tex-display' : '')} title="Formula in LaTeX">
+    {latex}
+  </code>
+);
+
+const TYPES = { code: 'Code', markdown: 'Markdown', raw: 'Raw' } as const;
+const DRAG = 'application/x-plicea-notebook-cells';
+
+export const Notebook = (props: NotebookShown): VNode => {
+  const f = useNotebook(props);
+  if (f.stop === 0) return <div class="tool jn"></div>;
+  const { notebook, read, chosenKeys, editing } = f;
+  const language = languageNamed(languageOf(notebook));
+  const kernel = kernelOf(notebook);
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const problems = new Map<number, string>();
+  for (const finding of read.findings)
+    if (finding.cell && !problems.has(finding.cell.index)) problems.set(finding.cell.index, finding.message);
+  /* the headings of the Markdown cells, each with the cell it is in */
+  const headings = notebook.cells.flatMap(cell =>
+    cell.type === 'markdown' ? headingsOf(treeOf(f.sourceOf(cell))).map(heading => ({ ...heading, cell })) : [],
+  );
+
+  /* a picture of a Markdown cell: one of its attachments, a picture on the web, and else its words */
+  const pictureOf =
+    (cell: Cell) =>
+    (address: string, alt: string): ComponentChildren => {
+      if (address.startsWith('attachment:')) {
+        const bundle = cell.attachments[decodeURIComponent(address.slice('attachment:'.length))];
+        const kind = bundle && Object.keys(bundle).find(one => one.startsWith('image/'));
+        const value = kind ? bundle[kind] : undefined;
+        if (kind && typeof value === 'string')
+          return (
+            <img
+              class="jn-picture"
+              alt={alt}
+              src={
+                kind === 'image/svg+xml'
+                  ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(value)}`
+                  : `data:${kind};base64,${value.replace(/\s+/g, '')}`
+              }
+            />
+          );
+      }
+      if (/^https:\/\//.test(address)) return <img class="jn-picture" alt={alt} src={address} />;
+      return alt;
+    };
+
+  const drop = (event: DragEvent, cell: Cell): void => {
+    const keys = event.dataTransfer?.getData(DRAG);
+    if (!keys) return;
+    event.preventDefault();
+    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const below = event.clientY > box.top + box.height / 2;
+    f.moveTo(keys.split(' '), cell.index + (below ? 1 : 0));
+  };
+
+  /* a cell, drawn by a call rather than as a component of its own, so that the field typed in stays the same element */
+  const cellShown = (cell: Cell): VNode => {
+    const key = cellKey(cell);
+    const chosen = chosenKeys.includes(key);
+    const typing = editing === key;
+    const jupyter = (cell.metadata.jupyter ?? {}) as { source_hidden?: unknown; outputs_hidden?: unknown };
+    const inputHidden = jupyter.source_hidden === true;
+    const outputsHidden = jupyter.outputs_hidden === true || cell.metadata.collapsed === true;
+    const source = f.sourceOf(cell);
+    const problem = problems.get(cell.index);
+    const code = cell.type === 'code';
+    return (
+      <div
+        key={key}
+        class={
+          `jn-cell jn-${cell.type}` +
+          (chosen ? ' sel' : '') +
+          (typing ? ' jn-typing' : '') +
+          (problem ? ' jn-wrong' : '')
+        }
+        data-cell={key}
+        data-el={key}
+        title={problem}
+        onClick={event => f.click(event, cell)}
+        onDblClick={() => (cell.type === 'markdown' || !typing ? f.enter(key) : undefined)}
+        onContextMenu={event => f.menu(event, cell)}
+        onDragOver={event => {
+          if (event.dataTransfer?.types.includes(DRAG)) event.preventDefault();
+        }}
+        onDrop={event => drop(event, cell)}
+      >
+        <div class="jn-gutter">
+          <span
+            class="jn-handle"
+            draggable={!f.locked}
+            title="Drag to move"
+            onDragStart={event => {
+              const keys = chosen ? chosenKeys : [key];
+              event.dataTransfer?.setData(DRAG, keys.join(' '));
+            }}
+          >
+            ⋮⋮
+          </span>
+          <span class="jn-prompt">{code ? `[${cell.count ?? ' '}]:` : TYPES[cell.type]}</span>
+          <button
+            type="button"
+            class="jn-fold"
+            title={inputHidden ? 'Expand the input' : 'Collapse the input'}
+            disabled={f.locked}
+            onClick={event => {
+              event.stopPropagation();
+              f.hide(cell, 'source', !inputHidden);
+            }}
+          >
+            {inputHidden ? '▸' : '▾'}
+          </button>
+        </div>
+        <div class="jn-main">
+          {inputHidden && !typing ? (
+            <div class="jn-collapsed">{TYPES[cell.type]} hidden</div>
+          ) : typing || cell.type !== 'markdown' ? (
+            <div class={'jn-code' + (cell.type === 'raw' ? ' jn-rawtext' : '')}>
+              <div
+                class="jn-lines"
+                aria-hidden="true"
+                dangerouslySetInnerHTML={{
+                  __html:
+                    cell.type === 'code'
+                      ? highlight(source || ' ', language ?? PLAIN)
+                      : highlight(source || ' ', PLAIN),
+                }}
+              />
+              {typing ? (
+                <textarea
+                  class="jn-typed"
+                  aria-label={`The source of cell ${cell.index + 1}`}
+                  spellcheck={cell.type === 'markdown'}
+                  autocapitalize="off"
+                  value={source}
+                  ref={area => {
+                    if (area && document.activeElement !== area) area.focus();
+                  }}
+                  onInput={event => f.type(key, event.currentTarget.value)}
+                  onBlur={() => f.writeDraft()}
+                />
+              ) : null}
+            </div>
+          ) : (
+            <div class="jn-md">
+              {source.trim() ? (
+                <Markdown
+                  tree={treeOf(source, { math: true })}
+                  follow={address =>
+                    /^https:\/\//.test(address) ? window.open(address, '_blank', 'noopener') : undefined
+                  }
+                  formula={formula}
+                  picture={pictureOf(cell)}
+                />
+              ) : (
+                <div class="jn-empty">Double-click to write Markdown</div>
+              )}
+            </div>
+          )}
+          {code && cell.outputs.length ? (
+            <div class="jn-outputs">
+              <button
+                type="button"
+                class="jn-fold jn-fold-out"
+                title={outputsHidden ? 'Expand the outputs' : 'Collapse the outputs'}
+                disabled={f.locked}
+                onClick={event => {
+                  event.stopPropagation();
+                  f.hide(cell, 'outputs', !outputsHidden);
+                }}
+              >
+                {outputsHidden ? '▸' : '▾'}
+              </button>
+              {outputsHidden ? (
+                <div class="jn-collapsed">
+                  {cell.outputs.length} output{cell.outputs.length === 1 ? '' : 's'} hidden
+                </div>
+              ) : (
+                <div class={'jn-output-list' + (cell.metadata.scrolled === true ? ' jn-scrolled' : '')}>
+                  {cell.outputs.map((output, at) => (
+                    <OutputShown key={at} output={output} formula={formula} dark={dark} />
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <div class="tool jn" ref={keyScope(f.keys)}>
+      <div class="tbody">
+        <LevelHead up={f.up} />
+        <div class="jn-head">
+          <span class="jn-kernel" title="The kernel the notebook names">
+            {kernel ? kernel.display : 'No kernel named'}
+          </span>
+          <span class="jn-dim">{languageOf(notebook)}</span>
+          <span class="jn-dim">
+            nbformat {notebook.major ?? '?'}.{notebook.minor ?? '?'}
+          </span>
+          <span class="jn-status" title="Outputs show as the notebook keeps them; nothing runs when it opens">
+            Not running
+          </span>
+        </div>
+        {read.notebook.fault ? (
+          <div class="jn-broken">
+            The notebook is no JSON: {read.findings[0]?.message}. Open its text in the row of views to repair it.
+          </div>
+        ) : (
+          <div class="jn-body">
+            {headings.length ? (
+              <nav class="jn-toc" aria-label="Contents">
+                {headings.map(heading => (
+                  <button
+                    key={heading.id + heading.cell.index}
+                    type="button"
+                    class={'jn-toc-entry d' + heading.depth}
+                    onClick={() => props.pick(cellKey(heading.cell))}
+                  >
+                    {heading.text}
+                  </button>
+                ))}
+              </nav>
+            ) : null}
+            <div
+              class="jn-column"
+              ref={f.column}
+              tabIndex={0}
+              onClick={event => {
+                if (event.target === event.currentTarget) f.unpick();
+              }}
+              onContextMenu={event => f.menu(event)}
+            >
+              {notebook.cells.map(cellShown)}
+              {notebook.cells.length ? null : (
+                <div class="jn-hint">
+                  The notebook has no cells yet. Add a code or a Markdown cell from the Toolbox, press B, or ask the
+                  agent to write one.
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* a text coloured as nothing: its lines only */
+const PLAIN = { endings: [], words: '', comment: /^(.*)()$/, prose: true };
+
+/* the tool, drawn with this template */
+export const view = viewWith({ Notebook, toolboxGroups });

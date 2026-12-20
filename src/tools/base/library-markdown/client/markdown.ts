@@ -6,6 +6,8 @@ import { gfm } from 'micromark-extension-gfm';
 import { frontmatter } from 'micromark-extension-frontmatter';
 import { gfmFromMarkdown } from 'mdast-util-gfm';
 import { frontmatterFromMarkdown } from 'mdast-util-frontmatter';
+import { math } from 'micromark-extension-math';
+import { mathFromMarkdown } from 'mdast-util-math';
 
 /* a heading of a document: its depth, its text, and the id it is found by */
 export interface Heading {
@@ -14,10 +16,14 @@ export interface Heading {
   readonly id: string;
 }
 
-export const treeOf = (text: string): Root =>
+/* With math, $…$ and $$…$$ are read as formulas (inlineMath and math nodes) rather than text, as Jupyter reads them, so
+   that a formula's _ and * are never taken for emphasis (etalii.adp spec 123, FR-022, research R3). */
+export const treeOf = (text: string, options?: { math?: boolean }): Root =>
   fromMarkdown(text, {
-    extensions: [gfm(), frontmatter()],
-    mdastExtensions: [gfmFromMarkdown(), frontmatterFromMarkdown()],
+    extensions: options?.math ? [gfm(), frontmatter(), math()] : [gfm(), frontmatter()],
+    mdastExtensions: options?.math
+      ? [gfmFromMarkdown(), frontmatterFromMarkdown(), mathFromMarkdown()]
+      : [gfmFromMarkdown(), frontmatterFromMarkdown()],
   });
 
 /* the text of a node, as a heading's or a link's words */

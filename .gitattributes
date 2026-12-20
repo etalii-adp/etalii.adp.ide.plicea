@@ -6,3 +6,4 @@
 # The settings of a folder that Plicea reads (docs/project-format.md, section 7): two people who each change one merge
 # without a conflict.
 *.adp text eol=lf merge=union
+src/tools/external/science-computation-jupyter-notebook/tests/corpus/** -text

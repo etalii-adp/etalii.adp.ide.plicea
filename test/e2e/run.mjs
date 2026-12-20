@@ -1119,6 +1119,8 @@ await test('wizard: a web application is asked what it is built with, and the hi
   /* in the browser, where a project the wizard made is still there on the next page */
   await page.goto(site.url + 'projects/index.html?backend=browser');
   await ready(page);
+  /* the overview is ready before its projects are listed: counted before then it held none */
+  await page.locator('.pj-row').first().waitFor();
   const before = await page.locator('.pj-row').count();
   await wizard(page);
   /* nothing goes on before it is said what is being built */
@@ -1325,6 +1327,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
   /* the overview lists it after the others, and where it is, as the program does, and it opens again */
   await page.goto(site.url + 'projects/index.html');
   await ready(page);
+  await page.locator('.pj-row').first().waitFor();
   assert((await page.locator('.pj-row').count()) === before + 1, 'the overview does not list the new project');
   const first = page.locator('.pj-row').last();
   assert(

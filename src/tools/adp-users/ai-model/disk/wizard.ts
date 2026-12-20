@@ -23,7 +23,7 @@ export const wizard = {
       elements: [
         group('Models', ['model'], [item('First model', 'model')]),
         group('Evaluations', ['evalset'], [item('Backtest', 'evalset')]),
-        group('Notebooks', ['notebook'], [item('Exploration', 'notebook')]),
+        group('Notebooks', ['jupyter-notebook'], [item('Exploration', 'jupyter-notebook')]),
       ],
       at: 54,
     },

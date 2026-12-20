@@ -285,6 +285,40 @@ jobs:
           LILYPOND: ${{ runner.temp }}/lilypond-2.26.0/bin/lilypond
         run: node test/unit/run.mjs music-edits-lilypond
 
+  # nbformat itself checks every notebook of the Jupyter Notebook Editor's corpus and invalid set, and what it finds must
+  # be what is committed in tests/reference/findings.json, which the unit tests compare the editor's own check with
+  # (etalii.adp spec 123, FR-018). Python and nbformat run here only, never in Plicea. On a pull request it runs when
+  # the tool or this file changed.
+  notebook-reference:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: See whether what it reads changed
+        id: changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          made="src/tools/external/science-computation-jupyter-notebook .github/workflows/build.yml"
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE" HEAD -- $made | grep -q .; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the reference is made of changed."
+          fi
+      - uses: actions/setup-python@v7
+        if: steps.changed.outputs.run == 'true'
+        with:
+          python-version: '3.13'
+      - name: Check the notebooks with nbformat, and compare with what is committed
+        if: steps.changed.outputs.run == 'true'
+        run: |
+          python -m pip install --quiet nbformat==5.11.1
+          python -I src/tools/external/science-computation-jupyter-notebook/tests/reference/validate.py --check
+
   # The download to host and the desktop app with its installers (outputs.yml), kept as artifacts of the run; a tag
   # vX.Y.Z attaches them to its GitHub release (release.yml).
   outputs:
