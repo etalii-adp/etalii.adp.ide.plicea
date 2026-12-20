@@ -13,7 +13,7 @@ export interface SettingRow {
   /* what the setting is for, said in a tooltip beside its name */
   about?: string;
   /* an action is a button that does something now and keeps no value, as Reload of the Tools page */
-  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'action';
+  kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
   options?: readonly (readonly [string, string])[];
   /* what a text field shows where it is left empty */
   placeholder?: string;

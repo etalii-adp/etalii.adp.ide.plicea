@@ -65,7 +65,7 @@ export interface Setting {
   /* what the dialog says in a tooltip on the setting's name, as the tools a tool depends on, one to a line */
   readonly tip?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
-  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'action';
+  readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
   readonly options?: readonly (readonly [string, string])[];
   readonly placeholder?: string;
   readonly fallback: string | boolean;
@@ -436,7 +436,7 @@ const TOOL_PLACES: readonly Setting[] = [
     label: 'Tools in these places',
     about:
       'Reload looks at the folders and repositories again now, and loads anew every tool whose package was added, taken away or changed there, without a restart.',
-    kind: 'action',
+    kind: 'button',
     fallback: '',
     placeholder: 'Reload',
   },

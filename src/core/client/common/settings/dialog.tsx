@@ -96,7 +96,7 @@ export const LevelPicker = (props: {
 const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
   row.kind === 'entries' ? (
     <EntriesAdd row={row} on={on} off={off} />
-  ) : row.kind === 'action' ? (
+  ) : row.kind === 'button' ? (
     /* a button that does something now and keeps no value: it is named by what it does (the row's placeholder) */
     <button type="button" class="btn" id={'st-' + row.key} disabled={off} onClick={() => on.act(row.key)}>
       {row.placeholder ?? row.label}
