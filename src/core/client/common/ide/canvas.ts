@@ -612,6 +612,14 @@ function frame(event: PointerEvent, canvas: Live, surface: HTMLElement): void {
   );
 }
 
+/* The canvas that a press on canvas goes on with: the one that shows, also where the same level was drawn afresh
+   meanwhile, as it is several times while its project is still being read and whenever the storage tells of a change;
+   null where the document area shows something else. A drag that began a moment before is not dropped by that. */
+const goingOn = (canvas: Live): Live | null => (live?.level.id === canvas.level.id ? live : null);
+/* what a press that is held does to the canvas of its level: whether it moves the plane, and where the cards it drags
+   are; the same level drawn afresh meanwhile shows them so as well */
+let holding: { level: string; panning: boolean; places: ReadonlyMap<string, Point> } | null = null;
+
 /* moves the plane along with the pointer from a press, and keeps where it was left for the level; a right click that
    did not move opens the menu still */
 function panFrom(event: PointerEvent, canvas: Live): void {
@@ -621,21 +629,28 @@ function panFrom(event: PointerEvent, canvas: Live): void {
   const menu = menuAfterPress(event);
   follow(event, surface, {
     move: (dx, dy) => {
-      if (live !== canvas) return false;
+      const now = goingOn(canvas);
+      if (!now) return false;
       if (!moved && still(dx, dy)) return;
       moved = true;
-      canvas.panning = true;
-      canvas.view = { ...canvas.view, x: start.x + dx, y: start.y + dy };
-      update('ownViews', set => void set.add(canvas.level.id));
-      apply(canvas);
+      now.panning = true;
+      holding = { level: now.level.id, panning: true, places: new Map() };
+      now.view = { ...now.view, x: start.x + dx, y: start.y + dy };
+      update('ownViews', set => void set.add(now.level.id));
+      apply(now);
     },
     up: () => {
       menu(moved);
-      if (live !== canvas || !canvas.panning) return;
-      canvas.panning = false;
+      holding = null;
+      const now = goingOn(canvas);
+      if (!now?.panning) return;
+      now.panning = false;
       paint();
     },
-    cancel: () => menu(moved),
+    cancel: () => {
+      holding = null;
+      menu(moved);
+    },
   });
 }
 
@@ -789,30 +804,40 @@ const on: CanvasActions = {
     /* a card that is selected moves with every other selected one; another one is selected alone once it moves */
     const id = card.dataset.id!;
     const among = chosenNow().includes(id);
-    const moving = (among ? chosenNow() : [id])
-      .map(one => canvas.items.findIndex(item => item.id === one))
-      .filter(j => j >= 0);
-    const starts = moving.map(j => ({ ...canvas.places[j] }));
+    /* the cards that move, by their items' ids, and where each was: the same level drawn afresh meanwhile has them in
+       places of its own */
+    const moving = new Map(
+      (among ? chosenNow() : [id])
+        .map(one => [one, canvas.items.findIndex(item => item.id === one)] as const)
+        .filter(([, j]) => j >= 0)
+        .map(([one, j]) => [one, { ...canvas.places[j] }]),
+    );
     let moved = false;
     const move = (dx: number, dy: number): void | false => {
-      /* the canvas was drawn afresh under the pointer: what was being moved is no longer what shows */
-      if (live !== canvas) return false;
+      /* the document area shows something else: what was being moved no longer shows */
+      const now = goingOn(canvas);
+      if (!now) return false;
       if (!moved && still(dx, dy)) return;
       if (!moved && !among) choose([id]);
       moved = true;
-      moving.forEach((j, n) => {
-        canvas.places[j] = { x: starts[n].x + dx / canvas.view.k, y: starts[n].y + dy / canvas.view.k };
+      const places = new Map(
+        [...moving].map(([one, start]) => [one, { x: start.x + dx / now.view.k, y: start.y + dy / now.view.k }]),
+      );
+      holding = { level: now.level.id, panning: false, places };
+      now.items.forEach((item, j) => {
+        const place = places.get(item.id);
+        if (place) now.places[j] = place;
       });
       paint();
     };
     const up = (): void => {
-      if (live !== canvas) return;
+      holding = null;
+      const now = goingOn(canvas);
+      if (!now) return;
       if (moved) {
-        project.levels
-          .setLayout(canvas.level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]])))
-          .then(() => {
-            if (live === canvas) paint();
-          }, refused);
+        project.levels.setLayout(now.level, new Map(now.items.map((item, j) => [item.id, now.places[j]]))).then(() => {
+          if (live === now) paint();
+        }, refused);
         return;
       }
       /* a second click on the same card within a moment goes into it */
@@ -821,7 +846,7 @@ const on: CanvasActions = {
       if (clicks.second(child.id)) openDoc(child, child.children ? 'canvas' : 'editor');
       else choose([child.id]);
     };
-    follow(event, surface, { move, up });
+    follow(event, surface, { move, up, cancel: () => void (holding = null) });
   },
   menu: event => {
     const canvas = live;
@@ -894,13 +919,15 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
   /* the arrow that is picked stays so where the same level is drawn again, as once the storage told of a change */
   const again = carried?.level === level.id ? carried : undefined;
   carried = null;
+  const going = holding?.level === level.id ? holding : null;
+  const items = level.children || [];
   const canvas: Live = (live = {
     area,
     level,
-    items: level.children || [],
-    places: layoutOf(level).map(point => ({ ...point })),
+    items,
+    places: layoutOf(level).map((point, i) => ({ ...(going?.places.get(items[i]?.id) ?? point) })),
     view: kept ?? { x: 0, y: 0, k: 1 },
-    panning: false,
+    panning: going?.panning ?? false,
     edges: [],
     picked: again?.picked ?? null,
     coming: again?.coming ?? null,
