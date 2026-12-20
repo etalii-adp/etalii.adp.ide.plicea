@@ -342,4 +342,5 @@ export function notationsOf(
 }
 
 /** Whether a symbol has a form of its own in the table (SC-004). */
-export const hasNotation = (symbol: OMS): boolean => `${symbol.cd}.${symbol.name}` in TABLE;
+export const hasNotation = (symbol: { readonly cd: string; readonly name: string }): boolean =>
+  `${symbol.cd}.${symbol.name}` in TABLE;
