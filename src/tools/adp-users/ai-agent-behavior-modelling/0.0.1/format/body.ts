@@ -13,6 +13,7 @@
    which nodes are linked with items of other documents, by the id they share. Nothing here knows a page, a disk or
    Plicea's other parts. */
 import { counted, DEFAULT_ATTEMPTS, familyOf, fromKeyword, keywordOf, type Family, type KindId } from './kinds';
+import { present } from '../../../../../core/platform/present';
 
 export interface AbmNode {
   /* its place in the tree: 1, 1.2, 1.2.1 */
@@ -332,7 +333,7 @@ function widthOf(blanks: string, start: number): number {
 
 /* the children of a node, as nodes */
 export const childrenOf = (behavior: Behavior, node: AbmNode): AbmNode[] =>
-  node.children.map(id => behavior.byId.get(id)!);
+  node.children.map(id => present(behavior.byId.get(id), 'behavior.byId.get(id)'));
 
 /* the keyword a node is drawn with: its kind's, a Retry's count included */
 export const keywordOfNode = (node: AbmNode): string => keywordOf(node.kind, node.attempts);

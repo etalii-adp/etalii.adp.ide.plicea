@@ -14,6 +14,7 @@ import { DEFAULT_SYMBOL_SET, SYMBOL_SETS } from '../../../../libraries/library-m
 import { SYMBOL_SET, symbolSetFor } from '../format/symbol-set';
 import { VERSION_NAMES, VERSION_SETTING } from '../format/version-names';
 import { kind } from '../tool';
+import { present } from '../../../../../core/platform/present';
 
 export { SYMBOL_SET };
 
@@ -37,7 +38,7 @@ export const settings: readonly ToolSetting[] = [
       'The version of NVG files are read and checked as. A file can override it with the NVG version of its entry, in its Properties.',
     kind: 'choice',
     options: VERSION_NAMES.map(name => [name, name] as const),
-    fallback: VERSION_NAMES[VERSION_NAMES.length - 1]!,
+    fallback: present(VERSION_NAMES[VERSION_NAMES.length - 1], 'VERSION_NAMES[VERSION_NAMES.length - 1]'),
   },
   {
     key: SYMBOL_SET,

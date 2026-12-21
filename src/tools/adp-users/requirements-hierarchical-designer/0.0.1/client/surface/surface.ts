@@ -11,6 +11,7 @@ import { type ColumnWidths, useColumnWidths } from './column-widths';
 import { type Narrowing, narrowingOf, parseQuery, queryText, unhiding } from './filter-query';
 import { noteMarkOf } from './note-mark';
 import { revealOf } from './reveal';
+import { present } from '../../../../../../core/platform/present';
 
 /** A key with the modifiers held, as the backend matches it against an action's shortcut. */
 export interface HierarchySurfaceChord {
@@ -371,7 +372,7 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
       ? (index.children.get('') ?? [])
       : inside
         ? (index.children.get(focused) ?? []).filter(node => node.role === 'level')
-        : [index.byId.get(focused)!]
+        : [present(index.byId.get(focused), 'index.byId.get(focused)')]
   ).filter(narrowing.shows);
   const entries = model.nodes.filter(node => node.role === 'entry');
   const filters = definition.filters;

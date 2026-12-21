@@ -18,6 +18,7 @@ import {
   type TurtleDocument,
 } from './turtle';
 import { textOrder } from '../../../../../core/platform/order';
+import { present } from '../../../../../core/platform/present';
 
 export const RDFS = 'http://www.w3.org/2000/01/rdf-schema#';
 export const OWL = 'http://www.w3.org/2002/07/owl#';
@@ -68,7 +69,7 @@ function quoted(value: string): string {
   if (/[\n\r]/.test(value) && !value.includes('"""') && !value.endsWith('"')) {
     return `"""${value.replace(/\\/g, '\\\\')}"""`;
   }
-  return `"${value.replace(/[\\"\n\r\t]/g, char => ({ '\\': '\\\\', '"': '\\"', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[char]!)}"`;
+  return `"${value.replace(/[\\"\n\r\t]/g, char => present({ '\\': '\\\\', '"': '\\"', '\n': '\\n', '\r': '\\r', '\t': '\\t' }[char], "({ '\\\\': '\\\\\\\\', '\"': '\\\\\"', '\\n': '\\\\n', '\\r': '\\\\r', '\\..."))}"`;
 }
 
 /** A literal as Turtle writes it: a number or a boolean bare where it reads back as the same, else quoted. */
@@ -130,8 +131,8 @@ function membersOf(writing: Writing, start: Term, seen = new Set<string>()): Ter
     if (own.length !== 2 || first.length !== 1 || rest.length !== 1) {
       return undefined;
     }
-    members.push(first[0]!.o);
-    node = rest[0]!.o;
+    members.push(present(first[0], 'first[0]').o);
+    node = present(rest[0], 'rest[0]').o;
   }
   return members;
 }
@@ -181,8 +182,7 @@ function predicatesText(
   return order
     .map((predicate, index) => {
       const verb = predicate === RDF_TYPE ? 'a' : iriText(predicate, writing.prefixes);
-      const said = objects
-        .get(predicate)!
+      const said = present(objects.get(predicate), 'objects .get(predicate)')
         .map(one => objectText(writing, one, level, seen))
         .join(` ,\n${indent}${INDENT}`);
       return `${index ? indent : ''}${verb} ${said}`;
@@ -290,7 +290,7 @@ export function rewritten(
   const newTop = topOf(plain, triples);
   const byStatement = new Map<number, Triple[]>();
   document.triples.forEach((triple, index) => {
-    const owner = document.owners[index]!;
+    const owner = present(document.owners[index], 'document.owners[index]');
     byStatement.set(owner, [...(byStatement.get(owner) ?? []), triple]);
   });
   /* the statements of each subject as the text has them */
@@ -334,7 +334,7 @@ export function rewritten(
       continue;
     }
     had.forEach((index, at) => {
-      const statement = document.statements[index]!;
+      const statement = present(document.statements[index], 'document.statements[index]');
       splices.push(
         at === 0
           ? { from: statement.start, to: statement.end, put: written }
@@ -348,7 +348,7 @@ export function rewritten(
       continue;
     }
     for (const index of indexes) {
-      const statement = document.statements[index]!;
+      const statement = present(document.statements[index], 'document.statements[index]');
       splices.push({ from: statement.start, to: endOfLine(text, statement.end), put: '' });
     }
   }

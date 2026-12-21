@@ -1,5 +1,6 @@
 import { type SurfaceNote } from '../../format/model';
 import { type HierarchySurfaceDefinition } from './definition';
+import { present } from '../../../../../../core/platform/present';
 
 /** The icon a node shows for its open notes, and what its tooltip says; null when it has none. */
 export interface NoteMark {
@@ -22,7 +23,7 @@ export function noteMarkOf(
     return null;
   }
   if (open.length === 1) {
-    const only = open[0]!;
+    const only = present(open[0], 'open[0]');
     return {
       icon: definition.noteIcons[only.kind] ?? definition.severalNotesIcon,
       count: 1,

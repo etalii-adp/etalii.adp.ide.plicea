@@ -30,6 +30,7 @@ import {
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { GEOMETRY } from './layout';
 import { bandLook, lookOf, useSankey, viewWith, type Together } from './opened';
+import { present } from '../../../../../core/platform/present';
 
 export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Together }): VNode => {
   const { host, item, doc, named, open, locked, up } = props;
@@ -143,7 +144,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
               {dragging ? (
                 <path
                   class="sk-slot"
-                  d={`M${(laid.byNode.get(dragging.at)!.x - 12).toFixed(1)} ${dragging.slot.toFixed(1)}h${GEOMETRY.width + 24}`}
+                  d={`M${(present(laid.byNode.get(dragging.at), 'laid.byNode.get(dragging.at)').x - 12).toFixed(1)} ${dragging.slot.toFixed(1)}h${GEOMETRY.width + 24}`}
                 />
               ) : (
                 ''

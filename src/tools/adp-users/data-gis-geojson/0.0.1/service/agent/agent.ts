@@ -26,6 +26,7 @@ import {
   type DrawWay,
 } from '../../../../../libraries/library-geo/0.0.1/public';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = GeoDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -126,7 +127,7 @@ function importedRing(places: Position[]): Position[] {
   if (ring.length > MOST_IMPORTED_PLACES) {
     throw new Error(`a hole has ${ring.length} places, more than ${MOST_IMPORTED_PLACES}.`);
   }
-  const [first, last] = [ring[0]!, ring.at(-1)!];
+  const [first, last] = [present(ring[0], 'ring[0]'), present(ring.at(-1), 'ring.at(-1)')];
   if (first[0] !== last[0] || first[1] !== last[1]) {
     ring.push([first[0], first[1]]);
   }
@@ -314,11 +315,11 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           delete feature.properties[property];
         }
       }
-      const which = features.length === 1 ? features[0]!.id : `${features.length} features`;
+      const which = features.length === 1 ? present(features[0], 'features[0]').id : `${features.length} features`;
       return {
         document: doc,
         said: text
-          ? `${property} of ${which} is ${JSON.stringify(features[0]!.properties[property])}.`
+          ? `${property} of ${which} is ${JSON.stringify(present(features[0], 'features[0]').properties[property])}.`
           : `Took ${property} of ${which} away.`,
         label: `Set ${property}`,
       };

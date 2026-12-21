@@ -60,6 +60,7 @@ import { noteMark, noteMarked, useNotes } from './notes';
 import { LINK_ICON_WIDTH, useLinkedKeys } from '../../../../ide/ide-links/0.0.1/client/public';
 import { sizeOf } from './sizes';
 import { useState, useEffect, useRef, useLayoutEffect } from 'preact/hooks';
+import { present } from '../../../../../core/platform/present';
 
 const named = (word: string): string => word[0].toUpperCase() + word.slice(1);
 
@@ -197,7 +198,10 @@ export const viewWith = ({
                   'Text',
                   typed(
                     node.text,
-                    text => void change(doc => void (nodeAt(doc, path)!.text = text || 'Branch')),
+                    text =>
+                      void change(
+                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').text = text || 'Branch'),
+                      ),
                     locked,
                   ),
                 ],
@@ -241,7 +245,10 @@ export const viewWith = ({
                   'Note',
                   typed(
                     node.note ?? '',
-                    note => void change(doc => void (nodeAt(doc, path)!.note = note || undefined)),
+                    note =>
+                      void change(
+                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').note = note || undefined),
+                      ),
                     locked,
                     true,
                   ),
@@ -260,7 +267,10 @@ export const viewWith = ({
                       ['', `Automatic (${named(inherited(doc, path))})`, colourCss(inherited(doc, path))] as const,
                       ...COLOURS.map(name => [name, named(name), colourCss(name)] as const),
                     ],
-                    set: value => void change(doc => void (nodeAt(doc, path)!.colour = value || undefined)),
+                    set: value =>
+                      void change(
+                        doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = value || undefined),
+                      ),
                     lock: locked,
                   },
                 ],
@@ -271,7 +281,9 @@ export const viewWith = ({
                     value => {
                       const colour = value.trim().toLowerCase();
                       if (!colour || COLOUR_VALUE.test(colour)) {
-                        void change(doc => void (nodeAt(doc, path)!.colour = colour || undefined));
+                        void change(
+                          doc => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').colour = colour || undefined),
+                        );
                       }
                     },
                     locked,
@@ -279,7 +291,11 @@ export const viewWith = ({
                 ],
               ],
             ],
-            host.properties.leads(node.link, sheets, (doc, link) => void (nodeAt(doc, path)!.link = link)),
+            host.properties.leads(
+              node.link,
+              sheets,
+              (doc, link) => void (present(nodeAt(doc, path), 'nodeAt(doc, path)').link = link),
+            ),
             /* the central topic stays: a mind map is around one */
             !!depth &&
               removes(
@@ -725,7 +741,11 @@ export function useMindMap({
     if (locked || was === undefined || text.trim() === was) {
       return;
     }
-    void change(doc => void (nodeAt(doc, path)!.text = text.trim() || (path === 'r' ? 'Central topic' : 'Branch')));
+    void change(
+      doc =>
+        void (present(nodeAt(doc, path), 'nodeAt(doc, path)').text =
+          text.trim() || (path === 'r' ? 'Central topic' : 'Branch')),
+    );
   };
   const node = (path: string): DeepReadonly<MindNode> | undefined => (path ? nodeAt(doc, path) : undefined);
   /* the side of the central topic a node is drawn on: 1 to the right, -1 to the left, 0 for the topic */

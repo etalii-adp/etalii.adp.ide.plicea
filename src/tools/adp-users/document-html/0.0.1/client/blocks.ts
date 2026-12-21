@@ -9,6 +9,7 @@
    was read from. Nothing here knows a page: it runs in Node too. */
 import { parse, type DefaultTreeAdapterTypes } from 'parse5';
 import type { Form, ShownNode } from '../../../../../core/client/common/tool/kit';
+import { present } from '../../../../../core/platform/present';
 
 type Node = DefaultTreeAdapterTypes.ChildNode;
 type Element = DefaultTreeAdapterTypes.Element;
@@ -302,7 +303,7 @@ function kept(shown: Shown, writing: Writing): string | undefined {
   if (!node || !same(shown, shownOf(node, writing.text, writing.base))) {
     return undefined;
   }
-  const [from, to] = placeOf(node)!;
+  const [from, to] = present(placeOf(node), 'placeOf(node)');
   return writing.text.slice(from, to);
 }
 
@@ -311,7 +312,7 @@ function kept(shown: Shown, writing: Writing): string | undefined {
 function wrapped(shown: Shown, tag: string, inner: string, writing: Writing, more = ''): string {
   const node = nodeOf(shown, writing);
   if (node && isElement(node) && (SHOWN_AS[node.tagName] ?? node.tagName) === tag) {
-    const at = node.sourceCodeLocation!;
+    const at = present(node.sourceCodeLocation, 'node.sourceCodeLocation');
     const start = at.startTag ? writing.text.slice(at.startTag.startOffset, at.startTag.endOffset) : '';
     const end = at.endTag ? writing.text.slice(at.endTag.startOffset, at.endTag.endOffset) : '';
     if (tag === 'a' && shown.attrs['data-h'] !== (attribute(node, 'href') ?? '')) {
@@ -330,7 +331,7 @@ function inline(shown: Shown, writing: Writing): string {
     const node = nodeOf(shown, writing);
     /* a text that reads as it was read is written as it was written, with its entities */
     if (node && !isElement(node) && (node as { value: string }).value === shown.text) {
-      const [from, to] = placeOf(node)!;
+      const [from, to] = present(placeOf(node), 'placeOf(node)');
       return writing.text.slice(from, to);
     }
     return escaped(shown.text ?? '');
@@ -493,7 +494,7 @@ export function formOf(text: string, at: Block, form: Form): string | undefined 
   }
   const indent = indentAt(text, at.start);
   const lineEnd = text.includes('\r\n') ? '\r\n' : '\n';
-  const location = node.sourceCodeLocation!;
+  const location = present(node.sourceCodeLocation, 'node.sourceCodeLocation');
   const startTag = location.startTag
     ? text.slice(location.startTag.startOffset, location.startTag.endOffset)
     : `<${node.tagName}>`;

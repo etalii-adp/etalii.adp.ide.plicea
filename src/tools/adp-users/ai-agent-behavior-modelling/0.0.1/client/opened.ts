@@ -72,6 +72,7 @@ import { readRegistration, registrationPath } from '../format/registration';
 import { newEmptyFile } from '../disk/starter';
 import type { AbmBox } from '../document';
 import { kind } from '../tool';
+import { present } from '../../../../../core/platform/present';
 
 /* the room around the tree on its plane */
 export const MARGIN = 40;
@@ -147,7 +148,7 @@ export function laidOut(
   const corners = arranged(behavior, stored);
   const top = Math.min(0, ...[...corners.values()].map(corner => corner.y));
   const boxes: Placed[] = behavior.nodes.map(node => {
-    const corner = corners.get(node.id)!;
+    const corner = present(corners.get(node.id), 'corners.get(node.id)');
     const offset = offsets?.get(node.id);
     return {
       node,
@@ -157,7 +158,9 @@ export function laidOut(
   });
   const byId = new Map(boxes.map(box => [box.node.id, box]));
   const joints = boxes.flatMap(box =>
-    box.node.parent ? [{ d: jointOf(byId.get(box.node.parent)!, box), child: box.node.id }] : [],
+    box.node.parent
+      ? [{ d: jointOf(present(byId.get(box.node.parent), 'byId.get(box.node.parent)'), box), child: box.node.id }]
+      : [],
   );
   return {
     boxes,
@@ -190,7 +193,7 @@ export function placeOfDrop(
   const at = toCorner(behavior, stored, point);
   const corners = arranged(behavior, stored);
   const middle = (id: string): Point => {
-    const corner = corners.get(id)!;
+    const corner = present(corners.get(id), 'corners.get(id)');
     return { x: corner.x + NODE.width / 2, y: corner.y + NODE.height / 2 };
   };
   let best: AbmNode | undefined;
@@ -458,7 +461,9 @@ export function walked(behavior: Behavior, id: string, key: string): string | un
   if (key === 'ArrowDown') {
     return node.children[0];
   }
-  const siblings = node.parent ? behavior.byId.get(node.parent)!.children : behavior.roots.map(root => root.id);
+  const siblings = node.parent
+    ? present(behavior.byId.get(node.parent), 'behavior.byId.get(node.parent)').children
+    : behavior.roots.map(root => root.id);
   return siblings[siblings.indexOf(id) + (key === 'ArrowLeft' ? -1 : 1)];
 }
 
@@ -706,7 +711,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
       return [];
     }
     const below = subtreeOf(behavior, node.id).length - 1;
-    const siblings = node.parent ? behavior.byId.get(node.parent)!.children : behavior.roots.map(root => root.id);
+    const siblings = node.parent
+      ? present(behavior.byId.get(node.parent), 'behavior.byId.get(node.parent)').children
+      : behavior.roots.map(root => root.id);
     const place = siblings.indexOf(node.id);
     const takes = takesAnotherChild(node);
     return [
@@ -896,7 +903,7 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
         if (target === null || target === id) {
           return;
         }
-        const parent = behavior.byId.get(id)!;
+        const parent = present(behavior.byId.get(id), 'behavior.byId.get(id)');
         const child = behavior.byId.get(target);
         const why = child
           ? child.parent === id
@@ -926,7 +933,7 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     const from = onPlane(surface, { x: event.clientX, y: event.clientY });
     let going: Dragging | null = null;
     const corners = arranged(behavior, stored);
-    const own = corners.get(id)!;
+    const own = present(corners.get(id), 'corners.get(id)');
     const move = (now: PointerEvent): void => {
       const at = onPlane(surface, { x: now.clientX, y: now.clientY });
       const [dx, dy] = [at.x - from.x, at.y - from.y];

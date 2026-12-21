@@ -3,6 +3,7 @@
    requirement, and the bullets under the heading Assessments. Reading never fails on a fault at one bullet: it is a
    finding there, its lines are kept, and every other entry stays readable. Everything outside the bullets is kept
    as it is and never read. Nothing here knows a page, a disk or Plicea. */
+import { present } from '../../../../../core/platform/present';
 
 /* the designer type a requirement document names on its first line, and that line as the designer writes it */
 export const ORIGIN = 'etalii/hierarchical-requirement';
@@ -294,7 +295,7 @@ export function readBody(text: string): Body {
       continue;
     }
     const bullet = fenced[at] ? null : BULLET.exec(line);
-    const column = columnOf(/^[ \t]*/.exec(line)![0]);
+    const column = columnOf(present(/^[ \t]*/.exec(line), '/^[ \\t]*/.exec(line)')[0]);
     while (frames.length && frames[frames.length - 1].column >= column) {
       frames.pop();
     }
@@ -368,7 +369,7 @@ export function readBody(text: string): Body {
   }
   const seen = new Set<string>();
   for (const frame of all) {
-    const entry = frame.entry!;
+    const entry = present(frame.entry, 'frame.entry');
     entry.end = frame.last + 1;
     entry.ownEnd = frame.described + 1;
     entry.description = lines
@@ -441,7 +442,7 @@ export function readBody(text: string): Body {
     open.end = described + 1;
     open.detail = lines
       .slice(open.line + 1, open.end)
-      .map(line => outdented(line.text, open!.textColumn).trimEnd())
+      .map(line => outdented(line.text, present(open, 'open').textColumn).trimEnd())
       .join('\n');
     open = null;
   };
@@ -451,7 +452,7 @@ export function readBody(text: string): Body {
     if (line.trim() === '') {
       continue;
     }
-    const column = columnOf(/^[ \t]*/.exec(line)![0]);
+    const column = columnOf(present(/^[ \t]*/.exec(line), '/^[ \\t]*/.exec(line)')[0]);
     if (open && column > open.column) {
       described = at;
       continue;
@@ -478,7 +479,10 @@ export function readBody(text: string): Body {
     }
     open = {
       id: `assessment/${body.assessments.length}`,
-      kind: ASSESSMENT_KINDS.find(kind => sameName(kind, read[2]))!,
+      kind: present(
+        ASSESSMENT_KINDS.find(kind => sameName(kind, read[2])),
+        'ASSESSMENT_KINDS.find(kind => sameName(kind, read[2]))',
+      ),
       about: read[3],
       text: read[4],
       detail: '',

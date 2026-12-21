@@ -6,6 +6,7 @@
 import type { TimelineConnection, TimelineDocument, TimelineElement } from '../document';
 import { DAY, dateText, dayOf, hasClock, readTime, textLike, today } from './times';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { present } from '../../../../../core/platform/present';
 
 interface ReadonlyDoc {
   readonly elements: ReadonlyArray<Readonly<TimelineElement>>;
@@ -165,8 +166,8 @@ export function relate(doc: TimelineDocument, from: number, to: number, label?: 
   doc.connections ??= [];
   const made = doc.connections.push({
     id: freshId(doc),
-    from: source.id!,
-    to: target.id!,
+    from: present(source.id, 'source.id'),
+    to: present(target.id, 'target.id'),
     ...(label ? { label } : {}),
   });
   return connectionKey(made - 1);
@@ -199,7 +200,8 @@ export function addAfter(doc: TimelineDocument, at: number): string {
 /* The element added below another: from the day it begins, one row down, 14 days long, related from it. */
 export function addBelow(doc: TimelineDocument, at: number): string {
   const element = doc.elements[at];
-  const begin = element && beginOf(element) !== undefined ? dayOf(beginOf(element)!) : today();
+  const begin =
+    element && beginOf(element) !== undefined ? dayOf(present(beginOf(element), 'beginOf(element)')) : today();
   const made = addElement(doc, { begin, end: begin + LASTS * DAY, row: (element?.row ?? 0) + 1 });
   relate(doc, at, elementAt(doc, made));
   return made;
@@ -323,31 +325,29 @@ function packed(
   const linked = new Map<string, string[]>(ordered.map(item => [item.id, []]));
   for (const [from, to] of links) {
     if (from !== to && linked.has(from) && linked.has(to)) {
-      linked.get(from)!.push(to);
-      linked.get(to)!.push(from);
+      present(linked.get(from), 'linked.get(from)').push(to);
+      present(linked.get(to), 'linked.get(to)').push(from);
     }
   }
   const avoided = new Map<string, string[]>(ordered.map(item => [item.id, []]));
   for (const [one, other] of apart) {
     if (one !== other && avoided.has(one) && avoided.has(other)) {
-      avoided.get(one)!.push(other);
-      avoided.get(other)!.push(one);
+      present(avoided.get(one), 'avoided.get(one)').push(other);
+      present(avoided.get(other), 'avoided.get(other)').push(one);
     }
   }
   const freeFrom: number[] = [];
   const rows = new Map<string, number>();
   for (const item of ordered) {
     const shunned = new Set(
-      avoided
-        .get(item.id)!
+      present(avoided.get(item.id), 'avoided .get(item.id)')
         .filter(id => rows.has(id))
-        .map(id => rows.get(id)!),
+        .map(id => present(rows.get(id), 'rows.get(id)')),
     );
     const fits = (row: number): boolean => !((row < freeFrom.length && freeFrom[row] > item.from) || shunned.has(row));
-    const placed = linked
-      .get(item.id)!
+    const placed = present(linked.get(item.id), 'linked .get(item.id)')
       .filter(id => rows.has(id))
-      .map(id => rows.get(id)!);
+      .map(id => present(rows.get(id), 'rows.get(id)'));
     const free: number[] = [];
     for (let row = 0; row < freeFrom.length; row++) {
       if (fits(row)) {
@@ -374,14 +374,18 @@ function packed(
   const at = freeFrom.map((_, index) => index);
   const pairs: Array<[string, string]> = [];
   for (const item of ordered) {
-    for (const other of linked.get(item.id)!) {
+    for (const other of present(linked.get(item.id), 'linked.get(item.id)')) {
       if (item.id < other) {
         pairs.push([item.id, other]);
       }
     }
   }
   const length = (): number =>
-    pairs.reduce((sum, [from, to]) => sum + Math.abs(at[rows.get(from)!] - at[rows.get(to)!]), 0);
+    pairs.reduce(
+      (sum, [from, to]) =>
+        sum + Math.abs(at[present(rows.get(from), 'rows.get(from)')] - at[present(rows.get(to), 'rows.get(to)')]),
+      0,
+    );
   let best = length();
   for (let pass = 0; pass < 64; pass++) {
     let kept = false;
@@ -417,22 +421,31 @@ export function arrange(doc: TimelineDocument): number {
   if (!elements.length) {
     return 0;
   }
-  const first = Math.min(...elements.map(element => beginOf(element)!));
-  const span = Math.max(Math.max(...elements.map(element => finishOf(element)!)) - first, DAY);
+  const first = Math.min(...elements.map(element => present(beginOf(element), 'beginOf(element)')));
+  const span = Math.max(
+    Math.max(...elements.map(element => present(finishOf(element), 'finishOf(element)'))) - first,
+    DAY,
+  );
   const per = FIT / span;
-  const byId = new Map(elements.map(element => [element.id!, element]));
-  const isMoment = (id: string): boolean => byId.has(id) && byId.get(id)!.end === undefined;
+  const byId = new Map(elements.map(element => [present(element.id, 'element.id'), element]));
+  const isMoment = (id: string): boolean => byId.has(id) && present(byId.get(id), 'byId.get(id)').end === undefined;
   const later = (id: string, than: string): boolean =>
-    byId.has(id) && beginOf(byId.get(id)!)! > beginOf(byId.get(than)!)!;
+    byId.has(id) &&
+    present(beginOf(present(byId.get(id), 'byId.get(id)')), "beginOf(present(byId.get(id), 'byId.get(id)'))") >
+      present(beginOf(present(byId.get(than), 'byId.get(than)')), "beginOf(present(byId.get(than), 'byId.get(than)'))");
   const links = (doc.connections ?? []).map(one => [one.from, one.to] as const);
   const apart = links.filter(([from, to]) => (isMoment(from) && later(to, from)) || (isMoment(to) && later(from, to)));
   const items = elements.map((element): RowItem => {
-    const left = (beginOf(element)! - first) * per;
+    const left = (present(beginOf(element), 'beginOf(element)') - first) * per;
     if (element.end !== undefined) {
-      return { id: element.id!, from: left, to: Math.max(left + 2, (finishOf(element)! - first) * per) };
+      return {
+        id: present(element.id, 'element.id'),
+        from: left,
+        to: Math.max(left + 2, (present(finishOf(element), 'finishOf(element)') - first) * per),
+      };
     }
     return {
-      id: element.id!,
+      id: present(element.id, 'element.id'),
       from: left - MOMENT.radius,
       to: left + MOMENT.radius + MOMENT.gap + shownLabel(element).length * MOMENT.letter,
     };
@@ -440,7 +453,7 @@ export function arrange(doc: TimelineDocument): number {
   const rows = packed(items, links, apart);
   let changed = 0;
   for (const element of elements) {
-    const row = rows.get(element.id!);
+    const row = rows.get(present(element.id, 'element.id'));
     if (row !== undefined && row !== element.row) {
       element.row = row;
       changed++;

@@ -22,6 +22,7 @@ import {
   type Behavior,
 } from './body';
 import { DEFAULT_ATTEMPTS, familyOf, isKind, KIND_IDS, keywordOf, kindOf, type KindId } from './kinds';
+import { present } from '../../../../../core/platform/present';
 
 /* what an edit made: the text, and the place of the node it is about now; or why it was refused */
 export type Edited = { text: string; id: string; refused?: undefined } | { refused: string };
@@ -436,7 +437,9 @@ export function moveAmong(text: string, id: string, by: -1 | 1): Edited {
   if (!node) {
     return noNode(id);
   }
-  const siblings = node.parent ? behavior.byId.get(node.parent)!.children : behavior.roots.map(one => one.id);
+  const siblings = node.parent
+    ? present(behavior.byId.get(node.parent), 'behavior.byId.get(node.parent)').children
+    : behavior.roots.map(one => one.id);
   const at = siblings.indexOf(id);
   if (by < 0 && at === 0) {
     return refused('It is already the first of its siblings.');

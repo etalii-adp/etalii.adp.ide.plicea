@@ -13,6 +13,7 @@ import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { GeoFeature, GeoValue } from '../../../../libraries/library-geo/0.0.1/public';
 import { isWithin, kmFrom } from '../../../../libraries/library-geo/0.0.1/public';
 import { compare, QueryError, reader, trees, word } from '../../../../libraries/library-graph-query/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 export const GRAMMAR = String.raw`
 start: cond
@@ -146,14 +147,17 @@ export function passes(filter: Filter, feature: Feature, named: (name: string) =
     return String(left).toLowerCase().startsWith(String(right).toLowerCase());
   }
   const order = compare(left, right);
-  return {
-    '=': order === 0,
-    '<>': order !== 0,
-    '<': order < 0,
-    '<=': order <= 0,
-    '>': order > 0,
-    '>=': order >= 0,
-  }[filter.sign as '=']!;
+  return present(
+    {
+      '=': order === 0,
+      '<>': order !== 0,
+      '<': order < 0,
+      '<=': order <= 0,
+      '>': order > 0,
+      '>=': order >= 0,
+    }[filter.sign as '='],
+    "{ '=': order === 0, '<>': order !== 0, '<': order < 0, '<...",
+  );
 }
 
 /* The features a filter keeps, or what is wrong with the filter. A filter that says nothing keeps them all. */

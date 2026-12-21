@@ -15,6 +15,7 @@ import {
 import { outlined, primitiveOf, type Side } from './primitives';
 import { distanceTo, markOf, routed, type Route, type RouteEnd, type Vector } from './routes';
 import type { DeepReadonly, PlaneView } from '../../../../../core/client/common/tool/kit';
+import { present } from '../../../../../core/platform/present';
 
 export interface Box {
   x: number;
@@ -117,7 +118,7 @@ export function kept(points: readonly number[], tolerance: number): number[] {
   keeps[0] = keeps[places.length - 1] = 1;
   const left: Array<[number, number]> = [[0, places.length - 1]];
   while (left.length) {
-    const [from, to] = left.pop()!;
+    const [from, to] = present(left.pop(), 'left.pop()');
     const [a, b] = [places[from], places[to]];
     let [furthest, at] = [tolerance, -1];
     for (let i = from + 1; i < to; i++) {

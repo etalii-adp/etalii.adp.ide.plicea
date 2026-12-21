@@ -16,11 +16,15 @@ import {
   usedAs,
   type Ontology,
 } from '../../model/owl';
+import { present } from '../../../../../../core/platform/present';
 
 /* the line of the statement a triple is written in */
 function lineOfTriple(text: string, ontology: Ontology, triple: Triple): number | undefined {
   const index = ontology.triples.indexOf(triple);
-  const statement = index < 0 ? undefined : ontology.turtle.statements[ontology.turtle.owners[index]!];
+  const statement =
+    index < 0
+      ? undefined
+      : ontology.turtle.statements[present(ontology.turtle.owners[index], 'ontology.turtle.owners[index]')];
   return statement ? lineOf(text, statement.start).line : undefined;
 }
 

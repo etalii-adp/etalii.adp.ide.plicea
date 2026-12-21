@@ -5,6 +5,7 @@ import { type HierarchySurfaceFilters, type HierarchySurfaceLabelDefinition } fr
 import { DOCUMENT_TARGET } from './list-editing';
 import { completionsOf, ITEM_PREFIX, wordAt } from './filter-query';
 import { type SortKey } from './sort-menu';
+import { present } from '../../../../../../core/platform/present';
 
 export interface FilterBarProps {
   /** The query applied, as typed. */
@@ -80,7 +81,7 @@ export function useFilterBar(props: FilterBarProps) {
       setActive((marked + (event.key === 'ArrowDown' ? 1 : -1) + offered.length) % offered.length);
     } else if (event.key === 'Enter' || (event.key === 'Tab' && !event.shiftKey)) {
       event.preventDefault();
-      complete(offered[marked]!.word);
+      complete(present(offered[marked], 'offered[marked]').word);
     } else if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();

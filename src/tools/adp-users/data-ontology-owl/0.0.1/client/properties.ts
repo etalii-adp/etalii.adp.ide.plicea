@@ -51,6 +51,7 @@ import {
 import { HEADER, COLOUR_OF, elementOf, entityOf, ontologyOfItem, type OwlBox } from './shared';
 import { remade } from './operations';
 import { partsOfEdge, tripleOfEdge } from './layout';
+import { present } from '../../../../../core/platform/present';
 
 /* the literal of an annotation in English, else in no language, else the first */
 function annotationOf(ontology: Ontology, subject: Term | undefined, property: string): string {
@@ -206,7 +207,7 @@ function relationGroups(
         [
           'Class axioms',
           [
-            ['SubClass Of', many(parent!, classes)],
+            ['SubClass Of', many(present(parent, 'parent'), classes)],
             ['Disjoint With', many(DISJOINT_WITH, classes)],
           ],
         ],
@@ -231,7 +232,7 @@ function relationGroups(
         },
       ]);
       const same = choicesOf(ontology, [sort]);
-      const rows: PropRow[] = [['SubProperty Of', many(parent!, same)]];
+      const rows: PropRow[] = [['SubProperty Of', many(present(parent, 'parent'), same)]];
       if (sort !== 'annotationProperty') {
         rows.push(
           ['Domains', many(DOMAIN, classes)],

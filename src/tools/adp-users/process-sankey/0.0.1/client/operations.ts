@@ -8,6 +8,7 @@ import type { DeepReadonly, Point } from '../../../../../core/client/common/tool
 import type { FlowColour, SankeyDocument, SankeyFlow, SankeyNode } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import { arrangedOrder, columnAt, drawnOf, laidOut, statedColumn, valueOf } from './layout';
+import { present } from '../../../../../core/platform/present';
 
 type Doc = SankeyDocument;
 type Read = DeepReadonly<SankeyDocument>;
@@ -253,7 +254,7 @@ export function placeInColumn(doc: Doc, at: number, middle: number): string {
   const column = laid.columns[bar.column];
   const others = column.filter(one => one !== at);
   const before = others.find(one => {
-    const other = laid.byNode.get(one)!;
+    const other = present(laid.byNode.get(one), 'laid.byNode.get(one)');
     return other.y + other.height / 2 > middle;
   });
   const place = before === undefined ? others.length : others.indexOf(before);
@@ -420,7 +421,7 @@ export function findingsOf(doc: Read): Finding[] {
       `The id \`${node.id}\` is used more than once; only its first entry is drawn.`,
     );
     if (!isColour(node.color)) {
-      add('sankey.unknown-color', 'warning', element, NOT_A_COLOUR(node.color!));
+      add('sankey.unknown-color', 'warning', element, NOT_A_COLOUR(present(node.color, 'node.color')));
     }
     if (node.column !== undefined && statedColumn(node) === undefined) {
       add(
@@ -463,7 +464,7 @@ export function findingsOf(doc: Read): Finding[] {
       add('sankey.negative-value', 'warning', element, `${said} has a negative value; it is drawn as zero.`);
     }
     if (!isColour(flow.color)) {
-      add('sankey.unknown-color', 'warning', element, NOT_A_COLOUR(flow.color!));
+      add('sankey.unknown-color', 'warning', element, NOT_A_COLOUR(present(flow.color, 'flow.color')));
     }
     const band = laid.byFlow.get(at);
     if (band?.backward) {

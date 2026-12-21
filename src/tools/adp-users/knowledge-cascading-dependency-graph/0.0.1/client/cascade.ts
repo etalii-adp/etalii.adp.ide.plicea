@@ -18,6 +18,7 @@
    itself, counts for nothing. Nothing here draws. */
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { CascadingDocument, CascadingElement, CascadingState } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 /* the knockout threshold of an element */
 export const knockoutOf = (element: DeepReadonly<CascadingElement>): number => element.knockout;
@@ -37,7 +38,7 @@ function inputsOf(doc: DeepReadonly<CascadingDocument>): Map<string, string[]> {
     if (dependency.from === dependency.to || !known.has(dependency.from) || !known.has(dependency.to)) {
       continue;
     }
-    const of = inputs.get(dependency.to)!;
+    const of = present(inputs.get(dependency.to), 'inputs.get(dependency.to)');
     if (!of.includes(dependency.from)) {
       of.push(dependency.from);
     }
@@ -65,7 +66,8 @@ export function cascade(doc: DeepReadonly<CascadingDocument>): Map<string, Casca
       red.add(id);
     }
   }
-  const redInputs = (id: string): number => inputs.get(id)!.filter(input => red.has(input)).length;
+  const redInputs = (id: string): number =>
+    present(inputs.get(id), 'inputs.get(id)').filter(input => red.has(input)).length;
   /* until no element turns red */
   for (let turned = true; turned;) {
     turned = false;
@@ -73,7 +75,7 @@ export function cascade(doc: DeepReadonly<CascadingDocument>): Map<string, Casca
       if (red.has(id)) {
         continue;
       }
-      if (reaches(redInputs(id), inputs.get(id)!.length, knockoutOf(element))) {
+      if (reaches(redInputs(id), present(inputs.get(id), 'inputs.get(id)').length, knockoutOf(element))) {
         red.add(id);
         turned = true;
       }
@@ -81,7 +83,7 @@ export function cascade(doc: DeepReadonly<CascadingDocument>): Map<string, Casca
   }
   const states = new Map<string, Cascaded>();
   for (const [id, element] of elements) {
-    const [count, of] = [redInputs(id), inputs.get(id)!.length];
+    const [count, of] = [redInputs(id), present(inputs.get(id), 'inputs.get(id)').length];
     const state: CascadingState = red.has(id)
       ? 'red'
       : element.warning !== undefined && reaches(count, of, element.warning)

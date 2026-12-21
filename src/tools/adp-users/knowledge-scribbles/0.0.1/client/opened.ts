@@ -155,6 +155,7 @@ import {
 import { useLinkedKeys } from '../../../../ide/ide-links/0.0.1/client/public';
 import { useState, useEffect, useRef, useMemo, useLayoutEffect } from 'preact/hooks';
 import { liveLine } from './live';
+import { present } from '../../../../../core/platform/present';
 
 /* what the history calls what is done to a drawing: a stroke and a line that are drawn, and what is done to a
    selection, with what the selection is */
@@ -1199,11 +1200,11 @@ export type Pointers = Map<number, { x: number; y: number }>;
 /* what the pointers that are down do to the view they started on: one moves it, two zoom and move it */
 export function moved(from: PlaneView, began: Pointers, now: Pointers): PlaneView {
   const [first, second] = [...began.keys()];
-  const [a, b] = [began.get(first)!, now.get(first)!];
+  const [a, b] = [present(began.get(first), 'began.get(first)'), present(now.get(first), 'now.get(first)')];
   if (second === undefined || !now.has(second)) {
     return { k: from.k, x: from.x + b.x - a.x, y: from.y + b.y - a.y };
   }
-  const [c, d] = [began.get(second)!, now.get(second)!];
+  const [c, d] = [present(began.get(second), 'began.get(second)'), present(now.get(second), 'now.get(second)')];
   const [wasX, wasY, isX, isY] = [(a.x + c.x) / 2, (a.y + c.y) / 2, (b.x + d.x) / 2, (b.y + d.y) / 2];
   const apart = Math.hypot(a.x - c.x, a.y - c.y) || 1;
   const zoomed = zoomedAround(from, Math.hypot(b.x - d.x, b.y - d.y) / apart, wasX, wasY, LIMITS);
@@ -2354,7 +2355,7 @@ export function useScribbles({
        held the object is added or taken out */
     const click = clicked.current;
     clicked.current = null;
-    const is = going.now.get(event.pointerId)!;
+    const is = present(going.now.get(event.pointerId), 'going.now.get(event.pointerId)');
     if (
       click?.pointer === event.pointerId &&
       event.type === 'pointerup' &&

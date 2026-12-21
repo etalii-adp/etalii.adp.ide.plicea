@@ -17,6 +17,7 @@ import { LAYER_COLOURS, newLayerId, type MapDocument, type MapLayer } from '../.
 import { BASE_IDS } from '../../../../../libraries/library-geo/0.0.1/public';
 import { loaded, parse, ready } from '../../client/filter';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = MapDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -136,7 +137,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const layer: MapLayer = {
         id: newLayerId(),
         name,
-        colour: LAYER_COLOURS[doc.layers.length % LAYER_COLOURS.length]!,
+        colour: present(
+          LAYER_COLOURS[doc.layers.length % LAYER_COLOURS.length],
+          'LAYER_COLOURS[doc.layers.length % LAYER_COLOURS.length]',
+        ),
       };
       setOn(layer, args);
       doc.layers.unshift(layer);
@@ -150,7 +154,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['layer'],
     (before, args) => {
       const doc = copyOf(before);
-      const layer = doc.layers[layerAt(doc, textArg(args, 'layer'))]!;
+      const layer = present(
+        doc.layers[layerAt(doc, textArg(args, 'layer'))],
+        "doc.layers[layerAt(doc, textArg(args, 'layer'))]",
+      );
       const was = layer.name;
       const name = textArg(args, 'name', true);
       if (name) {
@@ -169,14 +176,22 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const [layer] = doc.layers.splice(layerAt(doc, textArg(args, 'layer')), 1);
       const place = Math.min(doc.layers.length, Math.max(0, (numberArg(args, 'place', true) ?? 1) - 1));
-      doc.layers.splice(place, 0, layer!);
-      return { document: doc, said: `"${layer!.name}" is layer ${place + 1}.`, label: `Move layer ${layer!.name}` };
+      doc.layers.splice(place, 0, present(layer, 'layer'));
+      return {
+        document: doc,
+        said: `"${present(layer, 'layer').name}" is layer ${place + 1}.`,
+        label: `Move layer ${present(layer, 'layer').name}`,
+      };
     },
   ),
   fn('remove_layer', 'Takes a layer away; the data it showed stays.', { layer: LAYER }, ['layer'], (before, args) => {
     const doc = copyOf(before);
     const [layer] = doc.layers.splice(layerAt(doc, textArg(args, 'layer')), 1);
-    return { document: doc, said: `Took the layer "${layer!.name}" away.`, label: `Remove layer ${layer!.name}` };
+    return {
+      document: doc,
+      said: `Took the layer "${present(layer, 'layer').name}" away.`,
+      label: `Remove layer ${present(layer, 'layer').name}`,
+    };
   }),
   fn(
     'set_view',

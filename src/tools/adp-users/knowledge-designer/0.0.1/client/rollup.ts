@@ -19,6 +19,7 @@ import type { Linked } from './linked';
 import { calculated, calculationsOfValues, linkedId, rowNamed, saidOf, titleOf, valueOf, type Named } from './query';
 import { itemNamed } from './linked';
 import { asShortGuid } from '../../../../../core/platform/ids';
+import { present } from '../../../../../core/platform/present';
 
 type Doc = DeepReadonly<KnowledgeTableDocument>;
 type Property = DeepReadonly<TableProperty>;
@@ -107,7 +108,7 @@ const shownIn = (rollup: Property, doc: Doc): Property | undefined =>
   rollup.shows === undefined || rollup.shows === HIERARCHICAL_NAME
     ? undefined
     : rollup.via === LINKED_ROWS
-      ? doc.properties.find(one => one.name.toLowerCase() === rollup.shows!.toLowerCase())
+      ? doc.properties.find(one => one.name.toLowerCase() === present(rollup.shows, 'rollup.shows').toLowerCase())
       : doc.properties.find(one => one.id === rollup.shows);
 
 /* the property a rollup reads what it shows as, for what is shown of it and the calculations that suit it: the first

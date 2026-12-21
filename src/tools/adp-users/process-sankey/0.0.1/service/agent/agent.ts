@@ -38,6 +38,7 @@ import {
   whyNotFlow,
 } from '../../client/operations';
 import { laidOut } from '../../client/layout';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = SankeyDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -155,7 +156,7 @@ export function describe(doc: Doc): string {
       const node = doc.nodes[at];
       const bits = [
         `id ${node.id}`,
-        formatted(nodeFormat(doc, node), laid.byNode.get(at)!.value),
+        formatted(nodeFormat(doc, node), present(laid.byNode.get(at), 'laid.byNode.get(at)').value),
         node.column !== undefined ? `column ${node.column} as it states` : '',
         node.color ? `colour ${node.color}` : '',
         node.note ? `note ${JSON.stringify(node.note)}` : '',

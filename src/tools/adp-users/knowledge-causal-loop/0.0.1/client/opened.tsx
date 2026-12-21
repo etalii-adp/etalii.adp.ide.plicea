@@ -30,6 +30,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, type Together, CANVAS, useCausalLoops } from './opened';
+import { present } from '../../../../../core/platform/present';
 
 export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Together }): VNode => {
   const shown = useCausalLoops(props);
@@ -224,8 +225,8 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
                           class="km-pull"
                           x1={doc.loops[pulling].x}
                           y1={doc.loops[pulling].y}
-                          x2={arrows[at]!.reach[0].toFixed(1)}
-                          y2={arrows[at]!.reach[1].toFixed(1)}
+                          x2={present(arrows[at], 'arrows[at]').reach[0].toFixed(1)}
+                          y2={present(arrows[at], 'arrows[at]').reach[1].toFixed(1)}
                         />
                       ) : (
                         ''
@@ -246,7 +247,12 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
             {doc.variables.map((variable, i) => (
               <div
                 key={variable.id ?? 'v' + i}
-                class={'kx' + (findingOf.has(`v.${i}`) ? ' km-' + findingOf.get(`v.${i}`)!.severity : '')}
+                class={
+                  'kx' +
+                  (findingOf.has(`v.${i}`)
+                    ? ' km-' + present(findingOf.get(`v.${i}`), 'findingOf.get(`v.${i}`)').severity
+                    : '')
+                }
                 title={findingOf.get(`v.${i}`)?.message}
                 data-move={`v.${i}`}
                 data-var={i}
@@ -275,7 +281,9 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
                   'km-loop ' +
                   loop.type +
                   (selecting.on(`o.${i}`) ? ' on' : '') +
-                  (findingOf.has(`o.${i}`) ? ' km-' + findingOf.get(`o.${i}`)!.severity : '')
+                  (findingOf.has(`o.${i}`)
+                    ? ' km-' + present(findingOf.get(`o.${i}`), 'findingOf.get(`o.${i}`)').severity
+                    : '')
                 }
                 data-el={`o.${i}`}
                 data-move={`o.${i}`}

@@ -52,6 +52,7 @@ import {
 import { primitiveOf } from './primitives';
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { present } from '../../../../../core/platform/present';
 
 /* how a line is drawn: what a pen is chosen with, and what a stroke is given afterwards; what a shape or a memo is
    filled with, which can be nothing; of a connection line its route and what is drawn at its begin and at its end;
@@ -837,7 +838,7 @@ export function setText(doc: ScribblesDocument, id: string, text: string, measur
   const { text: _was, font, textSize, weight, italic, align, textColour, ...bare } = object;
   const next = says ? { ...object, text: says } : bare;
   const among = next.type === 'line' ? amongOf(doc.objects) : undefined;
-  return changed(doc, [id], () => (next.type === 'line' ? lineOf(settled(next, among!)) : next));
+  return changed(doc, [id], () => (next.type === 'line' ? lineOf(settled(next, present(among, 'among'))) : next));
 }
 
 /* ---- copying (research R15) ------------------------------------------------------------------------------------ */
@@ -905,7 +906,11 @@ export function paste(
   const end = (of: ScribblesEnd): ScribblesEnd =>
     of.object === undefined ? of : { ...of, object: ids.get(of.object) };
   const copies = read.map(object => {
-    const copy = { ...object, id: ids.get(object.id)!, order: orders.get(object.id)! };
+    const copy = {
+      ...object,
+      id: present(ids.get(object.id), 'ids.get(object.id)'),
+      order: present(orders.get(object.id), 'orders.get(object.id)'),
+    };
     return moved(copy.type === 'line' ? { ...copy, from: end(copy.from), to: end(copy.to) } : copy, dx, dy);
   });
   return { doc: { ...doc, objects: [...doc.objects, ...copies] }, ids: copies.map(copy => copy.id) };
@@ -990,7 +995,7 @@ function step(doc: ScribblesDocument, ids: readonly string[], up: boolean): Scri
   let under: { order: number; id: string } | undefined;
   to.forEach((object, at) => {
     const lies = under && (numbers[at] < under.order || (numbers[at] === under.order && object.id < under.id));
-    under = { order: lies ? under!.order + 1 : numbers[at], id: object.id };
+    under = { order: lies ? present(under, 'under').order + 1 : numbers[at], id: object.id };
     orders.set(object.id, under.order);
   });
   return numbered(doc, orders);

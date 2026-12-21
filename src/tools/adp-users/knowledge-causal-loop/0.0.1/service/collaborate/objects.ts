@@ -8,6 +8,7 @@
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Inspection } from '../../document';
 import { newShortGuid } from '../../../../../../core/platform/ids';
+import { present } from '../../../../../../core/platform/present';
 
 /* a variable, a link and a loop as the file holds them, as the causal loop diagram's own tool has them */
 export interface LoopsVariable {
@@ -478,8 +479,8 @@ export function loopsDocOf(shared: LoopsShared): LoopsDocument {
       object.t === 'l' && place.has(object.from) && place.has(object.to)
         ? [
             {
-              from: place.get(object.from)!,
-              to: place.get(object.to)!,
+              from: present(place.get(object.from), 'place.get(object.from)'),
+              to: present(place.get(object.to), 'place.get(object.to)'),
               sign: object.sign,
               ...(object.delay ? { delay: true } : {}),
               ...(object.flipped ? { flipped: true } : {}),

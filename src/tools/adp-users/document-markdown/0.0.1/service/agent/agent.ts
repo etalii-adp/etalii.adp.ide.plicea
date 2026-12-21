@@ -6,6 +6,7 @@ import type { AgentForm, AgentFunction } from '../../../../../../core/platform/s
 import { agentFunction as fn, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import type { MarkdownDocument } from '../../document';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = MarkdownDocument;
 
@@ -24,7 +25,11 @@ function headingsOf(text: string): Heading[] {
     }
     const heading = fenced ? null : /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
     if (heading) {
-      headings.push({ line: at, level: heading[1]!.length, words: heading[2]! });
+      headings.push({
+        line: at,
+        level: present(heading[1], 'heading[1]').length,
+        words: present(heading[2], 'heading[2]'),
+      });
     }
   });
   return headings;
@@ -38,7 +43,7 @@ function headingAt(text: string, named: string): Heading {
   const all = headingsOf(text);
   const found = all.filter(heading => heading.words.toLowerCase() === asked);
   if (found.length === 1) {
-    return found[0]!;
+    return present(found[0], 'found[0]');
   }
   if (found.length > 1) {
     throw new Error(`${found.length} headings say "${named}".`);

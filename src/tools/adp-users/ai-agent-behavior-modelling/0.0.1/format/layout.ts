@@ -7,6 +7,7 @@
    stores for any of its nodes, or hanging below its parent where none is, and never closer to the parent than the least
    gap; so everything beneath a row follows it. Top-left corners, as the registration stores them. Nothing here draws. */
 import type { Behavior } from './body';
+import { present } from '../../../../../core/platform/present';
 
 /* every node is 200 by 60; neighbouring subtrees are 28 apart, a parent's bottom 56 above its children's top */
 export const NODE = { width: 200, height: 60 } as const;
@@ -56,7 +57,7 @@ export function computed(behavior: Behavior): Map<string, Corner> {
      parent */
   for (const node of [...behavior.nodes].reverse()) {
     const { offsets: placed, outline } = pack(
-      node.children.map(id => outlines.get(id)!),
+      node.children.map(id => present(outlines.get(id), 'outlines.get(id)')),
       GAP_X,
     );
     if (!placed.length) {
@@ -72,14 +73,14 @@ export function computed(behavior: Behavior): Map<string, Corner> {
   }
   /* the roots side by side, with a wider gap between whole trees */
   const { offsets: rootLefts } = pack(
-    behavior.roots.map(root => outlines.get(root.id)!),
+    behavior.roots.map(root => present(outlines.get(root.id), 'outlines.get(root.id)')),
     GAP_X * 2,
   );
   const corners = new Map<string, Corner>();
   const place = (id: string, left: number, depth: number): void => {
     corners.set(id, { x: left, y: depth * (NODE.height + GAP_Y) });
-    for (const child of behavior.byId.get(id)!.children) {
-      place(child, left + offsets.get(child)!, depth + 1);
+    for (const child of present(behavior.byId.get(id), 'behavior.byId.get(id)').children) {
+      place(child, left + present(offsets.get(child), 'offsets.get(child)'), depth + 1);
     }
   };
   behavior.roots.forEach((root, i) => {
@@ -100,8 +101,12 @@ export function arranged(behavior: Behavior, stored: ReadonlyMap<string, Corner>
     const dragged = ids.map(id => stored.get(id)?.y).find(y => y !== undefined && Number.isFinite(y));
     const y = Math.max(dragged ?? hanging, floor);
     for (const id of ids) {
-      corners.set(id, { x: across.get(id)!.x, y });
-      row(behavior.byId.get(id)!.children, y + NODE.height + GAP_Y, y + NODE.height + LEAST_GAP);
+      corners.set(id, { x: present(across.get(id), 'across.get(id)').x, y });
+      row(
+        present(behavior.byId.get(id), 'behavior.byId.get(id)').children,
+        y + NODE.height + GAP_Y,
+        y + NODE.height + LEAST_GAP,
+      );
     }
   };
   row(
@@ -128,7 +133,9 @@ export function subtreeOf(behavior: Behavior, id: string): string[] {
 /* the siblings of a node, its parent's children or the roots, by their places */
 export const siblingsOf = (behavior: Behavior, id: string): string[] => {
   const parent = behavior.byId.get(id)?.parent;
-  return parent ? behavior.byId.get(parent)!.children : behavior.roots.map(root => root.id);
+  return parent
+    ? present(behavior.byId.get(parent), 'behavior.byId.get(parent)').children
+    : behavior.roots.map(root => root.id);
 };
 
 /* What dropping a node with its top-left at a point means, as the standalone IDE's drag has it: the node goes before
@@ -160,14 +167,16 @@ export function dropOf(
   const from = row.indexOf(id);
   const others = row.filter(one => one !== id);
   const middle = corner.x + NODE.width / 2;
-  const to = others.filter(one => corners.get(one)!.x + NODE.width / 2 < middle).length;
+  const to = others.filter(one => present(corners.get(one), 'corners.get(one)').x + NODE.width / 2 < middle).length;
   const parent = behavior.byId.get(id)?.parent;
-  const floor = parent ? corners.get(parent)!.y + NODE.height + LEAST_GAP : -Infinity;
+  const floor = parent ? present(corners.get(parent), 'corners.get(parent)').y + NODE.height + LEAST_GAP : -Infinity;
   const y = Math.max(corner.y, floor);
   const dy = y - node.y;
   const subtrees = new Map(row.map(one => [one, subtreeOf(behavior, one)]));
   const extent = (one: string): { left: number; right: number } => {
-    const xs = subtrees.get(one)!.map(member => corners.get(member)!.x);
+    const xs = present(subtrees.get(one), 'subtrees.get(one)').map(
+      member => present(corners.get(member), 'corners.get(member)').x,
+    );
     return { left: Math.min(...xs), right: Math.max(...xs) + NODE.width };
   };
   const first = extent(row[0]);
@@ -178,7 +187,7 @@ export function dropOf(
   let left = first.left;
   for (const one of order) {
     const span = extent(one);
-    for (const member of subtrees.get(one)!) {
+    for (const member of present(subtrees.get(one), 'subtrees.get(one)')) {
       offsets.set(member, { dx: left - span.left, dy });
     }
     left += span.right - span.left + gap;

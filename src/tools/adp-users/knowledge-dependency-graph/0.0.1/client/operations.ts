@@ -7,6 +7,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import type { DependencyDocument, DependencyRelation, DependencyState, EarlierDependencyDocument } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { present } from '../../../../../core/platform/present';
 
 /* How a graph is drawn, as every ADP host draws it: a row is 60 high, a node 160 by 36 with its top left corner at (x,
    row × 60), which leaves 24 between rows; a node added to the right of another is 240 further. */
@@ -305,7 +306,8 @@ export function fromEarlier(earlier: DeepReadonly<EarlierDependencyDocument>): D
   const doc: DependencyDocument = { elements: [], relations: [] };
   nodes.forEach((node, at) => {
     const column = most - depths[at];
-    const row = rows.get(column) ?? Math.floor((fullest - counts.get(depths[at])!) / 2);
+    const row =
+      rows.get(column) ?? Math.floor((fullest - present(counts.get(depths[at]), 'counts.get(depths[at])')) / 2);
     rows.set(column, row + 1);
     doc.elements.push({
       id: freeId(doc),
