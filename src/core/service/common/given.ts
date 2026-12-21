@@ -10,7 +10,7 @@ import { newDiskName } from '../../disk/names';
 import type { Folder, Part } from '../../disk/project';
 import { SHARED_HEADER, type Settings } from '../../disk/settings';
 import type { Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
-import { SETTINGS_FILE } from '../../storage/rules';
+import { keptName, SETTINGS_FILE } from '../../storage/rules';
 import { toolOf as typeOf } from '../../platform/kind';
 
 /* A kind with a tool and no files of its own is kept as one file; any other is a folder. */
@@ -104,8 +104,12 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
   /* the document of a kind that is kept as the files of a folder is the first of them, and a web page is its three */
   const started = startedAs(kind, given.name, given.document);
   Object.assign(settings, started.keys);
-  const folder: Folder = { settings, parts: [], beside: started.files };
-  const taken = [...kind.storedFiles];
+  const folder: Folder = {
+    settings,
+    parts: [],
+    beside: new Map([...started.files].map(([file, starts]) => [keptName(file, disk), starts])),
+  };
+  const taken = [...folder.beside.keys()];
   for (const child of given.children) {
     const of = kinds.get(child.kind)!;
     const named = child.disk || newDiskName(child.name, asFolder(of) ? '' : of.storedSuffix, taken);

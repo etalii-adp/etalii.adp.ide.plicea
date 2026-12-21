@@ -19,7 +19,8 @@ export interface ToolKind {
   icon: string;
   colour: string;
   /* how an item is kept: a file suffix, the files of its folder, or '@' for inside its parent's file; without one it
-     is a folder of its own */
+     is a folder of its own. A file of the folder whose name starts with '*' is named after the folder, and then the item
+     wraps the folder: what else it holds is under it, as a .NET project is the folder of its Atlas.Grid.csproj */
   stored?: string | readonly string[];
   /* the other endings a file of an item of the kind may have, where stored is one ending: a file with one of them
      under a level that takes the kind is an item of it too, as .ily beside .ly (etalii.adp spec 120) */

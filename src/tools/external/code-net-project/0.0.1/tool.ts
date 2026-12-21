@@ -1,5 +1,5 @@
-/* A .NET project: a project file of MSBuild in the SDK style (.csproj), shown wherever it is in the hierarchy as a
-   Solution Explorer shows it, and opened in a designer of its properties as Visual Studio's property pages and Rider's
+/* A .NET project: a project file of MSBuild in the SDK style (.csproj) and the folder it is in, shown wherever it is in
+   the hierarchy as a Solution Explorer shows it, with the files of the folder under it, and opened in a designer of its properties as Visual Studio's property pages and Rider's
    project properties open one (Application, Build, Package, References), or as its text. Every change is written into
    the XML as a splice, so the file stays what Visual Studio, Rider and the dotnet CLI read. A project that starts a
    program (a console or a Windows application) is built, run and debugged from the run configurations of the title
@@ -12,12 +12,16 @@ export const kind = {
   label: '.NET Project',
   icon: 'filecode',
   colour: 'purple',
-  stored: '.csproj',
+  /* the folder of its project file, as a Solution Explorer shows a project: the project file is named after the
+     folder (Atlas.Grid/Atlas.Grid.csproj) and is the document, and the C# files and folders it holds are under it */
+  stored: ['*.csproj'],
+  takes: ['csharp'],
+  holdsFiles: true,
+  holdsGroups: true,
   tool: 'netproj',
   word: 'Designer',
   files: true,
   text: true,
-  adopts: true,
   everywhere: true,
   /* its items are run, built and tested from the run widget of the title bar (client/runs.ts) */
   run: 'started',

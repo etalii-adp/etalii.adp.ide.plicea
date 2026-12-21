@@ -2,7 +2,7 @@
 
 A designer for .NET solutions: the XML solution files (`.slnx`) that Visual Studio, Rider and the dotnet CLI open, shown in the hierarchy wherever they sit and opened in a designer of their projects, solution folders and configurations.
 
-![A solution of a class library, a Windows Forms application and its xUnit tests in the designer](code-net-solution.png)
+![A solution of a class library, a Windows Forms application, a WPF application and its xUnit tests in the designer](code-net-solution.png)
 
 ## What you can do
 

@@ -15,7 +15,7 @@ import { folderReaderOf } from '../../../loader/readers';
 import { insideFormOf } from '../../../loader/service/insides';
 import { readSettings, writeSettings, type Settings } from '../../../disk/settings';
 import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
-import { inSentence, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
+import { inSentence, keptName, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { OUTSIDE, partsOf } from '../paths';
 import { type DiskProject } from '../project';
@@ -238,7 +238,7 @@ export function documentOf(disk: DiskProject, node: Node): string | undefined {
     return node.path;
   }
   const first = disk.kind(node)?.storedFiles[0];
-  return first ? join(node.path, first) : undefined;
+  return first ? join(node.path, keptName(first, node.found.disk)) : undefined;
 }
 
 /* What saving a text to a file at a path from the project's root folder, over the version it was read as, comes to:

@@ -104,7 +104,8 @@ function heldTests(host: ToolHost, owner: Owner, file: Item): FoundProject | nul
   if (!isTestProject(readCsproj(text))) {
     return null;
   }
-  const folder = file.parent;
+  /* a project is the folder of its project file, and holds its C# files */
+  const folder = file.children ? file : file.parent;
   const sources = folder ? host.hierarchy.everyItem().filter(one => one.kind === CSHARP && isUnder(one, folder)) : [];
   const tests: FoundTest[] = [];
   for (const source of sources) {

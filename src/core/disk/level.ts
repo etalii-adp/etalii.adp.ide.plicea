@@ -2,7 +2,7 @@
    disk and was never entered, and what is wrong between the two. It is a function of the settings and the listing: it
    reads no disk and writes nothing. */
 import { shortGuidOf } from '../storage/ids';
-import { isAdpDocument, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
+import { isAdpDocument, keptNames, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
 import { join, kindError, settingsPath, type Carried, type DiskError } from './errors';
 import { foldedName, refusedName } from './names';
 import type { Read, Settings } from './settings';
@@ -134,7 +134,8 @@ export function readLevel(
   }
   const onDisk = (name: string): Listed | undefined => named.get(name);
   const self = kinds.find(kind => typeOf(kind.type) === typeOf(settings.kind));
-  const kept = new Set(self?.storedFiles ?? []);
+  /* the files of a kind kept as the files of a folder, named after the folder where its kind says so */
+  const kept = new Set(keptNames(self?.storedFiles ?? [], folder.slice(folder.lastIndexOf('/') + 1)));
   const taken =
     takes ??
     (self?.storedFiles.length
