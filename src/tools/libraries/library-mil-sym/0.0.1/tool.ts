@@ -10,4 +10,7 @@ import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): a tactical graphic is given as GeoJSON geometry */
 export const needs = [{ tool: 'library-geo', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
 
-export const tool = { needs } satisfies ToolShared;
+/* what Settings > Tools call it */
+export const label = 'Military symbols library';
+
+export const tool = { needs, label } satisfies ToolShared;

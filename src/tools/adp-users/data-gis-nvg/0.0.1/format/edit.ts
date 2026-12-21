@@ -5,6 +5,7 @@
 import { readNvg, type NvgDocument, type NvgElement, type NvgType } from './read';
 import { applied, attributeSet, elementOf, escaped, inserted, removed } from './write';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { present } from '../../../../../core/platform/present';
 
 export type Place = readonly [number, number];
 /* what a person may set of an element in the Properties, as its attribute */
@@ -121,7 +122,7 @@ export function withPlaces(text: string, key: string, places: readonly Place[]):
     return withAttribute(moved, key, 'y', degree(first[1]));
   }
   if (BY_POINTS.has(element.type)) {
-    const last = places.at(-1)!;
+    const last = present(places.at(-1), 'places.at(-1)');
     const open =
       element.type === 'polygon' && places.length > 3 && last[0] === first[0] && last[1] === first[1]
         ? places.slice(0, -1)

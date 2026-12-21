@@ -5,6 +5,7 @@
    carries the key of its element as its id, and what a layer of a map view may filter on as its properties. */
 import type { GeoFeature, GeoValue, Position } from '../../../../libraries/library-geo/0.0.1/public';
 import type { NvgElement } from '../format/read';
+import { present } from '../../../../../core/platform/present';
 
 /* the mean radius of the earth, in metres */
 const EARTH = 6_371_008.8;
@@ -71,8 +72,8 @@ function widened(line: readonly Position[], width: number): Position[] {
   const half = width / 2;
   const side = (turn: number): Position[] =>
     line.map((place, at) => {
-      const ahead = line[Math.min(at + 1, line.length - 1)]!;
-      const behind = line[Math.max(at - 1, 0)]!;
+      const ahead = present(line[Math.min(at + 1, line.length - 1)], 'line[Math.min(at + 1, line.length - 1)]');
+      const behind = present(line[Math.max(at - 1, 0)], 'line[Math.max(at - 1, 0)]');
       return destination(place, half, bearingOf(behind, ahead) + turn);
     });
   return closed([...side(-90), ...side(90).reverse()]);

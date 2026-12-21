@@ -11,6 +11,7 @@ import type { CascadingDependency, CascadingDocument, CascadingElement, Cascadin
 import { headerOf, quoted, word } from '../../../../ide/ide-settings/0.0.1/disk/public';
 import { IDENTITY, identityLines, type DocumentIdentity } from '../../../../ide/ide-hierarchy/0.0.1/disk/public';
 import type { DiskForm, FormRead } from '../../../../../core/platform/disk';
+import { present } from '../../../../../core/platform/present';
 
 /* the kind a file of this tool names, without its version */
 export const FILE_KIND = 'adp/knowledge-cascading-dependency-graph';
@@ -38,7 +39,7 @@ interface Value {
   line: number;
 }
 function valueOf(node: Tree): Value {
-  const token = tokenOf(node.children[0])!;
+  const token = present(tokenOf(node.children[0]), 'tokenOf(node.children[0])');
   const raw = token.value;
   const line = token.line ?? 0;
   if (node.data === 'plain') {
@@ -89,7 +90,7 @@ function fieldsOf(mapping: Tree, line: number, what: string, keys: readonly stri
     if (!isTree(field)) {
       continue;
     }
-    const key = tokenOf(field.children[0])!.value;
+    const key = present(tokenOf(field.children[0]), 'tokenOf(field.children[0])').value;
     if (!keys.includes(key)) {
       fail(line, `${what} has the key "${key}", and has only ${keys.join(', ')}.`);
     }
@@ -111,12 +112,14 @@ function elementOf(mapping: Tree, line: number): CascadingElement {
     name: textOf(needed(fields, 'name', line, what), 'Its name'),
     x: numberOf(needed(fields, 'x', line, what), 'Its x'),
     y: numberOf(needed(fields, 'y', line, what), 'Its y'),
-    knockout: fields.has('knockout') ? percentOf(fields.get('knockout')!, 'Its knockout') : KNOCKOUT,
+    knockout: fields.has('knockout')
+      ? percentOf(present(fields.get('knockout'), "fields.get('knockout')"), 'Its knockout')
+      : KNOCKOUT,
   };
   if (fields.has('warning')) {
-    element.warning = percentOf(fields.get('warning')!, 'Its warning');
+    element.warning = percentOf(present(fields.get('warning'), "fields.get('warning')"), 'Its warning');
   }
-  if (fields.has('critical') && flagOf(fields.get('critical')!, 'Its critical')) {
+  if (fields.has('critical') && flagOf(present(fields.get('critical'), "fields.get('critical')"), 'Its critical')) {
     element.critical = true;
   }
   return element;
@@ -136,7 +139,7 @@ function dependencyOf(mapping: Tree, line: number): CascadingDependency {
   };
   /* a straight line is written as none, and read as none */
   if (fields.has('route')) {
-    const route = routeOf(fields.get('route')!);
+    const route = routeOf(present(fields.get('route'), "fields.get('route')"));
     if (route !== STRAIGHT) {
       dependency.route = route;
     }
@@ -181,7 +184,7 @@ export function readCascading(source: string): CascadingRead {
       }
       if (line.data === 'entry') {
         const at = lineOfEntry(line);
-        const mapping = line.children.find(isTree)!;
+        const mapping = present(line.children.find(isTree), 'line.children.find(isTree)');
         if (list === 'elements') {
           graph.elements.push(elementOf(mapping, at));
         } else if (list === 'dependencies') {
@@ -191,7 +194,7 @@ export function readCascading(source: string): CascadingRead {
         }
         continue;
       }
-      const keyToken = tokenOf(line.children[0])!;
+      const keyToken = present(tokenOf(line.children[0]), 'tokenOf(line.children[0])');
       const key = keyToken.value;
       const value = line.children[1];
       if (!TOP.includes(key)) {
@@ -223,13 +226,16 @@ export function readCascading(source: string): CascadingRead {
       kind: textOf(found.get('kind') ?? fail(undefined, 'The file has no kind.'), 'Its kind'),
     };
     if (!identity.kind.startsWith(FILE_KIND + '@')) {
-      fail(found.get('kind')!.line, `The kind is "${identity.kind}", and is ${FILE_KIND} with its version.`);
+      fail(
+        present(found.get('kind'), "found.get('kind')").line,
+        `The kind is "${identity.kind}", and is ${FILE_KIND} with its version.`,
+      );
     }
     if (found.has('icon')) {
-      identity.icon = textOf(found.get('icon')!, 'Its icon');
+      identity.icon = textOf(present(found.get('icon'), "found.get('icon')"), 'Its icon');
     }
     if (found.has('colour')) {
-      identity.colour = textOf(found.get('colour')!, 'Its colour');
+      identity.colour = textOf(present(found.get('colour'), "found.get('colour')"), 'Its colour');
     }
     return { identity, graph };
   } catch (error) {

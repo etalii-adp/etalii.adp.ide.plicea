@@ -15,6 +15,7 @@ import {
 } from '../../../../../libraries/library-mil-sym/0.0.1/public';
 import { symbolRefused, symbolSetFor } from '../../format/symbol-set';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = NvgText;
 type Args = Readonly<Record<string, unknown>>;
@@ -66,7 +67,7 @@ function symbolArg(value: string, context: AgentContext | undefined): string {
   if (!found) {
     throw new Error(`symbol is a scheme and a code of the document's symbol set, as ${EXAMPLE[set] ?? EXAMPLE.app6b}.`);
   }
-  const wrong = symbolRefused(set, found[1]!, found[2]!);
+  const wrong = symbolRefused(set, present(found[1], 'found[1]'), present(found[2], 'found[2]'));
   if (wrong) {
     throw new Error(`${wrong} find_symbols gives the code of a symbol in both sets.`);
   }

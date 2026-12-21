@@ -13,6 +13,7 @@ import { meta } from './meta';
 import { ASSESSMENT_KINDS, childrenOf, readBody, sameName, type Body, type Entry } from '../../format/body';
 import { textNow } from '../../format/former';
 import { apply, type Params } from '../../format/operations';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -65,7 +66,11 @@ function word(value: string, what: string): string {
 /* sets what an entry says beside its place, as given, and answers what was set */
 function setDetails(text: Doc, id: string, args: Args, said: string[]): Doc {
   let now = text;
-  const entry = (): Entry => readBody(now).entries.find(one => one.id === id)!;
+  const entry = (): Entry =>
+    present(
+      readBody(now).entries.find(one => one.id === id),
+      'readBody(now).entries.find(one => one.id === id)',
+    );
   const title = givenText(args, 'title');
   if (title !== undefined) {
     if (!title) {

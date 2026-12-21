@@ -194,7 +194,7 @@ export class ProjectTools implements ToolsRun {
   versionsOf(projectId: string): Running['versions'] {
     return (
       this.running.get(projectId)?.versions ?? [
-        ...this.bundled().map(one => ({ ...one, loaded: true, needs: one.needs ?? [] })),
+        ...this.bundled().map(one => ({ ...one, loaded: true, needs: one.needs ?? [], ...this.labelOf(one.tool) })),
         ...this.addedVersions(),
       ]
     );
@@ -540,14 +540,11 @@ export class ProjectTools implements ToolsRun {
     const offSaid = (name: string): boolean =>
       [project, workspace, host].map(level => valueOf(level, OFF_KEY + name)).find(one => one !== undefined) === false;
     const named = this.given.statements.named ?? {};
-    const off = new Set<string>([
-      ...this.kinds()
-        .filter(kind => offSaid(kind.name))
-        .map(kind => kind.called),
-      ...Object.entries(named)
-        .filter(([, said]) => !said.kind && said.named && offSaid(said.named.name))
-        .map(([tool]) => tool),
-    ]);
+    const off = new Set<string>(
+      this.chosenBy()
+        .filter(({ name }) => offSaid(name))
+        .map(({ tool }) => tool),
+    );
     const offWith: ToolProblem[] = [];
     /* a system tool is never off: the IDE's own and the base's, which Plicea cannot run without */
     const canBeOff = (tool: string): boolean => !named[tool]?.system && !named[tool]?.kind?.system;
@@ -672,6 +669,7 @@ export class ProjectTools implements ToolsRun {
             location,
             preview,
             loaded,
+            ...this.labelOf(tool),
             needs: pack ? needsGiven(pack.needs) : (needs ?? []),
             ...(loaded && pack?.client ? { client: pack.client } : {}),
             ...(loaded && pack?.style ? { style: pack.style } : {}),
@@ -719,17 +717,28 @@ export class ProjectTools implements ToolsRun {
   private kinds(): ToolKind[] {
     return this.given.statements.shared.flatMap(one => (one.kind?.tool ? [one.kind] : []));
   }
-  /* the tools a version is chosen for, each by its folder and the name a level chooses it by: the tools of kinds by
-     the names of their kinds, and the tools without a kind that are called by a name of their own (ToolNamed) by that */
+  /* the tools a version is chosen for and that can be switched off, each by its folder and the name a level says it by:
+     the tools of kinds by the names of their kinds, a tool without a kind that is called by a name of its own
+     (ToolNamed) by that, and every other tool without a kind by its folder (Peter, 2026-12-21: every tool has a row) */
   private chosenBy(): Array<{ tool: string; name: string }> {
     const kinds = this.kinds();
     const called = new Set(kinds.map(kind => kind.called));
     return [
       ...kinds.map(kind => ({ tool: kind.called, name: kind.name })),
       ...Object.entries(this.given.statements.named ?? {}).flatMap(([tool, said]) =>
-        !called.has(tool) && !said.kind && said.named && !said.system ? [{ tool, name: said.named.name }] : [],
+        !called.has(tool) && !said.kind && !said.system ? [{ tool, name: said.named?.name ?? tool }] : [],
       ),
     ];
+  }
+  /* what Settings > Tools call a tool without a kind, where Plicea comes with it: the label of the name it is called by,
+     or its own, or else its folder; and the name the levels say it by (chosenBy). A tool of a kind is called by its
+     kind. */
+  private labelOf(tool: string): { label?: string; name?: string } {
+    const said = this.given.statements.named?.[tool];
+    if (!said || said.kind || said.system) {
+      return {};
+    }
+    return { label: said.named?.label ?? said.label ?? tool, name: said.named?.name ?? tool };
   }
   /* the versions Plicea comes with, one for each tool a version is chosen for, with what each needs */
   private bundled(): Found[] {
@@ -922,8 +931,8 @@ export class ProjectTools implements ToolsRun {
     > & {
       tool?: LoadedTool['shared'];
     };
-    /* a tool of a kind says so; a tool without one is called by a name of its own (ToolNamed) */
-    if (!made.tool || (made.tool.kind ? made.tool.kind.called !== one.tool : !made.tool.named)) {
+    /* a tool of a kind says so */
+    if (!made.tool || (made.tool.kind && made.tool.kind.called !== one.tool)) {
       throw new Error(`its code is no tool ${one.tool}.`);
     }
     const held = { folder, package: read };

@@ -22,6 +22,7 @@ import type {
   Inspection,
 } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { present } from '../../../../../core/platform/present';
 
 /* a new id of a variable, a loop or a scenario: a ShortGuid, as every id (src/core/platform/ids.ts) */
 export const newLoopsId = newShortGuid;
@@ -197,14 +198,14 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
   for (const one of [...shown.variables, ...shown.loops]) {
     one.id ??= newLoopsId();
   }
-  const own = new Map(base.variables.map(variable => [variable.id!, variable]));
-  const now = new Map(shown.variables.map(variable => [variable.id!, variable]));
+  const own = new Map(base.variables.map(variable => [present(variable.id, 'variable.id'), variable]));
+  const now = new Map(shown.variables.map(variable => [present(variable.id, 'variable.id'), variable]));
   const variables: CausalScenarioVariable[] = [];
   const values: CausalScenarioValue[] = [];
   for (const variable of base.variables) {
-    const there = now.get(variable.id!);
+    const there = now.get(present(variable.id, 'variable.id'));
     if (!there) {
-      variables.push({ id: variable.id!, removed: true });
+      variables.push({ id: present(variable.id, 'variable.id'), removed: true });
       continue;
     }
     variable.name = there.name;
@@ -222,10 +223,10 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
     }
   }
   for (const variable of shown.variables) {
-    const before = own.get(variable.id!);
+    const before = own.get(present(variable.id, 'variable.id'));
     if (!before) {
       variables.push({
-        id: variable.id!,
+        id: present(variable.id, 'variable.id'),
         added: true,
         name: variable.name,
         x: variable.x,
@@ -241,7 +242,7 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
     const impact = variable.impact !== undefined && variable.impact !== 1 ? variable.impact : undefined;
     if (pressure !== undefined || impact !== undefined) {
       values.push({
-        variable: variable.id!,
+        variable: present(variable.id, 'variable.id'),
         ...(pressure !== undefined ? { pressure } : {}),
         ...(impact !== undefined ? { impact } : {}),
       });
@@ -258,7 +259,10 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
   const [ownArrows, nowArrows] = [arrowsOf(base), arrowsOf(shown)];
   const links: CausalScenarioLink[] = [];
   for (const [key, link] of ownArrows) {
-    const [from, to] = [base.variables[link.from].id!, base.variables[link.to].id!];
+    const [from, to] = [
+      present(base.variables[link.from].id, 'base.variables[link.from].id'),
+      present(base.variables[link.to].id, 'base.variables[link.to].id'),
+    ];
     if (!now.has(from) || !now.has(to)) {
       continue;
     }
@@ -283,21 +287,21 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
       continue;
     }
     links.push({
-      from: shown.variables[link.from].id!,
-      to: shown.variables[link.to].id!,
+      from: present(shown.variables[link.from].id, 'shown.variables[link.from].id'),
+      to: present(shown.variables[link.to].id, 'shown.variables[link.to].id'),
       added: true,
       sign: link.sign,
       ...(link.delay ? { delay: true } : {}),
       ...(link.flipped ? { flipped: true } : {}),
     });
   }
-  const ownLoops = new Map(base.loops.map(loop => [loop.id!, loop]));
-  const nowLoops = new Map(shown.loops.map(loop => [loop.id!, loop]));
+  const ownLoops = new Map(base.loops.map(loop => [present(loop.id, 'loop.id'), loop]));
+  const nowLoops = new Map(shown.loops.map(loop => [present(loop.id, 'loop.id'), loop]));
   const loops: CausalScenarioLoop[] = [];
   for (const loop of base.loops) {
-    const there = nowLoops.get(loop.id!);
+    const there = nowLoops.get(present(loop.id, 'loop.id'));
     if (!there) {
-      loops.push({ id: loop.id!, removed: true });
+      loops.push({ id: present(loop.id, 'loop.id'), removed: true });
       continue;
     }
     loop.name = there.name;
@@ -311,9 +315,9 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
     }
   }
   for (const loop of shown.loops) {
-    if (!ownLoops.has(loop.id!)) {
+    if (!ownLoops.has(present(loop.id, 'loop.id'))) {
       loops.push({
-        id: loop.id!,
+        id: present(loop.id, 'loop.id'),
         added: true,
         name: loop.name,
         type: loop.type,

@@ -3,6 +3,7 @@
    attribute set or taken out where it is written. Everything else of the file, comments, foreign attributes, metadata,
    extension and ExtendedData, stays byte for byte as it was. */
 import { allOf, type NvgDocument, type NvgElement } from './read';
+import { present } from '../../../../../core/platform/present';
 
 /* what replaces the text from start up to end */
 export interface Splice {
@@ -15,7 +16,8 @@ export const applied = (text: string, splice: Splice): string =>
 
 const ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 /* a value as it is written between double quotes */
-export const escaped = (value: string): string => value.replace(/[&<>"]/g, found => ESCAPES[found]!);
+export const escaped = (value: string): string =>
+  value.replace(/[&<>"]/g, found => present(ESCAPES[found], 'ESCAPES[found]'));
 
 /* the element of a key, wherever it is */
 export const elementOf = (document: NvgDocument, key: string): NvgElement | undefined =>
@@ -31,7 +33,7 @@ const needed = (document: NvgDocument, key: string): NvgElement => {
 /* the white space a line starts with, of the line an offset is on */
 function indentOf(text: string, offset: number): string {
   const start = text.lastIndexOf('\n', offset - 1) + 1;
-  return /^[ \t]*/.exec(text.slice(start))![0];
+  return present(/^[ \t]*/.exec(text.slice(start)), '/^[ \\t]*/.exec(text.slice(start))')[0];
 }
 /* the line ending the text uses */
 const endOf = (text: string): string => (text.includes('\r\n') ? '\r\n' : '\n');
@@ -56,7 +58,7 @@ export function inserted(document: NvgDocument, xml: string, into?: string): Spl
   const indent = last ? indentOf(text, last.span.start) : outer + '  ';
   const eol = endOf(text);
   /* after the last sibling, or after the start tag of an empty root or group */
-  const after = last ? last.span.end : group ? group.tag.end : document.root!.tag.end;
+  const after = last ? last.span.end : group ? group.tag.end : present(document.root, 'document.root').tag.end;
   return { start: after, end: after, text: `${eol}${indent}${xml}` };
 }
 /* the end tag of a group */
@@ -91,7 +93,7 @@ export function attributeSet(document: NvgDocument, key: string, name: string, v
       return { start: element.tag.start, end: element.tag.start, text: '' };
     }
     let start = there.span.start;
-    while (start > element.tag.start && /[ \t\r\n]/.test(text[start - 1]!)) {
+    while (start > element.tag.start && /[ \t\r\n]/.test(present(text[start - 1], 'text[start - 1]'))) {
       start--;
     }
     return { start, end: there.span.end, text: '' };
@@ -103,7 +105,7 @@ export function attributeSet(document: NvgDocument, key: string, name: string, v
   const tag = text.slice(element.tag.start, element.tag.end);
   const at = element.tag.start + tag.length - (tag.endsWith('/>') ? 2 : 1);
   let end = at;
-  while (end > element.tag.start && /[ \t]/.test(text[end - 1]!)) {
+  while (end > element.tag.start && /[ \t]/.test(present(text[end - 1], 'text[end - 1]'))) {
     end--;
   }
   return { start: end, end, text: ` ${name}="${escaped(value)}"` };

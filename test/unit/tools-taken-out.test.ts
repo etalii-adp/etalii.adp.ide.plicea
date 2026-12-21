@@ -92,6 +92,9 @@ test('the program lists its own folder, finds no second version there of a tool 
     /* and of a tool without a kind that is called by a name of its own */
     const overpass = join('src', 'tools', 'adp-users', 'data-gis-osm-overpass', '0.0.1');
     await rename(await packageTool(overpass, '0.0.1', made), join(own, 'data-gis-osm-overpass@0.0.1'));
+    /* and of a tool without a kind that is called by no name, as the xUnit tests */
+    const xunit = join('src', 'tools', 'external', 'code-net-tests-xunit', '0.0.1');
+    await rename(await packageTool(xunit, '0.0.1', made), join(own, 'code-net-tests-xunit@0.0.1'));
     const project = join(home, 'project');
     await mkdir(project);
     tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS, own });
@@ -113,6 +116,13 @@ test('the program lists its own folder, finds no second version there of a tool 
       [['0.0.1', '', true]],
       'a tool without a kind that is called by a name has its version, as a tool of a kind has',
     );
+    assert.deepEqual(
+      versions
+        .filter(one => one.tool === 'code-net-tests-xunit')
+        .map(one => [one.version, one.location, one.loaded, one.label, one.name]),
+      [['0.0.1', '', true, '.NET xUnit tests', 'code-net-tests-xunit']],
+      'every tool without a kind has its version, its label and the name the levels say it by',
+    );
 
     /* a package that changed there, as Reload builds it again from a clone's src/tools, runs in place of the one Plicea
        came with, without a restart */
@@ -124,8 +134,13 @@ test('the program lists its own folder, finds no second version there of a tool 
       overpassSaid,
       JSON.stringify({ ...(JSON.parse(await readFile(overpassSaid, 'utf8')) as object), plicea: 'changed' }),
     );
+    const xunitSaid = join(own, 'code-net-tests-xunit@0.0.1', 'tool.json');
+    await writeFile(
+      xunitSaid,
+      JSON.stringify({ ...(JSON.parse(await readFile(xunitSaid, 'utf8')) as object), plicea: 'changed' }),
+    );
     await tools.reload(true);
-    for (const tool of ['knowledge-mind-map', 'data-gis-osm-overpass']) {
+    for (const tool of ['knowledge-mind-map', 'data-gis-osm-overpass', 'code-net-tests-xunit']) {
       assert.deepEqual(
         tools
           .versionsOf('project')

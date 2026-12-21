@@ -36,6 +36,7 @@ import {
 } from '../../client/operations';
 import { primitiveOf, primitives, spelled } from '../../client/primitives';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 interface Doc {
   identity: DocumentIdentity;
@@ -216,7 +217,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (!primitiveOf(primitive)) {
         throw new Error(`There is no primitive ${primitive}.`);
       }
-      const [x, y] = [numberArg(args, 'x')!, numberArg(args, 'y')!];
+      const [x, y] = [
+        present(numberArg(args, 'x'), "numberArg(args, 'x')"),
+        present(numberArg(args, 'y'), "numberArg(args, 'y')"),
+      ];
       const added = addShape(before.drawing, primitive, [x, y]);
       const id = added.ids[0];
       if (!id) {
@@ -235,7 +239,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (text) {
         drawing = setText(drawing, id, text);
       }
-      const name = primitiveOf(primitive)!.name;
+      const name = present(primitiveOf(primitive), 'primitiveOf(primitive)').name;
       return changed(before, drawing, `Added the ${name} shape ${id}.`, `Add ${name}`);
     },
   ),
@@ -256,7 +260,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['text', 'x', 'y'],
     (before, args) => {
       const text = textArg(args, 'text');
-      const [x, y] = [numberArg(args, 'x')!, numberArg(args, 'y')!];
+      const [x, y] = [
+        present(numberArg(args, 'x'), "numberArg(args, 'x')"),
+        present(numberArg(args, 'y'), "numberArg(args, 'y')"),
+      ];
       const look = lookOf(args);
       const added =
         args.memo === true
@@ -356,7 +363,12 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['objects', 'dx', 'dy'],
     (before, args) => {
       const ids = textsArg(args, 'objects').map(id => objectOf(before.drawing, id).id);
-      const drawing = move(before.drawing, ids, numberArg(args, 'dx')!, numberArg(args, 'dy')!);
+      const drawing = move(
+        before.drawing,
+        ids,
+        present(numberArg(args, 'dx'), "numberArg(args, 'dx')"),
+        present(numberArg(args, 'dy'), "numberArg(args, 'dy')"),
+      );
       return changed(before, drawing, `Moved ${ids.join(', ')}.`, 'Move');
     },
   ),

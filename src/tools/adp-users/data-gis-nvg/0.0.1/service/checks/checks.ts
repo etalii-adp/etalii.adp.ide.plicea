@@ -13,6 +13,7 @@ import { setLabel, symbolSetFor } from '../../format/symbol-set';
 import { allOf, NVG_NAMESPACE, placeOf, readNvg, type NvgElement } from '../../format/read';
 import { VERSION_SETTING } from '../../format/version-names';
 import { versionFor, versionOf, VERSIONS } from '../../format/versions';
+import { present } from '../../../../../../core/platform/present';
 
 /* what a symbol of an element is wrong in, where it cannot be drawn */
 function symbolWrong(element: NvgElement): string | undefined {
@@ -107,7 +108,7 @@ export async function checks(file: {
     const scheme = element.symbol?.scheme.toLowerCase();
     if (scheme && scheme !== set && sets.has(scheme)) {
       found.push({
-        message: `The symbol ${scheme}:${element.symbol!.code} is ${setLabel(scheme)}, and the symbol set of this document is ${setLabel(set)} (the Symbol set of its entry in Properties, else of Settings > Tools): give it a code of ${setLabel(set)}, or set the document's symbol set to ${setLabel(scheme)}.`,
+        message: `The symbol ${scheme}:${present(element.symbol, 'element.symbol').code} is ${setLabel(scheme)}, and the symbol set of this document is ${setLabel(set)} (the Symbol set of its entry in Properties, else of Settings > Tools): give it a code of ${setLabel(set)}, or set the document's symbol set to ${setLabel(scheme)}.`,
         severity: 'warning',
         line: element.line,
         column: element.column,

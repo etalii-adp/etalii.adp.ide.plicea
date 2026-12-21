@@ -72,6 +72,7 @@ import {
   type Quantifier,
 } from '../../model/edit';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = OwlText;
 
@@ -575,7 +576,9 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           property,
           quantifier,
           ...(filler ? { filler } : {}),
-          ...(numberArg(args, 'count', true) !== undefined ? { count: numberArg(args, 'count', true)! } : {}),
+          ...(numberArg(args, 'count', true) !== undefined
+            ? { count: present(numberArg(args, 'count', true), "numberArg(args, 'count', true)") }
+            : {}),
           equivalent: args.equivalent === true,
         });
       });

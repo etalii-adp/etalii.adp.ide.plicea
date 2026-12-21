@@ -40,6 +40,7 @@ import {
   whyNotDependency,
 } from '../../client/operations';
 import { cascade, STATES, whySaid } from '../../client/cascade';
+import { present } from '../../../../../../core/platform/present';
 
 /* what the agent reads and changes: what identifies the file, and the graph */
 interface Doc {
@@ -557,7 +558,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const { graph } = doc;
-      const route = routeArg(args, 'route')!;
+      const route = present(routeArg(args, 'route'), "routeArg(args, 'route')");
       const all = args.all === undefined ? false : args.all;
       if (typeof all !== 'boolean') {
         throw new Error('all is true or false.');

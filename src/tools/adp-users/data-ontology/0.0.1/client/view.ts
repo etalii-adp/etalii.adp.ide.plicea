@@ -12,6 +12,7 @@ import {
   type Tool,
   type ToolHost,
 } from '../../../../../core/client/common/tool/kit';
+import { present } from '../../../../../core/platform/present';
 
 /* Where each entity type of a model stands: where its model says, and one that has no place yet gets one under the
    others. */
@@ -29,7 +30,13 @@ function places(entities: readonly Item[]): Map<Item, Point> {
     const placed = [...at.keys()];
     at.set(entity, {
       x: (placed.filter(other => other.fresh).length % 4) * 250,
-      y: Math.max(0, ...placed.filter(other => !other.fresh).map(other => at.get(other)!.y + heightOf(other))) + 40,
+      y:
+        Math.max(
+          0,
+          ...placed
+            .filter(other => !other.fresh)
+            .map(other => present(at.get(other), 'at.get(other)').y + heightOf(other)),
+        ) + 40,
     });
   }
   return at;

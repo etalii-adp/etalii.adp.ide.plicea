@@ -9,4 +9,7 @@ import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): none */
 export const needs = [] as const satisfies readonly ToolNeed[];
 
-export const tool = { needs } satisfies ToolShared;
+/* what Settings > Tools call it */
+export const label = 'XSD library';
+
+export const tool = { needs, label } satisfies ToolShared;

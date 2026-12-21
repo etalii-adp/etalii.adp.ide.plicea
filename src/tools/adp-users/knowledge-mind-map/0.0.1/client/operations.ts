@@ -4,6 +4,7 @@
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { MindMapDocument, MindNode, MindNote, TextMode } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
+import { present } from '../../../../../core/platform/present';
 
 /* A new id of a node: a ShortGuid, as every id (src/core/platform/ids.ts), as a new mind map's nodes get (disk/starter.ts). Every
    node has one from when it is made, by which the changes of several people are told apart while the mind map is
@@ -133,10 +134,10 @@ export function moveUnder(doc: MindMapDocument, path: string, under: string, pla
   if (whyNotUnder(doc, path, under)) {
     return path;
   }
-  const target = nodeAt(doc, under)!;
-  const parent = nodeAt(doc, parentOf(path))!;
-  const [node] = parent.children!.splice(placeOf(path), 1);
-  if (!parent.children!.length) {
+  const target = present(nodeAt(doc, under), 'nodeAt(doc, under)');
+  const parent = present(nodeAt(doc, parentOf(path)), 'nodeAt(doc, parentOf(path))');
+  const [node] = present(parent.children, 'parent.children').splice(placeOf(path), 1);
+  if (!present(parent.children, 'parent.children').length) {
     delete parent.children;
   }
   target.children ??= [];

@@ -11,4 +11,7 @@ export const needs = [
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
-export const tool = { needs } satisfies ToolShared;
+/* what Settings > Tools call it */
+export const label = 'Causal loop visualization';
+
+export const tool = { needs, label } satisfies ToolShared;

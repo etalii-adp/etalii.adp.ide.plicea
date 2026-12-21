@@ -6,7 +6,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
-import { InfinitySpark } from '../tool/shared/infinity-spark.tsx';
+import { WaitingSplash } from '../tool/shared/waiting-splash.tsx';
 import { Entries, EntriesAdd } from './entries.tsx';
 import {
   type SettingRow,
@@ -102,7 +102,7 @@ export const LevelPicker = (props: {
 };
 
 /* a button that does something now and keeps no value: it is named by what it does (the row's placeholder), and shows
-   the infinity spark and the wait cursor while that runs */
+   the waiting splash over the window while that runs (Peter, 2026-12-21) */
 const ActionButton = ({ row, on, off }: { row: SettingRow; on: SettingsActions; off: boolean }): VNode => {
   const { busy, press } = useActionButton({ row, on });
 
@@ -115,7 +115,7 @@ const ActionButton = ({ row, on, off }: { row: SettingRow; on: SettingsActions; 
       aria-busy={busy}
       onClick={press}
     >
-      {busy ? <InfinitySpark size={16} class="st-spark" label="Working" /> : ''}
+      {busy ? <WaitingSplash label={`${row.placeholder ?? row.label}: working`} /> : ''}
       {row.placeholder ?? row.label}
     </button>
   );

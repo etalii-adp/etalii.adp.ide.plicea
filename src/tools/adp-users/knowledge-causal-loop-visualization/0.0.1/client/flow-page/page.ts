@@ -23,6 +23,7 @@ import type { DeepReadonly } from '../../../../../../core/client/common/tool/kit
 import type { CausalLoopDocument } from '../../../../knowledge-causal-loop/0.0.1/public';
 import { effectiveOf, everythingOf, laidOut, loopState } from '../../../../knowledge-causal-loop/0.0.1/client/public';
 import { TEMPLATE } from './template';
+import { present } from '../../../../../../core/platform/present';
 
 /* where the page's title and heading are written, HTML-escaped, and where its data is */
 const TITLE_MARKER = '/*FLOW_PAGE_TITLE*/';
@@ -82,7 +83,7 @@ export function numberText(value: number): string {
 export function jsonText(text: string): string {
   let written = '"';
   for (const c of text) {
-    const code = c.codePointAt(0)!;
+    const code = present(c.codePointAt(0), 'c.codePointAt(0)');
     if (c === '"') {
       written += '\\"';
     } else if (c === '\\') {

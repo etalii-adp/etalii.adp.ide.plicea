@@ -7,6 +7,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import type { OrgDocument } from '../document';
 import { treeOf, under, unitOf } from './operations';
+import { present } from '../../../../../core/platform/present';
 
 /* a unit is 184 by 56; units side by side are 20 apart, and a unit is 48 above the units under it */
 export const BOX = { width: 184, height: 56 } as const;
@@ -132,7 +133,7 @@ export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
   /* places a unit and what shows under it in the room that starts at left and top, as wide as it measured */
   const place = (at: number, left: number, top: number): Placed => {
     const kids = shown(at);
-    const width = sizes.get(at)!.width;
+    const width = present(sizes.get(at), 'sizes.get(at)').width;
     if (!kids.length) {
       return put(at, left + (width - BOX.width) / 2, top);
     }
@@ -146,11 +147,12 @@ export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
       });
       return own;
     }
-    const across = kids.reduce((sum, kid) => sum + sizes.get(kid)!.width, 0) + GAP_X * (kids.length - 1);
+    const across =
+      kids.reduce((sum, kid) => sum + present(sizes.get(kid), 'sizes.get(kid)').width, 0) + GAP_X * (kids.length - 1);
     let x = left + (width - across) / 2;
     const placed = kids.map(kid => {
       const one = place(kid, x, top + BOX.height + GAP_Y);
-      x += sizes.get(kid)!.width + GAP_X;
+      x += present(sizes.get(kid), 'sizes.get(kid)').width + GAP_X;
       return one;
     });
     const centres = placed.map(one => one.x + BOX.width / 2);

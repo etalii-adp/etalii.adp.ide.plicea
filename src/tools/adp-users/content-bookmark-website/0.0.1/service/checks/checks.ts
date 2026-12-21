@@ -5,6 +5,7 @@
    is no Internet Shortcut. A bookmark that names no website yet is no fault: it waits for its address. */
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { urlFault, urlLineOf, useOf } from '../../document';
+import { present } from '../../../../../../core/platform/present';
 
 export const checks: FindingChecks = ({ text }) => {
   const found: Finding[] = [];
@@ -27,7 +28,12 @@ export const checks: FindingChecks = ({ text }) => {
   const line = at.line + 1;
   const fault = urlFault(at.url);
   if (fault) {
-    found.push({ message: `The URL ${fault}`, severity: 'error', line, column: lines[at.line]!.indexOf('=') + 2 });
+    found.push({
+      message: `The URL ${fault}`,
+      severity: 'error',
+      line,
+      column: present(lines[at.line], 'lines[at.line]').indexOf('=') + 2,
+    });
   } else if (useOf(at.url) === 'browser') {
     found.push({
       message: `The URL ${at.url} is not https: Plicea shows https websites alone, and Open in Browser opens this one`,

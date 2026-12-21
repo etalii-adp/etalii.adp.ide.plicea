@@ -71,6 +71,9 @@ export interface ToolProblem {
 /** A version of a tool a project runs, as Settings > Tools lists it. */
 export type RunningVersion = ToolVersionThere & {
   loaded: boolean;
+  /* what Settings > Tools call a tool without a kind, and the name the levels say it by */
+  label?: string;
+  name?: string;
   client?: string;
   style?: string;
   needs: readonly ToolNeed[];

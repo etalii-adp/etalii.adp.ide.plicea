@@ -42,6 +42,7 @@ import {
   type EntitySort,
   type Ontology,
 } from './owl';
+import { present } from '../../../../../core/platform/present';
 
 /** An ontology while it is changed: the text it was read from, and its triples as they are now. */
 export class Editing {
@@ -134,10 +135,10 @@ export class Editing {
     }
     const nodes = members.map(() => this.newBlank());
     nodes.forEach((node, index) => {
-      this.add(node, RDF_FIRST, members[index]!);
+      this.add(node, RDF_FIRST, present(members[index], 'members[index]'));
       this.add(node, RDF_REST, nodes[index + 1] ?? iri(RDF_NIL));
     });
-    return nodes[0]!;
+    return present(nodes[0], 'nodes[0]');
   }
 }
 
@@ -181,7 +182,12 @@ export function iriFor(editing: Editing, name: string): string {
   }
   const prefixed = /^([A-Za-z][\w.-]*)?:([^\s]+)$/.exec(typed);
   if (prefixed && (prefixed[1] ?? '') in editing.ontology.turtle.prefixes) {
-    return editing.ontology.turtle.prefixes[prefixed[1] ?? '']! + prefixed[2];
+    return (
+      present(
+        editing.ontology.turtle.prefixes[prefixed[1] ?? ''],
+        "editing.ontology.turtle.prefixes[prefixed[1] ?? '']",
+      ) + prefixed[2]
+    );
   }
   const local = localOf(typed);
   if (!local) {
@@ -336,7 +342,7 @@ export function setAnnotation(
   const values = editing.triples.filter(one => one.p === property && sameTerm(one.s, subject));
   const replaced = values.some(one => same(one.o))
     ? values.filter(one => same(one.o))
-    : values.length === 1 && values[0]!.o.t === 'literal'
+    : values.length === 1 && present(values[0], 'values[0]').o.t === 'literal'
       ? values
       : [];
   editing.drop(one => replaced.includes(one));

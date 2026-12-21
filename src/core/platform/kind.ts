@@ -255,4 +255,7 @@ export interface ToolShared {
   readonly io?: ToolIo;
   /* what a tool without a kind is called, where it has settings or agent functions of its own (ToolNamed) */
   readonly named?: ToolNamed;
+  /* what Settings > Tools call a tool without a kind that is called by no name of its own, as the xUnit tests or a
+     library: its row there switches it on and off and chooses its version, as the row of a tool of a kind does */
+  readonly label?: string;
 }

@@ -381,18 +381,11 @@ export const settings = (): readonly Setting[] => [
   ...FIXED,
   ...AGENT,
   ...TOOL_PLACES,
-  /* the tools, by their labels: of each kind that opens in a tool of its own whether it is used and at which version,
-     and of a tool without a kind that has settings of its own, as OSM Overpass, whether it is used, with its panel */
-  ...[
-    ...toolKinds()
-      .filter(kind => !takenOut(toolOf(kind.type ?? '')))
-      .map((kind): [string, Setting[]] => [kind.label, toolRow(kind.name, kind.label, toolOf(kind.type ?? ''))]),
-    ...namedTools()
-      .filter(named => !takenOut(named.tool ?? ''))
-      .map((named): [string, Setting[]] => [named.label, toolRow(named.name, named.label, named.tool ?? '')]),
-  ]
-    .sort(([one], [other]) => one.localeCompare(other))
-    .flatMap(([, rows]) => rows),
+  /* every tool, by its label: whether it is used and at which version (Peter, 2026-12-21: every tool has a row) */
+  ...toolRows()
+    .filter(one => !takenOut(one.tool))
+    .sort((one, other) => one.label.localeCompare(other.label))
+    .flatMap(one => toolRow(one.name, one.label, one.tool)),
   ...toolSettings(),
 ];
 /* The row of a tool on Tools, the same for every tool: whether it is used, and at which version, beside each other.
@@ -416,6 +409,52 @@ const takenOut = (tool: string): boolean =>
   !!tool && !!project?.layers.toolsOff.some(one => one.tool === tool && one.takenOut);
 /* the tools without a kind that have settings of their own */
 const namedTools = () => portal?.views.namedTools?.() ?? [];
+/* The tools Settings > Tools has a row for, each by the name the levels say it by, its label and its folder: each kind
+   that opens in a tool of its own, and each tool without a kind, as the program says them (ToolVersion.label and name:
+   OSM Overpass by the name it is called, the xUnit tests and the libraries by their folders), or, where the program
+   says none, those the page has with settings of their own. */
+export function toolRows(): ReadonlyArray<{ name: string; label: string; tool: string }> {
+  const rows = new Map<string, { name: string; label: string; tool: string }>();
+  for (const kind of toolKinds()) {
+    rows.set(kind.name, { name: kind.name, label: kind.label, tool: toolOf(kind.type ?? '') });
+  }
+  for (const one of project?.layers.toolVersions ?? []) {
+    if (one.name && one.label && !rows.has(one.name)) {
+      rows.set(one.name, { name: one.name, label: one.label, tool: one.tool });
+    }
+  }
+  for (const named of namedTools()) {
+    if (!rows.has(named.name)) {
+      rows.set(named.name, { name: named.name, label: named.label, tool: named.tool ?? '' });
+    }
+  }
+  return [...rows.values()];
+}
+/* The tools that are on and cannot run without the tool of a row, by their labels: while any is, that tool cannot be
+   switched off (Peter, 2026-12-21). isOn says of a row's name whether it is on, as the dialog holds it now. */
+export function neededBy(name: string, isOn: (name: string) => boolean): readonly string[] {
+  const rows = toolRows();
+  const tool = rows.find(one => one.name === name)?.tool;
+  if (!tool) {
+    return [];
+  }
+  const versions = project?.layers.toolVersions ?? [];
+  return rows
+    .filter(
+      one =>
+        one.tool !== tool &&
+        !takenOut(one.tool) &&
+        isOn(one.name) &&
+        versions.some(
+          version =>
+            version.tool === one.tool &&
+            version.loaded &&
+            version.needs.some(need => need.tool === tool && !need.optional),
+        ),
+    )
+    .map(one => one.label)
+    .sort((one, other) => one.localeCompare(other));
+}
 /* the places tools are found in, beside the ones Plicea comes with (src/core/storage/rules.ts) */
 const TOOL_PLACES: readonly Setting[] = [
   {

@@ -8,6 +8,7 @@ import type { Finding, FindingChecks } from '../../../../../../core/platform/ser
 import { readBody } from '../../format/body';
 import { fromFormer } from '../../format/former';
 import { readRegistration, registrationPath } from '../../format/registration';
+import { present } from '../../../../../../core/platform/present';
 
 export const checks: FindingChecks = async ({ text, name, beside }) => {
   /* a file still in the form the tool had before is no fault: the designer reads it, and writes it anew */
@@ -27,7 +28,7 @@ export const checks: FindingChecks = async ({ text, name, beside }) => {
   const registration = name && beside ? await beside(registrationPath(name)) : undefined;
   if (registration !== undefined && readRegistration(registration).unreadable) {
     found.push({
-      message: `${registrationPath(name!)} is not the registration of this document: its first line names another designer. The lists, filters and widths it would hold are not read.`,
+      message: `${registrationPath(present(name, 'name'))} is not the registration of this document: its first line names another designer. The lists, filters and widths it would hold are not read.`,
       severity: 'warning',
     });
   }

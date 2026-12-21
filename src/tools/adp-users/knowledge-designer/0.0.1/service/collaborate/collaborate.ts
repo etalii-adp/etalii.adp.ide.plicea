@@ -7,6 +7,7 @@ import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { KnowledgeTableDocument } from '../../document';
 import { readTable, writeTable } from '../../disk/disk';
 import { TABLE_LINES, tableDocOf, tableSharedOf, type TableObject, type TableShared } from './objects';
+import { present } from '../../../../../../core/platform/present';
 
 const isDocument = (value: unknown): value is KnowledgeTableDocument =>
   typeof value === 'object' &&
@@ -53,7 +54,10 @@ export const form: Sharing = kit => ({
         }
         objects.push(object);
       }
-      return { identity: { header: [], id, name, kind }, shared: TABLE_LINES.settled!({ objects }) };
+      return {
+        identity: { header: [], id, name, kind },
+        shared: present(TABLE_LINES.settled, 'TABLE_LINES.settled')({ objects }),
+      };
     } catch {
       return { error: UNREAD };
     }

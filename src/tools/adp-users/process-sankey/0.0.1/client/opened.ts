@@ -75,6 +75,7 @@ import {
   canvasKeys,
 } from '../../../../../core/client/common/tool/kit';
 import { GEOMETRY, laidOut, type Bar } from './layout';
+import { present } from '../../../../../core/platform/present';
 
 type Read = DeepReadonly<SankeyDocument>;
 type Swatch = PropSwatches['swatches'][number];
@@ -1038,7 +1039,7 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     if (!surface || !bar || !laid || locked || event.button || !doc) {
       return;
     }
-    const column = laid.columns[bar.column].map(place => laid.byNode.get(place)!);
+    const column = laid.columns[bar.column].map(place => present(laid.byNode.get(place), 'laid.byNode.get(place)'));
     const startY = onPlane(surface, { x: event.clientX, y: event.clientY }).y;
     let going: Dragging | null = null;
     const move = (now: PointerEvent): void => {

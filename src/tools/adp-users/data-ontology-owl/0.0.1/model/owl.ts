@@ -16,6 +16,7 @@ import {
   type TurtleDocument,
 } from '../format/turtle';
 import { OWL, RDFS, SKOS, DC, PLICEA_NS } from '../format/write';
+import { present } from '../../../../../core/platform/present';
 
 export { OWL, RDFS };
 export const RDF_NS = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#';
@@ -283,7 +284,7 @@ export function ontologyOfText(text: string): Ontology {
   const ontology = ontologyOf(readTurtle(text));
   READ.set(text, ontology);
   if (READ.size > MOST_KEPT) {
-    READ.delete(READ.keys().next().value!);
+    READ.delete(present(READ.keys().next().value, 'READ.keys().next().value'));
   }
   return ontology;
 }

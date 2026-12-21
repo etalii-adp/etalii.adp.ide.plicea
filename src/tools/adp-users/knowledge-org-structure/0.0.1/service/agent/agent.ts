@@ -37,6 +37,7 @@ import {
   whyNotLine,
   whyNotUnder,
 } from '../../client/operations';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = OrgDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -235,7 +236,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const name = textArg(args, 'name');
-      const type = typeArg(args)!;
+      const type = present(typeArg(args), 'typeArg(args)');
       const parentName = textArg(args, 'under', true);
       const parent = parentName ? doc.units[unitNamed(doc, parentName)].id : undefined;
       const place = numberArg(args, 'place', true);
@@ -408,7 +409,11 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           throw new Error(why);
         }
         at = Number(moveUnder(doc, at, parent).slice(2));
-        said.push(parent === undefined ? 'it is at the top' : `it is under "${nameOf(doc, doc.units[at].parent!)}"`);
+        said.push(
+          parent === undefined
+            ? 'it is at the top'
+            : `it is under "${nameOf(doc, present(doc.units[at].parent, 'doc.units[at].parent'))}"`,
+        );
       }
       const place = numberArg(args, 'place', true);
       if (place !== undefined) {
@@ -459,7 +464,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const [from, to] = [unitNamed(doc, textArg(args, 'from')), unitNamed(doc, textArg(args, 'to'))];
-      const type = lineTypeArg(args)!;
+      const type = present(lineTypeArg(args), 'lineTypeArg(args)');
       const why = whyNotLine(doc, doc.units[from].id, doc.units[to].id, type);
       if (why) {
         throw new Error(why);

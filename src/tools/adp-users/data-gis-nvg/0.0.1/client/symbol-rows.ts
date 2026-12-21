@@ -32,6 +32,7 @@ import {
   symbolKnown,
 } from '../../../../libraries/library-mil-sym/0.0.1/client/public';
 import { setLabel, symbolRefused } from '../format/symbol-set';
+import { present } from '../../../../../core/platform/present';
 
 /* what came of a lookup, by what was asked: undefined while it is on its way */
 const came = new Map<string, unknown>();
@@ -147,7 +148,7 @@ export function symbolRows(of: SymbolRowsOf): PropRow[] {
   /* each part of the code on a row of its own, of a symbol of the document's set or of one still to be chosen */
   if (known?.drawn && !foreign) {
     const letters = !!known.letters;
-    const base = code || BLANK[letters ? 'letters' : 'numeric']!;
+    const base = code || present(BLANK[letters ? 'letters' : 'numeric'], "BLANK[letters ? 'letters' : 'numeric']");
     for (const part of partsOf(letters, base)) {
       const options = optionsOf(part, base, known.id, redraw);
       const change = (value: string): void => {
@@ -200,7 +201,11 @@ export function modifierRows(of: {
   const { modifiers, locked, refuse, redraw } = of;
   const info =
     of.scheme && of.code
-      ? looked(`i:${of.scheme}:${of.code}`, () => symbolInfo(of.scheme!, of.code!), redraw)
+      ? looked(
+          `i:${of.scheme}:${of.code}`,
+          () => symbolInfo(present(of.scheme, 'of.scheme'), present(of.code, 'of.code')),
+          redraw,
+        )
       : undefined;
   /* a symbol of one place (or a point without a symbol) has a field for each modifier Peter named, whatever it takes;
      a tactical graphic only those mil-sym-ts draws it with */

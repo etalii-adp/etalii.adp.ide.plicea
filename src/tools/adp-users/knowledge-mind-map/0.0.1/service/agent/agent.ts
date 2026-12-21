@@ -34,6 +34,7 @@ import {
 } from '../../client/operations';
 import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = MindMapDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -335,8 +336,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const place = position(args);
       const last = addChild(doc, parent, said);
       const path = place === undefined ? last : moveTo(doc, last, place);
-      const details = setDetails(nodeAt(doc, path)!, args);
-      const added = nodeAt(doc, path)!;
+      const details = setDetails(present(nodeAt(doc, path), 'nodeAt(doc, path)'), args);
+      const added = present(nodeAt(doc, path), 'nodeAt(doc, path)');
       return {
         document: doc,
         said: `Added "${said}" (id ${added.id}) under ${quoted(nodeAt(doc, parent))} at position ${placeOf(path)}${details.length ? `, ${details.join(', ')}` : ''}.`,
@@ -359,11 +360,14 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (!texts.length || texts.some(one => typeof one !== 'string' || !one.trim())) {
         throw new Error('texts is a list of texts that are not empty, one at least.');
       }
-      const ids = (texts as string[]).map(one => nodeAt(doc, addChild(doc, parent, one.trim()))!.id);
+      const ids = (texts as string[]).map(
+        one =>
+          present(nodeAt(doc, addChild(doc, parent, one.trim())), 'nodeAt(doc, addChild(doc, parent, one.trim()))').id,
+      );
       return {
         document: doc,
         said: `Added ${ids.length} node${ids.length === 1 ? '' : 's'} under ${quoted(nodeAt(doc, parent))}: ${(texts as string[]).map((one, at) => `"${one.trim()}" (id ${ids[at]})`).join(', ')}.`,
-        label: `Add ${ids.length} under ${nodeAt(doc, parent)!.text}`,
+        label: `Add ${ids.length} under ${present(nodeAt(doc, parent), 'nodeAt(doc, parent)').text}`,
       };
     },
   ),
@@ -408,7 +412,12 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const named = text(args, 'parent', true);
-      const first = named ? nodeAt(doc, nodeNamed(doc, named))!.id! : doc.root.id!;
+      const first = named
+        ? present(
+            present(nodeAt(doc, nodeNamed(doc, named)), 'nodeAt(doc, nodeNamed(doc, named))').id,
+            "present(nodeAt(doc, nodeNamed(doc, named)), 'nodeAt(doc, ...",
+          )
+        : present(doc.root.id, 'doc.root.id');
       const keys = new Map<string, string>();
       const { taken, refused } = importEach(args, 'nodes', entry => {
         const said = text(entry, 'text');
@@ -417,13 +426,20 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           throw new Error(`the key "${key}" is an earlier node's already.`);
         }
         const own = text(entry, 'parent', true);
-        const parent = !own ? pathOf(doc, first)! : keys.has(own) ? pathOf(doc, keys.get(own)!)! : nodeNamed(doc, own);
+        const parent = !own
+          ? present(pathOf(doc, first), 'pathOf(doc, first)')
+          : keys.has(own)
+            ? present(
+                pathOf(doc, present(keys.get(own), 'keys.get(own)')),
+                "pathOf(doc, present(keys.get(own), 'keys.get(own)'))",
+              )
+            : nodeNamed(doc, own);
         /* what it says besides its text is checked before anything is added */
         setDetails({ text: said }, entry);
-        const node = nodeAt(doc, addChild(doc, parent, said))!;
+        const node = present(nodeAt(doc, addChild(doc, parent, said)), 'nodeAt(doc, addChild(doc, parent, said))');
         setDetails(node, entry);
         if (key) {
-          keys.set(key, node.id!);
+          keys.set(key, present(node.id, 'node.id'));
         }
       });
       return {
@@ -449,7 +465,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const path = nodeNamed(doc, text(args, 'node'));
-      const node = nodeAt(doc, path)!;
+      const node = present(nodeAt(doc, path), 'nodeAt(doc, path)');
       const was = node.text;
       const said: string[] = [];
       const renamed = text(args, 'text', true);
@@ -499,7 +515,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (path === 'r') {
         throw new Error('The central topic does not move: it is under no node.');
       }
-      const node = nodeAt(doc, path)!;
+      const node = present(nodeAt(doc, path), 'nodeAt(doc, path)');
       const named = text(args, 'parent', true);
       const place = position(args);
       if (!named && place === undefined) {
@@ -510,10 +526,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (why) {
         throw new Error(why.replace('A node', `"${node.text}"`));
       }
-      const wasUnder = nodeAt(doc, parentOf(path))!;
+      const wasUnder = present(nodeAt(doc, parentOf(path)), 'nodeAt(doc, parentOf(path))');
       const moved =
         under === parentOf(path) ? moveTo(doc, path, place ?? Infinity) : moveUnder(doc, path, under, place);
-      const parent = nodeAt(doc, parentOf(moved))!;
+      const parent = present(nodeAt(doc, parentOf(moved)), 'nodeAt(doc, parentOf(moved))');
       return {
         document: doc,
         said:
@@ -535,7 +551,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (path === 'r') {
         throw new Error('The central topic stays: change what it says instead.');
       }
-      const node = nodeAt(doc, path)!;
+      const node = present(nodeAt(doc, path), 'nodeAt(doc, path)');
       const count = everyNode({ root: node }).length - 1;
       remove(doc, path);
       return {
@@ -594,7 +610,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           ...(noteSize(args, 'height') !== undefined ? { height: noteSize(args, 'height') } : {}),
         },
       );
-      const note = noteOf(doc, id)!;
+      const note = present(noteOf(doc, id), 'noteOf(doc, id)');
       return {
         document: doc,
         said: `Added a ${note.colour} note (id ${id}) at ${note.x}, ${note.y}, ${note.width} × ${note.height}.`,
