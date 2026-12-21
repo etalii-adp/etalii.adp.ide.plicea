@@ -173,6 +173,15 @@ let inTool: Item | null = null;
    the way it shows in, and the counter a tool raises when its view changed (host.shell.redraw); the tool then draws
    its view without what it reads counting, as a tool tells itself when its view changed. A selection is shown by the
    part marks, without the open item being drawn again. */
+/* The line over the document that says it is disabled, drawn again when what is wrong in the project's files changed:
+   of a large project that is found a while after its page showed, once its files were looked at, and the document
+   that is open then is not drawn again for it. */
+export function renderDisabledLine(): void {
+  const item = state.document;
+  const shows = untracked(() => decide(item).shows);
+  renderDisabled(shows === 'canvas' ? levelOf(item) : item);
+}
+
 export function renderEditor(): void {
   void state.redrawn.view;
   const item = state.document;

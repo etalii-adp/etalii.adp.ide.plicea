@@ -141,7 +141,7 @@ export class OpenProjects implements OpenedProjects {
         this.watchLinks(opened);
         opened.levels = JSON.stringify(disk.levels());
         const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
-        await disk.whole();
+        await disk.whole(true);
         if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
         await this.tellStatus(opened);
       })

@@ -16,6 +16,7 @@ import { join as onDisk } from 'node:path';
 
 import { Refused } from '../../storage/backend';
 import { folderOf } from '../common/project';
+import { quiet, type GivingWay } from '../common/activity';
 import {
   conflictError,
   duplicateIds,
@@ -119,6 +120,10 @@ export class DiskProject {
   readonly notices: string[] = [];
   private queue: Promise<unknown> = Promise.resolve();
   private scanned?: Promise<void>;
+  /* Of a large project read in the background, how long its files gave way to what pages asked for; and whether anybody
+     waits for them, who is not kept waiting by that */
+  private givingWay?: GivingWay;
+  private awaited = false;
   private levelsOnce?: Promise<void>;
   private known = '';
   /* what the checks of the tools found wrong in the files of documents beside what keeps a tool from reading one
@@ -794,8 +799,11 @@ export class DiskProject {
     const children = node.held?.children ?? [];
     const files = children.filter(child => !child.found.folder);
     const folder = files.length ? await this.holding(node.path).catch(ignored('workspace/project')) : undefined;
-    for (let from = 0; from < files.length; from += SIDE_BY_SIDE)
+    for (let from = 0; from < files.length; from += SIDE_BY_SIDE) {
+      /* nobody waits for the files of a large project yet: what a page asks for goes first (activity.ts) */
+      if (this.givingWay && !this.awaited) await quiet(this.givingWay);
       await this.alone(() => Promise.all(files.slice(from, from + SIDE_BY_SIDE).map(file => this.check(file, folder))));
+    }
     for (const child of children) if (child.found.folder) await this.deepFiles(child);
   }
   /* reads the level of an element and of every element under it */
@@ -811,7 +819,9 @@ export class DiskProject {
   }
   /* The whole project, read once in the background: its levels, and then every file of an element, for what is wrong
      in it. */
-  whole(): Promise<void> {
+  whole(background = false): Promise<void> {
+    if (!background) this.awaited = true;
+    else if (this.large()) this.givingWay ??= { spentMs: 0 };
     return (this.scanned ??= this.levelsRead()
       .then(() => this.deepFiles(this.root))
       .then(() => {

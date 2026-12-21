@@ -2,7 +2,7 @@
    the settings schemas of the sets of tools that hold for the call (src/core/loader/set.ts, allTools), which the form on
    disk reads entries by (src/core/disk/entry-keys.ts). Importing this hands them over; the sets are read when a key is
    asked for, never while a module loads. */
-import { allTools } from '../../../loader/set';
+import { allTools, type ToolSet } from '../../../loader/set';
 import { entryKeysFrom, kindsKnownFrom } from '../../../disk/entry-keys';
 
 entryKeysFrom(() => {
@@ -13,9 +13,19 @@ entryKeysFrom(() => {
     return [];
   }
 });
+/* the kinds each set knows, made once a set: an element is asked of for every entry a level is read with, ten thousand
+   times for a folder of ten thousand files */
+const calledIn = new WeakMap<object, ReadonlySet<string>>();
+const calledOf = (set: ToolSet): ReadonlySet<string> => {
+  let called = calledIn.get(set.kinds);
+  if (!called)
+    calledIn.set(set.kinds, (called = new Set(set.kinds.flatMap(kind => [kind.called, ...(kind.formerly ?? [])]))));
+  return called;
+};
 kindsKnownFrom(() => {
   try {
-    return new Set(allTools().flatMap(set => set.kinds.flatMap(kind => [kind.called, ...(kind.formerly ?? [])])));
+    const sets = allTools().map(calledOf);
+    return { has: (called: string) => sets.some(set => set.has(called)) };
   } catch {
     return new Set();
   }

@@ -7,6 +7,7 @@ import { batch, effect, signal, type Signal, untracked } from '@preact/signals-c
 export type Part =
   | 'explorer'
   | 'editor'
+  | 'disabled'
   | 'tabs'
   | 'properties'
   | 'status'

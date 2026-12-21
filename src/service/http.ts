@@ -8,6 +8,7 @@ import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { Socket } from '../core/service/backends/common/wire/socket';
 import { ON_THIS_COMPUTER, type Deployment } from '../core/service/workspace/deployment';
+import { asked } from '../core/service/common/activity';
 
 /* a file of the built pages: what it is, and its bytes; status where it is answered as something other than found, as
    the page of a portal that is not set up yet */
@@ -153,6 +154,8 @@ export async function listen(given: {
   };
   let port = 0;
   const server = createServer((request, response) => {
+    /* a page that is served goes before work that nobody waits for (activity.ts) */
+    asked()();
     const answer = (status: number, text: string): void => {
       response.writeHead(status, { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
     };
