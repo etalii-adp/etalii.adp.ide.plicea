@@ -22,6 +22,7 @@ import {
 } from '../../library-xml/0.0.1/public';
 import { emptyTag, stepped, withAttribute, withChild, withoutElement, withText } from './edit';
 import { slashed } from './slnx';
+import { present } from '../../../../core/platform/present';
 
 /** A property as the project file writes it: its value, the element it is written in, and its condition where its
     PropertyGroup or itself has one. */
@@ -85,7 +86,7 @@ export function readCsproj(text: string): MsProject {
     });
     return empty;
   }
-  const root = document.root!;
+  const root = present(document.root, 'document.root');
   if (root.local !== 'Project') {
     findings.push({
       severity: 'error',
@@ -196,7 +197,12 @@ export function readCsproj(text: string): MsProject {
       findings.push({
         severity: 'warning',
         message: `${one} is no target framework moniker Plicea knows, as net10.0, net8.0-windows or netstandard2.0.`,
-        ...where((properties.get('TargetFramework') ?? properties.get('TargetFrameworks'))!.element),
+        ...where(
+          present(
+            properties.get('TargetFramework') ?? properties.get('TargetFrameworks'),
+            "(properties.get('TargetFramework') ?? properties.get('Tar...",
+          ).element,
+        ),
       });
     }
   }
@@ -293,7 +299,7 @@ export function setProperty(text: string, name: string, value: string): string {
   if (!clean) {
     return text;
   }
-  const root = project.document.root!;
+  const root = present(project.document.root, 'project.document.root');
   const group = elementsOf(root).find(one => one.local === 'PropertyGroup' && !attributeOf(one, 'Condition'));
   const markup = `<${name}>${escapedText(clean)}</${name}>`;
   if (group) {
@@ -302,7 +308,9 @@ export function setProperty(text: string, name: string, value: string): string {
   return firstIn(text, root, `<PropertyGroup>\n  ${markup}\n</PropertyGroup>`);
 }
 const escapedText = (value: string): string =>
-  value.replace(/[&<>]/g, found => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[found]!);
+  value.replace(/[&<>]/g, found =>
+    present({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[found], "({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[found]"),
+  );
 
 /* the text with markup added as the first child of an element, indented as its first child is, with an empty line
    after it as project files keep their groups apart */
@@ -312,7 +320,7 @@ function firstIn(text: string, parent: XmlElement, markup: string): string {
     return withChild(text, parent, markup);
   }
   const lineStart = text.lastIndexOf('\n', first.span.start - 1) + 1;
-  const indent = /^[ \t]*/.exec(text.slice(lineStart))![0];
+  const indent = present(/^[ \t]*/.exec(text.slice(lineStart)), '/^[ \\t]*/.exec(text.slice(lineStart))')[0];
   const end = lineEndOf(text);
   const lines = stepped(markup, indentStepOf(text)).map(line => indent + line);
   return applied(text, [{ start: lineStart, end: lineStart, text: lines.join(end) + end + end }]);
@@ -321,7 +329,7 @@ function firstIn(text: string, parent: XmlElement, markup: string): string {
 /* the ItemGroup items of a kind go in: the first that holds one of them and has no condition, else a new one at the
    end of the project */
 function withItem(text: string, project: MsProject, kind: string, markup: string): string {
-  const root = project.document.root!;
+  const root = present(project.document.root, 'project.document.root');
   const group = elementsOf(root).find(
     one =>
       one.local === 'ItemGroup' && !attributeOf(one, 'Condition') && elementsOf(one).some(item => item.local === kind),
@@ -333,7 +341,7 @@ function withItem(text: string, project: MsProject, kind: string, markup: string
 }
 /* the text without an item, and without its ItemGroup where that held nothing else */
 function withoutItem(text: string, project: MsProject, item: XmlElement): string {
-  const group = elementsOf(project.document.root!).find(
+  const group = elementsOf(present(project.document.root, 'project.document.root')).find(
     one => one.local === 'ItemGroup' && elementsOf(one).includes(item),
   );
   if (group && elementsOf(group).length === 1) {

@@ -41,6 +41,7 @@ import { CHANGES } from '../../../../../core/storage/changes';
 import { ChangelistForm, Commit, CommitTabs, DeleteNew, MoveForm, RollbackForm } from './commit.tsx';
 import { fileKey, type CommitLine, type CommitList, type CommitRow, type CommitTab } from './commit-shared';
 import { askShelve, shelfView, shelveSilently } from './shelf';
+import { present } from '../../../../../core/platform/present';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 const mine = own();
@@ -279,10 +280,10 @@ function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
    in conflict has no such difference: what becomes of it is asked. */
 function showDiff(line: CommitLine | undefined): void {
   const of = line && fileIn(line);
-  if (of && line.file!.vcs === 'C') {
+  if (of && present(line.file, 'line.file').vcs === 'C') {
     askConflicts();
   } else if (of) {
-    diffLocal(of.file, of.name, line.file!.was);
+    diffLocal(of.file, of.name, present(line.file, 'line.file').was);
   }
 }
 
@@ -413,7 +414,8 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
   const of = fileIn(line);
   if (of) {
     /* a file no commit has yet has no history, and no line a commit changed */
-    const fresh = list.unversioned || line.file!.vcs === 'A' ? 'This file is not committed yet' : null;
+    const fresh =
+      list.unversioned || present(line.file, 'line.file').vcs === 'A' ? 'This file is not committed yet' : null;
     entries.push('-', {
       label: 'Git',
       icon: 'branch',
@@ -517,7 +519,10 @@ export function renderCommit(): void {
   );
   const lines = shownOf(lists);
   const lineOf = (row: CommitRow): CommitLine =>
-    lines.find(line => line.row.list === row.list && line.row.group === row.group && line.row.file === row.file)!;
+    present(
+      lines.find(line => line.row.list === row.list && line.row.group === row.group && line.row.file === row.file),
+      'lines.find(line => line.row.list === row.list && line.row...',
+    );
   const message = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('#cm-msg', panel);
   const says = (text: string): void => {
     state.commitMessage = text;
@@ -668,7 +673,10 @@ export function renderCommit(): void {
           resize: event => {
             const bar = event.currentTarget as HTMLElement;
             const box = bar.nextElementSibling as HTMLElement;
-            const [from, most] = [messageHeight, messageHeight + bar.previousElementSibling!.clientHeight - 60];
+            const [from, most] = [
+              messageHeight,
+              messageHeight + present(bar.previousElementSibling, 'bar.previousElementSibling').clientHeight - 60,
+            ];
             follow(event, bar, {
               move: (_dx, dy) => {
                 messageHeight = clamp(from - dy, MESSAGE_HEIGHT, Math.max(MESSAGE_HEIGHT, most));

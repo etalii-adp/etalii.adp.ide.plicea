@@ -56,6 +56,7 @@ import { DefineRemote, TokenAsk } from './remotes.tsx';
 import { hostOf, PLICEA_REPOSITORY } from '../../../../../core/storage/remotes';
 import { diffOfCommit, diffWithLocal } from './reach';
 import { inFull, plural, whenOf } from '../../../../../core/storage/text';
+import { present } from '../../../../../core/platform/present';
 
 /* The log's filters as the window's state has them now. A write takes the place of state.git with a copy that has it,
    so a handler that was drawn before another change still writes to what the state is. */
@@ -941,7 +942,7 @@ export function renderGit(): void {
           /* the bar is followed until it is let go: the branches grow to the right, the details to the left */
           resize: (part, event) => {
             const bar = event.currentTarget as HTMLElement;
-            const [box, from] = [bar.parentElement!, sizes[part]];
+            const [box, from] = [present(bar.parentElement, 'bar.parentElement'), sizes[part]];
             follow(event, bar, {
               move: dx => {
                 sizes[part] = clamp(part === 'branches' ? from + dx : from - dx, 120, 640);

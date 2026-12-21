@@ -30,6 +30,7 @@ import {
   type OutgoingFolder,
   usePushForm,
 } from './git-shared';
+import { present } from '../../../../../core/platform/present';
 
 /* the commits a branch has to take in or to push, where it has any: the title bar's arrow in its colour, and how many */
 const syncMark = (way: SyncWay, count = 0): VNode | '' =>
@@ -145,7 +146,7 @@ export const Git = ({
           <span class="tw"></span>
           {ico('link', 'c-muted')}
           <span class="nm">{repository.name}</span>
-          <span class="ref">{repository.link!.ref}</span>
+          <span class="ref">{present(repository.link, 'repository.link').ref}</span>
         </div>
       ))}
     </div>

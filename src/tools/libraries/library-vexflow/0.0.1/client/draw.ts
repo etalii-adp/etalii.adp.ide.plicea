@@ -14,6 +14,7 @@ import type {
   StaffSign,
   SystemSign,
 } from '../public';
+import { present } from '../../../../../core/platform/present';
 
 type VF = typeof VexFlowModule;
 type Note = VexFlowModule.StaveNote;
@@ -61,7 +62,8 @@ const DYNAMIC_LETTERS: Record<string, string> = {
 
 const keyOf = (pitch: SignPitch): string =>
   `${STEPS[pitch.step]}/${pitch.octave + 4}${pitch.head === 'cross' ? '/x2' : ''}`;
-const keySpec = (fifths: number): string => KEYS[Math.max(-7, Math.min(7, fifths)) + 7]!;
+const keySpec = (fifths: number): string =>
+  present(KEYS[Math.max(-7, Math.min(7, fifths)) + 7], 'KEYS[Math.max(-7, Math.min(7, fifths)) + 7]');
 /* VexFlow's name of a clef, and the octave sign it carries */
 const clefOf = (clef: Clef): [string, string | undefined] => {
   if (clef === 'treble_8') {
@@ -126,7 +128,7 @@ function stavesOf(
 ): { bars: Bar[]; clefAt: (x: number) => Drawn; within: Within[] } {
   const lines = staff.lines ?? 5;
   const ends = [system.left, ...staff.bars.map(bar => bar.x)];
-  if (ends.at(-1)! < system.width - 0.01) {
+  if (present(ends.at(-1), 'ends.at(-1)') < system.width - 0.01) {
     ends.push(system.width);
   }
   const changes = [...(staff.changes ?? [])].sort((a, b) => a.x - b.x);
@@ -138,8 +140,8 @@ function stavesOf(
   }
   const bars: Bar[] = [];
   for (let index = 0; index + 1 < ends.length; index++) {
-    const from = ends[index]!;
-    const to = ends[index + 1]!;
+    const from = present(ends[index], 'ends[index]');
+    const to = present(ends[index + 1], 'ends[index + 1]');
     const stave = new vf.Stave(from * UNIT, (top + staff.y - 4) * UNIT, (to - from) * UNIT, { numLines: lines });
     stave.setBegBarType(index === 0 ? vf.BarlineType.SINGLE : vf.BarlineType.NONE);
     const line =
@@ -167,7 +169,8 @@ function stavesOf(
   for (const change of changes) {
     placeChange(bars, change, within);
   }
-  const clefAt = (x: number): Drawn => clefs.filter(clef => clef.x <= x + 0.01).at(-1)!.clef;
+  const clefAt = (x: number): Drawn =>
+    present(clefs.filter(clef => clef.x <= x + 0.01).at(-1), 'clefs.filter(clef => clef.x <= x + 0.01).at(-1)').clef;
   return { bars, clefAt, within };
 }
 
@@ -184,12 +187,12 @@ function placeChange(bars: Bar[], change: ChangeSign, within: Within[]): void {
   if (at < 0) {
     return;
   }
-  const bar = bars[at]!;
+  const bar = present(bars[at], 'bars[at]');
   const atStart = Math.abs(change.x - bar.from) < 1.5;
   if (change.clef) {
     const [clef, octave] = clefOf(change.clef);
     if (atStart && at > 0) {
-      bars[at - 1]!.stave.addEndClef(clef, 'small', octave);
+      present(bars[at - 1], 'bars[at - 1]').stave.addEndClef(clef, 'small', octave);
     } else if (bar.to - change.x < 3) {
       bar.stave.addEndClef(clef, 'small', octave);
     } else if (!atStart) {
@@ -302,7 +305,7 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
 
   for (const staff of system.staves) {
     const { bars, clefAt, within } = stavesOf(vf, staff, system, top);
-    firstStaves.push(bars[0]!.stave);
+    firstStaves.push(present(bars[0], 'bars[0]').stave);
     const group = context.openGroup('staff', staff.id);
     group.setAttribute('data-sign', staff.id);
     if (staff.from) {
@@ -321,7 +324,8 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
       clef.setContext(context).draw();
     }
     context.closeGroup();
-    const barOf = (x: number): Bar => bars.find(bar => x >= bar.from - 0.01 && x < bar.to - 0.01) ?? bars.at(-1)!;
+    const barOf = (x: number): Bar =>
+      bars.find(bar => x >= bar.from - 0.01 && x < bar.to - 0.01) ?? present(bars.at(-1), 'bars.at(-1)');
 
     /* the notes at one x of a staff share a tick context, so that their heads and accidentals keep out of each other's way */
     const atX = new Map<number, { context: VexFlowModule.TickContext; bar: Bar }>();
@@ -453,7 +457,7 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
       if (span.kind === 'beam') {
         const ids = span.notes.filter(id => notes.has(id));
         if (ids.length > 1) {
-          beams.push({ beam: new vf.Beam(ids.map(id => notes.get(id)!)), ids });
+          beams.push({ beam: new vf.Beam(ids.map(id => present(notes.get(id), 'notes.get(id)'))), ids });
         }
       }
     }
@@ -479,13 +483,16 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
     connector.setContext(context).draw();
   }
   if (system.staves.length > 1 && firstStaves.length > 1) {
-    new vf.StaveConnector(firstStaves[0]!, firstStaves.at(-1)!).setType('singleLeft').setContext(context).draw();
+    new vf.StaveConnector(present(firstStaves[0], 'firstStaves[0]'), present(firstStaves.at(-1), 'firstStaves.at(-1)'))
+      .setType('singleLeft')
+      .setContext(context)
+      .draw();
   }
   for (const [index, staff] of system.staves.entries()) {
     if (staff.name && firstStaves[index]) {
       const text = new vf.StaveText(staff.name, vf.Modifier.Position.LEFT);
-      firstStaves[index]!.addModifier(text);
-      text.setStave(firstStaves[index]!).setContext(context).draw();
+      present(firstStaves[index], 'firstStaves[index]').addModifier(text);
+      text.setStave(present(firstStaves[index], 'firstStaves[index]')).setContext(context).draw();
     }
   }
   return { element: context.svg, height, top, boxes };
@@ -500,11 +507,13 @@ function ownStems(svg: SVGElement, ids: readonly string[], notes: ReadonlyMap<st
   }
   beam.setAttribute('data-signs', ids.join(' '));
   const stems = [...beam.children].filter(child => child.classList.contains('vf-stem'));
-  const stemmed = ids.filter(id => notes.get(id)!.getStem());
+  const stemmed = ids.filter(id => present(notes.get(id), 'notes.get(id)').getStem());
   if (stems.length !== stemmed.length) {
     return;
   }
-  stemmed.forEach((id, index) => svg.querySelector(`[data-sign="${id}"]`)?.appendChild(stems[index]!));
+  stemmed.forEach((id, index) =>
+    svg.querySelector(`[data-sign="${id}"]`)?.appendChild(present(stems[index], 'stems[index]')),
+  );
 }
 
 function drawSpans(

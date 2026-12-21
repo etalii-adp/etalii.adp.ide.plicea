@@ -18,6 +18,7 @@ import type {
   ViewMode,
 } from '../../../../../core/client/common/tool/kit';
 import { DIFFERS, SHOWN, leafOf, pathOf, popAt, useSeek, useSlider, useStepper } from './window-shared';
+import { present } from '../../../../../core/platform/present';
 
 const Seek = (props: { control: PropField; label: string }): VNode => {
   const {
@@ -408,7 +409,10 @@ const Control = ({
             on.icon(event.currentTarget);
           }}
         >
-          {ico(item.icon || page()!.kinds.of[item.kind].icon, 'c-' + page()!.kinds.colour(item))}
+          {ico(
+            item.icon || present(page(), 'page()').kinds.of[item.kind].icon,
+            'c-' + present(page(), 'page()').kinds.colour(item),
+          )}
           {item.icon ? 'Custom' : 'Default'}
         </button>
       </span>
@@ -421,7 +425,7 @@ const Control = ({
           class="in"
           id="p-mode"
           aria-label="View as"
-          value={page()!.properties.modeOf(item)}
+          value={present(page(), 'page()').properties.modeOf(item)}
           onChange={event => {
             on.mode(event.currentTarget.value as ViewMode);
           }}
@@ -439,8 +443,8 @@ const Control = ({
           type="checkbox"
           id="p-all"
           aria-label="Show all files"
-          checked={page()!.properties.showAll(item)}
-          disabled={page()!.properties.modeOf(item) !== 'files'}
+          checked={present(page(), 'page()').properties.showAll(item)}
+          disabled={present(page(), 'page()').properties.modeOf(item) !== 'files'}
           onChange={event => {
             on.all(event.currentTarget.checked);
           }}
@@ -459,9 +463,15 @@ const Control = ({
           on.ref(event.currentTarget.value);
         }}
       >
-        {page()!
+        {present(page(), 'page()')
           .properties.refsOf(item)
-          .map(ref => (ref ? <option>{ref}</option> : <option value="">{page()!.properties.asCheckedOut}</option>))}
+          .map(ref =>
+            ref ? (
+              <option>{ref}</option>
+            ) : (
+              <option value="">{present(page(), 'page()').properties.asCheckedOut}</option>
+            ),
+          )}
       </select>
     </span>
   );

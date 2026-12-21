@@ -10,6 +10,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import type { GeoDocument, GeoFeature, GeoValue } from '../geojson';
 import { GEOMETRY, nameOf, placesOf, propertiesOf } from '../geo';
+import { present } from '../../../../../core/platform/present';
 
 /* what was typed for a property: a number or yes and no where it reads as one, and nothing for nothing */
 const valueOf = (text: string): GeoValue | undefined => {
@@ -38,7 +39,11 @@ export function featureSheet(
     return null;
   }
   const { change, locked } = sheets;
-  const mine = (doc: GeoDocument): GeoFeature => doc.features.find(one => one.id === id)!;
+  const mine = (doc: GeoDocument): GeoFeature =>
+    present(
+      doc.features.find(one => one.id === id),
+      'doc.features.find(one => one.id === id)',
+    );
   const { geometry } = feature;
   const set = (property: string, text: string): void =>
     void change(doc => {

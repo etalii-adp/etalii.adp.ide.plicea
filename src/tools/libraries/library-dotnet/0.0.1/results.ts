@@ -4,6 +4,7 @@
    framework of .NET writes the same way: each test by its name, its outcome, how long it took, and of one that failed
    its message and stack trace. */
 import { attributeOf, elementsOf, readXml, textOf, type XmlElement } from '../../library-xml/0.0.1/public';
+import { present } from '../../../../core/platform/present';
 
 /** An error or warning of a build, where its file says it. */
 export interface BuildDiagnostic {
@@ -33,8 +34,8 @@ export function diagnosticsOf(output: string): BuildDiagnostic[] {
     const [, file, row, column, severity, code, message, project] = match;
     const diagnostic: BuildDiagnostic = {
       severity: severity as 'error' | 'warning',
-      code: code!,
-      message: message!,
+      code: present(code, 'code'),
+      message: present(message, 'message'),
       ...(file && !/^(MSBUILD|CSC|EXEC)$/i.test(file.trim()) ? { file: file.trim() } : {}),
       ...(row ? { line: Number(row) } : {}),
       ...(column ? { column: Number(column) } : {}),

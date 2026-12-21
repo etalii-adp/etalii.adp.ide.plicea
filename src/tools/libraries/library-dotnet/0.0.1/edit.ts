@@ -12,6 +12,7 @@ import {
   type Splice,
   type XmlElement,
 } from '../../library-xml/0.0.1/public';
+import { present } from '../../../../core/platform/present';
 
 /** The text with an attribute of an element set to a value: in the place of its value where it is written, else
     added after its last attribute. */
@@ -32,7 +33,7 @@ export function withoutAttribute(text: string, element: XmlElement, name: string
     return text;
   }
   let start = there.span.start;
-  while (start > element.tag.start && /\s/.test(text[start - 1]!)) {
+  while (start > element.tag.start && /\s/.test(present(text[start - 1], 'text[start - 1]'))) {
     start--;
   }
   return applied(text, [{ start, end: there.span.end, text: '' }]);

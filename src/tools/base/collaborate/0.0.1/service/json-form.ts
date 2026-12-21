@@ -6,6 +6,7 @@ import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/0.0.1/servi
 import type { JsonKind, SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
 export type { JsonKind };
 import type { Lines, Shared, SharedObject } from '../../../../ide/ide-collaboration/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): SharedForm {
   const unread = `The ${kind.called} cannot be read.`;
@@ -17,8 +18,12 @@ export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): Share
     lines: kind.lines as unknown as Lines,
     sharedOf: (doc, before) => kind.sharedOf(documentOf(doc), before as Shared<O> | undefined),
     docOf: shared => kind.docOf(shared as Shared<O>),
-    ...(kind.rewrite ? { rewrite: (doc: unknown) => !kind.isDocument(doc) || kind.rewrite!(doc) } : {}),
-    ...(kind.companions ? { companions: (doc: unknown) => (kind.isDocument(doc) ? kind.companions!(doc) : []) } : {}),
+    ...(kind.rewrite
+      ? { rewrite: (doc: unknown) => !kind.isDocument(doc) || present(kind.rewrite, 'kind.rewrite')(doc) }
+      : {}),
+    ...(kind.companions
+      ? { companions: (doc: unknown) => (kind.isDocument(doc) ? present(kind.companions, 'kind.companions')(doc) : []) }
+      : {}),
     welcomeText: (identity, shared) =>
       JSON.stringify({
         identity: { id: identity.id, name: identity.name, kind: identity.kind },

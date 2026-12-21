@@ -3,6 +3,7 @@
    into it: a text, a number within bounds, a date and a time (a date-time group, as 141200ZDEC2026), or one of a list.
    The modifiers a symbol takes come from mil-sym-ts (client/draw.ts, symbolInfo); the ones that are part of its code
    (echelon, headquarters, task force, operational condition) or that it draws itself are not fields. */
+import { present } from '../../../../core/platform/present';
 
 export type ModifierInput =
   | { readonly kind: 'text'; readonly long?: boolean }
@@ -228,6 +229,6 @@ export function localOf(dtg: string): string {
     return '';
   }
   const [, day, hours, minutes, , , month, year] = found;
-  const full = year!.length === 2 ? `20${year}` : year!;
-  return `${full}-${two(MONTHS.indexOf(month!) + 1)}-${day}T${hours}:${minutes}`;
+  const full = present(year, 'year').length === 2 ? `20${year}` : present(year, 'year');
+  return `${full}-${two(MONTHS.indexOf(present(month, 'month')) + 1)}-${day}T${hours}:${minutes}`;
 }
