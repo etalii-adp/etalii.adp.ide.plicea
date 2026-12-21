@@ -432,8 +432,11 @@ export function toolRows(): ReadonlyArray<{ name: string; label: string; tool: s
 }
 /* The tools that are on and cannot run without the tool of a row, by their labels: while any is, that tool cannot be
    switched off (Peter, 2026-12-21). isOn says of a row's name whether it is on, as the dialog holds it now. */
-export function neededBy(name: string, isOn: (name: string) => boolean): readonly string[] {
-  const rows = toolRows();
+export function neededBy(
+  name: string,
+  isOn: (name: string) => boolean,
+  rows: ReturnType<typeof toolRows> = toolRows(),
+): readonly string[] {
   const tool = rows.find(one => one.name === name)?.tool;
   if (!tool) {
     return [];
@@ -844,6 +847,10 @@ function closeWhatGoes(
   });
 }
 
+/* tells listener of every change the storage tells of the levels and the tools of the open project, as Reload of
+   Settings > Tools brings (a tool added or taken out while the program runs); answers how to stop */
+export const onLayersChanged = (listener: () => void): (() => void) =>
+  project?.layers.onChanged(listener) ?? (() => undefined);
 /* from the moment a project is open: what holds is in place, and follows every change of a level */
 let following: (() => void) | null = null;
 export function followLayers(): void {

@@ -7,7 +7,7 @@
    left empty is the deployment's, or else the default. */
 import { inApp } from './app';
 import { h, type ComponentChild } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { looks, personal } from '../../../storage';
 import { visitsClone } from '../connect';
 import { DEFAULT_STUN } from '../../../storage/collaborate/wire';
@@ -31,6 +31,8 @@ import {
   LEVELS,
   lockedWhy,
   neededBy,
+  onLayersChanged,
+  toolRows,
   TOOL_KEY,
   ownValueAt,
   PAGES,
@@ -43,6 +45,7 @@ import {
   valueAt,
   whereOf,
   type LevelName,
+  type Setting,
 } from './layered';
 import { SettingsDialog } from '../settings/dialog.tsx';
 import { NOT_SET_FROM, withPanels, type SettingRow } from '../settings/dialog';
@@ -106,9 +109,12 @@ function valueWith(staged: ReadonlyMap<string, Staged>, level: LevelName, key: s
   if (waiting) {
     return waiting.value;
   }
-  const setting = settingOf(key);
+  const setting = settingNow(key);
   return setting ? valueAt(level, setting) : undefined;
 }
+/* the setting of a key while the rows are made: looked up in the list rowsOf made once, rather than in the whole list
+   made again for every key, which made the dialog take seconds to open and to change pages (Peter, 2026-12-21) */
+let settingNow: (key: string) => Setting | undefined = settingOf;
 
 /* The secrets the entries of a list hold, as the secret columns keep them for each entry: what each is kept by, and
    those you or the host instance hold, with the changes that wait for OK. */
@@ -147,22 +153,51 @@ function rowsOf(
   pages: readonly string[],
 ): Array<SettingRow & { page: string }> {
   stagedNow = staged;
+  const all = settings();
+  const byKey = new Map(all.map(one => [one.key, one]));
+  settingNow = key => byKey.get(key) ?? settingOf(key);
+  try {
+    return rowsWith(staged, level, levels, pages, all);
+  } finally {
+    settingNow = settingOf;
+  }
+}
+function rowsWith(
+  staged: ReadonlyMap<string, Staged>,
+  level: LevelName,
+  levels: readonly LevelName[],
+  pages: readonly string[],
+  all: readonly Setting[],
+): Array<SettingRow & { page: string }> {
+  /* what holds of each key, worked out once while the rows are made */
+  const held = new Map<string, { value: string | boolean; from: string }>();
   const holds = (key: string): { value: string | boolean; from: string } => {
+    const known = held.get(key);
+    if (known) {
+      return known;
+    }
+    const now = holdsNow(key);
+    held.set(key, now);
+    return now;
+  };
+  const holdsNow = (key: string): { value: string | boolean; from: string } => {
     for (const one of [...levels].reverse()) {
       const value = valueWith(staged, one, key);
       if (value !== undefined) {
         return { value, from: LEVEL_NAMES[one] };
       }
     }
-    const setting = present(settingOf(key), 'settingOf(key)');
+    const setting = present(settingNow(key), 'settingNow(key)');
     /* the agent's settings have no default: nothing holds of them where no level sets them */
     return { value: setting.fallback, from: agentSettingOf(key) ? NOT_SET_FROM : 'Default' };
   };
+  /* the tools Settings > Tools has a row for, once for every row that asks which need it */
+  const tools = toolRows();
   /* the connection that holds, with the changes that wait for OK, which says which of the agent's settings are used */
   const connection = String(holds(AGENT_CONNECTION).value);
   const api = String(holds(AGENT_API).value);
   const keys = new Map<string, string[]>();
-  for (const setting of settings()) {
+  for (const setting of all) {
     if (setting.kind === 'key') {
       const value = holds(setting.key).value;
       if (typeof value === 'string' && value) {
@@ -170,7 +205,7 @@ function rowsOf(
       }
     }
   }
-  const shown = settings()
+  const shown = all
     /* the author of commits is the online version's alone: a page of its own named Git, as the administration portal's, does
        not show it */
     .filter(
@@ -204,7 +239,7 @@ function rowsOf(
         ...(setting.note ? { note: setting.note } : {}),
         ...(setting.tip ? { tip: setting.tip } : {}),
         ...agentRow(setting.key, level),
-        ...neededRow(setting.key, holds),
+        ...neededRow(setting.key, holds, tools),
       };
     });
   /* a setting drawn beside another, as a tool's version beside whether it is used, goes on that one's row; a tool's own
@@ -233,11 +268,15 @@ const usedWith = (key: string, connection: string, api: string): boolean => {
 
 /* A tool that is on and that another tool that is on cannot run without cannot be switched off (Peter, 2026-12-21):
    its switch says which need it, as the dialog holds them now, changes that wait for OK included. */
-function neededRow(key: string, holds: (key: string) => { value: string | boolean }): Pick<SettingRow, 'locked'> {
+function neededRow(
+  key: string,
+  holds: (key: string) => { value: string | boolean },
+  tools: ReturnType<typeof toolRows>,
+): Pick<SettingRow, 'locked'> {
   if (!key.startsWith(TOOL_KEY) || holds(key).value === false) {
     return {};
   }
-  const by = neededBy(key.slice(TOOL_KEY.length), name => holds(TOOL_KEY + name).value !== false);
+  const by = neededBy(key.slice(TOOL_KEY.length), name => holds(TOOL_KEY + name).value !== false, tools);
   return by.length
     ? { locked: `${by.join(', ')} cannot run without it: switch ${by.length > 1 ? 'those' : 'that'} off first.` }
     : {};
@@ -306,6 +345,15 @@ const Body = ({
         : 'user',
   );
   const [, redraw] = useState(0);
+  /* the rows follow what the storage tells while the dialog is open: after Reload, a tool added to a place has its
+     row and one taken out of it has none, without the dialog being opened again (Peter, 2026-12-21) */
+  useEffect(
+    () =>
+      onLayersChanged(() => {
+        redraw(count => count + 1);
+      }),
+    [],
+  );
   return h(SettingsDialog, {
     shown: {
       pages,
