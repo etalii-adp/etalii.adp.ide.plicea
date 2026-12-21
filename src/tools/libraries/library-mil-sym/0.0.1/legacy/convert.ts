@@ -12,6 +12,7 @@
    A symbol the table does not know is drawn as the nearest one it does, a function letter at a time from the end, and
    said to be so; a code without one is not drawn. */
 import { C_TO_D } from './table';
+import { present } from '../../../../../core/platform/present';
 
 /* the version of the numeric code: MIL-STD-2525D and APP-6D both write 10, as mil-sym-ts reads them */
 const VERSION = '10';
@@ -79,8 +80,8 @@ export interface Converted {
 
 /* the symbol of a code as the table knows it, and else the nearest one it is a kind of */
 function symbolOf(letters: string): { digits: string; exact: boolean } | undefined {
-  const scheme = letters[0]!;
-  const dimension = letters[2]!;
+  const scheme = present(letters[0], 'letters[0]');
+  const dimension = present(letters[2], 'letters[2]');
   let fn = letters.slice(4, 10).replaceAll('*', '-');
   for (let exact = true; ; exact = false) {
     const digits = C_TO_D[`${scheme}-${dimension}-${fn}`];
@@ -106,10 +107,10 @@ export function numericOf(code: string): Converted | undefined {
   if (!symbol) {
     return undefined;
   }
-  const identity = AFFILIATIONS[letters[1]!] ?? '01';
-  const status = STATUSES[letters[3]!] ?? '0';
-  const eleven = letters[10]!;
-  const twelve = letters[11]!;
+  const identity = AFFILIATIONS[present(letters[1], 'letters[1]')] ?? '01';
+  const status = STATUSES[present(letters[3], 'letters[3]')] ?? '0';
+  const eleven = present(letters[10], 'letters[10]');
+  const twelve = present(letters[11], 'letters[11]');
   const hq = HQ_TF_DUMMY[eleven] ?? '0';
   const amplifier =
     eleven === 'M' ? (MOBILITY[twelve] ?? '00') : eleven === 'N' ? (TOWED[twelve] ?? '00') : (ECHELONS[twelve] ?? '00');
