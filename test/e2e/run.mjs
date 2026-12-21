@@ -8879,13 +8879,21 @@ await test('music: a person new to Plicea opens the Pathétique, marks a note an
         ?.getAttribute('data-from') === from,
     written,
   );
-  await notes.nth(at).click();
-  await page.waitForFunction(
-    ([p, d]) =>
-      document.querySelector('[data-panel="properties"] [data-f="Pitch"]')?.value === p &&
-      document.querySelector('[data-panel="properties"] [data-f="Duration"]')?.value === d,
-    [was, length],
-  );
+  /* the last note is back where it was written once the step that moved it is taken back, which may be the first of
+     the two: a click while the score is drawn again after the second can land on the drawing that goes, and the
+     Properties then show the note without its pitch (2 of 8 runs here). The note is clicked again until they show it. */
+  const restored = ([p, d]) =>
+    document.querySelector('[data-panel="properties"] [data-f="Pitch"]')?.value === p &&
+    document.querySelector('[data-panel="properties"] [data-f="Duration"]')?.value === d;
+  for (let click = 1; ; click++) {
+    await notes.nth(at).click();
+    try {
+      await page.waitForFunction(restored, [was, length], { timeout: click < 5 ? 1000 : 5000 });
+      break;
+    } catch (error) {
+      if (click === 5) throw error;
+    }
+  }
   /* the checks of the service follow the file, so what the edits caused is gone a moment after Undo */
   let problems = await problemsOf(page, 'pathetique-1');
   for (let wait = 0; wait < 50 && problems.length; wait++) {

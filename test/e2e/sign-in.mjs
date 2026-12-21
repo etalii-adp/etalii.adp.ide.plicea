@@ -207,29 +207,17 @@ await test('a sign-in that is kept is there after the program was stopped and st
   const { home, port } = program;
   await program.stop();
   program = await startProgram({ home, args: ['--port', String(port)] });
-  await reloadAfterRestart(kept);
+  /* The page whose sign-in was not kept goes to the sign-in page by itself, once it reaches the program again: it is
+     not reloaded for that. A reload asked for while it goes there was cut off by its own navigation (net::ERR_ABORTED
+     or a page that is not attached, 8 of the queue's runs from 14 to 20 December, and 2 of 10 here where the reload
+     is asked for as the page reaches the program again). */
+  await onPage(passing, 'login');
+  /* the page whose sign-in was kept stays where it was, and a reload finds it signed in still */
+  equal(new URL(kept.url()).pathname.replace(/index\.html$/, ''), '/projects/', 'where the kept sign-in is');
+  await kept.reload();
   await onPage(kept, 'projects');
   assert((await kept.textContent('#pj-me')).includes(dana.name), 'The kept sign-in is of somebody else.');
-  await reloadAfterRestart(passing);
-  await onPage(passing, 'login');
 });
-
-/* A page whose program was stopped and started goes on by itself once the program answers again, to the login page
-   where its sign-in is gone: a reload asked for at that moment is cut off by the page's own navigation, which
-   Playwright reports as net::ERR_ABORTED or as a page that is not attached (8 of the queue's runs from 14 to 20
-   December). The reload is then asked for again, once that navigation has ended. */
-async function reloadAfterRestart(page) {
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await page.reload();
-      return;
-    } catch (error) {
-      if (attempt === 3 || !/ERR_ABORTED|frame was detached|Not attached to an active page/.test(String(error)))
-        throw error;
-      await page.waitForLoadState('load').catch(() => {});
-    }
-  }
-}
 
 await test('a forgotten password is set anew with the start code, which ends every sign-in of the account', async ({
   another,

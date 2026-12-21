@@ -67,10 +67,10 @@ export function edit(
     if (before) await before;
     /* what is selected was told where it is written as soon as the edit before was made, which can be before the score
        is drawn again: the edit is made on the text as it is kept, which is the one that selection is in */
-    const kept = host.hierarchy.doc<{ text: string }>(item)?.text ?? text;
-    /* a store that has not read the file again since the last edit wrote it still holds the text before that edit */
-    const wrote = lastWritten.get(item.id);
-    text = wrote && kept === wrote.from ? wrote.to : kept;
+    /* a store that has not read the file again since the last edits wrote it still holds the text before them: on a
+       busy computer two or more edits behind, as when notes are typed one after the other right after an instrument
+       was added (the edit was then made on a text without the note before it, and refused) */
+    text = writtenSince(item.id, host.hierarchy.doc<{ text: string }>(item)?.text ?? text);
     return editNow(host, item, text, label, by, made);
   })();
   const done = edited.then(
@@ -85,8 +85,19 @@ export function edit(
   return edited;
 }
 
-/* the text each item's last edit was made on, and the text it wrote */
-const lastWritten = new Map<string, { from: string; to: string }>();
+/* the texts each item's last edits were made on, each with the text it wrote, oldest first */
+const lastWritten = new Map<string, { from: string; to: string }[]>();
+/* how many of an item's last edits are kept: more than a store falls behind */
+const KEPT_EDITS = 16;
+/* the text the last edits made of a text a store holds: followed from edit to edit, from the first that was made on it;
+   a text no edit was made on (a store that read the file anew, or a change from elsewhere) as it is */
+function writtenSince(id: string, kept: string): string {
+  const edits = lastWritten.get(id) ?? [];
+  let text = kept;
+  for (let at = edits.findIndex(one => one.from === text); at >= 0 && at < edits.length; at++)
+    if (edits[at].from === text) text = edits[at].to;
+  return text;
+}
 
 async function editNow(
   host: ToolHost,
@@ -132,7 +143,8 @@ async function editNow(
   if (edited.picked?.length) made?.(edited.picked);
   try {
     await saveScore(host, item, own, beside, label);
-    if (own) lastWritten.set(item.id, { from: text, to: own.text });
+    if (own)
+      lastWritten.set(item.id, [...(lastWritten.get(item.id) ?? []), { from: text, to: own.text }].slice(-KEPT_EDITS));
     return edited.picked ?? [];
   } catch (error) {
     host.hierarchy.refused(error);

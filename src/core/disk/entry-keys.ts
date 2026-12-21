@@ -29,8 +29,8 @@ export function entryKeysFrom(schemas: () => readonly (readonly object[])[]): vo
 /* The kinds the tools that hold now know, by what each is called (its type after adp/, without a version): the tools
    give them beside their schemas. Until they are given every kind counts as known, so that a reader that was given no
    tools refuses a key it cannot place, as it always did. */
-let known: (() => ReadonlySet<string>) | undefined;
-export function kindsKnownFrom(called: () => ReadonlySet<string>): void {
+let known: (() => Pick<ReadonlySet<string>, 'has'>) | undefined;
+export function kindsKnownFrom(called: () => Pick<ReadonlySet<string>, 'has'>): void {
   known = called;
 }
 /* Whether a tool here knows the kind an entry names. The entry of a kind no tool knows keeps the keys it carries as

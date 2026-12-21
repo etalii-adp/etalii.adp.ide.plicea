@@ -3,7 +3,7 @@
 import { followLayers } from './layered';
 import { addIcons } from '../symbols';
 import { layout, mountDocks } from './docks';
-import { markSelected, mountDocumentArea, renderEditor, renderTabs } from './document-area';
+import { markSelected, mountDocumentArea, renderDisabledLine, renderEditor, renderTabs } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
 import { readLevels } from './levels';
 import { bindModel, readLinkedRepos, ROOT } from './model';
@@ -125,6 +125,9 @@ export async function startShell(): Promise<boolean> {
   shown('editor', ['Content', 'Solution', 'Levels', 'Admin'], () => {
     renderEditor();
   });
+  /* the line over the open document that says an error of its file disables it: what is wrong in the files is told
+     by itself, as of a large project once they were looked at (Status) */
+  shown('disabled', ['Status', 'Solution'], renderDisabledLine);
   /* the tabs say which items are open and whether each is changed, as git says, without the open tool being drawn
      again for that */
   shown('tabs', ['Git', 'Solution'], renderTabs);

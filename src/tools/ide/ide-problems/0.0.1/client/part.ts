@@ -8,7 +8,8 @@ import { renderProblems } from './window';
 
 export const part: PagePart = {
   start: reachOf,
-  /* the Problems name what is wrong in the hierarchy and its documents */
-  drawn: [{ window: 'problems', stores: ['Solution', 'Content', 'Git'], draw: renderProblems }],
+  /* the Problems name what is wrong in the hierarchy and its documents, and what the service's checks found (Status),
+     which of a large project comes a while after the page showed, once its files were looked at */
+  drawn: [{ window: 'problems', stores: ['Solution', 'Content', 'Git', 'Status'], draw: renderProblems }],
   problems: { report, now: problemsNow, failed },
 };
