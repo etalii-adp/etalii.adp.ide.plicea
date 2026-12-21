@@ -16,6 +16,9 @@ const PROGRAM = app.isPackaged
   : existsSync(join(__dirname, 'program', 'adp-workspace.mjs'))
     ? join(__dirname, 'program', 'adp-workspace.mjs')
     : join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
+/* The tools an installed app can be taken out of, a folder each, beside the program (after-pack.cjs): the program takes
+   them from there, and a tool whose folder was removed does not run once it starts again (Peter, 2026-12-21). */
+const TOOLS = app.isPackaged ? join(process.resourcesPath, 'tools') : null;
 /* Plicea's logo, for the window, the taskbar and the Dock where the app is not installed: run from a clone (npm run
    application) or from the npm package, Electron would show its own. An installed app has the logo from its installer. */
 const ICON = join(__dirname, 'build', 'icon.png');
@@ -87,7 +90,8 @@ function startProgram(folder) {
   said = {};
   output = '';
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, [PROGRAM, folder, '--no-open'], {
+    const tools = TOOLS && existsSync(TOOLS) ? ['--tools', TOOLS] : [];
+    const child = spawn(process.execPath, [PROGRAM, folder, '--no-open', ...tools], {
       cwd: folder,
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],

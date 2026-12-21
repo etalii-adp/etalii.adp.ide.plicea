@@ -1,6 +1,9 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
 import { packagedTools } from '../core/service/workspace/tools-packaged';
-import { PACKAGES } from '../core/loader/packaged';
+import { PACKAGE_INDEX, PACKAGES, PAGE_INDEX, takenFrom, type PackageIndex } from '../core/loader/packaged';
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { log } from '../core/log';
 import '../core/service/workspace/git-host';
 import pages from 'adp-pages';
 import { startLogging } from './logging';
@@ -15,6 +18,17 @@ if (process.argv.includes('--version')) {
 }
 
 startLogging();
+
+/* --tools <folder>: the folder the installed desktop app keeps the tools in that can be taken out of it, one folder a
+   package as the build makes them (src/desktop/after-pack.cjs). The program takes those tools from there and not from
+   what it carries, and a tool whose folder was removed does not run (Peter, 2026-12-21). */
+const TOOLS_ARGUMENT = '--tools';
+const given = process.argv.slice(2);
+const toolsAt = given.indexOf(TOOLS_ARGUMENT);
+const toolsFolder = toolsAt >= 0 && given[toolsAt + 1] ? resolve(given[toolsAt + 1]!) : undefined;
+if (toolsAt >= 0) {
+  given.splice(toolsAt, 2);
+}
 
 const built = new Map(Object.entries(pages));
 
@@ -49,13 +63,77 @@ function moduleOf(code: string, path: string): unknown {
   }
   throw new Error(`${PACKAGES}/${path} is no module the program can run`);
 }
+/* the types of the files a package holds, where the program carries no copy of one to say it */
+const TYPES: Readonly<Record<string, string>> = {
+  js: 'text/javascript; charset=utf-8',
+  css: 'text/css; charset=utf-8',
+  json: 'application/json; charset=utf-8',
+  wasm: 'application/wasm',
+};
+/* A file of the packages, by its path from the folder of the start page: from the folder of the tools where its tool
+   is one that can be taken out and the program was given that folder, else as the program carries it. A tool that was
+   taken out has no files; one whose file went while the program runs is served as the program carries it, until it
+   starts again. */
+let fromFolder: (path: string) => { type: string; body: Buffer } | null | undefined = () => undefined;
+if (toolsFolder) {
+  const textOf = (path: string): string =>
+    Buffer.from(built.get(`${PACKAGES}/${path}`)!.body, 'base64').toString('utf8');
+  const index = (moduleOf(textOf(PACKAGE_INDEX), PACKAGE_INDEX) as { default: PackageIndex }).default;
+  const { runs, left } = takenFrom(index, folder => existsSync(join(toolsFolder, folder, 'tool.json')));
+  for (const words of left) {
+    log.warn('tools', words);
+  }
+  const removable = new Map(index.tools.filter(one => one.removable).map(one => [one.package, one.tool]));
+  /* the index of the packages, of what the pages read of them and of what the catalogue shows, without the tools that
+     do not run */
+  const kept = <T extends { tool: string }>(tools: readonly T[]) => tools.filter(one => runs.has(one.tool));
+  const page = (moduleOf(textOf(PAGE_INDEX), PAGE_INDEX) as { default: { tools: Array<{ tool: string }> } }).default;
+  const json = JSON.parse(textOf('index.json')) as { tools: Array<{ tool: string }> };
+  const said = (path: string, text: string) =>
+    built.set(`${PACKAGES}/${path}`, {
+      ...built.get(`${PACKAGES}/${path}`)!,
+      body: Buffer.from(text).toString('base64'),
+    });
+  said(PACKAGE_INDEX, `export default ${JSON.stringify({ ...index, tools: kept(index.tools) })};\n`);
+  said(PAGE_INDEX, `export default ${JSON.stringify({ ...page, tools: kept(page.tools) })};\n`);
+  said('index.json', JSON.stringify({ ...json, tools: kept(json.tools) }, null, 2) + '\n');
+  fromFolder = path => {
+    if (!path.startsWith(`${PACKAGES}/`)) {
+      return undefined;
+    }
+    const inside = path.slice(PACKAGES.length + 1);
+    const folder = inside.slice(0, inside.indexOf('/') + 1);
+    const tool = removable.get(folder);
+    if (!tool) {
+      return undefined;
+    }
+    if (!runs.has(tool)) {
+      return null;
+    }
+    const file = join(toolsFolder, ...inside.split('/'));
+    if (!file.startsWith(join(toolsFolder, folder)) || !existsSync(file)) {
+      return undefined;
+    }
+    const type = built.get(path)?.type ?? TYPES[path.slice(path.lastIndexOf('.') + 1)] ?? 'application/octet-stream';
+    return { type, body: readFileSync(file) };
+  };
+}
+/* a file the program serves or runs, by its path from the folder of the start page */
+const fileOf = (path: string): { type: string; body: Buffer } | undefined => {
+  const there = fromFolder(path);
+  if (there !== undefined) {
+    return there ?? undefined;
+  }
+  const page = built.get(path);
+  return page && { type: page.type, body: Buffer.from(page.body, 'base64') };
+};
 /* the tools of the user portal come from their packages, which the build put beside the pages (tools-packaged.ts) */
-const given = await packagedTools(async path => {
-  const page = built.get(`${PACKAGES}/${path}`);
+const tools = await packagedTools(async path => {
+  const page = fileOf(`${PACKAGES}/${path}`);
   if (!page) {
     throw new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`);
   }
-  return moduleOf(Buffer.from(page.body, 'base64').toString('utf8'), path);
+  return moduleOf(page.body.toString('utf8'), path);
 });
 /* the example archive the build put beside the pages is the New Project wizard's examples, and no page */
 const ARCHIVE = 'examples.bin';
@@ -64,15 +142,9 @@ built.delete(ARCHIVE);
 if (archive) {
   useExamples(examplesInArchive(Buffer.from(archive.body, 'base64'), '/plicea/examples'));
 }
-const started = await start(
-  process.argv.slice(2),
-  path => {
-    const page = built.get(path);
-    return page && { type: page.type, body: Buffer.from(page.body, 'base64') };
-  },
-  text => process.stdout.write(text),
-  { tools: given },
-);
+const started = await start(given, fileOf, text => process.stdout.write(text), {
+  tools: { ...tools, ...(toolsFolder ? { own: toolsFolder } : {}) },
+});
 if (!started) {
   process.exit(1);
 }

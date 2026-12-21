@@ -1,0 +1,120 @@
+/* An installed Plicea takes the tools that can be taken out of it from a folder of its own, a package's folder each
+   (src/desktop/after-pack.cjs, src/service/adp-workspace.ts --tools; Peter, 2026-12-21): a tool whose folder was
+   removed does not run, nor does a tool that cannot run without it, and the folder is listed among the folders tools
+   are found in (Settings > Tools). */
+import assert from 'node:assert/strict';
+import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { takenFrom, type PackageIndex } from '../../src/core/loader/packaged';
+import type { ToolNeed } from '../../src/core/platform/kind';
+import { levelIn, listFolderIn } from '../../src/core/service/workspace/stores/layers';
+import { TOOL_FOLDERS } from '../../src/core/storage/rules';
+import { packageTool } from '../../scripts/tool-package.mjs';
+import { provideTools } from '../../src/core/loader/set';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
+import { ProjectTools } from '../../src/core/service/workspace/tool-loading';
+
+const said = (tool: string, needs: readonly ToolNeed[] = []) => ({
+  tool,
+  version: '0.0.1',
+  plicea: 'dev',
+  needs,
+});
+const INDEX: Pick<PackageIndex, 'tools' | 'said'> = {
+  tools: [
+    { tool: 'structure-group', package: 'structure-group@0.0.1/', set: 'adp-users' },
+    { tool: 'library-geo', package: 'library-geo@0.0.1/', set: 'libraries', removable: true },
+    { tool: 'data-gis-geojson', package: 'data-gis-geojson@0.0.1/', set: 'adp-users', removable: true },
+    { tool: 'analysis-map', package: 'analysis-map@0.0.1/', set: 'adp-users', removable: true },
+    { tool: 'knowledge-timeline', package: 'knowledge-timeline@0.0.1/', set: 'adp-users', removable: true },
+  ],
+  said: {
+    'structure-group@0.0.1/': said('structure-group'),
+    'library-geo@0.0.1/': said('library-geo'),
+    'data-gis-geojson@0.0.1/': said('data-gis-geojson', [{ tool: 'library-geo', range: '>=0.0.1 <1.0.0' }]),
+    'analysis-map@0.0.1/': said('analysis-map', [{ tool: 'data-gis-geojson', range: '>=0.0.1 <1.0.0' }]),
+    'knowledge-timeline@0.0.1/': said('knowledge-timeline', [
+      { tool: 'library-geo', range: '>=0.0.1 <1.0.0', optional: true },
+    ]),
+  },
+};
+
+test('a tool whose folder was removed does not run, nor do the tools that cannot run without it', () => {
+  const { runs, left } = takenFrom(INDEX, folder => folder !== 'library-geo@0.0.1/');
+  assert.deepEqual([...runs].sort(), ['knowledge-timeline', 'structure-group']);
+  assert.equal(left.length, 3);
+  assert.match(left[0]!, /^library-geo was taken out/);
+  assert.ok(left.some(words => words.startsWith('analysis-map does not run without data-gis-geojson')));
+});
+
+test('a tool that cannot be taken out runs without its folder, and every tool runs where every folder is there', () => {
+  assert.ok(takenFrom(INDEX, () => false).runs.has('structure-group'));
+  const all = takenFrom(INDEX, () => true);
+  assert.equal(all.runs.size, INDEX.tools.length);
+  assert.deepEqual(all.left, []);
+});
+
+test('the folder is listed first among the folders tools are found in, once', async () => {
+  const home = await mkdtemp(join(tmpdir(), 'tools-taken-out-'));
+  try {
+    const file = join(home, 'host-settings.yaml');
+    const own = join(home, 'tools');
+    await writeFile(file, `${TOOL_FOLDERS}: ${JSON.stringify(join(home, 'mine'))}\nappearance.grid: false\n`);
+    await listFolderIn(file, TOOL_FOLDERS, own);
+    await listFolderIn(file, TOOL_FOLDERS, own);
+    const level = await levelIn(file);
+    assert.equal(JSON.parse(level[TOOL_FOLDERS]!), `${own}\n${join(home, 'mine')}`);
+    assert.equal(level['appearance.grid'], 'false');
+  } finally {
+    await rm(home, { recursive: true, force: true });
+  }
+});
+
+test('the program lists its own folder, finds no second version there of a tool it runs, and says when one was taken out', async () => {
+  const home = await mkdtemp(join(tmpdir(), 'tools-own-'));
+  let tools: ProjectTools | undefined;
+  try {
+    const folders = { data: join(home, 'data'), settings: join(home, 'settings') };
+    await mkdir(folders.settings, { recursive: true });
+    await mkdir(folders.data, { recursive: true });
+    const own = join(home, 'tools');
+    await mkdir(own);
+    /* a package of a tool Plicea comes with, as the installed app has it, and one of a tool it does not come with */
+    const made = join(home, 'made');
+    const mindMap = join('src', 'tools', 'adp-users', 'knowledge-mind-map', '0.0.1');
+    await rename(await packageTool(mindMap, '0.0.1', made), join(own, 'knowledge-mind-map@0.0.1'));
+    await rename(
+      await packageTool(join('test', 'support', 'tools', 'test-note'), '0.2.0', made),
+      join(own, 'test-note@0.2.0'),
+    );
+    const project = join(home, 'project');
+    await mkdir(project);
+    tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS, own });
+    await tools.start();
+    assert.equal(JSON.parse((await levelIn(join(folders.settings, 'host-settings.yaml')))[TOOL_FOLDERS]!), own);
+    await tools.follow('project', project);
+    const versions = tools.versionsOf('project');
+    assert.deepEqual(
+      versions.filter(one => one.tool === 'knowledge-mind-map').map(one => one.location),
+      [''],
+      'the version it comes with, and no second one of the folder',
+    );
+    assert.ok(
+      versions.some(one => one.tool === 'test-note' && one.loaded),
+      'a tool it does not come with is added',
+    );
+
+    await rm(join(own, 'knowledge-mind-map@0.0.1'), { recursive: true });
+    await tools.reload();
+    assert.ok(
+      tools.problemsOf('').some(one => one.message.startsWith(`knowledge-mind-map was taken out of ${own}`)),
+      'Problems says it runs until Plicea starts again',
+    );
+  } finally {
+    tools?.close();
+    provideTools(GIVEN);
+    await rm(home, { recursive: true, force: true });
+  }
+});
