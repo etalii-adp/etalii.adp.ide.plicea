@@ -42,6 +42,14 @@
         "muted"
       ]
     },
+    "tools": {
+      "description": "The tools added to an element, as the .NET XUnit Tests to a solution, a project or a folder of tests: each named as a tool is, once. The ways each adds show on that element alone.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tool"
+      },
+      "uniqueItems": true
+    },
     "fileName": {
       "description": "The name of one file, without a folder before it.",
       "type": "string",
@@ -223,6 +231,9 @@
         },
         "colour": {
           "$ref": "#/$defs/colour"
+        },
+        "tools": {
+          "$ref": "#/$defs/tools"
         }
       },
       "required": [
@@ -240,9 +251,14 @@
         ],
         "colour": [
           "file"
+        ],
+        "tools": [
+          "file"
         ]
       },
-      "additionalProperties": { "$ref": "#/$defs/entryValue" },
+      "additionalProperties": {
+        "$ref": "#/$defs/entryValue"
+      },
       "oneOf": [
         {
           "type": "object",
@@ -290,6 +306,11 @@
                 "required": [
                   "colour"
                 ]
+              },
+              {
+                "required": [
+                  "tools"
+                ]
               }
             ]
           }
@@ -335,7 +356,7 @@
       "additionalProperties": false
     },
     "element": {
-      "description": "What every element keeps: its id, its name, its kind, its icon when that is not the icon of its kind, and the colour of its icon when that is not the colour of its kind.",
+      "description": "What every element keeps: its id, its name, its kind, its icon when that is not the icon of its kind, the colour of its icon when that is not the colour of its kind, and the tools added to it.",
       "type": "object",
       "properties": {
         "id": {
@@ -352,6 +373,9 @@
         },
         "colour": {
           "$ref": "#/$defs/colour"
+        },
+        "tools": {
+          "$ref": "#/$defs/tools"
         }
       },
       "required": [

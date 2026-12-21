@@ -57,6 +57,7 @@ A YAML 1.2 document, in UTF-8 without a byte order mark, with LF line endings, e
 | `view` | `logical` or `files`: how the folder shows to everyone | When not `logical` |
 | `showAllFiles` | Whether the files git ignores show too | When `true` |
 | `accepts` | The kinds the level takes, as a list on the key's own line | When the level says so itself |
+| `tools` | The tools a person added to the element, each named as a tool without its version (`adp/code-net-tests-xunit`), once | When any was added |
 | `link` | For a link only: `repository`, `ref`, `root` (section 8) | For a link |
 | `children` | The elements of the level (section 4) | When it has any |
 | `canvas` | What is on the level's canvas: places, arrows and notes (section 5) | When it has any |
@@ -100,8 +101,8 @@ children:
 
 | Form | For | Keys |
 | --- | --- | --- |
-| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind, icon and the colour of its icon are in its own `.adp` |
-| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, `icon` and `colour` when chosen, and the keys of its kind when set |
+| A folder element | A child that is a folder with an `.adp` of its own | `id`, `folder`: the folder's name. Its name, kind, icon, the colour of its icon and its tools are in its own `.adp` |
+| A file element | A child kept as one file | `id`, `file`: the file's name, `name`, `kind`, `icon` and `colour` when chosen, `tools` when any was added, and the keys of its kind when set |
 | A plain file | A file beside the elements that is entered | The keys of a file element, with the file's name as its `name` and `adp/structure-file` as its `kind` |
 | A document that is an `.adp` of its own | A child kept as one file `<name>.adp` that says itself what it is, as a knowledge table (section 11) | `id`, `file`: the file's name, and nothing else. Its name, kind, icon and the colour of its icon are in the file itself |
 
@@ -115,6 +116,7 @@ Rules:
 - A writer adds a new entry as the last line of the list. It rewrites no other line.
 - A `kind` or an `accepts` that names a kind as it was called before (its tool's `formerly`, as `adp/data-geojson` for `adp/data-gis-geojson`) is read as that kind, with no error, and is written as the kind is called now the next time the file is written.
 - The keys of its kind are the properties of `$defs/entry` of the settings schema of its tool (the tool's `settings-schema.json`), as a NATO Vector Graphics file keeps the version of NVG it is read as: `- { id: …, file: outage-response.nvg, name: "Outage response", kind: adp/data-gis-nvg@0.0.1, nvg: 2.0.2 }`. Only a file element carries them, each a text, and only the keys its kind names: any other key is an error (section 9), as a value the schema does not allow is. A writer writes them after `colour`, in the order the schema lists them, and a change of one rewrites the line of that entry alone. Properties shows a row for each, and an empty value takes the key out.
+- The tools added to an element are tools without a kind of their own that add a way to show it in, as .NET XUnit Tests adds Tests to a .NET solution, a .NET project, a group or an area: such a way, its commands in the context menu and its run configurations show on the elements it was added to alone. A person adds one with Add Tool in the context menu of the element and takes it off with Remove Tool. A file element keeps them in its entry after `colour` (`- { id: …, file: Atlas.Grid.slnx, name: "Atlas.Grid", kind: adp/code-net-solution@0.0.1, tools: [adp/code-net-tests-xunit] }`), a folder element in its own `.adp` after `accepts`, and a document that is an `.adp` of its own takes none. A name that is no tool's is an error (section 9).
 - A plain file is no element: it shows where the files of the folder show, and never in the hierarchy. The plain files show first among the files beside the elements, in the order of their entries, and the files nobody entered after them in the order of their names.
 - A file beside the elements that has the ending of a kind the level takes **MUST** be entered as a plain file, since it would read as an element of that kind otherwise. Another file beside the elements is entered only to give it a place among the files.
 

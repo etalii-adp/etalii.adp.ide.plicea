@@ -860,11 +860,15 @@ export interface RunConfiguration {
 /* the views of a tool set (src/core/loader/client/page-views.ts) */
 export interface ToolViews {
   viewOf: (kind: string) => Tool | undefined;
-  /* the ways a kind shows in, those its own tool shows and after them those other tools add to it */
-  showsOf: (kind: string) => readonly ShownWay[];
+  /* the ways a kind shows in, those its own tool shows and after them those other tools add to it; with an item, only
+     the ways of the tools added to it (Item.tools) among those that show only where they were added */
+  showsOf: (kind: string, item?: Item) => readonly ShownWay[];
   /* what draws a way another tool adds to a kind (ToolClient.adds), where it is one; a page whose tools add none says
      nothing */
-  addedOf?: (kind: string, way: ShownWay) => Tool | undefined;
+  addedOf?: (kind: string, way: ShownWay, item?: Item) => Tool | undefined;
+  /* the tools a person can add to an item (AddedWay.added), each by its type and the name they add it by; a page whose
+     tools add none says nothing */
+  addableTo?: (item: Item) => readonly AddableTool[];
   /* of whatever document the tool has: the tool reads its own */
   keptOf: (kind: string) => KeptView<any> | undefined;
   ownTextOf: (kind: string) => boolean;
@@ -880,6 +884,13 @@ export interface ToolViews {
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the run configurations the items of a kind offer the title bar, where its tool offers any */
   runsOf?: (kind: string) => ((items: readonly Item[], host: ToolHost) => readonly RunConfiguration[]) | undefined;
+  /* the kinds other tools offer run configurations for, as far as those tools came */
+  runsAddedTo?: () => readonly string[];
+}
+/* a tool a person can add to an item: its type without a version, and its name as they add it */
+export interface AddableTool {
+  readonly tool: string;
+  readonly label: string;
 }
 /* a tool without a kind that has settings of its own: the name they are kept under, what its row is called, and them */
 export interface NamedSettings {

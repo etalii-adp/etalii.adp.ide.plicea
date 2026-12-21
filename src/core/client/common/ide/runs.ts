@@ -49,14 +49,26 @@ const startedBy = (kind: string): RunConfiguration[] =>
 
 /** Every run configuration of the project, read and asked of the tools as they are now. */
 export async function configurations(): Promise<RunConfiguration[]> {
-  const kinds = startedKinds();
-  await readOfKind(...kinds);
-  const present = kinds.filter(kind => ofKind(kind).length);
+  const started = startedKinds();
+  await readOfKind(...started);
+  const present = started.filter(kind => ofKind(kind).length);
   await portal.loadKinds?.(present);
-  return present.flatMap(kind => {
-    const runs = portal.views.runsOf?.(kind);
-    return runs ? [...runs(ofKind(kind), toolHost)] : startedBy(kind);
-  });
+  /* the kinds a tool added to items offers configurations for, as .NET XUnit Tests on a folder: only the items it was
+     added to are offered them */
+  const others = (portal.views.runsAddedTo?.() ?? []).filter(kind => !(started as readonly string[]).includes(kind));
+  await readOfKind(...others);
+  const carried = others.filter(kind => ofKind(kind).some(item => item.tools?.length));
+  if (carried.length) await portal.loadKinds?.(carried);
+  return [
+    ...present.flatMap(kind => {
+      const runs = portal.views.runsOf?.(kind);
+      return runs ? [...runs(ofKind(kind), toolHost)] : startedBy(kind);
+    }),
+    ...carried.flatMap(kind => {
+      const runs = portal.views.runsOf?.(kind);
+      return runs ? [...runs(ofKind(kind), toolHost)] : [];
+    }),
+  ];
 }
 
 let known: readonly RunConfiguration[] = [];

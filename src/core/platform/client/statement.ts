@@ -27,6 +27,15 @@ export interface AddedWay {
   readonly view: Tool;
   /* what the context menu of an item of the kind offers of it, beside what its own tool offers */
   readonly menu?: (item: Item, host: ToolHost) => readonly MenuEntry[];
+  /* the run configurations it offers the title bar for the items of the kind it shows (those it was added to, where it
+     shows only there), as All Tests of a .NET solution */
+  readonly runs?: (items: readonly Item[], host: ToolHost) => readonly RunConfiguration[];
+  /* where the way shows only on the items a person added its tool to (Item.tools): the tool's name as they add it, as
+     .NET XUnit Tests; without it the way shows on every item of the kind */
+  readonly added?: string;
+  /* the type of the tool that adds it, as adp/code-net-tests-xunit: written by the page as the tool comes, never by the
+     tool */
+  readonly tool?: string;
 }
 
 /* The pages of its own a tool serves, from its client/pages.ts, by their names: build.mjs writes each under

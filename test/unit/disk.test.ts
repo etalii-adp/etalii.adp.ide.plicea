@@ -362,7 +362,7 @@ test('the colour of an icon is kept beside the icon, is one of the eight an icon
   assert.match(errorOf(text.replace('colour: red }', 'colour: pink }')), /colour is "pink", and is one of blue, /);
   assert.match(
     errorOf(text.replace('folder: meter-readings }', 'folder: meter-readings, colour: teal }')),
-    /is a folder: its name, kind, icon and colour are in the folder's own \.adp\./,
+    /is a folder: its name, kind, icon, colour and tools are in the folder's own \.adp\./,
   );
   assert.match(
     errorOf(
@@ -370,6 +370,34 @@ test('the colour of an icon is kept beside the icon, is one of the eight an icon
     ),
     /is an \.adp of its own: its colour is in that file\./,
   );
+});
+
+test("the tools added to an element are kept after its colour, a file's in its entry and a folder's in its own .adp, each once, and a name that is no tool is refused", () => {
+  const file = { id: N, file: 'a.csproj', name: 'A', kind: 'adp/code-net-project@0.0.1', colour: 'teal' as const };
+  const text = writeSettings({
+    ...full,
+    tools: ['adp/code-net-tests-xunit'],
+    children: [{ ...file, tools: ['adp/code-net-tests-xunit'] }],
+  });
+  assert.match(text, /\ntools: \[adp\/code-net-tests-xunit\]\n/);
+  assert.match(
+    text,
+    /\n {2}- \{ id: \w+, file: a\.csproj, name: "A", kind: adp\/code-net-project@0\.0\.1, colour: teal, tools: \[adp\/code-net-tests-xunit\] \}\n/,
+  );
+  const read = settingsOf(text);
+  assert.deepEqual(read.tools, ['adp/code-net-tests-xunit']);
+  assert.deepEqual(read.children[0].tools, ['adp/code-net-tests-xunit']);
+  assert.equal(writeSettings(read), text);
+  assert.deepEqual(
+    settingsOf(
+      text.replace(
+        '\ntools: [adp/code-net-tests-xunit]',
+        '\ntools: [adp/code-net-tests-xunit, adp/code-net-tests-xunit]',
+      ),
+    ).tools,
+    ['adp/code-net-tests-xunit'],
+  );
+  assert.match(errorOf(text.replace('\ntools: [adp/code-net-tests-xunit]', '\ntools: [Tests]')), /Tests/);
 });
 
 test('what is read is handed on as a plain value for the schema of its kind', () => {

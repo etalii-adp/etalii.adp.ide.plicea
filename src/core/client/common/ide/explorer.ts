@@ -636,6 +636,38 @@ function noteEntries(item: Item): MenuEntry[] {
     : [{ label: 'Show as Note', icon: 'note', disabled: why, action: () => void showAsNote(item) }];
 }
 /* the entry Collaborate of an item whose tool collaborates, where the page offers it */
+
+/* Add Tool and Remove Tool of an item: the tools that add ways to its kind only where they were added, each kept in
+   the item's .adp under tools */
+function toolEntries(item: Item, why: string | null): MenuEntry[] {
+  const addable = portal.views.addableTo?.(item) ?? [];
+  if (!addable.length) return [];
+  const has = item.tools ?? [];
+  const set = (tools: readonly string[]): void => void act(project.solution.setTools(item, tools));
+  const adding = addable.filter(one => !has.includes(one.tool));
+  const added = addable.filter(one => has.includes(one.tool));
+  const entries: MenuEntry[] = [];
+  if (adding.length)
+    entries.push({
+      label: 'Add Tool',
+      icon: 'plus',
+      disabled: why,
+      submenu: adding.map(one => ({ label: one.label, icon: 'toolbox', action: () => set([...has, one.tool]) })),
+    });
+  if (added.length)
+    entries.push({
+      label: 'Remove Tool',
+      icon: 'trash',
+      disabled: why,
+      submenu: added.map(one => ({
+        label: one.label,
+        icon: 'toolbox',
+        action: () => set(has.filter(tool => tool !== one.tool)),
+      })),
+    });
+  return entries;
+}
+
 function collaborateEntry(item: Item): MenuEntry[] {
   const entry = toolHost.collaboration.offer(item);
   return entry ? [entry] : [];
@@ -825,6 +857,8 @@ function shellMenu(item: Item): MenuEntry[] {
     /* what the tool of its kind offers of its own, and the tools that add ways to it, as Generate visualization of a
        causal loop diagram */
     ...(portal.views.menuOf?.(item.kind)(item, toolHost) ?? []),
+    /* the tools a person adds to this item, as .NET XUnit Tests to a folder, a solution or a project, and takes away */
+    ...toolEntries(item, why),
     '-',
     { label: 'Rename', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
     /* the document itself is linked with items of other documents, where the page offers linking (ide-links): they

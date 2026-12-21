@@ -102,6 +102,7 @@ function entryFor(node: Node, disk = node.found.disk): Entry {
   const entry: Entry = { id, file: disk, name: found.name, kind: found.kind };
   if (found.icon) entry.icon = found.icon;
   if (found.colour) entry.colour = found.colour;
+  if (found.tools?.length) entry.tools = [...found.tools];
   if (found.keys && Object.keys(found.keys).length) entry.keys = { ...found.keys };
   return entry;
 }
@@ -689,6 +690,34 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
   if (colour) entry.colour = colour;
   else delete entry.colour;
   return { label, steps: written(sheet), answer: { message: `Colour saved in ${sheet.path}` } };
+}
+
+/* The tools added to an element, as the .NET XUnit Tests to a solution (Peter, 2026-12-20): the ways they add to its
+   kind show on it alone. Kept where its colour is: a folder's in its own .adp, a file's in its entry. A file that is an
+   .adp of its own takes none. One step of the level's Undo, as every change of an .adp is. */
+export async function setTools(
+  disk: DiskProject,
+  node: Node,
+  tools: readonly string[],
+): Promise<Worked<{ message: string }>> {
+  const named = [...new Set(tools)];
+  const wrong = named.find(tool => !/^[a-z]+\/[a-z0-9]+(-[a-z0-9]+)*$/.test(tool));
+  if (wrong !== undefined) throw invalid(`"${wrong}" is no tool: a tool is named as adp/its-folder.`);
+  const { found, parent } = own(node);
+  untouched(disk, ...filesOf(node));
+  const label = `Change the tools of ${found.name}`;
+  if (found.own || !parent) {
+    const sheet = await sheetOf(disk, node);
+    if (named.length) sheet.settings.tools = named;
+    else delete sheet.settings.tools;
+    return { label, steps: written(sheet), answer: { message: `Tools saved in ${sheet.path}` } };
+  }
+  if (found.adp) throw invalid(`${found.name} keeps itself in an .adp of its own, which takes no tools.`);
+  const sheet = await sheetOf(disk, parent);
+  const entry = entryOf(sheet, node)!;
+  if (named.length) entry.tools = named;
+  else delete entry.tools;
+  return { label, steps: written(sheet), answer: { message: `Tools saved in ${sheet.path}` } };
 }
 
 /* A key the kind of a file element lets its entry carry (etalii.adp spec 117, FR-016, contracts/adp-entry.md), as the

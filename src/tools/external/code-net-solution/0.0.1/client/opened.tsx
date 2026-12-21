@@ -306,7 +306,6 @@ export const NetSolution = (props: NetSolutionShown): VNode => {
         configuration={s.configuration}
         choose={s.chooseConfiguration}
         runnable={s.startable.length > 0}
-        testable={s.rows.length > 0}
         run={s.run}
         debug={s.debug}
       />

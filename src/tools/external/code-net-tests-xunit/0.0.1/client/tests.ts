@@ -141,7 +141,7 @@ export async function discover(host: ToolHost, level: Item): Promise<Found> {
   tell();
   const projects: FoundProject[] = [];
   let refused: string | undefined;
-  for (const owner of ownersOf(host, level)) {
+  for (const owner of await ownersOnceHere(host, level)) {
     try {
       const answer = await host.service.call<Discovered>(owner.item, 'discover');
       projects.push(...answer.projects.map(one => ({ ...one, owner })));
@@ -173,6 +173,24 @@ async function heldOnceRead(host: ToolHost, level: Item): Promise<FoundProject[]
       clearInterval(timer);
       stop();
       resolve(read);
+    };
+    const timer = setInterval(look, HELD_LOOK_MS);
+    const stop = host.hierarchy.onArrive(look);
+  });
+}
+/* the owners of a level, waiting a few seconds at most for the items below a folder to arrive: they are found by a
+   search that is answered later, and a folder no one opened yet has none of them at first */
+async function ownersOnceHere(host: ToolHost, level: Item): Promise<Owner[]> {
+  const now = ownersOf(host, level);
+  if (now.length) return now;
+  return new Promise(resolve => {
+    const started = Date.now();
+    const look = (): void => {
+      const owners = ownersOf(host, level);
+      if (!owners.length && Date.now() - started < HELD_WAIT_MS) return;
+      clearInterval(timer);
+      stop();
+      resolve(owners);
     };
     const timer = setInterval(look, HELD_LOOK_MS);
     const stop = host.hierarchy.onArrive(look);

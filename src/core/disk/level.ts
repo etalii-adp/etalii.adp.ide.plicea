@@ -42,6 +42,8 @@ export interface Found {
   colour?: string;
   /* the keys its kind lets its entry carry (entry-keys.ts), for a file entered with its name and kind */
   keys?: Record<string, string>;
+  /* the tools added to a file entered with its name and kind; a folder's are in its own settings */
+  tools?: string[];
   /* its name on disk, in the level's folder */
   disk: string;
   folder: boolean;
@@ -203,6 +205,7 @@ export function readLevel(
         icon: entry.icon,
         colour: entry.colour,
         ...(entry.keys ? { keys: entry.keys } : {}),
+        ...(entry.tools ? { tools: entry.tools } : {}),
         disk,
         folder: false,
         entered: true,

@@ -22,7 +22,6 @@ import {
   addProjectReference,
   frameworksOf,
   isRunnable,
-  isTestProject,
   outputTypeOf,
   propertyOf,
   readCsproj,
@@ -130,13 +129,12 @@ export interface NetProjectView {
   removeReference(path: string): void;
   /* the item a reference leads to, to open it */
   openReference(path: string): void;
-  /* building, testing and running */
+  /* building and running */
   readonly runs: DotnetRuns;
   readonly configurations: readonly string[];
   readonly configuration: string;
   chooseConfiguration(configuration: string): void;
   readonly runnable: boolean;
-  readonly testable: boolean;
   run(): void;
   debug(): void;
 }
@@ -234,7 +232,6 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
     configuration,
     chooseConfiguration: configuration => kept({ configuration }),
     runnable: !!project && isRunnable(project),
-    testable: !!project && isTestProject(project),
     run: () => void runs.run(configuration),
     debug: () => void runs.run('Debug', { debug: true }),
   };

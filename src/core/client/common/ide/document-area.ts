@@ -233,10 +233,10 @@ function decide(item: Item): Shows {
     shows === 'text' &&
     !item.pseudo &&
     !ownFile &&
-    portal.views.showsOf(item.kind).length > 1 &&
+    portal.views.showsOf(item.kind, item).length > 1 &&
     !portal.views.ownTextOf(item.kind);
   /* a way another tool adds to the kind (ToolClient.adds) is drawn by that tool */
-  const added = shows && !item.pseudo ? portal.views.addedOf?.(item.kind, shows) : undefined;
+  const added = shows && !item.pseudo ? portal.views.addedOf?.(item.kind, shows, item) : undefined;
   const view = !kindTool
     ? undefined
     : added
@@ -251,7 +251,9 @@ function decide(item: Item): Shows {
   const ofLevel = !item.pseudo && !kindTool && isBox(item) ? portal.views.viewOf(item.kind) : undefined;
   /* it is the table itself where its kind adds no way to show in, and else what draws the ways it adds */
   const levelView =
-    ofLevel && (shows === 'table' ? !portal.views.showsOf(item.kind).length : shows !== 'text') ? ofLevel : undefined;
+    ofLevel && (shows === 'table' ? !portal.views.showsOf(item.kind, item).length : shows !== 'text')
+      ? ofLevel
+      : undefined;
   /* an item that is kept as the files of a folder and has no tool here opens as what its folder holds */
   const asFolder = !item.pseudo && !kindTool && !item.children && storedAsFiles(item);
   const word = item.entries
@@ -273,7 +275,7 @@ function decide(item: Item): Shows {
      what they read is read here */
   const window = windowOf(item);
   const buttons = window ? buttonsOf(window) : null;
-  return { views, shows, word, ownFile, asFolder, levelView, view, window, buttons };
+  return { views, shows, word, ownFile, asFolder, levelView, view, added, window, buttons };
 }
 /* what renderEditor decided the open item shows as */
 interface Shows {
@@ -283,13 +285,15 @@ interface Shows {
   ownFile: Item | null;
   asFolder: boolean;
   levelView: Tool | undefined;
+  /* what draws a way another tool adds to its kind, where it shows in one */
+  added: Tool | undefined;
   view: Tool | undefined;
   window: PanelId | undefined;
   buttons: WindowDocument | null;
 }
 function drawEditor(
   item: Item,
-  { views, shows, word, ownFile, asFolder, levelView, view, window, buttons }: Shows,
+  { views, shows, word, ownFile, asFolder, levelView, view, added, window, buttons }: Shows,
   active: boolean,
 ): void {
   if (active) visited(item, shows ?? 'editor');
@@ -334,6 +338,8 @@ function drawEditor(
   else if (item.pseudo) fileTool(area, item);
   else if (ownFile) fileAs(area, ownFile, item);
   else if (levelView) levelView(area, item, toolHost);
+  /* a level the page draws itself shows a way another tool added to it, as the Tests of a group, in that tool */
+  else if (added) added(area, item, toolHost);
   else if (isBox(item) || asFolder) contentsTool(area, item);
   else if (view) view(area, item, toolHost);
   else draw(area, null);

@@ -7,7 +7,7 @@
    - Configurations: the build types (Debug, Release) and platforms (Any CPU, x64) it is built in;
    - Output: what the last build, run of tests or program wrote.
 
-   Above them stands the bar of actions: the build type, Build, Run and Debug of the startup project, Run Tests and Stop
+   Above them stands the bar of actions: the build type, Build, Run and Debug of the startup project, and Stop
    (library-dotnet's RunBar). Every change is made in the text of the file by a splice of library-dotnet, one step of
    Undo, so the file stays what Visual Studio, Rider and the dotnet CLI read; what is wrong with it is listed in the
    Problems by the tool's checks. Which project starts is this browser's, as Visual Studio keeps it beside the solution

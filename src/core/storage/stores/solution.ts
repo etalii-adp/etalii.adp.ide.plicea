@@ -343,6 +343,10 @@ export class SolutionStore {
   setEntryKey(item: Item, key: string, value: string): Promise<Done> {
     return this.call(Solution.method.setEntryKey, { itemId: item.id, key, value });
   }
+  /* the tools added to an item, each as the type of a tool without a version; none takes every tool away */
+  setTools(item: Item, tools: readonly string[]): Promise<Done> {
+    return this.call(Solution.method.setTools, { itemId: item.id, tools: [...tools] });
+  }
   /* the kinds a level accepts, by their names: what a person may add to it */
   setAccepts(level: Item, accepts: readonly string[]): Promise<Done> {
     return this.call(Solution.method.setAccepts, { itemId: level.id, accepts: [...accepts] });
@@ -544,6 +548,7 @@ export class SolutionStore {
       live.icon = item.icon || undefined;
       live.colour = item.colour || undefined;
       live.entryKeys = Object.keys(item.entryKeys).length ? { ...item.entryKeys } : undefined;
+      live.tools = item.tools.length ? [...item.tools] : undefined;
       live.fresh = item.fresh || undefined;
       live.accepts = item.accepts.length ? item.accepts : undefined;
       live.link = item.link
