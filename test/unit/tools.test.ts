@@ -568,7 +568,11 @@ test('a settings schema is of the kind the catalogue names, and the common parts
     assert.equal(schema.properties.kind.const, kind.type);
     /* a kind that is kept as one file names that file by the ending the catalogue gives it */
     const ending = schema.properties.file?.pattern;
-    if (kind.storedSuffix) assert.ok(new RegExp(ending).test('a' + kind.storedSuffix), `${kind.name}: ${ending}`);
+    if (kind.storedSuffix) {
+      /* an ending names any file that ends so; a whole name (package.json) names that file alone */
+      const named = (/^[.@]/.test(kind.storedSuffix) ? 'a' : '') + kind.storedSuffix;
+      assert.ok(new RegExp(ending).test(named), `${kind.name}: ${ending}`);
+    }
     /* only what is kept as a folder has a .user.adp beside it */
     const folder =
       !kind.storedInside && !kind.storedSuffix && kind.name !== 'file' && !(kind.tool && !kind.storedFiles?.length);

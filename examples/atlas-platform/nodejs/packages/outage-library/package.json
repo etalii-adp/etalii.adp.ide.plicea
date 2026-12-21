@@ -1,0 +1,10 @@
+{
+  "name": "@atlas/outage-library",
+  "version": "0.9.0",
+  "description": "Outages of the grid and what they come to: minutes without power per customer, and the feeders that fail most.",
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

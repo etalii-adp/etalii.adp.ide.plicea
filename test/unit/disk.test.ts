@@ -11,7 +11,7 @@ import { kinds as kindsOf } from '../../src/core/service/common/catalogue/kinds'
 import { changesOf, unchanged } from '../../src/core/disk/differ';
 import { conflictError, disables, duplicateIds, hasConflictMarkers, settingsError } from '../../src/core/disk/errors';
 import { endingOf, kindByEnding, readLevel, type KindOnDisk, type Listed } from '../../src/core/disk/level';
-import { newDiskName, refusedIn, refusedName } from '../../src/core/disk/names';
+import { newDiskName, refusedIn, refusedName, wholeName } from '../../src/core/disk/names';
 import {
   isNote,
   readSettings,
@@ -1368,4 +1368,11 @@ test('an account that lacks a key, has one too many or a state that is none is s
     (readSettings(USER_FILE.replace('theme: dark', 'theme: { a: 1 }')) as { error: string }).error,
     /settings, theme is not a single value/,
   );
+});
+
+test('a kind is kept as a file of one whole name (package.json), or as any file of an ending (.csproj, @a.md)', () => {
+  assert.ok(wholeName('package.json'));
+  assert.ok(!wholeName('.csproj'));
+  assert.ok(!wholeName('@a.md'));
+  assert.ok(!wholeName('a/package.json'));
 });

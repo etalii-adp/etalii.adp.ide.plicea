@@ -664,11 +664,24 @@ function changedFiles(item: Item, changes = project.git.changes): FileOf[] {
   );
 }
 
+/* why a level takes no more of a kind kept as a file of one whole name (package.json), as src/core/disk/names.ts
+   wholeName says: an item of a kind kept as that file is in it already, and a level holds one file of a name */
+function wholeTaken(level: Item, kind: KindName): string | null {
+  const stored = KINDS[kind].stored;
+  if (typeof stored !== 'string' || !/^[^.@]/.test(stored) || stored.includes('/')) {
+    return null;
+  }
+  return (level.children ?? []).some(child => !child.pseudo && KINDS[child.kind]?.stored === stored)
+    ? `${level.name} holds a ${stored} already: add it in a folder of its own`
+    : null;
+}
+
 /* the kinds of item a level takes, as the entries of a menu, each of which adds one to it */
 const newEntries = (level: Item): MenuEntry[] =>
   acceptsOf(level).map(kind => ({
     label: KINDS[kind].label,
     icon: KINDS[kind].icon,
+    disabled: wholeTaken(level, kind),
     action: () => void add(level, kind),
   }));
 

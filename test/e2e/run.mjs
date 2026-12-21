@@ -561,10 +561,17 @@ await test('empty storage: every page draws, and every kind of item opens in its
       seen.add(kind);
       await row(page, level).click({ button: 'right' });
       await menuItem(page, 'New').click();
-      await menuItem(page, 'New')
+      const offered = menuItem(page, 'New')
         .locator('.menu > .mi', { has: page.locator(`:scope > span:text-is("${kind}")`) })
-        .first()
-        .click();
+        .first();
+      /* a kind kept as a file of one name (package.json) that the level holds now is added a level lower */
+      if (await offered.evaluate(e => e.classList.contains('dis'))) {
+        seen.delete(kind);
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Escape');
+        continue;
+      }
+      await offered.click();
       const name = 'A ' + kind.toLowerCase();
       await typed(page, name);
       await page.keyboard.press('Enter');
@@ -3213,8 +3220,8 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   await page.waitForFunction(() => {
     const cards = document.querySelectorAll('#doc .card');
     return (
-      cards.length === 18 &&
-      cards[17].classList.contains('on') &&
+      cards.length === 19 &&
+      cards[18].classList.contains('on') &&
       document.querySelectorAll('#doc .card.on').length === 1
     );
   });

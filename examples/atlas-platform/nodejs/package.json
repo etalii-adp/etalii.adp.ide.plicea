@@ -1,0 +1,19 @@
+{
+  "name": "atlas-outages",
+  "version": "0.9.0",
+  "description": "The outages of the Atlas grid: a library that sums them up, a service that serves them, a web page that shows them, and their tests.",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b",
+    "test": "node --test \"packages/*/src/**/*.test.ts\"",
+    "start": "npm run start --workspace @atlas/outage-service"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

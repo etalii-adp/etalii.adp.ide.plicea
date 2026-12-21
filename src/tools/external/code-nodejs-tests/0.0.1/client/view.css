@@ -1,0 +1,83 @@
+/* What the Tests view of Node.js draws inside the document area beside the bar of library-nodejs: the counts, the tree
+   of packages, files and tests with their marks, and the details of the test that is chosen in the editor's monospaced
+   text. */
+.tool.nt {
+  display: flex;
+  flex-direction: column;
+}
+.nt-counts {
+  display: flex;
+  gap: 14px;
+  padding: 4px 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.nt-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.nt-tree {
+  padding: 4px 0;
+}
+.nt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px;
+  cursor: default;
+}
+.nt-row:hover {
+  background: var(--hover);
+}
+.nt-row.on {
+  background: var(--sel);
+}
+.nt-row.nt-file {
+  padding-left: 30px;
+}
+.nt-row.nt-test {
+  padding-left: 48px;
+}
+.nt-package .nt-label {
+  font-weight: 600;
+}
+.nt-mark {
+  display: inline-flex;
+}
+.nt-dim {
+  color: var(--dim);
+}
+.nt-took {
+  margin-left: auto;
+  color: var(--muted);
+}
+.nt-none {
+  padding: 8px 12px;
+  color: var(--muted);
+}
+.nt-details {
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+}
+.nt-name,
+.nt-case {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.nt-details pre {
+  margin: 6px 0;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.nt-message {
+  color: var(--red);
+}
+.nt-stack,
+.nt-output {
+  color: var(--muted);
+}

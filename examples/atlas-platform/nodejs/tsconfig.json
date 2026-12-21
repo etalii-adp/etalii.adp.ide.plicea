@@ -1,0 +1,9 @@
+{
+  "files": [],
+  "references": [
+    { "path": "packages/outage-library" },
+    { "path": "packages/outage-service" },
+    { "path": "packages/outage-web" },
+    { "path": "packages/outage-tests" }
+  ]
+}

@@ -1,0 +1,4 @@
+# What an install and a build write: never committed.
+node_modules/
+dist/
+*.tsbuildinfo

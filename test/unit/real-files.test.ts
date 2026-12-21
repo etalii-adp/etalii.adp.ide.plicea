@@ -435,6 +435,8 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'music-engraving in music-engraving',
       'netproj in netproj',
       'netsln in netsln',
+      'nodeproj in nodeproj',
+      'nodesln in nodesln',
       'nvg in nvg',
       'openmath-sheet in openmath-sheet',
       'orgchart in orgchart',

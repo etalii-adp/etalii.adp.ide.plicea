@@ -1,0 +1,14 @@
+{
+  "name": "@atlas/outage-tests",
+  "version": "0.9.0",
+  "description": "The tests of the outage library and the outage service, for the test runner of Node.js.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@atlas/outage-library": "*",
+    "@atlas/outage-service": "*"
+  }
+}

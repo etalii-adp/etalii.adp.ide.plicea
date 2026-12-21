@@ -1,0 +1,10 @@
+{
+  "name": "@atlas/outage-web",
+  "version": "0.9.0",
+  "description": "The web page that shows the outages of the grid and what they came to, from the outage service.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -b"
+  }
+}

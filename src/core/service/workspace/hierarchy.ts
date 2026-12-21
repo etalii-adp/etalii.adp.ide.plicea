@@ -20,7 +20,7 @@ import { inherits } from '../common/catalogue/kinds';
 import { starterOf } from '../common/starters';
 import { disables, join, settingsPath, userSettingsPath } from '../../disk/errors';
 import { endingOf, PLAIN_FILE } from '../../disk/level';
-import { newDiskName, refusedIn } from '../../disk/names';
+import { newDiskName, refusedIn, wholeName } from '../../disk/names';
 import {
   isFlow,
   isPlace,
@@ -302,7 +302,21 @@ export async function add(
   }
 
   const folder = asFolder(kind);
-  const disked = newDiskName(name, folder ? '' : kind.storedSuffix, await disk.names(parent.path));
+  const taken = await disk.names(parent.path);
+  /* a kind kept as a file of one name (package.json) has that name, once in a level */
+  if (
+    !folder &&
+    wholeName(kind.storedSuffix) &&
+    [...taken].some(one => one.toLowerCase() === kind.storedSuffix.toLowerCase())
+  ) {
+    throw invalid(
+      `${parent.found.name} holds a ${kind.storedSuffix} already: add ${inSentence(kind.label)} in a folder of its own.`,
+    );
+  }
+  const disked =
+    !folder && wholeName(kind.storedSuffix)
+      ? kind.storedSuffix
+      : newDiskName(name, folder ? '' : kind.storedSuffix, taken);
   const path = join(parent.path, disked);
   const id = newShortGuid();
   /* what its tool starts a new one with, as its file keeps it: empty where the agent adds it, to fill it itself */
@@ -424,8 +438,15 @@ export async function adopt(
   if (holder && !placedIn(holder.type, kind.type)) {
     throw invalid(`${inSentence(kind.label)} cannot be placed in ${inSentence(holder.label)}.`);
   }
-  if (!file || /[\\/]/.test(file) || !file.endsWith(kind.storedSuffix) || file === kind.storedSuffix) {
-    throw invalid(`"${file}" is no file of ${inSentence(kind.label)}: its name ends in ${kind.storedSuffix}.`);
+  const whole = wholeName(kind.storedSuffix);
+  if (
+    !file ||
+    /[\\/]/.test(file) ||
+    (whole ? file !== kind.storedSuffix : !file.endsWith(kind.storedSuffix) || file === kind.storedSuffix)
+  ) {
+    throw invalid(
+      `"${file}" is no file of ${inSentence(kind.label)}: its name ${whole ? 'is' : 'ends in'} ${kind.storedSuffix}.`,
+    );
   }
   const path = join(parent.path, file);
   disk.writable(path);
@@ -437,7 +458,8 @@ export async function adopt(
   if (sheet.settings.children.some(entry => 'file' in entry && entry.file === file)) {
     throw invalid(`"${file}" is an element already.`);
   }
-  const name = file.slice(0, -kind.storedSuffix.length);
+  /* a file of one name (package.json) is named after the folder it is in */
+  const name = whole ? parent.found.name : file.slice(0, -kind.storedSuffix.length);
   await nameFree(disk, parent, name);
   const id = newShortGuid();
   sheet.settings.children.push({ id, file, name, kind: kind.type });
