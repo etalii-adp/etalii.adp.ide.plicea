@@ -82,7 +82,7 @@ export function serveBranches(context: GitContext): void {
       }
       await movedFrom(opened, call, before.head);
       if (refusal) {
-        throw refusal;
+        throw refusal instanceof Error ? refusal : new Error(String(refusal));
       }
       return { message: `Branch ${name} was created` };
     });

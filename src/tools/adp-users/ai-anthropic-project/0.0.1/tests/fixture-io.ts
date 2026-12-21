@@ -25,7 +25,12 @@ export function fixtureIo(answers: Answers = {}, stream = ''): ToolCallIo {
       },
     },
     run: async () => ({ code: 0, out: '{}', err: '' }),
-    start: async () => ({ pid: 0, stop: () => {} }),
+    start: async () => ({
+      pid: 0,
+      stop: () => {
+        /* not needed here */
+      },
+    }),
     ask: async address => {
       const url = new URL(address);
       if (url.pathname.endsWith('/events/stream')) {

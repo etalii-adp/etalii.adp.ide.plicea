@@ -101,7 +101,9 @@ const AFTER = 400;
    told when the pointer is let go; a press of another button needs nothing. */
 export function menuAfterPress(event: PointerEvent): (moved: boolean) => void {
   if (event.button !== 2) {
-    return () => {};
+    return () => {
+      /* nothing to do */
+    };
   }
   const target = event.target instanceof Element ? event.target : null;
   const { clientX, clientY, screenX, screenY, shiftKey, ctrlKey, altKey, metaKey } = event;

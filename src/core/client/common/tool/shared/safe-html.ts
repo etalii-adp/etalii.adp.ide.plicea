@@ -95,8 +95,7 @@ function styleOf(element: Element): string {
     return '';
   }
   const kept: string[] = [];
-  for (let at = 0; at < style.length; at++) {
-    const name = style[at];
+  for (const name of style) {
     const value = style.getPropertyValue(name);
     if (!STYLED.test(name) || !value || LOADS.test(value) || value.includes('\\')) {
       continue;
@@ -180,11 +179,7 @@ export function safeHtml(html: string): ComponentChildren {
 /* a declaration block without what loads something; a block that still names something to load, as a shorthand whose
    value waits for a custom property does, is left empty */
 function cleaned(style: CSSStyleDeclaration): void {
-  const names: string[] = [];
-  for (let at = 0; at < style.length; at++) {
-    names.push(style[at]);
-  }
-  for (const name of names) {
+  for (const name of [...style]) {
     if (LOADS.test(style.getPropertyValue(name))) {
       style.removeProperty(name);
     }
@@ -202,8 +197,7 @@ const namesRoot = (selector: string): boolean => selector.split(',').some(part =
    inherits */
 function inherited(style: CSSStyleDeclaration): string {
   const kept: string[] = [];
-  for (let at = 0; at < style.length; at++) {
-    const name = style[at];
+  for (const name of style) {
     const value = style.getPropertyValue(name);
     if (INHERITED.test(name) && value && !LOADS.test(value)) {
       kept.push(`${name}: ${value}${style.getPropertyPriority(name) ? ' !important' : ''}`);

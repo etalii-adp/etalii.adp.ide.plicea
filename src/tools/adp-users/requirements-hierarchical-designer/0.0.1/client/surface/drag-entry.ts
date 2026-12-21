@@ -1,6 +1,6 @@
 import { useRef, useState } from 'preact/hooks';
 import { type PointerPressWiring, usePointerGesture } from './pointer-gesture';
-import { type SurfaceNode } from '../../format/model';
+import type { SurfaceNode } from '../../format/model';
 import { ancestorsOf, type HierarchyIndex } from './layout';
 
 /** Where a dropped node goes: into a level (empty for the top), after a sibling of its role there (empty for none). */

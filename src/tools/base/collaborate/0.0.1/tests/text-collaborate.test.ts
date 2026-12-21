@@ -154,7 +154,9 @@ test("a guest's page that writes on a text from before the host's typing reached
       drawing: () => ({ identity, drawing }),
       write: async next => void (drawing = next),
       trail: () => [{ name: 'Release notes', kind: 'page' }],
-      wait: async () => {},
+      wait: async () => {
+        /* not needed here */
+      },
     },
     'Peter',
   );

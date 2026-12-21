@@ -73,8 +73,7 @@ function rings(ids: readonly string[], edges: Edges): Map<string, { x: number; y
   for (const id of roots) {
     hung.add(id);
   }
-  for (let i = 0; i < queue.length; i++) {
-    const id = queue[i];
+  for (const id of queue) {
     for (const [from, to] of edges) {
       if (from === id && !hung.has(to)) {
         hung.add(to);

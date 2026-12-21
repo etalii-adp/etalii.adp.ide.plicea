@@ -48,7 +48,7 @@ export function measuringCanvas(bravura: Bravura): { getContext(kind: string): C
     font: '10px serif',
     measureText(text: string): Measured {
       const size = fontSizeOf(context.font);
-      const chars = [...text];
+      const chars = Array.from(text);
       if (chars.length && chars.every(isSign)) {
         const space = size / 4;
         let width = 0;

@@ -347,8 +347,8 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
 function fragmentOf(id: string, neighbours: Map<string, string[]>): string[] {
   const seen = new Set([id]);
   const queue = [id];
-  for (let at = 0; at < queue.length; at++) {
-    for (const next of neighbours.get(present(queue[at], 'queue[at]')) ?? []) {
+  for (const current of queue) {
+    for (const next of neighbours.get(current) ?? []) {
       if (!seen.has(next)) {
         seen.add(next);
         queue.push(next);

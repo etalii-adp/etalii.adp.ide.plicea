@@ -261,7 +261,7 @@ function decorate(vf: VF, note: Note, sign: NoteSign): void {
     note.addModifier(annotation, 0);
   }
   if (sign.dynamic) {
-    const chars = [...sign.dynamic]
+    const chars = Array.from(sign.dynamic)
       .map(letter => (vf.VexFlow.Glyphs as unknown as Record<string, string>)[DYNAMIC_LETTERS[letter] ?? ''] ?? '')
       .join('');
     if (chars) {
@@ -555,7 +555,10 @@ function drawSpan(vf: VF, context: VexFlowModule.SVGContext, span: SpanSign, not
             }
           });
         } else {
-          (first ? firstKeys : lastKeys).forEach((_, index) => (firstIndexes.push(index), lastIndexes.push(index)));
+          (first ? firstKeys : lastKeys).forEach((_, index) => {
+            firstIndexes.push(index);
+            lastIndexes.push(index);
+          });
         }
         if (!firstIndexes.length) {
           break;

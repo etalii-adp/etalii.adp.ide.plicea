@@ -1,7 +1,7 @@
-import { type TableGesture } from './table-types';
-import { type TableColumn } from './table-types';
+import type { TableGesture } from './table-types';
+import type { TableColumn } from './table-types';
 import { USES_PREFIX } from './options-editor';
-import { type SurfaceNode, type SurfaceOption } from '../../format/model';
+import type { SurfaceNode, SurfaceOption } from '../../format/model';
 
 /** CEL's `lowerAscii`, as the specification compares a label's values with its members. */
 export const lowerAscii = (text: string) => text.replace(/[A-Z]/g, letter => letter.toLowerCase());

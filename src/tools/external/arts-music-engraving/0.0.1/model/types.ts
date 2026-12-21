@@ -133,7 +133,7 @@ export interface Lyrics {
   readonly syllables: Syllable[];
   stanza?: string;
   /* where its first syllable starts */
-  readonly at: import('./rational').Rational;
+  readonly at: Rational;
 }
 
 export type StaffKind =
@@ -194,23 +194,23 @@ export interface ScoreMusic {
   readonly music: StaffGroup;
   /* where each bar starts, the first at 0 (an upbeat's bar shorter), and the time signature it is in */
   readonly bars: ReadonlyArray<{
-    readonly at: import('./rational').Rational;
+    readonly at: Rational;
     readonly time: string;
     readonly number: number;
   }>;
-  readonly length: import('./rational').Rational;
+  readonly length: Rational;
   /* the repeats written once and played more often (\repeat volta and segno), the outermost ones, in their order */
   readonly repeats?: readonly Repeat[];
   readonly from: From;
 }
 /* a repeat as it is played: the music from at to end count times, the alternative endings after it in turn */
 export interface Repeat {
-  readonly at: import('./rational').Rational;
-  readonly end: import('./rational').Rational;
+  readonly at: Rational;
+  readonly end: Rational;
   readonly count: number;
   readonly alternatives: ReadonlyArray<{
-    readonly at: import('./rational').Rational;
-    readonly end: import('./rational').Rational;
+    readonly at: Rational;
+    readonly end: Rational;
   }>;
 }
 

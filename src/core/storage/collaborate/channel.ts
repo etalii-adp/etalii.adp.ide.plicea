@@ -31,7 +31,10 @@ export function wireOf(room: string, connecting: Connecting): Wire {
       const self = await joined.getSelf();
       return { peer: self.peerId, user: self.userId };
     },
-    send: (message, to) => void action.send(JSON.stringify(message), to ? { target: to } : {}).catch(() => {}),
+    send: (message, to) =>
+      void action.send(JSON.stringify(message), to ? { target: to } : {}).catch(() => {
+        /* nothing to do */
+      }),
     onMessage: handler =>
       void action.onMessage((data, context) => {
         let message: unknown;

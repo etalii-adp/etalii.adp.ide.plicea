@@ -47,7 +47,7 @@ import {
 import { SettingsDialog } from '../settings/dialog.tsx';
 import { NOT_SET_FROM, withPanels, type SettingRow } from '../settings/dialog';
 import { CollaborationSettings } from './settings.tsx';
-import { type CollaborationShown } from './settings-shared';
+import type { CollaborationShown } from './settings-shared';
 import { failed } from './failed';
 import { storage } from './storage';
 import { present } from '../../../platform/present';
@@ -355,7 +355,7 @@ const Body = ({
           () => {
             toast('The places tools are found in were read again.');
           },
-          error => {
+          (error: unknown) => {
             failed(`That could not be done: ${(error as Error).message}`);
           },
         ),

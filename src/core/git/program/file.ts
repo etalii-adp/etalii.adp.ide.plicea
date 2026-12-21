@@ -8,7 +8,7 @@ import { Refused } from '../../storage/backend';
 import { logPart, type LogRead } from './log';
 import { path as inRepository } from './run';
 import { git } from './answers';
-import { type LineRead } from '../port';
+import type { LineRead } from '../port';
 
 export type { LineRead } from '../port';
 

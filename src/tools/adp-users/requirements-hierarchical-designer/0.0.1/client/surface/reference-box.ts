@@ -1,4 +1,4 @@
-import { type SurfaceNode, type SurfaceReference } from '../../format/model';
+import type { SurfaceNode, SurfaceReference } from '../../format/model';
 
 export interface ReferenceBoxProps {
   /** The reference as the text writes it: "[REQ-0002]". */

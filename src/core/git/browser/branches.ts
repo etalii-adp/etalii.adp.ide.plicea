@@ -14,13 +14,13 @@ export function branches(r: Repository, w: Work): Answering {
       if (!oid) {
         return refuse(`fatal: not a valid object name: '${(await branchOf(dir)) ?? 'HEAD'}'`);
       }
-      if (await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(letGo('git/browser'))) {
-        return refuse(`fatal: a branch named '${name}' already exists`);
+      if (await git.resolveRef({ ...at(dir), ref: `refs/heads/${String(name)}` }).catch(letGo('git/browser'))) {
+        return refuse(`fatal: a branch named '${String(name)}' already exists`);
       }
-      await git.writeRef({ ...at(dir), ref: `refs/heads/${name}`, value: oid });
+      await git.writeRef({ ...at(dir), ref: `refs/heads/${String(name)}`, value: oid });
     },
     switch: async (dir, [name]) => {
-      const oid = await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(letGo('git/browser'));
+      const oid = await git.resolveRef({ ...at(dir), ref: `refs/heads/${String(name)}` }).catch(letGo('git/browser'));
       const branch = String(name);
       if (!oid) {
         /* a branch of a remote of the same name is followed by a new branch, as git does */

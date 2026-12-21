@@ -293,7 +293,7 @@ export class PageTools {
       }),
     ).then(
       () => void (this.sharing = undefined),
-      error => {
+      (error: unknown) => {
         this.sharing = undefined;
         throw error;
       },

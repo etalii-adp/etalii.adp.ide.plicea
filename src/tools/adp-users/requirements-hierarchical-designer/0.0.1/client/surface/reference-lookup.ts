@@ -1,6 +1,6 @@
-import { type FocusEvent } from './events';
+import type { FocusEvent } from './events';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
-import { type SurfaceNode } from '../../format/model';
+import type { SurfaceNode } from '../../format/model';
 
 /** The class of the lookup, by which the field it belongs to knows the focus has not left it. */
 export const REFERENCE_LOOKUP = 'hs-reference-lookup';

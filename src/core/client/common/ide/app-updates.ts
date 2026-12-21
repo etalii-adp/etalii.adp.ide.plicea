@@ -12,7 +12,9 @@ import { app, askedForUpdates, type UpdateState } from './app';
 import { updateLabel, updateMenu, updateSaid } from './app-update-menu';
 
 let now: UpdateState | undefined;
-let openUpdates: () => void = () => {};
+let openUpdates: () => void = () => {
+  /* nothing to do */
+};
 
 /* "Remind Me Later" puts a version off for a day; a newer one shows at once */
 const DAY = 24 * 60 * 60 * 1000;

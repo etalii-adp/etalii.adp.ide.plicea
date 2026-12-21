@@ -135,7 +135,10 @@ const signOf = (node: Node): string => (isTree(node) ? tokenText(node.children[0
 
 /* gathered: an application made by a chain of one operator, which the next of the same operator joins */
 const GATHERED = new WeakSet<Om>();
-const gathered = (om: Om): Om => (GATHERED.add(om), om);
+const gathered = (om: Om): Om => {
+  GATHERED.add(om);
+  return om;
+};
 
 function objectOf(node: Node): Om {
   if (!isTree(node)) {

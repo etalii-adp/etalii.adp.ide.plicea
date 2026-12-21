@@ -232,7 +232,7 @@ export class SchemaChecker {
       });
     }
     if (typeof value === 'string') {
-      if (typeof s.minLength === 'number' && [...value].length < s.minLength) {
+      if (typeof s.minLength === 'number' && Array.from(value).length < s.minLength) {
         into('minLength').push({
           path,
           keyword: 'minLength',
@@ -240,7 +240,7 @@ export class SchemaChecker {
           message: `must have at least ${s.minLength} characters`,
         });
       }
-      if (typeof s.maxLength === 'number' && [...value].length > s.maxLength) {
+      if (typeof s.maxLength === 'number' && Array.from(value).length > s.maxLength) {
         into('maxLength').push({
           path,
           keyword: 'maxLength',

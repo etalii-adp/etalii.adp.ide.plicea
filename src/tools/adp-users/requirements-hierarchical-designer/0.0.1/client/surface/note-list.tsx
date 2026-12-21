@@ -1,5 +1,5 @@
 import { focused } from './events';
-import { type ReactNode } from './events';
+import type { ReactNode } from './events';
 import { createPortal } from 'preact';
 import {
   type NoteListProps,

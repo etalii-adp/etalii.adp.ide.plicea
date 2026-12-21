@@ -551,8 +551,8 @@ export function useCascading({
         ...offered(),
       ];
     }
-    const element_ = doc.elements[at];
-    if (!element_) {
+    const shown = doc.elements[at];
+    if (!shown) {
       return [];
     }
     const going = attached(doc, at).length;
@@ -566,9 +566,9 @@ export function useCascading({
         },
       },
       /* linked with an item of another document (ide-links), by its id */
-      host.links.entry(item, element_.id, no),
+      host.links.entry(item, shown.id, no),
       {
-        label: element_.critical ? 'Not Critical' : 'Critical',
+        label: shown.critical ? 'Not Critical' : 'Critical',
         icon: 'flag',
         disabled: no,
         action: () => {

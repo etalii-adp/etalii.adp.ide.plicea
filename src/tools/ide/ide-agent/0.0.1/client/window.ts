@@ -11,7 +11,7 @@ import {
   type WindowDocument,
 } from '../../../../../core/client/common/tool/kit';
 import { Agent, AgentButtons, RenameConversation } from './window.tsx';
-import { type About, type AgentActions, type Listing, type Talk } from './window-shared';
+import type { About, AgentActions, Listing, Talk } from './window-shared';
 import { page } from './reach';
 import { ProjectPicker, type Picked } from '../../../ide-links/0.0.1/client/public';
 import { present } from '../../../../../core/platform/present';

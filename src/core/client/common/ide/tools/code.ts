@@ -14,7 +14,7 @@ import { portal } from '../portal';
 import { state as shownNow, toolChanged } from '../state';
 import { project, refused } from '../storage';
 import { Code, CodeEditor } from './code.tsx';
-import { type Blame, type BlameLine } from './code-shared';
+import type { Blame, BlameLine } from './code-shared';
 import { diffLocal } from './diff';
 import { compared, difference } from '../../../../git/diff/difference';
 import type { PageTool } from './shared';

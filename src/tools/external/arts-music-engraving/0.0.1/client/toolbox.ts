@@ -55,7 +55,11 @@ const DYNAMIC_LETTERS: Readonly<Record<string, string>> = {
 
 export const signOfMark = (written: string): string | undefined =>
   MARK_SIGNS[written] ??
-  (/^\\[pmfrsz]+$/.test(written) ? [...written.slice(1)].map(letter => DYNAMIC_LETTERS[letter]).join('') : undefined);
+  (/^\\[pmfrsz]+$/.test(written)
+    ? Array.from(written.slice(1))
+        .map(letter => DYNAMIC_LETTERS[letter])
+        .join('')
+    : undefined);
 
 /* what an entry of the Toolbox does to a score, on the sign it was dropped on, else on what is selected: a mark is
    written on each, and a note or rest is added after the last, a note at that one's pitch (or the c above middle c

@@ -17,7 +17,7 @@ import { serveHistory } from './history';
 import { serveConflicts } from './conflicts';
 import { serveIgnore } from './ignore';
 import { serveRemotes } from './remotes';
-import { type Workspace } from './host';
+import type { Workspace } from './host';
 
 export { BY_GIT, NO_REMOTE, NO_UPSTREAM } from './context';
 

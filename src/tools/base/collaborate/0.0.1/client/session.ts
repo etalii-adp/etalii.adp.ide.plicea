@@ -5,7 +5,7 @@
    collaboration did not make, as one outside the IDE, reaches the guests too. Nothing here draws: the panel (panel.ts)
    and the presence a tool draws (presence.ts) read it. */
 import { DEFAULT_CONNECTING, type Connecting, type Wire } from '../../../../ide/ide-collaboration/0.0.1/client/public';
-import { type SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
+import type { SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { sharedFormOf, sharedKinds, sharingReady } from '../service/forms';
 import {
   DEFAULT_LINK_MINUTES,

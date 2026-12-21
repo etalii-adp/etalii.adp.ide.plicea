@@ -203,8 +203,8 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
           stopAtEntry: false,
           console: 'internalConsole',
         })
-        .catch((error: Error) => {
-          tell('output', { category: 'stderr', output: `${error.message}\n` });
+        .catch((error: unknown) => {
+          tell('output', { category: 'stderr', output: `${error instanceof Error ? error.message : String(error)}\n` });
           sessions.get(session)?.stop();
         });
       const late = setTimeout(() => sessions.get(session)?.stop(), READY_MS);

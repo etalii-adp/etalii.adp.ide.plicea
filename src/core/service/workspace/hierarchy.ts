@@ -48,7 +48,7 @@ import { entryKeysOf, entryValueFault } from '../common/catalogue/entry-keys';
 import { placedIn } from '../../loader/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
-import { type DiskProject } from './project';
+import type { DiskProject } from './project';
 import { LINK, readOnly, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';

@@ -1,4 +1,4 @@
-import { type SurfaceFinding } from '../../format/model';
+import type { SurfaceFinding } from '../../format/model';
 
 export interface FindingListProps {
   findings: readonly SurfaceFinding[];

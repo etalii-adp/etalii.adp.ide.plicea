@@ -1,5 +1,5 @@
-import { type SurfaceModel } from '../../format/model';
-import { type HierarchyIndex } from './layout';
+import type { SurfaceModel } from '../../format/model';
+import type { HierarchyIndex } from './layout';
 
 export interface ConfirmDeleteProps {
   /** The question the definition words, or empty while nothing is being deleted. */

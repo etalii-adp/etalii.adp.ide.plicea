@@ -184,7 +184,8 @@ export function repository(settings: BrowserGitSettings) {
       for (const full of name === 'HEAD'
         ? ['HEAD']
         : [name, `refs/heads/${name}`, `refs/tags/${name}`, `refs/remotes/${name}`]) {
-        if ((oid = await git.resolveRef({ ...at(dir), ref: full }).catch(letGo('git/browser')))) {
+        oid = await git.resolveRef({ ...at(dir), ref: full }).catch(letGo('git/browser'));
+        if (oid) {
           break;
         }
       }

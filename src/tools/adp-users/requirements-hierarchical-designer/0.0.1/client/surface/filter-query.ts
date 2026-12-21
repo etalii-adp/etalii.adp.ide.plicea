@@ -1,5 +1,5 @@
-import { type SurfaceModel, type SurfaceNode } from '../../format/model';
-import { type HierarchySurfaceLabelDefinition } from './definition';
+import type { SurfaceModel, SurfaceNode } from '../../format/model';
+import type { HierarchySurfaceLabelDefinition } from './definition';
 import { ancestorsOf, type HierarchyIndex } from './layout';
 import { lowerAscii, valuesOf } from './list-editing';
 

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { KEYS, pressed, type KeyScope } from '../../../../../../core/client/common/tool/kit';
-import { type SurfaceModel, type SurfaceNode } from '../../format/model';
-import { type HierarchySurfaceAdd, type HierarchySurfaceDefinition } from './definition';
+import type { SurfaceModel, SurfaceNode } from '../../format/model';
+import type { HierarchySurfaceAdd, HierarchySurfaceDefinition } from './definition';
 import { addedNode } from './add-control';
 import { deleteCount } from './confirm-delete';
-import { type EntryEditing, type EntryTextAttribute, type OpenField } from './entry-editing';
+import type { EntryEditing, EntryTextAttribute, OpenField } from './entry-editing';
 import { type DragEntry, type DropHint, type EntryDrop, slotIndex, useDragEntry } from './drag-entry';
 import { ancestorsOf, descendantsOf, type HierarchyIndex, indexOf, levelsBelow, levelsThatFit } from './layout';
 import { type ColumnWidths, useColumnWidths } from './column-widths';

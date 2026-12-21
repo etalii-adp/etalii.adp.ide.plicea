@@ -523,7 +523,10 @@ export function useTimeline(
     icon: 'layout',
     disabled: no ?? (doc?.elements.length ? null : NOTHING_TO_ARRANGE),
     action: () => {
-      run(d => (arrange(d), picked));
+      run(d => {
+        arrange(d);
+        return picked;
+      });
     },
   });
   /* what can be added where the menu was opened */
@@ -700,7 +703,10 @@ export function useTimeline(
       if (why) {
         host.shell.toast(why);
       } else {
-        run(d => ((d.elements[at].end = end), elementKey(at)));
+        run(d => {
+          d.elements[at].end = end;
+          return elementKey(at);
+        });
       }
     });
   };
@@ -789,7 +795,10 @@ export function useTimeline(
             label: 'Remove its end',
             disabled: no,
             action: () => {
-              run(d => (delete d.elements[at].end, key));
+              run(d => {
+                delete d.elements[at].end;
+                return key;
+              });
             },
           },
       /* linked with an item of another document (ide-links): by its id, or by its place where it has none yet */

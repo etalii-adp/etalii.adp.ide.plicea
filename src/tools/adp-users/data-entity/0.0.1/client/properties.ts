@@ -1,4 +1,4 @@
-import { type Item, type PropGroup, type PropRow } from '../../../../../core/client/common/tool/kit';
+import type { Item, PropGroup, PropRow } from '../../../../../core/client/common/tool/kit';
 
 export const properties = (item: Item): PropGroup | false =>
   !!item.parent && [

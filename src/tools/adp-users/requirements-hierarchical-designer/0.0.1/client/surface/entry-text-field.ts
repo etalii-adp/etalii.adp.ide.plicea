@@ -1,6 +1,6 @@
-import { type FocusEvent, type KeyboardEvent, type MouseEvent } from './events';
+import type { FocusEvent, KeyboardEvent, MouseEvent } from './events';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { type SurfaceNode } from '../../format/model';
+import type { SurfaceNode } from '../../format/model';
 import { CONFLICT_BAR } from './conflict-bar';
 import { REFERENCE_LOOKUP } from './reference-lookup';
 

@@ -4,7 +4,7 @@
    section shows is the page's, and is in a tree of its own that hangs on an element of the box (a shadow tree), with
    the style sheet of the page: a rule of the page reaches the sections of the page and nothing of the IDE, and no rule
    of the IDE reaches a section. What is in that tree is built by the kit's safeHtml, and no HTML is handed to the browser. */
-import { type VNode } from 'preact';
+import type { VNode } from 'preact';
 import { safeSheet, Widths } from '../../../../../core/client/common/tool/kit';
 import { viewWith, type ShownSection } from './view';
 import { useShown } from './view';

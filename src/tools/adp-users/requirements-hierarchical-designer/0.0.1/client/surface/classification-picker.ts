@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type SurfaceNode, type SurfaceOption } from '../../format/model';
-import { type HierarchySurfaceLabelPick } from './definition';
+import type { SurfaceNode, SurfaceOption } from '../../format/model';
+import type { HierarchySurfaceLabelPick } from './definition';
 import { lowerAscii, valuesOf } from './list-editing';
 
 /** The class of the picker's list, which a press outside it closes. */

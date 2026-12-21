@@ -76,7 +76,9 @@ test('an HTML block that shows as it was read is written as it was, and every bl
   for (const text of [PAGE, PAGE.replace(/\n/g, '\r\n')]) {
     for (const [at] of html.blocksOf(text).entries()) {
       assert.equal(
-        htmlChanged(text, at, () => {}),
+        htmlChanged(text, at, () => {
+          /* not needed here */
+        }),
         text,
         `block ${at}`,
       );

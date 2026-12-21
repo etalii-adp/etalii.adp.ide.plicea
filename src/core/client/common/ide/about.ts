@@ -4,7 +4,7 @@ import { h } from 'preact';
 import { base } from '../pages';
 import { copy, dialog } from '../popups';
 import { AboutBody } from './about.tsx';
-import { type AboutFacts } from './about-shared';
+import type { AboutFacts } from './about-shared';
 import { inApp } from './app';
 import { dayOf, runtimeOf } from './runtime';
 import { storage } from './storage';

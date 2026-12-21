@@ -913,7 +913,10 @@ export function useMindMap({
           label: MODE_LABELS[mode],
           checked: mapMode(doc) === mode,
           action: () => {
-            run(d => (setMapMode(d, mode), picked));
+            run(d => {
+              setMapMode(d, mode);
+              return picked;
+            });
           },
         })),
       },
@@ -922,14 +925,20 @@ export function useMindMap({
         label: 'Expand All',
         disabled: no,
         action: () => {
-          run(d => (foldAll(d, false), picked));
+          run(d => {
+            foldAll(d, false);
+            return picked;
+          });
         },
       },
       {
         label: 'Collapse All',
         disabled: no,
         action: () => {
-          run(d => (foldAll(d, true), nodeAt(d, picked) ? picked : ''));
+          run(d => {
+            foldAll(d, true);
+            return nodeAt(d, picked) ? picked : '';
+          });
         },
       },
       ...offered(),

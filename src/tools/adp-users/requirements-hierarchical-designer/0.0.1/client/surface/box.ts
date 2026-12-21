@@ -1,10 +1,10 @@
-import { type ReactNode } from './events';
+import type { ReactNode } from './events';
 import { useState } from 'preact/hooks';
-import { type PointerPressWiring } from './pointer-gesture';
-import { type SurfaceNode, type SurfaceOptionList } from '../../format/model';
-import { type HierarchySurfaceDefinition, type HierarchySurfaceLabelDefinition } from './definition';
-import { type EntryEditing } from './entry-editing';
-import { type NoteMark } from './note-mark';
+import type { PointerPressWiring } from './pointer-gesture';
+import type { SurfaceNode, SurfaceOptionList } from '../../format/model';
+import type { HierarchySurfaceDefinition, HierarchySurfaceLabelDefinition } from './definition';
+import type { EntryEditing } from './entry-editing';
+import type { NoteMark } from './note-mark';
 
 export interface HierarchySurfaceBoxProps {
   node: SurfaceNode;

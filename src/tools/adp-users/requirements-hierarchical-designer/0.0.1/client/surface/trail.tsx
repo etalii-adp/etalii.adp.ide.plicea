@@ -1,4 +1,4 @@
-import { type HierarchySurfaceTrailProps } from './trail';
+import type { HierarchySurfaceTrailProps } from './trail';
 
 /**
  * The trail (FR-008, R10), which goes on after the breadcrumbs of the document in their row: the levels down to the

@@ -95,7 +95,13 @@ test('a session file that grew is read on from where it was read last, and kept 
   const from: number[] = [];
   const told: ToolCallIo = {
     ...io,
-    files: { ...io.files, readFrom: (path, at) => (from.push(at), io.files.readFrom(path, at)) },
+    files: {
+      ...io.files,
+      readFrom: (path, at) => {
+        from.push(at);
+        return io.files.readFrom(path, at);
+      },
+    },
   };
   const { host } = hostOf(told, { source: 'local', claudeFolder: folder });
   const first = (await calls.messages.run({ project: PROJECT, thread: SESSION }, host)) as {

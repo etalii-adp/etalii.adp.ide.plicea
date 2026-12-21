@@ -1,7 +1,7 @@
-import { type KeyboardEvent } from './events';
+import type { KeyboardEvent } from './events';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type SurfaceNode, type SurfaceOption } from '../../format/model';
-import { type HierarchySurfaceLabelEdit } from './definition';
+import type { SurfaceNode, SurfaceOption } from '../../format/model';
+import type { HierarchySurfaceLabelEdit } from './definition';
 import { listColumn, listRaise, lowerAscii as lower, valuesOf } from './list-editing';
 
 /** The class of the field's list, which a press outside it closes. */

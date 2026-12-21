@@ -24,7 +24,7 @@ export const clefWidth = (clef: Clef, bravura: Bravura): number =>
     CLEF_GLYPHS[clef.replace(/[_^]8$/, '')] ??
       (clef.includes('bass') || clef === 'subbass' || clef === 'baritone-f' ? 'fClef' : 'cClef'),
   ) + 1;
-export const keyWidth = (fifths: number): number => (fifths ? Math.abs(fifths) * 1.0 + 0.8 : 0);
+export const keyWidth = (fifths: number): number => (fifths ? Math.abs(fifths) + 0.8 : 0);
 export const timeWidth = (time: string): number =>
   (time === 'C' || time === 'C|' ? 2.0 : Math.max(...time.split('/').map(part => part.length)) * 1.9) + 1.0;
 

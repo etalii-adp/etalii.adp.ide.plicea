@@ -1,4 +1,4 @@
-import { type SurfaceNode, type SurfaceReference } from '../../format/model';
+import type { SurfaceNode, SurfaceReference } from '../../format/model';
 import { type ReferenceBoxProps, useReferenceText } from './reference-box';
 
 /**

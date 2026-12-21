@@ -37,7 +37,7 @@ export function collaboratePanel(item: Item): void {
           () => {
             runningPanel(item);
           },
-          error => {
+          (error: unknown) => {
             failed(WHY_NOT_STARTED + (error instanceof Error ? error.message : String(error)));
           },
         );

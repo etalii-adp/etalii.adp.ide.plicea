@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { type ReactNode } from './events';
+import type { ReactNode } from './events';
 
 export type DialogButtonColor = 'primary' | 'danger' | 'neutral';
 

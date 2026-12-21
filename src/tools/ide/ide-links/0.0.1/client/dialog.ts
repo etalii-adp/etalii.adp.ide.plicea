@@ -34,7 +34,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { LinkPicker, Mount } from './dialog.tsx';
-import { type LinkGroup, type LinkRow } from './dialog-shared';
+import type { LinkGroup, LinkRow } from './dialog-shared';
 import { elsewhere, LINKS_CHANGED, LISTED, pathOf, SEP, whyNotWith } from './elsewhere';
 import { present } from '../../../../../core/platform/present';
 
@@ -342,7 +342,7 @@ function opened(shown: Shown, title: string): void {
       shown.documents = documents;
       drawn(shown);
     })
-    .catch(error => {
+    .catch((error: unknown) => {
       shown.documents = [];
       drawn(shown);
       page.refused(error);

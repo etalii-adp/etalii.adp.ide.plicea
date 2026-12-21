@@ -31,10 +31,26 @@ const host = {
     byPath: () => undefined,
     byId: () => undefined,
   },
-  problems: { report: () => {}, failed: () => {} },
-  shell: { toast: () => {}, openDoc: () => {} },
+  problems: {
+    report: () => {
+      /* not needed here */
+    },
+    failed: () => {
+      /* not needed here */
+    },
+  },
+  shell: {
+    toast: () => {
+      /* not needed here */
+    },
+    openDoc: () => {
+      /* not needed here */
+    },
+  },
   service: {
-    on: () => () => {},
+    on: () => () => {
+      /* not needed here */
+    },
     call: async (of: Item, name: string, args: unknown) => {
       asked.push({ item: of.id, name, args });
       if (name === 'discover') {

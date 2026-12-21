@@ -1,5 +1,5 @@
-import { type SurfaceNode } from '../../format/model';
-import { type HierarchySurfaceAdd } from './definition';
+import type { SurfaceNode } from '../../format/model';
+import type { HierarchySurfaceAdd } from './definition';
 
 export interface AddControlProps {
   /** What can be added here, each its own button, in this order. */

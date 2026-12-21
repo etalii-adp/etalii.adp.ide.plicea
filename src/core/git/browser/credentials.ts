@@ -36,7 +36,7 @@ export function browserTokens(name = 'plicea-credentials'): TokenStore {
         done(asked.result);
       };
       asked.onerror = () => {
-        failed(asked.error);
+        failed(asked.error ?? new Error('The store of the credentials refused it.'));
       };
     });
   const at = async <T>(mode: IDBTransactionMode, does: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
@@ -48,7 +48,7 @@ export function browserTokens(name = 'plicea-credentials'): TokenStore {
           done(request.result);
         };
         request.onerror = () => {
-          failed(request.error);
+          failed(request.error ?? new Error('The store of the credentials refused it.'));
         };
       });
     } finally {

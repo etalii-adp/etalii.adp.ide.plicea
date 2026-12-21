@@ -1,6 +1,6 @@
-import { type KeyboardEvent, type PointerEvent } from './events';
+import type { KeyboardEvent, PointerEvent } from './events';
 import { useRef } from 'preact/hooks';
-import { type ColumnWidths } from './column-widths';
+import type { ColumnWidths } from './column-widths';
 
 /** How far an arrow key moves a column's edge, in pixels. */
 export const STEP = 16;

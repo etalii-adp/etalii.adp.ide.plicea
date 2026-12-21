@@ -138,7 +138,7 @@ const ASSESSMENT_LINE = /^(?:\[([ xX])\][ \t]+)?(Question|Remark|Warning|Idea)[ 
 export const REFERENCE = /\[((?:ITEM|REQ)-\d+)\](?!\()/g;
 
 /* the column a run of spaces and tabs ends at: a tab counts as four columns */
-export const columnOf = (space: string): number => [...space].reduce((at, c) => at + (c === '\t' ? 4 : 1), 0);
+export const columnOf = (space: string): number => Array.from(space).reduce((at, c) => at + (c === '\t' ? 4 : 1), 0);
 
 /* a line without the first columns of its indentation, as a description is read */
 function outdented(text: string, columns: number): string {
@@ -196,7 +196,7 @@ function outline(lines: readonly Line[]): {
     const fence = FENCE.exec(line.text)?.[1];
     if (open) {
       fenced[at] = true;
-      if (fence && fence[0] === open[0] && fence.length >= open.length && line.text.trim() === fence) {
+      if (fence && fence.startsWith(open[0]) && fence.length >= open.length && line.text.trim() === fence) {
         open = null;
       }
       return;

@@ -5,7 +5,7 @@ import { $, $$, $maybe, clamp, draw, elementOf, hit } from '../dom';
 import { Clicks, follow, still } from '../drag';
 import { menu } from '../popups';
 import { Canvas, Picture } from './canvas.tsx';
-import { type Arrows, type CanvasActions } from './canvas-shared';
+import type { Arrows, CanvasActions } from './canvas-shared';
 import { contextMenu } from './explorer';
 import { acceptsOf } from './kinds';
 import { byId, crumbsOf, inside, unread } from './model';

@@ -5,7 +5,7 @@
    HTML is read with a parser of the HTML Standard, so a file somebody wrote by hand or with another tool is read as a
    browser reads it. The parser is for Node: the program that serves a real folder and the build that reads the
    examples import this module, and no page does (checks.mjs). Nothing here reads a disk. */
-import { parse, type DefaultTreeAdapterTypes, type ParserError } from 'parse5';
+import { ErrorCodes, parse, type DefaultTreeAdapterTypes, type ParserError } from 'parse5';
 import { pageOf, PAGE_CSS, PAGE_HTML, type HtmlSection } from './disk';
 import type { PageDocument } from '../document';
 import { SETTINGS_FILE } from '../../../../ide/ide-hierarchy/0.0.1/disk/public';
@@ -85,14 +85,14 @@ export function readPageHtml(source: string): HtmlRead {
   /* the file ends inside a tag or a comment: the parser says so, and the tag is what follows the last thing that was
      read whole */
   const cut = errors.find(error => error.code.startsWith('eof-'))?.code;
-  if (cut === 'eof-in-tag' || cut === 'eof-before-tag-name') {
+  if (cut === ErrorCodes.eofInTag || cut === ErrorCodes.eofBeforeTagName) {
     const after = source.indexOf('<', readUpTo(document));
     return ends('a tag', after < 0 ? source.lastIndexOf('<') : after);
   }
-  if (cut === 'eof-in-comment') {
+  if (cut === ErrorCodes.eofInComment) {
     return ends('a comment', commentsOf(document).at(-1)?.sourceCodeLocation?.startOffset ?? 0);
   }
-  if (cut === 'eof-in-doctype') {
+  if (cut === ErrorCodes.eofInDoctype) {
     return ends('the doctype', 0);
   }
 

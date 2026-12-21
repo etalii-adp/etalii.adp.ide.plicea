@@ -1,10 +1,10 @@
-import { type KeyboardEvent } from './events';
+import type { KeyboardEvent } from './events';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { type SurfaceFilter, type SurfaceModel } from '../../format/model';
-import { type HierarchySurfaceFilters, type HierarchySurfaceLabelDefinition } from './definition';
+import type { SurfaceFilter, SurfaceModel } from '../../format/model';
+import type { HierarchySurfaceFilters, HierarchySurfaceLabelDefinition } from './definition';
 import { DOCUMENT_TARGET } from './list-editing';
 import { completionsOf, ITEM_PREFIX, wordAt } from './filter-query';
-import { type SortKey } from './sort-menu';
+import type { SortKey } from './sort-menu';
 import { present } from '../../../../../../core/platform/present';
 
 export interface FilterBarProps {

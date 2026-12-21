@@ -1,4 +1,4 @@
-import { type CollapseToggleProps } from './collapse-toggle';
+import type { CollapseToggleProps } from './collapse-toggle';
 
 /**
  * The control to the left of every title (FR-010), in the shape of the table's `NestedRowToggle`: it folds the node

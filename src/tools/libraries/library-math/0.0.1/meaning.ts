@@ -313,9 +313,9 @@ export function readOpenMath(text: string): OmTextRead {
   const faults: OmFault[] = [];
   const objects = roots.map(root => {
     const element = back(root);
-    const read_ = omOf(element, original);
-    faults.push(...read_.faults);
-    return { element, om: present(read_.om, 'read_.om') };
+    const readOne = omOf(element, original);
+    faults.push(...readOne.faults);
+    return { element, om: present(readOne.om, 'readOne.om') };
   });
   if (!roots.length) {
     faults.push({ message: 'The text holds no OpenMath object.', line: 1, column: 1 });

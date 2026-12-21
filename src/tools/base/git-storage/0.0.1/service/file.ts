@@ -4,7 +4,7 @@ import { Git, type FileRef } from '../../../../../core/storage/gen/adp/storage/v
 import { annotate, diffOf, historyOf, type DiffRead } from '../../../../ide/ide-git/0.0.1/service/public';
 import { SHORT, commitOf, pathOf } from './context';
 import type { GitContext } from './steps';
-import { type Opened } from './host';
+import type { Opened } from './host';
 
 export function serveFile(context: GitContext): void {
   const { server, project, linkedBy, inLinked, seen, byGit, fileOfLinked } = context;

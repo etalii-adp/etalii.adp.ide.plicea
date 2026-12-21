@@ -444,7 +444,7 @@ export function tracked<N extends GitRow, T>(
   try {
     row = (TABLE[name] as (...given: unknown[]) => Row)(...values);
   } catch (error) {
-    return Promise.reject(error);
+    return Promise.reject(error instanceof Error ? error : new Error(String(error)));
   }
   /* a question another than git answers counts as a start as well: in the online version's worker, every one is answered so */
   starts[name] = (starts[name] ?? 0) + 1;

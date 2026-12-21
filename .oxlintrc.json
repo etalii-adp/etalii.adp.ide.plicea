@@ -78,7 +78,7 @@
     "typescript/no-invalid-void-type": "warn",
     "typescript/no-confusing-void-expression": "warn",
     "typescript/no-this-alias": "error",
-    "no-empty-function": "warn",
+    "no-empty-function": "error",
     "prefer-arrow-callback": "error",
     "typescript/explicit-member-accessibility": [
       "error",
@@ -95,14 +95,14 @@
     "typescript/no-mixed-enums": "error",
     "typescript/prefer-literal-enum-member": "error",
     "typescript/no-duplicate-enum-values": "error",
-    "typescript/no-unsafe-enum-comparison": "warn",
+    "typescript/no-unsafe-enum-comparison": "error",
     "curly": [
       "error",
       "all"
     ],
     "no-fallthrough": "error",
     "typescript/no-unnecessary-condition": "warn",
-    "no-sequences": "warn",
+    "no-sequences": "error",
     "no-labels": [
       "error",
       {
@@ -111,36 +111,36 @@
     ],
     "no-with": "error",
     "no-cond-assign": [
-      "warn",
+      "error",
       "always"
     ],
     "guard-for-in": "error",
     "typescript/no-for-in-array": "error",
-    "typescript/prefer-for-of": "warn",
+    "typescript/prefer-for-of": "error",
     "typescript/no-dynamic-delete": "warn",
     "typescript/no-array-delete": "error",
-    "typescript/no-misused-spread": "warn",
+    "typescript/no-misused-spread": "error",
     "typescript/prefer-includes": "error",
-    "typescript/prefer-string-starts-ends-with": "warn",
+    "typescript/prefer-string-starts-ends-with": "error",
     "typescript/prefer-reduce-type-parameter": "error",
     "typescript/require-await": "warn",
     "typescript/return-await": [
-      "warn",
+      "error",
       "in-try-catch"
     ],
-    "typescript/only-throw-error": "warn",
+    "typescript/only-throw-error": "error",
     "no-throw-literal": "error",
-    "typescript/prefer-promise-reject-errors": "warn",
-    "typescript/use-unknown-in-catch-callback-variable": "warn",
+    "typescript/prefer-promise-reject-errors": "error",
+    "typescript/use-unknown-in-catch-callback-variable": "error",
     "preserve-caught-error": "error",
     "no-eval": "error",
     "no-implied-eval": "error",
-    "typescript/no-implied-eval": "warn",
-    "no-new-func": "warn",
+    "typescript/no-implied-eval": "error",
+    "no-new-func": "error",
     "typescript/no-base-to-string": "warn",
-    "typescript/restrict-template-expressions": "warn",
+    "typescript/restrict-template-expressions": "error",
     "no-var": "error",
-    "prefer-const": "warn",
+    "prefer-const": ["error", { "ignoreReadBeforeAssign": true }],
     "one-var": [
       "error",
       "never"
@@ -151,22 +151,22 @@
     "typescript/prefer-as-const": "error",
     "radix": "error",
     "no-implicit-coercion": [
-      "warn",
+      "error",
       {
         "boolean": false
       }
     ],
     "typescript/no-require-imports": "warn",
-    "typescript/triple-slash-reference": "warn",
+    "typescript/triple-slash-reference": "error",
     "import/no-commonjs": "warn",
     "import/no-default-export": "warn",
-    "typescript/consistent-type-imports": "warn",
-    "typescript/no-import-type-side-effects": "warn",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-import-type-side-effects": "error",
     "import/no-mutable-exports": "error",
     "no-extend-native": "error",
     "no-implicit-globals": "error",
     "no-underscore-dangle": [
-      "warn",
+      "error",
       {
         "allowAfterThis": false
       }

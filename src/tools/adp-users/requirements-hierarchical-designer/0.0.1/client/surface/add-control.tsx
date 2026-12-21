@@ -1,4 +1,4 @@
-import { type AddControlProps } from './add-control';
+import type { AddControlProps } from './add-control';
 
 /**
  * The place a node is added: at the end of every level's content, and at the end of the page (FR-012), each control

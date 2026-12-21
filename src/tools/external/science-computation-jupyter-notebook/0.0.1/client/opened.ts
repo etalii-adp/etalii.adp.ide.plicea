@@ -244,7 +244,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         box.text = done.text;
       },
       () => made ?? keep ?? picked,
-    ).catch(error => {
+    ).catch((error: unknown) => {
       host.problems.failed(item, saidOf(error));
     });
   };

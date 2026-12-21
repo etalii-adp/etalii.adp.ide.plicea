@@ -4,6 +4,8 @@
    SpessaSynth with the Ogg Vorbis decoder it reads it with. It renders in the page and needs no worklet, which the
    pages' content security policy would not load from a blob. */
 
+import type * as Spessa from 'spessasynth_core';
+
 export * from '../public';
 
 /* a synthesizer: its channels play a program each, and it renders what they play into two channels of sound */
@@ -21,8 +23,7 @@ export interface Synth {
 }
 
 /* the bank, read once */
-let reading:
-  Promise<{ core: typeof import('spessasynth_core'); bank: import('spessasynth_core').BasicSoundBank }> | undefined;
+let reading: Promise<{ core: typeof Spessa; bank: Spessa.BasicSoundBank }> | undefined;
 const bankOf = (): NonNullable<typeof reading> =>
   (reading ??= Promise.all([
     import('spessasynth_core'),

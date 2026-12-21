@@ -129,7 +129,7 @@ function startProgram(folder) {
     child.stderr.on('data', take);
     child.on('error', error => {
       if (!started) {
-        reject(error);
+        reject(error instanceof Error ? error : new Error(String(error)));
       }
     });
     child.on('exit', code => {

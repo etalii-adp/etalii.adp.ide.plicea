@@ -1019,7 +1019,7 @@ async function askOnce(
       ) {
         clearTimeout(timer);
         asks.reasoning = false;
-        return askOnce(settings, system, conversation, offered, exchanged, partial, timeoutMs, container, asks);
+        return await askOnce(settings, system, conversation, offered, exchanged, partial, timeoutMs, container, asks);
       }
       return failed(
         `${API_NAMES[settings.api]} answered ${response.status}${text ? `: ${said(text, settings.key)}` : ''}`,
@@ -1066,8 +1066,7 @@ async function askOnce(
         }
         heard();
         buffer += decoder.decode(value, { stream: true });
-        let at: number;
-        while ((at = buffer.indexOf('\n')) >= 0) {
+        for (let at = buffer.indexOf('\n'); at >= 0; at = buffer.indexOf('\n')) {
           take(buffer.slice(0, at).replace(/\r$/, ''));
           buffer = buffer.slice(at + 1);
         }
@@ -1096,7 +1095,9 @@ export async function askModel(
   settings: ModelSettings,
   system: string,
   conversation: Conversation,
-  partial: (text: string, steps: readonly string[]) => void = () => {},
+  partial: (text: string, steps: readonly string[]) => void = () => {
+    /* nothing to do */
+  },
   timeoutMs = MODEL_MS,
   tools?: ModelTools,
   /* aborted where the person stopped the answer */

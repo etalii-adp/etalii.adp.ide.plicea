@@ -302,7 +302,7 @@ export function lexLily(text: string): Token[] {
       scoreNext = true;
     }
     if (args) {
-      frames.push({ group: false, needs: [...args] });
+      frames.push({ group: false, needs: Array.from(args) });
     }
     settle();
   };

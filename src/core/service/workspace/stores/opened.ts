@@ -13,7 +13,7 @@ import { SolutionChangesSchema } from '../../../storage/gen/adp/storage/v1/solut
 import { StatusSnapshotSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { WatchedRoot } from '../../../git/program/status';
 import { DiskProject } from '../project';
-import { type ItemInit, type Node } from '../nodes';
+import type { ItemInit, Node } from '../nodes';
 import { watch } from '../watch';
 import { Changes } from '../write';
 import { Commands } from './history';

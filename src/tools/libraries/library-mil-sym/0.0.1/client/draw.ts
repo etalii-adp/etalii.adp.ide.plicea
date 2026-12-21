@@ -2,6 +2,7 @@
    page asks for one: its 9 MB stay out of every page until a tool draws a symbol (etalii.adp spec 117, FR-025). What a
    symbol is comes from its lookup, an icon as SVG from its icon renderer, and a tactical graphic as GeoJSON from its web
    renderer, on the places the tool gives it. */
+import type * as MilSym from '@armyc2.c5isr.renderer/mil-sym-ts-web';
 import { ANCHOR_POINTS } from '../anchor-points';
 import type { FigurePart, Position } from '../../../library-geo/0.0.1/public';
 import { letterCodes } from '../legacy/convert';
@@ -31,7 +32,7 @@ export interface SymbolPicture {
   readonly body: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
 }
 
-export type Library = typeof import('@armyc2.c5isr.renderer/mil-sym-ts-web');
+export type Library = typeof MilSym;
 /* A numeric code as the library knows it: itself, or where it does not know the entity, the entity it is a kind of, as
    the table of letter codes gives some of 2525D's first edition that the library's later ones folded (a forward line of
    troops that is friendly and present, 140101, is the forward line of troops, 140100). */

@@ -85,7 +85,9 @@ class Session {
       this.end(`${settings.command} ended${signal ? ` (${signal})` : code === null ? '' : ` with code ${code}`}.`);
     });
     /* a write to a program that is gone is said by its end */
-    this.child.stdin.on('error', () => {});
+    this.child.stdin.on('error', () => {
+      /* nothing to do */
+    });
     this.started = this.start(folder);
   }
 
@@ -313,7 +315,9 @@ export class AcpSessions {
     settings: AcpSettings,
     folder: string,
     text: string,
-    partial: (text: string, steps: readonly string[]) => void = () => {},
+    partial: (text: string, steps: readonly string[]) => void = () => {
+      /* nothing to do */
+    },
     tools?: AgentTools,
     stop?: AbortSignal,
   ): Promise<Answer> {

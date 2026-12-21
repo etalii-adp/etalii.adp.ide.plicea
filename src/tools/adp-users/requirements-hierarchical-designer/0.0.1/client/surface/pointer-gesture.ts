@@ -1,4 +1,4 @@
-import { type PointerEvent } from './events';
+import type { PointerEvent } from './events';
 import { useMemo, useRef } from 'preact/hooks';
 
 /**
