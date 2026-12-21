@@ -200,6 +200,7 @@ export { SyncCount } from './shared/sync-count.tsx';
 export { type SyncWay } from './shared/sync-count';
 /* the one animated sign that something is being worked on, in the colour of its text and at any size */
 export { InfinitySpark } from './shared/infinity-spark.tsx';
+export { WaitingSplash } from './shared/waiting-splash.tsx';
 export { RemoteSetup } from './shared/repository';
 export { Repository } from './shared/repository.tsx';
 export { follow, still, take } from '../page-base';

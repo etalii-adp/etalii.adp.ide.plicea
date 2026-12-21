@@ -354,17 +354,9 @@
   color: var(--red);
 }
 
-/* a button of an action while what it does runs (Reload of the Tools page): the infinity spark before its name, in
-   the accent, and the wait cursor over it */
-.btn.st-busy {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  cursor: wait;
-}
+/* a button of an action while what it does runs (Reload of the Tools page): the waiting splash covers the window
+   (shared/waiting-splash.tsx), and the wait cursor shows over the button too */
+.btn.st-busy,
 .btn.st-busy:disabled {
   cursor: wait;
-}
-.st-spark {
-  color: var(--accent);
 }
