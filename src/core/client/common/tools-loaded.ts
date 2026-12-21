@@ -141,7 +141,8 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     }
     try {
       const made = await present(importing.get(tool), 'importing.get(tool)')();
-      if (made.tool?.kind?.called !== tool) {
+      /* a tool of a kind is that tool; a tool without a kind, as the xUnit tests or a library, is taken in too */
+      if (!made.tool || (made.tool.kind && made.tool.kind.called !== tool)) {
         continue;
       }
       loaded.push({
@@ -156,6 +157,8 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     }
   }
   const placed = new Map<string, ToolClient | undefined>();
+  /* the versions of tools without a kind, by their folders: what each adds to the kinds of others says it adds it */
+  const adders = new Map<string, ToolClient>();
   const readsOf = new Map<string, LoadedTool['reads']>();
   /* the versions that ran and run no more are unloaded, and Problems says what failed in that */
   const keyOf = (one: LoadedTool): string =>
@@ -164,9 +167,19 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     failed(message);
   }
   for (const one of loaded) {
-    const kind = present(one.shared.kind, 'one.shared.kind').name;
-    placed.set(kind, one.client);
-    readsOf.set(kind, one.reads);
+    const kind = one.shared.kind?.name;
+    if (kind) {
+      placed.set(kind, one.client);
+      readsOf.set(kind, one.reads);
+    } else if (one.client) {
+      const type = `adp/${one.package.tool}`;
+      adders.set(
+        one.package.tool,
+        one.client.adds
+          ? { ...one.client, adds: one.client.adds.map(added => ({ ...added, tool: type })) }
+          : one.client,
+      );
+    }
     if (registry.has(keyOf(one))) {
       continue;
     }
@@ -183,7 +196,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     await registry.enter(keyOf(one), {
       tool: one.package.tool,
       version: one.package.version,
-      holds: { kinds: [kind], styles: one.package.style ? [one.package.style] : [] },
+      holds: { kinds: kind ? [kind] : [], styles: one.package.style ? [one.package.style] : [] },
       ...(one.client?.dispose ? { dispose: one.client.dispose } : {}),
       takeBack: () => link?.remove(),
     });
@@ -198,6 +211,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   PAGE_TOOLS.runs(new Map(loaded.map(one => [one.package.tool, one.package.version])));
   facedBefore = running;
   PAGE_TOOLS.shown.place(placed);
+  PAGE_TOOLS.shown.placeAdders(adders);
   placeReads(readsOf);
   given = loaded;
   provide();

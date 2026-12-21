@@ -30,6 +30,8 @@ import {
   LEVEL_NAMES,
   LEVELS,
   lockedWhy,
+  neededBy,
+  TOOL_KEY,
   ownValueAt,
   PAGES,
   secretsLockedWhy,
@@ -202,6 +204,7 @@ function rowsOf(
         ...(setting.note ? { note: setting.note } : {}),
         ...(setting.tip ? { tip: setting.tip } : {}),
         ...agentRow(setting.key, level),
+        ...neededRow(setting.key, holds),
       };
     });
   /* a setting drawn beside another, as a tool's version beside whether it is used, goes on that one's row; a tool's own
@@ -227,6 +230,18 @@ const usedWith = (key: string, connection: string, api: string): boolean => {
   }
   return !when || when === connection || (when === 'any' && connection !== '');
 };
+
+/* A tool that is on and that another tool that is on cannot run without cannot be switched off (Peter, 2026-12-21):
+   its switch says which need it, as the dialog holds them now, changes that wait for OK included. */
+function neededRow(key: string, holds: (key: string) => { value: string | boolean }): Pick<SettingRow, 'locked'> {
+  if (!key.startsWith(TOOL_KEY) || holds(key).value === false) {
+    return {};
+  }
+  const by = neededBy(key.slice(TOOL_KEY.length), name => holds(TOOL_KEY + name).value !== false);
+  return by.length
+    ? { locked: `${by.join(', ')} cannot run without it: switch ${by.length > 1 ? 'those' : 'that'} off first.` }
+    : {};
+}
 
 /* what a row of the agent's settings says: why the level that is chosen cannot set it, and that a file sets it at a
    level where it is not used */

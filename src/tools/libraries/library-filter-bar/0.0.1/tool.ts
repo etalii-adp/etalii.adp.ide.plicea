@@ -7,4 +7,7 @@ import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): its items draw their icons with the IDE's symbols */
 export const needs = [{ tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
 
-export const tool = { needs } satisfies ToolShared;
+/* what Settings > Tools call it */
+export const label = 'Filter bar library';
+
+export const tool = { needs, label } satisfies ToolShared;
