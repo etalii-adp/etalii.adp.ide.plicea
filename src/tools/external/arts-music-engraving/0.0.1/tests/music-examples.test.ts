@@ -32,11 +32,15 @@ test('every score of the examples is free to use, says so in its own header, and
       music.flatMap(path => [...readFileSync(path, 'utf8').matchAll(/^\s*license\s*=\s*"([^"]*)"/gm)].map(m => m[1]!)),
     );
     assert.ok(licences.size, `${score}: a header says its licence`);
-    for (const licence of licences) assert.match(licence, FREE, `${score}: ${licence} is free to use`);
+    for (const licence of licences) {
+      assert.match(licence, FREE, `${score}: ${licence} is free to use`);
+    }
     /* a tagline that names a licence names the same one */
     for (const path of music) {
       const tagline = /tagline\s*=.*creativecommons\.org\/licenses\/(\w+)/.exec(readFileSync(path, 'utf8'));
-      if (tagline) assert.equal(tagline[1], 'publicdomain', `${relative(ARTS, path)}: its tagline agrees`);
+      if (tagline) {
+        assert.equal(tagline[1], 'publicdomain', `${relative(ARTS, path)}: its tagline agrees`);
+      }
     }
     assert.ok(existsSync(join(folder, 'LICENSE')), `${score}: the licence's text`);
     assert.match(readFileSync(join(folder, 'LICENSE'), 'utf8'), /CC0 1\.0 Universal/);
@@ -54,7 +58,7 @@ test('every score of the examples is free to use, says so in its own header, and
 test('every score of the examples opens with no error', async () => {
   for (const score of scores) {
     const adps = filesIn(score).filter(path => path.endsWith('.adp'));
-    for (const adp of adps)
+    for (const adp of adps) {
       for (const [, file] of readFileSync(adp, 'utf8').matchAll(
         /file: ([^,]+), name: "[^"]*", kind: adp\/arts-music-engraving/g,
       )) {
@@ -69,5 +73,6 @@ test('every score of the examples opens with no error', async () => {
         const errors = found.filter(one => typeof one !== 'string' && one.severity === 'error');
         assert.deepEqual(errors, [], relative(ARTS, path));
       }
+    }
   }
 });

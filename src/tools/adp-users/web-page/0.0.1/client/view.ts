@@ -74,7 +74,9 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
       pick: at => pick(host, area, item, at),
       open: at => {
         const own = ownOf(host, doc?.sections[at]);
-        if (own) host.shell.openDoc(own, own.children ? 'canvas' : 'editor');
+        if (own) {
+          host.shell.openDoc(own, own.children ? 'canvas' : 'editor');
+        }
       },
     }),
   );
@@ -101,20 +103,25 @@ const fromOf = (own: Item): string =>
    or cannot be read */
 function sheetOf(host: ToolHost, item: Item, at: number): PropSheet | null {
   const doc = host.hierarchy.doc<PageDocument>(item);
-  if (doc === undefined || unreadPage(host, item, doc)) return null;
+  if (doc === undefined || unreadPage(host, item, doc)) {
+    return null;
+  }
   const sections = sectionsOf(doc);
   const section = sections[at];
-  if (!section) return null;
+  if (!section) {
+    return null;
+  }
   const own = ownOf(host, section);
   const place: PropRow = ['Position', at + 1 + ' of ' + sections.length];
   /* of a section nothing is known of beside its HTML: its name and its place */
-  if (!known(section))
+  if (!known(section)) {
     return {
       icon: 'puzzle',
       title: section.name,
       subtitle: 'Section on ' + item.name,
       groups: [['Component', [['Name', section.name], place]]],
     };
+  }
   /* where its component is from: the item it names, or else where the page says its components are from */
   const from: PropRow = own
     ? ['From', fromOf(own)]
@@ -151,7 +158,9 @@ function sheetOf(host: ToolHost, item: Item, at: number): PropSheet | null {
    section is by then. */
 function pick(host: ToolHost, area: HTMLElement, item: Item, at: number): void {
   const sheet = sheetOf(host, item, at);
-  if (!sheet) return;
+  if (!sheet) {
+    return;
+  }
   const state = views(area);
   state.picked = at;
   state.shown = sheet;
@@ -217,14 +226,18 @@ export const viewWith = (handed: { Page: PageView }): Tool => {
     /* The same page drawn again, as when it follows its files, keeps its width, and its marked section for as long as
      the Properties show it; a section that is gone by then is no longer marked. */
     const state = views(area);
-    if (state.showing !== item.id) state.width = null;
+    if (state.showing !== item.id) {
+      state.width = null;
+    }
     if (
       state.showing !== item.id ||
       !state.shown ||
       host.properties.inspected() !== state.shown ||
       !sheetOf(host, item, state.picked)
     ) {
-      if (state.showing === item.id) host.properties.uninspect(state.shown);
+      if (state.showing === item.id) {
+        host.properties.uninspect(state.shown);
+      }
       state.picked = -1;
       state.shown = null;
     }
@@ -264,16 +277,22 @@ export function useShown({ html, sheet }: { html: string; sheet: CSSStyleSheet }
   const built = useMemo(() => safeHtml(html), [html]);
   useLayoutEffect(() => {
     const on = host.current;
-    if (!on) return;
+    if (!on) {
+      return;
+    }
     const tree = on.shadowRoot ?? on.attachShadow({ mode: 'open' });
-    if (tree.adoptedStyleSheets[0] !== sheet) tree.adoptedStyleSheets = [sheet];
+    if (tree.adoptedStyleSheets[0] !== sheet) {
+      tree.adoptedStyleSheets = [sheet];
+    }
     render(built, tree);
   }, [built, sheet]);
   /* what was drawn in the tree goes with the section */
   useLayoutEffect(
     () => () => {
       const tree = host.current?.shadowRoot;
-      if (tree) render(null, tree);
+      if (tree) {
+        render(null, tree);
+      }
     },
     [],
   );

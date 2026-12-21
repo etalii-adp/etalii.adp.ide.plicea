@@ -76,10 +76,16 @@ export const API_NAMES: Record<ModelApi, string> = {
     Responses API, are asked through chat completions unless their address names /responses. */
 export type Dialect = 'anthropic' | 'gemini' | 'chat' | 'responses';
 export function dialectOf(settings: Pick<ModelSettings, 'api' | 'endpoint'>): Dialect {
-  if (settings.api === 'anthropic' || settings.api === 'gemini') return settings.api;
+  if (settings.api === 'anthropic' || settings.api === 'gemini') {
+    return settings.api;
+  }
   const path = settings.endpoint.replace(/[?#].*$/, '').replace(/\/+$/, '');
-  if (path.endsWith('/responses')) return 'responses';
-  if (path.endsWith('/chat/completions')) return 'chat';
+  if (path.endsWith('/responses')) {
+    return 'responses';
+  }
+  if (path.endsWith('/chat/completions')) {
+    return 'chat';
+  }
   return settings.api === 'openai' ? 'responses' : 'chat';
 }
 /* what OpenAI's Responses API is asked to give back of a model's reasoning, which it keeps nothing of (store is
@@ -108,7 +114,9 @@ const turnsOf = (conversation: Conversation): Turn[] =>
    its version (".../v1"), is what people copy, and both are taken */
 function addressOf(base: string, version: string, path: string): string {
   const trimmed = base.replace(/\/+$/, '');
-  if (trimmed.endsWith(path)) return trimmed;
+  if (trimmed.endsWith(path)) {
+    return trimmed;
+  }
   return (trimmed.endsWith(version) ? trimmed : trimmed + version) + path;
 }
 
@@ -118,7 +126,9 @@ function geminiAddress(settings: ModelSettings, stream: boolean): string {
   const named = /:(stream)?[gG]enerateContent/.test(settings.endpoint)
     ? settings.endpoint.replace(/:(stream)?[gG]enerateContent/, method)
     : addressOf(settings.endpoint, '/v1beta', `/models/${encodeURIComponent(settings.model)}${method}`);
-  if (!stream || /[?&]alt=sse/.test(named)) return named;
+  if (!stream || /[?&]alt=sse/.test(named)) {
+    return named;
+  }
   return named + (named.includes('?') ? '&' : '?') + 'alt=sse';
 }
 
@@ -201,7 +211,7 @@ export function requestOf(
       };
     case 'openai':
     case 'openai-compatible':
-      if (dialectOf(settings) === 'responses')
+      if (dialectOf(settings) === 'responses') {
         return {
           url: addressOf(settings.endpoint, '/v1', '/responses'),
           headers: { ...json, ...(settings.key ? { authorization: `Bearer ${settings.key}` } : {}) },
@@ -228,6 +238,7 @@ export function requestOf(
             input: [...turns.map(turn => ({ role: turn.role, content: turn.text })), ...exchanged],
           },
         };
+      }
       return {
         url: addressOf(settings.endpoint, '/v1', '/chat/completions'),
         headers: { ...json, ...(settings.key ? { authorization: `Bearer ${settings.key}` } : {}) },
@@ -260,22 +271,25 @@ export function textOf(api: Dialect, answered: unknown): string {
     choices?: { message?: { content?: string | null } }[];
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
-  if (api === 'anthropic')
+  if (api === 'anthropic') {
     return (kept.content ?? [])
       .filter(part => part.type === 'text' && typeof part.text === 'string')
       .map(part => part.text!)
       .join('');
-  if (api === 'gemini')
+  }
+  if (api === 'gemini') {
     return (kept.candidates?.[0]?.content?.parts ?? [])
       .map(part => (typeof part.text === 'string' ? part.text : ''))
       .join('');
-  if (api === 'responses')
+  }
+  if (api === 'responses') {
     return (kept.output ?? [])
       .filter(item => item.type === 'message')
       .flatMap(item => item.content ?? [])
       .filter(part => part.type === 'output_text' && typeof part.text === 'string')
       .map(part => part.text!)
       .join('');
+  }
   const content = kept.choices?.[0]?.message?.content;
   return typeof content === 'string' ? content : '';
 }
@@ -289,7 +303,9 @@ function said(text: string, key: string): string {
   } catch {
     /* not JSON: the words as they are */
   }
-  if (key) words = words.split(key).join('…');
+  if (key) {
+    words = words.split(key).join('…');
+  }
   words = words.replace(/\s+/g, ' ').trim();
   return words.length > SAID ? words.slice(0, SAID) + '…' : words;
 }
@@ -305,18 +321,28 @@ export function deltaOf(api: Dialect, event: unknown): string {
     choices?: { delta?: { content?: string | null } }[];
     candidates?: { content?: { parts?: { text?: string }[] } }[];
   };
-  if (kept.error) throw new Error(kept.error.message ?? 'The model reported an error.');
+  if (kept.error) {
+    throw new Error(kept.error.message ?? 'The model reported an error.');
+  }
   if (api === 'responses') {
     /* the Responses API streams events of its own, an error among them */
-    if (kept.type === 'error') throw new Error(kept.message ?? 'The model reported an error.');
-    if (kept.type === 'response.failed')
+    if (kept.type === 'error') {
+      throw new Error(kept.message ?? 'The model reported an error.');
+    }
+    if (kept.type === 'response.failed') {
       throw new Error(kept.response?.error?.message ?? 'The model reported an error.');
+    }
     return kept.type === 'response.output_text.delta' && typeof kept.delta === 'string' ? kept.delta : '';
   }
-  if (typeof kept.delta === 'string') return '';
-  if (api === 'anthropic')
+  if (typeof kept.delta === 'string') {
+    return '';
+  }
+  if (api === 'anthropic') {
     return kept.type === 'content_block_delta' && kept.delta?.type === 'text_delta' ? (kept.delta.text ?? '') : '';
-  if (api === 'gemini') return textOf(api, event);
+  }
+  if (api === 'gemini') {
+    return textOf(api, event);
+  }
   const content = kept.choices?.[0]?.delta?.content;
   return typeof content === 'string' ? content : '';
 }
@@ -349,7 +375,9 @@ export const MOST_NUDGES = 2;
 
 /* the arguments of a call, from their JSON; none where they are no JSON object */
 const argsOf = (text: string): Record<string, unknown> | undefined => {
-  if (!text.trim()) return {};
+  if (!text.trim()) {
+    return {};
+  }
   try {
     const read: unknown = JSON.parse(text);
     return typeof read === 'object' && read !== null && !Array.isArray(read)
@@ -461,13 +489,17 @@ class Gathered {
     };
     if (this.api === 'anthropic') {
       const at = kept.index ?? 0;
-      if (kept.type === 'message_start' && kept.message?.container?.id) this.container = kept.message.container.id;
+      if (kept.type === 'message_start' && kept.message?.container?.id) {
+        this.container = kept.message.container.id;
+      }
       if (kept.type === 'content_block_start' && kept.content_block) {
         const block = kept.content_block;
-        for (const citation of block.citations ?? []) this.cite(citation);
-        if (isServerBlock(block.type ?? ''))
+        for (const citation of block.citations ?? []) {
+          this.cite(citation);
+        }
+        if (isServerBlock(block.type ?? '')) {
           this.blocks.set(at, blockOf(block.type!, { raw: { ...(block as Record<string, unknown>) } }));
-        else
+        } else {
           this.blocks.set(
             at,
             blockOf(block.type ?? 'text', {
@@ -478,29 +510,54 @@ class Gathered {
               data: block.data ?? '',
             }),
           );
+        }
       }
       if (kept.type === 'content_block_delta' && kept.delta) {
         /* a server that leaves out the start of a block of words still has its words kept */
         const block = this.blocks.get(at) ?? (this.blocks.set(at, blockOf('text')), this.blocks.get(at)!);
-        if (kept.delta.type === 'input_json_delta') block.json += kept.delta.partial_json ?? '';
-        if (kept.delta.type === 'text_delta') block.text += kept.delta.text ?? '';
-        if (kept.delta.type === 'thinking_delta') block.text += kept.delta.thinking ?? '';
-        if (kept.delta.type === 'signature_delta') block.signature += kept.delta.signature ?? '';
-        if (kept.delta.type === 'citations_delta') this.cite(kept.delta.citation);
+        if (kept.delta.type === 'input_json_delta') {
+          block.json += kept.delta.partial_json ?? '';
+        }
+        if (kept.delta.type === 'text_delta') {
+          block.text += kept.delta.text ?? '';
+        }
+        if (kept.delta.type === 'thinking_delta') {
+          block.text += kept.delta.thinking ?? '';
+        }
+        if (kept.delta.type === 'signature_delta') {
+          block.signature += kept.delta.signature ?? '';
+        }
+        if (kept.delta.type === 'citations_delta') {
+          this.cite(kept.delta.citation);
+        }
       }
-      if (kept.type === 'message_delta' && kept.delta?.stop_reason) this.stopped = kept.delta.stop_reason;
-      if (kept.type === 'message_delta' && kept.delta?.container?.id) this.container = kept.delta.container.id;
+      if (kept.type === 'message_delta' && kept.delta?.stop_reason) {
+        this.stopped = kept.delta.stop_reason;
+      }
+      if (kept.type === 'message_delta' && kept.delta?.container?.id) {
+        this.container = kept.delta.container.id;
+      }
     } else if (this.api === 'gemini') {
       this.parts.push(...(kept.candidates?.[0]?.content?.parts ?? []));
-      if (kept.candidates?.[0]?.finishReason) this.stopped = kept.candidates[0].finishReason;
+      if (kept.candidates?.[0]?.finishReason) {
+        this.stopped = kept.candidates[0].finishReason;
+      }
     } else {
-      if (kept.choices?.[0]?.finish_reason) this.stopped = kept.choices[0].finish_reason;
+      if (kept.choices?.[0]?.finish_reason) {
+        this.stopped = kept.choices[0].finish_reason;
+      }
       for (const call of kept.choices?.[0]?.delta?.tool_calls ?? []) {
         const at = call.index ?? 0;
         const found = this.calls.get(at) ?? { id: '', name: '', json: '' };
-        if (call.id) found.id = call.id;
-        if (call.function?.name) found.name += call.function.name;
-        if (call.function?.arguments) found.json += call.function.arguments;
+        if (call.id) {
+          found.id = call.id;
+        }
+        if (call.function?.name) {
+          found.name += call.function.name;
+        }
+        if (call.function?.arguments) {
+          found.json += call.function.arguments;
+        }
         this.calls.set(at, found);
       }
     }
@@ -519,24 +576,35 @@ class Gathered {
       response?: unknown;
     };
     const at = kept.output_index ?? 0;
-    if ((kept.type === 'response.output_item.added' || kept.type === 'response.output_item.done') && kept.item)
+    if ((kept.type === 'response.output_item.added' || kept.type === 'response.output_item.done') && kept.item) {
       this.item(at, kept.item);
+    }
     if (kept.type === 'response.function_call_arguments.delta' && typeof kept.delta === 'string') {
       const call = this.calls.get(at) ?? { id: '', name: '', json: '' };
       call.json += kept.delta;
       this.calls.set(at, call);
     }
-    if (kept.type === 'response.completed' || kept.type === 'response.incomplete') this.response(kept.response);
+    if (kept.type === 'response.completed' || kept.type === 'response.incomplete') {
+      this.response(kept.response);
+    }
   }
 
   /* one item of what the Responses API answered: a call is kept with its arguments, whole where they are */
   private item(at: number, item: Record<string, unknown>): void {
     this.items.set(at, item);
-    if (item.type !== 'function_call') return;
+    if (item.type !== 'function_call') {
+      return;
+    }
     const call = this.calls.get(at) ?? { id: '', name: '', json: '' };
-    if (typeof item.call_id === 'string') call.id = item.call_id;
-    if (typeof item.name === 'string') call.name = item.name;
-    if (typeof item.arguments === 'string' && item.arguments) call.json = item.arguments;
+    if (typeof item.call_id === 'string') {
+      call.id = item.call_id;
+    }
+    if (typeof item.name === 'string') {
+      call.name = item.name;
+    }
+    if (typeof item.arguments === 'string' && item.arguments) {
+      call.json = item.arguments;
+    }
     this.calls.set(at, call);
   }
 
@@ -547,9 +615,13 @@ class Gathered {
       incomplete_details?: { reason?: string } | null;
       output?: Record<string, unknown>[];
     } | null;
-    if (!kept) return;
+    if (!kept) {
+      return;
+    }
     this.stopped = kept.incomplete_details?.reason ?? kept.status ?? this.stopped;
-    if (!this.items.size) (kept.output ?? []).forEach((item, at) => this.item(at, item));
+    if (!this.items.size) {
+      (kept.output ?? []).forEach((item, at) => this.item(at, item));
+    }
   }
 
   /* what the Responses API answered, item by item in their order, as the next request takes them back: the reasoning
@@ -560,20 +632,26 @@ class Gathered {
     const back = [...this.items.entries()]
       .sort(([a], [b]) => a - b)
       .flatMap(([, item]): unknown[] => {
-        if (item.type === 'reasoning') return [item];
+        if (item.type === 'reasoning') {
+          return [item];
+        }
         if (item.type === 'message') {
           const text = textOf('responses', { output: [item] });
           return text ? [{ role: 'assistant', content: text }] : [];
         }
         const id = String(item.call_id ?? '');
-        if (item.type !== 'function_call' || !given.has(id)) return [];
+        if (item.type !== 'function_call' || !given.has(id)) {
+          return [];
+        }
         sent.add(id);
         return [{ type: 'function_call', call_id: id, name: item.name, arguments: JSON.stringify(given.get(id)) }];
       });
     /* a call that came in no item that was kept still goes back before what it answered */
-    for (const call of calls)
-      if (!sent.has(call.id))
+    for (const call of calls) {
+      if (!sent.has(call.id)) {
         back.push({ type: 'function_call', call_id: call.id, name: call.name, arguments: JSON.stringify(call.args) });
+      }
+    }
     return back;
   }
 
@@ -608,7 +686,9 @@ class Gathered {
       this.stopped = kept.stop_reason ?? '';
       this.container = kept.container?.id ?? '';
       (kept.content ?? []).forEach((part, at) => {
-        for (const citation of part.citations ?? []) this.cite(citation);
+        for (const citation of part.citations ?? []) {
+          this.cite(citation);
+        }
         this.blocks.set(
           at,
           isServerBlock(part.type ?? '')
@@ -642,7 +722,9 @@ class Gathered {
   private cite(citation: unknown): void {
     const kept = citation as { url?: unknown; title?: unknown } | null | undefined;
     /* only a web page's address is listed: nothing else becomes a link */
-    if (!kept || typeof kept.url !== 'string' || !/^https?:\/\//i.test(kept.url) || this.sources.has(kept.url)) return;
+    if (!kept || typeof kept.url !== 'string' || !/^https?:\/\//i.test(kept.url) || this.sources.has(kept.url)) {
+      return;
+    }
     this.sources.set(kept.url, { url: kept.url, title: typeof kept.title === 'string' ? kept.title : '' });
   }
 
@@ -664,16 +746,22 @@ class Gathered {
     const names = new Map<string, string>();
     for (const [, one] of [...this.blocks.entries()].sort(([a], [b]) => a - b)) {
       const raw = one.raw;
-      if (!raw) continue;
+      if (!raw) {
+        continue;
+      }
       if (one.type === SERVER_CALL) {
         const name = String(raw.name ?? '');
         names.set(String(raw.id ?? ''), name);
         const input = serverInput(one);
-        if (name === 'web_search') steps.push(`Searched the web for “${cut(String(input.query ?? ''), 120)}”`);
-        else if (name === 'web_fetch') steps.push(`Read ${cut(String(input.url ?? ''), 120)}`);
-        else if (name.startsWith('tool_search'))
+        if (name === 'web_search') {
+          steps.push(`Searched the web for “${cut(String(input.query ?? ''), 120)}”`);
+        } else if (name === 'web_fetch') {
+          steps.push(`Read ${cut(String(input.url ?? ''), 120)}`);
+        } else if (name.startsWith('tool_search')) {
           steps.push(`Looked for functions: “${cut(String(input.query ?? input.pattern ?? ''), 120)}”`);
-        else steps.push('Ran code in Anthropic’s sandbox');
+        } else {
+          steps.push('Ran code in Anthropic’s sandbox');
+        }
         continue;
       }
       /* a server tool that failed answers with an error in place of what it found */
@@ -695,14 +783,19 @@ class Gathered {
     const failed = new Set<string>();
     for (const [, one] of [...this.blocks.entries()].sort(([a], [b]) => a - b)) {
       const raw = one.raw;
-      if (!raw) continue;
+      if (!raw) {
+        continue;
+      }
       if (one.type === SERVER_CALL) {
-        if (raw.name === 'web_fetch') asked.set(String(raw.id ?? ''), String(serverInput(one).url ?? ''));
+        if (raw.name === 'web_fetch') {
+          asked.set(String(raw.id ?? ''), String(serverInput(one).url ?? ''));
+        }
         continue;
       }
       const content = raw.content as { error_code?: unknown } | unknown[] | undefined;
-      if (content && !Array.isArray(content) && typeof content.error_code === 'string')
+      if (content && !Array.isArray(content) && typeof content.error_code === 'string') {
         failed.add(String(raw.tool_use_id ?? ''));
+      }
     }
     return [...asked.entries()].filter(([id, url]) => url && !failed.has(id)).map(([, url]) => url);
   }
@@ -723,7 +816,9 @@ class Gathered {
             })
           : [...this.calls.values()].map((one, at) => called(one.id || `call${at}`, one.name, argsOf(one.json)));
     /* an answer cut off at the length allowed ends in the middle of its last call, whatever its JSON reads as */
-    if (this.cut && calls.length) calls[calls.length - 1] = { ...calls[calls.length - 1]!, broken: true };
+    if (this.cut && calls.length) {
+      calls[calls.length - 1] = { ...calls[calls.length - 1]!, broken: true };
+    }
     return calls;
   }
 
@@ -734,14 +829,25 @@ class Gathered {
       .sort(([a], [b]) => a - b)
       .map(([, one]) => one)
       .flatMap((one): unknown[] => {
-        if (one.type === 'thinking') return [{ type: 'thinking', thinking: one.text, signature: one.signature }];
-        if (one.type === 'redacted_thinking') return [{ type: 'redacted_thinking', data: one.data }];
-        if (one.type === 'tool_use')
+        if (one.type === 'thinking') {
+          return [{ type: 'thinking', thinking: one.text, signature: one.signature }];
+        }
+        if (one.type === 'redacted_thinking') {
+          return [{ type: 'redacted_thinking', data: one.data }];
+        }
+        if (one.type === 'tool_use') {
           return given.has(one.id) ? [{ type: 'tool_use', id: one.id, name: one.name, input: given.get(one.id) }] : [];
-        if (one.type === 'text') return one.text ? [{ type: 'text', text: one.text }] : [];
+        }
+        if (one.type === 'text') {
+          return one.text ? [{ type: 'text', text: one.text }] : [];
+        }
         /* a call of a server tool goes back with what it was given, whole; what it answered as it came */
-        if (one.type === SERVER_CALL && one.raw) return [{ ...one.raw, input: serverInput(one) }];
-        if (one.raw) return [one.raw];
+        if (one.type === SERVER_CALL && one.raw) {
+          return [{ ...one.raw, input: serverInput(one) }];
+        }
+        if (one.raw) {
+          return [one.raw];
+        }
         return [];
       });
   }
@@ -755,18 +861,21 @@ class Gathered {
         { role: 'user', content: [{ type: 'text', text: nudge }] },
       ];
     }
-    if (this.api === 'gemini')
+    if (this.api === 'gemini') {
       return [
         ...(this.parts.length ? [{ role: 'model', parts: this.parts }] : []),
         { role: 'user', parts: [{ text: nudge }] },
       ];
-    if (this.api === 'responses') return [...this.responseItems([]), { role: 'user', content: nudge }];
+    }
+    if (this.api === 'responses') {
+      return [...this.responseItems([]), { role: 'user', content: nudge }];
+    }
     return [...(this.text ? [{ role: 'assistant', content: this.text }] : []), { role: 'user', content: nudge }];
   }
 
   /* what it said and what the functions answered, as the next request takes them back */
   exchanged(calls: readonly ModelCall[], answers: readonly AgentToolAnswer[]): unknown[] {
-    if (this.api === 'anthropic')
+    if (this.api === 'anthropic') {
       return [
         { role: 'assistant', content: this.content(calls) },
         {
@@ -779,7 +888,8 @@ class Gathered {
           })),
         },
       ];
-    if (this.api === 'gemini')
+    }
+    if (this.api === 'gemini') {
       return [
         { role: 'model', parts: this.parts },
         {
@@ -793,11 +903,13 @@ class Gathered {
           })),
         },
       ];
-    if (this.api === 'responses')
+    }
+    if (this.api === 'responses') {
       return [
         ...this.responseItems(calls),
         ...calls.map((call, at) => ({ type: 'function_call_output', call_id: call.id, output: answers[at].said })),
       ];
+    }
     return [
       {
         role: 'assistant',
@@ -860,7 +972,9 @@ async function askOnce(
   let timer = setTimeout(() => quiet.abort(), timeoutMs);
   /* the person stopped the answer: the request ends with it */
   const stopped = (): void => quiet.abort();
-  if (asks.stop?.aborted) quiet.abort();
+  if (asks.stop?.aborted) {
+    quiet.abort();
+  }
   asks.stop?.addEventListener('abort', stopped);
   const heard = (): void => {
     clearTimeout(timer);
@@ -871,7 +985,9 @@ async function askOnce(
     try {
       response = await fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal: quiet.signal });
     } catch (error) {
-      if (quiet.signal.aborted) return failed(`${settings.model} did not answer within ${secondsOf(timeoutMs)}.`);
+      if (quiet.signal.aborted) {
+        return failed(`${settings.model} did not answer within ${secondsOf(timeoutMs)}.`);
+      }
       const host = new URL(url).host;
       const cause = error instanceof Error ? (error.cause instanceof Error ? error.cause.message : error.message) : '';
       return failed(`${host} could not be reached: ${said(cause || String(error), settings.key)}`);
@@ -909,21 +1025,29 @@ async function askOnce(
     const decoder = new TextDecoder();
     const reader = response.body.getReader();
     const take = (line: string): void => {
-      if (!line.startsWith('data:')) return;
+      if (!line.startsWith('data:')) {
+        return;
+      }
       const data = line.slice(5).trim();
-      if (!data || data === '[DONE]') return;
+      if (!data || data === '[DONE]') {
+        return;
+      }
       let event: unknown;
       try {
         event = JSON.parse(data);
       } catch {
         return;
       }
-      if (gathered.event(event)) partial(gathered.text);
+      if (gathered.event(event)) {
+        partial(gathered.text);
+      }
     };
     try {
       for (;;) {
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done) {
+          break;
+        }
         heard();
         buffer += decoder.decode(value, { stream: true });
         let at: number;
@@ -986,7 +1110,9 @@ export async function askModel(
   let reminded = false;
   for (let round = 1; ; round++) {
     /* the person stopped the answer: no more requests, and what was said so far is what it said */
-    if (stop?.aborted) return { text: cited(words), itemIds: [...itemIds], steps };
+    if (stop?.aborted) {
+      return { text: cited(words), itemIds: [...itemIds], steps };
+    }
     const answered = await askOnce(
       settings,
       system,
@@ -1005,7 +1131,11 @@ export async function askModel(
     const { gathered } = answered;
     words = after(words, gathered.text.trim());
     container = gathered.container || container;
-    for (const [url, source] of gathered.sources) if (!sources.has(url)) sources.set(url, source);
+    for (const [url, source] of gathered.sources) {
+      if (!sources.has(url)) {
+        sources.set(url, source);
+      }
+    }
     fetched.push(...gathered.fetched());
     const searched = gathered.serverSteps();
     if (searched.length) {
@@ -1055,8 +1185,12 @@ export async function askModel(
     for (const call of calls) {
       const answer = call.broken ? { said: BROKEN, failed: true } : await tools!.run(call.name, call.args);
       answers.push(answer);
-      if (call.name === DOWNLOAD_CHECK && !answer.failed) checked.push(...downloadsOf(call.args));
-      for (const id of answer.changed ?? []) itemIds.add(id);
+      if (call.name === DOWNLOAD_CHECK && !answer.failed) {
+        checked.push(...downloadsOf(call.args));
+      }
+      for (const id of answer.changed ?? []) {
+        itemIds.add(id);
+      }
       steps.push(
         answer.failed ? `${call.name} was refused: ${cut(answer.said, 120)}` : (answer.step ?? `Called ${call.name}`),
       );

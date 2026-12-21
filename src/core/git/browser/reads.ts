@@ -49,17 +49,22 @@ export function reads(r: Repository): Answering {
       if (followed) {
         ref.upstream = followed.name;
         const theirs = await git.resolveRef({ ...at(dir), ref: followed.ref }).catch(letGo('git/browser'));
-        if (theirs) [ref.ahead, ref.behind] = await apart(dir, ref.full, theirs);
+        if (theirs) {
+          [ref.ahead, ref.behind] = await apart(dir, ref.full, theirs);
+        }
       }
       found.push([full, ref]);
     }
-    for (const remote of await git.listRemotes({ ...at(dir) }))
+    for (const remote of await git.listRemotes({ ...at(dir) })) {
       for (const branch of await git.listBranches({ ...at(dir), remote: remote.remote })) {
         /* the branch a remote has checked out is no branch of its own */
-        if (branch === 'HEAD') continue;
+        if (branch === 'HEAD') {
+          continue;
+        }
         const full = `refs/remotes/${remote.remote}/${branch}`;
         found.push([full, read(`${remote.remote}/${branch}`, RefKind.REMOTE, await named(full))]);
       }
+    }
     for (const tag of await git.listTags({ ...at(dir) })) {
       const full = `refs/tags/${tag}`;
       found.push([full, read(tag, RefKind.TAG, await named(full))]);
@@ -72,13 +77,22 @@ export function reads(r: Repository): Answering {
   const allTips = async (dir: string): Promise<string[]> => {
     const tips: string[] = [];
     const head = await headOf(dir);
-    if (head) tips.push(head);
-    for (const branch of await git.listBranches({ ...at(dir) }))
+    if (head) {
+      tips.push(head);
+    }
+    for (const branch of await git.listBranches({ ...at(dir) })) {
       tips.push(await commitNamed(dir, `refs/heads/${branch}`));
-    for (const remote of await git.listRemotes({ ...at(dir) }))
-      for (const branch of await git.listBranches({ ...at(dir), remote: remote.remote }))
-        if (branch !== 'HEAD') tips.push(await commitNamed(dir, `refs/remotes/${remote.remote}/${branch}`));
-    for (const tag of await git.listTags({ ...at(dir) })) tips.push(await commitNamed(dir, `refs/tags/${tag}`));
+    }
+    for (const remote of await git.listRemotes({ ...at(dir) })) {
+      for (const branch of await git.listBranches({ ...at(dir), remote: remote.remote })) {
+        if (branch !== 'HEAD') {
+          tips.push(await commitNamed(dir, `refs/remotes/${remote.remote}/${branch}`));
+        }
+      }
+    }
+    for (const tag of await git.listTags({ ...at(dir) })) {
+      tips.push(await commitNamed(dir, `refs/tags/${tag}`));
+    }
     return tips;
   };
   const partOf = (shown: Array<{ commit: Commit; parents: string[] }>, limit: number, skip: number): CommitRead[] =>
@@ -93,18 +107,27 @@ export function reads(r: Repository): Answering {
       const a = from.get(path);
       const b = to.get(path);
       if (a && b) {
-        if (a.oid !== b.oid || a.mode !== b.mode) files.push({ path, state: ChangeState.MODIFIED });
-      } else if (a) gone.push(path);
-      else come.push(path);
+        if (a.oid !== b.oid || a.mode !== b.mode) {
+          files.push({ path, state: ChangeState.MODIFIED });
+        }
+      } else if (a) {
+        gone.push(path);
+      } else {
+        come.push(path);
+      }
     }
     for (const path of gone.sort(textOrder)) {
       const moved = come.find(other => to.get(other)?.oid === from.get(path)?.oid);
       if (moved) {
         come.splice(come.indexOf(moved), 1);
         files.push({ path: moved, state: ChangeState.RENAMED, previous: path });
-      } else files.push({ path, state: ChangeState.DELETED });
+      } else {
+        files.push({ path, state: ChangeState.DELETED });
+      }
     }
-    for (const path of come) files.push({ path, state: ChangeState.ADDED });
+    for (const path of come) {
+      files.push({ path, state: ChangeState.ADDED });
+    }
     return files.sort(byPath);
   };
 
@@ -132,14 +155,21 @@ export function reads(r: Repository): Answering {
     headBranch: async dir => (await branchOf(dir)) ?? '',
     headTag: async dir => {
       const head = await headOf(dir);
-      if (!head) return '';
-      for (const tag of (await git.listTags({ ...at(dir) })).sort(textOrder))
-        if ((await commitNamed(dir, `refs/tags/${tag}`)) === head) return tag;
+      if (!head) {
+        return '';
+      }
+      for (const tag of (await git.listTags({ ...at(dir) })).sort(textOrder)) {
+        if ((await commitNamed(dir, `refs/tags/${tag}`)) === head) {
+          return tag;
+        }
+      }
       return '';
     },
     lastCommit: async dir => {
       const head = await headOf(dir);
-      if (!head) return null;
+      if (!head) {
+        return null;
+      }
       const commit = await commitOf(dir, head, await shallowOf(dir));
       return {
         hash: commit.oid,
@@ -152,20 +182,25 @@ export function reads(r: Repository): Answering {
     aheadBehind: async (dir, [upstream]) => {
       const head = await headOf(dir);
       const theirs = await commitNamed(dir, String(upstream));
-      if (!head)
+      if (!head) {
         return refuse("fatal: ambiguous argument 'HEAD...': unknown revision or path not in the working tree.");
+      }
       const [ahead, behind] = await apart(dir, head, theirs);
       return { ahead, behind };
     },
     where: async dir => {
       const top = await git.findRoot({ fs, filepath: dir }).catch(letGo('git/browser'));
-      if (!top) return refuse('fatal: not a git repository (or any of the parent directories): .git');
+      if (!top) {
+        return refuse('fatal: not a git repository (or any of the parent directories): .git');
+      }
       return { top, own: `${top}/.git`, common: top === dir ? '.git' : `${top}/.git` };
     },
     refs: async dir => refs(dir),
     log: async (dir, [limit, skip, from, within]) => {
       const start = from ? await commitNamed(dir, String(from)) : await headOf(dir);
-      if (!start) return refuse('fatal: your current branch appears to be broken');
+      if (!start) {
+        return refuse('fatal: your current branch appears to be broken');
+      }
       return partOf(await logOf(dir, [start], String(within)), Number(limit), Number(skip));
     },
     logAll: async (dir, [limit, skip, within]) =>
@@ -173,16 +208,22 @@ export function reads(r: Repository): Answering {
     containing: async (dir, [commit]) => {
       const oid = await commitNamed(dir, String(commit));
       const names: string[] = [];
-      for (const branch of (await git.listBranches({ ...at(dir) })).sort(textOrder))
-        if ((await reachable(dir, await commitNamed(dir, `refs/heads/${branch}`))).has(oid)) names.push(branch);
+      for (const branch of (await git.listBranches({ ...at(dir) })).sort(textOrder)) {
+        if ((await reachable(dir, await commitNamed(dir, `refs/heads/${branch}`))).has(oid)) {
+          names.push(branch);
+        }
+      }
       const remotes: string[] = [];
-      for (const remote of await git.listRemotes({ ...at(dir) }))
-        for (const branch of await git.listBranches({ ...at(dir), remote: remote.remote }))
+      for (const remote of await git.listRemotes({ ...at(dir) })) {
+        for (const branch of await git.listBranches({ ...at(dir), remote: remote.remote })) {
           if (
             branch !== 'HEAD' &&
             (await reachable(dir, await commitNamed(dir, `refs/remotes/${remote.remote}/${branch}`))).has(oid)
-          )
+          ) {
             remotes.push(`${remote.remote}/${branch}`);
+          }
+        }
+      }
       return [...names, ...remotes.sort(textOrder)];
     },
     show: async (dir, [hash, root]) => {
@@ -191,7 +232,9 @@ export function reads(r: Repository): Answering {
       const within = root === '' || root === '.' ? '' : String(root);
       const shown = commitRead(commit, commit.parents, settings.utc);
       /* the files of a merge are what it brought in beside its first parent, which is asked as a difference */
-      if (commit.parents.length > 1) return { commit: shown, files: [] };
+      if (commit.parents.length > 1) {
+        return { commit: shown, files: [] };
+      }
       const before = commit.parents.length
         ? await filesOf(fs, dir, (await commitOf(dir, commit.parents[0], new Set())).tree, within)
         : new Map<string, Leaf>();
@@ -229,7 +272,9 @@ export function reads(r: Repository): Answering {
         value.startsWith('-') ||
         value.split('/').some(part => part.startsWith('.') || part.endsWith('.lock')) ||
         value.endsWith('.');
-      if (wrong) refuse(`fatal: '${value}' is not a valid branch name`);
+      if (wrong) {
+        refuse(`fatal: '${value}' is not a valid branch name`);
+      }
     },
     conflictSide: async (dir, [side, file]) => {
       const stage = { base: 1, ours: 2, theirs: 3 }[side as 'base'];

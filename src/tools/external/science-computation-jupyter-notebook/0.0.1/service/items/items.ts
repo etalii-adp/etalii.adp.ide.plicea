@@ -19,14 +19,18 @@ const HEADING = /^(#{1,6})[ \t]+(.+?)[ \t#]*$/;
 
 /* a Markdown cell's heading, where its first line that says something is one */
 const headingOf = (cell: Cell): { level: number; text: string } | undefined => {
-  if (cell.type !== 'markdown') return undefined;
+  if (cell.type !== 'markdown') {
+    return undefined;
+  }
   const first = cell.source.split('\n').find(line => line.trim());
   const found = first ? HEADING.exec(first.trim()) : null;
   return found ? { level: found[1]!.length, text: found[2]! } : undefined;
 };
 const nameOf = (cell: Cell): string => {
   const heading = headingOf(cell);
-  if (heading) return heading.text;
+  if (heading) {
+    return heading.text;
+  }
   const first =
     cell.source
       .split('\n')
@@ -48,13 +52,19 @@ export const items: ItemsForm<string> = {
   write: text => text,
   items(text) {
     const notebook = readNotebook(text);
-    if (notebook.fault) return [];
+    if (notebook.fault) {
+      return [];
+    }
     const found: LinkableItem[] = [];
     /* the headings the cells stand under, by their level */
     const under: { level: number; text: string }[] = [];
     for (const cell of notebook.cells) {
       const heading = headingOf(cell);
-      if (heading) while (under.length && under[under.length - 1]!.level >= heading.level) under.pop();
+      if (heading) {
+        while (under.length && under[under.length - 1]!.level >= heading.level) {
+          under.pop();
+        }
+      }
       found.push({
         key: keyOf(cell),
         ...(cell.id && ID.test(cell.id) ? { id: cell.id } : {}),
@@ -62,18 +72,26 @@ export const items: ItemsForm<string> = {
         path: under.map(one => one.text),
         what: WHAT[cell.type],
       });
-      if (heading) under.push(heading);
+      if (heading) {
+        under.push(heading);
+      }
     }
     return found;
   },
   update(text, update) {
     const notebook = readNotebook(text);
-    if (notebook.fault) return undefined;
+    if (notebook.fault) {
+      return undefined;
+    }
     const cell = cellOfKey(notebook.cells, update.key);
-    if (!cell || cell.node.kind !== 'object') return undefined;
+    if (!cell || cell.node.kind !== 'object') {
+      return undefined;
+    }
     let now = text;
     if (update.newId !== undefined) {
-      if (!ID.test(update.newId)) return undefined;
+      if (!ID.test(update.newId)) {
+        return undefined;
+      }
       const there = fieldOf(cell.node, 'id');
       const layout = layoutOf(now);
       now = applied(now, [
@@ -82,7 +100,9 @@ export const items: ItemsForm<string> = {
     }
     if (update.name !== undefined) {
       const heading = headingOf(cell);
-      if (!heading || !update.name.trim()) return update.newId !== undefined ? now : undefined;
+      if (!heading || !update.name.trim()) {
+        return update.newId !== undefined ? now : undefined;
+      }
       const lines = cell.source.split('\n');
       const at = lines.findIndex(line => line.trim());
       lines[at] = `${'#'.repeat(heading.level)} ${update.name.trim()}`;

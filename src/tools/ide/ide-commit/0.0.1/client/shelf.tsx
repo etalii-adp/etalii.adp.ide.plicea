@@ -48,10 +48,14 @@ export const Shelf = ({
           aria-selected={line.key === selected}
           aria-expanded={line.file ? undefined : line.open}
           onClick={event => {
-            if (onRow(event)) on.select(line);
+            if (onRow(event)) {
+              on.select(line);
+            }
           }}
           onDblClick={event => {
-            if (onRow(event)) on.act(line);
+            if (onRow(event)) {
+              on.act(line);
+            }
           }}
           onContextMenu={event => {
             event.preventDefault();

@@ -109,7 +109,9 @@ for (const member of MEMBERS) {
   Object.defineProperty(state, member, {
     enumerable: true,
     get: () => {
-      if (!bound) throw new Error(NOT_OPEN);
+      if (!bound) {
+        throw new Error(NOT_OPEN);
+      }
       return cell.value;
     },
     set: (value: unknown) => {
@@ -124,15 +126,21 @@ export function update<K extends keyof State>(member: K, change: (copy: State[K]
   const copy = (now instanceof Set ? new Set(now) : Array.isArray(now) ? [...now] : { ...(now as object) }) as State[K];
   change(copy);
   /* a change that changed nothing is none: what read the member is not drawn again */
-  if (!same(now, copy)) state[member] = copy;
+  if (!same(now, copy)) {
+    state[member] = copy;
+  }
 }
 /* whether two lists, sets or records hold the same, member by member */
 function same(one: unknown, other: unknown): boolean {
-  if (one instanceof Set && other instanceof Set)
+  if (one instanceof Set && other instanceof Set) {
     return one.size === other.size && [...one].every(member => other.has(member));
-  if (Array.isArray(one) && Array.isArray(other))
+  }
+  if (Array.isArray(one) && Array.isArray(other)) {
     return one.length === other.length && one.every((member, at) => member === other[at]);
-  if (!one || !other || typeof one !== 'object' || typeof other !== 'object') return one === other;
+  }
+  if (!one || !other || typeof one !== 'object' || typeof other !== 'object') {
+    return one === other;
+  }
   const keys = Object.keys(one);
   return (
     keys.length === Object.keys(other).length &&
@@ -156,11 +164,16 @@ export function own(): Own {
 /* What a tool, or the page for the tool it shows, says changed in what it draws: its view, which the document area
    draws, and its sheet, which the Properties draw (host.shell.redraw, FR-022). Each is a counter those parts read. */
 export function toolChanged({ view = true, sheet = false }: { view?: boolean; sheet?: boolean } = {}): void {
-  if (view || sheet)
+  if (view || sheet) {
     update('redrawn', counts => {
-      if (view) counts.view++;
-      if (sheet) counts.sheet++;
+      if (view) {
+        counts.view++;
+      }
+      if (sheet) {
+        counts.sheet++;
+      }
     });
+  }
 }
 /* Something every part shows changed that is no member of the state and no store of the storage, as which tools are
    switched off: every part reads this counter (parts.ts). */
@@ -226,7 +239,9 @@ export function bindState(): void {
 export function fillState(start: State, keeps = true): void {
   bound = true;
   changes(() => Object.assign(state, start));
-  if (!keeps) return;
+  if (!keeps) {
+    return;
+  }
   /* the one effect that hands the window's state to the storage: it runs when what it is made of changes, and not for
      the state it starts from */
   stopKeeping?.();
@@ -285,15 +300,23 @@ function settleNow(): void {
   if (!alive(state.document)) {
     state.document = nearest(state.document);
     state.inspected = null;
-    if (!state.tabs.includes(state.document)) state.tabs = [...state.tabs, state.document];
+    if (!state.tabs.includes(state.document)) {
+      state.tabs = [...state.tabs, state.document];
+    }
   }
   if (!alive(state.selected)) {
     state.selected = nearest(state.selected);
     state.inspected = null;
   }
-  if (state.renaming && !alive(state.renaming)) state.renaming = null;
-  if (state.runTarget && !alive(state.runTarget)) state.runTarget = null;
-  if (state.canvasLevel && !alive(state.canvasLevel)) state.canvasLevel = null;
+  if (state.renaming && !alive(state.renaming)) {
+    state.renaming = null;
+  }
+  if (state.runTarget && !alive(state.runTarget)) {
+    state.runTarget = null;
+  }
+  if (state.canvasLevel && !alive(state.canvasLevel)) {
+    state.canvasLevel = null;
+  }
 }
 /* an item by the id a part of the page kept in its markup */
 export const itemAt = (id: string | undefined): Item | undefined => (id ? byId(id) : undefined);

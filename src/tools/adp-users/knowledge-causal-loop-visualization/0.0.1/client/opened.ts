@@ -45,8 +45,12 @@ export function useVisualized({
   host: ToolHost;
   doc: DeepReadonly<CausalLoopDocument> | null;
 }) {
-  if (!doc) return { stop: 0 as const, item };
-  if (!doc.variables.length) return { stop: 1 as const };
+  if (!doc) {
+    return { stop: 0 as const, item };
+  }
+  if (!doc.variables.length) {
+    return { stop: 1 as const };
+  }
   const address = frameAddress(doc, item.name);
   return { stop: 2 as const, item, host, doc, address };
 }

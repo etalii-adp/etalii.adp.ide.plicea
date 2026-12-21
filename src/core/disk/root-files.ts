@@ -31,10 +31,11 @@ export function rootWarnings(ignore: string | undefined, attributes: string | un
   const warnings: string[] = [];
   const ignored = new Set(lines(ignore ?? ''));
   const missing = IGNORED.filter(name => !ignored.has(name));
-  if (missing.length)
+  if (missing.length) {
     warnings.push(
       `${IGNORE_FILE} of the project does not name ${missing.join(' and ')}: git will offer what is one person's own for a commit.`,
     );
+  }
   const givenBy = (...patterns: string[]): string[] =>
     lines(attributes ?? '')
       .map(line => line.split(/\s+/))
@@ -42,14 +43,16 @@ export function rootWarnings(ignore: string | undefined, attributes: string | un
       .flatMap(([, ...rest]) => rest);
   const lackingOf = (given: string[]): string[] => SETTINGS_ATTRIBUTES.filter(attribute => !given.includes(attribute));
   const lacking = lackingOf(givenBy(SETTINGS_FILE, ADP_PATTERN));
-  if (lacking.length)
+  if (lacking.length) {
     warnings.push(
       `${ATTRIBUTES_FILE} of the project does not give ${SETTINGS_FILE} files ${lacking.join(' and ')}: two people who add to one level will get a conflict.`,
     );
+  }
   const ofDocuments = documents ? lackingOf(givenBy(ADP_PATTERN)) : [];
-  if (ofDocuments.length)
+  if (ofDocuments.length) {
     warnings.push(
       `${ATTRIBUTES_FILE} of the project does not hold the line "${ADP_PATTERN} ${SETTINGS_ATTRIBUTES.join(' ')}": two people who add to one document that is a file of its own will get a conflict.`,
     );
+  }
   return warnings;
 }

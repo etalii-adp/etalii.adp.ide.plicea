@@ -40,7 +40,9 @@ export class Slow implements Backend {
     options?: CallOptions,
   ): Promise<MessageShape<O>> {
     await wait(this.how.delayMs);
-    if (this.how.offline || (this.how.refuseCommands && !reads(method))) throw new Unreachable();
+    if (this.how.offline || (this.how.refuseCommands && !reads(method))) {
+      throw new Unreachable();
+    }
     return this.inner.call(method, request, options);
   }
   watch(listener: (event: Event) => void): () => void {

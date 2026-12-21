@@ -45,7 +45,9 @@ export async function filled<T>(
   for (;;) {
     const { size, changedMs, read } = await look();
     if (size > 0) {
-      if (known && changedMs) known.whole.set(known.file, changedMs);
+      if (known && changedMs) {
+        known.whole.set(known.file, changedMs);
+      }
       return read;
     }
     /* Empty, and changed when it held something: it is being emptied, and does not say so yet. Found so once more, a
@@ -60,7 +62,9 @@ export async function filled<T>(
       known?.whole.delete(known.file);
       return read;
     }
-    if (clock.now() - started >= timing.longestMs) return read;
+    if (clock.now() - started >= timing.longestMs) {
+      return read;
+    }
     before = changedMs;
     await clock.wait(emptying ? timing.settleMs : timing.settleMs - since);
   }
@@ -78,7 +82,9 @@ export const readFilled = (
     async () => {
       const read = await readFile(file);
       /* a file that holds something is not asked when it changed, unless that is remembered */
-      if (read.length && !whole) return { size: read.length, changedMs: 0, read };
+      if (read.length && !whole) {
+        return { size: read.length, changedMs: 0, read };
+      }
       const about = await stat(file);
       /* what was read is of a moment before: a file that is empty by now did not hold it at the moment it says */
       return { size: read.length, changedMs: read.length && !about.size ? 0 : about.mtimeMs, read };

@@ -78,7 +78,9 @@ const fileManager = (platform: string): string =>
    them. What the app answers it did not do is said in the Problems. */
 export function openIn(path: string, failed: (why: string) => void): MenuEntry[] {
   const own = app();
-  if (!own) return [];
+  if (!own) {
+    return [];
+  }
   const said = (answer: Promise<string>): void =>
     void answer.then(
       why => why && failed(why),
@@ -99,7 +101,9 @@ export function openIn(path: string, failed: (why: string) => void): MenuEntry[]
 /* the menus with the app's commands in them, where the page runs in the app */
 export function withApp(menus: Record<string, MenuEntry[]>): Record<string, MenuEntry[]> {
   const own = app();
-  if (!own) return menus;
+  if (!own) {
+    return menus;
+  }
   const mac = own.platform === 'darwin';
   const at = (name: string): MenuEntry[] => menus[name] ?? (menus[name] = []);
   /* File: the folder next to the project, the portals and the browser next to Close Project, Quit at the end; the

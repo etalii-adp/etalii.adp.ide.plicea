@@ -142,7 +142,9 @@ export const Sizes = ({
         data-size={size.id}
         onClick={event => choose(size.id, event.detail > 1)}
         onKeyDown={event => {
-          if (press(size.id, event.key)) event.preventDefault();
+          if (press(size.id, event.key)) {
+            event.preventDefault();
+          }
         }}
       >
         <span class="wz-top">
@@ -195,7 +197,9 @@ export const Examples = ({
             title={example.about}
             onClick={event => choose(example.id, event.detail > 1)}
             onKeyDown={event => {
-              if (press(example.id, event.key)) event.preventDefault();
+              if (press(example.id, event.key)) {
+                event.preventDefault();
+              }
             }}
           >
             {ico(example.icon)}

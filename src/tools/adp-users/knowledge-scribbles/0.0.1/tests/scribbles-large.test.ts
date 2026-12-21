@@ -43,8 +43,9 @@ test('a drawing of five thousand objects with two hundred thousand points is rea
     `  - { id: n000000001, type: stroke, order: ${OBJECTS + 1}, x: 0, y: 0, width: 4, height: 0, points: [0, 0, 4, 0] }\n`;
   const [second, warm] = timed(() => objectsOf(added));
   assert.equal(second.length, OBJECTS + 1);
-  for (const at of [0, 2499, 4999])
+  for (const at of [0, 2499, 4999]) {
     assert.equal(second[at], first[at], 'an object whose line did not change is the same object');
+  }
 
   /* what a tool writes after one gesture: every object but one is the one that was read */
   const drawn: ScribblesStroke = {

@@ -23,7 +23,9 @@ export class RemoteSetup {
     private readonly visitsClone: () => boolean = () => false,
   ) {
     this.host = host;
-    if (host === 'other') this.typed = '';
+    if (host === 'other') {
+      this.typed = '';
+    }
   }
 
   service(): HostingServiceInfo | undefined {
@@ -35,8 +37,12 @@ export class RemoteSetup {
   }
   /* the address the repository goes to, or nothing for not now */
   address(): string {
-    if (this.host === 'none') return '';
-    if (this.typed !== null) return this.typed.trim();
+    if (this.host === 'none') {
+      return '';
+    }
+    if (this.typed !== null) {
+      return this.typed.trim();
+    }
     const service = this.service();
     return service ? filled(service.address, this.values()) : '';
   }
@@ -68,16 +74,25 @@ export class RemoteSetup {
     return this.refused;
   }
   private problem(): string {
-    if (this.host === 'none') return '';
+    if (this.host === 'none') {
+      return '';
+    }
     const address = this.address();
-    if (!address) return 'Enter the address of the repository, or choose Not now.';
+    if (!address) {
+      return 'Enter the address of the repository, or choose Not now.';
+    }
     const missing = /\{(\w+)\}/.exec(address);
-    if (missing) return `Fill in the ${missing[1]} of the address.`;
+    if (missing) {
+      return `Fill in the ${missing[1]} of the address.`;
+    }
     const refusal = addressRefusal(address);
-    if (refusal) return refusal;
+    if (refusal) {
+      return refusal;
+    }
     /* the online version pushes over HTTPS to the listed hosting services only (spec 106, FR-016) */
-    if (this.visitsClone() && !this.services.some(one => hostOf(one.address) === hostOf(address)))
+    if (this.visitsClone() && !this.services.some(one => hostOf(one.address) === hostOf(address))) {
       return `The online version pushes over HTTPS to ${this.services.map(one => one.name).join(', ')} only.`;
+    }
     return '';
   }
 }

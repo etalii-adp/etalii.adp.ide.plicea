@@ -63,18 +63,34 @@ export const ready = language.ready;
 const quoted = (text: string | undefined): string => (text ?? '').slice(1, -1);
 const operandOf = (tree: Tree): Operand => {
   const text = word(tree.children[0]) ?? '';
-  if (tree.data === 'field') return { field: text };
-  if (tree.data === 'text') return { value: quoted(text) };
-  if (tree.data === 'number') return { value: Number(text) };
+  if (tree.data === 'field') {
+    return { field: text };
+  }
+  if (tree.data === 'text') {
+    return { value: quoted(text) };
+  }
+  if (tree.data === 'number') {
+    return { value: Number(text) };
+  }
   return { value: tree.data === 'yes' };
 };
 const filterOf = (tree: Tree): Filter => {
   const parts = trees(tree);
-  if (tree.data === 'all') return { all: [filterOf(parts[0]), filterOf(parts[1])] };
-  if (tree.data === 'any') return { any: [filterOf(parts[0]), filterOf(parts[1])] };
-  if (tree.data === 'none') return { none: filterOf(parts[0]) };
-  if (tree.data === 'within') return { within: quoted(word(tree.children[0])) };
-  if (tree.data === 'near') return { near: quoted(word(tree.children[0])), km: Number(word(tree.children[1])) };
+  if (tree.data === 'all') {
+    return { all: [filterOf(parts[0]), filterOf(parts[1])] };
+  }
+  if (tree.data === 'any') {
+    return { any: [filterOf(parts[0]), filterOf(parts[1])] };
+  }
+  if (tree.data === 'none') {
+    return { none: filterOf(parts[0]) };
+  }
+  if (tree.data === 'within') {
+    return { within: quoted(word(tree.children[0])) };
+  }
+  if (tree.data === 'near') {
+    return { near: quoted(word(tree.children[0])), km: Number(word(tree.children[1])) };
+  }
   return {
     test: tree.data as 'compare' | 'contains' | 'starts',
     sign: tree.children.map(word).find(Boolean) ?? '',
@@ -92,25 +108,43 @@ export const valueOf = (feature: Feature, field: string): GeoValue | undefined =
 /* Whether a feature is what a filter says. named finds the feature a name stands for, among everything the map
    knows; a filter that names what is not there is wrong, and says so. */
 export function passes(filter: Filter, feature: Feature, named: (name: string) => Feature | undefined): boolean {
-  if ('all' in filter) return filter.all.every(one => passes(one, feature, named));
-  if ('any' in filter) return filter.any.some(one => passes(one, feature, named));
-  if ('none' in filter) return !passes(filter.none, feature, named);
+  if ('all' in filter) {
+    return filter.all.every(one => passes(one, feature, named));
+  }
+  if ('any' in filter) {
+    return filter.any.some(one => passes(one, feature, named));
+  }
+  if ('none' in filter) {
+    return !passes(filter.none, feature, named);
+  }
   if ('within' in filter || 'near' in filter) {
     const name = 'within' in filter ? filter.within : filter.near;
     const other = named(name);
-    if (!other) throw new QueryError(`Nothing on the map is called ${JSON.stringify(name)}.`);
-    if ('near' in filter) return kmFrom(feature, other) <= filter.km;
-    if (other.geometry.type !== 'Polygon') throw new QueryError(`${JSON.stringify(name)} is not an area.`);
+    if (!other) {
+      throw new QueryError(`Nothing on the map is called ${JSON.stringify(name)}.`);
+    }
+    if ('near' in filter) {
+      return kmFrom(feature, other) <= filter.km;
+    }
+    if (other.geometry.type !== 'Polygon') {
+      throw new QueryError(`${JSON.stringify(name)} is not an area.`);
+    }
     return isWithin(feature, other);
   }
   const read = (operand: Operand): GeoValue | undefined =>
     'field' in operand ? valueOf(feature, operand.field) : operand.value;
   const left = read(filter.left);
   const right = read(filter.right);
-  if (left === undefined || right === undefined) return false;
+  if (left === undefined || right === undefined) {
+    return false;
+  }
   /* a text is looked for in a text whatever its capitals are */
-  if (filter.test === 'contains') return String(left).toLowerCase().includes(String(right).toLowerCase());
-  if (filter.test === 'starts') return String(left).toLowerCase().startsWith(String(right).toLowerCase());
+  if (filter.test === 'contains') {
+    return String(left).toLowerCase().includes(String(right).toLowerCase());
+  }
+  if (filter.test === 'starts') {
+    return String(left).toLowerCase().startsWith(String(right).toLowerCase());
+  }
   const order = compare(left, right);
   return {
     '=': order === 0,
@@ -128,12 +162,16 @@ export function keep(
   features: readonly Feature[],
   named: (name: string) => Feature | undefined,
 ): { features: readonly Feature[] } | { error: string } {
-  if (!text?.trim()) return { features };
+  if (!text?.trim()) {
+    return { features };
+  }
   try {
     const filter = parse(text);
     return { features: features.filter(feature => passes(filter, feature, named)) };
   } catch (error) {
-    if (error instanceof QueryError) return { error: error.message };
+    if (error instanceof QueryError) {
+      return { error: error.message };
+    }
     throw error;
   }
 }

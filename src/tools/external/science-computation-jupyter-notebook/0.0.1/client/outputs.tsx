@@ -59,7 +59,9 @@ export function ClosedHtml({ html, dark }: { html: string; dark: boolean }): VNo
   const [height, setHeight] = useState(40);
   const measure = (): void => {
     const body = frame.current?.contentDocument?.documentElement;
-    if (body) setHeight(Math.min(Math.max(body.scrollHeight, 20), 1200));
+    if (body) {
+      setHeight(Math.min(Math.max(body.scrollHeight, 20), 1200));
+    }
   };
   useLayoutEffect(measure, [html]);
   const doc = `<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="${dark ? 'dark' : 'light'}"><meta http-equiv="Content-Security-Policy" content="${POLICY}"><style>${frameStyle(dark)}</style></head><body>${html}</body></html>`;
@@ -120,20 +122,25 @@ export function Kind({
   dark: boolean;
 }): VNode {
   const value = data[kind];
-  if (kind === 'text/html') return <ClosedHtml html={textOf(value)} dark={dark} />;
-  if (kind === 'text/markdown')
+  if (kind === 'text/html') {
+    return <ClosedHtml html={textOf(value)} dark={dark} />;
+  }
+  if (kind === 'text/markdown') {
     return (
       <div class="jn-md">
         <Markdown tree={treeOf(textOf(value), { math: true })} follow={() => undefined} formula={formula} />
       </div>
     );
+  }
   if (kind === 'text/latex') {
     const latex = textOf(value)
       .trim()
       .replace(/^\$\$?|\$\$?$/g, '');
     return <div class="jn-latex">{formula(latex, true)}</div>;
   }
-  if (kind.startsWith('image/')) return <Picture kind={kind} value={value} metadata={metadata} />;
+  if (kind.startsWith('image/')) {
+    return <Picture kind={kind} value={value} metadata={metadata} />;
+  }
   if (kind === 'application/javascript' || kind.startsWith('application/vnd.jupyter.widget')) {
     const plain = data['text/plain'];
     return (
@@ -151,7 +158,9 @@ export function Kind({
       </div>
     );
   }
-  if (isJsonKind(kind)) return <pre class="jn-text jn-json">{JSON.stringify(value, null, 2)}</pre>;
+  if (isJsonKind(kind)) {
+    return <pre class="jn-text jn-json">{JSON.stringify(value, null, 2)}</pre>;
+  }
   return (
     <pre class="jn-text">
       <Ansi text={textOf(value)} />
@@ -174,7 +183,9 @@ function BundleShown({
   const kinds = kindsOf(data);
   const [chosen, choose] = useState<string | undefined>(undefined);
   const kind = chosen && kinds.includes(chosen) ? chosen : shownKindOf(data);
-  if (!kind) return <div class="jn-why">This output holds nothing.</div>;
+  if (!kind) {
+    return <div class="jn-why">This output holds nothing.</div>;
+  }
   return (
     <div class="jn-bundle">
       <Kind kind={kind} data={data} metadata={metadata} formula={formula} dark={dark} />

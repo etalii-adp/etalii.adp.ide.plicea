@@ -78,8 +78,9 @@ const shownOf = (doc: DeepReadonly<DependencyDocument>): DeepReadonly<Dependency
 /* a number typed in a field: a number this graph can place a node at, or nothing */
 const numberOf = (text: string, whole: boolean): number | undefined => {
   const value = text.trim();
-  if (!(whole ? /^[+-]?[0-9]+$/ : /^[+-]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][+-]?[0-9]+)?$/).test(value))
+  if (!(whole ? /^[+-]?[0-9]+$/ : /^[+-]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][+-]?[0-9]+)?$/).test(value)) {
     return undefined;
+  }
   const number = Number(value);
   return Number.isFinite(number) && (!whole || Number.isSafeInteger(number)) ? number : undefined;
 };
@@ -122,7 +123,9 @@ export const viewWith = ({
        240 to the right of the node that is marked, and under every node where none is. */
       add: (raw, { at, picked }) => {
         const doc = upgrade(raw);
-        if (at) return addNodeAt(doc, placeAt(doc, at));
+        if (at) {
+          return addNodeAt(doc, placeAt(doc, at));
+        }
         const marked = picked?.startsWith('n.') ? Number(picked.slice(2)) : undefined;
         const place = placeForNew(doc, marked);
         return addNode(doc, place.x, place.row);
@@ -136,7 +139,9 @@ export const viewWith = ({
         const named = (id: string): string => doc.elements[nodeOf(doc, id)]?.label ?? `${id} (no such node)`;
         if (what === 'd') {
           const relation = doc.relations[at];
-          if (!relation) return null;
+          if (!relation) {
+            return null;
+          }
           return {
             icon: 'relation',
             title: `${named(relation.from)} → ${named(relation.to)}`,
@@ -151,8 +156,11 @@ export const viewWith = ({
                       relation.label ?? '',
                       label =>
                         void change(doc => {
-                          if (label.trim()) doc.relations[at].label = label.trim();
-                          else delete doc.relations[at].label;
+                          if (label.trim()) {
+                            doc.relations[at].label = label.trim();
+                          } else {
+                            delete doc.relations[at].label;
+                          }
                         }),
                       locked,
                     ),
@@ -180,7 +188,9 @@ export const viewWith = ({
           };
         }
         const node = doc.elements[at];
-        if (what !== 'n' || !node) return null;
+        if (what !== 'n' || !node) {
+          return null;
+        }
         const others = doc.elements.flatMap((other, place) =>
           place !== at && nodeOf(doc, other.id) === place ? [[other.id, other.label] as Choice] : [],
         );
@@ -218,8 +228,11 @@ export const viewWith = ({
                     node.owner ?? '',
                     owner =>
                       void change(doc => {
-                        if (owner.trim()) doc.elements[at].owner = owner.trim();
-                        else delete doc.elements[at].owner;
+                        if (owner.trim()) {
+                          doc.elements[at].owner = owner.trim();
+                        } else {
+                          delete doc.elements[at].owner;
+                        }
                       }),
                     locked,
                   ),
@@ -236,7 +249,9 @@ export const viewWith = ({
                     shown(node.x),
                     text => {
                       const x = numberOf(text, false);
-                      if (x !== undefined) void change(doc => void (doc.elements[at].x = x));
+                      if (x !== undefined) {
+                        void change(doc => void (doc.elements[at].x = x));
+                      }
                     },
                     locked,
                   ),
@@ -247,7 +262,9 @@ export const viewWith = ({
                     String(node.row),
                     text => {
                       const row = numberOf(text, true);
-                      if (row !== undefined) void change(doc => void (doc.elements[at].row = row));
+                      if (row !== undefined) {
+                        void change(doc => void (doc.elements[at].row = row));
+                      }
                     },
                     locked,
                   ),
@@ -398,14 +415,20 @@ export function useDependencies({
   const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
-    if (shared) together?.report({ selection: markedAll });
+    if (shared) {
+      together?.report({ selection: markedAll });
+    }
   }, [!!shared, markedAll.join(' ')]);
   /* what is marked stays marked where another's change gave it another place, as a node taken away before it */
   useLayoutEffect(() => {
-    if (!shared || !doc) return;
+    if (!shared || !doc) {
+      return;
+    }
     const was = marked.current;
     marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) return;
+    if (!was.id || was.doc === doc || markedNow === was.id) {
+      return;
+    }
     const element = elementOfId(doc, was.id);
     if (element && element !== picked) {
       marked.current = { id: was.id, doc };
@@ -416,15 +439,21 @@ export function useDependencies({
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   /* where this page looks, told to the others once the surface was moved or zoomed */
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   useEffect(looked, [!!shared]);
@@ -441,13 +470,17 @@ export function useDependencies({
   const no = locked ? 'The dependency graph cannot be changed.' : null;
   /* changes the document and marks what the change answers; typing starts in what it added */
   const run = (operation: (doc: DependencyDocument) => string, typing = false): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let next = '';
     void change(
       doc => void (next = operation(doc)),
       () => next,
     ).then(() => {
-      if (typing && next) rename(next);
+      if (typing && next) {
+        rename(next);
+      }
     });
   };
   /* the entry Collaborate, where the page offers it */
@@ -465,7 +498,9 @@ export function useDependencies({
     },
     ...offered(),
   ];
-  if (!doc?.elements.length) return { stop: 0 as const, host, up, everything };
+  if (!doc?.elements.length) {
+    return { stop: 0 as const, host, up, everything };
+  }
   const { boxes, curves, moved, width, height } = laidOut(doc);
   /* where the document places a point of the page, as a node's left edge and the middle of its row */
   const placeOf = (x: number, y: number): Point => {
@@ -473,7 +508,11 @@ export function useDependencies({
     return { x: Math.round(on.x - moved.x), y: on.y - moved.y - BOX.height / 2 };
   };
   const findingOf = new Map<string, Finding>();
-  for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  for (const finding of findings) {
+    if (!findingOf.has(finding.element)) {
+      findingOf.set(finding.element, finding);
+    }
+  }
   /* what can be done to a node or a dependency, for its context menu; to several that are selected, Delete */
   const actions = (element: string): MenuEntry[] => {
     const [what, place] = element.split('.');
@@ -492,7 +531,9 @@ export function useDependencies({
       ];
     }
     if (what === 'd') {
-      if (!doc.relations[at]) return [];
+      if (!doc.relations[at]) {
+        return [];
+      }
       return [
         { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
         { label: 'Turn Round', icon: 'relation', disabled: no, action: () => run(d => turn(d, at)) },
@@ -507,7 +548,9 @@ export function useDependencies({
         ...offered(),
       ];
     }
-    if (!doc.elements[at]) return [];
+    if (!doc.elements[at]) {
+      return [];
+    }
     const going = attached(doc, at).length;
     return [
       { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
@@ -544,7 +587,9 @@ export function useDependencies({
     rename(null);
     const [what, place] = element.split('.');
     const was = what === 'n' ? doc.elements[Number(place)]?.label : doc.relations[Number(place)]?.label;
-    if (locked || (what === 'n' && was === undefined) || text.trim() === (was ?? '')) return;
+    if (locked || (what === 'n' && was === undefined) || text.trim() === (was ?? '')) {
+      return;
+    }
     void change(d => relabel(d, element, text));
   };
   /* the keys of the graph, as every canvas has them (keys.ts), and the arrows, which move the selected nodes by ten
@@ -559,11 +604,17 @@ export function useDependencies({
     more: event => {
       const step = !event.ctrlKey && !event.metaKey && !event.altKey && ARROWS[event.key];
       const moving = selecting.ids.filter(one => one.startsWith('n.') && doc.elements[Number(one.slice(2))]);
-      if (!step || !moving.length) return false;
-      if (locked) return true;
+      if (!step || !moving.length) {
+        return false;
+      }
+      if (locked) {
+        return true;
+      }
       const far = event.shiftKey ? 1 : 10;
       void change(d => {
-        for (const one of moving) moveNode(d, Number(one.slice(2)), step[0] * far, step[1] * ROW);
+        for (const one of moving) {
+          moveNode(d, Number(one.slice(2)), step[0] * far, step[1] * ROW);
+        }
       }, picked);
       return true;
     },
@@ -573,7 +624,9 @@ export function useDependencies({
      canvas, a new node there and the dependency, as one change; on the node itself, nothing. */
   const connect = (event: PointerEvent, at: number, right: boolean): void => {
     const surface = plane.current;
-    if (!surface || locked || event.button) return;
+    if (!surface || locked || event.button) {
+      return;
+    }
     take(event);
     event.stopPropagation();
     event.preventDefault();
@@ -584,7 +637,9 @@ export function useDependencies({
     let moved = false;
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
-        if (!moved && still(dx, dy)) return;
+        if (!moved && still(dx, dy)) {
+          return;
+        }
         moved = true;
         const pointer = onPlane(surface, { x: now.clientX, y: now.clientY });
         drawBand((right ? across(anchor, pointer) : across(pointer, anchor)).d);
@@ -617,9 +672,14 @@ export function useDependencies({
   const pressNode = (at: number) => {
     const press = selecting.press(`n.${at}`);
     return (event: PointerEvent): void => {
-      if (renaming === `n.${at}`) return;
-      if (relating && !addsToSelection(event)) connect(event, at, true);
-      else press(event);
+      if (renaming === `n.${at}`) {
+        return;
+      }
+      if (relating && !addsToSelection(event)) {
+        connect(event, at, true);
+      } else {
+        press(event);
+      }
     };
   };
   /* the box of what another marked, where it shows */

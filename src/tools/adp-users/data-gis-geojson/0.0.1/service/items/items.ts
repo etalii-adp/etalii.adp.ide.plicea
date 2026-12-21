@@ -23,9 +23,15 @@ export const items: ItemsForm<GeoDocument> = {
   update: (doc: GeoDocument, update: ItemUpdate) => {
     const copy = structuredClone(doc);
     const found = copy.features.find(feature => feature.id === update.key);
-    if (!found) return undefined;
-    if (update.newId) found.id = update.newId;
-    if (update.name !== undefined) found.properties = { ...found.properties, name: update.name };
+    if (!found) {
+      return undefined;
+    }
+    if (update.newId) {
+      found.id = update.newId;
+    }
+    if (update.name !== undefined) {
+      found.properties = { ...found.properties, name: update.name };
+    }
     return copy;
   },
   accepts: id => ID.test(id),

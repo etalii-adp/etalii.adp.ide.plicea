@@ -49,7 +49,9 @@ export const stepRow = (om: Om, relation: OMS | undefined, notations: Notations)
 /** The step with an id on a sheet, or what is wrong. */
 export function stepNamed(sheet: Sheet, id: string): Step {
   const found = stepOf(sheet, id);
-  if (!found) throw new Error(`No step has the id "${id}". read_sheet lists the steps of each card.`);
+  if (!found) {
+    throw new Error(`No step has the id "${id}". read_sheet lists the steps of each card.`);
+  }
   return found.step;
 }
 
@@ -57,13 +59,19 @@ export function stepNamed(sheet: Sheet, id: string): Step {
     application 0 is its symbol and 1 its first argument). */
 export function termPath(om: Om, term: string): OmPath {
   const byId = pathOfId(om, term);
-  if (byId) return byId;
+  if (byId) {
+    return byId;
+  }
   if (/^\d+(\.\d+)*$/.test(term)) {
     const path = term.split('.').map(Number);
-    if (omAt(om, path)) return path;
+    if (omAt(om, path)) {
+      return path;
+    }
     throw new Error(`The step has no term at ${term}.`);
   }
-  if (term === '' || term === 'whole') return [];
+  if (term === '' || term === 'whole') {
+    return [];
+  }
   throw new Error(`No term of the step has the id "${term}", and it is no path of positions such as 1.2.`);
 }
 
@@ -90,13 +98,21 @@ function freshId(sheet: Sheet, notations: Notations, wanted: string): string {
     used.add(card.id);
     for (const step of card.steps) {
       used.add(step.id);
-      for (const { om } of walked(stepMeaning(step, notations).om)) if (om.id) used.add(om.id);
+      for (const { om } of walked(stepMeaning(step, notations).om)) {
+        if (om.id) {
+          used.add(om.id);
+        }
+      }
     }
   }
   const base = wanted.replace(/[^\w.-]/g, '_').replace(/^([^A-Za-z_])/, '_$1') || 'd';
-  if (!used.has(base)) return base;
+  if (!used.has(base)) {
+    return base;
+  }
   let n = 2;
-  while (used.has(`${base}${n}`)) n++;
+  while (used.has(`${base}${n}`)) {
+    n++;
+  }
   return `${base}${n}`;
 }
 
@@ -109,13 +125,18 @@ export function madeDefinition(
   name: string,
   notations: Notations,
 ): { sheet: Sheet; definition: string; card: string } {
-  if (!/^[A-Za-z_][\w]*$/.test(name))
+  if (!/^[A-Za-z_][\w]*$/.test(name)) {
     throw new Error('A definition is named by a word of letters, digits and _, as f or area.');
+  }
   const where = stepOf(sheet, step);
-  if (!where) throw new Error(`No step has the id "${step}".`);
+  if (!where) {
+    throw new Error(`No step has the id "${step}".`);
+  }
   const meaning = stepMeaning(where.step, notations);
   const path = termPath(meaning.om, term);
-  if (!path.length) throw new Error('A definition is made of a part of a formula, not of the whole of it.');
+  if (!path.length) {
+    throw new Error('A definition is made of a part of a formula, not of the whole of it.');
+  }
   const taken = omAt(meaning.om, path)!;
   const id = freshId(sheet, notations, name);
   const definition = withId(oma(ASSIGN, omv(name), { ...taken, id: undefined } as Om), id);
@@ -140,29 +161,42 @@ export function madeDefinition(
 export function putBack(sheet: Sheet, definition: string, notations: Notations): Sheet {
   let owner: string | undefined;
   let body: Om | undefined;
-  for (const card of sheet.cards)
+  for (const card of sheet.cards) {
     for (const step of card.steps) {
       const om = stepMeaning(step, notations).om;
       const path = pathOfId(om, definition);
-      if (!path) continue;
+      if (!path) {
+        continue;
+      }
       const found = omAt(om, path)!;
-      if (found.kind !== 'OMA' || !isSymbol(found.head, 'prog1', 'assignment') || found.args.length !== 2)
+      if (found.kind !== 'OMA' || !isSymbol(found.head, 'prog1', 'assignment') || found.args.length !== 2) {
         throw new Error(`The object ${definition} assigns nothing: only a definition is put back.`);
+      }
       owner = step.id;
       body = found.args[1]!;
     }
-  if (!owner || !body) throw new Error(`No definition has the id "${definition}".`);
+  }
+  if (!owner || !body) {
+    throw new Error(`No definition has the id "${definition}".`);
+  }
   const filled = body;
   const put = (om: Om): Om => (om.kind === 'OMR' && referenced(om.href) === definition ? filled : mapped(om, put));
   let now = sheet;
-  for (const card of sheet.cards)
-    for (const step of card.steps) if (step.id !== owner) now = withMeaning(now, step.id, put, notations);
+  for (const card of sheet.cards) {
+    for (const step of card.steps) {
+      if (step.id !== owner) {
+        now = withMeaning(now, step.id, put, notations);
+      }
+    }
+  }
   return removed(now, [owner]);
 }
 
 /** Renames a variable everywhere in a step, bound or free. */
 export function renamedVariable(sheet: Sheet, step: string, from: string, to: string, notations: Notations): Sheet {
-  if (!/^[A-Za-z_]\w*$/.test(to)) throw new Error('A variable is named by a word of letters, digits and _.');
+  if (!/^[A-Za-z_]\w*$/.test(to)) {
+    throw new Error('A variable is named by a word of letters, digits and _.');
+  }
   let found = false;
   const rename = (om: Om): Om => {
     if (om.kind === 'OMV' && om.name === from) {
@@ -172,7 +206,9 @@ export function renamedVariable(sheet: Sheet, step: string, from: string, to: st
     return mapped(om, rename);
   };
   const now = withMeaning(sheet, step, rename, notations);
-  if (!found) throw new Error(`The step has no variable ${from}.`);
+  if (!found) {
+    throw new Error(`The step has no variable ${from}.`);
+  }
   return now;
 }
 
@@ -219,8 +255,9 @@ export function edited<R>(
   notations: Notations,
 ): { text: string; made: R | undefined } {
   const read = readSheet(text, notations);
-  if (read.unreadable)
+  if (read.unreadable) {
     throw new Error(`The file is not well-formed XML (${read.unreadable.message}), so it is changed in its text only.`);
+  }
   const done = operation(read.sheet);
   return { text: sheetText(read, done.sheet, notations), made: done.made };
 }
@@ -239,12 +276,18 @@ export function formulaFrom(text: string, notations: Notations): Item[] {
         : wrapped.replace('<OMOBJ', '<OMOBJ xmlns="http://www.openmath.org/OpenMath"'),
     );
     const om = read.objects[0]?.om;
-    if (!om) throw new Error(`The OpenMath is not well-formed: ${read.fault?.message ?? 'it holds no object'}.`);
+    if (!om) {
+      throw new Error(`The OpenMath is not well-formed: ${read.fault?.message ?? 'it holds no object'}.`);
+    }
     return rowOfOm(om, notations);
   }
   const popcorn = readPopcorn(source);
-  if (popcorn.om) return rowOfOm(popcorn.om, notations);
-  if (/[$]|\b[A-Za-z_]\w*\.[A-Za-z_]/.test(source)) throw new Error(`This is no Popcorn: ${popcorn.fault.message}`);
+  if (popcorn.om) {
+    return rowOfOm(popcorn.om, notations);
+  }
+  if (/[$]|\b[A-Za-z_]\w*\.[A-Za-z_]/.test(source)) {
+    throw new Error(`This is no Popcorn: ${popcorn.fault.message}`);
+  }
   return formulaOfLinear(source);
 }
 
@@ -253,6 +296,10 @@ export function formulaFrom(text: string, notations: Notations): Item[] {
 export function termOfItems(step: Step, items: readonly Item[], notations: Notations): OmPath | undefined {
   const wanted = unwritten(meaningOf(items, notations).om);
   const om = stepMeaning(step, notations).om;
-  for (const { om: one, path } of walked(om)) if (path.length && sameOm(unwritten(one), wanted)) return path;
+  for (const { om: one, path } of walked(om)) {
+    if (path.length && sameOm(unwritten(one), wanted)) {
+      return path;
+    }
+  }
   return undefined;
 }

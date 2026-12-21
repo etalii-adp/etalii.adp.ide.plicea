@@ -61,9 +61,13 @@ export function tilesFor(
   const left = middle.x - width / 2;
   const top = middle.y - height / 2;
   const tiles: Tile[] = [];
-  for (let y = Math.floor((top - around) / size); y * size < top + height + around; y++)
-    for (let x = Math.floor((left - around) / size); x * size < left + width + around; x++)
-      if (y >= 0 && y < 2 ** level) tiles.push(placed(level, x, y, zoom, left, top));
+  for (let y = Math.floor((top - around) / size); y * size < top + height + around; y++) {
+    for (let x = Math.floor((left - around) / size); x * size < left + width + around; x++) {
+      if (y >= 0 && y < 2 ** level) {
+        tiles.push(placed(level, x, y, zoom, left, top));
+      }
+    }
+  }
   return tiles;
 }
 /* a tile of a level, by its column and row, in a room whose top left is at left and top of the plane at zoom */
@@ -104,17 +108,27 @@ export function standInsFor(
   const kept = new Map<string, Tile>();
   const keep = (level: number, column: number, y: number): boolean => {
     const key = `${level}/${column}/${y}`;
-    if (!ready(key)) return false;
-    if (!kept.has(key)) kept.set(key, placed(level, column, y, zoom, left, top));
+    if (!ready(key)) {
+      return false;
+    }
+    if (!kept.has(key)) {
+      kept.set(key, placed(level, column, y, zoom, left, top));
+    }
     return true;
   };
   const finer = (level: number, column: number, y: number, deepest: number): void => {
-    for (let i = 2 * column; i < 2 * column + 2; i++)
-      for (let j = 2 * y; j < 2 * y + 2; j++)
-        if (!keep(level + 1, i, j) && level + 1 < deepest) finer(level + 1, i, j, deepest);
+    for (let i = 2 * column; i < 2 * column + 2; i++) {
+      for (let j = 2 * y; j < 2 * y + 2; j++) {
+        if (!keep(level + 1, i, j) && level + 1 < deepest) {
+          finer(level + 1, i, j, deepest);
+        }
+      }
+    }
   };
   for (const tile of tiles) {
-    if (done(tile.key)) continue;
+    if (done(tile.key)) {
+      continue;
+    }
     let column = tile.column;
     let y = tile.y;
     let found = false;
@@ -123,8 +137,9 @@ export function standInsFor(
       y = Math.floor(y / 2);
       found = keep(level, column, y);
     }
-    if (!found && tile.level < ZOOM.tiles)
+    if (!found && tile.level < ZOOM.tiles) {
       finer(tile.level, tile.column, tile.y, Math.min(ZOOM.tiles, tile.level + STAND_IN.below));
+    }
   }
   const level = tiles[0]?.level ?? 0;
   return [...kept.values()].sort((a, b) => Math.abs(b.level - level) - Math.abs(a.level - level));
@@ -147,7 +162,9 @@ export interface Box {
 }
 export function boxOf(features: readonly Feature[]): Box | null {
   const places = features.flatMap(feature => placesOf(feature.geometry));
-  if (!places.length) return null;
+  if (!places.length) {
+    return null;
+  }
   const longitudes = places.map(place => place[0]);
   const latitudes = places.map(place => place[1]);
   return {
@@ -175,7 +192,9 @@ export function fit(box: Box, width: number, height: number, around = 56): { at:
   for (; zoom > ZOOM.least; zoom -= ZOOM.fine) {
     const from = toPlane([box.west, box.north], zoom);
     const to = toPlane([box.east, box.south], zoom);
-    if (to.x - from.x <= width - 2 * around && to.y - from.y <= height - 2 * around) break;
+    if (to.x - from.x <= width - 2 * around && to.y - from.y <= height - 2 * around) {
+      break;
+    }
   }
   /* the middle of what shows is the middle of the box as it is drawn, which is not the middle of its latitudes */
   const from = toPlane([box.west, box.north], zoom);
@@ -199,7 +218,9 @@ export function inside(place: Place, rings: readonly (readonly Place[])[]): bool
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
       const [x1, y1] = ring[i];
       const [x2, y2] = ring[j];
-      if (y1 > place[1] !== y2 > place[1] && place[0] < ((x2 - x1) * (place[1] - y1)) / (y2 - y1) + x1) isIn = !isIn;
+      if (y1 > place[1] !== y2 > place[1] && place[0] < ((x2 - x1) * (place[1] - y1)) / (y2 - y1) + x1) {
+        isIn = !isIn;
+      }
     }
     return isIn;
   };
@@ -213,10 +234,15 @@ export function isWithin(feature: Feature, area: Feature): boolean {
 /* how far a feature is from another at its closest, in kilometres, going by the places both are drawn through; inside
    an area is no way at all */
 export function kmFrom(feature: Feature, other: Feature): number {
-  if (isWithin(feature, other)) return 0;
+  if (isWithin(feature, other)) {
+    return 0;
+  }
   let least = Infinity;
-  for (const place of placesOf(feature.geometry))
-    for (const there of placesOf(other.geometry)) least = Math.min(least, kmBetween(place, there));
+  for (const place of placesOf(feature.geometry)) {
+    for (const there of placesOf(other.geometry)) {
+      least = Math.min(least, kmBetween(place, there));
+    }
+  }
   return least;
 }
 
@@ -225,7 +251,11 @@ export const nameOf = (feature: Feature): string => String(feature.properties.na
 /* the properties the features of a collection have, in the order they first come; name goes first */
 export const propertiesOf = (features: readonly Feature[]): string[] => {
   const names = new Set<string>(['name']);
-  for (const feature of features) for (const property of Object.keys(feature.properties)) names.add(property);
+  for (const feature of features) {
+    for (const property of Object.keys(feature.properties)) {
+      names.add(property);
+    }
+  }
   return [...names];
 };
 

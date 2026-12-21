@@ -52,7 +52,9 @@ interface Place {
   lanes: string[];
 }
 export function placeOf(after: string): Place | null {
-  if (!after) return { skip: 0, lanes: [] };
+  if (!after) {
+    return { skip: 0, lanes: [] };
+  }
   const found = /^(\d{1,9})(?:;((?:(?:[0-9a-f]{4,64})?,){0,199}[0-9a-f]{4,64}))?$/.exec(after);
   return found ? { skip: Number(found[1]), lanes: found[2] === undefined ? [] : found[2].split(',') } : null;
 }
@@ -65,24 +67,40 @@ const placed = (place: Place): string =>
    parent runs in a lane to the right of it: one that goes to that parent already, or the first that is free. */
 export function draw(commits: readonly CommitRead[], lanes: string[]): Drawn[] {
   const free = (from: number): number => {
-    for (let lane = from; lane < lanes.length; lane++) if (!lanes[lane]) return lane;
+    for (let lane = from; lane < lanes.length; lane++) {
+      if (!lanes[lane]) {
+        return lane;
+      }
+    }
     return Math.max(from, lanes.length);
   };
   return commits.map(commit => {
     let lane = lanes.indexOf(commit.hash);
-    if (lane < 0) lane = free(0);
-    for (let other = 0; other < lanes.length; other++) if (lanes[other] === commit.hash) lanes[other] = '';
+    if (lane < 0) {
+      lane = free(0);
+    }
+    for (let other = 0; other < lanes.length; other++) {
+      if (lanes[other] === commit.hash) {
+        lanes[other] = '';
+      }
+    }
     const parentLanes = commit.parents.map((parent, at) => {
       let runs = lane;
       if (at) {
         runs = lanes.findIndex((to, other) => other > lane && to === parent);
-        if (runs < 0) runs = free(lane + 1);
+        if (runs < 0) {
+          runs = free(lane + 1);
+        }
       }
-      while (lanes.length <= runs) lanes.push('');
+      while (lanes.length <= runs) {
+        lanes.push('');
+      }
       lanes[runs] = parent;
       return runs;
     });
-    while (lanes.length && !lanes[lanes.length - 1]) lanes.pop();
+    while (lanes.length && !lanes[lanes.length - 1]) {
+      lanes.pop();
+    }
     return { ...commit, lane, parentLanes };
   });
 }
@@ -92,7 +110,9 @@ export function draw(commits: readonly CommitRead[], lanes: string[]): Drawn[] {
    log ends, or enough of them were read: then the part says where to go on, also where it found none. */
 export async function logPart(repository: string, ask: LogAsk): Promise<LogRead | null> {
   const place = placeOf(ask.after);
-  if (!place) return null;
+  if (!place) {
+    return null;
+  }
   const limit = Math.min(ask.limit || PART, MOST);
   const read = async (count: number, skip: number): Promise<CommitRead[]> =>
     ask.from
@@ -117,13 +137,18 @@ export async function logPart(repository: string, ask: LogAsk): Promise<LogRead 
   for (let scanned = 0; scanned < SCANNED; scanned += READ) {
     const found = await read(READ, skip);
     for (const [at, commit] of found.entries()) {
-      if (!kept(commit)) continue;
+      if (!kept(commit)) {
+        continue;
+      }
       commits.push({ ...commit, lane: 0, parentLanes: commit.parents.map(() => 0) });
-      if (commits.length === limit)
+      if (commits.length === limit) {
         return { commits, next: at + 1 < found.length || found.length === READ ? String(skip + at + 1) : '' };
+      }
     }
     skip += found.length;
-    if (found.length < READ) return { commits, next: '' };
+    if (found.length < READ) {
+      return { commits, next: '' };
+    }
   }
   return { commits, next: String(skip) };
 }
@@ -156,9 +181,13 @@ interface Places {
 }
 const PLACES = /^r(\d{1,9}(?:,\d{1,9}){0,255})(?:;((?:(?:\d{1,3}\.[0-9a-f]{4,64})?,){0,199}\d{1,3}\.[0-9a-f]{4,64}))?$/;
 export function placesOf(after: string, roots: number): Places | null {
-  if (!after) return { skips: new Array<number>(roots).fill(0), lanes: [] };
+  if (!after) {
+    return { skips: new Array<number>(roots).fill(0), lanes: [] };
+  }
   const found = PLACES.exec(after);
-  if (!found) return null;
+  if (!found) {
+    return null;
+  }
   const skips = found[1].split(',').map(Number);
   return skips.length === roots ? { skips, lanes: found[2] === undefined ? [] : found[2].split(',') } : null;
 }
@@ -193,19 +222,24 @@ async function had(read: Reader, skip: number, limit: number, kept?: (commit: Co
   for (let scanned = 0; scanned < SCANNED; scanned += READ) {
     const commits = await read(READ, reached);
     for (const [at, commit] of commits.entries()) {
-      if (!kept(commit)) continue;
+      if (!kept(commit)) {
+        continue;
+      }
       found.push({ commit, after: reached + at + 1 });
-      if (found.length === limit)
+      if (found.length === limit) {
         return {
           found,
           reached: reached + at + 1,
           ended: at + 1 === commits.length && commits.length < READ,
           last: momentOf(commit),
         };
+      }
     }
     reached += commits.length;
     last = momentOf(commits[commits.length - 1]) || last;
-    if (commits.length < READ) return { found, reached, ended: true, last };
+    if (commits.length < READ) {
+      return { found, reached, ended: true, last };
+    }
   }
   return { found, reached, ended: false, last };
 }
@@ -220,7 +254,9 @@ export async function partOfRoots(
   ask: Pick<LogAsk, 'author' | 'text' | 'since' | 'after' | 'limit'>,
 ): Promise<LogOfRoots | null> {
   const places = placesOf(ask.after, readers.length);
-  if (!places) return null;
+  if (!places) {
+    return null;
+  }
   const limit = Math.min(ask.limit || PART, MOST);
   const author = ask.author.trim().toLowerCase();
   const text = ask.text.trim().toLowerCase();
@@ -240,10 +276,16 @@ export async function partOfRoots(
     let newest = -Infinity;
     for (const [root, one] of roots.entries()) {
       const head = one.found[at[root]];
-      if (head && momentOf(head.commit) > newest) [pick, newest] = [root, momentOf(head.commit)];
+      if (head && momentOf(head.commit) > newest) {
+        [pick, newest] = [root, momentOf(head.commit)];
+      }
     }
-    if (pick < 0) break;
-    if (roots.some((one, root) => at[root] === one.found.length && !one.ended && one.last > newest)) break;
+    if (pick < 0) {
+      break;
+    }
+    if (roots.some((one, root) => at[root] === one.found.length && !one.ended && one.last > newest)) {
+      break;
+    }
     taken.push({ ...roots[pick].found[at[pick]++].commit, root: pick });
   }
   /* a root is read on at the next commit it has for the log, and where it has none, where its reading ended */
@@ -307,7 +349,9 @@ async function commitWithFiles(
 ): Promise<Pick<CommitDetailsRead, 'commit' | 'files'> | null> {
   const shown = await git().show(repository, hash, root);
   const { commit } = shown;
-  if (!commit) return null;
+  if (!commit) {
+    return null;
+  }
   const inside = root ? root + '/' : '';
   const files = commit.parents.length
     ? await filesBetween(repository, commit.parents[0], commit.hash, root)
@@ -323,11 +367,15 @@ async function commitWithFiles(
 export async function readCommit(repository: string, hash: string, root: string): Promise<CommitDetailsRead | null> {
   const key = [repository, root, hash].join('\0');
   const read = commitsRead.get(key) ?? (await commitWithFiles(repository, hash, root));
-  if (!read) return null;
+  if (!read) {
+    return null;
+  }
   const { commit, files } = read;
   /* a commit that is named by its whole hash is the same commit with the same files whenever it is asked for */
   if (hash === commit.hash && !commitsRead.has(key)) {
-    if (commitsRead.size >= COMMITS_KEPT) commitsRead.delete(commitsRead.keys().next().value!);
+    if (commitsRead.size >= COMMITS_KEPT) {
+      commitsRead.delete(commitsRead.keys().next().value!);
+    }
     commitsRead.set(key, read);
   }
   const branches = await git().containing(repository, commit.hash);

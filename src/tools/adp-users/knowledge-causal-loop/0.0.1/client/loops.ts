@@ -28,9 +28,12 @@ export function cyclesOf(doc: Doc): Cycle[] {
     const on = new Set(path);
     const walk = (at: number): void => {
       for (const to of next[at]) {
-        if (found.length >= MOST_CYCLES) return;
-        if (to === start) found.push([...path]);
-        else if (to > start && !on.has(to)) {
+        if (found.length >= MOST_CYCLES) {
+          return;
+        }
+        if (to === start) {
+          found.push([...path]);
+        } else if (to > start && !on.has(to)) {
           path.push(to);
           on.add(to);
           walk(to);
@@ -52,10 +55,14 @@ export const idsOfCycle = (doc: Doc, cycle: Cycle): string[] | undefined => {
 
 /* the key of a cycle by the ids of its variables, the same from whichever of them it is read */
 export function cycleKey(ids: readonly string[]): string {
-  if (!ids.length) return '';
+  if (!ids.length) {
+    return '';
+  }
   let first = 0;
   ids.forEach((id, at) => {
-    if (id < ids[first]) first = at;
+    if (id < ids[first]) {
+      first = at;
+    }
   });
   return [...ids.slice(first), ...ids.slice(0, first)].join(' ');
 }
@@ -105,9 +112,11 @@ export function loopState(doc: Doc, at: number): LoopState {
   const loop = doc.loops[at];
   const element = `o.${at}`;
   const members = loop?.members;
-  if (!loop || !members?.length) return { against: [] };
+  if (!loop || !members?.length) {
+    return { against: [] };
+  }
   const places = members.map(id => doc.variables.findIndex(variable => variable.id === id));
-  if (places.some(place => place < 0))
+  if (places.some(place => place < 0)) {
     return {
       against: [],
       finding: {
@@ -116,6 +125,7 @@ export function loopState(doc: Doc, at: number): LoopState {
         message: `Loop ${loop.name} is broken: a variable it ran through was taken away.`,
       },
     };
+  }
   const links: number[] = [];
   const against: number[] = [];
   const missing: string[] = [];
@@ -127,10 +137,13 @@ export function loopState(doc: Doc, at: number): LoopState {
       return;
     }
     const back = doc.links.findIndex(link => link.from === to && link.to === from);
-    if (back >= 0) against.push(back);
-    else missing.push(`${doc.variables[from].name} → ${doc.variables[to].name}`);
+    if (back >= 0) {
+      against.push(back);
+    } else {
+      missing.push(`${doc.variables[from].name} → ${doc.variables[to].name}`);
+    }
   });
-  if (missing.length)
+  if (missing.length) {
     return {
       places,
       against,
@@ -140,7 +153,8 @@ export function loopState(doc: Doc, at: number): LoopState {
         message: `Loop ${loop.name} is broken: no relation leads ${missing.join(', ')}.`,
       },
     };
-  if (against.length)
+  }
+  if (against.length) {
     return {
       places,
       against,
@@ -150,8 +164,9 @@ export function loopState(doc: Doc, at: number): LoopState {
         message: `Loop ${loop.name}: ${against.length === 1 ? 'a relation runs' : `${against.length} relations run`} against the direction of the loop.`,
       },
     };
+  }
   const type = typeOfCycle(doc, places);
-  if (type !== loop.type)
+  if (type !== loop.type) {
     return {
       places,
       links,
@@ -162,6 +177,7 @@ export function loopState(doc: Doc, at: number): LoopState {
         message: `Loop ${loop.name} is marked ${loop.type === 'R' ? 'reinforcing' : 'balancing'}, but its relations make it ${type === 'R' ? 'reinforcing' : 'balancing'}: ${lowering(links.filter(link => doc.links[link]?.sign === '-').length)}.`,
       },
     };
+  }
   return { places, links, against };
 }
 

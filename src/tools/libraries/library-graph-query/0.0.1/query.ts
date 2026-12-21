@@ -119,8 +119,12 @@ export const ready = language.ready;
 
 const valueIn = (tree: Tree): GraphValue => {
   const text = word(tree.children[0]) ?? '';
-  if (tree.data === 'text') return text.slice(1, -1);
-  if (tree.data === 'number') return Number(text);
+  if (tree.data === 'text') {
+    return text.slice(1, -1);
+  }
+  if (tree.data === 'number') {
+    return Number(text);
+  }
   return tree.data === 'yes';
 };
 const nodeOf = (tree: Tree): NodePattern => {
@@ -153,9 +157,15 @@ const operandOf = (tree: Tree): Operand =>
     : { value: valueIn(tree) };
 const conditionOf = (tree: Tree): Condition => {
   const parts = trees(tree);
-  if (tree.data === 'all') return { all: [conditionOf(parts[0]), conditionOf(parts[1])] };
-  if (tree.data === 'any') return { any: [conditionOf(parts[0]), conditionOf(parts[1])] };
-  if (tree.data === 'none') return { none: conditionOf(parts[0]) };
+  if (tree.data === 'all') {
+    return { all: [conditionOf(parts[0]), conditionOf(parts[1])] };
+  }
+  if (tree.data === 'any') {
+    return { any: [conditionOf(parts[0]), conditionOf(parts[1])] };
+  }
+  if (tree.data === 'none') {
+    return { none: conditionOf(parts[0]) };
+  }
   return {
     test: tree.data as 'compare' | 'contains' | 'starts',
     sign: tree.children.map(word).find(Boolean) ?? '',
@@ -177,17 +187,21 @@ export function parse(text: string): Query {
   const tree = language.read(text);
   const query: Query = { paths: [], distinct: false, order: [] };
   for (const part of trees(tree)) {
-    if (part.data === 'match') query.paths = trees(part).map(pathOf);
-    else if (part.data === 'where') query.where = conditionOf(trees(part)[0]);
-    else if (part.data === 'returns') {
+    if (part.data === 'match') {
+      query.paths = trees(part).map(pathOf);
+    } else if (part.data === 'where') {
+      query.where = conditionOf(trees(part)[0]);
+    } else if (part.data === 'returns') {
       query.distinct = !!word(part.children[0]);
       query.returns = trees(part).map(item => shownOf(item.children[0] as Tree, word(item.children[1])));
-    } else if (part.data === 'order')
+    } else if (part.data === 'order') {
       query.order = trees(part).map(key => ({
         by: shownOf(key.children[0] as Tree),
         descending: word(key.children[1])?.toLowerCase() === 'desc',
       }));
-    else if (part.data === 'limit') query.limit = Number(word(part.children[0]));
+    } else if (part.data === 'limit') {
+      query.limit = Number(word(part.children[0]));
+    }
   }
   const known = new Set(query.paths.flatMap(path => path.nodes.flatMap(node => node.as ?? [])));
   const names = (condition: Condition): string[] =>
@@ -204,7 +218,9 @@ export function parse(text: string): Query {
     ...(query.returns ?? []).map(shown => shown.of),
     ...query.order.filter(key => !(key.by.what === 'whole' && aliases.has(key.by.of))).map(key => key.by.of),
   ].find(name => !known.has(name));
-  if (unknown) throw new QueryError(`MATCH names no node ${JSON.stringify(unknown)}.`);
+  if (unknown) {
+    throw new QueryError(`MATCH names no node ${JSON.stringify(unknown)}.`);
+  }
   return query;
 }
 
@@ -251,7 +267,9 @@ function matchesOf(graph: ReadGraph, paths: readonly Path[]): Match[] {
   /* a name stands for one node in all of a query */
   const place = (match: Match, pattern: NodePattern, node: Readonly<GraphNode>, edge?: number): Match | null => {
     const was = pattern.as ? match.bound[pattern.as] : undefined;
-    if (was && was !== node) return null;
+    if (was && was !== node) {
+      return null;
+    }
     return {
       bound: pattern.as ? { ...match.bound, [pattern.as]: node } : match.bound,
       nodes: [...match.nodes, node.id],
@@ -260,23 +278,37 @@ function matchesOf(graph: ReadGraph, paths: readonly Path[]): Match[] {
   };
   let count = 0;
   const follow = (match: Match, path: Path, at: number, node: Readonly<GraphNode>): Match[] => {
-    if (at === path.nodes.length - 1) return ++count > MOST ? [] : [match];
+    if (at === path.nodes.length - 1) {
+      return ++count > MOST ? [] : [match];
+    }
     const step = path.steps[at];
     const next = path.nodes[at + 1];
     const ways: [edge: number, other: string][] = [];
-    if (step.way !== 'back') for (const i of out.get(node.id) ?? []) ways.push([i, graph.edges[i][2]]);
-    if (step.way !== 'forth') for (const i of into.get(node.id) ?? []) ways.push([i, graph.edges[i][0]]);
+    if (step.way !== 'back') {
+      for (const i of out.get(node.id) ?? []) {
+        ways.push([i, graph.edges[i][2]]);
+      }
+    }
+    if (step.way !== 'forth') {
+      for (const i of into.get(node.id) ?? []) {
+        ways.push([i, graph.edges[i][0]]);
+      }
+    }
     return ways.flatMap(([i, otherId]) => {
       const other = byId.get(otherId);
       /* a relation is gone over once in one way of fitting */
-      if (!other || match.edges.includes(i) || !fits(other, next)) return [];
-      if (step.relations.length && !step.relations.includes(graph.edges[i][1])) return [];
+      if (!other || match.edges.includes(i) || !fits(other, next)) {
+        return [];
+      }
+      if (step.relations.length && !step.relations.includes(graph.edges[i][1])) {
+        return [];
+      }
       const placed = place(match, next, other, i);
       return placed ? follow(placed, path, at + 1, other) : [];
     });
   };
   let found: Match[] = [{ bound: {}, nodes: [], edges: [] }];
-  for (const path of paths)
+  for (const path of paths) {
     found = found.flatMap(match => {
       const first = path.nodes[0];
       const known = first.as ? match.bound[first.as] : undefined;
@@ -287,21 +319,34 @@ function matchesOf(graph: ReadGraph, paths: readonly Path[]): Match[] {
           return placed ? follow(placed, path, 0, node) : [];
         });
     });
+  }
   return found;
 }
 
 const holds = (condition: Condition, match: Match): boolean => {
-  if ('all' in condition) return condition.all.every(one => holds(one, match));
-  if ('any' in condition) return condition.any.some(one => holds(one, match));
-  if ('none' in condition) return !holds(condition.none, match);
+  if ('all' in condition) {
+    return condition.all.every(one => holds(one, match));
+  }
+  if ('any' in condition) {
+    return condition.any.some(one => holds(one, match));
+  }
+  if ('none' in condition) {
+    return !holds(condition.none, match);
+  }
   const read = (operand: Operand): GraphValue | undefined =>
     'of' in operand ? valueOf(match.bound[operand.of], operand.field) : operand.value;
   const left = read(condition.left);
   const right = read(condition.right);
-  if (left === undefined || right === undefined) return false;
+  if (left === undefined || right === undefined) {
+    return false;
+  }
   /* a text is looked for in a text whatever its capitals are */
-  if (condition.test === 'contains') return String(left).toLowerCase().includes(String(right).toLowerCase());
-  if (condition.test === 'starts') return String(left).toLowerCase().startsWith(String(right).toLowerCase());
+  if (condition.test === 'contains') {
+    return String(left).toLowerCase().includes(String(right).toLowerCase());
+  }
+  if (condition.test === 'starts') {
+    return String(left).toLowerCase().startsWith(String(right).toLowerCase());
+  }
   const order = compare(left, right);
   return {
     '=': order === 0,
@@ -348,11 +393,16 @@ export function find(graph: ReadGraph, query: Query): Found {
       groups.set(key, group);
     }
     rows = [...groups.values()];
-    for (const row of rows)
+    for (const row of rows) {
       shown.forEach((one, i) => {
-        if (one.what === 'count') row.cells[i] = { value: new Set(row.of.map(match => match.bound[one.of].id)).size };
+        if (one.what === 'count') {
+          row.cells[i] = { value: new Set(row.of.map(match => match.bound[one.of].id)).size };
+        }
       });
-  } else rows = matches.map(match => ({ cells: shown.map(one => cell(one, match)), of: [match] }));
+    }
+  } else {
+    rows = matches.map(match => ({ cells: shown.map(one => cell(one, match)), of: [match] }));
+  }
   if (query.distinct) {
     const seen = new Set<string>();
     rows = rows.filter(row => {
@@ -367,8 +417,9 @@ export function find(graph: ReadGraph, query: Query): Found {
           (by.what === 'whole' && one.as === by.of) ||
           (one.what === by.what && one.of === by.of && one.field === by.field),
       );
-      if (column < 0 && (counted || by.what === 'count'))
+      if (column < 0 && (counted || by.what === 'count')) {
         throw new QueryError(`ORDER BY ${by.as} is not something RETURN shows.`);
+      }
       return {
         read: (row: (typeof rows)[number]) => (column < 0 ? cell(by, row.of[0]) : row.cells[column]).value,
         descending,
@@ -377,12 +428,16 @@ export function find(graph: ReadGraph, query: Query): Found {
     rows = [...rows].sort((a, b) => {
       for (const key of keys) {
         const order = compare(key.read(a), key.read(b));
-        if (order) return key.descending ? -order : order;
+        if (order) {
+          return key.descending ? -order : order;
+        }
       }
       return 0;
     });
   }
-  if (query.limit !== undefined) rows = rows.slice(0, query.limit);
+  if (query.limit !== undefined) {
+    rows = rows.slice(0, query.limit);
+  }
   return {
     columns: shown.map(one => one.as),
     rows: rows.map(row => row.cells),
@@ -395,7 +450,9 @@ export function ask(graph: ReadGraph, text: string): Found | { error: string } {
   try {
     return find(graph, parse(text));
   } catch (error) {
-    if (error instanceof QueryError) return { error: error.message };
+    if (error instanceof QueryError) {
+      return { error: error.message };
+    }
     throw error;
   }
 }

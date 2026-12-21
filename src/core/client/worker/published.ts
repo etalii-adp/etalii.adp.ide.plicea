@@ -77,7 +77,9 @@ export async function recordOf(p: Published): Promise<CloneRecord | undefined> {
 }
 async function keep(p: Published, record: CloneRecord): Promise<CloneRecord> {
   const folder = p.record.slice(0, p.record.lastIndexOf('/'));
-  if (folder) await p.fs.promises.mkdir(folder, { recursive: true }).catch(ignored('client/worker/published'));
+  if (folder) {
+    await p.fs.promises.mkdir(folder, { recursive: true }).catch(ignored('client/worker/published'));
+  }
   await p.fs.promises.writeFile(p.record, JSON.stringify(record, null, 2) + '\n');
   return record;
 }
@@ -87,8 +89,12 @@ const at = (p: Published) => ({ fs: p.fs as never, dir: p.dir, http: p.http, url
 /** Brings the clone to `commit`, the version the page was published from. */
 export async function bringUp(p: Published, commit: string): Promise<{ outcome: Outcome; record: CloneRecord }> {
   const record = await recordOf(p);
-  if (!record) return { outcome: 'cloned', record: await cloneAt(p, commit) };
-  if (record.published === commit) return { outcome: 'current', record };
+  if (!record) {
+    return { outcome: 'cloned', record: await cloneAt(p, commit) };
+  }
+  if (record.published === commit) {
+    return { outcome: 'current', record };
+  }
   return replayOn(p, record, commit);
 }
 
@@ -106,8 +112,9 @@ async function cloneAt(p: Published, commit: string): Promise<CloneRecord> {
   for (const [path, value] of [
     ['user.name', VISITOR.name],
     ['user.email', VISITOR.email],
-  ])
+  ]) {
     await git.setConfig({ fs: p.fs as never, dir: p.dir, path, value });
+  }
   await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${BRANCH}`, value: commit, force: true });
   await git.writeRef({ fs: p.fs as never, dir: p.dir, ref: `refs/heads/${PUBLISHED}`, value: commit, force: true });
   await git.checkout({ fs: p.fs as never, dir: p.dir, ref: BRANCH, force: true });
@@ -123,7 +130,9 @@ async function visitorsCommits(p: Published, published: string): Promise<string[
     const { commit } = await git.readCommit({ fs: p.fs as never, dir: p.dir, oid: at });
     mine.push(at);
     /* the visitor's own commits have one parent; a merge of theirs is replayed as its first line */
-    if (!commit.parent.length) break;
+    if (!commit.parent.length) {
+      break;
+    }
     at = commit.parent[0];
   }
   return mine.reverse();
@@ -147,9 +156,13 @@ async function replayOn(
   const changed = await uncommitted(p);
   const patch = changed.length ? await p.git.patch(p.dir, changed) : undefined;
   const patchFile = `${p.record}.patch`;
-  if (patch?.length) await p.fs.promises.writeFile(patchFile, patch);
+  if (patch?.length) {
+    await p.fs.promises.writeFile(patchFile, patch);
+  }
   const putBack = async () => {
-    if (!patch?.length) return;
+    if (!patch?.length) {
+      return;
+    }
     await p.git.apply(p.dir, patchFile).catch(ignored('client/worker/published'));
     await p.fs.promises.rm(patchFile, { force: true });
   };
@@ -196,13 +209,17 @@ export async function deepen(p: Published, record: CloneRecord, more: number): P
     const { commit } = await git
       .readCommit({ fs: p.fs as never, dir: p.dir, oid: deepest })
       .catch(() => ({ commit: { parent: [] as string[] } }));
-    if (!commit.parent.length) break;
+    if (!commit.parent.length) {
+      break;
+    }
     const parent = commit.parent[0];
     const held = await git.readCommit({ fs: p.fs as never, dir: p.dir, oid: parent }).then(
       () => true,
       () => false,
     );
-    if (!held) break;
+    if (!held) {
+      break;
+    }
     deepest = parent;
   }
   return keep(p, { ...record, deepest });

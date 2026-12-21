@@ -26,15 +26,21 @@ export type Target = { atom: string } | { bond: string } | { at: Point };
 
 /** Uses a way where it was clicked, or where an entry of the Toolbox was added; answers what is selected afterwards. */
 export function usedOn(structure: Structure, way: WayOf, target: Target): string | null {
-  if (way.what === 'select') return null;
+  if (way.what === 'select') {
+    return null;
+  }
   if (way.what === 'erase') {
-    if ('at' in target) return null;
+    if ('at' in target) {
+      return null;
+    }
     removeParts(structure, ['atom' in target ? target.atom : target.bond]);
     return '';
   }
   if ('atom' in target) {
     const found = atomOfKey(structure, target.atom);
-    if (!found) return null;
+    if (!found) {
+      return null;
+    }
     const { molecule, atom } = found;
     switch (way.what) {
       case 'atom':
@@ -68,12 +74,15 @@ export function usedOn(structure: Structure, way: WayOf, target: Target): string
   }
   if ('bond' in target) {
     const found = bondOfKey(structure, target.bond);
-    if (!found) return null;
+    if (!found) {
+      return null;
+    }
     const { bond } = found;
     switch (way.what) {
       case 'bond':
-        if (way.stereo) setStereo(bond, way.stereo, bond.stereo === way.stereo ? bond.to : bond.from);
-        else {
+        if (way.stereo) {
+          setStereo(bond, way.stereo, bond.stereo === way.stereo ? bond.to : bond.from);
+        } else {
           bond.order = bond.order === way.order && !bond.stereo ? nextOrder(bond.order) : way.order;
           delete bond.stereo;
         }
@@ -115,7 +124,9 @@ export function drawnFrom(
 ): string {
   const order = way.what === 'bond' ? way.order : 1;
   const stereo = way.what === 'bond' ? way.stereo : undefined;
-  if ('atom' in to) return bondAtoms(structure, from, to.atom, order, stereo);
+  if ('atom' in to) {
+    return bondAtoms(structure, from, to.atom, order, stereo);
+  }
   const element = way.what === 'atom' ? way.element : 'C';
   const parts = partsOf(from)!;
   const made = addAtom(structure, element, to.at, parts.molecule);
@@ -135,13 +146,17 @@ export function keyedOn(
   const order = key === '1' ? 1 : key === '2' ? 2 : key === '3' ? 3 : undefined;
   if ('bond' in target) {
     const found = bondOfKey(structure, target.bond);
-    if (!found || !order) return null;
+    if (!found || !order) {
+      return null;
+    }
     found.bond.order = order;
     delete found.bond.stereo;
     return target.bond;
   }
   const found = atomOfKey(structure, target.atom);
-  if (!found) return null;
+  if (!found) {
+    return null;
+  }
   const { molecule, atom } = found;
   if (order) {
     return sprout(structure, molecule.id, atom.id, 'C', order);

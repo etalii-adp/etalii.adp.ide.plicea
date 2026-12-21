@@ -47,7 +47,9 @@ export interface MmlRead {
 
 const number = (element: XmlElement, name: string): number | undefined => {
   const value = attributeOf(element, name);
-  if (value === undefined) return undefined;
+  if (value === undefined) {
+    return undefined;
+  }
   const read = Number(value);
   return Number.isFinite(read) ? read : undefined;
 };
@@ -63,7 +65,7 @@ const formulaOf = (row: XmlElement, text: string): Item[] =>
 export function readMml(text: string): MmlRead {
   const read = readXml(text);
   const findings: MmlFinding[] = [];
-  if (read.fault)
+  if (read.fault) {
     return {
       text,
       form: text.trim() ? 'fault' : 'empty',
@@ -80,6 +82,7 @@ export function readMml(text: string): MmlRead {
           ]
         : [],
     };
+  }
   const root = read.root!;
   if (root.local !== 'math') {
     findings.push({
@@ -90,7 +93,7 @@ export function readMml(text: string): MmlRead {
     });
     return { text, form: 'empty', sheet: { cards: [], frames: [] }, spans: new Map(), findings };
   }
-  if (root.namespace !== 'http://www.w3.org/1998/Math/MathML')
+  if (root.namespace !== 'http://www.w3.org/1998/Math/MathML') {
     findings.push({
       severity: 'warning',
       message:
@@ -98,10 +101,15 @@ export function readMml(text: string): MmlRead {
       line: root.line,
       column: root.column,
     });
-  if (!flag(root, SHEET)) return plainOf(root, text, findings);
+  }
+  if (!flag(root, SHEET)) {
+    return plainOf(root, text, findings);
+  }
 
   const table = elementsOf(root).find(one => one.local === 'mtable');
-  if (!table) return { text, form: 'sheet', sheet: { cards: [], frames: [] }, spans: new Map(), findings };
+  if (!table) {
+    return { text, form: 'sheet', sheet: { cards: [], frames: [] }, spans: new Map(), findings };
+  }
   const cards: Card[] = [];
   const frames: Frame[] = [];
   const spans = new Map<string, Span>();
@@ -109,13 +117,14 @@ export function readMml(text: string): MmlRead {
   const idOf = (element: XmlElement, name: string, letter: string, index: number): string => {
     const written = attributeOf(element, name);
     let id = written && ID.test(written) ? written : `${letter}${index}`;
-    if (written && !ID.test(written))
+    if (written && !ID.test(written)) {
       findings.push({
         severity: 'error',
         message: `The id "${written}" is no XML name: it starts with a letter and holds letters, digits, _ and -.`,
         line: element.line,
         column: element.column,
       });
+    }
     if (seen.has(id)) {
       findings.push({
         severity: 'error',
@@ -130,7 +139,9 @@ export function readMml(text: string): MmlRead {
     return id;
   };
   elementsOf(table).forEach((row, index) => {
-    if (row.local !== 'mtr') return;
+    if (row.local !== 'mtr') {
+      return;
+    }
     if (flag(row, 'data-adp-frame')) {
       const id = idOf(row, 'data-adp-frame', 'f', index);
       const title = row.children.length ? textOfCells(row) : '';
@@ -146,17 +157,18 @@ export function readMml(text: string): MmlRead {
       spans.set(id, row.span);
       return;
     }
-    if (!flag(row, 'data-adp-card'))
+    if (!flag(row, 'data-adp-card')) {
       findings.push({
         severity: 'warning',
         message: 'A row of the sheet is no card (data-adp-card): it is read as one.',
         line: row.line,
         column: row.column,
       });
+    }
     const id = idOf(row, 'data-adp-card', 'c', index);
     const x = number(row, 'data-adp-x');
     const y = number(row, 'data-adp-y');
-    if (x === undefined || y === undefined)
+    if (x === undefined || y === undefined) {
       findings.push({
         severity: 'warning',
         message: `The card ${id} has no place (data-adp-x, data-adp-y): it is put at the left.`,
@@ -164,25 +176,30 @@ export function readMml(text: string): MmlRead {
         column: row.column,
         element: id,
       });
+    }
     const chain = elementsOf(row)
       .filter(one => one.local === 'mtd')
       .flatMap(cell => elementsOf(cell))
       .find(one => one.local === 'mtable');
     const steps: Step[] = [];
-    if (chain)
+    if (chain) {
       elementsOf(chain).forEach((stepRow, n) => {
-        if (stepRow.local !== 'mtr') return;
+        if (stepRow.local !== 'mtr') {
+          return;
+        }
         const step = idOf(stepRow, 'data-adp-step', `s${index}-`, n);
         const why = attributeOf(stepRow, 'data-adp-why');
         steps.push({ id: step, formula: formulaOf(stepRow, text), ...(why ? { why } : {}) });
       });
-    else {
+    } else {
       const formula = elementsOf(row)
         .filter(cell => cell.local === 'mtd')
         .flatMap(cell => rowOfNodes(cell.children, text));
       steps.push({ id: `${id}-s`, formula });
     }
-    if (!steps.length) steps.push({ id: `${id}-s`, formula: [] });
+    if (!steps.length) {
+      steps.push({ id: `${id}-s`, formula: [] });
+    }
     const label = attributeOf(row, 'data-adp-label');
     const inFrame = attributeOf(row, 'data-adp-in');
     const from = attributeOf(row, 'data-adp-from');
@@ -236,18 +253,20 @@ function referencesOf(sheet: Sheet, table: XmlElement): MmlFinding[] {
   for (const card of sheet.cards) {
     const row = rowOf(card.id);
     const at = { line: row?.line ?? 1, column: row?.column ?? 1, element: card.id };
-    if (card.from && !steps.has(card.from))
+    if (card.from && !steps.has(card.from)) {
       found.push({
         severity: 'warning',
         message: `The card ${card.id} branches from the step ${card.from}, which is not on the sheet.`,
         ...at,
       });
-    if (card.frame && !frames.has(card.frame))
+    }
+    if (card.frame && !frames.has(card.frame)) {
       found.push({
         severity: 'warning',
         message: `The card ${card.id} is in the frame ${card.frame}, which is not on the sheet.`,
         ...at,
       });
+    }
   }
   return found;
 }

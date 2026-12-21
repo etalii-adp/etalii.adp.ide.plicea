@@ -15,7 +15,9 @@ test('git-storage answers every call of Git, and the fallback leaves every one o
   const server = new Server();
   serve({ ...storeHost(workspace), server: server as never });
   const methods = Object.values(Git.method);
-  for (const method of methods) assert.ok(server.answers(method), `git-storage answers ${method.name}`);
+  for (const method of methods) {
+    assert.ok(server.answers(method), `git-storage answers ${method.name}`);
+  }
   const handlers = (server as unknown as { handlers: Map<string, unknown> }).handlers;
   const theirs = methods.map(method => handlers.get(methodName(method)));
   serveNoGit(server);

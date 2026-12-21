@@ -74,7 +74,9 @@ const Typed = (props: {
       value={draft ?? value}
       ref={area => {
         grown(area);
-        if (field) field.current = area;
+        if (field) {
+          field.current = area;
+        }
       }}
       onInput={event => {
         typeIn(event.currentTarget.value);
@@ -91,8 +93,11 @@ const Typed = (props: {
       onBlur={event => done(event.currentTarget.value)}
       onBeforeInput={steps.onBeforeInput}
       onKeyDown={event => {
-        if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey) event.currentTarget.blur();
-        else steps.onKeyDown(event);
+        if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey) {
+          event.currentTarget.blur();
+        } else {
+          steps.onKeyDown(event);
+        }
       }}
     />
   );
@@ -110,7 +115,7 @@ const Prompt = (props: {
 }): VNode => {
   const { value, readOnly, commit, undo, typing, type, field, tree } = usePrompt(props);
 
-  if (typing || !tree)
+  if (typing || !tree) {
     return (
       <div
         class="pq-typing"
@@ -130,6 +135,7 @@ const Prompt = (props: {
         />
       </div>
     );
+  }
   return (
     <div
       class="pq-md"
@@ -248,18 +254,23 @@ export const QueueView = (page: QueuePage): VNode => {
         data-at={entry.at}
         data-state={entry.state}
         onMouseDown={event => {
-          if (event.button === 0 && !typing(event.target) && !(event.target as Element).closest('button, .pq-md'))
+          if (event.button === 0 && !typing(event.target) && !(event.target as Element).closest('button, .pq-md')) {
             click(entry, event);
+          }
         }}
         onContextMenu={event => menuOf(entry, event)}
         onDragOver={event => {
-          if (!dragged) return;
+          if (!dragged) {
+            return;
+          }
           event.preventDefault();
           overAt(entry.at);
         }}
         onDrop={event => {
           event.preventDefault();
-          if (!dragged) return;
+          if (!dragged) {
+            return;
+          }
           const moved = movedBefore(now.current, dragged, entry.at);
           write(moved.text, 'Move');
           pickAt(moved.text, moved.ats);
@@ -289,7 +300,9 @@ export const QueueView = (page: QueuePage): VNode => {
           aria-label={STATE_NAMES[entry.state]}
           data-state-icon={entry.state}
           onClick={event => {
-            if (locked) return;
+            if (locked) {
+              return;
+            }
             const on2 = selected.includes(entry.key) && ats.length ? ats : [entry.at];
             under(
               page,
@@ -477,13 +490,17 @@ export const QueueView = (page: QueuePage): VNode => {
             <div
               class={'pq-adds' + (dragged && over === -1 ? ' to' : '')}
               onDragOver={event => {
-                if (!dragged) return;
+                if (!dragged) {
+                  return;
+                }
                 event.preventDefault();
                 overAt(-1);
               }}
               onDrop={event => {
                 event.preventDefault();
-                if (!dragged) return;
+                if (!dragged) {
+                  return;
+                }
                 const moved = movedBefore(now.current, dragged);
                 write(moved.text, 'Move');
                 pickAt(moved.text, moved.ats);

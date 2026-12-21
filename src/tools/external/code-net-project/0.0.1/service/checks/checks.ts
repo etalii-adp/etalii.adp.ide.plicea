@@ -15,16 +15,18 @@ export const checks: FindingChecks = async file => {
     column: finding.column,
   }));
   /* a project it references is read beside it, where the service checks a file of the project */
-  if (file.beside)
+  if (file.beside) {
     for (const reference of project.projects) {
       const there = await file.beside(reference.path).catch(() => undefined);
-      if (there === undefined)
+      if (there === undefined) {
         found.push({
           severity: 'warning',
           message: `It references ${reference.path}, which is not there.`,
           line: reference.element.line,
           column: reference.element.column,
         });
+      }
     }
+  }
   return found;
 };

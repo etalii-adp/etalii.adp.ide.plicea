@@ -149,36 +149,48 @@ function read(element: XmlElement, text: string, faults: OmFault[]): Om {
   };
   const children = elementsOf(element);
   const need = (count: number, what: string): boolean => {
-    if (children.length >= count) return true;
+    if (children.length >= count) {
+      return true;
+    }
     faults.push(faultAt(element, `${element.local} needs ${what}.`));
     return false;
   };
   const cdbase = attributeOf(element, 'cdbase');
   switch (element.local) {
     case 'OMOBJ': {
-      if (!need(1, 'an object')) return UNREADABLE(element);
+      if (!need(1, 'an object')) {
+        return UNREADABLE(element);
+      }
       return read(children[0]!, text, faults);
     }
     case 'OMS': {
       const cd = attributeOf(element, 'cd');
       const name = attributeOf(element, 'name');
-      if (cd === undefined || name === undefined) faults.push(faultAt(element, 'OMS needs a cd and a name.'));
+      if (cd === undefined || name === undefined) {
+        faults.push(faultAt(element, 'OMS needs a cd and a name.'));
+      }
       return { kind: 'OMS', cd: cd ?? '', name: name ?? '', ...(cdbase !== undefined ? { cdbase } : {}), ...written };
     }
     case 'OMV': {
       const name = attributeOf(element, 'name');
-      if (name === undefined) faults.push(faultAt(element, 'OMV needs a name.'));
+      if (name === undefined) {
+        faults.push(faultAt(element, 'OMV needs a name.'));
+      }
       return { kind: 'OMV', name: name ?? '', ...written };
     }
     case 'OMI': {
       const value = textOf(element).trim();
-      if (!/^(-?\d+|-?x[0-9A-Fa-f]+)$/.test(value)) faults.push(faultAt(element, `"${value}" is no integer.`));
+      if (!/^(-?\d+|-?x[0-9A-Fa-f]+)$/.test(value)) {
+        faults.push(faultAt(element, `"${value}" is no integer.`));
+      }
       return { kind: 'OMI', text: value, ...written };
     }
     case 'OMF': {
       const dec = attributeOf(element, 'dec');
       const hex = attributeOf(element, 'hex');
-      if (dec === undefined && hex === undefined) faults.push(faultAt(element, 'OMF needs dec or hex.'));
+      if (dec === undefined && hex === undefined) {
+        faults.push(faultAt(element, 'OMF needs dec or hex.'));
+      }
       return { kind: 'OMF', ...(dec !== undefined ? { dec } : {}), ...(hex !== undefined ? { hex } : {}), ...written };
     }
     case 'OMSTR':
@@ -187,25 +199,37 @@ function read(element: XmlElement, text: string, faults: OmFault[]): Om {
       return { kind: 'OMB', text: textOf(element).trim(), ...written };
     case 'OMR': {
       const href = attributeOf(element, 'href');
-      if (href === undefined) faults.push(faultAt(element, 'OMR needs an href.'));
+      if (href === undefined) {
+        faults.push(faultAt(element, 'OMR needs an href.'));
+      }
       return { kind: 'OMR', href: href ?? '', ...written };
     }
     case 'OMA': {
-      if (!need(1, 'a head')) return UNREADABLE(element);
+      if (!need(1, 'a head')) {
+        return UNREADABLE(element);
+      }
       const [head, ...args] = children.map(child => read(child, text, faults));
       return { kind: 'OMA', head: head!, args, ...written };
     }
     case 'OME': {
-      if (!need(1, 'a symbol')) return UNREADABLE(element);
+      if (!need(1, 'a symbol')) {
+        return UNREADABLE(element);
+      }
       const [first, ...args] = children.map(child => read(child, text, faults));
-      if (first!.kind !== 'OMS') faults.push(faultAt(element, 'OME starts with a symbol.'));
+      if (first!.kind !== 'OMS') {
+        faults.push(faultAt(element, 'OME starts with a symbol.'));
+      }
       const symbol = first!.kind === 'OMS' ? first! : oms('moreerrors', 'unexpected');
       return { kind: 'OME', symbol, args, ...written };
     }
     case 'OMBIND': {
-      if (!need(3, 'a binder, its variables and a body')) return UNREADABLE(element);
+      if (!need(3, 'a binder, its variables and a body')) {
+        return UNREADABLE(element);
+      }
       const vars = children[1]!;
-      if (vars.local !== 'OMBVAR') faults.push(faultAt(vars, 'The variables of OMBIND are in OMBVAR.'));
+      if (vars.local !== 'OMBVAR') {
+        faults.push(faultAt(vars, 'The variables of OMBIND are in OMBVAR.'));
+      }
       return {
         kind: 'OMBIND',
         binder: read(children[0]!, text, faults),
@@ -215,18 +239,27 @@ function read(element: XmlElement, text: string, faults: OmFault[]): Om {
       };
     }
     case 'OMATTR': {
-      if (!need(2, 'its attributions and an object')) return UNREADABLE(element);
+      if (!need(2, 'its attributions and an object')) {
+        return UNREADABLE(element);
+      }
       const pairs = children[0]!;
-      if (pairs.local !== 'OMATP') faults.push(faultAt(pairs, 'The attributions of OMATTR are in OMATP.'));
+      if (pairs.local !== 'OMATP') {
+        faults.push(faultAt(pairs, 'The attributions of OMATTR are in OMATP.'));
+      }
       const inside = elementsOf(pairs);
       const read_pairs: Pair[] = [];
       for (let at = 0; at + 1 < inside.length; at += 2) {
         const key = read(inside[at]!, text, faults);
         const value = read(inside[at + 1]!, text, faults);
-        if (key.kind !== 'OMS') faults.push(faultAt(inside[at]!, 'A key of OMATP is a symbol.'));
-        else read_pairs.push({ key, value });
+        if (key.kind !== 'OMS') {
+          faults.push(faultAt(inside[at]!, 'A key of OMATP is a symbol.'));
+        } else {
+          read_pairs.push({ key, value });
+        }
       }
-      if (inside.length % 2) faults.push(faultAt(pairs, 'OMATP holds pairs of a key and a value.'));
+      if (inside.length % 2) {
+        faults.push(faultAt(pairs, 'OMATP holds pairs of a key and a value.'));
+      }
       return { kind: 'OMATTR', pairs: read_pairs, object: read(children[1]!, text, faults), ...written };
     }
     case 'OMFOREIGN': {
@@ -267,7 +300,9 @@ export function readOpenMath(text: string): OmTextRead {
       document = again;
     }
   }
-  if (document.fault || !document.root) return { objects: [], faults: [], fault: document.fault };
+  if (document.fault || !document.root) {
+    return { objects: [], faults: [], fault: document.fault };
+  }
   const back = (element: XmlElement): XmlElement => (shift ? shifted(element, shift) : element);
   const original = shift ? text : document.text;
   const roots =
@@ -279,7 +314,9 @@ export function readOpenMath(text: string): OmTextRead {
     faults.push(...read_.faults);
     return { element, om: read_.om! };
   });
-  if (!roots.length) faults.push({ message: 'The text holds no OpenMath object.', line: 1, column: 1 });
+  if (!roots.length) {
+    faults.push({ message: 'The text holds no OpenMath object.', line: 1, column: 1 });
+  }
   return { objects, faults };
 }
 
@@ -437,12 +474,16 @@ export type OmPath = readonly number[];
 /** The object at a path, if there is one. */
 export function omAt(om: Om, path: OmPath): Om | undefined {
   let now: Om | undefined = om;
-  for (const at of path) now = now ? childrenOf(now)[at] : undefined;
+  for (const at of path) {
+    now = now ? childrenOf(now)[at] : undefined;
+  }
   return now;
 }
 /** The object with the object at a path replaced. */
 export function withOmAt(om: Om, path: OmPath, make: (old: Om) => Om): Om {
-  if (!path.length) return make(om);
+  if (!path.length) {
+    return make(om);
+  }
   const [first, ...rest] = path;
   return mapped(om, (child, at) => (at === first ? withOmAt(child, rest, make) : child));
 }
@@ -451,18 +492,26 @@ export function withOmAt(om: Om, path: OmPath, make: (old: Om) => Om): Om {
 export function* walked(om: Om, path: OmPath = []): Generator<{ om: Om; path: OmPath }> {
   yield { om, path };
   const children = childrenOf(om);
-  for (let at = 0; at < children.length; at++) yield* walked(children[at]!, [...path, at]);
+  for (let at = 0; at < children.length; at++) {
+    yield* walked(children[at]!, [...path, at]);
+  }
 }
 
 /** The path of the object with an id, if there is one. */
 export function pathOfId(om: Om, id: string): OmPath | undefined {
-  for (const found of walked(om)) if (found.om.id === id) return found.path;
+  for (const found of walked(om)) {
+    if (found.om.id === id) {
+      return found.path;
+    }
+  }
   return undefined;
 }
 
 /** Whether two objects are the same, ids included and where they were written left out. */
 export function sameOm(one: Om, other: Om): boolean {
-  if (one.kind !== other.kind || one.id !== other.id) return false;
+  if (one.kind !== other.kind || one.id !== other.id) {
+    return false;
+  }
   switch (one.kind) {
     case 'OMS':
       return one.cd === (other as OMS).cd && one.name === (other as OMS).name && one.cdbase === (other as OMS).cdbase;
@@ -482,8 +531,12 @@ export function sameOm(one: Om, other: Om): boolean {
     default: {
       const mine = childrenOf(one);
       const theirs = childrenOf(other);
-      if (one.kind === 'OMBIND' && one.vars.length !== (other as OMBIND).vars.length) return false;
-      if (one.kind === 'OMATTR' && one.pairs.length !== (other as OMATTR).pairs.length) return false;
+      if (one.kind === 'OMBIND' && one.vars.length !== (other as OMBIND).vars.length) {
+        return false;
+      }
+      if (one.kind === 'OMATTR' && one.pairs.length !== (other as OMATTR).pairs.length) {
+        return false;
+      }
       return mine.length === theirs.length && mine.every((child, at) => sameOm(child, theirs[at]!));
     }
   }
@@ -495,22 +548,34 @@ export const isSymbol = (om: Om | undefined, cd: string, name: string): om is OM
 
 /** The symbol an application, binding or error is headed by, if it is a symbol. */
 export function headOf(om: Om): OMS | undefined {
-  if (om.kind === 'OMA') return om.head.kind === 'OMS' ? om.head : undefined;
-  if (om.kind === 'OMBIND') return om.binder.kind === 'OMS' ? om.binder : undefined;
-  if (om.kind === 'OME') return om.symbol;
+  if (om.kind === 'OMA') {
+    return om.head.kind === 'OMS' ? om.head : undefined;
+  }
+  if (om.kind === 'OMBIND') {
+    return om.binder.kind === 'OMS' ? om.binder : undefined;
+  }
+  if (om.kind === 'OME') {
+    return om.symbol;
+  }
   return undefined;
 }
 
 /** The variable a bound variable is, through the attributions it may carry. */
 export function boundName(om: Om): string | undefined {
-  if (om.kind === 'OMV') return om.name;
-  if (om.kind === 'OMATTR') return boundName(om.object);
+  if (om.kind === 'OMV') {
+    return om.name;
+  }
+  if (om.kind === 'OMATTR') {
+    return boundName(om.object);
+  }
   return undefined;
 }
 
 /** The value of an attribution by its key, and the object attributed, through nested attributions. */
 export function attributionOf(om: Om, cd: string, name: string): Om | undefined {
-  if (om.kind !== 'OMATTR') return undefined;
+  if (om.kind !== 'OMATTR') {
+    return undefined;
+  }
   return (
     om.pairs.find(pair => pair.key.cd === cd && pair.key.name === name)?.value ?? attributionOf(om.object, cd, name)
   );
@@ -521,7 +586,11 @@ export const bare = (om: Om): Om => (om.kind === 'OMATTR' ? bare(om.object) : om
 /** Every id given within an object, with how often. */
 export function idsOf(om: Om): Map<string, number> {
   const found = new Map<string, number>();
-  for (const { om: one } of walked(om)) if (one.id !== undefined) found.set(one.id, (found.get(one.id) ?? 0) + 1);
+  for (const { om: one } of walked(om)) {
+    if (one.id !== undefined) {
+      found.set(one.id, (found.get(one.id) ?? 0) + 1);
+    }
+  }
   return found;
 }
 

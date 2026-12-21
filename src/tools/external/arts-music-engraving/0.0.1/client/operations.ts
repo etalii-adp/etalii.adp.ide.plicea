@@ -64,7 +64,9 @@ export function edit(
      waits for both, so that it takes back the last edit rather than the one before it. */
   const before = saving.get(item.id);
   const edited = (async () => {
-    if (before) await before;
+    if (before) {
+      await before;
+    }
     /* what is selected was told where it is written as soon as the edit before was made, which can be before the score
        is drawn again: the edit is made on the text as it is kept, which is the one that selection is in */
     /* a store that has not read the file again since the last edits wrote it still holds the text before them: on a
@@ -80,7 +82,9 @@ export function edit(
   saving.set(item.id, done);
   host.hierarchy.onItsWay(done);
   void done.then(() => {
-    if (saving.get(item.id) === done) saving.delete(item.id);
+    if (saving.get(item.id) === done) {
+      saving.delete(item.id);
+    }
   });
   return edited;
 }
@@ -94,8 +98,11 @@ const KEPT_EDITS = 16;
 function writtenSince(id: string, kept: string): string {
   const edits = lastWritten.get(id) ?? [];
   let text = kept;
-  for (let at = edits.findIndex(one => one.from === text); at >= 0 && at < edits.length; at++)
-    if (edits[at].from === text) text = edits[at].to;
+  for (let at = edits.findIndex(one => one.from === text); at >= 0 && at < edits.length; at++) {
+    if (edits[at].from === text) {
+      text = edits[at].to;
+    }
+  }
   return text;
 }
 
@@ -122,7 +129,9 @@ async function editNow(
     host.problems.failed(item, `${label} was not made: ${edited.refused}`);
     return undefined;
   }
-  if (!edited.changed.length) return edited.picked ?? [];
+  if (!edited.changed.length) {
+    return edited.picked ?? [];
+  }
   const owner = ownerOf(item);
   const ownVersion = host.hierarchy.held(item)?.version ?? '';
   const own = edited.changed.includes('') ? { text: edited.texts.get('')!, version: ownVersion } : undefined;
@@ -140,11 +149,14 @@ async function editNow(
     beside.push({ owner, path, text: edited.texts.get(path)!, version: file.version });
   }
   showAhead(item, edited.texts);
-  if (edited.picked?.length) made?.(edited.picked);
+  if (edited.picked?.length) {
+    made?.(edited.picked);
+  }
   try {
     await saveScore(host, item, own, beside, label);
-    if (own)
+    if (own) {
       lastWritten.set(item.id, [...(lastWritten.get(item.id) ?? []), { from: text, to: own.text }].slice(-KEPT_EDITS));
+    }
     return edited.picked ?? [];
   } catch (error) {
     host.hierarchy.refused(error);
@@ -265,16 +277,22 @@ const DURATION_WORDS: Record<number, string> = {
 const STEP_KEYS = 'cdefgab';
 export const typedCommand = (key: string): Command | undefined => {
   const step = STEP_KEYS.indexOf(key);
-  if (step >= 0 || key === 'r')
+  if (step >= 0 || key === 'r') {
     return {
       label: step >= 0 ? 'Type Note' : 'Type Rest',
       needs: 'one',
       by: (texts, froms) => typedAfter(texts, froms.at(-1)!, step >= 0 ? step : null),
     };
-  if (key === '.') return { label: 'Add Dot', needs: 'one', by: addDot };
-  if (key === '+' || key === '=')
+  }
+  if (key === '.') {
+    return { label: 'Add Dot', needs: 'one', by: addDot };
+  }
+  if (key === '+' || key === '=') {
     return { label: 'Sharpen', needs: 'one', by: (texts, froms) => alterBy(texts, froms, 1) };
-  if (key === '-') return { label: 'Flatten', needs: 'one', by: (texts, froms) => alterBy(texts, froms, -1) };
+  }
+  if (key === '-') {
+    return { label: 'Flatten', needs: 'one', by: (texts, froms) => alterBy(texts, froms, -1) };
+  }
   return undefined;
 };
 /* the keys of the durations, as Frescobaldi and most note entry programs have them */

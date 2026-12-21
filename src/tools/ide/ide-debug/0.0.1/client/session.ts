@@ -62,7 +62,9 @@ let held: { root: string; breakpoints: Breakpoints } | null = null;
 
 const breakpoints = (): Breakpoints | null => {
   const reach = page();
-  if (!reach) return null;
+  if (!reach) {
+    return null;
+  }
   const root = reach.model.root().id;
   if (held?.root !== root) {
     const name = `debug-breakpoints-${root}`;
@@ -79,14 +81,21 @@ const said = (error: unknown): string => (error instanceof Error ? error.message
 const failed = (error: unknown): void => void page()?.failed(`Debugging failed: ${said(error)}`);
 
 const show = (change: Partial<Debugged>): void => {
-  if (!session) return;
+  if (!session) {
+    return;
+  }
   session.shown = { ...session.shown, ...change };
   /* where the program stopped is marked in the code editor too */
-  if ('state' in change || 'frame' in change) marked();
-  else changed();
+  if ('state' in change || 'frame' in change) {
+    marked();
+  } else {
+    changed();
+  }
 };
 const write = (text: string, err = false): void => {
-  if (!session) return;
+  if (!session) {
+    return;
+  }
   const lines = text
     .replace(/\r?\n$/, '')
     .split(/\r?\n/)
@@ -98,7 +107,9 @@ const write = (text: string, err = false): void => {
 /* the breakpoints of a file, set in the program that is debugged where it takes the file */
 async function setIn(address: string): Promise<void> {
   const one = session;
-  if (!one || one.shown.state === 'ended' || !one.connection.takes(address)) return;
+  if (!one || one.shown.state === 'ended' || !one.connection.takes(address)) {
+    return;
+  }
   const lines = breakpoints()?.lines(address) ?? [];
   try {
     const taken = await one.connection.breakpoints(address, lines);
@@ -112,14 +123,20 @@ async function setIn(address: string): Promise<void> {
 /* the scopes of a frame, with the variables of the first, which a JetBrains IDE shows opened */
 async function choose(frame: DebugFrame, open: boolean): Promise<void> {
   const one = session;
-  if (!one) return;
+  if (!one) {
+    return;
+  }
   show({ frame: frame.id, scopes: [], opened: new Map() });
-  if (open && frame.address) void page()?.openAsText(frame.address, { line: frame.line, column: frame.column });
+  if (open && frame.address) {
+    void page()?.openAsText(frame.address, { line: frame.line, column: frame.column });
+  }
   try {
     const scopes = await one.connection.scopes(frame.id);
     const first = scopes[0];
     const variables = first ? await one.connection.variables(first.reference) : undefined;
-    if (session !== one || one.shown.frame !== frame.id) return;
+    if (session !== one || one.shown.frame !== frame.id) {
+      return;
+    }
     show({ scopes: scopes.map((scope, at) => (at === 0 ? { scope, variables } : { scope })) });
   } catch (error) {
     failed(error);
@@ -128,15 +145,21 @@ async function choose(frame: DebugFrame, open: boolean): Promise<void> {
 
 async function stopped(thread: number, reason: string, text?: string): Promise<void> {
   const one = session;
-  if (!one) return;
+  if (!one) {
+    return;
+  }
   show({ state: 'stopped', reason: text ? `${reason}: ${text}` : reason, thread, frames: [], scopes: [] });
   try {
     const [threads, frames] = await Promise.all([one.connection.threads(), one.connection.frames(thread)]);
-    if (session !== one || one.shown.state !== 'stopped') return;
+    if (session !== one || one.shown.state !== 'stopped') {
+      return;
+    }
     show({ threads, frames });
     /* the first frame that is in a file of the project, which is where the person's code is */
     const top = frames.find(frame => frame.address) ?? frames[0];
-    if (top) await choose(top, true);
+    if (top) {
+      await choose(top, true);
+    }
   } catch (error) {
     failed(error);
   }
@@ -144,7 +167,9 @@ async function stopped(thread: number, reason: string, text?: string): Promise<v
 
 function heard(event: DebugEvent): void {
   const one = session;
-  if (!one) return;
+  if (!one) {
+    return;
+  }
   switch (event.type) {
     case 'stopped':
       return void stopped(event.thread, event.reason, event.text);
@@ -169,7 +194,9 @@ function heard(event: DebugEvent): void {
 export const debugging: HostDebug = {
   async start(connection) {
     const reach = page();
-    if (!reach || (session && session.shown.state !== 'ended')) return false;
+    if (!reach || (session && session.shown.state !== 'ended')) {
+      return false;
+    }
     const one: Session = {
       connection,
       verified: new Map(),
@@ -189,9 +216,13 @@ export const debugging: HostDebug = {
     changed();
     reach.windows.show('debug');
     try {
-      for (const [address] of breakpoints()?.all() ?? []) await setIn(address);
+      for (const [address] of breakpoints()?.all() ?? []) {
+        await setIn(address);
+      }
       await connection.ready();
-      if (session === one && one.shown.state === 'starting') show({ state: 'running' });
+      if (session === one && one.shown.state === 'starting') {
+        show({ state: 'running' });
+      }
       return true;
     } catch (error) {
       failed(error);
@@ -207,7 +238,9 @@ export const debugging: HostDebug = {
 export const marks: PageDebug = {
   takes(address) {
     const reach = page();
-    if (!reach) return false;
+    if (!reach) {
+      return false;
+    }
     const name = address.toLowerCase();
     return reach.kinds.all().some(kind => kind.debugs?.some(ending => name.endsWith(ending.toLowerCase())));
   },
@@ -251,24 +284,32 @@ export function removeBreakpoint(address: string, line: number): void {
 /** A step of the program that stopped, or of the thread that is chosen: resume, pause or step. */
 export function step(what: 'resume' | 'pause' | 'stepOver' | 'stepInto' | 'stepOut'): void {
   const one = session;
-  if (!one || one.shown.state === 'ended') return;
+  if (!one || one.shown.state === 'ended') {
+    return;
+  }
   const thread = one.shown.thread ?? one.shown.threads[0]?.id ?? 0;
   void one.connection[what](thread).catch(failed);
 }
 export function stop(): void {
   const one = session;
-  if (!one || one.shown.state === 'ended') return;
+  if (!one || one.shown.state === 'ended') {
+    return;
+  }
   void one.connection.stop().catch(failed);
 }
 /** Chooses a frame of the call stack: its variables show, and its file opens at its line. */
 export function chooseFrame(id: number): void {
   const frame = session?.shown.frames.find(one => one.id === id);
-  if (frame) void choose(frame, true);
+  if (frame) {
+    void choose(frame, true);
+  }
 }
 /** Opens the variables of a variable, or closes them. */
 export async function toggleVariable(reference: number): Promise<void> {
   const one = session;
-  if (!one || !reference) return;
+  if (!one || !reference) {
+    return;
+  }
   const opened = new Map(one.shown.opened);
   if (opened.has(reference)) {
     opened.delete(reference);
@@ -276,7 +317,9 @@ export async function toggleVariable(reference: number): Promise<void> {
   }
   try {
     const variables = await one.connection.variables(reference);
-    if (session !== one) return;
+    if (session !== one) {
+      return;
+    }
     show({ opened: new Map(one.shown.opened).set(reference, variables) });
   } catch (error) {
     failed(error);
@@ -285,10 +328,14 @@ export async function toggleVariable(reference: number): Promise<void> {
 /** Reads the variables of a scope that was not opened yet, or closes them. */
 export async function toggleScope(reference: number): Promise<void> {
   const one = session;
-  if (!one) return;
+  if (!one) {
+    return;
+  }
   const at = one.shown.scopes.findIndex(shown => shown.scope.reference === reference);
   const scope = one.shown.scopes[at];
-  if (!scope) return;
+  if (!scope) {
+    return;
+  }
   const scopes = [...one.shown.scopes];
   if (scope.variables) {
     scopes[at] = { scope: scope.scope };
@@ -296,7 +343,9 @@ export async function toggleScope(reference: number): Promise<void> {
   }
   try {
     const variables = await one.connection.variables(reference);
-    if (session !== one) return;
+    if (session !== one) {
+      return;
+    }
     scopes[at] = { scope: scope.scope, variables };
     show({ scopes });
   } catch (error) {

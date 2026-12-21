@@ -78,10 +78,11 @@ const TAGS: AgentParameter = {
 /* a cell a parameter names, or a word on how to name one */
 function cellOf(notebook: Notebook, named: string): Cell {
   const cell = cellNamed(notebook, named);
-  if (!cell)
+  if (!cell) {
     throw new Error(
       `No cell is "${named}". Name a cell by its id or by its number as #3 (the notebook has ${notebook.cells.length}); read_notebook lists them.`,
     );
+  }
   return cell;
 }
 function cellsOf(notebook: Notebook, args: Args, name: string): Cell[] {
@@ -90,25 +91,39 @@ function cellsOf(notebook: Notebook, args: Args, name: string): Cell[] {
 }
 function typeArg(args: Args, name: string, optional = false): CellType | undefined {
   const value = args[name];
-  if ((value === undefined || value === null) && optional) return undefined;
-  if (typeof value === 'string' && (CELL_TYPES as readonly string[]).includes(value)) return value as CellType;
+  if ((value === undefined || value === null) && optional) {
+    return undefined;
+  }
+  if (typeof value === 'string' && (CELL_TYPES as readonly string[]).includes(value)) {
+    return value as CellType;
+  }
   throw new Error(`${name} is one of ${CELL_TYPES.join(', ')}.`);
 }
 function sourceArg(args: Args, name: string, optional = false): string | undefined {
   const value = args[name];
-  if ((value === undefined || value === null) && optional) return undefined;
-  if (typeof value === 'string') return value;
+  if ((value === undefined || value === null) && optional) {
+    return undefined;
+  }
+  if (typeof value === 'string') {
+    return value;
+  }
   throw new Error(`${name} is a text.`);
 }
 function booleanArg(args: Args, name: string): boolean | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'boolean') return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'boolean') {
+    return value;
+  }
   throw new Error(`${name} is true or false.`);
 }
 function lineArg(args: Args, name: string): number {
   const value = args[name];
-  if (typeof value === 'number' && Number.isInteger(value) && value >= 2) return value;
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 2) {
+    return value;
+  }
   throw new Error(`${name} is a whole number from 2: the line where the second part starts.`);
 }
 /* where a cell goes: after a cell, before one, or at the start or the end (the end where nothing is said) */
@@ -116,12 +131,21 @@ function placeOf(notebook: Notebook, args: Args): number {
   const after = textArg(args, 'after', true);
   const before = textArg(args, 'before', true);
   const to = args.to;
-  if ([after, before, to].filter(one => one !== '' && one !== undefined && one !== null).length > 1)
+  if ([after, before, to].filter(one => one !== '' && one !== undefined && one !== null).length > 1) {
     throw new Error('Say one of after, before or to.');
-  if (after) return cellOf(notebook, after).index + 1;
-  if (before) return cellOf(notebook, before).index;
-  if (to === 'start') return 0;
-  if (to === undefined || to === null || to === 'end') return notebook.cells.length;
+  }
+  if (after) {
+    return cellOf(notebook, after).index + 1;
+  }
+  if (before) {
+    return cellOf(notebook, before).index;
+  }
+  if (to === 'start') {
+    return 0;
+  }
+  if (to === undefined || to === null || to === 'end') {
+    return notebook.cells.length;
+  }
   throw new Error('to is start or end.');
 }
 
@@ -137,8 +161,9 @@ const findingSaid = (finding: Finding): string =>
 export function describe(doc: Doc): string {
   const notebook = readNotebook(doc);
   const findings = findingsOf(doc);
-  if (notebook.fault)
+  if (notebook.fault) {
     return `The notebook is no JSON: ${findings[0]?.message ?? notebook.fault.message}. Change it as text first.`;
+  }
   const kernel = kernelOf(notebook);
   const lines = [
     `Jupyter notebook of nbformat ${notebook.major ?? '?'}.${notebook.minor ?? '?'}, ${kernel ? `kernel ${kernel.name} (${kernel.display})` : 'no kernel named'}, language ${languageOf(notebook)}.`,
@@ -149,7 +174,9 @@ export function describe(doc: Doc): string {
         `${cellName(cell)} ${cell.unknown ?? cell.type}${cell.tags.length ? ` [${cell.tags.join(', ')}]` : ''}${cell.type === 'code' ? `, ${cell.outputs.length} output${cell.outputs.length === 1 ? '' : 's'}${cell.count !== null ? `, run as [${cell.count}]` : ''}` : ''}: ${firstLine(cell.source) || '(empty)'}`,
     ),
   ];
-  if (findings.length) lines.push('', 'Problems:', ...findings.map(findingSaid));
+  if (findings.length) {
+    lines.push('', 'Problems:', ...findings.map(findingSaid));
+  }
   return lines.join('\n');
 }
 
@@ -181,17 +208,21 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['cell'],
     (doc, args) => {
       const notebook = readNotebook(doc);
-      if (notebook.fault) return { said: describe(doc) };
+      if (notebook.fault) {
+        return { said: describe(doc) };
+      }
       const cell = cellOf(notebook, textArg(args, 'cell'));
       const lines = [
         `Cell ${cellName(cell)}, ${cell.unknown ?? cell.type}${cell.tags.length ? `, tags ${cell.tags.join(', ')}` : ''}${cell.count !== null ? `, run as [${cell.count}]` : ''}.`,
         'Source:',
         cell.source || '(empty)',
       ];
-      if (cell.type === 'code')
+      if (cell.type === 'code') {
         lines.push('', cell.outputs.length ? 'Outputs:' : 'No outputs.', ...cell.outputs.map(outputSaid));
-      if (Object.keys(cell.attachments).length)
+      }
+      if (Object.keys(cell.attachments).length) {
         lines.push('', `Attachments: ${Object.keys(cell.attachments).join(', ')}.`);
+      }
       return { said: lines.join('\n') };
     },
   ),
@@ -237,16 +268,27 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const tags = args.tags === undefined || args.tags === null ? undefined : textsArg(args, 'tags').filter(Boolean);
       const input = booleanArg(args, 'hide_input');
       const outputs = booleanArg(args, 'hide_outputs');
-      if ([source, type, tags, input, outputs].every(one => one === undefined))
+      if ([source, type, tags, input, outputs].every(one => one === undefined)) {
         throw new Error('Say what changes: source, type, tags, hide_input or hide_outputs.');
+      }
       return changed(doc, 'Change cell', notebook => {
         const cell = cellOf(notebook, named);
         let text = doc;
-        if (source !== undefined) text = setSource(text, cell.index, source);
-        if (type !== undefined) text = setType(text, cell.index, type);
-        if (tags !== undefined) text = setTags(text, cell.index, tags);
-        if (input !== undefined) text = setHidden(text, cell.index, 'source', input);
-        if (outputs !== undefined) text = setHidden(text, cell.index, 'outputs', outputs);
+        if (source !== undefined) {
+          text = setSource(text, cell.index, source);
+        }
+        if (type !== undefined) {
+          text = setType(text, cell.index, type);
+        }
+        if (tags !== undefined) {
+          text = setTags(text, cell.index, tags);
+        }
+        if (input !== undefined) {
+          text = setHidden(text, cell.index, 'source', input);
+        }
+        if (outputs !== undefined) {
+          text = setHidden(text, cell.index, 'outputs', outputs);
+        }
         return { text, said: `Changed cell ${cellName(cell)}.` };
       });
     },
@@ -264,9 +306,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) =>
       changed(doc, 'Move cells', notebook => {
         const cells = cellsOf(notebook, args, 'cells');
-        if (!cells.length) throw new Error('Name the cells to move.');
-        if (args.after === undefined && args.before === undefined && args.to === undefined)
+        if (!cells.length) {
+          throw new Error('Name the cells to move.');
+        }
+        if (args.after === undefined && args.before === undefined && args.to === undefined) {
           throw new Error('Say where they go: after, before or to.');
+        }
         const at = placeOf(notebook, args);
         const moved = cells.map(cell => cell.id ?? cell.index);
         const text = moveCells(
@@ -315,7 +360,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) =>
       changed(doc, 'Merge cells', notebook => {
         const cells = cellsOf(notebook, args, 'cells');
-        if (cells.length < 2) throw new Error('Name two cells or more that stand one after another.');
+        if (cells.length < 2) {
+          throw new Error('Name two cells or more that stand one after another.');
+        }
         const text = mergeCells(
           doc,
           cells.map(cell => cell.index),
@@ -327,7 +374,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
   fn('remove_cells', 'Removes cells.', { cells: CELLS }, ['cells'], (doc, args) =>
     changed(doc, 'Remove cells', notebook => {
       const cells = cellsOf(notebook, args, 'cells');
-      if (!cells.length) throw new Error('Name the cells to remove.');
+      if (!cells.length) {
+        throw new Error('Name the cells to remove.');
+      }
       return {
         text: removeCells(
           doc,
@@ -380,7 +429,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
           };
         }
         if (field === 'authors') {
-          if (!Array.isArray(args.names)) throw new Error('Give the authors as names, a list of texts.');
+          if (!Array.isArray(args.names)) {
+            throw new Error('Give the authors as names, a list of texts.');
+          }
           const names = textsArg(args, 'names').filter(Boolean);
           return {
             text: setNotebookMetadata(doc, ['authors'], names.length ? names.map(name => ({ name })) : undefined),

@@ -21,7 +21,9 @@ function documented(): Record<string, string> {
       .replace(/\s+/g, ' ')
       .trim();
     const anchors = /Anchor Points:(.*?)(?:Size\/Shape:|Orientation:|Used by:|$)/.exec(flat)?.[1]?.trim();
-    if (anchors) found[name!] = anchors;
+    if (anchors) {
+      found[name!] = anchors;
+    }
   }
   return found;
 }

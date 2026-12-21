@@ -106,13 +106,17 @@ export function useOwlGraph({
       field.select();
     }
   });
-  if (!read) return { stop: 0 as const };
+  if (!read) {
+    return { stop: 0 as const };
+  }
   const { ontology, stale } = read;
   const graph = graphOf(ontology, people, has);
   const nodeOf = new Map(graph.nodes.map(one => [one.value, one]));
   const relating = way === RELATION && !frozen;
   const edit = (make: (editing: Editing) => void, then?: string | (() => string)): void => {
-    if (!frozen) void changed(host, item, change, make, then);
+    if (!frozen) {
+      void changed(host, item, change, make, then);
+    }
   };
   /* what an arrow drawn from one node to another says, as the sorts of the two make it */
   const related = (from: GraphNode, to: GraphNode, x: number, y: number): void => {
@@ -166,7 +170,9 @@ export function useOwlGraph({
   /* draws an arrow from a node to the pointer, and once it is let go on another node, makes what it says */
   const connect = (event: PointerEvent, node: GraphNode): void => {
     const surface = plane.current;
-    if (!surface || frozen || event.button) return;
+    if (!surface || frozen || event.button) {
+      return;
+    }
     take(event);
     event.stopPropagation();
     event.preventDefault();
@@ -175,7 +181,9 @@ export function useOwlGraph({
     let moved = false;
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
-        if (!moved && still(dx, dy)) return;
+        if (!moved && still(dx, dy)) {
+          return;
+        }
         moved = true;
         drawBand(across(anchor, onPlane(surface, { x: now.clientX, y: now.clientY })).d);
       },
@@ -207,7 +215,9 @@ export function useOwlGraph({
     renamingNow.current = null;
     rename(null);
     const name = text.trim();
-    if (frozen || !name || name === node.name) return;
+    if (frozen || !name || name === node.name) {
+      return;
+    }
     const subject = iri(node.value);
     if (objectsOf(ontology, subject, LABEL).length) {
       edit(editing => setAnnotation(editing, subject, LABEL, name, 'en'), node.element);
@@ -244,9 +254,14 @@ export function useOwlGraph({
   const press = (node: GraphNode) => {
     const pressed = selecting.press(node.element);
     return (event: PointerEvent): void => {
-      if (renaming === node.element) return;
-      if (relating && !addsToSelection(event)) connect(event, node);
-      else pressed(event);
+      if (renaming === node.element) {
+        return;
+      }
+      if (relating && !addsToSelection(event)) {
+        connect(event, node);
+      } else {
+        pressed(event);
+      }
     };
   };
   const linked = [...ontology.entities.values()].filter(one => one.id && !nodeOf.has(one.iri));

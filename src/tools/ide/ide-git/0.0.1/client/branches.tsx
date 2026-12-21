@@ -47,7 +47,9 @@ export const Branches = (props: {
                 onClick={event => {
                   event.stopPropagation();
                   const next = new Set(folded);
-                  if (!next.delete(one.key)) next.add(one.key);
+                  if (!next.delete(one.key)) {
+                    next.add(one.key);
+                  }
                   setFolded(next);
                 }}
               >

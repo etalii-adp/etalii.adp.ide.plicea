@@ -29,8 +29,9 @@ test('Scribbles reads a drawing of every type of object a file holds', () => {
 
 test('Scribbles reads a shape of a primitive it has, and names the first shape of one it has not', () => {
   const shape = { id: 'a000000001', type: 'shape', order: 1, x: 0, y: 0, width: 9, height: 9 };
-  for (const primitive of primitives())
+  for (const primitive of primitives()) {
     assert.equal(reads({ objects: [{ ...shape, primitive: spelled(primitive) }] }), undefined);
+  }
   assert.equal(
     reads({
       objects: [

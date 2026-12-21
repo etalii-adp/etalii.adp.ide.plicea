@@ -71,7 +71,7 @@ function figureOf(
         const { x, y } = point(part.at);
         const [px, py] = [x + (part.dx ?? 0), y + (part.dy ?? 0)];
         const turn = part.angle ? `rotate(${part.angle.toFixed(1)} ${px.toFixed(1)} ${py.toFixed(1)})` : undefined;
-        if (part.kind === 'text')
+        if (part.kind === 'text') {
           return (
             <text
               key={at}
@@ -90,6 +90,7 @@ function figureOf(
               {part.text}
             </text>
           );
+        }
         return (
           <image
             key={at}
@@ -244,14 +245,18 @@ export const MapPlane = (props: {
       ref={room}
       tabIndex={edit ? 0 : undefined}
       onPointerMove={event => {
-        if (sketch.length) hover(placeOf(event));
+        if (sketch.length) {
+          hover(placeOf(event));
+        }
         if (shared && shown) {
           const [x, y] = placeOf(event);
           together?.report({ pointer: { x, y } });
         }
       }}
       onPointerLeave={() => {
-        if (shared) together?.report({ pointer: null });
+        if (shared) {
+          together?.report({ pointer: null });
+        }
       }}
       onContextMenu={event => {
         /* a right click ends what is being drawn place by place, rather than opening the menu */
@@ -260,7 +265,9 @@ export const MapPlane = (props: {
           finish();
           return;
         }
-        if (!menu || (event.target as Element).closest('.gm-over')) return;
+        if (!menu || (event.target as Element).closest('.gm-over')) {
+          return;
+        }
         event.preventDefault();
         const on = (event.target as Element).closest('[data-el]');
         menu(
@@ -274,17 +281,25 @@ export const MapPlane = (props: {
         /* the map moves with the wheel where the Canvas settings say so, and zooms a step at a time otherwise */
         const turn = wheelTurn(event);
         if (turn.does === 'move') {
-          if (shown) move({ at: toPlace(middle.x - turn.dx, middle.y - turn.dy, shown.zoom), zoom: shown.zoom });
+          if (shown) {
+            move({ at: toPlace(middle.x - turn.dx, middle.y - turn.dy, shown.zoom), zoom: shown.zoom });
+          }
           return;
         }
-        if (event.timeStamp - wheeled.current < WHEEL_PACE || !event.deltaY) return;
+        if (event.timeStamp - wheeled.current < WHEEL_PACE || !event.deltaY) {
+          return;
+        }
         wheeled.current = event.timeStamp;
         zoom(event.deltaY < 0 ? WHEEL_STEP : -WHEEL_STEP, ...within(event));
       }}
       onDblClick={event => {
-        if ((event.target as Element).closest('.gm-over, .gm-handle')) return;
+        if ((event.target as Element).closest('.gm-over, .gm-handle')) {
+          return;
+        }
         if (drawing) {
-          if (way !== POINT) finish();
+          if (way !== POINT) {
+            finish();
+          }
           return;
         }
         zoom(1, ...within(event));
@@ -295,12 +310,17 @@ export const MapPlane = (props: {
           class="gm-move"
           onPointerDown={event => {
             /* a page that moves its map itself follows no one */
-            if (shared?.following && !event.button) together?.follow(null);
+            if (shared?.following && !event.button) {
+              together?.follow(null);
+            }
             /* a click beside every feature selects nothing, where it draws nothing (besideEverything) */
-            if (!drawing)
+            if (!drawing) {
               besideEverything(event, () => {
-                if (ids.length) pick('');
+                if (ids.length) {
+                  pick('');
+                }
               });
+            }
             drag(
               event,
               (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }),
@@ -309,7 +329,9 @@ export const MapPlane = (props: {
             );
           }}
           onClick={event => {
-            if (drawing) drawAt(event);
+            if (drawing) {
+              drawAt(event);
+            }
           }}
         >
           <div class={'gm-tiles' + (base.tinted ? '' : ' gm-own')} data-base={base.id}>
@@ -320,7 +342,9 @@ export const MapPlane = (props: {
               layer.features.map(one => {
                 const feature = drawnFeature(layer, one);
                 const { geometry } = feature;
-                if (geometry.type === 'Point') return '';
+                if (geometry.type === 'Point') {
+                  return '';
+                }
                 const { state, is } = mark(layer, feature);
                 const d =
                   geometry.type === 'Polygon'

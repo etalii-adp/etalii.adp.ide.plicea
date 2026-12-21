@@ -253,7 +253,9 @@ test('a brush is wide where it was drawn slowly and narrow where it was drawn fa
   assert.ok(widths[3] > 1, `Slowly drawn, it is ${widths[3]} of its size.`);
   assert.ok(widths[9] < 0.6, `Fast drawn, it is ${widths[9]} of its size.`);
   /* the width does not jump from one place to the next */
-  for (let i = 1; i < 10; i++) assert.ok(Math.abs(widths[i] - widths[i - 1]) <= 0.7, `${widths}`);
+  for (let i = 1; i < 10; i++) {
+    assert.ok(Math.abs(widths[i] - widths[i - 1]) <= 0.7, `${widths}`);
+  }
   /* how fast is counted on the screen: the same places at twice the zoom are drawn twice as fast */
   assert.ok(widthsOf(points, times, 2)[3] < widths[3]);
   /* a dot, and a line nobody timed, are as wide as the size */
@@ -326,7 +328,7 @@ function alongCurve(points: readonly number[]): [number, number][] {
   const places: [number, number][] = [];
   let [x, y] = [0, 0];
   for (const [letter, n] of parts) {
-    if (letter === 'Q')
+    if (letter === 'Q') {
       for (let step = 1; step <= 16; step++) {
         const t = step / 16;
         places.push([
@@ -334,7 +336,9 @@ function alongCurve(points: readonly number[]): [number, number][] {
           (1 - t) ** 2 * y + 2 * (1 - t) * t * n[1] + t ** 2 * n[3],
         ]);
       }
-    else places.push([n[0], n[1]]);
+    } else {
+      places.push([n[0], n[1]]);
+    }
     [x, y] = [n[n.length - 2], n[n.length - 1]];
   }
   return places;
@@ -355,8 +359,12 @@ function offLine(x: number, y: number, line: readonly [number, number][]): numbe
 function apart(pointer: readonly number[], keptAs: readonly number[]): number {
   const [drawn, was] = [alongCurve(keptAs), alongCurve(pointer)];
   let most = 0;
-  for (let i = 0; i < pointer.length; i += 2) most = Math.max(most, offLine(pointer[i], pointer[i + 1], drawn));
-  for (const [x, y] of drawn) most = Math.max(most, offLine(x, y, was));
+  for (let i = 0; i < pointer.length; i += 2) {
+    most = Math.max(most, offLine(pointer[i], pointer[i + 1], drawn));
+  }
+  for (const [x, y] of drawn) {
+    most = Math.max(most, offLine(x, y, was));
+  }
   return most;
 }
 
@@ -373,8 +381,9 @@ test('a stroke stays as it was drawn: the curve through what is kept of it turns
   for (let i = 0; i + 1 < corners.length; i++) {
     const [[ax, ay], [bx, by]] = [corners[i], corners[i + 1]];
     const steps = Math.round(Math.hypot(bx - ax, by - ay) / 2);
-    for (let step = i ? 1 : 0; step <= steps; step++)
+    for (let step = i ? 1 : 0; step <= steps; step++) {
       pointer.push(ax + ((bx - ax) * step) / steps, ay + ((by - ay) * step) / steps);
+    }
   }
   const tolerance = toleranceAt(1);
   /* the places kept alone are the corners, and the curve through them cuts every corner by far more than a pixel */
@@ -389,11 +398,12 @@ test('a stroke stays as it was drawn: the curve through what is kept of it turns
   /* its ends are the ends of what was drawn, and the corners are among it */
   assert.deepEqual(kept.points.slice(0, 2), [100, 200]);
   assert.deepEqual(kept.points.slice(-2), [220, 200]);
-  for (const [x, y] of corners)
+  for (const [x, y] of corners) {
     assert.ok(
       kept.points.some((value, at) => at % 2 === 0 && value === x && kept.points[at + 1] === y),
       `the corner ${x}, ${y} is not kept`,
     );
+  }
   /* at twice the zoom half as far off, and still so once it is rounded to a tenth as the file holds it */
   const fine = traced(pointer, toleranceAt(2));
   assert.ok(apart(pointer, boxedBack(fine.points)) <= 2 * toleranceAt(2) + 0.1);
@@ -407,8 +417,9 @@ function boxedBack(points: readonly number[]): number[] {
 test('a line that turns gently is kept as few places, and none is added to it', () => {
   /* a circle of radius 50, a place every degree */
   const circle: number[] = [];
-  for (let degree = 0; degree <= 350; degree++)
+  for (let degree = 0; degree <= 350; degree++) {
     circle.push(200 + 50 * Math.cos((degree * Math.PI) / 180), 200 + 50 * Math.sin((degree * Math.PI) / 180));
+  }
   const tolerance = toleranceAt(1);
   const kept = traced(circle, tolerance);
   assert.ok(kept.points.length / 2 <= 40, `a circle is kept as ${kept.points.length / 2} places`);
@@ -423,9 +434,15 @@ test('the widths of a brush are those of the places that are kept, and between t
   /* a right angle: twenty places along, twenty down, the brush growing wider all the way */
   const pointer: number[] = [];
   const widths: number[] = [];
-  for (let i = 0; i <= 20; i++) pointer.push(i * 4, 0);
-  for (let i = 1; i <= 20; i++) pointer.push(80, i * 4);
-  for (let i = 0; i <= 40; i++) widths.push(0.4 + i * 0.03);
+  for (let i = 0; i <= 20; i++) {
+    pointer.push(i * 4, 0);
+  }
+  for (let i = 1; i <= 20; i++) {
+    pointer.push(80, i * 4);
+  }
+  for (let i = 0; i <= 40; i++) {
+    widths.push(0.4 + i * 0.03);
+  }
   const kept = traced(pointer, 0.5, widths);
   assert.equal(kept.widths?.length, kept.points.length / 2);
   assert.equal(kept.points.length / 2, 5);
@@ -822,8 +839,9 @@ test('an end of a line is on its anchor point where that is now, and where it la
     { object: 'gone', anchor: 'right', x: 7, y: 7 },
     { object: 's1', anchor: 'nowhere', x: 7, y: 7 },
     { object: 'k1', anchor: 'top', x: 7, y: 7 },
-  ])
+  ]) {
     assert.deepEqual(endAt(end, among), { x: 7, y: 7 });
+  }
 });
 
 test('the end a place makes is on the nearest anchor point of the shape that lies over the others there, within its box as it is turned or a little beside it, and loose at the place where no shape is', () => {

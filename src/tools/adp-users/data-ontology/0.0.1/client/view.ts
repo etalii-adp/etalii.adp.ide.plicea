@@ -17,10 +17,15 @@ import {
    others. */
 function places(entities: readonly Item[]): Map<Item, Point> {
   const at = new Map<Item, Point>();
-  for (const entity of entities)
-    if (entity.diagramX !== undefined) at.set(entity, { x: entity.diagramX, y: entity.diagramY ?? 0 });
   for (const entity of entities) {
-    if (at.has(entity)) continue;
+    if (entity.diagramX !== undefined) {
+      at.set(entity, { x: entity.diagramX, y: entity.diagramY ?? 0 });
+    }
+  }
+  for (const entity of entities) {
+    if (at.has(entity)) {
+      continue;
+    }
     const placed = [...at.keys()];
     at.set(entity, {
       x: (placed.filter(other => other.fresh).length % 4) * 250,
@@ -78,13 +83,17 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
       marked: views(area).marked,
       pick: entity => {
         const current = host.hierarchy.byId(entity.id);
-        if (!current) return;
+        if (!current) {
+          return;
+        }
         views(area).marked = current.id;
         paint(host, area, item);
         host.hierarchy.pick(current);
       },
       unpick: () => {
-        if (!views(area).marked) return;
+        if (!views(area).marked) {
+          return;
+        }
         views(area).marked = null;
         paint(host, area, item);
         host.hierarchy.pick(item);
@@ -92,7 +101,9 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
       /* an entity type that is only in the text of its model opens nowhere */
       open: entity => {
         const current = host.hierarchy.byId(entity.id);
-        if (current) host.shell.openNow(current);
+        if (current) {
+          host.shell.openNow(current);
+        }
       },
       up: host.shell.higher(item),
     }),
@@ -105,9 +116,11 @@ async function add(host: ToolHost, area: HTMLElement, item: Item, entry: string,
   const onto = $maybe('.dg', area) ?? $maybe('.surf', area);
   const on = at && onto ? onPlane(onto, at) : undefined;
   const made = await host.hierarchy.act(host.hierarchy.add(item, host.toolbox.kindOf(entry)));
-  if (!made) return;
+  if (!made) {
+    return;
+  }
   const entity = made.item;
-  if (on)
+  if (on) {
     await host.shell.edit<OntologyDocument>(
       entity,
       { entities: {}, relations: [] },
@@ -119,6 +132,7 @@ async function add(host: ToolHost, area: HTMLElement, item: Item, entry: string,
       },
       item,
     );
+  }
   host.hierarchy.expand(item.id);
   views(area).marked = entity.id;
   host.hierarchy.pick(entity);

@@ -41,8 +41,9 @@ export function browserGit(settings: BrowserGitSettings): Git {
       if (
         !OUTSIDE.has(name) &&
         !(await git.findRoot({ fs: settings.fs, filepath: within }).catch(letGo('git/browser')))
-      )
+      ) {
         return refuse('fatal: not a git repository (or any of the parent directories): .git');
+      }
       return row(within, values);
     }) as Git[N];
   return Object.fromEntries((Object.keys(rows) as GitRow[]).map(name => [name, asked(name)])) as unknown as Git;

@@ -157,7 +157,9 @@ export const viewWith = ({
       /* An entry that is double-clicked or dropped: at the caret of the formula being typed, else at the end of the
          step that is selected alone, else on a new card. */
       add: (box, { entry, at, picked, item }) => {
-        if (typingIn.get(item.id)?.(entry)) return picked;
+        if (typingIn.get(item.id)?.(entry)) {
+          return picked;
+        }
         const symbol = symbolOfEntry(entry);
         try {
           let made: string | undefined;
@@ -227,7 +229,11 @@ const foldName = (sheet: Sheet): string => {
   const taken = new Set(
     sheet.cards.flatMap(card => card.steps.flatMap(step => foldsOf(step.formula).map(fold => fold.name))),
   );
-  for (const letter of 'ABCDEFGHJKLMNPQRSTUVWXYZ') if (!taken.has(letter)) return letter;
+  for (const letter of 'ABCDEFGHJKLMNPQRSTUVWXYZ') {
+    if (!taken.has(letter)) {
+      return letter;
+    }
+  }
   return `F${taken.size + 1}`;
 };
 
@@ -279,12 +285,16 @@ export function useOpenMathSheet({
   useEffect(() => () => host.problems.report(item, []), [item.id]);
   /* what this page selected, told to the others while the sheet is shared */
   useEffect(() => {
-    if (shared) together?.report({ selection: [...selecting.ids] });
+    if (shared) {
+      together?.report({ selection: [...selecting.ids] });
+    }
   }, [!!shared, picked]);
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   /* what was typed is written when the sheet is left */
   useEffect(() => () => void commit(), [item.id]);
@@ -293,7 +303,9 @@ export function useOpenMathSheet({
     typingIn.set(item.id, entry => {
       const now = typingNow.current;
       const symbol = symbolOfEntry(entry);
-      if (!now || !symbol) return false;
+      if (!now || !symbol) {
+        return false;
+      }
       update(inserted(now.state, itemsOfSymbol(symbol, notationsNow())));
       return true;
     });
@@ -301,17 +313,23 @@ export function useOpenMathSheet({
   }, [item.id]);
   /* while typing, the item selected in the formula is what the Properties show, else its step */
   useEffect(() => {
-    if (!typing) return;
+    if (!typing) {
+      return;
+    }
     const range = selectedRange(typing.state);
     const at = range && range[1] - range[0] === 1 ? range[0] : undefined;
     const key = at !== undefined ? itemKey(typing.step, pathKey(typing.state.caret.path), at) : typing.step;
-    if (key !== picked) pick(key);
+    if (key !== picked) {
+      pick(key);
+    }
   }, [typing?.step, typing?.state.caret, typing?.state.anchor]);
   /* a step that changed elsewhere while it was typed in, and holds nothing new here, shows what it is now; one that
      went stops being typed in */
   useEffect(() => {
     const now = typingNow.current;
-    if (!now || now.dirty || !doc) return;
+    if (!now || now.dirty || !doc) {
+      return;
+    }
     const there = stepOf(readOf(doc.text).read.sheet, now.step);
     if (!there) {
       typingNow.current = null;
@@ -322,7 +340,9 @@ export function useOpenMathSheet({
       setTyping(next);
     }
   }, [doc?.text]);
-  if (!doc || !read) return { stop: 0 as const };
+  if (!doc || !read) {
+    return { stop: 0 as const };
+  }
 
   const sheet: Sheet = read.read.sheet;
   const labels = labelsOf(sheet);
@@ -343,7 +363,9 @@ export function useOpenMathSheet({
   function commit(): Promise<void> {
     clearTimeout(rest.current);
     const now = typingNow.current;
-    if (!now?.dirty) return Promise.resolve();
+    if (!now?.dirty) {
+      return Promise.resolve();
+    }
     const done = { ...now, dirty: false };
     typingNow.current = done;
     setTyping(current => (current?.step === now.step ? { ...current, dirty: false } : current));
@@ -352,12 +374,16 @@ export function useOpenMathSheet({
   /* the formula typed in changed: drawn at once, written once it rests */
   function update(state: Editing): void {
     const now = typingNow.current;
-    if (!now) return;
+    if (!now) {
+      return;
+    }
     const next = { step: now.step, state, dirty: now.dirty || state.row !== now.state.row };
     typingNow.current = next;
     setTyping(next);
     clearTimeout(rest.current);
-    if (next.dirty) rest.current = setTimeout(() => void commit(), REST);
+    if (next.dirty) {
+      rest.current = setTimeout(() => void commit(), REST);
+    }
   }
   /* starts typing in a step, at a caret or at its end */
   function begin(step: string, caret?: Caret): void {
@@ -367,13 +393,17 @@ export function useOpenMathSheet({
       return;
     }
     const now = typingNow.current;
-    if (now && now.step !== step) void commit();
+    if (now && now.step !== step) {
+      void commit();
+    }
     const formula = now?.step === step ? now.state.row : found.step.formula;
     const state = editingOf(formula, caret);
     const next = { step, state, dirty: now?.step === step ? now.dirty : false };
     typingNow.current = next;
     setTyping(next);
-    if (picked !== step) pick(step);
+    if (picked !== step) {
+      pick(step);
+    }
   }
   /* stops typing; what was typed is written */
   function end(): void {
@@ -397,7 +427,9 @@ export function useOpenMathSheet({
   /* Enter: the next step, starting with the relation; Shift+Enter: a branch; Ctrl+Enter: a new card below */
   const newStep = (how: 'step' | 'branch' | 'card'): void => {
     const now = typingNow.current;
-    if (!now) return;
+    if (!now) {
+      return;
+    }
     const formula = now.state.row;
     let made: string | undefined;
     void run(sheet => {
@@ -418,7 +450,9 @@ export function useOpenMathSheet({
       made = added.steps[0];
       return added.sheet;
     }, now.step).then(() => {
-      if (!made) return;
+      if (!made) {
+        return;
+      }
       const step = made;
       typingNow.current = { step, state: editingOf([]), dirty: false };
       setTyping(typingNow.current);
@@ -454,7 +488,9 @@ export function useOpenMathSheet({
       void navigator.clipboard?.writeText(popcornOf(meaningOf(items, notationsNow()).om) ?? linearOf(items));
       if (event.key === 'x' && range) {
         const answer = pressed(now.state, { key: 'Backspace' });
-        if (answer) update(answer.state);
+        if (answer) {
+          update(answer.state);
+        }
       }
       return true;
     }
@@ -463,7 +499,9 @@ export function useOpenMathSheet({
         text => {
           try {
             const current = typingNow.current;
-            if (current) update(inserted(current.state, formulaFrom(text, notationsNow())));
+            if (current) {
+              update(inserted(current.state, formulaFrom(text, notationsNow())));
+            }
           } catch (error) {
             host.problems.failed(item, saidOf(error));
           }
@@ -475,26 +513,39 @@ export function useOpenMathSheet({
     if (!control && !event.altKey && event.key.length === 1) {
       const answer = typed(now.state, event.key, commands);
       update(answer.state);
-      if (answer.out) leave(answer.out);
+      if (answer.out) {
+        leave(answer.out);
+      }
       return true;
     }
     const answer = pressed(now.state, keyOf(event), commands);
-    if (!answer) return false;
-    if (answer.state !== now.state) update(answer.state);
-    if (answer.out) leave(answer.out);
+    if (!answer) {
+      return false;
+    }
+    if (answer.state !== now.state) {
+      update(answer.state);
+    }
+    if (answer.out) {
+      leave(answer.out);
+    }
     return true;
   };
   const leave = (out: NonNullable<ReturnType<typeof typed>['out']>): void => {
     const now = typingNow.current;
-    if (!now) return;
+    if (!now) {
+      return;
+    }
     if (out === 'done') {
       end();
       pick(now.step);
       return;
     }
     void commit();
-    if (out === 'next' || out === 'down') goTo(besideStep(now.step, 1), false);
-    else goTo(besideStep(now.step, -1), true);
+    if (out === 'next' || out === 'down') {
+      goTo(besideStep(now.step, 1), false);
+    } else {
+      goTo(besideStep(now.step, -1), true);
+    }
   };
 
   /* --------------------------------------------------------------------------------------------- the pointer */
@@ -506,7 +557,9 @@ export function useOpenMathSheet({
   /* A press on a card, a step or a frame: on a formula it puts the caret there; else it selects, and a drag moves what
      is selected (a step's card). */
   const press = (id: string, event: PointerEvent, caret?: Caret): void => {
-    if (event.button) return;
+    if (event.button) {
+      return;
+    }
     const step = stepOf(sheet, id);
     if (step && caret && writable) {
       take(event);
@@ -525,11 +578,17 @@ export function useOpenMathSheet({
     const holder = event.currentTarget as HTMLElement;
     const zoom = Number(holder.closest<HTMLElement>('[data-zoom]')?.dataset.zoom) || 1;
     let went: [number, number] | null = null;
-    if (typingNow.current) end();
+    if (typingNow.current) {
+      end();
+    }
     follow(event, holder, {
       move: (dx, dy) => {
-        if (locked) return;
-        if (!went && still(dx, dy)) return;
+        if (locked) {
+          return;
+        }
+        if (!went && still(dx, dy)) {
+          return;
+        }
         went = [dx / zoom, dy / zoom];
         move({ ids: keys, dx: went[0], dy: went[1] });
       },
@@ -542,7 +601,9 @@ export function useOpenMathSheet({
           void run(now => moved(now, keys, dx, dy), pickedOf(keys));
           return;
         }
-        if (ids.length !== 1 || !ids.includes(id)) pick(id);
+        if (ids.length !== 1 || !ids.includes(id)) {
+          pick(id);
+        }
       },
       cancel: () => move(null),
     });
@@ -553,31 +614,48 @@ export function useOpenMathSheet({
     if (fold) {
       setOpen(now => {
         const next = new Set(now);
-        if (next.has(fold)) next.delete(fold);
-        else next.add(fold);
+        if (next.has(fold)) {
+          next.delete(fold);
+        } else {
+          next.add(fold);
+        }
         return next;
       });
       return;
     }
     const card = sheet.cards.find(one => one.id === id);
     const step = card ? card.steps.at(-1)?.id : stepOf(sheet, id) ? id : undefined;
-    if (step) begin(step);
+    if (step) {
+      begin(step);
+    }
   };
   /* a click on the empty plane with Card puts a new card there. The press is taken from the surface, which would drag
      the plane along and keep the pointer, so the click is heard where the pointer is let go, if it hardly moved. */
   const clicked = (event: PointerEvent): void => {
-    if (event.button !== 0) return;
-    if ((event.target as Element).closest('[data-el]')) return;
-    if (typingNow.current) end();
-    if (locked || chosen !== CARD_WAY || !plane.current) return;
+    if (event.button !== 0) {
+      return;
+    }
+    if ((event.target as Element).closest('[data-el]')) {
+      return;
+    }
+    if (typingNow.current) {
+      end();
+    }
+    if (locked || chosen !== CARD_WAY || !plane.current) {
+      return;
+    }
     take(event);
     let went = false;
     follow(event, plane.current, {
       move: (dx, dy) => {
-        if (!still(dx, dy)) went = true;
+        if (!still(dx, dy)) {
+          went = true;
+        }
       },
       up: up => {
-        if (went) return;
+        if (went) {
+          return;
+        }
         addCardAt(pointOf(up));
       },
     });
@@ -589,7 +667,9 @@ export function useOpenMathSheet({
       made = added.steps[0];
       return added.sheet;
     }).then(() => {
-      if (!made) return;
+      if (!made) {
+        return;
+      }
       typingNow.current = { step: made, state: editingOf([]), dirty: false };
       setTyping(typingNow.current);
       pick(made);
@@ -604,11 +684,15 @@ export function useOpenMathSheet({
     let best: Card | undefined;
     let score = Infinity;
     for (const card of sheet.cards) {
-      if (card === from) continue;
+      if (card === from) {
+        continue;
+      }
       const x = card.x - from.x;
       const y = card.y - from.y;
       const along = x * dx + y * dy;
-      if (along <= 0) continue;
+      if (along <= 0) {
+        continue;
+      }
       const across = Math.abs(x * dy - y * dx);
       const value = along + across * 2;
       if (value < score) {
@@ -627,7 +711,9 @@ export function useOpenMathSheet({
   const keys: KeyScope = {
     commands: () => (selecting.ids.length && !typingNow.current ? actions(selecting.ids) : []),
     keys: event => {
-      if (typingNow.current) return typingKey(event);
+      if (typingNow.current) {
+        return typingKey(event);
+      }
       const control = event.ctrlKey || event.metaKey;
       const ids = selecting.ids;
       const one = ids.length === 1 ? ids[0]! : undefined;
@@ -642,7 +728,9 @@ export function useOpenMathSheet({
       if (stepId && writable && !control && !event.altKey && event.key.length === 1 && event.key !== ' ') {
         begin(stepId);
         const now = typingNow.current as Typing | null;
-        if (now) update(typed(now.state, event.key, commands).state);
+        if (now) {
+          update(typed(now.state, event.key, commands).state);
+        }
         return true;
       }
       const arrow = ARROWS[event.key];
@@ -652,7 +740,9 @@ export function useOpenMathSheet({
           (one ? stepOf(sheet, one)?.card : undefined) ??
           readingOrder(sheet)[0];
         const to = from && (from.id === one || stepOf(sheet, one ?? '') ? nearest(from, arrow[0], arrow[1]) : from);
-        if (to) pick(to.id);
+        if (to) {
+          pick(to.id);
+        }
         return true;
       }
       if (arrow && control && ids.length && !locked) {
@@ -660,7 +750,9 @@ export function useOpenMathSheet({
         const cards = ids.filter(
           id => sheet.cards.some(card => card.id === id) || sheet.frames.some(frame => frame.id === id),
         );
-        if (cards.length) void run(now => moved(now, cards, arrow[0] * by, arrow[1] * by));
+        if (cards.length) {
+          void run(now => moved(now, cards, arrow[0] * by, arrow[1] * by));
+        }
         return true;
       }
       const to = locked ? undefined : wayOfKey(event, [...WAYS, ...groups]);
@@ -692,8 +784,11 @@ export function useOpenMathSheet({
   const showAs = (card: string, as: 'notation' | 'popcorn' | 'openmath'): void =>
     setViews(now => {
       const next = new Map(now);
-      if (as === 'notation') next.delete(card);
-      else next.set(card, as);
+      if (as === 'notation') {
+        next.delete(card);
+      } else {
+        next.set(card, as);
+      }
       return next;
     });
   /* the part of a formula selected, by its key, as the items it is */
@@ -708,7 +803,11 @@ export function useOpenMathSheet({
     const used = new Set(
       now.cards.flatMap(card => card.steps.map(step => stepMeaning(step, notationsNow()).om.id ?? '')),
     );
-    for (const letter of 'uvwpqrsgh') if (!used.has(letter)) return letter;
+    for (const letter of 'uvwpqrsgh') {
+      if (!used.has(letter)) {
+        return letter;
+      }
+    }
     return `d${used.size}`;
   };
   /* what can be done to what is selected, for its context menu */
@@ -726,13 +825,14 @@ export function useOpenMathSheet({
         { label: 'Add Step Below', icon: 'plus', disabled: no, action: () => addAfter(step.step.id) },
         { label: 'Branch From Here', icon: 'branch', disabled: no, action: () => branchFrom(step.step.id) },
       );
-      for (const fold of folds)
+      for (const fold of folds) {
         entries.push({
           label: `Unfold ${fold.name}`,
           icon: 'unfold',
           disabled: no,
           action: () => void run(now => unfolded(now, step.step.id, fold.name)),
         });
+      }
       const meaning = stepMeaning(step.step, notationsNow());
       const assigned =
         meaning.om.kind === 'OMA' &&
@@ -743,7 +843,7 @@ export function useOpenMathSheet({
           : undefined;
       const selectedItems = itemsSelected(ids);
       const term = selectedItems ? termOfItems(step.step, selectedItems, notationsNow()) : undefined;
-      if (term?.length)
+      if (term?.length) {
         entries.push({
           label: 'Make Definition',
           icon: 'book',
@@ -754,13 +854,15 @@ export function useOpenMathSheet({
               step.step.id,
             ),
         });
-      if (assigned)
+      }
+      if (assigned) {
         entries.push({
           label: 'Put Definition Back',
           icon: 'unfold',
           disabled: no,
           action: () => void run(now => putBack(now, assigned, notationsNow()), ''),
         });
+      }
       const popcorn = popcornOf(meaning.om);
       entries.push('-', {
         label: 'Copy as',
@@ -821,22 +923,26 @@ export function useOpenMathSheet({
         },
       );
     }
-    if (cards.length)
+    if (cards.length) {
       entries.push({
         label: 'Put in a Frame',
         icon: 'canvas',
         disabled: no,
         action: () => void run(now => framed(now, cards, 'Frame', sizes.current).sheet),
       });
-    if (frame)
+    }
+    if (frame) {
       entries.push({
         label: frame.collapsed ? 'Expand Frame' : 'Collapse Frame',
         icon: frame.collapsed ? 'unfold' : 'fold',
         disabled: no,
         action: () => void run(now => withFrame(now, frame.id, { collapsed: !frame.collapsed })),
       });
+    }
     const linkable = ids.length === 1 && (step || card || frame) ? first : undefined;
-    if (linkable) entries.push('-', host.links.entry(item, step ? step.step.id : linkable, no));
+    if (linkable) {
+      entries.push('-', host.links.entry(item, step ? step.step.id : linkable, no));
+    }
     entries.push(
       '-',
       {
@@ -868,7 +974,9 @@ export function useOpenMathSheet({
         icon: 'fold',
         disabled: no || (range ? null : 'Select a part of the formula first.'),
         action: () => {
-          if (!range) return;
+          if (!range) {
+            return;
+          }
           const path = now.state.caret.path;
           void commit().then(() => {
             end();
@@ -917,7 +1025,9 @@ export function useOpenMathSheet({
       return;
     }
     const on = (event.target as Element).closest('[data-el]')?.getAttribute('data-el') ?? undefined;
-    if (on && !selecting.on(on)) pick(on);
+    if (on && !selecting.on(on)) {
+      pick(on);
+    }
     const ids = on ? (selecting.on(on) ? selecting.ids : [on]) : [];
     host.shell.menu(
       ids.length ? actions(ids) : everything(plane.current ? pointOf(event) : undefined),
@@ -930,28 +1040,39 @@ export function useOpenMathSheet({
 
   /* the pointer of this page, told to the others while the sheet is shared */
   const pointed = (event: PointerEvent): void => {
-    if (shared && plane.current)
+    if (shared && plane.current) {
       together?.report({ pointer: onPlane(plane.current, { x: event.clientX, y: event.clientY }) });
+    }
   };
   const away = (): void => {
-    if (shared) together?.report({ pointer: null });
+    if (shared) {
+      together?.report({ pointer: null });
+    }
   };
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   /* a page that moves its surface itself follows no one */
   const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.co-row')) together?.follow(null);
+    if (shared?.following && !(event.target as Element).closest('.co-row')) {
+      together?.follow(null);
+    }
   };
   /* the box of what another selected, where it shows */
   const boxOf = (key: string): { x: number; y: number; width: number; height: number } | undefined => {
     const element = plane.current?.querySelector(`[data-el="${partsOfKey(key)?.step ?? key}"]`);
-    if (!element || !plane.current) return undefined;
+    if (!element || !plane.current) {
+      return undefined;
+    }
     const outer = plane.current.getBoundingClientRect();
     const rect = element.getBoundingClientRect();
     const zoom = Number(plane.current.closest<HTMLElement>('[data-zoom]')?.dataset.zoom) || 1;
@@ -989,9 +1110,11 @@ export function useOpenMathSheet({
   }
   const marksOf = (step: Step): Marks => ({ open, ...(marked.has(step.id) ? { marked: marked.get(step.id)! } : {}) });
   const problems = new Map<string, string>();
-  for (const finding of findings)
-    if (finding.element && !problems.has(finding.element) && !finding.message.startsWith('Hint:'))
+  for (const finding of findings) {
+    if (finding.element && !problems.has(finding.element) && !finding.message.startsWith('Hint:')) {
       problems.set(finding.element, finding.message);
+    }
+  }
   /* the items of formulas selected with their keys, marked as selected */
   const pickedItem = selecting.ids.map(partsOfKey).find(Boolean);
   if (pickedItem && !typing) {
@@ -1039,7 +1162,9 @@ export function useOpenMathSheet({
         adds,
       ),
     unpick: () => {
-      if (typingNow.current) end();
+      if (typingNow.current) {
+        end();
+      }
       pick('');
     },
   };

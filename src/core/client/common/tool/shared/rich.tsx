@@ -32,12 +32,15 @@ import {
 
 /* the elements a shown node is drawn as */
 function drawn(node: ShownNode): ComponentChild {
-  if (node.tag === '#text') return node.text ?? '';
+  if (node.tag === '#text') {
+    return node.text ?? '';
+  }
   if (node.tag === '#keep') {
     const kind = node.attrs['data-k'];
     /* a comment is kept and not shown */
-    if (kind === 'comment')
+    if (kind === 'comment') {
       return h('span', { class: 'rich-keep', hidden: true, contentEditable: 'false', ...node.attrs });
+    }
     const block = (kind === 'html' && /\n/.test(node.text ?? '')) || kind === 'block';
     const inner = kind === 'html' || kind === 'htmlInline' || kind === 'block' ? safeHtml(node.text ?? '') : node.text;
     return h(block ? 'div' : 'span', { class: 'rich-keep', contentEditable: 'false', ...node.attrs }, inner);
@@ -49,13 +52,14 @@ function drawn(node: ShownNode): ComponentChild {
       ? h('img', { ...node.attrs, src: address, contentEditable: 'false' })
       : h('span', { class: 'rich-alt', ...node.attrs }, node.attrs.alt || address);
   }
-  if (node.tag === 'li' && node.attrs['data-c'] !== undefined)
+  if (node.tag === 'li' && node.attrs['data-c'] !== undefined) {
     return h(
       'li',
       { ...node.attrs, class: 'rich-task' },
       h('input', { type: 'checkbox', checked: node.attrs['data-c'] === 'x', contentEditable: 'false', tabIndex: -1 }),
       ...node.children.map(child => drawn(child)),
     );
+  }
   if (node.tag === 'a') {
     const { ['data-h']: address = '', ...rest } = node.attrs;
     return h('a', { ...rest, 'data-h': address, title: address }, ...node.children.map(child => drawn(child)));
@@ -88,17 +92,25 @@ export function useBlock({ index, source, nodes, editable, type, picture, extra 
   const drawnFrom = useRef<string | null>(null);
   useLayoutEffect(() => {
     const at = element.current;
-    if (!at || drawnFrom.current === source) return;
+    if (!at || drawnFrom.current === source) {
+      return;
+    }
     /* a block a person is typing in keeps what they typed; it is drawn anew once they leave it */
-    if (typing.has(at) && drawnFrom.current !== null) return;
+    if (typing.has(at) && drawnFrom.current !== null) {
+      return;
+    }
     const caret = at.contains(document.activeElement) || document.activeElement === at ? caretIn(at) : null;
     render(null, at);
     at.textContent = '';
     render(h('div', { class: 'rich-in' }, ...nodes().map(node => drawn(node))), at);
-    if (picture) pictured(at, picture);
+    if (picture) {
+      pictured(at, picture);
+    }
     drawnFrom.current = source;
     drawnOf.set(at, source);
-    if (caret) putCaret(at, caret.from, caret.to);
+    if (caret) {
+      putCaret(at, caret.from, caret.to);
+    }
   });
   return { index, editable, type, extra, element };
 }

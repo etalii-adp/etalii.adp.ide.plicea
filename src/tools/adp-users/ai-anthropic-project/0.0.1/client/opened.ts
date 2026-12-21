@@ -58,7 +58,9 @@ export function listWidth(kept: unknown): number {
 
 /** One window of the plan as the prompt says it: "5-hour limit 42%, resets 16:00". */
 export function windowText(label: string, window: Window | undefined): string {
-  if (!window) return '';
+  if (!window) {
+    return '';
+  }
   const resets = window.resets ? `, resets ${whenOf(window.resets)}` : '';
   return `${label} ${Math.round(window.used * 100)}%${resets}`;
 }
@@ -100,7 +102,9 @@ export function useShown({
   useEffect(() => () => closeReading(host, item), [item.id]);
   const [width, setWidth] = useState(() => listWidth(host.shell.looked(WIDTH)));
   const grab = (event: PointerEvent): void => {
-    if (event.button !== 0) return;
+    if (event.button !== 0) {
+      return;
+    }
     event.preventDefault();
     const from = width;
     let now = from;
@@ -116,7 +120,9 @@ export function useShown({
 export function usePrompt({ host, item, reading }: { host: ToolHost; item: Item; reading: Reading }) {
   const [text, setText] = useState('');
   const go = async (): Promise<void> => {
-    if (await send(host, item, reading, text)) setText('');
+    if (await send(host, item, reading, text)) {
+      setText('');
+    }
   };
   const usage = usageText(reading.usage);
   return { host, reading, text, setText, go, usage };

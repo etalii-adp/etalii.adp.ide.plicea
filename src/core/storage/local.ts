@@ -60,23 +60,28 @@ const area = (name: 'sessionStorage' | 'localStorage'): Storage | null => {
    kept under Plicea's wins, and the former name is removed either way. */
 export const FORMERLY_UNDER = 'adp-hosted-';
 export function moveFormerNames(): void {
-  for (const name of ['localStorage', 'sessionStorage'] as const)
+  for (const name of ['localStorage', 'sessionStorage'] as const) {
     try {
       const store = area(name);
-      if (!store) continue;
+      if (!store) {
+        continue;
+      }
       const former = Array.from({ length: store.length }, (_, at) => store.key(at)).filter(
         (key): key is string => !!key?.startsWith(FORMERLY_UNDER),
       );
       for (const key of former) {
         const now = KEPT_UNDER + key.slice(FORMERLY_UNDER.length);
         const value = store.getItem(key);
-        if (store.getItem(now) === null && value !== null) store.setItem(now, value);
+        if (store.getItem(now) === null && value !== null) {
+          store.setItem(now, value);
+        }
         store.removeItem(key);
       }
     } catch (error) {
       /* storage is off, or full: what was kept stays where it was */
       log.debug('storage/local', 'An error was let go', error);
     }
+  }
 }
 moveFormerNames();
 
@@ -111,7 +116,9 @@ function read(): Personal {
   }
   try {
     const kept = store?.getItem(LEGACY_ANIM);
-    if (found.anim === undefined && kept != null) found.anim = kept === '1';
+    if (found.anim === undefined && kept != null) {
+      found.anim = kept === '1';
+    }
   } catch (error) {
     /* storage is off */
     log.debug('storage/local', 'An error was let go', error);
@@ -140,14 +147,20 @@ export const personal = {
   set(change: Personal): void {
     known = { ...personal.get(), ...change };
     keep();
-    for (const listener of changed) listener(known);
+    for (const listener of changed) {
+      listener(known);
+    }
   },
   /* the settings as the storage keeps them take the place of the ones here */
   take(settings: Personal): void {
     const before = JSON.stringify(personal.get());
     known = settings;
     keep();
-    if (JSON.stringify(known) !== before) for (const listener of arrived) listener();
+    if (JSON.stringify(known) !== before) {
+      for (const listener of arrived) {
+        listener();
+      }
+    }
   },
   /* Whether a change made here was sent to the storage and not yet kept there. A page that went away before the
      storage answered, as one that is reloaded right after its Settings dialog closed, leaves it set: the next page then
@@ -161,8 +174,11 @@ export const personal = {
   },
   sending(on: boolean): void {
     try {
-      if (on) area('localStorage')?.setItem(UNSENT, '1');
-      else area('localStorage')?.removeItem(UNSENT);
+      if (on) {
+        area('localStorage')?.setItem(UNSENT, '1');
+      } else {
+        area('localStorage')?.removeItem(UNSENT);
+      }
     } catch (error) {
       /* storage is off: the storage's copy wins, as it did */
       log.debug('storage/local', 'An error was let go', error);
@@ -220,8 +236,11 @@ export const looks = {
   },
   set(name: string, look: unknown): void {
     try {
-      if (look === null || look === undefined) area('localStorage')?.removeItem(LOOKS + name);
-      else area('localStorage')?.setItem(LOOKS + name, JSON.stringify(look));
+      if (look === null || look === undefined) {
+        area('localStorage')?.removeItem(LOOKS + name);
+      } else {
+        area('localStorage')?.setItem(LOOKS + name, JSON.stringify(look));
+      }
     } catch (error) {
       /* storage is off: the look lasts as long as the page */
       log.debug('storage/local', 'An error was let go', error);
@@ -298,18 +317,21 @@ export const session = {
     }
   },
   clear(): void {
-    for (const name of ['sessionStorage', 'localStorage'] as const)
+    for (const name of ['sessionStorage', 'localStorage'] as const) {
       try {
         area(name)?.removeItem(SESSION);
       } catch (error) {
         /* nothing was kept */
         log.debug('storage/local', 'An error was let go', error);
       }
+    }
   },
   /* the storage says nobody is signed in any more: the token is dropped, and the page is told */
   end(): void {
     session.clear();
-    for (const listener of ended) listener();
+    for (const listener of ended) {
+      listener();
+    }
   },
   onEnded(listener: () => void): void {
     ended.add(listener);
@@ -327,7 +349,9 @@ export interface Copied {
   times?: number;
 }
 const isCopied = (value: unknown): value is Copied => {
-  if (typeof value !== 'object' || value === null) return false;
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
   const { of, from, lines, into, times } = value as Record<string, unknown>;
   return (
     typeof of === 'string' &&
@@ -348,7 +372,9 @@ export const copied = {
     let found = copiedHere;
     try {
       const kept: unknown = JSON.parse(area('localStorage')?.getItem(COPIED) ?? 'null');
-      if (isCopied(kept)) found = kept;
+      if (isCopied(kept)) {
+        found = kept;
+      }
     } catch (error) {
       /* nothing that can be read is kept: what the window copied stands */
       log.debug('storage/local', 'An error was let go', error);

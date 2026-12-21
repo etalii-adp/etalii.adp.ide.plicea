@@ -22,7 +22,9 @@ export const AcceptsPicker = ({
   <div
     class="menu apick"
     onKeyDown={event => {
-      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+      if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+        return;
+      }
       const boxes = [...event.currentTarget.querySelectorAll<HTMLInputElement>('input')];
       const at = boxes.indexOf(document.activeElement as HTMLInputElement);
       boxes[Math.max(0, Math.min(boxes.length - 1, at + (event.key === 'ArrowDown' ? 1 : -1)))]?.focus();

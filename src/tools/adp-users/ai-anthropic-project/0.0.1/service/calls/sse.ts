@@ -8,7 +8,9 @@ export async function readEvents(body: ReadableStream<Uint8Array>, told: (data: 
   let held = '';
   for (;;) {
     const { done, value } = await reader.read();
-    if (done) break;
+    if (done) {
+      break;
+    }
     held += decoder.decode(value, { stream: true });
     held = eventsIn(held, told);
   }
@@ -24,7 +26,9 @@ export function eventsIn(text: string, told: (data: unknown) => void): string {
       .filter(line => line.startsWith('data:'))
       .map(line => line.slice(5).replace(/^ /, ''))
       .join('\n');
-    if (!data) continue;
+    if (!data) {
+      continue;
+    }
     try {
       told(JSON.parse(data) as unknown);
     } catch {

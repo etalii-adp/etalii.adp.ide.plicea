@@ -102,7 +102,9 @@ export function showCommit(hash: string): void {
   /* a commit that is asked for by its hash is one of the project's own repository: the log of a linked one does not
      have it */
   updateState('git', log => {
-    if (log.root) log.root = EVERY_ROOT;
+    if (log.root) {
+      log.root = EVERY_ROOT;
+    }
     log.selected = listed?.hash ?? hash;
     log.selectedOf = '';
   });
@@ -151,7 +153,9 @@ async function update(how: UpdateWay, root = ''): Promise<boolean> {
 function askReset(): void {
   const { branch, upstream, ahead } = project.git;
   /* a branch that follows none has nothing to be reset to: the storage says so */
-  if (!upstream) return void update('reset');
+  if (!upstream) {
+    return void update('reset');
+  }
   dialog('Reset to the Remote Branch', h(ResetAsk, { branch, upstream, ahead }), 'Reset', () => void update('reset'));
 }
 /* "Update Project": asks whether to merge or to rebase, and whether to be asked again */
@@ -162,7 +166,9 @@ export function askUpdate(): void {
     'OK',
     form => {
       method = $<HTMLInputElement>('#up-rebase', form).checked ? 'rebase' : 'merge';
-      if ($<HTMLInputElement>('#up-dont', form).checked) personal.set({ update: method });
+      if ($<HTMLInputElement>('#up-dont', form).checked) {
+        personal.set({ update: method });
+      }
       void update(method);
     },
     'Cancel',
@@ -173,8 +179,11 @@ export function askUpdate(): void {
    "Don't show again" was ticked, and updates as the person's settings say from then on */
 export function updateProject(): void {
   const kept = personal.get().update;
-  if (kept) void update(kept);
-  else askUpdate();
+  if (kept) {
+    void update(kept);
+  } else {
+    askUpdate();
+  }
 }
 
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
@@ -184,8 +193,13 @@ const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndex
    changed is there once, as the newest of them left it */
 function foldersOf(commits: Outgoing['commits']): OutgoingFolder[] {
   const files = new Map<string, Vcs>();
-  for (const commit of commits)
-    for (const file of commit.files) if (!files.has(file.path)) files.set(file.path, file.vcs);
+  for (const commit of commits) {
+    for (const file of commit.files) {
+      if (!files.has(file.path)) {
+        files.set(file.path, file.vcs);
+      }
+    }
+  }
   const folders = new Map<string, { name: string; vcs: Vcs }[]>();
   for (const [path, vcs] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
     /* a file of the project's root folder is under the project's name */
@@ -204,26 +218,37 @@ async function push(
   try {
     toast((await project.git.push(force, define, credential)).message);
   } catch (error) {
-    if (error instanceof Refused && error.code === REJECTED && !force) rejected(error.message);
-    else refused(error);
+    if (error instanceof Refused && error.code === REJECTED && !force) {
+      rejected(error.message);
+    } else {
+      refused(error);
+    }
   }
   mine.changed();
 }
 /* takes in what the remote has, and pushes again where that went through with nothing left to conclude */
 async function updateAndPush(how: 'merge' | 'rebase'): Promise<void> {
-  if (!(await update(how))) return;
+  if (!(await update(how))) {
+    return;
+  }
   await project.git.load();
-  if (!project.git.operation) await push();
+  if (!project.git.operation) {
+    await push();
+  }
 }
 /* "Push Rejected": merge or rebase, and push again; with the choice remembered it is not asked again, until the Git
    menu says to */
 function rejected(words: string): void {
   const kept = personal.get().pushRejected;
-  if (kept) return void updateAndPush(kept);
+  if (kept) {
+    return void updateAndPush(kept);
+  }
   const go =
     (how: 'merge' | 'rebase') =>
     (form: HTMLElement): void => {
-      if ($<HTMLInputElement>('#pr-remember', form).checked) personal.set({ pushRejected: how });
+      if ($<HTMLInputElement>('#pr-remember', form).checked) {
+        personal.set({ pushRejected: how });
+      }
       void updateAndPush(how);
     };
   dialog('Push Rejected', h(RejectedForm, { words }), 'Merge', go('merge'), 'Cancel', {
@@ -283,7 +308,9 @@ function showPush(setup?: RemoteSetup, name = 'origin'): void {
       }),
       'Push',
       form => {
-        if (!defining) return void push(false, undefined, credential(form));
+        if (!defining) {
+          return void push(false, undefined, credential(form));
+        }
         const named = $<HTMLInputElement>('#rm-n', form).value.trim();
         const refusal = named ? defining.check() : 'A remote needs a name.';
         if (refusal) {
@@ -325,7 +352,9 @@ export const offerPush = (): void => onAction(PUSH_ACTION, askPush);
 /* "Update Info": the commits the last update brought in, and the files that are another since */
 function updateInfo(now: Date): ComponentChild {
   const info = project.git.updateInfo;
-  if (!info) return null;
+  if (!info) {
+    return null;
+  }
   const rows: IncomingRow[] = info.commits.map(commit => ({
     hash: commit.hash,
     message: commit.message,
@@ -342,7 +371,9 @@ function updateInfo(now: Date): ComponentChild {
 
 /* what was compared, as its tab shows it */
 function comparison(now: Date): ComponentChild {
-  if (!compared) return null;
+  if (!compared) {
+    return null;
+  }
   const { ref, here, found } = compared;
   const rows = (commits: Outgoing['commits']): IncomingRow[] =>
     commits.map(commit => ({
@@ -362,7 +393,9 @@ function comparison(now: Date): ComponentChild {
     /* a file that differs shows as the other has it beside the file as it is on disk */
     diff: at => {
       const file = found.files[at];
-      if (file) diffWithLocal({ path: file.path }, nameOf(file.path), ref);
+      if (file) {
+        diffWithLocal({ path: file.path }, nameOf(file.path), ref);
+      }
     },
   });
 }
@@ -388,18 +421,26 @@ function readDetails(hash: string, root: string): void {
     filesAsked = FILES_AT_ONCE;
   }
   const asked = `${root}${hash}@${project.git.revision}@${filesAsked}`;
-  if (asked === detailsOf) return;
+  if (asked === detailsOf) {
+    return;
+  }
   detailsOf = asked;
-  if (details?.hash === hash) details = null;
+  if (details?.hash === hash) {
+    details = null;
+  }
   void project.git.readCommit(hash, filesAsked, root).then(
     found => {
-      if (detailsOf !== asked) return;
+      if (detailsOf !== asked) {
+        return;
+      }
       details = found;
       detailsIn = root;
       mine.changed();
     },
     () => {
-      if (detailsOf !== asked || state.git.selected !== hash || state.git.selectedOf !== root) return;
+      if (detailsOf !== asked || state.git.selected !== hash || state.git.selectedOf !== root) {
+        return;
+      }
       updateState('git', log => {
         log.selected = '';
         log.selectedOf = '';
@@ -421,7 +462,9 @@ function shownOf(commit: Listed, root: string, now: Date): CommitShown {
   }[] = [];
   for (const [at, file] of (read?.files ?? []).entries()) {
     let group = groups.find(one => one.item === file.item);
-    if (!group) groups.push((group = { item: file.item, vcs: file.vcs, files: [] }));
+    if (!group) {
+      groups.push((group = { item: file.item, vcs: file.vcs, files: [] }));
+    }
     group.files.push({ at, name: nameOf(file.path), folder: folderOf(file.path), vcs: file.vcs });
   }
   const branches = read?.branches ?? [];
@@ -448,12 +491,16 @@ function shownOf(commit: Listed, root: string, now: Date): CommitShown {
 /* "Show Diff" of a file of the commit whose details show: what the commit did to it */
 function fileDiff(at: number): void {
   const file = details?.files[at];
-  if (details && file) diffOfCommit({ path: file.path }, nameOf(file.path), details, file.was, detailsIn);
+  if (details && file) {
+    diffOfCommit({ path: file.path }, nameOf(file.path), details, file.was, detailsIn);
+  }
 }
 /* what a file of that commit offers */
 function fileMenu(at: number, x: number, y: number): void {
   const [commit, file] = [details, details?.files[at]];
-  if (!commit || !file) return;
+  if (!commit || !file) {
+    return;
+  }
   const [named, name] = [{ path: file.path }, nameOf(file.path)];
   /* a file of a linked repository is read, and is not one of the files that are checked out here */
   const own = !detailsIn;
@@ -492,7 +539,7 @@ function moreTabs(): ComponentChild {
   /* the tabs are there while there is something an update brought in, or something that was compared */
   const info = git.updateInfo;
   const more: MoreTab[] = [];
-  if (info)
+  if (info) {
     more.push({
       id: 'update',
       label: h(UpdateTab, { when: inFull(info.at) }),
@@ -502,8 +549,9 @@ function moreTabs(): ComponentChild {
         mine.changed();
       },
     });
+  }
   const historyOf = historyNamed();
-  if (historyOf)
+  if (historyOf) {
     more.push({
       id: 'history',
       label: historyOf,
@@ -513,7 +561,8 @@ function moreTabs(): ComponentChild {
         mine.changed();
       },
     });
-  if (compared)
+  }
+  if (compared) {
     more.push({
       id: 'compare',
       label: `Compare ${compared.ref} with ${compared.here}`,
@@ -523,7 +572,10 @@ function moreTabs(): ComponentChild {
         mine.changed();
       },
     });
-  if (!more.some(one => one.id === tab)) tab = 'log';
+  }
+  if (!more.some(one => one.id === tab)) {
+    tab = 'log';
+  }
   return more.length
     ? h(GitTabs, {
         tab,
@@ -539,7 +591,9 @@ function moreTabs(): ComponentChild {
 /* How far a local branch is from the one it follows, as the title bar draws it: the commits to take in and to push.
    The branch that is checked out says that it is in sync where it is neither. */
 function syncRow(far: { behind: number; ahead: number }, current: boolean): Pick<RefRow, 'behind' | 'ahead' | 'note'> {
-  if (far.behind || far.ahead) return { behind: far.behind, ahead: far.ahead };
+  if (far.behind || far.ahead) {
+    return { behind: far.behind, ahead: far.ahead };
+  }
   return current ? { note: 'in sync' } : {};
 }
 
@@ -583,20 +637,31 @@ export function renderGit(): void {
   const log = filters;
   const git = project.git;
   /* until git said something first there is no branch, no log and no linked repository to show, or to keep the log to */
-  if (!git.known) return draw(body('git'), h('div', { class: 'hint' }, git.unavailable));
+  if (!git.known) {
+    return draw(body('git'), h('div', { class: 'hint' }, git.unavailable));
+  }
   const commits = git.commits;
   const now = new Date();
   const tabs = moreTabs();
-  if (tab === 'update') return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
-  if (tab === 'compare') return draw(body('git'), h(Fragment, null, tabs, comparison(now)));
-  if (tab === 'history') return draw(body('git'), h(Fragment, null, tabs, history(now)));
+  if (tab === 'update') {
+    return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
+  }
+  if (tab === 'compare') {
+    return draw(body('git'), h(Fragment, null, tabs, comparison(now)));
+  }
+  if (tab === 'history') {
+    return draw(body('git'), h(Fragment, null, tabs, history(now)));
+  }
   /* a linked repository whose link is gone has no log any more: that of every repository shows */
   const linked = git.linked.find(one => one.id === log.root);
   /* the window's state says so once this is drawn: what draws changes no state */
-  if (log.root && log.root !== EVERY_ROOT && !linked)
+  if (log.root && log.root !== EVERY_ROOT && !linked) {
     queueMicrotask(() => {
-      if (state.git.root === log.root) updateState('git', kept => void (kept.root = EVERY_ROOT));
+      if (state.git.root === log.root) {
+        updateState('git', kept => void (kept.root = EVERY_ROOT));
+      }
     });
+  }
   /* Where the project has linked repositories, the log is that of all of them in one list, each commit with the
      repository it is of, until it is kept to one. A branch is one of the project's own repository, and keeps the log
      to that one. */
@@ -613,7 +678,9 @@ export function renderGit(): void {
     text: log.search,
     days: log.days ?? 0,
   });
-  if (kept) void kept.then(mine.changed);
+  if (kept) {
+    void kept.then(mine.changed);
+  }
   /* what a filter changed is the window's state, which draws the log again; the rest is the tool window's own */
   const again = mine.changed;
   /* whole says that every commit of what the log is kept to shows: all of them, or all a branch has behind it */
@@ -628,8 +695,9 @@ export function renderGit(): void {
   /* Near the end of what is read, the next commits are read: as the list is scrolled, and where what is read does not
      fill it, as of a log that is kept to a text few commits have. A list that does not show reads nothing. */
   const readOn = (rows: HTMLElement): void => {
-    if (git.more && rows.clientHeight && rows.scrollTop + rows.clientHeight > rows.scrollHeight - NEAR_THE_END)
+    if (git.more && rows.clientHeight && rows.scrollTop + rows.clientHeight > rows.scrollHeight - NEAR_THE_END) {
       void git.moreLog().then(mine.changed, refused);
+    }
   };
   /* The commit whose details show: the one that is selected, and the newest one where none is. A commit that is
      selected stays so where the log is kept to something it is not part of: its details are what was read of it. */
@@ -651,7 +719,9 @@ export function renderGit(): void {
   const chosenOf = listed ? listed.root : log.selectedOf;
   const chosen: Listed | undefined =
     listed ?? (details?.hash === log.selected && detailsIn === chosenOf ? details : undefined);
-  if (listed || log.selected) readDetails(listed?.hash ?? log.selected, chosenOf);
+  if (listed || log.selected) {
+    readDetails(listed?.hash ?? log.selected, chosenOf);
+  }
   draw(
     body('git'),
     h(
@@ -726,7 +796,9 @@ export function renderGit(): void {
                 action: () => {
                   log.root = '';
                   /* a commit of a linked repository is none of this log */
-                  if (log.selectedOf) [log.selected, log.selectedOf] = ['', ''];
+                  if (log.selectedOf) {
+                    [log.selected, log.selectedOf] = ['', ''];
+                  }
                   again();
                 },
               },
@@ -754,7 +826,9 @@ export function renderGit(): void {
                 label: 'All branches',
                 checked: !linked && !log.branch,
                 action: () => {
-                  if (linked) log.root = EVERY_ROOT;
+                  if (linked) {
+                    log.root = EVERY_ROOT;
+                  }
                   log.branch = null;
                   again();
                 },
@@ -764,7 +838,9 @@ export function renderGit(): void {
                 label: ref.name,
                 checked: !linked && log.branch === ref.name,
                 action: () => {
-                  if (linked) log.root = EVERY_ROOT;
+                  if (linked) {
+                    log.root = EVERY_ROOT;
+                  }
                   log.branch = ref.name;
                   again();
                 },
@@ -817,16 +893,22 @@ export function renderGit(): void {
           fetch: () => void act(project.git.fetch()),
           keepTo: ref => {
             log.branch = !linked && log.branch === ref ? null : ref;
-            if (linked) log.root = EVERY_ROOT;
+            if (linked) {
+              log.root = EVERY_ROOT;
+            }
             again();
           },
           fold: folder => {
-            if (!closed.delete(folder)) closed.add(folder);
+            if (!closed.delete(folder)) {
+              closed.add(folder);
+            }
             mine.changed();
           },
           refMenu: (row, x, y) => {
             const ref = git.refs.find(one => one.kind === row.kind && one.name === row.name);
-            if (ref) menu(offeredOnRef(ref), x, y);
+            if (ref) {
+              menu(offeredOnRef(ref), x, y);
+            }
           },
           /* the bar is followed until it is let go: the branches grow to the right, the details to the left */
           resize: (part, event) => {
@@ -855,14 +937,19 @@ export function renderGit(): void {
             log.selectedOf = commit.root;
             mine.changed();
             /* a commit of a linked repository is read: nothing of it is taken into what is checked out here */
-            if (commit.root) menu([{ label: 'Copy Revision Number', action: () => copy(commit.full) }], x, y);
-            else offered(commit, x, y);
+            if (commit.root) {
+              menu([{ label: 'Copy Revision Number', action: () => copy(commit.full) }], x, y);
+            } else {
+              offered(commit, x, y);
+            }
           },
           scrolled: readOn,
           /* a linked repository in the branch tree opens that item */
           open: itemId => {
             const item = byId(itemId);
-            if (item) openDoc(item);
+            if (item) {
+              openDoc(item);
+            }
           },
         },
       }),

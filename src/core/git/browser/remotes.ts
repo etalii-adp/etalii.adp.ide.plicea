@@ -26,7 +26,9 @@ export function remotes(r: Repository): Answering {
     return parsed && service ? { host: host as string, path: parsed[2], service } : undefined;
   };
   const onlineAddress = (address: string): void => {
-    if (settings.credentials && !serviceOf(address)) refuse(`${ONLINE_ONLY} ${address} is not one of them.`, 1);
+    if (settings.credentials && !serviceOf(address)) {
+      refuse(`${ONLINE_ONLY} ${address} is not one of them.`, 1);
+    }
   };
   /* A visitor's push of their own repository (spec 106, FR-020): through the relay's second passage, with the token
      given for this push or the one this browser remembers for the repository. The examples' clone sends nothing
@@ -39,26 +41,32 @@ export function remotes(r: Repository): Answering {
     force: boolean,
     follow: boolean,
   ): Promise<void> => {
-    if (await examplesClone(dir)) return refuse(SENDS_NOTHING, 1);
+    if (await examplesClone(dir)) {
+      return refuse(SENDS_NOTHING, 1);
+    }
     const address = await git.getConfig({ ...at(dir), path: `remote.${to}.url` });
     /* a repository in this file system is pushed to as git pushes to a folder: nothing leaves the browser */
-    if (typeof address === 'string' && address.startsWith('/'))
+    if (typeof address === 'string' && address.startsWith('/')) {
       return pushFolder(dir, address, to, branch, as, force, follow);
-    if (typeof address !== 'string')
+    }
+    if (typeof address !== 'string') {
       return refuse(
         `fatal: '${to}' does not appear to be a git repository\nfatal: Could not read from remote repository.`,
       );
+    }
     const reached = serviceOf(address);
-    if (!reached || !settings.relay || !settings.http || !settings.credentials)
+    if (!reached || !settings.relay || !settings.http || !settings.credentials) {
       return refuse(`${ONLINE_ONLY} ${address} is not one of them.`, 1);
+    }
     const { service } = reached;
     const credentials = settings.credentials;
     const token = await credentials.forPush(address);
-    if (!token)
+    if (!token) {
       return refuse(
         `A token is needed to push to ${service.name}: none was given, and this browser remembers none for ${address}.`,
         1,
       );
+    }
     let refusedAuth = false;
     try {
       const pushed = await git.push({
@@ -111,14 +119,18 @@ export function remotes(r: Repository): Answering {
     const oid = await commitNamed(dir, rev);
     const name = into.slice(into.lastIndexOf('/') + 1);
     const own = `${dir}/.git/worktrees/${name}`;
-    if (!fs.promises.symlink) return refuse(NOT_HERE, 1);
+    if (!fs.promises.symlink) {
+      return refuse(NOT_HERE, 1);
+    }
     await fs.promises.mkdir(own, { recursive: true });
     await fs.promises.symlink(`${dir}/.git/objects`, `${own}/objects`);
     await fs.promises.writeFile(`${own}/HEAD`, oid + '\n');
     await fs.promises.writeFile(`${own}/commondir`, '../..\n');
     await fs.promises.writeFile(`${own}/gitdir`, `${into}/.git\n`);
     const shallow = (await fs.promises.readFile(`${dir}/.git/shallow`, 'utf8').catch(() => '')) as string;
-    if (shallow) await fs.promises.writeFile(`${own}/shallow`, shallow);
+    if (shallow) {
+      await fs.promises.writeFile(`${own}/shallow`, shallow);
+    }
     await fs.promises.mkdir(into, { recursive: true });
     await fs.promises.writeFile(`${into}/.git`, `gitdir: ${own}\n`);
     await git.checkout({ fs, dir: into, gitdir: own, ref: oid, force: true, cache });
@@ -126,19 +138,31 @@ export function remotes(r: Repository): Answering {
 
   return {
     remoteAdd: async (dir, [name, to]) => {
-      if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      if (await examplesClone(dir)) {
+        return refuse(NOT_HERE, 1);
+      }
       onlineAddress(String(to));
       const remote = String(name);
-      if (await hasRemote(dir, remote)) return refuse(`error: remote ${remote} already exists.`, 3);
+      if (await hasRemote(dir, remote)) {
+        return refuse(`error: remote ${remote} already exists.`, 3);
+      }
       await git.addRemote({ ...at(dir), remote, url: String(to) });
     },
     /* the remote's section, its branches and the branches that follow one of them, under the other name */
     remoteRename: async (dir, [from, to]) => {
-      if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      if (await examplesClone(dir)) {
+        return refuse(NOT_HERE, 1);
+      }
       const [a, b] = [String(from), String(to)];
-      if (!(await hasRemote(dir, a))) return refuse(`error: No such remote: '${a}'`, 2);
-      if (a !== b && (await hasRemote(dir, b))) return refuse(`error: remote ${b} already exists.`, 3);
-      if (a === b) return;
+      if (!(await hasRemote(dir, a))) {
+        return refuse(`error: No such remote: '${a}'`, 2);
+      }
+      if (a !== b && (await hasRemote(dir, b))) {
+        return refuse(`error: remote ${b} already exists.`, 3);
+      }
+      if (a === b) {
+        return;
+      }
       const config = (key: string) => git.getConfigAll({ ...at(dir), path: `remote.${a}.${key}` });
       const [urls, pushes, fetches] = await Promise.all([config('url'), config('pushurl'), config('fetch')]);
       const moved = (value: unknown): string => String(value).split(`refs/remotes/${a}/`).join(`refs/remotes/${b}/`);
@@ -146,9 +170,11 @@ export function remotes(r: Repository): Answering {
         ['url', urls],
         ['pushurl', pushes],
         ['fetch', fetches.map(moved)],
-      ] as const)
-        for (const value of values)
+      ] as const) {
+        for (const value of values) {
           await git.setConfig({ ...at(dir), path: `remote.${b}.${key}`, value: String(value), append: true });
+        }
+      }
       await git.deleteRemote({ ...at(dir), remote: a });
       for (const ref of await git.listBranches({ ...at(dir), remote: a })) {
         /* a symbolic one, as HEAD of a remote, says "ref: " and the ref it stands for */
@@ -165,43 +191,63 @@ export function remotes(r: Repository): Answering {
         });
         await git.deleteRef({ ...at(dir), ref: `refs/remotes/${a}/${ref}` });
       }
-      for (const branch of await git.listBranches({ ...at(dir) }))
-        if ((await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` })) === a)
+      for (const branch of await git.listBranches({ ...at(dir) })) {
+        if ((await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` })) === a) {
           await git.setConfig({ ...at(dir), path: `branch.${branch}.remote`, value: b });
+        }
+      }
     },
     remoteSetUrl: async (dir, [name, to]) => {
-      if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      if (await examplesClone(dir)) {
+        return refuse(NOT_HERE, 1);
+      }
       onlineAddress(String(to));
       const remote = String(name);
-      if (!(await hasRemote(dir, remote))) return refuse(`error: No such remote '${remote}'`, 2);
+      if (!(await hasRemote(dir, remote))) {
+        return refuse(`error: No such remote '${remote}'`, 2);
+      }
       await git.setConfig({ ...at(dir), path: `remote.${remote}.url`, value: String(to) });
     },
     /* the remote, its branches, and what the branches that followed one of them said of it */
     remoteRemove: async (dir, [name]) => {
-      if (await examplesClone(dir)) return refuse(NOT_HERE, 1);
+      if (await examplesClone(dir)) {
+        return refuse(NOT_HERE, 1);
+      }
       const remote = String(name);
-      if (!(await hasRemote(dir, remote))) return refuse(`error: No such remote: '${remote}'`, 2);
-      for (const branch of await git.listBranches({ ...at(dir) }))
-        if ((await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` })) === remote)
-          for (const key of ['remote', 'merge'])
+      if (!(await hasRemote(dir, remote))) {
+        return refuse(`error: No such remote: '${remote}'`, 2);
+      }
+      for (const branch of await git.listBranches({ ...at(dir) })) {
+        if ((await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` })) === remote) {
+          for (const key of ['remote', 'merge']) {
             await git.setConfig({ ...at(dir), path: `branch.${branch}.${key}`, value: undefined });
-      for (const ref of await git.listBranches({ ...at(dir), remote }))
+          }
+        }
+      }
+      for (const ref of await git.listBranches({ ...at(dir), remote })) {
         await git.deleteRef({ ...at(dir), ref: `refs/remotes/${remote}/${ref}` });
+      }
       await git.deleteRemote({ ...at(dir), remote });
     },
     /* a browser reaches no repository but the published one, and that through the relay */
     remoteTags: async () => refuse(NOT_HERE, 1),
     fetch: async (dir, [from]) => {
       /* with no remote, git fetches nothing and says nothing */
-      if (!from && !(await git.listRemotes({ ...at(dir) })).length) return;
+      if (!from && !(await git.listRemotes({ ...at(dir) })).length) {
+        return;
+      }
       const remote = String(from || 'origin');
       const url = await git.getConfig({ ...at(dir), path: `remote.${remote}.url` });
       if (typeof url === 'string' && url.startsWith('/')) {
-        if (!(await isRepository(url))) return refuse(`fatal: '${url}' does not appear to be a git repository`);
+        if (!(await isRepository(url))) {
+          return refuse(`fatal: '${url}' does not appear to be a git repository`);
+        }
         await fetchFolder(dir, url, remote);
         return;
       }
-      if (url !== settings.address || !settings.http || !settings.through) return refuse(NOT_HERE, 1);
+      if (url !== settings.address || !settings.http || !settings.through) {
+        return refuse(NOT_HERE, 1);
+      }
       const shallow = (await shallowOf(dir)).size > 0;
       await git.fetch({
         ...at(dir),
@@ -223,7 +269,9 @@ export function remotes(r: Repository): Answering {
       await git.init({ fs, dir, defaultBranch: String(branch) });
     },
     clone: async (dir, [from, into, ref]) => {
-      if (from !== settings.address || !settings.http || !settings.through) return refuse(NOT_HERE, 1);
+      if (from !== settings.address || !settings.http || !settings.through) {
+        return refuse(NOT_HERE, 1);
+      }
       await git.clone({
         fs,
         dir: String(into),

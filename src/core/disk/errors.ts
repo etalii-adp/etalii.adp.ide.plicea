@@ -59,7 +59,9 @@ export interface Carried {
 /* an id that more than one element carries: one error, with every .adp that carries it and every such element */
 export function duplicateIds(carried: Iterable<Carried>): DiskError[] {
   const byId = new Map<string, Carried[]>();
-  for (const one of carried) byId.set(one.id, [...(byId.get(one.id) ?? []), one]);
+  for (const one of carried) {
+    byId.set(one.id, [...(byId.get(one.id) ?? []), one]);
+  }
   return [...byId.values()]
     .filter(same => new Set(same.map(one => one.path)).size > 1)
     .map(same => ({
@@ -73,7 +75,11 @@ export function duplicateIds(carried: Iterable<Carried>): DiskError[] {
 /* a kind as an .adp names it: its type and its version */
 const KIND = /^(adp\/[a-z]+(?:-[a-z]+)*)@(\d+)\.(\d+)\.(\d+)$/;
 const newer = (a: number[], b: number[]): boolean => {
-  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  for (let i = 0; i < 3; i++) {
+    if (a[i] !== b[i]) {
+      return a[i] > b[i];
+    }
+  }
   return false;
 };
 /* what is wrong with the kind a file names, given the kinds the tools know by their type with its version; nothing
@@ -86,10 +92,14 @@ export function kindError(
 ): DiskError | undefined {
   const asked = KIND.exec(named);
   const error = (message: string): DiskError => ({ code: 'unknown-kind', message, paths: [path], itemId });
-  if (!asked) return error(`"${named}" is not a kind: a kind reads as ${GROUP_TYPE}@0.0.1.`);
+  if (!asked) {
+    return error(`"${named}" is not a kind: a kind reads as ${GROUP_TYPE}@0.0.1.`);
+  }
   for (const type of known) {
     const has = KIND.exec(type);
-    if (!has || has[1] !== asked[1]) continue;
+    if (!has || has[1] !== asked[1]) {
+      continue;
+    }
     return newer(asked.slice(2).map(Number), has.slice(2).map(Number))
       ? error(`${named} is newer than the tool here, which knows ${type}.`)
       : undefined;
@@ -102,9 +112,13 @@ export function hasConflictMarkers(text: string): boolean {
   let stage = 0;
   for (const line of text.split('\n')) {
     const bare = line.replace(/\r$/, '');
-    if (stage === 0 && /^<{7}( |$)/.test(bare)) stage = 1;
-    else if (stage === 1 && /^={7}$/.test(bare)) stage = 2;
-    else if (stage === 2 && /^>{7}( |$)/.test(bare)) return true;
+    if (stage === 0 && /^<{7}( |$)/.test(bare)) {
+      stage = 1;
+    } else if (stage === 1 && /^={7}$/.test(bare)) {
+      stage = 2;
+    } else if (stage === 2 && /^>{7}( |$)/.test(bare)) {
+      return true;
+    }
   }
   return false;
 }
@@ -117,6 +131,10 @@ export const conflictError = (path: string, itemId?: string): DiskError => ({
 
 /* whether an error keeps a file from being written */
 export const disables = (errors: Iterable<DiskError>, path: string): DiskError | undefined => {
-  for (const error of errors) if (error.paths.includes(path)) return error;
+  for (const error of errors) {
+    if (error.paths.includes(path)) {
+      return error;
+    }
+  }
   return undefined;
 };

@@ -20,7 +20,9 @@ const writtenAt = path => {
 /* the files of a path: the file itself, or every file under a folder; none where there is neither */
 function filesOf(path) {
   try {
-    if (!statSync(path).isDirectory()) return [path];
+    if (!statSync(path).isDirectory()) {
+      return [path];
+    }
   } catch {
     return [];
   }
@@ -36,12 +38,19 @@ function filesOf(path) {
    their project, not a reason to build. The build reads them whenever it runs (example.mjs). */
 export function stale(root) {
   const built = writtenAt(join(root, PROGRAM));
-  if (built === undefined) return 'They are not built yet.';
-  for (const from of BUILT_FROM)
+  if (built === undefined) {
+    return 'They are not built yet.';
+  }
+  for (const from of BUILT_FROM) {
     for (const file of filesOf(join(root, from))) {
       const name = relative(root, file).split(sep).join('/');
-      if (WRITTEN.some(folder => name.startsWith(folder))) continue;
-      if ((writtenAt(file) ?? 0) > built) return `${name} changed since they were built.`;
+      if (WRITTEN.some(folder => name.startsWith(folder))) {
+        continue;
+      }
+      if ((writtenAt(file) ?? 0) > built) {
+        return `${name} changed since they were built.`;
+      }
     }
+  }
   return '';
 }

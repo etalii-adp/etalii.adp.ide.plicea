@@ -49,8 +49,9 @@ const angleOf = (dx: number, dy: number): number => round((Math.atan2(dy, dx) * 
 /* how long a line of points is */
 const lengthOf = (points: readonly number[]): number => {
   let length = 0;
-  for (let i = 0; i + 3 < points.length; i += 2)
+  for (let i = 0; i + 3 < points.length; i += 2) {
     length += Math.hypot(points[i + 2] - points[i], points[i + 3] - points[i + 1]);
+  }
   return length;
 };
 /* the place halfway along a line of points */
@@ -59,7 +60,9 @@ export function middleOf(points: readonly number[]): [number, number] {
   for (let i = 0; i + 3 < points.length; i += 2) {
     const [x, y, dx, dy] = [points[i], points[i + 1], points[i + 2] - points[i], points[i + 3] - points[i + 1]];
     const length = Math.hypot(dx, dy);
-    if (left <= length) return length ? [round(x + (dx * left) / length), round(y + (dy * left) / length)] : [x, y];
+    if (left <= length) {
+      return length ? [round(x + (dx * left) / length), round(y + (dy * left) / length)] : [x, y];
+    }
     left -= length;
   }
   return [points[0], points[1]];
@@ -93,7 +96,9 @@ function shortened(points: readonly number[], begin: number, end: number): numbe
     const [dx, dy] = [points[towards] - points[at], points[towards + 1] - points[at + 1]];
     const length = Math.hypot(dx, dy);
     const far = Math.min(by, length / 2);
-    if (!length || far <= 0) return;
+    if (!length || far <= 0) {
+      return;
+    }
     short[at] = points[at] + (dx * far) / length;
     short[at + 1] = points[at + 1] + (dy * far) / length;
   };
@@ -103,8 +108,12 @@ function shortened(points: readonly number[], begin: number, end: number): numbe
     const [dx, dy] = [points[0] - points[2], points[1] - points[3]];
     const length = Math.hypot(dx, dy);
     const far = Math.min(end, length / 2);
-    if (length && far > 0) [short[2], short[3]] = [points[2] + (dx * far) / length, points[3] + (dy * far) / length];
-  } else cut(last, last - 2, end);
+    if (length && far > 0) {
+      [short[2], short[3]] = [points[2] + (dx * far) / length, points[3] + (dy * far) / length];
+    }
+  } else {
+    cut(last, last - 2, end);
+  }
   return short;
 }
 
@@ -118,7 +127,9 @@ function joined(a: Vector, leaves: Vector, b: Vector, comes: Vector): number[] {
   if (leaves[0] === 0) {
     /* a line that leaves up or down is one that leaves left or right with across and down taken for each other */
     const corners = joined([a[1], a[0]], [leaves[1], leaves[0]], [b[1], b[0]], [comes[1], comes[0]]);
-    for (let i = 0; i < corners.length; i += 2) [corners[i], corners[i + 1]] = [corners[i + 1], corners[i]];
+    for (let i = 0; i < corners.length; i += 2) {
+      [corners[i], corners[i + 1]] = [corners[i + 1], corners[i]];
+    }
     return corners;
   }
   if (comes[0] !== 0) {
@@ -133,7 +144,9 @@ function joined(a: Vector, leaves: Vector, b: Vector, comes: Vector): number[] {
     const y = (a[1] + b[1]) / 2;
     return [a[0], y, b[0], y];
   }
-  if ((b[0] - a[0]) * leaves[0] >= 0 && (a[1] - b[1]) * comes[1] >= 0) return [b[0], a[1]];
+  if ((b[0] - a[0]) * leaves[0] >= 0 && (a[1] - b[1]) * comes[1] >= 0) {
+    return [b[0], a[1]];
+  }
   return [a[0], b[1]];
 }
 /* The corners of a line at right angles, from end to end: each end leaves in its direction for a short stretch, and
@@ -153,15 +166,21 @@ function corners(from: RouteEnd, to: RouteEnd): number[] {
   for (let i = 2; i < all.length; i += 2) {
     const [x, y] = [all[i], all[i + 1]];
     const at = kept.length - 2;
-    if (x === kept[at] && y === kept[at + 1]) continue;
+    if (x === kept[at] && y === kept[at + 1]) {
+      continue;
+    }
     if (at >= 2) {
       /* the place before lies on the way from the one before it to this one: it is no corner */
       const [px, py, qx, qy] = [kept[at] - kept[at - 2], kept[at + 1] - kept[at - 1], x - kept[at], y - kept[at + 1]];
-      if (px * qy === py * qx && px * qx + py * qy > 0) kept.length = at;
+      if (px * qy === py * qx && px * qx + py * qy > 0) {
+        kept.length = at;
+      }
     }
     kept.push(x, y);
   }
-  if (kept.length < 4) kept.push(to.x, to.y);
+  if (kept.length < 4) {
+    kept.push(to.x, to.y);
+  }
   return kept;
 }
 /* a line through corners with each corner rounded, by no more than half of the parts beside it: the path, and the
@@ -183,11 +202,12 @@ function rounded(points: readonly number[]): { d: string; points: number[] } {
     ];
     d += `L${said(ax, ay)}Q${said(x, y, bx, by2)}`;
     flat.push(ax, ay);
-    for (const t of [0.25, 0.5, 0.75])
+    for (const t of [0.25, 0.5, 0.75]) {
       flat.push(
         (1 - t) ** 2 * ax + 2 * t * (1 - t) * x + t * t * bx,
         (1 - t) ** 2 * ay + 2 * t * (1 - t) * y + t * t * by2,
       );
+    }
     flat.push(bx, by2);
   }
   flat.push(points[last], points[last + 1]);
@@ -227,18 +247,25 @@ function partOf(cubic: Cubic, from: number, to: number): Cubic {
 }
 /* how far along a curve, from one of its ends, it is so far from that end, and no further than two fifths of it */
 function along(cubic: Cubic, far: number, fromEnd: boolean): number {
-  if (far <= 0) return 0;
+  if (far <= 0) {
+    return 0;
+  }
   const [ex, ey] = fromEnd ? [cubic[6], cubic[7]] : [cubic[0], cubic[1]];
   const off = (t: number): number => {
     const [x, y] = onCubic(cubic, fromEnd ? 1 - t : t);
     return Math.hypot(x - ex, y - ey);
   };
-  if (off(0.4) <= far) return 0.4;
+  if (off(0.4) <= far) {
+    return 0.4;
+  }
   let [low, high] = [0, 0.4];
   for (let step = 0; step < 24; step++) {
     const middle = (low + high) / 2;
-    if (off(middle) < far) low = middle;
-    else high = middle;
+    if (off(middle) < far) {
+      low = middle;
+    } else {
+      high = middle;
+    }
   }
   return high;
 }
@@ -254,7 +281,9 @@ function curved(from: RouteEnd, to: RouteEnd, routing: Routing): Route {
     return [x / length, y / length];
   };
   const handle = (end: RouteEnd, tx: number, ty: number): [number, number] => {
-    if (!end.leaves) return [end.x + tx * 0.4, end.y + ty * 0.4];
+    if (!end.leaves) {
+      return [end.x + tx * 0.4, end.y + ty * 0.4];
+    }
     const [x, y] = unit(end.leaves);
     return [end.x + x * far, end.y + y * far];
   };
@@ -267,7 +296,9 @@ function curved(from: RouteEnd, to: RouteEnd, routing: Routing): Route {
   }
   const cubic: Cubic = [from.x, from.y, ax, ay, bx, by, to.x, to.y];
   const points: number[] = [];
-  for (let part = 0; part <= PARTS; part++) points.push(...onCubic(cubic, part / PARTS));
+  for (let part = 0; part <= PARTS; part++) {
+    points.push(...onCubic(cubic, part / PARTS));
+  }
   [points[0], points[1]] = [from.x, from.y];
   [points[PARTS * 2], points[PARTS * 2 + 1]] = [to.x, to.y];
   const [begin, end] = [along(cubic, routing.backBegin ?? 0, false), along(cubic, routing.backEnd ?? 0, true)];
@@ -288,14 +319,19 @@ function curved(from: RouteEnd, to: RouteEnd, routing: Routing): Route {
 /* The route of a line between two ends: straight; a curve; angled, at right angles; or rounded, at right angles with
    round corners. It does not go around what lies between the ends. */
 export function routed(route: ScribblesRoute, from: RouteEnd, to: RouteEnd, routing: Routing = {}): Route {
-  if (route === 'curve') return curved(from, to, routing);
+  if (route === 'curve') {
+    return curved(from, to, routing);
+  }
   const whole = route === 'straight' ? [from.x, from.y, to.x, to.y] : corners(from, to);
   const [begin, end] = tips(whole);
   const short = shortened(whole, routing.backBegin ?? 0, routing.backEnd ?? 0);
-  if (route === 'rounded')
+  if (route === 'rounded') {
     return { d: rounded(short).d, points: rounded(whole).points, begin, end, middle: middleOf(whole) };
+  }
   let d = `M${said(short[0], short[1])}`;
-  for (let i = 2; i < short.length; i += 2) d += `L${said(short[i], short[i + 1])}`;
+  for (let i = 2; i < short.length; i += 2) {
+    d += `L${said(short[i], short[i + 1])}`;
+  }
   return { d, points: whole, begin, end, middle: middleOf(whole) };
 }
 

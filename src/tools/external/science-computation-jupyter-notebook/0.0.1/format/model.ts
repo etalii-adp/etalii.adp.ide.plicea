@@ -57,9 +57,15 @@ export interface Notebook {
 
 /** A text kept as one string or as a list of lines, joined. */
 export function textOf(value: JValue | undefined): string {
-  if (!value) return '';
-  if (value.kind === 'string') return value.value;
-  if (value.kind === 'array') return value.items.map(item => (item.kind === 'string' ? item.value : '')).join('');
+  if (!value) {
+    return '';
+  }
+  if (value.kind === 'string') {
+    return value.value;
+  }
+  if (value.kind === 'array') {
+    return value.items.map(item => (item.kind === 'string' ? item.value : '')).join('');
+  }
   return '';
 }
 
@@ -71,9 +77,12 @@ const record = (value: JValue | undefined): Record<string, unknown> => {
 /** The bundle of an output's data or an attachment, each text kind joined from its lines. */
 export function bundleOf(value: JValue | undefined): Bundle {
   const out: Record<string, unknown> = {};
-  if (value?.kind !== 'object') return out;
-  for (const member of value.members)
+  if (value?.kind !== 'object') {
+    return out;
+  }
+  for (const member of value.members) {
     out[member.key] = isJsonKind(member.key) ? plainOf(member.value) : textOf(member.value);
+  }
   return out;
 }
 
@@ -133,7 +142,11 @@ function cellOf(node: JValue, index: number): Cell {
     : [];
   const attachments: Record<string, Bundle> = {};
   const attached = fieldOf(node, 'attachments');
-  if (attached?.kind === 'object') for (const one of attached.members) attachments[one.key] = bundleOf(one.value);
+  if (attached?.kind === 'object') {
+    for (const one of attached.members) {
+      attachments[one.key] = bundleOf(one.value);
+    }
+  }
   const count = fieldOf(node, 'execution_count');
   const outputs = fieldOf(node, 'outputs');
   return {
@@ -186,7 +199,9 @@ export function languageOf(notebook: Notebook): string {
 /** The kernel a notebook names: its kernelspec's name and display name, where it has one. */
 export function kernelOf(notebook: Notebook): { name: string; display: string; language: string } | undefined {
   const spec = notebook.metadata.kernelspec as { name?: unknown; display_name?: unknown } | undefined;
-  if (typeof spec?.name !== 'string') return undefined;
+  if (typeof spec?.name !== 'string') {
+    return undefined;
+  }
   return {
     name: spec.name,
     display: typeof spec.display_name === 'string' ? spec.display_name : spec.name,
@@ -197,6 +212,8 @@ export function kernelOf(notebook: Notebook): { name: string; display: string; l
 /** The cell a name says: its id, or its number as #3 (from 1). */
 export function cellNamed(notebook: Notebook, named: string): Cell | undefined {
   const number = /^#(\d+)$/.exec(named.trim());
-  if (number) return notebook.cells[Number(number[1]) - 1];
+  if (number) {
+    return notebook.cells[Number(number[1]) - 1];
+  }
   return notebook.cells.find(cell => cell.id === named);
 }

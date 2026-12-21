@@ -148,8 +148,9 @@ test('a system is drawn with its notes at the places given, each in a group nami
   const drawn = draw(target as unknown as HTMLDivElement, piano);
   const groups = (drawn.element as unknown as Node).all().filter(node => node.getAttribute('data-sign'));
   const signs = new Map(groups.map(node => [node.getAttribute('data-sign'), node.getAttribute('data-from')]));
-  for (const id of ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'r1', 'right', 'left'])
+  for (const id of ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9', 'r1', 'right', 'left']) {
     assert.ok(signs.has(id), `${id} is drawn in a group of its own`);
+  }
   assert.equal(signs.get('n3'), '3:10');
   assert.equal(signs.get('r1'), '6:3');
   for (const id of ['n1', 'n5', 'n9']) {

@@ -58,7 +58,9 @@ export async function configurations(): Promise<RunConfiguration[]> {
   const others = (portal.views.runsAddedTo?.() ?? []).filter(kind => !(started as readonly string[]).includes(kind));
   await readOfKind(...others);
   const carried = others.filter(kind => ofKind(kind).some(item => item.tools?.length));
-  if (carried.length) await portal.loadKinds?.(carried);
+  if (carried.length) {
+    await portal.loadKinds?.(carried);
+  }
   return [
     ...present.flatMap(kind => {
       const runs = portal.views.runsOf?.(kind);
@@ -95,10 +97,11 @@ export function redrawRuns(): void {
   $('#w-debug').hidden = !now?.debug;
   $('#w-stop').hidden = !now?.stop;
   /* while it runs, the widget looks again now and then, so that Stop goes when the program ends */
-  if (now?.stop && !ticking)
+  if (now?.stop && !ticking) {
     ticking = setInterval(() => {
       void refresh();
     }, WHILE_RUNNING_MS);
+  }
   if (!now?.stop && ticking) {
     clearInterval(ticking);
     ticking = undefined;
@@ -110,8 +113,11 @@ export function redrawRuns(): void {
 export function showRuns(): void {
   redrawRuns();
   const later = (): void => void refresh().catch(ignored('client/runs'));
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(later, { timeout: IDLE_AT_MOST_MS });
-  else setTimeout(later, IDLE_AT_MOST_MS);
+  if (typeof requestIdleCallback === 'function') {
+    requestIdleCallback(later, { timeout: IDLE_AT_MOST_MS });
+  } else {
+    setTimeout(later, IDLE_AT_MOST_MS);
+  }
 }
 /* how long the configurations wait for the page to be idle, at most */
 const IDLE_AT_MOST_MS = 5000;
@@ -136,8 +142,11 @@ const start = (one: RunConfiguration, debug: boolean): void => {
     icon: one.icon,
     recent: [one.id, ...(kept().recent ?? []).filter(id => id !== one.id)].slice(0, RECENT),
   });
-  if (debug) one.debug?.();
-  else one.run();
+  if (debug) {
+    one.debug?.();
+  } else {
+    one.run();
+  }
   redrawRuns();
   /* what was started says so a moment later, when its tool knows it runs */
   setTimeout(() => void refresh(), WHILE_RUNNING_MS / 2);
@@ -167,9 +176,13 @@ export async function openRuns(button: HTMLElement): Promise<void> {
 
 /** Runs the chosen configuration, starts it to be debugged, or stops it: the buttons beside the widget. */
 export async function runChosen(debug: boolean): Promise<void> {
-  if (!known.length) await refresh();
+  if (!known.length) {
+    await refresh();
+  }
   const now = chosen();
-  if (now) start(now, debug);
+  if (now) {
+    start(now, debug);
+  }
 }
 export function stopChosen(): void {
   chosen()?.stop?.();

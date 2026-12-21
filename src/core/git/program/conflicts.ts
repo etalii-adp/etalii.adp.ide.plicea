@@ -44,7 +44,9 @@ export async function conflictOf(repository: string, file: string, operation: Op
 export async function resolve(repository: string, file: string, text: string): Promise<void> {
   const at = await placed(repository, file);
   const found = await lstat(at).catch(() => null);
-  if (found && !found.isFile()) throw new Refused('invalid', 'That is no file.');
+  if (found && !found.isFile()) {
+    throw new Refused('invalid', 'That is no file.');
+  }
   await changing(repository, async () => {
     await mkdir(dirname(at), { recursive: true });
     await writeFile(at, text);
@@ -57,8 +59,11 @@ export async function resolve(repository: string, file: string, text: string): P
 export async function accept(repository: string, files: readonly string[], side: 'ours' | 'theirs'): Promise<void> {
   await changing(repository, async () => {
     for (const file of files) {
-      if ((await staged(repository, side, file)).missing) await rm(await placed(repository, file), { force: true });
-      else await git().resolveWith(repository, side, file);
+      if ((await staged(repository, side, file)).missing) {
+        await rm(await placed(repository, file), { force: true });
+      } else {
+        await git().resolveWith(repository, side, file);
+      }
       await git().add(repository, [file]);
     }
   });
@@ -73,6 +78,8 @@ const GOING = {
 /* what a repository is in the middle of goes on, or is given up with everything as it was before it */
 export async function going(repository: string, operation: Operation, how: 'continue' | 'abort'): Promise<void> {
   const row = GOING[operation as keyof typeof GOING];
-  if (!row) throw new Refused('invalid', 'The repository is in the middle of nothing.');
+  if (!row) {
+    throw new Refused('invalid', 'The repository is in the middle of nothing.');
+  }
   await changing(repository, () => git()[row](repository, how));
 }

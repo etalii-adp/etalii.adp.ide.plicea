@@ -15,16 +15,18 @@ export const checks: FindingChecks = async file => {
     column: finding.column,
   }));
   /* a project it names is read beside it, where the service checks a file of the project */
-  if (file.beside)
+  if (file.beside) {
     for (const project of solution.projects) {
       const there = await file.beside(project.path).catch(() => undefined);
-      if (there === undefined)
+      if (there === undefined) {
         found.push({
           severity: 'warning',
           message: `It names the project ${project.path}, which is not there.`,
           line: project.element.line,
           column: project.element.column,
         });
+      }
     }
+  }
   return found;
 };

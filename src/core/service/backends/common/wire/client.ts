@@ -60,7 +60,9 @@ interface Waiting {
 let asked = 0;
 function waitingFor(by: number): void {
   asked += by;
-  if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-storage-waiting', asked > 0);
+  if (typeof document !== 'undefined') {
+    document.documentElement.toggleAttribute('data-storage-waiting', asked > 0);
+  }
 }
 
 export class Wire implements Backend {
@@ -105,11 +107,15 @@ export class Wire implements Backend {
     return new Promise<Uint8Array>((done, fail) => {
       const timer = setTimeout(() => {
         this.waiting.delete(id);
-        if (this.greeted) this.socket?.send(this.envelope({ case: 'cancel', value: { id } }));
+        if (this.greeted) {
+          this.socket?.send(this.envelope({ case: 'cancel', value: { id } }));
+        }
         fail(new Unreachable());
       }, limitMs);
       this.waiting.set(id, { bytes, done, fail, timer });
-      if (this.greeted) this.socket?.send(bytes);
+      if (this.greeted) {
+        this.socket?.send(bytes);
+      }
     })
       .finally(() => waitingFor(-1))
       .then(answer => fromBinary(method.output, answer));
@@ -141,7 +147,9 @@ export class Wire implements Backend {
   }
 
   private open(): void {
-    if (this.closed) return;
+    if (this.closed) {
+      return;
+    }
     let socket: Socket;
     try {
       socket = this.connect();
@@ -156,13 +164,17 @@ export class Wire implements Backend {
         this.envelope({ case: 'hello', value: { protocol: PROTOCOL, peer: 'page', session: this.options.session() } }),
       );
     socket.onmessage = data => {
-      if (socket === this.socket) this.receive(data);
+      if (socket === this.socket) {
+        this.receive(data);
+      }
     };
     socket.onclose = () => this.lost(socket);
   }
 
   private lost(socket: Socket | null): void {
-    if (this.closed || socket !== this.socket) return;
+    if (this.closed || socket !== this.socket) {
+      return;
+    }
     this.socket = null;
     this.greeted = false;
     clearInterval(this.ping);
@@ -202,21 +214,28 @@ export class Wire implements Backend {
       this.greeted = true;
       this.failures = 0;
       /* what was asked and not answered goes out again, under the ids it had */
-      for (const [, waiting] of this.waiting) this.socket?.send(waiting.bytes);
+      for (const [, waiting] of this.waiting) {
+        this.socket?.send(waiting.bytes);
+      }
       this.signal.set('ready');
       this.watchOver();
     } else if (kind.case === 'response') {
       const pending = this.waiting.get(kind.value.id);
       const { outcome } = kind.value;
-      if (!pending) return;
+      if (!pending) {
+        return;
+      }
       this.waiting.delete(kind.value.id);
       clearTimeout(pending.timer);
-      if (outcome.case === 'result') pending.done(outcome.value);
-      else if (outcome.case === 'refusal')
+      if (outcome.case === 'result') {
+        pending.done(outcome.value);
+      } else if (outcome.case === 'refusal') {
         pending.fail(
           new Refused(outcome.value.code, outcome.value.message, outcome.value.actionLabel, outcome.value.actionMethod),
         );
-      else pending.fail(new Error(outcome.case === 'fault' ? outcome.value.message : 'The storage gave no answer.'));
+      } else {
+        pending.fail(new Error(outcome.case === 'fault' ? outcome.value.message : 'The storage gave no answer.'));
+      }
     } else if (kind.case === 'event') {
       this.listeners.tell(kind.value);
     } else if (kind.case === 'ping') {
@@ -229,11 +248,15 @@ export class Wire implements Backend {
   /* an idle connection is asked now and then whether the other side is still there */
   private watchOver(): void {
     clearInterval(this.ping);
-    if (!this.options.pingMs) return;
+    if (!this.options.pingMs) {
+      return;
+    }
     let nonce = 0;
     this.ping = setInterval(() => {
       const socket = this.socket;
-      if (!socket) return;
+      if (!socket) {
+        return;
+      }
       socket.send(this.envelope({ case: 'ping', value: { nonce: ++nonce } }));
       clearTimeout(this.pong);
       this.pong = setTimeout(() => socket.close(), this.options.pongMs);

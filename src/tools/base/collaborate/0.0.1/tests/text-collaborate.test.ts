@@ -24,8 +24,9 @@ import { Room, settle } from '../../../../../../test/support/for-tools';
 /* ---- Collaborate on a text document (spec 107, FR-036, research R6) ------------------------------------------- */
 
 test('a text is its blocks, which put together are the text to the character, and keep their ids as it changes', () => {
-  for (const text of ['', 'one', '# A\n\nB\n', '# A\r\n\r\nB', '\n\n\nx\n\n\n', 'a\n  \nb\n\n\nc'])
+  for (const text of ['', 'one', '# A\n\nB\n', '# A\r\n\r\nB', '\n\n\nx\n\n\n', 'a\n  \nb\n\n\nc']) {
     assert.equal(blocksIn(text).join(''), text, JSON.stringify(text));
+  }
   const shared = sharedOfText('# Title\n\nFirst.\n\nSecond.\n');
   assert.deepEqual(
     shared.objects.map(block => block.text),
@@ -95,8 +96,9 @@ test('the host merges a guest change of a block it holds otherwise by now, and c
   assert.equal(textOfShared(held), '# Notes\n\nToday: We meet on Monday at ten.\n');
   assert.ok(held.objects.every(block => block.was === undefined));
   /* a line that is no block is refused */
-  for (const line of ['{}', '{"id":"a b","order":1,"text":""}', '{"id":"a","order":1,"text":"x","more":1}'])
+  for (const line of ['{}', '{"id":"a b","order":1,"text":""}', '{"id":"a","order":1,"text":"x","more":1}']) {
     assert.ok('wrong' in changeFrom({ set: [line], remove: [], label: '' }, TEXT_LINES), line);
+  }
 });
 
 test("the host's own change, made from the text its page showed, keeps a guest's change that reached it since", () => {

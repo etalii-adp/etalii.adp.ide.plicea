@@ -15,14 +15,16 @@ export const items: ItemsForm<string> = {
   write: text => text,
   items(text) {
     const read = readMml(text);
-    if (read.form === 'fault') return [];
+    if (read.form === 'fault') {
+      return [];
+    }
     const labels = labelsOf(read.sheet);
     const found: LinkableItem[] = [];
     for (const card of read.sheet.cards) {
       const first = card.steps[0] ? linearOf(card.steps[0].formula) : '';
       const name = labels.get(card.id) ?? (shortened(first) || card.id);
       found.push({ key: card.id, ...(ID.test(card.id) ? { id: card.id } : {}), name, path: [], what: 'Card' });
-      for (const step of card.steps)
+      for (const step of card.steps) {
         found.push({
           key: step.id,
           ...(ID.test(step.id) ? { id: step.id } : {}),
@@ -30,8 +32,9 @@ export const items: ItemsForm<string> = {
           path: [name],
           what: 'Step',
         });
+      }
     }
-    for (const frame of read.sheet.frames)
+    for (const frame of read.sheet.frames) {
       found.push({
         key: frame.id,
         ...(ID.test(frame.id) ? { id: frame.id } : {}),
@@ -39,19 +42,24 @@ export const items: ItemsForm<string> = {
         path: [],
         what: 'Frame',
       });
+    }
     return found;
   },
   update(text, update) {
     const read = readMml(text);
-    if (read.form === 'fault') return undefined;
+    if (read.form === 'fault') {
+      return undefined;
+    }
     const sheet = read.sheet;
     const card = sheet.cards.find(one => one.id === update.key);
     const step = sheet.cards.flatMap(one => one.steps).find(one => one.id === update.key);
     const frame = sheet.frames.find(one => one.id === update.key);
-    if (!card && !step && !frame) return undefined;
+    if (!card && !step && !frame) {
+      return undefined;
+    }
     const newId = update.newId;
     let next: Sheet = sheet;
-    if (card)
+    if (card) {
       next = {
         ...next,
         cards: next.cards.map(one =>
@@ -64,7 +72,8 @@ export const items: ItemsForm<string> = {
               },
         ),
       };
-    if (step && newId)
+    }
+    if (step && newId) {
       next = {
         ...next,
         cards: next.cards.map(one => ({
@@ -73,7 +82,8 @@ export const items: ItemsForm<string> = {
           steps: one.steps.map(line => (line.id === step.id ? { ...line, id: newId } : line)),
         })),
       };
-    if (frame)
+    }
+    if (frame) {
       next = {
         cards: next.cards.map(one => (newId && one.frame === frame.id ? { ...one, frame: newId } : one)),
         frames: next.frames.map(one =>
@@ -82,6 +92,7 @@ export const items: ItemsForm<string> = {
             : { ...one, ...(newId ? { id: newId } : {}), ...(update.name ? { title: update.name } : {}) },
         ),
       };
+    }
     /* a row whose id changed is written as a new one: its old row goes, and the new one is added at the end */
     return written(read, next);
   },

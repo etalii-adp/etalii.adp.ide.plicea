@@ -81,7 +81,9 @@ async function join(parts: { room: string; link: string; host: string }, name: s
   let trail: readonly Crumb[] = [];
   let shown = false;
   wire.onTrouble((_where, words) => {
-    if (!shown) step(h(Joining, { words }));
+    if (!shown) {
+      step(h(Joining, { words }));
+    }
   });
   const guest = new GuestCollaboration(wire, parts.host, formOf, {
     runs: kind => PAGE_TOOLS.versionOf(kind) ?? BASE_TOOLS.versionOf(kind),
@@ -92,12 +94,16 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       backend?.access(access);
       scope?.access(access);
       presence?.changed();
-      if (shown) toolChanged({ view: true, sheet: true });
+      if (shown) {
+        toolChanged({ view: true, sheet: true });
+      }
     },
     labels: labels => backend?.told(labels),
     docLabels: (doc, labels) => scope?.told(doc, labels),
     items: items => {
-      if (scope) return scope.items(items);
+      if (scope) {
+        return scope.items(items);
+      }
       const made = new ScopeGuestBackend(
         items,
         {
@@ -114,19 +120,27 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       void show();
     },
     refused: (code, message) => {
-      if (!shown || code === 'link' || code === 'version' || code === 'full') cannot(message);
-      else failed(message);
+      if (!shown || code === 'link' || code === 'version' || code === 'full') {
+        cannot(message);
+      } else {
+        failed(message);
+      }
     },
     ended: why => {
       shown = false;
       /* a guest the host disconnected does not come back by this link (FR-032) */
-      if (why === 'disconnected')
+      if (why === 'disconnected') {
         personal.set({ disconnectedFrom: [...(personal.get().disconnectedFrom ?? []), parts.link].slice(-20) });
+      }
       cannot(ENDED_WORDS[why]);
     },
     drawing: (drawing, identity, form) => {
-      if (scope) return scope.shown(drawing, identity, form);
-      if (backend) return backend.shown(drawing);
+      if (scope) {
+        return scope.shown(drawing, identity, form);
+      }
+      if (backend) {
+        return backend.shown(drawing);
+      }
       const welcomed: Welcomed = { identity, drawing, trail, form };
       backend = new GuestBackend(
         welcomed,
@@ -143,7 +157,9 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     },
   });
   presence = presenceOf()?.(guest);
-  if (!presence) return cannot(WORDS.none);
+  if (!presence) {
+    return cannot(WORDS.none);
+  }
   says(portalOf(presence));
   /* leaving the page leaves the collaboration */
   addEventListener('pagehide', () => void guest.leave());

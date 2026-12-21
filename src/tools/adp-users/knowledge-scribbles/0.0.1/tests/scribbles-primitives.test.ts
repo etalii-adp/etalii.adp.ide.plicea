@@ -100,11 +100,14 @@ test('a primitive has an id that is its own within its group, and a name that no
 });
 
 test('a shape names its primitive as <group>/<id>, and the tool finds it by that; another name finds none', () => {
-  for (const primitive of primitives()) assert.equal(primitiveOf(said(primitive)), primitive);
+  for (const primitive of primitives()) {
+    assert.equal(primitiveOf(said(primitive)), primitive);
+  }
   assert.equal(spelled(primitiveOf('basic/rectangle')!), 'basic/rectangle');
   assert.equal(primitiveOf('basic/rectangle')!.name, 'Rectangle');
-  for (const name of ['basic/no-such', 'none/rectangle', 'rectangle', '', 'basic/rectangle/x', 'toString'])
+  for (const name of ['basic/no-such', 'none/rectangle', 'rectangle', '', 'basic/rectangle/x', 'toString']) {
     assert.equal(primitiveOf(name), undefined, `"${name}" finds a primitive`);
+  }
 });
 
 test('a primitive is dropped at a size, and has forms in a box of 100 by 100 that reach its sides', () => {
@@ -112,8 +115,9 @@ test('a primitive is dropped at a size, and has forms in a box of 100 by 100 tha
     assert.ok(within(primitive.width, 16, 400) && within(primitive.height, 16, 400), `${said(primitive)}: its size`);
     assert.ok(primitive.forms.length, `${said(primitive)} has no form`);
     const places = primitive.forms.flatMap(form => placesOf(form));
-    for (const [x, y] of places)
+    for (const [x, y] of places) {
       assert.ok(within(x, 0, 100) && within(y, 0, 100), `${said(primitive)} reaches ${x}, ${y}, outside its box`);
+    }
     /* what is drawn fills the box: a shape is as large as its box says */
     const [xs, ys] = [places.map(place => place[0]), places.map(place => place[1])];
     assert.ok(Math.min(...xs) <= 1 && Math.max(...xs) >= 99, `${said(primitive)} does not reach its left and right`);
@@ -123,23 +127,32 @@ test('a primitive is dropped at a size, and has forms in a box of 100 by 100 tha
 
 test('a form is a path, a rectangle, an ellipse, a line or a polygon, and says what fills it', () => {
   const sized = (form: Form): boolean => {
-    if (form.is === 'rect')
+    if (form.is === 'rect') {
       return form.width > 0 && form.height > 0 && (form.round === undefined || within(form.round, 0, 0.5));
-    if (form.is === 'ellipse') return form.rx > 0 && form.ry > 0;
-    if (form.is === 'polygon') return form.points.length >= 6 && form.points.length % 2 === 0;
-    if (form.is === 'line') return form.x1 !== form.x2 || form.y1 !== form.y2;
+    }
+    if (form.is === 'ellipse') {
+      return form.rx > 0 && form.ry > 0;
+    }
+    if (form.is === 'polygon') {
+      return form.points.length >= 6 && form.points.length % 2 === 0;
+    }
+    if (form.is === 'line') {
+      return form.x1 !== form.x2 || form.y1 !== form.y2;
+    }
     return pathParts(form.d).length >= 2;
   };
-  for (const primitive of primitives())
+  for (const primitive of primitives()) {
     for (const form of primitive.forms) {
       assert.ok(['path', 'rect', 'ellipse', 'line', 'polygon'].includes(form.is), `${said(primitive)}: ${form.is}`);
       assert.ok(sized(form), `${said(primitive)} has a ${form.is} of no size`);
-      if (form.is !== 'line')
+      if (form.is !== 'line') {
         assert.ok(
           form.paint === undefined || ['fill', 'line', 'none'].includes(form.paint),
           `${said(primitive)}: a ${form.is} filled with "${form.paint}"`,
         );
+      }
     }
+  }
 });
 
 test('a path is written with M, L, C, Q, A and Z alone, each with the numbers it takes, so it is scaled to any box', () => {
@@ -163,14 +176,17 @@ test('a path is written with M, L, C, Q, A and Z alone, each with the numbers it
     'M 0 0 A 5 5 30 0 1 10 10',
     '0 0',
     'M 0 0 S 1 2 3 4',
-  ])
+  ]) {
     assert.throws(() => pathParts(wrong), `"${wrong}" is read as a path`);
-  for (const primitive of primitives())
-    for (const form of primitive.forms)
+  }
+  for (const primitive of primitives()) {
+    for (const form of primitive.forms) {
       if (form.is === 'path') {
         const parts = pathParts(form.d);
         assert.equal(parts[0].command, 'M', `${said(primitive)}: a path that does not begin with M`);
       }
+    }
+  }
 });
 
 test('a primitive has an anchor point on each of its four sides, named for the side, from which a line leaves that way', () => {
@@ -287,12 +303,12 @@ test('a form is stretched to the box of a shape by its numbers: what is drawn ha
 });
 
 test('every form of every primitive is stretched to the size it is dropped at, and to a size that is far from it', () => {
-  for (const primitive of primitives())
+  for (const primitive of primitives()) {
     for (const [width, height] of [
       [primitive.width, primitive.height],
       [8, 300],
       [900, 12],
-    ])
+    ]) {
       for (const form of primitive.forms) {
         const drawn = stretched(form, width, height);
         assert.equal(drawn.is, form.is);
@@ -301,6 +317,8 @@ test('every form of every primitive is stretched to the size it is dropped at, a
           `${said(primitive)}: ${JSON.stringify(drawn)}`,
         );
       }
+    }
+  }
 });
 
 /* the corners of a line of an outline, each a place */
@@ -335,18 +353,20 @@ test('the outline of a form in a box is its lines: straight ones as they are, an
   const [ellipse] = outlined({ is: 'ellipse', cx: 50, cy: 50, rx: 50, ry: 50 }, 120, 80);
   assert.equal(ellipse.closed, true);
   assert.ok(ellipse.points.length / 2 >= 24);
-  for (const [x, y] of cornersOf(ellipse.points))
+  for (const [x, y] of cornersOf(ellipse.points)) {
     assert.ok(near(((x - 60) / 60) ** 2 + ((y - 40) / 40) ** 2, 1, 1e-9), `(${x}, ${y})`);
+  }
   for (const [x, y] of [
     [120, 40],
     [60, 80],
     [0, 40],
     [60, 0],
-  ])
+  ]) {
     assert.ok(
       cornersOf(ellipse.points).some(([px, py]) => near(px, x) && near(py, y)),
       `(${x}, ${y})`,
     );
+  }
 });
 
 test('the outline of a path follows its commands: a line a part that is moved to, closed where it says Z', () => {
@@ -380,8 +400,9 @@ test('the outline of a path follows its commands: a line a part that is moved to
       [170, 62],
     ],
   );
-  for (const [x, y] of cornersOf(arc.points))
+  for (const [x, y] of cornersOf(arc.points)) {
     assert.ok(near(((x - 100) / 74) ** 2 + ((y - 50) / 37) ** 2, 1, 1e-6), `(${x}, ${y})`);
+  }
   assert.ok(
     cornersOf(arc.points).some(([x, y]) => near(x, 100, 10) && near(y, 13, 0.5)),
     'the arc passes over the top',
@@ -397,24 +418,27 @@ test('the outline of a path follows its commands: a line a part that is moved to
 });
 
 test('the outline of every form of every primitive lies in the box of its shape, at every size', () => {
-  for (const primitive of primitives())
+  for (const primitive of primitives()) {
     for (const [width, height] of [
       [primitive.width, primitive.height],
       [8, 300],
       [900, 12],
-    ])
+    ]) {
       for (const form of primitive.forms) {
         const lines = outlined(form, width, height);
         assert.ok(lines.length > 0, said(primitive));
         for (const line of lines) {
           assert.ok(line.points.length >= 4 && line.points.length % 2 === 0, said(primitive));
-          for (const [x, y] of cornersOf(line.points))
+          for (const [x, y] of cornersOf(line.points)) {
             assert.ok(
               x >= -0.5 && y >= -0.5 && x <= width + 0.5 && y <= height + 0.5,
               `${said(primitive)} at ${width} by ${height}: (${x}, ${y})`,
             );
+          }
         }
       }
+    }
+  }
 });
 
 test('a primitive that no file of the tool names, described here and handed to the tool, is offered, dropped, coloured, drawn, clicked, moved, written and read back, with no other change (SC-006)', () => {
@@ -440,8 +464,9 @@ test('a primitive that no file of the tool names, described here and handed to t
   });
   /* no file of the tool names it */
   const FOLDER = 'src/tools/adp-users/knowledge-scribbles/0.0.1/client';
-  for (const file of readdirSync(FOLDER))
+  for (const file of readdirSync(FOLDER)) {
     assert.ok(!/kite/i.test(readFileSync(`${FOLDER}/${file}`, 'utf8')), `${file} names the kite`);
+  }
   /* and before it is handed to the tool there is none: not offered, not dropped, not read */
   const [were, basics] = [primitives().length, primitivesBy()[0].primitives.length];
   assert.equal(primitiveOf(NAME), undefined);

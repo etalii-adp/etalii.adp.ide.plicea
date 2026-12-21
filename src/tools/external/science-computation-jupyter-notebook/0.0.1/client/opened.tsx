@@ -27,14 +27,19 @@ const DRAG = 'application/x-plicea-notebook-cells';
 
 export const Notebook = (props: NotebookShown): VNode => {
   const f = useNotebook(props);
-  if (f.stop === 0) return <div class="tool jn"></div>;
+  if (f.stop === 0) {
+    return <div class="tool jn"></div>;
+  }
   const { notebook, read, chosenKeys, editing } = f;
   const language = languageNamed(languageOf(notebook));
   const kernel = kernelOf(notebook);
   const dark = document.documentElement.dataset.theme !== 'light';
   const problems = new Map<number, string>();
-  for (const finding of read.findings)
-    if (finding.cell && !problems.has(finding.cell.index)) problems.set(finding.cell.index, finding.message);
+  for (const finding of read.findings) {
+    if (finding.cell && !problems.has(finding.cell.index)) {
+      problems.set(finding.cell.index, finding.message);
+    }
+  }
   /* the headings of the Markdown cells, each with the cell it is in */
   const headings = notebook.cells.flatMap(cell =>
     cell.type === 'markdown' ? headingsOf(treeOf(f.sourceOf(cell))).map(heading => ({ ...heading, cell })) : [],
@@ -48,7 +53,7 @@ export const Notebook = (props: NotebookShown): VNode => {
         const bundle = cell.attachments[decodeURIComponent(address.slice('attachment:'.length))];
         const kind = bundle && Object.keys(bundle).find(one => one.startsWith('image/'));
         const value = kind ? bundle[kind] : undefined;
-        if (kind && typeof value === 'string')
+        if (kind && typeof value === 'string') {
           return (
             <img
               class="jn-picture"
@@ -60,28 +65,39 @@ export const Notebook = (props: NotebookShown): VNode => {
               }
             />
           );
+        }
       }
-      if (/^https:\/\//.test(address)) return <img class="jn-picture" alt={alt} src={address} />;
+      if (/^https:\/\//.test(address)) {
+        return <img class="jn-picture" alt={alt} src={address} />;
+      }
       return alt;
     };
 
   /* cells dragged by their handle land where the line shows, before the cell whose middle is below the pointer */
   const over = (event: DragEvent): void => {
-    if (!event.dataTransfer?.types.includes(DRAG) || f.locked) return;
+    if (!event.dataTransfer?.types.includes(DRAG) || f.locked) {
+      return;
+    }
     event.preventDefault();
     const at = landingIn(event.currentTarget as HTMLElement, event.clientY);
-    if (at !== f.landing) f.land(at);
+    if (at !== f.landing) {
+      f.land(at);
+    }
   };
   const drop = (event: DragEvent): void => {
     const keys = event.dataTransfer?.getData(DRAG);
     f.land(null);
-    if (!keys) return;
+    if (!keys) {
+      return;
+    }
     event.preventDefault();
     f.moveTo(keys.split(' '), landingIn(event.currentTarget as HTMLElement, event.clientY));
   };
   const left = (event: DragEvent): void => {
     const to = event.relatedTarget as Node | null;
-    if (!to || !(event.currentTarget as HTMLElement).contains(to)) f.land(null);
+    if (!to || !(event.currentTarget as HTMLElement).contains(to)) {
+      f.land(null);
+    }
   };
 
   /* a cell, drawn by a call rather than as a component of its own, so that the field typed in stays the same element */
@@ -163,7 +179,9 @@ export const Notebook = (props: NotebookShown): VNode => {
                   autocapitalize="off"
                   value={source}
                   ref={area => {
-                    if (area && document.activeElement !== area) area.focus();
+                    if (area && document.activeElement !== area) {
+                      area.focus();
+                    }
                   }}
                   onInput={event => f.type(key, event.currentTarget.value)}
                   onBlur={() => f.writeDraft()}
@@ -259,7 +277,9 @@ export const Notebook = (props: NotebookShown): VNode => {
               ref={f.column}
               tabIndex={0}
               onClick={event => {
-                if (event.target === event.currentTarget) f.unpick();
+                if (event.target === event.currentTarget) {
+                  f.unpick();
+                }
               }}
               onContextMenu={event => f.menu(event)}
               onDragOver={over}

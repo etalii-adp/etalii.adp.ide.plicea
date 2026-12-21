@@ -12,13 +12,18 @@ export const checks: DocumentChecks = ({ text }) => {
     return [`it is not YAML: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`];
   }
   const found: string[] = [];
-  if (read === null || read === undefined) return found;
-  if (!isObject(read)) return ['it is not a mapping of keys to values, as root: .'];
-  if (read.root !== undefined && typeof read.root !== 'string')
+  if (read === null || read === undefined) {
+    return found;
+  }
+  if (!isObject(read)) {
+    return ['it is not a mapping of keys to values, as root: .'];
+  }
+  if (read.root !== undefined && typeof read.root !== 'string') {
     found.push('root is not a text: the folder that holds .specify/ and specs/, as .');
-  else if (typeof read.root === 'string' && read.root.split('/').includes('..'))
+  } else if (typeof read.root === 'string' && read.root.split('/').includes('..')) {
     found.push(
       `root leads out of the folder of the file (${read.root}): the designer shows the folder of the file instead`,
     );
+  }
   return said(found);
 };

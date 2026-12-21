@@ -83,7 +83,9 @@ const INLINE = new Set([
    large text takes a moment to read (spec 107, SC-004). Nothing changes a tree once it is read. */
 let lastRead: { text: string; tree: DefaultTreeAdapterTypes.Document } | null = null;
 export const treeOf = (text: string): DefaultTreeAdapterTypes.Document => {
-  if (lastRead?.text !== text) lastRead = { text, tree: parse(text, { sourceCodeLocationInfo: true }) };
+  if (lastRead?.text !== text) {
+    lastRead = { text, tree: parse(text, { sourceCodeLocationInfo: true }) };
+  }
   return lastRead.tree;
 };
 
@@ -103,21 +105,26 @@ function typedIn(element: Element): boolean {
         children(node).every(
           child => inline(child) && !(isElement(child) && child.tagName === 'a' && node.tagName === 'a'),
         );
-  if (tag === 'ul' || tag === 'ol')
+  if (tag === 'ul' || tag === 'ol') {
     return children(element).every(child =>
       !isElement(child)
         ? !(child as { value?: string }).value?.trim() || child.nodeName === '#comment'
         : child.tagName === 'li' && children(child).every(inline),
     );
-  if (tag === 'blockquote')
+  }
+  if (tag === 'blockquote') {
     return children(element).every(child =>
       isElement(child) && child.tagName === 'p' ? children(child).every(inline) : inline(child),
     );
-  if (tag === 'pre')
+  }
+  if (tag === 'pre') {
     return children(element).every(
       child => !isElement(child) || (child.tagName === 'code' && children(child).every(one => !isElement(one))),
     );
-  if (tag === 'hr') return false;
+  }
+  if (tag === 'hr') {
+    return false;
+  }
   return children(element).every(inline);
 }
 
@@ -127,13 +134,18 @@ export function blocksOf(text: string, tree = treeOf(text)): Block[] {
   const walk = (parent: Element): void => {
     for (const node of children(parent)) {
       const place = placeOf(node);
-      if (!place) continue;
-      if (!isElement(node)) {
-        if (node.nodeName === '#text' && (node as { value: string }).value.trim())
-          blocks.push({ start: place[0], end: place[1], type: 'other', editable: false });
+      if (!place) {
         continue;
       }
-      if (UNSHOWN.has(node.tagName)) continue;
+      if (!isElement(node)) {
+        if (node.nodeName === '#text' && (node as { value: string }).value.trim()) {
+          blocks.push({ start: place[0], end: place[1], type: 'other', editable: false });
+        }
+        continue;
+      }
+      if (UNSHOWN.has(node.tagName)) {
+        continue;
+      }
       if (
         HOLDS.has(node.tagName) &&
         node.childNodes.some(child => isElement(child) && (TYPES[child.tagName] || HOLDS.has(child.tagName)))
@@ -152,7 +164,9 @@ export function blocksOf(text: string, tree = treeOf(text)): Block[] {
     }
   };
   const body = bodyOf(tree);
-  if (body) walk(body);
+  if (body) {
+    walk(body);
+  }
   return blocks;
 }
 
@@ -167,8 +181,9 @@ const SHOWN_AS: Record<string, string> = { b: 'strong', i: 'em', del: 's', strik
 /* the shown form of a node of a block, its stretch counted from base */
 export function shownOf(node: Node, text: string, base: number): Shown {
   if (!isElement(node)) {
-    if (node.nodeName === '#text')
+    if (node.nodeName === '#text') {
       return { ...textNode((node as { value: string }).value), attrs: { 'data-r': rangeOf(node, base) } };
+    }
     const [from, to] = placeOf(node) ?? [0, 0];
     return {
       tag: '#keep',
@@ -183,14 +198,19 @@ export function shownOf(node: Node, text: string, base: number): Shown {
     children(node)
       .filter(child => child.nodeName !== '#comment')
       .map(child => shownOf(child, text, base));
-  if (tag === 'a') return { tag: 'a', attrs: { ...attrs, 'data-h': attribute(node, 'href') ?? '' }, children: all() };
-  if (tag === 'img')
+  if (tag === 'a') {
+    return { tag: 'a', attrs: { ...attrs, 'data-h': attribute(node, 'href') ?? '' }, children: all() };
+  }
+  if (tag === 'img') {
     return {
       tag: 'img',
       attrs: { ...attrs, 'data-h': attribute(node, 'src') ?? '', alt: attribute(node, 'alt') ?? '' },
       children: [],
     };
-  if (tag === 'pre') return { tag: 'pre', attrs, children: [textNode(textContent(node))] };
+  }
+  if (tag === 'pre') {
+    return { tag: 'pre', attrs, children: [textNode(textContent(node))] };
+  }
   if (
     [
       'strong',
@@ -211,8 +231,9 @@ export function shownOf(node: Node, text: string, base: number): Shown {
       'blockquote',
     ].includes(tag) ||
     SHOWN_AS[tag]
-  )
+  ) {
     return { tag: SHOWN_AS[tag] ?? tag, attrs, children: tag === 'br' ? [] : all() };
+  }
   /* any other mark is shown as it is written, and kept so */
   const [from, to] = placeOf(node) ?? [0, 0];
   return { tag: '#keep', text: text.slice(from, to), attrs: { ...attrs, 'data-k': 'htmlInline' }, children: [] };
@@ -249,8 +270,12 @@ const same = (a: Shown, b: Shown): boolean =>
 /* the nodes of a block by the stretch they were read from */
 function byRange(node: Node, base: number, into = new Map<string, Node>()): Map<string, Node> {
   const key = rangeOf(node, base);
-  if (!into.has(key)) into.set(key, node);
-  for (const child of children(node)) byRange(child, base, into);
+  if (!into.has(key)) {
+    into.set(key, node);
+  }
+  for (const child of children(node)) {
+    byRange(child, base, into);
+  }
   return into;
 }
 
@@ -274,7 +299,9 @@ const nodeOf = (shown: Shown, writing: Writing): Node | undefined => {
 /* the text of what a person left as it was read, or nothing where it changed */
 function kept(shown: Shown, writing: Writing): string | undefined {
   const node = nodeOf(shown, writing);
-  if (!node || !same(shown, shownOf(node, writing.text, writing.base))) return undefined;
+  if (!node || !same(shown, shownOf(node, writing.text, writing.base))) {
+    return undefined;
+  }
   const [from, to] = placeOf(node)!;
   return writing.text.slice(from, to);
 }
@@ -287,8 +314,9 @@ function wrapped(shown: Shown, tag: string, inner: string, writing: Writing, mor
     const at = node.sourceCodeLocation!;
     const start = at.startTag ? writing.text.slice(at.startTag.startOffset, at.startTag.endOffset) : '';
     const end = at.endTag ? writing.text.slice(at.endTag.startOffset, at.endTag.endOffset) : '';
-    if (tag === 'a' && shown.attrs['data-h'] !== (attribute(node, 'href') ?? ''))
+    if (tag === 'a' && shown.attrs['data-h'] !== (attribute(node, 'href') ?? '')) {
       return `<a href="${quoted(shown.attrs['data-h'] ?? '')}">${inner}</a>`;
+    }
     return start + inner + end;
   }
   return `<${tag}${more}>${inner}</${tag}>`;
@@ -308,8 +336,12 @@ function inline(shown: Shown, writing: Writing): string {
     return escaped(shown.text ?? '');
   }
   const same = kept(shown, writing);
-  if (same !== undefined) return same;
-  if (shown.tag === '#keep') return shown.text ?? '';
+  if (same !== undefined) {
+    return same;
+  }
+  if (shown.tag === '#keep') {
+    return shown.text ?? '';
+  }
   const inner = (): string => inlineOf(shown.children, writing);
   switch (shown.tag) {
     case 'b':
@@ -344,23 +376,30 @@ function asBlocks(nodes: readonly Shown[]): Shown[] {
   const blocks: Shown[] = [];
   let loose: Shown[] = [];
   const close = (): void => {
-    if (loose.some(node => textOf(node).trim() || node.tag === 'img'))
+    if (loose.some(node => textOf(node).trim() || node.tag === 'img')) {
       blocks.push({ tag: 'p', attrs: {}, children: loose });
+    }
     loose = [];
   };
-  for (const node of nodes)
+  for (const node of nodes) {
     if (BLOCK_TAGS.has(node.tag)) {
       close();
       blocks.push(node.tag === 'div' ? { ...node, tag: 'p' } : node);
-    } else if (node.tag === 'br' && !node.attrs['data-r']) close();
-    else loose.push(node);
+    } else if (node.tag === 'br' && !node.attrs['data-r']) {
+      close();
+    } else {
+      loose.push(node);
+    }
+  }
   close();
   return blocks;
 }
 
 function block(shown: Shown, writing: Writing, indent: string): string {
   const same = kept(shown, writing);
-  if (same !== undefined) return same;
+  if (same !== undefined) {
+    return same;
+  }
   switch (shown.tag) {
     case 'ul':
     case 'ol': {
@@ -408,7 +447,9 @@ const indentAt = (text: string, at: number): string => /^[ \t]*/.exec(text.slice
    where it had one of its own. */
 export function writeBlock(text: string, at: Block, shown: readonly Shown[]): string {
   /* what is only shown is changed in the text */
-  if (at.node && !at.editable) return text;
+  if (at.node && !at.editable) {
+    return text;
+  }
   const writing: Writing = { text, nodes: at.node ? byRange(at.node, at.start) : new Map(), base: at.start };
   const lineEnd = text.includes('\r\n') ? '\r\n' : '\n';
   const indent = indentAt(text, at.start);
@@ -418,7 +459,9 @@ export function writeBlock(text: string, at: Block, shown: readonly Shown[]): st
     .join(lineEnd + indent)
     .replace(/\r?\n/g, lineEnd);
   if (!at.node) {
-    if (!written) return text;
+    if (!written) {
+      return text;
+    }
     const body = /<\/body\s*>/i.exec(text);
     const place = body ? body.index : text.length;
     return text.slice(0, place) + written + lineEnd + text.slice(place);
@@ -445,7 +488,9 @@ export const lastBlock = (text: string): Block => ({
    other list; code; a rule after it. Undefined where the block cannot take that form. */
 export function formOf(text: string, at: Block, form: Form): string | undefined {
   const node = at.node;
-  if (!node || !at.editable) return undefined;
+  if (!node || !at.editable) {
+    return undefined;
+  }
   const indent = indentAt(text, at.start);
   const lineEnd = text.includes('\r\n') ? '\r\n' : '\n';
   const location = node.sourceCodeLocation!;
@@ -467,7 +512,9 @@ export function formOf(text: string, at: Block, form: Form): string | undefined 
       return flat ? put(renamed(form)) : undefined;
     case 'ul':
     case 'ol':
-      if (at.type === 'list') return node.tagName === form ? undefined : put(renamed(form));
+      if (at.type === 'list') {
+        return node.tagName === form ? undefined : put(renamed(form));
+      }
       return flat
         ? put(`<${form}>${lineEnd}${indent}  <li>${inner.trim()}</li>${lineEnd}${indent}</${form}>`)
         : undefined;
@@ -488,8 +535,13 @@ export function formOf(text: string, at: Block, form: Form): string | undefined 
 export function stylesOf(text: string, tree = treeOf(text)): string {
   const found: string[] = [];
   const walk = (node: Node | ParentNode): void => {
-    if (isElement(node) && node.tagName === 'style') found.push(textContent(node));
-    else for (const child of children(node)) walk(child);
+    if (isElement(node) && node.tagName === 'style') {
+      found.push(textContent(node));
+    } else {
+      for (const child of children(node)) {
+        walk(child);
+      }
+    }
   };
   walk(tree);
   return found.join('\n');
@@ -497,8 +549,13 @@ export function stylesOf(text: string, tree = treeOf(text)): string {
 export function titleOf(text: string, tree = treeOf(text)): string {
   let title = '';
   const walk = (node: Node | ParentNode): void => {
-    if (isElement(node) && node.tagName === 'title') title ||= textContent(node).trim();
-    else for (const child of children(node)) walk(child);
+    if (isElement(node) && node.tagName === 'title') {
+      title ||= textContent(node).trim();
+    } else {
+      for (const child of children(node)) {
+        walk(child);
+      }
+    }
   };
   walk(tree);
   return title;

@@ -20,7 +20,9 @@ addEventListener('pageshow', () => {
 });
 
 function leave(url: string): void {
-  if (url === leavingFor) return;
+  if (url === leavingFor) {
+    return;
+  }
   leavingFor = url;
   visit.set('from', here);
   if (smooth || still) {
@@ -36,7 +38,9 @@ function leave(url: string): void {
 }
 
 export function go(page: PageName): void {
-  if (page === here) return;
+  if (page === here) {
+    return;
+  }
   closePopup();
   leave(pageUrl(page));
 }
@@ -60,9 +64,12 @@ export function wireNav(): void {
       event.ctrlKey ||
       event.shiftKey ||
       event.altKey
-    )
+    ) {
       return;
+    }
     event.preventDefault();
-    if (pageOf(link.href) !== here) leave(link.href);
+    if (pageOf(link.href) !== here) {
+      leave(link.href);
+    }
   });
 }

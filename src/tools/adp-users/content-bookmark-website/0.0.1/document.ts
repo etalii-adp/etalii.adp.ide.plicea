@@ -22,7 +22,9 @@ export function urlLineOf(text: string): { line: number; url: string } | null {
       continue;
     }
     const url = inShortcut ? URL_LINE.exec(lines[at]!) : null;
-    if (url) return { line: at, url: url[1]!.trim() };
+    if (url) {
+      return { line: at, url: url[1]!.trim() };
+    }
   }
   return null;
 }
@@ -54,17 +56,24 @@ export type UrlUse = 'shown' | 'browser';
 
 /** What is wrong with an address, in words that follow "The URL ", or undefined where nothing is; '' is no fault. */
 export function urlFault(url: string): string | undefined {
-  if (!url) return undefined;
-  if (/\s/.test(url)) return 'holds a space: a web address has none';
+  if (!url) {
+    return undefined;
+  }
+  if (/\s/.test(url)) {
+    return 'holds a space: a web address has none';
+  }
   let read: URL;
   try {
     read = new URL(url);
   } catch {
     return `"${url}" is not a web address: it starts with https://`;
   }
-  if (read.protocol !== 'https:' && read.protocol !== 'http:')
+  if (read.protocol !== 'https:' && read.protocol !== 'http:') {
     return `"${url}" is no website: a web address starts with https:// or http://`;
-  if (!read.hostname) return `"${url}" names no website after ${read.protocol}//`;
+  }
+  if (!read.hostname) {
+    return `"${url}" names no website after ${read.protocol}//`;
+  }
   return undefined;
 }
 

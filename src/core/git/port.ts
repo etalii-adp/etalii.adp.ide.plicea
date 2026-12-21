@@ -258,7 +258,9 @@ export function referenceGit(git: Git): void {
 /** What answers: the git that was given, and the git of the computer where none was. */
 export function git(): Git {
   const answers = given ?? reference;
-  if (!answers) throw new Error('No git was given to answer.');
+  if (!answers) {
+    throw new Error('No git was given to answer.');
+  }
   return answers;
 }
 
@@ -307,7 +309,9 @@ export function useGitHost(given: GitHost): void {
 }
 /** What git's adapters were handed. */
 export function gitHost(): GitHost {
-  if (!host) throw new Error('git was handed no host: the program or the worker hands it first (useGitHost).');
+  if (!host) {
+    throw new Error('git was handed no host: the program or the worker hands it first (useGitHost).');
+  }
   return host;
 }
 

@@ -25,7 +25,7 @@ test('there is a reference of LilyPond 2.26 for every example and construct scor
   }
 });
 
-for (const { name, reference } of references)
+for (const { name, reference } of references) {
   test(`${name.replace(/\.json$/, '')}: the designer reads the same notes and rests as LilyPond engraves`, () => {
     const compared = compare(reference, '.');
     assert.deepEqual(compared.problems, [], 'the same staves');
@@ -38,3 +38,4 @@ for (const { name, reference } of references)
     const rests = compared.staves.reduce((sum, staff) => sum + staff.combinedRests.length, 0);
     assert.ok(rests <= events * 0.01, `${rests} rests of combined parts differ, of ${events} notes and rests`);
   });
+}

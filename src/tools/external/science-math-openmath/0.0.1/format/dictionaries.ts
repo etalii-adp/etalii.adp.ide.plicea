@@ -68,7 +68,9 @@ const ROLES = new Set<Role>(['application', 'binder', 'attribution', 'semantic-a
 export function readDictionary(text: string, signatures?: string, own = true): Dictionary | undefined {
   const document = readXml(text);
   const root = document.root;
-  if (!root || root.local !== 'CD') return undefined;
+  if (!root || root.local !== 'CD') {
+    return undefined;
+  }
   const name = said(root, 'CDName');
   const arities = signatures ? aritiesOf(signatures) : new Map<string, Arity | 'constant'>();
   const symbols: SymbolEntry[] = [];
@@ -92,9 +94,11 @@ export function readDictionary(text: string, signatures?: string, own = true): D
       description: said(definition, 'Description'),
       ...(arity ? { arity } : {}),
     });
-    for (const holder of elementsOf(definition).filter(one => one.local === 'Example' || one.local === 'FMP'))
-      for (const object of elementsOf(holder).filter(one => one.local === 'OMOBJ'))
+    for (const holder of elementsOf(definition).filter(one => one.local === 'Example' || one.local === 'FMP')) {
+      for (const object of elementsOf(holder).filter(one => one.local === 'OMOBJ')) {
         objects.push(text.slice(object.span.start, object.span.end));
+      }
+    }
   }
   return {
     name,
@@ -112,12 +116,16 @@ export function readDictionary(text: string, signatures?: string, own = true): D
 function aritiesOf(text: string): Map<string, Arity | 'constant'> {
   const found = new Map<string, Arity | 'constant'>();
   const root = readXml(text).root;
-  if (!root) return found;
+  if (!root) {
+    return found;
+  }
   for (const signature of elementsOf(root).filter(one => one.local === 'Signature')) {
     const name = attributeOf(signature, 'name');
     const object = elementsOf(signature).find(one => one.local === 'OMOBJ');
     const type = object ? elementsOf(object)[0] : undefined;
-    if (!name || !type) continue;
+    if (!name || !type) {
+      continue;
+    }
     const parts = type.local === 'OMA' ? elementsOf(type) : [];
     const head = parts[0];
     if (!head || head.local !== 'OMS' || attributeOf(head, 'name') !== 'mapsto') {
@@ -168,12 +176,17 @@ export function indexOf(project: readonly string[] = []): DictionaryIndex {
   const all = new Map<string, Dictionary>(carriedDictionaries().map(one => [one.name, one]));
   for (const text of project) {
     const read = readDictionary(text);
-    if (read) all.set(read.name, read);
+    if (read) {
+      all.set(read.name, read);
+    }
   }
   const ordered = [...all.values()].sort((a, b) => subjectRank(a) - subjectRank(b) || a.name.localeCompare(b.name));
   const bySymbol = new Map<string, SymbolEntry>();
-  for (const dictionary of ordered)
-    for (const symbol of dictionary.symbols) bySymbol.set(`${symbol.cd}.${symbol.name}`, symbol);
+  for (const dictionary of ordered) {
+    for (const symbol of dictionary.symbols) {
+      bySymbol.set(`${symbol.cd}.${symbol.name}`, symbol);
+    }
+  }
   return {
     dictionaries: new Map(ordered.map(one => [one.name, one])),
     symbol: (cd, name) => bySymbol.get(`${cd}.${name}`),
@@ -216,7 +229,9 @@ const NAMED: Readonly<Record<string, string>> = {
     is short for it, as sine or derivative, is searched as that name. */
 export function searched(index: DictionaryIndex, query: string, limit = 20): SymbolEntry[] {
   const asked = NAMED[query.trim().toLowerCase()] ?? query.trim().toLowerCase();
-  if (!asked) return index.symbols.slice(0, limit);
+  if (!asked) {
+    return index.symbols.slice(0, limit);
+  }
   const words = asked.split(/\s+/);
   const scored: { symbol: SymbolEntry; score: number; at: number }[] = [];
   index.symbols.forEach((symbol, at) => {
@@ -235,7 +250,9 @@ export function searched(index: DictionaryIndex, query: string, limit = 20): Sym
               : words.every(word => description.includes(word) || whole.includes(word))
                 ? 4
                 : -1;
-    if (score >= 0) scored.push({ symbol, score, at });
+    if (score >= 0) {
+      scored.push({ symbol, score, at });
+    }
   });
   return scored
     .sort((a, b) => a.score - b.score || a.at - b.at)

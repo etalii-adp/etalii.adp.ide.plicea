@@ -27,24 +27,32 @@ function faultOf(text: string, error: unknown): Fault {
       open.push(token);
       continue;
     }
-    if (token.type === 'BAD') return { message: `"${token.value}" is no sign of LilyPond.`, ...at(token) };
+    if (token.type === 'BAD') {
+      return { message: `"${token.value}" is no sign of LilyPond.`, ...at(token) };
+    }
     const closes = Object.entries(OPENS).find(([, closer]) => closer === token.type)?.[0];
-    if (!closes) continue;
+    if (!closes) {
+      continue;
+    }
     const top = open.at(-1);
-    if (!top) return { message: `This ${SIGN[token.type]} closes no group: none is open here.`, ...at(token) };
-    if (top.type !== closes)
+    if (!top) {
+      return { message: `This ${SIGN[token.type]} closes no group: none is open here.`, ...at(token) };
+    }
+    if (top.type !== closes) {
       return {
         message: `This ${SIGN[token.type]} closes no ${SIGN[closes]}: the ${SIGN[top.type]} of line ${top.line}, column ${top.column} is still open, and needs a ${SIGN[OPENS[top.type]!]} first.`,
         ...at(token),
       };
+    }
     open.pop();
   }
   const top = open.at(-1);
-  if (top)
+  if (top) {
     return {
       message: `This ${SIGN[top.type]} is never closed: the text ends before its ${SIGN[OPENS[top.type]!]}.`,
       ...at(top),
     };
+  }
   const where = error as { line?: number; column?: number };
   return {
     message: `The text is no whole text of LilyPond here.`,
@@ -72,7 +80,9 @@ export function readLily(text: string): ReadLily {
     read = { fault: faultOf(text, error) };
   }
   readLast.set(text, read);
-  if (readLast.size > READ_LAST) readLast.delete(readLast.keys().next().value!);
+  if (readLast.size > READ_LAST) {
+    readLast.delete(readLast.keys().next().value!);
+  }
   return read;
 }
 

@@ -28,10 +28,14 @@ export function fixtureIo(answers: Answers = {}, stream = ''): ToolCallIo {
     start: async () => ({ pid: 0, stop: () => {} }),
     ask: async address => {
       const url = new URL(address);
-      if (url.pathname.endsWith('/events/stream')) return new Response(stream, { status: 200 });
+      if (url.pathname.endsWith('/events/stream')) {
+        return new Response(stream, { status: 200 });
+      }
       const pages = answers[url.pathname];
       const page = url.searchParams.get('page') ?? '';
-      if (!pages || !(page in pages)) return new Response('{"error":{"message":"not recorded"}}', { status: 404 });
+      if (!pages || !(page in pages)) {
+        return new Response('{"error":{"message":"not recorded"}}', { status: 404 });
+      }
       return new Response(JSON.stringify(pages[page]), { status: 200 });
     },
   };

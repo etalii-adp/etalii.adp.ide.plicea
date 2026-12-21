@@ -12,9 +12,13 @@ export function serveFile(context: GitContext): void {
   /* The file a page names, by its path from the repository's folder: an item that is a file, a file in an item that
      is a folder, or a path from the project's root folder with no item, as for a file whose item is gone. */
   const fileIn = async (opened: Opened, file: FileRef | undefined): Promise<string> => {
-    if (file?.itemId) await opened.disk.levelsRead();
+    if (file?.itemId) {
+      await opened.disk.levelsRead();
+    }
     const inRoot = file?.itemId ? pathOf(opened.disk, file).replace(/\/$/, '') : (file?.path ?? '');
-    if (!inRoot) throw new Refused('invalid', 'No file was named.');
+    if (!inRoot) {
+      throw new Refused('invalid', 'No file was named.');
+    }
     return [opened.git.root, inRoot].filter(Boolean).join('/');
   };
   server.on(
@@ -60,11 +64,15 @@ export function serveFile(context: GitContext): void {
       const linked = await linkedBy(opened, request.root);
       const state = linked ? undefined : await seen(opened);
       const file = linked ? fileOfLinked(opened, linked, request.file) : await fileIn(opened, request.file);
-      if (state && !state.head) return {};
+      if (state && !state.head) {
+        return {};
+      }
       const part = await byGit(() =>
         historyOf(linked ? linked.followed.tree : opened.git.repository, file, request.after, request.limit),
       );
-      if (!part) throw new Refused('invalid', 'That is not where a part of this history ends.');
+      if (!part) {
+        throw new Refused('invalid', 'That is not where a part of this history ends.');
+      }
       return {
         commits: part.commits.map(commit => ({
           ...commitOf(commit),
@@ -81,7 +89,9 @@ export function serveFile(context: GitContext): void {
     async (request, call) => {
       const opened = await project(request, call);
       const linked = await linkedBy(opened, request.root);
-      if (!linked) await seen(opened);
+      if (!linked) {
+        await seen(opened);
+      }
       const file = linked ? fileOfLinked(opened, linked, request.file) : await fileIn(opened, request.file);
       const lines = await byGit(() => annotate(linked ? linked.followed.tree : opened.git.repository, file));
       return { lines: lines.map(line => ({ ...line, hash: line.hash.slice(0, SHORT) })) };

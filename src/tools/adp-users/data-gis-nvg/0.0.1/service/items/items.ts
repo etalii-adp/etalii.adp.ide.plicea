@@ -21,7 +21,9 @@ function listed(elements: readonly NvgElement[], path: readonly string[], into: 
       path,
       what: element.type,
     });
-    if (element.children?.length) listed(element.children, [...path, nameOf(element)], into);
+    if (element.children?.length) {
+      listed(element.children, [...path, nameOf(element)], into);
+    }
   }
   return into;
 }
@@ -29,7 +31,9 @@ function listed(elements: readonly NvgElement[], path: readonly string[], into: 
 /* a text with one attribute of an element set, where the element is still there */
 function setIn(text: string, key: string, name: string, value: string): string | undefined {
   const document = readNvg(text);
-  if (document.fault || !elementOf(document, key)) return undefined;
+  if (document.fault || !elementOf(document, key)) {
+    return undefined;
+  }
   return applied(text, attributeSet(document, key, name, value));
 }
 
@@ -45,10 +49,14 @@ export const items: ItemsForm<NvgText> = {
     let key = update.key;
     if (update.newId !== undefined) {
       now = setIn(now, key, 'uri', update.newId);
-      if (now === undefined) return undefined;
+      if (now === undefined) {
+        return undefined;
+      }
       key = update.newId;
     }
-    if (update.name !== undefined) now = setIn(now, key, 'label', update.name);
+    if (update.name !== undefined) {
+      now = setIn(now, key, 'label', update.name);
+    }
     return now;
   },
   /* NVG takes any URI as an element's uri: a text without spaces */

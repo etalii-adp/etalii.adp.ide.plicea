@@ -37,12 +37,15 @@ export const form: SharedForm = {
         typeof name !== 'string' ||
         typeof kind !== 'string' ||
         !Array.isArray(read.objects)
-      )
+      ) {
         return { error: 'The causal loop diagram cannot be read.' };
+      }
       const objects = [];
       for (const line of read.objects) {
         const object = typeof line === 'string' ? LOOPS_LINES.objectOf(line) : undefined;
-        if (!object) return { error: 'A part of the causal loop diagram cannot be read.' };
+        if (!object) {
+          return { error: 'A part of the causal loop diagram cannot be read.' };
+        }
         objects.push(object);
       }
       return { identity: { header: [], id, name, kind }, shared: LOOPS_LINES.settled!({ objects }) };

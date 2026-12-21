@@ -36,7 +36,9 @@ const FULL =
 
 const read = (source: string): { identity: DocumentIdentity; drawing: ScribblesDocument } => {
   const got = readScribbles(source);
-  if ('error' in got) throw new Error(`It did not read: ${got.error}`);
+  if ('error' in got) {
+    throw new Error(`It did not read: ${got.error}`);
+  }
   return got;
 };
 const errorOf = (source: string): string => {
@@ -314,7 +316,9 @@ const REFUSED: [name: string, source: string, says: RegExp, by?: 'the reader alo
   ],
 ];
 test('a file that cannot be read says the line and what is wrong with it, and nothing is read of it', () => {
-  for (const [name, source, says] of REFUSED) assert.match(errorOf(source), says, name);
+  for (const [name, source, says] of REFUSED) {
+    assert.match(errorOf(source), says, name);
+  }
   assert.match(errorOf(''), /empty/);
 });
 
@@ -435,8 +439,9 @@ test('a change is the line of what changed: one written anew, one added after th
 test('a line that was read before gives the object it gave then, and what was written is read back as what was written', () => {
   const first = read(EXAMPLE).drawing;
   const second = read(EXAMPLE.replace('x: 300', 'x: 310')).drawing;
-  for (const id of ['k3x9p2aq7m', '8hd2nq0c5t', 'w4r7j1zb9e', 'p0f6y3ua2s'])
+  for (const id of ['k3x9p2aq7m', '8hd2nq0c5t', 'w4r7j1zb9e', 'p0f6y3ua2s']) {
     assert.equal(byId(second, id), byId(first, id), `${id} did not change, and is the same object`);
+  }
   assert.notEqual(byId(second, 'c5m8v1xk4g'), byId(first, 'c5m8v1xk4g'));
   assert.ok(Object.isFrozen(byId(first, 'p0f6y3ua2s')), 'an object that is kept cannot be changed in place');
 
@@ -463,7 +468,9 @@ test('the values the form on disk reads a file by are the ones the tool has', ()
   const [mine, theirs] = [form as Record<string, unknown>, tool as Record<string, unknown>];
   assert.deepEqual(Object.keys(mine).sort(), Object.keys(theirs).sort());
   assert.ok(Object.keys(mine).length >= 18, 'the lists, the ranges and the defaults');
-  for (const name of Object.keys(mine)) assert.deepEqual(mine[name], theirs[name], name);
+  for (const name of Object.keys(mine)) {
+    assert.deepEqual(mine[name], theirs[name], name);
+  }
 });
 
 /* Research R20: the reader is what refuses a file, and the schema is what an editor of text checks it with. The two
@@ -486,7 +493,9 @@ test('the schema of the tool allows the files the reader reads, and refuses the 
   }
   let alone = 0;
   for (const [name, source, , by] of REFUSED) {
-    if (name === 'not YAML') continue;
+    if (name === 'not YAML') {
+      continue;
+    }
     assert.equal(allows(parse(source)), !!by, `${name}: ${by ? said() : 'the schema allows it'}`);
     alone += by ? 1 : 0;
   }

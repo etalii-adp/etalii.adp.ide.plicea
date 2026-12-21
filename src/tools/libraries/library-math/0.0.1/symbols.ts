@@ -394,7 +394,9 @@ export const VARIANTS: readonly (readonly string[])[] = [
 /** The look-alikes of a sign, starting with it, or none. */
 export function variantsOf(text: string): readonly string[] | undefined {
   const found = VARIANTS.find(list => list.includes(text));
-  if (!found) return undefined;
+  if (!found) {
+    return undefined;
+  }
   const at = found.indexOf(text);
   return [...found.slice(at), ...found.slice(0, at)];
 }
@@ -404,7 +406,9 @@ export const SIGN_OF: Readonly<Record<string, string>> = { '-': '−', '*': '⋅
 
 /** The commands whose names start with what was typed, the exact one first, then the shortest. */
 export function completionsOf(typed: string, commands: readonly Command[] = COMMANDS): Command[] {
-  if (!typed) return [];
+  if (!typed) {
+    return [];
+  }
   const seen = new Set<string>();
   return commands
     .filter(one => one.name.startsWith(typed))

@@ -103,10 +103,18 @@ export interface OnlineSettings extends Omit<Published, 'record'> {
 export function reasonOf(error: unknown): string {
   const status = (error as { data?: { statusCode?: number; response?: string } })?.data?.statusCode;
   const said = (error as { data?: { response?: string } })?.data?.response;
-  if (status === 429) return 'Too many visitors asked for the repository at once. Try again in a minute.';
-  if (status === 403) return 'The relay to GitHub does not answer this address.';
-  if (status && status >= 500) return 'GitHub cannot be reached at the moment.';
-  if (status) return `GitHub answered ${status}${said ? `: ${String(said).trim()}` : ''}.`;
+  if (status === 429) {
+    return 'Too many visitors asked for the repository at once. Try again in a minute.';
+  }
+  if (status === 403) {
+    return 'The relay to GitHub does not answer this address.';
+  }
+  if (status && status >= 500) {
+    return 'GitHub cannot be reached at the moment.';
+  }
+  if (status) {
+    return `GitHub answered ${status}${said ? `: ${String(said).trim()}` : ''}.`;
+  }
   /* what failed is said too, since an error that is no answer of the relay is not always the network */
   const what = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
   return `The repository cannot be reached: this browser may be offline. (${what})`;
@@ -135,7 +143,9 @@ export function online(settings: OnlineSettings): Online {
   let now: CloneState = { state: 'preparing' };
   const tell = (state: CloneState) => {
     now = state;
-    for (const control of controls) control.postMessage(state);
+    for (const control of controls) {
+      control.postMessage(state);
+    }
   };
   /* the program with its accounts, made without the clone (R13), and the clone brought up for it */
   let program: Promise<Workspace> | undefined;
@@ -167,8 +177,9 @@ export function online(settings: OnlineSettings): Online {
     );
     await workspace.users!.sync();
     const { person } = settings;
-    if (person && !workspace.accounts.all.some(account => account.email === person.email))
+    if (person && !workspace.accounts.all.some(account => account.email === person.email)) {
       await workspace.users!.created(await workspace.accounts.create(person.name, person.email, person.password));
+    }
     return workspace;
   };
   const accounts = () => (program ??= made());
@@ -187,11 +198,14 @@ export function online(settings: OnlineSettings): Online {
         workspace.started = started && !('said' in started) ? started : undefined;
         /* the other examples of the clone are in Examples beside it (FR-041) */
         const also = [];
-        for (const one of settings.examples ?? [])
+        for (const one of settings.examples ?? []) {
           if (one !== settings.opens) {
             const at = await startedOn(settings.dir, one);
-            if (at && !('said' in at)) also.push(at);
+            if (at && !('said' in at)) {
+              also.push(at);
+            }
           }
+        }
         workspace.examples = { folder: settings.dir, also };
       };
       try {
@@ -237,12 +251,15 @@ export function online(settings: OnlineSettings): Online {
     const workspace = await prepare();
     /* the page says it as a storage that cannot be reached, with Try Again (FR-025, FR-027); the connection stays,
        since signing in needs no clone */
-    if (!workspace)
+    if (!workspace) {
       throw new Refused(CLONE_FAILED, now.state === 'failed' ? now.reason : 'The online version is not ready.');
+    }
     /* once for an account: the calls a page sends together wait for the one making of it */
     if (account) {
       let made = windowed.get(account);
-      if (!made) windowed.set(account, (made = firstWindow(workspace, account)));
+      if (!made) {
+        windowed.set(account, (made = firstWindow(workspace, account)));
+      }
       await made;
     }
   };
@@ -251,8 +268,9 @@ export function online(settings: OnlineSettings): Online {
   let admin: ReturnType<typeof administration> | undefined;
   const connect = async (port: MessagePort, portal: Portal = 'user') => {
     if (portal === 'admin') {
-      if (!(await prepare()))
+      if (!(await prepare())) {
         return sayClosed(port, now.state === 'failed' ? now.reason : 'The online version is not ready.');
+      }
       admin ??= administration(settings, settings.userPortal ?? '');
       const made = await admin.catch((error: unknown) => {
         admin = undefined;
@@ -262,7 +280,9 @@ export function online(settings: OnlineSettings): Online {
         );
         return undefined;
       });
-      if (!made) return;
+      if (!made) {
+        return;
+      }
       attachAdmin(made.portal, portSocket(port, { opened: true, kept: settings.kept }));
       return sayOpen(port, made.session);
     }
@@ -298,14 +318,18 @@ export function online(settings: OnlineSettings): Online {
         folders.users.data,
         folders.users.settings,
         folders.session,
-      ])
+      ]) {
         await settings.fs.promises.rm(folder, { recursive: true, force: true });
+      }
       await settings.forgetTokens?.();
       if (settings.start === 'examples' || settings.start === 'nothing') {
         /* the examples are written again from their archive */
-        for (const folder of [settings.dir, ...(settings.beside ?? [])])
+        for (const folder of [settings.dir, ...(settings.beside ?? [])]) {
           await settings.fs.promises.rm(folder, { recursive: true, force: true });
-      } else await startOver(published, settings.commit);
+        }
+      } else {
+        await startOver(published, settings.commit);
+      }
     } catch (error) {
       tell({ state: 'failed', reason: reasonOf(error) });
       return;
@@ -315,16 +339,20 @@ export function online(settings: OnlineSettings): Online {
 
   /* the files a page writes into a worker that started on nothing, under its folder; nothing leaves that folder */
   const inside = (path: string): string => {
-    if (settings.start !== 'nothing') throw new Error('Only a worker that started on nothing is written into.');
-    if (!path || path.startsWith('/') || path.split('/').some(part => part === '..' || part === ''))
+    if (settings.start !== 'nothing') {
+      throw new Error('Only a worker that started on nothing is written into.');
+    }
+    if (!path || path.startsWith('/') || path.split('/').some(part => part === '..' || part === '')) {
       throw new Error(`${path} is no path in the worker's folder.`);
+    }
     return `${settings.dir}/${path}`;
   };
   const filed = async (files: readonly [string, string | null][]): Promise<void> => {
     for (const [path, text] of files) {
       const at = inside(path);
-      if (text === null) await settings.fs.promises.rm(at, { recursive: true, force: true });
-      else {
+      if (text === null) {
+        await settings.fs.promises.rm(at, { recursive: true, force: true });
+      } else {
         await settings.fs.promises.mkdir(at.slice(0, at.lastIndexOf('/')), { recursive: true });
         await settings.fs.promises.writeFile(at, new TextEncoder().encode(text));
       }
@@ -353,25 +381,31 @@ export function online(settings: OnlineSettings): Online {
       );
       control.onmessage = (event: MessageEvent) => {
         const word = event.data as ControlWord;
-        if ('connect' in word) void connect(word.connect, word.portal);
-        else if ('again' in word) void again();
-        else if ('startOver' in word) void fresh();
-        else if ('files' in word)
+        if ('connect' in word) {
+          void connect(word.connect, word.portal);
+        } else if ('again' in word) {
+          void again();
+        } else if ('startOver' in word) {
+          void fresh();
+        } else if ('files' in word) {
           void filed(word.files).then(
             () => control.postMessage({ filed: word.id, folder: settings.dir }),
             (error: unknown) => control.postMessage({ filed: word.id, error: String(error) }),
           );
-        else if ('read' in word)
+        } else if ('read' in word) {
           void readBack(word.read).then(
             texts => control.postMessage({ read: word.id, texts }),
             (error: unknown) => control.postMessage({ read: word.id, texts: [], error: String(error) }),
           );
+        }
       };
       control.start();
       control.postMessage(now);
       /* the examples, and a workspace without a project, are there for whoever comes: a page waits for them before
          it shows itself (connect in src/core/storage/index.ts) */
-      if (settings.start === 'examples' || settings.start === 'nothing') void prepare();
+      if (settings.start === 'examples' || settings.start === 'nothing') {
+        void prepare();
+      }
       /* a page that shows the clone's state is told it once something other than signing in asks for the clone */
     },
     get now() {
@@ -385,7 +419,9 @@ export function online(settings: OnlineSettings): Online {
     async retire() {
       await this.close();
       await settings.kept?.().catch(ignored('client/worker/online'));
-      for (const control of controls) control.postMessage(NEWER);
+      for (const control of controls) {
+        control.postMessage(NEWER);
+      }
     },
   };
 }
@@ -423,7 +459,9 @@ async function adopted(
   const kept = await readFile(file, 'utf8')
     .then(text => JSON.parse(String(text)) as { session?: string })
     .catch(ignored('client/worker/online'));
-  if (!kept) return undefined;
+  if (!kept) {
+    return undefined;
+  }
   const visitor =
     (kept.session ? workspace.accounts.who(kept.session) : undefined) ??
     workspace.accounts.all.find(found => found.email === VISITOR.email);
@@ -437,7 +475,9 @@ async function adopted(
   await workspace.accounts.signOut(visitor);
   /* the visitor's user of the data folder is the account's too, with its new name (amendment 2) */
   const place = await workspace.users?.placeOf(visitor);
-  if (place) await place.data.writeUser({ ...place.user, name, account: { ...place.user.account, email } });
+  if (place) {
+    await place.data.writeUser({ ...place.user, name, account: { ...place.user.account, email } });
+  }
   return workspace.accounts.setPasswordOf(visitor.id, password, { name, email });
 }
 
@@ -447,17 +487,24 @@ async function adopted(
 async function firstWindow(workspace: Workspace, accountId: string): Promise<void> {
   const projectId = workspace.started?.id;
   const account = workspace.accounts.byId(accountId);
-  if (!projectId || !account) return;
+  if (!projectId || !account) {
+    return;
+  }
   const file = windowFileOf(workspace, account.id, projectId);
-  if (await readKept(file)) return;
+  if (await readKept(file)) {
+    return;
+  }
   const call = { id: '', user: '', connection: { account: account.id } } as unknown as Parameters<
     Workspace['opened']['of']
   >[0];
   const { disk } = await workspace.opened.of(call, projectId);
   await disk.whole();
   const ids = new Map<string, string>();
-  for (const item of await disk.items(disk.all()))
-    if (item.name && item.id && !ids.has(item.name)) ids.set(item.name, item.id);
+  for (const item of await disk.items(disk.all())) {
+    if (item.name && item.id && !ids.has(item.name)) {
+      ids.set(item.name, item.id);
+    }
+  }
   const id = (name: string): string => ids.get(name) ?? '';
   const known = (names: string[]): string[] => names.map(id).filter(Boolean);
   const window = create(WorkbenchSnapshotSchema, {

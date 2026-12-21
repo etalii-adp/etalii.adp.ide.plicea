@@ -48,8 +48,12 @@ export function turnFor(
   who: string,
   now = Date.now(),
 ): { url: string; username: string; credential: string } | undefined {
-  if (!turn) return undefined;
-  if (!turn.secret) return { url: turn.url, username: turn.username, credential: turn.credential };
+  if (!turn) {
+    return undefined;
+  }
+  if (!turn.secret) {
+    return { url: turn.url, username: turn.username, credential: turn.credential };
+  }
   const username = `${Math.floor(now / 1000) + TURN_HOURS * 3600}:${who}`;
   return { url: turn.url, username, credential: createHmac('sha1', turn.secret).update(username).digest('base64') };
 }
@@ -83,23 +87,29 @@ const listOf = (text: string | undefined): string[] =>
    trusted as an origin by itself. */
 export function deploymentOf(env: Record<string, string | undefined>): Deployment | { error: string } {
   const address = env[VARIABLES.address]?.trim() || LOOPBACK;
-  if (!isIP(address)) return { error: `${VARIABLES.address} is "${address}", which is no IP address.` };
+  if (!isIP(address)) {
+    return { error: `${VARIABLES.address} is "${address}", which is no IP address.` };
+  }
   const hosts = listOf(env[VARIABLES.hosts]);
   const origins = listOf(env[VARIABLES.origins]);
-  for (const host of hosts)
-    if (!/^[a-zA-Z0-9.-]+(:\d{1,5})?$|^\[[0-9a-fA-F:]+\](:\d{1,5})?$/.test(host))
+  for (const host of hosts) {
+    if (!/^[a-zA-Z0-9.-]+(:\d{1,5})?$|^\[[0-9a-fA-F:]+\](:\d{1,5})?$/.test(host)) {
       return { error: `${VARIABLES.hosts} names "${host}", which is no host name.` };
+    }
+  }
   for (const origin of origins) {
     const url = URL.canParse(origin) ? new URL(origin) : null;
-    if (!url || !/^https?:$/.test(url.protocol) || url.origin !== origin)
+    if (!url || !/^https?:$/.test(url.protocol) || url.origin !== origin) {
       return { error: `${VARIABLES.origins} names "${origin}", which is no origin, as https://ide.example.org is.` };
+    }
   }
   let publicUrl: string | undefined;
   const given = env[VARIABLES.publicUrl]?.trim();
   if (given) {
     const url = URL.canParse(given) ? new URL(given) : null;
-    if (!url || !/^https?:$/.test(url.protocol))
+    if (!url || !/^https?:$/.test(url.protocol)) {
       return { error: `${VARIABLES.publicUrl} is "${given}", which is no address, as https://ide.example.org/ is.` };
+    }
     publicUrl = url.href.endsWith('/') ? url.href : url.href + '/';
     hosts.push(url.host);
     origins.push(url.origin);
@@ -107,15 +117,22 @@ export function deploymentOf(env: Record<string, string | undefined>): Deploymen
   const folders: Partial<Folders> = {};
   for (const name of ['data', 'settings'] as const) {
     const folder = env[VARIABLES[name]]?.trim();
-    if (!folder) continue;
-    if (!isAbsolute(folder)) return { error: `${VARIABLES[name]} is "${folder}", which is no whole path.` };
+    if (!folder) {
+      continue;
+    }
+    if (!isAbsolute(folder)) {
+      return { error: `${VARIABLES[name]} is "${folder}", which is no whole path.` };
+    }
     folders[name] = folder;
   }
   const collaborate = collaboratingOf(env);
-  if ('error' in collaborate) return collaborate;
+  if ('error' in collaborate) {
+    return collaborate;
+  }
   const processes = env[VARIABLES.processes]?.trim().toLowerCase();
-  if (processes && processes !== 'on' && processes !== 'off')
+  if (processes && processes !== 'on' && processes !== 'off') {
     return { error: `${VARIABLES.processes} is "${processes}", which is neither on nor off.` };
+  }
   const deployment: Deployment = {
     address,
     hosts: [...new Set(hosts)],
@@ -132,34 +149,42 @@ export function deploymentOf(env: Record<string, string | undefined>): Deploymen
    ADP_COLLABORATE_TURN one TURN server as its address, the name and the credential, separated by spaces. */
 function collaboratingOf(env: Record<string, string | undefined>): Collaborating | { error: string } {
   const relays = listOf(env[VARIABLES.relays]);
-  for (const relay of relays)
-    if (!/^wss?:\/\/[^\s/]+/.test(relay) || !URL.canParse(relay))
+  for (const relay of relays) {
+    if (!/^wss?:\/\/[^\s/]+/.test(relay) || !URL.canParse(relay)) {
       return { error: `${VARIABLES.relays} names "${relay}", which is no relay, as wss://relay.example.org is.` };
+    }
+  }
   const stun = listOf(env[VARIABLES.stun]);
-  for (const server of stun)
-    if (!/^stuns?:[^\s]+$/.test(server))
+  for (const server of stun) {
+    if (!/^stuns?:[^\s]+$/.test(server)) {
       return {
         error: `${VARIABLES.stun} names "${server}", which is no STUN server, as stun:stun.example.org:3478 is.`,
       };
+    }
+  }
   const turnText = env[VARIABLES.turn]?.trim();
   const secret = env[VARIABLES.turnSecret]?.trim();
   if (!turnText) {
-    if (secret) return { error: `${VARIABLES.turnSecret} is set, and ${VARIABLES.turn} names no TURN server for it.` };
+    if (secret) {
+      return { error: `${VARIABLES.turnSecret} is set, and ${VARIABLES.turn} names no TURN server for it.` };
+    }
     return { relays, stun };
   }
   /* with a shared secret, the TURN server is named by its address alone: each person gets a credential of their own */
   if (secret) {
-    if (!/^turns?:[^\s]+$/.test(turnText))
+    if (!/^turns?:[^\s]+$/.test(turnText)) {
       return {
         error: `${VARIABLES.turn} is "${turnText}", which is no TURN server: with ${VARIABLES.turnSecret}, give its address alone, as turn:turn.example.org:3478 is.`,
       };
+    }
     return { relays, stun, turn: { url: turnText, username: '', credential: '', secret } };
   }
   const [url = '', username = '', credential = '', ...more] = turnText.split(/\s+/);
-  if (!/^turns?:[^\s]+$/.test(url) || more.length)
+  if (!/^turns?:[^\s]+$/.test(url) || more.length) {
     return {
       error: `${VARIABLES.turn} is "${url}…", which is no TURN server: give its address, the name and the credential, separated by spaces, as turn:turn.example.org:3478 name secret.`,
     };
+  }
   return { relays, stun, turn: { url, username, credential } };
 }
 

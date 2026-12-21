@@ -48,9 +48,14 @@ export async function commit(
   await writeFile(file, message + '\n', { mode: 0o600 });
   try {
     await changing(repository, async () => {
-      if (unversioned.length) await git().add(repository, unversioned);
-      if (by) await git().commitAs(repository, file, by.name, by.email, paths, amend);
-      else await git().commit(repository, file, amend, paths);
+      if (unversioned.length) {
+        await git().add(repository, unversioned);
+      }
+      if (by) {
+        await git().commitAs(repository, file, by.name, by.email, paths, amend);
+      } else {
+        await git().commit(repository, file, amend, paths);
+      }
     });
   } finally {
     await rm(file, { force: true });
@@ -92,10 +97,20 @@ export async function rollback(
     : [];
   await changing(repository, async () => {
     /* a file that was moved goes back to where it was: git is told of its new name first, so that it is taken away */
-    if (moved.length) await git().add(repository, moved);
-    if (others.length) await git().restore(repository, others);
-    if (added.length) await git().forget(repository, added);
-    if (added.length && deleteAdded) await git().clean(repository, added);
-    if (loose.length) await git().clean(repository, loose);
+    if (moved.length) {
+      await git().add(repository, moved);
+    }
+    if (others.length) {
+      await git().restore(repository, others);
+    }
+    if (added.length) {
+      await git().forget(repository, added);
+    }
+    if (added.length && deleteAdded) {
+      await git().clean(repository, added);
+    }
+    if (loose.length) {
+      await git().clean(repository, loose);
+    }
   });
 }

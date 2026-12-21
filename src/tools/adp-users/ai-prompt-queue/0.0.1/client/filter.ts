@@ -50,11 +50,15 @@ export const countsOf = (queue: Queue): Record<QueueTab, number> => {
 /* Entries by their type, ignoring case and reading numbers as numbers; entries with no type come last whichever way it
    goes, and entries of one type stay in the order of the file (the sort of an array is stable). */
 export function sortedByType(entries: readonly Entry[], sort: QueueSort): Entry[] {
-  if (sort === 'none') return [...entries];
+  if (sort === 'none') {
+    return [...entries];
+  }
   const sign = sort === 'asc' ? 1 : -1;
   return [...entries].sort((a, b) => {
     const [x, y] = [a.type.trim(), b.type.trim()];
-    if (!x || !y) return x === y ? 0 : x ? -1 : 1;
+    if (!x || !y) {
+      return x === y ? 0 : x ? -1 : 1;
+    }
     return sign * x.localeCompare(y, undefined, { sensitivity: 'base', numeric: true });
   });
 }
@@ -76,7 +80,9 @@ export const filtering = (filter: QueueFilter): boolean => filter.tab !== 'all' 
 /* A filter as the browser kept it, read again; whatever is not a filter is none. A filter kept before the tabs, with
    conditions, keeps its search and shows All. */
 export function filterOf(kept: unknown): QueueFilter {
-  if (!kept || typeof kept !== 'object') return NO_FILTER;
+  if (!kept || typeof kept !== 'object') {
+    return NO_FILTER;
+  }
   const { tab, search, sort } = kept as Record<string, unknown>;
   return {
     tab: TABS.includes(tab as QueueTab) ? (tab as QueueTab) : 'all',

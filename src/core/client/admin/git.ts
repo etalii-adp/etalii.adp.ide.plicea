@@ -47,7 +47,9 @@ const GitPage = ({ first }: { first: GitInfo | undefined }): ComponentChild => {
   const [said, setSaid] = useState('');
   const [busy, setBusy] = useState(false);
   useEffect(() => {
-    if (!first) void storage.admin.readGit().then(setGit, (error: unknown) => setSaid(reason(error)));
+    if (!first) {
+      void storage.admin.readGit().then(setGit, (error: unknown) => setSaid(reason(error)));
+    }
   }, []);
   const test = async (): Promise<void> => {
     setBusy(true);
@@ -86,12 +88,15 @@ export function gitSettings(): OwnSettings {
     },
     accept: form => {
       const input = form.querySelector<HTMLInputElement>(`#${GIT_PATH}`);
-      if (!input || input.disabled || input.value.trim() === input.defaultValue.trim()) return;
+      if (!input || input.disabled || input.value.trim() === input.defaultValue.trim()) {
+        return;
+      }
       storage.admin.setGitPath(input.value.trim()).then(
         git => {
           first = git;
-          if (git.problem) noticeAdmin(git.problem, git);
-          else {
+          if (git.problem) {
+            noticeAdmin(git.problem, git);
+          } else {
             closeNotice(GIT_NOTICE);
             toast(`Git: ${saying(git)}`);
             readAgain();
@@ -111,15 +116,20 @@ export function noticeAdmin(why: string, git?: GitInfo): void {
       ...(known?.installer ? [{ label: 'Download and Install', action: () => void install() }] : []),
       { label: 'Configure', action: () => openSettings(PAGES.git) },
     ]);
-  if (git) offer(git);
-  else storage.admin.readGit().then(offer, () => offer(undefined));
+  if (git) {
+    offer(git);
+  } else {
+    storage.admin.readGit().then(offer, () => offer(undefined));
+  }
 }
 
 /* told at the start of the portal where the git of the program cannot be run */
 export async function checkGit(): Promise<void> {
   try {
     const git = await storage.admin.readGit();
-    if (git.problem) noticeAdmin(git.problem, git);
+    if (git.problem) {
+      noticeAdmin(git.problem, git);
+    }
   } catch {
     /* a portal that cannot ask says nothing of git */
   }
@@ -138,14 +148,19 @@ export async function checkGitBefore(
   } catch {
     return;
   }
-  if (!git.problem) return;
+  if (!git.problem) {
+    return;
+  }
   const installNow = async (): Promise<void> => {
     toast('Downloading and installing git…');
     try {
       const done = await admin.installGit(code());
       toast(done.message);
-      if (done.git && !done.git.problem) closeNotice(GIT_NOTICE);
-      else if (done.git) void checkGitBefore(admin, code);
+      if (done.git && !done.git.problem) {
+        closeNotice(GIT_NOTICE);
+      } else if (done.git) {
+        void checkGitBefore(admin, code);
+      }
     } catch (error) {
       failed(`Could not install git: ${reason(error)}`);
     }

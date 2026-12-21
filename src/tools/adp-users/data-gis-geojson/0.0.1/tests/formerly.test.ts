@@ -40,7 +40,9 @@ test('the former name of GeoJSON data is the kind it is now', () => {
 test('an .adp that names data-geojson is read as GeoJSON data, with no error', () => {
   const read = readSettings(OLD);
   assert.ok(!('error' in read), 'error' in read ? read.error : '');
-  if ('error' in read) return;
+  if ('error' in read) {
+    return;
+  }
   assert.deepEqual(read.settings.accepts, ['adp/data-gis-geojson', 'adp/structure-group']);
   assert.equal(read.settings.children[0]?.kind, 'adp/data-gis-geojson@0.0.1');
   const level = readLevel('map-data', read.settings, [{ name: 'regions.geojson', folder: false }], KINDS);
@@ -51,7 +53,9 @@ test('an .adp that names data-geojson is read as GeoJSON data, with no error', (
 
 test('an .adp that named data-geojson is written with data-gis-geojson', () => {
   const read = readSettings(OLD);
-  if ('error' in read) assert.fail(read.error);
+  if ('error' in read) {
+    assert.fail(read.error);
+  }
   const written = writeSettings(read.settings);
   assert.ok(!written.includes('adp/data-geojson'), written);
   assert.match(written, /accepts: \[adp\/data-gis-geojson, adp\/structure-group\]/);

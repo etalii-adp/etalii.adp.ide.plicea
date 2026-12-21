@@ -6,8 +6,9 @@ import { primitiveOf } from './primitives';
 
 /* what keeps one object from being drawn */
 function kept(object: ScribblesObject): Fault {
-  if (object.type === 'shape' && !primitiveOf(object.primitive))
+  if (object.type === 'shape' && !primitiveOf(object.primitive)) {
     return `the object "${object.id}" is a shape of the primitive "${object.primitive}", which Scribbles does not have`;
+  }
   return undefined;
 }
 
@@ -16,7 +17,9 @@ export const reads = (document: unknown): Fault => {
   const objects = (document as Partial<ScribblesDocument> | null)?.objects ?? [];
   for (const object of objects) {
     const fault = kept(object);
-    if (fault) return fault;
+    if (fault) {
+      return fault;
+    }
   }
   return undefined;
 };

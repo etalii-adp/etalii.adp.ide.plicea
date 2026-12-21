@@ -119,13 +119,19 @@ export const viewWith = ({
         );
         if (what === 'f') {
           const flow = doc.flows[at];
-          if (!flow) return null;
+          if (!flow) {
+            return null;
+          }
           const end = (key: 'from' | 'to', id: string): void =>
             void change(doc => {
               const one = doc.flows[at];
               const [from, to] = key === 'from' ? [id, one.to] : [one.from, id];
-              if (id === one[key] || whyNotFlow({ ...doc, flows: doc.flows.filter(other => other !== one) }, from, to))
+              if (
+                id === one[key] ||
+                whyNotFlow({ ...doc, flows: doc.flows.filter(other => other !== one) }, from, to)
+              ) {
                 return;
+              }
               one[key] = id;
             });
           return {
@@ -146,8 +152,11 @@ export const viewWith = ({
                       value =>
                         void change(doc => {
                           const number = Number(value);
-                          if (value.trim() === '') delete doc.flows[at].value;
-                          else if (Number.isFinite(number) && number >= 0) doc.flows[at].value = number;
+                          if (value.trim() === '') {
+                            delete doc.flows[at].value;
+                          } else if (Number.isFinite(number) && number >= 0) {
+                            doc.flows[at].value = number;
+                          }
                         }),
                       locked,
                       { min: 0, hint: 'How much flows' },
@@ -160,8 +169,11 @@ export const viewWith = ({
                       value =>
                         void change(doc => {
                           const number = Number(value);
-                          if (value.trim() === '') delete doc.flows[at].step;
-                          else if (Number.isFinite(number) && number > 0) doc.flows[at].step = number;
+                          if (value.trim() === '') {
+                            delete doc.flows[at].step;
+                          } else if (Number.isFinite(number) && number > 0) {
+                            doc.flows[at].step = number;
+                          }
                         }),
                       locked,
                       { min: 0, hint: `${stepOf(flow)} where none is given` },
@@ -219,7 +231,9 @@ export const viewWith = ({
           };
         }
         const node = doc.nodes[at];
-        if (what !== 'n' || !node) return null;
+        if (what !== 'n' || !node) {
+          return null;
+        }
         const { inflow, outflow } = throughOf(doc, node.id);
         const value = Math.max(inflow, outflow);
         const others = nodes.filter(([id]) => id !== node.id);
@@ -300,8 +314,11 @@ export const viewWith = ({
                     ],
                     to =>
                       void change(doc => {
-                        if (to) doc.nodes[at].column = Number(to);
-                        else delete doc.nodes[at].column;
+                        if (to) {
+                          doc.nodes[at].column = Number(to);
+                        } else {
+                          delete doc.nodes[at].column;
+                        }
                       }),
                     locked,
                   ),
@@ -337,13 +354,19 @@ export const viewWith = ({
 
 /* a colour of a node or a flow: none, a word of the palette, or #rrggbb */
 export function setColour(one: { color?: string }, colour: string): void {
-  if (colour) one.color = colour;
-  else delete one.color;
+  if (colour) {
+    one.color = colour;
+  } else {
+    delete one.color;
+  }
 }
 /* a text of a node or a flow: an empty one takes it away */
 export function setText<K extends string>(one: { [key in K]?: string }, key: K, text: string): void {
-  if (text.trim()) one[key] = text.trim() as (typeof one)[K];
-  else delete one[key];
+  if (text.trim()) {
+    one[key] = text.trim() as (typeof one)[K];
+  } else {
+    delete one[key];
+  }
 }
 /* the swatches of the palette, the first of which is none: what a node or a flow is drawn in where it states none */
 export const swatchesOf = (none: string): Swatch[] => [
@@ -403,8 +426,11 @@ function diagramGroup(doc: Read, { change, locked }: Sheets<SankeyDocument>): Pr
           ],
           to =>
             void change(doc => {
-              if (to === 'source') doc['flow-color'] = 'source';
-              else delete doc['flow-color'];
+              if (to === 'source') {
+                doc['flow-color'] = 'source';
+              } else {
+                delete doc['flow-color'];
+              }
             }),
           locked,
         ),
@@ -416,8 +442,11 @@ function diagramGroup(doc: Read, { change, locked }: Sheets<SankeyDocument>): Pr
           value =>
             void change(doc => {
               const number = Number(value);
-              if (value.trim() === '' || number === 1) delete doc.thickness;
-              else if (Number.isFinite(number) && number >= 0.1 && number <= 10) doc.thickness = number;
+              if (value.trim() === '' || number === 1) {
+                delete doc.thickness;
+              } else if (Number.isFinite(number) && number >= 0.1 && number <= 10) {
+                doc.thickness = number;
+              }
             }),
           locked,
           { min: 0.1, max: 10, step: 0.25, hint: '1 where none is given' },
@@ -465,7 +494,9 @@ export interface Dragging {
 export function slotOf(column: readonly Bar[], dragged: Bar, middle: number): number {
   const others = column.filter(bar => bar !== dragged);
   const before = others.find(bar => bar.y + bar.height / 2 > middle);
-  if (before) return before.y - GEOMETRY.gap / 2;
+  if (before) {
+    return before.y - GEOMETRY.gap / 2;
+  }
   const last = others[others.length - 1];
   return last ? last.y + last.height + GEOMETRY.gap / 2 : dragged.y;
 }
@@ -511,14 +542,20 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
-    if (shared) together?.report({ selection: markedAll });
+    if (shared) {
+      together?.report({ selection: markedAll });
+    }
   }, [!!shared, markedAll.join(' ')]);
   /* what is marked stays marked where another's change gave it another place, as a node taken away before it */
   useLayoutEffect(() => {
-    if (!shared || !doc) return;
+    if (!shared || !doc) {
+      return;
+    }
     const was = marked.current;
     marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) return;
+    if (!was.id || was.doc === doc || markedNow === was.id) {
+      return;
+    }
     const element = elementOfId(doc, was.id);
     if (element && element !== picked) {
       marked.current = { id: was.id, doc };
@@ -529,15 +566,21 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   /* where this page looks, told to the others once the surface was moved or zoomed */
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   useEffect(looked, [!!shared]);
@@ -556,18 +599,26 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   );
   useEffect(() => () => host.problems.report(item, []), [item.id]);
   const findingOf = new Map<string, Finding>();
-  for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  for (const finding of findings) {
+    if (!findingOf.has(finding.element)) {
+      findingOf.set(finding.element, finding);
+    }
+  }
 
   const no = locked ? 'The Sankey diagram cannot be changed.' : null;
   /* changes the document and marks what the change answers; typing starts in what it added */
   const run = (operation: (doc: SankeyDocument) => string, typing = false): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let next = '';
     void change(
       doc => void (next = operation(doc)),
       () => next,
     ).then(() => {
-      if (typing && next) rename(next);
+      if (typing && next) {
+        rename(next);
+      }
     });
   };
   /* the entry Collaborate, where the page offers it */
@@ -620,8 +671,11 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
         checked: doc ? flowColourOf(doc) === one : false,
         action: () =>
           run(d => {
-            if (one === 'source') d['flow-color'] = 'source';
-            else delete d['flow-color'];
+            if (one === 'source') {
+              d['flow-color'] = 'source';
+            } else {
+              delete d['flow-color'];
+            }
             return picked;
           }),
       })),
@@ -630,7 +684,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   ];
   /* what can be done to a node or a flow, for its context menu; to several that are selected, Delete */
   const actions = (element: string): MenuEntry[] => {
-    if (!doc) return [];
+    if (!doc) {
+      return [];
+    }
     const [what, place] = element.split('.');
     const at = Number(place);
     if (selecting.ids.length > 1 && selecting.on(element)) {
@@ -648,7 +704,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     }
     if (what === 'f') {
       const flow = doc.flows[at];
-      if (!flow) return [];
+      if (!flow) {
+        return [];
+      }
       return [
         {
           label: 'Increase Value',
@@ -694,7 +752,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       ];
     }
     const node = doc.nodes[at];
-    if (!node) return [];
+    if (!node) {
+      return [];
+    }
     const columns = Math.max(1, ...laidOut(doc).bars.map(bar => bar.column + 1)) + 1;
     return [
       { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
@@ -776,9 +836,13 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   const typedIn = (element: string, text: string): void => {
     renamingNow.current = null;
     rename(null);
-    if (!doc) return;
+    if (!doc) {
+      return;
+    }
     const was = doc.nodes[Number(element.slice(2))]?.name;
-    if (locked || was === undefined || !text.trim() || text.trim() === was) return;
+    if (locked || was === undefined || !text.trim() || text.trim() === was) {
+      return;
+    }
     void change(d => relabel(d, element, text));
   };
   const stopTyping = (): void => {
@@ -796,18 +860,27 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     locked,
     choose,
     more: event => {
-      if (!doc || !laid || !event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey)
+      if (!doc || !laid || !event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey) {
         return false;
-      if (event.shiftKey || selecting.ids.length > 1) return false;
+      }
+      if (event.shiftKey || selecting.ids.length > 1) {
+        return false;
+      }
       const [what, place] = (selecting.ids[0] ?? '').split('.');
       const at = Number(place);
-      if (what === 'f' && doc.flows[at]) return false;
+      if (what === 'f' && doc.flows[at]) {
+        return false;
+      }
       if (what === 'n' && doc.nodes[at]) {
         const next = walked(doc, at, event.key);
-        if (next >= 0) pick(`n.${next}`);
+        if (next >= 0) {
+          pick(`n.${next}`);
+        }
         return true;
       }
-      if (!laid.bars[0]) return false;
+      if (!laid.bars[0]) {
+        return false;
+      }
       pick(`n.${laid.bars[0].at}`);
       return true;
     },
@@ -817,7 +890,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   const connect = (event: PointerEvent, at: number): void => {
     const surface = plane.current;
     const from = laid?.byNode.get(at);
-    if (!surface || !from || locked || event.button) return;
+    if (!surface || !from || locked || event.button) {
+      return;
+    }
     take(event);
     event.stopPropagation();
     event.preventDefault();
@@ -827,7 +902,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     const start = { x: from.x + GEOMETRY.width, y: from.y + from.height / 2 };
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
-        if (!moved && still(dx, dy)) return;
+        if (!moved && still(dx, dy)) {
+          return;
+        }
         moved = true;
         const point = onPlane(surface, { x: now.clientX, y: now.clientY });
         drawBand(`M${start.x.toFixed(1)} ${start.y.toFixed(1)}L${point.x.toFixed(1)} ${point.y.toFixed(1)}`);
@@ -839,7 +916,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
           return;
         }
         const target = thingAt(surface, now.clientX, now.clientY, 'data-node');
-        if (target === null || !doc) return;
+        if (target === null || !doc) {
+          return;
+        }
         const other = Number(target);
         const why = doc.nodes[other] ? whyNotFlow(doc, doc.nodes[at].id, doc.nodes[other].id) : null;
         if (why) {
@@ -857,13 +936,17 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   const carry = (event: PointerEvent, at: number): void => {
     const surface = plane.current;
     const bar = laid?.byNode.get(at);
-    if (!surface || !bar || !laid || locked || event.button || !doc) return;
+    if (!surface || !bar || !laid || locked || event.button || !doc) {
+      return;
+    }
     const column = laid.columns[bar.column].map(place => laid.byNode.get(place)!);
     const startY = onPlane(surface, { x: event.clientX, y: event.clientY }).y;
     let going: Dragging | null = null;
     const move = (now: PointerEvent): void => {
       const y = onPlane(surface, { x: now.clientX, y: now.clientY }).y;
-      if (!going && Math.abs(y - startY) < 4) return;
+      if (!going && Math.abs(y - startY) < 4) {
+        return;
+      }
       const dy = y - startY;
       going = { at, dy, slot: slotOf(column, bar, bar.y + bar.height / 2 + dy) };
       drag(going);
@@ -878,7 +961,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     const up = (): void => {
       const was = going;
       end();
-      if (!was) return;
+      if (!was) {
+        return;
+      }
       /* the click that letting go gives is not one on the node */
       const swallow = (click: Event): void => click.stopPropagation();
       addEventListener('click', swallow, { capture: true, once: true });
@@ -893,17 +978,24 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   const pressNode = (at: number) => {
     const press = selecting.press(`n.${at}`);
     return (event: PointerEvent): void => {
-      if (renaming === `n.${at}`) return;
-      if (relating && !addsToSelection(event)) connect(event, at);
-      else {
+      if (renaming === `n.${at}`) {
+        return;
+      }
+      if (relating && !addsToSelection(event)) {
+        connect(event, at);
+      } else {
         press(event);
-        if (!addsToSelection(event)) carry(event, at);
+        if (!addsToSelection(event)) {
+          carry(event, at);
+        }
       }
     };
   };
   /* the box of what another marked, where it shows */
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
-    if (!doc || !laid) return undefined;
+    if (!doc || !laid) {
+      return undefined;
+    }
     const element = elementOfId(doc, id);
     if (element?.startsWith('n.')) {
       const bar = laid.byNode.get(Number(element.slice(2)));
@@ -923,20 +1015,27 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   const menu = (event: MouseEvent): void => {
     const on = (event.target as Element).closest('[data-el],[data-link]');
     const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
-    if (element && !selecting.on(element)) pick(element);
+    if (element && !selecting.on(element)) {
+      pick(element);
+    }
     host.shell.menu(element ? actions(element) : everything(), event.clientX, event.clientY);
   };
   /* the pointer of this page, told to the others while the diagram is shared */
   const pointed = (event: PointerEvent): void => {
-    if (shared)
+    if (shared) {
       together?.report({ pointer: onPlane(event.currentTarget as Element, { x: event.clientX, y: event.clientY }) });
+    }
   };
   const away = (): void => {
-    if (shared) together?.report({ pointer: null });
+    if (shared) {
+      together?.report({ pointer: null });
+    }
   };
   /* a page that moves its surface itself follows no one */
   const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) together?.follow(null);
+    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
+      together?.follow(null);
+    }
   };
   return {
     laid,
@@ -974,7 +1073,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
 export function walked(doc: Read, at: number, key: string): number {
   const laid = laidOut(doc);
   const bar = laid.byNode.get(at);
-  if (!bar) return -1;
+  if (!bar) {
+    return -1;
+  }
   if (key === 'ArrowUp' || key === 'ArrowDown') {
     const column = laid.columns[bar.column];
     return column[column.indexOf(at) + (key === 'ArrowUp' ? -1 : 1)] ?? -1;

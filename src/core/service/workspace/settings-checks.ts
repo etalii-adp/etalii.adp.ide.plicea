@@ -14,8 +14,12 @@ const toolOf = (kind: string): string => kind.replace(/@.*$/, '');
    error of their own), so a schema is compiled without it, and an id of another shape is no finding. */
 const ID_SHAPE = '^[0-9a-z]{25}$';
 function withoutIdShape(schema: unknown): unknown {
-  if (Array.isArray(schema)) return schema.map(withoutIdShape);
-  if (!schema || typeof schema !== 'object') return schema;
+  if (Array.isArray(schema)) {
+    return schema.map(withoutIdShape);
+  }
+  if (!schema || typeof schema !== 'object') {
+    return schema;
+  }
   return Object.fromEntries(
     Object.entries(schema)
       .filter(([key, value]) => !(key === 'pattern' && value === ID_SHAPE))
@@ -38,15 +42,21 @@ const inNode = (): boolean => {
 };
 
 const compiled = once((): ((kind: string) => ValidateFunction | undefined) => {
-  if (!inNode()) return () => undefined;
+  if (!inNode()) {
+    return () => undefined;
+  }
   const ajv = new Ajv2020({ allErrors: true, strict: false, logger: false });
   const byTool = new Map<string, string>();
   for (const schema of allTools().flatMap(set => set.settingsSchemas ?? [])) {
     const { $id, properties } = schema as { $id?: string; properties?: { kind?: { const?: unknown } } };
-    if (!$id || ajv.getSchema($id)) continue;
+    if (!$id || ajv.getSchema($id)) {
+      continue;
+    }
     ajv.addSchema(withoutIdShape(schema) as object);
     const kind = properties?.kind?.const;
-    if (typeof kind === 'string') byTool.set(toolOf(kind), $id);
+    if (typeof kind === 'string') {
+      byTool.set(toolOf(kind), $id);
+    }
   }
   const checks = new Map<string, ValidateFunction | undefined>();
   return (kind: string): ValidateFunction | undefined => {
@@ -113,7 +123,9 @@ const MOST = 20;
     allows all of it, or where the kind has no schema. */
 export function settingsFindings(kind: string, plain: Readonly<Record<string, unknown>>): string[] {
   const check = compiled()(kind);
-  if (!check || check(plain)) return [];
+  if (!check || check(plain)) {
+    return [];
+  }
   const found = [...new Set(told(check.errors ?? []).map(said))];
   return found.length > MOST ? [...found.slice(0, MOST), `and ${found.length - MOST} more`] : found;
 }

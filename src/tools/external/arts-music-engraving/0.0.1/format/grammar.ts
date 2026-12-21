@@ -41,11 +41,18 @@ function flattened(tree: Tree): Tree {
   for (let next = open.pop(); next; next = open.pop()) {
     const children: Node[] = [];
     for (const child of next.children) {
-      if (child instanceof Tree && child.data === 'items') children.push(...itemsOf(child));
-      else children.push(child);
+      if (child instanceof Tree && child.data === 'items') {
+        children.push(...itemsOf(child));
+      } else {
+        children.push(child);
+      }
     }
     next.children = children;
-    for (const child of children) if (child instanceof Tree) open.push(child);
+    for (const child of children) {
+      if (child instanceof Tree) {
+        open.push(child);
+      }
+    }
   }
   return tree;
 }

@@ -27,7 +27,9 @@ export const items: ItemsForm<string> = {
   items(text) {
     const notations = notationsOf();
     const read = readSheet(text, notations);
-    if (read.unreadable) return [];
+    if (read.unreadable) {
+      return [];
+    }
     const found: LinkableItem[] = [];
     const seen = new Set<string>();
     for (const card of read.sheet.cards) {
@@ -49,7 +51,9 @@ export const items: ItemsForm<string> = {
           seen.add(step.id);
         }
         for (const { om: one } of walked(om)) {
-          if (!one.id || seen.has(one.id)) continue;
+          if (!one.id || seen.has(one.id)) {
+            continue;
+          }
           seen.add(one.id);
           const assigned = one.kind === 'OMA' && isSymbol(one.head, 'prog1', 'assignment') ? one.args[0] : undefined;
           const defined = assigned ? (assigned.kind === 'OMV' ? assigned.name : boundName(assigned)) : undefined;
@@ -66,9 +70,13 @@ export const items: ItemsForm<string> = {
     return found;
   },
   update(text, update) {
-    if (readOpenMath(text).fault) return undefined;
+    if (readOpenMath(text).fault) {
+      return undefined;
+    }
     const known = new RegExp(`\\bid=(["'])${escapedPattern(update.key)}\\1`);
-    if (!known.test(text)) return undefined;
+    if (!known.test(text)) {
+      return undefined;
+    }
     let now = text;
     if (update.newId) {
       const id = escapedPattern(update.key);
@@ -84,8 +92,9 @@ export const items: ItemsForm<string> = {
       const notations = notationsOf();
       const read = readSheet(now, notations);
       const card = read.sheet.cards.find(one => one.id === (update.newId ?? update.key));
-      if (card && read.form === 'sheet')
+      if (card && read.form === 'sheet') {
         now = sheetText(read, withCardMarks(read.sheet, card.id, { label: update.name || null }), notations);
+      }
     }
     return now;
   },

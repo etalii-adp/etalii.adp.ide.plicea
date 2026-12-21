@@ -11,7 +11,9 @@ export const hostings = (): Hostings => (made ??= new Hostings(sharedPage()));
    Answers false where the document is not shared, and it is written as any other. */
 export async function changedShared(item: Item, doc: unknown, label: string, from?: unknown): Promise<boolean> {
   const hosting = hostings().of(item);
-  if (!hosting) return false;
+  if (!hosting) {
+    return false;
+  }
   await hosting.collaboration.hostChanged(doc, label, item.id, from);
   return true;
 }

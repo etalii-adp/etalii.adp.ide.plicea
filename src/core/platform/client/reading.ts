@@ -45,10 +45,14 @@ export const oneOf =
 export const list =
   (each: (value: unknown, path: string) => Fault) =>
   (value: unknown, path: string): Fault => {
-    if (!Array.isArray(value)) return not(path, 'a list');
+    if (!Array.isArray(value)) {
+      return not(path, 'a list');
+    }
     for (let at = 0; at < value.length; at++) {
       const fault = each(value[at], `${path}[${at}]`);
-      if (fault) return fault;
+      if (fault) {
+        return fault;
+      }
     }
     return undefined;
   };

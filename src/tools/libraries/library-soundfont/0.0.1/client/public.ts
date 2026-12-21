@@ -53,8 +53,9 @@ export async function synthOf(rate: number): Promise<Synth> {
     off: (channel, key) => synth.noteOff(channel, key),
     silence: () => synth.stopAll(true),
     render: (left, right, start, count) => {
-      for (let at = start; at < start + count; at += MOST)
+      for (let at = start; at < start + count; at += MOST) {
         synth.process(left, right, at, Math.min(MOST, start + count - at));
+      }
     },
   };
 }

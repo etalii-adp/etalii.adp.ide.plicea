@@ -52,7 +52,9 @@ function menuOf(host: ToolHost, item: Item): (element: string, x: number, y: num
     const link = element ? host.links.entry(item, keyOf(element), host.hierarchy.lockedWhy(item) ?? null) : null;
     const offer: MenuEntry | null = host.collaboration.offer(item);
     const entries = [link, offer].filter((one): one is MenuEntry => !!one);
-    if (!entries.length) return false;
+    if (!entries.length) {
+      return false;
+    }
     host.shell.menu(entries, x, y);
     return true;
   };
@@ -200,7 +202,9 @@ export function useNvgData({
   /* the hint is said only where the settings of the tool ask for it (Drawing hints) */
   const hints = !!host && drawingHintsOf(host);
   useEffect(() => {
-    if (!symbol || !hints || guide?.symbol === symbol) return;
+    if (!symbol || !hints || guide?.symbol === symbol) {
+      return;
+    }
     let current = true;
     const colon = symbol.indexOf(':');
     void anchorGuide(symbol.slice(0, colon), symbol.slice(colon + 1)).then(
@@ -212,24 +216,34 @@ export function useNvgData({
   useEffect(() => {
     const switches = chosen.current !== way && (isDrawing(way) || armed) && mode === 'table' && !locked;
     chosen.current = way;
-    if (!switches) return;
+    if (!switches) {
+      return;
+    }
     /* an entry that was clicked shows the map only once it is not a double click, which adds it at once (and ends
        its choice) */
     const later = setTimeout(showMap, armed ? DOUBLE_CLICK : 0);
     return () => clearTimeout(later);
   }, [way]);
   useEffect(() => {
-    if (!armed) return;
+    if (!armed) {
+      return;
+    }
     const key = (event: KeyboardEvent): void => {
-      if (event.key === 'Escape') choose?.(SELECT);
+      if (event.key === 'Escape') {
+        choose?.(SELECT);
+      }
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   }, [!!armed]);
   /* whether the map says the labels of its elements, as this browser keeps it (the button beside the search) */
   const [labels, shownLabels] = useState(() => host?.shell.looked(LABELS_LOOK) !== false);
-  if (!doc) return { stop: 0 as const };
-  if (mode === 'table') return { stop: 1 as const, host, item, doc, picked, pick, locked, up, menu, add };
+  if (!doc) {
+    return { stop: 0 as const };
+  }
+  if (mode === 'table') {
+    return { stop: 1 as const, host, item, doc, picked, pick, locked, up, menu, add };
+  }
   const { document, stale } = documentOf(item, doc.text);
   const edit: MapEdit | undefined =
     locked || stale
@@ -263,7 +277,9 @@ export function useNvgData({
               box => void (made = added(host, item, box, measured || drawnXml(geometry, said))),
               () => made,
             );
-            if (armed) choose?.(SELECT);
+            if (armed) {
+              choose?.(SELECT);
+            }
           },
           reshape: (element, geometry) => void rewrite(host, item, change, text => reshaped(text, element, geometry)),
           erase: element =>

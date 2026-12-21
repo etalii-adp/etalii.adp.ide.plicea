@@ -22,7 +22,9 @@ let shown: Shown = 'debugger';
 
 export function renderDebug(): void {
   const reach = page();
-  if (!reach) return;
+  if (!reach) {
+    return;
+  }
   read();
   draw(
     reach.windows.body('debug'),

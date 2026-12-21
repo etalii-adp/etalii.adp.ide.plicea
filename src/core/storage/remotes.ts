@@ -16,10 +16,12 @@ const HOLDS_SECRET = /^[a-z][a-z0-9+.-]*:\/\/[^\s/@:]*:[^\s/@]*@|^https?:\/\/[^\
    computer. A transport that runs a command (ext::, fd::) is none, and neither is an address with a password or a
    token in it: git would keep it in the clone, and what is the person's own is with git's credential helper. */
 export function addressRefusal(value: string): string {
-  if (!value || value.startsWith('-') || /[\0-\x1f\x7f]/.test(value) || /^[A-Za-z0-9+.-]+::/.test(value))
+  if (!value || value.startsWith('-') || /[\0-\x1f\x7f]/.test(value) || /^[A-Za-z0-9+.-]+::/.test(value)) {
     return 'That is not an address a repository is cloned from.';
-  if (HOLDS_SECRET.test(value))
+  }
+  if (HOLDS_SECRET.test(value)) {
     return 'An address with a password or a token in it is not taken here. Leave it out: git asks its credential helper, as in a terminal.';
+  }
   return '';
 }
 

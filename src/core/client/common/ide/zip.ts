@@ -11,7 +11,9 @@ const TABLE = ((): Uint32Array => {
   const table = new Uint32Array(256);
   for (let n = 0; n < 256; n++) {
     let c = n;
-    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    for (let k = 0; k < 8; k++) {
+      c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    }
     table[n] = c >>> 0;
   }
   return table;
@@ -20,7 +22,9 @@ const TABLE = ((): Uint32Array => {
 /* the CRC-32 of some bytes, as ZIP checks a file with */
 export function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
-  for (let at = 0; at < bytes.length; at++) crc = TABLE[(crc ^ bytes[at]!) & 0xff]! ^ (crc >>> 8);
+  for (let at = 0; at < bytes.length; at++) {
+    crc = TABLE[(crc ^ bytes[at]!) & 0xff]! ^ (crc >>> 8);
+  }
   return (crc ^ 0xffffffff) >>> 0;
 }
 
@@ -39,13 +43,17 @@ export function zipOf(
   files: readonly { path: string; bytes: Uint8Array }[],
   when = new Date(),
 ): Uint8Array<ArrayBuffer> {
-  if (files.length > ZIP_MOST_FILES) throw new Error(`A ZIP archive holds ${ZIP_MOST_FILES} files at most.`);
+  if (files.length > ZIP_MOST_FILES) {
+    throw new Error(`A ZIP archive holds ${ZIP_MOST_FILES} files at most.`);
+  }
   const encoder = new TextEncoder();
   const { time, date } = dosOf(when);
   const names = files.map(file => encoder.encode(file.path));
   const locals = files.reduce((sum, file, at) => sum + 30 + names[at]!.length + file.bytes.length, 0);
   const central = names.reduce((sum, name) => sum + 46 + name.length, 0);
-  if (locals + central + 22 > ZIP_MOST_BYTES) throw new Error('A ZIP archive holds 4 GB at most.');
+  if (locals + central + 22 > ZIP_MOST_BYTES) {
+    throw new Error('A ZIP archive holds 4 GB at most.');
+  }
   const out = new Uint8Array(locals + central + 22);
   const view = new DataView(out.buffer);
   let at = 0;

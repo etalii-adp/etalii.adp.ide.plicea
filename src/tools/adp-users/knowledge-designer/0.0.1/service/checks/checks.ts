@@ -14,25 +14,35 @@ export const checks: DocumentChecks = ({ document }) => {
   twice(doc.views, 'views', 'id', found);
   twice(doc.rows, 'rows', 'id', found);
   const titles = doc.properties.filter(one => one.title);
-  if (titles.length > 1)
+  if (titles.length > 1) {
     found.push(`${titles.map(one => `"${one.name}"`).join(' and ')} each name the rows; one property names them`);
+  }
   const rows = new Set(doc.rows.map(one => one.id));
   const named = (id: string | undefined, where: string): void => {
-    if (id !== undefined && !properties.has(id))
+    if (id !== undefined && !properties.has(id)) {
       found.push(`${where} names the property "${id}", which the table does not have`);
+    }
   };
   doc.rows.forEach((row, at) =>
     (row.cells ?? []).forEach((cell, c) => {
       const where = `rows[${at}].cells[${c}]`;
       const property = properties.get(cell.property);
-      if (!property) return named(cell.property, where);
+      if (!property) {
+        return named(cell.property, where);
+      }
       const options = new Set((property.options ?? []).map(one => one.id));
-      for (const option of [cell.option, ...(cell.options ?? []).map(one => one.option)])
-        if (option !== undefined && !options.has(option))
+      for (const option of [cell.option, ...(cell.options ?? []).map(one => one.option)]) {
+        if (option !== undefined && !options.has(option)) {
           found.push(`${where} chooses the option "${option}", which "${property.name}" does not offer`);
-      if (property.type === 'relation' && !property.target)
-        for (const { row: other } of cell.rows ?? [])
-          if (!rows.has(other)) found.push(`${where} names the row "${other}", which the table does not have`);
+        }
+      }
+      if (property.type === 'relation' && !property.target) {
+        for (const { row: other } of cell.rows ?? []) {
+          if (!rows.has(other)) {
+            found.push(`${where} names the row "${other}", which the table does not have`);
+          }
+        }
+      }
     }),
   );
   const conditions = (filters: readonly TableFilter[] | undefined, where: string): void =>
@@ -49,7 +59,8 @@ export const checks: DocumentChecks = ({ document }) => {
     named(view.freeze, `${where}.freeze`);
     conditions(view.filter, `${where}.filter`);
   });
-  if (doc.activeView !== undefined && !doc.views.some(view => view.id === doc.activeView))
+  if (doc.activeView !== undefined && !doc.views.some(view => view.id === doc.activeView)) {
     found.push(`activeView names the view "${doc.activeView}", which the table does not have`);
+  }
   return said(found);
 };

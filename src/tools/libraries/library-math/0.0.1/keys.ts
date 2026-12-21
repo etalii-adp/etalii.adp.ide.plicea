@@ -98,7 +98,9 @@ export const caretRow = (state: Editing): Row => rowAt(state.row, state.caret.pa
 
 /** The selected items' range in the caret's row, or none. */
 export function selectedRange(state: Editing): readonly [number, number] | undefined {
-  if (state.anchor === undefined || state.anchor === state.caret.at) return undefined;
+  if (state.anchor === undefined || state.anchor === state.caret.at) {
+    return undefined;
+  }
   return [Math.min(state.anchor, state.caret.at), Math.max(state.anchor, state.caret.at)];
 }
 
@@ -111,7 +113,9 @@ function replaced(state: Editing, start: number, end: number, items: readonly It
 /* the state with the selection taken out, the caret where it was; and what was taken */
 function takeSelection(state: Editing): { state: Editing; taken: Item[] } {
   const range = selectedRange(state);
-  if (!range) return { state: plain(state, {}), taken: [] };
+  if (!range) {
+    return { state: plain(state, {}), taken: [] };
+  }
   const taken = caretRow(state).slice(range[0], range[1]);
   return { state: replaced(state, range[0], range[1], []), taken };
 }
@@ -125,7 +129,9 @@ export function inserted(
   const { state: now } = takeSelection(state);
   const at = now.caret.at;
   const next = replaced(now, at, at, items);
-  if (!into) return next;
+  if (!into) {
+    return next;
+  }
   return plain(next, { caret: { path: [...now.caret.path, [at + into.item, into.slot]], at: into.at ?? 0 } });
 }
 
@@ -136,30 +142,59 @@ const DIGIT = /^[0-9]$/;
 
 /** What a typed character does. */
 export function typed(state: Editing, character: string, commands: readonly Command[] = COMMANDS): Answer {
-  if (state.command !== undefined) return { state: commandTyped(state, character, commands) };
-  if (state.texting) return { state: textTyped(state, character) };
-  if (character === '\\') return { state: plain(takeSelection(state).state, { command: '' }) };
+  if (state.command !== undefined) {
+    return { state: commandTyped(state, character, commands) };
+  }
+  if (state.texting) {
+    return { state: textTyped(state, character) };
+  }
+  if (character === '\\') {
+    return { state: plain(takeSelection(state).state, { command: '' }) };
+  }
   const resumed = resumeScript(state, character);
-  if (resumed) return { state: resumed };
-  if (DIGIT.test(character) || (character === '.' && numberBefore(state)))
+  if (resumed) {
+    return { state: resumed };
+  }
+  if (DIGIT.test(character) || (character === '.' && numberBefore(state))) {
     return { state: digitTyped(state, character) };
-  if (LETTER.test(character)) return { state: letterTyped(state, character, commands) };
-  if (character === '/') return { state: fractionTyped(state) };
-  if (character === '^') return { state: scriptTyped(state, 'sup') };
-  if (character === '_') return { state: scriptTyped(state, 'sub') };
-  if (OPENS[character] !== undefined && character !== '|') return { state: fenceTyped(state, character) };
-  if (character === '|') return { state: barTyped(state) };
-  if (character === ')' || character === ']' || character === '}') return { state: closeTyped(state, character) };
-  if (character === ' ') return spaceTyped(state);
+  }
+  if (LETTER.test(character)) {
+    return { state: letterTyped(state, character, commands) };
+  }
+  if (character === '/') {
+    return { state: fractionTyped(state) };
+  }
+  if (character === '^') {
+    return { state: scriptTyped(state, 'sup') };
+  }
+  if (character === '_') {
+    return { state: scriptTyped(state, 'sub') };
+  }
+  if (OPENS[character] !== undefined && character !== '|') {
+    return { state: fenceTyped(state, character) };
+  }
+  if (character === '|') {
+    return { state: barTyped(state) };
+  }
+  if (character === ')' || character === ']' || character === '}') {
+    return { state: closeTyped(state, character) };
+  }
+  if (character === ' ') {
+    return spaceTyped(state);
+  }
   return { state: operatorTyped(state, character) };
 }
 
 /* a command being typed: letters go on, anything else ends it and is typed after it */
 function commandTyped(state: Editing, character: string, commands: readonly Command[]): Editing {
   const name = state.command ?? '';
-  if (/^[A-Za-z]$/.test(character)) return { ...state, command: name + character };
+  if (/^[A-Za-z]$/.test(character)) {
+    return { ...state, command: name + character };
+  }
   const done = commandDone(state, commands);
-  if (character === ' ') return done;
+  if (character === ' ') {
+    return done;
+  }
   return typed(done, character, commands).state;
 }
 
@@ -168,9 +203,13 @@ function commandTyped(state: Editing, character: string, commands: readonly Comm
 export function commandDone(state: Editing, commands: readonly Command[] = COMMANDS): Editing {
   const name = state.command ?? '';
   const now = plain(state, {});
-  if (!name) return now;
+  if (!name) {
+    return now;
+  }
   const command = commandNamed(name, commands) ?? completionsOf(name, commands)[0];
-  if (!command) return inserted(now, [token('mi', '\\' + name, { mathcolor: 'red' })]);
+  if (!command) {
+    return inserted(now, [token('mi', '\\' + name, { mathcolor: 'red' })]);
+  }
   return made(now, command);
 }
 
@@ -182,12 +221,17 @@ export function made(state: Editing, command: Command): Editing {
     const next = inserted(state, [token(made.tag, made.text)]);
     return withVariant(next);
   }
-  if (made.kind === 'function') return inserted(state, [token('mi', made.text, {}, true)]);
-  if (made.kind === 'text')
+  if (made.kind === 'function') {
+    return inserted(state, [token('mi', made.text, {}, true)]);
+  }
+  if (made.kind === 'text') {
     return { ...inserted(state, [token('mtext', '')], { item: 0, slot: 0 }), caret: state.caret, texting: true };
+  }
   const { state: now, taken } = takeSelection(state);
   const item = made.item() as Box;
-  if (!taken.length) return inserted(now, [item], { item: 0, slot: made.slot });
+  if (!taken.length) {
+    return inserted(now, [item], { item: 0, slot: made.slot });
+  }
   /* what was selected goes into the slot the caret would have gone to, and the caret to the next empty one */
   const filled: Box = { ...item, slots: item.slots.map((slot, at) => (at === made.slot ? taken : slot)) };
   const next = inserted(now, [filled]);
@@ -199,8 +243,9 @@ export function made(state: Editing, command: Command): Editing {
 function textTyped(state: Editing, character: string): Editing {
   const row = caretRow(state);
   const before = row[state.caret.at - 1];
-  if (before?.kind !== 'token' || before.tag !== 'mtext')
+  if (before?.kind !== 'token' || before.tag !== 'mtext') {
     return { ...inserted(state, [token('mtext', character)]), texting: true };
+  }
   return {
     ...replaced(state, state.caret.at - 1, state.caret.at, [{ ...before, text: before.text + character }]),
     texting: true,
@@ -217,29 +262,41 @@ function digitTyped(state: Editing, digit: string): Editing {
   const wasEmpty = !caretRow(state).length && state.anchor === undefined;
   let next: Editing;
   const before = caretRow(state)[state.caret.at - 1];
-  if (before?.kind === 'token' && before.tag === 'mn' && state.anchor === undefined)
+  if (before?.kind === 'token' && before.tag === 'mn' && state.anchor === undefined) {
     next = replaced(state, state.caret.at - 1, state.caret.at, [{ ...before, text: before.text + digit }]);
-  else next = inserted(state, [token('mn', digit)]);
+  } else {
+    next = inserted(state, [token('mn', digit)]);
+  }
   return leftScript(next, wasEmpty);
 }
 
 /* where a script was empty and a single sign was typed in it, the caret leaves it by itself (MathLive's smart
    superscript), so that x^2+1 is typed as it is said; typing a digit or a letter at once goes on in the script */
 function leftScript(state: Editing, wasEmpty: boolean): Editing {
-  if (!wasEmpty) return state;
+  if (!wasEmpty) {
+    return state;
+  }
   const inside = boxOf(state.row, state.caret.path);
-  if (!inside) return state;
+  if (!inside) {
+    return state;
+  }
   const { box, step, parent } = inside;
   const script = (box.shape === 'sup' || box.shape === 'sub' || box.shape === 'subsup') && step[1] > 0;
-  if (!script) return state;
+  if (!script) {
+    return state;
+  }
   return { ...state, caret: { path: parent, at: step[0] + 1 }, left: { path: state.caret.path, at: state.caret.at } };
 }
 function resumeScript(state: Editing, character: string): Editing | undefined {
   const left = state.left;
-  if (!left || !(DIGIT.test(character) || character === '.')) return undefined;
+  if (!left || !(DIGIT.test(character) || character === '.')) {
+    return undefined;
+  }
   const back = plain(state, { caret: left });
   const before = caretRow(back)[left.at - 1];
-  if (!(before?.kind === 'token' && before.tag === 'mn')) return undefined;
+  if (!(before?.kind === 'token' && before.tag === 'mn')) {
+    return undefined;
+  }
   return replaced(back, left.at - 1, left.at, [{ ...before, text: before.text + character }]);
 }
 
@@ -248,7 +305,9 @@ function letterTyped(state: Editing, letter: string, commands: readonly Command[
   const wasEmpty = !caretRow(state).length && state.anchor === undefined;
   const next = inserted(state, [token('mi', letter)]);
   const built = wordBuilt(next, commands);
-  if (built) return built;
+  if (built) {
+    return built;
+  }
   return leftScript(withVariant(next), wasEmpty);
 }
 
@@ -258,9 +317,17 @@ function wordBuilt(state: Editing, commands: readonly Command[]): Editing | unde
   let start = state.caret.at;
   while (start > 0) {
     const item = row[start - 1]!;
-    if (item.kind === 'token' && item.tag === 'mi' && !item.fn && item.text.length === 1 && /[A-Za-z]/.test(item.text))
+    if (
+      item.kind === 'token' &&
+      item.tag === 'mi' &&
+      !item.fn &&
+      item.text.length === 1 &&
+      /[A-Za-z]/.test(item.text)
+    ) {
       start--;
-    else break;
+    } else {
+      break;
+    }
   }
   const run = row
     .slice(start, state.caret.at)
@@ -274,13 +341,19 @@ function wordBuilt(state: Editing, commands: readonly Command[]): Editing | unde
   }
   if (WHOLE_WORDS.has(run) && (start === 0 || !isLetterToken(row[start - 1]))) {
     const command = commandNamed(run === 'oo' ? 'infty' : run, commands);
-    if (command) return made(replaced(state, start, state.caret.at, []), command);
+    if (command) {
+      return made(replaced(state, start, state.caret.at, []), command);
+    }
   }
   for (let from = start; from < state.caret.at - 1; from++) {
     const word = run.slice(from - start);
-    if (!SUFFIX_WORDS.has(word)) continue;
+    if (!SUFFIX_WORDS.has(word)) {
+      continue;
+    }
     const command = commandNamed(word, commands);
-    if (!command) continue;
+    if (!command) {
+      continue;
+    }
     return made(replaced(state, from, state.caret.at, []), command);
   }
   return undefined;
@@ -297,12 +370,16 @@ function operatorTyped(state: Editing, character: string): Editing {
   const signs: string[] = [];
   for (let at = next.caret.at - 1; at >= 0 && signs.length < 3; at--) {
     const item = row[at]!;
-    if (item.kind !== 'token' || item.tag !== 'mo') break;
+    if (item.kind !== 'token' || item.tag !== 'mo') {
+      break;
+    }
     signs.unshift(unsign(item.text));
   }
   for (let count = signs.length; count >= 2; count--) {
     const found = SHORTCUTS[signs.slice(signs.length - count).join('')];
-    if (!found) continue;
+    if (!found) {
+      continue;
+    }
     return withVariant(replaced(next, next.caret.at - count, next.caret.at, [token('mo', found)]));
   }
   return withVariant(next);
@@ -317,9 +394,13 @@ const unsign = (text: string): string => UNSIGN[text] ?? text;
 /* the sign just before the caret may be cycled through its look-alikes with Tab */
 function withVariant(state: Editing): Editing {
   const before = caretRow(state)[state.caret.at - 1];
-  if (before?.kind !== 'token') return state;
+  if (before?.kind !== 'token') {
+    return state;
+  }
   const list = variantsOf(before.text);
-  if (!list || list.length < 2) return state;
+  if (!list || list.length < 2) {
+    return state;
+  }
   return { ...state, variant: { path: state.caret.path, at: state.caret.at - 1, list, index: 0 } };
 }
 
@@ -328,7 +409,9 @@ function operandStart(row: Row, at: number): number {
   let start = at;
   while (start > 0) {
     const item = row[start - 1]!;
-    if (item.kind === 'token' && (item.tag === 'mo' || item.tag === 'mtext')) break;
+    if (item.kind === 'token' && (item.tag === 'mo' || item.tag === 'mtext')) {
+      break;
+    }
     start--;
   }
   return start;
@@ -337,7 +420,9 @@ function operandStart(row: Row, at: number): number {
 /* / makes a fraction of the operand before the caret, or of what is selected; the caret goes to the denominator */
 function fractionTyped(state: Editing): Editing {
   const range = selectedRange(state);
-  if (range) return made(state, commandNamed('frac')!);
+  if (range) {
+    return made(state, commandNamed('frac')!);
+  }
   const row = caretRow(state);
   const start = operandStart(row, state.caret.at);
   const numerator = unfenced(row.slice(start, state.caret.at));
@@ -380,23 +465,26 @@ function scriptTyped(state: Editing, shape: 'sup' | 'sub'): Editing {
     return plain(now, { caret: { path: [...now.caret.path, [at - 1, slot]], at: before.slots[slot]!.length } });
   }
   /* a large operator or a limit takes its limits in its own slots */
-  if (!taken.length && before?.kind === 'box' && (isLarge(before) || isLimit(before)) && before.slots.length === 3)
+  if (!taken.length && before?.kind === 'box' && (isLarge(before) || isLimit(before)) && before.slots.length === 3) {
     return plain(now, {
       caret: {
         path: [...now.caret.path, [at - 1, shape === 'sub' ? 1 : 2]],
         at: before.slots[shape === 'sub' ? 1 : 2]!.length,
       },
     });
-  if (!taken.length && before?.kind === 'box' && isLimit(before) && shape === 'sub')
+  }
+  if (!taken.length && before?.kind === 'box' && isLimit(before) && shape === 'sub') {
     return plain(now, { caret: { path: [...now.caret.path, [at - 1, 1]], at: before.slots[1]!.length } });
+  }
   /* ^ or _ typed in an empty limit of a large operator goes to that limit */
   const around = boxOf(now.row, now.caret.path);
   if (!taken.length && !before && around && (isLarge(around.box) || isLimit(around.box))) {
     const slot = shape === 'sub' ? 1 : 2;
-    if (slot < around.box.slots.length)
+    if (slot < around.box.slots.length) {
       return plain(now, {
         caret: { path: [...around.parent, [around.step[0], slot]], at: around.box.slots[slot]!.length },
       });
+    }
   }
   const base = taken.length ? taken : before && !(before.kind === 'token' && before.tag === 'mo') ? [before] : [];
   const start = taken.length ? at : base.length ? at - 1 : at;
@@ -409,14 +497,17 @@ function scriptTyped(state: Editing, shape: 'sup' | 'sub'): Editing {
 function fenceTyped(state: Editing, open: string): Editing {
   const { state: now, taken } = takeSelection(state);
   const fence: Box = { ...emptyBox('fence', { open, close: OPENS[open]! }), slots: [taken] };
-  if (taken.length) return inserted(now, [fence]);
+  if (taken.length) {
+    return inserted(now, [fence]);
+  }
   return inserted(now, [fence], { item: 0, slot: 0 });
 }
 /* | opens an absolute value, or closes one the caret is at the end of */
 function barTyped(state: Editing): Editing {
   const inside = boxOf(state.row, state.caret.path);
-  if (inside?.box.shape === 'fence' && inside.box.close === '|' && state.caret.at === caretRow(state).length)
+  if (inside?.box.shape === 'fence' && inside.box.close === '|' && state.caret.at === caretRow(state).length) {
     return plain(state, { caret: { path: inside.parent, at: inside.step[0] + 1 } });
+  }
   return fenceTyped(state, '|');
 }
 /* a closing sign at the end of a fence that waits for it leaves the fence; elsewhere it is an operator */
@@ -424,8 +515,12 @@ function closeTyped(state: Editing, close: string): Editing {
   for (let depth = state.caret.path.length; depth > 0; depth--) {
     const path = state.caret.path.slice(0, depth);
     const inside = boxOf(state.row, path);
-    if (inside?.box.shape !== 'fence') continue;
-    if (inside.box.close !== close && !(inside.box.close === '' && close === '}')) continue;
+    if (inside?.box.shape !== 'fence') {
+      continue;
+    }
+    if (inside.box.close !== close && !(inside.box.close === '' && close === '}')) {
+      continue;
+    }
     const outer = boxOf(state.row, inside.parent);
     const parentRow = rowAt(state.row, inside.parent) ?? [];
     if (outer?.box.shape === 'frac' && parentRow.length === 1 && close === ')') {
@@ -441,7 +536,9 @@ function closeTyped(state: Editing, close: string): Editing {
 /* a space leaves the slot the caret is in, to after its box (as Word's equations build up on a space) */
 function spaceTyped(state: Editing): Answer {
   const inside = boxOf(state.row, state.caret.path);
-  if (!inside || !caretRow(state).length) return { state: plain(state, {}) };
+  if (!inside || !caretRow(state).length) {
+    return { state: plain(state, {}) };
+  }
   return { state: plain(state, { caret: { path: inside.parent, at: inside.step[0] + 1 } }) };
 }
 
@@ -451,13 +548,20 @@ function spaceTyped(state: Editing): Answer {
     and Shift the selection by the structure. Nothing where the key is not the formula's. */
 export function pressed(state: Editing, key: Key, commands: readonly Command[] = COMMANDS): Answer | undefined {
   if (state.command !== undefined) {
-    if (key.key === 'Escape') return { state: plain(state, {}) };
-    if (key.key === 'Backspace')
+    if (key.key === 'Escape') {
+      return { state: plain(state, {}) };
+    }
+    if (key.key === 'Backspace') {
       return { state: state.command ? { ...state, command: state.command.slice(0, -1) } : plain(state, {}) };
-    if (key.key === 'Enter' || key.key === 'Tab') return { state: commandDone(state, commands) };
+    }
+    if (key.key === 'Enter' || key.key === 'Tab') {
+      return { state: commandDone(state, commands) };
+    }
     return pressed(commandDone(state, commands), key, commands);
   }
-  if (state.texting && (key.key === 'Escape' || key.key === 'Enter')) return { state: plain(state, {}) };
+  if (state.texting && (key.key === 'Escape' || key.key === 'Enter')) {
+    return { state: plain(state, {}) };
+  }
   const control = !!key.control;
   switch (key.key) {
     case 'ArrowLeft':
@@ -465,10 +569,14 @@ export function pressed(state: Editing, key: Key, commands: readonly Command[] =
     case 'ArrowRight':
       return key.shift ? { state: extended(state, 1) } : moved(state, 1);
     case 'ArrowUp':
-      if (control && key.shift) return { state: grownSelection(state) };
+      if (control && key.shift) {
+        return { state: grownSelection(state) };
+      }
       return vertical(state, -1);
     case 'ArrowDown':
-      if (control && key.shift) return { state: shrunkSelection(state) };
+      if (control && key.shift) {
+        return { state: shrunkSelection(state) };
+      }
       return vertical(state, 1);
     case 'Home':
       return {
@@ -491,7 +599,9 @@ export function pressed(state: Editing, key: Key, commands: readonly Command[] =
     case 'Escape':
       return { state: plain(state, {}), out: 'done' };
     case 'a':
-      if (control) return { state: { ...plain(state, { caret: { path: [], at: state.row.length } }), anchor: 0 } };
+      if (control) {
+        return { state: { ...plain(state, { caret: { path: [], at: state.row.length } }), anchor: 0 } };
+      }
       return undefined;
     default:
       return undefined;
@@ -501,7 +611,9 @@ export function pressed(state: Editing, key: Key, commands: readonly Command[] =
 /* Left and Right: through the row, into a box's slots and out of them */
 function moved(state: Editing, by: -1 | 1): Answer {
   const range = selectedRange(state);
-  if (range) return { state: plain(state, { caret: { ...state.caret, at: by < 0 ? range[0] : range[1] } }) };
+  if (range) {
+    return { state: plain(state, { caret: { ...state.caret, at: by < 0 ? range[0] : range[1] } }) };
+  }
   const row = caretRow(state);
   const { path, at } = state.caret;
   const next = by > 0 ? row[at] : row[at - 1];
@@ -512,16 +624,21 @@ function moved(state: Editing, by: -1 | 1): Answer {
       state: plain(state, { caret: { path: [...path, [item, slot]], at: by > 0 ? 0 : next.slots[slot]!.length } }),
     };
   }
-  if (next) return { state: plain(state, { caret: { path, at: at + by } }) };
+  if (next) {
+    return { state: plain(state, { caret: { path, at: at + by } }) };
+  }
   /* at an end of the row: on to the next slot of its box, or out of the box */
   const inside = boxOf(state.row, path);
-  if (!inside) return { state: plain(state, {}), out: by > 0 ? 'next' : 'previous' };
+  if (!inside) {
+    return { state: plain(state, {}), out: by > 0 ? 'next' : 'previous' };
+  }
   const { box, step, parent } = inside;
   const slot = step[1] + by;
-  if (slot >= 0 && slot < box.slots.length)
+  if (slot >= 0 && slot < box.slots.length) {
     return {
       state: plain(state, { caret: { path: [...parent, [step[0], slot]], at: by > 0 ? 0 : box.slots[slot]!.length } }),
     };
+  }
   return { state: plain(state, { caret: { path: parent, at: by > 0 ? step[0] + 1 : step[0] } }) };
 }
 
@@ -564,7 +681,9 @@ function vertical(state: Editing, by: -1 | 1): Answer {
     const path = state.caret.path.slice(0, depth);
     const inside = boxOf(state.row, path)!;
     const slot = slotBeside(inside.box, inside.step[1], by);
-    if (slot === undefined) continue;
+    if (slot === undefined) {
+      continue;
+    }
     const target = inside.box.slots[slot]!;
     const atEnd = depth === state.caret.path.length && state.caret.at > 0;
     return {
@@ -577,9 +696,13 @@ function vertical(state: Editing, by: -1 | 1): Answer {
   const row = caretRow(state);
   for (const item of [state.caret.at - 1, state.caret.at]) {
     const found = row[item];
-    if (found?.kind !== 'box') continue;
+    if (found?.kind !== 'box') {
+      continue;
+    }
     const slot = slotBeside(found, found.shape === 'frac' ? (by < 0 ? 1 : 0) : 0, by);
-    if (slot === undefined) continue;
+    if (slot === undefined) {
+      continue;
+    }
     return { state: plain(state, { caret: { path: [...state.caret.path, [item, slot]], at: 0 } }) };
   }
   return { state: plain(state, {}), out: by < 0 ? 'up' : 'down' };
@@ -588,24 +711,33 @@ function vertical(state: Editing, by: -1 | 1): Answer {
 /* Backspace and Delete: the selection; else the sign beside the caret, a digit of a number at a time; a box beside the
    caret is entered, and one whose slots are all empty is taken away; at an end of a slot the caret leaves it */
 function deleted(state: Editing, by: -1 | 1): Editing {
-  if (selectedRange(state)) return takeSelection(state).state;
+  if (selectedRange(state)) {
+    return takeSelection(state).state;
+  }
   const row = caretRow(state);
   const { path, at } = state.caret;
   const index = by < 0 ? at - 1 : at;
   const item = row[index];
   if (item?.kind === 'token') {
-    if (item.tag === 'mn' && item.text.length > 1 && by < 0)
+    if (item.tag === 'mn' && item.text.length > 1 && by < 0) {
       return replaced(state, index, index + 1, [{ ...item, text: item.text.slice(0, -1) }]);
+    }
     return replaced(state, index, index + 1, [], { path, at: index });
   }
-  if (item?.kind === 'raw') return replaced(state, index, index + 1, [], { path, at: index });
+  if (item?.kind === 'raw') {
+    return replaced(state, index, index + 1, [], { path, at: index });
+  }
   if (item?.kind === 'box') {
-    if (item.slots.every(slot => !slot.length)) return replaced(state, index, index + 1, [], { path, at: index });
+    if (item.slots.every(slot => !slot.length)) {
+      return replaced(state, index, index + 1, [], { path, at: index });
+    }
     const slot = by < 0 ? item.slots.length - 1 : 0;
     return plain(state, { caret: { path: [...path, [index, slot]], at: by < 0 ? item.slots[slot]!.length : 0 } });
   }
   const inside = boxOf(state.row, path);
-  if (!inside) return plain(state, {});
+  if (!inside) {
+    return plain(state, {});
+  }
   const { box, step, parent } = inside;
   if (box.slots.every(slot => !slot.length)) {
     const now = plain(state, { caret: { path: parent, at: step[0] } });
@@ -627,9 +759,12 @@ function deleted(state: Editing, by: -1 | 1): Editing {
 
 /* what a box leaves when it is undone: its slots one after the other (a fraction's with a / between them) */
 function unwrappedItems(box: Box): Item[] {
-  if (box.shape === 'frac')
+  if (box.shape === 'frac') {
     return [...box.slots[0]!, ...(box.slots[1]!.length ? [token('mo', '/'), ...box.slots[1]!] : [])];
-  if (box.shape === 'fence') return [...box.slots[0]!];
+  }
+  if (box.shape === 'fence') {
+    return [...box.slots[0]!];
+  }
   return box.slots.flat();
 }
 
@@ -650,7 +785,9 @@ function tabbed(state: Editing, by: -1 | 1): Answer {
   const current = order(here);
   if (current >= 0) {
     const to = empty[current + by];
-    if (to) return { state: plain(state, { caret: { path: to, at: 0 } }) };
+    if (to) {
+      return { state: plain(state, { caret: { path: to, at: 0 } }) };
+    }
     return { state: plain(state, {}), out: by > 0 ? 'next' : 'previous' };
   }
   /* the first empty slot after (or before) the caret, by where it is drawn in reading order */
@@ -658,12 +795,17 @@ function tabbed(state: Editing, by: -1 | 1): Answer {
   const mine = key(here, state.caret.at);
   const after = (path: Path): number => compare(key(path, 0), mine);
   const to = by > 0 ? empty.find(one => after(one) > 0) : [...empty].reverse().find(one => after(one) < 0);
-  if (to) return { state: plain(state, { caret: { path: to, at: 0 } }) };
+  if (to) {
+    return { state: plain(state, { caret: { path: to, at: 0 } }) };
+  }
   return { state: plain(state, {}), out: by > 0 ? 'next' : 'previous' };
 }
 function compare(one: readonly number[], other: readonly number[]): number {
-  for (let at = 0; at < Math.min(one.length, other.length); at++)
-    if (one[at] !== other[at]) return one[at]! - other[at]!;
+  for (let at = 0; at < Math.min(one.length, other.length); at++) {
+    if (one[at] !== other[at]) {
+      return one[at]! - other[at]!;
+    }
+  }
   return one.length - other.length;
 }
 
@@ -672,17 +814,25 @@ function compare(one: readonly number[], other: readonly number[]): number {
 /* the operand a place of a row is in: between the operators around it */
 function operandAround(row: Row, at: number): [number, number] {
   let start = at;
-  while (start > 0 && !isOperator(row[start - 1])) start--;
+  while (start > 0 && !isOperator(row[start - 1])) {
+    start--;
+  }
   let end = at;
-  while (end < row.length && !isOperator(row[end])) end++;
+  while (end < row.length && !isOperator(row[end])) {
+    end++;
+  }
   return [start, end];
 }
 /* the side of a relation a place of a row is on */
 function sideAround(row: Row, at: number): [number, number] {
   let start = at;
-  while (start > 0 && !isRelation(row[start - 1])) start--;
+  while (start > 0 && !isRelation(row[start - 1])) {
+    start--;
+  }
   let end = at;
-  while (end < row.length && !isRelation(row[end])) end++;
+  while (end < row.length && !isRelation(row[end])) {
+    end++;
+  }
   return [start, end];
 }
 const isOperator = (item: Item | undefined): boolean => item?.kind === 'token' && item.tag === 'mo';
@@ -696,9 +846,13 @@ export function grownSelection(state: Editing): Editing {
   const grown = [...(state.grown ?? []), now];
   const ranges = [operandAround(row, from), sideAround(row, from), [0, row.length] as [number, number]];
   const wider = ranges.find(([start, end]) => start <= from && end >= to && end > start && (start < from || end > to));
-  if (wider) return { ...plain(state, { caret: { path: state.caret.path, at: wider[1] } }), anchor: wider[0], grown };
+  if (wider) {
+    return { ...plain(state, { caret: { path: state.caret.path, at: wider[1] } }), anchor: wider[0], grown };
+  }
   const inside = boxOf(state.row, state.caret.path);
-  if (!inside) return state;
+  if (!inside) {
+    return state;
+  }
   return {
     ...plain(state, { caret: { path: inside.parent, at: inside.step[0] + 1 } }),
     anchor: inside.step[0],
@@ -708,7 +862,9 @@ export function grownSelection(state: Editing): Editing {
 /** Ctrl+Shift+Down: the selection it grew from. */
 export function shrunkSelection(state: Editing): Editing {
   const back = state.grown?.at(-1);
-  if (!back) return plain(state, {});
+  if (!back) {
+    return plain(state, {});
+  }
   return {
     ...plain(state, { caret: { path: back.path, at: back.at } }),
     ...(back.anchor !== back.at ? { anchor: back.anchor } : {}),
@@ -720,10 +876,14 @@ export function shrunkSelection(state: Editing): Editing {
 
 /* what the structural commands wrap: the selection, else the operand before the caret */
 function wrapTarget(state: Editing): Editing {
-  if (selectedRange(state)) return state;
+  if (selectedRange(state)) {
+    return state;
+  }
   const row = caretRow(state);
   const start = operandStart(row, state.caret.at);
-  if (start === state.caret.at) return state;
+  if (start === state.caret.at) {
+    return state;
+  }
   return { ...state, anchor: start };
 }
 
@@ -751,8 +911,11 @@ export function toMatrix(state: Editing): Editing {
   const { state: now, taken } = takeSelection(target);
   const pieces: Item[][] = [[]];
   for (const item of taken) {
-    if (item.kind === 'token' && item.tag === 'mo' && item.text === ',') pieces.push([]);
-    else pieces.at(-1)!.push(item);
+    if (item.kind === 'token' && item.tag === 'mo' && item.text === ',') {
+      pieces.push([]);
+    } else {
+      pieces.at(-1)!.push(item);
+    }
   }
   const table: Box = {
     ...emptyBox('fence', { open: '(', close: ')' }),
@@ -777,7 +940,9 @@ const FLIPPED: Readonly<Record<string, string>> = {
 export function swappedSides(state: Editing): Editing {
   const row = caretRow(state);
   const at = row.findIndex(isRelation);
-  if (at < 0) return state;
+  if (at < 0) {
+    return state;
+  }
   const relation = row[at] as Item & { kind: 'token' };
   const turned = { ...relation, text: FLIPPED[relation.text] ?? relation.text };
   const swapped = [...row.slice(at + 1), turned, ...row.slice(0, at)];
@@ -792,7 +957,9 @@ export function unwrapped(state: Editing): Editing {
   const inside = boxOf(state.row, state.caret.path);
   if (!inside) {
     const before = caretRow(state)[state.caret.at - 1];
-    if (before?.kind !== 'box') return state;
+    if (before?.kind !== 'box') {
+      return state;
+    }
     const items = unwrappedItems(before);
     return replaced(state, state.caret.at - 1, state.caret.at, items);
   }

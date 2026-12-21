@@ -94,15 +94,23 @@ export type PopcornRead =
 
 /* the object a text of Popcorn writes, or what is wrong with it */
 export function readPopcorn(text: string): PopcornRead {
-  if (!text.trim()) return { fault: { message: 'The formula is empty.' } };
+  if (!text.trim()) {
+    return { fault: { message: 'The formula is empty.' } };
+  }
   let tree: Tree;
   try {
     tree = popcornParser().parse(text);
   } catch (error) {
     const at = error as { line?: number; column?: number; token?: { type: string; value: string } };
-    if (at.line === undefined) return { fault: { message: String((error as Error).message ?? error) } };
-    if (!at.token) return { fault: { message: 'This is not a sign of Popcorn.', line: at.line, column: at.column } };
-    if (at.token.type === '$END') return { fault: { message: 'The formula ends before it is complete.' } };
+    if (at.line === undefined) {
+      return { fault: { message: String((error as Error).message ?? error) } };
+    }
+    if (!at.token) {
+      return { fault: { message: 'This is not a sign of Popcorn.', line: at.line, column: at.column } };
+    }
+    if (at.token.type === '$END') {
+      return { fault: { message: 'The formula ends before it is complete.' } };
+    }
     return {
       fault: { message: `${JSON.stringify(at.token.value)} is not expected here.`, line: at.line, column: at.column },
     };
@@ -129,7 +137,9 @@ const GATHERED = new WeakSet<Om>();
 const gathered = (om: Om): Om => (GATHERED.add(om), om);
 
 function objectOf(node: Node): Om {
-  if (!isTree(node)) throw new Error(`${JSON.stringify(tokenText(node))} is not expected here.`);
+  if (!isTree(node)) {
+    throw new Error(`${JSON.stringify(tokenText(node))} is not expected here.`);
+  }
   const c = node.children;
   const at = (n: number): Om => objectOf(c[n]!);
   switch (node.data) {
@@ -162,8 +172,12 @@ function objectOf(node: Node): Om {
       /* a number written right after its minus is one negative number */
       if (isTree(inner) && (inner.data === 'integer' || inner.data === 'float' || inner.data === 'hexinteger')) {
         const number = objectOf(inner);
-        if (number.kind === 'OMI') return omi(`-${number.text}`);
-        if (number.kind === 'OMF') return omf(`-${number.dec}`);
+        if (number.kind === 'OMI') {
+          return omi(`-${number.text}`);
+        }
+        if (number.kind === 'OMF') {
+          return omf(`-${number.dec}`);
+        }
       }
       return oma(oms('arith1', 'unary_minus'), at(0));
     }
@@ -173,7 +187,9 @@ function objectOf(node: Node): Om {
       return oma(at(0), ...argsOf(c[1]));
     case 'error': {
       const head = at(0);
-      if (head.kind !== 'OMS') throw new Error('An error is named by a symbol, as cd.name!(...).');
+      if (head.kind !== 'OMS') {
+        throw new Error('An error is named by a symbol, as cd.name!(...).');
+      }
       return ome(head, ...argsOf(c[1]));
     }
     case 'bind':
@@ -219,9 +235,17 @@ function chained(children: readonly Node[], names: Record<string, string>, joins
   for (let n = 1; n < children.length; n += 2) {
     const name = names[signOf(children[n]!)]!;
     const next = objectOf(children[n + 1]!);
-    if (name === joins && GATHERED.has(acc) && acc.kind === 'OMA' && acc.head.kind === 'OMS' && acc.head.name === joins)
+    if (
+      name === joins &&
+      GATHERED.has(acc) &&
+      acc.kind === 'OMA' &&
+      acc.head.kind === 'OMS' &&
+      acc.head.name === joins
+    ) {
       acc = gathered(oma(acc.head, ...acc.args, next));
-    else acc = name === joins ? gathered(oma(oms('arith1', name), acc, next)) : oma(oms('arith1', name), acc, next);
+    } else {
+      acc = name === joins ? gathered(oma(oms('arith1', name), acc, next)) : oma(oms('arith1', name), acc, next);
+    }
   }
   return acc;
 }
@@ -306,7 +330,9 @@ const inBrackets = (w: Written, least: number): string => (w.at < least ? `(${w.
 
 function written(om: Om): Written {
   const plain = writtenPlain(om);
-  if (!om.id) return plain;
+  if (!om.id) {
+    return plain;
+  }
   return { text: `${inBrackets(plain, P.postfix)}:${om.id}`, at: P.postfix };
 }
 function writtenPlain(om: Om): Written {
@@ -358,8 +384,12 @@ function writtenPlain(om: Om): Written {
 
 function writtenApplication(head: Om, args: readonly Om[]): Written {
   const key = head.kind === 'OMS' && !head.id ? `${head.cd}.${head.name}` : '';
-  if (key === 'list1.list') return { text: `[${args.map(arg => written(arg).text).join(', ')}]`, at: P.atom };
-  if (key === 'set1.set') return { text: `{${args.map(arg => written(arg).text).join(', ')}}`, at: P.atom };
+  if (key === 'list1.list') {
+    return { text: `[${args.map(arg => written(arg).text).join(', ')}]`, at: P.atom };
+  }
+  if (key === 'set1.set') {
+    return { text: `{${args.map(arg => written(arg).text).join(', ')}}`, at: P.atom };
+  }
   if (key === 'arith1.unary_minus' && args.length === 1) {
     const operand = written(args[0]!);
     /* a number right after a minus would read as one negative number */
@@ -371,10 +401,15 @@ function writtenApplication(head: Om, args: readonly Om[]): Written {
     const parts = args.map((arg, n) => {
       const w = written(arg);
       /* an operand of the same strength is bracketed where reading would gather it otherwise */
-      if (operator.many) return inBrackets(w, operator.at + 1);
-      if (operator.right)
+      if (operator.many) {
+        return inBrackets(w, operator.at + 1);
+      }
+      if (operator.right) {
         return inBrackets(w, n === 0 ? operator.at + 1 : operator.at === P.power ? P.neg : operator.at);
-      if (operator.left) return inBrackets(w, n === 0 ? operator.at : operator.at + 1);
+      }
+      if (operator.left) {
+        return inBrackets(w, n === 0 ? operator.at : operator.at + 1);
+      }
       return inBrackets(w, operator.at + 1);
     });
     return { text: parts.join(operator.sign), at: operator.at };

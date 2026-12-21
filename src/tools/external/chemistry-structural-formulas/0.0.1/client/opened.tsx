@@ -23,7 +23,9 @@ import { useStructuralFormula, viewWith, type FormulaShown } from './opened';
 export const StructuralFormula = (props: FormulaShown): VNode => {
   const { item, locked, up, pick } = props;
   const f = useStructuralFormula(props);
-  if (f.stop === 0) return <div class="tool cml"></div>;
+  if (f.stop === 0) {
+    return <div class="tool cml"></div>;
+  }
   const { drawn, selecting, band, others, shared } = f;
   return (
     <div

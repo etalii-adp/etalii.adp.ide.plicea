@@ -71,8 +71,9 @@ test('every symbol of APP-6B and APP-6D is in its group, with its geometry and t
     'Sea surface',
     'METOC',
     'Emergency management',
-  ])
+  ]) {
     assert.ok(groups.has(group), group);
+  }
   const boundary = letters.find(one => one.code === 'GFGPGLB--------');
   assert.deepEqual([boundary?.name, boundary?.geometry, boundary?.min], ['Boundary', 'line', 2]);
   assert.equal(letters.find(one => one.code === 'SFGPUCI--------')?.geometry, 'point');

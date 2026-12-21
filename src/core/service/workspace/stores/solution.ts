@@ -45,8 +45,14 @@ async function levelsTo(disk: DiskProject, nodes: readonly Node[], call: Call): 
   const levels = new Map<Node, ChildrenInit>();
   for (const node of nodes) {
     const above: Node[] = [];
-    for (let level = node.parent; level; level = level.parent) above.unshift(level);
-    for (const level of above) if (!levels.has(level)) levels.set(level, await childrenSent(disk, level, call));
+    for (let level = node.parent; level; level = level.parent) {
+      above.unshift(level);
+    }
+    for (const level of above) {
+      if (!levels.has(level)) {
+        levels.set(level, await childrenSent(disk, level, call));
+      }
+    }
   }
   return [...levels.values()];
 }
@@ -90,7 +96,9 @@ export function serveSolution(workspace: Workspace): void {
       const { disk } = await opened(request, call);
       const node = await nodeOf(disk, request.itemId);
       const [item] = await disk.items([node]);
-      if (!item.container) throw new Refused('invalid', `${item.name} does not hold items.`);
+      if (!item.container) {
+        throw new Refused('invalid', `${item.name} does not hold items.`);
+      }
       call.connection?.hold(disk.id, node.id);
       return childrenSent(disk, node, call);
     },
@@ -119,12 +127,17 @@ export function serveSolution(workspace: Workspace): void {
       const named: Node[] = [];
       if (request.path) {
         const node = await nodeAt(disk, request.path);
-        if (node) named.push(node);
-      } else
+        if (node) {
+          named.push(node);
+        }
+      } else {
         for (const id of request.itemIds) {
           const node = await nodeOf(disk, id).catch(ignored('workspace/stores/solution'));
-          if (node) named.push(node);
+          if (node) {
+            named.push(node);
+          }
         }
+      }
       return { levels: await levelsTo(disk, named, call), itemId: request.path ? (named[0]?.id ?? '') : '' };
     },
     true,
@@ -159,14 +172,20 @@ export function serveSolution(workspace: Workspace): void {
       return inTurn(project, async () => {
         await project.disk.ready();
         const worked = await work(project.disk, request);
-        if (!worked) return unchanged;
-        if (worked.steps.length) await carryOut(workspace, project, call, worked.label, worked.steps);
+        if (!worked) {
+          return unchanged;
+        }
+        if (worked.steps.length) {
+          await carryOut(workspace, project, call, worked.label, worked.steps);
+        }
         return worked.answer;
       });
     };
   /* a project whose elements are added, deleted and moved by calls of its own (the data folder: spec 101) */
   const own = <T>(disk: DiskProject, done: T): T => {
-    if (disk.as.managed) throw new Refused('not-here', 'That is done with the actions of the administration portal.');
+    if (disk.as.managed) {
+      throw new Refused('not-here', 'That is done with the actions of the administration portal.');
+    }
     return done;
   };
   server.on(
@@ -187,7 +206,9 @@ export function serveSolution(workspace: Workspace): void {
       await project.disk.ready();
       const node = await nodeOf(project.disk, request.itemId);
       const worked = await rename(project.disk, node, request.name, request.first);
-      if (!worked) return {};
+      if (!worked) {
+        return {};
+      }
       /* the items linked with it take its new name in the same command (ide-links) */
       const named = workspace.names ? await workspace.names(project, node.id, request.name.trim()) : [];
       const steps = [
@@ -198,7 +219,9 @@ export function serveSolution(workspace: Workspace): void {
           worked.steps.flatMap(step => (step.do === 'write' ? [step.path] : [])),
         )),
       ];
-      if (steps.length) await carryOut(workspace, project, call, worked.label, steps);
+      if (steps.length) {
+        await carryOut(workspace, project, call, worked.label, steps);
+      }
       return worked.answer;
     });
   });
@@ -285,9 +308,13 @@ export function serveSolution(workspace: Workspace): void {
       await disk.ready();
       const node = await nodeOf(disk, request.itemId);
       const { before, after, ref, paths } = await disk.update(node);
-      if (paths.length) await workspace.opened.changed(disk.id, paths, call);
+      if (paths.length) {
+        await workspace.opened.changed(disk.id, paths, call);
+      }
       const { name } = node.found;
-      if (!ref) return { message: `${name} is read as it is checked out` };
+      if (!ref) {
+        return { message: `${name} is read as it is checked out` };
+      }
       return {
         message:
           before === after

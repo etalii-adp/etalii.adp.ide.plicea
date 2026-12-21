@@ -80,8 +80,11 @@ export const viewWith = ({
         }
         /* what changes the score's own text alone is the Toolbox's one change of it; what changes an included file too
          is saved with it as one command */
-        if (edited.changed.length === 1 && edited.changed[0] === '') box.text = edited.texts.get('')!;
-        else if (edited.changed.length) void edit(host, adding.item, box.text, 'Add', () => edited);
+        if (edited.changed.length === 1 && edited.changed[0] === '') {
+          box.text = edited.texts.get('')!;
+        } else if (edited.changed.length) {
+          void edit(host, adding.item, box.text, 'Add', () => edited);
+        }
         return edited.picked?.length ? pickedOf(edited.picked.map(signOf)) : adding.picked;
       },
       /* what the Properties say of the note, chord or rest that is marked */
@@ -136,7 +139,9 @@ export const across = (mode: PageMode): number => (mode === 'side' ? 2 : 1);
 
 /* the zoom as a factor of the page's size on paper: the one kept, else the one that fits the room */
 export function zoomOf(look: Look, engraved: Engraved, room: { width: number; height: number }): number {
-  if (look.zoom !== null) return look.zoom;
+  if (look.zoom !== null) {
+    return look.zoom;
+  }
   const { sheet } = engraved;
   const paper = (spaces: number): number => (spaces / sheet.perMillimetre) * PIXELS_PER_MM;
   const columns = across(look.mode);
@@ -162,9 +167,13 @@ const signatureOf = (sign: object): string => {
   if (known === undefined) {
     const ids = new Map<string, string>();
     known = JSON.stringify(sign, (_, value: unknown) => {
-      if (typeof value !== 'string' || !/^s\d+$/.test(value)) return value;
+      if (typeof value !== 'string' || !/^s\d+$/.test(value)) {
+        return value;
+      }
       let id = ids.get(value);
-      if (id === undefined) ids.set(value, (id = `s${ids.size}`));
+      if (id === undefined) {
+        ids.set(value, (id = `s${ids.size}`));
+      }
       return id;
     });
     signatures.set(sign, known);
@@ -210,7 +219,9 @@ export function drawPage(target: HTMLDivElement, page: EngravedPage, engraved: E
       drawn.element.setAttribute('height', String(drawn.height * UNIT));
       place.dataset.top = String(drawn.top);
       place.style.cssText = `left:${system.x * UNIT}px;top:${(system.y - drawn.top) * UNIT}px`;
-      if (!after.has(signature)) after.set(signature, place);
+      if (!after.has(signature)) {
+        after.set(signature, place);
+      }
     } catch (error) {
       place.className = 'me-system me-unsaid';
       place.textContent = `Bars ${system.firstBar} to ${system.lastBar} could not be drawn: ${String(error)}`;
@@ -239,9 +250,13 @@ export function signAt(x: number, y: number): string | undefined {
   let best: { from: string; area: number } | undefined;
   for (const sign of sheet?.querySelectorAll('[data-from]:not([data-sign^="staff-"])') ?? []) {
     const box = sign.getBoundingClientRect();
-    if (x < box.left - 2 || x > box.right + 2 || y < box.top - 2 || y > box.bottom + 2) continue;
+    if (x < box.left - 2 || x > box.right + 2 || y < box.top - 2 || y > box.bottom + 2) {
+      continue;
+    }
     const area = box.width * box.height;
-    if (!best || area < best.area) best = { from: sign.getAttribute('data-from')!, area };
+    if (!best || area < best.area) {
+      best = { from: sign.getAttribute('data-from')!, area };
+    }
   }
   return best?.from;
 }
@@ -257,12 +272,21 @@ export function pageOfFrom(engraved: Engraved, from: string): number | undefined
   if (!pages) {
     const made = new Map<string, number>();
     const walk = (value: unknown, page: number): void => {
-      if (Array.isArray(value)) for (const one of value) walk(one, page);
-      else if (value && typeof value === 'object')
-        for (const [key, one] of Object.entries(value))
+      if (Array.isArray(value)) {
+        for (const one of value) {
+          walk(one, page);
+        }
+      } else if (value && typeof value === 'object') {
+        for (const [key, one] of Object.entries(value)) {
           if (key === 'from' && typeof one === 'string') {
-            if (!made.has(one)) made.set(one, page);
-          } else walk(one, page);
+            if (!made.has(one)) {
+              made.set(one, page);
+            }
+          } else {
+            walk(one, page);
+          }
+        }
+      }
     };
     engraved.pages.forEach((page, index) => page.systems.forEach(system => walk(system.sign, index)));
     pagesOfFroms.set(engraved, made);
@@ -278,17 +302,20 @@ export const mark = (within: Element, picked: string): void => markAs(within, 'm
    has it. */
 export function markAs(within: Element, name: string, froms: Iterable<string>): void {
   within.querySelectorAll(`.${name}`).forEach(one => one.classList.remove(name));
-  for (const from of froms)
+  for (const from of froms) {
     within
       .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
       .forEach(one => one.classList.add(name));
+  }
   for (const beam of within.querySelectorAll('.vf-beam[data-signs]')) {
     const svg = beam.closest('svg');
     const all = beam
       .getAttribute('data-signs')!
       .split(' ')
       .every(id => svg?.querySelector(`[data-sign="${id}"]`)?.classList.contains(name));
-    if (all) beam.classList.add(name);
+    if (all) {
+      beam.classList.add(name);
+    }
   }
 }
 
@@ -328,14 +355,20 @@ export function usePages({
   pickedNow.current = picked;
   useEffect(() => {
     const element = holder.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     const observer = new IntersectionObserver(
       entries => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
+          if (!entry.isIntersecting) {
+            continue;
+          }
           const target = entry.target as HTMLDivElement;
           const number = Number(target.dataset.page);
-          if (drawn.has(target)) continue;
+          if (drawn.has(target)) {
+            continue;
+          }
           drawn.add(target);
           drawPage(target.querySelector<HTMLDivElement>('.me-ink')!, engraved.pages[number]!, engraved, engraver);
           mark(target, pickedNow.current);
@@ -350,13 +383,20 @@ export function usePages({
   /* the page in sight, kept as the person scrolls */
   useEffect(() => {
     const scroller = holder.current?.parentElement;
-    if (!scroller || look.mode === 'one') return;
+    if (!scroller || look.mode === 'one') {
+      return;
+    }
     const scrolled = (): void => {
       const middle = scroller.getBoundingClientRect().top + scroller.clientHeight / 3;
       let page = 0;
-      for (const sheetElement of scroller.querySelectorAll<HTMLElement>('.me-sheet'))
-        if (sheetElement.getBoundingClientRect().top <= middle) page = Number(sheetElement.dataset.page);
-      if (page !== look.page) keep({ ...look, page });
+      for (const sheetElement of scroller.querySelectorAll<HTMLElement>('.me-sheet')) {
+        if (sheetElement.getBoundingClientRect().top <= middle) {
+          page = Number(sheetElement.dataset.page);
+        }
+      }
+      if (page !== look.page) {
+        keep({ ...look, page });
+      }
     };
     scroller.addEventListener('scroll', scrolled, { passive: true });
     return () => scroller.removeEventListener('scroll', scrolled);
@@ -364,9 +404,13 @@ export function usePages({
   /* Ctrl (or Cmd) and the wheel, and so a pinch of a touchpad, zoom; the wheel alone turns the pages */
   useEffect(() => {
     const scroller = holder.current?.parentElement;
-    if (!scroller) return;
+    if (!scroller) {
+      return;
+    }
     const wheel = (event: WheelEvent): void => {
-      if (!event.ctrlKey && !event.metaKey) return;
+      if (!event.ctrlKey && !event.metaKey) {
+        return;
+      }
       event.preventDefault();
       const by = Math.exp(-event.deltaY / 300);
       keep({ ...look, zoom: Math.max(LEAST, Math.min(MOST, zoom * by)) });
@@ -375,7 +419,9 @@ export function usePages({
     return () => scroller.removeEventListener('wheel', wheel);
   }, [look, zoom]);
   useEffect(() => {
-    if (holder.current) mark(holder.current, picked);
+    if (holder.current) {
+      mark(holder.current, picked);
+    }
   }, [picked, engraved]);
   /* the pages move with the right button held, as every canvas does (Settings, Canvas) */
   const [frame, framed] = useState<{ x: number; y: number; width: number; height: number } | null>(null);
@@ -385,17 +431,23 @@ export function usePages({
   /* what a click would select shows under the pointer, looked up once a frame */
   const hovering = useRef(0);
   const hovered = (event: PointerEvent): void => {
-    if (event.buttons || hovering.current) return;
+    if (event.buttons || hovering.current) {
+      return;
+    }
     const { clientX, clientY } = event;
     hovering.current = requestAnimationFrame(() => {
       hovering.current = 0;
       const under = signAt(clientX, clientY);
-      if (holder.current) markAs(holder.current, 'me-hover', under ? [under] : []);
+      if (holder.current) {
+        markAs(holder.current, 'me-hover', under ? [under] : []);
+      }
     });
   };
   const pressed = (event: PointerEvent): void => {
     const scroller = holder.current?.parentElement;
-    if (!scroller || !holder.current) return;
+    if (!scroller || !holder.current) {
+      return;
+    }
     (scroller.closest('.me') as HTMLElement | null)?.focus({ preventScroll: true });
     const under = signAt(event.clientX, event.clientY);
     const start = { x: event.clientX, y: event.clientY, left: scroller.scrollLeft, top: scroller.scrollTop };
@@ -404,7 +456,9 @@ export function usePages({
       const moves = event.button === moveButton();
       const move = (to: PointerEvent): void => {
         moved ||= Math.abs(to.clientX - start.x) + Math.abs(to.clientY - start.y) > 3;
-        if (!moves) return;
+        if (!moves) {
+          return;
+        }
         scroller.scrollLeft = start.left - (to.clientX - start.x);
         scroller.scrollTop = start.top - (to.clientY - start.y);
       };
@@ -414,18 +468,23 @@ export function usePages({
       };
       addEventListener('pointermove', move);
       addEventListener('pointerup', up);
-      if (event.button === CONTEXT_BUTTON)
+      if (event.button === CONTEXT_BUTTON) {
         addEventListener(
           'contextmenu',
           menuEvent => {
             menuEvent.preventDefault();
-            if (!moved) menu(menuEvent.clientX, menuEvent.clientY, under);
+            if (!moved) {
+              menu(menuEvent.clientX, menuEvent.clientY, under);
+            }
           },
           { once: true, capture: true },
         );
+      }
       return;
     }
-    if (event.button !== 0) return;
+    if (event.button !== 0) {
+      return;
+    }
     const adds = addsToSelection(event);
     const ids = idsOf(picked);
     if (under) {
@@ -439,20 +498,23 @@ export function usePages({
       const x = to.clientX - box.left;
       const y = to.clientY - box.top;
       dragged ||= Math.abs(x - corner.x) + Math.abs(y - corner.y) > 3;
-      if (dragged)
+      if (dragged) {
         framed({
           x: Math.min(x, corner.x),
           y: Math.min(y, corner.y),
           width: Math.abs(x - corner.x),
           height: Math.abs(y - corner.y),
         });
+      }
     };
     const up = (to: PointerEvent): void => {
       removeEventListener('pointermove', move);
       removeEventListener('pointerup', up);
       framed(null);
       if (!dragged) {
-        if (!adds) pick('');
+        if (!adds) {
+          pick('');
+        }
         return;
       }
       const left = Math.min(to.clientX, start.x);
@@ -493,11 +555,15 @@ export function useMusicPages({
   const [sounding, setSounding] = useState(false);
   useEffect(() => () => stop(), []);
   useEffect(() => {
-    if (engraver) return;
+    if (engraver) {
+      return;
+    }
     let current = true;
     loadEngraving().then(
       done => {
-        if (current) setEngraver(done);
+        if (current) {
+          setEngraver(done);
+        }
       },
       (error: unknown) => current && setFailed(String(error)),
     );
@@ -517,7 +583,9 @@ export function useMusicPages({
     () =>
       onRepick((id, froms) => {
         const now = froms.length ? pickedOf(froms.map(signOf)) : '';
-        if (id === item.id && now && now !== selected.current) picking.current(now);
+        if (id === item.id && now && now !== selected.current) {
+          picking.current(now);
+        }
       }),
     [item.id],
   );
@@ -526,15 +594,21 @@ export function useMusicPages({
   const [roomSize, setRoomSize] = useState({ width: 800, height: 600 });
   useLayoutEffect(() => {
     const element = room.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     const measure = (): void => setRoomSize({ width: element.clientWidth, height: element.clientHeight });
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
   }, [!!room.current]);
-  if (!doc) return { stop: 0 as const };
-  if (failed) return { stop: 1 as const, failed };
+  if (!doc) {
+    return { stop: 0 as const };
+  }
+  if (failed) {
+    return { stop: 1 as const, failed };
+  }
   const read = scoreOf(host, item, doc.text);
   const books = read.score.books;
   const bookIndex = Math.min(look.book, Math.max(0, books.length - 1));
@@ -548,40 +622,60 @@ export function useMusicPages({
   following.current = { engraved, look };
   const follow = (heard: ReadonlySet<string>): void => {
     const within = room.current;
-    if (!within) return;
+    if (!within) {
+      return;
+    }
     markSounding(within, heard);
     const now = following.current;
     const first = [...heard][0];
-    if (!first || !now.engraved) return;
+    if (!first || !now.engraved) {
+      return;
+    }
     const page = pageOfFrom(now.engraved, first);
-    if (page === undefined) return;
+    if (page === undefined) {
+      return;
+    }
     if (now.look.mode === 'one') {
-      if (page !== now.look.page) keep({ ...now.look, page });
+      if (page !== now.look.page) {
+        keep({ ...now.look, page });
+      }
       return;
     }
     const scroller = within.querySelector('.me-pages-of')?.parentElement;
     const shown = within.querySelector('.me-sounding') ?? within.querySelector(`[data-page="${page}"]`);
-    if (!scroller || !shown) return;
+    if (!scroller || !shown) {
+      return;
+    }
     const box = shown.getBoundingClientRect();
     const sight = scroller.getBoundingClientRect();
-    if (box.top < sight.top || box.bottom > sight.bottom) shown.scrollIntoView({ block: 'center' });
+    if (box.top < sight.top || box.bottom > sight.bottom) {
+      shown.scrollIntoView({ block: 'center' });
+    }
   };
   const act = (command: Command, on: readonly string[] = froms): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     /* what was edited stays selected, where it is written now; once it is written it is selected again only if the
        person picked nothing else meanwhile */
     let chosen: string | undefined;
     const select = (now: readonly string[] | undefined): void => {
-      if (now?.length) pick((chosen = pickedOf(now.map(signOf))));
+      if (now?.length) {
+        pick((chosen = pickedOf(now.map(signOf))));
+      }
     };
     void run(host, item, text, command, on, select).then(now => {
-      if (chosen === undefined || selected.current === chosen) select(now);
+      if (chosen === undefined || selected.current === chosen) {
+        select(now);
+      }
     });
   };
   /* the context menu of what is selected; a sign right-clicked outside the selection is selected alone first */
   const menu = (x: number, y: number, under: string | undefined): void => {
     const on = under && !froms.includes(under) ? [under] : froms;
-    if (under && !froms.includes(under)) pick(signOf(under));
+    if (under && !froms.includes(under)) {
+      pick(signOf(under));
+    }
     host.shell.menu(entriesOf(on), x, y);
   };
   /* what can be done to some signs: their context menu, whose keys are the score's while they are selected */
@@ -672,7 +766,9 @@ export function useMusicPages({
       /* Left and Right move the selection to the note before or after it in its voice */
       if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && froms.length && !control && !event.altKey) {
         const next = beside(read.texts, froms.at(-1)!, event.key === 'ArrowRight' ? 1 : -1);
-        if (next) pick(signOf(next));
+        if (next) {
+          pick(signOf(next));
+        }
         return true;
       }
       if (event.key === 'Escape' && picked) {
@@ -720,14 +816,18 @@ export function usePageIndicator({
   keep: (look: Look) => void;
   room: { current: HTMLDivElement | null };
 }) {
-  if (!engraved) return { stop: 0 as const };
+  if (!engraved) {
+    return { stop: 0 as const };
+  }
   const count = engraved.pages.length;
   const page = Math.min(look.page, count - 1);
   const step = across(look.mode);
   const go = (to: number): void => {
     const next = Math.max(0, Math.min(count - 1, to));
     keep({ ...look, page: next });
-    if (look.mode !== 'one') room.current?.querySelector(`[data-page="${next}"]`)?.scrollIntoView({ block: 'start' });
+    if (look.mode !== 'one') {
+      room.current?.querySelector(`[data-page="${next}"]`)?.scrollIntoView({ block: 'start' });
+    }
   };
   return { stop: 1 as const, count, page, step, go };
 }

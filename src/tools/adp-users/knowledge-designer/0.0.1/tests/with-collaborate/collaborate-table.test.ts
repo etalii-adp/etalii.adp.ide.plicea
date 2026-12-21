@@ -78,7 +78,9 @@ test('a knowledge table is its objects and back, and a line it cannot hold is re
     shared.objects.map(object => object.id),
     ['table', 'p.name', 'p.state', 'p.size', 'v.all', 'v.board', 'r.a', 'r.b', 'r.c'],
   );
-  for (const object of shared.objects) assert.deepEqual(tableOfLine(TABLE_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(tableOfLine(TABLE_LINES.lineOf(object)), object);
+  }
   /* a property of a type the table has not, a row with a cell of two values, and an unknown member */
   assert.equal(tableOfLine('{"id":"p.x","t":"p","order":1,"name":"X","type":"colour"}'), undefined);
   assert.equal(tableOfLine('{"id":"r.x","t":"r","order":1,"c.name":{"text":"a","number":1}}'), undefined);

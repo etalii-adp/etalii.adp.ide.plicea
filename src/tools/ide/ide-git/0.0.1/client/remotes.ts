@@ -12,7 +12,9 @@ import { act, project, storage } from './reach';
 /* the hosting services the quick set-up offers, read once: none where the storage has no list of them */
 let hosting: readonly HostingServiceInfo[] | null = null;
 export async function services(): Promise<readonly HostingServiceInfo[]> {
-  if (hosting) return hosting;
+  if (hosting) {
+    return hosting;
+  }
   try {
     await storage.catalogue.loadWizard();
     hosting = storage.catalogue.hosting;
@@ -51,9 +53,12 @@ export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Prom
       root,
       linkedWhy: (id: string) => {
         const one = id ? linked(id) : undefined;
-        if (!one) return '';
-        if (!one.repository)
+        if (!one) {
+          return '';
+        }
+        if (!one.repository) {
           return `${one.name} is read from the project's own repository: it goes where the project goes.`;
+        }
         const where = one.remotes.length ? '' : ` Its commits stay ${commitsStay()}.`;
         return `${one.name} is a linked repository: it is read here, and nothing of it is changed. Define its remotes where it is, at ${one.repository}, by opening it as a project.${where}`;
       },
@@ -87,8 +92,12 @@ export function goingNowhere(): { id: string; name: string }[] {
 /* what the status bar warns of while a repository of the project goes nowhere, or nothing (FR-010) */
 export function noRemoteWarning(): string {
   const nowhere = goingNowhere();
-  if (!nowhere.length) return '';
-  if (nowhere.length > 1) return `${nowhere.length} repositories have no remote: their commits stay ${commitsStay()}`;
+  if (!nowhere.length) {
+    return '';
+  }
+  if (nowhere.length > 1) {
+    return `${nowhere.length} repositories have no remote: their commits stay ${commitsStay()}`;
+  }
   return nowhere[0].id
     ? `No remote for ${nowhere[0].name}: its commits stay ${commitsStay()}`
     : `No remote: commits stay ${commitsStay()}`;

@@ -59,20 +59,32 @@ const linesSaid = (doc: Doc): string =>
 /* a type of unit, where one is given; undefined where none is */
 function typeArg(args: Args, name = 'type'): UnitType | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'string' && Object.hasOwn(TYPES, value)) return value as UnitType;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'string' && Object.hasOwn(TYPES, value)) {
+    return value as UnitType;
+  }
   throw new Error(`${name} is one of ${UNIT_TYPES.join(', ')}.`);
 }
 function lineTypeArg(args: Args): LineType | undefined {
   const value = args.type;
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'string' && Object.hasOwn(LINE_TYPES, value)) return value as LineType;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'string' && Object.hasOwn(LINE_TYPES, value)) {
+    return value as LineType;
+  }
   throw new Error(`type is one of ${LINE_TYPE_NAMES.join(', ')}.`);
 }
 function booleanArg(args: Args, name: string): boolean | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'boolean') return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'boolean') {
+    return value;
+  }
   throw new Error(`${name} is true or false.`);
 }
 /* the place of a line: by its id, or by the units it joins (and its type, where they have several) */
@@ -80,18 +92,26 @@ function lineNamed(doc: Doc, args: Args): number {
   const id = textArg(args, 'line', true);
   if (id) {
     const at = doc.lines.findIndex(line => line.id === id);
-    if (at < 0) throw new Error(`No line has the id "${id}". ${linesSaid(doc)}`);
+    if (at < 0) {
+      throw new Error(`No line has the id "${id}". ${linesSaid(doc)}`);
+    }
     return at;
   }
   const [from, to] = [textArg(args, 'from', true), textArg(args, 'to', true)];
-  if (!from || !to) throw new Error('Name a line by its id (line), or by its two units (from and to).');
+  if (!from || !to) {
+    throw new Error('Name a line by its id (line), or by its two units (from and to).');
+  }
   const [one, other] = [doc.units[unitNamed(doc, from)].id, doc.units[unitNamed(doc, to)].id];
   const type = lineTypeArg(args);
   const found = doc.lines.flatMap((line, at) =>
     line.from === one && line.to === other && (!type || line.type === type) ? [at] : [],
   );
-  if (!found.length) throw new Error(`No line goes from "${nameOf(doc, one)}" to "${nameOf(doc, other)}".`);
-  if (found.length > 1) throw new Error('Several lines join those two: name one by its id, or give its type.');
+  if (!found.length) {
+    throw new Error(`No line goes from "${nameOf(doc, one)}" to "${nameOf(doc, other)}".`);
+  }
+  if (found.length > 1) {
+    throw new Error('Several lines join those two: name one by its id, or give its type.');
+  }
   return found[0];
 }
 
@@ -101,10 +121,17 @@ function setDetails(doc: Doc, at: number, args: Args): string[] {
   const said: string[] = [];
   for (const key of ['lead', 'role', 'about', 'link'] as const) {
     const value = args[key];
-    if (value === undefined || value === null) continue;
-    if (typeof value !== 'string') throw new Error(`${key} is a text; "" takes it away.`);
-    if (value.trim()) unit[key] = value.trim();
-    else delete unit[key];
+    if (value === undefined || value === null) {
+      continue;
+    }
+    if (typeof value !== 'string') {
+      throw new Error(`${key} is a text; "" takes it away.`);
+    }
+    if (value.trim()) {
+      unit[key] = value.trim();
+    } else {
+      delete unit[key];
+    }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }
   return said;
@@ -115,7 +142,9 @@ export function describe(doc: Doc): string {
   const lines: string[] = [
     `Units (${doc.units.length}), each under the unit it belongs to, with its id, its type and who leads it or a person's role:`,
   ];
-  if (!doc.units.length) lines.push('- none yet');
+  if (!doc.units.length) {
+    lines.push('- none yet');
+  }
   const say = (at: number, depth: number): void => {
     const unit = doc.units[at];
     const bits = [
@@ -128,18 +157,25 @@ export function describe(doc: Doc): string {
       unit.folded ? 'what is under it is hidden' : '',
     ].filter(Boolean);
     lines.push(`${'  '.repeat(depth)}- "${unit.name}" (${bits.join(', ')})`);
-    for (const child of childrenOf(doc, at)) say(child, depth + 1);
+    for (const child of childrenOf(doc, at)) {
+      say(child, depth + 1);
+    }
   };
-  for (const top of topsOf(doc)) say(top, 0);
+  for (const top of topsOf(doc)) {
+    say(top, 0);
+  }
   if (doc.lines.length) {
     lines.push('', 'Lines beside the hierarchy:');
-    for (const line of doc.lines)
+    for (const line of doc.lines) {
       lines.push(
         `- "${nameOf(doc, line.from)}" ${LINE_TYPES[line.type]?.says ?? line.type} "${nameOf(doc, line.to)}" (line ${line.id}, ${line.type}${line.label ? `, ${JSON.stringify(line.label)}` : ''})`,
       );
+    }
   }
   const findings = findingsOf(doc);
-  if (findings.length) lines.push('', 'What is wrong with it:', ...findings.map(finding => `- ${finding.message}`));
+  if (findings.length) {
+    lines.push('', 'What is wrong with it:', ...findings.map(finding => `- ${finding.message}`));
+  }
   return lines.join('\n');
 }
 
@@ -172,7 +208,9 @@ function placeAmong(doc: Doc, at: number, place: number): number {
   const siblings = (parent < 0 ? topsOf(doc) : childrenOf(doc, parent)).filter(one => one !== at);
   const before = siblings[Math.max(0, Math.min(place, siblings.length))];
   const [unit] = doc.units.splice(at, 1);
-  if (before === undefined) return doc.units.push(unit) - 1;
+  if (before === undefined) {
+    return doc.units.push(unit) - 1;
+  }
   const to = before > at ? before - 1 : before;
   doc.units.splice(to, 0, unit);
   return to;
@@ -203,7 +241,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const place = numberArg(args, 'place', true);
       let at = Number(addUnit(doc, type, parent, name).slice(2));
       const said = setDetails(doc, at, args);
-      if (place !== undefined) at = placeAmong(doc, at, place);
+      if (place !== undefined) {
+        at = placeAmong(doc, at, place);
+      }
       const unit = doc.units[at];
       return {
         document: doc,
@@ -250,25 +290,35 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const { taken, refused: refusedUnits } = importEach(args, 'units', (entry, place) => {
         const name = textArg(entry, 'name');
         const type = typeArg(entry);
-        if (!type) throw new Error(`type is one of ${UNIT_TYPES.join(', ')}.`);
+        if (!type) {
+          throw new Error(`type is one of ${UNIT_TYPES.join(', ')}.`);
+        }
         const key = textArg(entry, 'key', true);
-        if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier unit's already.`);
+        if (key && keys.has(key)) {
+          throw new Error(`the key "${key}" is an earlier unit's already.`);
+        }
         textArg(entry, 'under', true);
         const at = Number(addUnit(doc, type, undefined, name).slice(2));
         setDetails(doc, at, entry);
         made.set(place, doc.units[at].id);
-        if (key) keys.set(key, doc.units[at].id);
+        if (key) {
+          keys.set(key, doc.units[at].id);
+        }
       });
       const refused = [...refusedUnits];
       /* what each belongs to, once every unit of the list is there, so that one may name a unit later in the list */
       for (const [place, id] of made) {
         const named = textArg((args.units as Args[])[place - 1], 'under', true);
-        if (!named) continue;
+        if (!named) {
+          continue;
+        }
         try {
           const parent = keys.get(named) ?? doc.units[unitNamed(doc, named)].id;
           const at = unitOf(doc, id);
           const why = whyNotUnder(doc, at, unitOf(doc, parent));
-          if (why) throw new Error(why);
+          if (why) {
+            throw new Error(why);
+          }
           doc.units[at].parent = parent;
         } catch (error) {
           refused.push(
@@ -312,12 +362,17 @@ export const functions: readonly AgentFunction<Doc>[] = [
       }
       const folded = booleanArg(args, 'folded');
       if (folded !== undefined) {
-        if (folded && childrenOf(doc, at).length) unit.folded = true;
-        else delete unit.folded;
+        if (folded && childrenOf(doc, at).length) {
+          unit.folded = true;
+        } else {
+          delete unit.folded;
+        }
         said.push(folded ? 'what is under it is hidden' : 'what is under it shows');
       }
       said.push(...setDetails(doc, at, args));
-      if (!said.length) throw new Error('Say what to change: name, type, lead, role, about, link or folded.');
+      if (!said.length) {
+        throw new Error('Say what to change: name, type, lead, role, about, link or folded.');
+      }
       return { document: doc, said: `Changed "${was}": ${said.join(', ')}.`, label: `Change ${was}` };
     },
   ),
@@ -344,20 +399,28 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const name = doc.units[at].name;
       const said: string[] = [];
       if (args.under !== undefined && args.under !== null) {
-        if (typeof args.under !== 'string') throw new Error('under is a text: a unit, or "" for the top.');
+        if (typeof args.under !== 'string') {
+          throw new Error('under is a text: a unit, or "" for the top.');
+        }
         const parent = args.under.trim() ? unitNamed(doc, args.under.trim()) : undefined;
         const why = whyNotUnder(doc, at, parent);
-        if (why) throw new Error(why);
+        if (why) {
+          throw new Error(why);
+        }
         at = Number(moveUnder(doc, at, parent).slice(2));
         said.push(parent === undefined ? 'it is at the top' : `it is under "${nameOf(doc, doc.units[at].parent!)}"`);
       }
       const place = numberArg(args, 'place', true);
       if (place !== undefined) {
-        if (place < 0) throw new Error('place is a whole number from 0.');
+        if (place < 0) {
+          throw new Error('place is a whole number from 0.');
+        }
         at = placeAmong(doc, at, place);
         said.push(`it is at place ${place} among the units beside it`);
       }
-      if (!said.length) throw new Error('Say where to move it: under, or place.');
+      if (!said.length) {
+        throw new Error('Say where to move it: under, or place.');
+      }
       return { document: doc, said: `Moved "${name}": ${said.join(', ')}.`, label: `Move ${name}` };
     },
   ),
@@ -398,7 +461,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const [from, to] = [unitNamed(doc, textArg(args, 'from')), unitNamed(doc, textArg(args, 'to'))];
       const type = lineTypeArg(args)!;
       const why = whyNotLine(doc, doc.units[from].id, doc.units[to].id, type);
-      if (why) throw new Error(why);
+      if (why) {
+        throw new Error(why);
+      }
       const made = doc.lines[Number(addLine(doc, from, to, type, textArg(args, 'label', true)).slice(2))];
       return {
         document: doc,
@@ -431,16 +496,23 @@ export const functions: readonly AgentFunction<Doc>[] = [
         said.push(`it is a ${LINE_TYPES[type].label.toLowerCase()}`);
       }
       if (args.label !== undefined && args.label !== null) {
-        if (typeof args.label !== 'string') throw new Error('label is a text; "" takes it away.');
-        if (args.label.trim()) line.label = args.label.trim();
-        else delete line.label;
+        if (typeof args.label !== 'string') {
+          throw new Error('label is a text; "" takes it away.');
+        }
+        if (args.label.trim()) {
+          line.label = args.label.trim();
+        } else {
+          delete line.label;
+        }
         said.push(args.label.trim() ? `its label is "${args.label.trim()}"` : 'its label taken away');
       }
       if (booleanArg(args, 'turned')) {
         turnLine(doc, at);
         said.push(`turned: it goes from "${nameOf(doc, line.from)}" to "${nameOf(doc, line.to)}"`);
       }
-      if (!said.length) throw new Error('Say what to change: type, label, or turned.');
+      if (!said.length) {
+        throw new Error('Say what to change: type, label, or turned.');
+      }
       return { document: doc, said: `Changed line ${line.id}: ${said.join(', ')}.`, label: 'Change line' };
     },
   ),
@@ -479,7 +551,9 @@ export const agent: AgentForm<Doc> = {
     'An organization structure is an org chart: units, each under the unit it belongs to, so that together they make one hierarchy or several. A unit is of the structure (organization, division, department, team), of the people (position, person) or logical (function, committee, project), which groups people and units across the structure. Beside the hierarchy, lines join units: a dotted line of reporting, a membership of a logical unit, or working together. The chart lays itself out; there are no places to set. Read a chart before you change it. Name a unit by its id where you can.',
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { units: [], lines: [] };
-    if (!isDocument(doc)) throw new Error('An organization structure has units and the lines between them.');
+    if (!isDocument(doc)) {
+      throw new Error('An organization structure has units and the lines between them.');
+    }
     return doc as Doc;
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',

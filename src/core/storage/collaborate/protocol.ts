@@ -149,10 +149,24 @@ export const FIELDS = new WeakMap<Check, readonly string[]>();
 /* an object of the given fields; required ones must be there, optional ones may be, and no other may */
 function shape(required: Record<string, Check>, optional: Record<string, Check> = {}): Check {
   const check: Check = value => {
-    if (!isObject(value)) return false;
-    for (const key of Object.keys(value)) if (!(key in required) && !(key in optional)) return false;
-    for (const [key, check] of Object.entries(required)) if (!(key in value) || !check(value[key])) return false;
-    for (const [key, check] of Object.entries(optional)) if (key in value && !check(value[key])) return false;
+    if (!isObject(value)) {
+      return false;
+    }
+    for (const key of Object.keys(value)) {
+      if (!(key in required) && !(key in optional)) {
+        return false;
+      }
+    }
+    for (const [key, check] of Object.entries(required)) {
+      if (!(key in value) || !check(value[key])) {
+        return false;
+      }
+    }
+    for (const [key, check] of Object.entries(optional)) {
+      if (key in value && !check(value[key])) {
+        return false;
+      }
+    }
     return true;
   };
   FIELDS.set(check, [...Object.keys(required), ...Object.keys(optional)]);
@@ -232,12 +246,16 @@ const sizeOk = (value: unknown): boolean => {
 };
 /* The message a guest sent, where it is one; undefined where it is not, which is then dropped. */
 export function guestMessage(value: unknown): GuestMessage | undefined {
-  if (!isObject(value) || typeof value.t !== 'string' || !Object.hasOwn(GUEST_MESSAGES, value.t)) return undefined;
+  if (!isObject(value) || typeof value.t !== 'string' || !Object.hasOwn(GUEST_MESSAGES, value.t)) {
+    return undefined;
+  }
   return GUEST_MESSAGES[value.t as GuestMessage['t']](value) && sizeOk(value) ? (value as GuestMessage) : undefined;
 }
 /* The message the host sent, where it is one. */
 export function hostMessage(value: unknown): HostMessage | undefined {
-  if (!isObject(value) || typeof value.t !== 'string' || !Object.hasOwn(HOST_MESSAGES, value.t)) return undefined;
+  if (!isObject(value) || typeof value.t !== 'string' || !Object.hasOwn(HOST_MESSAGES, value.t)) {
+    return undefined;
+  }
   return HOST_MESSAGES[value.t as HostMessage['t']](value) && sizeOk(value) ? (value as HostMessage) : undefined;
 }
 /* whether a message is of another version than this page's, so that its sender is told so in words */

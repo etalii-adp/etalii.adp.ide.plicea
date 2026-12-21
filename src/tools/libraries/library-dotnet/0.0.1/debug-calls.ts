@@ -73,8 +73,9 @@ const addressIn = (root: string, path: string): string | undefined => {
 /* an address from the root as a path of this computer; one that steps out of the root is refused */
 const pathIn = (root: string, address: string): string => {
   const parts = address.split('/');
-  if (parts.some(part => !part || part === '.' || part === '..'))
+  if (parts.some(part => !part || part === '.' || part === '..')) {
     throw new Error(`${address} is no address of a file.`);
+  }
   return [root.replace(/[\\/]$/, ''), ...parts].join(separatorOf(root));
 };
 /* a source the debugger names, with its address from the root beside its path */
@@ -103,12 +104,15 @@ async function targetOf(io: ToolCallIo, root: string, file: string): Promise<str
       timeoutMs: 120_000,
     });
   } catch (error) {
-    if (error instanceof Error && /ENOENT/.test(error.message))
+    if (error instanceof Error && /ENOENT/.test(error.message)) {
       throw new Error('dotnet cannot be found: install the .NET SDK from https://dotnet.microsoft.com/download.');
+    }
     throw error;
   }
   const target = ran.out.trim().split(/\r?\n/).pop()?.trim() ?? '';
-  if (ran.code !== 0 || !target) throw new Error(`MSBuild does not say what the project builds: ${ran.err || ran.out}`);
+  if (ran.code !== 0 || !target) {
+    throw new Error(`MSBuild does not say what the project builds: ${ran.err || ran.out}`);
+  }
   return target;
 }
 
@@ -119,7 +123,9 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
     arguments: args({}),
     async run(_, host) {
       const { where, offered } = host;
-      if (!where || !offered.processes) throw new Error(NO_PROGRAMS);
+      if (!where || !offered.processes) {
+        throw new Error(NO_PROGRAMS);
+      }
       const { root, file } = where;
       const io = host.io(tool);
       const program = await targetOf(io, root, file);
@@ -133,8 +139,12 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
       const dap = new DapClient(
         frame => write?.(frame),
         (event, body) => {
-          if (event === 'initialized') ready();
-          if (!TOLD.has(event)) return;
+          if (event === 'initialized') {
+            ready();
+          }
+          if (!TOLD.has(event)) {
+            return;
+          }
           const said = body as { source?: { path?: string }; breakpoint?: { source?: { path?: string } } } | undefined;
           tell(
             event,
@@ -157,12 +167,16 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
             out: (line, err) => tell('output', { category: err ? 'stderr' : 'console', output: `${line}\n` }),
             exit: () => {
               dap.ended('The debugger ended.');
-              if (sessions.delete(session)) tell('terminated', {});
+              if (sessions.delete(session)) {
+                tell('terminated', {});
+              }
             },
           },
         );
       } catch (error) {
-        if (error instanceof Error && /ENOENT|cannot be started/.test(error.message)) throw new Error(NO_DEBUGGER);
+        if (error instanceof Error && /ENOENT|cannot be started/.test(error.message)) {
+          throw new Error(NO_DEBUGGER);
+        }
         throw error;
       }
       write = data => started.write?.(data);
@@ -240,11 +254,15 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
     ),
     async run({ session, command, thread, frame, reference, address, lines, expression }) {
       const one = sessions.get(session);
-      if (!one) throw new Error('That program is no longer debugged.');
+      if (!one) {
+        throw new Error('That program is no longer debugged.');
+      }
       const { dap, root } = one;
       switch (command) {
         case 'setBreakpoints': {
-          if (!address) throw new Error('Breakpoints are set in a file, by its address.');
+          if (!address) {
+            throw new Error('Breakpoints are set in a file, by its address.');
+          }
           const answer = await dap.ask<{ breakpoints?: { source?: { path?: string } }[] }>('setBreakpoints', {
             source: { path: pathIn(root, address) },
             breakpoints: (lines ?? []).map(line => ({ line })),
@@ -274,7 +292,9 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
         case 'variables':
           return dap.ask('variables', { variablesReference: reference ?? 0 });
         case 'evaluate':
-          if (!expression) throw new Error('Nothing was given to evaluate.');
+          if (!expression) {
+            throw new Error('Nothing was given to evaluate.');
+          }
           return dap.ask('evaluate', { expression, frameId: frame, context: 'watch' });
         default:
           return dap.ask(command, { threadId: thread ?? 0 });
@@ -286,7 +306,9 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
     arguments: args({ session: SESSION }, ['session']),
     async run({ session }) {
       const one = sessions.get(session);
-      if (!one) return { stopped: false };
+      if (!one) {
+        return { stopped: false };
+      }
       await Promise.race([
         one.dap.ask('disconnect', { terminateDebuggee: true }).catch(() => undefined),
         new Promise(done => setTimeout(done, END_MS)),

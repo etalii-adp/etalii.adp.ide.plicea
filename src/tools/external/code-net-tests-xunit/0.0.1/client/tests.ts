@@ -58,14 +58,20 @@ export interface Came {
 }
 
 const isUnder = (one: Item, level: Item): boolean => {
-  for (let at = one.parent; at; at = at.parent) if (at.id === level.id) return true;
+  for (let at = one.parent; at; at = at.parent) {
+    if (at.id === level.id) {
+      return true;
+    }
+  }
   return false;
 };
 
 /** The owners of a level: itself where it is a solution or a project, else the projects below it, or the solutions. */
 export function ownersOf(host: ToolHost, level: Item): Owner[] {
   const own = TYPES[level.kind];
-  if (own) return [{ item: level, type: own }];
+  if (own) {
+    return [{ item: level, type: own }];
+  }
   const under = host.hierarchy.everyItem().filter(one => isUnder(one, level));
   const projects = under.filter(one => one.kind === project.name);
   const chosen = projects.length ? projects : under.filter(one => one.kind === solution.name);
@@ -75,7 +81,9 @@ export function ownersOf(host: ToolHost, level: Item): Owner[] {
 const found = new Map<string, Found>();
 const told = new Set<() => void>();
 const tell = (): void => {
-  for (const one of told) one();
+  for (const one of told) {
+    one();
+  }
 };
 
 /* the kind of a C# file of the hierarchy */
@@ -90,8 +98,12 @@ const textOf = (host: ToolHost, item: Item): string | undefined => {
    of tests, undefined while a file is on its way */
 function heldTests(host: ToolHost, owner: Owner, file: Item): FoundProject | null | undefined {
   const text = textOf(host, file);
-  if (text === undefined) return undefined;
-  if (!isTestProject(readCsproj(text))) return null;
+  if (text === undefined) {
+    return undefined;
+  }
+  if (!isTestProject(readCsproj(text))) {
+    return null;
+  }
   const folder = file.parent;
   const sources = folder ? host.hierarchy.everyItem().filter(one => one.kind === CSHARP && isUnder(one, folder)) : [];
   const tests: FoundTest[] = [];
@@ -99,7 +111,9 @@ function heldTests(host: ToolHost, owner: Owner, file: Item): FoundProject | nul
     /* a C# file is a document of the code tool, which holds no form of it: its text is read as a file of the level
        that holds the project, by its address from the project's folder */
     const read = host.hierarchy.file(folder!, host.hierarchy.addressOf(file, source));
-    if (read === undefined) return undefined;
+    if (read === undefined) {
+      return undefined;
+    }
     const code = read.notText ? '' : read.text;
     tests.push(...testsInSource(code).map(one => ({ ...one, file: host.hierarchy.addressOf(owner.item, source) })));
   }
@@ -119,14 +133,22 @@ export function testsHeld(host: ToolHost, level: Item): FoundProject[] | undefin
         ? [owner.item]
         : (() => {
             const text = textOf(host, owner.item);
-            if (text === undefined) return undefined;
+            if (text === undefined) {
+              return undefined;
+            }
             return readSlnx(text).projects.flatMap(one => host.hierarchy.byPath(owner.item, one.path) ?? []);
           })();
-    if (!files) return undefined;
+    if (!files) {
+      return undefined;
+    }
     for (const file of files) {
       const one = heldTests(host, owner, file);
-      if (one === undefined) return undefined;
-      if (one) projects.push(one);
+      if (one === undefined) {
+        return undefined;
+      }
+      if (one) {
+        projects.push(one);
+      }
     }
   }
   return projects;
@@ -163,13 +185,17 @@ export async function discover(host: ToolHost, level: Item): Promise<Found> {
    whenever a document arrives and every little while */
 async function heldOnceRead(host: ToolHost, level: Item): Promise<FoundProject[] | undefined> {
   const now = testsHeld(host, level);
-  if (now?.some(one => one.tests.length)) return now;
+  if (now?.some(one => one.tests.length)) {
+    return now;
+  }
   return new Promise(resolve => {
     const started = Date.now();
     const look = (): void => {
       const read = testsHeld(host, level);
       const done = Date.now() - started >= HELD_WAIT_MS;
-      if (!done && !read?.some(one => one.tests.length)) return;
+      if (!done && !read?.some(one => one.tests.length)) {
+        return;
+      }
       clearInterval(timer);
       stop();
       resolve(read);
@@ -182,12 +208,16 @@ async function heldOnceRead(host: ToolHost, level: Item): Promise<FoundProject[]
    search that is answered later, and a folder no one opened yet has none of them at first */
 async function ownersOnceHere(host: ToolHost, level: Item): Promise<Owner[]> {
   const now = ownersOf(host, level);
-  if (now.length) return now;
+  if (now.length) {
+    return now;
+  }
   return new Promise(resolve => {
     const started = Date.now();
     const look = (): void => {
       const owners = ownersOf(host, level);
-      if (!owners.length && Date.now() - started < HELD_WAIT_MS) return;
+      if (!owners.length && Date.now() - started < HELD_WAIT_MS) {
+        return;
+      }
       clearInterval(timer);
       stop();
       resolve(owners);
@@ -221,12 +251,15 @@ export function resultsAt(host: ToolHost, level: Item): ReadonlyMap<string, Came
       (by.get(name) ?? by.set(name, []).get(name)!).push(result);
     }
     if (state.doing === 'test') {
-      if (state.testing?.length) state.testing.forEach(name => running.add(name));
-      else runsAll = true;
+      if (state.testing?.length) {
+        state.testing.forEach(name => running.add(name));
+      } else {
+        runsAll = true;
+      }
     }
   }
   const came = new Map<string, Came>();
-  for (const [name, results] of by)
+  for (const [name, results] of by) {
     came.set(name, {
       outcome: results.some(one => one.outcome === 'failed')
         ? 'failed'
@@ -236,13 +269,17 @@ export function resultsAt(host: ToolHost, level: Item): ReadonlyMap<string, Came
       ms: results.reduce((sum, one) => sum + one.ms, 0),
       results,
     });
-  for (const project of foundAt(level)?.projects ?? [])
+  }
+  for (const project of foundAt(level)?.projects ?? []) {
     for (const test of project.tests) {
       const was = came.get(test.fullName);
-      if (runsAll || running.has(test.fullName))
+      if (runsAll || running.has(test.fullName)) {
         came.set(test.fullName, { outcome: 'running', ms: 0, results: was?.results ?? [] });
-      else if (!was) came.set(test.fullName, { outcome: 'not run', ms: 0, results: [] });
+      } else if (!was) {
+        came.set(test.fullName, { outcome: 'not run', ms: 0, results: [] });
+      }
     }
+  }
   return came;
 }
 
@@ -259,7 +296,9 @@ export async function runTests(
   const results = resultsAt(host, level);
   const failed = [...results].filter(([, came]) => came.outcome === 'failed').map(([name]) => name);
   const named = which === 'all' ? null : which === 'failed' ? failed : which;
-  if (named && !named.length) return;
+  if (named && !named.length) {
+    return;
+  }
   const seen = foundAt(level);
   const projects = seen?.projects ?? [];
   /* an owner that holds no project of tests is left alone, once the tests were looked for */
@@ -274,7 +313,9 @@ export async function runTests(
           .flatMap(one => one.tests.map(test => test.fullName)),
       );
       const mine = named ? named.filter(name => holds.has(name)) : [];
-      if (named && !mine.length) return;
+      if (named && !mine.length) {
+        return;
+      }
       await dotnetOf(host, owner.item, owner.type).test(CONFIGURATION, mine);
     }),
   );
@@ -283,7 +324,9 @@ export async function runTests(
 /** Run Tests of the context menu: the Tests view is opened, the tests found where they were not yet, and all run. */
 export async function runAll(host: ToolHost, level: Item): Promise<void> {
   host.shell.openDoc(level, 'tests');
-  if (!foundAt(level)) await discover(host, level);
+  if (!foundAt(level)) {
+    await discover(host, level);
+  }
   await runTests(host, level, 'all');
   const came = [...resultsAt(host, level).values()];
   const failed = came.filter(one => one.outcome === 'failed').length;
@@ -294,5 +337,7 @@ export async function runAll(host: ToolHost, level: Item): Promise<void> {
 /** Opens the C# file a test is written in. */
 export function openTest(host: ToolHost, project: FoundProject, test: FoundTest): void {
   const file = host.hierarchy.byPath(project.owner.item, test.file);
-  if (file) host.shell.openDoc(file, 'text');
+  if (file) {
+    host.shell.openDoc(file, 'text');
+  }
 }

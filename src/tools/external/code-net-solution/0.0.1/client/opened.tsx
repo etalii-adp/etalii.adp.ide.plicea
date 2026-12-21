@@ -247,7 +247,9 @@ const Names = ({
       class="net-add"
       onSubmit={event => {
         event.preventDefault();
-        if (typed.trim() && !names.includes(typed.trim())) set([...names, typed.trim()]);
+        if (typed.trim() && !names.includes(typed.trim())) {
+          set([...names, typed.trim()]);
+        }
         type('');
       }}
     >
@@ -297,7 +299,9 @@ const Configurations = ({ s }: { s: NetSolutionView }): VNode => {
 
 export const NetSolution = (props: NetSolutionShown): VNode => {
   const s = useNetSolution(props);
-  if (!s.solution) return <div class="tool net"></div>;
+  if (!s.solution) {
+    return <div class="tool net"></div>;
+  }
   return (
     <div class="tool net">
       <RunBar

@@ -10,37 +10,41 @@ export const checks: FindingChecks = ({ text }) => {
   const found: Finding[] = [];
   const lines = text.split(/\r?\n/);
   const section = lines.findIndex(line => /^\s*\[\s*internetshortcut\s*\]\s*$/i.test(line));
-  if (section < 0 && text.trim())
+  if (section < 0 && text.trim()) {
     found.push({ message: 'it is no Internet Shortcut: it has no line [InternetShortcut]', severity: 'warning' });
+  }
   const at = urlLineOf(text);
   if (!at) {
-    if (section >= 0 && lines.slice(section + 1).some(line => /^\s*[^\s;#[][^=]*=/.test(line)))
+    if (section >= 0 && lines.slice(section + 1).some(line => /^\s*[^\s;#[][^=]*=/.test(line))) {
       found.push({
         message: 'it names no website: enter its URL in the Properties',
         severity: 'warning',
         line: section + 1,
       });
+    }
     return found;
   }
   const line = at.line + 1;
   const fault = urlFault(at.url);
-  if (fault)
+  if (fault) {
     found.push({ message: `The URL ${fault}`, severity: 'error', line, column: lines[at.line]!.indexOf('=') + 2 });
-  else if (useOf(at.url) === 'browser')
+  } else if (useOf(at.url) === 'browser') {
     found.push({
       message: `The URL ${at.url} is not https: Plicea shows https websites alone, and Open in Browser opens this one`,
       severity: 'warning',
       line,
     });
+  }
   const more = lines.findIndex(
     (one, index) =>
       index > at.line && /^\s*url\s*=/i.test(one) && !lines.slice(at.line + 1, index).some(l => /^\s*\[/.test(l)),
   );
-  if (more >= 0)
+  if (more >= 0) {
     found.push({
       message: 'it holds a second URL, which is not read: the first one is the website',
       severity: 'warning',
       line: more + 1,
     });
+  }
   return found;
 };

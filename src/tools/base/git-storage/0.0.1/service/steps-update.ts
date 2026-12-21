@@ -52,31 +52,45 @@ export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<
     const moved: { tree: string; before: string; after: string; links: LinkedRoot[] }[] = [];
     /* links that follow the same branch of the same repository read one work tree, which is updated once */
     const trees = new Map<string, LinkedRoot[]>();
-    for (const root of roots) trees.set(root.followed.tree, [...(trees.get(root.followed.tree) ?? []), root]);
+    for (const root of roots) {
+      trees.set(root.followed.tree, [...(trees.get(root.followed.tree) ?? []), root]);
+    }
     await disk.updating(async () => {
       for (const [tree, links] of trees) {
         const names = listed(links.map(one => one.link.found.name));
         try {
           const { before, after, ref, paths } = await disk.update(links[0].link);
-          for (const path of paths) changed.add(path);
-          if (before === after) continue;
+          for (const path of paths) {
+            changed.add(path);
+          }
+          if (before === after) {
+            continue;
+          }
           words.push(`${names} ${links.length === 1 ? 'is' : 'are'} updated to ${after.slice(0, SHORT)} of ${ref}`);
-          if (before) moved.push({ tree, before, after, links });
+          if (before) {
+            moved.push({ tree, before, after, links });
+          }
         } catch (error) {
-          if (!(error instanceof Refused)) throw error;
+          if (!(error instanceof Refused)) {
+            throw error;
+          }
           refused.push(new Refused(error.code, `${names} could not be updated: ${error.message}`));
         }
       }
     });
     /* what git says of them is told with the links that are read anew; a file that came in is of the item it is of
        once they were */
-    if (changed.size) await workspace.opened.changed(disk.id, changed, call);
+    if (changed.size) {
+      await workspace.opened.changed(disk.id, changed, call);
+    }
     await disk.levelsRead();
     for (const { tree, before, after, links } of moved) {
       commits.push(...(await byGit(() => commitsOf(tree, before, after))).map(commit => commitOf(commit)));
-      for (const { link, followed } of links)
-        for (const file of await byGit(() => filesBetween(tree, before, after, followed.root)))
+      for (const { link, followed } of links) {
+        for (const file of await byGit(() => filesBetween(tree, before, after, followed.root))) {
           files.push(fileUnder(disk, link, file));
+        }
+      }
     }
     return { words, files, commits, refused };
   }
@@ -84,22 +98,27 @@ export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<
     const { disk, git } = opened;
     const first = await now(opened);
     const middle = MIDDLE[first.operation];
-    if (middle)
+    if (middle) {
       throw new Refused(
         'invalid',
         `The repository is in the middle of ${middle}: conclude or abort it before the project is updated.`,
       );
-    if (!first.branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to update.');
+    }
+    if (!first.branch) {
+      throw new Refused('invalid', 'No branch is checked out: there is nothing to update.');
+    }
     await byGit(() => fetch(git.repository));
     const before = await now(opened);
     const { branch, upstream } = before;
     const theirs = before.refs.find(ref => ref.kind === RefKind.REMOTE && ref.name === upstream);
     if (!theirs) {
       await tell(opened, call);
-      if (upstream)
+      if (upstream) {
         throw new Refused(NO_UPSTREAM, `${upstream}, which ${branch} follows, is not on the remote any more.`);
-      if (!hasRemote(before))
+      }
+      if (!hasRemote(before)) {
         throw new Refused(NO_REMOTE, 'This repository has no remote: there is nothing to update from.');
+      }
       throw new Refused(
         NO_UPSTREAM,
         `${branch} follows no branch of a remote, so there is nothing to update it from. Push it, and it follows the branch the push makes.`,
@@ -113,8 +132,9 @@ export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<
       return { message: 'All files are up to date' };
     }
     const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
-    if (conflicted)
+    if (conflicted) {
       throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before the project is updated.`);
+    }
     const commits = await byGit(() => commitsOf(git.repository, branch, upstream));
 
     const { names, touched, back, told } = await changesAside(opened, account, call, before, 'Update');
@@ -122,18 +142,24 @@ export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<
     try {
       if (how === 'reset') {
         const lost = await byGit(() => lostByReset(git.repository, before.head, theirs.full));
-        if (lost.length)
+        if (lost.length) {
           throw new Refused(
             'invalid',
             `A reset would lose ${lost.length === 1 ? 'a file' : 'files'} of the repository that ${lost.length === 1 ? 'is' : 'are'} changed and not committed: ${lost.join(', ')}. Commit or remove ${lost.length === 1 ? 'it' : 'them'} first.`,
           );
+        }
       }
       await byGit(() => take(git.repository, how, upstream, theirs.full));
     } catch (error) {
-      if (!(error instanceof Refused)) throw error;
+      if (!(error instanceof Refused)) {
+        throw error;
+      }
       /* what may be another in the files by now is everything between the two branches */
-      for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => []))
-        for (const path of pathsOf(file)) touched.add(path);
+      for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => [])) {
+        for (const path of pathsOf(file)) {
+          touched.add(path);
+        }
+      }
       const state = await git.settled();
       if (!MIDDLE[state.operation]) {
         /* git refused: everything is as it was, and its own words say why */
@@ -150,7 +176,11 @@ export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<
 
     const after = await git.settled();
     const files = await byGit(() => filesBetween(git.repository, before.head, after.head, git.root));
-    for (const file of files) for (const path of pathsOf(file)) touched.add(path);
+    for (const file of files) {
+      for (const path of pathsOf(file)) {
+        touched.add(path);
+      }
+    }
     const cameBackAs = await back();
     await told();
     await disk.levelsRead();

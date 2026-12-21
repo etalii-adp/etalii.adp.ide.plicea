@@ -58,7 +58,9 @@ export function eventOf(
     case 'continued':
       return { type: 'resumed', ...(typeof said.threadId === 'number' ? { thread: said.threadId } : {}) };
     case 'output':
-      if (said.category === 'telemetry' || typeof said.output !== 'string') return undefined;
+      if (said.category === 'telemetry' || typeof said.output !== 'string') {
+        return undefined;
+      }
       return { type: 'output', text: said.output, err: said.category === 'stderr' };
     case 'breakpoint': {
       const point = (said.breakpoint ?? {}) as DapBreakpoint;
@@ -96,7 +98,9 @@ export async function debugProject(host: ToolHost, item: Item, type: string): Pr
     return;
   }
   /* the build says what it found wrong in the Problems itself */
-  if (!(await dotnetOf(host, item, type).build('Debug'))) return;
+  if (!(await dotnetOf(host, item, type).build('Debug'))) {
+    return;
+  }
   const listeners = new Set<(event: DebugEvent) => void>();
   const known = new Map<number, { address: string; line: number }>();
   const exit: { code?: number } = {};
@@ -105,13 +109,22 @@ export async function debugProject(host: ToolHost, item: Item, type: string): Pr
   const early: DebugTold[] = [];
   const tell = (told: DebugTold): void => {
     const event = eventOf(told.event, told.body, known, exit);
-    if (event) for (const listener of listeners) listener(event);
-    if (event?.type === 'ended') off();
+    if (event) {
+      for (const listener of listeners) {
+        listener(event);
+      }
+    }
+    if (event?.type === 'ended') {
+      off();
+    }
   };
   const off = host.service.on(type, DEBUG, body => {
     const told = body as DebugTold;
-    if (session === undefined) early.push(told);
-    else if (told.session === session) tell(told);
+    if (session === undefined) {
+      early.push(told);
+    } else if (told.session === session) {
+      tell(told);
+    }
   });
   let started: DebugStarted;
   try {
@@ -129,7 +142,9 @@ export async function debugProject(host: ToolHost, item: Item, type: string): Pr
     (command: DebugAsk) =>
     async (thread: number): Promise<void> => {
       await ask(command, { thread });
-      for (const listener of listeners) listener({ type: 'resumed', thread });
+      for (const listener of listeners) {
+        listener({ type: 'resumed', thread });
+      }
     };
   const connection: DebugConnection = {
     name: item.name,
@@ -138,7 +153,9 @@ export async function debugProject(host: ToolHost, item: Item, type: string): Pr
       const answer = await ask<{ breakpoints?: DapBreakpoint[] }>('setBreakpoints', { address, lines: [...lines] });
       return lines.map((line, at) => {
         const point = answer.breakpoints?.[at];
-        if (point?.id !== undefined) known.set(point.id, { address, line });
+        if (point?.id !== undefined) {
+          known.set(point.id, { address, line });
+        }
         return { line, verified: !!point?.verified };
       });
     },
@@ -177,7 +194,11 @@ export async function debugProject(host: ToolHost, item: Item, type: string): Pr
     on(listener) {
       listeners.add(listener);
       /* what came before the IDE listened */
-      for (const told of early.splice(0)) if (told.session === started.session) tell(told);
+      for (const told of early.splice(0)) {
+        if (told.session === started.session) {
+          tell(told);
+        }
+      }
       return () => void listeners.delete(listener);
     },
   };

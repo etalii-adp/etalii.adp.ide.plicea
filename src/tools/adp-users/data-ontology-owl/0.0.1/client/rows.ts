@@ -42,17 +42,24 @@ export function rowsOf(
   shut: ReadonlySet<string>,
   found: ((entity: Entity) => boolean) | undefined,
 ): Row[] {
-  if (!PARENT_OF[sort])
+  if (!PARENT_OF[sort]) {
     return entitiesOf(ontology, sort)
       .filter(entity => !found || found(entity))
       .map(entity => ({ entity, depth: 0, parent: '', children: false, shut: false }));
+  }
   /* whether a branch holds what the search finds, once for each entity */
   const holds = new Map<string, boolean>();
   const holding = (entity: Entity, seen: ReadonlySet<string>): boolean => {
-    if (!found) return true;
+    if (!found) {
+      return true;
+    }
     const known = holds.get(entity.iri);
-    if (known !== undefined) return known;
-    if (seen.has(entity.iri)) return false;
+    if (known !== undefined) {
+      return known;
+    }
+    if (seen.has(entity.iri)) {
+      return false;
+    }
     const deeper = new Set([...seen, entity.iri]);
     const result = found(entity) || childrenOf(ontology, entity.iri, sort).some(child => holding(child, deeper));
     holds.set(entity.iri, result);
@@ -60,16 +67,24 @@ export function rowsOf(
   };
   const rows: Row[] = [];
   const walk = (entity: Entity, depth: number, parent: string, seen: ReadonlySet<string>): void => {
-    if (seen.has(entity.iri) || !holding(entity, seen)) return;
+    if (seen.has(entity.iri) || !holding(entity, seen)) {
+      return;
+    }
     const children = childrenOf(ontology, entity.iri, sort);
     const key = `${parent}>${entity.iri}`;
     const closed = !found && shut.has(key);
     rows.push({ entity, depth, parent, children: children.length > 0, shut: closed });
-    if (closed) return;
+    if (closed) {
+      return;
+    }
     const deeper = new Set([...seen, entity.iri]);
-    for (const child of children) walk(child, depth + 1, entity.iri, deeper);
+    for (const child of children) {
+      walk(child, depth + 1, entity.iri, deeper);
+    }
   };
-  for (const root of rootsOf(ontology, sort)) walk(root, 0, '', new Set());
+  for (const root of rootsOf(ontology, sort)) {
+    walk(root, 0, '', new Set());
+  }
   return rows;
 }
 

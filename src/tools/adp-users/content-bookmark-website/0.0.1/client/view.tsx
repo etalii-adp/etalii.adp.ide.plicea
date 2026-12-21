@@ -41,19 +41,21 @@ const Buttons = ({ url, reload, hint }: { url: string; reload?: () => void; hint
 export const BookmarkView = (props: { text: string }): VNode => {
   const { loads, setLoads, url, use } = useBookmarkView(props);
 
-  if (!url)
+  if (!url) {
     return (
       <div class="bm bm-empty" data-empty="">
         <p class="bm-note">Enter the URL of the website in the Properties.</p>
       </div>
     );
-  if (!use)
+  }
+  if (!use) {
     return (
       <div class="bm bm-empty" data-wrong="">
         <p class="bm-note">This URL cannot be shown. The Problems say why.</p>
       </div>
     );
-  if (use === 'browser')
+  }
+  if (use === 'browser') {
     return (
       <div class="bm" data-browser="">
         <Buttons url={url} hint="" />
@@ -62,6 +64,7 @@ export const BookmarkView = (props: { text: string }): VNode => {
         </div>
       </div>
     );
+  }
   return (
     <div class="bm" data-shown="">
       <Buttons url={url} reload={() => setLoads(loads + 1)} hint={framesAnyWebsite() ? '' : REFUSED} />

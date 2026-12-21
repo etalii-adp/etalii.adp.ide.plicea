@@ -15,7 +15,9 @@ test('the examples hold their three Scribbles documents, each an element of its 
     assert.ok(examples[`${folder}/${path}`], `examples/${folder}/${path} is not a file of the examples`);
     const found: Part[] = [];
     everyPart(read(folder), part => {
-      if (part.name === name) found.push(part);
+      if (part.name === name) {
+        found.push(part);
+      }
     });
     assert.equal(found.length, 1, `examples/${folder} has no one element named ${name}`);
     assert.equal(typeOf(found[0].kind), 'adp/knowledge-scribbles');

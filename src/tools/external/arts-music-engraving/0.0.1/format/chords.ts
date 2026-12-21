@@ -26,38 +26,54 @@ export function chordTones(root: Pitch, suffix: string, bass?: Pitch): number[] 
       continue;
     }
     const found = /^(maj|min|m|dim|aug|sus)?(\d*)([+-]?)$/.exec(item);
-    if (!found) continue;
+    if (!found) {
+      continue;
+    }
     const [, word, digits, alter] = found;
-    if (word === 'm' || word === 'min') steps.set(3, 3);
+    if (word === 'm' || word === 'min') {
+      steps.set(3, 3);
+    }
     if (word === 'dim') {
       steps.set(3, 3);
       steps.set(5, 6);
       seventh = 9;
     }
-    if (word === 'aug') steps.set(5, 8);
+    if (word === 'aug') {
+      steps.set(5, 8);
+    }
     if (word === 'maj') {
       seventh = 11;
-      if (!digits) steps.set(7, 11);
+      if (!digits) {
+        steps.set(7, 11);
+      }
     }
     if (word === 'sus') {
       steps.delete(3);
       steps.set(digits === '2' ? 2 : 4, STEP[digits === '2' ? 2 : 4]!);
       continue;
     }
-    if (!digits) continue;
+    if (!digits) {
+      continue;
+    }
     const step = Number(digits);
     const by = alter === '+' ? 1 : alter === '-' ? -1 : 0;
     /* the first number names the chord, stacked in thirds up to it; the others add a step */
     if (first && step >= 7) {
       steps.set(7, seventh);
-      if (step >= 9) steps.set(9, STEP[9]!);
-      if (step === 11) steps.set(11, STEP[11]!);
+      if (step >= 9) {
+        steps.set(9, STEP[9]!);
+      }
+      if (step === 11) {
+        steps.set(11, STEP[11]!);
+      }
     }
     const semis = step === 7 ? seventh : (STEP[step] ?? (step - 1) * 2);
     steps.set(step, semis + by);
     first = false;
   }
-  for (const step of removed.split('.').filter(Boolean)) steps.delete(Number(step));
+  for (const step of removed.split('.').filter(Boolean)) {
+    steps.delete(Number(step));
+  }
   const base = semitones(root);
   const tones = [...steps.values()].map(one => base + one).sort((a, b) => a - b);
   /* /e puts e below the chord, in place of the e in it; /+e adds it below */
@@ -85,6 +101,8 @@ export function chordText(root: Pitch, suffix: string, bass?: Pitch): string {
     .replace(/^5$/, '')
     .replace(/\^/g, ' no ')
     .replace(/\./g, ' ');
-  if (quality === '1 5') quality = '5';
+  if (quality === '1 5') {
+    quality = '5';
+  }
   return named(root) + quality + (bass && slash !== undefined ? '/' + named(bass) : '');
 }

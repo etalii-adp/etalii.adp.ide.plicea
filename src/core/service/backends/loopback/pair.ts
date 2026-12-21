@@ -27,15 +27,21 @@ class End implements Socket {
   onclose: (() => void) | null = null;
   constructor(private readonly lost: (data: Uint8Array) => boolean) {}
   send(data: Uint8Array): void {
-    if (!this.open || this.lost(data)) return;
+    if (!this.open || this.lost(data)) {
+      return;
+    }
     /* a copy, and later: what arrives is never the object that was sent */
     const copy = data.slice();
     queueMicrotask(() => {
-      if (this.other.open) this.other.onmessage?.(copy);
+      if (this.other.open) {
+        this.other.onmessage?.(copy);
+      }
     });
   }
   close(): void {
-    if (!this.open) return;
+    if (!this.open) {
+      return;
+    }
     this.open = false;
     queueMicrotask(() => {
       this.onclose?.();
@@ -68,11 +74,15 @@ export function faulty(inner: Socket, faults: Faults, isAnswer: (data: Uint8Arra
     onmessage: null,
     onclose: null,
     send(data) {
-      if (!open || (faults.loseRequests > 0 && faults.loseRequests-- > 0)) return;
+      if (!open || (faults.loseRequests > 0 && faults.loseRequests-- > 0)) {
+        return;
+      }
       inner.send(data);
     },
     close() {
-      if (!open) return;
+      if (!open) {
+        return;
+      }
       open = false;
       inner.close();
       queueMicrotask(() => near.onclose?.());
@@ -80,11 +90,15 @@ export function faulty(inner: Socket, faults: Faults, isAnswer: (data: Uint8Arra
   };
   inner.onopen = () => near.onopen?.();
   inner.onmessage = data => {
-    if (!open || (faults.loseAnswers > 0 && isAnswer(data) && faults.loseAnswers-- > 0)) return;
+    if (!open || (faults.loseAnswers > 0 && isAnswer(data) && faults.loseAnswers-- > 0)) {
+      return;
+    }
     near.onmessage?.(data);
   };
   inner.onclose = () => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     open = false;
     near.onclose?.();
   };

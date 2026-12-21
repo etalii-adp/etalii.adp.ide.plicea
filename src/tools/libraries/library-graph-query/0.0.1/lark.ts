@@ -30,14 +30,20 @@ export function reader(grammar: string, says: string, empty: string): Reader {
       })),
     ready: () => !!parser,
     read: text => {
-      if (!parser) throw new QueryError('The language of queries is still on its way.');
+      if (!parser) {
+        throw new QueryError('The language of queries is still on its way.');
+      }
       try {
         return parser.parse(text);
       } catch (error) {
         const at = error as { line?: number; column?: number; token?: { type: string; value: string } };
-        if (at.line === undefined) throw error;
+        if (at.line === undefined) {
+          throw error;
+        }
         const where = `Line ${at.line}, column ${at.column}`;
-        if (!at.token) throw new QueryError(`${where}: this is not a sign of the language.`);
+        if (!at.token) {
+          throw new QueryError(`${where}: this is not a sign of the language.`);
+        }
         throw new QueryError(
           at.token.type === '$END'
             ? text.trim()

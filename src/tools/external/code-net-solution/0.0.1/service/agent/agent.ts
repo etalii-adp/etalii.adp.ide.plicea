@@ -53,15 +53,18 @@ const NAMES = (what: string): AgentParameter => ({
 /** The solution in words, as the agent reads it. */
 export function describe(doc: Doc): string {
   const solution = readSlnx(doc);
-  if (!solution.document.root || solution.document.root.local !== 'Solution')
+  if (!solution.document.root || solution.document.root.local !== 'Solution') {
     return `The file cannot be read as a solution file: ${solution.findings[0]?.message ?? ''} Change it as text first.`;
+  }
   const lines = [
     `A .NET solution of ${solution.projects.length} project${solution.projects.length === 1 ? '' : 's'}.`,
     `Projects: ${solution.projects.map(one => `${one.path}${one.folder ? ` in ${one.folder}` : ''}${one.displayName ? ` shown as ${one.displayName}` : ''}`).join('; ') || 'none'}.`,
     `Solution folders: ${solution.folders.map(one => one.name).join('; ') || 'none'}.`,
     `Build types: ${buildTypesOf(solution).join(', ')}${solution.buildTypes.length ? '' : ' (the usual ones, not written)'}. Platforms: ${platformsOf(solution).join(', ')}${solution.platforms.length ? '' : ' (the usual one, not written)'}.`,
   ];
-  if (solution.findings.length) lines.push(`Problems: ${solution.findings.map(one => one.message).join(' ')}`);
+  if (solution.findings.length) {
+    lines.push(`Problems: ${solution.findings.map(one => one.message).join(' ')}`);
+  }
   return lines.join('\n');
 }
 
@@ -76,12 +79,15 @@ function changed(label: string, text: string, said: string): AgentDone<Doc> {
 }
 const namesArg = (args: Readonly<Record<string, unknown>>, name: string): string[] => {
   const given = args[name];
-  if (!Array.isArray(given) || !given.every(one => typeof one === 'string' && one.trim()))
+  if (!Array.isArray(given) || !given.every(one => typeof one === 'string' && one.trim())) {
     throw new Error(`${name} is a list of names.`);
+  }
   return given.map(one => (one as string).trim());
 };
 const optionalFolder = (args: Readonly<Record<string, unknown>>): string => {
-  if (args.folder === undefined || args.folder === '') return '';
+  if (args.folder === undefined || args.folder === '') {
+    return '';
+  }
   return folderNameOf(textArg(args, 'folder'));
 };
 
@@ -136,7 +142,9 @@ const functions: readonly AgentFunction<Doc>[] = [
     ['project', 'name'],
     (doc, args) => {
       const path = textArg(args, 'project');
-      if (typeof args.name !== 'string') throw new Error('name is a text.');
+      if (typeof args.name !== 'string') {
+        throw new Error('name is a text.');
+      }
       const name = args.name.trim();
       return changed(
         'Set display name',

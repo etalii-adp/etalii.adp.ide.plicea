@@ -34,7 +34,9 @@ export function anglesFor(
   count: number,
   options: { linear?: boolean; before?: Point } = {},
 ): number[] {
-  if (count <= 0) return [];
+  if (count <= 0) {
+    return [];
+  }
   if (!occupied.length) {
     const start = -Math.PI / 6;
     return Array.from({ length: count }, (_, i) => start + (i * TAU) / count);
@@ -42,7 +44,9 @@ export function anglesFor(
   if (occupied.length === 1) {
     const back = angleOf(at, occupied[0]!);
     if (count === 1) {
-      if (options.linear) return [back + Math.PI];
+      if (options.linear) {
+        return [back + Math.PI];
+      }
       const one = back + TAU / 3;
       const other = back - TAU / 3;
       if (options.before) {
@@ -54,7 +58,9 @@ export function anglesFor(
       /* with nothing to zigzag from, the side that points up or to the right */
       return [Math.sin(one) >= Math.sin(other) ? one : other];
     }
-    if (count === 2) return [back + TAU / 3, back - TAU / 3];
+    if (count === 2) {
+      return [back + TAU / 3, back - TAU / 3];
+    }
     return Array.from({ length: count }, (_, i) => back + ((i + 1) * TAU) / (count + 1));
   }
   const angles = occupied.map(point => normalised(angleOf(at, point))).sort((a, b) => a - b);
@@ -114,7 +120,9 @@ function ringSystemsOf(rings: readonly string[][]): string[][][] {
     const touching = systems.filter(system => ring.some(id => system.atoms.has(id)));
     const merged = { atoms: new Set(ring), rings: [ring] };
     for (const system of touching) {
-      for (const id of system.atoms) merged.atoms.add(id);
+      for (const id of system.atoms) {
+        merged.atoms.add(id);
+      }
       merged.rings.push(...system.rings);
       systems.splice(systems.indexOf(system), 1);
     }
@@ -155,7 +163,11 @@ function systemLayout(rings: readonly string[][], length: number): Map<string, P
     const centroid = centroidOf([...placed.values()]);
     /* two atoms of it next to each other that are laid out: it is fused on their bond */
     let pair = -1;
-    for (let i = 0; i < size; i++) if (placed.has(best[i]!) && placed.has(best[(i + 1) % size]!)) pair = i;
+    for (let i = 0; i < size; i++) {
+      if (placed.has(best[i]!) && placed.has(best[(i + 1) % size]!)) {
+        pair = i;
+      }
+    }
     if (pair >= 0) {
       const ring = [...best.slice(pair), ...best.slice(0, pair)];
       const a = placed.get(ring[0]!)!;
@@ -164,7 +176,9 @@ function systemLayout(rings: readonly string[][], length: number): Map<string, P
       const side = -Math.sign(sideOf(a, b, nearestCentreOf(rings, ring[0]!, ring[1]!, placed) ?? centroid)) || 1;
       const points = ringOnBond(a, b, size, side);
       ring.forEach((id, at) => {
-        if (!placed.has(id)) placed.set(id, points[at]!);
+        if (!placed.has(id)) {
+          placed.set(id, points[at]!);
+        }
       });
       continue;
     }
@@ -174,7 +188,9 @@ function systemLayout(rings: readonly string[][], length: number): Map<string, P
     const at = placed.get(ring[0]!)!;
     const points = ringFromAtom(at, angleOf(centroid, at), size, length);
     ring.forEach((id, index) => {
-      if (!placed.has(id)) placed.set(id, points[index]!);
+      if (!placed.has(id)) {
+        placed.set(id, points[index]!);
+      }
     });
   }
   return placed;
@@ -203,14 +219,22 @@ export const centroidOf = (points: readonly Point[]): Point =>
     file gives them no place, until they are written (settle). */
 export function placeMissing(molecule: Molecule, length: number, start?: Point): void {
   const missing = molecule.atoms.filter(atom => atom.unplaced);
-  if (!missing.length) return;
+  if (!missing.length) {
+    return;
+  }
   const byId = new Map(molecule.atoms.map(atom => [atom.id, atom]));
   const placed = new Set(molecule.atoms.filter(atom => !atom.unplaced).map(atom => atom.id));
   const neighbours = neighboursOf(molecule);
   const rings = ringsOf(molecule);
   const systems = ringSystemsOf(rings);
   const systemOf = new Map<string, string[][]>();
-  for (const system of systems) for (const ring of system) for (const id of ring) systemOf.set(id, system);
+  for (const system of systems) {
+    for (const ring of system) {
+      for (const id of ring) {
+        systemOf.set(id, system);
+      }
+    }
+  }
   const put = (id: string, point: Point): void => {
     const atom = byId.get(id)!;
     atom.x = point.x;
@@ -228,7 +252,9 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
     const sin = Math.sin(turn);
     const ids = [...local.keys()];
     for (const one of ids) {
-      if (placed.has(one)) continue;
+      if (placed.has(one)) {
+        continue;
+      }
       const point = local.get(one)!;
       const dx = point.x - atLocal.x;
       const dy = point.y - atLocal.y;
@@ -242,13 +268,17 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
   };
   /* the right edge of what is placed, where a fragment of nothing placed starts */
   const startOf = (): Point => {
-    if (start) return start;
+    if (start) {
+      return start;
+    }
     const xs = molecule.atoms.filter(atom => placed.has(atom.id)).map(atom => atom.x);
     return xs.length ? { x: Math.max(...xs) + length * 2.5, y: 0 } : { x: 0, y: 0 };
   };
   const pointOf = (id: string): Point => byId.get(id)!;
   for (const first of missing) {
-    if (placed.has(first.id)) continue;
+    if (placed.has(first.id)) {
+      continue;
+    }
     /* the fragment of this atom: it grows from what is placed of it, or from this atom */
     const fragment = fragmentOf(first.id, neighbours);
     const queue = fragment.filter(id => placed.has(id));
@@ -257,8 +287,9 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
       start = undefined;
       /* a ring system to start from, where the fragment has one */
       const ringAtom = fragment.find(id => systemOf.has(id));
-      if (ringAtom) queue.push(...placeSystem(ringAtom, origin, undefined));
-      else {
+      if (ringAtom) {
+        queue.push(...placeSystem(ringAtom, origin, undefined));
+      } else {
         put(fragment[0]!, origin);
         queue.push(fragment[0]!);
       }
@@ -267,7 +298,9 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
       const id = queue.shift()!;
       const around = neighbours.get(id) ?? [];
       const free = around.filter(one => !placed.has(one));
-      if (!free.length) continue;
+      if (!free.length) {
+        continue;
+      }
       const at = pointOf(id);
       const occupied = around.filter(one => placed.has(one)).map(pointOf);
       const firstNeighbour = around.find(one => placed.has(one));
@@ -279,11 +312,14 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
         ...(before ? { before: pointOf(before) } : {}),
       });
       free.forEach((next, i) => {
-        if (placed.has(next)) return;
+        if (placed.has(next)) {
+          return;
+        }
         const angle = angles[i]!;
         const point = along(at, angle, length);
-        if (wholeSystemMissing(next)) queue.push(...placeSystem(next, point, angle));
-        else {
+        if (wholeSystemMissing(next)) {
+          queue.push(...placeSystem(next, point, angle));
+        } else {
           put(next, point);
           queue.push(next);
         }
@@ -296,21 +332,27 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
 function fragmentOf(id: string, neighbours: Map<string, string[]>): string[] {
   const seen = new Set([id]);
   const queue = [id];
-  for (let at = 0; at < queue.length; at++)
-    for (const next of neighbours.get(queue[at]!) ?? [])
+  for (let at = 0; at < queue.length; at++) {
+    for (const next of neighbours.get(queue[at]!) ?? []) {
       if (!seen.has(next)) {
         seen.add(next);
         queue.push(next);
       }
+    }
+  }
   return queue;
 }
 
 /** Lays a molecule out anew, as Clean Up does: every atom placed as placeMissing places them, around where the
     molecule was. */
 export function laidOutAgain(molecule: Molecule, length: number): void {
-  if (!molecule.atoms.length) return;
+  if (!molecule.atoms.length) {
+    return;
+  }
   const was = centroidOf(molecule.atoms);
-  for (const atom of molecule.atoms) atom.unplaced = true;
+  for (const atom of molecule.atoms) {
+    atom.unplaced = true;
+  }
   placeMissing(molecule, length, { x: 0, y: 0 });
   const now = centroidOf(molecule.atoms);
   for (const atom of molecule.atoms) {

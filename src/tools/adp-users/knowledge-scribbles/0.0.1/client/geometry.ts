@@ -58,9 +58,13 @@ const at = (x: number, y: number): string => `${said(x)} ${said(y)}`;
    draw as a dot. */
 export function smoothPath(points: readonly number[]): string {
   const count = points.length / 2;
-  if (count < 1) return '';
+  if (count < 1) {
+    return '';
+  }
   let path = `M${at(points[0], points[1])}`;
-  if (count === 1) return `${path}L${at(points[0], points[1])}`;
+  if (count === 1) {
+    return `${path}L${at(points[0], points[1])}`;
+  }
   for (let i = 1; i < count - 1; i++) {
     const [x, y, nextX, nextY] = [points[2 * i], points[2 * i + 1], points[2 * i + 2], points[2 * i + 3]];
     path += `Q${at(x, y)} ${at((x + nextX) / 2, (y + nextY) / 2)}`;
@@ -88,7 +92,9 @@ export const toleranceAt = (zoom: number): number => 0.5 / zoom;
 function off(x: number, y: number, fromX: number, fromY: number, toX: number, toY: number): number {
   const [dx, dy] = [toX - fromX, toY - fromY];
   const long = dx * dx + dy * dy;
-  if (!long) return Math.hypot(x - fromX, y - fromY);
+  if (!long) {
+    return Math.hypot(x - fromX, y - fromY);
+  }
   const along = Math.max(0, Math.min(1, ((x - fromX) * dx + (y - fromY) * dy) / long));
   return Math.hypot(x - fromX - along * dx, y - fromY - along * dy);
 }
@@ -100,10 +106,13 @@ export function kept(points: readonly number[], tolerance: number): number[] {
   const places: number[] = [];
   for (let i = 0; i < points.length / 2; i++) {
     const before = places[places.length - 1];
-    if (before === undefined || points[2 * before] !== points[2 * i] || points[2 * before + 1] !== points[2 * i + 1])
+    if (before === undefined || points[2 * before] !== points[2 * i] || points[2 * before + 1] !== points[2 * i + 1]) {
       places.push(i);
+    }
   }
-  if (places.length < 3) return places;
+  if (places.length < 3) {
+    return places;
+  }
   const keeps = new Uint8Array(places.length);
   keeps[0] = keeps[places.length - 1] = 1;
   const left: [number, number][] = [[0, places.length - 1]];
@@ -121,9 +130,13 @@ export function kept(points: readonly number[], tolerance: number): number[] {
         points[2 * b],
         points[2 * b + 1],
       );
-      if (far > furthest) [furthest, at] = [far, i];
+      if (far > furthest) {
+        [furthest, at] = [far, i];
+      }
     }
-    if (at < 0) continue;
+    if (at < 0) {
+      continue;
+    }
     keeps[at] = 1;
     left.push([from, at], [at, to]);
   }
@@ -208,7 +221,9 @@ const FASTEST = 1.5;
    a line nobody timed, are as wide as the size. */
 export function widthsOf(points: readonly number[], times: readonly number[], zoom: number): number[] {
   const count = points.length / 2;
-  if (count < 2 || times.length !== count) return Array.from({ length: count }, () => 1);
+  if (count < 2 || times.length !== count) {
+    return Array.from({ length: count }, () => 1);
+  }
   const [least, most] = WIDTH_RANGE;
   const widths: number[] = [];
   for (let i = 1; i < count; i++) {
@@ -231,7 +246,9 @@ export function widthsOf(points: readonly number[], times: readonly number[], zo
    the width of that point, with round ends. A brush without widths is as wide as its size throughout. */
 export function brushOutline(points: readonly number[], widths: readonly number[] | undefined, size: number): string {
   const count = points.length / 2;
-  if (count < 1) return '';
+  if (count < 1) {
+    return '';
+  }
   const half = (i: number): number => ((widths?.[i] ?? 1) * size) / 2;
   if (count === 1) {
     const [x, y, r] = [points[0], points[1], half(0)];
@@ -246,7 +263,9 @@ export function brushOutline(points: readonly number[], widths: readonly number[
     const [before, after] = [Math.max(0, i - 1), Math.min(count - 1, i + 1)];
     const [dx, dy] = [points[2 * after] - points[2 * before], points[2 * after + 1] - points[2 * before + 1]];
     const length = Math.hypot(dx, dy);
-    if (length > 0) [alongX, alongY] = [dx / length, dy / length];
+    if (length > 0) {
+      [alongX, alongY] = [dx / length, dy / length];
+    }
     const [x, y, r] = [points[2 * i], points[2 * i + 1], half(i)];
     left.push([x - alongY * r, y + alongX * r]);
     right.push([x + alongY * r, y - alongX * r]);
@@ -262,7 +281,9 @@ export function brushOutline(points: readonly number[], widths: readonly number[
 
 /* the box around a box that is turned about its middle, in degrees clockwise */
 function turned(box: Box, rotation: number): Box {
-  if (!rotation) return box;
+  if (!rotation) {
+    return box;
+  }
   const angle = (rotation * Math.PI) / 180;
   const [cos, sin] = [Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))];
   const [width, height] = [box.width * cos + box.height * sin, box.width * sin + box.height * cos];
@@ -303,7 +324,9 @@ const exact = (value: number): number => Math.round(value * 1e6) / 1e6 || 0;
    the tool has not has none. */
 export function anchorsOf(shape: DeepReadonly<ScribblesShape>): AnchorAt[] {
   const primitive = primitiveOf(shape.primitive);
-  if (!primitive) return [];
+  if (!primitive) {
+    return [];
+  }
   const [midX, midY, turn] = [shape.x + shape.width / 2, shape.y + shape.height / 2, shape.rotation ?? 0];
   return primitive.anchors.map(anchor => {
     const [x, y] = about(shape.x + anchor.x * shape.width, shape.y + anchor.y * shape.height, midX, midY, turn);
@@ -319,13 +342,17 @@ export function nearestAnchor(shape: DeepReadonly<ScribblesShape>, x: number, y:
   let far = Infinity;
   for (const anchor of anchorsOf(shape)) {
     const off = Math.hypot(anchor.x - x, anchor.y - y);
-    if (off < far) [nearest, far] = [anchor, off];
+    if (off < far) {
+      [nearest, far] = [anchor, off];
+    }
   }
   return nearest;
 }
 /* the anchor point an end of a line is on now, where it names a shape of the drawing and an anchor point it has */
 export function anchorUnder(end: DeepReadonly<ScribblesEnd>, among: Among): AnchorAt | undefined {
-  if (end.object === undefined || end.anchor === undefined) return undefined;
+  if (end.object === undefined || end.anchor === undefined) {
+    return undefined;
+  }
   const shape = among.get(end.object);
   return shape?.type === 'shape' ? anchorOf(shape, end.anchor) : undefined;
 }
@@ -363,17 +390,21 @@ function around(points: readonly number[]): Box {
 export function boxOf(object: DeepReadonly<ScribblesObject>, among?: Among): Box {
   const beyond = reach(object);
   let box: Box;
-  if (object.type === 'line') box = around(among ? routeOf(object, among).points : endsOf(object));
-  else
+  if (object.type === 'line') {
+    box = around(among ? routeOf(object, among).points : endsOf(object));
+  } else {
     box = turned(
       { x: object.x, y: object.y, width: object.width ?? 0, height: object.height ?? 0 },
       object.rotation ?? 0,
     );
+  }
   return { x: box.x - beyond, y: box.y - beyond, width: box.width + 2 * beyond, height: box.height + 2 * beyond };
 }
 /* the box around everything a drawing holds; none for a drawing that holds nothing */
 export function boundsOf(objects: readonly DeepReadonly<ScribblesObject>[]): Box | undefined {
-  if (!objects.length) return undefined;
+  if (!objects.length) {
+    return undefined;
+  }
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
   const among = amongOf(objects);
   for (const object of objects) {
@@ -394,7 +425,9 @@ export function fitted(
   limits: { least: number; most: number },
   margin = 32,
 ): PlaneView {
-  if (!bounds) return { x: 0, y: 0, k: 1 };
+  if (!bounds) {
+    return { x: 0, y: 0, k: 1 };
+  }
   const [wide, high] = [Math.max(1, room.width - 2 * margin), Math.max(1, room.height - 2 * margin)];
   const k = Math.max(
     limits.least,
@@ -414,7 +447,9 @@ export const stacked = <T extends { order: number; id: string }>(objects: readon
 
 /* a place turned about another, in degrees clockwise as the surface counts them */
 function about(x: number, y: number, midX: number, midY: number, degrees: number): [number, number] {
-  if (!degrees) return [x, y];
+  if (!degrees) {
+    return [x, y];
+  }
   const angle = (degrees * Math.PI) / 180;
   const [cos, sin] = [Math.cos(angle), Math.sin(angle)];
   return [midX + (x - midX) * cos - (y - midY) * sin, midY + (x - midX) * sin + (y - midY) * cos];
@@ -437,7 +472,9 @@ function beside(stroke: DeepReadonly<ScribblesStroke>, x: number, y: number): nu
   const { points, widths } = stroke;
   const half = ((stroke.size ?? DEFAULTS.size) * PEN_LOOKS[stroke.pen ?? DEFAULTS.pen].times) / 2;
   const wide = (at: number): number => (widths ? (widths[at] ?? 1) : 1);
-  if (points.length < 4) return Math.hypot(px - points[0], py - points[1]) - half * wide(0);
+  if (points.length < 4) {
+    return Math.hypot(px - points[0], py - points[1]) - half * wide(0);
+  }
   let nearest = Infinity;
   for (let i = 0; i + 3 < points.length; i += 2) {
     const far = off(px, py, points[i], points[i + 1], points[i + 2], points[i + 3]);
@@ -450,20 +487,29 @@ function beside(stroke: DeepReadonly<ScribblesStroke>, x: number, y: number): nu
    is filled with the line. A shape of a primitive the tool has not is its box. */
 function onForms(shape: DeepReadonly<ScribblesShape>, px: number, py: number, slack: number): boolean {
   const primitive = primitiveOf(shape.primitive);
-  if (!primitive) return true;
+  if (!primitive) {
+    return true;
+  }
   const reach = (shape.size ?? DEFAULTS.size) / 2 + slack;
-  for (const form of primitive.forms)
+  for (const form of primitive.forms) {
     for (const { points, closed } of outlined(form, shape.width, shape.height)) {
       const last = points.length - 2;
       /* whether a line to the right of the place crosses the outline an odd number of times: the place is within */
       let within = false;
       for (let at = closed ? 0 : 2, from = closed ? last : 0; at <= last; from = at, at += 2) {
         const [fromX, fromY, toX, toY] = [points[from], points[from + 1], points[at], points[at + 1]];
-        if (off(px, py, fromX, fromY, toX, toY) <= reach) return true;
-        if (fromY > py !== toY > py && px < fromX + ((py - fromY) / (toY - fromY)) * (toX - fromX)) within = !within;
+        if (off(px, py, fromX, fromY, toX, toY) <= reach) {
+          return true;
+        }
+        if (fromY > py !== toY > py && px < fromX + ((py - fromY) / (toY - fromY)) * (toX - fromX)) {
+          within = !within;
+        }
       }
-      if (within && closed && form.is !== 'line' && form.paint === 'line') return true;
+      if (within && closed && form.is !== 'line' && form.paint === 'line') {
+        return true;
+      }
     }
+  }
   return false;
 }
 /* What is under a place of the surface, or no further from it than slack, the object that lies over the others
@@ -479,20 +525,24 @@ export function under<T extends DeepReadonly<ScribblesObject>>(
 ): T | undefined {
   const over = stacked(objects).reverse();
   return over.find(object => {
-    if (object.type === 'line')
+    if (object.type === 'line') {
       return distanceTo(routeOf(object, among).points, x, y) <= (object.size ?? DEFAULTS.size) / 2 + slack;
+    }
     if (object.type !== 'stroke') {
       const [px, py] = within(object, x, y);
       const [width, height] = sizeOf(object);
       const open = object.type === 'shape' && (object.fill ?? DEFAULTS.fill) === NO_FILL && !object.text;
       /* the line of a shape lies on the sides of its box, half of it beyond them */
       const by = open ? slack + (object.size ?? DEFAULTS.size) / 2 : slack;
-      if (px < -by || py < -by || px > width + by || py > height + by) return false;
+      if (px < -by || py < -by || px > width + by || py > height + by) {
+        return false;
+      }
       return !open || onForms(object, px, py, slack);
     }
     const box = boxOf(object);
-    if (x < box.x - slack || y < box.y - slack || x > box.x + box.width + slack || y > box.y + box.height + slack)
+    if (x < box.x - slack || y < box.y - slack || x > box.x + box.width + slack || y > box.y + box.height + slack) {
       return false;
+    }
     return beside(object, x, y) <= slack;
   });
 }
@@ -508,11 +558,19 @@ export function shapeAt<T extends DeepReadonly<ScribblesObject>>(
 ): (T & DeepReadonly<ScribblesShape>) | undefined {
   let over: (T & DeepReadonly<ScribblesShape>) | undefined;
   for (const object of objects) {
-    if (object.type !== 'shape') continue;
-    if (over && (object.order < over.order || (object.order === over.order && object.id < over.id))) continue;
+    if (object.type !== 'shape') {
+      continue;
+    }
+    if (over && (object.order < over.order || (object.order === over.order && object.id < over.id))) {
+      continue;
+    }
     const [px, py] = within(object, x, y);
-    if (px < -slack || py < -slack || px > object.width + slack || py > object.height + slack) continue;
-    if (primitiveOf(object.primitive)?.anchors.length) over = object as T & DeepReadonly<ScribblesShape>;
+    if (px < -slack || py < -slack || px > object.width + slack || py > object.height + slack) {
+      continue;
+    }
+    if (primitiveOf(object.primitive)?.anchors.length) {
+      over = object as T & DeepReadonly<ScribblesShape>;
+    }
   }
   return over;
 }
@@ -540,7 +598,9 @@ export function drawnAnew<T extends DeepReadonly<ScribblesObject>>(
   goes: ReadonlySet<string>,
 ): T[] {
   return objects.filter(object => {
-    if (object.type !== 'line') return false;
+    if (object.type !== 'line') {
+      return false;
+    }
     const along = goes.has(object.id);
     return [object.from, object.to].some(end => end.object !== undefined && goes.has(end.object) !== along);
   });
@@ -558,13 +618,20 @@ function crosses(box: Box, fromX: number, fromY: number, toX: number, toY: numbe
     [dy, box.y + box.height - fromY],
   ]) {
     if (!by) {
-      if (to < 0) return false;
+      if (to < 0) {
+        return false;
+      }
       continue;
     }
     const part = to / by;
-    if (by < 0) enters = Math.max(enters, part);
-    else leaves = Math.min(leaves, part);
-    if (enters > leaves) return false;
+    if (by < 0) {
+      enters = Math.max(enters, part);
+    } else {
+      leaves = Math.min(leaves, part);
+    }
+    if (enters > leaves) {
+      return false;
+    }
   }
   return true;
 }
@@ -599,8 +666,11 @@ export function touched<T extends DeepReadonly<ScribblesObject>>(
     if (object.type === 'line') {
       const { points } = routeOf(object, among);
       const box = grown((object.size ?? DEFAULTS.size) / 2);
-      for (let at = 0; at + 3 < points.length; at += 2)
-        if (crosses(box, points[at], points[at + 1], points[at + 2], points[at + 3])) return true;
+      for (let at = 0; at + 3 < points.length; at += 2) {
+        if (crosses(box, points[at], points[at + 1], points[at + 2], points[at + 3])) {
+          return true;
+        }
+      }
       return false;
     }
     if (object.type === 'stroke') {
@@ -611,17 +681,23 @@ export function touched<T extends DeepReadonly<ScribblesObject>>(
         about(object.x + points[at], object.y + points[at + 1], midX, midY, object.rotation ?? 0);
       const box = grown(((object.size ?? DEFAULTS.size) * PEN_LOOKS[object.pen ?? DEFAULTS.pen].times) / 2);
       let [fromX, fromY] = place(0);
-      if (points.length < 4) return crosses(box, fromX, fromY, fromX, fromY);
+      if (points.length < 4) {
+        return crosses(box, fromX, fromY, fromX, fromY);
+      }
       for (let at = 2; at + 1 < points.length; at += 2) {
         const [toX, toY] = place(at);
-        if (crosses(box, fromX, fromY, toX, toY)) return true;
+        if (crosses(box, fromX, fromY, toX, toY)) {
+          return true;
+        }
         [fromX, fromY] = [toX, toY];
       }
       return false;
     }
     /* a box has a part in the frame where an edge of it passes through the frame, or the frame lies within it */
     const corners = cornersOf(object);
-    if (corners.some(([x, y], at) => crosses(frame, x, y, ...corners[(at + 1) % 4]))) return true;
+    if (corners.some(([x, y], at) => crosses(frame, x, y, ...corners[(at + 1) % 4]))) {
+      return true;
+    }
     const [px, py] = within(object, frame.x, frame.y);
     const [width, height] = sizeOf(object);
     return px >= 0 && py >= 0 && px <= width && py <= height;
@@ -637,7 +713,9 @@ export interface Frame extends Box {
    has the box around its route where the drawing it is of is handed, with its ends where their anchor points are
    now, and around its two ends as they were last written otherwise. Nothing has no frame. */
 export function frameOf(objects: readonly DeepReadonly<ScribblesObject>[], among?: Among): Frame | undefined {
-  if (!objects.length) return undefined;
+  if (!objects.length) {
+    return undefined;
+  }
   const own = (object: DeepReadonly<ScribblesObject>): Frame => {
     if (object.type !== 'line') {
       const [width, height] = sizeOf(object);
@@ -645,7 +723,9 @@ export function frameOf(objects: readonly DeepReadonly<ScribblesObject>[], among
     }
     return { ...around(among ? routeOf(object, among).points : endsOf(object)), rotation: 0 };
   };
-  if (objects.length === 1) return own(objects[0]);
+  if (objects.length === 1) {
+    return own(objects[0]);
+  }
   let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const object of objects) {
     const { rotation, ...box } = own(object);
@@ -686,7 +766,9 @@ export function turnedBy<T extends DeepReadonly<ScribblesObject>>(
   [midX, midY]: readonly [number, number],
 ): T {
   /* a whole turn is none */
-  if (!turnOf(degrees)) return object;
+  if (!turnOf(degrees)) {
+    return object;
+  }
   if (object.type === 'line') {
     const [from, to] = [object.from, object.to].map(end => {
       const [x, y] = about(end.x, end.y, midX, midY, degrees);
@@ -735,7 +817,9 @@ export function scaledBy<T extends DeepReadonly<ScribblesObject>>(
   [midX, midY]: readonly [number, number],
   turn = 0,
 ): T {
-  if (across === 1 && down === 1) return object;
+  if (across === 1 && down === 1) {
+    return object;
+  }
   if (object.type === 'line') {
     const [from, to] = [object.from, object.to].map(end => {
       const [x, y] = scaledAbout(end.x, end.y, midX, midY, across, down, turn);
@@ -753,7 +837,9 @@ export function scaledBy<T extends DeepReadonly<ScribblesObject>>(
   const [toX, toY] = scaledAbout(object.x + wide / 2, object.y + high / 2, midX, midY, across, down, turn);
   const box = { x: tenth(toX - width / 2), y: tenth(toY - height / 2) };
   const sized = 'width' in object ? { width: tenth(width), height: tenth(height) } : {};
-  if (object.type !== 'stroke') return { ...object, ...box, ...sized };
+  if (object.type !== 'stroke') {
+    return { ...object, ...box, ...sized };
+  }
   const points = object.points.map((value, at) =>
     Math.min(tenth(at % 2 ? height : width), tenth(value * (at % 2 ? byHeight : byWidth))),
   );
@@ -845,7 +931,9 @@ function near(
 ): [number, number] | undefined {
   const [ux, uy] = [bx - ax, by - ay];
   const long = ux * ux + uy * uy;
-  if (!long) return off(ax, ay, cx, cy, dx, dy) <= far ? [0, 1] : undefined;
+  if (!long) {
+    return off(ax, ay, cx, cy, dx, dy) <= far ? [0, 1] : undefined;
+  }
   let [from, to] = [Infinity, -Infinity];
   /* in the circle about a place */
   for (const [px, py] of [
@@ -854,7 +942,9 @@ function near(
   ]) {
     const half = ux * (ax - px) + uy * (ay - py);
     const under = half * half - long * ((ax - px) ** 2 + (ay - py) ** 2 - far * far);
-    if (under < 0) continue;
+    if (under < 0) {
+      continue;
+    }
     const root = Math.sqrt(under);
     from = Math.min(from, (-half - root) / long);
     to = Math.max(to, (-half + root) / long);
@@ -870,14 +960,18 @@ function near(
       [(ay - cy) * ex - (ax - cx) * ey, uy * ex - ux * ey, -far, far],
     ]) {
       if (!grows) {
-        if (starts < least || starts > most) [enters, leaves] = [Infinity, -Infinity];
+        if (starts < least || starts > most) {
+          [enters, leaves] = [Infinity, -Infinity];
+        }
         continue;
       }
       const [one, other] = [(least - starts) / grows, (most - starts) / grows];
       enters = Math.max(enters, Math.min(one, other));
       leaves = Math.min(leaves, Math.max(one, other));
     }
-    if (enters <= leaves) [from, to] = [Math.min(from, enters), Math.max(to, leaves)];
+    if (enters <= leaves) {
+      [from, to] = [Math.min(from, enters), Math.max(to, leaves)];
+    }
   }
   [from, to] = [Math.max(0, from), Math.min(1, to)];
   return from <= to ? [from, to] : undefined;
@@ -889,22 +983,32 @@ function near(
    one place is a circle that stands still. */
 function stretches(stroke: DeepReadonly<ScribblesStroke>, path: readonly number[], radius: number): [number, number][] {
   const { points, widths } = stroke;
-  if (path.length < 2 || points.length < 2) return [];
+  if (path.length < 2 || points.length < 2) {
+    return [];
+  }
   const half = ((stroke.size ?? DEFAULTS.size) * PEN_LOOKS[stroke.pen ?? DEFAULTS.pen].times) / 2;
   const wide = (at: number): number => (widths ? (widths[at] ?? 1) : 1);
   const widest = radius + half * Math.max(1, ...(widths ?? []));
   /* the parts of the path that come near the box of the stroke at all */
   const along: [number, number, number, number][] = [];
   const places: [number, number][] = [];
-  for (let i = 0; i + 1 < path.length; i += 2) places.push(within(stroke, path[i], path[i + 1]));
+  for (let i = 0; i + 1 < path.length; i += 2) {
+    places.push(within(stroke, path[i], path[i + 1]));
+  }
   const [width, height] = [stroke.width, stroke.height];
   for (let i = 0; i < Math.max(1, places.length - 1); i++) {
     const [[cx, cy], [dx, dy]] = [places[i], places[Math.min(i + 1, places.length - 1)]];
-    if (Math.max(cx, dx) < -widest || Math.min(cx, dx) > width + widest) continue;
-    if (Math.max(cy, dy) < -widest || Math.min(cy, dy) > height + widest) continue;
+    if (Math.max(cx, dx) < -widest || Math.min(cx, dx) > width + widest) {
+      continue;
+    }
+    if (Math.max(cy, dy) < -widest || Math.min(cy, dy) > height + widest) {
+      continue;
+    }
     along.push([cx, cy, dx, dy]);
   }
-  if (!along.length) return [];
+  if (!along.length) {
+    return [];
+  }
   const found: [number, number][] = [];
   const last = Math.max(1, points.length / 2 - 1);
   for (let i = 0; i < last; i++) {
@@ -913,15 +1017,20 @@ function stretches(stroke: DeepReadonly<ScribblesStroke>, path: readonly number[
     const far = radius + half * Math.max(wide(i), wide(to));
     for (const drag of along) {
       const stretch = near(part, drag, far);
-      if (stretch) found.push([i + stretch[0], i + stretch[1]]);
+      if (stretch) {
+        found.push([i + stretch[0], i + stretch[1]]);
+      }
     }
   }
   found.sort((a, b) => a[0] - b[0]);
   const joined: [number, number][] = [];
   for (const stretch of found) {
     const before = joined[joined.length - 1];
-    if (before && stretch[0] <= before[1] + 1e-9) before[1] = Math.max(before[1], stretch[1]);
-    else joined.push([stretch[0], stretch[1]]);
+    if (before && stretch[0] <= before[1] + 1e-9) {
+      before[1] = Math.max(before[1], stretch[1]);
+    } else {
+      joined.push([stretch[0], stretch[1]]);
+    }
   }
   return joined;
 }
@@ -947,13 +1056,19 @@ export function left(
   radius: number,
 ): StrokePart[] | undefined {
   const under = stretches(stroke, path, radius);
-  if (!under.length) return undefined;
+  if (!under.length) {
+    return undefined;
+  }
   const { points, widths } = stroke;
   const count = points.length / 2;
-  if (count < 2) return [];
+  if (count < 2) {
+    return [];
+  }
   /* a circle that only touched the line took nothing of it */
   const gone = under.filter(([starts, ends]) => ends - starts > 1e-9);
-  if (!gone.length) return undefined;
+  if (!gone.length) {
+    return undefined;
+  }
   /* the place and the width on the line, at a point or between two */
   const at = (where: number): [number, number, number] => {
     const from = Math.min(Math.floor(where), count - 2);
@@ -968,25 +1083,36 @@ export function left(
   const [midX, midY] = [stroke.x + stroke.width / 2, stroke.y + stroke.height / 2];
   const parts: StrokePart[] = [];
   const keep = (from: number, to: number): void => {
-    if (to <= from) return;
+    if (to <= from) {
+      return;
+    }
     const places = [at(from)];
-    for (let i = Math.floor(from) + 1; i < to; i++) places.push(at(i));
+    for (let i = Math.floor(from) + 1; i < to; i++) {
+      places.push(at(i));
+    }
     places.push(at(to));
     let long = 0;
-    for (let i = 1; i < places.length; i++)
+    for (let i = 1; i < places.length; i++) {
       long += Math.hypot(places[i][0] - places[i - 1][0], places[i][1] - places[i - 1][1]);
-    if (long < CRUMB) return;
+    }
+    if (long < CRUMB) {
+      return;
+    }
     const box = boxed(places.flatMap(([x, y]) => [stroke.x + x, stroke.y + y]));
     const part: StrokePart = { x: box.x, y: box.y, width: box.width, height: box.height, points: [] };
     const wide: number[] = [];
     for (let i = 0; i < places.length; i++) {
       const [x, y] = [box.points[2 * i], box.points[2 * i + 1]];
       const before = part.points.length - 2;
-      if (i && x === part.points[before] && y === part.points[before + 1]) continue;
+      if (i && x === part.points[before] && y === part.points[before + 1]) {
+        continue;
+      }
       part.points.push(x, y);
       wide.push(tenth(Math.min(WIDTH_RANGE[1], Math.max(WIDTH_RANGE[0], places[i][2]))));
     }
-    if (widths) part.widths = wide;
+    if (widths) {
+      part.widths = wide;
+    }
     if (stroke.rotation) {
       const [x, y] = about(box.x + box.width / 2, box.y + box.height / 2, midX, midY, stroke.rotation);
       [part.x, part.y] = [tenth(x - box.width / 2), tenth(y - box.height / 2)];
@@ -1021,13 +1147,21 @@ const SIZED = new WeakMap<Measure, WeakMap<object, object>>();
 /* The objects of a drawing with every label as large as it measures. An object that is no label is the object it
    was, and a label that was measured before is the one it was made then, so what is drawn of it is not drawn again. */
 export function sizedBy<T extends DeepReadonly<ScribblesObject>>(objects: readonly T[], measure: Measure): T[] {
-  if (!objects.some(isLabel)) return objects as T[];
+  if (!objects.some(isLabel)) {
+    return objects as T[];
+  }
   let made = SIZED.get(measure);
-  if (!made) SIZED.set(measure, (made = new WeakMap()));
+  if (!made) {
+    SIZED.set(measure, (made = new WeakMap()));
+  }
   return objects.map(object => {
-    if (!isLabel(object)) return object;
+    if (!isLabel(object)) {
+      return object;
+    }
     let label = made.get(object) as T | undefined;
-    if (!label) made.set(object, (label = sized(object, measure) as T));
+    if (!label) {
+      made.set(object, (label = sized(object, measure) as T));
+    }
     return label;
   });
 }
@@ -1036,7 +1170,9 @@ export function sizedBy<T extends DeepReadonly<ScribblesObject>>(objects: readon
    begins where it began. At the size it has it is the box it was. */
 export function cornered<T extends Box & { rotation?: number }>(box: T, width: number, height: number): T {
   const [wide, high] = [tenth(width), tenth(height)];
-  if (wide === box.width && high === box.height) return box;
+  if (wide === box.width && high === box.height) {
+    return box;
+  }
   const [dx, dy] = about((wide - box.width) / 2, (high - box.height) / 2, 0, 0, box.rotation ?? 0);
   const [midX, midY] = [box.x + box.width / 2 + dx, box.y + box.height / 2 + dy];
   return { ...box, x: tenth(midX - wide / 2), y: tenth(midY - high / 2), width: wide, height: high };

@@ -49,30 +49,45 @@ const textTool = codeTool(undefined, true);
 /* a tab or a breadcrumb opens the item it stands for, as it is now */
 const show = (item: Item): void => {
   const now = byId(item.id);
-  if (now) openDoc(now);
+  if (now) {
+    openDoc(now);
+  }
 };
 /* Closes a tab; when it was the open one, the tab before it opens. The last tab of a group that the document area is
    split into closes the group, as in a JetBrains IDE. */
 function close(tab: Item): void {
   const item = byId(tab.id);
-  if (!item) return;
+  if (!item) {
+    return;
+  }
   const i = state.tabs.indexOf(item);
   if (state.tabs.length === 1 && i === 0 && isSplit()) {
     sharing().closed(item);
-    if (closeGroup()) return;
+    if (closeGroup()) {
+      return;
+    }
   }
   update('tabs', tabs => void tabs.splice(i, 1));
   /* a shared document that is closed is no longer shared (FR-034); a shared hierarchy stays shared, as it is shared
      from the Explorer */
   sharing().closed(item);
-  if (state.document === item) openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
-  else renderEditor();
+  if (state.document === item) {
+    openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
+  } else {
+    renderEditor();
+  }
 }
 /* Closes the other tabs of the group, or every tab of it, as the menu of a tab offers; the item that stays, if any,
    shows. */
 function closeOthers(keep: Item | null): void {
-  for (const tab of [...state.tabs]) if (tab !== keep) sharing().closed(tab);
-  if (!keep && closeGroup()) return;
+  for (const tab of [...state.tabs]) {
+    if (tab !== keep) {
+      sharing().closed(tab);
+    }
+  }
+  if (!keep && closeGroup()) {
+    return;
+  }
   state.tabs = keep ? [keep] : [];
   openDoc(keep ?? ROOT);
 }
@@ -80,7 +95,9 @@ function closeOthers(keep: Item | null): void {
 function tabMenu(tab: Item, x: number, y: number): void {
   const item = byId(tab.id);
   /* the shared view of a collaboration offers no menu on its tabs (spec 102) */
-  if (!item || portal.guest) return;
+  if (!item || portal.guest) {
+    return;
+  }
   menu(
     [
       { label: 'Close', action: () => close(item) },
@@ -118,7 +135,9 @@ export function mountDocumentArea(): void {
       sharingShown.changed();
     }
     const now = state.tabs.map(sharedBy).join();
-    if (now === counted) return;
+    if (now === counted) {
+      return;
+    }
     counted = now;
     tabsShared.changed();
   });
@@ -127,15 +146,23 @@ export function mountDocumentArea(): void {
   /* what failed while it was drawn is drawn afresh (dom.ts, Guarded) and said in the Problems, once for each message */
   tellDrawFailures(error => {
     const message = `Part of the window failed to draw and was drawn again: ${error instanceof Error ? error.message : String(error)}`;
-    if (told.has(message)) return;
+    if (told.has(message)) {
+      return;
+    }
     told.add(message);
     failed(message);
   });
   $('#editors').addEventListener('pointerup', event => {
-    if (event.button !== 3 && event.button !== 4) return;
-    if (!(event.target instanceof Element) || !event.target.closest('.doc')) return;
+    if (event.button !== 3 && event.button !== 4) {
+      return;
+    }
+    if (!(event.target instanceof Element) || !event.target.closest('.doc')) {
+      return;
+    }
     const to = step(event.button === 3 ? -1 : 1);
-    if (to) openDoc(to.item, to.item.pseudo ? undefined : to.mode);
+    if (to) {
+      openDoc(to.item, to.item.pseudo ? undefined : to.mode);
+    }
   });
 }
 
@@ -193,12 +220,14 @@ export function renderEditor(): void {
        Properties is what holds. A tool window is in one place only: the group that shows it as well keeps it where it
        was drawn. A group that drew a tool window that has gone from it since, to another group, draws what it shows
        now. */
-    for (const group of inactiveGroups())
-      if (group.document === item && !window) drawIn(group.group, item, decided);
-      else if (group.document !== item && (owed.has(group.group) || leftBy(group.group, group.document))) {
+    for (const group of inactiveGroups()) {
+      if (group.document === item && !window) {
+        drawIn(group.group, item, decided);
+      } else if (group.document !== item && (owed.has(group.group) || leftBy(group.group, group.document))) {
         owed.add(group.group);
         drawIn(group.group, group.document, decide(group.document));
       }
+    }
     drawEditor(item, decided, true);
     drewIn.set(activeGroupId(), item);
     owed.delete(activeGroupId());
@@ -296,7 +325,9 @@ function drawEditor(
   { views, shows, word, ownFile, asFolder, levelView, view, added, window, buttons }: Shows,
   active: boolean,
 ): void {
-  if (active) visited(item, shows ?? 'editor');
+  if (active) {
+    visited(item, shows ?? 'editor');
+  }
   draw($('#dm'), buttons ? h(WindowButtons, { buttons: buttons.ways }) : h(Modes, { views, shows, choose }));
   const crumbs = crumbsOf(shows === 'canvas' ? levelOf(item) : item);
   draw($('#crumbs'), h(Crumbs, { path: crumbs, show }));
@@ -327,27 +358,47 @@ function drawEditor(
   takesEdits(null);
   /* what a tool window that showed as a document had beside the breadcrumbs goes with it, before a tool draws there */
   const side = $('#crumb-side');
-  if (!buttons && side.querySelector('[data-wb]')) draw(side, null);
+  if (!buttons && side.querySelector('[data-wb]')) {
+    draw(side, null);
+  }
   /* each draws the item as a piece of the page of its own: another item, or the same one in another way, starts from
      nothing */
-  if (level) renderCanvas(area, level);
-  else if (window) drawWindow(area, window);
-  else if (item.entries) contentsTool(area, item);
-  else if (isDiff(item)) diffTool(area, item);
-  else if (isMerge(item)) mergeTool(area, item);
-  else if (item.pseudo) fileTool(area, item);
-  else if (ownFile) fileAs(area, ownFile, item);
-  else if (levelView) levelView(area, item, toolHost);
+  if (level) {
+    renderCanvas(area, level);
+  } else if (window) {
+    drawWindow(area, window);
+  } else if (item.entries) {
+    contentsTool(area, item);
+  } else if (isDiff(item)) {
+    diffTool(area, item);
+  } else if (isMerge(item)) {
+    mergeTool(area, item);
+  } else if (item.pseudo) {
+    fileTool(area, item);
+  } else if (ownFile) {
+    fileAs(area, ownFile, item);
+  } else if (levelView) {
+    levelView(area, item, toolHost);
+  }
   /* a level the page draws itself shows a way another tool added to it, as the Tests of a group, in that tool */
-  else if (added) added(area, item, toolHost);
-  else if (isBox(item) || asFolder) contentsTool(area, item);
-  else if (view) view(area, item, toolHost);
-  else draw(area, null);
+  else if (added) {
+    added(area, item, toolHost);
+  } else if (isBox(item) || asFolder) {
+    contentsTool(area, item);
+  } else if (view) {
+    view(area, item, toolHost);
+  } else {
+    draw(area, null);
+  }
   /* what a tool window that shows as a document has beside the breadcrumbs is there while it shows, once what
      showed before took its own away; a tool draws there itself */
-  if (buttons) draw($('#crumb-side'), h(WindowSide, { buttons: buttons.side ?? [] }));
+  if (buttons) {
+    draw($('#crumb-side'), h(WindowSide, { buttons: buttons.side ?? [] }));
+  }
   toolboxPart().render();
-  if (motion) play(motion, area);
+  if (motion) {
+    play(motion, area);
+  }
   holdLevels();
 }
 
@@ -365,10 +416,14 @@ export function renderTabs(): void {
     counted = tabs.map(sharedBy).join();
     const row = (id: string, tabs: readonly Item[], open: Item, active: boolean): void => {
       const holder = holderOf(id);
-      if (holder) draw(holder, h(Tabs, { tabs, open, active, show, close, menu: tabMenu, shared: sharedBy }));
+      if (holder) {
+        draw(holder, h(Tabs, { tabs, open, active, show, close, menu: tabMenu, shared: sharedBy }));
+      }
     };
     row(activeGroupId(), tabs, item, true);
-    for (const group of others) row(group.group, group.tabs, group.document, false);
+    for (const group of others) {
+      row(group.group, group.tabs, group.document, false);
+    }
     $maybe('#tabs .on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   });
 }

@@ -67,10 +67,11 @@ export function gathering(backend: ManyAtOnce): Gathering {
       held ??= new Map();
       depth++;
       let done: () => void = () => undefined;
-      if (depth === 1)
+      if (depth === 1) {
         over = new Promise(resolve => {
           done = resolve;
         });
+      }
       try {
         return await run();
       } finally {
@@ -79,7 +80,9 @@ export function gathering(backend: ManyAtOnce): Gathering {
           const changes = held;
           held = undefined;
           try {
-            if (changes.size) await backend.writeAll(changes);
+            if (changes.size) {
+              await backend.writeAll(changes);
+            }
             recent = new Map([...changes].filter(([key, value]) => key !== ROOT && value !== GONE));
           } finally {
             done();
@@ -135,8 +138,11 @@ export function idbBackend(name: string, store: string): ManyAtOnce {
     writeAll: async changes => {
       await within('readwrite', files => {
         for (const [key, value] of changes) {
-          if (value === GONE) files.delete(key);
-          else files.put(value, key);
+          if (value === GONE) {
+            files.delete(key);
+          } else {
+            files.put(value, key);
+          }
         }
         return undefined;
       });

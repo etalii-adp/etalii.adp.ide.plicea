@@ -22,7 +22,9 @@ export const read = new Map<string, Read>();
 const drawn = new Set<() => void>();
 
 export const redraw = (): void => {
-  for (const one of [...drawn]) one();
+  for (const one of [...drawn]) {
+    one();
+  }
 };
 
 const same = (one: ReadonlySet<string>, other: ReadonlySet<string>): boolean =>
@@ -37,7 +39,9 @@ function refresh(host: ToolHost, itemId: string): void {
       const document = documents.find(one => one.itemId === itemId);
       const keys = new Set((document?.items ?? []).filter(item => item.uses > 1).map(item => item.key));
       read.set(itemId, { at: Date.now(), keys, reading: false });
-      if (!same(was, keys)) redraw();
+      if (!same(was, keys)) {
+        redraw();
+      }
     })
     .catch(() => read.set(itemId, { at: Date.now(), keys: was, reading: false }));
 }
@@ -46,7 +50,9 @@ function refresh(host: ToolHost, itemId: string): void {
     where that is long ago. */
 export function linkedKeys(host: ToolHost, item: Item): ReadonlySet<string> {
   const now = read.get(item.id);
-  if (!now || (!now.reading && Date.now() - now.at > STALE_MS)) refresh(host, item.id);
+  if (!now || (!now.reading && Date.now() - now.at > STALE_MS)) {
+    refresh(host, item.id);
+  }
   return read.get(item.id)?.keys ?? NONE;
 }
 

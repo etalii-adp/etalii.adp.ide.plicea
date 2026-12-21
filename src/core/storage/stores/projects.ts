@@ -55,7 +55,9 @@ export class ProjectsStore {
       () => link.call(Projects.method.read, {}),
       (snapshot, told) => {
         this.take(snapshot);
-        if (told) this.listeners.tell();
+        if (told) {
+          this.listeners.tell();
+        }
       },
       true,
     );
@@ -81,8 +83,12 @@ export class ProjectsStore {
         remote: answers.remote ?? '',
       })
     ).project;
-    if (!made) throw new Error('The storage made no project.');
-    if (!this.list.some(project => project.id === made.id)) this.list = [info(made), ...this.list];
+    if (!made) {
+      throw new Error('The storage made no project.');
+    }
+    if (!this.list.some(project => project.id === made.id)) {
+      this.list = [info(made), ...this.list];
+    }
     this.lastOpenedId = made.id;
     return info(made);
   }
@@ -117,7 +123,9 @@ export class ProjectsStore {
      project's root folder in it, where that is not the folder itself. */
   async add(folder: string, root = ''): Promise<ProjectInfo> {
     const added = (await this.link.call(Projects.method.add, { folder, root })).project;
-    if (!added) throw new Error('The storage entered no project.');
+    if (!added) {
+      throw new Error('The storage entered no project.');
+    }
     await this.load();
     return info(added);
   }
@@ -137,7 +145,9 @@ export class ProjectsStore {
         REMOTE_LIMIT_MS,
       )
     ).project;
-    if (!cloned) throw new Error('The storage cloned no repository.');
+    if (!cloned) {
+      throw new Error('The storage cloned no repository.');
+    }
     return info(cloned);
   }
   /* makes a workspace of who is signed in, or is refused with the reason: a name that one of them has already */
@@ -170,7 +180,9 @@ export class ProjectsStore {
   /* opens a project, or is refused with the reason it cannot be opened here */
   async open(id: string): Promise<ProjectInfo> {
     const opened = (await this.link.call(Projects.method.open, { projectId: id })).project;
-    if (!opened) throw new Error('The storage opened no project.');
+    if (!opened) {
+      throw new Error('The storage opened no project.');
+    }
     this.lastOpenedId = id;
     return info(opened);
   }

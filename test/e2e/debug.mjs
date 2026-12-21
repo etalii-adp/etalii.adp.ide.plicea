@@ -120,10 +120,14 @@ await test('a breakpoint stops a .NET program, which shows its call stack and va
     await addReport(clone.folder);
     const context = await another();
     const page = await newPage(context, errors);
-    if (SHOT) await page.setViewportSize({ width: 1600, height: 1000 });
+    if (SHOT) {
+      await page.setViewportSize({ width: 1600, height: 1000 });
+    }
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
-    for (const folder of ['.NET code', 'Source', 'Loss report']) await expand(page, folder);
+    for (const folder of ['.NET code', 'Source', 'Loss report']) {
+      await expand(page, folder);
+    }
     await row(page, 'Report').dblclick();
     const line = page.locator('#doc .code.debugs .lines > div').nth(LINE - 1);
     await line.waitFor();
@@ -162,8 +166,9 @@ await test('a breakpoint stops a .NET program, which shows its call stack and va
     equal(await value('total'), '0', 'total before the first segment is added');
     if (SHOT) {
       /* the Debug tool window has the bottom to itself */
-      if (await page.getByText('HEAD (Current Branch)').isVisible())
+      if (await page.getByText('HEAD (Current Branch)').isVisible()) {
         await page.locator('[data-tw="git"]').first().click();
+      }
       await page.mouse.move(1598, 998);
       await page.waitForTimeout(800);
       const shot = 'src/tools/ide/ide-debug/0.0.1/docs/debug.png';

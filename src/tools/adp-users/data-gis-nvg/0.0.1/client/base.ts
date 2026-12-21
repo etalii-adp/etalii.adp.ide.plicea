@@ -5,6 +5,8 @@ import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit'
 
 /** Chooses the base layer of an item's map; none for what the Settings say. */
 export const chooseBase = (host: ToolHost, item: Item, id: string | undefined): void => {
-  if ((item.entryKeys?.base ?? '') === (id ?? '')) return;
+  if ((item.entryKeys?.base ?? '') === (id ?? '')) {
+    return;
+  }
   void host.hierarchy.act(host.hierarchy.setEntryKey(item, 'base', id ?? ''));
 };

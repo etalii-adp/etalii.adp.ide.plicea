@@ -31,7 +31,9 @@ export function mountFollowing(open: (item: Item) => void): void {
     const shown = state.document;
     const to = shown && following()?.leads(shown);
     const item = to ? byId(to) : undefined;
-    if (item && item !== shown) open(item);
+    if (item && item !== shown) {
+      open(item);
+    }
   });
 }
 
@@ -39,6 +41,8 @@ export function mountFollowing(open: (item: Item) => void): void {
    was taken there by hand, so it follows that one no longer */
 export function shownNow(item: Item): void {
   const collaborate = together();
-  if (following()?.leads(item)) collaborate.follow(item, null);
+  if (following()?.leads(item)) {
+    collaborate.follow(item, null);
+  }
   collaborate.report(item, { pointer: null, selection: [], live: null });
 }

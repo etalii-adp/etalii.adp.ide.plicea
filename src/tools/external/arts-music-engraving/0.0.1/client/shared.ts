@@ -49,9 +49,14 @@ const kept = new Map<string, Kept>();
 const ahead = new Map<string, ReadonlyMap<string, string>>();
 const aheadListeners = new Set<() => void>();
 export function showAhead(item: Item, texts: ReadonlyMap<string, string> | undefined): void {
-  if (texts) ahead.set(item.id, texts);
-  else if (!ahead.delete(item.id)) return;
-  for (const listener of aheadListeners) listener();
+  if (texts) {
+    ahead.set(item.id, texts);
+  } else if (!ahead.delete(item.id)) {
+    return;
+  }
+  for (const listener of aheadListeners) {
+    listener();
+  }
 }
 export const onAhead = (listener: () => void): (() => void) => {
   aheadListeners.add(listener);
@@ -62,7 +67,9 @@ export const onAhead = (listener: () => void): (() => void) => {
    select it. The Properties have no selection of their own to change, so the score's pages, which do, are told. */
 const repickListeners = new Set<(item: string, froms: readonly string[]) => void>();
 export function repick(item: Item, froms: readonly string[]): void {
-  for (const listener of repickListeners) listener(item.id, froms);
+  for (const listener of repickListeners) {
+    listener(item.id, froms);
+  }
 }
 export const onRepick = (listener: (item: string, froms: readonly string[]) => void): (() => void) => {
   repickListeners.add(listener);
@@ -78,13 +85,17 @@ export function scoreOf(host: ToolHost, item: Item, text: string): ScoreRead {
   const texts = new Map<string, string>([['', text]]);
   let waiting = false;
   const filesOf = (path: string): string | undefined => {
-    if (!owner || !path || path.startsWith('../../')) return undefined;
+    if (!owner || !path || path.startsWith('../../')) {
+      return undefined;
+    }
     const file = host.hierarchy.file(owner, path, true);
     if (!file) {
       waiting = true;
       return undefined;
     }
-    if (file.notText) return undefined;
+    if (file.notText) {
+      return undefined;
+    }
     texts.set(path, file.text);
     return file.text;
   };
@@ -92,7 +103,9 @@ export function scoreOf(host: ToolHost, item: Item, text: string): ScoreRead {
   /* what an edit is writing, which it read already */
   const writing = ahead.get(item.id);
   if (writing) {
-    if (held?.read.texts === writing) return held.read;
+    if (held?.read.texts === writing) {
+      return held.read;
+    }
     const score = keptScoreOf(writing, path => !owner || !path || path.startsWith('../../'));
     if (score) {
       const read: ScoreRead = { score, waiting: false, texts: writing };
@@ -101,7 +114,9 @@ export function scoreOf(host: ToolHost, item: Item, text: string): ScoreRead {
     }
   }
   /* read again only where one of its texts is another, or a file it includes was still on its way */
-  if (held && !held.read.waiting && sameTexts(host, owner, held.read.texts, text)) return held.read;
+  if (held && !held.read.waiting && sameTexts(host, owner, held.read.texts, text)) {
+    return held.read;
+  }
   /* what an edit made was read by the edit already, where it includes the same files */
   const made = held && !held.read.waiting ? textsNow(host, owner, held.read.texts, text) : undefined;
   const reused = made && keptScoreOf(made, path => !owner || !path || path.startsWith('../../'));
@@ -122,7 +137,9 @@ function textsNow(
   const now = new Map<string, string>();
   for (const path of texts.keys()) {
     const file = path === '' ? { text } : owner ? host.hierarchy.file(owner, path, true) : undefined;
-    if (!file || ('notText' in file && file.notText)) return undefined;
+    if (!file || ('notText' in file && file.notText)) {
+      return undefined;
+    }
     now.set(path, file.text);
   }
   return now;
@@ -132,7 +149,9 @@ function textsNow(
 function sameTexts(host: ToolHost, owner: Item | null, texts: ReadonlyMap<string, string>, text: string): boolean {
   for (const [path, was] of texts) {
     const now = path === '' ? text : owner ? host.hierarchy.file(owner, path, true)?.text : undefined;
-    if (now !== was) return false;
+    if (now !== was) {
+      return false;
+    }
   }
   return true;
 }
@@ -141,11 +160,15 @@ function sameTexts(host: ToolHost, owner: Item | null, texts: ReadonlyMap<string
    files changed are engraved again */
 export function engravedOf(item: Item, read: ScoreRead, index: number, bravura: Bravura): Engraved | undefined {
   const book: Book | undefined = read.score.books[index];
-  if (!book) return undefined;
+  if (!book) {
+    return undefined;
+  }
   const held = kept.get(item.id);
   const books = held?.read === read ? held.books : new Map<number, Engraved>();
   const done = books.get(index);
-  if (done) return done;
+  if (done) {
+    return done;
+  }
   const paper = JSON.stringify(book.paper);
   const engraved = engrave(book, bravura, (score, at, make) => {
     const key = `${item.id}\u0000${index}\u0000${at}`;
@@ -156,11 +179,14 @@ export function engravedOf(item: Item, read: ScoreRead, index: number, bravura: 
       was.paper === paper &&
       was.texts.size === files.size &&
       [...files].every(path => was.texts.has(path) && was.texts.get(path) === read.texts.get(path))
-    )
+    ) {
       return was.systems;
+    }
     const systems = make();
     scoresKept.set(key, { paper, texts: new Map([...files].map(path => [path, read.texts.get(path) ?? ''])), systems });
-    if (scoresKept.size > 64) scoresKept.delete(scoresKept.keys().next().value!);
+    if (scoresKept.size > 64) {
+      scoresKept.delete(scoresKept.keys().next().value!);
+    }
     return systems;
   });
   books.set(index, engraved);
@@ -178,8 +204,16 @@ function filesOfScore(score: ScoreMusic): Set<string> {
         continue;
       }
       files.add(child.from.file);
-      for (const voice of child.voices) for (const event of voice.events) files.add(event.from.file);
-      for (const lyrics of child.lyrics) for (const syllable of lyrics.syllables) files.add(syllable.from.file);
+      for (const voice of child.voices) {
+        for (const event of voice.events) {
+          files.add(event.from.file);
+        }
+      }
+      for (const lyrics of child.lyrics) {
+        for (const syllable of lyrics.syllables) {
+          files.add(syllable.from.file);
+        }
+      }
     }
   };
   group(score.music);
@@ -191,7 +225,9 @@ function filesOfScore(score: ScoreMusic): Set<string> {
 export function bookName(book: Book): string {
   const first = book.scores[0];
   const named = book.headers.title || book.headers.piece || first?.headers.piece || first?.headers.title;
-  if (named) return named;
+  if (named) {
+    return named;
+  }
   const tempo = first ? tempoOf(first.music) : undefined;
   return tempo ? `${book.title}: ${tempo}` : book.title;
 }
@@ -201,11 +237,18 @@ function tempoOf(group: StaffGroup): string | undefined {
   for (const child of group.children) {
     if (child.type === 'group') {
       const found = tempoOf(child);
-      if (found) return found;
+      if (found) {
+        return found;
+      }
       continue;
     }
-    for (const voice of child.voices)
-      for (const event of voice.events) if (event.kind === 'tempo' && event.value) return event.value;
+    for (const voice of child.voices) {
+      for (const event of voice.events) {
+        if (event.kind === 'tempo' && event.value) {
+          return event.value;
+        }
+      }
+    }
   }
   return undefined;
 }
@@ -221,7 +264,9 @@ export const isPart = (item: Item, text: string): boolean =>
 /* the scores of the item's level that include its file, by their names */
 export function includersOf(host: ToolHost, item: Item): string[] {
   const file = item.file;
-  if (!file) return [];
+  if (!file) {
+    return [];
+  }
   return host.hierarchy
     .everyItem()
     .filter(one => one !== item && one.parent === item.parent && one.kind === item.kind)

@@ -32,11 +32,18 @@ const layerAt = (doc: Doc, named: string): number =>
 /* a filter as the map reads it: refused in the words the map would show where the language is loaded, which it is
    from the first time a filter is asked for */
 function filterOf(args: Args): string | undefined {
-  if (typeof args.filter !== 'string') return undefined;
+  if (typeof args.filter !== 'string') {
+    return undefined;
+  }
   const filter = args.filter.trim();
-  if (!filter) return '';
-  if (ready()) parse(filter);
-  else void loaded();
+  if (!filter) {
+    return '';
+  }
+  if (ready()) {
+    parse(filter);
+  } else {
+    void loaded();
+  }
   return filter;
 }
 const flag = (args: Args, name: string): boolean | undefined =>
@@ -84,23 +91,36 @@ const SETS = {
 /* what the arguments set of a layer */
 function setOn(layer: MapLayer, args: Args): void {
   const data = textArg(args, 'data', true);
-  if (data) layer.data = data;
+  if (data) {
+    layer.data = data;
+  }
   const colour = textArg(args, 'colour', true);
-  if (colour) layer.colour = colour;
+  if (colour) {
+    layer.colour = colour;
+  }
   const labels = flag(args, 'labels');
   if (labels !== undefined) {
-    if (labels) layer.labels = true;
-    else delete layer.labels;
+    if (labels) {
+      layer.labels = true;
+    } else {
+      delete layer.labels;
+    }
   }
   const hidden = flag(args, 'hidden');
   if (hidden !== undefined) {
-    if (hidden) layer.hidden = true;
-    else delete layer.hidden;
+    if (hidden) {
+      layer.hidden = true;
+    } else {
+      delete layer.hidden;
+    }
   }
   const filter = filterOf(args);
   if (filter !== undefined) {
-    if (filter) layer.filter = filter;
-    else delete layer.filter;
+    if (filter) {
+      layer.filter = filter;
+    } else {
+      delete layer.filter;
+    }
   }
 }
 
@@ -133,7 +153,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const layer = doc.layers[layerAt(doc, textArg(args, 'layer'))]!;
       const was = layer.name;
       const name = textArg(args, 'name', true);
-      if (name) layer.name = name;
+      if (name) {
+        layer.name = name;
+      }
       setOn(layer, args);
       return { document: doc, said: `Changed the layer "${was}".`, label: `Change layer ${was}` };
     },
@@ -179,23 +201,34 @@ export const functions: readonly AgentFunction<Doc>[] = [
         numberArg(args, 'latitude'),
         numberArg(args, 'zoom'),
       ];
-      if ((longitude === undefined) !== (latitude === undefined))
+      if ((longitude === undefined) !== (latitude === undefined)) {
         throw new Error('longitude and latitude go together.');
+      }
       if (longitude !== undefined && latitude !== undefined) {
-        if (Math.abs(latitude) > 85 || Math.abs(longitude) > 180) throw new Error('That place is not on the map.');
+        if (Math.abs(latitude) > 85 || Math.abs(longitude) > 180) {
+          throw new Error('That place is not on the map.');
+        }
         doc.at = [longitude, latitude];
       }
-      if (zoom !== undefined) doc.zoom = Math.min(18, Math.max(3, zoom));
+      if (zoom !== undefined) {
+        doc.zoom = Math.min(18, Math.max(3, zoom));
+      }
       if (args.open_on_all === true) {
         delete doc.at;
         delete doc.zoom;
       }
       const shows = textArg(args, 'shows', true);
-      if (shows === 'table') doc.shows = 'table';
-      else if (shows === 'map') delete doc.shows;
+      if (shows === 'table') {
+        doc.shows = 'table';
+      } else if (shows === 'map') {
+        delete doc.shows;
+      }
       const base = textArg(args, 'base', true);
-      if (base === AS_SETTINGS) delete doc.base;
-      else if (base) doc.base = base;
+      if (base === AS_SETTINGS) {
+        delete doc.base;
+      } else if (base) {
+        doc.base = base;
+      }
       return { document: doc, said: describe(doc).split('\n').slice(-2).join(' '), label: 'Change map view' };
     },
   ),
@@ -210,7 +243,9 @@ export const agent: AgentForm<Doc> = {
     'A map view draws layers over a base map; each layer shows the features of a GeoJSON data item of the project, in a colour, kept to what its filter says. To show something on a map, find or add the GeoJSON data first (list_items, add_item with kind geodata), fill it with its own functions, then add a layer that shows it.',
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { layers: [] };
-    if (!isDocument(doc)) throw new Error('A map view has layers.');
+    if (!isDocument(doc)) {
+      throw new Error('A map view has layers.');
+    }
     return doc;
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',

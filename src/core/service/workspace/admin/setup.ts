@@ -31,22 +31,33 @@ const folderRefused = (why: string): Refused => new Refused('folder', why);
    Anything else is refused in words (contracts/admin-service.md, SetUp). */
 export async function folderFor(given: string): Promise<{ folder: string; holds: 'nothing' | 'data' }> {
   const folder = given.trim();
-  if (!folder) throw folderRefused('Enter the folder in which the data of all users is kept.');
-  if (!isAbsolute(folder))
+  if (!folder) {
+    throw folderRefused('Enter the folder in which the data of all users is kept.');
+  }
+  if (!isAbsolute(folder)) {
     throw folderRefused(`${folder} is not a whole path. Enter the folder as your computer names it.`);
+  }
   const found = await stat(folder).catch(() => null);
-  if (!found) return { folder, holds: 'nothing' };
-  if (!found.isDirectory()) throw folderRefused(`${folder} is a file, and a folder is needed.`);
+  if (!found) {
+    return { folder, holds: 'nothing' };
+  }
+  if (!found.isDirectory()) {
+    throw folderRefused(`${folder} is a file, and a folder is needed.`);
+  }
   try {
     await access(folder, constants.R_OK | constants.W_OK);
   } catch {
     throw folderRefused(`${folder} cannot be read and written by the program.`);
   }
   const names = await readdir(folder);
-  if (!names.length) return { folder, holds: 'nothing' };
+  if (!names.length) {
+    return { folder, holds: 'nothing' };
+  }
   const text = await readFile(join(folder, SETTINGS_FILE), 'utf8').catch(() => null);
   const read = text === null ? null : readSettings(text);
-  if (read && !('error' in read) && read.settings.kind.split('@')[0] === PORTAL) return { folder, holds: 'data' };
+  if (read && !('error' in read) && read.settings.kind.split('@')[0] === PORTAL) {
+    return { folder, holds: 'data' };
+  }
   throw folderRefused(
     `${folder} holds files that are not a data folder's. Name an empty folder, a folder that is not there yet, or a data folder.`,
   );
@@ -78,12 +89,16 @@ export class SetUp {
     );
     const text = await readKept(made.file);
     const kept = (text ? parse(text) : null) as { dataFolder?: unknown } | null;
-    if (typeof kept?.dataFolder === 'string') await made.take(kept.dataFolder);
+    if (typeof kept?.dataFolder === 'string') {
+      await made.take(kept.dataFolder);
+    }
     return made;
   }
 
   get state(): SetUpState {
-    if (!this.accounts.any) return 'set-up';
+    if (!this.accounts.any) {
+      return 'set-up';
+    }
     return this.folder ? 'ready' : 'folder';
   }
   /* true once the user portal may answer */
@@ -106,7 +121,9 @@ export class SetUp {
   private async take(folder: string): Promise<void> {
     try {
       const { holds } = await folderFor(folder);
-      if (holds !== 'data') throw folderRefused(`${folder} is no data folder any more.`);
+      if (holds !== 'data') {
+        throw folderRefused(`${folder} is no data folder any more.`);
+      }
       this.folder = folder;
       this.held = DataFolder.at(folder, this.newId);
       this.problem = '';
@@ -129,7 +146,9 @@ export class SetUp {
         made => this.fill(made),
       );
     } catch (error) {
-      if (error instanceof Refused) throw error;
+      if (error instanceof Refused) {
+        throw error;
+      }
       throw folderRefused(`${folder} cannot be made: ${error instanceof Error ? error.message : String(error)}`);
     }
     await writeKept(this.file, stringify({ dataFolder: folder }));
@@ -141,9 +160,15 @@ export class SetUp {
   /* The set-up: the administrator and the data folder, or nothing at all. The folder is checked before the
      administrator is made, so a folder that is refused leaves the program as it was. */
   async setUp(name: string, password: string, folder: string): Promise<Account> {
-    if (this.accounts.any) throw new Refused('done', 'This portal is set up already. Sign in as its administrator.');
-    if (!ADMIN_NAME.valid(name.trim())) throw new Refused('incomplete', ADMIN_NAME.enter);
-    if (!password) throw new Refused('incomplete', 'Enter a password.');
+    if (this.accounts.any) {
+      throw new Refused('done', 'This portal is set up already. Sign in as its administrator.');
+    }
+    if (!ADMIN_NAME.valid(name.trim())) {
+      throw new Refused('incomplete', ADMIN_NAME.enter);
+    }
+    if (!password) {
+      throw new Refused('incomplete', 'Enter a password.');
+    }
     await folderFor(folder);
     await this.choose(folder, name.trim());
     return this.accounts.create(name, name, password);
@@ -151,8 +176,9 @@ export class SetUp {
 
   /* another data folder, where the one that was chosen cannot be used */
   async chooseFolder(folder: string): Promise<void> {
-    if (this.state !== 'folder')
+    if (this.state !== 'folder') {
       throw new Refused('done', 'The data folder of this portal is chosen, and can be used.');
+    }
     await this.choose(folder, this.accounts.all[0]?.name ?? 'administrator');
   }
 }

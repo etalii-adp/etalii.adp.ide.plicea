@@ -30,8 +30,9 @@ test('the agent builds a loop: a variable put where nothing is, arrows, and a lo
   assert.equal(investment.name, 'Investment');
   assert.match(investment.id!, /^[0-9a-z]{25}$/);
   /* not on top of another */
-  for (const other of doc.variables.slice(0, 2))
+  for (const other of doc.variables.slice(0, 2)) {
     assert.ok(Math.abs(other.x - investment.x) > 100 || Math.abs(other.y - investment.y) > 50);
+  }
   assert.equal(added.label, 'Add Investment');
 
   const one = run(doc, 'set_arrow', { from: 'revenue', to: 'Investment', sign: '+' }).document!;

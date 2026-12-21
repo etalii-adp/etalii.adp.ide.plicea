@@ -184,7 +184,9 @@ export function placeOfDrop(
   stored: ReadonlyMap<string, Corner>,
   point: Point,
 ): { parent: string | undefined; index: number } | null {
-  if (!behavior.nodes.length) return { parent: undefined, index: 0 };
+  if (!behavior.nodes.length) {
+    return { parent: undefined, index: 0 };
+  }
   const at = toCorner(behavior, stored, point);
   const corners = arranged(behavior, stored);
   const middle = (id: string): Point => {
@@ -195,11 +197,17 @@ export function placeOfDrop(
   let rank = Infinity;
   for (const node of behavior.nodes) {
     const centre = middle(node.id);
-    if (!takesAnotherChild(node) || centre.y >= at.y) continue;
+    if (!takesAnotherChild(node) || centre.y >= at.y) {
+      continue;
+    }
     const ranked = Math.abs(at.x - centre.x) + 2 * (at.y - centre.y);
-    if (ranked < rank) [best, rank] = [node, ranked];
+    if (ranked < rank) {
+      [best, rank] = [node, ranked];
+    }
   }
-  if (!best) return null;
+  if (!best) {
+    return null;
+  }
   return { parent: best.id, index: best.children.filter(child => middle(child).x < at.x).length };
 }
 
@@ -214,9 +222,13 @@ export function registrationOf(
   item: Item,
 ): { text: string | undefined; version: string; arriving: boolean; path: string } {
   const path = registrationPath(fileOf(item));
-  if (!item.parent) return { text: undefined, version: '', arriving: false, path };
+  if (!item.parent) {
+    return { text: undefined, version: '', arriving: false, path };
+  }
   const file = host.hierarchy.file(item.parent, path, true);
-  if (file === undefined) return { text: undefined, version: '', arriving: true, path };
+  if (file === undefined) {
+    return { text: undefined, version: '', arriving: true, path };
+  }
   return {
     text: file.notText ? undefined : file.text,
     version: file.notText ? '' : file.version,
@@ -272,7 +284,9 @@ export function removedAll(text: string, elements: readonly string[]): string {
   let now = text;
   for (const id of order) {
     const removed = removeNode(now, id);
-    if (removed.refused === undefined) now = removed.text;
+    if (removed.refused === undefined) {
+      now = removed.text;
+    }
   }
   return now;
 }
@@ -307,7 +321,9 @@ function addedFrom(host: ToolHost, box: AbmBox, { entry, at, item, picked }: Add
    its notes and its place, all in one group, Node, as the standalone IDE has them; and its removal. */
 function sheetOf(box: DeepReadonly<AbmBox>, element: string, sheets: Sheets<AbmBox>): PropSheet | null {
   const found = nodeIn(box, element);
-  if (!found) return null;
+  if (!found) {
+    return null;
+  }
   const { node } = found;
   const { change, locked, host, item } = sheets;
   /* an edit of the node, or why it was refused, which the Problems list */
@@ -406,9 +422,15 @@ export interface Dragging {
 /* the node an arrow key walks to: up to its parent, down to its first child, left or right to its siblings */
 export function walked(behavior: Behavior, id: string, key: string): string | undefined {
   const node = behavior.byId.get(id);
-  if (!node) return undefined;
-  if (key === 'ArrowUp') return node.parent;
-  if (key === 'ArrowDown') return node.children[0];
+  if (!node) {
+    return undefined;
+  }
+  if (key === 'ArrowUp') {
+    return node.parent;
+  }
+  if (key === 'ArrowDown') {
+    return node.children[0];
+  }
   const siblings = node.parent ? behavior.byId.get(node.parent)!.children : behavior.roots.map(root => root.id);
   return siblings[siblings.indexOf(id) + (key === 'ArrowLeft' ? -1 : 1)];
 }
@@ -420,10 +442,14 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   /* the registration beside the file: it keeps the rows that were dragged; once it arrives the diagram is drawn again */
   const registration = registrationOf(host, item);
   useEffect(() => {
-    if (!registration.arriving || !item.parent) return;
+    if (!registration.arriving || !item.parent) {
+      return;
+    }
     const owner = item.parent;
     const stop = host.hierarchy.onArrive(() => {
-      if (host.hierarchy.file(owner, registration.path, true) === undefined) return;
+      if (host.hierarchy.file(owner, registration.path, true) === undefined) {
+        return;
+      }
       stop();
       host.shell.redraw();
     });
@@ -464,19 +490,27 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   /* what this page marked, told to the others while the diagram is shared */
   const markedAll = selecting.ids.flatMap(element => nodeIdOf(element) ?? []);
   useEffect(() => {
-    if (shared) together?.report({ selection: markedAll });
+    if (shared) {
+      together?.report({ selection: markedAll });
+    }
   }, [!!shared, markedAll.join(' ')]);
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   useEffect(looked, [!!shared]);
@@ -495,14 +529,19 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   );
   useEffect(() => () => host.problems.report(item, []), [item.id]);
   const findingOf = new Map<string, Finding>();
-  for (const finding of findings)
-    if (finding.node && !findingOf.has(finding.node)) findingOf.set(finding.node, finding);
+  for (const finding of findings) {
+    if (finding.node && !findingOf.has(finding.node)) {
+      findingOf.set(finding.node, finding);
+    }
+  }
 
   const no = locked ? 'The behavior model cannot be changed.' : null;
   /* An edit of the Markdown, one step of Undo, which marks the node it is about; refused, it is said in the Problems.
      Typing starts in what it added where it says so. */
   const run = (made: (text: string) => Edited, typing = false): void => {
-    if (locked || !doc) return;
+    if (locked || !doc) {
+      return;
+    }
     const first = made(doc.text);
     if (first.refused !== undefined) {
       host.problems.failed(item, first.refused);
@@ -519,7 +558,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
       },
       () => landed,
     ).then(() => {
-      if (typing && landed) rename(landed);
+      if (typing && landed) {
+        rename(landed);
+      }
     });
   };
   /* An edit of the registration, and of the Markdown where it changes too, saved as one step of Undo. */
@@ -545,7 +586,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
         ],
         label,
       );
-      if (made.id) pick(elementOf(made.id));
+      if (made.id) {
+        pick(elementOf(made.id));
+      }
     } catch (error) {
       settle(null);
       host.problems.failed(item, `${label} was not saved: ${error instanceof Error ? error.message : String(error)}`);
@@ -615,7 +658,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     }
     const id = nodeIdOf(element);
     const node = id ? behavior.byId.get(id) : undefined;
-    if (!node) return [];
+    if (!node) {
+      return [];
+    }
     const below = subtreeOf(behavior, node.id).length - 1;
     const siblings = node.parent ? behavior.byId.get(node.parent)!.children : behavior.roots.map(root => root.id);
     const place = siblings.indexOf(node.id);
@@ -706,7 +751,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     rename(null);
     const id = nodeIdOf(element);
     const node = id ? behavior.byId.get(id) : undefined;
-    if (locked || !node || label.trim() === node.label) return;
+    if (locked || !node || label.trim() === node.label) {
+      return;
+    }
     run(now => setLabel(now, node.id, label));
   };
   const stopTyping = (): void => {
@@ -721,17 +768,24 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     locked,
     choose,
     more: event => {
-      if (!event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+      if (!event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
         return false;
-      if (selecting.ids.length > 1) return false;
+      }
+      if (selecting.ids.length > 1) {
+        return false;
+      }
       const id = nodeIdOf(selecting.ids[0] ?? '');
       if (id && behavior.byId.has(id)) {
         const next = walked(behavior, id, event.key);
-        if (next) pick(elementOf(next));
+        if (next) {
+          pick(elementOf(next));
+        }
         return true;
       }
       const first = behavior.roots[0];
-      if (!first) return false;
+      if (!first) {
+        return false;
+      }
       pick(elementOf(first.id));
       return true;
     },
@@ -745,7 +799,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   const connect = (event: PointerEvent, id: string): void => {
     const surface = plane.current;
     const from = laid.byId.get(id);
-    if (!surface || !from || locked || event.button) return;
+    if (!surface || !from || locked || event.button) {
+      return;
+    }
     take(event);
     event.stopPropagation();
     event.preventDefault();
@@ -753,7 +809,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     let moved = false;
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
-        if (!moved && still(dx, dy)) return;
+        if (!moved && still(dx, dy)) {
+          return;
+        }
         moved = true;
         const point = onPlane(surface, { x: now.clientX, y: now.clientY });
         drawBand(
@@ -767,7 +825,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
           return;
         }
         const target = thingAt(surface, now.clientX, now.clientY, 'data-node');
-        if (target === null || target === id) return;
+        if (target === null || target === id) {
+          return;
+        }
         const parent = behavior.byId.get(id)!;
         const child = behavior.byId.get(target);
         const why = child
@@ -790,7 +850,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   const carry = (event: PointerEvent, id: string): void => {
     const surface = plane.current;
     const start = laid.byId.get(id);
-    if (!surface || !start || locked || event.button) return;
+    if (!surface || !start || locked || event.button) {
+      return;
+    }
     const from = onPlane(surface, { x: event.clientX, y: event.clientY });
     let going: Dragging | null = null;
     const corners = arranged(behavior, stored);
@@ -798,11 +860,17 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     const move = (now: PointerEvent): void => {
       const at = onPlane(surface, { x: now.clientX, y: now.clientY });
       const [dx, dy] = [at.x - from.x, at.y - from.y];
-      if (!going && Math.hypot(dx, dy) < 4) return;
+      if (!going && Math.hypot(dx, dy) < 4) {
+        return;
+      }
       const drop = dropOf(behavior, corners, id, { x: own.x + dx, y: own.y + dy });
-      if (!drop) return;
+      if (!drop) {
+        return;
+      }
       const offsets = new Map(drop.offsets);
-      for (const member of subtreeOf(behavior, id)) offsets.set(member, { dx, dy });
+      for (const member of subtreeOf(behavior, id)) {
+        offsets.set(member, { dx, dy });
+      }
       going = { id, offsets, dx, dy };
       drag(going);
     };
@@ -816,12 +884,16 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     const up = (): void => {
       const was = going;
       end();
-      if (!was) return;
+      if (!was) {
+        return;
+      }
       const swallow = (click: Event): void => click.stopPropagation();
       addEventListener('click', swallow, { capture: true, once: true });
       setTimeout(() => removeEventListener('click', swallow, true), 0);
       const drop = dropOf(behavior, corners, id, { x: own.x + was.dx, y: own.y + was.dy });
-      if (!drop || drop.nothing) return;
+      if (!drop || drop.nothing) {
+        return;
+      }
       settle({ ...was, offsets: drop.offsets });
       void saveArranged(dropNode(text, registration.text, id, { x: own.x + was.dx, y: own.y + was.dy }), 'Move node');
     };
@@ -833,11 +905,16 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   const pressNode = (id: string) => {
     const press = selecting.press(elementOf(id));
     return (event: PointerEvent): void => {
-      if (renaming === elementOf(id)) return;
-      if (relating && !addsToSelection(event)) connect(event, id);
-      else {
+      if (renaming === elementOf(id)) {
+        return;
+      }
+      if (relating && !addsToSelection(event)) {
+        connect(event, id);
+      } else {
         press(event);
-        if (!addsToSelection(event)) carry(event, id);
+        if (!addsToSelection(event)) {
+          carry(event, id);
+        }
       }
     };
   };
@@ -849,18 +926,25 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   const menu = (event: MouseEvent): void => {
     const on = (event.target as Element).closest('[data-el]');
     const element = on?.getAttribute('data-el') ?? undefined;
-    if (element && !selecting.on(element)) pick(element);
+    if (element && !selecting.on(element)) {
+      pick(element);
+    }
     host.shell.menu(element ? actions(element) : everything(), event.clientX, event.clientY);
   };
   const pointed = (event: PointerEvent): void => {
-    if (shared)
+    if (shared) {
       together?.report({ pointer: onPlane(event.currentTarget as Element, { x: event.clientX, y: event.clientY }) });
+    }
   };
   const away = (): void => {
-    if (shared) together?.report({ pointer: null });
+    if (shared) {
+      together?.report({ pointer: null });
+    }
   };
   const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) together?.follow(null);
+    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
+      together?.follow(null);
+    }
   };
   return {
     behavior,

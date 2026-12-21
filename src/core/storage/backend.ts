@@ -80,7 +80,9 @@ export class StateSignal {
     return this.current;
   }
   set(state: BackendState): void {
-    if (state === this.current) return;
+    if (state === this.current) {
+      return;
+    }
     this.current = state;
     this.listeners.tell(state);
   }

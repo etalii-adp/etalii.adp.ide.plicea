@@ -77,7 +77,9 @@ export function useGraphQuery({
   const shows = way === 'graph' ? 'graph' : 'table';
   const run = (): void => {
     type(null);
-    if (text !== ran) void change(doc => void (doc.text = text), '');
+    if (text !== ran) {
+      void change(doc => void (doc.text = text), '');
+    }
   };
   const marked = picked.startsWith('n.') ? picked.slice(2) : '';
   const part = graph && found && 'nodes' in found ? partOf(graph, found.nodes) : null;

@@ -111,10 +111,16 @@ export const CHARGES: readonly { id: string; label: string; by: 1 | -1; key: str
 
 /** What a way of the Toolbox does, by its id; none for an id that is no way of it. */
 export function wayOf(id: string | undefined): WayOf | undefined {
-  if (!id || id === SELECT) return { what: 'select' };
-  if (id === ERASE) return { what: 'erase' };
+  if (!id || id === SELECT) {
+    return { what: 'select' };
+  }
+  if (id === ERASE) {
+    return { what: 'erase' };
+  }
   const [what, rest] = [id.slice(0, id.indexOf(':')), id.slice(id.indexOf(':') + 1)];
-  if (what === 'atom') return { what: 'atom', element: rest };
+  if (what === 'atom') {
+    return { what: 'atom', element: rest };
+  }
   if (what === 'bond') {
     const bond = BONDS.find(one => one.id === id);
     return bond && { what: 'bond', order: bond.order, ...(bond.stereo ? { stereo: bond.stereo } : {}) };
@@ -131,7 +137,9 @@ export function wayOf(id: string | undefined): WayOf | undefined {
     const molecule = MOLECULES.find(one => one.id === id);
     return molecule && { what: 'molecule', smiles: molecule.smiles, label: molecule.label };
   }
-  if (what === 'charge') return { what: 'charge', by: rest === '-' ? -1 : 1 };
+  if (what === 'charge') {
+    return { what: 'charge', by: rest === '-' ? -1 : 1 };
+  }
   return undefined;
 }
 

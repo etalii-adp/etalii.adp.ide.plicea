@@ -47,8 +47,12 @@ export interface Plan {
 /* the name a project is given, as it is kept; refused where it is none */
 export function projectName(given: string): string {
   const name = given.trim().replace(/\s+/g, ' ');
-  if (!name) throw new Refused('invalid', 'A project needs a name.');
-  if (/[\\/:*?"<>|]/.test(name)) throw new Refused('invalid', 'A name cannot contain \\ / : * ? " < > |');
+  if (!name) {
+    throw new Refused('invalid', 'A project needs a name.');
+  }
+  if (/[\\/:*?"<>|]/.test(name)) {
+    throw new Refused('invalid', 'A name cannot contain \\ / : * ? " < > |');
+  }
   return name;
 }
 
@@ -62,7 +66,9 @@ export function planOf(
 ): Plan {
   const size = wizard.sizes.find(size => size.id === request.sizeId);
   const chosen = new Set(request.optionIds);
-  if (!size) throw new Refused('invalid', 'Choose what kind of solution it is.');
+  if (!size) {
+    throw new Refused('invalid', 'Choose what kind of solution it is.');
+  }
   /* only what is offered for the answers is made, in the order the wizard lists it */
   const recipes = wizard.recipes.filter(
     recipe => fits(recipe, size.id, chosen) && request.recipeIds.includes(recipe.id),
@@ -75,8 +81,9 @@ export function planOf(
   ): Planned => {
     let unique = init.name;
     let next = 2;
-    while (parent?.children.some(sibling => sibling.name.toLowerCase() === unique.toLowerCase()))
+    while (parent?.children.some(sibling => sibling.name.toLowerCase() === unique.toLowerCase())) {
       unique = `${init.name} ${next++}`;
+    }
     const made: Planned = {
       order: all.length,
       name: unique,
@@ -112,26 +119,40 @@ export function planOf(
     const made =
       same ??
       make(parent, { name: element.name, kind: element.kind, icon: element.icon, file: element.file, accepts, level });
-    if (same) made.accepts = [...new Set([...made.accepts, ...accepts])];
+    if (same) {
+      made.accepts = [...new Set([...made.accepts, ...accepts])];
+    }
     /* it starts with what its tool starts a new item with, as one that is added in the Explorer does */
     const starter = same ? undefined : keptStarterOf(kind.name, made.name);
-    if (starter !== undefined) made.document = starter;
-    for (const child of element.children) put(made, child);
+    if (starter !== undefined) {
+      made.document = starter;
+    }
+    for (const child of element.children) {
+      put(made, child);
+    }
   };
 
   const root = make(null, { name, kind: SOLUTION, accepts: [AREA, ...defaultAccepts()], level: true });
   for (const area of wizard.areas) {
     const mine = recipes.filter(recipe => recipe.area === area.name);
-    if (!mine.length) continue;
+    if (!mine.length) {
+      continue;
+    }
     const level = make(root, { name: area.name, kind: AREA, icon: area.icon, accepts: area.accepts, level: true });
-    for (const recipe of mine) for (const element of recipe.elements) put(level, element);
+    for (const recipe of mine) {
+      for (const element of recipe.elements) {
+        put(level, element);
+      }
+    }
   }
 
   /* what the wizard was told, as the first document of the project */
   const brief = briefKind() ? make(root, { name: wizard.brief, kind: briefKind() }) : undefined;
   const answers = answersOf(wizard.questions, chosen);
-  if (brief) brief.fresh = false;
-  if (brief)
+  if (brief) {
+    brief.fresh = false;
+  }
+  if (brief) {
     brief.document = [
       `# ${markdownText(name)}`,
       `${markdownText(name)} was started as ${/^[aeiou]/i.test(size.label) ? 'an' : 'a'} ${markdownText(size.label.toLowerCase())}. ${markdownText(size.about)}`,
@@ -156,6 +177,7 @@ export function planOf(
           ]
         : ['No recipe was chosen, so the hierarchy starts empty. New, in the Explorer, adds the first area.']),
     ].join('\n\n');
+  }
 
   const made = all.filter(one => one !== root && one.kind !== AREA).length - (brief ? 1 : 0);
   return {

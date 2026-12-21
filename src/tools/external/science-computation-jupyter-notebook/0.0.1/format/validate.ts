@@ -63,16 +63,20 @@ export function narrowed(errors: readonly SchemaError[], value: unknown): Schema
     const index = named ? (error.refs ?? []).findIndex(ref => ref?.endsWith(`/${named}`)) : -1;
     const branch = index >= 0 ? error.branches[index] : undefined;
     /* nbformat raises the first error of that shape alone */
-    if (branch?.length) out.push(...narrowed(branch.slice(0, 1), value));
-    else out.push(error);
+    if (branch?.length) {
+      out.push(...narrowed(branch.slice(0, 1), value));
+    } else {
+      out.push(error);
+    }
   }
   return out;
 }
 
 const atValue = (value: unknown, pointer: string): unknown => {
   let at = value;
-  for (const step of pointer.split('/').slice(1))
+  for (const step of pointer.split('/').slice(1)) {
     at = (at as Record<string, unknown> | undefined)?.[step.replace(/~1/g, '/').replace(/~0/g, '~')];
+  }
   return at;
 };
 
@@ -135,13 +139,14 @@ export function findingsOfNotebook(notebook: Notebook): Finding[] {
     return findings;
   }
   const checked = Math.min(minor, NEWEST_MINOR);
-  if (minor > NEWEST_MINOR)
+  if (minor > NEWEST_MINOR) {
     findings.push({
       severity: 'warning',
       message: `The notebook is of nbformat 4.${minor}; it is checked against 4.${NEWEST_MINOR}, the newest that is known.`,
       path: '/nbformat_minor',
       ...located('/nbformat_minor'),
     });
+  }
   const value = plainOf(root);
   const errors = narrowed(checkerOf(checked).check(value), value);
   for (const error of errors) {
@@ -158,9 +163,11 @@ export function findingsOfNotebook(notebook: Notebook): Finding[] {
   /* what nbformat.validate checks beside the schema: ids that recur */
   const seen = new Map<string, number>();
   for (const cell of notebook.cells) {
-    if (!cell.id) continue;
+    if (!cell.id) {
+      continue;
+    }
     const first = seen.get(cell.id);
-    if (first !== undefined)
+    if (first !== undefined) {
       findings.push({
         /* nbformat gives such a cell a new id and only warns, so it is a warning here too */
         severity: 'warning',
@@ -169,7 +176,9 @@ export function findingsOfNotebook(notebook: Notebook): Finding[] {
         ...located(`/cells/${cell.index}/id`),
         fix: 'new-ids',
       });
-    else seen.set(cell.id, cell.index);
+    } else {
+      seen.set(cell.id, cell.index);
+    }
   }
   return findings;
 }

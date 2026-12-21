@@ -61,8 +61,16 @@ export class CatalogueStore {
     /* read again while a project is open, as when a tool was added or taken away while the program runs: a kind
        that is no longer there is gone here too */
     const there = new Set(snapshot.kinds.map(kind => kind.name));
-    for (const name of Object.keys(this.kinds)) if (!there.has(name)) delete this.kinds[name];
-    for (const name of Object.keys(this.takes)) if (!there.has(name)) delete this.takes[name];
+    for (const name of Object.keys(this.kinds)) {
+      if (!there.has(name)) {
+        delete this.kinds[name];
+      }
+    }
+    for (const name of Object.keys(this.takes)) {
+      if (!there.has(name)) {
+        delete this.takes[name];
+      }
+    }
     for (const kind of snapshot.kinds) {
       this.kinds[kind.name] = {
         name: kind.name,
@@ -89,10 +97,16 @@ export class CatalogueStore {
             }
           : {}),
       };
-      if (kind.takes.length) this.takes[kind.name] = kind.takes;
+      if (kind.takes.length) {
+        this.takes[kind.name] = kind.takes;
+      }
     }
-    for (const [tool, word] of Object.entries(snapshot.words)) this.words[tool as ToolName] = word as ToolWord;
-    for (const option of snapshot.options) this.lists.set(option.name, option.options);
+    for (const [tool, word] of Object.entries(snapshot.words)) {
+      this.words[tool as ToolName] = word as ToolWord;
+    }
+    for (const option of snapshot.options) {
+      this.lists.set(option.name, option.options);
+    }
   }
   async loadIcons(): Promise<void> {
     const i = await this.link.call(Catalogue.method.readIcons, {});
@@ -109,7 +123,9 @@ export class CatalogueStore {
   }
   /* What the New Project wizard asks; read when the wizard opens, and once. */
   async loadWizard(): Promise<void> {
-    if (this.wizard) return;
+    if (this.wizard) {
+      return;
+    }
     const wizard = await this.link.call(Catalogue.method.readProjectWizard, {});
     const element = (raw: RecipeElement): RecipeElementInfo => ({
       name: raw.name,

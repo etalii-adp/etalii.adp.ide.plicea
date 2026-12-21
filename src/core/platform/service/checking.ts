@@ -16,7 +16,9 @@ const where = (path: string): string => path || 'the document';
 const not =
   (what: string, fits: (value: unknown) => boolean): Check =>
   (value, path, found) => {
-    if (!fits(value)) found.push(`${where(path)} is not ${what}`);
+    if (!fits(value)) {
+      found.push(`${where(path)} is not ${what}`);
+    }
   };
 
 export const text: Check = not('a text', value => typeof value === 'string');
@@ -56,24 +58,37 @@ export const either =
       check(value, path, own);
       return own;
     });
-    if (each.every(own => own.length)) found.push(...each[0]!);
+    if (each.every(own => own.length)) {
+      found.push(...each[0]!);
+    }
   };
 /* a list, each entry of which is checked */
 export const listOf =
   (each: Check): Check =>
   (value, path, found) => {
-    if (!Array.isArray(value)) return void found.push(`${where(path)} is not a list`);
+    if (!Array.isArray(value)) {
+      return void found.push(`${where(path)} is not a list`);
+    }
     value.forEach((entry: unknown, at) => each(entry, `${path}[${at}]`, found));
   };
 /* an object: the members it needs, and those it may have, each checked where it is there */
 export const objectOf =
   (members: Readonly<Record<string, Check>>, needed: readonly string[] = []): Check =>
   (value, path, found) => {
-    if (!isObject(value)) return void found.push(`${where(path)} is not an object`);
+    if (!isObject(value)) {
+      return void found.push(`${where(path)} is not an object`);
+    }
     const at = (name: string): string => (path ? `${path}.${name}` : name);
-    for (const name of needed) if (value[name] === undefined) found.push(`${at(name)} is missing`);
-    for (const [name, check] of Object.entries(members))
-      if (value[name] !== undefined && value[name] !== null) check(value[name], at(name), found);
+    for (const name of needed) {
+      if (value[name] === undefined) {
+        found.push(`${at(name)} is missing`);
+      }
+    }
+    for (const [name, check] of Object.entries(members)) {
+      if (value[name] !== undefined && value[name] !== null) {
+        check(value[name], at(name), found);
+      }
+    }
   };
 
 /* The texts of a member that more than one entry of a list has, as ids: each such text once, in words. */
@@ -88,11 +103,17 @@ export function twice(
   const doubled = new Set<string>();
   for (const entry of Array.isArray(list) ? list : []) {
     const value = isObject(entry) ? entry[member] : undefined;
-    if (typeof value !== 'string' || !value) continue;
-    if (seen.has(value)) doubled.add(value);
+    if (typeof value !== 'string' || !value) {
+      continue;
+    }
+    if (seen.has(value)) {
+      doubled.add(value);
+    }
     seen.add(value);
   }
-  for (const value of doubled) found.push(`${path} has more than one entry with the ${what} "${value}"`);
+  for (const value of doubled) {
+    found.push(`${path} has more than one entry with the ${what} "${value}"`);
+  }
   return seen;
 }
 /* A member of the entries of a list that names something by a text that is not among some: each such entry. */
@@ -106,8 +127,9 @@ export function dangling(
 ): void {
   (Array.isArray(list) ? list : []).forEach((entry: unknown, at) => {
     const value = isObject(entry) ? entry[member] : undefined;
-    if (typeof value === 'string' && value && !known.has(value))
+    if (typeof value === 'string' && value && !known.has(value)) {
       found.push(`${path}[${at}].${member} names ${what} "${value}", which is not there`);
+    }
   });
 }
 /* A member of the entries of a list that names an entry of another list by its place: each place that is none. */
@@ -121,10 +143,11 @@ export function outOfRange(
 ): void {
   (Array.isArray(list) ? list : []).forEach((entry: unknown, at) => {
     const value = Array.isArray(entry) ? entry[member as number] : isObject(entry) ? entry[member] : undefined;
-    if (isNumber(value) && (!Number.isInteger(value) || value < 0 || value >= length))
+    if (isNumber(value) && (!Number.isInteger(value) || value < 0 || value >= length)) {
       found.push(
         `${path}[${at}]${typeof member === 'number' ? `[${member}]` : `.${member}`} is no ${what}: there are ${length}`,
       );
+    }
   });
 }
 
@@ -132,7 +155,9 @@ export function outOfRange(
 export const MOST_FOUND = 20;
 /* what was found, at most MOST_FOUND and the number of the rest */
 export function said(found: readonly string[]): string[] {
-  if (found.length <= MOST_FOUND) return [...found];
+  if (found.length <= MOST_FOUND) {
+    return [...found];
+  }
   return [...found.slice(0, MOST_FOUND), `and ${found.length - MOST_FOUND} more`];
 }
 /* What is wrong with a document held to a form: of a file that is not JSON, that; and what checks of its own add. */
@@ -141,9 +166,13 @@ export function checked(
   form: Check,
   more?: (document: Record<string, unknown>, found: string[]) => void,
 ): string[] {
-  if (document === undefined) return ['it is not JSON'];
+  if (document === undefined) {
+    return ['it is not JSON'];
+  }
   const found: string[] = [];
   form(document, '', found);
-  if (more && isObject(document)) more(document, found);
+  if (more && isObject(document)) {
+    more(document, found);
+  }
   return said(found);
 }

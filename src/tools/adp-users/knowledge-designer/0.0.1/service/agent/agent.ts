@@ -103,19 +103,26 @@ const optionOf = (property: TableProperty, named: string): string =>
   ]!.id;
 /* an operation's outcome: its refusal thrown, in its own words */
 function done(outcome: Outcome): Outcome {
-  if (outcome.refused) throw new Error(outcome.refused);
+  if (outcome.refused) {
+    throw new Error(outcome.refused);
+  }
   return outcome;
 }
 
 /* a cell as it reads */
 function cellText(table: Table, row: TableRow, property: TableProperty): string | undefined {
   const value = valueOf(row, property);
-  if (value === undefined) return undefined;
-  if (property.type === 'checkbox') return value ? 'yes' : undefined;
-  if (property.type === 'relation' && property.target)
+  if (value === undefined) {
+    return undefined;
+  }
+  if (property.type === 'checkbox') {
+    return value ? 'yes' : undefined;
+  }
+  if (property.type === 'relation' && property.target) {
     return listOf(value)
       .map(id => `${property.target === PROJECT ? 'item' : 'row or item'} ${id}`)
       .join(', ');
+  }
   const said = saidOf(table, property, value, UNNAMED);
   return said.join(', ');
 }
@@ -152,7 +159,9 @@ export function describe(doc: Doc): string {
       });
     lines.push(`- "${titleOf(table, row)}" (id ${row.id})${cells.length ? ': ' + cells.join('; ') : ''}`);
   }
-  if (table.rows.length > MOST_ROWS) lines.push(`… and ${table.rows.length - MOST_ROWS} rows more.`);
+  if (table.rows.length > MOST_ROWS) {
+    lines.push(`… and ${table.rows.length - MOST_ROWS} rows more.`);
+  }
   return lines.join('\n');
 }
 
@@ -173,12 +182,16 @@ function setCell(table: Table, rows: string[], property: TableProperty, value: s
       return;
     case 'number': {
       const number = Number(value);
-      if (!value.trim() || !Number.isFinite(number)) throw new Error(`"${value}" is not a number.`);
+      if (!value.trim() || !Number.isFinite(number)) {
+        throw new Error(`"${value}" is not a number.`);
+      }
       done(setNumber(table, rows, id, number));
       return;
     }
     case 'checkbox':
-      if (!/^(yes|no|true|false)$/i.test(value)) throw new Error('A checkbox is "yes" or "no".');
+      if (!/^(yes|no|true|false)$/i.test(value)) {
+        throw new Error('A checkbox is "yes" or "no".');
+      }
       done(setChecked(table, rows, id, /^(yes|true)$/i.test(value)));
       return;
     case 'date':
@@ -195,12 +208,17 @@ function setCell(table: Table, rows: string[], property: TableProperty, value: s
       return;
     case 'multipleSelection':
       done(clearCell(table, rows, id));
-      for (const name of values.length ? values : [value]) done(setNewOption(table, rows, id, name));
+      for (const name of values.length ? values : [value]) {
+        done(setNewOption(table, rows, id, name));
+      }
       return;
     case 'relation':
       done(clearCell(table, rows, id));
-      for (const named of values.length ? values : [value])
-        if (named) done(addItem(table, rows, id, property.target ? named : rowAt(table, named).id));
+      for (const named of values.length ? values : [value]) {
+        if (named) {
+          done(addItem(table, rows, id, property.target ? named : rowAt(table, named).id));
+        }
+      }
       return;
   }
 }
@@ -355,8 +373,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['name', 'type'],
     change((table, args, doc: Doc) => {
       const type = textArg(args, 'type') as TableProperty['type'];
-      if ((args.target || args.holds !== undefined) && type !== 'relation')
+      if ((args.target || args.holds !== undefined) && type !== 'relation') {
         throw new Error('Only a relation has a target and says how many a cell holds.');
+      }
       const name = textArg(args, 'name');
       const relation = type === 'relation' ? relationArgs(table, args, doc.identity.id) : {};
       const { made } = done(
@@ -368,10 +387,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
             })
           : addProperty(table, name, type),
       );
-      for (const option of textsArg(args, 'options')) done(addOption(table, made!, option));
+      for (const option of textsArg(args, 'options')) {
+        done(addOption(table, made!, option));
+      }
       const rollup = type === 'relation' ? {} : rollupArgs(table, args);
-      if (Object.keys(rollup).length && type !== 'rollup') throw new Error('Only a rollup fetches and shows.');
-      if (type === 'rollup') done(setRollup(table, made!, rollup));
+      if (Object.keys(rollup).length && type !== 'rollup') {
+        throw new Error('Only a rollup fetches and shows.');
+      }
+      if (type === 'rollup') {
+        done(setRollup(table, made!, rollup));
+      }
       const property = propertyAt(table, made!);
       return { said: `Added the ${type} property "${property.name}" (id ${made}).`, label: `Add ${property.name}` };
     }),
@@ -389,9 +414,13 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const property = propertyAt(table, textArg(args, 'property'));
       const was = property.name;
       const name = textArg(args, 'name', true);
-      if (name) done(renameProperty(table, property.id, name));
+      if (name) {
+        done(renameProperty(table, property.id, name));
+      }
       const type = textArg(args, 'type', true) as TableProperty['type'] | '';
-      if (type) done(changePropertyType(table, property.id, type, UNNAMED));
+      if (type) {
+        done(changePropertyType(table, property.id, type, UNNAMED));
+      }
       return { said: `"${was}" is now the ${property.type} property "${property.name}".`, label: `Change ${was}` };
     }),
   ),
@@ -402,11 +431,19 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['property'],
     change((table, args, doc: Doc) => {
       const property = propertyAt(table, textArg(args, 'property'));
-      if (property.type !== 'relation') throw new Error(`"${property.name}" is no relation.`);
+      if (property.type !== 'relation') {
+        throw new Error(`"${property.name}" is no relation.`);
+      }
       const asked = relationArgs(table, args, doc.identity.id, property.target);
-      if ('target' in asked) done(setRelationTarget(table, property.id, asked.target, doc.identity.id));
-      if ('limit' in asked) done(setRelationLimit(table, property.id, asked.limit));
-      if ('shows' in asked) done(setRelationShows(table, property.id, asked.shows));
+      if ('target' in asked) {
+        done(setRelationTarget(table, property.id, asked.target, doc.identity.id));
+      }
+      if ('limit' in asked) {
+        done(setRelationLimit(table, property.id, asked.limit));
+      }
+      if ('shows' in asked) {
+        done(setRelationShows(table, property.id, asked.shows));
+      }
       return { said: `"${property.name}"${relationText(table, property)}.`, label: `Change ${property.name}` };
     }),
   ),
@@ -417,7 +454,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['property'],
     change((table, args) => {
       const property = propertyAt(table, textArg(args, 'property'));
-      if (property.type !== 'rollup') throw new Error(`"${property.name}" is no rollup.`);
+      if (property.type !== 'rollup') {
+        throw new Error(`"${property.name}" is no rollup.`);
+      }
       done(setRollup(table, property.id, rollupArgs(table, args, property)));
       return { said: `"${property.name}"${rollupText(table, property)}.`, label: `Change ${property.name}` };
     }),
@@ -469,7 +508,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     change((table, args) => {
       const title = textArg(args, 'title');
       const names = titleIn(table);
-      if (!names) throw new Error('The table has no property that names its rows: add a text property first.');
+      if (!names) {
+        throw new Error('The table has no property that names its rows: add a text property first.');
+      }
       const { made } = done(addRow(table));
       done(setText(table, [made!], names.id, title));
       return { said: `Added the row "${title}" (id ${made}).`, label: `Add row ${title}` };
@@ -502,32 +543,49 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['columns', 'rows'],
     change((table, args) => {
       const names = textsArg(args, 'columns');
-      if (!names.length || names.some(name => !name))
+      if (!names.length || names.some(name => !name)) {
         throw new Error('columns is a list of property names, one at least.');
-      if (args.add_properties !== undefined && args.add_properties !== null && typeof args.add_properties !== 'boolean')
+      }
+      if (
+        args.add_properties !== undefined &&
+        args.add_properties !== null &&
+        typeof args.add_properties !== 'boolean'
+      ) {
         throw new Error('add_properties is true or false.');
+      }
       const added: string[] = [];
       const columns = names.map(name => {
         try {
           return propertyAt(table, name);
         } catch (error) {
-          if (args.add_properties !== true) throw error;
+          if (args.add_properties !== true) {
+            throw error;
+          }
           const { made } = done(addProperty(table, name, 'text'));
           added.push(name);
           return propertyAt(table, made!);
         }
       });
-      if (new Set(columns.map(one => one.id)).size < columns.length) throw new Error('Two columns are one property.');
+      if (new Set(columns.map(one => one.id)).size < columns.length) {
+        throw new Error('Two columns are one property.');
+      }
       const { taken, refused } = importEach<unknown[]>(
         args,
         'rows',
         cells => {
-          if (cells.length > columns.length)
+          if (cells.length > columns.length) {
             throw new Error(`it has ${cells.length} cells, and there are ${columns.length} columns.`);
+          }
           const texts = cells.map((cell, at) => {
-            if (cell === null || cell === undefined) return '';
-            if (typeof cell === 'string') return cell.trim();
-            if (typeof cell === 'number' || typeof cell === 'boolean') return String(cell);
+            if (cell === null || cell === undefined) {
+              return '';
+            }
+            if (typeof cell === 'string') {
+              return cell.trim();
+            }
+            if (typeof cell === 'number' || typeof cell === 'boolean') {
+              return String(cell);
+            }
             throw new Error(`its cell ${at + 1} is not a text.`);
           });
           /* a row that is refused leaves the table as it was: the options its cells made go with it */
@@ -536,9 +594,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
           try {
             texts.forEach((value, at) => {
               const property = columns[at]!;
-              if (!value) return;
-              if (property.title) done(setText(table, [made!], property.id, value));
-              else
+              if (!value) {
+                return;
+              }
+              if (property.title) {
+                done(setText(table, [made!], property.id, value));
+              } else {
                 try {
                   const several = property.type === 'multipleSelection' || property.type === 'relation';
                   const values = several
@@ -551,6 +612,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
                 } catch (error) {
                   throw new Error(`${property.name}: ${error instanceof Error ? error.message : String(error)}`);
                 }
+              }
             });
           } catch (error) {
             table.rows = table.rows.filter(row => row.id !== made);
@@ -584,7 +646,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['rows', 'property'],
     change((table, args) => {
       const rows = textsArg(args, 'rows').map(named => rowAt(table, named));
-      if (!rows.length) throw new Error('rows names at least one row.');
+      if (!rows.length) {
+        throw new Error('rows names at least one row.');
+      }
       const property = propertyAt(table, textArg(args, 'property'));
       if (property.title) {
         const title = textArg(args, 'value');
@@ -596,7 +660,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
             title,
           ),
         );
-      } else
+      } else {
         setCell(
           table,
           rows.map(row => row.id),
@@ -604,6 +668,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
           typeof args.value === 'string' ? args.value.trim() : '',
           textsArg(args, 'values'),
         );
+      }
       const one = rows.length === 1 ? `"${titleOf(table, rows[0]!)}"` : `${rows.length} rows`;
       const now = cellText(table, rows[0]!, property);
       return {
@@ -694,7 +759,9 @@ export const agent: AgentForm<Doc> = {
     'A knowledge table (the Knowledge designer) holds what is known as rows, with a cell for each property (column) they have a value for. A property has a type: text, number, checkbox, date, dateTime, time, selection, multipleSelection (options with colours), relation (rows of this or another table, items of another document, or items of the project, each by its id) or rollup (what the rows a relation names, or the rows a row is linked with, hold: fetched and never set). One text property names each row: its title. Views show the table in their own ways. Read a table before you change it; add the properties first, then the rows, then fill their cells.',
   read: source => {
     const read = readTable(source);
-    if ('error' in read) throw new Error(read.error);
+    if ('error' in read) {
+      throw new Error(read.error);
+    }
     return read;
   },
   write: doc => writeTable(doc.identity, doc.table),

@@ -11,7 +11,9 @@ export const Mount = ({ found }: { found: (element: HTMLElement) => void }): VNo
   <div
     class="lk"
     ref={element => {
-      if (element) found(element);
+      if (element) {
+        found(element);
+      }
     }}
   />
 );

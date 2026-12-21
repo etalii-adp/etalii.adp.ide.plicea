@@ -66,46 +66,69 @@ export const byFolder: Watcher = (root, hint, failed) => {
   const under = (path: string, name: string): string => (path ? `${path}/${name}` : name);
   /* lets a folder go, with the folders in it */
   const drop = (path: string): void => {
-    for (const [at, { watcher }] of watched)
+    for (const [at, { watcher }] of watched) {
       if (!path || at === path || at.startsWith(path + '/')) {
         watcher.close();
         watched.delete(at);
       }
+    }
   };
   /* Watches a folder and the folders in it. Of one that was made while its folder was watched already, what is in it
      is hinted: it may have been made before this watched it. */
   const add = async (path: string, fresh: boolean): Promise<void> => {
-    if (stopped || gits(path)) return;
+    if (stopped || gits(path)) {
+      return;
+    }
     const folder = path ? join(root, path) : root;
     const about = await lstat(folder).catch(() => null);
     const was = watched.get(path);
     /* a folder that is gone, or is another than the one that was there, is no longer the one that is watched */
-    if (was && was.file !== about?.ino) drop(path);
-    else if (was) return;
-    if (stopped || !about?.isDirectory()) return;
+    if (was && was.file !== about?.ino) {
+      drop(path);
+    } else if (was) {
+      return;
+    }
+    if (stopped || !about?.isDirectory()) {
+      return;
+    }
     let watcher: FSWatcher;
     try {
       watcher = watchFolder(folder, { persistent: false }, (event, name) => {
-        if (name === null) return hint(null);
+        if (name === null) {
+          return hint(null);
+        }
         const child = under(path, String(name));
         hint(child);
         /* something was made, is gone or has another name: a folder that is new is watched, one that is gone is let
            go, and so is this folder where it is the one that is gone */
-        if (event === 'rename') void add(child, true).then(() => add(path, true));
+        if (event === 'rename') {
+          void add(child, true).then(() => add(path, true));
+        }
       });
     } catch (error) {
       /* a folder that is gone by now is not watched; anything else is the system refusing */
-      if (path && (error as NodeJS.ErrnoException).code === 'ENOENT') return;
-      if (!stopped) failed(error);
+      if (path && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return;
+      }
+      if (!stopped) {
+        failed(error);
+      }
       return;
     }
     watcher.on('error', error => {
-      if (path) drop(path);
-      else if (!stopped) failed(error);
+      if (path) {
+        drop(path);
+      } else if (!stopped) {
+        failed(error);
+      }
     });
     watched.set(path, { watcher, file: about.ino });
     const entries = await readdir(folder, { withFileTypes: true }).catch(() => []);
-    if (fresh) for (const entry of entries) hint(under(path, entry.name));
+    if (fresh) {
+      for (const entry of entries) {
+        hint(under(path, entry.name));
+      }
+    }
     await Promise.all(entries.filter(entry => entry.isDirectory()).map(entry => add(under(path, entry.name), fresh)));
   };
   void add('', false);
@@ -131,27 +154,43 @@ export function watch(
     settle = undefined;
     const paths = [...hints];
     hints = new Set();
-    if (paths.length) void Promise.resolve(to.changed(paths)).catch(ignored('workspace/watch'));
+    if (paths.length) {
+      void Promise.resolve(to.changed(paths)).catch(ignored('workspace/watch'));
+    }
   };
   const hint = (name: string | null, folders = to.read ?? to.held): void => {
-    if (stopped) return;
-    if (name === null) for (const path of folders()) hints.add(path);
-    else {
+    if (stopped) {
+      return;
+    }
+    if (name === null) {
+      for (const path of folders()) {
+        hints.add(path);
+      }
+    } else {
       const path = name.split(sep).join('/');
-      if (gits(path) || written(path)) return;
+      if (gits(path) || written(path)) {
+        return;
+      }
       hints.add(path);
     }
-    if (!hints.size) return;
+    if (!hints.size) {
+      return;
+    }
     const now = Date.now();
-    if (settle === undefined) first = now;
-    else clearTimeout(settle);
+    if (settle === undefined) {
+      first = now;
+    } else {
+      clearTimeout(settle);
+    }
     /* hints that keep coming do not keep a change from being told */
     settle = setTimeout(hand, Math.max(0, Math.min(timing.settleMs, first + timing.longestMs - now)));
     settle.unref?.();
   };
   let stop = (): void => undefined;
   const failed = (error: unknown): void => {
-    if (stopped || again) return;
+    if (stopped || again) {
+      return;
+    }
     stop();
     to.says?.(
       `${folder} cannot be watched for changes (${error instanceof Error ? error.message : String(error)}). The levels that are open are read again every ${timing.againMs / 1000} seconds.\n`,
@@ -163,7 +202,11 @@ export function watch(
   return () => {
     stopped = true;
     stop();
-    if (settle !== undefined) clearTimeout(settle);
-    if (again) clearInterval(again);
+    if (settle !== undefined) {
+      clearTimeout(settle);
+    }
+    if (again) {
+      clearInterval(again);
+    }
   };
 }

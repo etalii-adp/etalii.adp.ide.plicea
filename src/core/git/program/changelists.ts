@@ -36,20 +36,32 @@ export function listsOf(kept: string | null): Lists {
     /* a file nobody can read is as no file */
     log.debug('git/program/changelists', 'An error was let go', error);
   }
-  if (!read || typeof read !== 'object') return start();
+  if (!read || typeof read !== 'object') {
+    return start();
+  }
   const changelists: Changelist[] = [];
   for (const one of Array.isArray(read.changelists) ? read.changelists : []) {
-    if (!one || !text(one.id) || !text(one.name)) continue;
-    if (changelists.some(list => list.id === one.id || list.name.toLowerCase() === one.name.trim().toLowerCase()))
+    if (!one || !text(one.id) || !text(one.name)) {
       continue;
+    }
+    if (changelists.some(list => list.id === one.id || list.name.toLowerCase() === one.name.trim().toLowerCase())) {
+      continue;
+    }
     changelists.push({ id: one.id, name: one.name.trim(), active: one.active === true });
   }
-  if (!changelists.length) changelists.push({ ...CHANGES, active: true });
+  if (!changelists.length) {
+    changelists.push({ ...CHANGES, active: true });
+  }
   const active = changelists.find(list => list.active) ?? changelists[0];
-  for (const list of changelists) list.active = list === active;
+  for (const list of changelists) {
+    list.active = list === active;
+  }
   const files: Record<string, string> = {};
-  for (const [path, id] of Object.entries(read.files && typeof read.files === 'object' ? read.files : {}))
-    if (changelists.some(list => list.id === id && !list.active)) files[path] = id;
+  for (const [path, id] of Object.entries(read.files && typeof read.files === 'object' ? read.files : {})) {
+    if (changelists.some(list => list.id === id && !list.active)) {
+      files[path] = id;
+    }
+  }
   const messages = (Array.isArray(read.messages) ? read.messages : []).filter(text).slice(0, RECENT_MESSAGES);
   const branches = (Array.isArray(read.branches) ? read.branches : []).filter(text).slice(0, RECENT_BRANCHES + 1);
   return { changelists, files, messages, branches };
@@ -61,31 +73,48 @@ export const listOf = (lists: Lists, path: string): string => lists.files[path] 
 
 function named(lists: Lists, given: string, but = ''): string {
   const name = given.trim();
-  if (!name) throw new Refused('invalid', 'A changelist needs a name.');
-  if (lists.changelists.some(list => list.id !== but && list.name.toLowerCase() === name.toLowerCase()))
+  if (!name) {
+    throw new Refused('invalid', 'A changelist needs a name.');
+  }
+  if (lists.changelists.some(list => list.id !== but && list.name.toLowerCase() === name.toLowerCase())) {
     throw new Refused('taken', `There is a changelist called ${name} already.`);
+  }
   return name;
 }
 function found(lists: Lists, id: string): Changelist {
   const list = lists.changelists.find(one => one.id === id);
-  if (!list) throw new Refused('gone', 'That changelist is no longer there.');
+  if (!list) {
+    throw new Refused('gone', 'That changelist is no longer there.');
+  }
   return list;
 }
 /* Another changelist is the active one. The files that are changed now and were put in none stay in the one that was
    active when they changed, as in a JetBrains IDE; `changed` names them. */
 function activate(lists: Lists, list: Changelist, changed: readonly string[]): void {
   const was = activeOf(lists);
-  if (was === list) return;
-  for (const path of changed) lists.files[path] ??= was.id;
-  for (const one of lists.changelists) one.active = one === list;
-  for (const [path, id] of Object.entries(lists.files)) if (id === list.id) delete lists.files[path];
+  if (was === list) {
+    return;
+  }
+  for (const path of changed) {
+    lists.files[path] ??= was.id;
+  }
+  for (const one of lists.changelists) {
+    one.active = one === list;
+  }
+  for (const [path, id] of Object.entries(lists.files)) {
+    if (id === list.id) {
+      delete lists.files[path];
+    }
+  }
 }
 
 /* Each changes the lists it is handed, and refuses what cannot be. */
 export function add(lists: Lists, name: string, active: boolean, changed: readonly string[]): Changelist {
   const list: Changelist = { id: newShortGuid(), name: named(lists, name), active: false };
   lists.changelists.push(list);
-  if (active) activate(lists, list, changed);
+  if (active) {
+    activate(lists, list, changed);
+  }
   return list;
 }
 export function rename(lists: Lists, id: string, name: string): void {
@@ -95,27 +124,38 @@ export function rename(lists: Lists, id: string, name: string): void {
 /* the active changelist stays, as every change has to be in one; the files of one that goes are in the active one */
 export function remove(lists: Lists, id: string): void {
   const list = found(lists, id);
-  if (list.active) throw new Refused('invalid', `${list.name} is the active changelist. Set another one active first.`);
+  if (list.active) {
+    throw new Refused('invalid', `${list.name} is the active changelist. Set another one active first.`);
+  }
   lists.changelists = lists.changelists.filter(one => one !== list);
-  for (const [path, of] of Object.entries(lists.files)) if (of === list.id) delete lists.files[path];
+  for (const [path, of] of Object.entries(lists.files)) {
+    if (of === list.id) {
+      delete lists.files[path];
+    }
+  }
 }
 export function setActive(lists: Lists, id: string, changed: readonly string[]): void {
   activate(lists, found(lists, id), changed);
 }
 export function move(lists: Lists, paths: readonly string[], id: string): void {
   const list = found(lists, id);
-  for (const path of paths)
-    if (list.active) delete lists.files[path];
-    else lists.files[path] = list.id;
+  for (const path of paths) {
+    if (list.active) {
+      delete lists.files[path];
+    } else {
+      lists.files[path] = list.id;
+    }
+  }
 }
 /* a file that is no longer changed is in no changelist; true where that took one out */
 export function prune(lists: Lists, changed: ReadonlySet<string>): boolean {
   let pruned = false;
-  for (const path of Object.keys(lists.files))
+  for (const path of Object.keys(lists.files)) {
     if (!changed.has(path)) {
       delete lists.files[path];
       pruned = true;
     }
+  }
   return pruned;
 }
 /* a branch that was checked out is the first of the recent ones */
@@ -138,7 +178,9 @@ export class KeptLists {
 
   of(accountId: string): Promise<Lists> {
     let lists = this.read.get(accountId);
-    if (!lists) this.read.set(accountId, (lists = gitHost().read(this.file(accountId)).then(listsOf)));
+    if (!lists) {
+      this.read.set(accountId, (lists = gitHost().read(this.file(accountId)).then(listsOf)));
+    }
     return lists;
   }
   /* Changes an account's lists and keeps them. Where the change is refused, they are as they were. */

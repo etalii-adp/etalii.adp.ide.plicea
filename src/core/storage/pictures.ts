@@ -9,17 +9,24 @@ export const PICTURE_MOST = 5 * 1024 * 1024;
    name of a file says nothing, so an SVG (which can hold script) or anything else named .png is no picture. */
 export function pictureType(bytes: Uint8Array): string | undefined {
   const starts = (...first: number[]): boolean => first.every((byte, at) => bytes[at] === byte);
-  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) return 'image/png';
-  if (starts(0xff, 0xd8, 0xff)) return 'image/jpeg';
-  if (starts(0x47, 0x49, 0x46, 0x38)) return 'image/gif';
+  if (starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)) {
+    return 'image/png';
+  }
+  if (starts(0xff, 0xd8, 0xff)) {
+    return 'image/jpeg';
+  }
+  if (starts(0x47, 0x49, 0x46, 0x38)) {
+    return 'image/gif';
+  }
   if (
     starts(0x52, 0x49, 0x46, 0x46) &&
     bytes[8] === 0x57 &&
     bytes[9] === 0x45 &&
     bytes[10] === 0x42 &&
     bytes[11] === 0x50
-  )
+  ) {
     return 'image/webp';
+  }
   return undefined;
 }
 
@@ -28,24 +35,37 @@ export function pictureType(bytes: Uint8Array): string | undefined {
    scheme or a host, one from the root of the computer, and one that leaves the root folder. */
 export function picturePath(folder: string, address: string): string {
   const named = address.split(/[?#]/)[0];
-  if (!named || /^[a-z][a-z0-9+.-]*:/i.test(named) || named.startsWith('/') || named.startsWith('\\'))
+  if (!named || /^[a-z][a-z0-9+.-]*:/i.test(named) || named.startsWith('/') || named.startsWith('\\')) {
     throw new Refused('outside', `${address} is no picture of the project.`);
+  }
   const parts: string[] = folder ? folder.split('/').filter(Boolean) : [];
   for (const part of decodeURIComponent(named).split(/[/\\]/)) {
-    if (part === '' || part === '.') continue;
+    if (part === '' || part === '.') {
+      continue;
+    }
     if (part === '..') {
-      if (!parts.length) throw new Refused('outside', `${address} leads out of the project's root folder.`);
+      if (!parts.length) {
+        throw new Refused('outside', `${address} leads out of the project's root folder.`);
+      }
       parts.pop();
-    } else parts.push(part);
+    } else {
+      parts.push(part);
+    }
   }
-  if (!parts.length) throw new Refused('outside', `${address} is no picture of the project.`);
+  if (!parts.length) {
+    throw new Refused('outside', `${address} is no picture of the project.`);
+  }
   return parts.join('/');
 }
 
 /* the bytes as a picture, or refused where they are none or too large */
 export function pictureOf(path: string, bytes: Uint8Array): { bytes: Uint8Array; type: string } {
-  if (bytes.length > PICTURE_MOST) throw new Refused('invalid', `${path} is larger than 5 MB, and is not shown.`);
+  if (bytes.length > PICTURE_MOST) {
+    throw new Refused('invalid', `${path} is larger than 5 MB, and is not shown.`);
+  }
   const type = pictureType(bytes);
-  if (!type) throw new Refused('invalid', `${path} is no PNG, JPEG, GIF or WebP picture, and is not shown.`);
+  if (!type) {
+    throw new Refused('invalid', `${path} is no PNG, JPEG, GIF or WebP picture, and is not shown.`);
+  }
   return { bytes, type };
 }

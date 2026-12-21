@@ -136,7 +136,9 @@ export class SolutionStore {
       .map(id => this.live.get(id))
       .filter((level): level is Live => !!level)
       .sort((a, b) => depth(a) - depth(b));
-    for (const level of held) await this.read(level).catch(ignored('storage/stores/solution'));
+    for (const level of held) {
+      await this.read(level).catch(ignored('storage/stores/solution'));
+    }
     this.news = true;
     this.settle();
   }
@@ -155,9 +157,15 @@ export class SolutionStore {
      told, and whoever waits for that finds the item; a part of the page that asks says so, and the page is told. */
   seek(id: string, drawn = false): Item | undefined {
     const item = this.live.get(id);
-    if (item || !id || this.missing.has(id)) return item;
-    if (drawn) this.drawn.add(id);
-    if (this.sought.has(id)) return undefined;
+    if (item || !id || this.missing.has(id)) {
+      return item;
+    }
+    if (drawn) {
+      this.drawn.add(id);
+    }
+    if (this.sought.has(id)) {
+      return undefined;
+    }
     this.wanted.add(id);
     if (!this.asking) {
       this.asking = true;
@@ -170,7 +178,9 @@ export class SolutionStore {
     const unknown = ids.filter(id => id && !this.live.has(id));
     if (unknown.length) {
       const revealed = await this.ask(Solution.method.reveal, { itemIds: unknown });
-      for (const level of revealed.levels) this.level(level);
+      for (const level of revealed.levels) {
+        this.level(level);
+      }
       this.settle();
     }
     return ids.map(id => this.live.get(id)).filter((item): item is Live => !!item);
@@ -178,7 +188,9 @@ export class SolutionStore {
   /* the item at a place on disk, from the project's root folder */
   async revealPath(path: string): Promise<Item | undefined> {
     const revealed = await this.ask(Solution.method.reveal, { path });
-    for (const level of revealed.levels) this.level(level);
+    for (const level of revealed.levels) {
+      this.level(level);
+    }
     this.settle();
     return this.live.get(revealed.itemId);
   }
@@ -217,7 +229,9 @@ export class SolutionStore {
         continue;
       }
       let holders = this.holders.get(level.id);
-      if (!holders) this.holders.set(level.id, (holders = new Set()));
+      if (!holders) {
+        this.holders.set(level.id, (holders = new Set()));
+      }
       holders.add(holder);
       this.open.add(level.id);
       this.level(children);
@@ -226,15 +240,21 @@ export class SolutionStore {
   }
   /* lets go of every level somebody holds */
   release(holder: object): void {
-    for (const level of this.heldBy(holder)) this.collapse(level, holder);
+    for (const level of this.heldBy(holder)) {
+      this.collapse(level, holder);
+    }
   }
   /* Holds a level open for somebody: its children are read, and what changes among them is told from then on. A level
      the backend tells of already is as it is now, and is not read again. True when its children were read for this,
      or were on their way. */
   async expand(level: Item, holder: object): Promise<boolean> {
-    if (!level.children) return false;
+    if (!level.children) {
+      return false;
+    }
     let holders = this.holders.get(level.id);
-    if (!holders) this.holders.set(level.id, (holders = new Set()));
+    if (!holders) {
+      this.holders.set(level.id, (holders = new Set()));
+    }
     holders.add(holder);
     if (this.open.has(level.id)) {
       const reading = this.reading.get(level.id);
@@ -249,8 +269,12 @@ export class SolutionStore {
      highest level above it that is open for no other reason. */
   collapse(level: Item, holder: object): void {
     const holders = this.holders.get(level.id);
-    if (!holders?.delete(holder)) return;
-    if (!holders.size) this.holders.delete(level.id);
+    if (!holders?.delete(holder)) {
+      return;
+    }
+    if (!holders.size) {
+      this.holders.delete(level.id);
+    }
     this.close(level);
   }
   /* true while somebody holds the level open */
@@ -285,10 +309,13 @@ export class SolutionStore {
   private asks(query: Query, drawn: boolean): Search {
     const key = keyOf(query);
     let search = this.searches.get(key);
-    if (!search)
+    if (!search) {
       this.searches.set(key, (search = { query, items: [], fresh: false, used: true, asked: 0, flight: null }));
+    }
     search.used = true;
-    if (!search.fresh) this.link.busy(this.search(search, drawn));
+    if (!search.fresh) {
+      this.link.busy(this.search(search, drawn));
+    }
     return search;
   }
 
@@ -297,7 +324,9 @@ export class SolutionStore {
   async add(parent: Item, kind: string, folder = '', file = ''): Promise<Added> {
     const added = await this.call(Solution.method.add, { parentId: parent.id, kind, folder, file });
     /* a new one is named for the first time once; a folder or a file made an item keeps the name it has */
-    if (!folder && !file) this.unnamed.add(added.itemId);
+    if (!folder && !file) {
+      this.unnamed.add(added.itemId);
+    }
     return { item: await this.need(added.itemId), message: added.message };
   }
   /* Another name for an item, as its .adp keeps it: its file or folder keeps its name on disk (Peter, 2026-12-15),
@@ -368,18 +397,24 @@ export class SolutionStore {
 
   private must(id: string): Item {
     const item = this.live.get(id);
-    if (!item) throw new Error(`The storage named an item it did not give: ${id}`);
+    if (!item) {
+      throw new Error(`The storage named an item it did not give: ${id}`);
+    }
     return item;
   }
   /* an item the storage just named: it is here when its level is open, and is revealed when it is not */
   private async need(id: string): Promise<Item> {
-    if (!this.live.has(id)) await this.reveal([id]);
+    if (!this.live.has(id)) {
+      await this.reveal([id]);
+    }
     return this.must(id);
   }
 
   private read(level: Live): Promise<void> {
     const before = this.reading.get(level.id);
-    if (before) return before;
+    if (before) {
+      return before;
+    }
     this.open.add(level.id);
     const read = this.ask(Solution.method.expand, { itemId: level.id })
       .then(
@@ -395,27 +430,39 @@ export class SolutionStore {
   }
   /* tells whoever listens for what arrives, when something did */
   private settle(): void {
-    if (!this.news) return;
+    if (!this.news) {
+      return;
+    }
     this.news = false;
     this.arrivals.tell();
   }
   private close(level: Item): void {
     let top: Item | null = null;
     for (let one: Item | null = level; one && one !== this.root; one = one.parent) {
-      if (this.holders.has(one.id) || this.heldBelow(one)) break;
-      if (this.open.has(one.id)) top = one;
+      if (this.holders.has(one.id) || this.heldBelow(one)) {
+        break;
+      }
+      if (this.open.has(one.id)) {
+        top = one;
+      }
     }
-    if (!top) return;
+    if (!top) {
+      return;
+    }
     for (const id of [...this.open]) {
       const one = this.live.get(id);
-      if (!one || within(one, top)) this.open.delete(id);
+      if (!one || within(one, top)) {
+        this.open.delete(id);
+      }
     }
     void this.ask(Solution.method.collapse, { itemId: top.id }).catch(ignored('storage/stores/solution'));
   }
   private heldBelow(level: Item): boolean {
     for (const id of this.holders.keys()) {
       const held = this.live.get(id);
-      if (held && held !== level && within(held, level)) return true;
+      if (held && held !== level && within(held, level)) {
+        return true;
+      }
     }
     return false;
   }
@@ -427,7 +474,9 @@ export class SolutionStore {
     this.asking = false;
     const ids = [...this.wanted];
     this.wanted.clear();
-    for (const id of ids) this.sought.add(id);
+    for (const id of ids) {
+      this.sought.add(id);
+    }
     let read = false;
     try {
       await this.reveal(ids);
@@ -440,16 +489,24 @@ export class SolutionStore {
     for (const id of ids) {
       this.sought.delete(id);
       const here = this.live.has(id);
-      if (read && !here) this.missing.add(id);
-      if (this.drawn.delete(id) && here) tell = true;
+      if (read && !here) {
+        this.missing.add(id);
+      }
+      if (this.drawn.delete(id) && here) {
+        tell = true;
+      }
     }
-    if (tell) this.asked.tell();
+    if (tell) {
+      this.asked.tell();
+    }
   }
   private search(search: Search, drawn: boolean): Promise<void> {
     search.fresh = true;
     search.asked = this.loads;
     const flight = this.searched(search, drawn).finally(() => {
-      if (search.flight === flight) search.flight = null;
+      if (search.flight === flight) {
+        search.flight = null;
+      }
     });
     return (search.flight = flight);
   }
@@ -462,12 +519,15 @@ export class SolutionStore {
       asked.catch(ignored('storage/stores/solution'));
       await this.loading;
       const found = await asked;
-      for (const level of found.levels) this.level(level);
+      for (const level of found.levels) {
+        this.level(level);
+      }
       const before = search.items;
       search.items = found.itemIds.map(id => this.live.get(id)).filter((item): item is Live => !!item);
       this.settle();
-      if (drawn && (before.length !== search.items.length || before.some((item, i) => item !== search.items[i])))
+      if (drawn && (before.length !== search.items.length || before.some((item, i) => item !== search.items[i]))) {
         this.asked.tell();
+      }
     } catch {
       search.fresh = false;
     }
@@ -478,16 +538,22 @@ export class SolutionStore {
     this.missing.clear();
     for (const search of this.searches.values()) {
       /* asked beside this reading, and not answered yet: its answer is of the hierarchy as it is read now */
-      if (search.flight && search.asked === this.loads) continue;
+      if (search.flight && search.asked === this.loads) {
+        continue;
+      }
       search.fresh = false;
-      if (!search.used) continue;
+      if (!search.used) {
+        continue;
+      }
       search.used = false;
       this.link.busy(this.search(search, false));
     }
   }
 
   private apply(event: Event): void {
-    if (event.revision <= this.revision) return;
+    if (event.revision <= this.revision) {
+      return;
+    }
     /* a change was missed: everything is read again */
     if (event.revision !== this.revision + 1) {
       this.revision = event.revision;
@@ -502,14 +568,20 @@ export class SolutionStore {
     this.stale();
     /* an item that left a level and is not gone went to a level that is not open here: it is asked for where it is
        now, so a tab that shows it keeps showing it */
-    for (const id of this.left) if (!changes.removed.includes(id)) this.seek(id);
+    for (const id of this.left) {
+      if (!changes.removed.includes(id)) {
+        this.seek(id);
+      }
+    }
     this.settle();
   }
 
   /* the children of a level, as they were sent */
   private level(sent: Children): void {
     const level = this.live.get(sent.itemId);
-    if (!level) return;
+    if (!level) {
+      return;
+    }
     this.take(sent.items);
     this.listed(
       level,
@@ -522,11 +594,12 @@ export class SolutionStore {
     const before = level.children ?? [];
     level.children = ids.map(id => this.live.get(id)).filter((child): child is Live => !!child);
     level.childCount = level.children.length;
-    for (const child of before)
+    for (const child of before) {
       if (child.parent === level && !level.children.includes(child)) {
         this.drop([child.id]);
         this.left.push(child.id);
       }
+    }
     this.arrows(level);
   }
   private arrows(level: Live): void {
@@ -540,7 +613,9 @@ export class SolutionStore {
     for (const item of items) {
       const known = this.live.get(item.id);
       const live: Live = known ?? this.gone.get(item.id) ?? { id: item.id, name: '', kind: '', parent: null };
-      if (!known) this.news = true;
+      if (!known) {
+        this.news = true;
+      }
       this.gone.delete(item.id);
       this.live.set(item.id, live);
       live.name = item.name;
@@ -564,8 +639,11 @@ export class SolutionStore {
       live.files = item.files.length ? item.files : undefined;
       live.ignoredFiles = item.ignoredFiles.length ? item.ignoredFiles : undefined;
       live.childCount = item.container ? item.childCount : undefined;
-      if (!item.container) live.children = undefined;
-      else if (!live.children) live.children = [];
+      if (!item.container) {
+        live.children = undefined;
+      } else if (!live.children) {
+        live.children = [];
+      }
       this.flows.set(item.id, item.flows);
     }
     /* once every item is there, the ones that name others can point at them */
@@ -573,27 +651,34 @@ export class SolutionStore {
       const live = this.live.get(sent.id)!;
       const parent = this.live.get(sent.parentId) ?? null;
       /* an item that went to another level leaves the one it was in */
-      if (live.parent && live.parent !== parent && live.parent.children?.includes(live))
+      if (live.parent && live.parent !== parent && live.parent.children?.includes(live)) {
         (live.parent as Live).children = live.parent.children.filter(child => child !== live);
+      }
       live.parent = parent;
     }
     for (const sent of items) {
       const live = this.live.get(sent.id)!;
       /* the ids of its children are sent with a level that is held open, and an empty level has none to send */
-      if (sent.container && (sent.children.length || !sent.childCount)) this.listed(live, sent.children);
-      else if (sent.container) this.arrows(live);
+      if (sent.container && (sent.children.length || !sent.childCount)) {
+        this.listed(live, sent.children);
+      } else if (sent.container) {
+        this.arrows(live);
+      }
     }
   }
   /* takes items away, with everything that is under them here */
   private drop(ids: readonly string[]): void {
     for (const id of ids) {
       const item = this.live.get(id);
-      if (!item) continue;
+      if (!item) {
+        continue;
+      }
       this.live.delete(id);
       this.gone.set(id, item);
       this.open.delete(id);
-      if (item.parent?.children?.includes(item) && this.live.get(item.parent.id) === item.parent)
+      if (item.parent?.children?.includes(item) && this.live.get(item.parent.id) === item.parent) {
         (item.parent as Live).children = item.parent.children.filter(child => child !== item);
+      }
       this.drop((item.children ?? []).filter(child => child.parent === item).map(child => child.id));
     }
   }
@@ -603,6 +688,10 @@ const depth = (item: Item): number => (item.parent ? depth(item.parent) + 1 : 0)
 const keyOf = (query: Query): string => JSON.stringify([query.kinds ?? [], !!query.links]);
 /* true for a level and for everything under it */
 const within = (item: Item, level: Item): boolean => {
-  for (let one: Item | null = item; one; one = one.parent) if (one === level) return true;
+  for (let one: Item | null = item; one; one = one.parent) {
+    if (one === level) {
+      return true;
+    }
+  }
   return false;
 };

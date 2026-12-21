@@ -35,46 +35,60 @@ type Args = Readonly<Record<string, unknown>>;
 
 /* the text an edit made; a refusal is thrown, in the diagram's words */
 function done(edited: Edited): { text: string; id: string } {
-  if (edited.refused !== undefined) throw new Error(edited.refused);
+  if (edited.refused !== undefined) {
+    throw new Error(edited.refused);
+  }
   return edited;
 }
 
 /* the node a place names */
 function nodeAt(behavior: Behavior, place: string, what = 'node'): AbmNode {
   const found = behavior.byId.get(place.trim());
-  if (!found)
+  if (!found) {
     throw new Error(
       `No ${what} is at "${place}". A node is named by its place in the tree, as 1 or 1.2; read the model for them.`,
     );
+  }
   return found;
 }
 
 /* a kind, as the agent names it */
 function kindArg(args: Args, name = 'kind', optional = false): string | undefined {
   const value = textArg(args, name, optional);
-  if (!value) return undefined;
-  if (!isKind(value)) throw new Error(`${name} is one of ${KIND_IDS.join(', ')}.`);
+  if (!value) {
+    return undefined;
+  }
+  if (!isKind(value)) {
+    throw new Error(`${name} is one of ${KIND_IDS.join(', ')}.`);
+  }
   return value;
 }
 /* a whole number of attempts, where given */
 function attemptsArg(args: Args): number | undefined {
   const value = numberArg(args, 'attempts', true);
-  if (value !== undefined && value < 1) throw new Error('attempts is a whole number of 1 or more.');
+  if (value !== undefined && value < 1) {
+    throw new Error('attempts is a whole number of 1 or more.');
+  }
   return value;
 }
 /* notes that may be empty, where given */
 function notesArg(args: Args): string | undefined {
   const value = args.notes;
-  if (value === undefined || value === null) return undefined;
-  if (typeof value !== 'string') throw new Error('notes is a text; "" takes them away.');
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== 'string') {
+    throw new Error('notes is a text; "" takes them away.');
+  }
   return value;
 }
 
 /* the model as the agent reads it: its tree as an outline, with places, and what is wrong in it */
 function describe(text: Doc): string {
   const behavior = readBehavior(text);
-  if (behavior.section === undefined)
+  if (behavior.section === undefined) {
     return 'The file has no Behavior section yet: the first node added makes one (a heading "## Behavior" with its list).';
+  }
   const lines: string[] = [];
   for (const node of behavior.nodes) {
     const depth = node.id.split('.').length - 1;
@@ -82,7 +96,11 @@ function describe(text: Doc): string {
     lines.push(
       `${pad}${node.id} [${node.kind}] ${keywordOfNode(node)}: ${node.label}${node.keyword ? '' : ' (no keyword)'}`,
     );
-    if (node.notes) for (const line of node.notes.split('\n')) lines.push(`${pad}    ${line}`);
+    if (node.notes) {
+      for (const line of node.notes.split('\n')) {
+        lines.push(`${pad}    ${line}`);
+      }
+    }
   }
   const findings = findingsOf(behavior).filter(finding => finding.severity !== 'info');
   return [
@@ -157,7 +175,9 @@ const functions: readonly AgentFunction<Doc>[] = [
     (before, args) => {
       const under = textArg(args, 'under', true);
       const behavior = readBehavior(before);
-      if (under) nodeAt(behavior, under);
+      if (under) {
+        nodeAt(behavior, under);
+      }
       const made = added(before, under || undefined, numberArg(args, 'position', true), args);
       const node = readBehavior(made.text).byId.get(made.id);
       return {
@@ -205,17 +225,23 @@ const functions: readonly AgentFunction<Doc>[] = [
       const model = readBehavior(before);
       const { taken, refused } = importEach(args, 'nodes', entry => {
         const key = textArg(entry, 'key', true);
-        if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier node's already`);
+        if (key && keys.has(key)) {
+          throw new Error(`the key "${key}" is an earlier node's already`);
+        }
         const under = textArg(entry, 'under', true);
         let parent: string | undefined;
         if (under) {
           parent = keys.get(under) ?? (model.byId.has(under) ? under : undefined);
-          if (!parent) throw new Error(`under names no node of the model and no earlier key: "${under}"`);
+          if (!parent) {
+            throw new Error(`under names no node of the model and no earlier key: "${under}"`);
+          }
         }
         /* each goes after the last child, so no place of a node before it changes */
         const made = added(text, parent, undefined, entry);
         text = made.text;
-        if (key) keys.set(key, made.id);
+        if (key) {
+          keys.set(key, made.id);
+        }
       });
       return {
         document: text,
@@ -258,7 +284,9 @@ const functions: readonly AgentFunction<Doc>[] = [
         text = done(setNotes(text, node.id, notes)).text;
         said.push(notes.trim() ? 'its notes set' : 'its notes taken away');
       }
-      if (!said.length) throw new Error('Say what to change: label, kind, attempts or notes, other than they are.');
+      if (!said.length) {
+        throw new Error('Say what to change: label, kind, attempts or notes, other than they are.');
+      }
       return { document: text, said: `Changed ${node.id}: ${said.join(', ')}.`, label: `Change ${node.id}` };
     },
   ),
@@ -279,7 +307,9 @@ const functions: readonly AgentFunction<Doc>[] = [
       const behavior = readBehavior(before);
       const node = nodeAt(behavior, textArg(args, 'node'));
       const under = textArg(args, 'under', true);
-      if (under) nodeAt(behavior, under);
+      if (under) {
+        nodeAt(behavior, under);
+      }
       const position = numberArg(args, 'position', true);
       const moved = done(
         moveNode(before, node.id, under || undefined, position === undefined ? undefined : position - 1),

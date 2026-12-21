@@ -18,7 +18,9 @@ export const Across = (props: { group: string; room: string }): VNode => {
       onScroll={event => {
         const own = event.currentTarget;
         const around = own.closest<HTMLElement>(room);
-        if (around) moveTo(around, group, own.scrollLeft, own);
+        if (around) {
+          moveTo(around, group, own.scrollLeft, own);
+        }
       }}
     >
       <div ref={wide} />

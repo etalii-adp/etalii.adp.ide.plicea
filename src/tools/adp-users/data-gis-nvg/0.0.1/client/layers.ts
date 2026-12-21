@@ -164,7 +164,9 @@ const stepOf = (zoom: number | undefined): number => (zoom === undefined ? -1 : 
    what it spans were some 600 pixels wide */
 function scaleOf(element: NvgElement, step: number): number {
   const ys = element.places.map(place => place[1]);
-  if (step >= 0) return scaleAt(step, (Math.min(...ys) + Math.max(...ys)) / 2);
+  if (step >= 0) {
+    return scaleAt(step, (Math.min(...ys) + Math.max(...ys)) / 2);
+  }
   const xs = element.places.map(place => place[0]);
   const metres = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) * 111_000;
   return Math.max(1000, Math.round(metres * 6.3));
@@ -174,12 +176,19 @@ function scaleOf(element: NvgElement, step: number): number {
 function figureFor(element: NvgElement, step: number): readonly FigurePart[] | undefined {
   const key = figureKey(element);
   const drawn = key ? figures.get(key) : undefined;
-  if (!drawn) return undefined;
-  if (drawn.has(step)) return drawn.get(step) ?? undefined;
+  if (!drawn) {
+    return undefined;
+  }
+  if (drawn.has(step)) {
+    return drawn.get(step) ?? undefined;
+  }
   let nearest: readonly FigurePart[] | undefined;
   let by = Infinity;
-  for (const [zoom, figure] of drawn)
-    if (figure && Math.abs(zoom - step) < by) [nearest, by] = [figure, Math.abs(zoom - step)];
+  for (const [zoom, figure] of drawn) {
+    if (figure && Math.abs(zoom - step) < by) {
+      [nearest, by] = [figure, Math.abs(zoom - step)];
+    }
+  }
   return nearest;
 }
 
@@ -202,7 +211,9 @@ export async function drawSymbols(elements: readonly NvgElement[], zoom?: number
     if (shaped && element.symbol) {
       const drawn = figures.get(shaped) ?? new Map<number, readonly FigurePart[] | null>();
       figures.set(shaped, drawn);
-      if (drawn.has(step)) continue;
+      if (drawn.has(step)) {
+        continue;
+      }
       try {
         const inputs = figureInputs(element, await graphicShape(element.symbol.scheme, element.symbol.code));
         const parts = await graphicFigure(
@@ -216,12 +227,16 @@ export async function drawSymbols(elements: readonly NvgElement[], zoom?: number
       } catch {
         drawn.set(step, null);
       }
-      if (drawn.size > 12) drawn.delete(drawn.keys().next().value as number);
+      if (drawn.size > 12) {
+        drawn.delete(drawn.keys().next().value as number);
+      }
       came = true;
       continue;
     }
     const key = markKey(element);
-    if (!key || pictures.has(key) || !element.symbol || element.places.length > 1) continue;
+    if (!key || pictures.has(key) || !element.symbol || element.places.length > 1) {
+      continue;
+    }
     try {
       const picture = await symbolPicture(
         element.symbol.scheme,
@@ -262,7 +277,9 @@ function documentOf(text: string): NvgDocument {
   let document = read.get(text);
   if (!document) {
     document = readNvg(text);
-    if (read.size > 32) read.clear();
+    if (read.size > 32) {
+      read.clear();
+    }
     read.set(text, document);
   }
   return document;
@@ -273,9 +290,13 @@ export const nvgSource: GeoSource = {
   text: true,
   empty: () => newExampleFile(),
   features: (doc, view) => {
-    if (typeof doc !== 'string') return [];
+    if (typeof doc !== 'string') {
+      return [];
+    }
     const document = documentOf(doc);
-    if (document.fault) return [];
+    if (document.fault) {
+      return [];
+    }
     /* the pictures of its symbols are drawn once, and the maps that show them are told when they came */
     void drawSymbols(allOf(document.elements), view?.zoom).then(came => came && sourcesChanged());
     return markedFeatures(document, view?.zoom);

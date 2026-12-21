@@ -21,9 +21,10 @@ export interface CmlFinding {
 
 /** Everything wrong in a CML document, in the order of the file. */
 export function findingsOf(document: CmlDocument): CmlFinding[] {
-  if (!document.text.trim())
+  if (!document.text.trim()) {
     return [{ message: 'The file is empty: it holds no CML.', severity: 'error', line: 1, column: 1 }];
-  if (document.fault)
+  }
+  if (document.fault) {
     return [
       {
         message: `The file is not well-formed XML: ${document.fault.message}`,
@@ -32,19 +33,21 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
         column: document.fault.column,
       },
     ];
+  }
   const found: CmlFinding[] = [];
   const root = document.root!;
-  if (root.name !== 'cml' && root.name !== 'molecule')
+  if (root.name !== 'cml' && root.name !== 'molecule') {
     found.push({
       message: `The root element is ${root.name}, and a file of CML has cml or molecule.`,
       severity: 'error',
       ...placeOf(document.text, root.tag.start),
     });
+  }
   const structure = structureOf(document);
   const seenMolecules = new Set<string>();
   document.molecules.forEach((read, at) => {
     const molecule = structure.molecules[at]!;
-    if (read.id && seenMolecules.has(read.id))
+    if (read.id && seenMolecules.has(read.id)) {
       found.push({
         message: `Two molecules have the id "${read.id}".`,
         severity: 'error',
@@ -52,30 +55,37 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
         column: read.column,
         element: moleculeKey(read.key),
       });
-    if (read.id) seenMolecules.add(read.id);
+    }
+    if (read.id) {
+      seenMolecules.add(read.id);
+    }
     const ids = new Set<string>();
     read.atoms.forEach((atom, index) => {
       const element = atomKey(read.key, atom.key);
       const where = { line: atom.line, column: atom.column };
-      if (atom.id && ids.has(atom.id))
+      if (atom.id && ids.has(atom.id)) {
         found.push({
           message: `Two atoms of the molecule have the id "${atom.id}".`,
           severity: 'error',
           ...where,
           element,
         });
-      if (atom.id) ids.add(atom.id);
-      else if (read.bonds.length)
+      }
+      if (atom.id) {
+        ids.add(atom.id);
+      } else if (read.bonds.length) {
         found.push({ message: 'The atom has no id, so no bond can name it.', severity: 'warning', ...where, element });
+      }
       const problem = atomProblem(molecule, molecule.atoms[index]!);
-      if (problem)
+      if (problem) {
         found.push({
           message: problem,
           severity: problem.includes('takes at most') ? 'warning' : 'error',
           ...where,
           element,
         });
-      if (atom.x === undefined)
+      }
+      if (atom.x === undefined) {
         found.push({
           message:
             'The atom has no place in two dimensions (x2 and y2): the designer places it, and writes the place once the molecule is changed or cleaned up.',
@@ -83,13 +93,14 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
           ...where,
           element,
         });
+      }
     });
     const pairs = new Set<string>();
     for (const bond of read.bonds) {
       const element = bondKey(read.key, bond.key);
       const where = { line: bond.line, column: bond.column };
-      for (const end of [bond.from, bond.to])
-        if (!end || !ids.has(end))
+      for (const end of [bond.from, bond.to]) {
+        if (!end || !ids.has(end)) {
           found.push({
             message: end
               ? `The bond names the atom "${end}", which the molecule does not have.`
@@ -98,18 +109,23 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
             ...where,
             element,
           });
-      if (bond.from && bond.from === bond.to)
+        }
+      }
+      if (bond.from && bond.from === bond.to) {
         found.push({ message: 'The bond joins an atom with itself.', severity: 'error', ...where, element });
-      if (bond.unknownOrder !== undefined)
+      }
+      if (bond.unknownOrder !== undefined) {
         found.push({
           message: `"${bond.unknownOrder}" is no bond order of CML (1, 2, 3 or A): it is drawn as a single bond.`,
           severity: 'warning',
           ...where,
           element,
         });
+      }
       const pair = [bond.from, bond.to].sort(textOrder).join(' ');
-      if (pairs.has(pair))
+      if (pairs.has(pair)) {
         found.push({ message: 'Two bonds join the same two atoms.', severity: 'warning', ...where, element });
+      }
       pairs.add(pair);
     }
   });

@@ -44,9 +44,15 @@ export const items: ItemsForm<Doc> = {
     const found = everyNode(copy).find(one =>
       place ? one.path === place && !one.node.id : one.node.id === update.key,
     );
-    if (!found) return undefined;
-    if (update.newId) found.node.id = update.newId;
-    if (update.name !== undefined) found.node.text = update.name;
+    if (!found) {
+      return undefined;
+    }
+    if (update.newId) {
+      found.node.id = update.newId;
+    }
+    if (update.name !== undefined) {
+      found.node.text = update.name;
+    }
     return copy;
   },
   accepts: id => ID.test(id),

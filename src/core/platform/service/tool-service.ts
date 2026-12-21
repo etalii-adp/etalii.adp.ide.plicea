@@ -111,7 +111,8 @@ export type ToolCalls = Readonly<Record<string, ToolCall<any, unknown>>>;
     underscore, never a part of dots alone. */
 export function keptNameRefused(name: string): string | undefined {
   const parts = name.split('/');
-  if (!name || parts.some(part => !/^[A-Za-z0-9._-]+$/.test(part) || /^\.+$/.test(part)))
+  if (!name || parts.some(part => !/^[A-Za-z0-9._-]+$/.test(part) || /^\.+$/.test(part))) {
     return `${JSON.stringify(name)} is no name of kept data: plain parts of a path, of letters, digits, dot, dash and underscore.`;
+  }
   return undefined;
 }

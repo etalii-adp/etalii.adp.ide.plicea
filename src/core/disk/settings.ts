@@ -162,7 +162,9 @@ export const fail = (why: string): never => {
 export const headerOf = (text: string): string[] => {
   const lines: string[] = [];
   for (const line of text.split('\n')) {
-    if (!line.startsWith('#')) break;
+    if (!line.startsWith('#')) {
+      break;
+    }
     lines.push(line.replace(/\r$/, ''));
   }
   return lines;
@@ -170,10 +172,16 @@ export const headerOf = (text: string): string[] => {
 
 /* the pairs of a map, in the order they are written; a key that is there twice is in it twice */
 export function pairsOf(node: unknown, what: string): [key: string, value: Node | null][] {
-  if (node == null) return [];
-  if (!isMap(node)) return fail(`${what} is not a set of keys.`);
+  if (node == null) {
+    return [];
+  }
+  if (!isMap(node)) {
+    return fail(`${what} is not a set of keys.`);
+  }
   return (node as YAMLMap).items.map(pair => {
-    if (!isScalar(pair.key) || typeof pair.key.value !== 'string') return fail(`${what} has a key that is not a word.`);
+    if (!isScalar(pair.key) || typeof pair.key.value !== 'string') {
+      return fail(`${what} has a key that is not a word.`);
+    }
     return [pair.key.value, pair.value as Node | null];
   });
 }
@@ -181,8 +189,12 @@ export function pairsOf(node: unknown, what: string): [key: string, value: Node 
 export function once(pairs: [string, Node | null][], what: string, known: readonly string[]): Map<string, Node | null> {
   const found = new Map<string, Node | null>();
   for (const [key, value] of pairs) {
-    if (!known.includes(key)) fail(`${what} has the key "${key}", which its form does not know.`);
-    if (found.has(key)) fail(`${what} has the key "${key}" twice.`);
+    if (!known.includes(key)) {
+      fail(`${what} has the key "${key}", which its form does not know.`);
+    }
+    if (found.has(key)) {
+      fail(`${what} has the key "${key}" twice.`);
+    }
     found.set(key, value);
   }
   return found;
@@ -219,8 +231,11 @@ export const iconColour = (node: Node | null | undefined, what: string): string 
 const TOOL_TYPE = /^[a-z]+\/[a-z0-9]+(-[a-z0-9]+)*$/;
 function toolsOf(node: Node | null | undefined, what: string): string[] {
   const tools = list(node, what).map((item, at) => text(item, `${what}, ${at + 1}`));
-  for (const tool of tools)
-    if (!TOOL_TYPE.test(tool)) fail(`${what} names "${tool}", which is no tool: a tool is named as adp/its-folder.`);
+  for (const tool of tools) {
+    if (!TOOL_TYPE.test(tool)) {
+      fail(`${what} names "${tool}", which is no tool: a tool is named as adp/its-folder.`);
+    }
+  }
   return [...new Set(tools)];
 }
 const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour', 'tools'] as const;
@@ -236,28 +251,54 @@ function entryOf(keys: [string, Node | null][], what: string): Entry {
     : keys.map(([key]) => key).filter(key => !(ENTRY as readonly string[]).includes(key));
   const found = once(keys, what, [...ENTRY, ...own.map(one => one.key), ...kept]);
   const entry: Entry = { id: text(found.get('id'), `${what}, id`) };
-  for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const)
-    if (found.has(key)) entry[key] = text(found.get(key), `${what}, ${key}`);
+  for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const) {
+    if (found.has(key)) {
+      entry[key] = text(found.get(key), `${what}, ${key}`);
+    }
+  }
   /* a kind named as it was called before is read as it is called now, and written so (ToolKind.formerly) */
-  if (entry.kind) entry.kind = typeNow(entry.kind);
-  if (found.has('colour')) entry.colour = iconColour(found.get('colour'), `${what}, colour`);
-  if (found.has('tools')) entry.tools = toolsOf(found.get('tools'), `${what}, tools`);
+  if (entry.kind) {
+    entry.kind = typeNow(entry.kind);
+  }
+  if (found.has('colour')) {
+    entry.colour = iconColour(found.get('colour'), `${what}, colour`);
+  }
+  if (found.has('tools')) {
+    entry.tools = toolsOf(found.get('tools'), `${what}, tools`);
+  }
   for (const { key, schema } of own) {
-    if (!found.has(key)) continue;
+    if (!found.has(key)) {
+      continue;
+    }
     const value = text(found.get(key), `${what}, ${key}`);
     const fault = entryValueFault(schema, value);
-    if (fault) fail(`${what}, ${key} ${fault}.`);
+    if (fault) {
+      fail(`${what}, ${key} ${fault}.`);
+    }
     (entry.keys ??= {})[key] = value;
   }
-  for (const key of kept) (entry.keys ??= {})[key] = text(found.get(key), `${what}, ${key}`);
-  if (!!entry.folder === !!entry.file) fail(`${what} names neither one folder nor one file.`);
-  if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour || entry.tools))
+  for (const key of kept) {
+    (entry.keys ??= {})[key] = text(found.get(key), `${what}, ${key}`);
+  }
+  if (!!entry.folder === !!entry.file) {
+    fail(`${what} names neither one folder nor one file.`);
+  }
+  if (entry.folder && (entry.name || entry.kind || entry.icon || entry.colour || entry.tools)) {
     fail(`${what} is a folder: its name, kind, icon, colour and tools are in the folder's own .adp.`);
+  }
   if (entry.file && isAdpDocument(entry.file) && !entry.name && !entry.kind) {
-    if (entry.icon) fail(`${what} is an .adp of its own: its icon is in that file.`);
-    if (entry.colour) fail(`${what} is an .adp of its own: its colour is in that file.`);
-    if (entry.tools) fail(`${what} is an .adp of its own: its tools are in that file.`);
-  } else if (entry.file && (!entry.name || !entry.kind)) fail(`${what} is a file and lacks its name or its kind.`);
+    if (entry.icon) {
+      fail(`${what} is an .adp of its own: its icon is in that file.`);
+    }
+    if (entry.colour) {
+      fail(`${what} is an .adp of its own: its colour is in that file.`);
+    }
+    if (entry.tools) {
+      fail(`${what} is an .adp of its own: its tools are in that file.`);
+    }
+  } else if (entry.file && (!entry.name || !entry.kind)) {
+    fail(`${what} is a file and lacks its name or its kind.`);
+  }
   return entry;
 }
 function placeOf(keys: [string, Node | null][], what: string): PlaceLine {
@@ -276,8 +317,9 @@ function noteOf(keys: [string, Node | null][], what: string): NoteLine {
   const found = once(keys, what, ['note', 'of', 'by', 'at', 'colour', 'box', 'text']);
   const box = once(pairsOf(found.get('box'), `${what}, box`), `${what}, box`, ['x', 'y', 'width', 'height']);
   const of = found.has('of') ? text(found.get('of'), `${what}, of`) : undefined;
-  if (of !== undefined && found.has('text'))
+  if (of !== undefined && found.has('text')) {
     fail(`${what} shows the element ${of} as a note: its text is in that element's file, not here.`);
+  }
   return {
     note: text(found.get('note'), `${what}, note`),
     ...(of !== undefined ? { of } : {}),
@@ -302,13 +344,19 @@ function sectionOf(keys: [string, Node | null][], what: string): SectionLine {
   };
   if (found.has('type')) {
     const type = text(found.get('type'), `${what}, type`);
-    if (!(SECTION_TYPES as readonly string[]).includes(type))
+    if (!(SECTION_TYPES as readonly string[]).includes(type)) {
       fail(`${what}, type is none of ${SECTION_TYPES.slice(0, -1).join(', ')} and ${SECTION_TYPES.at(-1)}.`);
+    }
     section.type = type as SectionType;
   }
-  for (const key of ['component', 'binding', 'refresh'] as const)
-    if (found.has(key)) section[key] = text(found.get(key), `${what}, ${key}`);
-  if (found.has('unbound') && flag(found.get('unbound'), `${what}, unbound`)) section.unbound = true;
+  for (const key of ['component', 'binding', 'refresh'] as const) {
+    if (found.has(key)) {
+      section[key] = text(found.get(key), `${what}, ${key}`);
+    }
+  }
+  if (found.has('unbound') && flag(found.get('unbound'), `${what}, unbound`)) {
+    section.unbound = true;
+  }
   return section;
 }
 const same = (a: object, b: object): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -333,7 +381,7 @@ function linesOf(
   const entered = new Map<string, Entry>();
   const canvas: CanvasLine[] = [];
   let at = 0;
-  for (const [key, value] of lists)
+  for (const [key, value] of lists) {
     for (const item of list(value, key)) {
       const what = `Line ${++at} of what the file lists`;
       const keys = pairsOf(item, what);
@@ -341,28 +389,39 @@ function linesOf(
       if (has('place')) {
         const line = placeOf(keys, what);
         const earlier = canvas.findIndex(other => isPlace(other) && other.place === line.place);
-        if (earlier < 0) canvas.push(line);
-        else canvas[earlier] = line;
-      } else if (user) fail(`${what} is not the place of an element, and a .user.adp lists nothing else.`);
-      else if (has('folder') || has('file')) {
+        if (earlier < 0) {
+          canvas.push(line);
+        } else {
+          canvas[earlier] = line;
+        }
+      } else if (user) {
+        fail(`${what} is not the place of an element, and a .user.adp lists nothing else.`);
+      } else if (has('folder') || has('file')) {
         const entry = entryOf(keys, what);
         const earlier = entered.get(entry.id);
         if (!earlier) {
           entered.set(entry.id, entry);
           children.push(entry);
-        } else if (!same(earlier, entry))
+        } else if (!same(earlier, entry)) {
           fail(
             `The element ${entry.id} is entered twice, as ${earlier.folder ?? earlier.file} and as ${entry.folder ?? entry.file}.`,
           );
+        }
       } else if (has('from')) {
         const line = flowOf(keys, what);
-        if (!canvas.some(other => isFlow(other) && same(other, line))) canvas.push(line);
+        if (!canvas.some(other => isFlow(other) && same(other, line))) {
+          canvas.push(line);
+        }
       } else if (has('note')) {
         const line = noteOf(keys, what);
         const twins = canvas.filter(other => isNote(other) && other.note === line.note);
-        if (twins.some(other => same(other, line))) continue;
+        if (twins.some(other => same(other, line))) {
+          continue;
+        }
         const kept = twins.length ? { ...line, note: shortGuidOf(JSON.stringify(line)) } : line;
-        if (!canvas.some(other => isNote(other) && other.note === kept.note)) canvas.push(kept);
+        if (!canvas.some(other => isNote(other) && other.note === kept.note)) {
+          canvas.push(kept);
+        }
       } else if (has('id') && has('name')) {
         const line = lineOf(item);
         const section = sectionOf(keys, `Line ${line}`);
@@ -370,20 +429,28 @@ function linesOf(
         if (!earlier) {
           named.set(section.id, { section, line });
           sections.push(section);
-        } else if (!same(earlier.section, section))
+        } else if (!same(earlier.section, section)) {
           fail(
             `The section "${section.id}" is there twice, on lines ${earlier.line} and ${line}; take one of them out.`,
           );
-      } else fail(`${what} is neither an element nor something on the canvas.`);
+        }
+      } else {
+        fail(`${what} is neither an element nor something on the canvas.`);
+      }
     }
+  }
   return { children, canvas, sections };
 }
 
 function linkOf(node: Node | null | undefined): KeptLink {
   const keys = once(pairsOf(node, 'link'), 'link', ['repository', 'ref', 'root']);
   const link: KeptLink = { repository: text(keys.get('repository'), 'link.repository') };
-  if (keys.has('ref')) link.ref = text(keys.get('ref'), 'link.ref');
-  if (keys.has('root')) link.root = text(keys.get('root'), 'link.root');
+  if (keys.has('ref')) {
+    link.ref = text(keys.get('ref'), 'link.ref');
+  }
+  if (keys.has('root')) {
+    link.root = text(keys.get('root'), 'link.root');
+  }
   return link;
 }
 
@@ -393,21 +460,28 @@ function accountOf(node: Node | null | undefined): AccountLine {
     try {
       return text(keys.get(key), key);
     } catch (error) {
-      if (error instanceof Unreadable) fail(`The account of this user is not complete: ${error.message}`);
+      if (error instanceof Unreadable) {
+        fail(`The account of this user is not complete: ${error.message}`);
+      }
       throw error;
     }
   };
   const [email, state, created] = [part('email'), part('state'), part('created')];
-  if (!(ACCOUNT_STATES as readonly string[]).includes(state)) fail(`${state} is no state of an account.`);
+  if (!(ACCOUNT_STATES as readonly string[]).includes(state)) {
+    fail(`${state} is no state of an account.`);
+  }
   return { email, state: state as AccountState, created };
 }
 function keptSettingsOf(node: Node | null | undefined): KeptSettings {
   const kept: KeptSettings = {};
   for (const [key, value] of pairsOf(node, 'settings')) {
-    if (Object.hasOwn(kept, key)) fail(`settings has the key "${key}" twice.`);
+    if (Object.hasOwn(kept, key)) {
+      fail(`settings has the key "${key}" twice.`);
+    }
     const said = scalar(value, `settings, ${key}`);
-    if (typeof said !== 'string' && typeof said !== 'boolean' && typeof said !== 'number')
+    if (typeof said !== 'string' && typeof said !== 'boolean' && typeof said !== 'number') {
       fail(`settings, ${key} is not a text, a number or true or false.`);
+    }
     kept[key] = said as string | boolean | number;
   }
   return kept;
@@ -431,14 +505,23 @@ function quickValue(said: string, at: number): Scalar | undefined {
   let value: string | number | boolean;
   if (said.length >= 2 && said.startsWith('"') && said.endsWith('"')) {
     value = said.slice(1, -1);
-    if (/["\\]/.test(value)) return undefined;
+    if (/["\\]/.test(value)) {
+      return undefined;
+    }
   } else if (said.length >= 2 && said.startsWith("'") && said.endsWith("'")) {
     value = said.slice(1, -1);
-    if (value.includes("'")) return undefined;
-  } else if (said === 'true' || said === 'false') value = said === 'true';
-  else if (QUICK_INTEGER.test(said) || QUICK_DECIMAL.test(said)) value = Number(said);
-  else if (QUICK_PLAIN.test(said) && !QUICK_WORDS.has(said) && !CORE_NUMBER.test(said)) value = said;
-  else return undefined;
+    if (value.includes("'")) {
+      return undefined;
+    }
+  } else if (said === 'true' || said === 'false') {
+    value = said === 'true';
+  } else if (QUICK_INTEGER.test(said) || QUICK_DECIMAL.test(said)) {
+    value = Number(said);
+  } else if (QUICK_PLAIN.test(said) && !QUICK_WORDS.has(said) && !CORE_NUMBER.test(said)) {
+    value = said;
+  } else {
+    return undefined;
+  }
   const scalar = new Scalar(value);
   scalar.range = [at, at + said.length, at + said.length];
   return scalar;
@@ -451,18 +534,26 @@ function quickParts(inner: string, at: number): { said: string; at: number }[] |
   for (let index = 0; index <= inner.length; index++) {
     const char = inner[index];
     if (quote) {
-      if (char === quote) quote = '';
-      else if (char === undefined) return undefined;
+      if (char === quote) {
+        quote = '';
+      } else if (char === undefined) {
+        return undefined;
+      }
       continue;
     }
-    if (char === '"' || char === "'") quote = char;
-    else if (char === undefined || char === ',') {
+    if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === undefined || char === ',') {
       const raw = inner.slice(start, index);
       const said = raw.trim();
-      if (!said) return undefined;
+      if (!said) {
+        return undefined;
+      }
       parts.push({ said, at: at + start + raw.indexOf(said) });
       start = index + 1;
-    } else if ('{}[]#&*!|>%`'.includes(char)) return undefined;
+    } else if ('{}[]#&*!|>%`'.includes(char)) {
+      return undefined;
+    }
   }
   return parts;
 }
@@ -472,15 +563,23 @@ function quickNode(said: string, at: number): Node | undefined {
     map.flow = true;
     map.range = [at, at + said.length, at + said.length];
     const inner = said.slice(1, -1);
-    if (!inner.trim()) return undefined;
+    if (!inner.trim()) {
+      return undefined;
+    }
     for (const part of quickParts(inner, at + 1) ?? [undefined]) {
-      if (!part) return undefined;
+      if (!part) {
+        return undefined;
+      }
       const colon = part.said.indexOf(': ');
-      if (colon < 0) return undefined;
+      if (colon < 0) {
+        return undefined;
+      }
       const key = part.said.slice(0, colon);
       const rest = part.said.slice(colon + 2);
       const value = quickValue(rest.trim(), part.at + colon + 2 + rest.indexOf(rest.trim()));
-      if (!QUICK_KEY.test(key) || !value) return undefined;
+      if (!QUICK_KEY.test(key) || !value) {
+        return undefined;
+      }
       map.items.push(new Pair(new Scalar(key), value));
     }
     return map;
@@ -490,10 +589,14 @@ function quickNode(said: string, at: number): Node | undefined {
     list.flow = true;
     list.range = [at, at + said.length, at + said.length];
     const inner = said.slice(1, -1);
-    if (!inner.trim()) return list;
+    if (!inner.trim()) {
+      return list;
+    }
     for (const part of quickParts(inner, at + 1) ?? [undefined]) {
       const value = part && quickValue(part.said, part.at);
-      if (!value) return undefined;
+      if (!value) {
+        return undefined;
+      }
       list.items.push(value);
     }
     return list;
@@ -512,49 +615,71 @@ export function quickRootOf(source: string, lines: LineCounter): Node | undefine
     const line = source.slice(at, end < 0 ? source.length : end).replace(/\r$/, '');
     if (line.startsWith('  - ')) {
       const item = list && quickNode(line.slice(4).trimEnd(), at + 4);
-      if (!item || !list || line.slice(4) !== line.slice(4).trimStart()) return undefined;
+      if (!item || !list || line.slice(4) !== line.slice(4).trimStart()) {
+        return undefined;
+      }
       list.items.push(item);
     } else if (line.startsWith('#') || !line.trim()) {
-      if (line.trim() && list) return undefined;
+      if (line.trim() && list) {
+        return undefined;
+      }
     } else {
-      if (list && !list.items.length) return undefined;
+      if (list && !list.items.length) {
+        return undefined;
+      }
       list = undefined;
       const colon = line.indexOf(':');
       const key = line.slice(0, colon);
-      if (colon < 0 || !QUICK_KEY.test(key)) return undefined;
+      if (colon < 0 || !QUICK_KEY.test(key)) {
+        return undefined;
+      }
       const rest = line.slice(colon + 1);
       if (!rest.trim()) {
         list = new YAMLSeq();
         list.range = [at, at, at];
         root.items.push(new Pair(new Scalar(key), list));
       } else {
-        if (!rest.startsWith(' ')) return undefined;
+        if (!rest.startsWith(' ')) {
+          return undefined;
+        }
         const said = rest.trim();
         const value = quickNode(said, at + colon + 1 + rest.indexOf(said));
-        if (!value || isMap(value)) return undefined;
+        if (!value || isMap(value)) {
+          return undefined;
+        }
         root.items.push(new Pair(new Scalar(key), value));
       }
     }
     at = next;
   }
-  if ((list && !list.items.length) || !root.items.length) return undefined;
-  for (const start of starts) lines.addNewLine(start);
+  if ((list && !list.items.length) || !root.items.length) {
+    return undefined;
+  }
+  for (const start of starts) {
+    lines.addNewLine(start);
+  }
   return root;
 }
 
 /* the root of a file's text, or why it is not YAML; lines is told where the lines of the text start */
 function rootOf(source: string, lines: LineCounter): Node | null {
   const quick = quickRootOf(source, lines);
-  if (quick) return quick;
+  if (quick) {
+    return quick;
+  }
   const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
-  if (document.errors.length) fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+  if (document.errors.length) {
+    fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+  }
   return document.contents as Node | null;
 }
 const reading = <T>(read: () => { settings: T; plain: Record<string, unknown> }): Read<T> => {
   try {
     return read();
   } catch (error) {
-    if (error instanceof Unreadable) return { error: error.message };
+    if (error instanceof Unreadable) {
+      return { error: error.message };
+    }
     throw error;
   }
 };
@@ -588,16 +713,19 @@ const split = (
   const lineOf = (node: Node | null): number => lines.linePos(node?.range?.[0] ?? 0).line;
   const first = new Map<string, Node | null>();
   const pairs = pairsOf(rootOf(source, lines), 'The file').filter(([key, value]) => {
-    if (!Object.hasOwn(ONE_LINE, key)) return true;
+    if (!Object.hasOwn(ONE_LINE, key)) {
+      return true;
+    }
     if (!first.has(key)) {
       first.set(key, value);
       return true;
     }
     const earlier = first.get(key) ?? null;
-    if (JSON.stringify(earlier?.toJSON()) !== JSON.stringify(value?.toJSON()))
+    if (JSON.stringify(earlier?.toJSON()) !== JSON.stringify(value?.toJSON())) {
       fail(
         `${ONE_LINE[key]} there twice and differ${key === 'account' ? 's' : ''}, on lines ${lineOf(earlier)} and ${lineOf(value)}; take one of them out.`,
       );
+    }
     return false;
   });
   return {
@@ -621,24 +749,46 @@ export const readSettings = (source: string): Read<Settings> =>
       children,
       canvas,
     };
-    if (keys.has('icon')) settings.icon = text(keys.get('icon'), 'icon');
-    if (keys.has('colour')) settings.colour = iconColour(keys.get('colour'), 'colour');
-    if (keys.has('view')) settings.view = view(keys.get('view'), 'view');
-    if (keys.has('showAllFiles')) settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
-    if (keys.has('accepts'))
+    if (keys.has('icon')) {
+      settings.icon = text(keys.get('icon'), 'icon');
+    }
+    if (keys.has('colour')) {
+      settings.colour = iconColour(keys.get('colour'), 'colour');
+    }
+    if (keys.has('view')) {
+      settings.view = view(keys.get('view'), 'view');
+    }
+    if (keys.has('showAllFiles')) {
+      settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
+    }
+    if (keys.has('accepts')) {
       settings.accepts = list(keys.get('accepts'), 'accepts').map((item, at) =>
         typeNow(text(item, `accepts, ${at + 1}`)),
       );
-    if (keys.has('tools')) settings.tools = toolsOf(keys.get('tools'), 'tools');
-    if (keys.has('link')) settings.link = linkOf(keys.get('link'));
-    if (keys.has('from')) settings.from = text(keys.get('from'), 'from');
-    if (keys.has('components'))
+    }
+    if (keys.has('tools')) {
+      settings.tools = toolsOf(keys.get('tools'), 'tools');
+    }
+    if (keys.has('link')) {
+      settings.link = linkOf(keys.get('link'));
+    }
+    if (keys.has('from')) {
+      settings.from = text(keys.get('from'), 'from');
+    }
+    if (keys.has('components')) {
       settings.components = list(keys.get('components'), 'components').map((item, at) =>
         text(item, `components, ${at + 1}`),
       );
-    if (sections.length) settings.sections = sections;
-    if (keys.has('account')) settings.account = accountOf(keys.get('account'));
-    if (keys.has('settings')) settings.settings = keptSettingsOf(keys.get('settings'));
+    }
+    if (sections.length) {
+      settings.sections = sections;
+    }
+    if (keys.has('account')) {
+      settings.account = accountOf(keys.get('account'));
+    }
+    if (keys.has('settings')) {
+      settings.settings = keptSettingsOf(keys.get('settings'));
+    }
     return { settings, plain: plainOf(settings) };
   });
 
@@ -647,13 +797,19 @@ export const readUserSettings = (source: string): Read<UserSettings> =>
   reading(() => {
     const { keys: pairs, lists, lineOf } = split(source);
     const keys = once(pairs, 'The file', ['view', 'showAllFiles']);
-    if (lists.some(([key]) => key !== 'canvas')) fail('A .user.adp lists no elements: they are in the .adp beside it.');
+    if (lists.some(([key]) => key !== 'canvas')) {
+      fail('A .user.adp lists no elements: they are in the .adp beside it.');
+    }
     const settings: UserSettings = {
       header: headerOf(source),
       canvas: linesOf(lists, true, lineOf).canvas as PlaceLine[],
     };
-    if (keys.has('view')) settings.view = view(keys.get('view'), 'view');
-    if (keys.has('showAllFiles')) settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
+    if (keys.has('view')) {
+      settings.view = view(keys.get('view'), 'view');
+    }
+    if (keys.has('showAllFiles')) {
+      settings.showAllFiles = flag(keys.get('showAllFiles'), 'showAllFiles');
+    }
     return { settings, plain: plainOfUser(settings) };
   });
 
@@ -661,28 +817,62 @@ export const readUserSettings = (source: string): Read<UserSettings> =>
 
 export function plainOf(settings: Settings): Record<string, unknown> {
   const plain: Record<string, unknown> = { id: settings.id, name: settings.name, kind: settings.kind };
-  if (settings.icon !== undefined) plain.icon = settings.icon;
-  if (settings.colour !== undefined) plain.colour = settings.colour;
-  if (settings.view !== undefined) plain.view = settings.view;
-  if (settings.showAllFiles !== undefined) plain.showAllFiles = settings.showAllFiles;
-  if (settings.accepts) plain.accepts = settings.accepts;
-  if (settings.tools) plain.tools = settings.tools;
-  if (settings.link) plain.link = settings.link;
+  if (settings.icon !== undefined) {
+    plain.icon = settings.icon;
+  }
+  if (settings.colour !== undefined) {
+    plain.colour = settings.colour;
+  }
+  if (settings.view !== undefined) {
+    plain.view = settings.view;
+  }
+  if (settings.showAllFiles !== undefined) {
+    plain.showAllFiles = settings.showAllFiles;
+  }
+  if (settings.accepts) {
+    plain.accepts = settings.accepts;
+  }
+  if (settings.tools) {
+    plain.tools = settings.tools;
+  }
+  if (settings.link) {
+    plain.link = settings.link;
+  }
   /* the keys of a kind on an entry are checked as they are read (entry-keys.ts), and are not of the common form */
-  if (settings.children.length) plain.children = settings.children.map(({ keys: _keys, ...entry }) => entry);
-  if (settings.canvas.length) plain.canvas = settings.canvas;
-  if (settings.from) plain.from = settings.from;
-  if (settings.components?.length) plain.components = settings.components;
-  if (settings.sections?.length) plain.sections = settings.sections;
-  if (settings.account) plain.account = settings.account;
-  if (settings.settings && Object.keys(settings.settings).length) plain.settings = settings.settings;
+  if (settings.children.length) {
+    plain.children = settings.children.map(({ keys: _keys, ...entry }) => entry);
+  }
+  if (settings.canvas.length) {
+    plain.canvas = settings.canvas;
+  }
+  if (settings.from) {
+    plain.from = settings.from;
+  }
+  if (settings.components?.length) {
+    plain.components = settings.components;
+  }
+  if (settings.sections?.length) {
+    plain.sections = settings.sections;
+  }
+  if (settings.account) {
+    plain.account = settings.account;
+  }
+  if (settings.settings && Object.keys(settings.settings).length) {
+    plain.settings = settings.settings;
+  }
   return plain;
 }
 export function plainOfUser(settings: UserSettings): Record<string, unknown> {
   const plain: Record<string, unknown> = {};
-  if (settings.view !== undefined) plain.view = settings.view;
-  if (settings.showAllFiles !== undefined) plain.showAllFiles = settings.showAllFiles;
-  if (settings.canvas.length) plain.canvas = settings.canvas;
+  if (settings.view !== undefined) {
+    plain.view = settings.view;
+  }
+  if (settings.showAllFiles !== undefined) {
+    plain.showAllFiles = settings.showAllFiles;
+  }
+  if (settings.canvas.length) {
+    plain.canvas = settings.canvas;
+  }
   return plain;
 }
 
@@ -710,7 +900,9 @@ const entryLine = (entry: Entry): string =>
       : `  - { id: ${word(entry.id)}, file: ${word(entry.file ?? '')}, name: ${quoted(entry.name ?? '')}, kind: ${word(entry.kind ?? '')}${entry.icon ? `, icon: ${word(entry.icon)}` : ''}${entry.colour ? `, colour: ${word(entry.colour)}` : ''}${entry.tools?.length ? `, tools: [${entry.tools.map(word).join(', ')}]` : ''}${keysOf(entry)} }`;
 /* the keys of its kind an entry carries, in the order its kind lists them, then any its kind no longer names */
 function keysOf(entry: Entry): string {
-  if (!entry.keys) return '';
+  if (!entry.keys) {
+    return '';
+  }
   const order = entryKeysOf(entry.kind).map(one => one.key);
   const keys = Object.keys(entry.keys).sort(
     (a, b) => (order.indexOf(a) + 1 || order.length + 1) - (order.indexOf(b) + 1 || order.length + 1),
@@ -743,40 +935,74 @@ export function writeSettings(settings: Settings): string {
     `name: ${quoted(settings.name)}`,
     `kind: ${word(settings.kind)}`,
   ];
-  if (settings.icon) lines.push(`icon: ${word(settings.icon)}`);
-  if (settings.colour) lines.push(`colour: ${word(settings.colour)}`);
-  if (settings.account)
+  if (settings.icon) {
+    lines.push(`icon: ${word(settings.icon)}`);
+  }
+  if (settings.colour) {
+    lines.push(`colour: ${word(settings.colour)}`);
+  }
+  if (settings.account) {
     lines.push(
       `account: { email: ${quoted(settings.account.email)}, state: ${settings.account.state}, created: ${quoted(settings.account.created)} }`,
     );
-  if (settings.settings && Object.keys(settings.settings).length)
+  }
+  if (settings.settings && Object.keys(settings.settings).length) {
     lines.push(
       `settings: { ${Object.entries(settings.settings)
         .map(([key, value]) => `${word(key)}: ${typeof value === 'string' ? word(value) : value}`)
         .join(', ')} }`,
     );
-  if (settings.view && settings.view !== 'logical') lines.push(`view: ${settings.view}`);
-  if (settings.showAllFiles) lines.push('showAllFiles: true');
-  if (settings.accepts) lines.push(`accepts: [${settings.accepts.map(word).join(', ')}]`);
-  if (settings.tools?.length) lines.push(`tools: [${settings.tools.map(word).join(', ')}]`);
+  }
+  if (settings.view && settings.view !== 'logical') {
+    lines.push(`view: ${settings.view}`);
+  }
+  if (settings.showAllFiles) {
+    lines.push('showAllFiles: true');
+  }
+  if (settings.accepts) {
+    lines.push(`accepts: [${settings.accepts.map(word).join(', ')}]`);
+  }
+  if (settings.tools?.length) {
+    lines.push(`tools: [${settings.tools.map(word).join(', ')}]`);
+  }
   if (settings.link) {
     lines.push('link:', `  repository: ${word(settings.link.repository)}`);
-    if (settings.link.ref) lines.push(`  ref: ${word(settings.link.ref)}`);
-    if (settings.link.root) lines.push(`  root: ${word(settings.link.root)}`);
+    if (settings.link.ref) {
+      lines.push(`  ref: ${word(settings.link.ref)}`);
+    }
+    if (settings.link.root) {
+      lines.push(`  root: ${word(settings.link.root)}`);
+    }
   }
-  if (settings.children.length) lines.push('children:', ...settings.children.map(entryLine));
-  if (settings.canvas.length) lines.push('canvas:', ...settings.canvas.map(canvasLine));
-  if (settings.from) lines.push(`from: ${quoted(settings.from)}`);
-  if (settings.components?.length) lines.push(`components: [${settings.components.map(quoted).join(', ')}]`);
-  if (settings.sections?.length) lines.push('sections:', ...settings.sections.map(sectionLine));
+  if (settings.children.length) {
+    lines.push('children:', ...settings.children.map(entryLine));
+  }
+  if (settings.canvas.length) {
+    lines.push('canvas:', ...settings.canvas.map(canvasLine));
+  }
+  if (settings.from) {
+    lines.push(`from: ${quoted(settings.from)}`);
+  }
+  if (settings.components?.length) {
+    lines.push(`components: [${settings.components.map(quoted).join(', ')}]`);
+  }
+  if (settings.sections?.length) {
+    lines.push('sections:', ...settings.sections.map(sectionLine));
+  }
   return lines.join('\n') + '\n';
 }
 
 /* the text of a .user.adp */
 export function writeUserSettings(settings: UserSettings): string {
   const lines = [...settings.header];
-  if (settings.view) lines.push(`view: ${settings.view}`);
-  if (settings.showAllFiles !== undefined) lines.push(`showAllFiles: ${settings.showAllFiles}`);
-  if (settings.canvas.length) lines.push('canvas:', ...settings.canvas.map(canvasLine));
+  if (settings.view) {
+    lines.push(`view: ${settings.view}`);
+  }
+  if (settings.showAllFiles !== undefined) {
+    lines.push(`showAllFiles: ${settings.showAllFiles}`);
+  }
+  if (settings.canvas.length) {
+    lines.push('canvas:', ...settings.canvas.map(canvasLine));
+  }
   return lines.length ? lines.join('\n') + '\n' : '';
 }

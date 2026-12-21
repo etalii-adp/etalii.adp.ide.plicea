@@ -13,7 +13,9 @@ function mountMark(): void {
   $$('.logo-slot').forEach(slot => {
     draw(slot, h(Mark, { size: slot.dataset.size ?? '24' }));
   });
-  for (const scheme of ['light', 'dark'] as const) document.head.append(elementOf(h(MarkAsPageIcon, { scheme })));
+  for (const scheme of ['light', 'dark'] as const) {
+    document.head.append(elementOf(h(MarkAsPageIcon, { scheme })));
+  }
 }
 
 export function startPage(with_: { signedOut?: () => void } = {}): void {
@@ -25,7 +27,9 @@ export function startPage(with_: { signedOut?: () => void } = {}): void {
   session.onEnded(
     with_.signedOut ??
       (() => {
-        if (here !== 'login') go('login');
+        if (here !== 'login') {
+          go('login');
+        }
       }),
   );
   /* the settings the storage keeps of a person are the ones the page shows, once they are here */
@@ -33,8 +37,12 @@ export function startPage(with_: { signedOut?: () => void } = {}): void {
   /* a button with data-go goes to that page; one with data-nyi names something that is not there yet */
   document.addEventListener('click', event => {
     const to = hit(event, '[data-go]');
-    if (to) go(to.dataset.go as PageName);
+    if (to) {
+      go(to.dataset.go as PageName);
+    }
     const notBuilt = hit(event, '[data-nyi]');
-    if (notBuilt) toast(notBuilt.dataset.nyi + ' is not available yet.');
+    if (notBuilt) {
+      toast(notBuilt.dataset.nyi + ' is not available yet.');
+    }
   });
 }

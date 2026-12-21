@@ -79,9 +79,13 @@ export const LINKS_LINE = /^<!--\s*links:(.*?)-->\s*$/;
 export function columnOf(text: string): number {
   let column = 0;
   for (const character of text) {
-    if (character === ' ') column++;
-    else if (character === '\t') column += 4 - (column % 4);
-    else break;
+    if (character === ' ') {
+      column++;
+    } else if (character === '\t') {
+      column += 4 - (column % 4);
+    } else {
+      break;
+    }
   }
   return column;
 }
@@ -113,7 +117,9 @@ function fencedLines(lines: readonly string[]): boolean[] {
       return;
     }
     fenced[at] = true;
-    if (trimmed.startsWith(open)) open = null;
+    if (trimmed.startsWith(open)) {
+      open = null;
+    }
   });
   return fenced;
 }
@@ -130,11 +136,15 @@ function readText(text: string): {
   if (lead) {
     let keyword = lead[1].trim();
     let label = lead[2];
-    if (keyword.endsWith(':')) keyword = keyword.slice(0, -1).trimEnd();
-    else if (label.startsWith(':')) label = label.slice(1);
+    if (keyword.endsWith(':')) {
+      keyword = keyword.slice(0, -1).trimEnd();
+    } else if (label.startsWith(':')) {
+      label = label.slice(1);
+    }
     const known = fromKeyword(keyword);
-    if (known)
+    if (known) {
       return { kind: known.kind, attempts: known.attempts, label: label.trim(), keywordText: keyword, keyword: true };
+    }
   }
   return { kind: 'action', attempts: 0, label: text.trim(), keywordText: '', keyword: false };
 }
@@ -144,10 +154,14 @@ function readLinks(lines: readonly string[]): { links: Map<string, string>; line
   const links = new Map<string, string>();
   for (let at = lines.length - 1; at >= 0; at--) {
     const found = LINKS_LINE.exec(lines[at].trim());
-    if (!found) continue;
+    if (!found) {
+      continue;
+    }
     for (const pair of found[1].trim().split(/\s+/)) {
       const [place, id] = pair.split('=');
-      if (place && id && /^\d+(\.\d+)*$/.test(place)) links.set(place, id);
+      if (place && id && /^\d+(\.\d+)*$/.test(place)) {
+        links.set(place, id);
+      }
     }
     return { links, line: at };
   }
@@ -189,7 +203,9 @@ export function readBehavior(text: string): Behavior {
       break;
     }
   }
-  if (section === undefined) return empty(undefined, lines.length - 1);
+  if (section === undefined) {
+    return empty(undefined, lines.length - 1);
+  }
   let sectionEnd = lines.length - 1;
   for (let at = section + 1; at < lines.length; at++) {
     const heading = fenced[at] ? null : HEADING.exec(lines[at]);
@@ -199,20 +215,27 @@ export function readBehavior(text: string): Behavior {
     }
   }
   let listStart = -1;
-  for (let at = section + 1; at <= sectionEnd; at++)
+  for (let at = section + 1; at <= sectionEnd; at++) {
     if (!fenced[at] && ITEM.test(lines[at])) {
       listStart = at;
       break;
     }
-  if (listStart < 0) return empty(section, sectionEnd);
+  }
+  if (listStart < 0) {
+    return empty(section, sectionEnd);
+  }
 
   const base = columnOf(lines[listStart]);
   const raws: { line: number; match: RegExpExecArray; notes: number[] }[] = [];
   for (let at = listStart; at <= sectionEnd; at++) {
     const line = lines[at];
     /* a blank line inside a list is a loose list, not its end */
-    if (!line.trim()) continue;
-    if (at === linksLine) break;
+    if (!line.trim()) {
+      continue;
+    }
+    if (at === linksLine) {
+      break;
+    }
     const item = ITEM.exec(line);
     if (item && columnOf(line) >= base) {
       raws.push({ line: at, match: item, notes: [] });
@@ -233,7 +256,9 @@ export function readBehavior(text: string): Behavior {
   let rootCount = 0;
   raws.forEach((one, at) => {
     const indent = columnOf(one.match[0]);
-    while (stack.length && columnOf(raws[stack[stack.length - 1]].match[0]) >= indent) stack.pop();
+    while (stack.length && columnOf(raws[stack[stack.length - 1]].match[0]) >= indent) {
+      stack.pop();
+    }
     if (!stack.length) {
       parents.push(-1);
       ids.push(String(++rootCount));
@@ -246,8 +271,11 @@ export function readBehavior(text: string): Behavior {
   });
   /* a node's last line: its notes, then whatever its last descendant reaches */
   const ends = raws.map(one => (one.notes.length ? one.notes[one.notes.length - 1] : one.line));
-  for (let at = raws.length - 1; at >= 0; at--)
-    if (parents[at] >= 0) ends[parents[at]] = Math.max(ends[parents[at]], ends[at]);
+  for (let at = raws.length - 1; at >= 0; at--) {
+    if (parents[at] >= 0) {
+      ends[parents[at]] = Math.max(ends[parents[at]], ends[at]);
+    }
+  }
 
   const nodes: AbmNode[] = raws.map((one, at) => {
     const indent = columnOf(one.match[0]);
@@ -296,7 +324,9 @@ export function readBehavior(text: string): Behavior {
 
 function widthOf(blanks: string, start: number): number {
   let column = start;
-  for (const character of blanks) column += character === '\t' ? 4 - (column % 4) : 1;
+  for (const character of blanks) {
+    column += character === '\t' ? 4 - (column % 4) : 1;
+  }
   return column - start;
 }
 
@@ -316,10 +346,12 @@ export function takesAnotherChild(node: AbmNode): boolean {
 /* why a node cannot become a kind, for the children it has; null where it can */
 export function whyNotKind(node: AbmNode, kind: KindId, attempts = DEFAULT_ATTEMPTS): string | null {
   const family: Family = familyOf(kind);
-  if (family === 'leaf' && node.children.length)
+  if (family === 'leaf' && node.children.length) {
     return `"${keywordOf(kind, attempts)}" holds no children, and this node has ${counted(node.children.length, 'child', 'children')}.`;
-  if (family === 'decorator' && node.children.length > 1)
+  }
+  if (family === 'decorator' && node.children.length > 1) {
     return `"${keywordOf(kind, attempts)}" holds exactly one child, and this node has ${node.children.length}.`;
+  }
   return null;
 }
 
@@ -331,8 +363,8 @@ export const shorten = (text: string): string => (text.length <= 60 ? text : tex
    is none. A file that breaks a rule still reads and still draws. */
 export function findingsOf(behavior: Behavior): Finding[] {
   const found: Finding[] = [];
-  for (const node of behavior.nodes)
-    if (!node.keyword)
+  for (const node of behavior.nodes) {
+    if (!node.keyword) {
       found.push({
         code: 'abm.no-keyword',
         severity: 'warning',
@@ -340,7 +372,9 @@ export function findingsOf(behavior: Behavior): Finding[] {
         line: node.line,
         node: node.id,
       });
-  if (behavior.roots.length > 1)
+    }
+  }
+  if (behavior.roots.length > 1) {
     found.push({
       code: 'abm.several-roots',
       severity: 'warning',
@@ -348,11 +382,12 @@ export function findingsOf(behavior: Behavior): Finding[] {
       line: behavior.roots[1].line,
       node: behavior.roots[1].id,
     });
+  }
   for (const node of behavior.nodes) {
     const family = familyOf(node.kind);
     const count = node.children.length;
     const keyword = keywordOfNode(node);
-    if (family === 'leaf' && count)
+    if (family === 'leaf' && count) {
       found.push({
         code: 'abm.leaf-with-children',
         severity: 'error',
@@ -360,7 +395,8 @@ export function findingsOf(behavior: Behavior): Finding[] {
         line: node.line,
         node: node.id,
       });
-    if (family === 'decorator' && count !== 1)
+    }
+    if (family === 'decorator' && count !== 1) {
       found.push({
         code: 'abm.decorator-children',
         severity: 'error',
@@ -368,7 +404,8 @@ export function findingsOf(behavior: Behavior): Finding[] {
         line: node.line,
         node: node.id,
       });
-    if (family === 'composite' && !count)
+    }
+    if (family === 'composite' && !count) {
       found.push({
         code: 'abm.empty-composite',
         severity: 'warning',
@@ -376,7 +413,8 @@ export function findingsOf(behavior: Behavior): Finding[] {
         line: node.line,
         node: node.id,
       });
-    if (node.kind === 'retry' && node.attempts < 1)
+    }
+    if (node.kind === 'retry' && node.attempts < 1) {
       found.push({
         code: 'abm.no-attempts',
         severity: 'error',
@@ -384,20 +422,22 @@ export function findingsOf(behavior: Behavior): Finding[] {
         line: node.line,
         node: node.id,
       });
+    }
   }
-  if (behavior.section === undefined)
+  if (behavior.section === undefined) {
     found.push({
       code: 'abm.no-behavior',
       severity: 'info',
       message: 'This file has no Behavior heading, so there is no behavior tree to draw. Add a node to start one.',
       line: 0,
     });
-  else if (!behavior.nodes.length)
+  } else if (!behavior.nodes.length) {
     found.push({
       code: 'abm.no-behavior',
       severity: 'info',
       message: 'The Behavior section holds no list yet. Add a node to start the tree.',
       line: behavior.section,
     });
+  }
   return found;
 }

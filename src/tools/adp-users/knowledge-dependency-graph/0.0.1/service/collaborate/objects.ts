@@ -34,7 +34,9 @@ export function lineOfDependency(object: DependencyObject): string {
   const line: Record<string, unknown> = {};
   for (const key of KEYS[object.t]) {
     const value = (object as Record<string, unknown>)[key];
-    if (value !== undefined) line[key] = value;
+    if (value !== undefined) {
+      line[key] = value;
+    }
   }
   return JSON.stringify(line);
 }
@@ -46,23 +48,46 @@ export function dependencyOfLine(line: string): DependencyObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'n' && t !== 'd') return undefined;
-  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) return undefined;
-  if (typeof object.id !== 'string' || !object.id.startsWith(`${t}.`) || !ID.test(object.id.slice(2))) return undefined;
-  if (!isNumber(object.order)) return undefined;
+  if (t !== 'n' && t !== 'd') {
+    return undefined;
+  }
+  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) {
+    return undefined;
+  }
+  if (typeof object.id !== 'string' || !object.id.startsWith(`${t}.`) || !ID.test(object.id.slice(2))) {
+    return undefined;
+  }
+  if (!isNumber(object.order)) {
+    return undefined;
+  }
   if (t === 'n') {
-    if (!isText(object.label) || !isNumber(object.x) || !Number.isSafeInteger(object.row)) return undefined;
-    for (const key of ['link', 'owner'] as const)
-      if (object[key] !== undefined && !isText(object[key])) return undefined;
-    if (object.state !== undefined && !STATES.has(object.state as string)) return undefined;
+    if (!isText(object.label) || !isNumber(object.x) || !Number.isSafeInteger(object.row)) {
+      return undefined;
+    }
+    for (const key of ['link', 'owner'] as const) {
+      if (object[key] !== undefined && !isText(object[key])) {
+        return undefined;
+      }
+    }
+    if (object.state !== undefined && !STATES.has(object.state as string)) {
+      return undefined;
+    }
     return object as DependencyObject;
   }
-  if (typeof object.from !== 'string' || typeof object.to !== 'string') return undefined;
-  if (!ID.test(object.from) || !ID.test(object.to)) return undefined;
-  if (object.label !== undefined && !isText(object.label)) return undefined;
+  if (typeof object.from !== 'string' || typeof object.to !== 'string') {
+    return undefined;
+  }
+  if (!ID.test(object.from) || !ID.test(object.to)) {
+    return undefined;
+  }
+  if (object.label !== undefined && !isText(object.label)) {
+    return undefined;
+  }
   return object as DependencyObject;
 }
 
@@ -101,13 +126,17 @@ export function withIds(given: DependencyDocument): DependencyDocument {
   for (const node of doc.elements) {
     if (!ID.test(node.id ?? '') || taken.has(node.id)) {
       const id = freeId(doc);
-      if (node.id && !renamed.has(node.id) && !taken.has(node.id)) renamed.set(node.id, id);
+      if (node.id && !renamed.has(node.id) && !taken.has(node.id)) {
+        renamed.set(node.id, id);
+      }
       node.id = id;
     }
     taken.add(node.id);
   }
   for (const relation of doc.relations) {
-    if (!ID.test(relation.id ?? '') || taken.has(relation.id)) relation.id = freeId(doc);
+    if (!ID.test(relation.id ?? '') || taken.has(relation.id)) {
+      relation.id = freeId(doc);
+    }
     taken.add(relation.id);
     relation.from = renamed.get(relation.from) ?? relation.from;
     relation.to = renamed.get(relation.to) ?? relation.to;
@@ -156,10 +185,14 @@ export function dependencySharedOf(
 /* whether a graph is to be written once before it is shared: one in the form from before, or one whose nodes or
    dependencies have no id it can be shared by */
 export function dependenciesNeedIds(doc: DependencyDocument): boolean {
-  if (isEarlier(doc)) return true;
+  if (isEarlier(doc)) {
+    return true;
+  }
   const seen = new Set<string>();
   return [...doc.elements, ...doc.relations].some(one => {
-    if (!ID.test(one.id ?? '') || seen.has(one.id)) return true;
+    if (!ID.test(one.id ?? '') || seen.has(one.id)) {
+      return true;
+    }
     seen.add(one.id);
     return false;
   });

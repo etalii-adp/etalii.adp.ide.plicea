@@ -116,13 +116,20 @@ const DRUM_LIST: AgentParameter = {
 };
 /* the pitches drums are drawn at, on a staff that has drums; refused on another */
 function drumsOf(staff: Staff, names: unknown): Pitch[] {
-  if (!Array.isArray(names)) throw new Error('drums is a list of drum names.');
-  if (!names.length) return [];
-  if (staff.kind !== 'DrumStaff' && !staff.voices.some(voice => voice.events.some(event => event.drums)))
+  if (!Array.isArray(names)) {
+    throw new Error('drums is a list of drum names.');
+  }
+  if (!names.length) {
+    return [];
+  }
+  if (staff.kind !== 'DrumStaff' && !staff.voices.some(voice => voice.events.some(event => event.drums))) {
     throw new Error(`${staffName(staff)} is no staff of drums: give pitches, or add a staff with clef percussion.`);
+  }
   return names.map(name => {
     const drum = typeof name === 'string' ? DRUMS.get(name) : undefined;
-    if (!drum) throw new Error(`${String(name)} is no drum LilyPond knows.`);
+    if (!drum) {
+      throw new Error(`${String(name)} is no drum LilyPond knows.`);
+    }
     return pitchOfDrum(drum);
   });
 }
@@ -138,7 +145,9 @@ const stavesOf = (group: StaffGroup): Staff[] =>
 function staffOf(music: ScoreMusic, number: number): Staff {
   const staves = stavesOf(music.music);
   const found = staves[number - 1];
-  if (found) return found;
+  if (found) {
+    return found;
+  }
   throw new Error(
     `There is no staff ${number}. The staves are: ${staves.map((staff, at) => `${at + 1} ${staffName(staff)}`).join(', ')}.`,
   );
@@ -146,7 +155,9 @@ function staffOf(music: ScoreMusic, number: number): Staff {
 /* the staff a parameter names by its number */
 function staffArg(music: ScoreMusic, args: Args, name = 'staff'): Staff {
   const number = numberArg(args, name, true);
-  if (number === undefined) throw new Error(`${name} is the number of a staff, from 1.`);
+  if (number === undefined) {
+    throw new Error(`${name} is the number of a staff, from 1.`);
+  }
   return staffOf(music, number);
 }
 const staffName = (staff: Staff): string => staff.instrument || staff.id;
@@ -155,10 +166,13 @@ const staffName = (staff: Staff): string => staff.instrument || staff.id;
 function bookOf(score: Score, args: Args): { book: Book; music: ScoreMusic; number: number } {
   const number = numberArg(args, 'book', true) ?? 1;
   const book = score.books[number - 1];
-  if (!book)
+  if (!book) {
     throw new Error(`The score has ${score.books.length} book${score.books.length === 1 ? '' : 's'}, not ${number}.`);
+  }
   const music = book.scores[0];
-  if (!music) throw new Error(`Book ${number} has no music.`);
+  if (!music) {
+    throw new Error(`Book ${number} has no music.`);
+  }
   return { book, music, number };
 }
 
@@ -171,15 +185,19 @@ const eventsInBar = (staff: Staff, bar: number): MusicEvent[] =>
 /* the event at a place */
 function eventAt(staff: Staff, place: unknown, name: string): MusicEvent {
   const { bar, index } = (place ?? {}) as { bar?: number; index?: number };
-  if (typeof bar !== 'number' || typeof index !== 'number') throw new Error(`${name} is a bar and an index.`);
+  if (typeof bar !== 'number' || typeof index !== 'number') {
+    throw new Error(`${name} is a bar and an index.`);
+  }
   const events = eventsInBar(staff, bar);
   const event = events[index - 1];
-  if (!event && !events.length && name === 'after')
+  if (!event && !events.length && name === 'after') {
     throw new Error(
       `Bar ${bar} of ${staffName(staff)} has no notes or rests yet: leave out after to add at the end of the staff's music.`,
     );
-  if (!event)
+  }
+  if (!event) {
     throw new Error(`Bar ${bar} of ${staffName(staff)} has ${events.length} notes and rests, not ${index}: read it.`);
+  }
   return event;
 }
 
@@ -187,7 +205,9 @@ function eventAt(staff: Staff, place: unknown, name: string): MusicEvent {
 function firstOfStaff(staff: Staff): MusicEvent {
   const events = staff.voices.flatMap(voice => voice.events);
   const first = events.find(event => MUSIC.has(event.kind)) ?? events.find(event => event.kind === 'spacer');
-  if (!first) throw new Error(`${staffName(staff)} has no music to find it by.`);
+  if (!first) {
+    throw new Error(`${staffName(staff)} has no music to find it by.`);
+  }
   return first;
 }
 
@@ -196,7 +216,9 @@ function firstOfStaff(staff: Staff): MusicEvent {
 function lastMusicOf(staff: Staff): MusicEvent {
   const events = staff.voices[0]?.events ?? [];
   const last = events.filter(event => MUSIC.has(event.kind)).at(-1) ?? events.find(event => event.kind === 'spacer');
-  if (!last) throw new Error(`${staffName(staff)} has no music to add to: give after.`);
+  if (!last) {
+    throw new Error(`${staffName(staff)} has no music to add to: give after.`);
+  }
   return last;
 }
 
@@ -209,12 +231,16 @@ const pitchSaid = (pitch: Pitch): string =>
 function pitchOf(given: unknown): Pitch {
   const { step, alter = 0, octave } = (given ?? {}) as { step?: string; alter?: number; octave?: number };
   const at = STEPS.indexOf(step as (typeof STEPS)[number]);
-  if (at < 0 || typeof octave !== 'number') throw new Error('A pitch is a step c to b and an octave.');
+  if (at < 0 || typeof octave !== 'number') {
+    throw new Error('A pitch is a step c to b and an octave.');
+  }
   return { step: at, alter: alter / 2, octave: octave - 4 };
 }
 const logOf = (duration: unknown): number => {
   const at = typeof duration === 'number' ? DURATIONS.indexOf(String(duration) as (typeof DURATIONS)[number]) : -1;
-  if (at < 0) throw new Error(`A duration is one of ${DURATIONS.join(', ')}.`);
+  if (at < 0) {
+    throw new Error(`A duration is one of ${DURATIONS.join(', ')}.`);
+  }
   return at;
 };
 
@@ -240,14 +266,17 @@ function eventSaid(event: MusicEvent, index: number): string {
 
 export function describe(doc: Doc): string {
   const fault = readLily(doc).fault;
-  if (fault) return `The file is not whole LilyPond: ${fault.message} (line ${fault.line}). Change it as text first.`;
+  if (fault) {
+    return `The file is not whole LilyPond: ${fault.message} (line ${fault.line}). Change it as text first.`;
+  }
   const score = scoreOfTexts(new Map([['', doc]]));
   const lines = [
     `Language of pitch names: ${score.language}${score.version ? `, LilyPond ${score.version}` : ''}.`,
     ...Object.entries(score.headers).map(([field, value]) => `${field}: ${value}`),
   ];
-  if (score.files.length > 1)
+  if (score.files.length > 1) {
     lines.push(`Files it includes (each changed on its own item): ${score.files.slice(1).join(', ')}`);
+  }
   score.books.forEach((book, at) => {
     lines.push('', `Book ${at + 1}: ${book.headers.title ?? book.title ?? ''}`.trim());
     for (const music of book.scores) {
@@ -266,13 +295,16 @@ export function describe(doc: Doc): string {
     }
   });
   const gaps = [...new Set(score.gaps.map(gap => gap.construct))];
-  if (gaps.length) lines.push('', `Kept but not drawn: ${gaps.join(', ')}`);
-  if (score.problems.length)
+  if (gaps.length) {
+    lines.push('', `Kept but not drawn: ${gaps.join(', ')}`);
+  }
+  if (score.problems.length) {
     lines.push(
       '',
       'Problems:',
       ...score.problems.map(one => `- ${one.severity} line ${one.from.line}: ${one.message}`),
     );
+  }
   return lines.join('\n');
 }
 
@@ -280,9 +312,13 @@ export function describe(doc: Doc): string {
 
 /* what an edit made, with the problems it caused, or the words of why it was refused */
 function done(before: Doc, edited: Edited, said: string, label: string) {
-  if (edited.refused !== undefined) throw new Error(edited.refused);
+  if (edited.refused !== undefined) {
+    throw new Error(edited.refused);
+  }
   const after = edited.texts.get('') ?? before;
-  if (after === before) return { said: `${said} It was so already; nothing changed.` };
+  if (after === before) {
+    return { said: `${said} It was so already; nothing changed.` };
+  }
   const known = new Set(scoreOfTexts(new Map([['', before]])).problems.map(one => one.message));
   const caused = scoreOfTexts(new Map([['', after]])).problems.filter(one => !known.has(one.message));
   return {
@@ -297,17 +333,20 @@ function done(before: Doc, edited: Edited, said: string, label: string) {
 /* the score of a document, refused where it is not whole LilyPond */
 function scoreOf(doc: Doc): { score: Score; texts: Texts } {
   const fault = readLily(doc).fault;
-  if (fault)
+  if (fault) {
     throw new Error(
       `The file is not whole LilyPond (${fault.message}, line ${fault.line}); nothing can be changed in it.`,
     );
+  }
   const texts = new Map([['', doc]]);
   return { score: scoreOfTexts(texts), texts };
 }
 
 /* the events between two places of a staff, or of whole bars from and to */
 function eventsBetween(staff: Staff, from: MusicEvent, to: MusicEvent | undefined): MusicEvent[] {
-  if (!to) return [from];
+  if (!to) {
+    return [from];
+  }
   const all = staff.voices.flatMap(voice => voice.events.filter(event => MUSIC.has(event.kind)));
   const [start, end] = sub(from.at, to.at).n <= 0 ? [from, to] : [to, from];
   return all.filter(event => sub(event.at, start.at).n >= 0 && sub(end.at, event.at).n >= 0);
@@ -316,7 +355,9 @@ function eventsBetween(staff: Staff, from: MusicEvent, to: MusicEvent | undefine
 /* where a local event of the document is: only those in its own file can be changed here */
 function own(events: readonly MusicEvent[]): string[] {
   const outside = events.find(event => event.from.file !== '');
-  if (outside) throw new Error(`That music is written in ${outside.from.file}: change it on the item of that file.`);
+  if (outside) {
+    throw new Error(`That music is written in ${outside.from.file}: change it on the item of that file.`);
+  }
   return events.map(fromKey);
 }
 
@@ -326,12 +367,13 @@ const markWritten = (kind: string, value: string): string => {
     ([written, label, of]) =>
       of === group && (label.toLowerCase() === value.trim().toLowerCase() || written === value.trim()),
   );
-  if (!found)
+  if (!found) {
     throw new Error(
       `${value} is no ${kind} here. They are: ${MARKS.filter(([, , of]) => of === group)
         .map(([, label]) => label)
         .join(', ')}.`,
     );
+  }
   return found[0];
 };
 
@@ -345,16 +387,19 @@ const VOICE: AgentParameter = {
 function voiceArg(staff: Staff, args: Args): Staff['voices'][number] {
   const number = numberArg(args, 'voice', true) ?? 1;
   const voice = staff.voices[number - 1];
-  if (!voice)
+  if (!voice) {
     throw new Error(
       `${staffName(staff)} has ${staff.voices.length} voice${staff.voices.length === 1 ? '' : 's'}, not ${number}.`,
     );
+  }
   return voice;
 }
 /* the bars a voice has music in, or those from and to name */
 function barsArg(voice: Staff['voices'][number], args: Args): { from: number; to: number } {
   const bars = voice.events.filter(event => WRITTEN.has(event.kind)).map(event => event.bar);
-  if (!bars.length) throw new Error('That voice has no music, not even empty time, to read or write over.');
+  if (!bars.length) {
+    throw new Error('That voice has no music, not even empty time, to read or write over.');
+  }
   const from = numberArg(args, 'from', true) ?? Math.min(...bars);
   const to = Math.max(from, numberArg(args, 'to', true) ?? Math.max(...bars));
   return { from, to };
@@ -383,8 +428,9 @@ function writeOver(
   const events = voice.events.filter(event => WRITTEN.has(event.kind) && event.bar >= from && event.bar <= to);
   const first = events[0];
   const last = events.at(-1);
-  if (!first || !last)
+  if (!first || !last) {
     throw new Error(`Bars ${from} to ${to} of ${staffName(staff)} have no music, not even empty time, to write over.`);
+  }
   own([first, last]);
   /* nothing of another voice or staff may be written among them */
   const mine = new Set(voice.events.map(fromKey));
@@ -398,15 +444,18 @@ function writeOver(
         event.from.end <= last.from.end &&
         !mine.has(fromKey(event)),
     );
-  if (among)
+  if (among) {
     throw new Error(
       `Another voice is written among bars ${from} to ${to} of ${staffName(staff)} (line ${among.from.line}): write each voice over the bars it has alone.`,
     );
+  }
   const length = (one: readonly MusicEvent[]): Rational =>
     one.reduce((sum, event) => add(sum, event.length), rational(0));
   const edited = writeMusic(texts, fromKey(first), fromKey(last), lily);
   const result = done(doc, edited, `Wrote bars ${from} to ${to} of ${staffName(staff)}.`, 'Write Music');
-  if (!edited.texts) return result;
+  if (!edited.texts) {
+    return result;
+  }
   /* how much longer or shorter the music is than the bars it replaced */
   const written = lengthOfMusic(lily, scoreOfTexts(texts).language, !!first.drums);
   const differs = written ? sub(written, length(events.filter(event => !event.grace))) : rational(0);
@@ -444,7 +493,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const staff = staffArg(music, args);
       const from = numberArg(args, 'from', true)!;
       const to = Math.max(from, numberArg(args, 'to', true) ?? from);
-      if (to - from > 64) throw new Error('Read at most 64 bars at once.');
+      if (to - from > 64) {
+        throw new Error('Read at most 64 bars at once.');
+      }
       const lines = [`${staffName(staff)}, bars ${from} to ${to}:`];
       for (let bar = from; bar <= to; bar++) {
         const events = eventsInBar(staff, bar);
@@ -530,14 +581,20 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const clef = args.clef === undefined ? 'treble' : textArg(args, 'clef');
-      if (!CLEFS.includes(clef)) throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
+      if (!CLEFS.includes(clef)) {
+        throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
+      }
       const { music } = bookOf(score, args);
       const staves = stavesOf(music.music);
       const below = args.after === undefined ? staves.at(-1) : staffArg(music, args, 'after');
-      if (!below) throw new Error('The score has no staff to add an instrument below.');
+      if (!below) {
+        throw new Error('The score has no staff to add an instrument below.');
+      }
       const instrument = textArg(args, 'instrument');
       const added = addStaff(texts, fromKey(firstOfStaff(below)), instrument, clef);
-      if (added.refused !== undefined) throw new Error(added.refused);
+      if (added.refused !== undefined) {
+        throw new Error(added.refused);
+      }
       const now = bookOf(scoreOfTexts(added.texts), args).music;
       /* the new staff: the last of its name with no notes, chords or rests yet */
       const staff = stavesOf(now.music)
@@ -547,7 +604,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
             one.voices.every(voice => voice.events.every(event => !MUSIC.has(event.kind))),
         )
         .at(-1);
-      if (!staff?.voices[0]) throw new Error('The new staff could not be found to write its music.');
+      if (!staff?.voices[0]) {
+        throw new Error('The new staff could not be found to write its music.');
+      }
       const voice = staff.voices[0];
       const bars = barsArg(voice, {});
       const after = added.texts.get('') ?? doc;
@@ -575,12 +634,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const { music } = bookOf(score, args);
       const staff = staffArg(music, args);
       const verse = numberArg(args, 'verse', true);
-      if (verse === undefined || verse < 1) throw new Error('verse is a number from 1.');
+      if (verse === undefined || verse < 1) {
+        throw new Error('verse is a number from 1.');
+      }
       const first = staff.voices.flatMap(voice => voice.events).find(event => MUSIC.has(event.kind));
-      if (!first) throw new Error(`${staffName(staff)} has no notes to sing words to.`);
+      if (!first) {
+        throw new Error(`${staffName(staff)} has no notes to sing words to.`);
+      }
       const edited = setLyrics(texts, fromKey(first), verse - 1, textArg(args, 'words'));
       const elsewhere = edited.changed?.find(path => path !== '');
-      if (elsewhere) throw new Error(`That verse is written in ${elsewhere}: change it on the item of that file.`);
+      if (elsewhere) {
+        throw new Error(`That verse is written in ${elsewhere}: change it on the item of that file.`);
+      }
       return done(doc, edited, `Verse ${verse} of ${staffName(staff)} is set.`, 'Set lyrics');
     },
   ),
@@ -595,13 +660,17 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       scoreOf(doc);
       const field = textArg(args, 'field');
-      if (!HEADER_FIELDS.includes(field as (typeof HEADER_FIELDS)[number])) throw new Error(`${field} is no field.`);
+      if (!HEADER_FIELDS.includes(field as (typeof HEADER_FIELDS)[number])) {
+        throw new Error(`${field} is no field.`);
+      }
       const value = typeof args.value === 'string' ? args.value.trim() : '';
       const written = `${field} = "${value.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
       const header = /\\header\s*\{/.exec(doc);
       let after: string;
       if (!header) {
-        if (!value) return { said: `The score has no ${field}.` };
+        if (!value) {
+          return { said: `The score has no ${field}.` };
+        }
         const version = /\\version\s*"[^"]*"\s*\n?/.exec(doc);
         const at = version ? version.index + version[0].length : 0;
         after = `${doc.slice(0, at)}\\header {\n  ${written}\n}\n${doc.slice(at)}`;
@@ -663,12 +732,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
       for (const note of notes) {
         const pitches = note.drums !== undefined ? drumsOf(staff, note.drums) : (note.pitches ?? []).map(pitchOf);
         const added = addAfter(now, from!, pitches[0] ?? null, logOf(note.duration), note.dots ?? 0);
-        if (added.refused !== undefined) throw new Error(added.refused);
+        if (added.refused !== undefined) {
+          throw new Error(added.refused);
+        }
         now = added.texts;
         from = added.picked?.[0] ?? from;
         if (pitches.length > 1) {
           const chord = setPitches(now, from!, pitches);
-          if (chord.refused !== undefined) throw new Error(chord.refused);
+          if (chord.refused !== undefined) {
+            throw new Error(chord.refused);
+          }
           now = chord.texts;
           from = chord.picked?.[0] ?? from;
         }
@@ -709,8 +782,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const froms = own([event]);
       const field = textArg(args, 'field');
       if (field === 'pitch') {
-        if (args.drums === undefined && !Array.isArray(args.pitches))
+        if (args.drums === undefined && !Array.isArray(args.pitches)) {
           throw new Error('pitches is a list of pitches for the field pitch (drums on a staff of drums).');
+        }
         const pitches =
           args.drums !== undefined ? drumsOf(staff, args.drums) : (args.pitches as unknown[]).map(pitchOf);
         return done(
@@ -723,7 +797,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
         );
       }
       if (field === 'duration') {
-        if (args.duration === undefined) throw new Error('duration is needed for the field duration.');
+        if (args.duration === undefined) {
+          throw new Error('duration is needed for the field duration.');
+        }
         const dots = numberArg(args, 'dots', true) ?? 0;
         return done(
           doc,
@@ -733,7 +809,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
         );
       }
       if (field === 'tie') {
-        if (typeof args.tie !== 'boolean') throw new Error('tie is true or false for the field tie.');
+        if (typeof args.tie !== 'boolean') {
+          throw new Error('tie is true or false for the field tie.');
+        }
         return done(
           doc,
           args.tie ? addMark(texts, froms, '~') : removeMarks(texts, froms, { kind: 'tie' }),
@@ -775,16 +853,24 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const last = args.to === undefined ? undefined : eventAt(staff, args.to, 'to');
       const mark = textArg(args, 'mark');
       if (mark === 'slur') {
-        if (!last) throw new Error('A slur needs to: where it ends.');
+        if (!last) {
+          throw new Error('A slur needs to: where it ends.');
+        }
         return done(doc, addSlur(texts, own([first, last])), 'Added the slur.', 'Add Slur');
       }
       if (mark === 'hairpin') {
-        if (!last) throw new Error('A hairpin needs to: where it ends.');
+        if (!last) {
+          throw new Error('A hairpin needs to: where it ends.');
+        }
         const value = textArg(args, 'value').toLowerCase();
-        if (value !== 'crescendo' && value !== 'decrescendo') throw new Error('A hairpin is crescendo or decrescendo.');
+        if (value !== 'crescendo' && value !== 'decrescendo') {
+          throw new Error('A hairpin is crescendo or decrescendo.');
+        }
         const [start, end] = own([first, last]);
         const opened = addMark(texts, [start!], value === 'crescendo' ? '\\<' : '\\>');
-        if (opened.refused !== undefined) throw new Error(opened.refused);
+        if (opened.refused !== undefined) {
+          throw new Error(opened.refused);
+        }
         const moved = scoreOfTexts(opened.texts);
         const endEvent = eventsInBar(staffArg(bookOf(moved, args).music, args), last.bar)[
           (args.to as { index: number }).index - 1
@@ -825,12 +911,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const to = Math.max(from, numberArg(args, 'to', true) ?? from);
       const steps = numberArg(args, 'steps', true) ?? 0;
       const octaves = numberArg(args, 'octaves', true) ?? 0;
-      if (!steps && !octaves) throw new Error('steps or octaves is not 0.');
+      if (!steps && !octaves) {
+        throw new Error('steps or octaves is not 0.');
+      }
       const events = staves.flatMap(staff =>
         staff.voices.flatMap(voice => voice.events.filter(event => event.bar >= from && event.bar <= to)),
       );
       const pitched = events.filter(event => event.kind === 'note' || event.kind === 'chord');
-      if (!pitched.length) throw new Error(`Bars ${from} to ${to} have no notes there.`);
+      if (!pitched.length) {
+        throw new Error(`Bars ${from} to ${to} have no notes there.`);
+      }
       return done(
         doc,
         transpose(texts, own(pitched), steps, octaves),
@@ -885,20 +975,28 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const staff = staffArg(bookOf(score, args).music, args);
         const first = firstOfStaff(staff);
         const edited = make(fromKey(first));
-        if (edited.refused !== undefined) throw new Error(edited.refused);
+        if (edited.refused !== undefined) {
+          throw new Error(edited.refused);
+        }
         texts = edited.texts;
         said.push(done);
       };
-      if (args.instrument !== undefined)
+      if (args.instrument !== undefined) {
         step(from => setStaffName(texts, from, 'instrument', textArg(args, 'instrument')), 'Named the staff.');
-      if (args.short_name !== undefined)
+      }
+      if (args.short_name !== undefined) {
         step(from => setStaffName(texts, from, 'short', textArg(args, 'short_name')), 'Gave it a short name.');
+      }
       if (args.clef !== undefined) {
         const clef = textArg(args, 'clef');
-        if (!CLEFS.includes(clef)) throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
+        if (!CLEFS.includes(clef)) {
+          throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
+        }
         step(from => setClef(texts, from, clef), `Set its clef to ${clef}.`);
       }
-      if (!said.length) throw new Error('Give instrument, short_name or clef.');
+      if (!said.length) {
+        throw new Error('Give instrument, short_name or clef.');
+      }
       return done(doc, { texts, changed: [''] }, said.join(' '), 'Set Staff');
     },
   ),
@@ -915,14 +1013,22 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const { score, texts } = scoreOf(doc);
       const clef = args.clef === undefined ? 'treble' : textArg(args, 'clef');
-      if (!CLEFS.includes(clef)) throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
+      if (!CLEFS.includes(clef)) {
+        throw new Error(`clef is one of ${CLEFS.join(', ')}.`);
+      }
       const music = bookOf(score, args).music;
       const below = args.after === undefined ? stavesOf(music.music).at(-1) : staffArg(music, args, 'after');
-      if (!below) throw new Error('The score has no staff to add an instrument below.');
+      if (!below) {
+        throw new Error('The score has no staff to add an instrument below.');
+      }
       const instrument = textArg(args, 'instrument').trim();
-      if (!instrument) throw new Error('Give the instrument a name.');
+      if (!instrument) {
+        throw new Error('Give the instrument a name.');
+      }
       const added = addStaff(texts, fromKey(firstOfStaff(below)), instrument, clef);
-      if (added.refused !== undefined) throw new Error(added.refused);
+      if (added.refused !== undefined) {
+        throw new Error(added.refused);
+      }
       return done(doc, added, `Added the staff ${instrument} below ${staffName(below)}.`, 'Add Instrument');
     },
   ),
@@ -935,7 +1041,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const { score, texts } = scoreOf(doc);
       const staff = staffArg(bookOf(score, args).music, args);
       const removed = removeStaff(texts, fromKey(firstOfStaff(staff)));
-      if (removed.refused !== undefined) throw new Error(removed.refused);
+      if (removed.refused !== undefined) {
+        throw new Error(removed.refused);
+      }
       return done(doc, removed, `Removed ${staffName(staff)}.`, 'Remove Instrument');
     },
   ),
@@ -975,22 +1083,29 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       let texts: Texts = scoreOf(doc).texts;
       const bar = numberArg(args, 'bar');
-      if (bar === undefined) throw new Error('bar is the number of a bar.');
+      if (bar === undefined) {
+        throw new Error('bar is the number of a bar.');
+      }
       const said: string[] = [];
       const step = (make: (from: string) => Edited, done: string): void => {
         const staff = staffArg(bookOf(scoreOfTexts(texts), args).music, args);
         const first = eventsInBar(staff, bar)[0];
-        if (!first) throw new Error(`Bar ${bar} of ${staffName(staff)} has no notes or rests: read it.`);
+        if (!first) {
+          throw new Error(`Bar ${bar} of ${staffName(staff)} has no notes or rests: read it.`);
+        }
         const edited = make(fromKey(first));
-        if (edited.refused !== undefined) throw new Error(edited.refused);
+        if (edited.refused !== undefined) {
+          throw new Error(edited.refused);
+        }
         texts = edited.texts;
         said.push(done);
       };
       if (args.key !== undefined) {
         const { tonic, alter = 0, mode } = args.key as { tonic?: string; alter?: number; mode?: string };
         const at = STEPS.indexOf(tonic as (typeof STEPS)[number]);
-        if (at < 0 || (mode !== 'major' && mode !== 'minor'))
+        if (at < 0 || (mode !== 'major' && mode !== 'minor')) {
           throw new Error('key is a tonic c to b and major or minor.');
+        }
         step(
           from => setKey(texts, from, { step: at, alter: alter / 2, octave: 0 }, mode),
           `Set the key from bar ${bar} on.`,
@@ -998,10 +1113,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
       }
       if (args.time !== undefined) {
         const { beats, unit } = args.time as { beats?: number; unit?: number };
-        if (typeof beats !== 'number' || typeof unit !== 'number') throw new Error('time is beats and a unit.');
+        if (typeof beats !== 'number' || typeof unit !== 'number') {
+          throw new Error('time is beats and a unit.');
+        }
         step(from => setTime(texts, from, beats, unit), `Set the time to ${beats}/${unit} from bar ${bar} on.`);
       }
-      if (!said.length) throw new Error('Give key or time.');
+      if (!said.length) {
+        throw new Error('Give key or time.');
+      }
       return done(doc, { texts, changed: [''] }, said.join(' '), 'Set Bar');
     },
   ),
@@ -1030,10 +1149,13 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const event = eventAt(staff, args.at, 'at');
       const kind = textArg(args, 'mark');
       const direction = textArg(args, 'direction');
-      if (direction !== 'up' && direction !== 'down' && direction !== 'default')
+      if (direction !== 'up' && direction !== 'down' && direction !== 'default') {
         throw new Error('direction is up, down or default.');
+      }
       const mark = event.marks.find(one => one.kind === kind && one.value !== 'end');
-      if (!mark) throw new Error(`That note has no ${kind} starting on it.`);
+      if (!mark) {
+        throw new Error(`That note has no ${kind} starting on it.`);
+      }
       return done(
         doc,
         setDirection(texts, fromKey(event), fromKey(mark), direction),
@@ -1065,7 +1187,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const last = args.to === undefined ? undefined : eventAt(staff, args.to, 'to');
       const froms = own(eventsBetween(staff, first, last));
       const how = textArg(args, 'how');
-      if (how !== 'chord' && how !== 'voices') throw new Error('how is chord or voices.');
+      if (how !== 'chord' && how !== 'voices') {
+        throw new Error('how is chord or voices.');
+      }
       return how === 'chord'
         ? done(doc, makeChord(texts, froms), 'Made them one chord.', 'Make Chord')
         : done(doc, splitVoices(texts, froms), 'Split them into two voices.', 'Split into Voices');
@@ -1080,12 +1204,20 @@ function closingBrace(text: string, start: number): number {
   for (let at = start; at < text.length; at++) {
     const letter = text[at];
     if (quoted) {
-      if (letter === '\\') at++;
-      else if (letter === '"') quoted = false;
-    } else if (letter === '"') quoted = true;
-    else if (letter === '%') at = text.indexOf('\n', at) < 0 ? text.length : text.indexOf('\n', at);
-    else if (letter === '{') depth++;
-    else if (letter === '}' && --depth === 0) return at;
+      if (letter === '\\') {
+        at++;
+      } else if (letter === '"') {
+        quoted = false;
+      }
+    } else if (letter === '"') {
+      quoted = true;
+    } else if (letter === '%') {
+      at = text.indexOf('\n', at) < 0 ? text.length : text.indexOf('\n', at);
+    } else if (letter === '{') {
+      depth++;
+    } else if (letter === '}' && --depth === 0) {
+      return at;
+    }
   }
   return text.length;
 }

@@ -61,12 +61,16 @@ export function scoreOfTexts(texts: Texts): Score {
   const score = placeScore(
     readScore(texts.get('') ?? '', path => {
       const text = texts.get(path);
-      if (text === undefined) missing.add(path);
+      if (text === undefined) {
+        missing.add(path);
+      }
       return text;
     }),
   );
   scoresKept.set(key, { score, missing });
-  if (scoresKept.size > SCORES_KEPT) scoresKept.delete(scoresKept.keys().next().value!);
+  if (scoresKept.size > SCORES_KEPT) {
+    scoresKept.delete(scoresKept.keys().next().value!);
+  }
   return score;
 }
 /* the score of texts where it was read lately, and every file it includes that is not among them is one the reader
@@ -80,22 +84,33 @@ export function keptScoreOf(texts: Texts, unread: (path: string) => boolean): Sc
 const writtenOf = new WeakMap<Score, MusicEvent[]>();
 function written(score: Score): MusicEvent[] {
   const known = writtenOf.get(score);
-  if (known) return known;
+  if (known) {
+    return known;
+  }
   /* by file, by where each starts: music a variable holds is placed once for each use of it */
   const files = new Map<string, Map<number, MusicEvent>>();
-  for (const book of score.books)
-    for (const one of book.scores)
+  for (const book of score.books) {
+    for (const one of book.scores) {
       for (const event of eventsOf(one.music)) {
-        if (event.kind === 'gap') continue;
+        if (event.kind === 'gap') {
+          continue;
+        }
         let starts = files.get(event.from.file);
-        if (!starts) files.set(event.from.file, (starts = new Map()));
+        if (!starts) {
+          files.set(event.from.file, (starts = new Map()));
+        }
         /* a key of where it starts and ends, as numbers: no text is that long */
         const key = event.from.start * 1e8 + event.from.end;
-        if (!starts.has(key)) starts.set(key, event);
+        if (!starts.has(key)) {
+          starts.set(key, event);
+        }
       }
+    }
+  }
   const all: MusicEvent[] = [];
-  for (const file of [...files.keys()].sort(textOrder))
+  for (const file of [...files.keys()].sort(textOrder)) {
     all.push(...[...files.get(file)!.values()].sort((a, b) => a.from.start - b.from.start));
+  }
   writtenOf.set(score, all);
   return all;
 }
@@ -123,10 +138,16 @@ function spliced(texts: Texts, splices: readonly Splice[]): Map<string, string> 
 /* where the duration of an event is written, right after its pitch, its chord or its r, R or s; and whether it is */
 function durationAt(text: string, event: MusicEvent): { start: number; end: number; written: boolean } {
   let at = event.from.start;
-  if (event.kind === 'chord') at = text.indexOf('>', event.notes?.at(-1)?.from.end ?? at) + 1;
-  else if (event.kind === 'note') at = event.notes?.[0]?.from.end ?? at;
-  else at += 1;
-  while (text[at] === '!' || text[at] === '?') at++;
+  if (event.kind === 'chord') {
+    at = text.indexOf('>', event.notes?.at(-1)?.from.end ?? at) + 1;
+  } else if (event.kind === 'note') {
+    at = event.notes?.[0]?.from.end ?? at;
+  } else {
+    at += 1;
+  }
+  while (text[at] === '!' || text[at] === '?') {
+    at++;
+  }
   const found = /^(?:\d+|\\breve|\\longa|\\maxima)\.*(?:\s*\*\s*\d+(?:\/\d+)?)*/.exec(text.slice(at));
   return { start: at, end: at + (found?.[0].length ?? 0), written: !!found };
 }
@@ -138,7 +159,9 @@ export const durationText = (log: number, dots: number): string =>
 /* the pitch of a note as written, its name and its octave marks, apart */
 function partsOf(text: string): { name: string; marks: number; tail: string } | undefined {
   const found = /^([a-zA-Z-]+?)([',]*)(=[',]*)?([!?]*)$/.exec(text);
-  if (!found) return undefined;
+  if (!found) {
+    return undefined;
+  }
   const marks = [...found[2]!].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0);
   return { name: found[1]!, marks, tail: (found[3] ?? '') + found[4]! };
 }
@@ -176,10 +199,14 @@ function planOf(count: number, shape: Shape): Planned[] {
   const inserted = shape.inserted ?? new Map<number, Meant>();
   let was = 0;
   const kept = (): void => {
-    while (inserted.has(plan.length)) plan.push({ added: inserted.get(plan.length)! });
+    while (inserted.has(plan.length)) {
+      plan.push({ added: inserted.get(plan.length)! });
+    }
   };
   for (; was < count; was++) {
-    if (shape.removed?.has(was)) continue;
+    if (shape.removed?.has(was)) {
+      continue;
+    }
     kept();
     plan.push({ was });
   }
@@ -205,14 +232,16 @@ function settled(
   for (let round = 0; round < 64; round++) {
     for (const path of new Set(splices.map(one => one.file))) {
       const fault = readLily(now.get(path) ?? '').fault;
-      if (fault)
+      if (fault) {
         return { refused: `The change would leave ${path || 'the score'} no whole text of LilyPond: ${fault.message}` };
+      }
     }
     const after = matched(written(scoreOfTexts(now)));
-    if (after.length !== plan.length)
+    if (after.length !== plan.length) {
       return { refused: 'The change would add or take away other music than it means to, and is not made.' };
+    }
     const fix = firstWrong(before, after, meant, plan, now);
-    if (fix === null)
+    if (fix === null) {
       return {
         texts: now,
         changed: [...now.keys()].filter(path => now.get(path) !== texts.get(path)),
@@ -224,10 +253,12 @@ function settled(
           .filter((event): event is MusicEvent => !!event)
           .map(fromKey),
       };
-    if (!fix)
+    }
+    if (!fix) {
       return {
         refused: 'The change cannot be written where the music is without changing other notes, and is not made.',
       };
+    }
     now = spliced(now, [fix]);
   }
   return { refused: 'The change could not be written in the form of its place, and is not made.' };
@@ -249,13 +280,19 @@ function firstWrong(
     const text = texts.get(event.from.file) ?? '';
     /* the pitches: the first note out of place is moved by its octave marks */
     const pitches = wanted?.pitches ?? was?.notes?.map(note => note.pitch);
-    if (pitches && event.notes)
+    if (pitches && event.notes) {
       for (const [at, note] of event.notes.entries()) {
         const want = pitches[at];
-        if (!want || samePitch(want, note.pitch)) continue;
-        if (want.step !== note.pitch.step || want.alter !== note.pitch.alter) return undefined;
+        if (!want || samePitch(want, note.pitch)) {
+          continue;
+        }
+        if (want.step !== note.pitch.step || want.alter !== note.pitch.alter) {
+          return undefined;
+        }
         const parts = partsOf(text.slice(note.from.start, note.from.end));
-        if (!parts || parts.tail.includes('=')) return undefined;
+        if (!parts || parts.tail.includes('=')) {
+          return undefined;
+        }
         return {
           file: event.from.file,
           start: note.from.start,
@@ -263,12 +300,15 @@ function firstWrong(
           text: parts.name + marksText(parts.marks + want.octave - note.pitch.octave) + parts.tail,
         };
       }
+    }
     /* the duration: one that was implied and is another now is written as it was */
     const log = wanted?.log ?? was?.duration?.log;
     const dots = wanted?.dots ?? was?.duration?.dots;
     if (log !== undefined && event.duration && (event.duration.log !== log || event.duration.dots !== dots)) {
       const at = durationAt(text, event);
-      if (at.written && !wanted) return undefined;
+      if (at.written && !wanted) {
+        return undefined;
+      }
       return { file: event.from.file, start: at.start, end: at.end, text: durationText(log, dots ?? 0) };
     }
   }
@@ -290,7 +330,9 @@ export function setDuration(texts: Texts, froms: readonly string[], log: number,
   const events = named(scoreOfTexts(texts), froms).filter(
     one => MUSIC.has(one.event.kind) && one.event.kind !== 'spacer',
   );
-  if (!events.length) return nothing('that has a duration');
+  if (!events.length) {
+    return nothing('that has a duration');
+  }
   const splices: Splice[] = events.map(({ event }) => {
     const at = durationAt(texts.get(event.from.file) ?? '', event);
     return { file: event.from.file, start: at.start, end: at.end, text: durationText(log, dots) };
@@ -307,17 +349,21 @@ export function setDuration(texts: Texts, froms: readonly string[], log: number,
       next.from.file !== event.from.file ||
       next.kind === 'chord' ||
       !MUSIC.has(next.kind)
-    )
+    ) {
       continue;
-    if (!next.duration || next.duration.factor.n !== next.duration.factor.d) continue;
+    }
+    if (!next.duration || next.duration.factor.n !== next.duration.factor.d) {
+      continue;
+    }
     const at = durationAt(texts.get(next.from.file) ?? '', next);
-    if (!at.written)
+    if (!at.written) {
       splices.push({
         file: next.from.file,
         start: at.start,
         end: at.end,
         text: durationText(next.duration.log, next.duration.dots),
       });
+    }
   }
   return settled(
     texts,
@@ -331,7 +377,9 @@ export function setDuration(texts: Texts, froms: readonly string[], log: number,
 export function transpose(texts: Texts, froms: readonly string[], steps: number, octaves = 0): Edited {
   const score = scoreOfTexts(texts);
   const events = named(score, froms).filter(one => PITCHED.has(one.event.kind));
-  if (!events.length) return nothing('with a pitch');
+  if (!events.length) {
+    return nothing('with a pitch');
+  }
   const language = score.language;
   const splices: Splice[] = [];
   const meant = new Map<number, Meant>();
@@ -371,12 +419,18 @@ export function setPitches(texts: Texts, from: string, given: readonly Pitch[]):
   let pitches = given;
   const score = scoreOfTexts(texts);
   const [one] = named(score, [from]);
-  if (!one || !MUSIC.has(one.event.kind) || one.event.kind === 'fullBarRest') return nothing('that a pitch is set on');
-  if (!pitches.length) return { refused: 'A note needs a pitch.' };
+  if (!one || !MUSIC.has(one.event.kind) || one.event.kind === 'fullBarRest') {
+    return nothing('that a pitch is set on');
+  }
+  if (!pitches.length) {
+    return { refused: 'A note needs a pitch.' };
+  }
   const { event, index } = one;
   const text = texts.get(event.from.file) ?? '';
   const at = durationAt(text, event);
-  if (event.drums) pitches = pitches.map(onDrum);
+  if (event.drums) {
+    pitches = pitches.map(onDrum);
+  }
   const names = pitches.map(pitch => spelled(pitch, score.language, event.drums));
   /* where the pitches are written, which they take the place of: the note, the chord, or the r of a rest */
   const start = event.from.start;
@@ -392,7 +446,9 @@ export function setPitches(texts: Texts, from: string, given: readonly Pitch[]):
 /* makes the notes and chords named rests of the same duration, which is how a note is taken away from a bar */
 export function toRests(texts: Texts, froms: readonly string[]): Edited {
   const events = named(scoreOfTexts(texts), froms).filter(one => PITCHED.has(one.event.kind));
-  if (!events.length) return nothing('with a pitch');
+  if (!events.length) {
+    return nothing('with a pitch');
+  }
   const splices = events.map(({ event }) => {
     const at = durationAt(texts.get(event.from.file) ?? '', event);
     return { file: event.from.file, start: event.from.start, end: at.start, text: 'r' };
@@ -409,14 +465,20 @@ export function toRests(texts: Texts, froms: readonly string[]): Edited {
    of a slur or hairpin; one it has already is not written twice */
 export function addMark(texts: Texts, froms: readonly string[], mark: string): Edited {
   const events = named(scoreOfTexts(texts), froms).filter(one => MUSIC.has(one.event.kind));
-  if (!events.length) return nothing('to mark');
+  if (!events.length) {
+    return nothing('to mark');
+  }
   const splices: Splice[] = [];
   for (const { event } of events) {
     const text = texts.get(event.from.file) ?? '';
-    if (text.slice(event.from.start, event.from.end).includes(mark)) continue;
+    if (text.slice(event.from.start, event.from.end).includes(mark)) {
+      continue;
+    }
     splices.push({ file: event.from.file, start: event.from.end, end: event.from.end, text: mark });
   }
-  if (!splices.length) return { texts, changed: [], picked: froms };
+  if (!splices.length) {
+    return { texts, changed: [], picked: froms };
+  }
   return settled(
     texts,
     splices,
@@ -430,11 +492,14 @@ export function addSlur(texts: Texts, froms: readonly string[]): Edited {
   const events = named(scoreOfTexts(texts), froms)
     .filter(one => MUSIC.has(one.event.kind))
     .sort((a, b) => a.index - b.index);
-  if (events.length < 2) return { refused: 'A slur needs two notes or more selected.' };
+  if (events.length < 2) {
+    return { refused: 'A slur needs two notes or more selected.' };
+  }
   const first = events[0]!.event;
   const last = events.at(-1)!.event;
-  if (first.from.file !== last.from.file)
+  if (first.from.file !== last.from.file) {
     return { refused: 'A slur is written in one file, and these notes are in two.' };
+  }
   return settled(
     texts,
     [
@@ -464,7 +529,9 @@ export function removeMarks(
       )
       .map(mark => ({ file: mark.from.file, start: mark.from.start, end: mark.from.end, text: '' })),
   );
-  if (!splices.length) return { refused: 'What is selected has no such mark.' };
+  if (!splices.length) {
+    return { refused: 'What is selected has no such mark.' };
+  }
   return settled(
     texts,
     splices,
@@ -477,7 +544,9 @@ export function removeMarks(
 export function addAfter(texts: Texts, from: string, pitch: Pitch | null, log: number, dots: number): Edited {
   const score = scoreOfTexts(texts);
   const [one] = named(score, [from]);
-  if (!one || !MUSIC.has(one.event.kind)) return nothing('to add after');
+  if (!one || !MUSIC.has(one.event.kind)) {
+    return nothing('to add after');
+  }
   const { event, index } = one;
   /* in a voice of drums the note is the drum drawn nearest the pitch */
   const sounding = pitch && event.drums ? onDrum(pitch) : pitch;
@@ -508,7 +577,9 @@ export function addAfter(texts: Texts, from: string, pitch: Pitch | null, log: n
   const left = sub(lengthOfDuration(spacer.event.duration), lengthOfDuration({ log, dots, factor: rational(1) }));
   const rest = left.n > 0 ? spacerOf(left) : undefined;
   const inserted = new Map<number, Meant>([[spacer.index, added]]);
-  if (rest) inserted.set(spacer.index + 1, rest.meant);
+  if (rest) {
+    inserted.set(spacer.index + 1, rest.meant);
+  }
   const lead = spacer.event === event ? '' : ' ';
   return settled(
     texts,
@@ -529,9 +600,13 @@ export function addAfter(texts: Texts, from: string, pitch: Pitch | null, log: n
    chord or rest at all, as a new score has only empty time (a spacer) */
 export function startOfEmpty(texts: Texts): string | undefined {
   const score = scoreOfTexts(texts);
-  if (written(score).some(event => MUSIC.has(event.kind) && event.kind !== 'spacer')) return undefined;
+  if (written(score).some(event => MUSIC.has(event.kind) && event.kind !== 'spacer')) {
+    return undefined;
+  }
   const first = score.books[0]?.scores[0];
-  if (!first) return undefined;
+  if (!first) {
+    return undefined;
+  }
   const staves = (group: StaffGroup): Staff[] =>
     group.children.flatMap(child => (child.type === 'group' ? staves(child) : [child]));
   const events = staves(first.music)[0]?.voices[0]?.events ?? [];
@@ -540,16 +615,21 @@ export function startOfEmpty(texts: Texts): string | undefined {
 }
 /* the length of a duration in whole notes; an implied one is a quarter */
 function lengthOfDuration(duration: MusicEvent['duration']): Rational {
-  if (!duration) return rational(1, 4);
+  if (!duration) {
+    return rational(1, 4);
+  }
   const base = rational(2 ** duration.dots * 2 - 1, 2 ** (duration.log + duration.dots));
   return mul(base, duration.factor);
 }
 /* a spacer of a length, as one value with dots where there is one, else as whole notes times a fraction */
 function spacerOf(length: Rational): { text: string; meant: Meant } {
-  for (let log = 0; log <= 7; log++)
-    for (let dots = 0; dots <= 3; dots++)
-      if (same(lengthOfDuration({ log, dots, factor: rational(1) }), length))
+  for (let log = 0; log <= 7; log++) {
+    for (let dots = 0; dots <= 3; dots++) {
+      if (same(lengthOfDuration({ log, dots, factor: rational(1) }), length)) {
         return { text: 's' + durationText(log, dots), meant: { log, dots } };
+      }
+    }
+  }
   return { text: `s1*${length.n}/${length.d}`, meant: { log: 0, dots: 0 } };
 }
 
@@ -559,7 +639,9 @@ function inARow(texts: Texts, score: Score, froms: readonly string[]): { event: 
   const events = named(score, froms)
     .filter(one => PITCHED.has(one.event.kind))
     .sort((a, b) => a.index - b.index);
-  if (!events.length) return 'Nothing with a pitch is selected.';
+  if (!events.length) {
+    return 'Nothing with a pitch is selected.';
+  }
   for (let at = 1; at < events.length; at++) {
     const one = events[at - 1]!;
     const next = events[at]!;
@@ -568,8 +650,9 @@ function inARow(texts: Texts, score: Score, froms: readonly string[]): { event: 
       next.index !== one.index + 1 ||
       next.event.from.file !== one.event.from.file ||
       !/^\s*$/.test(text.slice(one.event.from.end, next.event.from.start))
-    )
+    ) {
       return 'The notes selected are not written one right after another in one voice.';
+    }
   }
   return events;
 }
@@ -591,8 +674,12 @@ function tailOf(text: string, event: MusicEvent): string {
 export function makeChord(texts: Texts, froms: readonly string[]): Edited {
   const score = scoreOfTexts(texts);
   const events = inARow(texts, score, froms);
-  if (typeof events === 'string') return { refused: events };
-  if (events.length < 2) return { refused: 'Make Chord needs two notes or more selected.' };
+  if (typeof events === 'string') {
+    return { refused: events };
+  }
+  if (events.length < 2) {
+    return { refused: 'Make Chord needs two notes or more selected.' };
+  }
   const pitches = events
     .flatMap(one => one.event.notes!.map(note => note.pitch))
     .filter((pitch, at, all) => all.findIndex(other => samePitch(other, pitch)) === at)
@@ -615,9 +702,12 @@ export function makeChord(texts: Texts, froms: readonly string[]): Edited {
 export function splitVoices(texts: Texts, froms: readonly string[]): Edited {
   const score = scoreOfTexts(texts);
   const events = inARow(texts, score, froms);
-  if (typeof events === 'string') return { refused: events };
-  if (events.some(one => (one.event.notes?.length ?? 0) < 2))
+  if (typeof events === 'string') {
+    return { refused: events };
+  }
+  if (events.some(one => (one.event.notes?.length ?? 0) < 2)) {
     return { refused: 'Split into Voices takes chords of two notes or more.' };
+  }
   const first = events[0]!.event;
   const last = events.at(-1)!.event;
   const text = texts.get(first.from.file) ?? '';
@@ -654,12 +744,14 @@ export function splitVoices(texts: Texts, froms: readonly string[]): Edited {
 
 /* the key that holds where an event is, in its voice: the last key before it, in fifths */
 function keyBefore(score: Score, event: MusicEvent): number {
-  for (const book of score.books)
+  for (const book of score.books) {
     for (const one of book.scores) {
       const voices = voicesOfGroup(one.music);
       for (const voice of voices) {
         const at = voice.events.indexOf(event);
-        if (at < 0) continue;
+        if (at < 0) {
+          continue;
+        }
         const key = voice.events
           .slice(0, at)
           .reverse()
@@ -667,6 +759,7 @@ function keyBefore(score: Score, event: MusicEvent): number {
         return key ? fifthsOf(key) : 0;
       }
     }
+  }
   return 0;
 }
 const voicesOfGroup = (group: Score['books'][number]['scores'][number]['music']): { events: MusicEvent[] }[] =>
@@ -679,8 +772,11 @@ export function nearest(step: number, to: Pitch): Pitch {
   const from = to.octave * 7 + to.step;
   let octave = to.octave;
   let at = octave * 7 + step;
-  if (at - from > 3) octave--;
-  else if (from - at > 3) octave++;
+  if (at - from > 3) {
+    octave--;
+  } else if (from - at > 3) {
+    octave++;
+  }
   at = octave * 7 + step;
   return { step, alter: 0, octave: Math.floor(at / 7) };
 }
@@ -692,7 +788,9 @@ export function typedAfter(texts: Texts, from: string, step: number | null, log?
   const all = written(score);
   const index = all.findIndex(event => fromKey(event) === from);
   const event = all[index];
-  if (!event || !MUSIC.has(event.kind)) return nothing('to type after');
+  if (!event || !MUSIC.has(event.kind)) {
+    return nothing('to type after');
+  }
   const before = all
     .slice(0, index + 1)
     .reverse()
@@ -712,31 +810,44 @@ export function typedAfter(texts: Texts, from: string, step: number | null, log?
 export function alterBy(texts: Texts, froms: readonly string[], by: 1 | -1): Edited {
   const score = scoreOfTexts(texts);
   const [one, ...more] = named(score, froms).filter(found => PITCHED.has(found.event.kind));
-  if (!one) return nothing('with a pitch');
-  if (more.length) return { refused: 'An accidental is typed on one note or chord at a time.' };
-  if (one.event.drums) return { refused: 'A drum has no sharps or flats.' };
+  if (!one) {
+    return nothing('with a pitch');
+  }
+  if (more.length) {
+    return { refused: 'An accidental is typed on one note or chord at a time.' };
+  }
+  if (one.event.drums) {
+    return { refused: 'A drum has no sharps or flats.' };
+  }
   const pitches = one.event.notes!.map(note => ({ ...note.pitch, alter: note.pitch.alter + by / 2 }));
-  if (pitches.some(pitch => Math.abs(pitch.alter) > 1))
+  if (pitches.some(pitch => Math.abs(pitch.alter) > 1)) {
     return { refused: 'LilyPond writes no more than a double sharp or flat.' };
+  }
   return setPitches(texts, fromKey(one.event), pitches);
 }
 
 /* adds a dot to the duration of the notes, chords and rests named, as . does; up to two */
 export function addDot(texts: Texts, froms: readonly string[]): Edited {
   const events = named(scoreOfTexts(texts), froms).filter(one => one.event.duration);
-  if (!events.length) return nothing('that has a duration');
+  if (!events.length) {
+    return nothing('that has a duration');
+  }
   const [first, ...more] = events;
-  if (more.length) return { refused: 'A dot is typed on one note, chord or rest at a time.' };
+  if (more.length) {
+    return { refused: 'A dot is typed on one note, chord or rest at a time.' };
+  }
   const duration = first!.event.duration!;
-  if (duration.dots >= 2) return { refused: 'A note has two dots at most here.' };
+  if (duration.dots >= 2) {
+    return { refused: 'A note has two dots at most here.' };
+  }
   return setDuration(texts, froms, duration.log, duration.dots + 1);
 }
 
 /* the note, chord or rest before or after one in its voice, as Left and Right move to; undefined at either end */
 export function beside(texts: Texts, from: string, by: 1 | -1): string | undefined {
   const score = scoreOfTexts(texts);
-  for (const book of score.books)
-    for (const one of book.scores)
+  for (const book of score.books) {
+    for (const one of book.scores) {
       for (const voice of voicesOfGroup(one.music)) {
         const music = voice.events.filter(event => MUSIC.has(event.kind));
         const at = music.findIndex(event => fromKey(event) === from);
@@ -745,6 +856,8 @@ export function beside(texts: Texts, from: string, by: 1 | -1): string | undefin
           return next ? fromKey(next) : undefined;
         }
       }
+    }
+  }
   return undefined;
 }
 
@@ -754,17 +867,24 @@ function stavesOfGroup(group: StaffGroup): Staff[] {
 }
 /* the staff a note, chord or rest is on */
 export function staffOfEvent(score: Score, from: string): Staff | undefined {
-  for (const book of score.books)
-    for (const one of book.scores)
-      for (const staff of stavesOfGroup(one.music))
-        if (staff.voices.some(voice => voice.events.some(event => fromKey(event) === from))) return staff;
+  for (const book of score.books) {
+    for (const one of book.scores) {
+      for (const staff of stavesOfGroup(one.music)) {
+        if (staff.voices.some(voice => voice.events.some(event => fromKey(event) === from))) {
+          return staff;
+        }
+      }
+    }
+  }
   return undefined;
 }
 /* a verse of lyrics as it is written: from its first syllable to its last, on one line */
 export function verseText(texts: Texts, lyrics: Lyrics): string {
   const first = lyrics.syllables[0];
   const last = lyrics.syllables.at(-1);
-  if (!first || !last) return '';
+  if (!first || !last) {
+    return '';
+  }
   return (texts.get(first.from.file) ?? '').slice(first.from.start, last.from.end).replace(/\s+/g, ' ').trim();
 }
 
@@ -776,19 +896,25 @@ export function verseText(texts: Texts, lyrics: Lyrics): string {
 export function setLyrics(texts: Texts, from: string, verse: number, words: string): Edited {
   const score = scoreOfTexts(texts);
   const staff = staffOfEvent(score, from);
-  if (!staff) return nothing('on a staff');
+  if (!staff) {
+    return nothing('on a staff');
+  }
   const said = words.replace(/\s+/g, ' ').trim();
-  if (/[{}\\%#"]/.test(said))
+  if (/[{}\\%#"]/.test(said)) {
     return { refused: 'Lyrics are words here, with -- between syllables, __ and _; no { }, \\, %, # or ".' };
+  }
   const verses = staff.lyrics.filter(one => one.syllables.length);
   const index = named(score, [from])[0]?.index ?? -1;
   const at = verses[verse];
   if (at) {
-    if (!said) return { refused: 'A verse keeps at least one syllable: change it in the text to take it away.' };
+    if (!said) {
+      return { refused: 'A verse keeps at least one syllable: change it in the text to take it away.' };
+    }
     const first = at.syllables[0]!;
     const last = at.syllables.at(-1)!;
-    if (first.from.file !== last.from.file)
+    if (first.from.file !== last.from.file) {
       return { refused: 'The verse is written in two files: change it in the text.' };
+    }
     return settled(
       texts,
       [{ file: first.from.file, start: first.from.start, end: last.from.end, text: said }],
@@ -796,19 +922,24 @@ export function setLyrics(texts: Texts, from: string, verse: number, words: stri
       [index],
     );
   }
-  if (verse !== verses.length)
+  if (verse !== verses.length) {
     return { refused: `The staff has ${verses.length} verses; the next is ${verses.length + 1}.` };
-  if (!said) return { texts, changed: [], picked: [from] };
-  if (staff.ends === undefined)
+  }
+  if (!said) {
+    return { texts, changed: [], picked: [from] };
+  }
+  if (staff.ends === undefined) {
     return { refused: 'The music of this staff is not written right after \\new Staff: add its lyrics in the text.' };
+  }
   /* after the verses that follow the staff's music, each \addlyrics after the one before */
   let after = staff.ends;
   const last = verses.at(-1)?.syllables.at(-1);
   if (last) {
     const text = texts.get(staff.from.file) ?? '';
     const close = last.from.file === staff.from.file ? text.indexOf('}', last.from.end) : -1;
-    if (close < 0 || !/^\s*\\addlyrics\b/.test(text.slice(staff.ends, close)))
+    if (close < 0 || !/^\s*\\addlyrics\b/.test(text.slice(staff.ends, close))) {
       return { refused: 'The verses of this staff are not written after its music: add one in the text.' };
+    }
     after = close + 1;
   }
   return settled(
@@ -832,7 +963,9 @@ function placeOfEvent(
   const staff = staffOfEvent(score, from);
   const voice = staff?.voices.find(one => one.events.some(event => fromKey(event) === from));
   const event = voice?.events.find(one => fromKey(one) === from);
-  if (!staff || !voice || !event) return undefined;
+  if (!staff || !voice || !event) {
+    return undefined;
+  }
   const index = written(score)
     .filter(one => !SIGNATURES.has(one.kind))
     .findIndex(one => fromKey(one) === from);
@@ -844,21 +977,28 @@ const quoted = (text: string): string => `"${text.replace(/\\/g, '\\\\').replace
 export function setStaffName(texts: Texts, from: string, which: 'instrument' | 'short', name: string): Edited {
   const score = scoreOfTexts(texts);
   const place = placeOfEvent(score, from);
-  if (!place) return nothing('on a staff');
+  if (!place) {
+    return nothing('on a staff');
+  }
   const property = which === 'instrument' ? 'instrumentName' : 'shortInstrumentName';
   const { staff } = place;
   const text = texts.get(staff.from.file) ?? '';
   const rest = text.slice(staff.from.start);
   const opening = /^\\(?:new|context)\s+Staff(?:\s*=\s*(?:"[^"]*"|[A-Za-z]+))?/.exec(rest);
-  if (!opening) return { refused: 'This staff is made without \\new Staff, so it has no place to be named.' };
+  if (!opening) {
+    return { refused: 'This staff is made without \\new Staff, so it has no place to be named.' };
+  }
   const withBlock = /^\s*\\with\s*\{/.exec(rest.slice(opening[0].length));
   const inside = staff.from.start + opening[0].length + (withBlock?.[0].length ?? 0);
   /* the \with block, to its closing brace */
   let depth = 1;
   let end = inside;
   while (withBlock && end < text.length && depth > 0) {
-    if (text[end] === '{') depth++;
-    else if (text[end] === '}') depth--;
+    if (text[end] === '{') {
+      depth++;
+    } else if (text[end] === '}') {
+      depth--;
+    }
     end++;
   }
   const found = withBlock
@@ -894,18 +1034,29 @@ function signatureAt(
     const start = events.findIndex(one => one.bar === event.bar);
     for (let index = start; index >= 0 && index < events.length && events[index]!.bar === event.bar; index++) {
       const one = events[index]!;
-      if (one.kind === kind) return { replace: one };
-      if (MUSIC.has(one.kind)) return { before: one };
+      if (one.kind === kind) {
+        return { replace: one };
+      }
+      if (MUSIC.has(one.kind)) {
+        return { before: one };
+      }
     }
     return { before: events[start] };
   }
-  for (let index = at; index >= 0; index--) if (events[index]!.kind === kind) return { replace: events[index] };
+  for (let index = at; index >= 0; index--) {
+    if (events[index]!.kind === kind) {
+      return { replace: events[index] };
+    }
+  }
   return { before: events.find(one => MUSIC.has(one.kind)) };
 }
 function signatureSplice(at: { replace?: MusicEvent; before?: MusicEvent }, text: string): Splice | undefined {
-  if (at.replace) return { file: at.replace.from.file, start: at.replace.from.start, end: at.replace.from.end, text };
-  if (at.before)
+  if (at.replace) {
+    return { file: at.replace.from.file, start: at.replace.from.start, end: at.replace.from.end, text };
+  }
+  if (at.before) {
     return { file: at.before.from.file, start: at.before.from.start, end: at.before.from.start, text: `${text} ` };
+  }
   return undefined;
 }
 
@@ -927,12 +1078,18 @@ export const CLEFS = [
 
 /* the clef in force where a note is: the one written before it in its voice, or a new one at the voice's start */
 export function setClef(texts: Texts, from: string, clef: string): Edited {
-  if (!/^[A-Za-z_^0-9]+$/.test(clef)) return { refused: `"${clef}" is no clef LilyPond knows.` };
+  if (!/^[A-Za-z_^0-9]+$/.test(clef)) {
+    return { refused: `"${clef}" is no clef LilyPond knows.` };
+  }
   const score = scoreOfTexts(texts);
   const place = placeOfEvent(score, from);
-  if (!place) return nothing('on a staff');
+  if (!place) {
+    return nothing('on a staff');
+  }
   const splice = signatureSplice(signatureAt(place.voice, place.event, 'clef', false), clefText(clef));
-  if (!splice) return nothing('on a staff');
+  if (!splice) {
+    return nothing('on a staff');
+  }
   return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
 }
 
@@ -940,24 +1097,33 @@ export function setClef(texts: Texts, from: string, clef: string): Edited {
 export function setKey(texts: Texts, from: string, tonic: Pitch, mode: 'major' | 'minor'): Edited {
   const score = scoreOfTexts(texts);
   const place = placeOfEvent(score, from);
-  if (!place) return nothing('on a staff');
+  if (!place) {
+    return nothing('on a staff');
+  }
   const splice = signatureSplice(
     signatureAt(place.voice, place.event, 'key', true),
     `\\key ${nameOf({ ...tonic, octave: -1 }, score.language)} \\${mode}`,
   );
-  if (!splice) return nothing('on a staff');
+  if (!splice) {
+    return nothing('on a staff');
+  }
   return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
 }
 
 /* the time from a note's bar on: the one written at the start of the bar in its voice, or a new one there */
 export function setTime(texts: Texts, from: string, beats: number, unit: number): Edited {
-  if (!Number.isInteger(beats) || beats < 1 || ![1, 2, 4, 8, 16, 32, 64].includes(unit))
+  if (!Number.isInteger(beats) || beats < 1 || ![1, 2, 4, 8, 16, 32, 64].includes(unit)) {
     return { refused: `${beats}/${unit} is no time LilyPond writes.` };
+  }
   const score = scoreOfTexts(texts);
   const place = placeOfEvent(score, from);
-  if (!place) return nothing('on a staff');
+  if (!place) {
+    return nothing('on a staff');
+  }
   const splice = signatureSplice(signatureAt(place.voice, place.event, 'time', true), `\\time ${beats}/${unit}`);
-  if (!splice) return nothing('on a staff');
+  if (!splice) {
+    return nothing('on a staff');
+  }
   return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
 }
 
@@ -966,7 +1132,9 @@ export function setDirection(texts: Texts, from: string, mark: string, direction
   const score = scoreOfTexts(texts);
   const place = placeOfEvent(score, from);
   const found = place?.event.marks.find(one => fromKey(one) === mark);
-  if (!place || !found) return nothing('with that mark');
+  if (!place || !found) {
+    return nothing('with that mark');
+  }
   const text = texts.get(found.from.file) ?? '';
   const sign = direction === 'up' ? '^' : direction === 'down' ? '_' : '-';
   const before = text[found.from.start - 1];
@@ -976,7 +1144,9 @@ export function setDirection(texts: Texts, from: string, mark: string, direction
   const splice: Splice = has
     ? { file: found.from.file, start: found.from.start - 1, end: found.from.start, text: written }
     : { file: found.from.file, start: found.from.start, end: found.from.start, text: written };
-  if (!has && !written) return { texts, changed: [], picked: [from] };
+  if (!has && !written) {
+    return { texts, changed: [], picked: [from] };
+  }
   return settled(texts, [splice], new Map(), [place.index], { beside: SIGNATURES });
 }
 
@@ -986,20 +1156,26 @@ export function expressionEnd(text: string, at: number): number {
   const skip = (from: number): number => {
     let index = from;
     for (;;) {
-      while (index < text.length && /\s/.test(text[index]!)) index++;
+      while (index < text.length && /\s/.test(text[index]!)) {
+        index++;
+      }
       if (text.startsWith('%{', index)) {
         const end = text.indexOf('%}', index + 2);
         index = end < 0 ? text.length : end + 2;
       } else if (text[index] === '%') {
         const end = text.indexOf('\n', index);
         index = end < 0 ? text.length : end + 1;
-      } else return index;
+      } else {
+        return index;
+      }
     }
   };
   const word = (from: number): number => {
     let index = from;
     while (index < text.length && /[\\A-Za-z0-9_.,'!?=-]/.test(text[index]!) && !text.startsWith('<<', index)) {
-      if (index > from && text[index] === '\\') break;
+      if (index > from && text[index] === '\\') {
+        break;
+      }
       index++;
     }
     return index;
@@ -1011,7 +1187,9 @@ export function expressionEnd(text: string, at: number): number {
     while (index < text.length) {
       if (text[index] === '"') {
         index++;
-        while (index < text.length && text[index] !== '"') index += text[index] === '\\' ? 2 : 1;
+        while (index < text.length && text[index] !== '"') {
+          index += text[index] === '\\' ? 2 : 1;
+        }
         index++;
         continue;
       }
@@ -1027,7 +1205,9 @@ export function expressionEnd(text: string, at: number): number {
       if (text.startsWith(close, index)) {
         depth--;
         index += close.length;
-        if (depth === 0) return index;
+        if (depth === 0) {
+          return index;
+        }
         continue;
       }
       index++;
@@ -1035,25 +1215,37 @@ export function expressionEnd(text: string, at: number): number {
     return text.length;
   };
   const start = skip(at);
-  if (text[start] === '{') return closing(start, '{', '}');
-  if (text.startsWith('<<', start)) return closing(start, '<<', '>>');
+  if (text[start] === '{') {
+    return closing(start, '{', '}');
+  }
+  if (text.startsWith('<<', start)) {
+    return closing(start, '<<', '>>');
+  }
   const command = /^\\[A-Za-z]+/.exec(text.slice(start))?.[0];
   if (command === '\\new' || command === '\\context') {
     let index = skip(start + command.length);
     index = word(index);
     const named = /^\s*=\s*(?:"(?:[^"\\]|\\.)*"|[A-Za-z]+)/.exec(text.slice(index));
-    if (named) index += named[0].length;
+    if (named) {
+      index += named[0].length;
+    }
     const withBlock = /^\s*\\with\s*/.exec(text.slice(index));
-    if (withBlock) index = closing(index + withBlock[0].length, '{', '}');
+    if (withBlock) {
+      index = closing(index + withBlock[0].length, '{', '}');
+    }
     return expressionEnd(text, index);
   }
   if (command === '\\relative' || command === '\\fixed' || command === '\\transpose') {
     let index = start + command.length;
     const pitches = command === '\\transpose' ? 2 : command === '\\fixed' ? 1 : 0;
-    for (let one = 0; one < pitches; one++) index = word(skip(index));
+    for (let one = 0; one < pitches; one++) {
+      index = word(skip(index));
+    }
     /* \relative takes a pitch where one is written before its music */
     const next = skip(index);
-    if (command === '\\relative' && /^[a-z]/.test(text.slice(next))) index = word(next);
+    if (command === '\\relative' && /^[a-z]/.test(text.slice(next))) {
+      index = word(next);
+    }
     return expressionEnd(text, index);
   }
   return word(start);
@@ -1071,17 +1263,23 @@ function topOf(music: StaffGroup, staff: Staff): StaffGroup | Staff {
    in, and a bar of empty time for each bar of the score, written after the staff of what is selected (after the group
    that staff is in), or after the last staff; the staves are put in << >> where the score has one alone. */
 export function addStaff(texts: Texts, near: string | undefined, instrument: string, clef: string): Edited {
-  if (!/^[A-Za-z_^0-9]+$/.test(clef)) return { refused: `"${clef}" is no clef LilyPond knows.` };
+  if (!/^[A-Za-z_^0-9]+$/.test(clef)) {
+    return { refused: `"${clef}" is no clef LilyPond knows.` };
+  }
   const score = scoreOfTexts(texts);
   const one = near
     ? score.books
         .flatMap(book => book.scores)
         .find(each => stavesOfGroup(each.music).some(staff => staff === staffOfEvent(score, near)))
     : score.books[0]?.scores[0];
-  if (!one) return { refused: 'The score has no music to add an instrument to.' };
+  if (!one) {
+    return { refused: 'The score has no music to add an instrument to.' };
+  }
   const staves = stavesOfGroup(one.music);
   const staff = (near && staffOfEvent(score, near)) || staves.at(-1);
-  if (!staff) return { refused: 'The score has no staff to add an instrument after.' };
+  if (!staff) {
+    return { refused: 'The score has no staff to add an instrument after.' };
+  }
   const top = topOf(one.music, staff);
   const file = top.from.file;
   const text = texts.get(file) ?? '';
@@ -1092,8 +1290,9 @@ export function addStaff(texts: Texts, near: string | undefined, instrument: str
     let lyrics = /^\s*\\addlyrics\s*/.exec(text.slice(end));
     lyrics;
     lyrics = /^\s*\\addlyrics\s*/.exec(text.slice(end))
-  )
+  ) {
     end = expressionEnd(text, end + lyrics[0].length);
+  }
   /* the key the first staff starts in, as it is written */
   const first = staves[0]?.voices[0]?.events ?? [];
   const key = first.find(event => event.kind === 'key' && event.bar <= 1);
@@ -1131,8 +1330,9 @@ export function addStaff(texts: Texts, near: string | undefined, instrument: str
   const after = written(scoreOfTexts(spliced(texts, [splice]))).filter(event => !SIGNATURES.has(event.kind));
   const inserted = new Map<number, Meant>();
   after.forEach((event, index) => {
-    if (event.from.file === file && event.from.start >= added && event.from.end <= upto && event.duration)
+    if (event.from.file === file && event.from.start >= added && event.from.end <= upto && event.duration) {
       inserted.set(index, { log: event.duration.log, dots: event.duration.dots });
+    }
   });
   return settled(texts, [splice], new Map(), [], {
     inserted,
@@ -1146,9 +1346,13 @@ export function addStaff(texts: Texts, near: string | undefined, instrument: str
 export function removeStaff(texts: Texts, near: string): Edited {
   const score = scoreOfTexts(texts);
   const staff = staffOfEvent(score, near);
-  if (!staff) return nothing('on a staff');
+  if (!staff) {
+    return nothing('on a staff');
+  }
   const one = score.books.flatMap(book => book.scores).find(each => stavesOfGroup(each.music).includes(staff))!;
-  if (stavesOfGroup(one.music).length < 2) return { refused: 'A score keeps its last staff.' };
+  if (stavesOfGroup(one.music).length < 2) {
+    return { refused: 'A score keeps its last staff.' };
+  }
   const file = staff.from.file;
   const text = texts.get(file) ?? '';
   const end = staff.ends ?? expressionEnd(text, staff.from.start);
@@ -1182,21 +1386,29 @@ const NOT_MUSIC: ReadonlySet<string> = new Set([
 function aloneOf(music: string, language: string, drums: boolean): MusicEvent[] | string {
   const text = `\\language "${language}"\n${drums ? '\\drums' : ''} {\n${music}\n}\n`;
   const fault = readLily(text).fault;
-  if (fault) return `The music is not whole LilyPond: ${fault.message}`;
+  if (fault) {
+    return `The music is not whole LilyPond: ${fault.message}`;
+  }
   const score = scoreOfTexts(new Map([['', text]]));
   const problem = score.problems.find(one => one.severity === 'error');
-  if (problem) return `The music is not whole LilyPond: ${problem.message}`;
+  if (problem) {
+    return `The music is not whole LilyPond: ${problem.message}`;
+  }
   return written(score).filter(event => MUSIC.has(event.kind));
 }
 /* how long music written on its own lasts, in whole notes; undefined where it is no whole music */
 export function lengthOfMusic(music: string, language: string, drums: boolean): Rational | undefined {
   const events = aloneOf(music, language, drums);
-  if (typeof events === 'string') return undefined;
+  if (typeof events === 'string') {
+    return undefined;
+  }
   return events.filter(event => !event.grace).reduce((sum, event) => add(sum, event.length), rational(0));
 }
 function meantOf(music: string, language: string, drums: boolean): Meant[] | string {
   const events = aloneOf(music, language, drums);
-  if (typeof events === 'string') return events;
+  if (typeof events === 'string') {
+    return events;
+  }
   return events.map(event => ({
     pitches: event.notes?.map(note => note.pitch) ?? [],
     log: event.duration?.log,
@@ -1213,23 +1425,35 @@ export function writeMusic(texts: Texts, first: string, last: string, music: str
   const all = written(score).filter(event => !NOT_MUSIC.has(event.kind));
   const start = all.findIndex(event => fromKey(event) === first);
   const end = all.findIndex(event => fromKey(event) === last);
-  if (start < 0 || end < start) return nothing('to write over');
+  if (start < 0 || end < start) {
+    return nothing('to write over');
+  }
   const from = all[start]!;
   const to = all[end]!;
-  if (from.from.file !== to.from.file) return { refused: 'That music is written in two files.' };
+  if (from.from.file !== to.from.file) {
+    return { refused: 'That music is written in two files.' };
+  }
   const drums = !!from.drums;
   const meant = meantOf(music, score.language, drums);
-  if (typeof meant === 'string') return { refused: meant };
-  if (!meant.length) return { refused: 'The music has no notes, chords or rests.' };
+  if (typeof meant === 'string') {
+    return { refused: meant };
+  }
+  if (!meant.length) {
+    return { refused: 'The music has no notes, chords or rests.' };
+  }
   const removed = new Set<number>();
-  for (let index = start; index <= end; index++) removed.add(index);
+  for (let index = start; index <= end; index++) {
+    removed.add(index);
+  }
   const inserted = new Map<number, Meant>(meant.map((one, at) => [start + at, one]));
   const shape: Shape = { removed, inserted, beside: NOT_MUSIC, picks: [start] };
   const splice = (text: string): Splice => ({ file: from.from.file, start: from.from.start, end: to.from.end, text });
   /* a bar check at its end where one follows it already is written once */
   const following = /^\s*\|/.test((texts.get(from.from.file) ?? '').slice(to.from.end));
   const plain = following ? music.trim().replace(/\s*\|$/, '') : music.trim();
-  if (drums) return settled(texts, [splice(plain)], new Map(), [], shape);
+  if (drums) {
+    return settled(texts, [splice(plain)], new Map(), [], shape);
+  }
   /* as it is, where the place reads the pitches as written; else kept from the place's relative reading */
   const tried = spliced(texts, [splice(plain)]);
   const fault = readLily(tried.get(from.from.file) ?? '').fault;
@@ -1250,15 +1474,21 @@ export function writeMusic(texts: Texts, first: string, last: string, music: str
    its marks as they are written; a sign (a clef, a key, a bar line) as it is written */
 function absoluteText(text: string, event: MusicEvent, language: string): string {
   const own = text.slice(event.from.start, event.from.end);
-  if (!MUSIC.has(event.kind)) return own;
+  if (!MUSIC.has(event.kind)) {
+    return own;
+  }
   const at = durationAt(text, event);
   const duration = at.written ? '' : durationText(event.duration?.log ?? 2, event.duration?.dots ?? 0);
   const tail = duration + text.slice(at.start, event.from.end);
   const noteText = (note: NonNullable<MusicEvent['notes']>[number]): string =>
     (event.drums ? (note.drum ?? drumAt(note.pitch)) : nameOf(note.pitch, language) + marksOf(note.pitch.octave)) +
     (note.accidental === 'forced' ? '!' : note.accidental === 'cautionary' ? '?' : '');
-  if (event.kind === 'note') return noteText(event.notes![0]!) + tail;
-  if (event.kind === 'chord') return `<${event.notes!.map(noteText).join(' ')}>${tail}`;
+  if (event.kind === 'note') {
+    return noteText(event.notes![0]!) + tail;
+  }
+  if (event.kind === 'chord') {
+    return `<${event.notes!.map(noteText).join(' ')}>${tail}`;
+  }
   return text.slice(event.from.start, at.start) + tail;
 }
 /* The music of events of one voice, bar by bar, as writeMusic takes it again: absolute pitches, every duration written,
@@ -1272,12 +1502,16 @@ export function musicOf(
   let parts: string[] = [];
   let tuplet: { factor: Rational; parts: string[] } | undefined;
   const close = (): void => {
-    if (tuplet) parts.push(`\\tuplet ${tuplet.factor.d}/${tuplet.factor.n} { ${tuplet.parts.join(' ')} }`);
+    if (tuplet) {
+      parts.push(`\\tuplet ${tuplet.factor.d}/${tuplet.factor.n} { ${tuplet.parts.join(' ')} }`);
+    }
     tuplet = undefined;
   };
   let bar: number | undefined;
   for (const event of events) {
-    if (event.kind === 'gap') continue;
+    if (event.kind === 'gap') {
+      continue;
+    }
     if (bar !== undefined && event.bar !== bar) {
       close();
       bars.push({ bar, text: parts.join(' ') });
@@ -1288,14 +1522,20 @@ export function musicOf(
     const one = (event.grace ? '\\grace ' : '') + absoluteText(text, event, language);
     const factor = event.duration?.factor;
     const scaled = factor && !same(factor, rational(1)) && !/\*/.test(text.slice(event.from.start, event.from.end));
-    if (scaled && tuplet && same(tuplet.factor, factor)) tuplet.parts.push(one);
-    else {
+    if (scaled && tuplet && same(tuplet.factor, factor)) {
+      tuplet.parts.push(one);
+    } else {
       close();
-      if (scaled) tuplet = { factor, parts: [one] };
-      else parts.push(one);
+      if (scaled) {
+        tuplet = { factor, parts: [one] };
+      } else {
+        parts.push(one);
+      }
     }
   }
   close();
-  if (parts.length) bars.push({ bar: bar ?? 1, text: parts.join(' ') });
+  if (parts.length) {
+    bars.push({ bar: bar ?? 1, text: parts.join(' ') });
+  }
   return bars;
 }

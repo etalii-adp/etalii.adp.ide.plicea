@@ -18,14 +18,20 @@ export class Breakpoints {
 
   /* what was kept, as far as it is breakpoints: a file's lines are whole numbers from 1, each once and in order */
   private static read(kept: unknown): Record<string, number[]> {
-    if (!kept || typeof kept !== 'object' || Array.isArray(kept)) return {};
+    if (!kept || typeof kept !== 'object' || Array.isArray(kept)) {
+      return {};
+    }
     const held: Record<string, number[]> = {};
     for (const [address, lines] of Object.entries(kept as Record<string, unknown>)) {
-      if (!Array.isArray(lines)) continue;
+      if (!Array.isArray(lines)) {
+        continue;
+      }
       const fine = [...new Set(lines.filter((line): line is number => Number.isInteger(line) && line > 0))].sort(
         (a, b) => a - b,
       );
-      if (fine.length) held[address] = fine;
+      if (fine.length) {
+        held[address] = fine;
+      }
     }
     return held;
   }
@@ -56,8 +62,11 @@ export class Breakpoints {
 
   private put(address: string, lines: readonly number[]): readonly number[] {
     const sorted = [...lines].sort((a, b) => a - b);
-    if (sorted.length) this.held[address] = sorted;
-    else delete this.held[address];
+    if (sorted.length) {
+      this.held[address] = sorted;
+    } else {
+      delete this.held[address];
+    }
     this.keep(Object.keys(this.held).length ? { ...this.held } : null);
     return sorted;
   }

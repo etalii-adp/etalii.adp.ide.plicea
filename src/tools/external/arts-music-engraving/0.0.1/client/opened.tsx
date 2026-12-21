@@ -87,8 +87,9 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
             title={sounding ? 'Stop' : froms.length ? 'Play from the selected note' : 'Play'}
             disabled={!books[bookIndex]}
             onClick={() => {
-              if (sounding) stop();
-              else if (books[bookIndex]) {
+              if (sounding) {
+                stop();
+              } else if (books[bookIndex]) {
                 play(
                   books[bookIndex],
                   froms,

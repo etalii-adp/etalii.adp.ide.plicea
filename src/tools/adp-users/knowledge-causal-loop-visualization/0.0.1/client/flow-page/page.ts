@@ -54,16 +54,26 @@ export const pageName = (stem: string, moment: Date): string =>
 
 /* a number as the page holds it: never with an exponent */
 export function numberText(value: number): string {
-  if (!Number.isFinite(value)) return '0';
-  if (Object.is(value, -0)) return '-0';
+  if (!Number.isFinite(value)) {
+    return '0';
+  }
+  if (Object.is(value, -0)) {
+    return '-0';
+  }
   const shortest = String(value);
   const exponent = /^(-?)(\d)(?:\.(\d+))?e([+-]\d+)$/.exec(shortest);
-  if (!exponent) return shortest;
+  if (!exponent) {
+    return shortest;
+  }
   const [, sign, lead, rest = '', power] = exponent;
   const digits = lead + rest;
   const point = 1 + Number(power);
-  if (point <= 0) return `${sign}0.${'0'.repeat(-point)}${digits}`;
-  if (point >= digits.length) return `${sign}${digits}${'0'.repeat(point - digits.length)}`;
+  if (point <= 0) {
+    return `${sign}0.${'0'.repeat(-point)}${digits}`;
+  }
+  if (point >= digits.length) {
+    return `${sign}${digits}${'0'.repeat(point - digits.length)}`;
+  }
   return `${sign}${digits.slice(0, point)}.${digits.slice(point)}`;
 }
 
@@ -73,11 +83,15 @@ export function jsonText(text: string): string {
   let written = '"';
   for (const c of text) {
     const code = c.codePointAt(0)!;
-    if (c === '"') written += '\\"';
-    else if (c === '\\') written += '\\\\';
-    else if (c === '<' || c === '>' || c === '&' || code === 0x2028 || code === 0x2029 || code < 0x20)
+    if (c === '"') {
+      written += '\\"';
+    } else if (c === '\\') {
+      written += '\\\\';
+    } else if (c === '<' || c === '>' || c === '&' || code === 0x2028 || code === 0x2029 || code < 0x20) {
       written += `\\u${code.toString(16).padStart(4, '0')}`;
-    else written += c;
+    } else {
+      written += c;
+    }
   }
   return `${written}"`;
 }
@@ -107,7 +121,9 @@ function loopsOf(doc: DeepReadonly<CausalLoopDocument>): Loop[] {
   ];
   return doc.loops.flatMap((loop, at) => {
     const state = loopState(doc, at);
-    if (!state.places || !state.links) return [];
+    if (!state.places || !state.links) {
+      return [];
+    }
     const [x, y] = placed(loop);
     return [[`${loop.type}${++counted[loop.type]}`, loop.name, state.places, x, y, loop.id] as Loop];
   });
@@ -133,7 +149,11 @@ export function flowData(given: DeepReadonly<CausalLoopDocument>, layout: FlowLa
   });
   const loops = loopsOf(doc);
   const inLoops = new Map<number, number>();
-  for (const [, , members] of loops) for (const member of members) inLoops.set(member, (inLoops.get(member) ?? 0) + 1);
+  for (const [, , members] of loops) {
+    for (const member of members) {
+      inLoops.set(member, (inLoops.get(member) ?? 0) + 1);
+    }
+  }
   const chart = doc.variables
     .map((_, at) => at)
     .sort((a, b) => (inLoops.get(b) ?? 0) - (inLoops.get(a) ?? 0))
@@ -162,7 +182,9 @@ export function flowData(given: DeepReadonly<CausalLoopDocument>, layout: FlowLa
     const l = drawn.map(at => {
       const link = doc.links[at];
       const key = keyOf(doc.variables[link.from]?.id, doc.variables[link.to]?.id);
-      if (key) return arrows.get(key) ?? '[0,0]';
+      if (key) {
+        return arrows.get(key) ?? '[0,0]';
+      }
       return at < given.links.length ? `[${link.sign === '-' ? -1 : 1},${link.delay ? 1 : 0}]` : '[0,0]';
     });
     const o = loops.map(loop => (loop[5] === undefined || marked.has(loop[5]) ? 1 : 0));
@@ -192,7 +214,9 @@ export function flowPage(doc: DeepReadonly<CausalLoopDocument>, layout: FlowLayo
       .map(marker => ({ marker, at: rest.indexOf(marker) }))
       .filter(mark => mark.at >= 0)
       .sort((a, b) => a.at - b.at);
-    if (!marks.length) break;
+    if (!marks.length) {
+      break;
+    }
     const [{ marker, at }] = marks;
     page += rest.slice(0, at) + (marker === TITLE_MARKER ? htmlEscaped(title) : written);
     rest = rest.slice(at + marker.length);

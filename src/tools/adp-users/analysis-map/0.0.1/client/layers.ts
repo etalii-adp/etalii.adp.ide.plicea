@@ -29,9 +29,14 @@ offerSource({
     doc && typeof doc === 'object' && Array.isArray((doc as GeoDocument).features) ? (doc as GeoDocument).features : [],
   apply: (doc, edit) => {
     const data = doc as GeoDocument;
-    if ('add' in edit) return addDrawn(data, edit.add);
-    if ('reshape' in edit) reshape(data, edit.reshape, edit.geometry);
-    else erase(data, edit.delete);
+    if ('add' in edit) {
+      return addDrawn(data, edit.add);
+    }
+    if ('reshape' in edit) {
+      reshape(data, edit.reshape, edit.geometry);
+    } else {
+      erase(data, edit.delete);
+    }
     return '';
   },
 });
@@ -73,7 +78,9 @@ const dataOf = (
             type: 'FeatureCollection',
             features: source.features(read, zoom === undefined ? undefined : { zoom }),
           } as DeepReadonly<GeoDocument>);
-  if (now !== undefined) had.set(item.id, now);
+  if (now !== undefined) {
+    had.set(item.id, now);
+  }
   return now !== undefined ? now : had.get(item.id);
 };
 
@@ -94,7 +101,9 @@ export function readLayers(
     const data = item && source ? dataOf(host, item, source, zoom) : null;
     return { layer, at, item, source, data };
   });
-  if (read.some(one => one.data === undefined)) return undefined;
+  if (read.some(one => one.data === undefined)) {
+    return undefined;
+  }
   if (doc.layers.some(layer => layer.filter?.trim()) && !ready()) {
     void loaded().then(arrives);
     return undefined;

@@ -92,15 +92,17 @@ export function stavesOf(
 ): { staves: Staff[]; groups: GroupPlan[] } {
   const from = staves.length;
   for (const child of group.children) {
-    if (child.type === 'group') stavesOf(child, staves, groups);
-    else if (
+    if (child.type === 'group') {
+      stavesOf(child, staves, groups);
+    } else if (
       child.kind === 'Staff' ||
       child.kind === 'RhythmicStaff' ||
       child.kind === 'DrumStaff' ||
       child.kind === 'TabStaff' ||
       child.kind === 'ChordNames'
-    )
+    ) {
       staves.push(child);
+    }
   }
   const to = staves.length - 1;
   if (group.kind !== 'none' && to >= from) {
@@ -137,13 +139,14 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
     repeatStart: false,
     above: [],
   }));
-  if (!bars.length)
+  if (!bars.length) {
     return {
       staves: plans,
       groups,
       bars,
       opening: plans.map((plan): Opening => ({ clef: plan.staff.kind === 'DrumStaff' ? 'percussion' : 'treble' })),
     };
+  }
   /* the last bar that starts at or before a moment, found by halving: a score has thousands of events and hundreds of
      bars */
   const barAt = (at: Rational): BarPlan => {
@@ -151,8 +154,11 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
     let high = bars.length - 1;
     while (low < high) {
       const middle = (low + high + 1) >> 1;
-      if (compare(bars[middle]!.at, at) <= 0) low = middle;
-      else high = middle - 1;
+      if (compare(bars[middle]!.at, at) <= 0) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
     }
     return bars[low]!;
   };
@@ -166,7 +172,7 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
   }));
   const columns = new Map<string, Column>();
   const compressedAt: { at: Rational; on: boolean }[] = [];
-  for (const plan of plans)
+  for (const plan of plans) {
     plan.voices.forEach((voice, voiceIndex) => {
       let graceRun: MusicEvent[] = [];
       for (const event of voice.events) {
@@ -182,13 +188,17 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
                 : event.kind === 'key'
                   ? { key: fifthsOf(event) }
                   : { time: timeShown(event.value ?? '4/4') };
-            if (same(event.at, ZERO)) Object.assign(opening[plan.index]!, change);
-            else if (atStart) {
+            if (same(event.at, ZERO)) {
+              Object.assign(opening[plan.index]!, change);
+            } else if (atStart) {
               /* a time is every staff's */
               const staves = event.kind === 'time' ? plans.map(one => one.index) : [plan.index];
-              for (const staff of staves) bar.starts.set(staff, { ...bar.starts.get(staff), ...change });
-            } else if (event.kind === 'clef')
+              for (const staff of staves) {
+                bar.starts.set(staff, { ...bar.starts.get(staff), ...change });
+              }
+            } else if (event.kind === 'clef') {
               columnAt(columns, event.at, 0).entries.push({ staff: plan.index, voice: voiceIndex, event });
+            }
             break;
           }
           case 'bar': {
@@ -210,25 +220,33 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
                           : line === '!'
                             ? 'dashed'
                             : 'single';
-            if (kind === 'repeatBegin' && atStart) bar.repeatStart = true;
-            else if (ending) ending.line = kind;
+            if (kind === 'repeatBegin' && atStart) {
+              bar.repeatStart = true;
+            } else if (ending) {
+              ending.line = kind;
+            }
             break;
           }
           case 'repeat': {
             if (event.value === 'start') {
               /* a repeat from the very start has no sign */
-              if (atStart && compare(event.at, ZERO) > 0) bar.repeatStart = true;
+              if (atStart && compare(event.at, ZERO) > 0) {
+                bar.repeatStart = true;
+              }
             } else {
               const ending = barEnding(event.at);
-              if (ending) ending.line = ending.line === 'repeatBegin' ? 'repeatBoth' : 'repeatEnd';
+              if (ending) {
+                ending.line = ending.line === 'repeatBegin' ? 'repeatBoth' : 'repeatEnd';
+              }
             }
             break;
           }
           case 'volta':
           case 'tempo':
           case 'mark':
-            if (event.value && !event.value.startsWith('ottava:'))
+            if (event.value && !event.value.startsWith('ottava:')) {
               bar.above.push({ at: event.at, text: event.value.replace(/^\w+:/, '') });
+            }
             break;
           case 'break': {
             const ending = barEnding(event.at) ?? bar;
@@ -236,11 +254,14 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
             break;
           }
           case 'timing':
-            if (event.value === 'compress' || event.value === 'expand')
+            if (event.value === 'compress' || event.value === 'expand') {
               compressedAt.push({ at: event.at, on: event.value === 'compress' });
+            }
             break;
           default:
-            if (!DRAWN.has(event.kind)) break;
+            if (!DRAWN.has(event.kind)) {
+              break;
+            }
             if (event.grace) {
               graceRun.push(event);
               break;
@@ -257,18 +278,25 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
             /* a rest of several bars is a rest in each of them, unless they are drawn as one */
             if (event.kind === 'fullBarRest') {
               const end = add(event.at, event.length);
-              for (const later of bars)
-                if (compare(later.at, event.at) > 0 && compare(later.at, end) < 0)
+              for (const later of bars) {
+                if (compare(later.at, event.at) > 0 && compare(later.at, end) < 0) {
                   columnAt(columns, later.at, 0).entries.push({ staff: plan.index, voice: voiceIndex, event });
+                }
+              }
             }
         }
       }
     });
+  }
   /* each bar takes its columns, in time and grace order */
   const ordered = [...columns.values()].sort((a, b) => compare(a.at, b.at) || a.grace - b.grace);
-  for (const column of ordered) barAt(column.at).columns.push(column);
+  for (const column of ordered) {
+    barAt(column.at).columns.push(column);
+  }
   const shortest = commonShortest(bars);
-  for (const bar of bars) widthsOf(bar, shortest, flaggedOf(bar), bravura);
+  for (const bar of bars) {
+    widthsOf(bar, shortest, flaggedOf(bar), bravura);
+  }
   /* bars of rest on every staff, while rests are compressed, are drawn as one */
   compressedAt.sort((a, b) => compare(a.at, b.at));
   const merged: BarPlan[] = [];
@@ -284,7 +312,7 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
       !bar.above.length &&
       last.line === 'single' &&
       !last.breakAfter
-    )
+    ) {
       merged[merged.length - 1] = {
         ...last,
         end: bar.end,
@@ -292,15 +320,19 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
         line: bar.line,
         breakAfter: bar.breakAfter,
       };
-    else merged.push(bar);
+    } else {
+      merged.push(bar);
+    }
   }
   /* bars of rest drawn as one show their number over the rest, which takes room */
-  for (const bar of merged)
-    if (bar.numbers > 1)
+  for (const bar of merged) {
+    if (bar.numbers > 1) {
       for (const column of bar.columns) {
         column.ink = Math.max(column.ink, 8);
         column.ideal = Math.max(column.ideal, 8.3);
       }
+    }
+  }
   return { staves: plans, groups, bars: merged, opening };
 }
 
@@ -325,19 +357,29 @@ function commonShortest(bars: readonly BarPlan[]): number {
   for (const bar of bars) {
     let shortest = Infinity;
     for (const column of bar.columns) {
-      if (column.grace !== 0) continue;
-      for (const { event } of column.entries)
+      if (column.grace !== 0) {
+        continue;
+      }
+      for (const { event } of column.entries) {
         if ((event.kind === 'note' || event.kind === 'chord' || event.kind === 'rest') && !event.grace) {
           const length = value(event.length);
-          if (length > 0) shortest = Math.min(shortest, length);
+          if (length > 0) {
+            shortest = Math.min(shortest, length);
+          }
         }
+      }
     }
-    if (shortest < Infinity) counts.set(shortest, (counts.get(shortest) ?? 0) + 1);
+    if (shortest < Infinity) {
+      counts.set(shortest, (counts.get(shortest) ?? 0) + 1);
+    }
   }
   let best = 1 / 8;
   let most = 0;
-  for (const [shortest, count] of counts)
-    if (count > most || (count === most && shortest < best)) [best, most] = [shortest, count];
+  for (const [shortest, count] of counts) {
+    if (count > most || (count === most && shortest < best)) {
+      [best, most] = [shortest, count];
+    }
+  }
   return Math.max(Math.min(best, 3 / 16), 1 / 64);
 }
 
@@ -345,19 +387,25 @@ function commonShortest(bars: readonly BarPlan[]): number {
    be beamed with. Beamed notes have no flag, so they need no room for one. */
 function flaggedOf(bar: BarPlan): Set<MusicEvent> {
   const voices = new Map<string, MusicEvent[]>();
-  for (const column of bar.columns)
+  for (const column of bar.columns) {
     for (const { staff, voice, event } of column.entries) {
       const key = `${staff}/${voice}`;
-      if (!voices.has(key)) voices.set(key, []);
+      if (!voices.has(key)) {
+        voices.set(key, []);
+      }
       voices.get(key)!.push(event);
     }
+  }
   const short = (event: MusicEvent | undefined): boolean =>
     !!event && (event.kind === 'note' || event.kind === 'chord') && !event.grace && (event.duration?.log ?? 2) >= 3;
   const flagged = new Set<MusicEvent>();
-  for (const events of voices.values())
+  for (const events of voices.values()) {
     events.forEach((event, index) => {
-      if (short(event) && !short(events[index - 1]) && !short(events[index + 1])) flagged.add(event);
+      if (short(event) && !short(events[index - 1]) && !short(events[index + 1])) {
+        flagged.add(event);
+      }
     });
+  }
   return flagged;
 }
 
@@ -372,7 +420,9 @@ function widthsOf(bar: BarPlan, shortest: number, flagged: ReadonlySet<MusicEven
     let dots = 0;
     let flag = 0;
     for (const { event } of column.entries) {
-      if (event.kind === 'spacer') continue;
+      if (event.kind === 'spacer') {
+        continue;
+      }
       if (event.kind === 'fullBarRest') {
         ink = Math.max(ink, 2);
         continue;

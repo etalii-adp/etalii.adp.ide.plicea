@@ -90,13 +90,14 @@ test('a place is on the plane where the tiles of OpenStreetMap have it, and the 
     [-73.9857, 40.7484],
     [151.2153, -33.8568],
     [0, 0],
-  ] as Position[])
+  ] as Position[]) {
     for (const zoom of [3, 11, 16]) {
       const on = toPlane(place, zoom);
       assert.deepEqual([Math.floor(on.x / TILE), Math.floor(on.y / TILE)], tileOf(place, zoom));
       const back = toPlace(on.x, on.y, zoom);
       assert.ok(Math.abs(back[0] - place[0]) < 1e-9 && Math.abs(back[1] - place[1]) < 1e-9);
     }
+  }
   /* the plane is twice as large a zoom further, also between two levels of tiles */
   assert.ok(Math.abs(toPlane([5, 52], 12).x - 2 * toPlane([5, 52], 11).x) < 1e-6);
   assert.ok(Math.abs(toPlane([5, 52], 11.5).x - Math.SQRT2 * toPlane([5, 52], 11).x) < 1e-6);
@@ -105,12 +106,14 @@ test('a place is on the plane where the tiles of OpenStreetMap have it, and the 
 test('the tiles of a map cover its room, at the nearest level, round the earth and not over the poles', () => {
   const covers = (zoom: number, at: Position = [5.1, 52.09]): void => {
     const tiles = tilesFor(at, zoom, 900, 500, 0);
-    for (let x = 0; x <= 900; x += 50)
-      for (let y = 0; y <= 500; y += 50)
+    for (let x = 0; x <= 900; x += 50) {
+      for (let y = 0; y <= 500; y += 50) {
         assert.ok(
           tiles.some(t => t.left <= x && x <= t.left + t.size && t.top <= y && y <= t.top + t.size),
           `nothing at ${x}, ${y} with zoom ${zoom}`,
         );
+      }
+    }
     assert.equal(new Set(tiles.map(tile => tile.key)).size, tiles.length);
   };
   covers(12);
@@ -338,21 +341,30 @@ test('the maps of the example are whole: every layer has its data, and every fil
         `${name}: ${feature.id} is not around Utrecht`,
       );
       /* an area ends where it starts */
-      if (geometry.type === 'Polygon')
-        for (const ring of geometry.coordinates) assert.deepEqual(ring[0], ring.at(-1), feature.id);
+      if (geometry.type === 'Polygon') {
+        for (const ring of geometry.coordinates) {
+          assert.deepEqual(ring[0], ring.at(-1), feature.id);
+        }
+      }
     }
   }
   for (const [name, map] of Object.entries(maps)) {
     assert.ok(map.layers.length > 0, name);
     for (const layer of map.layers) {
-      if (overlays?.has(layer.data ?? '')) continue;
+      if (overlays?.has(layer.data ?? '')) {
+        continue;
+      }
       const set = held.byId.get(layer.data ?? '');
       assert.ok(set, `${name}: ${layer.name} shows data that is not there`);
       const found = keep(layer.filter ?? '', set.features, called);
       assert.ok(!('error' in found), `${name}: ${layer.name}: ${'error' in found ? found.error : ''}`);
-      if ('error' in found) continue;
+      if ('error' in found) {
+        continue;
+      }
       assert.ok(found.features.length > 0, `${name}: ${layer.name} keeps nothing`);
-      if (layer.filter) assert.ok(found.features.length < set.features.length, `${name}: ${layer.name} keeps all`);
+      if (layer.filter) {
+        assert.ok(found.features.length < set.features.length, `${name}: ${layer.name} keeps all`);
+      }
     }
   }
   /* the data says what the knowledge graph says: a substation is in the region that contains it, a feeder starts at

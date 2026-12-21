@@ -71,7 +71,9 @@ export const higher = (item: Item): (() => void) | undefined =>
   item.parent
     ? () => {
         const parent = byId(item.id)?.parent;
-        if (parent) openDoc(parent, 'canvas');
+        if (parent) {
+          openDoc(parent, 'canvas');
+        }
       }
     : undefined;
 /* the element of an item that is marked when the item shows next: what led to the item names it, as a cell that
@@ -81,8 +83,12 @@ const led = new Map<string, string>();
    opened */
 export const openNow = (item: Item, element?: string): void => {
   const now = byId(item.id);
-  if (!now) return;
-  if (element !== undefined) led.set(now.id, element);
+  if (!now) {
+    return;
+  }
+  if (element !== undefined) {
+    led.set(now.id, element);
+  }
   openDoc(now);
 };
 
@@ -97,8 +103,9 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
     const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
     change(doc);
     /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
-    if (holder === item && (await sharing().changed(item, doc, 'Change')))
+    if (holder === item && (await sharing().changed(item, doc, 'Change'))) {
       return toolChanged({ view: false, sheet: true });
+    }
     await act(project.content.write(holder, doc, holder === item ? undefined : item));
     toolChanged({ view: false, sheet: true });
   });
@@ -115,7 +122,9 @@ export function editSeveral(
   return inTurn(async () => {
     await project.content.settled();
     const asked = made();
-    if (!asked) return false;
+    if (!asked) {
+      return false;
+    }
     /* one document that is shared with others is changed by its collaboration, as a step of the host's (spec 102) */
     if (asked.length === 1 && (await sharing().changed(asked[0].item, asked[0].doc, label, asked[0].from))) {
       toolChanged({ view: false, sheet: true });
@@ -142,10 +151,12 @@ let way: (item: Item) => DocMode | undefined = () => undefined;
 const pictures = new WeakMap<object, Map<string, Promise<string | undefined>>>();
 export function picture(item: Item, address: string): Promise<string | undefined> {
   let ofProject = pictures.get(project.content);
-  if (!ofProject) pictures.set(project.content, (ofProject = new Map()));
+  if (!ofProject) {
+    pictures.set(project.content, (ofProject = new Map()));
+  }
   const key = `${item.id}\n${address}`;
   let read = ofProject.get(key);
-  if (!read)
+  if (!read) {
     ofProject.set(
       key,
       (read = project.content.picture(item, address).then(
@@ -153,6 +164,7 @@ export function picture(item: Item, address: string): Promise<string | undefined
         () => undefined,
       )),
     );
+  }
   return read;
 }
 
@@ -169,12 +181,20 @@ const refused = new WeakMap<object, boolean>();
    a document that is an .adp of its own is read by the form a real one is read by, and is looked at there too. */
 export function unread(item: Item, doc: unknown): boolean {
   const real = !!project.content.state(item)?.version;
-  if (doc === null) return real || !!project.content.text(item)?.trim();
-  if (!real && KINDS[item.kind].stored !== SETTINGS_FILE) return false;
+  if (doc === null) {
+    return real || !!project.content.text(item)?.trim();
+  }
+  if (!real && KINDS[item.kind].stored !== SETTINGS_FILE) {
+    return false;
+  }
   /* a number or a text is JSON too, and no document of any tool */
-  if (typeof doc !== 'object') return !!portal.reads[item.kind]?.(doc);
+  if (typeof doc !== 'object') {
+    return !!portal.reads[item.kind]?.(doc);
+  }
   let fault = refused.get(doc);
-  if (fault === undefined) refused.set(doc, (fault = !!portal.reads[item.kind]?.(doc)));
+  if (fault === undefined) {
+    refused.set(doc, (fault = !!portal.reads[item.kind]?.(doc)));
+  }
   return fault;
 }
 /* A tool that shows a document and changes it. An element that is clicked is marked and shows in the Properties, as
@@ -223,17 +243,25 @@ export function editor<T>(tool: {
   /* the document of an item as the tool reads it: a text as { text }, the same object for as long as the text is */
   const boxed = new Map<string, { text: string; box: T }>();
   const docOf = (item: Item): DeepReadonly<T> | null | undefined => {
-    if (!tool.text) return project.content.doc<T>(item);
+    if (!tool.text) {
+      return project.content.doc<T>(item);
+    }
     const text = project.content.doc<unknown>(item);
-    if (text === undefined || text === null) return text;
+    if (text === undefined || text === null) {
+      return text;
+    }
     const said = typeof text === 'string' ? text : '';
     let kept = boxed.get(item.id);
-    if (kept?.text !== said) boxed.set(item.id, (kept = { text: said, box: { text: said } as T }));
+    if (kept?.text !== said) {
+      boxed.set(item.id, (kept = { text: said, box: { text: said } as T }));
+    }
     return kept.box as DeepReadonly<T>;
   };
   /* changes the document: a text as the text the tool made of it, merged with what reached it since */
   const changed = (item: Item, by: (doc: T) => void): Promise<unknown> => {
-    if (!tool.text) return edit(item, tool.empty(), by);
+    if (!tool.text) {
+      return edit(item, tool.empty(), by);
+    }
     return editSeveral(() => {
       const from = project.content.doc<unknown>(item);
       const before = typeof from === 'string' ? from : (tool.empty() as { text: string }).text;
@@ -269,10 +297,14 @@ export function editor<T>(tool: {
     const view = views(area);
     const read = (): PropSheet | null => {
       const now = docOf(item);
-      if (!view.picked || !now) return null;
+      if (!view.picked || !now) {
+        return null;
+      }
       if (tool.selection) {
         const elements = selectedIn(now, item, area);
-        if (elements.length > 1) return several(elements, area, item);
+        if (elements.length > 1) {
+          return several(elements, area, item);
+        }
         return elements.length ? tool.sheet(now, elements[0], sheets(area, item)) : null;
       }
       return tool.sheet(now, view.picked, sheets(area, item));
@@ -286,8 +318,9 @@ export function editor<T>(tool: {
     view.shown = kept ? was : now;
     view.shownOf = view.picked;
     /* the Properties read the sheet again when they are drawn again, for as long as it is this element they show */
-    if (view.shown) inspect(view.shown, () => (view.shows === item.id ? read() : null), true, kept);
-    else {
+    if (view.shown) {
+      inspect(view.shown, () => (view.shows === item.id ? read() : null), true, kept);
+    } else {
       view.picked = '';
       uninspect(was);
     }
@@ -297,12 +330,18 @@ export function editor<T>(tool: {
     (by, pick) =>
       changed(item, by).then(() => {
         const view = views(area);
-        if (view.shows !== item.id) return;
+        if (view.shows !== item.id) {
+          return;
+        }
         const to = typeof pick === 'function' ? pick() : pick;
-        if (to !== undefined) view.picked = to;
+        if (to !== undefined) {
+          view.picked = to;
+        }
         inspectPicked(area, item);
         paint(area, item);
-        if (to) reveal(area, `[data-el="${to}"]`);
+        if (to) {
+          reveal(area, `[data-el="${to}"]`);
+        }
       });
   const sheets = (area: HTMLElement, item: Item): Sheets<T> => ({
     host: views(area).host,
@@ -324,7 +363,9 @@ export function editor<T>(tool: {
       return;
     }
     const locked = !!lockedWhy(item) || !!unwritable(item);
-    if (tool.selection) takesEdits(() => editsOf(area, item));
+    if (tool.selection) {
+      takesEdits(() => editsOf(area, item));
+    }
     draw(
       area,
       h(tool.View, {
@@ -359,7 +400,9 @@ export function editor<T>(tool: {
       const known =
         tool.ways?.some(group => group.entries.some(entry => entry.id === to)) ||
         offered?.some(group => group.entries.some(entry => entry.id === to && entry.draws));
-      if (to === view.way || !known) return;
+      if (to === view.way || !known) {
+        return;
+      }
       view.way = to;
       toolChanged();
     };
@@ -385,7 +428,9 @@ export function editor<T>(tool: {
   };
   /* what the Toolbox offers for the tool: what it adds, and its ways where it can be changed */
   const offer = (area: HTMLElement, item: Item): void => {
-    if (!(tool.offers && tool.add) && !tool.ways) return;
+    if (!(tool.offers && tool.add) && !tool.ways) {
+      return;
+    }
     const add = tool.add;
     const view = views(area);
     const locked = !!lockedWhy(item) || !!unwritable(item);
@@ -394,7 +439,9 @@ export function editor<T>(tool: {
       tool.onto ?? 'the diagram',
       (typeof tool.offers === 'function' ? tool.offers(item) : tool.offers) ?? [],
       (entry, dropped) => {
-        if (!add) return undefined;
+        if (!add) {
+          return undefined;
+        }
         const plane = $maybe('.dg', area);
         const at = dropped && plane ? onPlane(plane, dropped) : undefined;
         let made = '';

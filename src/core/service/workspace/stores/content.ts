@@ -56,7 +56,9 @@ const shownWords = (kind: Kind): string => `A ${inSentence(kind.label)} is shown
    Windows, or the system does not let whoever runs the program write it. A save writes a file beside the one that is
    there and puts it in its place, which would replace such a file all the same; so it is asked first. */
 async function fixed(file: string, about: Stats): Promise<boolean> {
-  if ((about.mode & 0o222) === 0) return true;
+  if ((about.mode & 0o222) === 0) {
+    return true;
+  }
   return access(file, constants.W_OK).then(
     () => false,
     () => true,
@@ -85,7 +87,9 @@ export const lockedBy = (disk: DiskProject, path: string, byTool = false): DiskE
 /* the file at a path from the project's root folder */
 async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
   /* what the project is closed to is refused, and not answered as a file that cannot be shown */
-  if (disk.as.closed?.(path, false)) throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+  if (disk.as.closed?.(path, false)) {
+    throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+  }
   /* what a link brings is read, and never written */
   const linked = !!disk.linkAt(path);
   const readOnly = linked || !!disables(disk.errors(), path);
@@ -95,7 +99,9 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
   } catch (error) {
     /* a path that is written as a path of a project and leads out all the same goes through a link in the file
        system */
-    if (!(error instanceof Refused) || error.code !== OUTSIDE) throw error;
+    if (!(error instanceof Refused) || error.code !== OUTSIDE) {
+      throw error;
+    }
     try {
       partsOf(path);
     } catch {
@@ -104,16 +110,23 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
     return { text: '', version: '', notText: LEADS_OUT, readOnly: true, editable: false };
   }
   const about = await stat(file).catch(() => null);
-  if (!about) throw new Refused('gone', `${path} is no longer there.`);
-  if (about.isDirectory()) throw new Refused('invalid', `${path} is a folder.`);
+  if (!about) {
+    throw new Refused('gone', `${path} is no longer there.`);
+  }
+  if (about.isDirectory()) {
+    throw new Refused('invalid', `${path} is a folder.`);
+  }
   /* a file that is too large is not read to say so */
-  if (text.tooLarge(about.size, path))
+  if (text.tooLarge(about.size, path)) {
     return { text: '', version: '', notText: text.tooLargeSaid(path), readOnly, editable: false };
+  }
   /* a file that is being written is read once it is filled (filled.ts) */
   const bytes = await disk.readFilled(file);
   const read = text.read(bytes, path);
   const version = text.versionOf(bytes);
-  if ('notText' in read) return { text: '', version, notText: read.notText, readOnly, editable: false };
+  if ('notText' in read) {
+    return { text: '', version, notText: read.notText, readOnly, editable: false };
+  }
   /* a file that is read-only on disk is read like any other, and says that it is not written */
   const unwritten = await fixed(file, about);
   return {
@@ -142,7 +155,9 @@ async function folderAt(
   const files = await Promise.all(
     names.map(name =>
       fileAt(disk, join(node.path, name)).catch((error: unknown) => {
-        if (error instanceof Refused && error.code === 'gone') return null;
+        if (error instanceof Refused && error.code === 'gone') {
+          return null;
+        }
         throw error;
       }),
     ),
@@ -156,22 +171,38 @@ async function folderAt(
   const a = inSentence(kind.label);
   for (const [at, file] of files.entries()) {
     const path = join(node.path, names[at]);
-    if (!file) return none(`"${node.found.name}" is a ${a} and its file, ${path}, is not there.`);
-    if (file.notText) return none(`${path} is not opened. ${file.notText}`);
-    if (hasConflictMarkers(file.text)) return none(conflictError(path, node.id).message);
-    if (names[at] !== SETTINGS_FILE && !file.text.trim()) return none(`${path} cannot be read. It is empty.`);
+    if (!file) {
+      return none(`"${node.found.name}" is a ${a} and its file, ${path}, is not there.`);
+    }
+    if (file.notText) {
+      return none(`${path} is not opened. ${file.notText}`);
+    }
+    if (hasConflictMarkers(file.text)) {
+      return none(conflictError(path, node.id).message);
+    }
+    if (names[at] !== SETTINGS_FILE && !file.text.trim()) {
+      return none(`${path} cannot be read. It is empty.`);
+    }
   }
   const adp = files.at(-1);
-  if (!reader || !adp || files.some(file => !file)) return none('');
+  if (!reader || !adp || files.some(file => !file)) {
+    return none('');
+  }
   const settings = readSettings(adp.text);
-  if ('error' in settings) return none(settings.error);
+  if ('error' in settings) {
+    return none(settings.error);
+  }
   const read = reader.read(
     node.path,
     settings.settings,
     Object.fromEntries(form.files.map((name, at) => [name, files[at]?.text ?? ''])),
   );
-  if ('unreadable' in read) return none(`${join(node.path, read.unreadable)} cannot be read. ${read.why}`);
-  if ('error' in read) return none(read.error);
+  if ('unreadable' in read) {
+    return none(`${join(node.path, read.unreadable)} cannot be read. ${read.why}`);
+  }
+  if ('error' in read) {
+    return none(read.error);
+  }
   return { text: JSON.stringify(read.document), notText: '', ...shown };
 }
 
@@ -185,19 +216,27 @@ async function savedAt(
   under: string,
 ): Promise<{ path: string; folder: boolean; size: number; file: string }> {
   const owner = await nodeOf(disk, ownerId);
-  if (under && !owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+  if (under && !owner.found.folder) {
+    throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+  }
   const path = under ? join(owner.path, under) : owner.path;
-  if (disk.as.closed?.(path, false)) throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+  if (disk.as.closed?.(path, false)) {
+    throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+  }
   const file = await disk.absolute(path);
   const about = await stat(file).catch(() => null);
-  if (!about) throw new Refused('gone', `${path || 'The project'} is no longer there.`);
+  if (!about) {
+    throw new Refused('gone', `${path || 'The project'} is no longer there.`);
+  }
   return { path, folder: about.isDirectory(), size: about.size, file };
 }
 
 /* where the document of an element is: its own file, or the first of the files its kind is kept as; none for a level,
    which has its settings and no document */
 export function documentOf(disk: DiskProject, node: Node): string | undefined {
-  if (!node.found.folder) return node.path;
+  if (!node.found.folder) {
+    return node.path;
+  }
   const first = disk.kind(node)?.storedFiles[0];
   return first ? join(node.path, first) : undefined;
 }
@@ -217,10 +256,16 @@ export async function saving(
   const { disk } = opened;
   await disk.ready();
   const linked = disk.linkAt(path);
-  if (linked) throw fromLink(linked);
+  if (linked) {
+    throw fromLink(linked);
+  }
   const locked = lockedBy(disk, path, byTool);
-  if (locked) throw new Refused('disabled', locked.message);
-  if (written.includes('\0')) throw new Refused('invalid', 'A text holds no NUL character.');
+  if (locked) {
+    throw new Refused('disabled', locked.message);
+  }
+  if (written.includes('\0')) {
+    throw new Refused('invalid', 'A text holds no NUL character.');
+  }
   let bytes: Uint8Array;
   let unwritten: boolean;
   try {
@@ -228,27 +273,39 @@ export async function saving(
     bytes = await readFile(file);
     unwritten = await fixed(file, await stat(file));
   } catch (error) {
-    if (error instanceof Refused) throw error;
+    if (error instanceof Refused) {
+      throw error;
+    }
     /* A file beside the elements that is not there and was read as not there is made by its first save, as the
        registration a tool keeps beside its document (rules.ts, isRegistration); taking the command back takes the
        file away again. A document of an item is never made this way: its item is, by adding it. */
     if (beside && base === '' && (error as NodeJS.ErrnoException).code === 'ENOENT') {
       const made = new TextEncoder().encode(written);
-      if (text.tooLarge(made.length, path))
+      if (text.tooLarge(made.length, path)) {
         throw new Refused('invalid', `${path} is not saved. ${text.tooLargeSaid(path)}`);
+      }
       return { version: text.versionOf(made), step: { do: 'write', path, bytes: made, base: null } };
     }
     throw new Refused('gone', `${path} is no longer there.`);
   }
-  if (unwritten) throw new Refused(READ_ONLY, `${path} is read-only on disk. Nothing was written.`);
+  if (unwritten) {
+    throw new Refused(READ_ONLY, `${path} is read-only on disk. Nothing was written.`);
+  }
   const version = text.versionOf(bytes);
-  if (version !== base)
+  if (version !== base) {
     throw new Refused(CONFLICT, `${path} changed on disk since it was opened here. Nothing was written.`);
+  }
   const read = text.read(bytes, path);
-  if ('notText' in read) throw new Refused('invalid', `${path} is not saved as text. ${read.notText}`);
+  if ('notText' in read) {
+    throw new Refused('invalid', `${path} is not saved as text. ${read.notText}`);
+  }
   const now = text.saved(bytes, written, path);
-  if (text.tooLarge(now.length, path)) throw new Refused('invalid', `${path} is not saved. ${text.tooLargeSaid(path)}`);
-  if (Buffer.compare(now, bytes) === 0) return { version };
+  if (text.tooLarge(now.length, path)) {
+    throw new Refused('invalid', `${path} is not saved. ${text.tooLargeSaid(path)}`);
+  }
+  if (Buffer.compare(now, bytes) === 0) {
+    return { version };
+  }
   return { version: text.versionOf(now), step: { do: 'write', path, bytes: now, base: version } };
 }
 
@@ -262,7 +319,9 @@ async function followed(
   written: string,
   writing: readonly string[] = [],
 ): Promise<Step[]> {
-  if (!workspace.follows) return [];
+  if (!workspace.follows) {
+    return [];
+  }
   return linkSteps(opened, await workspace.follows(opened, path, written), writing);
 }
 
@@ -279,12 +338,18 @@ export async function linkSteps(
     if ('rename' in change) {
       const node = opened.disk.node(change.rename);
       const worked = node ? await rename(opened.disk, node, change.name) : undefined;
-      if (worked) steps.push(...worked.steps);
+      if (worked) {
+        steps.push(...worked.steps);
+      }
       continue;
     }
-    if (writing.includes(change.path)) continue;
+    if (writing.includes(change.path)) {
+      continue;
+    }
     const { step } = await saving(opened, change.path, change.version, change.text, true);
-    if (step) steps.push(step);
+    if (step) {
+      steps.push(step);
+    }
   }
   return steps;
 }
@@ -303,7 +368,7 @@ async function save(
   collaborated = false,
 ): Promise<{ version: string }> {
   const { version, step } = await saving(opened, path, base, written, byTool);
-  if (step)
+  if (step) {
     await carryOut(
       workspace,
       opened,
@@ -314,6 +379,7 @@ async function save(
       !byTool,
       !collaborated,
     );
+  }
   return { version };
 }
 
@@ -332,8 +398,9 @@ async function saveFolder(
   const { disk } = opened;
   const kind = disk.kind(node)!;
   const before = await folderAt(disk, node, kind, form, true);
-  if (before.version !== base)
+  if (before.version !== base) {
     throw new Refused(CONFLICT, `${node.path} changed on disk since it was opened here. Nothing was written.`);
+  }
   let document: unknown;
   try {
     document = JSON.parse(written);
@@ -344,31 +411,47 @@ async function saveFolder(
   const adpPath = join(node.path, SETTINGS_FILE);
   const adp = await fileAt(disk, adpPath);
   const settings = readSettings(adp.text);
-  if ('error' in settings) throw new Refused('invalid', settings.error);
+  if ('error' in settings) {
+    throw new Refused('invalid', settings.error);
+  }
   const kept: Settings = { ...settings.settings };
-  for (const [key, value] of Object.entries(form.settings(document)) as [keyof Settings, never][])
-    if (value === undefined) delete kept[key];
-    else kept[key] = value;
+  for (const [key, value] of Object.entries(form.settings(document)) as [keyof Settings, never][]) {
+    if (value === undefined) {
+      delete kept[key];
+    } else {
+      kept[key] = value;
+    }
+  }
   const steps: Step[] = [];
   for (const name of form.files) {
     const path = join(node.path, name);
     const { step } = await saving(opened, path, (await fileAt(disk, path)).version, texts[name] ?? '', true);
-    if (step) steps.push(step);
+    if (step) {
+      steps.push(step);
+    }
   }
   const { step } = await saving(opened, adpPath, adp.version, writeSettings(kept), true);
-  if (step) steps.push(step);
-  if (steps.length) await carryOut(workspace, opened, call, `Edit ${node.found.name}`, steps);
+  if (step) {
+    steps.push(step);
+  }
+  if (steps.length) {
+    await carryOut(workspace, opened, call, `Edit ${node.found.name}`, steps);
+  }
   return { version: (await folderAt(disk, node, kind, form, true)).version };
 }
 
 /* where the document of an item is written by its tool, and whether it is written as a tool writes */
 function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boolean } {
   const path = documentOf(disk, node);
-  if (path === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+  if (path === undefined) {
+    throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+  }
   const kind = disk.kind(node);
   /* an element kept as the files of its folder is shown, and neither its tool nor a text that is typed as its document
      changes its files */
-  if (kind && folderOf(kind)) throw new Refused(READ_ONLY, shownWords(kind));
+  if (kind && folderOf(kind)) {
+    throw new Refused(READ_ONLY, shownWords(kind));
+  }
   return { path, byTool: !!kind?.files && !!kind.tool && kind.tool !== 'code' };
 }
 
@@ -395,15 +478,17 @@ export function serveContent(workspace: Workspace): void {
       const kind = disk.kind(node);
       /* an element kept as the files of its folder is several files, and no file is its document as the tool reads it */
       const form = kind && folderOf(kind);
-      if (kind && form)
+      if (kind && form) {
         return {
           itemId: node.id,
           revision: 1,
           ...(await folderAt(disk, node, kind, form, !!workspace.parts?.ownTools)),
         };
+      }
       /* a kind whose tool shows its text read-only: drawn from the file as it is, which only its text changes */
-      if (kind && fromText(workspace, kind))
+      if (kind && fromText(workspace, kind)) {
         return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };
+      }
       return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)) };
     },
     true,
@@ -414,7 +499,9 @@ export function serveContent(workspace: Workspace): void {
     async (request, call) => {
       const { disk } = await opened(request, call);
       const owner = await nodeOf(disk, request.ownerId);
-      if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+      if (!owner.found.folder) {
+        throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+      }
       const name = request.path.split('/').pop() ?? '';
       return {
         ...(await fileAt(disk, join(owner.path, request.path))),
@@ -431,7 +518,9 @@ export function serveContent(workspace: Workspace): void {
     async (request, call) => {
       const { disk } = await opened(request, call);
       const { path, folder } = await savedAt(disk, request.ownerId, request.path);
-      if (!folder) return { folder: false, files: [] };
+      if (!folder) {
+        return { folder: false, files: [] };
+      }
       const files = await disk.filesUnder(path);
       return { folder: true, files: files.map(file => ({ path: file.path, size: BigInt(file.size) })) };
     },
@@ -442,8 +531,12 @@ export function serveContent(workspace: Workspace): void {
     async (request, call) => {
       const { disk } = await opened(request, call);
       const { path, folder, size, file } = await savedAt(disk, request.ownerId, request.path);
-      if (folder) throw new Refused('invalid', `${path} is a folder.`);
-      if (size > SAVED_MOST) throw new Refused('invalid', `${path} is larger than 100 MB, and is not saved.`);
+      if (folder) {
+        throw new Refused('invalid', `${path} is a folder.`);
+      }
+      if (size > SAVED_MOST) {
+        throw new Refused('invalid', `${path} is larger than 100 MB, and is not saved.`);
+      }
       return { bytes: await disk.readFilled(file) };
     },
     true,
@@ -457,13 +550,21 @@ export function serveContent(workspace: Workspace): void {
       const { disk } = await opened(request, call);
       const node = await nodeOf(disk, request.itemId);
       const document = documentOf(disk, node);
-      if (document === undefined) throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+      if (document === undefined) {
+        throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+      }
       const path = picturePath(document.split('/').slice(0, -1).join('/'), request.path);
-      if (disk.as.closed?.(path, false)) throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+      if (disk.as.closed?.(path, false)) {
+        throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+      }
       const file = await disk.absolute(path);
       const about = await stat(file).catch(() => null);
-      if (!about?.isFile()) throw new Refused('gone', `${path} is not there.`);
-      if (about.size > PICTURE_MOST) throw new Refused('invalid', `${path} is larger than 5 MB, and is not shown.`);
+      if (!about?.isFile()) {
+        throw new Refused('gone', `${path} is not there.`);
+      }
+      if (about.size > PICTURE_MOST) {
+        throw new Refused('invalid', `${path} is larger than 5 MB, and is not shown.`);
+      }
       return pictureOf(path, await readFile(file));
     },
     true,
@@ -480,12 +581,15 @@ export function serveContent(workspace: Workspace): void {
     /* an element kept as the files of its folder, where the files are examples: its tool's document is written to
        each of them and to what its .adp keeps of it, as one command */
     const form = project.disk.kind(node) && folderOf(project.disk.kind(node)!);
-    if (form && workspace.parts?.ownTools && !request.typed)
+    if (form && workspace.parts?.ownTools && !request.typed) {
       return inTurn(project, () => saveFolder(workspace, project, call, node, form, request.baseVersion, request.text));
+    }
     const { path, byTool } = writtenTo(project.disk, node);
     /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
     const kind = project.disk.kind(node);
-    if (kind && fromText(workspace, kind) && !request.typed) throw new Refused('read-only', SHOWN_WORDS);
+    if (kind && fromText(workspace, kind) && !request.typed) {
+      throw new Refused('read-only', SHOWN_WORDS);
+    }
     return inTurn(project, () =>
       save(
         workspace,
@@ -514,8 +618,12 @@ export function serveContent(workspace: Workspace): void {
           return { ...writtenTo(project.disk, node), beside: false, name: node.found.name };
         }
         const owner = await nodeOf(project.disk, document.ownerId);
-        if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
-        if (!document.path) throw new Refused('invalid', `A file in ${owner.found.name} is named by its path.`);
+        if (!owner.found.folder) {
+          throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+        }
+        if (!document.path) {
+          throw new Refused('invalid', `A file in ${owner.found.name} is named by its path.`);
+        }
         return {
           path: join(owner.path, document.path),
           byTool: false,
@@ -524,8 +632,9 @@ export function serveContent(workspace: Workspace): void {
         };
       }),
     );
-    if (new Set(files.map(file => file.path)).size !== files.length)
+    if (new Set(files.map(file => file.path)).size !== files.length) {
       throw new Refused('invalid', 'A document is written once in a command.');
+    }
     return inTurn(project, async () => {
       const saved: Awaited<ReturnType<typeof saving>>[] = [];
       for (const [at, { path, byTool, beside }] of files.entries()) {
@@ -534,11 +643,15 @@ export function serveContent(workspace: Workspace): void {
       }
       const steps = saved.flatMap(one => (one.step ? [one.step] : []));
       const paths = files.map(one => one.path);
-      for (const [at, { path }] of files.entries())
-        if (saved[at].step)
+      for (const [at, { path }] of files.entries()) {
+        if (saved[at].step) {
           steps.push(...(await followed(workspace, project, path, request.documents[at].text, paths)));
+        }
+      }
       const label = request.label || `Edit ${files.map(file => file.name).join(', ')}`;
-      if (steps.length) await carryOut(workspace, project, call, label, steps);
+      if (steps.length) {
+        await carryOut(workspace, project, call, label, steps);
+      }
       return { versions: saved.map(one => one.version) };
     });
   });
@@ -547,7 +660,9 @@ export function serveContent(workspace: Workspace): void {
   server.on(Content.method.writeFile, async (request, call) => {
     const project = await opened(request, call);
     const owner = await nodeOf(project.disk, request.ownerId);
-    if (!owner.found.folder) throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+    if (!owner.found.folder) {
+      throw new Refused('invalid', `${owner.found.name} is a file, and holds none.`);
+    }
     return inTurn(project, () =>
       save(workspace, project, call, join(owner.path, request.path), request.baseVersion, request.text),
     );
@@ -564,7 +679,9 @@ export async function documentForAgent(
   const node = await nodeOf(disk, itemId);
   const { path } = writtenTo(disk, node);
   const file = await fileAt(disk, path);
-  if (file.notText) throw new Refused('invalid', `${node.found.name} is not opened. ${file.notText}`);
+  if (file.notText) {
+    throw new Refused('invalid', `${node.found.name} is not opened. ${file.notText}`);
+  }
   return { node, text: file.text, version: file.version, editable: file.editable && !file.readOnly };
 }
 
@@ -581,16 +698,21 @@ export function changeForAgent<T>(
 ): Promise<T> {
   return inTurn(opened, async () => {
     const { node, text: was, version, editable } = await documentForAgent(opened, itemId);
-    if (!editable) throw new Refused(READ_ONLY, `${node.found.name} cannot be changed here.`);
+    if (!editable) {
+      throw new Refused(READ_ONLY, `${node.found.name} cannot be changed here.`);
+    }
     const { path } = writtenTo(opened.disk, node);
     const changed = change(was);
-    if (changed.text === undefined || changed.text === was) return changed.answer;
+    if (changed.text === undefined || changed.text === was) {
+      return changed.answer;
+    }
     const { step } = await saving(opened, path, version, changed.text, true);
-    if (step)
+    if (step) {
       await carryOut(workspace, opened, call, changed.label ?? `Edit ${node.found.name}`, [
         step,
         ...(await followed(workspace, opened, path, changed.text)),
       ]);
+    }
     return changed.answer;
   });
 }

@@ -23,7 +23,9 @@ const TASKS = 'specs/002-tariff-classes/tasks.md';
 async function until<T>(what: string, is: () => T | undefined): Promise<T> {
   for (let tries = 0; ; tries++) {
     const found = is();
-    if (found !== undefined) return found;
+    if (found !== undefined) {
+      return found;
+    }
     assert.ok(tries < 600, `${what} did not come about.`);
     await soon();
   }

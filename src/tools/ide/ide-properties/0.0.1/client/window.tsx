@@ -90,7 +90,9 @@ const Seek = (props: { control: PropField; label: string }): VNode => {
               } else if (event.key === 'Enter') {
                 event.preventDefault();
                 const one = shown[at];
-                if (one) choose(one[0]);
+                if (one) {
+                  choose(one[0]);
+                }
               }
             }}
           />
@@ -218,7 +220,9 @@ const Many = ({ control, label }: { control: PropMany; label: string }): VNode =
         aria-label={`Add to ${label}`}
         value=""
         onChange={event => {
-          if (event.currentTarget.value) control.add(event.currentTarget.value);
+          if (event.currentTarget.value) {
+            control.add(event.currentTarget.value);
+          }
         }}
       >
         <option value="">Add</option>
@@ -331,18 +335,29 @@ const Control = ({
   item: Item;
   on: PropActions;
 }): VNode => {
-  if ('field' in control)
+  if ('field' in control) {
     return control.seek && control.options && !control.tick ? (
       <Seek control={control} label={label} />
     ) : (
       <Field control={control} label={label} />
     );
-  if ('many' in control) return <Many control={control} label={label} />;
-  if ('swatch' in control) return <Swatches control={control} label={label} />;
-  if ('slider' in control) return <Slider control={control} label={label} />;
-  if ('stepper' in control) return <Stepper control={control} label={label} />;
-  if ('action' in control) return <Action control={control} />;
-  if ('name' in control)
+  }
+  if ('many' in control) {
+    return <Many control={control} label={label} />;
+  }
+  if ('swatch' in control) {
+    return <Swatches control={control} label={label} />;
+  }
+  if ('slider' in control) {
+    return <Slider control={control} label={label} />;
+  }
+  if ('stepper' in control) {
+    return <Stepper control={control} label={label} />;
+  }
+  if ('action' in control) {
+    return <Action control={control} />;
+  }
+  if ('name' in control) {
     return (
       <span>
         <input
@@ -355,7 +370,8 @@ const Control = ({
         />
       </span>
     );
-  if ('icon' in control)
+  }
+  if ('icon' in control) {
     return (
       <span>
         <button
@@ -370,7 +386,8 @@ const Control = ({
         </button>
       </span>
     );
-  if ('mode' in control)
+  }
+  if ('mode' in control) {
     return (
       <span>
         <select
@@ -385,7 +402,8 @@ const Control = ({
         </select>
       </span>
     );
-  if ('all' in control)
+  }
+  if ('all' in control) {
     return (
       <span>
         <input
@@ -398,6 +416,7 @@ const Control = ({
         />
       </span>
     );
+  }
   return (
     <span>
       <select

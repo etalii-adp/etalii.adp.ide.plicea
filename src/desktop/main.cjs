@@ -52,7 +52,9 @@ const named = process.argv
    projects, else their home folder */
 function folderToOpen() {
   const folder = remembered().folder;
-  if (folder && existsSync(folder)) return folder;
+  if (folder && existsSync(folder)) {
+    return folder;
+  }
   const documents = app.getPath('documents');
   return existsSync(documents) ? documents : app.getPath('home');
 }
@@ -60,16 +62,23 @@ function folderToOpen() {
 /* Reads one line of the banner (src/service/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
 function read(line) {
   const match = /^\s{2}(Open|Admin|Set up|Users|Project|Start code|Version)\s{2,}(.+)$/.exec(line);
-  if (!match) return;
+  if (!match) {
+    return;
+  }
   const [, key, value] = match;
-  if (key === 'Start code') said.startCode = value.split(/\s/)[0];
-  else said[key] = value.trim();
+  if (key === 'Start code') {
+    said.startCode = value.split(/\s/)[0];
+  } else {
+    said[key] = value.trim();
+  }
 }
 
 /* the address the window opens first: the set-up while the program is not set up, else the sign-in, each with the
    start code after the #, which the page takes out of the address at once (src/service/main.ts, firstAddress) */
 function firstAddress() {
-  if (said['Set up']) return `${said['Set up']}#code=${said.startCode}`;
+  if (said['Set up']) {
+    return `${said['Set up']}#code=${said.startCode}`;
+  }
   return `${said.Open}login/#code=${said.startCode}`;
 }
 
@@ -104,17 +113,23 @@ function startProgram(folder) {
     child.stdout.on('data', take);
     child.stderr.on('data', take);
     child.on('error', error => {
-      if (!started) reject(error);
+      if (!started) {
+        reject(error);
+      }
     });
     child.on('exit', code => {
-      if (program === child) program = null;
-      if (!started) reject(new Error(`The program stopped (${code}) before it started.`));
-      else if (!app.isQuitting && window && !window.isDestroyed())
+      if (program === child) {
+        program = null;
+      }
+      if (!started) {
+        reject(new Error(`The program stopped (${code}) before it started.`));
+      } else if (!app.isQuitting && window && !window.isDestroyed()) {
         dialog.showMessageBox(window, {
           type: 'error',
           message: 'Plicea stopped.',
           detail: output.slice(-4000),
         });
+      }
     });
   });
 }
@@ -122,7 +137,9 @@ function startProgram(folder) {
 function stopProgram() {
   const child = program;
   program = null;
-  if (child && child.exitCode === null) child.kill();
+  if (child && child.exitCode === null) {
+    child.kill();
+  }
 }
 
 /* an address of the program itself, whichever of its two portals; everything else opens in the person's browser */
@@ -176,14 +193,20 @@ function createWindow() {
       additionalArguments: OVERLAY ? ['--plicea-overlay'] : [],
     },
   });
-  if (OVERLAY) window.webContents.on('dom-ready', () => window?.webContents.insertCSS(DESKTOP_CSS));
+  if (OVERLAY) {
+    window.webContents.on('dom-ready', () => window?.webContents.insertCSS(DESKTOP_CSS));
+  }
   window.webContents.setWindowOpenHandler(({ url }) => {
-    if (isOwn(url)) return { action: 'allow' };
+    if (isOwn(url)) {
+      return { action: 'allow' };
+    }
     shell.openExternal(url);
     return { action: 'deny' };
   });
   window.webContents.on('will-navigate', (event, url) => {
-    if (isOwn(url)) return;
+    if (isOwn(url)) {
+      return;
+    }
     event.preventDefault();
     shell.openExternal(url);
   });
@@ -196,7 +219,9 @@ function createWindow() {
 ipcMain.on('plicea:colours', (event, colours) => {
   const owner = BrowserWindow.fromWebContents(event.sender);
   const hex = /^#[0-9a-f]{6}$/i;
-  if (!OVERLAY || !owner || !hex.test(colours?.color) || !hex.test(colours?.symbolColor)) return;
+  if (!OVERLAY || !owner || !hex.test(colours?.color) || !hex.test(colours?.symbolColor)) {
+    return;
+  }
   owner.setTitleBarOverlay({ color: colours.color, symbolColor: colours.symbolColor, height: OVERLAY_HEIGHT });
 });
 /* the commands of the app that the menus of the page ask for (src/core/client/common/ide/app.ts), by their names */
@@ -221,35 +246,51 @@ ipcMain.handle('plicea:update', event => (event.sender === window?.webContents ?
 /* how often to look for a newer version, from the Updates page of the Settings; the app keeps it for its next start */
 ipcMain.on('plicea:update-every', (event, minutes) => {
   const each = Number(minutes);
-  if (event.sender !== window?.webContents || !Number.isFinite(each) || each < 0) return;
-  if (remembered().updateMinutes !== each) remember({ updateMinutes: each });
+  if (event.sender !== window?.webContents || !Number.isFinite(each) || each < 0) {
+    return;
+  }
+  if (remembered().updateMinutes !== each) {
+    remember({ updateMinutes: each });
+  }
   updates.every(each);
 });
 /* Open In of the File System view (src/core/client/common/ide/app.ts, openIn): a file or folder of a project on this
    computer, by its whole path, shown selected in the file manager, as an IDE's Open In > Explorer does, or opened with
    the program the computer opens it with. Each answers why it was not done, in words, or nothing. */
 function onDisk(event, path) {
-  if (!window || event.sender !== window.webContents) return { why: 'Only the window of Plicea asks for that.' };
+  if (!window || event.sender !== window.webContents) {
+    return { why: 'Only the window of Plicea asks for that.' };
+  }
   const given = String(path ?? '');
-  if (!given || !isAbsolute(given)) return { why: `${given || 'That'} is not a whole path on this computer.` };
+  if (!given || !isAbsolute(given)) {
+    return { why: `${given || 'That'} is not a whole path on this computer.` };
+  }
   const whole = resolve(given);
-  if (!existsSync(whole)) return { why: `${whole} is not on this computer.` };
+  if (!existsSync(whole)) {
+    return { why: `${whole} is not on this computer.` };
+  }
   return { whole };
 }
 ipcMain.handle('plicea:reveal', (event, path) => {
   const { why, whole } = onDisk(event, path);
-  if (why) return why;
+  if (why) {
+    return why;
+  }
   shell.showItemInFolder(whole);
   return '';
 });
 ipcMain.handle('plicea:open-path', async (event, path) => {
   const { why, whole } = onDisk(event, path);
-  if (why) return why;
+  if (why) {
+    return why;
+  }
   const failed = await shell.openPath(whole);
   return failed ? `${whole} could not be opened: ${failed}` : '';
 });
 ipcMain.on('plicea:run', (event, command) => {
-  if (!window || event.sender !== window.webContents || !Object.hasOwn(COMMANDS, command)) return;
+  if (!window || event.sender !== window.webContents || !Object.hasOwn(COMMANDS, command)) {
+    return;
+  }
   COMMANDS[command]();
 });
 
@@ -267,7 +308,9 @@ async function open(folder) {
     return false;
   }
   remember({ folder });
-  if (!window) createWindow();
+  if (!window) {
+    createWindow();
+  }
   await window.loadURL(firstAddress());
   window.setTitle(said.Project ? `Plicea · ${said.Project}` : 'Plicea');
   return true;
@@ -279,10 +322,14 @@ async function chooseFolder() {
     defaultPath: folderToOpen(),
     properties: ['openDirectory', 'createDirectory'],
   });
-  if (chosen.canceled || !chosen.filePaths[0]) return;
+  if (chosen.canceled || !chosen.filePaths[0]) {
+    return;
+  }
   /* a folder it does not start on leaves the person where they were */
   const before = folderToOpen();
-  if (!(await open(chosen.filePaths[0])) && before !== chosen.filePaths[0]) await open(before);
+  if (!(await open(chosen.filePaths[0])) && before !== chosen.filePaths[0]) {
+    await open(before);
+  }
 }
 
 function showStartCode() {
@@ -307,7 +354,9 @@ function showStartCode() {
       buttons: ['OK', 'Copy Start Code'],
     })
     .then(({ response }) => {
-      if (response === 1 && said.startCode) clipboard.writeText(said.startCode);
+      if (response === 1 && said.startCode) {
+        clipboard.writeText(said.startCode);
+      }
     });
 }
 
@@ -319,7 +368,9 @@ const SOURCE = 'https://github.com/etalii-adp/etalii.adp.ide.plicea';
 const GETTING_STARTED = 'https://plicea.net/docs/getting-started/';
 
 function go(address) {
-  if (address && window) window.loadURL(address);
+  if (address && window) {
+    window.loadURL(address);
+  }
 }
 
 function buildMenu() {
@@ -358,11 +409,16 @@ function buildMenu() {
   );
 }
 
-if (!app.requestSingleInstanceLock()) app.quit();
-else {
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
   app.on('second-instance', () => {
-    if (!window) return;
-    if (window.isMinimized()) window.restore();
+    if (!window) {
+      return;
+    }
+    if (window.isMinimized()) {
+      window.restore();
+    }
     window.focus();
   });
   app.on('before-quit', () => {
@@ -371,7 +427,9 @@ else {
   });
   app.on('window-all-closed', () => app.quit());
   app.whenReady().then(async () => {
-    if (OWN_ICON && process.platform === 'darwin') app.dock?.setIcon(ICON);
+    if (OWN_ICON && process.platform === 'darwin') {
+      app.dock?.setIcon(ICON);
+    }
     buildMenu();
     /* a website bookmark shows a website that refuses to be framed elsewhere (framing.cjs) */
     letBookmarksFrame(session.defaultSession, () => window);
@@ -384,7 +442,9 @@ else {
       app.quit();
       return;
     }
-    if (!(await open(named ? resolve(named) : folderToOpen()))) app.quit();
+    if (!(await open(named ? resolve(named) : folderToOpen()))) {
+      app.quit();
+    }
     updates.start(sayUpdate, remembered().updateMinutes ?? 15);
   });
 }

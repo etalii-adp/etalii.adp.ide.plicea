@@ -45,8 +45,11 @@ export function acceptsPick(level: Item, atX: number, atY: number): void {
   };
   const toggle = async (kind: string): Promise<void> => {
     const now = accepted();
-    if (now.has(kind)) now.delete(kind);
-    else now.add(kind);
+    if (now.has(kind)) {
+      now.delete(kind);
+    } else {
+      now.add(kind);
+    }
     const order = choosable().map(one => one.name);
     await act(
       project.solution.setAccepts(

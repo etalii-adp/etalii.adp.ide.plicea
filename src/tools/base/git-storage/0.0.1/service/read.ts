@@ -37,8 +37,9 @@ export function serveRead(context: GitContext): void {
     const state = await git.state();
     const linked = disk.linkedRoots();
     const of = linked.map(one => one.link.id).join('.') + '/';
-    if (request.after && !request.after.startsWith(of))
+    if (request.after && !request.after.startsWith(of)) {
       throw new Refused('invalid', 'That is not where a part of this log ends.');
+    }
     const file = namedBy(disk, request.file);
     const under = linked.find(one => file.startsWith(one.link.path + '/'));
     const part = await byGit(() =>
@@ -66,7 +67,9 @@ export function serveRead(context: GitContext): void {
         },
       ),
     );
-    if (!part) throw new Refused('invalid', 'That is not where a part of this log ends.');
+    if (!part) {
+      throw new Refused('invalid', 'That is not where a part of this log ends.');
+    }
     return {
       commits: part.commits.map(commit => ({
         ...commitOf(commit),
@@ -85,11 +88,15 @@ export function serveRead(context: GitContext): void {
     async (request, call) => {
       const opened = await project(request, call);
       const { disk, git } = opened;
-      if (request.everyRoot) return logOfEvery(opened, request);
+      if (request.everyRoot) {
+        return logOfEvery(opened, request);
+      }
       const linked = await linkedBy(opened, request.root);
       if (!linked) {
         const state = await git.state();
-        if (state.unavailable || !state.head) return {};
+        if (state.unavailable || !state.head) {
+          return {};
+        }
         await disk.levelsRead();
       }
       /* an item is its file, or its folder where it is one */
@@ -107,7 +114,9 @@ export function serveRead(context: GitContext): void {
           limit: request.limit,
         }),
       );
-      if (!part) throw new Refused('invalid', 'That is not where a part of this log ends.');
+      if (!part) {
+        throw new Refused('invalid', 'That is not where a part of this log ends.');
+      }
       return {
         commits: part.commits.map(commit => ({
           ...commitOf(commit),
@@ -128,7 +137,9 @@ export function serveRead(context: GitContext): void {
       if (linked) {
         const { link, followed } = linked;
         const found = await byGit(() => readCommit(followed.tree, request.hash.trim(), followed.root));
-        if (!found) throw new Refused('unknown', `There is no commit ${request.hash} here.`);
+        if (!found) {
+          throw new Refused('unknown', `There is no commit ${request.hash} here.`);
+        }
         return {
           commit: commitOf(found.commit),
           fullMessage: found.commit.message,

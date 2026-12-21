@@ -28,13 +28,16 @@ export function follow(event: PointerEvent, holder: HTMLElement, on: Followed): 
   const startX = event.clientX;
   const startY = event.clientY;
   const move = (event: PointerEvent): void => {
-    if (on.move(event.clientX - startX, event.clientY - startY, event) === false)
+    if (on.move(event.clientX - startX, event.clientY - startY, event) === false) {
       holder.removeEventListener('pointermove', move);
+    }
   };
   const stop = (): void => {
     holder.removeEventListener('pointermove', move);
     holder.removeEventListener('pointerup', up);
-    if (on.cancel) holder.removeEventListener('pointercancel', on.cancel);
+    if (on.cancel) {
+      holder.removeEventListener('pointercancel', on.cancel);
+    }
   };
   const up = (event: PointerEvent): void => {
     stop();
@@ -43,7 +46,9 @@ export function follow(event: PointerEvent, holder: HTMLElement, on: Followed): 
   holder.setPointerCapture(event.pointerId);
   holder.addEventListener('pointermove', move);
   holder.addEventListener('pointerup', up);
-  if (on.cancel) holder.addEventListener('pointercancel', on.cancel);
+  if (on.cancel) {
+    holder.addEventListener('pointercancel', on.cancel);
+  }
   return stop;
 }
 

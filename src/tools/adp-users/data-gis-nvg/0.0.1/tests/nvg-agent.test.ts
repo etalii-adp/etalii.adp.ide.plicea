@@ -134,8 +134,9 @@ test('a circle, a rect, an arcband and a corridor are added by their measures in
       width: 500,
       symbol: 'app6b:GFGPALC--------',
     },
-  ])
+  ]) {
     text = run('add_measured_shape', text, args).document!;
+  }
   assert.match(
     text,
     /<circle cx="5\.1" cy="52" r="800" uri="urn:plicea:[a-z0-9]{25}" symbol="app6b:GFFPACSC-------"\/>/,

@@ -219,7 +219,9 @@ const GENERAL_MIDI: readonly string[] = [
    spaces aside; undefined for a name it does not know */
 export function programOfMidi(name: string | undefined): number | undefined {
   const wanted = (name ?? '').replace(/^"|"$/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-  if (!wanted) return undefined;
+  if (!wanted) {
+    return undefined;
+  }
   const at = GENERAL_MIDI.indexOf(wanted);
   return at >= 0 ? at : undefined;
 }
@@ -227,7 +229,9 @@ export function programOfMidi(name: string | undefined): number | undefined {
 /* the program of General MIDI an instrument of a name sounds as, counted from 0, where its name says one */
 export function programOf(name: string | undefined): number | undefined {
   const words = (name ?? '').toLowerCase();
-  if (!words.trim()) return undefined;
+  if (!words.trim()) {
+    return undefined;
+  }
   return PROGRAMS.find(([pattern]) => pattern.test(words))?.[1];
 }
 

@@ -23,31 +23,49 @@ const ownRelations = (table: Table): Set<string> =>
 /* every place of the table that names a row by its id, given the other id */
 function renameRow(table: Table, from: string, to: string): void {
   const own = ownRelations(table);
-  for (const row of table.rows)
-    for (const cell of row.cells ?? [])
-      if (own.has(cell.property)) for (const one of cell.rows ?? []) if (one.row === from) one.row = to;
+  for (const row of table.rows) {
+    for (const cell of row.cells ?? []) {
+      if (own.has(cell.property)) {
+        for (const one of cell.rows ?? []) {
+          if (one.row === from) {
+            one.row = to;
+          }
+        }
+      }
+    }
+  }
   const swap = (keys: string[] | undefined): void => {
-    if (keys) keys.forEach((key, at) => key === from && (keys[at] = to));
+    if (keys) {
+      keys.forEach((key, at) => key === from && (keys[at] = to));
+    }
   };
-  for (const view of table.views)
+  for (const view of table.views) {
     if (view.groupBy && own.has(view.groupBy)) {
       swap(view.groupOrder);
       swap(view.hiddenGroups);
       swap(view.collapsed);
     }
+  }
 }
 
 /* the title of a row, set as the text of its title cell; nothing where the table has no title property */
 function retitle(table: Table, row: TableRow, name: string): void {
   const title = titleIn(table);
-  if (!title) return;
+  if (!title) {
+    return;
+  }
   const cells = (row.cells ??= []);
   const cell = cells.find(one => one.property === title.id);
   if (cell) {
-    for (const key of Object.keys(cell))
-      if (key !== 'property') delete (cell as unknown as Record<string, unknown>)[key];
+    for (const key of Object.keys(cell)) {
+      if (key !== 'property') {
+        delete (cell as unknown as Record<string, unknown>)[key];
+      }
+    }
     cell.text = name;
-  } else cells.push({ property: title.id, text: name });
+  } else {
+    cells.push({ property: title.id, text: name });
+  }
 }
 
 export const items: ItemsForm<Doc> = {
@@ -64,12 +82,16 @@ export const items: ItemsForm<Doc> = {
     const copy = structuredClone(doc);
     const id = placeOfKey(update.key) ?? update.key;
     const row = copy.table.rows.find(one => one.id === id && keyOfRow(one) === update.key);
-    if (!row) return undefined;
+    if (!row) {
+      return undefined;
+    }
     if (update.newId && update.newId !== row.id) {
       renameRow(copy.table, row.id, update.newId);
       row.id = update.newId;
     }
-    if (update.name !== undefined) retitle(copy.table, row, update.name);
+    if (update.name !== undefined) {
+      retitle(copy.table, row, update.name);
+    }
     return copy;
   },
   /* what Link gives a row: a ShortGuid, never an id a table was given by hand (linkedId) */

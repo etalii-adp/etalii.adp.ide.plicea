@@ -110,7 +110,9 @@ interface Open {
 /* saxes counts its position in characters; a character outside the Basic Multilingual Plane (the mathematical
    alphanumerics, 𝑥) is two units of a JavaScript string, so positions are turned into offsets of the text */
 function offsetsOf(text: string): (position: number) => number {
-  if (!/[\uD800-\uDBFF]/.test(text)) return position => position;
+  if (!/[\uD800-\uDBFF]/.test(text)) {
+    return position => position;
+  }
   const units: number[] = [];
   let unit = 0;
   for (const character of text) {
@@ -131,14 +133,18 @@ export function readXml(text: string): XmlDocument {
   let tagStart = 0;
   let textStart = 0;
   parser.on('error', error => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     fault = { message: error.message.replace(/^\d+:\d+: /, ''), line: parser.line, column: parser.column };
   });
   parser.on('opentagstart', tag => {
     tagStart = text.lastIndexOf('<' + tag.name, offset(parser.position));
   });
   parser.on('opentag', (tag: SaxesTagNS) => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     const span = { start: tagStart, end: offset(parser.position) };
     stack.push({
       name: tag.name,
@@ -151,7 +157,9 @@ export function readXml(text: string): XmlDocument {
     textStart = span.end;
   });
   parser.on('text', said => {
-    if (fault || !stack.length) return;
+    if (fault || !stack.length) {
+      return;
+    }
     /* character data runs up to the next markup */
     const next = text.indexOf('<', textStart);
     const end = next < 0 ? text.length : next;
@@ -159,14 +167,20 @@ export function readXml(text: string): XmlDocument {
     textStart = end;
   });
   parser.on('cdata', said => {
-    if (fault || !stack.length) return;
+    if (fault || !stack.length) {
+      return;
+    }
     const end = offset(parser.position);
     stack.at(-1)!.children.push({ kind: 'text', text: said, span: { start: end - said.length - 12, end } });
   });
   parser.on('closetag', tag => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     const open = stack.pop();
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const end = offset(parser.position);
     const close = tag.isSelfClosing ? undefined : { start: text.lastIndexOf('</', end - 1), end };
     const place = placeOf(text, open.tag.start);
@@ -182,8 +196,11 @@ export function readXml(text: string): XmlDocument {
       ...(close ? { close } : {}),
       ...place,
     };
-    if (stack.length) stack.at(-1)!.children.push(element);
-    else root ??= element;
+    if (stack.length) {
+      stack.at(-1)!.children.push(element);
+    } else {
+      root ??= element;
+    }
     textStart = end;
   });
   parser.on('comment', () => {
@@ -197,7 +214,9 @@ export function readXml(text: string): XmlDocument {
   } catch {
     /* the fault is kept by the error handler */
   }
-  if (!fault && !root) fault = { message: 'The text holds no element.', line: 1, column: 1 };
+  if (!fault && !root) {
+    fault = { message: 'The text holds no element.', line: 1, column: 1 };
+  }
   return { text, ...(root ? { root } : {}), ...(fault ? { fault } : {}) };
 }
 
@@ -225,7 +244,9 @@ export function applied(text: string, splices: readonly Splice[]): string {
     .map((splice, at) => ({ splice, at }))
     .sort((a, b) => b.splice.start - a.splice.start || b.splice.end - a.splice.end || b.at - a.at);
   let now = text;
-  for (const { splice } of ordered) now = now.slice(0, splice.start) + splice.text + now.slice(splice.end);
+  for (const { splice } of ordered) {
+    now = now.slice(0, splice.start) + splice.text + now.slice(splice.end);
+  }
   return now;
 }
 
@@ -245,8 +266,12 @@ export function indentStepOf(text: string): string {
     lines, so that taking it away takes its lines; else the element alone. */
 export function lineSpanOf(text: string, span: Span): Span {
   const lineStart = text.lastIndexOf('\n', span.start - 1) + 1;
-  if (!/^[ \t]*$/.test(text.slice(lineStart, span.start))) return span;
+  if (!/^[ \t]*$/.test(text.slice(lineStart, span.start))) {
+    return span;
+  }
   const after = /^[ \t]*(\r?\n)?/.exec(text.slice(span.end))!;
-  if (!after[1]) return span;
+  if (!after[1]) {
+    return span;
+  }
   return { start: lineStart, end: span.end + after[0].length };
 }

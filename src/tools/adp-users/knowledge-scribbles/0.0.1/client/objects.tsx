@@ -58,13 +58,17 @@ const Typing = (props: { says: string; written: Written; wraps: boolean; typed: 
       spellcheck={false}
       onBlur={event => leave(!event.relatedTarget)}
       onKeyDown={event => {
-        if (event.key !== 'Escape') return;
+        if (event.key !== 'Escape') {
+          return;
+        }
         event.preventDefault();
         field.current?.blur();
       }}
       onPaste={event => {
         const pasted = event.clipboardData?.getData('text/plain');
-        if (pasted === undefined || field.current?.contentEditable === 'plaintext-only') return;
+        if (pasted === undefined || field.current?.contentEditable === 'plaintext-only') {
+          return;
+        }
         event.preventDefault();
         document.execCommand('insertText', false, pasted);
       }}
@@ -173,7 +177,7 @@ const LineText = ({
 const Stroke = (props: { stroke: DeepReadonly<ScribblesStroke> }): VNode => {
   const { stroke, look, width, dash, dashes, colour, marks } = useStroke(props);
 
-  if (!look.outline)
+  if (!look.outline) {
     return (
       <path
         {...marks}
@@ -188,13 +192,15 @@ const Stroke = (props: { stroke: DeepReadonly<ScribblesStroke> }): VNode => {
         opacity={look.opacity === 1 ? undefined : look.opacity}
       />
     );
+  }
   const outline = <path d={brushOutline(stroke.points, stroke.widths, width)} fill={colour} stroke="none" />;
-  if (!dashes)
+  if (!dashes) {
     return (
       <g {...marks} transform={placed(stroke)}>
         {outline}
       </g>
     );
+  }
   const widest = width * Math.max(1, ...(stroke.widths ?? []));
   return (
     <g {...marks} transform={placed(stroke)}>
@@ -267,7 +273,9 @@ export const Sketch = (props: { primitive: Primitive }): VNode => {
 const Shape = (props: { shape: DeepReadonly<ScribblesShape>; typed?: Typed }): VNode | null => {
   const { shape, typed, look, primitive } = useShape(props);
 
-  if (!look || !primitive) return null;
+  if (!look || !primitive) {
+    return null;
+  }
   return (
     <g
       data-el={shape.id}

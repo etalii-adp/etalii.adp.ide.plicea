@@ -97,7 +97,9 @@ export const viewWith = ({
       /* A branch goes under the node that is marked, and under the central topic when none is; a note goes where it was
        dropped, or beside the central topic, and is marked. */
       add: (doc, { entry, at, picked }) => {
-        if (entry !== 'note') return addChild(doc, nodeAt(doc, picked) ? picked : 'r');
+        if (entry !== 'note') {
+          return addChild(doc, nodeAt(doc, picked) ? picked : 'r');
+        }
         const origin = laidOut(doc).origin;
         const place = at ? { x: at.x - origin.x, y: at.y - origin.y } : { x: 40, y: 60 };
         return noteMark(addNote(doc, place, { author: host.shell.me() }));
@@ -106,7 +108,9 @@ export const viewWith = ({
         const marked = noteMarked(path);
         if (marked) {
           const note = noteOf(doc, marked);
-          if (!note) return null;
+          if (!note) {
+            return null;
+          }
           const { change, locked } = sheets;
           const added = note.addedAt ? new Date(note.addedAt) : undefined;
           return {
@@ -153,7 +157,9 @@ export const viewWith = ({
           };
         }
         const node = nodeAt(doc, path);
-        if (!node) return null;
+        if (!node) {
+          return null;
+        }
         const { change, locked } = sheets;
         const places = path.split('.');
         const depth = places.length - 1;
@@ -242,8 +248,9 @@ export const viewWith = ({
                     node.colour && COLOUR_VALUE.test(node.colour) ? node.colour : '',
                     value => {
                       const colour = value.trim().toLowerCase();
-                      if (!colour || COLOUR_VALUE.test(colour))
+                      if (!colour || COLOUR_VALUE.test(colour)) {
                         void change(doc => void (nodeAt(doc, path)!.colour = colour || undefined));
+                      }
                     },
                     locked,
                   ),
@@ -473,7 +480,9 @@ export function laidOut(
    to side with its central topic there. It stays where a person scrolls it to after that. */
 export const centred = (surface: HTMLElement | null): void => {
   const topic = surface?.querySelector('[data-el="r"]');
-  if (!surface || !topic || surface.dataset.middle) return;
+  if (!surface || !topic || surface.dataset.middle) {
+    return;
+  }
   middle(surface);
   const [box, room] = [topic.getBoundingClientRect(), surface.getBoundingClientRect()];
   surface.scrollLeft += (box.left + box.right) / 2 - (room.left + room.right) / 2;
@@ -493,9 +502,15 @@ export function dropOn(
   const own = nodes.find(one => one.path === dragged);
   for (const one of nodes) {
     const high = one.height;
-    if (at.x < one.x || at.x > one.x + one.width || at.y < one.y || at.y > one.y + high) continue;
-    if (one.path === dragged || one.path.startsWith(`${dragged}.`)) return {};
-    if (one.path === 'r' || parentOf(one.path) !== parentOf(dragged) || !own) return { onto: one.path };
+    if (at.x < one.x || at.x > one.x + one.width || at.y < one.y || at.y > one.y + high) {
+      continue;
+    }
+    if (one.path === dragged || one.path.startsWith(`${dragged}.`)) {
+      return {};
+    }
+    if (one.path === 'r' || parentOf(one.path) !== parentOf(dragged) || !own) {
+      return { onto: one.path };
+    }
     /* how far into the sibling the pointer is, from the side the dragged node is on: 0 at its near edge, 1 at its far */
     const into = own.y < one.y ? (at.y - one.y) / high : (one.y + high - at.y) / high;
     return into < 0.6 ? { onto: one.path } : { swap: placeOf(one.path) };
@@ -508,14 +523,18 @@ export function dropOn(
 export function walk(nodes: readonly Placed[], from: Placed, key: string): Placed | undefined {
   const parent = from.path === 'r' ? null : parentOf(from.path);
   if (key === 'ArrowUp' || key === 'ArrowDown') {
-    if (parent === null) return undefined;
+    if (parent === null) {
+      return undefined;
+    }
     const row = nodes.filter(node => parentOf(node.path) === parent && node.side === from.side && node.path !== 'r');
     row.sort((one, other) => one.y - other.y);
     const at = row.indexOf(from) + (key === 'ArrowUp' ? -1 : 1);
     return row[at];
   }
   const outward = key === 'ArrowRight' ? 1 : -1;
-  if (from.side === -outward) return nodes.find(node => node.path === parent);
+  if (from.side === -outward) {
+    return nodes.find(node => node.path === parent);
+  }
   const under = nodes.filter(node => parentOf(node.path) === from.path && node.side === (from.side || outward));
   under.sort((one, other) => Math.abs(one.y - from.y) - Math.abs(other.y - from.y));
   return under[0];
@@ -561,7 +580,9 @@ export function useMindMap({
       field.select();
       return;
     }
-    if (!focusing.current || renaming) return;
+    if (!focusing.current || renaming) {
+      return;
+    }
     focusing.current = false;
     plane.current?.querySelector<HTMLElement>(`.kn[data-el="${picked}"]`)?.focus();
   });
@@ -578,14 +599,20 @@ export function useMindMap({
   /* what this page marked, told to the others while the mind map is shared: a node, or a note */
   const markedNow = doc?.root ? (nodeAt(doc, picked)?.id ?? noteMarked(picked) ?? undefined) : undefined;
   useEffect(() => {
-    if (shared) together?.report({ selection: markedNow ? [markedNow] : [] });
+    if (shared) {
+      together?.report({ selection: markedNow ? [markedNow] : [] });
+    }
   }, [!!shared, markedNow]);
   /* a node that is marked stays marked where another's change gave it another path, as a branch added above it */
   useLayoutEffect(() => {
-    if (!shared || !doc?.root) return;
+    if (!shared || !doc?.root) {
+      return;
+    }
     const kept = marked.current;
     marked.current = { id: markedNow, doc };
-    if (!kept.id || kept.doc === doc || markedNow === kept.id) return;
+    if (!kept.id || kept.doc === doc || markedNow === kept.id) {
+      return;
+    }
     const path = pathOf(doc, kept.id);
     if (path && path !== picked) {
       marked.current = { id: kept.id, doc };
@@ -596,21 +623,29 @@ export function useMindMap({
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   /* where this page looks, told to the others once the surface was moved or zoomed */
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   useEffect(looked, [!!shared]);
   /* the nodes that are linked with items of other documents, which show the link icon after their names (ide-links) */
   const linked = useLinkedKeys(host, item);
-  if (!doc?.root) return { stop: 0 as const, up };
+  if (!doc?.root) {
+    return { stop: 0 as const, up };
+  }
   const drawn = dragging && dragging.of === doc ? movedCopy(doc, dragging.path, dragging.to) : doc;
   const moving = dragging && dragging.of === doc ? `${parentOf(dragging.path)}.${dragging.to}` : '';
   const onto = dragging && dragging.of === doc ? (dragging.onto ?? '') : '';
@@ -634,14 +669,18 @@ export function useMindMap({
   };
   /* changes the document as an operation does, and marks the node it answers; typing starts in a node it added */
   const run = (operation: (doc: MindMapDocument) => string, typing = false): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let next = '';
     focusing.current = true;
     void change(
       doc => void (next = operation(doc)),
       () => next,
     ).then(() => {
-      if (typing && next) rename(next);
+      if (typing && next) {
+        rename(next);
+      }
       /* the marked node takes the focus once more where it is now: a node that moved to another parent is drawn anew,
          and the one that had the focus may be gone, with the keys that would have reached the map */
       focusing.current = true;
@@ -653,7 +692,9 @@ export function useMindMap({
     rename(null);
     focusing.current = true;
     const was = nodeAt(doc, path)?.text;
-    if (locked || was === undefined || text.trim() === was) return;
+    if (locked || was === undefined || text.trim() === was) {
+      return;
+    }
     void change(doc => void (nodeAt(doc, path)!.text = text.trim() || (path === 'r' ? 'Central topic' : 'Branch')));
   };
   const node = (path: string): DeepReadonly<MindNode> | undefined => (path ? nodeAt(doc, path) : undefined);
@@ -662,7 +703,9 @@ export function useMindMap({
   /* what can be done to a node, for its context menu */
   const actions = (path: string): MenuEntry[] => {
     const one = node(path);
-    if (!one) return [];
+    if (!one) {
+      return [];
+    }
     const root = path === 'r';
     const siblings = root ? 0 : (node(parentOf(path))?.children?.length ?? 0);
     const no = locked ? 'The mind map cannot be changed.' : null;
@@ -799,20 +842,28 @@ export function useMindMap({
      from node to node, or to the central topic where none is selected. */
   const keys: KeyScope = {
     commands: () => {
-      if (renaming) return [];
+      if (renaming) {
+        return [];
+      }
       const notesNow = notes.commands();
       return notesNow.length ? notesNow : node(picked) ? actions(picked) : [];
     },
     keys: event => {
-      if (renaming || notes.key(event)) return !renaming;
-      if (!event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+      if (renaming || notes.key(event)) {
+        return !renaming;
+      }
+      if (!event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
         return false;
+      }
       const path = node(picked) ? picked : '';
-      if (!path) mark('r');
-      else {
+      if (!path) {
+        mark('r');
+      } else {
         const from = laid.current.find(one => one.path === path);
         const to = from && walk(laid.current, from, event.key);
-        if (to) mark(to.path);
+        if (to) {
+          mark(to.path);
+        }
       }
       return true;
     },
@@ -820,7 +871,9 @@ export function useMindMap({
   /* a node that is pressed and moved goes up or down among its siblings, which make room for it at once, or onto
      another node, which it goes under once it is let go there */
   const press = (event: PointerEvent, path: string): void => {
-    if (event.button || path === 'r' || locked || renaming) return;
+    if (event.button || path === 'r' || locked || renaming) {
+      return;
+    }
     /* the node is moved among its siblings, and the plane stays where it is */
     take(event);
     const [x, y] = [event.clientX, event.clientY];
@@ -828,16 +881,21 @@ export function useMindMap({
     let to: number | null = null;
     let target: string | undefined;
     const move = (moved: PointerEvent): void => {
-      if (to === null && still(moved.clientX - x, moved.clientY - y)) return;
+      if (to === null && still(moved.clientX - x, moved.clientY - y)) {
+        return;
+      }
       const at = plane.current && onPlane(plane.current, { x: moved.clientX, y: moved.clientY });
-      if (!at) return;
+      if (!at) {
+        return;
+      }
       const was = to;
       to ??= placeOf(path);
       /* the node it is dragged over, as the map is drawn now, with the dragged node where it is now */
       const now = `${parent}.${to}`;
       const over = dropOn(laid.current, now, at);
-      if (over?.swap !== undefined) to = over.swap;
-      else if (!over) {
+      if (over?.swap !== undefined) {
+        to = over.swap;
+      } else if (!over) {
         /* Over no node: the sibling nearest the pointer, where they are drawn now, is the place it goes to, once the
            pointer is past its middle from where the dragged node is, so that a sibling is not moved aside before it
            can be reached and let go onto. */
@@ -845,13 +903,18 @@ export function useMindMap({
         let nearest: Placed | undefined;
         let best = Infinity;
         for (const one of laid.current) {
-          if (one.path === 'r' || one.path === now || parentOf(one.path) !== parent) continue;
+          if (one.path === 'r' || one.path === now || parentOf(one.path) !== parent) {
+            continue;
+          }
           const far = Math.hypot(one.x + one.width / 2 - at.x, one.y + one.height / 2 - at.y);
-          if (far < best) [best, nearest] = [far, one];
+          if (far < best) {
+            [best, nearest] = [far, one];
+          }
         }
         const middle = nearest && nearest.y + nearest.height / 2;
-        if (own && nearest && middle !== undefined && (own.y < nearest.y ? at.y > middle : at.y < middle))
+        if (own && nearest && middle !== undefined && (own.y < nearest.y ? at.y > middle : at.y < middle)) {
           to = placeOf(nearest.path);
+        }
       }
       const onto = over?.onto;
       if (to !== was || onto !== target) {
@@ -863,7 +926,9 @@ export function useMindMap({
       removeEventListener('pointermove', move, true);
       removeEventListener('pointerup', end, true);
       removeEventListener('pointercancel', end, true);
-      if (to === null) return;
+      if (to === null) {
+        return;
+      }
       /* the click that letting go gives is not one on the node */
       const swallow = (click: Event): void => click.stopPropagation();
       addEventListener('click', swallow, { capture: true, once: true });

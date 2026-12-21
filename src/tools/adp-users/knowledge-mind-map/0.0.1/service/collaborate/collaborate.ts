@@ -32,12 +32,20 @@ export const form: SharedForm = {
     try {
       const read = JSON.parse(text) as { identity?: Partial<DocumentIdentity>; nodes?: unknown };
       const { id, name, kind } = read.identity ?? {};
-      if (typeof id !== 'string' || typeof name !== 'string' || typeof kind !== 'string' || !Array.isArray(read.nodes))
+      if (
+        typeof id !== 'string' ||
+        typeof name !== 'string' ||
+        typeof kind !== 'string' ||
+        !Array.isArray(read.nodes)
+      ) {
         return { error: 'The mind map cannot be read.' };
+      }
       const objects = [];
       for (const line of read.nodes) {
         const node = typeof line === 'string' ? MIND_LINES.objectOf(line) : undefined;
-        if (!node) return { error: 'A node of the mind map cannot be read.' };
+        if (!node) {
+          return { error: 'A node of the mind map cannot be read.' };
+        }
         objects.push(node);
       }
       return { identity: { header: [], id, name, kind }, shared: MIND_LINES.settled!({ objects }) };

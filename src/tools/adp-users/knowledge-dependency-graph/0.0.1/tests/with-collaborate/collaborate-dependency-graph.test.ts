@@ -43,7 +43,9 @@ test('a dependency graph is its objects and back, and one whose ids cannot be sh
     shared.objects.map(object => object.id),
     ['n.api', 'n.auth', 'n.db', 'd.r1', 'd.r2'],
   );
-  for (const object of shared.objects) assert.deepEqual(dependencyOfLine(DEPENDENCY_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(dependencyOfLine(DEPENDENCY_LINES.lineOf(object)), object);
+  }
   assert.equal(dependenciesNeedIds(graph()), false);
   /* a node whose id is held twice, or has a space in it, gets a new one, and what named it by the one with the space
      names it by its new one */

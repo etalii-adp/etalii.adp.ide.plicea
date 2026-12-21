@@ -96,8 +96,12 @@ const stavesOf = (group: StaffGroup, named?: string, midi?: string, transpose = 
    is a bass guitar, not a singer. */
 function programFor(played: Played, band: boolean): number {
   const asked = programOfMidi(played.midi);
-  if (asked !== undefined) return asked;
-  if (band && /^\s*(bass|basso)\.?\s*$/i.test(played.instrument ?? '')) return 33;
+  if (asked !== undefined) {
+    return asked;
+  }
+  if (band && /^\s*(bass|basso)\.?\s*$/i.test(played.instrument ?? '')) {
+    return 33;
+  }
   return programOf(played.instrument) ?? (played.staff.kind === 'TabStaff' ? 24 : 0);
 }
 
@@ -115,19 +119,25 @@ export function stretchesOf(music: ScoreMusic): { stretches: Stretch[]; length: 
   let played = ZERO;
   let written = ZERO;
   const take = (from: Rational, to: Rational): void => {
-    if (compare(to, from) <= 0) return;
+    if (compare(to, from) <= 0) {
+      return;
+    }
     stretches.push({ from, to, at: played });
     played = add(played, sub(to, from));
   };
   for (const repeat of music.repeats ?? []) {
-    if (compare(repeat.at, written) < 0) continue;
+    if (compare(repeat.at, written) < 0) {
+      continue;
+    }
     take(written, repeat.at);
     const endings = repeat.alternatives;
     const times = Math.max(repeat.count, endings.length);
     for (let time = 0; time < times; time++) {
       take(repeat.at, repeat.end);
       const ending = endings[Math.max(0, time - (times - endings.length))];
-      if (ending) take(ending.at, ending.end);
+      if (ending) {
+        take(ending.at, ending.end);
+      }
     }
     written = endings.at(-1)?.end ?? repeat.end;
   }
@@ -182,7 +192,9 @@ export function tonesOf(
     for (const played of staves) {
       const { staff } = played;
       /* a staff of figures or dynamics has nothing to play; chord names play their chords, drums their drums */
-      if (!['Staff', 'RhythmicStaff', 'DrumStaff', 'TabStaff', 'ChordNames'].includes(staff.kind)) continue;
+      if (!['Staff', 'RhythmicStaff', 'DrumStaff', 'TabStaff', 'ChordNames'].includes(staff.kind)) {
+        continue;
+      }
       const program = staff.kind === 'ChordNames' ? 0 : programFor(played, band);
       const pedal = played.piano ?? staff;
       const held = pedalled.get(pedal) ?? [];
@@ -190,7 +202,9 @@ export function tonesOf(
       const downs = pedals.get(pedal) ?? [];
       pedals.set(pedal, downs);
       for (const voice of staff.voices) {
-        if (voice.hidden) continue;
+        if (voice.hidden) {
+          continue;
+        }
         let level = PLAYED;
         for (const stretch of stretches) {
           const shift = sub(stretch.at, stretch.from);
@@ -201,7 +215,9 @@ export function tonesOf(
           const sounded: { tones: Made[]; velocity: number }[] = [];
           let swelling: { index: number; up: boolean } | undefined;
           const swell = (to: number | undefined): void => {
-            if (!swelling) return;
+            if (!swelling) {
+              return;
+            }
             const begun = sounded[swelling.index];
             const target =
               to ?? Math.max(20, Math.min(127, (begun?.velocity ?? level) + (swelling.up ? SWELL : -SWELL)));
@@ -210,25 +226,38 @@ export function tonesOf(
               const velocity = Math.round(
                 begun!.velocity + ((target - begun!.velocity) * (index - swelling.index)) / steps,
               );
-              for (const tone of sounded[index]!.tones) tone.velocity = velocity;
+              for (const tone of sounded[index]!.tones) {
+                tone.velocity = velocity;
+              }
             }
             level = target;
             swelling = undefined;
           };
           let pedalDown: Rational | undefined;
           for (const event of voice.events) {
-            if (compare(event.at, stretch.from) < 0 || compare(event.at, stretch.to) >= 0) continue;
+            if (compare(event.at, stretch.from) < 0 || compare(event.at, stretch.to) >= 0) {
+              continue;
+            }
             if (event.kind === 'tempo') {
               const quarters = quartersOf(event.value ?? '');
-              if (quarters) tempi.push({ at: when(event.at), quarters });
+              if (quarters) {
+                tempi.push({ at: when(event.at), quarters });
+              }
             }
-            for (const mark of event.marks)
+            for (const mark of event.marks) {
               if (mark.kind === 'text' && (mark.value === 'Ped.' || mark.value === '*')) {
-                if (pedalDown) downs.push({ on: pedalDown, off: when(event.at) });
+                if (pedalDown) {
+                  downs.push({ on: pedalDown, off: when(event.at) });
+                }
                 pedalDown = mark.value === 'Ped.' ? when(event.at) : undefined;
               }
-            if (!sounds(event)) continue;
-            if (from.includes(fromKey(event)) && (!start || compare(when(event.at), start) < 0)) start = when(event.at);
+            }
+            if (!sounds(event)) {
+              continue;
+            }
+            if (from.includes(fromKey(event)) && (!start || compare(when(event.at), start) < 0)) {
+              start = when(event.at);
+            }
             heard.push({ at: when(event.at), end: when(add(event.at, event.length)), from: fromKey(event) });
             let velocity = event.kind === 'chordName' ? COMPING : level;
             let length = 1;
@@ -238,20 +267,31 @@ export function tonesOf(
               if (said !== undefined) {
                 ends ??= said;
                 velocity = said;
-                if (THEN_SOFT.has(mark.value)) level = velocityOf('p')!;
-                else if (!ACCENTED.has(mark.value)) level = said;
+                if (THEN_SOFT.has(mark.value)) {
+                  level = velocityOf('p')!;
+                } else if (!ACCENTED.has(mark.value)) {
+                  level = said;
+                }
               }
-              if (mark.kind === 'hairpin' && mark.value !== '<' && mark.value !== '>') ends ??= -1;
+              if (mark.kind === 'hairpin' && mark.value !== '<' && mark.value !== '>') {
+                ends ??= -1;
+              }
               if (mark.kind === 'articulation') {
-                if (mark.value === 'accent') velocity += 15;
-                if (mark.value === 'marcato') velocity += 22;
+                if (mark.value === 'accent') {
+                  velocity += 15;
+                }
+                if (mark.value === 'marcato') {
+                  velocity += 22;
+                }
                 length = Math.min(length, SHORT[mark.value] ?? 1);
               }
             }
             /* a hairpin ends where a dynamic or its end is, the notes before it played louder or softer by and by */
             if (swelling && ends !== undefined) {
               swell(ends >= 0 ? ends : undefined);
-              if (ends < 0) velocity = level;
+              if (ends < 0) {
+                velocity = level;
+              }
             }
             velocity = Math.min(127, velocity);
             const pitches =
@@ -284,27 +324,36 @@ export function tonesOf(
                   held: length,
                 };
                 tones.push(tone);
-                if (tone.drum === undefined) held.push(tone);
+                if (tone.drum === undefined) {
+                  held.push(tone);
+                }
               }
               made.push(tone);
-              if (one.tie) now.set(one.pitch, tone);
+              if (one.tie) {
+                now.set(one.pitch, tone);
+              }
             }
             tied = now;
             sounded.push({ tones: made.filter(tone => compare(tone.at, when(event.at)) === 0), velocity });
-            for (const mark of event.marks)
+            for (const mark of event.marks) {
               if (mark.kind === 'hairpin' && (mark.value === '<' || mark.value === '>')) {
                 swell(undefined);
                 swelling = { index: sounded.length - 1, up: mark.value === '<' };
               }
+            }
           }
-          if (swelling) swell(undefined);
-          if (pedalDown) downs.push({ on: pedalDown, off: when(stretch.to) });
+          if (swelling) {
+            swell(undefined);
+          }
+          if (pedalDown) {
+            downs.push({ on: pedalDown, off: when(stretch.to) });
+          }
         }
       }
     }
     /* a note that ends while the pedal is down rings on until it comes up */
-    for (const [pedal, downs] of pedals)
-      for (const down of downs)
+    for (const [pedal, downs] of pedals) {
+      for (const down of downs) {
         for (const tone of pedalled.get(pedal) ?? []) {
           const end = add(tone.at, tone.length);
           if (compare(tone.at, down.off) < 0 && compare(end, down.on) >= 0 && compare(end, down.off) < 0) {
@@ -312,6 +361,8 @@ export function tonesOf(
             tone.held = 1;
           }
         }
+      }
+    }
     offset = add(offset, length);
   }
   tones.sort((a, b) => compare(a.at, b.at));
@@ -330,7 +381,9 @@ function secondsAt(at: Rational, tempi: readonly { at: Rational; quarters: numbe
   let from = ZERO;
   let quarters = QUARTERS;
   for (const tempo of tempi) {
-    if (compare(tempo.at, at) >= 0) break;
+    if (compare(tempo.at, at) >= 0) {
+      break;
+    }
     seconds += (value(sub(tempo.at, from)) * 4 * 60) / quarters;
     from = tempo.at;
     quarters = tempo.quarters;
@@ -396,12 +449,16 @@ export function play(
     },
   };
   void synthAt(audio.sampleRate).then(synth => {
-    if (stopped) return;
+    if (stopped) {
+      return;
+    }
     const begin = audio.currentTime + 0.1;
     const pump = synth ? played(audio, master, synth, timed, begin) : toned(audio, master, timed, begin);
     const schedule = (): void => {
       pump();
-      if (audio.currentTime - begin > last + (synth ? RINGING : 0.2)) stop();
+      if (audio.currentTime - begin > last + (synth ? RINGING : 0.2)) {
+        stop();
+      }
     };
     timer = setInterval(schedule, 50);
     schedule();
@@ -413,7 +470,9 @@ export function play(
     let live: (typeof marks)[number][] = [];
     const follow = (): void => {
       const now = audio.currentTime - begin;
-      for (; reached < marks.length && marks[reached]!.at <= now; reached++) live.push(marks[reached]!);
+      for (; reached < marks.length && marks[reached]!.at <= now; reached++) {
+        live.push(marks[reached]!);
+      }
       live = live.filter(one => one.end > now);
       const froms = new Set(live.map(one => one.from));
       if (froms.size !== soundingNow.size || [...froms].some(one => !soundingNow.has(one))) {
@@ -440,12 +499,15 @@ function played(
 ): () => void {
   synth.silence();
   const channels = new Map<number, number>();
-  for (const tone of timed)
+  for (const tone of timed) {
     if (tone.drum === undefined && !channels.has(tone.program)) {
       const channel = channels.size % 15;
       channels.set(tone.program, channel < 9 ? channel : channel + 1);
     }
-  for (const [program, channel] of channels) synth.program(channel, program);
+  }
+  for (const [program, channel] of channels) {
+    synth.program(channel, program);
+  }
   const rate = audio.sampleRate;
   /* every start and end of a note at its frame, the ends of a frame before its starts */
   const changes = timed
@@ -478,7 +540,9 @@ function played(
           const change = changes[next]!;
           const which = `${change.channel}:${change.key}`;
           if (change.on) {
-            if (latest.has(which)) synth.off(change.channel, change.key);
+            if (latest.has(which)) {
+              synth.off(change.channel, change.key);
+            }
             synth.on(change.channel, change.key, change.velocity);
             latest.set(which, change.index);
           } else if (latest.get(which) === change.index) {

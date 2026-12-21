@@ -94,12 +94,18 @@ export class Server {
     const key = (connection?.account ?? '') + '/' + id;
     const before = this.answered.get(key);
     if (before) {
-      if (before instanceof Refused) throw before;
+      if (before instanceof Refused) {
+        throw before;
+      }
       return before;
     }
     const handler = this.handlers.get(method);
-    if (!handler) throw new Error(`No such call: ${method}`);
-    if (handler.afresh) return this.carryOut(handler, key, request, id, connection);
+    if (!handler) {
+      throw new Error(`No such call: ${method}`);
+    }
+    if (handler.afresh) {
+      return this.carryOut(handler, key, request, id, connection);
+    }
     /* A command that is sent again while it is still carried out, as after a connection that was lost, is carried out
        once: both are answered with the one answer. */
     let going = this.underWay.get(key);
@@ -129,10 +135,14 @@ export class Server {
         }),
       );
       const bytes = toBinary(handler.output, create(handler.output, result as MessageInitShape<DescMessage>));
-      if (!handler.afresh) this.remember(key, bytes);
+      if (!handler.afresh) {
+        this.remember(key, bytes);
+      }
       return bytes;
     } catch (error) {
-      if (error instanceof Refused && !handler.afresh) this.remember(key, error);
+      if (error instanceof Refused && !handler.afresh) {
+        this.remember(key, error);
+      }
       throw error;
     } finally {
       answered();
@@ -141,7 +151,9 @@ export class Server {
   }
   /* says which projects changed since it was last said */
   settle(): void {
-    if (!this.changed.size && !this.quiet.size && !this.talked.size) return;
+    if (!this.changed.size && !this.quiet.size && !this.talked.size) {
+      return;
+    }
     const ids = [...this.changed];
     const talked = [...this.talked];
     const quiet = [...this.quiet].filter(name => !this.changed.has(name) && !this.talked.has(name));
@@ -158,7 +170,9 @@ export class Server {
   };
   private remember(key: string, answer: Uint8Array | Refused): void {
     this.answered.set(key, answer);
-    if (this.answered.size > REMEMBERED) this.answered.delete(this.answered.keys().next().value!);
+    if (this.answered.size > REMEMBERED) {
+      this.answered.delete(this.answered.keys().next().value!);
+    }
   }
 
   /* tells what changed in a store: every connection the same, or each what is for it, and a connection nothing is
@@ -187,12 +201,16 @@ export class Server {
         continue;
       }
       const told = (changes as (connection: Connection) => MessageInitShape<D> | null)(watcher.connection);
-      if (told) watcher.listener(event(told));
+      if (told) {
+        watcher.listener(event(told));
+      }
     }
   }
   /* every connection something is told to */
   connections(each: (connection: Connection) => void): void {
-    for (const watcher of this.watchers) each(watcher.connection);
+    for (const watcher of this.watchers) {
+      each(watcher.connection);
+    }
   }
   /* what changes is told to a listener, as it is for the connection the listener is of */
   watch(listener: (event: Event) => void, connection = new Connection()): () => void {

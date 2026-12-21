@@ -32,8 +32,11 @@ export function dapFrame(message: object): Uint8Array {
 
 /* where the empty line that ends a header starts in bytes, from an offset on; -1 where it is not there yet */
 function headerEnd(bytes: Uint8Array): number {
-  for (let at = 0; at + HEADER_END.length <= bytes.length; at++)
-    if (HEADER_END.every((byte, step) => bytes[at + step] === byte)) return at;
+  for (let at = 0; at + HEADER_END.length <= bytes.length; at++) {
+    if (HEADER_END.every((byte, step) => bytes[at + step] === byte)) {
+      return at;
+    }
+  }
   return -1;
 }
 
@@ -50,7 +53,9 @@ export class DapReader {
     const read: DapMessage[] = [];
     for (;;) {
       const end = headerEnd(this.held);
-      if (end < 0) return read;
+      if (end < 0) {
+        return read;
+      }
       const header = decoder.decode(this.held.subarray(0, end));
       const length = Number(/Content-Length:\s*(\d+)/i.exec(header)?.[1] ?? NaN);
       const start = end + HEADER_END.length;
@@ -58,7 +63,9 @@ export class DapReader {
         this.held = this.held.subarray(start);
         continue;
       }
-      if (this.held.length < start + length) return read;
+      if (this.held.length < start + length) {
+        return read;
+      }
       const json = decoder.decode(this.held.subarray(start, start + length));
       this.held = this.held.subarray(start + length);
       try {
@@ -84,13 +91,19 @@ export class DapClient {
   /** hands it what the debugger wrote */
   heard(chunk: Uint8Array): void {
     for (const message of this.reader.push(chunk)) {
-      if (message.type === 'event' && message.event) this.told(message.event, message.body);
-      else if (message.type === 'response' && message.request_seq !== undefined) {
+      if (message.type === 'event' && message.event) {
+        this.told(message.event, message.body);
+      } else if (message.type === 'response' && message.request_seq !== undefined) {
         const one = this.waiting.get(message.request_seq);
-        if (!one) continue;
+        if (!one) {
+          continue;
+        }
         this.waiting.delete(message.request_seq);
-        if (message.success) one.done(message.body);
-        else one.refuse(new Error(message.message || `The debugger refused ${message.command ?? 'a request'}.`));
+        if (message.success) {
+          one.done(message.body);
+        } else {
+          one.refuse(new Error(message.message || `The debugger refused ${message.command ?? 'a request'}.`));
+        }
       } else if (message.type === 'request' && message.command) {
         /* a request of the debugger's own, as to run a program in a terminal, is answered as done: the program is
            started by the debugger here */
@@ -118,7 +131,9 @@ export class DapClient {
 
   /** refuses every request that waits, as when the debugger ended */
   ended(why: string): void {
-    for (const one of this.waiting.values()) one.refuse(new Error(why));
+    for (const one of this.waiting.values()) {
+      one.refuse(new Error(why));
+    }
     this.waiting.clear();
   }
 }

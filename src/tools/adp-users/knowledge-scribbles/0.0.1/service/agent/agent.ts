@@ -46,10 +46,11 @@ type Args = Readonly<Record<string, unknown>>;
 const round = (value: number): number => Math.round(value * 10) / 10;
 const objectOf = (drawing: ScribblesDocument, id: string): ScribblesObject => {
   const found = drawing.objects.find(one => one.id === id);
-  if (!found)
+  if (!found) {
     throw new Error(
       `The drawing has no object ${id}. Its objects are: ${drawing.objects.map(one => one.id).join(', ') || 'none yet'}.`,
     );
+  }
   return found;
 };
 const what = (object: ScribblesObject): string =>
@@ -114,21 +115,37 @@ function lookOf(args: Args): Look {
   const look: Look = {};
   const word = (name: string): string | undefined => textArg(args, name, true) || undefined;
   const colour = word('colour');
-  if (colour) look.colour = colour;
+  if (colour) {
+    look.colour = colour;
+  }
   const fill = word('fill');
-  if (fill) look.fill = fill;
+  if (fill) {
+    look.fill = fill;
+  }
   const size = numberArg(args, 'size');
-  if (size !== undefined) look.size = size;
+  if (size !== undefined) {
+    look.size = size;
+  }
   const dash = word('dash');
-  if (dash) look.dash = dash as Look['dash'];
+  if (dash) {
+    look.dash = dash as Look['dash'];
+  }
   const begin = word('begin');
-  if (begin) look.begin = begin as Look['begin'];
+  if (begin) {
+    look.begin = begin as Look['begin'];
+  }
   const end = word('end');
-  if (end) look.end = end as Look['end'];
+  if (end) {
+    look.end = end as Look['end'];
+  }
   const route = word('route');
-  if (route) look.route = route as Look['route'];
+  if (route) {
+    look.route = route as Look['route'];
+  }
   const textSize = numberArg(args, 'text_size');
-  if (textSize !== undefined) look.textSize = textSize;
+  if (textSize !== undefined) {
+    look.textSize = textSize;
+  }
   return look;
 }
 
@@ -196,18 +213,28 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['primitive', 'x', 'y'],
     (before, args) => {
       const primitive = textArg(args, 'primitive');
-      if (!primitiveOf(primitive)) throw new Error(`There is no primitive ${primitive}.`);
+      if (!primitiveOf(primitive)) {
+        throw new Error(`There is no primitive ${primitive}.`);
+      }
       const [x, y] = [numberArg(args, 'x')!, numberArg(args, 'y')!];
       const added = addShape(before.drawing, primitive, [x, y]);
       const id = added.ids[0];
-      if (!id) throw new Error('That shape cannot be added there.');
+      if (!id) {
+        throw new Error('That shape cannot be added there.');
+      }
       const shape = added.doc.objects.find(one => one.id === id) as ScribblesShape;
       const [width, height] = [numberArg(args, 'width'), numberArg(args, 'height')];
-      if (width !== undefined && width > 0) [shape.x, shape.width] = [round(x - width / 2), round(width)];
-      if (height !== undefined && height > 0) [shape.y, shape.height] = [round(y - height / 2), round(height)];
+      if (width !== undefined && width > 0) {
+        [shape.x, shape.width] = [round(x - width / 2), round(width)];
+      }
+      if (height !== undefined && height > 0) {
+        [shape.y, shape.height] = [round(y - height / 2), round(height)];
+      }
       let drawing = setLook(added.doc, [id], lookOf(args));
       const text = textArg(args, 'text', true);
-      if (text) drawing = setText(drawing, id, text);
+      if (text) {
+        drawing = setText(drawing, id, text);
+      }
       const name = primitiveOf(primitive)!.name;
       return changed(before, drawing, `Added the ${name} shape ${id}.`, `Add ${name}`);
     },
@@ -241,7 +268,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
             )
           : addLabel(before.drawing, [x, y], text, look);
       const id = added.ids[0];
-      if (!id) throw new Error('That text cannot be added there.');
+      if (!id) {
+        throw new Error('That text cannot be added there.');
+      }
       const form = args.memo === true ? 'memo' : 'label';
       return changed(before, added.doc, `Added the ${form} ${id}.`, `Add ${form}`);
     },
@@ -271,7 +300,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const look = lookOf(args);
       const added = addLine(before.drawing, end(from, to), end(to, from), look);
       const id = added.ids[0];
-      if (!id) throw new Error('A line goes between two places that are not one.');
+      if (!id) {
+        throw new Error('A line goes between two places that are not one.');
+      }
       const text = textArg(args, 'text', true);
       const drawing = text ? setText(added.doc, id, text) : added.doc;
       return changed(before, drawing, `Drew the line ${id} from ${from.id} to ${to.id}.`, 'Add line');
@@ -287,7 +318,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['object'],
     (before, args) => {
       const object = objectOf(before.drawing, textArg(args, 'object'));
-      if (object.type === 'stroke') throw new Error('A stroke says nothing.');
+      if (object.type === 'stroke') {
+        throw new Error('A stroke says nothing.');
+      }
       const text = typeof args.text === 'string' ? args.text : '';
       return changed(
         before,
@@ -345,7 +378,9 @@ export const agent: AgentForm<Doc> = {
     'Scribbles is a free drawing: shapes of primitives (group/id, as basic/rectangle or flowchart/decision), labels and memos, connection lines between shapes, and strokes a pen drew. Places are in points, x to the right and y down; a shape of a basic primitive is about 120 × 80. Read a drawing before you change it, and keep 40 or more between shapes so lines between them read well.',
   read: source => {
     const read = readScribbles(source);
-    if ('error' in read) throw new Error(read.error);
+    if ('error' in read) {
+      throw new Error(read.error);
+    }
     return read;
   },
   write: doc => writeScribbles(doc.identity, doc.drawing),

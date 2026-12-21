@@ -103,15 +103,22 @@ export function pathParts(d: string): PathPart[] {
   for (let at = 0; at < found.length;) {
     const command = found[at++];
     const takes = TAKES[command];
-    if (takes === undefined) throw new Error(`"${command}" is no command a primitive's path is written with: ${d}`);
+    if (takes === undefined) {
+      throw new Error(`"${command}" is no command a primitive's path is written with: ${d}`);
+    }
     const numbers = found.slice(at, at + takes).map(Number);
-    if (numbers.length < takes || numbers.some(number => !Number.isFinite(number)))
+    if (numbers.length < takes || numbers.some(number => !Number.isFinite(number))) {
       throw new Error(`${command} takes ${takes} numbers: ${d}`);
-    if (command === 'A' && numbers[2] !== 0) throw new Error(`an arc of a primitive's path is not turned: ${d}`);
+    }
+    if (command === 'A' && numbers[2] !== 0) {
+      throw new Error(`an arc of a primitive's path is not turned: ${d}`);
+    }
     at += takes;
     parts.push({ command, numbers });
   }
-  if (!parts.length) throw new Error('a path of a primitive is empty');
+  if (!parts.length) {
+    throw new Error('a path of a primitive is empty');
+  }
   return parts;
 }
 
@@ -119,27 +126,37 @@ export function pathParts(d: string): PathPart[] {
    an ellipse, the ends of a line, the corners of a polygon, and of a path every place it goes to and every point a
    curve is drawn towards. An arc is counted by where it ends. */
 export function placesOf(form: Form): [number, number][] {
-  if (form.is === 'rect')
+  if (form.is === 'rect') {
     return [
       [form.x, form.y],
       [form.x + form.width, form.y + form.height],
     ];
-  if (form.is === 'ellipse')
+  }
+  if (form.is === 'ellipse') {
     return [
       [form.cx - form.rx, form.cy - form.ry],
       [form.cx + form.rx, form.cy + form.ry],
     ];
-  if (form.is === 'line')
+  }
+  if (form.is === 'line') {
     return [
       [form.x1, form.y1],
       [form.x2, form.y2],
     ];
+  }
   const places: [number, number][] = [];
   const pairs = (numbers: readonly number[]): void => {
-    for (let at = 0; at + 1 < numbers.length; at += 2) places.push([numbers[at], numbers[at + 1]]);
+    for (let at = 0; at + 1 < numbers.length; at += 2) {
+      places.push([numbers[at], numbers[at + 1]]);
+    }
   };
-  if (form.is === 'polygon') pairs(form.points);
-  else for (const { command, numbers } of pathParts(form.d)) pairs(command === 'A' ? numbers.slice(5) : numbers);
+  if (form.is === 'polygon') {
+    pairs(form.points);
+  } else {
+    for (const { command, numbers } of pathParts(form.d)) {
+      pairs(command === 'A' ? numbers.slice(5) : numbers);
+    }
+  }
   return places;
 }
 
@@ -169,10 +186,12 @@ export function stretched(form: Form, width: number, height: number): Stretched 
       rx: hundredth((form.round ?? 0) * Math.min(wide, high)),
     };
   }
-  if (form.is === 'ellipse')
+  if (form.is === 'ellipse') {
     return { is: 'ellipse', cx: across(form.cx), cy: down(form.cy), rx: across(form.rx), ry: down(form.ry) };
-  if (form.is === 'line')
+  }
+  if (form.is === 'line') {
     return { is: 'line', x1: across(form.x1), y1: down(form.y1), x2: across(form.x2), y2: down(form.y2) };
+  }
   const pairs = (numbers: readonly number[]): number[] =>
     numbers.map((value, at) => (at % 2 ? down(value) : across(value)));
   if (form.is === 'polygon') {
@@ -233,18 +252,26 @@ function arcTo(
   [radiusX, radiusY, , large, sweep, toX, toY]: readonly number[],
 ): number[] {
   let [rx, ry] = [Math.abs(radiusX), Math.abs(radiusY)];
-  if (!rx || !ry || (fromX === toX && fromY === toY)) return [toX, toY];
+  if (!rx || !ry || (fromX === toX && fromY === toY)) {
+    return [toX, toY];
+  }
   const [halfX, halfY] = [(fromX - toX) / 2, (fromY - toY) / 2];
   const short = Math.sqrt((halfX / rx) ** 2 + (halfY / ry) ** 2);
-  if (short > 1) [rx, ry] = [rx * short, ry * short];
+  if (short > 1) {
+    [rx, ry] = [rx * short, ry * short];
+  }
   const under = (rx * halfY) ** 2 + (ry * halfX) ** 2;
   const away = (large !== sweep ? 1 : -1) * Math.sqrt(Math.max(0, ((rx * ry) ** 2 - under) / under));
   const [offX, offY] = [(away * rx * halfY) / ry, (-away * ry * halfX) / rx];
   const [midX, midY] = [offX + (fromX + toX) / 2, offY + (fromY + toY) / 2];
   const from = Math.atan2((halfY - offY) / ry, (halfX - offX) / rx);
   let by = Math.atan2((-halfY - offY) / ry, (-halfX - offX) / rx) - from;
-  if (!sweep && by > 0) by -= 2 * Math.PI;
-  if (sweep && by < 0) by += 2 * Math.PI;
+  if (!sweep && by > 0) {
+    by -= 2 * Math.PI;
+  }
+  if (sweep && by < 0) {
+    by += 2 * Math.PI;
+  }
   const places = along(midX, midY, rx, ry, from, by, Math.max(1, Math.ceil(Math.abs(by) / (Math.PI / CURVE_LINES))));
   /* the last is the end as the path says it, and not as the angles come to it */
   places.splice(-2, 2, toX, toY);
@@ -255,11 +282,13 @@ function arcTo(
    the numbers are not rounded. A path is a line for every place it moves to. */
 export function outlined(form: Form, width: number, height: number): Outline[] {
   const [across, down] = [width / 100, height / 100];
-  if (form.is === 'line')
+  if (form.is === 'line') {
     return [{ points: [form.x1 * across, form.y1 * down, form.x2 * across, form.y2 * down], closed: false }];
-  if (form.is === 'polygon')
+  }
+  if (form.is === 'polygon') {
     return [{ points: form.points.map((value, at) => value * (at % 2 ? down : across)), closed: true }];
-  if (form.is === 'ellipse')
+  }
+  if (form.is === 'ellipse') {
     return [
       {
         points: along(
@@ -274,11 +303,14 @@ export function outlined(form: Form, width: number, height: number): Outline[] {
         closed: true,
       },
     ];
+  }
   if (form.is === 'rect') {
     const [left, top, wide, high] = [form.x * across, form.y * down, form.width * across, form.height * down];
     const [right, bottom] = [left + wide, top + high];
     const round = (form.round ?? 0) * Math.min(wide, high);
-    if (!round) return [{ points: [left, top, right, top, right, bottom, left, bottom], closed: true }];
+    if (!round) {
+      return [{ points: [left, top, right, top, right, bottom, left, bottom], closed: true }];
+    }
     const quarter = Math.PI / 2;
     /* from the end of the top side around: each corner from where its side ends, then the quarter of its circle */
     const corner = (midX: number, midY: number, from: number): number[] => [
@@ -303,7 +335,9 @@ export function outlined(form: Form, width: number, height: number): Outline[] {
   const last = (): [number, number] => (line ? (line.points.slice(-2) as [number, number]) : [0, 0]);
   for (const { command, numbers } of pathParts(form.d)) {
     if (command === 'Z') {
-      if (line) line.closed = true;
+      if (line) {
+        line.closed = true;
+      }
       /* what follows a part that is closed starts where that part started */
       line = line && { points: line.points.slice(0, 2), closed: false };
       continue;
@@ -313,12 +347,18 @@ export function outlined(form: Form, width: number, height: number): Outline[] {
     if (command === 'M' || !line) {
       line = { points: command === 'M' ? scaled : [0, 0], closed: false };
       lines.push(line);
-      if (command === 'M') continue;
-    } else if (!lines.includes(line)) lines.push(line);
+      if (command === 'M') {
+        continue;
+      }
+    } else if (!lines.includes(line)) {
+      lines.push(line);
+    }
     const [fromX, fromY] = last();
-    if (command === 'L') line.points.push(...scaled);
-    else if (command === 'A')
-      /* an arc has its end after what says which arc it is: its numbers are not places one after the other */
+    if (command === 'L') {
+      line.points.push(...scaled);
+    } else if (command === 'A')
+    /* an arc has its end after what says which arc it is: its numbers are not places one after the other */
+    {
       line.points.push(
         ...arcTo(fromX, fromY, [
           numbers[0] * across,
@@ -330,7 +370,7 @@ export function outlined(form: Form, width: number, height: number): Outline[] {
           numbers[6] * down,
         ]),
       );
-    else
+    } else {
       for (let step = 1; step <= CURVE_LINES; step++) {
         const [part, rest] = [step / CURVE_LINES, 1 - step / CURVE_LINES];
         /* how much of each of its points a place of the curve is: of its start, of what it is drawn towards, its end */
@@ -344,6 +384,7 @@ export function outlined(form: Form, width: number, height: number): Outline[] {
           shares.reduce((sum, share, at) => sum + share * places[2 * at + 1], 0),
         );
       }
+    }
   }
   return lines.filter(part => part.points.length >= 4);
 }

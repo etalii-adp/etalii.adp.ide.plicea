@@ -16,7 +16,9 @@ export const items: ItemsForm<string> = {
   write: text => text,
   items(text) {
     const document = readCml(text);
-    if (document.fault) return [];
+    if (document.fault) {
+      return [];
+    }
     const found: LinkableItem[] = [];
     for (const molecule of structureOf(document).molecules) {
       const name = molecule.title || formulaOf(molecule) || molecule.id;
@@ -27,7 +29,7 @@ export const items: ItemsForm<string> = {
         path: [],
         what: 'Molecule',
       });
-      for (const atom of molecule.atoms)
+      for (const atom of molecule.atoms) {
         found.push({
           key: atom.id,
           ...(ID.test(atom.id) ? { id: atom.id } : {}),
@@ -35,15 +37,20 @@ export const items: ItemsForm<string> = {
           path: [name],
           what: 'Atom',
         });
+      }
     }
     return found;
   },
   update(text, update) {
     const document = readCml(text);
-    if (document.fault) return undefined;
+    if (document.fault) {
+      return undefined;
+    }
     const molecule = document.molecules.find(one => one.key === update.key);
     const owner = document.molecules.find(one => one.atoms.some(atom => atom.key === update.key));
-    if (!molecule && !owner) return undefined;
+    if (!molecule && !owner) {
+      return undefined;
+    }
     /* a new id is written in the place of the old one, and in the bonds that name the atom by it, so that nothing else
        of the file moves */
     const splices: Splice[] = [];
@@ -52,7 +59,9 @@ export const items: ItemsForm<string> = {
     if (molecule) {
       if (update.newId) {
         const id = idOf(molecule.attributes);
-        if (!id) return undefined;
+        if (!id) {
+          return undefined;
+        }
         splices.push({ ...id.valueSpan, text: escaped(update.newId) });
       }
       now = applied(text, splices);
@@ -60,21 +69,32 @@ export const items: ItemsForm<string> = {
         const read = readCml(now);
         const structure = structureOf(read);
         const there = structure.molecules.find(one => one.id === (update.newId ?? update.key))!;
-        if (update.name) there.title = update.name;
-        else delete there.title;
+        if (update.name) {
+          there.title = update.name;
+        } else {
+          delete there.title;
+        }
         now = written(read, structure);
       }
       return now;
     }
-    if (!update.newId) return undefined;
+    if (!update.newId) {
+      return undefined;
+    }
     const atom = owner!.atoms.find(one => one.key === update.key)!;
     const id = idOf(atom.attributes);
-    if (!id) return undefined;
+    if (!id) {
+      return undefined;
+    }
     splices.push({ ...id.valueSpan, text: escaped(update.newId) });
     for (const bond of owner!.bonds) {
-      if (bond.from !== atom.key && bond.to !== atom.key) continue;
+      if (bond.from !== atom.key && bond.to !== atom.key) {
+        continue;
+      }
       const refs = bond.attributes.find(one => one.name === 'atomRefs2');
-      if (!refs) return undefined;
+      if (!refs) {
+        return undefined;
+      }
       const value = refs.value
         .split(/\s+/)
         .map(ref => (ref === atom.key ? update.newId! : ref))

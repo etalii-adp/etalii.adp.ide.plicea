@@ -84,7 +84,9 @@ export const viewWith = ({
          is chosen, else at the end */
       add: (box, { entry, picked, item, dropped }) => {
         const type = typeOfEntry(entry);
-        if (!type) return picked;
+        if (!type) {
+          return picked;
+        }
         try {
           const notebook = editable(box.text);
           const chosen = idsOf(picked)
@@ -151,7 +153,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   useEffect(() => {
     const move = (event: PointerEvent): void => {
       const own = column.current;
-      if (!own || !own.closest('.tx-over')) return land(null);
+      if (!own || !own.closest('.tx-over')) {
+        return land(null);
+      }
       const box = own.getBoundingClientRect();
       const inside =
         event.clientX >= box.left &&
@@ -192,20 +196,26 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const chosenKeys = idsOf(picked);
   const first = chosenKeys[0];
   useEffect(() => {
-    if (!first) return;
+    if (!first) {
+      return;
+    }
     const element = column.current?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(first)}"]`);
     element?.scrollIntoView({ block: 'nearest' });
   }, [first]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  if (!doc || !read) return { stop: 0 as const };
+  if (!doc || !read) {
+    return { stop: 0 as const };
+  }
   const { notebook } = read;
   const no = locked ? 'The notebook cannot be changed.' : null;
   const chosen = indexesOf(notebook, chosenKeys);
 
   /* changes the text by an operation as one step of Undo; what it answers is chosen afterwards */
   const run = (operation: (text: string) => { text: string; pick?: string }, keep?: string): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let made: string | undefined;
     void change(
       box => {
@@ -221,7 +231,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const writeDraft = (): void => {
     clearTimeout(timer.current);
     const now = draft;
-    if (!now) return;
+    if (!now) {
+      return;
+    }
     const index = indexOfKey(notebook, now.key);
     if (index === undefined || notebook.cells[index]!.source === now.text) {
       setDraft(null);
@@ -229,7 +241,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     }
     run(text => {
       const at = indexOfKey(readNotebook(text), now.key);
-      if (at === undefined) throw new Error('The cell typed in is no longer there.');
+      if (at === undefined) {
+        throw new Error('The cell typed in is no longer there.');
+      }
       return { text: setSource(text, at, now.text) };
     });
     setDraft(null);
@@ -240,7 +254,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     timer.current = setTimeout(() => {
       run(now => {
         const at = indexOfKey(readNotebook(now), key);
-        if (at === undefined) throw new Error('The cell typed in is no longer there.');
+        if (at === undefined) {
+          throw new Error('The cell typed in is no longer there.');
+        }
         return { text: setSource(now, at, text) };
       });
       setDraft(current => (current?.key === key && current.text === text ? null : current));
@@ -249,7 +265,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const sourceOf = (cell: Cell): string => (draft && draft.key === cellKey(cell) ? draft.text : cell.source);
 
   const enter = (key: string): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     pick(key);
     edit(key);
   };
@@ -272,12 +290,16 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const retype = (cellType: CellType): void =>
     run(text => {
       let now = text;
-      for (const index of targets()) now = setType(now, index, cellType);
+      for (const index of targets()) {
+        now = setType(now, index, cellType);
+      }
       return { text: now };
     });
   const remove = (): void => {
     const indexes = targets();
-    if (!indexes.length) return;
+    if (!indexes.length) {
+      return;
+    }
     deleted.current = [
       ...deleted.current.slice(-19),
       { at: indexes[0]!, cells: indexes.map(index => jsonOf(doc.text, notebook.cells[index]!)) },
@@ -290,7 +312,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   };
   const undelete = (): void => {
     const last = deleted.current.pop();
-    if (!last) return;
+    if (!last) {
+      return;
+    }
     run(text => {
       const now = pasted(text, last.at, last.cells);
       return { text: now, pick: pickedOf(last.cells.map((_, i) => keyAt(now, last.at + i))) };
@@ -298,13 +322,20 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   };
   const copy = (cut: boolean): void => {
     const indexes = targets();
-    if (!indexes.length) return;
+    if (!indexes.length) {
+      return;
+    }
     copied = indexes.map(index => jsonOf(doc.text, notebook.cells[index]!));
-    if (cut) remove();
-    else host.shell.toast(`Copied ${indexes.length} cell${indexes.length === 1 ? '' : 's'}`);
+    if (cut) {
+      remove();
+    } else {
+      host.shell.toast(`Copied ${indexes.length} cell${indexes.length === 1 ? '' : 's'}`);
+    }
   };
   const paste = (): void => {
-    if (!copied.length) return;
+    if (!copied.length) {
+      return;
+    }
     const at = chosen.length ? chosen[chosen.length - 1]! + 1 : notebook.cells.length;
     const cells = copied;
     run(text => {
@@ -319,7 +350,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         : chosen.length === 1 && chosen[0]! + 1 < notebook.cells.length
           ? [chosen[0]!, chosen[0]! + 1]
           : [];
-    if (indexes.length < 2) return;
+    if (indexes.length < 2) {
+      return;
+    }
     run(text => {
       const now = mergeCells(text, indexes);
       return { text: now, pick: keyAt(now, indexes[0]!) };
@@ -329,7 +362,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     writeDraft();
     run(text => {
       const at = indexOfKey(readNotebook(text), key);
-      if (at === undefined) throw new Error('The cell is no longer there.');
+      if (at === undefined) {
+        throw new Error('The cell is no longer there.');
+      }
       const done = splitCell(text, at, line);
       return { text: done.text, pick: keyAt(done.text, at + 1) };
     });
@@ -337,18 +372,26 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   };
   const move = (by: -1 | 1): void => {
     const indexes = targets();
-    if (!indexes.length) return;
+    if (!indexes.length) {
+      return;
+    }
     const to = by < 0 ? indexes[0]! - 1 : indexes[indexes.length - 1]! + 2;
-    if (to < 0 || to > notebook.cells.length) return;
+    if (to < 0 || to > notebook.cells.length) {
+      return;
+    }
     run(text => ({ text: moveCells(text, indexes, to) }));
   };
   const moveTo = (keys: readonly string[], before: number): void => {
     const indexes = indexesOf(notebook, keys);
-    if (!indexes.length) return;
+    if (!indexes.length) {
+      return;
+    }
     run(text => ({ text: moveCells(text, indexes, before) }));
   };
   const step = (by: number, extend = false): void => {
-    if (!notebook.cells.length) return;
+    if (!notebook.cells.length) {
+      return;
+    }
     const from = by < 0 ? (chosen[0] ?? notebook.cells.length) : (chosen[chosen.length - 1] ?? -1);
     const to = Math.max(0, Math.min(notebook.cells.length - 1, from + by));
     const key = cellKey(notebook.cells[to]!);
@@ -359,7 +402,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const hide = (cell: Cell, what: 'source' | 'outputs', hidden: boolean): void =>
     run(text => {
       const at = indexOfKey(readNotebook(text), cellKey(cell));
-      if (at === undefined) throw new Error('The cell is no longer there.');
+      if (at === undefined) {
+        throw new Error('The cell is no longer there.');
+      }
       return { text: setHidden(text, at, what, hidden) };
     });
 
@@ -511,17 +556,23 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         if (pressed(event, KEYS.splitCell) && editing) {
           const area = event.target as HTMLTextAreaElement;
           const line = area.value.slice(0, area.selectionStart).split('\n').length;
-          if (line > 1) split(editing, line);
+          if (line > 1) {
+            split(editing, line);
+          }
           return true;
         }
         return false;
       }
       if (twice(event, KEYS.deleteCells, chord.current)) {
-        if (!locked) remove();
+        if (!locked) {
+          remove();
+        }
         return true;
       }
       if (chosen.length && pressed(event, KEYS.remove)) {
-        if (!locked) remove();
+        if (!locked) {
+          remove();
+        }
         return true;
       }
       if (pressed(event, KEYS.stepUp) || pressed(event, KEYS.previousCell)) {
@@ -556,13 +607,17 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const menu = (event: MouseEvent, cell?: Cell): void => {
     event.preventDefault();
     event.stopPropagation();
-    if (cell && !chosenKeys.includes(cellKey(cell))) pick(cellKey(cell));
+    if (cell && !chosenKeys.includes(cellKey(cell))) {
+      pick(cellKey(cell));
+    }
     const entries = cell ? cellActionsFor(cell) : notebookActions();
     host.shell.menu(entries, event.clientX, event.clientY);
   };
   /* the actions of a cell right-clicked before the choice redraws: worked out with that cell chosen */
   const cellActionsFor = (cell: Cell): MenuEntry[] => {
-    if (chosenKeys.includes(cellKey(cell))) return cellActions();
+    if (chosenKeys.includes(cellKey(cell))) {
+      return cellActions();
+    }
     const was = chosen.splice(0, chosen.length, cell.index);
     const entries = cellActions();
     chosen.splice(0, chosen.length, ...was);
@@ -576,9 +631,11 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
       const from = chosen[0]!;
       const range = notebook.cells.slice(Math.min(from, cell.index), Math.max(from, cell.index) + 1).map(cellKey);
       pick(pickedOf(range));
-    } else if (event.ctrlKey || event.metaKey)
+    } else if (event.ctrlKey || event.metaKey) {
       pick(pickedOf(chosenKeys.includes(key) ? chosenKeys.filter(one => one !== key) : [...chosenKeys, key]));
-    else if (editing !== key) pick(key);
+    } else if (editing !== key) {
+      pick(key);
+    }
   };
 
   return {
@@ -603,7 +660,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     locked,
     up,
     unpick: () => {
-      if (editing) leave();
+      if (editing) {
+        leave();
+      }
       pick('');
     },
   };

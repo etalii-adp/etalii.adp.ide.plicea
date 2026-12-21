@@ -11,7 +11,9 @@ let kept: PartOwn | undefined;
 
 export function renderProblems(): void {
   const reach = page();
-  if (!reach) return;
+  if (!reach) {
+    return;
+  }
   const mine = (kept ??= reach.own());
   mine.read();
   const found = problemsNow();
@@ -32,23 +34,31 @@ export function renderProblems(): void {
       /* the problem that is at that place now */
       open: at => {
         const problem = found[at];
-        if (!problem) return;
+        if (!problem) {
+          return;
+        }
         /* what a tool's check found at a place of a file opens that file as text there (etalii.adp spec 117, FR-013) */
-        if (problem.line && problem.action)
+        if (problem.line && problem.action) {
           return void reach.openAsText(problem.action.path, { line: problem.line, column: problem.column });
+        }
         reach.open(problem.item, 'editor');
         /* a problem a tool found selects what it is about, once the tool shows the document */
-        if (problem.select) setTimeout(problem.select);
+        if (problem.select) {
+          setTimeout(problem.select);
+        }
       },
       /* what repairs the problem at that place */
       act: at => {
         const problem = found[at];
-        if (problem?.step) return problem.step.run();
-        if (problem?.action)
+        if (problem?.step) {
+          return problem.step.run();
+        }
+        if (problem?.action) {
           void reach.openAsText(
             problem.action.path,
             problem.line ? { line: problem.line, column: problem.column } : undefined,
           );
+        }
       },
     }),
   );

@@ -100,7 +100,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     if (!talk) {
       talk = (async () => {
         const kept = await readKept(keptOf(id));
-        if (kept)
+        if (kept) {
           try {
             const conversations = (JSON.parse(kept) as JsonValue[]).map(one =>
               fromJson(ConversationSchema, one, { ignoreUnknownFields: true }),
@@ -108,14 +108,20 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
             const told: Talk = { revision: 1, conversations };
             /* a conversation that was answering when the program stopped is answered by nobody now, unless the agent
                answers it again */
-            for (const conversation of conversations)
-              if (conversation.about!.answering)
-                if (answerer.resumes) setTimeout(() => void answerAgain(project, told, conversation));
-                else conversation.about!.answering = false;
+            for (const conversation of conversations) {
+              if (conversation.about!.answering) {
+                if (answerer.resumes) {
+                  setTimeout(() => void answerAgain(project, told, conversation));
+                } else {
+                  conversation.about!.answering = false;
+                }
+              }
+            }
             return told;
           } catch {
             /* what nobody could have kept: the conversations a project starts with */
           }
+        }
         return { revision: 1, conversations: (await answerer.seed?.(project)) ?? [] };
       })();
       talks.set(id, talk);
@@ -124,7 +130,9 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
   };
   const conversationOf = (talk: Talk, id: string): Conversation => {
     const found = talk.conversations.find(conversation => conversation.about!.id === id);
-    if (!found) throw new Refused('gone', 'That conversation is no longer there.');
+    if (!found) {
+      throw new Refused('gone', 'That conversation is no longer there.');
+    }
     return found;
   };
   /* keeps the conversations of a project, and tells the windows that have it open that they changed: which there are,
@@ -165,19 +173,24 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     let told = 0;
     let later: ReturnType<typeof setTimeout> | undefined;
     const tellSoon = (): void => {
-      if (later) return;
+      if (later) {
+        return;
+      }
       later = setTimeout(
         () => {
           later = undefined;
           told = Date.now();
-          if (talk.conversations.includes(conversation) && conversation.about!.answering)
+          if (talk.conversations.includes(conversation) && conversation.about!.answering) {
             tell(project, talk, AGENT, conversation, '', false);
+          }
         },
         Math.max(0, told + PARTIAL_MS - Date.now()),
       );
     };
     const partial: SaidSoFar = (text, steps) => {
-      if (!conversation.about!.answering || !talk.conversations.includes(conversation)) return;
+      if (!conversation.about!.answering || !talk.conversations.includes(conversation)) {
+        return;
+      }
       if (!growing) {
         say(conversation, Author.AGENT, text, [], [...steps]);
         growing = conversation.messages.at(-1);
@@ -197,20 +210,30 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
         steps: [],
       }),
     );
-    if (later) clearTimeout(later);
-    if (running.get(conversation) === stop) running.delete(conversation);
+    if (later) {
+      clearTimeout(later);
+    }
+    if (running.get(conversation) === stop) {
+      running.delete(conversation);
+    }
     /* the person stopped it: the conversation was closed then, with what the agent had said so far */
-    if (stop.signal.aborted) return;
+    if (stop.signal.aborted) {
+      return;
+    }
     /* an answer that arrives after the program stopped the project is not kept: the conversation stays as it was left,
        answering, and the part that starts again answers it */
-    if (project.stopped || !talk.conversations.includes(conversation)) return;
+    if (project.stopped || !talk.conversations.includes(conversation)) {
+      return;
+    }
     const text = said.text || 'The agent said nothing.';
     if (growing && conversation.messages.includes(growing)) {
       growing.text = text;
       growing.steps = said.steps;
       growing.itemIds = said.itemIds;
       conversation.about!.last = cut(text, LAST);
-    } else say(conversation, Author.AGENT, text, said.itemIds, said.steps);
+    } else {
+      say(conversation, Author.AGENT, text, said.itemIds, said.steps);
+    }
     conversation.about!.answering = false;
     tell(project, talk, AGENT, conversation);
   };
@@ -219,7 +242,9 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
   const answerAgain = async (project: Opened, talk: Talk, conversation: Conversation): Promise<void> => {
     const asked = [...conversation.messages].reverse().find(message => message.author === Author.USER);
     const answering = await answerer.prepare(project, AGENT).catch(() => undefined);
-    if (asked && answering) return answer(project, talk, conversation, answering, asked.text, asked.itemIds[0] ?? '');
+    if (asked && answering) {
+      return answer(project, talk, conversation, answering, asked.text, asked.itemIds[0] ?? '');
+    }
     conversation.about!.answering = false;
     tell(project, talk, AGENT, conversation);
   };
@@ -239,13 +264,17 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     const project = await opened(request, call);
     const talk = await talkOf(project);
     const text = request.text.trim();
-    if (!text) throw new Refused('empty', 'There is nothing to ask yet.');
+    if (!text) {
+      throw new Refused('empty', 'There is nothing to ask yet.');
+    }
     const found = request.conversationId
       ? conversationOf(talk, request.conversationId)
       : create(ConversationSchema, {
           about: create(ConversationSummarySchema, { id: newShortGuid(), title: cut(text, TITLE) }),
         });
-    if (found.about!.answering) throw new Refused('busy', 'The agent is still answering. Ask again when it is done.');
+    if (found.about!.answering) {
+      throw new Refused('busy', 'The agent is still answering. Ask again when it is done.');
+    }
     const answering = await answerer.prepare(project, call);
     /* the conversation that was spoken in last is the first of the list */
     talk.conversations = [found, ...talk.conversations.filter(conversation => conversation !== found)];
@@ -281,14 +310,18 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     const project = await opened(request, call);
     const talk = await talkOf(project);
     const found = conversationOf(talk, request.conversationId);
-    if (!found.about!.answering) return {};
+    if (!found.about!.answering) {
+      return {};
+    }
     running.get(found)?.abort();
     running.delete(found);
     const last = found.messages.at(-1);
     if (last?.author === Author.AGENT) {
       last.text = last.text ? `${last.text}\n\n${STOPPED}` : STOPPED;
       found.about!.last = cut(last.text, LAST);
-    } else say(found, Author.AGENT, STOPPED, [], []);
+    } else {
+      say(found, Author.AGENT, STOPPED, [], []);
+    }
     found.about!.answering = false;
     tell(project, talk, call, found);
     return {};
@@ -298,7 +331,9 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     const talk = await talkOf(project);
     const found = conversationOf(talk, request.conversationId);
     const title = request.title.trim();
-    if (!title) throw new Refused('empty', 'A conversation needs a title.');
+    if (!title) {
+      throw new Refused('empty', 'A conversation needs a title.');
+    }
     found.about!.title = cut(title, TITLE);
     tell(project, talk, call, found);
     return {};

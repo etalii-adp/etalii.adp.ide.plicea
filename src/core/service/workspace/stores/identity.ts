@@ -75,8 +75,9 @@ const valuesOf = (kept: unknown): Record<string, string> =>
 /* the values of the person's own level of the Settings dialog, as kept for an account: what a part of the program
    that is no page reads of them (the author of the online version's commits, etalii.adp spec 105 FR-012) */
 export async function ownValues(workspace: Workspace, account: Account): Promise<Record<string, string>> {
-  if (workspace.users)
+  if (workspace.users) {
     return valuesOf(((await workspace.users.settingsOf(account)) as Partial<Settings> | null)?.values);
+  }
   const text = await readKept(join(workspace.folders.settings, 'accounts', account.id, 'settings.yaml'));
   return valuesOf(text ? (parse(text) as Partial<Settings> | null)?.values : undefined);
 }
@@ -108,7 +109,9 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
      it, which knows */
   const end = (account: Account, call: Call): void => {
     server.emit('Identity', '', ++revision, call, IdentityChangesSchema, connection => {
-      if (connection.account !== account.id) return null;
+      if (connection.account !== account.id) {
+        return null;
+      }
       connection.account = '';
       return connection === call.connection ? null : { signedOut: true };
     });
@@ -119,7 +122,9 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
     call: Call,
   ): Promise<MessageInitShape<typeof SignedInSchema>> => {
     const session = await accounts.signIn(account, keep);
-    if (call.connection) call.connection.account = account.id;
+    if (call.connection) {
+      call.connection.account = account.id;
+    }
     await workspace.users?.signedIn(account);
     return { user: userOf(account), session, settings: await settingsOf(account) };
   };
@@ -148,7 +153,9 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
   /* what the users' files say now is the accounts' before anybody is checked: who was locked out since is signed
      out in every window */
   const inLine = async (call: Call): Promise<void> => {
-    for (const account of (await workspace.users?.sync()) ?? []) end(account, call);
+    for (const account of (await workspace.users?.sync()) ?? []) {
+      end(account, call);
+    }
   };
   server.on(
     Identity.method.signIn,
@@ -161,9 +168,13 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
   server.on(
     Identity.method.createAccount,
     async (request, call) => {
-      if (!creates) throw new Refused('not-offered', 'The administrator of this portal is made when it is set up.');
+      if (!creates) {
+        throw new Refused('not-offered', 'The administrator of this portal is made when it is set up.');
+      }
       /* in the online version anybody makes an account in their own browser, which no start code could guard (R12) */
-      if (!workspace.inBrowser) await withCode(request.startCode);
+      if (!workspace.inBrowser) {
+        await withCode(request.startCode);
+      }
       await inLine(call);
       const account =
         (await workspace.inBrowser?.adopts?.(request.name, request.email, request.password)) ??
@@ -176,11 +187,12 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
   server.on(
     Identity.method.resetPassword,
     async (request, call) => {
-      if (workspace.inBrowser)
+      if (workspace.inBrowser) {
         throw new Refused(
           'not-offered',
           'Accounts of the online version are kept in this browser only: a password cannot be reset.',
         );
+      }
       await withCode(request.startCode);
       end(await accounts.setPassword(request.email, request.password), call);
       return {};
@@ -231,8 +243,11 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       /* the person's own level of the settings of the Settings dialog, where the person set anything */
       ...(Object.keys(valuesOf(values)).length ? { values: valuesOf(values) } : {}),
     };
-    if (workspace.users) await workspace.users.setSettings(account, kept);
-    else await writeKept(file(account), stringify(kept));
+    if (workspace.users) {
+      await workspace.users.setSettings(account, kept);
+    } else {
+      await writeKept(file(account), stringify(kept));
+    }
     server.emit('Identity', '', ++revision, call, IdentityChangesSchema, connection =>
       connection.account === account.id ? { settings: kept } : null,
     );

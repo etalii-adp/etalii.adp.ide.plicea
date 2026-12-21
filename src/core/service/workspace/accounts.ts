@@ -157,9 +157,12 @@ export class Accounts {
   async change(id: string, to: { name: string; email: string }): Promise<void> {
     const account = this.byId(id);
     const given = { name: to.name.trim(), email: to.email.trim() };
-    if (!account || (account.name === given.name && account.email === given.email)) return;
-    if (this.accounts.some(other => other !== account && key(other.email) === key(given.email)))
+    if (!account || (account.name === given.name && account.email === given.email)) {
+      return;
+    }
+    if (this.accounts.some(other => other !== account && key(other.email) === key(given.email))) {
       throw new Refused('taken', this.naming.taken(given.email));
+    }
     this.tries.delete(key(account.email));
     Object.assign(account, given);
     await this.write(this.file);
@@ -167,11 +170,18 @@ export class Accounts {
 
   async create(name: string, email: string, password: string): Promise<Account> {
     const given = { name: name.trim(), email: email.trim() };
-    if (!given.name) throw new Refused('incomplete', 'Enter your name.');
-    if (!this.naming.valid(given.email)) throw new Refused('incomplete', this.naming.enter);
-    if (!password) throw new Refused('incomplete', 'Enter a password.');
-    if (this.accounts.some(account => key(account.email) === key(given.email)))
+    if (!given.name) {
+      throw new Refused('incomplete', 'Enter your name.');
+    }
+    if (!this.naming.valid(given.email)) {
+      throw new Refused('incomplete', this.naming.enter);
+    }
+    if (!password) {
+      throw new Refused('incomplete', 'Enter a password.');
+    }
+    if (this.accounts.some(account => key(account.email) === key(given.email))) {
       throw new Refused('taken', this.naming.taken(given.email));
+    }
     const account: Account = { id: newShortGuid(), ...given, ...(await this.kept(password)) };
     this.accounts.push(account);
     await this.write(this.file);
@@ -187,13 +197,17 @@ export class Accounts {
     const settled = tried.catch(ignored('workspace/accounts'));
     this.trying.set(of, settled);
     void settled.then(() => {
-      if (this.trying.get(of) === settled) this.trying.delete(of);
+      if (this.trying.get(of) === settled) {
+        this.trying.delete(of);
+      }
     });
     return tried;
   }
   private async tried(of: string, password: string): Promise<Account> {
     const before = this.tries.get(of) ?? 0;
-    if (before) await this.clock.wait(Math.min(FIRST_WAIT_MS * 2 ** (before - 1), LONGEST_WAIT_MS));
+    if (before) {
+      await this.clock.wait(Math.min(FIRST_WAIT_MS * 2 ** (before - 1), LONGEST_WAIT_MS));
+    }
     const account = this.accounts.find(account => key(account.email) === of);
     /* an email nobody has is answered after the same work as one somebody has */
     const { hash, salt, cost, blockSize, parallel } = account ?? NOBODY;
@@ -204,20 +218,28 @@ export class Accounts {
     if (account && right) {
       this.tries.delete(of);
       const refused = this.refusal(account);
-      if (refused) throw new Refused('locked', refused);
+      if (refused) {
+        throw new Refused('locked', refused);
+      }
       return account;
     }
     this.tries.delete(of);
     this.tries.set(of, before + 1);
-    if (this.tries.size > TRIED) this.tries.delete(this.tries.keys().next().value!);
+    if (this.tries.size > TRIED) {
+      this.tries.delete(this.tries.keys().next().value!);
+    }
     throw wrong();
   }
 
   /* a new password for the account of an email; every sign-in of the account ends, and nothing else of it changes */
   async setPassword(email: string, password: string): Promise<Account> {
     const account = this.accounts.find(account => key(account.email) === key(email));
-    if (!account) throw new Refused('wrong', this.naming.none(email.trim()));
-    if (!password) throw new Refused('incomplete', 'Enter a new password.');
+    if (!account) {
+      throw new Refused('wrong', this.naming.none(email.trim()));
+    }
+    if (!password) {
+      throw new Refused('incomplete', 'Enter a new password.');
+    }
     Object.assign(account, await this.kept(password));
     this.tries.delete(key(email));
     this.signIns = this.signIns.filter(signIn => signIn.accountId !== account.id);
@@ -229,12 +251,16 @@ export class Accounts {
      account ends. Where no account has the id, as for a user whose folder was put in the data folder by hand, the
      account is made with the id, the name and the email given. */
   async setPasswordOf(id: string, password: string, as: { name: string; email: string }): Promise<Account> {
-    if (!password) throw new Refused('incomplete', 'Enter a new password.');
+    if (!password) {
+      throw new Refused('incomplete', 'Enter a new password.');
+    }
     let account = this.byId(id);
-    if (account) Object.assign(account, await this.kept(password));
-    else {
-      if (this.accounts.some(other => key(other.email) === key(as.email)))
+    if (account) {
+      Object.assign(account, await this.kept(password));
+    } else {
+      if (this.accounts.some(other => key(other.email) === key(as.email))) {
         throw new Refused('taken', this.naming.taken(as.email));
+      }
       account = { id, name: as.name.trim(), email: as.email.trim(), ...(await this.kept(password)) };
       this.accounts.push(account);
     }
@@ -246,7 +272,9 @@ export class Accounts {
   /* an account is no more, with every sign-in of it */
   async remove(id: string): Promise<void> {
     const account = this.byId(id);
-    if (!account) return;
+    if (!account) {
+      return;
+    }
     this.accounts = this.accounts.filter(other => other !== account);
     this.signIns = this.signIns.filter(signIn => signIn.accountId !== id);
     this.tries.delete(key(account.email));
@@ -261,15 +289,21 @@ export class Accounts {
   async signIn(account: Account, keep: boolean): Promise<string> {
     const token = randomBytes(32).toString('base64url');
     this.signIns.push({ hash: sha256(token), accountId: account.id, until: this.clock.now() + KEPT_MS, kept: keep });
-    if (keep) await this.write(this.sessions);
+    if (keep) {
+      await this.write(this.sessions);
+    }
     return token;
   }
   /* the account a token signs in, and nothing for a token that is not good or no longer is */
   who(token: string): Account | undefined {
-    if (!token) return undefined;
+    if (!token) {
+      return undefined;
+    }
     const hash = Buffer.from(sha256(token), 'hex');
     const signIn = this.signIns.find(signIn => same(Buffer.from(signIn.hash, 'hex'), hash));
-    if (!signIn || signIn.until <= this.clock.now()) return undefined;
+    if (!signIn || signIn.until <= this.clock.now()) {
+      return undefined;
+    }
     const account = this.byId(signIn.accountId);
     return account && !this.refusal(account) ? account : undefined;
   }
@@ -278,7 +312,9 @@ export class Accounts {
     const kept = this.signIns.some(signIn => signIn.accountId === account.id && signIn.kept);
     const ended = this.signInsOf(account);
     this.signIns = this.signIns.filter(signIn => signIn.accountId !== account.id);
-    if (kept) await this.write(this.sessions);
+    if (kept) {
+      await this.write(this.sessions);
+    }
     return ended;
   }
 

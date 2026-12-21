@@ -55,11 +55,18 @@ export function layoutFrom(
   active: Readonly<Record<string, string>>,
 ): [Docked, Shown] {
   const [docked, shown] = defaultLayout();
-  for (const id of Object.keys(docked) as PanelId[]) if (isPlace(docks[id])) docked[id] = docks[id];
+  for (const id of Object.keys(docked) as PanelId[]) {
+    if (isPlace(docks[id])) {
+      docked[id] = docks[id];
+    }
+  }
   for (const place of PLACES) {
     const id = active[place] as PanelId | undefined;
-    if (place in active) shown[place] = id && docked[id] === place ? id : null;
-    else if (shown[place] && docked[shown[place]] !== place) shown[place] = null;
+    if (place in active) {
+      shown[place] = id && docked[id] === place ? id : null;
+    } else if (shown[place] && docked[shown[place]] !== place) {
+      shown[place] = null;
+    }
   }
   return [docked, shown];
 }
@@ -67,9 +74,12 @@ export function layoutFrom(
    that stay, or nothing. */
 export function moveTo(docked: Docked, shown: Shown, id: PanelId, place: PlaceId): void {
   const before = docked[id];
-  if (before === place) return;
+  if (before === place) {
+    return;
+  }
   docked[id] = place;
-  if (shown[before] === id)
+  if (shown[before] === id) {
     shown[before] = (Object.keys(docked) as PanelId[]).find(other => docked[other] === before) ?? null;
+  }
   shown[place] = id;
 }

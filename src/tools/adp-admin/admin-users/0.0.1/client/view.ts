@@ -33,7 +33,9 @@ export const viewWith =
     });
     const of = (id: string, then: (item: NonNullable<ReturnType<typeof host.hierarchy.byId>>) => void): void => {
       const user = host.hierarchy.byId(id);
-      if (user) then(user);
+      if (user) {
+        then(user);
+      }
     };
     draw(
       area,

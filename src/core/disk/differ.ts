@@ -41,9 +41,12 @@ export function changesOf(before: Level, after: Level): LevelChanges {
       before.items.map(item => item.id),
       order,
     )
-  )
+  ) {
     changes.order = order;
-  if (!sameList(before.files, after.files)) changes.files = [...after.files];
+  }
+  if (!sameList(before.files, after.files)) {
+    changes.files = [...after.files];
+  }
   return changes;
 }
 export const unchanged = (changes: LevelChanges): boolean =>

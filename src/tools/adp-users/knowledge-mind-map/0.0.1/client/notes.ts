@@ -84,13 +84,19 @@ export function useNotes({
   /* hands over what was typed, where it differs from what the note has */
   const commit = (): void => {
     const was = editing;
-    if (!was) return;
+    if (!was) {
+      return;
+    }
     edit(null);
-    if (!locked && draft.current !== was.from) void change(d => changeNote(d, was.id, { text: draft.current }));
+    if (!locked && draft.current !== was.from) {
+      void change(d => changeNote(d, was.id, { text: draft.current }));
+    }
   };
   const startEditing = (id: string): void => {
     const note = noteOf(doc, id);
-    if (!note || locked) return;
+    if (!note || locked) {
+      return;
+    }
     if (editing?.id !== id) {
       commit();
       draft.current = note.text;
@@ -99,18 +105,26 @@ export function useNotes({
     pick(noteMark(id));
     requestAnimationFrame(() => {
       const field = fieldOf(id);
-      if (!field) return;
+      if (!field) {
+        return;
+      }
       field.focus();
       field.setSelectionRange(field.value.length, field.value.length);
     });
   };
   const remove = (id: string): void => {
-    if (locked) return;
-    if (editing?.id === id) edit(null);
+    if (locked) {
+      return;
+    }
+    if (editing?.id === id) {
+      edit(null);
+    }
     void change(d => removeNote(d, id), '');
   };
   const put = (id: string, field: HTMLTextAreaElement, to: ReturnType<typeof typedIn> | undefined): void => {
-    if (!to || editing?.id !== id) return;
+    if (!to || editing?.id !== id) {
+      return;
+    }
     putTyped(field, to);
     draft.current = to.text;
   };
@@ -118,14 +132,20 @@ export function useNotes({
     edit: startEditing,
     remove,
     colour: (id, colour) => {
-      if (!locked && noteOf(doc, id)?.colour !== colour) void change(d => changeNote(d, id, { colour }));
+      if (!locked && noteOf(doc, id)?.colour !== colour) {
+        void change(d => changeNote(d, id, { colour }));
+      }
     },
     tick: (id, box, checked) => {
       const note = noteOf(doc, id);
-      if (note && !locked) void change(d => changeNote(d, id, { text: tickMarkdown(note.text, box, checked) }));
+      if (note && !locked) {
+        void change(d => changeNote(d, id, { text: tickMarkdown(note.text, box, checked) }));
+      }
     },
     input: (id, text) => {
-      if (editing?.id === id) draft.current = text;
+      if (editing?.id === id) {
+        draft.current = text;
+      }
     },
     key: (id, event, field) => {
       if (event.key === 'Escape') {
@@ -145,7 +165,9 @@ export function useNotes({
     },
     format: (id, what, field) => put(id, field, formatted(what, typedIn(field))),
     done: id => {
-      if (editing?.id === id) commit();
+      if (editing?.id === id) {
+        commit();
+      }
     },
   };
 
@@ -153,7 +175,9 @@ export function useNotes({
      meanwhile, and the note is drawn where it is dragged to until it is let go. */
   const press = (event: PointerEvent, id: string): void => {
     const target = event.target as Element;
-    if (event.button || target.closest('.nbar,textarea,input')) return;
+    if (event.button || target.closest('.nbar,textarea,input')) {
+      return;
+    }
     /* a press on a note is not one beside everything, and does not move the plane */
     take(event);
     if (selected !== id) {
@@ -162,13 +186,17 @@ export function useNotes({
     }
     const note = noteOf(doc, id);
     const on = plane.current;
-    if (locked || !note || !on || editing?.id === id) return;
+    if (locked || !note || !on || editing?.id === id) {
+      return;
+    }
     const resizing = !!target.closest('[data-resize]');
     const from = onPlane(on, { x: event.clientX, y: event.clientY });
     const [x, y] = [event.clientX, event.clientY];
     let now: { id: string; dx: number; dy: number; width: number; height: number } | null = null;
     const move = (moved: PointerEvent): void => {
-      if (!now && still(moved.clientX - x, moved.clientY - y)) return;
+      if (!now && still(moved.clientX - x, moved.clientY - y)) {
+        return;
+      }
       const at = onPlane(on, { x: moved.clientX, y: moved.clientY });
       const [dx, dy] = [at.x - from.x, at.y - from.y];
       now = resizing
@@ -181,7 +209,9 @@ export function useNotes({
       removeEventListener('pointerup', end, true);
       removeEventListener('pointercancel', end, true);
       const went = now;
-      if (!went) return;
+      if (!went) {
+        return;
+      }
       /* the click that letting go gives is not one on the map */
       const swallow = (click: Event): void => click.stopPropagation();
       addEventListener('click', swallow, { capture: true, once: true });
@@ -237,7 +267,9 @@ export function useNotes({
     ];
   };
   const menuOf = (id: string, event: MouseEvent): void => {
-    if ((event.target as Element).closest('textarea')) return;
+    if ((event.target as Element).closest('textarea')) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     pick(noteMark(id));
@@ -245,7 +277,9 @@ export function useNotes({
   };
   /* a double click types in a note, but not on its bar */
   const typeIn = (id: string, event: MouseEvent): void => {
-    if (!(event.target as Element).closest('.nbar,textarea')) startEditing(id);
+    if (!(event.target as Element).closest('.nbar,textarea')) {
+      startEditing(id);
+    }
   };
 
   /* the selected note's menu has its keys (keys.ts); F2 types in it too, and Escape selects nothing */
@@ -262,7 +296,9 @@ export function useNotes({
         ]
       : [];
   const key = (event: KeyboardEvent): boolean => {
-    if (!selected || editing || !noteOf(doc, selected) || event.key !== 'Escape') return false;
+    if (!selected || editing || !noteOf(doc, selected) || event.key !== 'Escape') {
+      return false;
+    }
     pick('');
     return true;
   };

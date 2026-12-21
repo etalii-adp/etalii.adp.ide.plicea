@@ -33,9 +33,12 @@ export function linkTo(page: string, parts: LinkParts): string {
 export function linkOf(hash: string): LinkParts | { wrong: 'form' | 'version' } {
   const bare = hash.startsWith('#') ? hash.slice(1) : hash;
   const parts = bare.split('.');
-  if (parts[0] !== LINK_VERSION)
+  if (parts[0] !== LINK_VERSION) {
     return { wrong: /^v\d+$/.test(parts[0] ?? '') && parts.length === 4 ? 'version' : 'form' };
+  }
   const [, room, link, host] = parts;
-  if (parts.length !== 4 || !CODE.test(room) || !CODE.test(link) || !KEY.test(host)) return { wrong: 'form' };
+  if (parts.length !== 4 || !CODE.test(room) || !CODE.test(link) || !KEY.test(host)) {
+    return { wrong: 'form' };
+  }
   return { room, link, host };
 }

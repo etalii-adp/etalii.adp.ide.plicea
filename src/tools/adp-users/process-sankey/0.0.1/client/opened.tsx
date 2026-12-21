@@ -35,7 +35,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
   const { host, item, doc, named, open, locked, up } = props;
   const diagram = useSankey(props);
   const { laid, selecting, findingOf, renaming, dragging, others, shared } = diagram;
-  if (!doc?.nodes.length || !laid)
+  if (!doc?.nodes.length || !laid) {
     return (
       <div
         class="sk-empty"
@@ -50,6 +50,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
         </Nothing>
       </div>
     );
+  }
   /* the field a name is typed in, in place of a node's name */
   const field = (element: string, label: string): VNode => (
     <input
@@ -68,10 +69,14 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
           event.preventDefault();
           event.stopPropagation();
           diagram.stopTyping();
-        } else event.stopPropagation();
+        } else {
+          event.stopPropagation();
+        }
       }}
       onBlur={event => {
-        if (diagram.renamingNow.current === element) diagram.typedIn(element, event.currentTarget.value);
+        if (diagram.renamingNow.current === element) {
+          diagram.typedIn(element, event.currentTarget.value);
+        }
       }}
     />
   );

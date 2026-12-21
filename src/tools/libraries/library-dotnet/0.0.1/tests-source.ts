@@ -52,8 +52,9 @@ export function testsInSource(text: string): SourceTest[] {
     let depth = 0;
     let end = code.length;
     for (let at = start; at < code.length; at++) {
-      if (code[at] === '{') depth++;
-      else if (code[at] === '}' && --depth === 0) {
+      if (code[at] === '{') {
+        depth++;
+      } else if (code[at] === '}' && --depth === 0) {
         end = at;
         break;
       }
@@ -68,11 +69,15 @@ export function testsInSource(text: string): SourceTest[] {
       /^(?:\s*\[[^\]]*\])*\s*(?:(?:public|private|protected|internal|static|async|virtual|override|new|unsafe)\s+)*[\w<>[\],.?\s]+?\s+(\w+)\s*\(/.exec(
         after,
       );
-    if (!method) continue;
+    if (!method) {
+      continue;
+    }
     const at = match.index;
     const around = scopes.filter(scope => scope.start < at && at < scope.end);
     const classes = around.filter(scope => scope.kind === 'class').map(scope => scope.name);
-    if (!classes.length) continue;
+    if (!classes.length) {
+      continue;
+    }
     const namespaces = around.filter(scope => scope.kind === 'namespace').map(scope => scope.name);
     const namespace = [...(fileScoped ? [fileScoped[1]!] : []), ...namespaces].join('.');
     /* a nested class is Outer+Inner to the runner */
@@ -83,7 +88,9 @@ export function testsInSource(text: string): SourceTest[] {
     const attributes = after.slice(0, method.index + method[0].length);
     const inline = /\[\s*InlineData\s*\(([^)]*)\)\s*\]/g;
     const written = text.slice(match.index + match[0].length, match.index + match[0].length + attributes.length);
-    for (let one = inline.exec(written); one; one = inline.exec(written)) cases.push(one[1]!.trim());
+    for (let one = inline.exec(written); one; one = inline.exec(written)) {
+      cases.push(one[1]!.trim());
+    }
     const name = method[1]!;
     found.push({
       fullName: [namespace, className, name].filter(Boolean).join('.'),

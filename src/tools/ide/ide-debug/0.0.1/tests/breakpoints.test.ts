@@ -26,6 +26,7 @@ test('a click sets a breakpoint on a line, another takes it away, and each chang
 test('what was kept is read back as breakpoints, and what is none is left out', () => {
   const points = new Breakpoints({ 'a.cs': [9, 2, 2, 0, -1, 1.5, 'x'], 'b.cs': 'no', 'c.cs': [] }, () => undefined);
   assert.deepEqual(points.all(), [['a.cs', [2, 9]]]);
-  for (const nothing of [null, 'text', [1, 2], 7])
+  for (const nothing of [null, 'text', [1, 2], 7]) {
     assert.deepEqual(new Breakpoints(nothing, () => undefined).all(), []);
+  }
 });

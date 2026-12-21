@@ -32,7 +32,9 @@ const npm = (args, options = {}) =>
 /* what the registry knows of a package: undefined where it does not know it, or not that */
 const view = (spec, field) => {
   const asked = npm(['view', spec, field, '--json']);
-  if (asked.status !== 0 || !asked.stdout.trim()) return undefined;
+  if (asked.status !== 0 || !asked.stdout.trim()) {
+    return undefined;
+  }
   return JSON.parse(asked.stdout);
 };
 
@@ -49,10 +51,16 @@ for (const name of names) {
   const latest = view(name, 'dist-tags.latest');
   const tag = !preview || latest === undefined || String(latest).startsWith('0.0.0') ? 'latest' : 'next';
   const args = ['publish', file, '--access', 'public', '--tag', tag];
-  if (dryRun) args.push('--dry-run');
+  if (dryRun) {
+    args.push('--dry-run');
+  }
   /* provenance comes with trusted publishing; it is asked for where the workflow can give it */
-  else if (process.env.GITHUB_ACTIONS) args.push('--provenance');
+  else if (process.env.GITHUB_ACTIONS) {
+    args.push('--provenance');
+  }
   console.log(`npm ${args.join(' ')}`);
   const published = npm(args, { stdio: 'inherit' });
-  if (published.status !== 0) process.exit(published.status ?? 1);
+  if (published.status !== 0) {
+    process.exit(published.status ?? 1);
+  }
 }

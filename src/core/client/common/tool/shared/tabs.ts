@@ -32,14 +32,20 @@ export const keyed = (event: KeyboardEvent, close: (() => void) | undefined): vo
     return;
   }
   const move = MOVES[event.key];
-  if (!move || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (!move || event.altKey || event.ctrlKey || event.metaKey) {
+    return;
+  }
   const row = rowOf(tab);
   const next = row[move(row.indexOf(tab), row.length)];
-  if (!next) return;
+  if (!next) {
+    return;
+  }
   event.preventDefault();
   event.stopPropagation();
   next.focus();
-  if (next !== tab) next.click();
+  if (next !== tab) {
+    next.click();
+  }
 };
 
 /* A tab of a row that is hidden, wholly or in part, as the list of the hidden tabs shows it: its name, whether it is
@@ -72,7 +78,9 @@ const nameOf = (tab: HTMLElement): string => {
 /* the list of the hidden tabs that is open, with the arrow it is under, and what takes it away; one is open at a time */
 let open: { list: HTMLElement; arrow: HTMLElement; away: () => void } | null = null;
 const closeHidden = (): void => {
-  if (!open) return;
+  if (!open) {
+    return;
+  }
   const { list, arrow, away } = open;
   open = null;
   away();
@@ -99,27 +107,37 @@ export const useOverflow = (
   const [over, setOver] = useState(false);
   const measure = (): void => {
     const row = strip.current;
-    if (row) setOver(row.scrollWidth > row.clientWidth + 1);
+    if (row) {
+      setOver(row.scrollWidth > row.clientWidth + 1);
+    }
   };
   /* measured after every drawing, as a tab may have come or gone, and whenever the row changes its size */
   useLayoutEffect(measure);
   useLayoutEffect(() => {
     const row = strip.current;
-    if (!row || typeof ResizeObserver === 'undefined') return;
+    if (!row || typeof ResizeObserver === 'undefined') {
+      return;
+    }
     const watch = new ResizeObserver(measure);
     watch.observe(row);
     return () => {
       watch.disconnect();
-      if (open && row.contains(open.arrow)) closeHidden();
+      if (open && row.contains(open.arrow)) {
+        closeHidden();
+      }
     };
   }, []);
   const more = (arrow: HTMLButtonElement): void => {
     const row = strip.current;
     const was = open?.arrow === arrow;
     closeHidden();
-    if (was || !row) return;
+    if (was || !row) {
+      return;
+    }
     const hidden = hiddenOf(row, arrow);
-    if (!hidden.length) return;
+    if (!hidden.length) {
+      return;
+    }
     const tabs = hidden.map(tab => ({
       name: nameOf(tab),
       on: tab.getAttribute('aria-selected') === 'true',
@@ -133,7 +151,9 @@ export const useOverflow = (
     /* each line has the icon of its tab, as the tab draws it */
     list.querySelectorAll('.lead').forEach((lead, at) => {
       const icon = hidden[at]?.querySelector(':scope > svg');
-      if (icon) lead.append(icon.cloneNode(true));
+      if (icon) {
+        lead.append(icon.cloneNode(true));
+      }
     });
     /* under the arrow, its right edge on the arrow's, inside the window */
     const under = arrow.getBoundingClientRect();
@@ -142,7 +162,9 @@ export const useOverflow = (
     list.style.top = clamp(under.bottom + 3, 6, innerHeight - size.height - 6) + 'px';
     const outside = (press: PointerEvent): void => {
       const at = press.target as Node;
-      if (!list.contains(at) && !arrow.contains(at)) closeHidden();
+      if (!list.contains(at) && !arrow.contains(at)) {
+        closeHidden();
+      }
     };
     document.addEventListener('pointerdown', outside, true);
     open = { list, arrow, away: () => document.removeEventListener('pointerdown', outside, true) };
@@ -153,7 +175,9 @@ export const useOverflow = (
      document area that is not the active one makes it the active one first (splits.ts), which places the groups again,
      and the click that would follow that press does not reach the arrow. Pressing it takes no focus from the list. */
   const press = (event: TargetedPointerEvent<HTMLButtonElement>): void => {
-    if (event.button !== 0) return;
+    if (event.button !== 0) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     more(event.currentTarget);
@@ -161,7 +185,9 @@ export const useOverflow = (
   /* Enter or Space on the arrow, which gives a click of no press */
   const key = (event: TargetedMouseEvent<HTMLButtonElement>): void => {
     event.stopPropagation();
-    if (event.detail === 0) more(event.currentTarget);
+    if (event.detail === 0) {
+      more(event.currentTarget);
+    }
   };
   return { strip, over, press, key };
 };
@@ -185,7 +211,9 @@ export const listKeyed = (event: KeyboardEvent, close: () => void): void => {
     return;
   }
   const move = LINES[event.key];
-  if (!move) return;
+  if (!move) {
+    return;
+  }
   event.preventDefault();
   event.stopPropagation();
   const lines = [...list.querySelectorAll<HTMLElement>('.mi')];

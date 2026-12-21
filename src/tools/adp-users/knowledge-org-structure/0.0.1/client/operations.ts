@@ -58,7 +58,9 @@ export const newOrgId = newShortGuid;
 export function freeId(doc: Read): string {
   const taken = new Set([...doc.units.map(unit => unit.id), ...doc.lines.map(line => line.id)]);
   let id = newOrgId();
-  while (taken.has(id)) id = newOrgId();
+  while (taken.has(id)) {
+    id = newOrgId();
+  }
   return id;
 }
 
@@ -79,7 +81,9 @@ export interface Tree {
 export function treeOf(doc: Read): Tree {
   const first = new Map<string, number>();
   doc.units.forEach((unit, at) => {
-    if (!first.has(unit.id)) first.set(unit.id, at);
+    if (!first.has(unit.id)) {
+      first.set(unit.id, at);
+    }
   });
   const parent = doc.units.map((unit, at) => {
     const up = unit.parent === undefined ? -1 : (first.get(unit.parent) ?? -1);
@@ -96,10 +100,16 @@ export function treeOf(doc: Read): Tree {
       path.push(at);
       at = parent[at];
     }
-    if (at >= 0 && state[at] === 1) loops.push(path.slice(path.indexOf(at)));
-    for (const one of path) state[one] = 2;
+    if (at >= 0 && state[at] === 1) {
+      loops.push(path.slice(path.indexOf(at)));
+    }
+    for (const one of path) {
+      state[one] = 2;
+    }
   });
-  for (const loop of loops) parent[Math.min(...loop)] = -1;
+  for (const loop of loops) {
+    parent[Math.min(...loop)] = -1;
+  }
   const children = doc.units.map((): number[] => []);
   const tops: number[] = [];
   parent.forEach((up, at) => (up < 0 ? tops : children[up]).push(at));
@@ -127,13 +137,17 @@ export function under(doc: Read, at: number, tree = treeOf(doc)): number[] {
 /* the units it belongs to, from the one above it to the top */
 export function above(doc: Read, at: number, tree = treeOf(doc)): number[] {
   const found: number[] = [];
-  for (let up = tree.parent[at] ?? -1; up >= 0; up = tree.parent[up]) found.push(up);
+  for (let up = tree.parent[at] ?? -1; up >= 0; up = tree.parent[up]) {
+    found.push(up);
+  }
   return found;
 }
 /* the lines from or to a unit, by their places */
 export function linesOf(doc: Read, at: number): number[] {
   const id = doc.units[at]?.id;
-  if (id === undefined) return [];
+  if (id === undefined) {
+    return [];
+  }
   return doc.lines.flatMap((line, place) => (line.from === id || line.to === id ? [place] : []));
 }
 
@@ -141,47 +155,69 @@ export function linesOf(doc: Read, at: number): number[] {
    after the unit at after; answers it as the element to mark. */
 export function addUnit(doc: Doc, type: UnitType, parent?: string, name?: string, after?: number): string {
   const unit: OrgUnit = { id: freeId(doc), name: name?.trim() || newName(type), type };
-  if (parent !== undefined && unitOf(doc, parent) >= 0) unit.parent = parent;
+  if (parent !== undefined && unitOf(doc, parent) >= 0) {
+    unit.parent = parent;
+  }
   if (after !== undefined && doc.units[after]) {
     doc.units.splice(after + 1, 0, unit);
     return `u.${after + 1}`;
   }
   const at = unitOf(doc, parent);
-  if (at >= 0) delete doc.units[at].folded;
+  if (at >= 0) {
+    delete doc.units[at].folded;
+  }
   return `u.${doc.units.push(unit) - 1}`;
 }
 /* Tab: a unit under one, of the type its type takes below it; Enter: one beside it, of its type, right after it */
 export function addBelow(doc: Doc, at: number, type?: UnitType): string {
   const unit = doc.units[at];
-  if (!unit) return addUnit(doc, type ?? 'organization');
+  if (!unit) {
+    return addUnit(doc, type ?? 'organization');
+  }
   return addUnit(doc, type ?? TYPES[typeOf(unit.type)].below, unit.id);
 }
 export function addBeside(doc: Doc, at: number, type?: UnitType): string {
   const unit = doc.units[at];
-  if (!unit) return addUnit(doc, type ?? 'organization');
+  if (!unit) {
+    return addUnit(doc, type ?? 'organization');
+  }
   const parent = parentOf(doc, at);
   return addUnit(doc, type ?? typeOf(unit.type), parent >= 0 ? doc.units[parent].id : undefined, undefined, at);
 }
 
 /* Why a unit cannot belong to another (to the top where there is none); nothing where it can. */
 export function whyNotUnder(doc: Read, at: number, parent: number | undefined): string | null {
-  if (!doc.units[at]) return 'There is no such unit.';
-  if (parent === undefined || parent < 0) return null;
-  if (!doc.units[parent]) return 'There is no such unit to go under.';
-  if (parent === at) return 'A unit cannot belong to itself.';
-  if (under(doc, at).includes(parent)) return 'A unit cannot belong to a unit that belongs to it.';
+  if (!doc.units[at]) {
+    return 'There is no such unit.';
+  }
+  if (parent === undefined || parent < 0) {
+    return null;
+  }
+  if (!doc.units[parent]) {
+    return 'There is no such unit to go under.';
+  }
+  if (parent === at) {
+    return 'A unit cannot belong to itself.';
+  }
+  if (under(doc, at).includes(parent)) {
+    return 'A unit cannot belong to a unit that belongs to it.';
+  }
   return null;
 }
 /* Makes a unit belong to another (or go to the top, where none is given), last of the units under it, with everything
    under it; answers it, or nothing where it cannot. */
 export function moveUnder(doc: Doc, at: number, parent: number | undefined): string {
-  if (whyNotUnder(doc, at, parent)) return '';
+  if (whyNotUnder(doc, at, parent)) {
+    return '';
+  }
   const [unit] = doc.units.splice(at, 1);
   const into = parent !== undefined && parent >= 0 ? doc.units[parent > at ? parent - 1 : parent] : undefined;
   if (into) {
     unit.parent = into.id;
     delete into.folded;
-  } else delete unit.parent;
+  } else {
+    delete unit.parent;
+  }
   return `u.${doc.units.push(unit) - 1}`;
 }
 /* Moves a unit before (-1) or after (1) the unit beside it under the same unit; answers it where it is then. */
@@ -190,7 +226,9 @@ export function moveAmong(doc: Doc, at: number, step: -1 | 1): string {
   const siblings = isTop(doc, at) ? topsOf(doc) : childrenOf(doc, parent);
   const place = siblings.indexOf(at);
   const other = siblings[place + step];
-  if (place < 0 || other === undefined) return `u.${at}`;
+  if (place < 0 || other === undefined) {
+    return `u.${at}`;
+  }
   const [unit] = doc.units.splice(at, 1);
   /* before the other where it goes earlier, after it where it goes later; the other's place moved where it was after */
   const otherNow = other > at ? other - 1 : other;
@@ -209,9 +247,15 @@ export function placesFor(doc: Read, at: number): { at: number; depth: number }[
   const places: { at: number; depth: number }[] = [];
   const walk = (from: number, depth: number): void => {
     places.push({ at: from, depth });
-    for (const child of childrenOf(doc, from)) if (!places.some(one => one.at === child)) walk(child, depth + 1);
+    for (const child of childrenOf(doc, from)) {
+      if (!places.some(one => one.at === child)) {
+        walk(child, depth + 1);
+      }
+    }
   };
-  for (const top of topsOf(doc)) walk(top, 0);
+  for (const top of topsOf(doc)) {
+    walk(top, 0);
+  }
   return places.filter(place => place.at !== at);
 }
 
@@ -219,11 +263,17 @@ export function placesFor(doc: Read, at: number): { at: number; depth: number }[
    the units under it going to the unit above it. */
 export function removeUnit(doc: Doc, at: number, kept = false): void {
   const unit = doc.units[at];
-  if (!unit) return;
+  if (!unit) {
+    return;
+  }
   if (kept) {
-    for (const child of childrenOf(doc, at))
-      if (unit.parent !== undefined && unitOf(doc, unit.parent) >= 0) doc.units[child].parent = unit.parent;
-      else delete doc.units[child].parent;
+    for (const child of childrenOf(doc, at)) {
+      if (unit.parent !== undefined && unitOf(doc, unit.parent) >= 0) {
+        doc.units[child].parent = unit.parent;
+      } else {
+        delete doc.units[child].parent;
+      }
+    }
   }
   const going = new Set([at, ...(kept ? [] : under(doc, at))]);
   const ids = new Set([...going].map(place => doc.units[place].id));
@@ -238,10 +288,14 @@ export function removeElements(doc: Doc, elements: readonly string[]): string {
       .map(element => Number(element.slice(2)))
       .sort((a, b) => b - a);
   const units = places('u').map(at => doc.units[at]?.id);
-  for (const at of places('l')) doc.lines.splice(at, 1);
+  for (const at of places('l')) {
+    doc.lines.splice(at, 1);
+  }
   for (const id of units) {
     const at = unitOf(doc, id);
-    if (at >= 0) removeUnit(doc, at);
+    if (at >= 0) {
+      removeUnit(doc, at);
+    }
   }
   return '';
 }
@@ -249,16 +303,24 @@ export function removeElements(doc: Doc, elements: readonly string[]): string {
 /* hides or shows what is under a unit */
 export function toggleFold(doc: Doc, at: number): string {
   const unit = doc.units[at];
-  if (!unit) return '';
-  if (unit.folded) delete unit.folded;
-  else if (childrenOf(doc, at).length) unit.folded = true;
+  if (!unit) {
+    return '';
+  }
+  if (unit.folded) {
+    delete unit.folded;
+  } else if (childrenOf(doc, at).length) {
+    unit.folded = true;
+  }
   return `u.${at}`;
 }
 /* hides what is under every unit that has something, or shows it all */
 export function foldAll(doc: Doc, folded: boolean): void {
   doc.units.forEach((unit, at) => {
-    if (folded && childrenOf(doc, at).length) unit.folded = true;
-    else delete unit.folded;
+    if (folded && childrenOf(doc, at).length) {
+      unit.folded = true;
+    } else {
+      delete unit.folded;
+    }
   });
 }
 /* whether a unit shows: none it belongs to hides what is under it */
@@ -266,16 +328,23 @@ export const shows = (doc: Read, at: number): boolean => !above(doc, at).some(up
 
 /* Why a line between two units cannot be, by their ids; nothing where it can. */
 export function whyNotLine(doc: Read, from: string, to: string, type: LineType): string | null {
-  if (from === to) return 'A line joins two units, not a unit with itself.';
-  if (unitOf(doc, from) < 0 || unitOf(doc, to) < 0) return 'Both ends of a line must be units of this chart.';
-  if (doc.lines.some(line => line.type === type && line.from === from && line.to === to))
+  if (from === to) {
+    return 'A line joins two units, not a unit with itself.';
+  }
+  if (unitOf(doc, from) < 0 || unitOf(doc, to) < 0) {
+    return 'Both ends of a line must be units of this chart.';
+  }
+  if (doc.lines.some(line => line.type === type && line.from === from && line.to === to)) {
     return `There is a ${LINE_TYPES[type].label.toLowerCase()} between those two already.`;
+  }
   return null;
 }
 /* Makes a line from one unit to another, by their places, and answers it; nothing where it cannot be. */
 export function addLine(doc: Doc, from: number, to: number, type: LineType = 'dotted', label?: string): string {
   const [one, other] = [doc.units[from]?.id, doc.units[to]?.id];
-  if (one === undefined || other === undefined || whyNotLine(doc, one, other, type)) return '';
+  if (one === undefined || other === undefined || whyNotLine(doc, one, other, type)) {
+    return '';
+  }
   const line: OrgLine = {
     id: freeId(doc),
     from: one,
@@ -288,7 +357,9 @@ export function addLine(doc: Doc, from: number, to: number, type: LineType = 'do
 /* turns a line round: what it was from, it is to */
 export function turnLine(doc: Doc, place: number): string {
   const line = doc.lines[place];
-  if (line) [line.from, line.to] = [line.to, line.from];
+  if (line) {
+    [line.from, line.to] = [line.to, line.from];
+  }
   return `l.${place}`;
 }
 /* the name of a unit, or the label of a line, typed in; an empty name is the new name of its type, an empty label none */
@@ -296,11 +367,16 @@ export function relabel(doc: Doc, element: string, text: string): void {
   const [what, place] = element.split('.');
   const typed = text.trim();
   const unit = what === 'u' ? doc.units[Number(place)] : undefined;
-  if (unit) unit.name = typed || newName(typeOf(unit.type));
+  if (unit) {
+    unit.name = typed || newName(typeOf(unit.type));
+  }
   const line = what === 'l' ? doc.lines[Number(place)] : undefined;
   if (line) {
-    if (typed) line.label = typed;
-    else delete line.label;
+    if (typed) {
+      line.label = typed;
+    } else {
+      delete line.label;
+    }
   }
 }
 
@@ -316,7 +392,9 @@ export function idOfElement(doc: Read, element: string): string | undefined {
 }
 export function elementOfId(doc: Read, id: string): string | undefined {
   const unit = unitOf(doc, id);
-  if (unit >= 0) return `u.${unit}`;
+  if (unit >= 0) {
+    return `u.${unit}`;
+  }
   const line = doc.lines.findIndex(one => one.id === id);
   return line >= 0 ? `l.${line}` : undefined;
 }
@@ -333,31 +411,37 @@ export function findingsOf(doc: Read): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();
   const ided = (id: string, element: string, missing: string): void => {
-    if (!id) findings.push({ code: 'org.missing-id', element, message: missing });
-    else if (seen.has(id))
+    if (!id) {
+      findings.push({ code: 'org.missing-id', element, message: missing });
+    } else if (seen.has(id)) {
       findings.push({
         code: 'org.duplicate-id',
         element,
         message: `The id '${id}' is declared more than once, which makes every reference to it ambiguous.`,
       });
-    else seen.add(id);
+    } else {
+      seen.add(id);
+    }
   };
   doc.units.forEach((unit, at) =>
     ided(unit.id, `u.${at}`, `'${unit.name}' has no id, so nothing can belong to it, select or link it.`),
   );
   doc.lines.forEach((line, at) => ided(line.id, `l.${at}`, 'A line has no id, so nothing can select or change it.'));
   doc.units.forEach((unit, at) => {
-    if (unit.parent === undefined) return;
-    if (unit.parent === unit.id)
+    if (unit.parent === undefined) {
+      return;
+    }
+    if (unit.parent === unit.id) {
       findings.push({ code: 'org.self-parent', element: `u.${at}`, message: `'${unit.name}' belongs to itself.` });
-    else if (unitOf(doc, unit.parent) < 0)
+    } else if (unitOf(doc, unit.parent) < 0) {
       findings.push({
         code: 'org.dangling-parent',
         element: `u.${at}`,
         message: `'${unit.name}' belongs to '${unit.parent}', and no unit with that id is in this chart; it is shown at the top.`,
       });
+    }
   });
-  for (const loop of treeOf(doc).loops)
+  for (const loop of treeOf(doc).loops) {
     findings.push({
       code: 'org.loop',
       element: `u.${Math.min(...loop)}`,
@@ -366,20 +450,24 @@ export function findingsOf(doc: Read): Finding[] {
         .map(one => `'${doc.units[one].name}'`)
         .join(', ')} belong to each other in a loop; the first is shown at the top.`,
     });
+  }
   doc.lines.forEach((line, at) => {
-    for (const end of [line.from, line.to])
-      if (end && unitOf(doc, end) < 0)
+    for (const end of [line.from, line.to]) {
+      if (end && unitOf(doc, end) < 0) {
         findings.push({
           code: 'org.dangling-line',
           element: `l.${at}`,
           message: `A line names '${end}', and no unit with that id is in this chart.`,
         });
-    if (line.from && line.from === line.to)
+      }
+    }
+    if (line.from && line.from === line.to) {
       findings.push({
         code: 'org.self-line',
         element: `l.${at}`,
         message: `A line joins '${line.from}' with itself, which says nothing about how units work together.`,
       });
+    }
   });
   return findings;
 }

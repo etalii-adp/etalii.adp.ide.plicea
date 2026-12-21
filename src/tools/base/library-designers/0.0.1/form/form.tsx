@@ -22,21 +22,25 @@ const Control = ({
   icon: (item: Item) => VNode;
   open: (item: Item) => void;
 }): VNode => {
-  if (field[1] === 'sel')
+  if (field[1] === 'sel') {
     return (
       <select class="in" id={id} value={field[2]} disabled={locked}>
         <option>{field[2]}</option>
         <option>Other</option>
       </select>
     );
-  if (field[1] === 'area') return <textarea class="in" id={id} rows={4} disabled={locked} value={field[2]} />;
-  if (field[1] === 'tog')
+  }
+  if (field[1] === 'area') {
+    return <textarea class="in" id={id} rows={4} disabled={locked} value={field[2]} />;
+  }
+  if (field[1] === 'tog') {
     return (
       <span>
         <input type="checkbox" id={id} checked={field[2]} disabled={locked} />
       </span>
     );
-  if (field[1] === 'chips')
+  }
+  if (field[1] === 'chips') {
     return (
       <span class="chips" id={id}>
         {field[2].map(choice => (
@@ -47,6 +51,7 @@ const Control = ({
         </button>
       </span>
     );
+  }
   if (field[1] === 'ref') {
     const referred = item(field[3]);
     return (
@@ -56,7 +61,9 @@ const Control = ({
         id={id}
         data-ref={referred ? referred.id : ''}
         onClick={() => {
-          if (referred) open(referred);
+          if (referred) {
+            open(referred);
+          }
         }}
       >
         {referred ? icon(referred) : ''}
@@ -64,13 +71,14 @@ const Control = ({
       </button>
     );
   }
-  if (field[1] === 'secret')
+  if (field[1] === 'secret') {
     return (
       <span class="mono" id={id} style="display:flex;gap:6px;align-items:center;color:var(--muted)">
         {ico('lock')}
         {field[2]}
       </span>
     );
+  }
   return (
     <input
       class={'in' + (field[1] === 'mono' ? ' mono' : '')}

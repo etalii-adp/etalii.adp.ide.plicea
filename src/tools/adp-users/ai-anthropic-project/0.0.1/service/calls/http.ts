@@ -12,14 +12,24 @@ function refusalOf(status: number, said: string, what: string): string {
   let detail = '';
   try {
     const error = (JSON.parse(said) as { error?: { message?: unknown } }).error;
-    if (typeof error?.message === 'string') detail = ` ${error.message}`;
+    if (typeof error?.message === 'string') {
+      detail = ` ${error.message}`;
+    }
   } catch {
     detail = '';
   }
-  if (status === 401) return `${what} was refused (401): the key is not valid.${detail}`;
-  if (status === 403) return `${what} was refused (403): the key may not read this.${detail}`;
-  if (status === 404) return `${what} found nothing there (404).${detail}`;
-  if (status === 429) return `${what} was asked too often (429); it is asked again later.${detail}`;
+  if (status === 401) {
+    return `${what} was refused (401): the key is not valid.${detail}`;
+  }
+  if (status === 403) {
+    return `${what} was refused (403): the key may not read this.${detail}`;
+  }
+  if (status === 404) {
+    return `${what} found nothing there (404).${detail}`;
+  }
+  if (status === 429) {
+    return `${what} was asked too often (429); it is asked again later.${detail}`;
+  }
   return `${what} answered ${status}.${detail}`;
 }
 
@@ -44,7 +54,9 @@ export async function askJson(
     });
   }
   const said = await answer.text();
-  if (!answer.ok) throw new Error(refusalOf(answer.status, said, what));
+  if (!answer.ok) {
+    throw new Error(refusalOf(answer.status, said, what));
+  }
   try {
     return said ? (JSON.parse(said) as unknown) : {};
   } catch {
@@ -66,10 +78,16 @@ export function askStream(
 export function queryOf(parameters: Record<string, string | readonly string[] | number | undefined>): string {
   const said: string[] = [];
   for (const [name, value] of Object.entries(parameters)) {
-    if (value === undefined || value === '') continue;
-    if (Array.isArray(value))
-      for (const one of value) said.push(`${encodeURIComponent(name)}[]=${encodeURIComponent(one)}`);
-    else said.push(`${encodeURIComponent(name)}=${encodeURIComponent(String(value))}`);
+    if (value === undefined || value === '') {
+      continue;
+    }
+    if (Array.isArray(value)) {
+      for (const one of value) {
+        said.push(`${encodeURIComponent(name)}[]=${encodeURIComponent(one)}`);
+      }
+    } else {
+      said.push(`${encodeURIComponent(name)}=${encodeURIComponent(String(value))}`);
+    }
   }
   return said.length ? `?${said.join('&')}` : '';
 }

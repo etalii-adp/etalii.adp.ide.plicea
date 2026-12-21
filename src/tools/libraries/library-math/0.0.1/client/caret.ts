@@ -32,8 +32,9 @@ function within(frame: Element, rect: DOMRect): Box {
 function itemsOfRow(frame: Element, path: Path): Element[] {
   const key = pathKey(path);
   const found: Element[] = [];
-  for (const element of frame.querySelectorAll(`[data-r="${key}"][data-i]`))
+  for (const element of frame.querySelectorAll(`[data-r="${key}"][data-i]`)) {
     found[Number(element.getAttribute('data-i'))] = element;
+  }
   return found;
 }
 
@@ -52,7 +53,9 @@ export function caretBox(frame: Element, caret: Caret): Box | undefined {
     return { x: box.x, y: box.y, width: 0, height: Math.max(box.height, 14) };
   }
   const before = items[caret.at - 1] ?? items.filter(Boolean).at(-1);
-  if (!before) return undefined;
+  if (!before) {
+    return undefined;
+  }
   const box = within(frame, before.getBoundingClientRect());
   return { x: box.x + box.width, y: box.y, width: 0, height: Math.max(box.height, 14) };
 }
@@ -63,9 +66,13 @@ export function selectionBoxes(frame: Element, path: Path, from: number, to: num
   const boxes: Box[] = [];
   for (let at = from; at < to; at++) {
     const element = items[at];
-    if (element) boxes.push(within(frame, element.getBoundingClientRect()));
+    if (element) {
+      boxes.push(within(frame, element.getBoundingClientRect()));
+    }
   }
-  if (!boxes.length) return [];
+  if (!boxes.length) {
+    return [];
+  }
   const left = Math.min(...boxes.map(one => one.x));
   const top = Math.min(...boxes.map(one => one.y));
   const right = Math.max(...boxes.map(one => one.x + one.width));
@@ -77,9 +84,13 @@ export function selectionBoxes(frame: Element, path: Path, from: number, to: num
     or at the end of the formula where it hit no item. */
 export function caretAt(target: Element, clientX: number): Caret | undefined {
   const empty = target.closest('[data-empty]');
-  if (empty) return { path: pathOfKey(empty.getAttribute('data-r') ?? ''), at: 0 };
+  if (empty) {
+    return { path: pathOfKey(empty.getAttribute('data-r') ?? ''), at: 0 };
+  }
   const element = target.closest('[data-i]');
-  if (!element) return undefined;
+  if (!element) {
+    return undefined;
+  }
   const rect = element.getBoundingClientRect();
   const at = Number(element.getAttribute('data-i'));
   return {

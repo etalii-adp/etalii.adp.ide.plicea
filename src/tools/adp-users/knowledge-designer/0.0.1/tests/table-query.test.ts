@@ -148,12 +148,13 @@ test('the comparisons of each type are the ones the definition gives it, and eve
     [...given.keys()],
     ['text', 'number', 'checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection', 'relation'],
   );
-  for (const [type, comparisons] of given)
+  for (const [type, comparisons] of given) {
     assert.deepEqual(
       comparisonsOf(type as TablePropertyType),
       [...comparisons, 'is-empty', 'is-not-empty'],
       `the comparisons of ${type}`,
     );
+  }
 });
 
 test('a view without settings shows every row, in the order of the table', () => {
@@ -611,8 +612,9 @@ const NUMBERS: readonly TableCalculation[] = ['sum', 'average', 'median', 'min',
 
 test('calculations: the counts and the shares are of every type, three more of dates and of dates and times, and six of numbers', () => {
   const of = (type: TablePropertyType): readonly TableCalculation[] => calculationsOf({ type });
-  for (const type of ['text', 'checkbox', 'time', 'selection', 'multipleSelection', 'relation'] as const)
+  for (const type of ['text', 'checkbox', 'time', 'selection', 'multipleSelection', 'relation'] as const) {
     assert.deepEqual(of(type), COUNTS, type);
+  }
   assert.deepEqual(of('date'), [...COUNTS, ...DATES]);
   assert.deepEqual(of('dateTime'), [...COUNTS, ...DATES]);
   assert.deepEqual(of('number'), [...COUNTS, ...NUMBERS]);
@@ -690,9 +692,15 @@ test('calculations: the earliest and the latest of dates and of dates and times,
 });
 
 test('calculations: "a calculation that does not suit its property\'s type … shows nothing"', () => {
-  for (const calculation of NUMBERS) assert.equal(under('severity', calculation), undefined, calculation);
-  for (const calculation of DATES) assert.equal(under('chance', calculation), undefined, calculation);
-  for (const calculation of [...NUMBERS, ...DATES]) assert.equal(under('at', calculation), undefined, calculation);
+  for (const calculation of NUMBERS) {
+    assert.equal(under('severity', calculation), undefined, calculation);
+  }
+  for (const calculation of DATES) {
+    assert.equal(under('chance', calculation), undefined, calculation);
+  }
+  for (const calculation of [...NUMBERS, ...DATES]) {
+    assert.equal(under('at', calculation), undefined, calculation);
+  }
   /* as after a change of type, where the values of the old type are still in the rows under their old key */
   const doc = risks();
   doc.properties[3].type = 'text';

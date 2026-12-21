@@ -106,7 +106,9 @@ export class LevelsStore {
       of,
     });
     const note = level.notes?.find(note => note.id === added.noteId);
-    if (!note) throw new Error('The note that was added is not on its level.');
+    if (!note) {
+      throw new Error('The note that was added is not on its level.');
+    }
     return { note, message: added.message };
   }
   changeNote(level: Item, noteId: string, change: NoteChange): Promise<Done> {
@@ -131,7 +133,9 @@ export class LevelsStore {
     }
     for (const level of snapshot.levels) {
       const live = this.solution.byId(level.itemId) as Writable<Item> | undefined;
-      if (!live) continue;
+      if (!live) {
+        continue;
+      }
       live.mode = level.view === KeptView.FILES ? 'files' : level.view === KeptView.LOGICAL ? 'logical' : undefined;
       live.showAll = level.showAll;
       live.shared = places(level.layout);

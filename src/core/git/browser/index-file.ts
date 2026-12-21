@@ -32,9 +32,13 @@ export async function indexOf(fs: RunnerFs, gitdir: string): Promise<Entry[]> {
     const oid = [...bytes.subarray(at + 40, at + 60)].map(byte => byte.toString(16).padStart(2, '0')).join('');
     const flags = view.getUint16(at + 60);
     let name = at + 62;
-    if (version >= 3 && flags & 0x4000) name += 2;
+    if (version >= 3 && flags & 0x4000) {
+      name += 2;
+    }
     let end = name;
-    while (bytes[end] !== 0) end++;
+    while (bytes[end] !== 0) {
+      end++;
+    }
     const path = decoder.decode(bytes.subarray(name, end));
     entries.push({ path, mode: entryMode, oid, stage: (flags >> 12) & 3, size, mtime });
     at += (end - at + 8) & ~7;
@@ -61,12 +65,18 @@ export async function writeConflict(
   for (let n = 0; n < count; n++) {
     const flags = view.getUint16(at + 60);
     let name = at + 62;
-    if (version >= 3 && flags & 0x4000) name += 2;
+    if (version >= 3 && flags & 0x4000) {
+      name += 2;
+    }
     let end = name;
-    while (bytes[end] !== 0) end++;
+    while (bytes[end] !== 0) {
+      end++;
+    }
     const length = (end - at + 8) & ~7;
     const entryPath = decoder.decode(bytes.subarray(name, end));
-    if (entryPath !== path) kept.push({ path: entryPath, stage: (flags >> 12) & 3, raw: bytes.slice(at, at + length) });
+    if (entryPath !== path) {
+      kept.push({ path: entryPath, stage: (flags >> 12) & 3, raw: bytes.slice(at, at + length) });
+    }
     at += length;
   }
   const named = encoder.encode(path);
@@ -75,7 +85,9 @@ export async function writeConflict(
     const raw = new Uint8Array(length);
     const entry = new DataView(raw.buffer);
     entry.setUint32(24, mode);
-    for (let n = 0; n < 20; n++) raw[40 + n] = parseInt(oid.slice(2 * n, 2 * n + 2), 16);
+    for (let n = 0; n < 20; n++) {
+      raw[40 + n] = parseInt(oid.slice(2 * n, 2 * n + 2), 16);
+    }
     entry.setUint16(60, (stage << 12) | Math.min(named.length, 0xfff));
     raw.set(named, 62);
     kept.push({ path, stage, raw });
@@ -117,7 +129,9 @@ export async function writeIndex(
   for (const file of ordered) {
     view.setUint32(at + 24, file.mode);
     view.setUint32(at + 36, file.size);
-    for (let n = 0; n < 20; n++) out[at + 40 + n] = parseInt(file.oid.slice(2 * n, 2 * n + 2), 16);
+    for (let n = 0; n < 20; n++) {
+      out[at + 40 + n] = parseInt(file.oid.slice(2 * n, 2 * n + 2), 16);
+    }
     view.setUint16(at + 60, Math.min(file.named.length, 0xfff));
     out.set(file.named, at + 62);
     at += (62 + file.named.length + 8) & ~7;

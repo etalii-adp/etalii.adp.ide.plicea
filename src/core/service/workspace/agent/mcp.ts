@@ -41,21 +41,34 @@ export class McpServer {
     const before = this.bound.get(token);
     this.bound.set(token, tools);
     const said = (of: AgentTools): string => JSON.stringify(of.tools.map(tool => [tool.name, tool.description]));
-    if (before && said(before) !== said(tools)) this.listChanged(token);
+    if (before && said(before) !== said(tools)) {
+      this.listChanged(token);
+    }
   }
   /** Tells the clients of a session, or of every session, that its functions are others now. */
   listChanged(token?: string): void {
     const message = `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' })}\n\n`;
-    for (const [of, streams] of this.streams)
-      if (!token || of === token) for (const stream of streams) stream.write(message);
+    for (const [of, streams] of this.streams) {
+      if (!token || of === token) {
+        for (const stream of streams) {
+          stream.write(message);
+        }
+      }
+    }
   }
   close(token: string): void {
     this.bound.delete(token);
-    for (const stream of this.streams.get(token) ?? []) stream.end();
+    for (const stream of this.streams.get(token) ?? []) {
+      stream.end();
+    }
     this.streams.delete(token);
   }
   stop(): void {
-    for (const streams of this.streams.values()) for (const stream of streams) stream.end();
+    for (const streams of this.streams.values()) {
+      for (const stream of streams) {
+        stream.end();
+      }
+    }
     this.streams.clear();
     this.bound.clear();
     this.server?.close();
@@ -82,14 +95,22 @@ export class McpServer {
       response.end(body === undefined ? undefined : JSON.stringify(body));
     };
     /* a web page that found the port is not answered: only a program on this computer asks without an Origin */
-    if (request.headers.origin) return send(403);
+    if (request.headers.origin) {
+      return send(403);
+    }
     const token = /^\/mcp\/([0-9a-f]{48})$/.exec((request.url ?? '').split('?')[0])?.[1];
     const tools = token ? this.bound.get(token) : undefined;
-    if (!tools) return send(404);
-    if (request.method === 'DELETE') return send(200);
+    if (!tools) {
+      return send(404);
+    }
+    if (request.method === 'DELETE') {
+      return send(200);
+    }
     /* the stream a client listens on for what the server tells it unasked (Streamable HTTP, GET) */
     if (request.method === 'GET') {
-      if (!String(request.headers.accept ?? '').includes('text/event-stream')) return send(405);
+      if (!String(request.headers.accept ?? '').includes('text/event-stream')) {
+        return send(405);
+      }
       response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
       response.write(': open\n\n');
       const streams = this.streams.get(token!) ?? this.streams.set(token!, new Set()).get(token!)!;
@@ -97,12 +118,16 @@ export class McpServer {
       request.on('close', () => streams.delete(response));
       return;
     }
-    if (request.method !== 'POST') return send(405);
+    if (request.method !== 'POST') {
+      return send(405);
+    }
     let text = '';
     try {
       for await (const chunk of request) {
         text += String(chunk);
-        if (text.length > MOST_BYTES) return send(413);
+        if (text.length > MOST_BYTES) {
+          return send(413);
+        }
       }
     } catch {
       return send(400);
@@ -117,13 +142,17 @@ export class McpServer {
     const answers = (await Promise.all(messages.map(message => this.answerOne(tools, message)))).filter(
       (one): one is NonNullable<typeof one> => one !== undefined,
     );
-    if (!answers.length) return send(202);
+    if (!answers.length) {
+      return send(202);
+    }
     send(200, Array.isArray(read) ? answers : answers[0]);
   }
 
   /* one message: a request is answered, a notification or an answer is not */
   private async answerOne(tools: AgentTools, message: Message): Promise<unknown> {
-    if (message.id === undefined || message.id === null || !message.method) return undefined;
+    if (message.id === undefined || message.id === null || !message.method) {
+      return undefined;
+    }
     const ok = (result: unknown): unknown => ({ jsonrpc: '2.0', id: message.id, result });
     const refused = (code: number, words: string): unknown => ({
       jsonrpc: '2.0',

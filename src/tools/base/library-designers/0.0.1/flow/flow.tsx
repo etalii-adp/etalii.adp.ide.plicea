@@ -48,7 +48,9 @@ export const Flow = (props: {
           unpick={unpick}
           menu={event => {
             const step = (event.target as Element).closest('[data-el]')?.getAttribute('data-el');
-            if (step) menu?.(Number(step), event.clientX, event.clientY);
+            if (step) {
+              menu?.(Number(step), event.clientX, event.clientY);
+            }
           }}
         >
           {flow.nodes.length ? (

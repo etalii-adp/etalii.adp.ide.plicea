@@ -9,8 +9,11 @@ const LINES = '.tx > .ac';
 /* how far the texts of a group are moved across, kept on the element they are all in as --across */
 export function moveTo(room: HTMLElement, group: string, left: number, from?: HTMLElement): void {
   room.style.setProperty('--across', `${left}px`);
-  for (const bar of room.querySelectorAll<HTMLElement>(`.ac-bar[data-across="${group}"]`))
-    if (bar !== from && bar.scrollLeft !== left) bar.scrollLeft = left;
+  for (const bar of room.querySelectorAll<HTMLElement>(`.ac-bar[data-across="${group}"]`)) {
+    if (bar !== from && bar.scrollLeft !== left) {
+      bar.scrollLeft = left;
+    }
+  }
 }
 
 /* the widest a line of the group is past the side it is shown in, in pixels: 0 where every line fits */
@@ -29,7 +32,9 @@ export function overflowOf(room: HTMLElement): number {
 export function wheel(event: WheelEvent, room: HTMLElement, group: string): void {
   const by = event.deltaX || (event.shiftKey ? event.deltaY : 0);
   const bar = room.querySelector<HTMLElement>(`.ac-bar[data-across="${group}"]`);
-  if (!by || !bar || bar.scrollWidth <= bar.clientWidth) return;
+  if (!by || !bar || bar.scrollWidth <= bar.clientWidth) {
+    return;
+  }
   event.preventDefault();
   const left = Math.max(0, Math.min(bar.scrollWidth - bar.clientWidth, bar.scrollLeft + by));
   moveTo(room, group, left);
@@ -43,13 +48,17 @@ export function useAcross({ group, room }: { group: string; room: string }) {
     const own = bar.current;
     const inner = wide.current;
     const around = own?.closest<HTMLElement>(room);
-    if (!own || !inner || !around) return;
+    if (!own || !inner || !around) {
+      return;
+    }
     inner.style.width = `${own.clientWidth + overflowOf(around)}px`;
     const left = parseFloat(around.style.getPropertyValue('--across')) || 0;
     const most = Math.max(0, inner.offsetWidth - own.clientWidth);
     moveTo(around, group, Math.min(left, most));
     /* the first scrollbar of the group takes the wheel for all of them */
-    if (around.querySelector(`.ac-bar[data-across="${group}"]`) !== own) return;
+    if (around.querySelector(`.ac-bar[data-across="${group}"]`) !== own) {
+      return;
+    }
     const turned = (event: WheelEvent): void => wheel(event, around, group);
     around.addEventListener('wheel', turned, { passive: false });
     return () => around.removeEventListener('wheel', turned);

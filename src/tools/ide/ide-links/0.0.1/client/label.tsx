@@ -15,11 +15,14 @@ import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { LINKS_CHANGED } from './elsewhere';
 import { read, redraw, kept, GOES, useItemLabel } from './label';
 
-if (typeof document !== 'undefined')
+if (typeof document !== 'undefined') {
   document.addEventListener(LINKS_CHANGED, () => {
-    for (const one of read.values()) one.at = 0;
+    for (const one of read.values()) {
+      one.at = 0;
+    }
     redraw();
   });
+}
 
 /** The small link icon: pressing it goes where go says, from the icon. */
 export const LinkIcon = ({ title = GOES, go }: { title?: string; go: (from: HTMLElement) => void }): VNode => (

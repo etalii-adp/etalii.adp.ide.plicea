@@ -16,7 +16,9 @@ import type { Choice, Falsy, Point, PropField, PropGroup, PropSlider, PropSteppe
 export function perView<S>(make: () => S): (area: HTMLElement) => S {
   const kept = new WeakMap<HTMLElement, S>();
   return area => {
-    if (!kept.has(area)) kept.set(area, make());
+    if (!kept.has(area)) {
+      kept.set(area, make());
+    }
     return kept.get(area)!;
   };
 }
@@ -42,20 +44,30 @@ export const widthOf = (text: string, each = 7.3, around = 28, most = 280): numb
    every symbol placed stood off from the pointer (Peter, 2026-12-15). */
 export const reveal = (area: HTMLElement, selector: string): void => {
   const element = $maybe(selector, area);
-  if (!element) return;
+  if (!element) {
+    return;
+  }
   const scrolled: HTMLElement[] = [];
   for (let around = element.parentElement; around && around !== area.parentElement; around = around.parentElement) {
     const style = getComputedStyle(around);
-    if (style.overflowX === 'clip' || style.overflowY === 'clip') return;
-    if (/auto|scroll|hidden/.test(style.overflowX + style.overflowY)) scrolled.push(around);
+    if (style.overflowX === 'clip' || style.overflowY === 'clip') {
+      return;
+    }
+    if (/auto|scroll|hidden/.test(style.overflowX + style.overflowY)) {
+      scrolled.push(around);
+    }
   }
   for (const around of scrolled) {
     const box = element.getBoundingClientRect();
     const port = around.getBoundingClientRect();
     const by = (low: number, high: number, from: number, to: number): number =>
       high - low > to - from || low < from ? low - from : high > to ? high - to : 0;
-    if (around.scrollHeight > around.clientHeight) around.scrollTop += by(box.top, box.bottom, port.top, port.bottom);
-    if (around.scrollWidth > around.clientWidth) around.scrollLeft += by(box.left, box.right, port.left, port.right);
+    if (around.scrollHeight > around.clientHeight) {
+      around.scrollTop += by(box.top, box.bottom, port.top, port.bottom);
+    }
+    if (around.scrollWidth > around.clientWidth) {
+      around.scrollLeft += by(box.left, box.right, port.left, port.right);
+    }
   }
 };
 /* What a tool does once it added something at a place of its document: it picks it and scrolls to it. The tool may have
@@ -68,7 +80,9 @@ export function added(
   there: boolean,
   pick: (made: number) => void,
 ): void {
-  if (made < 0 || !$maybe(shows, area) || !there) return;
+  if (made < 0 || !$maybe(shows, area) || !there) {
+    return;
+  }
   pick(made);
   reveal(area, `[data-el="${made}"]`);
 }
@@ -94,7 +108,9 @@ export function drag(
   moves = false,
 ): void {
   const element = event.currentTarget as HTMLElement;
-  if (event.button && !(moves && event.button === moveButton())) return;
+  if (event.button && !(moves && event.button === moveButton())) {
+    return;
+  }
   const menu = menuAfterPress(event);
   /* the plane the element is on stays where it is while the element is dragged */
   take(event);
@@ -105,7 +121,9 @@ export function drag(
   const move = (event: PointerEvent): void => {
     const dx = (event.clientX - startX) / zoom;
     const dy = (event.clientY - startY) / zoom;
-    if (!moved && still(dx * zoom, dy * zoom)) return;
+    if (!moved && still(dx * zoom, dy * zoom)) {
+      return;
+    }
     moved = within(dx, dy);
     element.style.translate = `${moved[0]}px ${moved[1]}px`;
     element.classList.add('dragged');
@@ -121,7 +139,9 @@ export function drag(
   const up = (): void => {
     const went = moved;
     end();
-    if (!went) return;
+    if (!went) {
+      return;
+    }
     /* the click that follows letting go is not one on the element */
     const swallow = (event: Event): void => {
       event.stopPropagation();
@@ -222,7 +242,9 @@ export function toolBy(make: (host: ToolHost) => Tool): Tool {
   const made = new WeakMap<ToolHost, Tool>();
   return (area, item, host) => {
     let tool = made.get(host);
-    if (!tool) made.set(host, (tool = make(host)));
+    if (!tool) {
+      made.set(host, (tool = make(host)));
+    }
     tool(area, item, host);
   };
 }
@@ -233,9 +255,13 @@ export function later(load: () => Promise<{ view: Tool }>): Tool {
   let loaded: Tool | null = null;
   let loading: Promise<void> | null = null;
   return (area, item, host) => {
-    if (loaded) return loaded(area, item, host);
+    if (loaded) {
+      return loaded(area, item, host);
+    }
     draw(area, null);
-    if (loading) return;
+    if (loading) {
+      return;
+    }
     toolsLoading(1);
     loading = load().then(
       module => {

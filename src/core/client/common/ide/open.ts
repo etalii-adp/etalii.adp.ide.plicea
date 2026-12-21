@@ -15,14 +15,17 @@ import { showTextAt, type TextPlace } from './text-place';
 export const levelOf = (item: Item): Item =>
   item.pseudo ? levelOf(item.parent!) : item.children ? item : item.parent!;
 export function reveal(item: Item): void {
-  for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent)
+  for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent) {
     update('expanded', set => void set.add(ancestor.id));
+  }
 }
 
 /* Opens an item in the document area and selects it. mode says how it shows: editor is not as a canvas, which leaves
    an item in the way that was chosen for it where that is no canvas. */
 export function openDoc(item: Item, mode?: DocMode): void {
-  if (portal.opens && !portal.opens(item)) return pick(item);
+  if (portal.opens && !portal.opens(item)) {
+    return pick(item);
+  }
   const before = state.document;
   /* one change of the window: the parts that show it are drawn once, with all of it */
   changes(() => {
@@ -34,18 +37,23 @@ export function openDoc(item: Item, mode?: DocMode): void {
       state.inspected = null;
     }
     const chosen = state.documentModes[item.id];
-    if (mode && !item.pseudo && (mode !== 'editor' || !chosen || chosen === 'canvas'))
+    if (mode && !item.pseudo && (mode !== 'editor' || !chosen || chosen === 'canvas')) {
       update('documentModes', all => void (all[item.id] = mode));
+    }
     if (!state.tabs.includes(item)) {
       update('tabs', tabs => void tabs.push(item));
       /* a shared document keeps its tab: closing it would end the collaboration (FR-034) */
       const oldest = state.tabs.findIndex(tab => tab !== item && !sharing().shares(tab));
-      if (state.tabs.length > 7 && oldest >= 0) update('tabs', tabs => void tabs.splice(oldest, 1));
+      if (state.tabs.length > 7 && oldest >= 0) {
+        update('tabs', tabs => void tabs.splice(oldest, 1));
+      }
     }
     reveal(item);
   });
   toolChanged({ view: true, sheet: true });
-  if (item !== before && !item.pseudo) shownNow(item);
+  if (item !== before && !item.pseudo) {
+    shownNow(item);
+  }
 }
 
 /* Opens the file at a path from the project's root folder as text: the item whose file it is where that opens as
@@ -55,14 +63,20 @@ export async function openAsText(path: string, at?: TextPlace): Promise<void> {
   try {
     const item = await project.solution.revealPath(path);
     if (item && !item.children && asText(item)) {
-      if (at) showTextAt(item.id, at);
+      if (at) {
+        showTextAt(item.id, at);
+      }
       return openDoc(item, 'editor');
     }
     const cut = path.lastIndexOf('/');
     const owner = cut < 0 ? ROOT : await project.solution.revealPath(path.slice(0, cut));
-    if (!owner) return;
+    if (!owner) {
+      return;
+    }
     const file = fileUnder(owner, path.slice(cut + 1));
-    if (at) showTextAt(file.id, at);
+    if (at) {
+      showTextAt(file.id, at);
+    }
     openDoc(file);
   } catch (error) {
     refused(error);
@@ -85,7 +99,9 @@ let reads: { of: PropSheet; again: () => PropSheet | null; fresh: boolean } | nu
 /* the sheet the Properties show: read again, where the part it is of says how and it was not made just now */
 export function inspected(): PropSheet | null {
   const sheet = state.inspected;
-  if (!reads || sheet !== reads.of) return sheet;
+  if (!reads || sheet !== reads.of) {
+    return sheet;
+  }
   if (reads.fresh) {
     reads.fresh = false;
     return sheet;
@@ -114,13 +130,16 @@ export function inspect(sheet: PropSheet, again?: () => PropSheet | null, asked 
     state.active[state.docks.properties] !== 'toolbox' &&
     PLACES_OF.right.includes(state.docks.properties) &&
     innerWidth > 900
-  )
+  ) {
     show('properties');
+  }
 }
 
 /* shows the selected item in the Properties again, when a sheet is what they show: the part it was of is gone */
 export function uninspect(sheet: PropSheet | null): void {
-  if (!sheet || state.inspected !== sheet) return;
+  if (!sheet || state.inspected !== sheet) {
+    return;
+  }
   state.inspected = null;
   toolChanged({ view: false, sheet: true });
 }

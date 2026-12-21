@@ -58,23 +58,38 @@ async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDoc
   const pair = ([from, to]: readonly [string, string]): string => `${from}>${to}`;
   const had = new Set(before.flows.map(pair));
   const has = new Set(after.flows.map(pair));
-  for (const flow of before.flows) if (!has.has(pair(flow))) await act(project.levels.setFlow(level, flow, null));
-  for (const flow of after.flows) if (!had.has(pair(flow))) await act(project.levels.setFlow(level, null, flow));
+  for (const flow of before.flows) {
+    if (!has.has(pair(flow))) {
+      await act(project.levels.setFlow(level, flow, null));
+    }
+  }
+  for (const flow of after.flows) {
+    if (!had.has(pair(flow))) {
+      await act(project.levels.setFlow(level, null, flow));
+    }
+  }
   const notes = new Map(before.notes.map(note => [note.id, note]));
   const kept = new Set(after.notes.map(note => note.id));
-  for (const note of before.notes) if (!kept.has(note.id)) await act(project.levels.removeNote(level, note.id));
+  for (const note of before.notes) {
+    if (!kept.has(note.id)) {
+      await act(project.levels.removeNote(level, note.id));
+    }
+  }
   for (const note of after.notes) {
     const old = notes.get(note.id);
     const box = { x: note.x, y: note.y, width: note.width, height: note.height };
-    if (!old) await act(project.levels.addNote(level, box, note.colour, note.of ? '' : note.text, note.id, note.of));
-    else {
+    if (!old) {
+      await act(project.levels.addNote(level, box, note.colour, note.of ? '' : note.text, note.id, note.of));
+    } else {
       const moved = old.x !== note.x || old.y !== note.y || old.width !== note.width || old.height !== note.height;
       const change = {
         ...(moved ? { box } : {}),
         ...(old.colour !== note.colour ? { colour: note.colour } : {}),
         ...(old.text !== note.text && !note.of ? { text: note.text } : {}),
       };
-      if (Object.keys(change).length) await act(project.levels.changeNote(level, note.id, change));
+      if (Object.keys(change).length) {
+        await act(project.levels.changeNote(level, note.id, change));
+      }
     }
   }
 }
@@ -101,7 +116,9 @@ export const sharedPage: SharedPage = {
     sharedViewFor(new URL(storage.identity.sharedView || SHARED_VIEW, location.href).href, connectingNow()),
   toolVersion: kind => PAGE_TOOLS.versionOf(kind) ?? BASE_TOOLS.versionOf(kind),
   children: (item, holder) => {
-    if (!project.solution.held(item, holder)) void project.solution.expand(item, holder);
+    if (!project.solution.held(item, holder)) {
+      void project.solution.expand(item, holder);
+    }
     return item.children;
   },
   release: holder => project.solution.release(holder),
@@ -124,7 +141,9 @@ export const sharedPage: SharedPage = {
   onChanged: listener => {
     let soon = false;
     const told = (): void => {
-      if (soon) return;
+      if (soon) {
+        return;
+      }
       soon = true;
       queueMicrotask(() => {
         soon = false;
@@ -135,8 +154,11 @@ export const sharedPage: SharedPage = {
     let first = true;
     const unexpanded = effect(() => {
       void state.expanded;
-      if (first) first = false;
-      else told();
+      if (first) {
+        first = false;
+      } else {
+        told();
+      }
     });
     const unarrived = project.solution.onArrived(listener);
     return () => {

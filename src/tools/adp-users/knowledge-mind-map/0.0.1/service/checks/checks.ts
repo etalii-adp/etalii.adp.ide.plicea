@@ -53,9 +53,17 @@ const note: Check = objectOf(
 
 /* every id of the nodes under one, with how often it is carried */
 function idsUnder(value: unknown, counted: Map<string, number>): void {
-  if (!isObject(value)) return;
-  if (typeof value.id === 'string' && value.id) counted.set(value.id, (counted.get(value.id) ?? 0) + 1);
-  if (Array.isArray(value.children)) for (const child of value.children) idsUnder(child, counted);
+  if (!isObject(value)) {
+    return;
+  }
+  if (typeof value.id === 'string' && value.id) {
+    counted.set(value.id, (counted.get(value.id) ?? 0) + 1);
+  }
+  if (Array.isArray(value.children)) {
+    for (const child of value.children) {
+      idsUnder(child, counted);
+    }
+  }
 }
 
 export const checks: DocumentChecks = ({ document }) =>
@@ -64,15 +72,19 @@ export const checks: DocumentChecks = ({ document }) =>
     idsUnder(doc.root, counted);
     /* an id a note carries as well is said to be carried by nodes and notes */
     const ofNotes = new Set<string>();
-    if (Array.isArray(doc.notes))
-      for (const one of doc.notes)
+    if (Array.isArray(doc.notes)) {
+      for (const one of doc.notes) {
         if (isObject(one) && typeof one.id === 'string' && one.id) {
           counted.set(one.id, (counted.get(one.id) ?? 0) + 1);
           ofNotes.add(one.id);
         }
-    for (const [id, times] of counted)
-      if (times > 1)
+      }
+    }
+    for (const [id, times] of counted) {
+      if (times > 1) {
         found.push(
           `the id "${id}" is carried by ${times} ${ofNotes.has(id) ? 'nodes and notes' : 'nodes'}; an id is carried by one`,
         );
+      }
+    }
   });

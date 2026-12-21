@@ -94,9 +94,13 @@ export async function makeWorkspace(given: {
       }),
   };
   workspace.opened = new OpenProjects(workspace);
-  if (given.data) workspace.users = new Users(workspace.accounts, given.data, given.folders, given.now);
+  if (given.data) {
+    workspace.users = new Users(workspace.accounts, given.data, given.folders, given.now);
+  }
   /* with a data folder, a link reads no folder of the data folder but those of the account whose project it is in */
-  if (given.data) workspace.links.confine = (folder, project) => confinedLink(given.data?.(), folder, project);
+  if (given.data) {
+    workspace.links.confine = (folder, project) => confinedLink(given.data?.(), folder, project);
+  }
   const drawn = icons();
   workspace.server.on(Catalogue.method.read, () => workspace.catalogue);
   workspace.server.on(Catalogue.method.readIcons, () => drawn);
@@ -128,9 +132,15 @@ export function attach(workspace: Workspace, socket: Socket, before?: (account: 
     },
     allow: (method, connection) => {
       /* until the administration portal is set up, nothing of the user portal is answered (spec 101, FR-010) */
-      if (workspace.open && !workspace.open()) throw notSetUp();
-      if (!WITHOUT_SIGN_IN.has(method) && !workspace.accounts.byId(connection.account)) throw signedOut();
-      if (before && !IDENTITY.has(method)) return before(connection.account);
+      if (workspace.open && !workspace.open()) {
+        throw notSetUp();
+      }
+      if (!WITHOUT_SIGN_IN.has(method) && !workspace.accounts.byId(connection.account)) {
+        throw signedOut();
+      }
+      if (before && !IDENTITY.has(method)) {
+        return before(connection.account);
+      }
     },
   });
 }
@@ -139,9 +149,13 @@ export function attach(workspace: Workspace, socket: Socket, before?: (account: 
    project in the same person's folder alone (users/<person> or former/<person>), and by none of a project outside the
    data folder. */
 export function confinedLink(data: DataFolder | undefined, folder: string, project: string): string | undefined {
-  if (!data || !isWithin(data.root, folder)) return undefined;
+  if (!data || !isWithin(data.root, folder)) {
+    return undefined;
+  }
   const areaOf = (path: string): string | undefined => {
-    if (!isWithin(data.root, path)) return undefined;
+    if (!isWithin(data.root, path)) {
+      return undefined;
+    }
     const [top, person] = relative(data.root, path).split(sep);
     return person && (top === USERS_FOLDER || top === FORMER_FOLDER) ? join(data.root, top, person) : undefined;
   };

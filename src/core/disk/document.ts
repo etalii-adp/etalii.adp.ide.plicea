@@ -44,7 +44,9 @@ const KIND = /^kind:[ \t]*["']?([^\s"'#]+)/m;
    load, and only as far as naming the document takes. */
 function valueOf(source: string, key: string): string | undefined {
   const found = new RegExp(`^${key}:[ \\t]*(.*?)[ \\t]*$`, 'm').exec(source)?.[1];
-  if (found === undefined || found === '') return undefined;
+  if (found === undefined || found === '') {
+    return undefined;
+  }
   if (found.startsWith('"')) {
     try {
       return String(JSON.parse(found.replace(/"[ \t]+#.*$/, '"')));
@@ -52,7 +54,9 @@ function valueOf(source: string, key: string): string | undefined {
       return undefined;
     }
   }
-  if (found.startsWith("'")) return /^'((?:[^']|'')*)'/.exec(found)?.[1]?.replaceAll("''", "'");
+  if (found.startsWith("'")) {
+    return /^'((?:[^']|'')*)'/.exec(found)?.[1]?.replaceAll("''", "'");
+  }
   return found.replace(/[ \t]+#.*$/, '');
 }
 /* What a file that names a kind no tool here reads is read as (Peter, 2026-12-20): what identifies it alone, so that
@@ -62,13 +66,19 @@ function valueOf(source: string, key: string): string | undefined {
 const UNKNOWN: Form = {
   read: source => {
     const [id, name, kind] = ['id', 'name', 'kind'].map(key => valueOf(source, key));
-    if (!id || !name || !kind) return { error: `The file does not say its ${!id ? 'id' : !name ? 'name' : 'kind'}.` };
+    if (!id || !name || !kind) {
+      return { error: `The file does not say its ${!id ? 'id' : !name ? 'name' : 'kind'}.` };
+    }
     const lines = source.split('\n');
     const first = lines.findIndex(line => !line.startsWith('#'));
     const identity: DocumentIdentity = { header: lines.slice(0, Math.max(first, 0)), id, name, kind };
     const [icon, colour] = ['icon', 'colour'].map(key => valueOf(source, key));
-    if (icon) identity.icon = icon;
-    if (colour) identity.colour = colour;
+    if (icon) {
+      identity.icon = icon;
+    }
+    if (colour) {
+      identity.colour = colour;
+    }
     return { identity, document: {} };
   },
   write: () => {
@@ -78,7 +88,9 @@ const UNKNOWN: Form = {
 };
 const formOf = (kind: string): Form => {
   const type = toolOf(kind);
-  if (Object.hasOwn(FORMS(), type)) return FORMS()[type];
+  if (Object.hasOwn(FORMS(), type)) {
+    return FORMS()[type];
+  }
   /* a file that names no kind is of the kind the tool set names for such files. One that names a kind no tool here
      knows is read for what identifies it; where the tools did not say which kinds they know, or the form of a kind
      they know is still on its way to a page (formsReady), it is read as before */
@@ -102,7 +114,9 @@ export const emptyDocument = (kind: string): AdpDocument => formOf(kind).empty()
 export function withoutGone(source: string, held: (id: string) => boolean): string {
   const read = readDocument(source);
   const form = formOf('error' in read ? '' : read.identity.kind);
-  if ('error' in read || !form.without) return source;
+  if ('error' in read || !form.without) {
+    return source;
+  }
   return writeDocument(read.identity, form.without(read.document, held));
 }
 
@@ -111,9 +125,15 @@ export function withoutGone(source: string, held: (id: string) => boolean): stri
    is left as it is. */
 export function stampDocument(source: string, now: Omit<DocumentIdentity, 'header'>): string {
   const read = readDocument(source);
-  if ('error' in read || formOf(read.identity.kind) === UNKNOWN) return source;
+  if ('error' in read || formOf(read.identity.kind) === UNKNOWN) {
+    return source;
+  }
   const identity: DocumentIdentity = { header: read.identity.header, id: now.id, name: now.name, kind: now.kind };
-  if (now.icon) identity.icon = now.icon;
-  if (now.colour) identity.colour = now.colour;
+  if (now.icon) {
+    identity.icon = now.icon;
+  }
+  if (now.colour) {
+    identity.colour = now.colour;
+  }
   return writeDocument(identity, read.document);
 }

@@ -96,30 +96,43 @@ const PROPERTIES = [
 /* a whole number of an argument that is needed */
 function wholeArg(args: Args, name: string): number {
   const value = numberArg(args, name, true);
-  if (value === undefined) throw new Error(`${name} is a whole number.`);
+  if (value === undefined) {
+    throw new Error(`${name} is a whole number.`);
+  }
   return value;
 }
 function booleanArg(args: Args, name: string): boolean | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'boolean') return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'boolean') {
+    return value;
+  }
   throw new Error(`${name} is true or false.`);
 }
 function numbersArg(args: Args, name: string): number[] {
   const value = args[name];
-  if (value === undefined || value === null) return [];
-  if (Array.isArray(value) && value.every(one => typeof one === 'number' && Number.isInteger(one)))
+  if (value === undefined || value === null) {
+    return [];
+  }
+  if (Array.isArray(value) && value.every(one => typeof one === 'number' && Number.isInteger(one))) {
     return value as number[];
+  }
   throw new Error(`${name} is a list of whole numbers.`);
 }
 const stepNamed = (sheet: Sheet, id: string): NonNullable<ReturnType<typeof stepOf>> => {
   const found = stepOf(sheet, id);
-  if (!found) throw new Error(`No step has the id "${id}". read_sheet lists the steps of each card.`);
+  if (!found) {
+    throw new Error(`No step has the id "${id}". read_sheet lists the steps of each card.`);
+  }
   return found;
 };
 const cardNamed = (sheet: Sheet, id: string): NonNullable<ReturnType<typeof cardOf>> => {
   const found = cardOf(sheet, id) ?? sheet.cards.find(card => labelsOf(sheet).get(card.id) === id);
-  if (!found) throw new Error(`No card has the id or label "${id}". read_sheet lists the cards.`);
+  if (!found) {
+    throw new Error(`No card has the id or label "${id}". read_sheet lists the cards.`);
+  }
   return found;
 };
 
@@ -136,10 +149,13 @@ function changed(doc: Doc, label: string, operation: (sheet: Sheet) => { sheet: 
 /** The sheet in words: its cards in reading order, each with its place, label, marks and steps, and its frames. */
 export function describe(doc: Doc): string {
   const read = readMml(doc);
-  if (read.form === 'fault')
+  if (read.form === 'fault') {
     return `${read.findings[0]?.message ?? 'The file is not well-formed XML.'} Change it as text first.`;
+  }
   const sheet = read.sheet;
-  if (!sheet.cards.length) return 'The sheet has no cards yet.';
+  if (!sheet.cards.length) {
+    return 'The sheet has no cards yet.';
+  }
   const labels = labelsOf(sheet);
   const lines: string[] = [
     `${sheet.cards.length} card${sheet.cards.length === 1 ? '' : 's'}${read.form === 'plain' ? ' (a file of plain MathML: it becomes a sheet when changed)' : ''}.`,
@@ -161,20 +177,24 @@ export function describe(doc: Doc): string {
   }
   if (sheet.frames.length) {
     lines.push('', 'Frames:');
-    for (const frame of sheet.frames)
+    for (const frame of sheet.frames) {
       lines.push(
         `  Frame ${frame.id} "${frame.title}" at (${frame.x}, ${frame.y}), ${frame.width}×${frame.height}${frame.collapsed ? ', collapsed' : ''}`,
       );
+    }
   }
   const defined = [...definitionsOf(sheet).keys()];
-  if (defined.length) lines.push('', `Defined on the sheet: ${defined.join(', ')}.`);
+  if (defined.length) {
+    lines.push('', `Defined on the sheet: ${defined.join(', ')}.`);
+  }
   const findings = findingsOf(read);
-  if (findings.length)
+  if (findings.length) {
     lines.push(
       '',
       'What is wrong:',
       ...findings.map(finding => `  ${finding.severity}: ${finding.message} (line ${finding.line})`),
     );
+  }
   return lines.join('\n');
 }
 
@@ -195,8 +215,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const sheet = readMml(doc).sheet;
       const { step } = stepNamed(sheet, textArg(args, 'step'));
       const as = textArg(args, 'as');
-      if (as === 'mathml') return { said: step.formula.map(itemXml).join('') || '(empty)' };
-      if (as === 'tree') return { said: treeOf(step.formula).join('\n') || '(empty)' };
+      if (as === 'mathml') {
+        return { said: step.formula.map(itemXml).join('') || '(empty)' };
+      }
+      if (as === 'tree') {
+        return { said: treeOf(step.formula).join('\n') || '(empty)' };
+      }
       return { said: linearOf(step.formula) || '(empty)' };
     },
   ),
@@ -247,7 +271,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const whys = textsArg(args, 'whys');
       const x = numberArg(args, 'x');
       const y = numberArg(args, 'y');
-      if ((x === undefined) !== (y === undefined)) throw new Error('Give both x and y, or neither.');
+      if ((x === undefined) !== (y === undefined)) {
+        throw new Error('Give both x and y, or neither.');
+      }
       const beside = textArg(args, 'beside', true);
       const label = textArg(args, 'label', true);
       const numbered = booleanArg(args, 'numbered');
@@ -262,7 +288,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
         });
         let now = made.sheet;
         made.steps.forEach((step, n) => {
-          if (whys[n]) now = withWhy(now, step, whys[n]);
+          if (whys[n]) {
+            now = withWhy(now, step, whys[n]);
+          }
         });
         return { sheet: now, made: `Added the card ${made.card} with the steps ${made.steps.join(', ')}.` };
       });
@@ -281,7 +309,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const after = textArg(args, 'after', true);
       const card = textArg(args, 'card', true);
-      if (!after && !card) throw new Error('Name the step to add it after (after) or the card to add it to (card).');
+      if (!after && !card) {
+        throw new Error('Name the step to add it after (after) or the card to add it to (card).');
+      }
       const formula = textArg(args, 'formula', true);
       const why = textArg(args, 'why', true);
       return changed(doc, 'Add step', sheet => {
@@ -315,7 +345,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['step', 'why'],
     (doc, args) => {
       const id = textArg(args, 'step');
-      if (typeof args.why !== 'string') throw new Error('why is a text.');
+      if (typeof args.why !== 'string') {
+        throw new Error('why is a text.');
+      }
       const why = args.why;
       return changed(doc, 'Set justification', sheet => ({
         sheet: withWhy(sheet, stepNamed(sheet, id).step.id, why),
@@ -389,14 +421,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const path = pathOfNumbers(numbersArg(args, 'path'));
       const at = wholeArg(args, 'at');
       const name = textArg(args, 'name');
-      if (!(PROPERTIES as readonly string[]).includes(name))
+      if (!(PROPERTIES as readonly string[]).includes(name)) {
         throw new Error(`name is one of ${PROPERTIES.join(', ')}.`);
-      if (typeof args.value !== 'string') throw new Error('value is a text.');
+      }
+      if (typeof args.value !== 'string') {
+        throw new Error('value is a text.');
+      }
       const value = args.value.trim();
       return changed(doc, 'Set property', sheet => {
         const { step } = stepNamed(sheet, id);
-        if (!itemAt(step.formula, path, at))
+        if (!itemAt(step.formula, path, at)) {
           throw new Error('There is no token or box at that place: read_formula with as "tree" lists them.');
+        }
         return {
           sheet: withFormula(sheet, step.id, withAttribute(step.formula, path, at, name, value)),
           made: value ? `Set ${name} to ${value}.` : `Took ${name} away.`,
@@ -426,7 +462,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const start = wholeArg(args, 'start');
       const end = wholeArg(args, 'end');
       const name = textArg(args, 'name');
-      if (end <= start) throw new Error('end is after start: a fold holds at least one item.');
+      if (end <= start) {
+        throw new Error('end is after start: a fold holds at least one item.');
+      }
       return changed(doc, 'Fold', sheet => ({
         sheet: folded(sheet, stepNamed(sheet, id).step.id, path, start, end, name),
         made: `Folded under ${name}.`,
@@ -443,8 +481,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const name = textArg(args, 'name');
       return changed(doc, 'Unfold', sheet => {
         const { step } = stepNamed(sheet, id);
-        if (!foldsOf(step.formula).some(fold => fold.name === name))
+        if (!foldsOf(step.formula).some(fold => fold.name === name)) {
           throw new Error(`The step ${id} has no fold named ${name}.`);
+        }
         return { sheet: unfolded(sheet, step.id, name), made: `Unfolded ${name}.` };
       });
     },
@@ -466,8 +505,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const id = textArg(args, 'card');
       const label = typeof args.label === 'string' ? args.label.trim() : undefined;
-      if (args.label !== undefined && args.label !== null && typeof args.label !== 'string')
+      if (args.label !== undefined && args.label !== null && typeof args.label !== 'string') {
         throw new Error('label is a text.');
+      }
       const numbered = booleanArg(args, 'numbered');
       const definition = booleanArg(args, 'definition');
       return changed(doc, 'Set card', sheet => {
@@ -503,9 +543,11 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const dx = numberArg(args, 'dx') ?? 0;
       const dy = numberArg(args, 'dy') ?? 0;
       return changed(doc, 'Move', sheet => {
-        for (const id of ids)
-          if (!cardOf(sheet, id) && !sheet.frames.some(frame => frame.id === id))
+        for (const id of ids) {
+          if (!cardOf(sheet, id) && !sheet.frames.some(frame => frame.id === id)) {
             throw new Error(`No card or frame has the id "${id}".`);
+          }
+        }
         return { sheet: moved(sheet, ids, dx, dy), made: `Moved ${ids.length}.` };
       });
     },
@@ -553,7 +595,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const title = textArg(args, 'title', true);
       const collapsed = booleanArg(args, 'collapsed');
       return changed(doc, 'Set frame', sheet => {
-        if (!sheet.frames.some(frame => frame.id === id)) throw new Error(`No frame has the id "${id}".`);
+        if (!sheet.frames.some(frame => frame.id === id)) {
+          throw new Error(`No frame has the id "${id}".`);
+        }
         return {
           sheet: withFrame(sheet, id, {
             ...(title ? { title } : {}),
@@ -580,9 +624,11 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const ids = textsArg(args, 'ids');
       return changed(doc, 'Remove', sheet => {
-        for (const id of ids)
-          if (!cardOf(sheet, id) && !stepOf(sheet, id) && !sheet.frames.some(frame => frame.id === id))
+        for (const id of ids) {
+          if (!cardOf(sheet, id) && !stepOf(sheet, id) && !sheet.frames.some(frame => frame.id === id)) {
             throw new Error(`Nothing on the sheet has the id "${id}".`);
+          }
+        }
         return { sheet: removed(sheet, ids), made: `Removed ${ids.join(', ')}.` };
       });
     },

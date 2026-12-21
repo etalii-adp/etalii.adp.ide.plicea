@@ -26,7 +26,7 @@ export function newCsproj(kind: NewProjectKind, framework = 'net10.0'): string {
     ...properties.map(one => `    ${one}`),
     '  </PropertyGroup>',
   ];
-  if (kind === 'xunit')
+  if (kind === 'xunit') {
     lines.push(
       '',
       '  <ItemGroup>',
@@ -40,6 +40,7 @@ export function newCsproj(kind: NewProjectKind, framework = 'net10.0'): string {
       '    <Using Include="Xunit" />',
       '  </ItemGroup>',
     );
+  }
   lines.push('', '</Project>', '');
   return lines.join('\n');
 }

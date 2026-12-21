@@ -17,8 +17,9 @@ export function serveUpdate(context: GitContext): void {
     await byGit(() => fetch(opened.git.repository));
     const state = await opened.git.settled();
     await tell(opened, call);
-    if (!state.upstream && !hasRemote(state))
+    if (!state.upstream && !hasRemote(state)) {
       throw new Refused(NO_REMOTE, 'This repository has no remote: there is nothing to fetch.');
+    }
     return {
       message:
         state.upstream && state.behind
@@ -37,18 +38,23 @@ export function serveUpdate(context: GitContext): void {
     const linked = await linkedBy(opened, request.root);
     /* a linked repository is updated as its link is: the remote is asked, and what is read is where its branch
        stands now. Nothing is merged or rebased there, as nothing is committed there. */
-    if (linked)
+    if (linked) {
       return inTurn(opened, async () => {
         const brought = await updateLinked(opened, [linked], call);
-        if (brought.refused.length) throw brought.refused[0];
+        if (brought.refused.length) {
+          throw brought.refused[0];
+        }
         return {
           message: sentences(brought.words) || upToDate(linked),
           files: brought.files,
           commits: brought.commits,
         };
       });
+    }
     const how = TAKING[request.how];
-    if (!how) throw new Refused('invalid', 'Choose whether to merge or to rebase.');
+    if (!how) {
+      throw new Refused('invalid', 'Choose whether to merge or to rebase.');
+    }
     return inTurn(opened, async () => {
       /* "Update Project" updates every repository of the project: the linked ones first, which nothing stops, and
          then its own. Where its own has nothing to update from, what the linked ones brought is the answer. */
@@ -64,7 +70,9 @@ export function serveUpdate(context: GitContext): void {
         };
       } catch (error) {
         const nothing = error instanceof Refused && (error.code === NO_REMOTE || error.code === NO_UPSTREAM);
-        if (!nothing || !brought.words.length) throw error;
+        if (!nothing || !brought.words.length) {
+          throw error;
+        }
         return { message: sentences([...said, error.message]), files: brought.files, commits: brought.commits };
       }
     });

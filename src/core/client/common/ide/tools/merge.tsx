@@ -202,7 +202,9 @@ export const Merge = ({ shown, on }: { shown: MergeShown; on: MergeActions }): V
               onScroll={event => {
                 /* the numbers of the lines go along with the text */
                 const gutter = event.currentTarget.previousElementSibling;
-                if (gutter) gutter.scrollTop = event.currentTarget.scrollTop;
+                if (gutter) {
+                  gutter.scrollTop = event.currentTarget.scrollTop;
+                }
               }}
             />
           </div>

@@ -12,7 +12,9 @@ const readable = new Map<string, { text: string; document: NvgDocument }>();
 /* the document of a text, read once for each text: where it breaks, the last one that could be read, with the fault */
 export function documentOf(item: Item, text: string): { document: NvgDocument; stale?: NvgDocument['fault'] } {
   const kept = readable.get(item.id);
-  if (kept?.text === text) return { document: kept.document };
+  if (kept?.text === text) {
+    return { document: kept.document };
+  }
   const document = readNvg(text);
   if (!document.fault) {
     readable.set(item.id, { text, document });
@@ -69,7 +71,9 @@ export function useElements({
   useEffect(() => {
     let gone = false;
     void drawSymbols(allOf(document.elements)).then(came => {
-      if (came && !gone) named(count => count + 1);
+      if (came && !gone) {
+        named(count => count + 1);
+      }
     });
     return () => {
       gone = true;

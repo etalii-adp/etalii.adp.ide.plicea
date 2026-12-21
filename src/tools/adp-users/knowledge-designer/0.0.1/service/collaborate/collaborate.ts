@@ -42,12 +42,15 @@ export const form: Sharing = kit => ({
         typeof name !== 'string' ||
         typeof kind !== 'string' ||
         !Array.isArray(read.objects)
-      )
+      ) {
         return { error: UNREAD };
+      }
       const objects: TableObject[] = [];
       for (const line of read.objects) {
         const object = typeof line === 'string' ? TABLE_LINES.objectOf(line) : undefined;
-        if (!object) return { error: 'A part of the knowledge table cannot be read.' };
+        if (!object) {
+          return { error: 'A part of the knowledge table cannot be read.' };
+        }
         objects.push(object);
       }
       return { identity: { header: [], id, name, kind }, shared: TABLE_LINES.settled!({ objects }) };

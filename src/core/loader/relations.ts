@@ -15,6 +15,8 @@ const HOLDING = (): ReadonlyMap<string, Holding> =>
    said of what it accepts, only the system's rules hold */
 export function placedIn(parent: string, child: string, accepted?: readonly string[]): boolean {
   const decided = systemPlacement(parent, child, HOLDING().get(toolOf(parent)));
-  if (decided !== undefined) return decided;
+  if (decided !== undefined) {
+    return decided;
+  }
   return !accepted || accepted.map(toolOf).includes(toolOf(child));
 }

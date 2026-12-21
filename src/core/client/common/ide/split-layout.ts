@@ -51,8 +51,12 @@ export const groupOf = (layout: Layout, id: string): Group | undefined =>
 
 /* the layout with one of its parts, a group or a split, put in the place of another */
 export function replaced(layout: Layout, old: Layout, now: Layout): Layout {
-  if (layout === old) return now;
-  if (isGroup(layout)) return layout;
+  if (layout === old) {
+    return now;
+  }
+  if (isGroup(layout)) {
+    return layout;
+  }
   const [first, second] = layout.parts;
   const one = replaced(first, old, now);
   const other = replaced(second, old, now);
@@ -61,14 +65,22 @@ export function replaced(layout: Layout, old: Layout, now: Layout): Layout {
 
 /* the split of a layout with that id */
 export function splitOf(layout: Layout, id: string): Split | undefined {
-  if (isGroup(layout)) return undefined;
+  if (isGroup(layout)) {
+    return undefined;
+  }
   return layout.id === id ? layout : (splitOf(layout.parts[0], id) ?? splitOf(layout.parts[1], id));
 }
 
 /* the split whose part a layout is, and which part it is */
 export function parentOf(layout: Layout, part: Layout): { split: Split; at: 0 | 1 } | undefined {
-  if (isGroup(layout)) return undefined;
-  for (const at of [0, 1] as const) if (layout.parts[at] === part) return { split: layout, at };
+  if (isGroup(layout)) {
+    return undefined;
+  }
+  for (const at of [0, 1] as const) {
+    if (layout.parts[at] === part) {
+      return { split: layout, at };
+    }
+  }
   return parentOf(layout.parts[0], part) ?? parentOf(layout.parts[1], part);
 }
 
@@ -83,7 +95,9 @@ export function splitAt(layout: Layout, group: Group, added: Group, side: Side, 
    alone stays as it is. */
 export function without(layout: Layout, group: Group): Layout {
   const parent = parentOf(layout, group);
-  if (!parent) return layout;
+  if (!parent) {
+    return layout;
+  }
   return replaced(layout, parent.split, parent.split.parts[parent.at === 0 ? 1 : 0]);
 }
 
@@ -98,7 +112,9 @@ export function besideOf(layout: Layout, group: Group): Group | undefined {
 export function rightOf(layout: Layout, group: Group): Group | undefined {
   let part: Layout = group;
   for (let parent = parentOf(layout, part); parent; parent = parentOf(layout, part)) {
-    if (parent.split.split === 'right' && parent.at === 0) return groupsOf(parent.split.parts[1])[0];
+    if (parent.split.split === 'right' && parent.at === 0) {
+      return groupsOf(parent.split.parts[1])[0];
+    }
     part = parent.split;
   }
   return undefined;
@@ -124,9 +140,11 @@ export function keptLayout(
   idOf: (item: Item) => string,
   activeId = activeGroupId(),
 ): EditorsKept | undefined {
-  if (isGroup(layout)) return undefined;
+  if (isGroup(layout)) {
+    return undefined;
+  }
   const kept = (part: Layout): EditorsKept => {
-    if (!isGroup(part))
+    if (!isGroup(part)) {
       return {
         tabIds: [],
         documentId: '',
@@ -135,6 +153,7 @@ export function keptLayout(
         ratio: part.ratio,
         parts: part.parts.map(kept),
       };
+    }
     const holds = part.group === activeId ? active : part;
     return {
       tabIds: [...new Set(holds.tabs.filter(tab => !tab.pseudo).map(idOf))],
@@ -168,7 +187,9 @@ export function layoutOf(
         : null;
     }
     const [one, other] = part.parts.map(read);
-    if (!one || !other) return one ?? other ?? null;
+    if (!one || !other) {
+      return one ?? other ?? null;
+    }
     return {
       id: newGroupId(),
       split: part.split === 'down' ? 'down' : 'right',
@@ -192,10 +213,14 @@ export function layoutOf(
 export function settledLayout(layout: Layout, alive: (item: Item) => boolean, nearest: (item: Item) => Item): Layout {
   let now = layout;
   for (const group of groupsOf(layout)) {
-    if (group.group === activeId) continue;
+    if (group.group === activeId) {
+      continue;
+    }
     const tabs = group.tabs.filter(alive);
     const document = alive(group.document) ? group.document : nearest(group.document);
-    if (tabs.length === group.tabs.length && document === group.document) continue;
+    if (tabs.length === group.tabs.length && document === group.document) {
+      continue;
+    }
     now = replaced(now, group, { ...group, tabs: tabs.includes(document) ? tabs : [...tabs, document], document });
   }
   return now;

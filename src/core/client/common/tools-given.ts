@@ -56,9 +56,19 @@ let placedReads = new Map<string, Reads | undefined>();
 /* reads the versions a project runs in place of those of the tools Plicea comes with, by the name of the kind */
 export function placeReads(placed: ReadonlyMap<string, Reads | undefined>): void {
   placedReads = new Map(placed);
-  for (const key of Object.keys(PAGE_READS)) delete PAGE_READS[key];
-  for (const [name, reads] of Object.entries(BUNDLED_READS)) if (!placedReads.has(name)) PAGE_READS[name] = reads;
-  for (const [name, reads] of placedReads) if (reads) PAGE_READS[name] = reads;
+  for (const key of Object.keys(PAGE_READS)) {
+    delete PAGE_READS[key];
+  }
+  for (const [name, reads] of Object.entries(BUNDLED_READS)) {
+    if (!placedReads.has(name)) {
+      PAGE_READS[name] = reads;
+    }
+  }
+  for (const [name, reads] of placedReads) {
+    if (reads) {
+      PAGE_READS[name] = reads;
+    }
+  }
 }
 /* what is to be done once forms came: give the sets again, so that what is made of them is made anew (tools-loaded.ts
    gives them with the versions a project runs) */
@@ -80,20 +90,30 @@ function formsOf(types: readonly string[]): Promise<void> | undefined {
   const asked = unnamed && types.length ? [...types, unnamed] : types;
   const waiting = [...new Set(asked)].flatMap(type => {
     const later = LATER.get(type);
-    if (!later || type in FIRST_FORMS) return [];
+    if (!later || type in FIRST_FORMS) {
+      return [];
+    }
     let going = coming.get(type);
     if (!going) {
       const [name, load] = later;
       going = load().then(
         ({ form, reads, inside }) => {
-          if (form) FIRST_FORMS[type] = form;
-          if (inside) ADP_INSIDE[type] = inside;
+          if (form) {
+            FIRST_FORMS[type] = form;
+          }
+          if (inside) {
+            ADP_INSIDE[type] = inside;
+          }
           if (reads) {
             BUNDLED_READS[name] = reads;
-            if (!placedReads.has(name)) PAGE_READS[name] = reads;
+            if (!placedReads.has(name)) {
+              PAGE_READS[name] = reads;
+            }
           }
           /* what is made of the forms is made anew with this one */
-          if (form || inside) given();
+          if (form || inside) {
+            given();
+          }
         },
         () => void coming.delete(type),
       );

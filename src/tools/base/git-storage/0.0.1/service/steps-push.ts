@@ -19,13 +19,16 @@ export function pushSteps(context: GitBase) {
   const { tell, now, byGit } = context;
   /* where a push of the branch that is checked out goes */
   const pushing = (state: RootRead): Target => {
-    if (!state.branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to push.');
+    if (!state.branch) {
+      throw new Refused('invalid', 'No branch is checked out: there is nothing to push.');
+    }
     return targetOf(state);
   };
   /* where a push can go at all: a repository with no remote is told to define one (FR-015) */
   const sendable = (state: RootRead): Target => {
-    if (!state.remotes.length)
+    if (!state.remotes.length) {
       throw new Refused('invalid', 'This repository has no remote yet: define one to push to.');
+    }
     return pushing(state);
   };
   /* Sends the branch that is checked out, and says in words what went. A push the remote took none of because it has
@@ -37,11 +40,14 @@ export function pushSteps(context: GitBase) {
     const state = await now(opened);
     const target = sendable(state);
     const { tracking } = target;
-    if (force && isProtected(target.branch))
+    if (force && isProtected(target.branch)) {
       throw new Refused('invalid', `${target.branch} is a protected branch: it is not force pushed.`);
+    }
     const ahead = target.exists ? (await byGit(() => commitsOf(git.repository, tracking, state.branch))).length : 0;
     const over = force && target.exists ? await byGit(() => missing(git.repository, state, target)) : 0;
-    if (target.exists && !ahead && !over) return { message: 'Everything is up to date', tracking };
+    if (target.exists && !ahead && !over) {
+      return { message: 'Everything is up to date', tracking };
+    }
     try {
       await byGit(() => push(git.repository, state, target, force));
     } catch (error) {
@@ -58,7 +64,9 @@ export function pushSteps(context: GitBase) {
       await tell(opened, call);
       const there = fetched && after.refs.some(ref => ref.kind === RefKind.REMOTE && ref.name === tracking);
       const behind = there ? await missing(git.repository, after, target).catch(() => 0) : 0;
-      if (!behind) throw error;
+      if (!behind) {
+        throw error;
+      }
       throw new Refused(
         REJECTED,
         `Push of ${state.branch} was rejected: ${tracking} has ${plural(behind, 'commit')} that ${behind === 1 ? 'is' : 'are'} not here. Remote changes need to be merged before pushing.`,

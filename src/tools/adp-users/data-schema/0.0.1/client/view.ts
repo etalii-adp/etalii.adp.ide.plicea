@@ -23,11 +23,19 @@ const EMPTY: SchemaDocument = { fields: [], settings: { format: 'JSON', version:
 
 /* a field maps to "EntityType.attribute"; it is right when a model defines that attribute */
 function mappingExists(host: ToolHost, mapping: string): boolean {
-  if (!mapping) return true;
+  if (!mapping) {
+    return true;
+  }
   const [entityName, attribute] = mapping.split('.');
-  for (const item of host.hierarchy.ofKind('entity'))
-    if (!item.definedIn && item.name === entityName && item.attributes?.some(attr => attr.startsWith(attribute + ':')))
+  for (const item of host.hierarchy.ofKind('entity')) {
+    if (
+      !item.definedIn &&
+      item.name === entityName &&
+      item.attributes?.some(attr => attr.startsWith(attribute + ':'))
+    ) {
       return true;
+    }
+  }
   return false;
 }
 
@@ -104,7 +112,7 @@ export const viewWith =
       });
     /* as text it is read, and nothing is added to it */
     const asText = host.shell.shownAs(schemaItem) === 'text';
-    if (!asText)
+    if (!asText) {
       host.toolbox.offers(
         schemaItem,
         'the designer',
@@ -116,6 +124,7 @@ export const viewWith =
         ],
         entry => add(entry),
       );
+    }
     draw(
       area,
       h(Schema, {

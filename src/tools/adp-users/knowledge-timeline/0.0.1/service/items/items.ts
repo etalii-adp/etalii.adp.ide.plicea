@@ -36,16 +36,25 @@ export const items: ItemsForm<Doc> = {
         : -1
       : copy.elements.findIndex(element => element.id === update.key);
     const found = copy.elements[at];
-    if (!found) return undefined;
+    if (!found) {
+      return undefined;
+    }
     if (update.newId) {
-      if (found.id)
+      if (found.id) {
         for (const connection of copy.connections ?? []) {
-          if (connection.from === found.id) connection.from = update.newId;
-          if (connection.to === found.id) connection.to = update.newId;
+          if (connection.from === found.id) {
+            connection.from = update.newId;
+          }
+          if (connection.to === found.id) {
+            connection.to = update.newId;
+          }
         }
+      }
       found.id = update.newId;
     }
-    if (update.name !== undefined) found.label = update.name;
+    if (update.name !== undefined) {
+      found.label = update.name;
+    }
     return copy;
   },
   accepts: id => isId(id),

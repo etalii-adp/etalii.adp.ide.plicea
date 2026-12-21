@@ -204,11 +204,12 @@ test('the nodes of a drawing each have a place of their own, the same every time
       ids.length,
       `${how}: two nodes in one place`,
     );
-    for (const point of points)
+    for (const point of points) {
       assert.ok(
         point.x >= 60 && point.y >= 60 && point.x <= width - 60 && point.y <= height - 60,
         `${how}: a node is at the edge of the plane, or off it: ${JSON.stringify(point)} of ${width} by ${height}`,
       );
+    }
     assert.deepEqual([...place(ids, edges, how).at], [...at], `${how}: other places the second time`);
     const moved = place(ids, edges, how, { b: { x: 500, y: 40 } });
     assert.deepEqual(moved.at.get('b'), { x: 500, y: 40 }, `${how}: a moved node is elsewhere`);
@@ -216,7 +217,9 @@ test('the nodes of a drawing each have a place of their own, the same every time
   }
   /* in layers, a node is under what leads to it */
   const { at } = place(ids, edges, 'layers');
-  for (const [from, to] of edges) assert.ok(at.get(to)!.y > at.get(from)!.y, `${to} is not under ${from}`);
+  for (const [from, to] of edges) {
+    assert.ok(at.get(to)!.y > at.get(from)!.y, `${to} is not under ${from}`);
+  }
   assert.deepEqual(place([], [], 'web'), { at: new Map(), width: 0, height: 0 });
 });
 
@@ -240,11 +243,12 @@ test('the graph of the example is whole, and each of its views and queries finds
   assert.equal(nodes.size, example.nodes.length, 'two nodes have the same id');
   for (const node of example.nodes) {
     assert.ok(types.has(node.type), `${node.name} is of a type the graph does not have: ${node.type}`);
-    for (const property of Object.keys(node.values ?? {}))
+    for (const property of Object.keys(node.values ?? {})) {
       assert.ok(
         types.get(node.type)!.properties.includes(property),
         `${node.name} says ${property}, which its type does not have`,
       );
+    }
   }
   for (const [from, relation, to] of example.edges) {
     const type = example.relations.find(one => one.name === relation);

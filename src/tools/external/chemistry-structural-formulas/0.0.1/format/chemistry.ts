@@ -15,12 +15,19 @@ export function bondSum(molecule: Molecule, atom: Atom): number {
   let sum = 0;
   let aromatic = 0;
   for (const bond of bondsOf(molecule, atom.id)) {
-    if (bond.order === 'A') aromatic++;
-    else sum += orderValue(bond.order);
+    if (bond.order === 'A') {
+      aromatic++;
+    } else {
+      sum += orderValue(bond.order);
+    }
   }
   sum += aromatic + (aromatic ? 1 : 0);
-  if (atom.radical === 2) sum += 1;
-  if (atom.radical === 3) sum += 2;
+  if (atom.radical === 2) {
+    sum += 1;
+  }
+  if (atom.radical === 3) {
+    sum += 2;
+  }
   return sum;
 }
 
@@ -36,7 +43,9 @@ export function implicitHydrogens(molecule: Molecule, atom: Atom): number {
     return Math.max(0, atom.hydrogens - drawn);
   }
   const valences = valencesOf(atom.element, atom.charge ?? 0);
-  if (!valences.length) return 0;
+  if (!valences.length) {
+    return 0;
+  }
   const sum = bondSum(molecule, atom);
   const fits = valences.find(valence => valence >= sum);
   return fits === undefined ? 0 : Math.round(fits - sum);
@@ -45,22 +54,28 @@ export function implicitHydrogens(molecule: Molecule, atom: Atom): number {
 /** What is wrong with an atom as a chemist reads it, or nothing: an element that is none, or more bonds than its
     element takes with its charge. */
 export function atomProblem(molecule: Molecule, atom: Atom): string | undefined {
-  if (!isElement(atom.element))
+  if (!isElement(atom.element)) {
     return atom.element
       ? `"${atom.element}" is no element of the periodic table.`
       : 'The atom names no element (elementType).';
+  }
   const valences = valencesOf(atom.element, atom.charge ?? 0);
-  if (!valences.length) return undefined;
+  if (!valences.length) {
+    return undefined;
+  }
   const sum = bondSum(molecule, atom);
   const most = valences.at(-1)!;
-  if (sum > most + 1e-9)
+  if (sum > most + 1e-9) {
     return `${atom.element}${chargeText(atom.charge)} takes at most ${most} bonds, and this one has ${Math.round(sum * 10) / 10}.`;
+  }
   return undefined;
 }
 
 /** A charge as it is written after a symbol: +, 2-, nothing for none. */
 export function chargeText(charge: number | undefined): string {
-  if (!charge) return '';
+  if (!charge) {
+    return '';
+  }
   const size = Math.abs(charge);
   return `${size > 1 ? size : ''}${charge > 0 ? '+' : '−'}`;
 }
@@ -69,7 +84,9 @@ export function chargeText(charge: number | undefined): string {
 export function elementCounts(molecule: Molecule, atoms: readonly Atom[] = molecule.atoms): Map<string, number> {
   const counts = new Map<string, number>();
   const add = (element: string, count: number): void => {
-    if (count > 0) counts.set(element, (counts.get(element) ?? 0) + count);
+    if (count > 0) {
+      counts.set(element, (counts.get(element) ?? 0) + count);
+    }
   };
   for (const atom of atoms) {
     add(atom.element || '?', 1);
@@ -82,12 +99,16 @@ export function elementCounts(molecule: Molecule, atoms: readonly Atom[] = molec
     rest by their symbols, and by their symbols alone where there is no carbon; with its charge after it. */
 export function formulaOf(molecule: Molecule, atoms: readonly Atom[] = molecule.atoms): string {
   const counts = elementCounts(molecule, atoms);
-  if (!counts.size) return '';
+  if (!counts.size) {
+    return '';
+  }
   const carbon = counts.has('C');
   const order = [...counts.keys()].sort((a, b) => {
     if (carbon) {
       const rank = (symbol: string): number => (symbol === 'C' ? 0 : symbol === 'H' ? 1 : 2);
-      if (rank(a) !== rank(b)) return rank(a) - rank(b);
+      if (rank(a) !== rank(b)) {
+        return rank(a) - rank(b);
+      }
     }
     return a < b ? -1 : a > b ? 1 : 0;
   });
@@ -123,18 +144,21 @@ export function fragmentsOf(molecule: Molecule): string[][] {
   const neighbours = neighboursOf(molecule);
   const fragments: string[][] = [];
   for (const atom of molecule.atoms) {
-    if (seen.has(atom.id)) continue;
+    if (seen.has(atom.id)) {
+      continue;
+    }
     const fragment: string[] = [];
     const queue = [atom.id];
     seen.add(atom.id);
     while (queue.length) {
       const id = queue.shift()!;
       fragment.push(id);
-      for (const next of neighbours.get(id) ?? [])
+      for (const next of neighbours.get(id) ?? []) {
         if (!seen.has(next)) {
           seen.add(next);
           queue.push(next);
         }
+      }
     }
     fragments.push(fragment);
   }
@@ -163,12 +187,18 @@ export function smallestRingOf(
   while (queue.length) {
     const id = queue.shift()!;
     for (const next of neighbours.get(id) ?? []) {
-      if (id === bond.to && next === bond.from) continue;
-      if (came.has(next)) continue;
+      if (id === bond.to && next === bond.from) {
+        continue;
+      }
+      if (came.has(next)) {
+        continue;
+      }
       came.set(next, id);
       if (next === bond.from) {
         const ring: string[] = [];
-        for (let at: string = next; at; at = came.get(at)!) ring.push(at);
+        for (let at: string = next; at; at = came.get(at)!) {
+          ring.push(at);
+        }
         return ring;
       }
       queue.push(next);
@@ -184,9 +214,13 @@ export function ringsOf(molecule: Molecule): string[][] {
   const found = new Map<string, string[]>();
   for (const bond of molecule.bonds) {
     const ring = smallestRingOf(molecule, bond, neighbours);
-    if (!ring) continue;
+    if (!ring) {
+      continue;
+    }
     const key = [...ring].sort(textOrder).join(' ');
-    if (!found.has(key)) found.set(key, ring);
+    if (!found.has(key)) {
+      found.set(key, ring);
+    }
   }
   return [...found.values()].sort((a, b) => a.length - b.length);
 }

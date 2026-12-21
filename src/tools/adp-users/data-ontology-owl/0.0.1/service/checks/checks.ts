@@ -29,31 +29,39 @@ function faultsOf(ontology: Ontology): { message: string; severity: 'error' | 'w
   const found: { message: string; severity: 'error' | 'warning'; at?: Triple }[] = [];
   const named = (value: string): string => shortName(ontology, value);
   const headers = ontology.triples.filter(one => one.p === RDF_TYPE && one.o.t === 'iri' && one.o.v === ONTOLOGY);
-  if (!headers.length && ontology.triples.length)
+  if (!headers.length && ontology.triples.length) {
     found.push({
       message: 'it declares no ontology: OWL 2 asks for one subject typed owl:Ontology',
       severity: 'warning',
     });
-  if (headers.length > 1)
+  }
+  if (headers.length > 1) {
     found.push({
       message: `it declares ${headers.length} ontologies: a file of OWL 2 holds one`,
       severity: 'warning',
       at: headers[1],
     });
+  }
   /* an IRI that is an object and a data property at once is not OWL 2 DL */
-  for (const entity of ontology.entities.values())
-    if (entity.sorts.has('objectProperty') && entity.sorts.has('dataProperty'))
+  for (const entity of ontology.entities.values()) {
+    if (entity.sorts.has('objectProperty') && entity.sorts.has('dataProperty')) {
       found.push({
         message: `${named(entity.iri)} is declared an object property and a data property: OWL 2 DL allows one of them`,
         severity: 'error',
         at: ontology.triples.find(one => one.s.t === 'iri' && one.s.v === entity.iri),
       });
+    }
+  }
   /* what is used as a class or a property without its declaration */
   for (const [value, sorts] of usedAs(ontology)) {
     const declared = ontology.entities.get(value)?.sorts;
     for (const sort of sorts) {
-      if (declared?.has(sort) || (sort === 'objectProperty' && declared?.has('dataProperty'))) continue;
-      if (sort === 'class' && declared?.has('datatype')) continue;
+      if (declared?.has(sort) || (sort === 'objectProperty' && declared?.has('dataProperty'))) {
+        continue;
+      }
+      if (sort === 'class' && declared?.has('datatype')) {
+        continue;
+      }
       found.push({
         message: `${named(value)} is used as ${SORT_NAMES[sort][0]
           .toLowerCase()
@@ -68,38 +76,43 @@ function faultsOf(ontology: Ontology): { message: string; severity: 'error' | 'w
   }
   for (const triple of ontology.triples) {
     const sorts = ontology.entities.get(triple.p)?.sorts;
-    if (sorts?.has('objectProperty') && !sorts.has('dataProperty') && triple.o.t === 'literal')
+    if (sorts?.has('objectProperty') && !sorts.has('dataProperty') && triple.o.t === 'literal') {
       found.push({
         message: `${named(triple.p)} is an object property, so its value is an individual, not the literal "${triple.o.v}"`,
         severity: 'warning',
         at: triple,
       });
-    if (sorts?.has('dataProperty') && !sorts.has('objectProperty') && triple.o.t === 'iri')
+    }
+    if (sorts?.has('dataProperty') && !sorts.has('objectProperty') && triple.o.t === 'iri') {
       found.push({
         message: `${named(triple.p)} is a data property, so its value is a literal, not ${named(triple.o.v)}`,
         severity: 'warning',
         at: triple,
       });
-    if (sorts?.has('dataProperty') && triple.o.t === 'literal' && triple.s.t === 'iri')
+    }
+    if (sorts?.has('dataProperty') && triple.o.t === 'literal' && triple.s.t === 'iri') {
       try {
         valueFor(ontology, triple.p, triple.o.v);
       } catch (error) {
         found.push({ message: (error as Error).message.replace(/\.$/, ''), severity: 'warning', at: triple });
       }
-    if ((triple.p === SUB_CLASS || triple.p === EQUIVALENT_CLASS) && triple.o.t === 'literal')
+    }
+    if ((triple.p === SUB_CLASS || triple.p === EQUIVALENT_CLASS) && triple.o.t === 'literal') {
       found.push({
         message: `a class is not a literal: ${named(triple.p)} names a class or a class expression`,
         severity: 'error',
         at: triple,
       });
+    }
     if (triple.p === RDF_TYPE && triple.o.t === 'iri' && triple.o.v === `${OWL}Restriction` && triple.s.t === 'blank') {
       const own = ontology.of.get(`_:${triple.s.v}`) ?? [];
-      if (!own.some(one => one.p === `${OWL}onProperty`))
+      if (!own.some(one => one.p === `${OWL}onProperty`)) {
         found.push({
           message: 'a restriction names no property: it has no owl:onProperty',
           severity: 'warning',
           at: triple,
         });
+      }
     }
   }
   return found;
@@ -108,7 +121,7 @@ function faultsOf(ontology: Ontology): { message: string; severity: 'error' | 'w
 export const checks: FindingChecks = ({ text }) => {
   const ontology = ontologyOfText(text);
   const fault = ontology.turtle.fault;
-  if (fault)
+  if (fault) {
     return [
       {
         message: `The Turtle cannot be read: ${fault.message}`,
@@ -117,6 +130,7 @@ export const checks: FindingChecks = ({ text }) => {
         column: fault.column,
       },
     ];
+  }
   return faultsOf(ontology).map((one): Finding => {
     const line = one.at ? lineOfTriple(text, ontology, one.at) : undefined;
     return { message: one.message, severity: one.severity, ...(line ? { line } : {}) };

@@ -42,7 +42,9 @@ export const viewWith =
     });
     const of = (id: string, then: (item: Item) => void): void => {
       const repository = host.hierarchy.byId(id);
-      if (repository) then(repository);
+      if (repository) {
+        then(repository);
+      }
     };
     draw(
       area,

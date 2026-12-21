@@ -30,7 +30,9 @@ export const newDependencyId = newShortGuid;
 export function freeId(doc: DeepReadonly<DependencyDocument>): string {
   const taken = new Set([...doc.elements.map(node => node.id), ...doc.relations.map(relation => relation.id)]);
   let id = newDependencyId();
-  while (taken.has(id)) id = newDependencyId();
+  while (taken.has(id)) {
+    id = newDependencyId();
+  }
   return id;
 }
 
@@ -48,7 +50,9 @@ export const nodeOf = (doc: DeepReadonly<DependencyDocument>, id: string): numbe
 /* the dependencies from or to the node at a place, by their places */
 export function attached(doc: DeepReadonly<DependencyDocument>, at: number): number[] {
   const id = doc.elements[at]?.id;
-  if (id === undefined || nodeOf(doc, id) !== at) return [];
+  if (id === undefined || nodeOf(doc, id) !== at) {
+    return [];
+  }
   return doc.relations.flatMap((relation, place) => (relation.from === id || relation.to === id ? [place] : []));
 }
 
@@ -71,23 +75,33 @@ export function addBelow(doc: DependencyDocument, at: number): string {
 /* where a node goes that is added with no place: 240 to the right of the one marked, and otherwise under every node */
 export function placeForNew(doc: DeepReadonly<DependencyDocument>, picked?: number): { x: number; row: number } {
   const node = picked === undefined ? undefined : doc.elements[picked];
-  if (node) return { x: node.x + STEP, row: node.row };
+  if (node) {
+    return { x: node.x + STEP, row: node.row };
+  }
   return doc.elements.length ? { x: 0, row: Math.max(...doc.elements.map(one => one.row)) + 1 } : { x: 0, row: 0 };
 }
 
 /* Why a dependency from one node to another cannot be, as ADP refuses it; nothing where it can. */
 export function whyNotDependency(doc: DeepReadonly<DependencyDocument>, from: string, to: string): string | null {
-  if (from === to) return 'A node cannot depend on itself.';
-  if (nodeOf(doc, from) < 0 || nodeOf(doc, to) < 0) return 'Both ends of a dependency must be nodes of this graph.';
+  if (from === to) {
+    return 'A node cannot depend on itself.';
+  }
+  if (nodeOf(doc, from) < 0 || nodeOf(doc, to) < 0) {
+    return 'Both ends of a dependency must be nodes of this graph.';
+  }
   return null;
 }
 /* Makes the dependency of one node on another, by their places, and answers it as the element to mark: the one there
    is already where those two have one. */
 export function addDependency(doc: DependencyDocument, from: number, to: number, label?: string): string {
   const [one, other] = [doc.elements[from]?.id, doc.elements[to]?.id];
-  if (one === undefined || other === undefined || whyNotDependency(doc, one, other)) return '';
+  if (one === undefined || other === undefined || whyNotDependency(doc, one, other)) {
+    return '';
+  }
   const found = doc.relations.findIndex(relation => relation.from === one && relation.to === other);
-  if (found >= 0) return `d.${found}`;
+  if (found >= 0) {
+    return `d.${found}`;
+  }
   const relation: DependencyRelation = { id: freeId(doc), from: one, to: other, ...(label ? { label } : {}) };
   return `d.${doc.relations.push(relation) - 1}`;
 }
@@ -95,7 +109,9 @@ export function addDependency(doc: DependencyDocument, from: number, to: number,
    the row nearest it, and the dependency, as one change. From the right anchor the new node is what the dragged one
    depends on; from the left anchor it depends on the dragged one. Answers the new node. */
 export function addDependencyToNew(doc: DependencyDocument, at: number, right: boolean, point: Point): string {
-  if (!doc.elements[at]) return '';
+  if (!doc.elements[at]) {
+    return '';
+  }
   const made = addNodeAt(doc, point);
   const place = Number(made.slice(2));
   addDependency(doc, right ? at : place, right ? place : at);
@@ -105,7 +121,9 @@ export function addDependencyToNew(doc: DependencyDocument, at: number, right: b
 /* Takes a node away with every dependency to or from it; the others' places after it move up. */
 export function removeNode(doc: DependencyDocument, at: number): void {
   const going = new Set(attached(doc, at));
-  if (!doc.elements[at]) return;
+  if (!doc.elements[at]) {
+    return;
+  }
   doc.elements.splice(at, 1);
   doc.relations = doc.relations.filter((_, place) => !going.has(place));
 }
@@ -118,17 +136,23 @@ export function removeElements(doc: DependencyDocument, elements: readonly strin
       .map(element => Number(element.slice(2)))
       .sort((a, b) => b - a);
   const nodes = places('n').map(at => doc.elements[at]?.id);
-  for (const at of places('d')) doc.relations.splice(at, 1);
+  for (const at of places('d')) {
+    doc.relations.splice(at, 1);
+  }
   for (const id of nodes) {
     const at = id === undefined ? -1 : nodeOf(doc, id);
-    if (at >= 0) removeNode(doc, at);
+    if (at >= 0) {
+      removeNode(doc, at);
+    }
   }
   return '';
 }
 /* moves a node by as far as it was dragged: freely across, and onto the row nearest to where it went */
 export function moveNode(doc: DependencyDocument, at: number, dx: number, dy: number): void {
   const node = doc.elements[at];
-  if (!node) return;
+  if (!node) {
+    return;
+  }
   node.x = Math.round((node.x + dx) * 10) / 10;
   node.row = rowAt(node.row * ROW + dy);
 }
@@ -136,9 +160,13 @@ export function moveNode(doc: DependencyDocument, at: number, dx: number, dy: nu
 export function reconnect(doc: DependencyDocument, place: number, end: 'from' | 'to', node: number): string {
   const relation = doc.relations[place];
   const id = doc.elements[node]?.id;
-  if (!relation || id === undefined) return '';
+  if (!relation || id === undefined) {
+    return '';
+  }
   const [from, to] = end === 'from' ? [id, relation.to] : [relation.from, id];
-  if (whyNotDependency(doc, from, to)) return `d.${place}`;
+  if (whyNotDependency(doc, from, to)) {
+    return `d.${place}`;
+  }
   relation.from = from;
   relation.to = to;
   return `d.${place}`;
@@ -146,17 +174,24 @@ export function reconnect(doc: DependencyDocument, place: number, end: 'from' | 
 /* turns a dependency round: what depended, is depended on */
 export function turn(doc: DependencyDocument, place: number): string {
   const relation = doc.relations[place];
-  if (relation) [relation.from, relation.to] = [relation.to, relation.from];
+  if (relation) {
+    [relation.from, relation.to] = [relation.to, relation.from];
+  }
   return `d.${place}`;
 }
 /* a node's label, or a dependency's, typed in; an empty one is "New node" for a node and none for a dependency */
 export function relabel(doc: DependencyDocument, element: string, text: string): void {
   const [what, place] = element.split('.');
   const label = text.trim();
-  if (what === 'n' && doc.elements[Number(place)]) doc.elements[Number(place)].label = label || NEW_NODE;
+  if (what === 'n' && doc.elements[Number(place)]) {
+    doc.elements[Number(place)].label = label || NEW_NODE;
+  }
   if (what === 'd' && doc.relations[Number(place)]) {
-    if (label) doc.relations[Number(place)].label = label;
-    else delete doc.relations[Number(place)].label;
+    if (label) {
+      doc.relations[Number(place)].label = label;
+    } else {
+      delete doc.relations[Number(place)].label;
+    }
   }
 }
 
@@ -172,7 +207,9 @@ export function idOfElement(doc: DeepReadonly<DependencyDocument>, element: stri
 }
 export function elementOfId(doc: DeepReadonly<DependencyDocument>, id: string): string | undefined {
   const node = nodeOf(doc, id);
-  if (node >= 0) return `n.${node}`;
+  if (node >= 0) {
+    return `n.${node}`;
+  }
   const relation = doc.relations.findIndex(one => one.id === id);
   return relation >= 0 ? `d.${relation}` : undefined;
 }
@@ -189,14 +226,17 @@ export function findingsOf(doc: DeepReadonly<DependencyDocument>): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();
   const ided = (id: string, element: string, missing: string): void => {
-    if (!id) findings.push({ code: 'dependencies.missing-id', element, message: missing });
-    else if (seen.has(id))
+    if (!id) {
+      findings.push({ code: 'dependencies.missing-id', element, message: missing });
+    } else if (seen.has(id)) {
       findings.push({
         code: 'dependencies.duplicate-id',
         element,
         message: `The id '${id}' is declared more than once, which makes every reference to it ambiguous.`,
       });
-    else seen.add(id);
+    } else {
+      seen.add(id);
+    }
   };
   doc.elements.forEach((node, at) =>
     ided(node.id, `n.${at}`, `'${node.label}' has no id, so nothing can select, connect or edit it.`),
@@ -205,19 +245,22 @@ export function findingsOf(doc: DeepReadonly<DependencyDocument>): Finding[] {
     ided(relation.id, `d.${at}`, 'A dependency has no id, so nothing can select, connect or edit it.'),
   );
   doc.relations.forEach((relation, at) => {
-    for (const end of [relation.from, relation.to])
-      if (end && nodeOf(doc, end) < 0)
+    for (const end of [relation.from, relation.to]) {
+      if (end && nodeOf(doc, end) < 0) {
         findings.push({
           code: 'dependencies.dangling-relation',
           element: `d.${at}`,
           message: `A dependency names '${end}', and no node with that id is in this graph.`,
         });
-    if (relation.from && relation.from === relation.to)
+      }
+    }
+    if (relation.from && relation.from === relation.to) {
       findings.push({
         code: 'dependencies.self-dependency',
         element: `d.${at}`,
         message: `'${relation.from}' is declared to depend on itself, which says nothing about what needs what.`,
       });
+    }
   });
   return findings;
 }
@@ -239,8 +282,12 @@ export function fromEarlier(earlier: DeepReadonly<EarlierDependencyDocument>): D
   const depth = new Map<number, number>();
   const deep = (node: number, seen: number[]): number => {
     const known = depth.get(node);
-    if (known !== undefined) return known;
-    if (seen.includes(node)) return 0;
+    if (known !== undefined) {
+      return known;
+    }
+    if (seen.includes(node)) {
+      return 0;
+    }
     const under = needs(node);
     const at = under.length ? Math.max(...under.map(other => deep(other, [...seen, node]))) + 1 : 0;
     depth.set(node, at);
@@ -270,9 +317,11 @@ export function fromEarlier(earlier: DeepReadonly<EarlierDependencyDocument>): D
       ...(node.owner !== undefined ? { owner: node.owner } : {}),
     });
   });
-  for (const [node, need] of earlier.edges)
-    if (doc.elements[node] && doc.elements[need])
+  for (const [node, need] of earlier.edges) {
+    if (doc.elements[node] && doc.elements[need]) {
       doc.relations.push({ id: freeId(doc), from: doc.elements[node].id, to: doc.elements[need].id });
+    }
+  }
   return doc;
 }
 /* a document as the tool reads it: one of now as it is, one from before as the one of now it is */
@@ -281,7 +330,9 @@ export const current = (doc: unknown): DependencyDocument =>
 /* Makes a document that is one from before into the one of now, in place, so that a change of it is a change of the
    graph of now. */
 export function upgrade(doc: DependencyDocument | EarlierDependencyDocument): DependencyDocument {
-  if (!isEarlier(doc)) return doc;
+  if (!isEarlier(doc)) {
+    return doc;
+  }
   const now = fromEarlier(doc);
   const held = doc as unknown as Record<string, unknown>;
   delete held.nodes;

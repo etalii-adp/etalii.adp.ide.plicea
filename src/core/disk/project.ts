@@ -66,9 +66,13 @@ export function takenBy(
   kinds: readonly KindOnDisk[],
   takes?: readonly string[],
 ): readonly string[] | undefined {
-  if (settings.accepts) return settings.accepts.map(typeOf);
+  if (settings.accepts) {
+    return settings.accepts.map(typeOf);
+  }
   const self = kinds.find(kind => typeOf(kind.type) === typeOf(settings.kind));
-  if (!self?.takes?.length && !self?.storedFiles.length) return takes;
+  if (!self?.takes?.length && !self?.storedFiles.length) {
+    return takes;
+  }
   return kinds.filter(kind => self.takes?.includes(kind.name)).map(kind => typeOf(kind.type));
 }
 
@@ -89,12 +93,16 @@ function listings(files: Files): Map<string, Map<string, boolean>> {
   const folders = new Map<string, Map<string, boolean>>([['', new Map()]]);
   const within = (folder: string): Map<string, boolean> => {
     let names = folders.get(folder);
-    if (!names) folders.set(folder, (names = new Map()));
+    if (!names) {
+      folders.set(folder, (names = new Map()));
+    }
     return names;
   };
   for (const path of files.keys()) {
     const parts = path.split('/');
-    for (let i = 0; i < parts.length; i++) within(parts.slice(0, i).join('/')).set(parts[i], i < parts.length - 1);
+    for (let i = 0; i < parts.length; i++) {
+      within(parts.slice(0, i).join('/')).set(parts[i], i < parts.length - 1);
+    }
   }
   return folders;
 }
@@ -114,8 +122,11 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
   const loose = (folder: string, under: string, into: Map<string, string>): void => {
     for (const [name, isFolder] of folders.get(join(folder, under)) ?? []) {
       const path = join(under, name);
-      if (isFolder) loose(folder, path, into);
-      else into.set(path, files.get(join(folder, path)) ?? '');
+      if (isFolder) {
+        loose(folder, path, into);
+      } else {
+        into.set(path, files.get(join(folder, path)) ?? '');
+      }
     }
   };
   const folderOf = (path: string, settings: Settings): Folder => {
@@ -131,24 +142,44 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
     errors.push(...level.errors);
     carried.push(...level.carried);
     const beside = new Map<string, string>();
-    for (const name of level.files)
-      if (name !== SETTINGS_FILE && name !== USER_SETTINGS_FILE && name !== PREVIEW_FILE)
+    for (const name of level.files) {
+      if (name !== SETTINGS_FILE && name !== USER_SETTINGS_FILE && name !== PREVIEW_FILE) {
         beside.set(name, files.get(join(path, name)) ?? '');
+      }
+    }
     const elements = new Set(level.items.filter(item => item.folder).map(item => item.disk));
-    for (const [name, isFolder] of names) if (isFolder && !elements.has(name)) loose(path, name, beside);
+    for (const [name, isFolder] of names) {
+      if (isFolder && !elements.has(name)) {
+        loose(path, name, beside);
+      }
+    }
     const folder: Folder = {
       settings,
       parts: level.items.map((item): Part => {
         const at = join(path, item.disk);
         const part: Part = { id: item.id, name: item.name, kind: item.kind, disk: item.disk, entered: item.entered };
-        if (item.icon) part.icon = item.icon;
-        if (item.colour) part.colour = item.colour;
-        if (!item.folder && item.tools?.length) part.tools = [...item.tools];
-        if (item.keys) part.keys = { ...item.keys };
-        if (item.adp) part.adp = true;
+        if (item.icon) {
+          part.icon = item.icon;
+        }
+        if (item.colour) {
+          part.colour = item.colour;
+        }
+        if (!item.folder && item.tools?.length) {
+          part.tools = [...item.tools];
+        }
+        if (item.keys) {
+          part.keys = { ...item.keys };
+        }
+        if (item.adp) {
+          part.adp = true;
+        }
         if (item.folder) {
-          if (item.own) part.folder = folderOf(at, item.own);
-        } else part.text = files.get(at) ?? '';
+          if (item.own) {
+            part.folder = folderOf(at, item.own);
+          }
+        } else {
+          part.text = files.get(at) ?? '';
+        }
         return part;
       }),
       beside,
@@ -156,13 +187,15 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
     const user = files.get(userSettingsPath(path));
     if (user !== undefined) {
       const read = readUserSettings(user);
-      if ('error' in read)
+      if ('error' in read) {
         errors.push({
           code: 'unreadable-settings',
           message: `${userSettingsPath(path)} cannot be read. ${read.error}`,
           paths: [userSettingsPath(path)],
         });
-      else folder.user = read.settings;
+      } else {
+        folder.user = read.settings;
+      }
     }
     return folder;
   };
@@ -186,8 +219,12 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
     entered: true,
     folder: folderOf('', settings),
   };
-  if (settings.icon) root.icon = settings.icon;
-  if (settings.colour) root.colour = settings.colour;
+  if (settings.icon) {
+    root.icon = settings.icon;
+  }
+  if (settings.colour) {
+    root.colour = settings.colour;
+  }
   /* the root is an item as its children are: a kind no tool here knows is said of it too, which no level above it
      would say (Peter, 2026-12-20: a linked component whose tool was gone read as a group, and nothing said so) */
   const wrong = settings.kind
@@ -198,7 +235,9 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
         settings.id,
       )
     : undefined;
-  if (wrong) errors.push(wrong);
+  if (wrong) {
+    errors.push(wrong);
+  }
   errors.push(...duplicateIds(carried));
   return { root, errors };
 }
@@ -206,13 +245,25 @@ export function readProject(files: Files, kinds: readonly KindOnDisk[], takes?: 
 /* how a part is entered in the .adp of its level: a folder by its name, a file with its name and kind as well, and a
    file that is an .adp of its own by its name alone */
 function entryOf(part: Part): Entry {
-  if (part.folder) return { id: part.id, folder: part.disk };
-  if (part.adp) return { id: part.id, file: part.disk };
+  if (part.folder) {
+    return { id: part.id, folder: part.disk };
+  }
+  if (part.adp) {
+    return { id: part.id, file: part.disk };
+  }
   const entry: Entry = { id: part.id, file: part.disk, name: part.name, kind: part.kind };
-  if (part.icon) entry.icon = part.icon;
-  if (part.colour) entry.colour = part.colour;
-  if (part.tools?.length) entry.tools = [...part.tools];
-  if (part.keys && Object.keys(part.keys).length) entry.keys = { ...part.keys };
+  if (part.icon) {
+    entry.icon = part.icon;
+  }
+  if (part.colour) {
+    entry.colour = part.colour;
+  }
+  if (part.tools?.length) {
+    entry.tools = [...part.tools];
+  }
+  if (part.keys && Object.keys(part.keys).length) {
+    entry.keys = { ...part.keys };
+  }
   return entry;
 }
 
@@ -225,7 +276,7 @@ export function writeProject(root: Part): Map<string, string> {
     if (!folder) {
       /* a folder element whose own .adp could not be read has neither, and nothing is written of it */
       /* a file that is an .adp of its own says what the part is now */
-      if (part.text !== undefined)
+      if (part.text !== undefined) {
         files.set(
           path,
           part.adp
@@ -238,6 +289,7 @@ export function writeProject(root: Part): Map<string, string> {
               })
             : part.text,
         );
+      }
       return;
     }
     const settings: Settings = {
@@ -247,14 +299,26 @@ export function writeProject(root: Part): Map<string, string> {
       kind: part.kind,
       children: folder.parts.filter(child => child.entered).map(entryOf),
     };
-    if (part.icon) settings.icon = part.icon;
-    else delete settings.icon;
-    if (part.colour) settings.colour = part.colour;
-    else delete settings.colour;
+    if (part.icon) {
+      settings.icon = part.icon;
+    } else {
+      delete settings.icon;
+    }
+    if (part.colour) {
+      settings.colour = part.colour;
+    } else {
+      delete settings.colour;
+    }
     files.set(settingsPath(path), writeSettings(settings));
-    if (folder.user) files.set(userSettingsPath(path), writeUserSettings(folder.user));
-    for (const [name, text] of folder.beside) files.set(join(path, name), text);
-    for (const child of folder.parts) write(join(path, child.disk), child);
+    if (folder.user) {
+      files.set(userSettingsPath(path), writeUserSettings(folder.user));
+    }
+    for (const [name, text] of folder.beside) {
+      files.set(join(path, name), text);
+    }
+    for (const child of folder.parts) {
+      write(join(path, child.disk), child);
+    }
   };
   write('', root);
   return files;

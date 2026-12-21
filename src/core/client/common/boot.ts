@@ -14,24 +14,35 @@ visit.set('from', '');
 /* true when this page was reached from another of these pages */
 const came = !!from;
 const leftUrl = window.navigation?.activation?.from?.url;
-if (leftUrl) from = pageOf(leftUrl);
-if (from && pages.indexOf(from) > pages.indexOf(here)) root.classList.add('back');
+if (leftUrl) {
+  from = pageOf(leftUrl);
+}
+if (from && pages.indexOf(from) > pages.indexOf(here)) {
+  root.classList.add('back');
+}
 
 /* A transition that does not happen after all is nothing that went wrong: another navigation cut this one off, as
    when a page is reloaded while it is on its way to the next one, or the page is not in view. The browser then
    rejects what the transition promised, and a rejection nobody takes is an error of the page. It is taken here. */
 function quiet(transition: ViewTransition | null): void {
-  if (!transition) return;
-  for (const promised of [transition.ready, transition.finished, transition.updateCallbackDone])
+  if (!transition) {
+    return;
+  }
+  for (const promised of [transition.ready, transition.finished, transition.updateCallbackDone]) {
     promised.catch(() => undefined);
+  }
 }
 addEventListener('pageswap', event => quiet(event.viewTransition));
 /* a browser that runs a view transition between the two documents does the turn itself, so the page's own turn-in stays
    off; whether it did is remembered, so the next page knows if it has to turn out by itself */
 addEventListener('pagereveal', event => {
   quiet(event.viewTransition);
-  if (event.viewTransition) root.classList.add('vt');
-  if (came) visit.set('transition', event.viewTransition ? 'yes' : 'no');
+  if (event.viewTransition) {
+    root.classList.add('vt');
+  }
+  if (came) {
+    visit.set('transition', event.viewTransition ? 'yes' : 'no');
+  }
 });
 /* a page that comes back from the back/forward cache is shown as it was left */
 addEventListener('pageshow', event => {
@@ -50,8 +61,13 @@ const DRAWN_WITHIN_MS = 3000;
 const loaded = Date.now();
 const show = (): void => {
   const since = Date.now() - loaded;
-  if (root.classList.contains('drawn')) return;
-  if (root.classList.contains('loading') ? since < LOADING_AT_MOST_MS : since < DRAWN_WITHIN_MS) setTimeout(show, 30);
-  else root.classList.add('ready');
+  if (root.classList.contains('drawn')) {
+    return;
+  }
+  if (root.classList.contains('loading') ? since < LOADING_AT_MOST_MS : since < DRAWN_WITHIN_MS) {
+    setTimeout(show, 30);
+  } else {
+    root.classList.add('ready');
+  }
 };
 addEventListener('load', show);

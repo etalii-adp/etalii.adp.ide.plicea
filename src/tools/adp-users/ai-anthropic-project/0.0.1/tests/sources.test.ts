@@ -27,18 +27,24 @@ function pretend(
     home: '/home/me',
     files: {
       read: async path => {
-        if (!(path in shown)) throw new Error(`no ${path}`);
+        if (!(path in shown)) {
+          throw new Error(`no ${path}`);
+        }
         return encoder.encode(shown[path]);
       },
       readFrom: async (path, at) => encoder.encode(shown[path] ?? '').slice(at),
       list: async folder => {
         const names = new Map<string, ToolListed>();
         for (const [path, text] of Object.entries(shown)) {
-          if (!path.startsWith(folder + '/')) continue;
+          if (!path.startsWith(folder + '/')) {
+            continue;
+          }
           const [name, ...rest] = path.slice(folder.length + 1).split('/');
           names.set(name, { name, folder: rest.length > 0, size: text.length, changed });
         }
-        if (!names.size) throw new Error(`no ${folder}`);
+        if (!names.size) {
+          throw new Error(`no ${folder}`);
+        }
         return [...names.values()];
       },
       watch: () => () => undefined,
@@ -52,7 +58,9 @@ function pretend(
       asked.push({ address, ...(init ? { init } : {}) });
       const path = address.replace('https://api.anthropic.com', '');
       const answer = answers[path.split('?')[0]];
-      if (!answer) return new Response('{"error":{"message":"not here"}}', { status: 404 });
+      if (!answer) {
+        return new Response('{"error":{"message":"not here"}}', { status: 404 });
+      }
       const { status, body } = answer(init);
       return new Response(JSON.stringify(body), { status: status ?? 200 });
     },

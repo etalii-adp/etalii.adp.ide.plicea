@@ -50,13 +50,25 @@ function objectOf(line: string): TextBlock | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const block = value as Record<string, unknown>;
-  if (Object.keys(block).some(key => !KEYS.has(key))) return undefined;
-  if (typeof block.id !== 'string' || !ID.test(block.id)) return undefined;
-  if (typeof block.order !== 'number' || !Number.isFinite(block.order)) return undefined;
-  if (typeof block.text !== 'string' || block.text.length > MOST_TEXT || block.text.includes('\0')) return undefined;
-  if (block.was !== undefined && (typeof block.was !== 'string' || block.was.length > MOST_TEXT)) return undefined;
+  if (Object.keys(block).some(key => !KEYS.has(key))) {
+    return undefined;
+  }
+  if (typeof block.id !== 'string' || !ID.test(block.id)) {
+    return undefined;
+  }
+  if (typeof block.order !== 'number' || !Number.isFinite(block.order)) {
+    return undefined;
+  }
+  if (typeof block.text !== 'string' || block.text.length > MOST_TEXT || block.text.includes('\0')) {
+    return undefined;
+  }
+  if (block.was !== undefined && (typeof block.was !== 'string' || block.was.length > MOST_TEXT)) {
+    return undefined;
+  }
   return {
     id: block.id,
     order: block.order,
@@ -84,7 +96,9 @@ export const TEXT_LINES: Lines<TextBlock> = {
   /* a block the host holds otherwise than the participant changed it from: both changes */
   merged: (held, incoming) => {
     const { was, ...block } = incoming;
-    if (was === undefined || was === held.text) return block;
+    if (was === undefined || was === held.text) {
+      return block;
+    }
     return { ...block, text: mergedText(was, held.text, block.text) };
   },
 };
@@ -96,16 +110,21 @@ export function sharedOfText(text: string, before?: TextShared): TextShared {
   const texts = blocksIn(text);
   const old = before ? settled(before).objects : [];
   let start = 0;
-  while (start < old.length && start < texts.length && old[start].text === texts[start]) start++;
+  while (start < old.length && start < texts.length && old[start].text === texts[start]) {
+    start++;
+  }
   let end = 0;
   while (
     end < old.length - start &&
     end < texts.length - start &&
     old[old.length - 1 - end].text === texts[texts.length - 1 - end]
-  )
+  ) {
     end++;
+  }
   const objects: TextBlock[] = [];
-  for (let at = 0; at < start; at++) objects.push({ ...old[at] });
+  for (let at = 0; at < start; at++) {
+    objects.push({ ...old[at] });
+  }
   const between = old.slice(start, old.length - end);
   const kept = texts.slice(start, texts.length - end);
   /* the orders the new blocks come between */
@@ -113,15 +132,20 @@ export function sharedOfText(text: string, before?: TextShared): TextShared {
   const high = end ? old[old.length - end].order : (old.at(-1)?.order ?? 0) + 1;
   kept.forEach((one, at) => {
     const reused = between[at];
-    if (reused) objects.push({ id: reused.id, order: reused.order, text: one });
-    else {
+    if (reused) {
+      objects.push({ id: reused.id, order: reused.order, text: one });
+    } else {
       const after = objects.at(-1)?.order ?? low;
       objects.push({ id: newBlockId(), order: after + (high - after) / 2, text: one });
     }
   });
-  for (let at = old.length - end; at < old.length; at++) objects.push({ ...old[at] });
+  for (let at = old.length - end; at < old.length; at++) {
+    objects.push({ ...old[at] });
+  }
   /* the orders of a text nothing was shared of yet: one after another */
-  if (!before) objects.forEach((block, at) => (block.order = at + 1));
+  if (!before) {
+    objects.forEach((block, at) => (block.order = at + 1));
+  }
   return { objects };
 }
 /* the text the blocks make */
@@ -157,12 +181,15 @@ export function textForm(kind: string, fileKind: string, called: string): Shared
           typeof name !== 'string' ||
           typeof named !== 'string' ||
           !Array.isArray(read.blocks)
-        )
+        ) {
           return { error: unread };
+        }
         const objects: TextBlock[] = [];
         for (const line of read.blocks) {
           const block = typeof line === 'string' ? objectOf(line) : undefined;
-          if (!block) return { error: `A part of the ${called} cannot be read.` };
+          if (!block) {
+            return { error: `A part of the ${called} cannot be read.` };
+          }
           objects.push(block);
         }
         return { identity: { header: [], id, name, kind: named }, shared: settled({ objects }) as Shared };

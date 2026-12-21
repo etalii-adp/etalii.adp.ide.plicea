@@ -23,21 +23,38 @@ export const keyOfLoop = (loop: { id?: string }, at: number): string => loop.id 
 /* every place a diagram names the id of a variable, given another */
 function variableRenamed(doc: Doc, from: string, to: string): void {
   const swap = (id: string): string => (id === from ? to : id);
-  for (const loop of doc.loops) if (loop.members) loop.members = loop.members.map(swap);
+  for (const loop of doc.loops) {
+    if (loop.members) {
+      loop.members = loop.members.map(swap);
+    }
+  }
   for (const scenario of doc.scenarios ?? []) {
-    for (const value of scenario.values ?? []) value.variable = swap(value.variable);
-    for (const variable of scenario.variables ?? []) variable.id = swap(variable.id);
+    for (const value of scenario.values ?? []) {
+      value.variable = swap(value.variable);
+    }
+    for (const variable of scenario.variables ?? []) {
+      variable.id = swap(variable.id);
+    }
     for (const link of scenario.links ?? []) {
       link.from = swap(link.from);
       link.to = swap(link.to);
     }
-    for (const loop of scenario.loops ?? []) if (loop.members) loop.members = loop.members.map(swap);
+    for (const loop of scenario.loops ?? []) {
+      if (loop.members) {
+        loop.members = loop.members.map(swap);
+      }
+    }
   }
 }
 /* every place a diagram names the id of a loop, given another */
 function loopRenamed(doc: Doc, from: string, to: string): void {
-  for (const scenario of doc.scenarios ?? [])
-    for (const loop of scenario.loops ?? []) if (loop.id === from) loop.id = to;
+  for (const scenario of doc.scenarios ?? []) {
+    for (const loop of scenario.loops ?? []) {
+      if (loop.id === from) {
+        loop.id = to;
+      }
+    }
+  }
 }
 
 export const items: ItemsForm<Doc> = {
@@ -71,13 +88,21 @@ export const items: ItemsForm<Doc> = {
     const variable = at(copy.variables, 'v');
     const loop = variable < 0 ? at(copy.loops, 'o') : -1;
     const found = variable >= 0 ? copy.variables[variable] : loop >= 0 ? copy.loops[loop] : undefined;
-    if (!found) return undefined;
+    if (!found) {
+      return undefined;
+    }
     if (update.newId) {
-      if (found.id && variable >= 0) variableRenamed(copy, found.id, update.newId);
-      if (found.id && loop >= 0) loopRenamed(copy, found.id, update.newId);
+      if (found.id && variable >= 0) {
+        variableRenamed(copy, found.id, update.newId);
+      }
+      if (found.id && loop >= 0) {
+        loopRenamed(copy, found.id, update.newId);
+      }
       found.id = update.newId;
     }
-    if (update.name !== undefined) found.name = update.name;
+    if (update.name !== undefined) {
+      found.name = update.name;
+    }
     return copy;
   },
   accepts: id => ID.test(id),

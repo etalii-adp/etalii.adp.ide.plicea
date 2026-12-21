@@ -119,7 +119,9 @@ test('the agent adds, relates, restricts, renames and removes entities, with its
     const one = agent.functions.find(fn => fn.name === name);
     assert.ok(one, name);
     const result = one.run(text, args) as { document?: string; said: string };
-    if (result.document !== undefined) text = result.document;
+    if (result.document !== undefined) {
+      text = result.document;
+    }
     return result.said;
   };
   run('add_entity', { sort: 'class', name: 'Employee', parent: 'Person' });

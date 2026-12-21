@@ -66,7 +66,7 @@ export const ManageRemotes = (props: {
     </div>
   );
 
-  if (part.is === 'add')
+  if (part.is === 'add') {
     return (
       <div class="rm-manage" onKeyDown={keys}>
         <p class="dlg-hint">A remote keeps the commits somewhere else than here. Nothing is sent until you push.</p>
@@ -85,7 +85,8 @@ export const ManageRemotes = (props: {
         {buttons('Add')}
       </div>
     );
-  if (part.is === 'edit')
+  }
+  if (part.is === 'edit') {
     return (
       <div class="rm-manage" onKeyDown={keys}>
         <div class="rs-form rm-name">
@@ -112,6 +113,7 @@ export const ManageRemotes = (props: {
         {buttons('Save')}
       </div>
     );
+  }
   if (part.is === 'remove') {
     const following = part.remote.followedBy;
     return (

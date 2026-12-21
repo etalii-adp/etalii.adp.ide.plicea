@@ -38,22 +38,30 @@ export function canvasOfLine(line: string): CanvasObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'p' && t !== 'f' && t !== 'n') return undefined;
+  if (t !== 'p' && t !== 'f' && t !== 'n') {
+    return undefined;
+  }
   const keys: readonly string[] = KEYS[t];
   if (
     Object.keys(object).some(key => !keys.includes(key) && !MAY[t].includes(key)) ||
     keys.some(key => !(key in object))
-  )
+  ) {
     return undefined;
-  if (typeof object.id !== 'string') return undefined;
-  if (t === 'p')
+  }
+  if (typeof object.id !== 'string') {
+    return undefined;
+  }
+  if (t === 'p') {
     return object.id.startsWith('p.') && ID.test(object.id.slice(2)) && isNumber(object.x) && isNumber(object.y)
       ? (object as unknown as CanvasObject)
       : undefined;
-  if (t === 'f')
+  }
+  if (t === 'f') {
     return typeof object.from === 'string' &&
       typeof object.to === 'string' &&
       ID.test(object.from) &&
@@ -62,6 +70,7 @@ export function canvasOfLine(line: string): CanvasObject | undefined {
       object.id === flowId(object.from, object.to)
       ? (object as unknown as CanvasObject)
       : undefined;
+  }
   return object.id.startsWith('n.') &&
     ID.test(object.id.slice(2)) &&
     [object.x, object.y, object.width, object.height].every(isNumber) &&
@@ -78,24 +87,35 @@ export function canvasSharedOf(doc: CanvasDocument): CanvasShared {
   const seen = new Set<string>();
   const objects: CanvasObject[] = [];
   const add = (object: CanvasObject): void => {
-    if (seen.has(object.id)) return;
+    if (seen.has(object.id)) {
+      return;
+    }
     seen.add(object.id);
     objects.push(object);
   };
-  for (const place of doc.places) add({ id: placeId(place.item), t: 'p', x: place.x, y: place.y });
-  for (const [from, to] of doc.flows) add({ id: flowId(from, to), t: 'f', from, to });
-  for (const note of doc.notes) add({ ...note, id: noteId(note.id), t: 'n' });
+  for (const place of doc.places) {
+    add({ id: placeId(place.item), t: 'p', x: place.x, y: place.y });
+  }
+  for (const [from, to] of doc.flows) {
+    add({ id: flowId(from, to), t: 'f', from, to });
+  }
+  for (const note of doc.notes) {
+    add({ ...note, id: noteId(note.id), t: 'n' });
+  }
   return { objects };
 }
 export function canvasDocOf(shared: CanvasShared): CanvasDocument {
   const doc: CanvasDocument = { places: [], flows: [], notes: [] };
-  for (const object of shared.objects)
-    if (object.t === 'p') doc.places.push({ item: object.id.slice(2), x: object.x, y: object.y });
-    else if (object.t === 'f') doc.flows.push([object.from, object.to]);
-    else {
+  for (const object of shared.objects) {
+    if (object.t === 'p') {
+      doc.places.push({ item: object.id.slice(2), x: object.x, y: object.y });
+    } else if (object.t === 'f') {
+      doc.flows.push([object.from, object.to]);
+    } else {
       const { t: _t, id, ...note } = object;
       doc.notes.push({ id: id.slice(2), ...note });
     }
+  }
   return doc;
 }
 
@@ -130,12 +150,15 @@ export const canvasForm = (kind: string, fileKind: string, called: string): Shar
         typeof name !== 'string' ||
         typeof told !== 'string' ||
         !Array.isArray(read.objects)
-      )
+      ) {
         return { error: `The canvas of the ${called} cannot be read.` };
+      }
       const objects: CanvasObject[] = [];
       for (const line of read.objects) {
         const object = typeof line === 'string' ? canvasOfLine(line) : undefined;
-        if (!object) return { error: `A part of the canvas of the ${called} cannot be read.` };
+        if (!object) {
+          return { error: `A part of the canvas of the ${called} cannot be read.` };
+        }
         objects.push(object);
       }
       return { identity: { header: [], id, name, kind: told }, shared: { objects } };

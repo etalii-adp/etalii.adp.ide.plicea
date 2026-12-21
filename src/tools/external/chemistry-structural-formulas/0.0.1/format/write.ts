@@ -20,7 +20,9 @@ export function applied(text: string, splices: readonly Splice[]): string {
     .map((splice, at) => ({ splice, at }))
     .sort((a, b) => b.splice.start - a.splice.start || b.splice.end - a.splice.end || b.at - a.at);
   let now = text;
-  for (const { splice } of ordered) now = now.slice(0, splice.start) + splice.text + now.slice(splice.end);
+  for (const { splice } of ordered) {
+    now = now.slice(0, splice.start) + splice.text + now.slice(splice.end);
+  }
   return now;
 }
 
@@ -91,11 +93,15 @@ export const bondXml = (bond: Bond): string =>
 function arraysXml(molecule: Molecule, indent: string, step: string, eol: string): string {
   const lines: string[] = [];
   lines.push(`${indent}<atomArray>`);
-  for (const atom of molecule.atoms) lines.push(`${indent}${step}${atomXml(atom)}`);
+  for (const atom of molecule.atoms) {
+    lines.push(`${indent}${step}${atomXml(atom)}`);
+  }
   lines.push(`${indent}</atomArray>`);
   if (molecule.bonds.length) {
     lines.push(`${indent}<bondArray>`);
-    for (const bond of molecule.bonds) lines.push(`${indent}${step}${bondXml(bond)}`);
+    for (const bond of molecule.bonds) {
+      lines.push(`${indent}${step}${bondXml(bond)}`);
+    }
     lines.push(`${indent}</bondArray>`);
   }
   return lines.join(eol);
@@ -127,20 +133,31 @@ function tagSplices(
   const splices: Splice[] = [];
   let added = '';
   for (const [name, value] of now) {
-    if (value === was(name)) continue;
+    if (value === was(name)) {
+      continue;
+    }
     const there = written.find(one => one.name === name);
     if (value === undefined) {
-      if (!there) continue;
+      if (!there) {
+        continue;
+      }
       let start = there.span.start;
-      while (start > tag.start && /[ \t\r\n]/.test(text[start - 1]!)) start--;
+      while (start > tag.start && /[ \t\r\n]/.test(text[start - 1]!)) {
+        start--;
+      }
       splices.push({ start, end: there.span.end, text: '' });
-    } else if (there) splices.push({ start: there.valueSpan.start, end: there.valueSpan.end, text: escaped(value) });
-    else added += ` ${name}="${escaped(value)}"`;
+    } else if (there) {
+      splices.push({ start: there.valueSpan.start, end: there.valueSpan.end, text: escaped(value) });
+    } else {
+      added += ` ${name}="${escaped(value)}"`;
+    }
   }
   if (added) {
     const inside = text.slice(tag.start, tag.end);
     let at = tag.start + inside.length - (inside.endsWith('/>') ? 2 : 1);
-    while (at > tag.start && /[ \t]/.test(text[at - 1]!)) at--;
+    while (at > tag.start && /[ \t]/.test(text[at - 1]!)) {
+      at--;
+    }
     splices.push({ start: at, end: at, text: added });
   }
   return splices;
@@ -152,8 +169,9 @@ function removedSpan(text: string, span: Span): Splice {
   const before = text.slice(lineStart, span.start);
   const lineEnd = text.indexOf('\n', span.end);
   const after = text.slice(span.end, lineEnd < 0 ? text.length : lineEnd);
-  if (/^[ \t]*$/.test(before) && /^[ \t\r]*$/.test(after))
+  if (/^[ \t]*$/.test(before) && /^[ \t\r]*$/.test(after)) {
     return { start: lineStart, end: lineEnd < 0 ? text.length : lineEnd + 1, text: '' };
+  }
   return { start: span.start, end: span.end, text: '' };
 }
 
@@ -172,17 +190,29 @@ function atomWas(read: CmlMolecule['atoms'][number]): (name: string) => string |
   /* a value the file writes otherwise than the model would, but means the same, is left as it is */
   return name => {
     const written = read.attributes.find(one => one.name === name)?.value;
-    if (written !== undefined && (name === 'x2' || name === 'y2')) return coordinate(Number(written));
-    if (name === 'formalCharge' && written !== undefined && Number(written) === 0) return undefined;
-    if (name === 'isotopeNumber' && written === undefined) return values.isotopeNumber;
+    if (written !== undefined && (name === 'x2' || name === 'y2')) {
+      return coordinate(Number(written));
+    }
+    if (name === 'formalCharge' && written !== undefined && Number(written) === 0) {
+      return undefined;
+    }
+    if (name === 'isotopeNumber' && written === undefined) {
+      return values.isotopeNumber;
+    }
     return values[name];
   };
 }
 function bondWas(read: CmlMolecule['bonds'][number]): (name: string) => string | undefined {
   return name => {
-    if (name === 'id') return read.id;
-    if (name === 'atomRefs2') return `${read.from} ${read.to}`;
-    if (name === 'order') return read.unknownOrder ?? String(read.order);
+    if (name === 'id') {
+      return read.id;
+    }
+    if (name === 'atomRefs2') {
+      return `${read.from} ${read.to}`;
+    }
+    if (name === 'order') {
+      return read.unknownOrder ?? String(read.order);
+    }
     return undefined;
   };
 }
@@ -196,7 +226,9 @@ const sameAtom = (read: CmlMolecule['atoms'][number], atom: Atom): boolean => {
 /* where something new is added to an array: after its last child, or after its start tag; and the indentation of its
    children */
 function arrayEnd(text: string, array: CmlArray, last: Span | undefined, step: string): { at: number; indent: string } {
-  if (last) return { at: last.end, indent: indentOf(text, last.start) };
+  if (last) {
+    return { at: last.end, indent: indentOf(text, last.start) };
+  }
   return { at: array.tag.end, indent: indentOf(text, array.tag.start) + step };
 }
 
@@ -206,10 +238,11 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
   /* its title */
   const titled = read.attributes.find(one => one.name === 'title');
   const wasTitle = titled?.value ?? read.name;
-  if ((now.title ?? undefined) !== wasTitle && !(now.title === read.name && !titled))
+  if ((now.title ?? undefined) !== wasTitle && !(now.title === read.name && !titled)) {
     splices.push(
       ...tagSplices(text, read.tag, read.attributes, [['title', now.title || undefined]], () => titled?.value),
     );
+  }
   const readAtoms = new Map(read.atoms.map(atom => [atom.key, atom]));
   const readBonds = new Map(read.bonds.map(bond => [bond.key, bond]));
   const nowAtoms = new Set(now.atoms.map(atom => atom.id));
@@ -230,7 +263,9 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
         (was.stereo ?? '') !== (bond.stereo ?? '')
       );
     });
-  if (!atomsChanged && !bondsChanged) return splices;
+  if (!atomsChanged && !bondsChanged) {
+    return splices;
+  }
   const compact = !!read.atomArray?.compact || !!read.bondArray?.compact;
   const indent = indentOf(text, read.tag.start) + step;
   if (compact) {
@@ -241,49 +276,70 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
       end: first.span.end,
       text: arraysXml(now, indentOf(text, first.span.start), step, eol).trimStart(),
     });
-    if (read.atomArray && read.bondArray) splices.push(removedSpan(text, read.bondArray.span));
+    if (read.atomArray && read.bondArray) {
+      splices.push(removedSpan(text, read.bondArray.span));
+    }
     return splices;
   }
   /* atoms: taken away, changed, added */
   if (atomsChanged) {
-    for (const atom of read.atoms) if (!nowAtoms.has(atom.key) && atom.span) splices.push(removedSpan(text, atom.span));
+    for (const atom of read.atoms) {
+      if (!nowAtoms.has(atom.key) && atom.span) {
+        splices.push(removedSpan(text, atom.span));
+      }
+    }
     for (const atom of now.atoms) {
       const was = readAtoms.get(atom.id);
-      if (was?.tag && !sameAtom(was, atom))
+      if (was?.tag && !sameAtom(was, atom)) {
         splices.push(...tagSplices(text, was.tag, was.attributes, atomAttributes(atom), atomWas(was)));
+      }
     }
   }
   const newAtoms = now.atoms.filter(atom => !readAtoms.has(atom.id));
   const newBonds = now.bonds.filter(bond => !readBonds.has(bond.id));
   /* bonds: taken away, changed */
   if (bondsChanged) {
-    for (const bond of read.bonds) if (!nowBonds.has(bond.key) && bond.span) splices.push(removedSpan(text, bond.span));
+    for (const bond of read.bonds) {
+      if (!nowBonds.has(bond.key) && bond.span) {
+        splices.push(removedSpan(text, bond.span));
+      }
+    }
     for (const bond of now.bonds) {
       const was = readBonds.get(bond.id);
-      if (!was?.tag || !was.span) continue;
+      if (!was?.tag || !was.span) {
+        continue;
+      }
       const attributes = bondAttributes(bond);
-      if (was.unknownOrder !== undefined && was.order === bond.order) attributes.splice(2, 1);
+      if (was.unknownOrder !== undefined && was.order === bond.order) {
+        attributes.splice(2, 1);
+      }
       splices.push(...tagSplices(text, was.tag, was.attributes, attributes, bondWas(was)));
-      if ((was.stereo ?? '') === (bond.stereo ?? '')) continue;
-      if (was.stereoSpan && !bond.stereo) splices.push(removedSpan(text, was.stereoSpan));
-      else if (was.stereoSpan)
+      if ((was.stereo ?? '') === (bond.stereo ?? '')) {
+        continue;
+      }
+      if (was.stereoSpan && !bond.stereo) {
+        splices.push(removedSpan(text, was.stereoSpan));
+      } else if (was.stereoSpan) {
         splices.push({ ...was.stereoSpan, text: `<bondStereo>${escaped(bond.stereo!)}</bondStereo>` });
-      else {
+      } else {
         const inside = text.slice(was.tag.start, was.tag.end);
         if (inside.endsWith('/>')) {
           let at = was.tag.end - 2;
-          while (at > was.tag.start && /[ \t]/.test(text[at - 1]!)) at--;
+          while (at > was.tag.start && /[ \t]/.test(text[at - 1]!)) {
+            at--;
+          }
           splices.push({
             start: at,
             end: was.tag.end,
             text: `><bondStereo>${escaped(bond.stereo!)}</bondStereo></bond>`,
           });
-        } else
+        } else {
           splices.push({
             start: was.tag.end,
             end: was.tag.end,
             text: `<bondStereo>${escaped(bond.stereo!)}</bondStereo>`,
           });
+        }
       }
     }
   }
@@ -297,7 +353,9 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
     xmls: readonly string[],
     name: string,
   ): Splice | string => {
-    if (!xmls.length) return '';
+    if (!xmls.length) {
+      return '';
+    }
     if (array && array.close) {
       const { at, indent: inner } = arrayEnd(text, array, last, step);
       return { start: at, end: at, text: lines(inner, xmls) };
@@ -306,7 +364,9 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
       /* a self-closing array becomes one with an end tag */
       const own = indentOf(text, array.tag.start);
       let at = array.tag.end - 2;
-      while (at > array.tag.start && /[ \t]/.test(text[at - 1]!)) at--;
+      while (at > array.tag.start && /[ \t]/.test(text[at - 1]!)) {
+        at--;
+      }
       return { start: at, end: array.tag.end, text: `>${lines(own + step, xmls)}${eol}${own}</${name}>` };
     }
     return `${eol}${indent}<${name}>${lines(indent + step, xmls)}${eol}${indent}</${name}>`;
@@ -319,7 +379,11 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
   const bondsAdded = added(read.bondArray, lastBond, newBonds.map(bondXml), 'bondArray');
   /* arrays that are new are written together: after the atomArray where it is there, else at the end of the molecule */
   const fresh = (typeof atomsAdded === 'string' ? atomsAdded : '') + (typeof bondsAdded === 'string' ? bondsAdded : '');
-  for (const one of [atomsAdded, bondsAdded]) if (typeof one !== 'string') splices.push(one);
+  for (const one of [atomsAdded, bondsAdded]) {
+    if (typeof one !== 'string') {
+      splices.push(one);
+    }
+  }
   if (fresh) {
     if (typeof atomsAdded === 'string' && atomsAdded) {
       /* both arrays new, or only the atoms', which goes before the bondArray */
@@ -327,10 +391,14 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
       if (before !== undefined && !bondsAdded) {
         const lineStart = text.lastIndexOf('\n', before - 1) + 1;
         splices.push({ start: lineStart, end: lineStart, text: fresh.slice(eol.length) + eol });
-      } else splices.push(endOfMolecule(text, read, fresh, eol));
+      } else {
+        splices.push(endOfMolecule(text, read, fresh, eol));
+      }
     } else if (read.atomArray) {
       splices.push({ start: read.atomArray.span.end, end: read.atomArray.span.end, text: fresh });
-    } else splices.push(endOfMolecule(text, read, fresh, eol));
+    } else {
+      splices.push(endOfMolecule(text, read, fresh, eol));
+    }
   }
   return splices;
 }
@@ -350,7 +418,9 @@ function endOfMolecule(text: string, read: CmlMolecule, fresh: string, eol: stri
       : { start: read.close.start, end: read.close.start, text: `${fresh}${eol}${own}` };
   }
   let at = read.tag.end - 2;
-  while (at > read.tag.start && /[ \t]/.test(text[at - 1]!)) at--;
+  while (at > read.tag.start && /[ \t]/.test(text[at - 1]!)) {
+    at--;
+  }
   return { start: at, end: read.tag.end, text: `>${fresh}${eol}${own}</molecule>` };
 }
 
@@ -358,7 +428,9 @@ function endOfMolecule(text: string, read: CmlMolecule, fresh: string, eol: stri
     from. A text that holds no element yet is written whole. */
 export function written(document: CmlDocument, now: Structure): string {
   const text = document.text;
-  if (!document.root) return cmlOf(now);
+  if (!document.root) {
+    return cmlOf(now);
+  }
   const eol = endOf(text);
   const step = stepOf(text);
   const splices: Splice[] = [];
@@ -367,11 +439,16 @@ export function written(document: CmlDocument, now: Structure): string {
   /* a molecule written inside one taken away goes with it */
   const gone = document.molecules.filter(molecule => !kept.has(molecule.key));
   const goneKeys = new Set(gone.map(molecule => molecule.key));
-  for (const molecule of gone)
-    if (!molecule.within || !goneKeys.has(molecule.within)) splices.push(removedSpan(text, molecule.span));
+  for (const molecule of gone) {
+    if (!molecule.within || !goneKeys.has(molecule.within)) {
+      splices.push(removedSpan(text, molecule.span));
+    }
+  }
   for (const molecule of now.molecules) {
     const was = read.get(molecule.id);
-    if (was) splices.push(...moleculeSplices(text, was, molecule, step, eol));
+    if (was) {
+      splices.push(...moleculeSplices(text, was, molecule, step, eol));
+    }
   }
   const added = now.molecules.filter(molecule => !read.has(molecule.id));
   if (added.length) {
@@ -381,12 +458,16 @@ export function written(document: CmlDocument, now: Structure): string {
     const xml = added.map(molecule => moleculeXml(molecule, rootIndent + step, step, eol)).join(eol);
     if (rootClose) {
       const lineStart = text.lastIndexOf('\n', rootClose.start - 1) + 1;
-      if (/^[ \t]*$/.test(text.slice(lineStart, rootClose.start)) && lineStart > 0)
+      if (/^[ \t]*$/.test(text.slice(lineStart, rootClose.start)) && lineStart > 0) {
         splices.push({ start: lineStart, end: lineStart, text: xml + eol });
-      else splices.push({ start: rootClose.start, end: rootClose.start, text: `${eol}${xml}${eol}${rootIndent}` });
+      } else {
+        splices.push({ start: rootClose.start, end: rootClose.start, text: `${eol}${xml}${eol}${rootIndent}` });
+      }
     } else {
       let at = document.root.tag.end - 2;
-      while (at > document.root.tag.start && /[ \t]/.test(text[at - 1]!)) at--;
+      while (at > document.root.tag.start && /[ \t]/.test(text[at - 1]!)) {
+        at--;
+      }
       splices.push({
         start: at,
         end: document.root.tag.end,

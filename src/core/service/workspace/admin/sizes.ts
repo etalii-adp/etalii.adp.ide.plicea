@@ -52,7 +52,9 @@ export class Sizes {
      once, with nothing counted yet. */
   start(id: string, folder: string): Size {
     const before = this.counts.get(id);
-    if (before) before.stopped = true;
+    if (before) {
+      before.stopped = true;
+    }
     const count: Count = {
       size: { state: 'counting', bytes: 0, files: 0, at: '' },
       stopped: false,
@@ -65,12 +67,16 @@ export class Sizes {
   /* stops a count that is on its way; what was counted until then stays in view, as stopped */
   stop(id: string): void {
     const count = this.counts.get(id);
-    if (count?.size.state === 'counting') count.stopped = true;
+    if (count?.size.state === 'counting') {
+      count.stopped = true;
+    }
   }
   /* what was counted is no longer in view, as where its folder was deleted; a count on its way ends */
   forget(id: string): void {
     const count = this.counts.get(id);
-    if (!count) return;
+    if (!count) {
+      return;
+    }
     count.stopped = true;
     this.counts.delete(id);
   }
@@ -83,7 +89,9 @@ export class Sizes {
   /* how the count of an id ended, once it has: for who waits for it */
   async ended(id: string): Promise<Size> {
     const count = this.counts.get(id);
-    if (!count) throw new Error(`Nothing is counted as ${id}.`);
+    if (!count) {
+      throw new Error(`Nothing is counted as ${id}.`);
+    }
     return count.ended;
   }
 
@@ -95,7 +103,9 @@ export class Sizes {
     const end = (state: Size['state']): Size => {
       count.size = { state, bytes, files, at: this.now().toISOString() };
       /* a count that was replaced or forgotten tells nobody how it ended */
-      if (this.counts.get(id) === count) this.told(id, count.size);
+      if (this.counts.get(id) === count) {
+        this.told(id, count.size);
+      }
       return count.size;
     };
     /* a turn for the program's other work first: whoever asked is answered before anything is counted */
@@ -107,22 +117,29 @@ export class Sizes {
       try {
         entries = await opendir(folder);
       } catch (error) {
-        if (folder === root && isGone(error)) return end('gone');
+        if (folder === root && isGone(error)) {
+          return end('gone');
+        }
         /* a folder that went meanwhile, or that the program may not read, holds nothing that is counted */
         continue;
       }
       try {
         for await (const entry of entries) {
-          if (count.stopped) return end('stopped');
+          if (count.stopped) {
+            return end('stopped');
+          }
           const path = join(folder, entry.name);
-          if (entry.isDirectory()) folders.push(path);
-          else {
+          if (entry.isDirectory()) {
+            folders.push(path);
+          } else {
             /* a link is looked at itself, and not what it leads to */
             const about = await lstat(path, { bigint: true }).catch(() => null);
             if (about) {
               const key = about.nlink > 1n ? `${about.dev}:${about.ino}` : '';
               if (!key || !twice.has(key)) {
-                if (key) twice.add(key);
+                if (key) {
+                  twice.add(key);
+                }
                 bytes += about.blocks ? Number(about.blocks) * 512 : Number(about.size);
                 files++;
               }
@@ -133,16 +150,22 @@ export class Sizes {
             if (performance.now() - last >= this.everyMs) {
               last = performance.now();
               count.size = { state: 'counting', bytes, files, at: '' };
-              if (this.counts.get(id) === count) this.told(id, count.size);
+              if (this.counts.get(id) === count) {
+                this.told(id, count.size);
+              }
             }
           }
         }
       } catch (error) {
         /* the folder went while it was read */
-        if (!isGone(error)) throw error;
+        if (!isGone(error)) {
+          throw error;
+        }
       }
     }
-    if (count.stopped) return end('stopped');
+    if (count.stopped) {
+      return end('stopped');
+    }
     /* a folder that is gone by now was not counted whole */
     return (await lstat(root).catch(() => null)) ? end('done') : end('gone');
   }

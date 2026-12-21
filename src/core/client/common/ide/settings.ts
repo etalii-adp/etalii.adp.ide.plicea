@@ -100,7 +100,9 @@ const stagedKey = (level: LevelName, key: string): string => level + ' ' + key;
 /* what a level sets of a setting, with the changes that wait for OK */
 function valueWith(staged: ReadonlyMap<string, Staged>, level: LevelName, key: string): string | boolean | undefined {
   const waiting = staged.get(stagedKey(level, key));
-  if (waiting) return waiting.value;
+  if (waiting) {
+    return waiting.value;
+  }
   const setting = settingOf(key);
   return setting ? valueAt(level, setting) : undefined;
 }
@@ -113,7 +115,9 @@ function entrySecrets(
 ): Pick<SettingRow, 'secretsAs' | 'secretsSet' | 'secretsLocked'> {
   const prefix = setting.secretsAs ?? '';
   const secret = (setting.columns ?? []).filter(column => column.kind === 'secret');
-  if (!prefix || !secret.length) return {};
+  if (!prefix || !secret.length) {
+    return {};
+  }
   const set = entryIdsIn(value).flatMap(id =>
     secret
       .map(column => `${prefix}${column.key}_${id}`)
@@ -143,7 +147,9 @@ function rowsOf(
   const holds = (key: string): { value: string | boolean; from: string } => {
     for (const one of [...levels].reverse()) {
       const value = valueWith(staged, one, key);
-      if (value !== undefined) return { value, from: LEVEL_NAMES[one] };
+      if (value !== undefined) {
+        return { value, from: LEVEL_NAMES[one] };
+      }
     }
     const setting = settingOf(key)!;
     /* the agent's settings have no default: nothing holds of them where no level sets them */
@@ -153,11 +159,14 @@ function rowsOf(
   const connection = String(holds(AGENT_CONNECTION).value);
   const api = String(holds(AGENT_API).value);
   const keys = new Map<string, string[]>();
-  for (const setting of settings())
+  for (const setting of settings()) {
     if (setting.kind === 'key') {
       const value = holds(setting.key).value;
-      if (typeof value === 'string' && value) keys.set(value, [...(keys.get(value) ?? []), setting.label]);
+      if (typeof value === 'string' && value) {
+        keys.set(value, [...(keys.get(value) ?? []), setting.label]);
+      }
     }
+  }
   const shown = settings()
     /* the author of commits is the online version's alone: a page of its own named Git, as the administration portal's, does
        not show it */
@@ -212,7 +221,9 @@ function rowsOf(
 const usedWith = (key: string, connection: string, api: string): boolean => {
   const setting = agentSettingOf(key);
   const when = setting?.when;
-  if (setting?.api && setting.api !== api) return false;
+  if (setting?.api && setting.api !== api) {
+    return false;
+  }
   return !when || when === connection || (when === 'any' && connection !== '');
 };
 
@@ -220,7 +231,9 @@ const usedWith = (key: string, connection: string, api: string): boolean => {
    level where it is not used */
 function agentRow(key: string, level: LevelName): Pick<SettingRow, 'locked' | 'note'> {
   const agent = levelledSettingOf(key);
-  if (!agent) return {};
+  if (!agent) {
+    return {};
+  }
   const locked = notSettableWhy(key, level) || (agent.secret ? secretsLockedWhy() : '');
   const setting = settingOf(key)!;
   /* a project's file can say what its level cannot set, as a clone of a project made elsewhere: it is not used */
@@ -300,13 +313,17 @@ const Body = ({
         seek('');
         setPage(one);
         /* the tools are the project's: their page keeps its changes there, where the project can be written */
-        if (one === PAGES.tools && levels.includes('project') && !lockedWhy('project')) setLevel('project');
+        if (one === PAGES.tools && levels.includes('project') && !lockedWhy('project')) {
+          setLevel('project');
+        }
       },
       seek,
       level: one => setLevel(one as LevelName),
       change: (key, value) => {
         /* "Not set", or a field left empty, takes an agent's setting away at the level: none has an empty value */
-        if (value === '' && levelledSettingOf(key)) value = undefined;
+        if (value === '' && levelledSettingOf(key)) {
+          value = undefined;
+        }
         staged.set(stagedKey(level, key), { level, key, value });
         redraw(count => count + 1);
       },
@@ -326,7 +343,9 @@ async function keep(staged: ReadonlyMap<string, Staged>): Promise<void> {
   await Promise.all(
     [...staged.values()].map(async ({ level, key, value }) => {
       const setting = settingOf(key);
-      if (!setting) return;
+      if (!setting) {
+        return;
+      }
       try {
         await setAt(level, setting, value);
       } catch (error) {
@@ -371,8 +390,12 @@ export function openSettings(page: string = PAGES.appearance): void {
     'OK',
     form => {
       void keep(staged);
-      for (const one of sections) one.accept?.(form);
-      if (!shownHere().pages.includes(PAGES.collaboration)) return;
+      for (const one of sections) {
+        one.accept?.(form);
+      }
+      if (!shownHere().pages.includes(PAGES.collaboration)) {
+        return;
+      }
       const read = (id: string) => $<HTMLInputElement>(id, form).value;
       const { kept, wrong } = collaborationOf({
         relays: read('#set-relays'),
@@ -381,8 +404,12 @@ export function openSettings(page: string = PAGES.appearance): void {
         turnName: read('#set-turn-name'),
         turnSecret: read('#set-turn-secret'),
       });
-      if (JSON.stringify(kept) !== JSON.stringify(personal.get().collaborate)) personal.set({ collaborate: kept });
-      if (wrong.length) toast(`Not kept, as no address of its kind: ${wrong.join(', ')}`);
+      if (JSON.stringify(kept) !== JSON.stringify(personal.get().collaborate)) {
+        personal.set({ collaborate: kept });
+      }
+      if (wrong.length) {
+        toast(`Not kept, as no address of its kind: ${wrong.join(', ')}`);
+      }
     },
     'Cancel',
     undefined,

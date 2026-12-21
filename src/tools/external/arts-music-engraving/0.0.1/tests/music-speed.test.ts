@@ -23,7 +23,9 @@ function textsOf(path: string): Map<string, string> {
   const texts = new Map<string, string>([['', readFileSync(path, 'utf8')]]);
   const read = (text: string, from: string): void => {
     for (const [, included] of text.matchAll(/\\include\s+"([^"]+)"/g)) {
-      if (texts.has(included!)) continue;
+      if (texts.has(included!)) {
+        continue;
+      }
       const file = normalize(join(from, included!));
       const found = readFileSync(file, 'utf8');
       texts.set(included!, found);

@@ -45,7 +45,9 @@ const LETTERS = /^[A-Za-z0-9*-]{15}$/;
     empty, as NVG does. */
 export function isSymbolCode(scheme: string, code: string): boolean {
   const known = schemeOf(scheme);
-  if (!known) return /^[a-zA-Z0-9]+$/.test(scheme) && code.length > 0;
+  if (!known) {
+    return /^[a-zA-Z0-9]+$/.test(scheme) && code.length > 0;
+  }
   return known.drawn && !known.letters ? NUMERIC.test(code) : LETTERS.test(code);
 }
 /** The numeric code of 20 digits a code is drawn with: itself without a country's code after it, or the numeric code
@@ -53,6 +55,8 @@ export function isSymbolCode(scheme: string, code: string): boolean {
     the symbol of a letter code is none that is known. */
 export function drawnCode(scheme: string, code: string): string | undefined {
   const known = schemeOf(scheme);
-  if (!known?.drawn || !isSymbolCode(scheme, code)) return undefined;
+  if (!known?.drawn || !isSymbolCode(scheme, code)) {
+    return undefined;
+  }
   return known.letters ? numericOf(code)?.code : code.slice(0, 20);
 }

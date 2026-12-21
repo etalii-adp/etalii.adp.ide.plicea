@@ -24,8 +24,9 @@ for (let i = 0; i <= SAMPLES; i++) {
   const d = 1 + Math.sin(s) ** 2;
   curve.push([Math.cos(s) / d, (Math.sin(s) * Math.cos(s)) / d]);
 }
-for (let i = 0; i < SAMPLES; i++)
+for (let i = 0; i < SAMPLES; i++) {
   along.push(along[i] + Math.hypot(curve[i + 1][0] - curve[i][0], curve[i + 1][1] - curve[i][1]));
+}
 const LENGTH = along[SAMPLES];
 
 /* the point of the lemniscate at a part of its length, 0 to 1 */
@@ -35,8 +36,11 @@ const onCurve = (part: number): [number, number] => {
   let hi = SAMPLES;
   while (hi - lo > 1) {
     const mid = (lo + hi) >> 1;
-    if (along[mid] <= at) lo = mid;
-    else hi = mid;
+    if (along[mid] <= at) {
+      lo = mid;
+    } else {
+      hi = mid;
+    }
   }
   const f = (at - along[lo]) / (along[lo + 1] - along[lo]);
   return [curve[lo][0] + (curve[lo + 1][0] - curve[lo][0]) * f, curve[lo][1] + (curve[lo + 1][1] - curve[lo][1]) * f];
@@ -66,7 +70,9 @@ export function sparkPath(seed: number): (step: number) => [number, number] {
     const frequencies: number[] = [];
     while (frequencies.length < 3) {
       const one = 7 + Math.floor(random() * 26);
-      if (!frequencies.includes(one)) frequencies.push(one);
+      if (!frequencies.includes(one)) {
+        frequencies.push(one);
+      }
     }
     const weights = frequencies.map(() => 0.5 + random() * 0.5);
     const total = weights.reduce((a, b) => a + b);

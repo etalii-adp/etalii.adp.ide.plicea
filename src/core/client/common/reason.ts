@@ -3,6 +3,8 @@
 import { Refused, Unreachable } from '../../storage';
 
 export const reason = (error: unknown): string => {
-  if (error instanceof Refused || error instanceof Unreachable) return error.message;
+  if (error instanceof Refused || error instanceof Unreachable) {
+    return error.message;
+  }
   throw error;
 };

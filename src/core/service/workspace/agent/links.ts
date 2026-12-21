@@ -35,15 +35,20 @@ export function linkTools(workspace: Workspace, projectId: string, nextCall: () 
       let left = MOST_ITEMS;
       for (const document of documents) {
         const items = document.items.filter(item => !named || item.name.toLowerCase().includes(named));
-        if (!items.length) continue;
+        if (!items.length) {
+          continue;
+        }
         lines.push(`${[...document.path, document.name].join(' / ')} (document ${document.itemId}, ${document.kind}):`);
-        for (const item of items.slice(0, Math.max(0, left)))
+        for (const item of items.slice(0, Math.max(0, left))) {
           lines.push(
             `- "${item.name}"${item.what ? ` (${item.what})` : ''} key ${item.key}${item.uses > 1 ? `, linked in ${item.uses} documents` : ''}${item.path.length ? `, under ${item.path.join(' / ')}` : ''}`,
           );
+        }
         left -= items.length;
       }
-      if (left < 0) lines.push(`${-left} more items are not listed: give a name to narrow them.`);
+      if (left < 0) {
+        lines.push(`${-left} more items are not listed: give a name to narrow them.`);
+      }
       return {
         said: lines.join('\n') || 'No item can be linked.',
         step: named ? `Found items "${named}"` : 'Found items',
@@ -83,7 +88,9 @@ export function linkTools(workspace: Workspace, projectId: string, nextCall: () 
         key: one.key,
       }));
       const name = text(args, 'name');
-      if (!name) throw new Refused('invalid', '"name" is a text that is not empty.');
+      if (!name) {
+        throw new Refused('invalid', '"name" is a text that is not empty.');
+      }
       const done = await server.run(Content.method.link, { projectId, items, name, target: 0 }, nextCall());
       return {
         said: `${done.message} The id is ${done.id}.`,

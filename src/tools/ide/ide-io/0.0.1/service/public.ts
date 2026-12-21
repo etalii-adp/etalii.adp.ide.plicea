@@ -18,8 +18,9 @@ import type { ToolIo } from '../../../../../core/platform/kind';
 
 /* a path the program gave: absolute, and with no step up out of where it leads */
 const given = (path: string): string => {
-  if (!isAbsolute(path) || path.split(/[\\/]/).includes('..'))
+  if (!isAbsolute(path) || path.split(/[\\/]/).includes('..')) {
     throw new Error(`${path} is no path the program gave: a tool reads files by the absolute paths it is given`);
+  }
   return path;
 };
 
@@ -36,7 +37,9 @@ export const files = {
     const file = await open(given(path), 'r');
     try {
       const { size } = await file.stat();
-      if (at >= size) return Buffer.alloc(0);
+      if (at >= size) {
+        return Buffer.alloc(0);
+      }
       const bytes = Buffer.alloc(Math.min(size - at, length ?? Infinity));
       await file.read(bytes, 0, bytes.length, at);
       return bytes;
@@ -50,7 +53,9 @@ export const files = {
     const entries = await readdir(folder, { withFileTypes: true });
     const listed: Listed[] = [];
     for (const entry of entries) {
-      if (!entry.isFile() && !entry.isDirectory()) continue;
+      if (!entry.isFile() && !entry.isDirectory()) {
+        continue;
+      }
       try {
         const about = await stat(join(folder, entry.name));
         listed.push({ name: entry.name, folder: entry.isDirectory(), size: about.size, changed: about.mtimeMs });
@@ -69,7 +74,9 @@ export const files = {
     let watcher: ReturnType<typeof watchFolder> | undefined;
     try {
       watcher = watchFolder(folder, { persistent: false }, (_event, name) => {
-        if (name) names.add(String(name));
+        if (name) {
+          names.add(String(name));
+        }
         timer ??= setTimeout(() => {
           timer = undefined;
           const told = [...names];
@@ -82,7 +89,9 @@ export const files = {
       watcher = undefined;
     }
     return () => {
-      if (timer) clearTimeout(timer);
+      if (timer) {
+        clearTimeout(timer);
+      }
       watcher?.close();
     };
   },
@@ -101,8 +110,12 @@ const WATCH_MS = 250;
 /* Whether a command a tool runs is one it declares: by its name, or by a path to the program of that name, as a person
    names where Claude Code is (etalii.adp spec 119, research R4); on Windows with the ending of a program. */
 function declares(declared: readonly string[], command: string): boolean {
-  if (declared.includes(command)) return true;
-  if (!isAbsolute(command)) return false;
+  if (declared.includes(command)) {
+    return true;
+  }
+  if (!isAbsolute(command)) {
+    return false;
+  }
   const name = basename(command).replace(/\.(exe|cmd)$/i, '');
   return declared.includes(name);
 }
@@ -165,16 +178,20 @@ export interface StartIn extends RunIn {
 export function processesOf(tool: Declaring) {
   /* the folder a command runs in, once it is held to be one the tool may run it in */
   async function allowed(command: string, args: readonly string[], within: RunIn): Promise<string> {
-    if (!offer.processes)
+    if (!offer.processes) {
       throw new Error(`This Plicea runs no commands for its tools, so ${nameOf(tool)} cannot run ${command}.`);
-    if (!declares(tool.io?.commands ?? [], command))
+    }
+    if (!declares(tool.io?.commands ?? [], command)) {
       throw new Error(`${nameOf(tool)} runs ${command}, which it does not declare (io.commands in its tool.ts).`);
-    if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string'))
+    }
+    if (!Array.isArray(args) || args.some(arg => typeof arg !== 'string')) {
       throw new Error(`The arguments of ${command} are no list of texts.`);
+    }
     const root = await realpath(given(within.root));
     const cwd = await realpath(given(within.cwd ?? within.root));
-    if (cwd !== root && !cwd.startsWith(root + sep))
+    if (cwd !== root && !cwd.startsWith(root + sep)) {
       throw new Error(`${command} would run in ${cwd}, outside ${root}.`);
+    }
     return cwd;
   }
   return {
@@ -197,7 +214,9 @@ export function processesOf(tool: Declaring) {
             rest += chunk.toString();
             const said = rest.split(/\r?\n/);
             rest = said.pop() ?? '';
-            for (const line of said) told.out(line, err);
+            for (const line of said) {
+              told.out(line, err);
+            }
           };
         };
         const bytes = told.bytes;
@@ -208,12 +227,16 @@ export function processesOf(tool: Declaring) {
           done({
             pid: child.pid ?? 0,
             stop: () => {
-              if (child.exitCode === null) child.kill();
+              if (child.exitCode === null) {
+                child.kill();
+              }
             },
             ...(within.input
               ? {
                   write: (data: string | Uint8Array) => {
-                    if (child.exitCode === null && child.stdin?.writable) child.stdin.write(data);
+                    if (child.exitCode === null && child.stdin?.writable) {
+                      child.stdin.write(data);
+                    }
                   },
                 }
               : {}),
@@ -247,21 +270,25 @@ export function networkOf(tool: Declaring, configured: readonly string[] = []) {
     (tool.io?.hosts ?? []).includes(host) || (!!tool.io?.configuredHosts && configured.includes(host));
   return {
     async ask(address: string, init?: RequestInit): Promise<Response> {
-      if (!offer.network)
+      if (!offer.network) {
         throw new Error(`This Plicea reaches no network for its tools, so ${nameOf(tool)} cannot ask ${address}.`);
+      }
       let url: URL;
       try {
         url = new URL(address);
       } catch {
         throw new Error(`${address} is no address.`);
       }
-      if (url.protocol !== 'https:') throw new Error(`${nameOf(tool)} asks ${address}, which is not https.`);
-      if (!allowed(url.hostname))
+      if (url.protocol !== 'https:') {
+        throw new Error(`${nameOf(tool)} asks ${address}, which is not https.`);
+      }
+      if (!allowed(url.hostname)) {
         throw new Error(
           tool.io?.configuredHosts
             ? `${nameOf(tool)} asks ${url.hostname}, which neither its tool.ts declares nor its settings name.`
             : `${nameOf(tool)} asks ${url.hostname}, which it does not declare (io.hosts in its tool.ts).`,
         );
+      }
       return fetch(url, { ...init, redirect: 'error' });
     },
   };

@@ -32,25 +32,36 @@ function piecesOf(words: readonly string[], changed: readonly boolean[]): Pieces
   let line: Piece[] = [];
   const end = (): void => {
     /* space between two changed words is changed too, so a change of a few words is one piece */
-    for (let at = 1; at < line.length - 1; at++)
-      if (!line[at].changed && blank(line[at].text) && line[at - 1].changed && line[at + 1].changed)
+    for (let at = 1; at < line.length - 1; at++) {
+      if (!line[at].changed && blank(line[at].text) && line[at - 1].changed && line[at + 1].changed) {
         line[at].changed = true;
+      }
+    }
     /* space alone that changed, with no changed word beside it, is where a line was broken or joined, or spaces
        that are more or fewer: the colour of the line says that much */
     line.forEach((piece, at) => {
-      if (piece.changed && blank(piece.text) && !line[at - 1]?.changed && !line[at + 1]?.changed) piece.changed = false;
+      if (piece.changed && blank(piece.text) && !line[at - 1]?.changed && !line[at + 1]?.changed) {
+        piece.changed = false;
+      }
     });
     const joined: Piece[] = [];
-    for (const piece of line)
-      if (joined.length && joined.at(-1)!.changed === piece.changed) joined.at(-1)!.text += piece.text;
-      else joined.push({ ...piece });
+    for (const piece of line) {
+      if (joined.length && joined.at(-1)!.changed === piece.changed) {
+        joined.at(-1)!.text += piece.text;
+      } else {
+        joined.push({ ...piece });
+      }
+    }
     const left = joined.some(piece => !piece.changed && SAYS.test(piece.text));
     lines.push(joined.some(piece => piece.changed) && left ? joined : undefined);
     line = [];
   };
   words.forEach((word, at) => {
-    if (word === BREAK) end();
-    else line.push({ text: word, changed: changed[at] });
+    if (word === BREAK) {
+      end();
+    } else {
+      line.push({ text: word, changed: changed[at] });
+    }
   });
   end();
   return lines;
@@ -60,13 +71,21 @@ function piecesOf(words: readonly string[], changed: readonly boolean[]): Pieces
    Where one side has no lines, or both differ too much to compare, no line has pieces. */
 export function changedWithin(gone: readonly string[], come: readonly string[]): { gone: Pieces[]; come: Pieces[] } {
   const none = { gone: gone.map(() => undefined), come: come.map(() => undefined) };
-  if (!gone.length || !come.length) return none;
+  if (!gone.length || !come.length) {
+    return none;
+  }
   const [before, after] = [wordsOf(gone), wordsOf(come)];
   const found = stepsWithin(before, after, FARTHEST);
-  if (!found) return none;
+  if (!found) {
+    return none;
+  }
   const [goneChanged, comeChanged] = [before.map(() => false), after.map(() => false)];
-  for (const step of found)
-    if (step.kind === '-') goneChanged[step.before] = true;
-    else if (step.kind === '+') comeChanged[step.after] = true;
+  for (const step of found) {
+    if (step.kind === '-') {
+      goneChanged[step.before] = true;
+    } else if (step.kind === '+') {
+      comeChanged[step.after] = true;
+    }
+  }
   return { gone: piecesOf(before, goneChanged), come: piecesOf(after, comeChanged) };
 }

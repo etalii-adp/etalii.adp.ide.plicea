@@ -19,21 +19,27 @@ export const hostSecretsFile = (settings: string): string => join(settings, HOST
 /* an account's id is the program's own and holds no separator; it is checked all the same, so no file is written
    outside the folder */
 export function accountSecretsFile(settings: string, account: Account): string {
-  if (!/^[A-Za-z0-9_-]+$/.test(account.id)) throw new Refused('invalid', 'That account cannot keep secrets.');
+  if (!/^[A-Za-z0-9_-]+$/.test(account.id)) {
+    throw new Refused('invalid', 'That account cannot keep secrets.');
+  }
   return join(settings, SECRETS_FOLDER, `${account.id}.yaml`);
 }
 
 /* the secrets a file keeps, by key; a file that cannot be read keeps none */
 export async function secretsIn(file: string): Promise<Record<string, string>> {
   const text = await readKept(file);
-  if (!text) return {};
+  if (!text) {
+    return {};
+  }
   let kept: unknown;
   try {
     kept = parse(text);
   } catch {
     return {};
   }
-  if (!kept || typeof kept !== 'object' || Array.isArray(kept)) return {};
+  if (!kept || typeof kept !== 'object' || Array.isArray(kept)) {
+    return {};
+  }
   return Object.fromEntries(
     Object.entries(kept as Record<string, unknown>).filter(
       (entry): entry is [string, string] => typeof entry[1] === 'string' && isSecretKey(entry[0]),
@@ -48,11 +54,18 @@ export const secretNamesIn = async (file: string): Promise<string[]> =>
 /* sets a secret in its file, or removes it where value is empty; a key that is no secret of the agent or of a tool is
    refused */
 export async function keepSecret(file: string, key: string, value: string): Promise<void> {
-  if (!isSecretKey(key)) throw new Refused('invalid', 'That is no secret of the agent or of a tool.');
-  if (/[\r\n]/.test(value)) throw new Refused('invalid', 'A secret is one line.');
+  if (!isSecretKey(key)) {
+    throw new Refused('invalid', 'That is no secret of the agent or of a tool.');
+  }
+  if (/[\r\n]/.test(value)) {
+    throw new Refused('invalid', 'A secret is one line.');
+  }
   const secrets = await secretsIn(file);
-  if (value) secrets[key] = value;
-  else delete secrets[key];
+  if (value) {
+    secrets[key] = value;
+  } else {
+    delete secrets[key];
+  }
   const sorted = Object.fromEntries(
     Object.keys(secrets)
       .sort(textOrder)
@@ -75,7 +88,9 @@ export function agentSettingsFrom(
   secrets: { host: Readonly<Record<string, string>>; user: Readonly<Record<string, string>> },
 ): Record<string, AgentHeld> {
   const parsed = (text: string | undefined): unknown => {
-    if (text === undefined) return undefined;
+    if (text === undefined) {
+      return undefined;
+    }
     try {
       return JSON.parse(text) as unknown;
     } catch {

@@ -171,7 +171,9 @@ export const signedOut = (): Refused => new Refused(SIGNED_OUT, 'Sign in to go o
 /* the account a call is made by; a call over a connection nobody is signed in over is refused */
 export function accountOf(workspace: Workspace, call: Call): Account {
   const account = workspace.accounts.byId(call.connection?.account ?? '');
-  if (!account) throw signedOut();
+  if (!account) {
+    throw signedOut();
+  }
   return account;
 }
 
@@ -185,7 +187,9 @@ export function codeChecked(startCode: StartCode, clock: Clock): (given: string)
   let coding: Promise<unknown> = Promise.resolve();
   return given => {
     const checked = coding.then(async () => {
-      if (wrongCodes) await clock.wait(Math.min(FIRST_WAIT_MS * 2 ** (wrongCodes - 1), LONGEST_WAIT_MS));
+      if (wrongCodes) {
+        await clock.wait(Math.min(FIRST_WAIT_MS * 2 ** (wrongCodes - 1), LONGEST_WAIT_MS));
+      }
       if (startCode.matches(given)) {
         wrongCodes = 0;
         return;

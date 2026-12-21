@@ -94,5 +94,7 @@ const reach: PageReach = {
 
 /* starts every part, once the page shows its project */
 export function startParts(): void {
-  for (const one of pageParts()) one.start?.(reach);
+  for (const one of pageParts()) {
+    one.start?.(reach);
+  }
 }

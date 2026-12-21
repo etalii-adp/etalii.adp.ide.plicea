@@ -54,7 +54,9 @@ function cloudPoints(strokes: Stroke[], n: number): Float32Array {
     q[0] -= mx;
     q[1] -= my;
   });
-  while (pts.length > n) pts.splice(Math.floor(rnd() * pts.length), 1);
+  while (pts.length > n) {
+    pts.splice(Math.floor(rnd() * pts.length), 1);
+  }
   while (pts.length < n) {
     const p = pts[Math.floor(rnd() * pts.length)];
     pts.push([p[0], p[1], rnd()]);
@@ -117,8 +119,12 @@ export function makeCloud(
     onturn: null,
     progress: 0,
     show(i, byHand) {
-      if (byHand && i === to && p === 1) held = 0;
-      if (i === to || p < 1) return;
+      if (byHand && i === to && p === 1) {
+        held = 0;
+      }
+      if (i === to || p < 1) {
+        return;
+      }
       to = i;
       p = 0;
       z0 = Float32Array.from(depth);
@@ -140,14 +146,18 @@ export function makeCloud(
   };
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   function land(): void {
-    for (let i = 0; i < N; i++) depth[i] = -P[at][i * 2];
+    for (let i = 0; i < N; i++) {
+      depth[i] = -P[at][i * 2];
+    }
     at = to;
     held = 0;
   }
   function size(): void {
     /* without its style sheet the canvas is as large as its own width and height say, and following that would grow it
        without end */
-    if (!styled) return;
+    if (!styled) {
+      return;
+    }
     /* its size on the page, whatever the page is turned or scaled by while it comes in */
     const d = Math.min(devicePixelRatio || 1, 2);
     W = canvas.clientWidth;
@@ -160,7 +170,9 @@ export function makeCloud(
   /* asks for the colours again, and takes them when the style sheet gave them */
   function look(): void {
     const c = colours();
-    if (!known(c)) return;
+    if (!known(c)) {
+      return;
+    }
     col = c;
     if (!styled) {
       styled = true;
@@ -169,17 +181,25 @@ export function makeCloud(
   }
   const mix = (a: Rgb, b: Rgb, t: number) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',')})`;
   function frame(now: number): void {
-    if (stopped) return;
+    if (stopped) {
+      return;
+    }
     const dt = Math.min(50, now - last || 16);
     last = now;
     if (p < 1) {
       p = Math.min(1, p + dt / 1500);
-      if (p === 1) land();
+      if (p === 1) {
+        land();
+      }
     } else {
       held += dt;
       const next = P[(at + 1) % P.length];
-      for (let i = 0; i < N; i++) depth[i] += (next[i * 2] - depth[i]) * Math.min(1, dt * 0.004);
-      if (auto && held > hold) api.show((at + 1) % P.length);
+      for (let i = 0; i < N; i++) {
+        depth[i] += (next[i * 2] - depth[i]) * Math.min(1, dt * 0.004);
+      }
+      if (auto && held > hold) {
+        api.show((at + 1) % P.length);
+      }
     }
     api.progress = auto && p === 1 ? Math.min(1, held / hold) : 0;
     /* a nudge from the pointer rocks the cloud, and it settles back into the picture */
@@ -210,13 +230,15 @@ export function makeCloud(
     context.clearRect(0, 0, W, H);
     /* most points take the picture's colour, one in nine the accent */
     const paint = [mix(col.views[at], col.views[to], e), mix(col.accent, col.accent, 0)];
-    for (let band = 0; band < 3; band++)
+    for (let band = 0; band < 3; band++) {
       for (let t = 0; t < 2; t++) {
         context.fillStyle = paint[t];
         context.globalAlpha = [0.45, 0.75, 1][band];
         const sz = [1.4, 1.9, 2.4][band] + (t ? 0.4 : 0);
         for (let i = 0; i < N; i++) {
-          if (tone[i] !== t) continue;
+          if (tone[i] !== t) {
+            continue;
+          }
           const xa = A[i * 2];
           const ya = A[i * 2 + 1];
           let x = xa;
@@ -234,15 +256,20 @@ export function makeCloud(
           const z2 = -x * sy + z * cy;
           const y2 = y * cp - z2 * sp;
           const z3 = y * sp + z2 * cp;
-          if ((z3 < -0.45 ? 0 : z3 < 0.5 ? 1 : 2) !== band) continue;
+          if ((z3 < -0.45 ? 0 : z3 < 0.5 ? 1 : 2) !== band) {
+            continue;
+          }
           context.fillRect(W / 2 + x2 * U - sz / 2, H / 2 + y2 * U - sz / 2, sz, sz);
         }
       }
+    }
     context.globalAlpha = 1;
     requestAnimationFrame(frame);
   }
   function nudge(event: PointerEvent): void {
-    if (still) return;
+    if (still) {
+      return;
+    }
     yawTo = Math.max(-0.5, Math.min(0.5, yawTo + (event.movementX || 0) * 0.0016));
     pitchTo = Math.max(-0.3, Math.min(0.3, pitchTo + (event.movementY || 0) * 0.0012));
   }

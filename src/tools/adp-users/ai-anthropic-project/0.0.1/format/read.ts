@@ -100,9 +100,13 @@ export interface Source {
 
 /* the text of a tool's input or result as the page shows it, folded: JSON as JSON, text as it is */
 export function shownOf(value: unknown): string {
-  if (typeof value === 'string') return value;
-  if (value === undefined || value === null) return '';
-  if (Array.isArray(value))
+  if (typeof value === 'string') {
+    return value;
+  }
+  if (value === undefined || value === null) {
+    return '';
+  }
+  if (Array.isArray(value)) {
     return value
       .map(entry =>
         entry && typeof entry === 'object' && typeof (entry as { text?: unknown }).text === 'string'
@@ -110,6 +114,7 @@ export function shownOf(value: unknown): string {
           : shownOf(entry),
       )
       .join('\n');
+  }
   return JSON.stringify(value, null, 2);
 }
 

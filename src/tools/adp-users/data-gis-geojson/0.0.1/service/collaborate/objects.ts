@@ -29,11 +29,19 @@ const isPlace = (value: unknown): value is Position =>
 const places = (value: unknown): value is Position[] =>
   Array.isArray(value) && value.length <= MOST_PLACES && value.every(isPlace);
 function isGeometry(value: unknown): value is Geometry {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
   const { type, coordinates, ...rest } = value as Record<string, unknown>;
-  if (Object.keys(rest).length) return false;
-  if (type === 'Point') return isPlace(coordinates);
-  if (type === 'LineString') return places(coordinates);
+  if (Object.keys(rest).length) {
+    return false;
+  }
+  if (type === 'Point') {
+    return isPlace(coordinates);
+  }
+  if (type === 'LineString') {
+    return places(coordinates);
+  }
   return (
     type === 'Polygon' && Array.isArray(coordinates) && coordinates.length <= MOST_PLACES && coordinates.every(places)
   );
@@ -46,7 +54,11 @@ const isValue = (value: unknown): value is GeoValue =>
 /* an object as one line: its members in one order, so that the same object is the same line */
 export function lineOfGeo(object: GeoObject): string {
   const line: Record<string, unknown> = { id: object.id, t: 'f', g: object.g };
-  for (const [key, value] of Object.entries(object)) if (key.startsWith(PROPERTY)) line[key] = value;
+  for (const [key, value] of Object.entries(object)) {
+    if (key.startsWith(PROPERTY)) {
+      line[key] = value;
+    }
+  }
   return JSON.stringify(line);
 }
 /* the object a line holds, where it is a feature GeoJSON data can hold */
@@ -57,12 +69,20 @@ export function geoOfLine(line: string): GeoObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
-  if (object.t !== 'f' || !isId(object.id) || !isGeometry(object.g)) return undefined;
+  if (object.t !== 'f' || !isId(object.id) || !isGeometry(object.g)) {
+    return undefined;
+  }
   for (const [key, held] of Object.entries(object)) {
-    if (key === 'id' || key === 't' || key === 'g') continue;
-    if (!key.startsWith(PROPERTY) || key.length === PROPERTY.length || !isValue(held)) return undefined;
+    if (key === 'id' || key === 't' || key === 'g') {
+      continue;
+    }
+    if (!key.startsWith(PROPERTY) || key.length === PROPERTY.length || !isValue(held)) {
+      return undefined;
+    }
   }
   return object as GeoObject;
 }
@@ -75,8 +95,11 @@ export function geoDocOf(shared: GeoShared): GeoDocument {
     type: 'FeatureCollection',
     features: shared.objects.map((object): GeoFeature => {
       const properties: Record<string, GeoValue> = {};
-      for (const [key, value] of Object.entries(object))
-        if (key.startsWith(PROPERTY)) properties[key.slice(PROPERTY.length)] = value as GeoValue;
+      for (const [key, value] of Object.entries(object)) {
+        if (key.startsWith(PROPERTY)) {
+          properties[key.slice(PROPERTY.length)] = value as GeoValue;
+        }
+      }
       return { type: 'Feature', id: object.id, geometry: object.g, properties };
     }),
   };
@@ -93,7 +116,9 @@ export function geoSharedOf(doc: GeoDocument): GeoShared {
       const id = isId(feature.id) && !taken.has(feature.id) ? feature.id : free();
       taken.add(id);
       const object: Record<string, unknown> = { id, t: 'f', g: feature.geometry };
-      for (const [name, value] of Object.entries(feature.properties ?? {})) object[PROPERTY + name] = value;
+      for (const [name, value] of Object.entries(feature.properties ?? {})) {
+        object[PROPERTY + name] = value;
+      }
       return object as GeoObject;
     }),
   };
@@ -103,7 +128,9 @@ export function geoSharedOf(doc: GeoDocument): GeoShared {
 export function geoNeedIds(doc: GeoDocument): boolean {
   const seen = new Set<string>();
   return doc.features.some(feature => {
-    if (!isId(feature.id) || seen.has(feature.id)) return true;
+    if (!isId(feature.id) || seen.has(feature.id)) {
+      return true;
+    }
     seen.add(feature.id);
     return false;
   });

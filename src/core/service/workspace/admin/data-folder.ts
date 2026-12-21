@@ -124,7 +124,9 @@ const level = (id: string, name: string, kind: string, children: Entry[] = []): 
 /* what a folder's own .adp holds, or why it does not read */
 async function settingsIn(folder: string): Promise<Settings | { error: string } | null> {
   const text = await textOf(join(folder, SETTINGS_FILE));
-  if (text === null) return null;
+  if (text === null) {
+    return null;
+  }
   const read = readSettings(text);
   return 'error' in read ? read : read.settings;
 }
@@ -158,21 +160,32 @@ export class DataFolder {
       await writeFile(join(root, ...path.split('/')), text, { flag: 'wx' });
       wrote.push(path);
     };
-    if ((await textOf(join(root, IGNORE_FILE))) === null) await write(IGNORE_FILE, IGNORED.join('\n') + '\n');
-    if ((await textOf(join(root, ATTRIBUTES_FILE))) === null) await write(ATTRIBUTES_FILE, ATTRIBUTES + '\n');
+    if ((await textOf(join(root, IGNORE_FILE))) === null) {
+      await write(IGNORE_FILE, IGNORED.join('\n') + '\n');
+    }
+    if ((await textOf(join(root, ATTRIBUTES_FILE))) === null) {
+      await write(ATTRIBUTES_FILE, ATTRIBUTES + '\n');
+    }
     const users = await settingsIn(join(root, USERS_FOLDER));
     const usersId = users && !('error' in users) ? users.id : newId();
-    if (!users) await write(`${USERS_FOLDER}/${SETTINGS_FILE}`, writeSettings(level(usersId, 'Users', USERS_KIND)));
-    if ((await textOf(join(root, SETTINGS_FILE))) === null)
+    if (!users) {
+      await write(`${USERS_FOLDER}/${SETTINGS_FILE}`, writeSettings(level(usersId, 'Users', USERS_KIND)));
+    }
+    if ((await textOf(join(root, SETTINGS_FILE))) === null) {
       await write(
         SETTINGS_FILE,
         writeSettings(level(newId(), 'Administration', PORTAL_KIND, [{ id: usersId, folder: USERS_FOLDER }])),
       );
-    else
+    } else {
       await data.enter('', { id: usersId, folder: USERS_FOLDER }).then(changed => changed && wrote.push(SETTINGS_FILE));
-    if (!(await isFolder(join(root, '.git')))) await init(root, BRANCH);
+    }
+    if (!(await isFolder(join(root, '.git')))) {
+      await init(root, BRANCH);
+    }
     /* what the computer had before is taken in with the same commit: the users' folder as a whole */
-    if (await fill(data)) wrote.push(USERS_FOLDER);
+    if (await fill(data)) {
+      wrote.push(USERS_FOLDER);
+    }
     if (wrote.length) {
       await mkdir(scratch, { recursive: true, mode: 0o700 });
       const message = join(scratch, `data-folder-${process.pid}.txt`);
@@ -194,9 +207,12 @@ export class DataFolder {
      written. */
   private async enter(folder: string, entry: Entry): Promise<boolean> {
     const settings = await settingsIn(this.path(folder));
-    if (!settings || 'error' in settings)
+    if (!settings || 'error' in settings) {
       throw new Error(`${folder || 'The data folder'} has no settings that can be read.`);
-    if (settings.children.some(child => child.id === entry.id)) return false;
+    }
+    if (settings.children.some(child => child.id === entry.id)) {
+      return false;
+    }
     settings.children.push(entry);
     await writeWhole(join(this.path(folder), SETTINGS_FILE), Buffer.from(writeSettings(settings)));
     return true;
@@ -216,7 +232,9 @@ export class DataFolder {
     const at = this.path(USERS_FOLDER);
     const listed = await settingsIn(at);
     const entered = listed && !('error' in listed) ? listed.children.flatMap(child => child.folder ?? []) : [];
-    if (listed && 'error' in listed) problems.push({ file: `${USERS_FOLDER}/${SETTINGS_FILE}`, says: listed.error });
+    if (listed && 'error' in listed) {
+      problems.push({ file: `${USERS_FOLDER}/${SETTINGS_FILE}`, says: listed.error });
+    }
     const onDisk = (await readdir(at, { withFileTypes: true }).catch(() => []))
       .filter(entry => entry.isDirectory())
       .map(entry => entry.name)
@@ -224,12 +242,16 @@ export class DataFolder {
     for (const folder of [...new Set([...entered.filter(name => onDisk.includes(name)), ...onDisk])]) {
       const file = `${USERS_FOLDER}/${folder}/${SETTINGS_FILE}`;
       const settings = await settingsIn(join(at, folder));
-      if (!settings) continue;
-      if ('error' in settings) problems.push({ file, says: settings.error });
-      else if (settings.kind !== USER_KIND) problems.push({ file, says: `${settings.kind} is no user.` });
-      else if (!settings.account)
+      if (!settings) {
+        continue;
+      }
+      if ('error' in settings) {
+        problems.push({ file, says: settings.error });
+      } else if (settings.kind !== USER_KIND) {
+        problems.push({ file, says: `${settings.kind} is no user.` });
+      } else if (!settings.account) {
         problems.push({ file, says: 'The account of this user is not complete: it has no account.' });
-      else
+      } else {
         users.push({
           id: settings.id,
           name: settings.name,
@@ -237,14 +259,16 @@ export class DataFolder {
           account: settings.account,
           settings: settings.settings ?? {},
         });
+      }
     }
     for (const user of users) {
       const twins = users.filter(other => sameEmail(other.account.email, user.account.email));
-      if (twins.length > 1)
+      if (twins.length > 1) {
         problems.push({
           file: `${USERS_FOLDER}/${user.folder}/${SETTINGS_FILE}`,
           says: `Two users have the email ${user.account.email.trim().toLowerCase()}: ${twins.map(twin => twin.name).join(' and ')}.`,
         });
+      }
     }
     return { users, problems };
   }
@@ -257,7 +281,9 @@ export class DataFolder {
     await mkdir(at);
     const settings = level(user.id, user.name, USER_KIND);
     settings.account = account;
-    if (user.settings && Object.keys(user.settings).length) settings.settings = user.settings;
+    if (user.settings && Object.keys(user.settings).length) {
+      settings.settings = user.settings;
+    }
     await writeFile(join(at, SETTINGS_FILE), writeSettings(settings), { flag: 'wx' });
     await this.enter(USERS_FOLDER, { id: user.id, folder });
     const made: DataUser = { id: user.id, name: user.name, folder, account, settings: user.settings ?? {} };
@@ -269,8 +295,9 @@ export class DataFolder {
   private async kept(folder: string): Promise<{ settings: Settings; base: string }> {
     const bytes = await readFile(join(this.path(folder), SETTINGS_FILE)).catch(() => null);
     const read = bytes ? readSettings(bytes.toString('utf8')) : null;
-    if (!bytes || !read || 'error' in read)
+    if (!bytes || !read || 'error' in read) {
       throw new Error(`${folder || 'The data folder'} has no settings that can be read.`);
+    }
     return { settings: read.settings, base: versionOf(bytes) };
   }
   private static written(folder: string, settings: Settings, base: string | null): Step {
@@ -310,7 +337,9 @@ export class DataFolder {
     const at = `${USERS_FOLDER}/${user.folder}`;
     const { settings, base } = await this.kept(at);
     const account = { ...user.account, ...(to.email === undefined ? {} : { email: to.email }) };
-    if (to.state) account.state = to.state;
+    if (to.state) {
+      account.state = to.state;
+    }
     const next = { ...settings, name: to.name ?? settings.name, account };
     return writeSettings(next) === writeSettings(settings) ? [] : [DataFolder.written(at, next, base)];
   }
@@ -368,11 +397,12 @@ export class DataFolder {
     await rm(join(this.path(USERS_FOLDER), user.folder), { recursive: true, force: true, maxRetries: 5 });
     const { settings } = await this.kept(USERS_FOLDER);
     const children = settings.children.filter(child => child.id !== user.id);
-    if (children.length !== settings.children.length)
+    if (children.length !== settings.children.length) {
       await writeWhole(
         join(this.path(USERS_FOLDER), SETTINGS_FILE),
         Buffer.from(writeSettings({ ...settings, children })),
       );
+    }
     return [`${USERS_FOLDER}/${user.folder}`, `${USERS_FOLDER}/${SETTINGS_FILE}`];
   }
 
@@ -380,9 +410,13 @@ export class DataFolder {
   async writeUser(user: DataUser): Promise<void> {
     const at = join(this.path(USERS_FOLDER), user.folder);
     const settings = await settingsIn(at);
-    if (!settings || 'error' in settings) throw new Error(`The file of ${user.name} cannot be read.`);
+    if (!settings || 'error' in settings) {
+      throw new Error(`The file of ${user.name} cannot be read.`);
+    }
     const text = writeSettings({ ...settings, name: user.name, account: user.account, settings: user.settings });
-    if (text !== writeSettings(settings)) await writeWhole(join(at, SETTINGS_FILE), Buffer.from(text));
+    if (text !== writeSettings(settings)) {
+      await writeWhole(join(at, SETTINGS_FILE), Buffer.from(text));
+    }
   }
 
   /* the folder of a user, or of one that was deleted with its data kept */
@@ -397,7 +431,7 @@ export class DataFolder {
       a.name < b.name ? -1 : 1,
     )) {
       const settings = entry.isDirectory() ? await settingsIn(join(at, entry.name)) : null;
-      if (settings && !('error' in settings) && settings.kind === USER_KIND && settings.account)
+      if (settings && !('error' in settings) && settings.kind === USER_KIND && settings.account) {
         found.push({
           id: settings.id,
           name: settings.name,
@@ -406,6 +440,7 @@ export class DataFolder {
           settings: settings.settings ?? {},
           former: true,
         });
+      }
     }
     return found;
   }
@@ -415,13 +450,19 @@ export class DataFolder {
   async deletable(id: string): Promise<Deletable | undefined> {
     const former = await this.former();
     const gone = former.find(user => user.id === id);
-    if (gone) return { kind: 'former', user: gone };
+    if (gone) {
+      return { kind: 'former', user: gone };
+    }
     for (const user of [...(await this.read()).users, ...former]) {
       const workspaces = await this.workspaces(user);
       for (const workspace of workspaces) {
-        if (workspace.id === id) return { kind: 'workspace', user, workspace, last: workspaces.length === 1 };
+        if (workspace.id === id) {
+          return { kind: 'workspace', user, workspace, last: workspaces.length === 1 };
+        }
         const repository = (await this.repositories(user, workspace)).find(one => one.id === id);
-        if (repository) return { kind: 'repository', user, workspace, repository };
+        if (repository) {
+          return { kind: 'repository', user, workspace, repository };
+        }
       }
     }
     return undefined;
@@ -438,8 +479,9 @@ export class DataFolder {
     const without = async (folder: string, id: string): Promise<void> => {
       const { settings } = await this.kept(folder);
       const children = settings.children.filter(child => child.id !== id);
-      if (children.length !== settings.children.length)
+      if (children.length !== settings.children.length) {
         await writeWhole(join(this.path(folder), SETTINGS_FILE), Buffer.from(writeSettings({ ...settings, children })));
+      }
     };
     const home = `${found.user.former ? FORMER_FOLDER : USERS_FOLDER}/${found.user.folder}`;
     if (found.kind === 'former') {
@@ -454,7 +496,9 @@ export class DataFolder {
       return [at, `${home}/${SETTINGS_FILE}`];
     }
     const { file, repository } = found.repository;
-    if (repository.folder) await rm(join(this.path(at), repository.folder), gone);
+    if (repository.folder) {
+      await rm(join(this.path(at), repository.folder), gone);
+    }
     await rm(join(this.path(at), file), { force: true });
     await without(at, found.repository.id);
     return [`${at}/${file}`, `${at}/${SETTINGS_FILE}`, ...(repository.folder ? [`${at}/${repository.folder}`] : [])];
@@ -464,13 +508,18 @@ export class DataFolder {
   async workspaces(user: Owner): Promise<DataWorkspace[]> {
     const at = join(this.home(user));
     const settings = await settingsIn(at);
-    if (!settings || 'error' in settings) return [];
+    if (!settings || 'error' in settings) {
+      return [];
+    }
     const found: DataWorkspace[] = [];
     for (const child of settings.children) {
-      if (!child.folder) continue;
+      if (!child.folder) {
+        continue;
+      }
       const own = await settingsIn(join(at, child.folder));
-      if (own && !('error' in own) && own.kind === WORKSPACE_KIND)
+      if (own && !('error' in own) && own.kind === WORKSPACE_KIND) {
         found.push({ id: own.id, name: own.name, folder: child.folder });
+      }
     }
     return found;
   }
@@ -483,14 +532,19 @@ export class DataFolder {
   ): Promise<{ id: string; name: string; file: string; repository: RepositoryDocument }[]> {
     const at = join(this.home(user), workspace.folder);
     const settings = await settingsIn(at);
-    if (!settings || 'error' in settings) return [];
+    if (!settings || 'error' in settings) {
+      return [];
+    }
     const found = [];
     for (const child of settings.children) {
-      if (!child.file) continue;
+      if (!child.file) {
+        continue;
+      }
       const text = await textOf(join(at, child.file));
       const read = text === null ? null : readRepository(text);
-      if (read && !('error' in read) && read.identity.kind === REPOSITORY_KIND)
+      if (read && !('error' in read) && read.identity.kind === REPOSITORY_KIND) {
         found.push({ id: read.identity.id, name: read.identity.name, file: child.file, repository: read.repository });
+      }
     }
     return found;
   }
@@ -520,13 +574,15 @@ export class DataFolder {
     const named = await this.repositories(user, workspace);
     const folders = new Set(named.flatMap(one => one.repository.folder ?? []));
     let loose = 0;
-    for (const entry of await readdir(at, { withFileTypes: true }).catch(() => []))
+    for (const entry of await readdir(at, { withFileTypes: true }).catch(() => [])) {
       if (
         entry.isDirectory() &&
         !folders.has(entry.name) &&
         (await stat(join(at, entry.name, '.git')).catch(() => null))
-      )
+      ) {
         loose++;
+      }
+    }
     return named.length + loose;
   }
 
@@ -534,9 +590,12 @@ export class DataFolder {
   async renameWorkspace(user: Owner, workspace: Pick<DataWorkspace, 'folder'>, name: string): Promise<void> {
     const at = join(this.home(user), workspace.folder);
     const settings = await settingsIn(at);
-    if (!settings || 'error' in settings)
+    if (!settings || 'error' in settings) {
       throw new Error(`The file of the workspace ${workspace.folder} cannot be read.`);
-    if (settings.name === name) return;
+    }
+    if (settings.name === name) {
+      return;
+    }
     await writeWhole(join(at, SETTINGS_FILE), Buffer.from(writeSettings({ ...settings, name })));
   }
 
@@ -545,10 +604,13 @@ export class DataFolder {
     const parent = join(this.home(user));
     await rm(join(parent, workspace.folder), { recursive: true, force: true, maxRetries: 5 });
     const settings = await settingsIn(parent);
-    if (!settings || 'error' in settings) return;
+    if (!settings || 'error' in settings) {
+      return;
+    }
     const children = settings.children.filter(child => child.id !== workspace.id);
-    if (children.length !== settings.children.length)
+    if (children.length !== settings.children.length) {
       await writeWhole(join(parent, SETTINGS_FILE), Buffer.from(writeSettings({ ...settings, children })));
+    }
   }
 
   /* the whole path of a workspace's folder */

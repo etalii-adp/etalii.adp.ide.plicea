@@ -20,9 +20,13 @@ export function linesOf(text: string): Line[] {
   const lines: Line[] = [];
   const pattern = /([^\r\n]*)(\r\n|\n|\r|$)/g;
   for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
-    if (match[0] === '') break;
+    if (match[0] === '') {
+      break;
+    }
     lines.push({ text: match[1], eol: match[2] });
-    if (match[2] === '') break;
+    if (match[2] === '') {
+      break;
+    }
   }
   return lines;
 }
@@ -191,7 +195,9 @@ function outline(lines: readonly Line[]): {
     const fence = FENCE.exec(line.text)?.[1];
     if (open) {
       fenced[at] = true;
-      if (fence && fence[0] === open[0] && fence.length >= open.length && line.text.trim() === fence) open = null;
+      if (fence && fence[0] === open[0] && fence.length >= open.length && line.text.trim() === fence) {
+        open = null;
+      }
       return;
     }
     if (fence) {
@@ -201,7 +207,9 @@ function outline(lines: readonly Line[]): {
     }
     fenced[at] = false;
     const heading = HEADING.exec(line.text);
-    if (heading) headings.push({ line: at, level: heading[1].length, text: heading[2].trim() });
+    if (heading) {
+      headings.push({ line: at, level: heading[1].length, text: heading[2].trim() });
+    }
   });
   return { fenced, headings };
 }
@@ -240,17 +248,22 @@ export function readBody(text: string): Body {
     found('std.unparseable', 'error', body.readOnly, 0);
     return body;
   }
-  if (Number(envelope[1]) > DED[0] || (Number(envelope[1]) === DED[0] && Number(envelope[2]) > DED[1]))
+  if (Number(envelope[1]) > DED[0] || (Number(envelope[1]) === DED[0] && Number(envelope[2]) > DED[1])) {
     body.readOnly = `This file is written in DED ${envelope[1]}.${envelope[2]}, which is later than this designer reads; it is shown and not changed.`;
+  }
 
   const mark = MARK_LINE.exec(lines[1]?.text ?? '');
-  if (mark) body.mark = { line: 1, lastItem: mark[1] ?? '', lastRequirement: mark[2] ?? '' };
+  if (mark) {
+    body.mark = { line: 1, lastItem: mark[1] ?? '', lastRequirement: mark[2] ?? '' };
+  }
 
   const { fenced, headings } = outline(lines);
   body.title = headings.find(heading => heading.level === 1)?.text ?? '';
   const sectionOf = (name: string): [number, number] => {
     const at = headings.findIndex(heading => lowerAscii(heading.text) === name);
-    if (at < 0) return [-1, -1];
+    if (at < 0) {
+      return [-1, -1];
+    }
     const next = headings.slice(at + 1).find(heading => heading.level <= headings[at].level);
     return [headings[at].line, next ? next.line : lines.length];
   };
@@ -259,7 +272,9 @@ export function readBody(text: string): Body {
   const proseEnd = body.requirementsAt < 0 ? lines.length : body.requirementsAt;
   for (let at = 1; at < proseEnd && body.linksAt < 0; at++) {
     const links = fenced[at] ? null : LINKS_LINE.exec(lines[at].text);
-    if (!links) continue;
+    if (!links) {
+      continue;
+    }
     body.linksAt = at;
     for (const pair of links[1].trim().split(/\s+/).filter(Boolean)) {
       const [number, id] = pair.split('=');
@@ -273,23 +288,35 @@ export function readBody(text: string): Body {
   const touch = (at: number): void => frames.forEach(frame => void (frame.last = at));
   for (let at = body.requirementsAt + 1; at < body.requirementsEnd && body.requirementsAt >= 0; at++) {
     const line = lines[at].text;
-    if (line.trim() === '') continue;
+    if (line.trim() === '') {
+      continue;
+    }
     const bullet = fenced[at] ? null : BULLET.exec(line);
     const column = columnOf(/^[ \t]*/.exec(line)![0]);
-    while (frames.length && frames[frames.length - 1].column >= column) frames.pop();
+    while (frames.length && frames[frames.length - 1].column >= column) {
+      frames.pop();
+    }
     const top = frames[frames.length - 1];
     if (!bullet) {
-      if (!top) continue;
-      if (top.entry && !top.nested) top.described = at;
+      if (!top) {
+        continue;
+      }
+      if (top.entry && !top.nested) {
+        top.described = at;
+      }
       touch(at);
       continue;
     }
-    if (top) top.nested = true;
+    if (top) {
+      top.nested = true;
+    }
     const frame: Frame = { column, entry: null, nested: false, first: at, last: at, described: at };
     touch(at);
     frames.push(frame);
     /* what is nested in a bullet that is not read is kept with it, and not read either */
-    if (top && !top.entry) continue;
+    if (top && !top.entry) {
+      continue;
+    }
     const item = ITEM_LINE.exec(bullet[4]);
     const requirement = item ? null : REQUIREMENT_LINE.exec(bullet[4]);
     const read = item ?? requirement;
@@ -348,7 +375,9 @@ export function readBody(text: string): Body {
       .join('\n');
     const usable = !entry.placeholder && !seen.has(entry.number);
     entry.id = usable ? entry.number : `line/${entry.line + 1}`;
-    if (usable) seen.add(entry.number);
+    if (usable) {
+      seen.add(entry.number);
+    }
   }
   /* the number a placeholder gets with the next change, counted on from the last one of its kind */
   const last = { item: countOf(body.mark?.lastItem), requirement: countOf(body.mark?.lastRequirement) };
@@ -366,7 +395,7 @@ export function readBody(text: string): Body {
         entry.line,
         entry.id,
       );
-    } else if (entry.id !== entry.number)
+    } else if (entry.id !== entry.number) {
       found(
         'std.duplicateId',
         'warning',
@@ -374,7 +403,8 @@ export function readBody(text: string): Body {
         entry.line,
         entry.id,
       );
-    if (!entry.item && !entry.parent)
+    }
+    if (!entry.item && !entry.parent) {
       found(
         'std.containment',
         'error',
@@ -382,9 +412,12 @@ export function readBody(text: string): Body {
         entry.line,
         entry.id,
       );
-    if (entry.title === '') found('std.required', 'error', `${entry.number} has no title.`, entry.line, entry.id);
-    for (const reference of entry.description.matchAll(REFERENCE))
-      if (!seen.has(reference[1]))
+    }
+    if (entry.title === '') {
+      found('std.required', 'error', `${entry.number} has no title.`, entry.line, entry.id);
+    }
+    for (const reference of entry.description.matchAll(REFERENCE)) {
+      if (!seen.has(reference[1])) {
         found(
           'std.mentions',
           'warning',
@@ -392,13 +425,17 @@ export function readBody(text: string): Body {
           entry.line,
           entry.id,
         );
+      }
+    }
   }
 
   /* the bullets under Assessments */
   let open: Assessment | null = null;
   let described = -1;
   const close = (): void => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     open.end = described + 1;
     open.detail = lines
       .slice(open.line + 1, open.end)
@@ -409,17 +446,23 @@ export function readBody(text: string): Body {
   let skipped = -1;
   for (let at = body.assessmentsAt + 1; at < body.assessmentsEnd && body.assessmentsAt >= 0; at++) {
     const line = lines[at].text;
-    if (line.trim() === '') continue;
+    if (line.trim() === '') {
+      continue;
+    }
     const column = columnOf(/^[ \t]*/.exec(line)![0]);
     if (open && column > open.column) {
       described = at;
       continue;
     }
-    if (skipped >= 0 && column > skipped) continue;
+    if (skipped >= 0 && column > skipped) {
+      continue;
+    }
     close();
     skipped = -1;
     const bullet = fenced[at] ? null : BULLET.exec(line);
-    if (!bullet) continue;
+    if (!bullet) {
+      continue;
+    }
     const read = ASSESSMENT_LINE.exec(bullet[4]);
     if (!read) {
       skipped = column;
@@ -452,21 +495,24 @@ export function readBody(text: string): Body {
   }
   close();
   for (const assessment of body.assessments) {
-    if (!seen.has(assessment.about))
+    if (!seen.has(assessment.about)) {
       found(
         'std.mentions',
         'warning',
         `${assessment.about} names no item or requirement of this document.`,
         assessment.line,
       );
-    for (const reference of `${assessment.text}\n${assessment.detail}`.matchAll(REFERENCE))
-      if (!seen.has(reference[1]))
+    }
+    for (const reference of `${assessment.text}\n${assessment.detail}`.matchAll(REFERENCE)) {
+      if (!seen.has(reference[1])) {
         found(
           'std.mentions',
           'warning',
           `${reference[1]} names no item or requirement of this document.`,
           assessment.line,
         );
+      }
+    }
   }
   body.findings.sort((a, b) => a.line - b.line);
   return body;
@@ -478,7 +524,11 @@ export const childrenOf = (body: Body, parent: Entry | null): Entry[] =>
 
 /* whether an entry stands in another, at any depth */
 export function within(entry: Entry | null, holder: Entry): boolean {
-  for (let at = entry; at; at = at.parent) if (at === holder) return true;
+  for (let at = entry; at; at = at.parent) {
+    if (at === holder) {
+      return true;
+    }
+  }
   return false;
 }
 
@@ -487,15 +537,21 @@ export function within(entry: Entry | null, holder: Entry): boolean {
 export function withLink(text: string, number: string, id: string): string {
   const body = readBody(text);
   const links = new Map(body.links);
-  if (id) links.set(number, id);
-  else links.delete(number);
+  if (id) {
+    links.set(number, id);
+  } else {
+    links.delete(number);
+  }
   const numbers = new Set(body.entries.filter(entry => entry.id === entry.number).map(entry => entry.number));
   const pairs = [...links].filter(([one]) => numbers.has(one)).map(([one, its]) => `${one}=${its}`);
   const lines = [...body.lines];
   const line = `<!-- links: ${pairs.join(' ')} -->`;
   if (body.linksAt >= 0) {
-    if (pairs.length) lines[body.linksAt] = { ...lines[body.linksAt], text: line };
-    else lines.splice(body.linksAt, 1);
+    if (pairs.length) {
+      lines[body.linksAt] = { ...lines[body.linksAt], text: line };
+    } else {
+      lines.splice(body.linksAt, 1);
+    }
   } else if (pairs.length) {
     const at = body.mark ? body.mark.line + 1 : 1;
     lines.splice(at, 0, { text: line, eol: lines[0]?.eol || body.eol });

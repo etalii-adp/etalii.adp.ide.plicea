@@ -38,10 +38,11 @@ const placed = (path: Path, at: number, marks: Marks, more: Record<string, strin
 
 /* a row as the children of the element that holds it; an empty one is the square of an empty slot */
 function rowNodes(row: Row, path: Path, marks: Marks): VNode[] {
-  if (!row.length)
+  if (!row.length) {
     return [
       el('mi', { class: 'mm-empty', 'data-r': pathKey(path), 'data-empty': '', mathvariant: 'normal' }, PLACEHOLDER),
     ];
+  }
   return row.map((item, at) => itemNode(item, path, at, marks));
 }
 /* a slot that takes one element: its row in an mrow */
@@ -50,10 +51,14 @@ const slotNode = (row: Row, path: Path, marks: Marks): VNode => el('mrow', {}, r
 /** One item of a row as its element. */
 export function itemNode(item: Item, path: Path, at: number, marks: Marks): VNode {
   const inside = (slot: number): Path => [...path, [at, slot]];
-  if (item.kind === 'raw') return el('mrow', placed(path, at, marks, { class: 'mm-raw' }), rawNodes(item.xml));
+  if (item.kind === 'raw') {
+    return el('mrow', placed(path, at, marks, { class: 'mm-raw' }), rawNodes(item.xml));
+  }
   if (item.kind === 'token') {
     const own = el(item.tag, { ...safeAttributes(item.attributes) }, item.text);
-    if (item.fn) return el('mrow', placed(path, at, marks), [own, el('mo', {}, APPLY)]);
+    if (item.fn) {
+      return el('mrow', placed(path, at, marks), [own, el('mo', {}, APPLY)]);
+    }
     return el(item.tag, { ...safeAttributes(item.attributes), ...placed(path, at, marks) }, item.text);
   }
   const attributes = { ...safeAttributes(item.attributes), ...placed(path, at, marks) };
@@ -79,12 +84,13 @@ export function itemNode(item: Item, path: Path, at: number, marks: Marks): VNod
       );
     case 'group': {
       const name = item.attributes[FOLD];
-      if (name && !marks.open?.has(name))
+      if (name && !marks.open?.has(name)) {
         return el(
           'mi',
           { ...placed(path, at, marks, { class: 'mm-fold', 'data-fold': name }), mathvariant: 'normal' },
           name,
         );
+      }
       const tag = item.tag && GROUP_TAGS.has(item.tag) && item.tag !== 'semantics' ? item.tag : 'mrow';
       return el(
         tag,
@@ -160,10 +166,16 @@ export const safeAttributes = (attributes: Readonly<Record<string, string>>): Re
 /** Markup kept as written, drawn as the elements of MathML it holds. */
 export function rawNodes(xml: string): (VNode | string)[] {
   const read = readXml(`<mrow xmlns="http://www.w3.org/1998/Math/MathML">${xml}</mrow>`);
-  if (!read.root) return [el('mtext', { class: 'mm-bad' }, xml)];
+  if (!read.root) {
+    return [el('mtext', { class: 'mm-bad' }, xml)];
+  }
   const node = (one: XmlNode): VNode | string | null => {
-    if (one.kind === 'text') return one.text.trim() ? one.text : null;
-    if (!ELEMENTS.has(one.local) || one.local === 'annotation') return null;
+    if (one.kind === 'text') {
+      return one.text.trim() ? one.text : null;
+    }
+    if (!ELEMENTS.has(one.local) || one.local === 'annotation') {
+      return null;
+    }
     const attributes = safeAttributes(
       Object.fromEntries(one.attributes.map(attribute => [attribute.name, attribute.value])),
     );

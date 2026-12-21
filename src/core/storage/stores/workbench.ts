@@ -92,11 +92,15 @@ export class WorkbenchStore {
   keepNow(): void {
     clearTimeout(this.timer);
     this.timer = undefined;
-    if (!this.next) return;
+    if (!this.next) {
+      return;
+    }
     const state = this.next();
     const text = JSON.stringify(state);
     this.next = null;
-    if (text === this.kept) return;
+    if (text === this.kept) {
+      return;
+    }
     this.kept = text;
     /* a write that does not arrive is no loss: the next change writes the whole state again */
     this.call(Workbench.method.write, { workbench: create(WorkbenchSnapshotSchema, state) }).catch(() => {

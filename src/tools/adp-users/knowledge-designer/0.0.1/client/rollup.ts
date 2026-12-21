@@ -46,24 +46,37 @@ const rowByKey = (doc: Doc, key: string): Row | undefined =>
 
 /* what a rollup fetches for a row, in the order it names them */
 export function fetched(doc: Doc, rollup: Property, row: Row, reach: Reach): Fetched[] {
-  if (!rollup.via) return [];
-  if (rollup.via === LINKED_ROWS) return linkedWith(row, reach);
-  if (rollup.via === ITSELF) return [{ doc, item: reach.own, row }];
+  if (!rollup.via) {
+    return [];
+  }
+  if (rollup.via === LINKED_ROWS) {
+    return linkedWith(row, reach);
+  }
+  if (rollup.via === ITSELF) {
+    return [{ doc, item: reach.own, row }];
+  }
   const via = doc.properties.find(one => one.id === rollup.via);
-  if (!via) return [];
+  if (!via) {
+    return [];
+  }
   const keys = valueOf(row, via);
   const named = typeof keys === 'object' ? keys : [];
-  if (via.type !== 'relation') return [];
+  if (via.type !== 'relation') {
+    return [];
+  }
   /* items of the project, by their names */
-  if (via.target === PROJECT) return named.map(id => ({ name: reach.itemName(id) ?? id }));
+  if (via.target === PROJECT) {
+    return named.map(id => ({ name: reach.itemName(id) ?? id }));
+  }
   /* rows of a knowledge table, this one where none is named */
   const other = reach.related(via);
   const item = via.target ?? reach.own;
-  if (other)
+  if (other) {
     return named.flatMap(id => {
       const found = rowNamed(other, id);
       return found ? [{ doc: other, item, row: found }] : [];
     });
+  }
   /* items of another document, by their names */
   return named.map(id => ({ name: itemNamed(reach.linked, via.target, id)?.name ?? id }));
 }
@@ -71,7 +84,9 @@ export function fetched(doc: Doc, rollup: Property, row: Row, reach: Reach): Fet
 /* the rows and items of other documents a row is linked with: those that have its id, which only a row that Link gave
    an id has (linkedId) */
 function linkedWith(row: Row, reach: Reach): Fetched[] {
-  if (!linkedId(row.id)) return [];
+  if (!linkedId(row.id)) {
+    return [];
+  }
   const id = asShortGuid(row.id);
   return reach.linked
     .filter(document => document.itemId !== reach.own)
@@ -100,7 +115,9 @@ const shownIn = (rollup: Property, doc: Doc): Property | undefined =>
 const readAs = (rollup: Property, all: readonly Fetched[]): Property | undefined => {
   for (const one of all) {
     const property = 'doc' in one ? shownIn(rollup, one.doc) : undefined;
-    if (property) return property;
+    if (property) {
+      return property;
+    }
   }
   return undefined;
 };
@@ -124,9 +141,15 @@ export function rolledUp(
     return result === undefined ? [] : [result];
   }
   return all.flatMap(one => {
-    if (!('doc' in one)) return rollup.shows === undefined ? [one.name] : [];
-    if (rollup.shows === undefined) return [titleOf(one.doc, one.row)];
-    if (rollup.shows === HIERARCHICAL_NAME) return [namedUp(doc, rollup, one, reach, busy)];
+    if (!('doc' in one)) {
+      return rollup.shows === undefined ? [one.name] : [];
+    }
+    if (rollup.shows === undefined) {
+      return [titleOf(one.doc, one.row)];
+    }
+    if (rollup.shows === HIERARCHICAL_NAME) {
+      return [namedUp(doc, rollup, one, reach, busy)];
+    }
     const property = shownIn(rollup, one.doc);
     return property ? saidOf(one.doc, property, valueOf(one.row, property), reach.named(one.item)) : [];
   });
@@ -136,7 +159,9 @@ export function rolledUp(
    is under by (upwardOf), the path of the row above is the row's own path without its own name, so the row's own path
    is shown, its own name last (Peter, 2026-12-17). */
 function upward(doc: Doc, rollup: Property, reach: Reach): boolean {
-  if (rollup.shows !== HIERARCHICAL_NAME) return false;
+  if (rollup.shows !== HIERARCHICAL_NAME) {
+    return false;
+  }
   const via = doc.properties.find(one => one.id === rollup.via);
   return !!via && via.type === 'relation' && upwardOf(doc, reach.own, via) === via;
 }
@@ -164,9 +189,15 @@ function cellOf(
   reach: Reach,
   busy: ReadonlySet<string>,
 ): DeepReadonly<TableCell>[] {
-  if (!('doc' in one)) return rollup.shows === undefined ? [{ property: as.id, text: one.name }] : [];
-  if (rollup.shows === undefined) return [{ property: as.id, text: titleOf(one.doc, one.row) }];
-  if (rollup.shows === HIERARCHICAL_NAME) return [{ property: as.id, text: namedUp(doc, rollup, one, reach, busy) }];
+  if (!('doc' in one)) {
+    return rollup.shows === undefined ? [{ property: as.id, text: one.name }] : [];
+  }
+  if (rollup.shows === undefined) {
+    return [{ property: as.id, text: titleOf(one.doc, one.row) }];
+  }
+  if (rollup.shows === HIERARCHICAL_NAME) {
+    return [{ property: as.id, text: namedUp(doc, rollup, one, reach, busy) }];
+  }
   const property = shownIn(rollup, one.doc);
   const cell = property && property.type === as.type && one.row.cells?.find(found => found.property === property.id);
   return cell ? [{ ...cell, property: as.id }] : [];
@@ -178,7 +209,9 @@ export const rollupCalculations = (doc: Doc, rollup: Property, reach: Reach): Re
 
 /* the type of what a rollup shows, where it shows a property of the one table it fetches from */
 function showsType(doc: Doc, rollup: Property, reach: Reach): TableProperty['type'] | undefined {
-  if (rollup.shows === undefined || rollup.shows === HIERARCHICAL_NAME || rollup.via === LINKED_ROWS) return undefined;
+  if (rollup.shows === undefined || rollup.shows === HIERARCHICAL_NAME || rollup.via === LINKED_ROWS) {
+    return undefined;
+  }
   const table = sourceTable(doc, rollup, reach);
   return table?.properties.find(one => one.id === rollup.shows)?.type;
 }
@@ -186,7 +219,9 @@ function showsType(doc: Doc, rollup: Property, reach: Reach): TableProperty['typ
 /* the one knowledge table a rollup fetches rows of: the one a relation names rows of, or this table for the row
    itself; none for a relation to items of the project or another document, and for linked rows */
 export function sourceTable(doc: Doc, rollup: Pick<Property, 'via'>, reach: Reach): Doc | null | undefined {
-  if (rollup.via === ITSELF) return doc;
+  if (rollup.via === ITSELF) {
+    return doc;
+  }
   const via = doc.properties.find(one => one.id === rollup.via);
   return via?.type === 'relation' ? reach.related(via) : undefined;
 }
@@ -206,7 +241,9 @@ export function rollupShows(
   rollup: Pick<Property, 'via'>,
   reach: Reach,
 ): readonly (readonly [string, string])[] | null {
-  if (rollup.via === LINKED_ROWS) return null;
+  if (rollup.via === LINKED_ROWS) {
+    return null;
+  }
   const table = sourceTable(doc, rollup, reach);
   return [
     ['', 'The name of each'],
@@ -240,7 +277,9 @@ function nameOf(
   busy: ReadonlySet<string>,
 ): string {
   const property = by === undefined ? undefined : doc.properties.find(one => one.id === by);
-  if (!property || property.title) return titleOf(doc, row);
+  if (!property || property.title) {
+    return titleOf(doc, row);
+  }
   const said =
     property.type === 'rollup'
       ? busy.has(property.id)
@@ -286,7 +325,9 @@ export function hierarchicalName(
     const above = valueOf(at, parent);
     const id = typeof above === 'object' ? above[0] : undefined;
     at = id === undefined ? undefined : rowNamed(doc, id);
-    if (!at || seen.has(at.id)) break;
+    if (!at || seen.has(at.id)) {
+      break;
+    }
     seen.add(at.id);
     names.unshift(name(at));
   }

@@ -26,7 +26,9 @@ export function laidOut(
     left += at.offsetLeft;
     top += at.offsetTop;
     const up: Element | null = at.offsetParent;
-    if (up instanceof HTMLElement && up !== to) [left, top] = [left - up.scrollLeft, top - up.scrollTop];
+    if (up instanceof HTMLElement && up !== to) {
+      [left, top] = [left - up.scrollLeft, top - up.scrollTop];
+    }
     at = up instanceof HTMLElement ? up : null;
   }
   return {
@@ -47,7 +49,9 @@ export function placeOver(room: HTMLElement): { left: number; top: number; width
 /* What the surface of a diagram has as its ref: a diagram that is larger than its surface opens with its middle in the
    middle of the surface, and stays where a person scrolls it to after that. */
 export const middle = (surface: HTMLElement | null): void => {
-  if (!surface || surface.dataset.middle) return;
+  if (!surface || surface.dataset.middle) {
+    return;
+  }
   surface.dataset.middle = '1';
   surface.scrollLeft = (surface.scrollWidth - surface.clientWidth) / 2;
   surface.scrollTop = (surface.scrollHeight - surface.clientHeight) / 2;
@@ -83,11 +87,17 @@ export const GRID = 24;
    the zoom makes them. A ruler of time goes along across, and stays at the bottom of the room. */
 export function place(surface: HTMLElement, of: string, zoom: number): void {
   const plane = surface.querySelector<HTMLElement>(':scope > .pl');
-  if (plane) plane.style.translate = shifted(of);
+  if (plane) {
+    plane.style.translate = shifted(of);
+  }
   const ruler = surface.querySelector<HTMLElement>('.km-ruler');
-  if (ruler) ruler.style.translate = `0 ${-movedOf(of).y}px`;
+  if (ruler) {
+    ruler.style.translate = `0 ${-movedOf(of).y}px`;
+  }
   const diagram = surface.querySelector<HTMLElement>('.dg');
-  if (!diagram) return;
+  if (!diagram) {
+    return;
+  }
   const [box, on] = [surface.getBoundingClientRect(), diagram.getBoundingClientRect()];
   surface.style.backgroundSize = `${GRID * zoom}px ${GRID * zoom}px`;
   surface.style.backgroundPosition = `${on.left - box.left}px ${on.top - box.top}px`;
@@ -97,7 +107,9 @@ export function place(surface: HTMLElement, of: string, zoom: number): void {
    as it is zoomed, and how far it is zoomed: what a collaboration tells the others of where a person looks. */
 export function middleOf(surface: HTMLElement): { x: number; y: number; zoom: number } | undefined {
   const diagram = surface.querySelector<HTMLElement>('.dg');
-  if (!diagram) return undefined;
+  if (!diagram) {
+    return undefined;
+  }
   const zoom = Number(surface.dataset.zoom) || 1;
   const [box, on] = [surface.getBoundingClientRect(), diagram.getBoundingClientRect()];
   return {
@@ -111,7 +123,9 @@ export function middleOf(surface: HTMLElement): { x: number; y: number; zoom: nu
    a page that follows another in a collaboration looks where the other does. */
 export function showMiddle(surface: HTMLElement, of: string, at: { x: number; y: number }): void {
   const now = middleOf(surface);
-  if (!now) return;
+  if (!now) {
+    return;
+  }
   const was = movedOf(of);
   shifts.set(of, { x: was.x + (now.x - at.x) * now.zoom, y: was.y + (now.y - at.y) * now.zoom });
   place(surface, of, now.zoom);
@@ -136,9 +150,13 @@ export function intoView(element: HTMLElement): void {
     at.right <= box.left + (wide * 3) / 4 &&
     at.top >= box.top + high / 4 &&
     at.bottom <= box.top + (high * 3) / 4;
-  if (inMiddle) return;
+  if (inMiddle) {
+    return;
+  }
   const of = surface?.dataset.of;
-  if (!surface || !of) return element.scrollIntoView({ block: 'center', inline: 'center' });
+  if (!surface || !of) {
+    return element.scrollIntoView({ block: 'center', inline: 'center' });
+  }
   /* The plane of a surface is moved, as a person drags it: where the surface was scrolled, as a diagram larger than it
      opens with its middle in the middle, that is made a move of the plane first, so that the plane goes as far as it
      has to, also past the end of the diagram. */
@@ -155,7 +173,9 @@ export function intoView(element: HTMLElement): void {
 function scrollerOf(element: HTMLElement): HTMLElement | null {
   for (let up = element.parentElement; up; up = up.parentElement) {
     const style = getComputedStyle(up);
-    if (/(auto|scroll)/.test(style.overflowY + style.overflowX)) return up;
+    if (/(auto|scroll)/.test(style.overflowY + style.overflowX)) {
+      return up;
+    }
   }
   return null;
 }
@@ -165,8 +185,11 @@ function scrollerOf(element: HTMLElement): HTMLElement | null {
    element of the diagram that is dragged to another place. The button that moves the canvas (gestures.ts) moves it from
    anywhere, and a click of the right button that did not move opens the menu still. */
 export function pan(event: PointerEvent, surface: HTMLElement, of: string): void {
-  if (movesFromAnywhere(event, spaceHeld())) event.preventDefault();
-  else if (event.button !== 0 || isTaken(event) || (event.target as Element).closest('input,textarea,select')) return;
+  if (movesFromAnywhere(event, spaceHeld())) {
+    event.preventDefault();
+  } else if (event.button !== 0 || isTaken(event) || (event.target as Element).closest('input,textarea,select')) {
+    return;
+  }
   const [x, y] = [event.clientX, event.clientY];
   const from = movedOf(of);
   let panning = false;
@@ -174,7 +197,9 @@ export function pan(event: PointerEvent, surface: HTMLElement, of: string): void
   const move = (moved: PointerEvent): void => {
     const [dx, dy] = [moved.clientX - x, moved.clientY - y];
     if (!panning) {
-      if (still(dx, dy)) return;
+      if (still(dx, dy)) {
+        return;
+      }
       panning = true;
       surface.setPointerCapture(event.pointerId);
       surface.classList.add('panning');
@@ -187,7 +212,9 @@ export function pan(event: PointerEvent, surface: HTMLElement, of: string): void
     surface.removeEventListener('pointerup', up);
     surface.removeEventListener('pointercancel', up);
     menu(panning);
-    if (!panning) return;
+    if (!panning) {
+      return;
+    }
     surface.classList.remove('panning');
     /* the click after a drag is not a click on what the pointer was let go over */
     const swallow = (click: Event): void => click.stopPropagation();
@@ -238,7 +265,9 @@ export function useSurface({
     const surface = room.current;
     const plane = surface?.querySelector('.dg');
     const now = Math.min(ZOOM.most, Math.max(ZOOM.least, level));
-    if (!surface || !plane || now === zoom) return;
+    if (!surface || !plane || now === zoom) {
+      return;
+    }
     const [box, on] = [surface.getBoundingClientRect(), plane.getBoundingClientRect()];
     const [at, down] = [x ?? box.left + surface.clientWidth / 2, y ?? box.top + surface.clientHeight / 2];
     /* the point of the page that stays where it is, and where on the diagram, as it is drawn, that point is */
@@ -249,7 +278,9 @@ export function useSurface({
   const fit = (): void => {
     const surface = room.current;
     const plane = surface?.querySelector<HTMLElement>('.dg');
-    if (!surface || !plane) return;
+    if (!surface || !plane) {
+      return;
+    }
     const [box, around] = [plane.getBoundingClientRect(), getComputedStyle(surface)];
     const ruler = surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0;
     const wide = surface.clientWidth - parseFloat(around.paddingLeft) - parseFloat(around.paddingRight);
@@ -261,7 +292,9 @@ export function useSurface({
   };
   useLayoutEffect(() => {
     const surface = room.current;
-    if (!surface) return;
+    if (!surface) {
+      return;
+    }
     const held = next.current;
     next.current = null;
     if (held === 'opens') {
@@ -278,7 +311,9 @@ export function useSurface({
           y: was.y - (on.top + held.onY * zoom - held.y),
         });
       }
-    } else opens(surface);
+    } else {
+      opens(surface);
+    }
     place(surface, of, zoom);
     /* the bar stays off the ruler */
     const has = !!surface.querySelector('.dg');
@@ -288,8 +323,12 @@ export function useSurface({
       surface.clientHeight +
       (surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0);
     if (!has) {
-      if (clear) keep(null);
-    } else if (!clear || clear.right !== right || clear.bottom !== bottom) keep({ right, bottom });
+      if (clear) {
+        keep(null);
+      }
+    } else if (!clear || clear.right !== right || clear.bottom !== bottom) {
+      keep({ right, bottom });
+    }
   });
   return { room, redraw, clear, next, zoom, to, fit, of, ruled, menu, band, unpick, stretch, bar, children };
 }
@@ -323,7 +362,9 @@ export function useSteady({ children }: { children: ComponentChildren }) {
   useLayoutEffect(() => {
     const over = document.getElementById(OVER);
     const room = at.current;
-    if (!over || !room) return;
+    if (!over || !room) {
+      return;
+    }
     const held = document.createElement('div');
     held.className = 'steady';
     over.append(held);

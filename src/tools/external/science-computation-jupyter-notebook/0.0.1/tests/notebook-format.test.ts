@@ -171,8 +171,9 @@ test('cells are moved, split, merged and taken away; outputs cleared and set by 
     setRun(VALID, 1, [output], 7),
     changed(nb => Object.assign(nb.cells[1], { outputs: [output], execution_count: 7 })),
   );
-  for (const text of [split.text, mergeCells(VALID, [1, 2]), setRun(VALID, 1, [], null)])
+  for (const text of [split.text, mergeCells(VALID, [1, 2]), setRun(VALID, 1, [], null)]) {
     assert.deepEqual(findingsOf(text), []);
+  }
 });
 
 test('a change keeps the layout of a notebook another program wrote: its indent, its line endings and its own order', () => {
@@ -188,7 +189,9 @@ test('a change keeps the layout of a notebook another program wrote: its indent,
 test('every notebook of the corpus can be changed, and stays as nbformat reads it', () => {
   for (const { name, text } of corpus()) {
     const notebook = readNotebook(text);
-    if (notebook.major !== 4 || notebook.fault || !notebook.cellList) continue;
+    if (notebook.major !== 4 || notebook.fault || !notebook.cellList) {
+      continue;
+    }
     const added = addCell(text, 0, 'markdown', '# Added').text;
     const back = JSON.parse(added);
     assert.equal(back.cells.length, notebook.cells.length + 1, name);
@@ -204,7 +207,9 @@ test('ids are given and renewed, and an older notebook upgraded to 4.5', () => {
   assert.deepEqual(findingsOf(given), []);
   const four = changed(nb => {
     nb.nbformat_minor = 4;
-    for (const cell of nb.cells) delete cell.id;
+    for (const cell of nb.cells) {
+      delete cell.id;
+    }
   });
   const up = upgraded(four);
   assert.equal(readNotebook(up).minor, 5);

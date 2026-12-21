@@ -101,7 +101,9 @@ const Tabs = (props: { shown: TableShown; doc: Doc; naming: string; name: (view:
                 aria-label="Name of the view"
                 ref={typedIn(one.name)}
                 onKeyDown={event => {
-                  if (event.key !== 'Enter' && event.key !== 'Escape') return;
+                  if (event.key !== 'Enter' && event.key !== 'Escape') {
+                    return;
+                  }
                   event.stopPropagation();
                   named(one.id, event.currentTarget, event.key === 'Enter');
                 }}
@@ -122,14 +124,20 @@ const Tabs = (props: { shown: TableShown; doc: Doc; naming: string; name: (view:
                 )
               }
               choose={event => {
-                if (wasDragged()) return;
+                if (wasDragged()) {
+                  return;
+                }
                 if (i !== shown.view) {
                   show(one.id);
                   return;
                 }
                 const tab = event.currentTarget;
-                if (picked !== `v.${i}`) pick(`v.${i}`);
-                if (!locked) menuUnder(shown.host, tab, lines(one, i));
+                if (picked !== `v.${i}`) {
+                  pick(`v.${i}`);
+                }
+                if (!locked) {
+                  menuUnder(shown.host, tab, lines(one, i));
+                }
               }}
             >
               {ico('sheet')}
@@ -237,7 +245,9 @@ const Condition = (props: Of & { at: readonly number[]; condition: DeepReadonly<
         value={property.id}
         onChange={event => {
           const next = doc.properties.find(one => one.id === event.currentTarget.value);
-          if (!next) return;
+          if (!next) {
+            return;
+          }
           /* another property is another condition: it is added, and this one goes */
           act(table => {
             const added = addCondition(table, view.id, at.slice(0, -1), {
@@ -305,9 +315,13 @@ const Condition = (props: Of & { at: readonly number[]; condition: DeepReadonly<
           value={first}
           onChange={event => {
             const typed = event.currentTarget.value.trim();
-            if (!typed) set('');
-            else if (Number.isFinite(Number(typed))) set(Number(typed));
-            else event.currentTarget.value = first;
+            if (!typed) {
+              set('');
+            } else if (Number.isFinite(Number(typed))) {
+              set(Number(typed));
+            } else {
+              event.currentTarget.value = first;
+            }
           }}
         />
       ) : (
@@ -562,7 +576,9 @@ const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }): VNod
               onClick={() =>
                 act(table => {
                   let outcome: Outcome = {};
-                  for (const key of view.hiddenGroups ?? []) outcome = unsetGroup(table, view.id, 'hiddenGroups', key);
+                  for (const key of view.hiddenGroups ?? []) {
+                    outcome = unsetGroup(table, view.id, 'hiddenGroups', key);
+                  }
                   return outcome;
                 })
               }
@@ -672,8 +688,11 @@ export const Table = (shown: TableShown): VNode => {
             data-fold={one.row.id}
             onClick={event => {
               event.stopPropagation();
-              if (locked) fold(one.folded ? folds.filter(other => other !== mine) : [...folds, mine]);
-              else act(table => (one.folded ? unsetGroup : setGroup)(table, view.id, 'collapsed', one.row.id));
+              if (locked) {
+                fold(one.folded ? folds.filter(other => other !== mine) : [...folds, mine]);
+              } else {
+                act(table => (one.folded ? unsetGroup : setGroup)(table, view.id, 'collapsed', one.row.id));
+              }
             }}
           >
             {ico('chev')}
@@ -772,7 +791,9 @@ export const Table = (shown: TableShown): VNode => {
               ? act(
                   table => addRow(table, { group: { property: by.id, key: group.key } }),
                   after => {
-                    if (foldIn) wanted.current = { row: madeIn(after), column: foldIn.id, edit: true };
+                    if (foldIn) {
+                      wanted.current = { row: madeIn(after), column: foldIn.id, edit: true };
+                    }
                     return `r.${madeIn(after)}`;
                   },
                 )
@@ -950,13 +971,19 @@ export const Table = (shown: TableShown): VNode => {
         class="scroll"
         onWheel={() => shared?.following && together?.follow(null)}
         onPointerDown={event => {
-          if (shared?.following && !(event.target as Element).closest('.co-row')) together?.follow(null);
+          if (shared?.following && !(event.target as Element).closest('.co-row')) {
+            together?.follow(null);
+          }
         }}
         onScroll={event => {
           const { scrollTop: top, clientHeight: height, scrollLeft: left } = event.currentTarget;
-          if (shared) together?.report({ view: { x: left, y: top, zoom: 1 } });
+          if (shared) {
+            together?.report({ view: { x: left, y: top, zoom: 1 } });
+          }
           const next = drawnOf(talls.current, top, height);
-          if (next?.first !== part.current?.first || next?.last !== part.current?.last) see({ top, height });
+          if (next?.first !== part.current?.first || next?.last !== part.current?.last) {
+            see({ top, height });
+          }
         }}
       >
         <table

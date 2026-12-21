@@ -109,7 +109,9 @@ export const maps = new Map<HTMLElement, (x: number, y: number) => MapPoint | un
 export function mapUnder(x: number, y: number): MapPoint | undefined {
   for (const [element, at] of maps) {
     const box = element.getBoundingClientRect();
-    if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) return at(x, y);
+    if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+      return at(x, y);
+    }
   }
   return undefined;
 }
@@ -119,7 +121,9 @@ export function mapUnder(x: number, y: number): MapPoint | undefined {
 export function mapShown(): MapPoint | undefined {
   for (const [element, at] of maps) {
     const box = element.getBoundingClientRect();
-    if (box.width && box.height) return at(box.left + box.width / 2, box.top + box.height / 2);
+    if (box.width && box.height) {
+      return at(box.left + box.width / 2, box.top + box.height / 2);
+    }
   }
   return undefined;
 }
@@ -219,7 +223,9 @@ export function useMapPlane({
   const [size, measure] = useState<{ width: number; height: number } | null>(null);
   useLayoutEffect(() => {
     const element = room.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     const read = (): void =>
       measure(was =>
         was && was.width === element.clientWidth && was.height === element.clientHeight
@@ -234,7 +240,9 @@ export function useMapPlane({
   /* where the map shows everything it has, beside what lies over its right side where there is room for both */
   const everything = (): MapAt => {
     const box = boxOf(layers.flatMap(layer => layer.features));
-    if (!box || !size) return EARTH;
+    if (!box || !size) {
+      return EARTH;
+    }
     const beside = size.width > 3 * clear ? clear : 0;
     const fitted = fit(box, size.width - beside, size.height);
     const middle = toPlane(fitted.at, fitted.zoom);
@@ -258,7 +266,13 @@ export function useMapPlane({
   const drawnTiles = [...standIns, ...tiles];
   standing.current.any = standIns.length > 0;
   const onMap = new Set(drawnTiles.map(tile => tile.key));
-  for (const known of [came.current, faded.current]) for (const key of known) if (!onMap.has(key)) known.delete(key);
+  for (const known of [came.current, faded.current]) {
+    for (const key of known) {
+      if (!onMap.has(key)) {
+        known.delete(key);
+      }
+    }
+  }
   /* A tile has come, or failed to: it fades in, and once it has, what stood in for it goes. A tile that fails is not
      waited for, as Leaflet does not, so that what stands in for it does not stay for ever. */
   const come = (key: string, image: HTMLImageElement | null): void => {
@@ -269,7 +283,9 @@ export function useMapPlane({
     setTimeout(
       () => {
         faded.current.add(key);
-        if (!standing.current.any || !standing.current.live || pending.current) return;
+        if (!standing.current.any || !standing.current.live || pending.current) {
+          return;
+        }
         pending.current = requestAnimationFrame(() => {
           pending.current = 0;
           settled(count => count + 1);
@@ -287,7 +303,9 @@ export function useMapPlane({
   const under = useRef<(x: number, y: number) => MapPoint | undefined>(() => undefined);
   under.current = (x, y) => {
     const box = room.current?.getBoundingClientRect();
-    if (!box || !shown) return undefined;
+    if (!box || !shown) {
+      return undefined;
+    }
     return {
       place: rounded(toPlace(left + x - box.left, top + y - box.top, shown.zoom)),
       perPixel: 360 / (256 * 2 ** shown.zoom),
@@ -295,7 +313,9 @@ export function useMapPlane({
   };
   useLayoutEffect(() => {
     const element = room.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     const at = (x: number, y: number): MapPoint | undefined => under.current(x, y);
     maps.set(element, at);
     return () => void maps.delete(element);
@@ -312,9 +332,13 @@ export function useMapPlane({
       .join('');
   /* zooms in or out by a step, keeping the place at a point of the room where it is; the middle without one */
   const zoom = (by: number, x = (size?.width ?? 0) / 2, y = (size?.height ?? 0) / 2): void => {
-    if (!shown || !size) return;
+    if (!shown || !size) {
+      return;
+    }
     const to = Math.max(ZOOM.least, Math.min(most, shown.zoom + by));
-    if (to === shown.zoom) return;
+    if (to === shown.zoom) {
+      return;
+    }
     const under = toPlane(toPlace(left + x, top + y, shown.zoom), to);
     move({ at: toPlace(under.x - x + size.width / 2, under.y - y + size.height / 2, to), zoom: to });
   };
@@ -329,7 +353,9 @@ export function useMapPlane({
   };
   /* where the map is stays where it is while its features change, rather than fitting them again */
   const stay = (): void => {
-    if (!where && shown) move(shown);
+    if (!where && shown) {
+      move(shown);
+    }
   };
   /* drawing: a click puts a point, or a place of a line or an area, which is finished on its last place, an area also
      on its first */
@@ -340,17 +366,23 @@ export function useMapPlane({
   const ahead = pointer ? [...sketch, pointer] : sketch;
   const previewKey = drawing && edit?.preview && ahead.length > 1 ? `${shown?.zoom}|${JSON.stringify(ahead)}` : '';
   useEffect(() => {
-    if (!previewKey || !edit?.preview || !shown) return void preview([]);
+    if (!previewKey || !edit?.preview || !shown) {
+      return void preview([]);
+    }
     let current = true;
     void edit.preview(ahead, shown.zoom).then(parts => current && preview(parts));
     return () => void (current = false);
   }, [previewKey]);
   const finish = (places: readonly Position[] = sketch): void => {
-    if (!edit || (way !== LINE && way !== AREA)) return;
+    if (!edit || (way !== LINE && way !== AREA)) {
+      return;
+    }
     const geometry = places.length >= least ? drawnOf(way, places) : null;
     sketched([]);
     hover(null);
-    if (!geometry) return;
+    if (!geometry) {
+      return;
+    }
     stay();
     edit.draw(geometry);
   };
@@ -359,33 +391,50 @@ export function useMapPlane({
     return Math.hypot(p.x - q.x, p.y - q.y) <= NEAR;
   };
   const drawAt = (event: MouseEvent): void => {
-    if (!edit || !shown) return;
+    if (!edit || !shown) {
+      return;
+    }
     const place = placeOf(event);
     if (way === POINT) {
       stay();
       edit.draw({ type: 'Point', coordinates: place });
       return;
     }
-    if (way !== LINE && way !== AREA) return;
-    if (way === AREA && sketch.length >= least && near(place, sketch[0])) return finish();
-    if (sketch.length >= least && near(place, sketch[sketch.length - 1])) return finish();
+    if (way !== LINE && way !== AREA) {
+      return;
+    }
+    if (way === AREA && sketch.length >= least && near(place, sketch[0])) {
+      return finish();
+    }
+    if (sketch.length >= least && near(place, sketch[sketch.length - 1])) {
+      return finish();
+    }
     const next = [...sketch, place];
-    if (edit.most && next.length >= edit.most) return finish(next);
+    if (edit.most && next.length >= edit.most) {
+      return finish(next);
+    }
     sketched(next);
   };
   /* the keys while a line or an area is being drawn: Enter finishes it, Backspace takes its last place back and Escape
      stops it */
   useLayoutEffect(() => {
-    if (!sketch.length) return;
+    if (!sketch.length) {
+      return;
+    }
     const key = (event: KeyboardEvent): void => {
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]')) {
         return;
-      if (event.key === 'Enter') finish();
-      else if (event.key === 'Escape') {
+      }
+      if (event.key === 'Enter') {
+        finish();
+      } else if (event.key === 'Escape') {
         sketched([]);
         hover(null);
-      } else if (event.key === 'Backspace') sketched(sketch.slice(0, -1));
-      else return;
+      } else if (event.key === 'Backspace') {
+        sketched(sketch.slice(0, -1));
+      } else {
+        return;
+      }
       event.preventDefault();
       event.stopPropagation();
     };
@@ -400,18 +449,26 @@ export function useMapPlane({
     of: Feature,
     to: (dx: number, dy: number, at: Position) => Geometry | null,
   ): void => {
-    if (event.button || !edit) return;
+    if (event.button || !edit) {
+      return;
+    }
     event.stopPropagation();
     let made: Geometry | null = null;
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, at) => {
-        if (!made && still(dx, dy)) return;
+        if (!made && still(dx, dy)) {
+          return;
+        }
         made = to(dx, dy, placeOf(at));
-        if (made) show({ element, geometry: made, of });
+        if (made) {
+          show({ element, geometry: made, of });
+        }
       },
       up: () => {
         const geometry = made;
-        if (!geometry) return;
+        if (!geometry) {
+          return;
+        }
         swallowClick();
         stay();
         /* the feature is drawn as it was dragged until the document has it anew */
@@ -442,9 +499,13 @@ export function useMapPlane({
         'data-el': element,
         'data-item': layer.item?.(feature),
         onClick: event => {
-          if (way === ERASE && changes) edit.erase(element);
-          else if (several && addsToSelection(event)) pick(pickedOf(toggled(ids, element)));
-          else pick(element);
+          if (way === ERASE && changes) {
+            edit.erase(element);
+          } else if (several && addsToSelection(event)) {
+            pick(pickedOf(toggled(ids, element)));
+          } else {
+            pick(element);
+          }
         },
         ...(changes && way === SELECT
           ? {
@@ -466,11 +527,17 @@ export function useMapPlane({
       : feature;
   /* the one feature that is selected, where it can be reshaped: a line or an area of a layer that can be changed */
   const shaped = (() => {
-    if (!edit || way !== SELECT || ids.length !== 1) return null;
+    if (!edit || way !== SELECT || ids.length !== 1) {
+      return null;
+    }
     for (const layer of layers) {
-      if (!ids[0].startsWith(`${layer.key}.`) || !edit.can(layer.key)) continue;
+      if (!ids[0].startsWith(`${layer.key}.`) || !edit.can(layer.key)) {
+        continue;
+      }
       const feature = layer.features.find(one => `${layer.key}.${one.id}` === ids[0]);
-      if (feature && feature.geometry.type !== 'Point') return { element: ids[0], feature };
+      if (feature && feature.geometry.type !== 'Point') {
+        return { element: ids[0], feature };
+      }
     }
     return null;
   })();
@@ -482,25 +549,35 @@ export function useMapPlane({
   const shared = together?.presence() ?? null;
   const looks = shown ? `${shown.at[0]},${shown.at[1]},${shown.zoom}` : '';
   useEffect(() => {
-    if (shared && shown) together?.report({ view: { x: shown.at[0], y: shown.at[1], zoom: shown.zoom } });
+    if (shared && shown) {
+      together?.report({ view: { x: shown.at[0], y: shown.at[1], zoom: shown.zoom } });
+    }
   }, [looks, !!shared]);
   const zoomShown = shown?.zoom;
   useEffect(() => {
-    if (zoomShown !== undefined) zoomed?.(zoomShown);
+    if (zoomShown !== undefined) {
+      zoomed?.(zoomShown);
+    }
   }, [zoomShown]);
   const selected = ids.filter(id => id.length <= MOST_ID).join('\n');
   useEffect(() => {
-    if (shared) together?.report({ selection: selected ? selected.split('\n') : [] });
+    if (shared) {
+      together?.report({ selection: selected ? selected.split('\n') : [] });
+    }
   }, [selected, !!shared]);
   const followed = shared?.following?.view;
   useEffect(() => {
-    if (followed) move({ at: [followed.x, followed.y], zoom: followed.zoom });
+    if (followed) {
+      move({ at: [followed.x, followed.y], zoom: followed.zoom });
+    }
   }, [followed?.x, followed?.y, followed?.zoom]);
   /* the box, in the room of the map, of what another selected */
   const boxOfElement = (element: string): { x: number; y: number; width: number; height: number } | null => {
-    for (const layer of layers)
+    for (const layer of layers) {
       for (const feature of layer.features) {
-        if (`${layer.key}.${feature.id}` !== element) continue;
+        if (`${layer.key}.${feature.id}` !== element) {
+          continue;
+        }
         const { geometry } = feature;
         const places =
           geometry.type === 'Point'
@@ -509,23 +586,30 @@ export function useMapPlane({
               ? geometry.coordinates
               : geometry.coordinates.flat();
         const points = places.map(point);
-        if (!points.length) return null;
+        if (!points.length) {
+          return null;
+        }
         const xs = points.map(one => one.x);
         const ys = points.map(one => one.y);
         const [x, y] = [Math.min(...xs), Math.min(...ys)];
         return { x: x - 4, y: y - 4, width: Math.max(...xs) - x + 8, height: Math.max(...ys) - y + 8 };
       }
+    }
     return null;
   };
   /* a feature that is to be brought into view (REVEAL, as Link opens the map for one): the map is moved so that it is in
      the middle, where it is not in the middle half of the map already */
   const panBy = useRef<(dx: number, dy: number) => void>(() => undefined);
   panBy.current = (dx, dy) => {
-    if (shown) move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom });
+    if (shown) {
+      move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom });
+    }
   };
   useEffect(() => {
     const at = room.current;
-    if (!at) return;
+    if (!at) {
+      return;
+    }
     const reveal = (event: Event): void => {
       event.preventDefault();
       const box = at.getBoundingClientRect();
@@ -535,11 +619,12 @@ export function useMapPlane({
         on.right <= box.right - box.width / 4 &&
         on.top >= box.top + box.height / 4 &&
         on.bottom <= box.bottom - box.height / 4;
-      if (!inMiddle)
+      if (!inMiddle) {
         panBy.current(
           box.left + box.width / 2 - (on.left + on.width / 2),
           box.top + box.height / 2 - (on.top + on.height / 2),
         );
+      }
     };
     at.addEventListener(REVEAL, reveal);
     return () => at.removeEventListener(REVEAL, reveal);

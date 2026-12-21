@@ -196,11 +196,12 @@ export function bondLines(
     const length = Math.hypot(main.x2 - main.x1, main.y2 - main.y1) || 1;
     const [nx, ny] = [(main.y2 - main.y1) / length, -(main.x2 - main.x1) / length];
     const wide = 4;
-    if (bond.stereo === 'W')
+    if (bond.stereo === 'W') {
       return {
         lines: [],
         wedge: `${main.x1},${main.y1} ${main.x2 + nx * wide},${main.y2 + ny * wide} ${main.x2 - nx * wide},${main.y2 - ny * wide}`,
       };
+    }
     const strokes = Math.max(4, Math.round(length / 5));
     return {
       lines: Array.from({ length: strokes }, (_, i) => {
@@ -211,20 +212,29 @@ export function bondLines(
       }),
     };
   }
-  if (bond.order === 3) return { lines: [main, beside(main, 5), beside(main, -5)] };
+  if (bond.order === 3) {
+    return { lines: [main, beside(main, 5), beside(main, -5)] };
+  }
   if (bond.order === 2 || bond.order === 'A') {
     const dashed = bond.order === 'A';
     /* inside its ring, else to the side its other neighbours are on, else both lines centred */
     let side = 0;
-    if (ring) side = Math.sign(sideOf(main, ring));
-    else {
+    if (ring) {
+      side = Math.sign(sideOf(main, ring));
+    } else {
       const left = others.filter(point => sideOf(main, point) > 0).length;
       const right = others.filter(point => sideOf(main, point) < 0).length;
-      if (left && !right) side = 1;
-      else if (right && !left) side = -1;
-      else if (left !== right && Math.min(left, right) > 0) side = left > right ? 1 : -1;
+      if (left && !right) {
+        side = 1;
+      } else if (right && !left) {
+        side = -1;
+      } else if (left !== right && Math.min(left, right) > 0) {
+        side = left > right ? 1 : -1;
+      }
     }
-    if (!side && !dashed) return { lines: [beside(main, OFFSET / 2), beside(main, -OFFSET / 2)] };
+    if (!side && !dashed) {
+      return { lines: [beside(main, OFFSET / 2), beside(main, -OFFSET / 2)] };
+    }
     const second = beside(main, (side || 1) * OFFSET, ring || side ? SHORTER : 0);
     return { lines: [main, { ...second, ...(dashed ? { dashed: true } : {}) }] };
   }
@@ -242,7 +252,9 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
   const xs = atoms.map(atom => atom.x);
   const ys = atoms.map(atom => atom.y);
   const about = (values: readonly number[], least: number): [number, number] => {
-    if (!values.length) return [-least / 2, least / 2];
+    if (!values.length) {
+      return [-least / 2, least / 2];
+    }
     const low = Math.min(...values);
     const high = Math.max(...values);
     const middle = Math.round((low + high) / 2 / step) * step;
@@ -272,7 +284,9 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
       const key = atomKey(molecule.id, atom.id);
       const around = (neighbours.get(atom.id) ?? []).map(id => placed.get(id)).filter((one): one is Point => !!one);
       const shows = hasLabel(molecule, atom);
-      if (shows) labelledAtoms.add(atom.id);
+      if (shows) {
+        labelledAtoms.add(atom.id);
+      }
       const label = shows ? labelOf(molecule, atom, at, around) : { parts: [], x0: at.x };
       const drawn: DrawnAtom = {
         key,
@@ -291,7 +305,9 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
     for (const bond of molecule.bonds) {
       const a = placed.get(bond.from);
       const b = placed.get(bond.to);
-      if (!a || !b) continue;
+      if (!a || !b) {
+        continue;
+      }
       const ringIds = bond.order === 2 || bond.order === 'A' ? smallestRingOf(molecule, bond, neighbours) : undefined;
       const ring = ringIds?.length ? centroidOf(ringIds.map(id => placed.get(id)!).filter(Boolean)) : undefined;
       const others = [

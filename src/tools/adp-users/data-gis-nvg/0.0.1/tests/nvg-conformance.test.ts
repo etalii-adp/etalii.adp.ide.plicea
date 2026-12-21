@@ -22,7 +22,7 @@ test('there are at least 20 files, each with what xmllint found in it', () => {
   assert.ok(files.filter(name => recorded.findings[name]!.length).length >= 10, 'broken files');
 });
 
-for (const name of files)
+for (const name of files) {
   test(`${name}: the findings and their lines are xmllint's`, async () => {
     const found = await checkXml(readFileSync(`${FOLDER}${name}.nvg`, 'utf8'), VERSIONS[0]!.schemas);
     assert.deepEqual(
@@ -30,3 +30,4 @@ for (const name of files)
       recorded.findings[name],
     );
   });
+}

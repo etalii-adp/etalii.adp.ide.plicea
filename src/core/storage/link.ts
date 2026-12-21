@@ -52,7 +52,9 @@ export class Link {
         this.wasDown = true;
         return;
       }
-      if (!this.wasDown) return;
+      if (!this.wasDown) {
+        return;
+      }
       this.wasDown = false;
       void Promise.all([...this.resyncs].map(read => read().catch(ignored('storage/link'))))
         .then(() => this.idle())
@@ -73,12 +75,16 @@ export class Link {
     this.count(1);
     try {
       const answer = await this.backend.call(method, request, limitMs ? { id, limitMs } : { id });
-      if (!reading) await this.idle();
+      if (!reading) {
+        await this.idle();
+      }
       this.answered(method.parent.name);
       return answer;
     } catch (error) {
       /* the storage has accounts and nobody is signed in over this connection: the page shows the sign-in page */
-      if (error instanceof Refused && error.code === 'signed-out') session.end();
+      if (error instanceof Refused && error.code === 'signed-out') {
+        session.end();
+      }
       throw error;
     } finally {
       this.own.delete(id);
@@ -91,12 +97,15 @@ export class Link {
      reads that come with no event, such as the next commits of a log, are told so as well. */
   private readonly answeredOf = new Set<string>();
   private answered(store: string): void {
-    if (!this.answeredOf.size)
+    if (!this.answeredOf.size) {
       setTimeout(() => {
         const stores = [...this.answeredOf];
         this.answeredOf.clear();
-        for (const one of stores) this.applied.tell(one);
+        for (const one of stores) {
+          this.applied.tell(one);
+        }
       }, 0);
+    }
     this.answeredOf.add(store);
   }
 
@@ -112,7 +121,9 @@ export class Link {
   }
   /* once no store reads anything any more */
   async idle(): Promise<void> {
-    while (this.work.size) await Promise.all([...this.work]);
+    while (this.work.size) {
+      await Promise.all([...this.work]);
+    }
   }
 
   /* A store that is told of as a whole. It reads its snapshot, and takes one the storage tells of when that is newer
@@ -137,7 +148,9 @@ export class Link {
       store,
       projectId,
       event => {
-        if (event.revision > revision) taken(fromBinary(schema, event.changes) as Snapshot, true);
+        if (event.revision > revision) {
+          taken(fromBinary(schema, event.changes) as Snapshot, true);
+        }
       },
       async () => taken(await read(), true),
       ownPart,
@@ -156,7 +169,9 @@ export class Link {
   ): void {
     this.stores.set(store + '/' + projectId, apply);
     this.resyncs.add(reread);
-    if (ownPart) this.quiet.add(store);
+    if (ownPart) {
+      this.quiet.add(store);
+    }
   }
   /* told once after changes this page did not cause: another window, another user, or a connection that was away */
   onForeign(listener: () => void): () => void {
@@ -173,7 +188,9 @@ export class Link {
   }
   /* tells the page of a change it did not ask for and has to draw */
   tell(): void {
-    if (this.told) return;
+    if (this.told) {
+      return;
+    }
     this.told = true;
     queueMicrotask(() => {
       this.told = false;
@@ -204,13 +221,18 @@ export class Link {
 
   private route(event: Event): void {
     const apply = this.stores.get(event.store + '/' + event.projectId);
-    if (!apply) return;
+    if (!apply) {
+      return;
+    }
     apply(event);
     this.applied.tell(event.store);
-    if (this.own.has(event.cause) || this.quiet.has(event.store)) return;
+    if (this.own.has(event.cause) || this.quiet.has(event.store)) {
+      return;
+    }
     /* the page is told once the stores have read what the change made them read */
-    if (!this.work.size) this.tell();
-    else if (!this.later) {
+    if (!this.work.size) {
+      this.tell();
+    } else if (!this.later) {
       this.later = true;
       void this.idle().then(() => {
         this.later = false;
@@ -220,11 +242,14 @@ export class Link {
   }
   private count(by: number): void {
     this.pending += by;
-    if (this.pending && !this.timer && !this.waiting)
+    if (this.pending && !this.timer && !this.waiting) {
       this.timer = setTimeout(() => {
         this.timer = undefined;
-        if (this.pending) this.setWaiting(true);
+        if (this.pending) {
+          this.setWaiting(true);
+        }
       }, WAITING_MS);
+    }
     if (!this.pending) {
       clearTimeout(this.timer);
       this.timer = undefined;
@@ -232,7 +257,9 @@ export class Link {
     }
   }
   private setWaiting(on: boolean): void {
-    if (on === this.waiting) return;
+    if (on === this.waiting) {
+      return;
+    }
     this.waiting = on;
     this.waits.tell(on);
   }

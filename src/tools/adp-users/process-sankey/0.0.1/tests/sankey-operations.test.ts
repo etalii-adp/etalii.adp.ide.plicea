@@ -145,7 +145,11 @@ test('arranging gives the order in which the bands cross least, and the thicknes
   assert.ok(whyNotArrange(doc));
   scaleThickness(doc, 1);
   assert.equal(doc.thickness, 1.25);
-  for (let n = 0; n < 40; n++) if (!whyNotThicker(doc, 1)) scaleThickness(doc, 1);
+  for (let n = 0; n < 40; n++) {
+    if (!whyNotThicker(doc, 1)) {
+      scaleThickness(doc, 1);
+    }
+  }
   assert.equal(doc.thickness, 10);
   assert.ok(whyNotThicker(doc, 1));
 });
@@ -170,8 +174,9 @@ test('what is wrong with a diagram is found: its version, ids, colours, and flow
     'sankey.self-flow',
     'sankey.missing-value',
     'sankey.negative-value',
-  ])
+  ]) {
     assert.ok(codes.has(code), code);
+  }
   const back = budget();
   back.flows.push({ id: 'f9', from: 'rent', to: 'income', value: 3 });
   assert.deepEqual(

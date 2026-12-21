@@ -21,7 +21,9 @@ export function hostsNamedIn(values: readonly string[]): string[] {
     let text = value;
     try {
       const parsed: unknown = JSON.parse(value);
-      if (typeof parsed === 'string') text = parsed;
+      if (typeof parsed === 'string') {
+        text = parsed;
+      }
     } catch {
       /* read as it is */
     }
@@ -47,12 +49,16 @@ export async function namedFunctionTools(
   const tools: (AgentTool & { readonly meta: AgentFunctionMeta })[] = [];
   for (const one of all) {
     const levels = await toolLevelsFor(workspace, account, project, one.named.name);
-    if (!levels.on) continue;
+    if (!levels.on) {
+      continue;
+    }
     const name = one.named.name;
     const host: ToolFunctionHost = {
       async setting(key) {
         const text = (await toolSettingsFor(workspace, account, project, name))[key];
-        if (text === undefined) return undefined;
+        if (text === undefined) {
+          return undefined;
+        }
         try {
           const value: unknown = JSON.parse(text);
           return typeof value === 'string' || typeof value === 'boolean' ? value : String(value);
@@ -74,7 +80,7 @@ export async function namedFunctionTools(
           one.io?.configuredHosts ? hostsNamedIn(levels.own) : [],
         ).ask(address, init),
     };
-    for (const fn of one.functions)
+    for (const fn of one.functions) {
       tools.push({
         name: `${name}_${fn.name}`,
         title: fn.meta.title,
@@ -90,6 +96,7 @@ export async function namedFunctionTools(
           return { said: done.said, ...(done.step ? { step: done.step } : {}) };
         },
       });
+    }
   }
   return tools;
 }
