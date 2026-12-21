@@ -353,3 +353,18 @@
 .st-entry-refused {
   color: var(--red);
 }
+
+/* a button of an action while what it does runs (Reload of the Tools page): the infinity spark before its name, in
+   the accent, and the wait cursor over it */
+.btn.st-busy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: wait;
+}
+.btn.st-busy:disabled {
+  cursor: wait;
+}
+.st-spark {
+  color: var(--accent);
+}

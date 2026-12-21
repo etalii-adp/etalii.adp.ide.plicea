@@ -40,6 +40,8 @@ import { choose, viewOf, viewsOf } from './views';
 import { buttonsOf, drawWindow, takeWindowsFrom, windowOf } from './window-documents';
 import type { WindowDocument } from '../tool/contract';
 import type { PanelId } from './types';
+import { settledLayout } from './split-layout';
+import { closeDocumentsWith, type Uses } from './documents-closing';
 
 /* the editor of a file of the File System view, which is of no kind */
 const fileTool = codeTool();
@@ -76,6 +78,39 @@ function close(tab: Item): void {
   } else {
     renderEditor();
   }
+}
+/* Closes every document that uses a tool the page is about to let go of (Settings > Tools: switched off, taken out of
+   the folder of Plicea's own tools, or another version of it loaded), in every group of the document area, before the
+   page lets go of it: what it shows of such a document would be drawn by code that is gone. Answers whether any was
+   open. */
+function closeDocumentsOf(using: Uses): boolean {
+  const uses = (item: Item): boolean => using(item, viewOf(item));
+  let closed = false;
+  for (const tab of [...state.tabs]) {
+    if (uses(tab)) {
+      close(tab);
+      closed = true;
+    }
+  }
+  if (uses(state.document)) {
+    openDoc(state.tabs.at(-1) ?? ROOT);
+    closed = true;
+  }
+  const others = inactiveGroups();
+  if (others.some(group => uses(group.document) || group.tabs.some(uses))) {
+    for (const group of others) {
+      for (const tab of group.tabs.filter(uses)) {
+        sharing().closed(tab);
+      }
+    }
+    state.editors = settledLayout(
+      state.editors,
+      item => !uses(item),
+      () => ROOT,
+    );
+    closed = true;
+  }
+  return closed;
 }
 /* Closes the other tabs of the group, or every tab of it, as the menu of a tab offers; the item that stays, if any,
    shows. */
@@ -140,6 +175,7 @@ const told = new Set<string>();
    buttons is taken away for the whole page (browser.ts), and with it the mouse events of such a button: a browser gives
    no mousedown or mouseup after a pointerdown that was answered, so the step is taken when the pointer lets go. */
 export function mountDocumentArea(): void {
+  closeDocumentsWith(closeDocumentsOf);
   /* leaving the page, by closing the tab or the window or going elsewhere, ends every collaboration of it (FR-034) */
   addEventListener('pagehide', () => {
     sharing().stopAll();

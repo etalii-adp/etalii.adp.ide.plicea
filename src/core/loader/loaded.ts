@@ -410,6 +410,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
     const was = replaced(statements, one);
     const kind = one.shared.kind;
     if (!kind) {
+      next = withNamed(next, one);
       continue;
     }
     const added = !was.shared;
@@ -442,6 +443,24 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
     };
   }
   return next;
+}
+
+/* A set with a loaded version of a tool without a kind that is called by a name of its own (ToolNamed), as OSM
+   Overpass, in place of the one it came with: the functions it offers the agent on no document are the version's. */
+function withNamed(set: ToolSet, one: LoadedTool): ToolSet {
+  const { named, io } = one.shared;
+  if (!named) {
+    return set;
+  }
+  const tool = one.package.tool;
+  const functions = one.service?.functions ?? [];
+  return {
+    ...set,
+    functions: [
+      ...(set.functions ?? []).filter(each => each.tool !== tool),
+      ...(functions.length ? [{ tool, named, ...(io ? { io } : {}), functions }] : []),
+    ],
+  };
 }
 
 /* A set without what these tools do, for a project that switched them off (Settings > Tools), each by its folder:

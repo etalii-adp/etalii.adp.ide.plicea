@@ -8264,7 +8264,10 @@ await test('settings: a tool that is switched off for the project is not used, a
     await page.locator('#settings').waitFor({ state: 'detached' });
   };
   await tool(false);
-  await page.locator('#doc .km-mind').waitFor({ state: 'detached' });
+  /* the mind map that was open is closed before its tool goes (Peter, 2026-12-21), and opens as its text */
+  await page.locator('#tabs .tab', { hasText: 'Platform map' }).waitFor({ state: 'detached' });
+  await row(page, 'Platform map').click();
+  await page.locator('#tabs .tab.on', { hasText: 'Platform map' }).waitFor();
   assert((await page.locator('#doc').innerText()).includes('"root"'), 'the mind map does not show as its text');
   await tool(true);
   await page.locator('#doc .km-mind').waitFor();

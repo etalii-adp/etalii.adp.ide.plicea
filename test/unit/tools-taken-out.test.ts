@@ -89,6 +89,9 @@ test('the program lists its own folder, finds no second version there of a tool 
       await packageTool(join('test', 'support', 'tools', 'test-note'), '0.2.0', made),
       join(own, 'test-note@0.2.0'),
     );
+    /* and of a tool without a kind that is called by a name of its own */
+    const overpass = join('src', 'tools', 'adp-users', 'data-gis-osm-overpass', '0.0.1');
+    await rename(await packageTool(overpass, '0.0.1', made), join(own, 'data-gis-osm-overpass@0.0.1'));
     const project = join(home, 'project');
     await mkdir(project);
     tools = new ProjectTools({ folders, tools: GIVEN, statements: USER_STATEMENTS, own });
@@ -105,25 +108,43 @@ test('the program lists its own folder, finds no second version there of a tool 
       versions.some(one => one.tool === 'test-note' && one.loaded),
       'a tool it does not come with is added',
     );
+    assert.deepEqual(
+      versions.filter(one => one.tool === 'data-gis-osm-overpass').map(one => [one.version, one.location, one.loaded]),
+      [['0.0.1', '', true]],
+      'a tool without a kind that is called by a name has its version, as a tool of a kind has',
+    );
 
     /* a package that changed there, as Reload builds it again from a clone's src/tools, runs in place of the one Plicea
        came with, without a restart */
     const client = join(own, 'knowledge-mind-map@0.0.1', 'tool.json');
     const told = JSON.parse(await readFile(client, 'utf8')) as Record<string, unknown>;
     await writeFile(client, JSON.stringify({ ...told, plicea: 'changed' }));
+    const overpassSaid = join(own, 'data-gis-osm-overpass@0.0.1', 'tool.json');
+    await writeFile(
+      overpassSaid,
+      JSON.stringify({ ...(JSON.parse(await readFile(overpassSaid, 'utf8')) as object), plicea: 'changed' }),
+    );
     await tools.reload(true);
+    for (const tool of ['knowledge-mind-map', 'data-gis-osm-overpass']) {
+      assert.deepEqual(
+        tools
+          .versionsOf('project')
+          .filter(one => one.tool === tool && one.loaded)
+          .map(one => one.location),
+        [own],
+        tool,
+      );
+    }
     assert.deepEqual(
-      tools
-        .versionsOf('project')
-        .filter(one => one.tool === 'knowledge-mind-map' && one.loaded)
-        .map(one => one.location),
-      [own],
+      tools.problemsOf('project').filter(one => one.error),
+      [],
     );
 
     /* a tool whose folder was taken out is off for every project, without a restart */
     await rm(join(own, 'knowledge-mind-map@0.0.1'), { recursive: true });
     await tools.reload(true);
     assert.ok(tools.offOf('project').includes('knowledge-mind-map'));
+    assert.deepEqual(tools.takenOutOf('project'), ['knowledge-mind-map'], 'and the page is told it was taken out');
     assert.ok(
       tools
         .problemsOf('project')

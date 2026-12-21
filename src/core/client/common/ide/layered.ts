@@ -38,6 +38,8 @@ import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from '../keys';
 import { applyGestures, DEFAULT_GESTURES } from '../tool/shared/gestures';
 import { switchOff, toolKinds } from './kinds';
+import { switchToolsOff } from '../../../loader/client/shown';
+import { closeDocumentsOf } from './documents-closing';
 import { portal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
 import { project, storage } from './storage';
@@ -382,37 +384,36 @@ export const settings = (): readonly Setting[] => [
   /* the tools, by their labels: of each kind that opens in a tool of its own whether it is used and at which version,
      and of a tool without a kind that has settings of its own, as OSM Overpass, whether it is used, with its panel */
   ...[
-    ...toolKinds().map((kind): [string, Setting[]] => [
-      kind.label,
-      [
-        {
-          key: TOOL_KEY + kind.name,
-          page: PAGES.tools,
-          label: kind.label,
-          kind: 'toggle',
-          fallback: true,
-          ...needsNote(kind.type ?? ''),
-        },
-        {
-          key: TOOL_VERSION_KEY + kind.name,
-          page: PAGES.tools,
-          label: `${kind.label} version`,
-          kind: 'choice',
-          options: versionOptions(kind.name, kind.type ?? ''),
-          fallback: TOOL_VERSIONS[0][0],
-          beside: TOOL_KEY + kind.name,
-        },
-      ],
-    ]),
-    ...namedTools().map((named): [string, Setting[]] => [
-      named.label,
-      [{ key: TOOL_KEY + named.name, page: PAGES.tools, label: named.label, kind: 'toggle', fallback: true }],
-    ]),
+    ...toolKinds()
+      .filter(kind => !takenOut(toolOf(kind.type ?? '')))
+      .map((kind): [string, Setting[]] => [kind.label, toolRow(kind.name, kind.label, toolOf(kind.type ?? ''))]),
+    ...namedTools()
+      .filter(named => !takenOut(named.tool ?? ''))
+      .map((named): [string, Setting[]] => [named.label, toolRow(named.name, named.label, named.tool ?? '')]),
   ]
     .sort(([one], [other]) => one.localeCompare(other))
     .flatMap(([, rows]) => rows),
   ...toolSettings(),
 ];
+/* The row of a tool on Tools, the same for every tool: whether it is used, and at which version, beside each other.
+   A tool is named by its kind, or, where it has none, by the name it is called (OSM Overpass). */
+function toolRow(name: string, label: string, tool: string): Setting[] {
+  return [
+    { key: TOOL_KEY + name, page: PAGES.tools, label, kind: 'toggle', fallback: true, ...needsNote(tool) },
+    {
+      key: TOOL_VERSION_KEY + name,
+      page: PAGES.tools,
+      label: `${label} version`,
+      kind: 'choice',
+      options: versionOptions(name, tool),
+      fallback: TOOL_VERSIONS[0][0],
+      beside: TOOL_KEY + name,
+    },
+  ];
+}
+/* whether a tool was taken out of the folder of Plicea's own tools: it is not there, so Tools does not list it */
+const takenOut = (tool: string): boolean =>
+  !!tool && !!project?.layers.toolsOff.some(one => one.tool === tool && one.takenOut);
 /* the tools without a kind that have settings of their own */
 const namedTools = () => portal?.views.namedTools?.() ?? [];
 /* the places tools are found in, beside the ones Plicea comes with (src/core/storage/rules.ts) */
@@ -447,8 +448,7 @@ const TOOL_PLACES: readonly Setting[] = [
 /* What the version of the tool of a kind that the project runs depends on, in a tooltip on its name on Tools
    (src/core/platform/kind.ts, ToolNeed): the tools it cannot run without, and those it works with where they are there, each
    with the versions of it that fit. Nothing where the program says nothing of the versions it runs. */
-function needsNote(type: string): { note?: string; tip?: string } {
-  const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');
+function needsNote(tool: string): { note?: string; tip?: string } {
   const versions = project?.layers.toolVersions ?? [];
   /* a version a level chose that is not run says why below the row, as the project's Problems do */
   const refused = versions.find(one => one.tool === tool && one.refused);
@@ -474,8 +474,7 @@ export function needsTip(needs: ReadonlyArray<{ tool: string; range: string; opt
 /* What the version of the tool of a kind can be chosen at: Latest and Latest preview, each with the version it is now,
    and every version there is of the tool, newest first, with where it is. A version a level chose that is no longer
    found is listed as such. */
-function versionOptions(kindName: string, type: string): ReadonlyArray<readonly [string, string]> {
-  const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');
+function versionOptions(kindName: string, tool: string): ReadonlyArray<readonly [string, string]> {
   const there = (project?.layers.toolVersions ?? []).filter(one => one.tool === tool);
   if (!there.length) {
     return TOOL_VERSIONS;
@@ -719,9 +718,23 @@ export function applyLayered(): void {
     wheel: resolved(present(settingOf(CANVAS_WHEEL), 'settingOf(CANVAS_WHEEL)')).value,
     adds: resolved(present(settingOf(CANVAS_ADDS), 'settingOf(CANVAS_ADDS)')).value,
   });
-  /* the tools that are switched off; what shows is drawn again where that changed */
-  const off = settings().filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false);
-  if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length))))) {
+  /* the tools that are switched off, as the levels say and as the program says it runs none of (a tool taken out of
+     the folder of Plicea's own tools, or one that cannot run without such a tool); the documents that use one that
+     goes now are closed first, and what shows is drawn again where that changed */
+  const toolsOff = new Set((project?.layers.toolsOff ?? []).map(one => one.tool));
+  const off = new Set([
+    ...settings()
+      .filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false)
+      .map(setting => setting.key.slice(TOOL_KEY.length)),
+    ...Object.values(storage.catalogue.kinds)
+      .filter(kind => toolsOff.has(toolOf(kind.type ?? '')))
+      .map(kind => kind.name),
+  ]);
+  /* the versions of tools the project runs that the page did not come with */
+  const running = (project?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
+  closeWhatGoes(off, toolsOff, running);
+  const kindsChanged = switchOff(off);
+  if (switchToolsOff(toolsOff) || kindsChanged) {
     pageChanged();
   }
   /* the dots of the grid on every canvas and diagram, which the page's styles leave out where they are switched off */
@@ -738,7 +751,6 @@ export function applyLayered(): void {
     toolSettingsWere = toolSettingsAre;
   }
   /* the versions of tools the project runs that the page did not come with: taken in, and what shows drawn again */
-  const running = (project?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
   void portal?.loadTools?.(running).then(async changed => {
     if (!changed) {
       return;
@@ -754,9 +766,50 @@ export function applyLayered(): void {
   }
 }
 
+/* the tool of a kind by its folder, from its type (adp/<tool>@<version>) */
+const toolOf = (type: string): string => type.replace(/^adp\//, '').replace(/@.*$/, '');
+/* what the page let go of last: the kinds switched off, the tools the program runs none of, and the version of each
+   tool that runs in place of the one the page came with; nothing before the first time, when nothing was open yet */
+let wentBefore:
+  { kinds: ReadonlySet<string>; tools: ReadonlySet<string>; ran: ReadonlyMap<string, string> } | undefined;
+/* Closes the documents that use a tool the page lets go of now, before it does: a kind switched off, a tool the
+   program runs none of any more, or a tool another version of which runs now (Peter, 2026-12-21). A document uses a
+   tool where its kind is the tool's, or where it shows in a way the tool adds to its kind (the Tests of xUnit). */
+function closeWhatGoes(
+  kinds: ReadonlySet<string>,
+  tools: ReadonlySet<string>,
+  running: ReadonlyArray<{ tool: string; version: string; hash?: string }>,
+): void {
+  const ran = new Map(running.map(one => [one.tool, `${one.version}#${one.hash ?? ''}`]));
+  const before = wentBefore;
+  wentBefore = { kinds, tools, ran };
+  if (!before) {
+    return;
+  }
+  const goingKinds = new Set([...kinds].filter(kind => !before.kinds.has(kind)));
+  const goingTools = new Set([
+    ...[...tools].filter(tool => !before.tools.has(tool)),
+    ...[...new Set([...before.ran.keys(), ...ran.keys()])].filter(tool => before.ran.get(tool) !== ran.get(tool)),
+  ]);
+  if (!goingKinds.size && !goingTools.size) {
+    return;
+  }
+  closeDocumentsOf((item, way) => {
+    if (item.pseudo) {
+      return false;
+    }
+    if (goingKinds.has(item.kind) || goingTools.has(toolOf(storage.catalogue.kind(item.kind).type ?? ''))) {
+      return true;
+    }
+    const adder = way ? portal.views.addedByOf?.(item.kind, way, item) : undefined;
+    return !!adder && goingTools.has(adder);
+  });
+}
+
 /* from the moment a project is open: what holds is in place, and follows every change of a level */
 let following: (() => void) | null = null;
 export function followLayers(): void {
+  wentBefore = undefined;
   following?.();
   following = project.layers.onChanged(applyLayered);
   if (!followsOwn) {

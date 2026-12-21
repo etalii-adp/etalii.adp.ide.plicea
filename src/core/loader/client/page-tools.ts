@@ -149,7 +149,9 @@ export class PageTools {
           /* each way it adds says which tool adds it, so that it shows on the items that tool was added to */
           this.adders.push(async () => {
             const came = await client();
-            return came.adds ? { ...came, adds: came.adds.map(added => ({ ...added, tool: type })) } : came;
+            const made = came.adds ? { ...came, adds: came.adds.map(added => ({ ...added, tool: type })) } : came;
+            this.shown.adderOf.set(made, one.tool);
+            return made;
           });
         }
         /* a tool without a kind may share what is no document of a kind, as collaborate shares the hierarchy */

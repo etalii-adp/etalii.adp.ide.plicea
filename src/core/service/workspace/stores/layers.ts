@@ -305,6 +305,11 @@ export function serveLayers(workspace: Workspace): void {
         ...one,
         needs: one.needs.map(({ tool, range, optional }) => ({ tool, range, optional: !!optional })),
       })),
+      /* the tools it runs none of, and which of them were taken out of the folder of Plicea's own tools */
+      toolsOff: (workspace.tools?.offOf(project.disk.id) ?? []).map(tool => ({
+        tool,
+        takenOut: !!workspace.tools?.takenOutOf(project.disk.id).includes(tool),
+      })),
     };
   };
   /* Tells every connection of a project what holds now, each as its account reads it: after the versions of tools it

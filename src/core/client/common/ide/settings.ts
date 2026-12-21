@@ -336,7 +336,7 @@ const Body = ({
       },
       record: keyOf,
       act: key =>
-        void actOn(key).then(
+        actOn(key).then(
           () => {
             toast('The places tools are found in were read again.');
           },

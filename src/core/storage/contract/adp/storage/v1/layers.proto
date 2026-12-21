@@ -54,6 +54,19 @@ message LayersSnapshot {
   // tools are found in (the settings toolLocations.folders and toolLocations.repositories, as they hold for the
   // account that reads) have of a tool, as they were last looked at.
   repeated ToolVersion tool_versions = 14;
+  // The tools the project runs none of, by their folders, each with why: switched off at one of its levels, off with
+  // a tool it cannot run without, or taken out of the folder of Plicea's own tools. A page closes the documents that
+  // use such a tool before it lets go of it, and shows a kind of it as its text.
+  repeated ToolOff tools_off = 15;
+}
+
+// A tool the project runs none of.
+message ToolOff {
+  // Its folder (knowledge-mind-map).
+  string tool = 1;
+  // True where it was taken out of the folder of Plicea's own tools: it is not there any more, so Settings > Tools
+  // does not list it.
+  bool taken_out = 2;
 }
 
 // A version of a tool that is there.

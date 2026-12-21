@@ -86,6 +86,9 @@ export interface ToolsRun {
   within<T>(projectId: string, run: () => T): T;
   versionsOf(projectId: string): readonly RunningVersion[];
   problemsOf(projectId: string): readonly ToolProblem[];
+  /* the tools a project runs none of, by their folders, and of those the ones taken out of Plicea's own folder */
+  offOf(projectId: string): readonly string[];
+  takenOutOf(projectId: string): readonly string[];
   fileOf(path: string): Buffer | undefined;
   follow(projectId: string, projectFolder: string): Promise<void>;
   /* the kinds of a project whose tool is another since this was last asked, by name */

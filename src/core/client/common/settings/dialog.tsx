@@ -6,6 +6,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
+import { InfinitySpark } from '../tool/shared/infinity-spark.tsx';
 import { Entries, EntriesAdd } from './entries.tsx';
 import {
   type SettingRow,
@@ -15,6 +16,7 @@ import {
   type SettingsActions,
   secretSet,
   type Fold,
+  useActionButton,
   useLevelPicker,
   useSettingsDialog,
   useSettingRowShown,
@@ -99,22 +101,31 @@ export const LevelPicker = (props: {
   );
 };
 
+/* a button that does something now and keeps no value: it is named by what it does (the row's placeholder), and shows
+   the infinity spark and the wait cursor while that runs */
+const ActionButton = ({ row, on, off }: { row: SettingRow; on: SettingsActions; off: boolean }): VNode => {
+  const { busy, press } = useActionButton({ row, on });
+
+  return (
+    <button
+      type="button"
+      class={'btn' + (busy ? ' st-busy' : '')}
+      id={'st-' + row.key}
+      disabled={off || busy}
+      aria-busy={busy}
+      onClick={press}
+    >
+      {busy ? <InfinitySpark size={16} class="st-spark" label="Working" /> : ''}
+      {row.placeholder ?? row.label}
+    </button>
+  );
+};
+
 const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
   row.kind === 'entries' ? (
     <EntriesAdd row={row} on={on} off={off} />
   ) : row.kind === 'button' ? (
-    /* a button that does something now and keeps no value: it is named by what it does (the row's placeholder) */
-    <button
-      type="button"
-      class="btn"
-      id={'st-' + row.key}
-      disabled={off}
-      onClick={() => {
-        on.act(row.key);
-      }}
-    >
-      {row.placeholder ?? row.label}
-    </button>
+    <ActionButton row={row} on={on} off={off} />
   ) : row.kind === 'secret' ? (
     /* what a secret is is never shown, and never filled in again: a new one replaces it, and ✕ takes it away */
     <input
