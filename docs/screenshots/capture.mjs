@@ -79,7 +79,7 @@ const IMAGES = [
     file: 'code-nodejs-project.png',
     tools: ['code-nodejs-project'],
     example: 'Atlas Platform',
-    path: ['Node.js code', 'Packages', 'Outage service', 'outage-service'],
+    path: ['Node.js code', 'Packages', 'outage-service'],
     ready: '#doc .tool.nodejs .form .fl',
   },
   {

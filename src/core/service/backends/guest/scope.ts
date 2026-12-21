@@ -226,7 +226,7 @@ export class ScopeGuestBackend extends GuestWire {
         done();
       }
     };
-    if (this.project.holds(id)) {
+    if (form.canvas) {
       return void this.project
         .canvas(id, form.docOf(drawing) as CanvasDocument)
         .catch(ignored('backends/guest/scope'))

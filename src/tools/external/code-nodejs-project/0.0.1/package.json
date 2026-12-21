@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-code-nodejs-project",
   "version": "0.0.1",
-  "description": "A designer for Node.js projects: the package.json of one package, a library, a service, a web interface or its tests, shown in the hierarchy wherever it sits and opened in a designer of its package, scripts and dependencies.",
+  "description": "A designer for Node.js projects: the package.json of one package, a library, a service, a web interface or its tests, and the folder it is in.",
   "keywords": [
     "plicea",
     "plicea-tool",

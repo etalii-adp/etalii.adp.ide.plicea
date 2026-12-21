@@ -1,6 +1,6 @@
 # Node.JS Project
 
-A designer for Node.js projects: the `package.json` of one package, a library, a service, a web interface or its tests, shown in the hierarchy wherever it sits and opened in a designer of its package, scripts and dependencies.
+A designer for Node.js projects: the `package.json` of one package, a library, a service, a web interface or its tests, and the folder it is in. The project is shown in the hierarchy wherever it sits, with the files and folders of its folder under it, and opens in a designer of its package, scripts and dependencies.
 
 ![The outage service, a package of the Atlas outages solution, on the Package page of the designer](code-nodejs-project.png)
 
