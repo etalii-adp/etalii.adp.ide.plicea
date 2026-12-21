@@ -38,8 +38,9 @@ export function serveOn(server: Server, socket: Socket, serving: Serving): Conne
     if (kind.case === 'hello') {
       serving.greeted?.(kind.value, connection);
       send({ case: 'hello', value: { protocol: PROTOCOL, peer: serving.peer } });
-    } else if (kind.case === 'ping') send({ case: 'pong', value: { nonce: kind.value.nonce } });
-    else if (kind.case === 'request') {
+    } else if (kind.case === 'ping') {
+      send({ case: 'pong', value: { nonce: kind.value.nonce } });
+    } else if (kind.case === 'request') {
       const { id, method, message } = kind.value;
       const answered = new Promise<void>(allowed => {
         allowed(serving.allow?.(method, connection));
@@ -48,7 +49,9 @@ export function serveOn(server: Server, socket: Socket, serving: Serving): Conne
         result => send({ case: 'response', value: { id, outcome: { case: 'result', value: result } } }),
         (error: unknown) => {
           /* a call that failed with something no store refused it with is a fault of the service, and is written down */
-          if (!(error instanceof Refused)) log.error('service', `${method} failed`, error);
+          if (!(error instanceof Refused)) {
+            log.error('service', `${method} failed`, error);
+          }
           send({
             case: 'response',
             value: {

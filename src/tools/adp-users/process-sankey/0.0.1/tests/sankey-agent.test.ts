@@ -30,7 +30,9 @@ const START: SankeyDocument = {
 };
 
 test('every function says what it does, and the agent reads a diagram column by column', () => {
-  for (const one of agent.functions) assert.ok(one.meta?.title, one.name);
+  for (const one of agent.functions) {
+    assert.ok(one.meta?.title, one.name);
+  }
   const described = agent.describe(START);
   assert.match(described, /Column 1:\n- "Income" \(id income, €80k\)\nColumn 2:\n- "Tax" \(id tax, €20k\)/);
   assert.match(described, /- "Income" to "Net income": €60k \(flow f2\)/);

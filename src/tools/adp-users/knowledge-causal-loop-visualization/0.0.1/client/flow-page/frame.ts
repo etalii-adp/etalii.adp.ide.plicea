@@ -19,11 +19,13 @@ export const FRAME_SCRIPT = 'flow-page.js';
 function parts(): { before: string; script: string; after: string } {
   const open = TEMPLATE.indexOf(OPEN);
   const close = TEMPLATE.lastIndexOf(CLOSE);
-  if (open < 0 || close < open || TEMPLATE.indexOf(OPEN, open + 1) >= 0)
+  if (open < 0 || close < open || TEMPLATE.indexOf(OPEN, open + 1) >= 0) {
     throw new Error('The flow page has no one script of its own: its template changed.');
+  }
   const script = TEMPLATE.slice(open + OPEN.length, close);
-  if (script.split(DATA_LINE).length !== 2)
+  if (script.split(DATA_LINE).length !== 2) {
     throw new Error('The flow page reads no data where it did: its template changed.');
+  }
   return { before: TEMPLATE.slice(0, open), script, after: TEMPLATE.slice(close + CLOSE.length) };
 }
 

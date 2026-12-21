@@ -114,7 +114,9 @@ export class ManagedSource implements Source {
       );
       all.push(...listOf(said.data).map(readOf));
       page = textOf(said.next_page);
-      if (!page) break;
+      if (!page) {
+        break;
+      }
     }
     return all;
   }
@@ -124,9 +126,13 @@ export class ManagedSource implements Source {
     const projects: Project[] = [];
     for (const agent of agents) {
       const id = textOf(agent.id);
-      if (!id || (agent.archived_at && !this.showArchived)) continue;
+      if (!id || (agent.archived_at && !this.showArchived)) {
+        continue;
+      }
       const model = textOf(agent.model) ?? textOf(readOf(agent.model).id);
-      if (model) this.#models.set(id, model);
+      if (model) {
+        this.#models.set(id, model);
+      }
       projects.push({
         id,
         name: textOf(agent.name) ?? id,
@@ -145,8 +151,12 @@ export class ManagedSource implements Source {
     for (const session of sessions) {
       const id = textOf(session.id);
       const agent = readOf(session.agent);
-      if (!id || (textOf(agent.id) && textOf(agent.id) !== project)) continue;
-      if (session.archived_at && !this.showArchived) continue;
+      if (!id || (textOf(agent.id) && textOf(agent.id) !== project)) {
+        continue;
+      }
+      if (session.archived_at && !this.showArchived) {
+        continue;
+      }
       threads.push({
         id,
         title: textOf(session.title) || id,
@@ -159,7 +169,9 @@ export class ManagedSource implements Source {
   }
 
   #session(thread: string): string {
-    if (!/^[A-Za-z0-9_-]+$/.test(thread)) throw new Error(`${thread} is no Managed Agents session.`);
+    if (!/^[A-Za-z0-9_-]+$/.test(thread)) {
+      throw new Error(`${thread} is no Managed Agents session.`);
+    }
     return `/v1/sessions/${thread}`;
   }
 
@@ -178,7 +190,9 @@ export class ManagedSource implements Source {
   watch(project: string, chosen: string | undefined, changed: (topic: string) => void): () => void {
     const timer = setInterval(() => changed('threads'), SESSIONS_EVERY_MS);
     const gone = new AbortController();
-    if (chosen) void this.#follow(chosen, changed, gone.signal);
+    if (chosen) {
+      void this.#follow(chosen, changed, gone.signal);
+    }
     void project;
     return () => {
       clearInterval(timer);
@@ -191,21 +205,29 @@ export class ManagedSource implements Source {
     while (!signal.aborted) {
       try {
         const answer = await askStream(this.ask, `${this.#session(thread)}/events/stream`, this.#headers, signal);
-        if (!answer.ok || !answer.body) return;
+        if (!answer.ok || !answer.body) {
+          return;
+        }
         await readEvents(answer.body, data => {
           const type = textOf(readOf(data).type) ?? '';
-          if (type.startsWith('session.status')) changed('threads');
+          if (type.startsWith('session.status')) {
+            changed('threads');
+          }
           changed(`messages:${thread}`);
         });
       } catch {
-        if (signal.aborted) return;
+        if (signal.aborted) {
+          return;
+        }
       }
       await new Promise(done => setTimeout(done, 2_000));
     }
   }
 
   async models(project: string): Promise<Model[]> {
-    if (!this.#models.has(project)) await this.projects();
+    if (!this.#models.has(project)) {
+      await this.projects();
+    }
     const model = this.#models.get(project);
     return model ? [{ id: model, label: model }] : [];
   }

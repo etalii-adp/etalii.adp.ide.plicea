@@ -31,11 +31,15 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
   };
   if (backend.name !== 'clone' && worker.onClone && worker.clone?.state === 'preparing') {
     const stop = worker.onClone(state => {
-      if (state.state === 'preparing') return;
+      if (state.state === 'preparing') {
+        return;
+      }
       root?.classList.remove('loading');
       stop();
     });
-  } else root?.classList.remove('loading');
+  } else {
+    root?.classList.remove('loading');
+  }
   return new Storage(backend);
 }
 
@@ -63,9 +67,12 @@ function chosen(inPage?: BackendName): string {
   const asked = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
   const backend = asked.get('backend');
   const service = asked.get('service');
-  if (backend !== null)
+  if (backend !== null) {
     visit.set('backend', (BACKENDS as readonly string[]).includes(backend.split(':')[0]) ? backend : '');
-  if (service !== null) visit.set('service', service);
+  }
+  if (service !== null) {
+    visit.set('service', service);
+  }
   /* a page says on its first element which storage it starts with, where that is not the one in the page: the program
      that serves a real workspace built its pages so */
   const own = typeof document === 'undefined' ? '' : (document.documentElement.dataset.storage ?? '');

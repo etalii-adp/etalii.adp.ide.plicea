@@ -46,9 +46,15 @@ export const KEYS: Record<TablePropertyType, TableCellKey> = {
 export const holdsMany = (property: DeepReadonly<Pick<TableProperty, 'type' | 'limit'>>): boolean =>
   property.limit !== 'one';
 export const held = (cell: DeepReadonly<TableCell> | undefined, type: TablePropertyType): TableValue | undefined => {
-  if (!cell || type === 'rollup') return undefined;
-  if (type === 'multipleSelection') return cell.options?.map(one => one.option);
-  if (type === 'relation') return cell.rows?.map(one => one.row);
+  if (!cell || type === 'rollup') {
+    return undefined;
+  }
+  if (type === 'multipleSelection') {
+    return cell.options?.map(one => one.option);
+  }
+  if (type === 'relation') {
+    return cell.rows?.map(one => one.row);
+  }
   return cell[KEYS[type]] as string | number | boolean | undefined;
 };
 /* what a row has for a property */
@@ -123,7 +129,9 @@ export function relatedName(doc: Doc, property: Property, id: string, named: Nam
     const row = rowNamed(doc, id);
     return row && (named.row(property, id) ?? shownAs(doc, property.shows, row));
   }
-  if (property.target === PROJECT) return named.item(id);
+  if (property.target === PROJECT) {
+    return named.item(id);
+  }
   return named.row(property, id) ?? named.element?.(property, id);
 }
 /* a value as it reads: an option by its name, a related row by its title and an item by its name; a tick reads as
@@ -163,7 +171,9 @@ export function drawnOf(
   top: number,
   height: number,
 ): { first: number; last: number; before: number; after: number } | undefined {
-  if (talls.length <= DRAWN_WHOLE) return undefined;
+  if (talls.length <= DRAWN_WHOLE) {
+    return undefined;
+  }
   let [from, to, y] = [-1, talls.length, 0];
   for (let at = 0; at < talls.length; at++) {
     if (y >= top + height) {
@@ -171,10 +181,14 @@ export function drawnOf(
       break;
     }
     y += talls[at];
-    if (from < 0 && y > top) from = at;
+    if (from < 0 && y > top) {
+      from = at;
+    }
   }
   /* scrolled past its end, the sheet shows its last lines */
-  if (from < 0) from = talls.length - 1;
+  if (from < 0) {
+    from = talls.length - 1;
+  }
   const first = Math.max(0, Math.floor((from - BEYOND) / STEP) * STEP);
   const last = Math.min(talls.length, Math.ceil((to + BEYOND) / STEP) * STEP);
   const sum = (some: readonly number[]): number => some.reduce((all, one) => all + one, 0);
@@ -245,8 +259,12 @@ function holds(row: Row, property: Property, condition: DeepReadonly<TableCondit
   const { operator } = condition;
   const value = valueOf(row, property);
   const empty = isEmpty(value);
-  if (operator === 'is-empty') return empty;
-  if (operator === 'is-not-empty') return !empty;
+  if (operator === 'is-empty') {
+    return empty;
+  }
+  if (operator === 'is-not-empty') {
+    return !empty;
+  }
   const other = held(condition, property.type);
   const negative = operator === 'is-not' || operator.startsWith('does-not') || operator === 'is-not-checked';
   switch (property.type) {
@@ -263,7 +281,9 @@ function holds(row: Row, property: Property, condition: DeepReadonly<TableCondit
       return operator === 'contains' ? has : !has;
     }
     case 'number':
-      if (typeof value !== 'number' || typeof other !== 'number') return negative;
+      if (typeof value !== 'number' || typeof other !== 'number') {
+        return negative;
+      }
       switch (operator) {
         case 'equals':
           return value === other;
@@ -283,7 +303,9 @@ function holds(row: Row, property: Property, condition: DeepReadonly<TableCondit
     case 'date':
     case 'dateTime':
     case 'time': {
-      if (empty || !textOf(other)) return false;
+      if (empty || !textOf(other)) {
+        return false;
+      }
       const [at, wanted] = [moment(textOf(value)), moment(textOf(other))];
       switch (operator) {
         case 'is':
@@ -319,7 +341,9 @@ function holds(row: Row, property: Property, condition: DeepReadonly<TableCondit
    asks nothing keeps every row. */
 function kept(doc: Doc, list: DeepReadonly<TableFilter[]>, match: 'all' | 'any', row: Row): boolean {
   const results = list.flatMap(one => {
-    if ('conditions' in one) return [kept(doc, one.conditions, one.match, row)];
+    if ('conditions' in one) {
+      return [kept(doc, one.conditions, one.match, row)];
+    }
     const property = doc.properties.find(other => other.id === one.property);
     return property ? [holds(row, property, one)] : [];
   });
@@ -374,14 +398,18 @@ export function rowsIn(doc: Doc, view: View | undefined, search = '', named: Nam
     const property = doc.properties.find(one => one.id === sort.property);
     return property ? [{ property, descending: sort.direction === 'descending' }] : [];
   });
-  if (!sorts.length) return rows;
+  if (!sorts.length) {
+    return rows;
+  }
   return [...rows].sort((a, b) => {
     for (const { property, descending } of sorts) {
       const [none, other] =
         property.type === 'checkbox' ? [false, false] : [isEmpty(valueOf(a, property)), isEmpty(valueOf(b, property))];
       const order =
         none || other ? Number(none) - Number(other) : compared(doc, a, b, property, named) * (descending ? -1 : 1);
-      if (order) return order;
+      if (order) {
+        return order;
+      }
     }
     return 0;
   });
@@ -423,32 +451,48 @@ export function groupsIn(
 ): TableGroup[] | undefined {
   const by = doc.properties.find(property => property.id === view?.groupBy);
   /* a view grouped by the parent relation has no groups: it nests its rows (nestedIn) */
-  if (!view || !by || !groupable(by) || nests(by)) return undefined;
+  if (!view || !by || !groupable(by) || nests(by)) {
+    return undefined;
+  }
   const groups = new Map<string, Pick<TableGroup, 'label' | 'tag' | 'colour'>>();
   const plain = (label: string): Pick<TableGroup, 'label' | 'tag' | 'colour'> => ({
     label,
     tag: false,
     colour: undefined,
   });
-  if (by.type === 'checkbox') groups.set('true', plain('Checked')).set('false', plain('Unchecked'));
-  else if (by.type === 'relation') {
-    for (const row of rows)
+  if (by.type === 'checkbox') {
+    groups.set('true', plain('Checked')).set('false', plain('Unchecked'));
+  } else if (by.type === 'relation') {
+    for (const row of rows) {
       for (const id of listOf(valueOf(row, by))) {
         const title = groups.has(id) ? undefined : relatedName(doc, by, id, named);
-        if (title !== undefined) groups.set(id, plain(title));
+        if (title !== undefined) {
+          groups.set(id, plain(title));
+        }
       }
-  } else
-    for (const option of by.options ?? [])
+    }
+  } else {
+    for (const option of by.options ?? []) {
       groups.set(option.id, { label: option.name, tag: true, colour: option.colour });
-  if (by.type !== 'checkbox') groups.set(NO_VALUE, plain(''));
+    }
+  }
+  if (by.type !== 'checkbox') {
+    groups.set(NO_VALUE, plain(''));
+  }
   /* a value that names an option or a row that is gone is no value */
   const keysOf = (row: Row): readonly string[] => {
-    if (by.type === 'checkbox') return [String(!!valueOf(row, by))];
+    if (by.type === 'checkbox') {
+      return [String(!!valueOf(row, by))];
+    }
     const keys = listOf(valueOf(row, by)).filter(key => groups.has(key));
     return keys.length ? keys : [NO_VALUE];
   };
   const under = new Map<string, Row[]>();
-  for (const row of rows) for (const key of new Set(keysOf(row))) under.set(key, [...(under.get(key) ?? []), row]);
+  for (const row of rows) {
+    for (const key of new Set(keysOf(row))) {
+      under.set(key, [...(under.get(key) ?? []), row]);
+    }
+  }
   const listed = [...new Set(view.groupOrder ?? [])].filter(key => groups.has(key));
   return [...listed, ...[...groups.keys()].filter(key => !listed.includes(key))].map(key => {
     const of = under.get(key) ?? [];
@@ -491,7 +535,9 @@ export function nestedIn(
   folded: readonly string[] = view?.collapsed ?? [],
 ): NestedRow[] | undefined {
   const by = doc.properties.find(property => property.id === view?.groupBy);
-  if (!view || !by || !nests(by)) return undefined;
+  if (!view || !by || !nests(by)) {
+    return undefined;
+  }
   const shown = new Map(rows.map(row => [row.id, row]));
   const parentOf = (row: Row): string | undefined => {
     const parent = listOf(valueOf(row, by))[0];
@@ -500,31 +546,48 @@ export function nestedIn(
   const under = new Map<string, Row[]>();
   for (const row of rows) {
     const parent = parentOf(row);
-    if (parent !== undefined) under.set(parent, [...(under.get(parent) ?? []), row]);
+    if (parent !== undefined) {
+      under.set(parent, [...(under.get(parent) ?? []), row]);
+    }
   }
   const nested: NestedRow[] = [];
   const placed = new Set<string>();
   const place = (row: Row, depth: number, above?: string): void => {
-    if (placed.has(row.id)) return;
+    if (placed.has(row.id)) {
+      return;
+    }
     placed.add(row.id);
     const below = under.get(row.id) ?? [];
     const closed = below.length > 0 && folded.includes(row.id);
     nested.push({ row, depth, under: above, parent: below.length > 0, folded: closed });
     /* the rows under a folded one do not show, and are not shown anywhere else */
     for (const one of below) {
-      if (closed) hide(one);
-      else place(one, depth + 1, row.id);
+      if (closed) {
+        hide(one);
+      } else {
+        place(one, depth + 1, row.id);
+      }
     }
   };
   const hide = (row: Row): void => {
-    if (placed.has(row.id)) return;
+    if (placed.has(row.id)) {
+      return;
+    }
     placed.add(row.id);
-    for (const one of under.get(row.id) ?? []) hide(one);
+    for (const one of under.get(row.id) ?? []) {
+      hide(one);
+    }
   };
-  for (const row of rows) if (parentOf(row) === undefined) place(row, 0);
+  for (const row of rows) {
+    if (parentOf(row) === undefined) {
+      place(row, 0);
+    }
+  }
   /* what is left is under each other in a circle: each of them is at the top, with the others under it as far as
      they are not placed yet */
-  for (const row of rows) place(row, 0);
+  for (const row of rows) {
+    place(row, 0);
+  }
   return nested;
 }
 
@@ -563,7 +626,9 @@ export function calculated(
   rows: readonly Row[],
   calculation: TableCalculation,
 ): string | undefined {
-  if (!calculationsOf(property).includes(calculation)) return undefined;
+  if (!calculationsOf(property).includes(calculation)) {
+    return undefined;
+  }
   const filled = rows.map(row => valueOf(row, property)).filter(value => !isEmpty(value));
   const values = filled.flatMap(value => (typeof value === 'object' ? value : [String(value)]));
   const share = (count: number): string => `${rows.length ? Math.round((100 * count) / rows.length) : 0}%`;
@@ -587,15 +652,21 @@ export function calculated(
     case 'date-range': {
       const moments = [...values].sort((a, b) => moment(a) - moment(b));
       const [first, last] = [moments[0], moments.at(-1)];
-      if (first === undefined || last === undefined) return undefined;
-      if (calculation !== 'date-range') return calculation === 'earliest' ? first : last;
+      if (first === undefined || last === undefined) {
+        return undefined;
+      }
+      if (calculation !== 'date-range') {
+        return calculation === 'earliest' ? first : last;
+      }
       const days = Math.round((moment(last) - moment(first)) / DAY);
       return `${days} ${days === 1 ? 'day' : 'days'}`;
     }
     default: {
       const numbers = filled.filter(value => typeof value === 'number').sort((a, b) => a - b);
       const [least, most] = [numbers[0], numbers.at(-1)];
-      if (least === undefined || most === undefined) return undefined;
+      if (least === undefined || most === undefined) {
+        return undefined;
+      }
       const sum = numbers.reduce((total, value) => total + value, 0);
       const middle = numbers.length / 2;
       switch (calculation) {

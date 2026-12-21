@@ -64,29 +64,43 @@ function dependencyNamed(graph: CascadingDocument, args: Args): number {
   const id = textArg(args, 'dependency', true);
   if (id) {
     const at = graph.dependencies.findIndex(one => one.id === id);
-    if (at < 0) throw new Error(`No dependency has the id "${id}".`);
+    if (at < 0) {
+      throw new Error(`No dependency has the id "${id}".`);
+    }
     return at;
   }
   const [from, to] = [textArg(args, 'from', true), textArg(args, 'to', true)];
-  if (!from || !to) throw new Error('Name a dependency by its id (dependency), or by its two elements (from and to).');
+  if (!from || !to) {
+    throw new Error('Name a dependency by its id (dependency), or by its two elements (from and to).');
+  }
   const [input, dependent] = [graph.elements[elementNamed(graph, from)].id, graph.elements[elementNamed(graph, to)].id];
   const at = graph.dependencies.findIndex(one => one.from === input && one.to === dependent);
-  if (at < 0) throw new Error(`"${nameOf(graph, dependent)}" does not depend on "${nameOf(graph, input)}".`);
+  if (at < 0) {
+    throw new Error(`"${nameOf(graph, dependent)}" does not depend on "${nameOf(graph, input)}".`);
+  }
   return at;
 }
 
 /* a threshold in percent, a whole number from 0 to 100, where one is given */
 function percentArg(args: Args, name: string): number | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'number' && Number.isInteger(value) && value >= LEAST && value <= MOST) return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'number' && Number.isInteger(value) && value >= LEAST && value <= MOST) {
+    return value;
+  }
   throw new Error(`${name} is a whole number from ${LEAST} to ${MOST}, a percentage.`);
 }
 /* true or false, where it is given */
 function flagArg(args: Args, name: string): boolean | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'boolean') return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'boolean') {
+    return value;
+  }
   throw new Error(`${name} is true or false.`);
 }
 
@@ -97,7 +111,9 @@ export function describe(doc: Doc): string {
   const lines: string[] = [
     `Elements (${graph.elements.length}), each with its id, its place (x, y of its top left corner), its thresholds, its state and why, and its inputs (the elements it depends on):`,
   ];
-  if (!graph.elements.length) lines.push('- none yet');
+  if (!graph.elements.length) {
+    lines.push('- none yet');
+  }
   for (const element of graph.elements) {
     const worked = states.get(element.id) ?? { state: 'green' as const, inputs: 0, red: 0 };
     const bits = [
@@ -108,13 +124,16 @@ export function describe(doc: Doc): string {
       element.critical ? 'critical' : '',
     ].filter(Boolean);
     lines.push(`- "${element.name}" (${bits.join(', ')}): ${STATES[worked.state].label}. ${whySaid(element, worked)}`);
-    for (const one of graph.dependencies.filter(dependency => dependency.to === element.id))
+    for (const one of graph.dependencies.filter(dependency => dependency.to === element.id)) {
       lines.push(
         `  - depends on "${nameOf(graph, one.from)}" (dependency ${one.id}${one.route ? `, drawn ${one.route}` : ''})`,
       );
+    }
   }
   const findings = findingsOf(graph);
-  if (findings.length) lines.push('', 'What is wrong with it:', ...findings.map(finding => `- ${finding.message}`));
+  if (findings.length) {
+    lines.push('', 'What is wrong with it:', ...findings.map(finding => `- ${finding.message}`));
+  }
   return lines.join('\n');
 }
 
@@ -131,10 +150,13 @@ const ROUTE = {
 } as const;
 /* the route an argument names, where it names one */
 function routeArg(args: Args, name: string): CascadingRoute | undefined {
-  if (args[name] === undefined) return undefined;
+  if (args[name] === undefined) {
+    return undefined;
+  }
   const route = textArg(args, name);
-  if (!(ROUTES as readonly string[]).includes(route))
+  if (!(ROUTES as readonly string[]).includes(route)) {
     throw new Error(`${name} is "${route}", and is one of ${ROUTES.join(', ')}.`);
+  }
   return route as CascadingRoute;
 }
 const KNOCKOUT = {
@@ -163,7 +185,9 @@ function setCascade(graph: CascadingDocument, at: number, args: Args): string[] 
   const warning = percentArg(args, 'warning');
   const noWarning = flagArg(args, 'no_warning');
   const critical = flagArg(args, 'critical');
-  if (warning !== undefined && noWarning) throw new Error('Give warning or no_warning, not both.');
+  if (warning !== undefined && noWarning) {
+    throw new Error('Give warning or no_warning, not both.');
+  }
   if (knockout !== undefined) {
     setKnockout(graph, at, knockout);
     said.push(`knockout ${knockout}%`);
@@ -188,15 +212,18 @@ function relate(graph: CascadingDocument, at: number, args: Args): string[] {
   for (const [key, input] of [
     ['inputs', true],
     ['dependents', false],
-  ] as const)
+  ] as const) {
     for (const named of textsArg(args, key)) {
       const other = elementNamed(graph, named);
       const [from, to] = input ? [other, at] : [at, other];
       const why = whyNotDependency(graph, graph.elements[from].id, graph.elements[to].id);
-      if (why) throw new Error(why);
+      if (why) {
+        throw new Error(why);
+      }
       addDependency(graph, from, to);
       said.push(input ? `depends on "${graph.elements[other].name}"` : `"${graph.elements[other].name}" depends on it`);
     }
+  }
   return said;
 }
 /* what the states are after a change, in a sentence: those that are not green */
@@ -205,7 +232,9 @@ function statesSaid(graph: CascadingDocument): string {
   const of = (state: 'red' | 'yellow'): string[] =>
     graph.elements.filter(one => states.get(one.id)?.state === state).map(one => `"${one.name}"`);
   const [red, yellow] = [of('red'), of('yellow')];
-  if (!red.length && !yellow.length) return 'Every element is green.';
+  if (!red.length && !yellow.length) {
+    return 'Every element is green.';
+  }
   return [red.length && `Red: ${red.join(', ')}.`, yellow.length && `Yellow: ${yellow.join(', ')}.`]
     .filter(Boolean)
     .join(' ');
@@ -215,12 +244,18 @@ function statesSaid(graph: CascadingDocument): string {
    them, inputs to the left, one column 220 from the next, on rows from under every element down. A circle is cut where
    it closes. */
 function layOut(graph: CascadingDocument, ids: ReadonlySet<string>, top: number): void {
-  if (!ids.size) return;
+  if (!ids.size) {
+    return;
+  }
   const depth = new Map<string, number>();
   const deep = (id: string, going: Set<string>): number => {
     const known = depth.get(id);
-    if (known !== undefined) return known;
-    if (going.has(id)) return 0;
+    if (known !== undefined) {
+      return known;
+    }
+    if (going.has(id)) {
+      return 0;
+    }
     going.add(id);
     const inputs = graph.dependencies.filter(one => one.to === id && ids.has(one.from));
     const found = inputs.length ? 1 + Math.max(...inputs.map(one => deep(one.from, going))) : 0;
@@ -228,11 +263,15 @@ function layOut(graph: CascadingDocument, ids: ReadonlySet<string>, top: number)
     depth.set(id, found);
     return found;
   };
-  for (const id of ids) deep(id, new Set());
+  for (const id of ids) {
+    deep(id, new Set());
+  }
   const rows = new Map<number, number>();
   for (const element of graph.elements) {
     const found = depth.get(element.id);
-    if (found === undefined) continue;
+    if (found === undefined) {
+      continue;
+    }
     const row = rows.get(found) ?? 0;
     rows.set(found, row + 1);
     element.x = found * STEP.x;
@@ -265,8 +304,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const at = Number(
         addElement(graph, numberArg(args, 'x') ?? place.x, numberArg(args, 'y') ?? place.y, name).slice(2),
       );
-      if (flagArg(args, 'no_warning') !== undefined)
+      if (flagArg(args, 'no_warning') !== undefined) {
         throw new Error('A new element has no warning unless warning is given.');
+      }
       const said = [...setCascade(graph, at, args), ...relate(graph, at, args)];
       const element = graph.elements[at];
       return {
@@ -321,7 +361,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const { taken, refused: refusedElements } = importEach(args, 'elements', (entry, place) => {
         const name = textArg(entry, 'name');
         const key = textArg(entry, 'key', true);
-        if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier element's already.`);
+        if (key && keys.has(key)) {
+          throw new Error(`the key "${key}" is an earlier element's already.`);
+        }
         const [x, y] = [numberArg(entry, 'x'), numberArg(entry, 'y')];
         percentArg(entry, 'knockout');
         percentArg(entry, 'warning');
@@ -331,18 +373,26 @@ export const functions: readonly AgentFunction<Doc>[] = [
         setCascade(graph, at, entry);
         const id = graph.elements[at].id;
         made.set(place, id);
-        if (key) keys.set(key, id);
-        if (x === undefined && y === undefined) unplaced.add(id);
+        if (key) {
+          keys.set(key, id);
+        }
+        if (x === undefined && y === undefined) {
+          unplaced.add(id);
+        }
       });
       const refused = [...refusedElements];
       let dependencies = 0;
-      for (const [place, id] of made)
+      for (const [place, id] of made) {
         for (const named of textsArg((args.elements as Args[])[place - 1], 'inputs')) {
           try {
             const input = keys.get(named) ?? graph.elements[elementNamed(graph, named)].id;
             const why = whyNotDependency(graph, input, id);
-            if (why) throw new Error(why);
-            if (graph.dependencies.some(one => one.from === input && one.to === id)) continue;
+            if (why) {
+              throw new Error(why);
+            }
+            if (graph.dependencies.some(one => one.from === input && one.to === id)) {
+              continue;
+            }
             addDependency(graph, elementAt(graph, input), elementAt(graph, id));
             dependencies++;
           } catch (error) {
@@ -351,6 +401,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
             );
           }
         }
+      }
       layOut(graph, unplaced, top);
       return {
         document: doc,
@@ -395,11 +446,19 @@ export const functions: readonly AgentFunction<Doc>[] = [
         said.push(`it is called "${name}"`);
       }
       const [x, y] = [numberArg(args, 'x'), numberArg(args, 'y')];
-      if (x !== undefined) element.x = x;
-      if (y !== undefined) element.y = y;
-      if (x !== undefined || y !== undefined) said.push(`it is at x ${element.x}, y ${element.y}`);
+      if (x !== undefined) {
+        element.x = x;
+      }
+      if (y !== undefined) {
+        element.y = y;
+      }
+      if (x !== undefined || y !== undefined) {
+        said.push(`it is at x ${element.x}, y ${element.y}`);
+      }
       said.push(...setCascade(graph, at, args));
-      if (!said.length) throw new Error('Say what to change: name, x, y, knockout, warning, no_warning or critical.');
+      if (!said.length) {
+        throw new Error('Say what to change: name, x, y, knockout, warning, no_warning or critical.');
+      }
       return {
         document: doc,
         said: `Changed "${was}": ${said.join(', ')}. ${statesSaid(graph)}`,
@@ -441,11 +500,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const route = routeArg(args, 'route');
       const [from, to] = [elementNamed(graph, textArg(args, 'from')), elementNamed(graph, textArg(args, 'to'))];
       const why = whyNotDependency(graph, graph.elements[from].id, graph.elements[to].id);
-      if (why) throw new Error(why);
-      if (graph.dependencies.some(one => one.from === graph.elements[from].id && one.to === graph.elements[to].id))
+      if (why) {
+        throw new Error(why);
+      }
+      if (graph.dependencies.some(one => one.from === graph.elements[from].id && one.to === graph.elements[to].id)) {
         throw new Error(`"${graph.elements[to].name}" depends on "${graph.elements[from].name}" already.`);
+      }
       const place = Number(addDependency(graph, from, to).slice(2));
-      if (route) setRoute(graph, [place], route);
+      if (route) {
+        setRoute(graph, [place], route);
+      }
       const made = graph.dependencies[place];
       return {
         document: doc,
@@ -495,15 +559,20 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const { graph } = doc;
       const route = routeArg(args, 'route')!;
       const all = args.all === undefined ? false : args.all;
-      if (typeof all !== 'boolean') throw new Error('all is true or false.');
+      if (typeof all !== 'boolean') {
+        throw new Error('all is true or false.');
+      }
       const named = args.dependencies === undefined ? [] : textsArg(args, 'dependencies');
-      if (all === !!named.length)
+      if (all === !!named.length) {
         throw new Error('Name the dependencies by their ids (dependencies), or say all true, and not both.');
+      }
       const places = all
         ? graph.dependencies.map((_, at) => at)
         : named.map(id => {
             const at = graph.dependencies.findIndex(one => one.id === id);
-            if (at < 0) throw new Error(`No dependency has the id "${id}".`);
+            if (at < 0) {
+              throw new Error(`No dependency has the id "${id}".`);
+            }
             return at;
           });
       setRoute(graph, places, route);
@@ -544,7 +613,9 @@ export const agent: AgentForm<Doc> = {
     'A cascading dependency graph shows how what goes wrong cascades: elements, each a box placed freely (x, y of its top left corner), and dependencies between them; a dependency from one element (the input) to another means the second depends on the first. The graph may run in a circle. Each element is green, yellow or red, worked out by the tool, never set: a critical element is always red; otherwise, with one input red at least, it is red once the share of its inputs that are still healthy (not red) is at most its knockout threshold (25% by default, so red once three quarters of its inputs are red; a lower threshold holds out longer), yellow once that share is at most its warning threshold (where it has one, above the knockout threshold), and green otherwise, so an element without inputs is green unless critical. Red starts at critical elements and cascades along the dependencies. Read a graph before you change it. Name an element by its id where you can.',
   read: source => {
     const read = readCascading(source);
-    if ('error' in read) throw new Error(read.error);
+    if ('error' in read) {
+      throw new Error(read.error);
+    }
     return read;
   },
   write: doc => writeCascading(doc.identity, doc.graph),

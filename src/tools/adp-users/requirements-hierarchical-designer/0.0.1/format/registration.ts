@@ -69,7 +69,9 @@ export function readRegistration(text: string | undefined): Registration {
     unknown: [],
     unreadable: '',
   };
-  if (text === undefined) return registration;
+  if (text === undefined) {
+    return registration;
+  }
   const lines = linesOf(text);
   registration.eol = lines.find(line => line.eol)?.eol ?? '\n';
   if ((lines[0]?.text ?? '').replace(/^\uFEFF/, '').trim() !== ORIGIN) {
@@ -88,11 +90,15 @@ export function readRegistration(text: string | undefined): Registration {
       registration.head.push(line);
       continue;
     }
-    if (line.trim() === '') continue;
+    if (line.trim() === '') {
+      continue;
+    }
     const at = line.lastIndexOf(': ');
-    if (/^ {2}\S/.test(line) && at > 2)
+    if (/^ {2}\S/.test(line) && at > 2) {
       block.entries.push({ key: line.slice(2, at), value: line.slice(at + 2).trim() });
-    else block.entries.push({ key: '', value: '', raw: line });
+    } else {
+      block.entries.push({ key: '', value: '', raw: line });
+    }
   }
   registration.unknown = registration.blocks
     .map(one => one.name)
@@ -105,7 +111,9 @@ export function writeRegistration(registration: Registration, bodyName: string):
   const lines = [ORIGIN, ...head];
   for (const block of registration.blocks) {
     lines.push(`${block.name}:`);
-    for (const entry of block.entries) lines.push(entry.raw ?? `  ${entry.key}: ${entry.value}`);
+    for (const entry of block.entries) {
+      lines.push(entry.raw ?? `  ${entry.key}: ${entry.value}`);
+    }
   }
   return lines.map(line => line + registration.eol).join('');
 }
@@ -123,12 +131,17 @@ export const copyOf = (registration: Registration): Registration => ({
 /* the block of a name, made where there is none, at its place among the blocks the designer knows */
 export function blockFor(registration: Registration, name: BlockName, initial: () => Block['entries']): Block {
   const held = blockOf(registration, name);
-  if (held) return held;
+  if (held) {
+    return held;
+  }
   const block: Block = { name, entries: initial() };
   const later = new Set<string>(BLOCKS.slice(BLOCKS.indexOf(name) + 1));
   const at = registration.blocks.findIndex(one => later.has(one.name));
-  if (at < 0) registration.blocks.push(block);
-  else registration.blocks.splice(at, 0, block);
+  if (at < 0) {
+    registration.blocks.push(block);
+  } else {
+    registration.blocks.splice(at, 0, block);
+  }
   return block;
 }
 

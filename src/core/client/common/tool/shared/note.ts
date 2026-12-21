@@ -69,10 +69,18 @@ export const typedIn = (field: HTMLTextAreaElement): Typed => ({
 
 /* what a button of the bar, or its key, does to the text */
 export function formatted(what: Format, typed: Typed): Typed {
-  if (what === 'bold') return wrap(typed, '**');
-  if (what === 'italic') return wrap(typed, '*');
-  if (what === 'underline') return wrap(typed, '<u>', '</u>');
-  if (what === 'bullet' || what === 'check') return list(typed, what);
+  if (what === 'bold') {
+    return wrap(typed, '**');
+  }
+  if (what === 'italic') {
+    return wrap(typed, '*');
+  }
+  if (what === 'underline') {
+    return wrap(typed, '<u>', '</u>');
+  }
+  if (what === 'bullet' || what === 'check') {
+    return list(typed, what);
+  }
   return indent(typed, what === 'in' ? 1 : -1);
 }
 
@@ -84,9 +92,15 @@ const KEYS: Record<string, Format> = { b: 'bold', i: 'italic', u: 'underline' };
 export function keyOnNote(event: KeyboardEvent, typed: Typed): Typed | undefined {
   const main = (event.ctrlKey || event.metaKey) && !event.altKey;
   const key = event.key.toLowerCase();
-  if (event.key === 'Tab') return indent(typed, event.shiftKey ? -1 : 1);
-  if (event.key === 'Enter' && !event.shiftKey && !main) return enter(typed) ?? undefined;
-  if (main && !event.shiftKey && KEYS[key]) return formatted(KEYS[key], typed);
+  if (event.key === 'Tab') {
+    return indent(typed, event.shiftKey ? -1 : 1);
+  }
+  if (event.key === 'Enter' && !event.shiftKey && !main) {
+    return enter(typed) ?? undefined;
+  }
+  if (main && !event.shiftKey && KEYS[key]) {
+    return formatted(KEYS[key], typed);
+  }
   return undefined;
 }
 

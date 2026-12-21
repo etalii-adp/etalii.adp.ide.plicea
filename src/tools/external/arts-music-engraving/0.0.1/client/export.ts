@@ -31,10 +31,12 @@ export async function pageDrawing(page: EngravedPage, engraved: Engraved, engrav
     line.setAttribute('font-family', 'Times');
     line.setAttribute('text-anchor', anchor);
     line.setAttribute('fill', '#000000');
-    if (italic) line.setAttribute('font-style', 'italic');
+    if (italic) {
+      line.setAttribute('font-style', 'italic');
+    }
     drawing.append(line);
   };
-  for (const title of page.titles)
+  for (const title of page.titles) {
     words(
       title.text,
       title.x,
@@ -43,20 +45,25 @@ export async function pageDrawing(page: EngravedPage, engraved: Engraved, engrav
       title.align === 'center' ? 'middle' : title.align === 'right' ? 'end' : 'start',
       title.italic,
     );
+  }
   /* VexFlow draws a system into an svg element of its own, whose signs move into a group at the system's place */
   const place = document.createElement('div');
   for (const system of page.systems) {
     place.replaceChildren();
     const drawn = engraver.draw(place, system.sign);
     const group = document.createElementNS(SVG, 'g');
-    for (const attribute of Array.from(drawn.element.attributes))
-      if (!['width', 'height', 'viewBox', 'style', 'xmlns', 'pointer-events'].includes(attribute.name))
+    for (const attribute of Array.from(drawn.element.attributes)) {
+      if (!['width', 'height', 'viewBox', 'style', 'xmlns', 'pointer-events'].includes(attribute.name)) {
         group.setAttribute(attribute.name, attribute.value);
+      }
+    }
     group.setAttribute('transform', `translate(${system.x * UNIT} ${(system.y - drawn.top) * UNIT})`);
     group.append(...Array.from(drawn.element.childNodes));
     drawing.append(group);
   }
-  if (page.number > 1) words(String(page.number), sheet.width - sheet.right, sheet.top / 2 + 1.6, 2, 'end');
+  if (page.number > 1) {
+    words(String(page.number), sheet.width - sheet.right, sheet.top / 2 + 1.6, 2, 'end');
+  }
   await outline(drawing);
   return drawing;
 }
@@ -88,7 +95,9 @@ export async function exportSvg(
   book: string,
 ): Promise<void> {
   const page = engraved.pages[pageIndex];
-  if (!page) return;
+  if (!page) {
+    return;
+  }
   try {
     const drawing = await pageDrawing(page, engraved, engraver);
     const text = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(drawing);
@@ -111,8 +120,9 @@ export async function exportPdf(
     const width = sheet.width / sheet.perMillimetre;
     const height = sheet.height / sheet.perMillimetre;
     const pages = [];
-    for (const page of engraved.pages)
+    for (const page of engraved.pages) {
       pages.push({ drawing: await pageDrawing(page, engraved, engraver), width, height });
+    }
     download(await pdfOf(pages, book || item.name), fileName(item, book, 'pdf'));
   } catch (error) {
     host.problems.failed(item, `The score could not be exported as PDF: ${String(error)}`);

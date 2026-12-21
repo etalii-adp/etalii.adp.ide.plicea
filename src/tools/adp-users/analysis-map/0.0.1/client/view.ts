@@ -61,7 +61,9 @@ const changeable = (
   !host.hierarchy.unwritable(read.item);
 
 const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly ReadLayer[]): MapEdit | undefined => {
-  if (shown.locked) return undefined;
+  if (shown.locked) {
+    return undefined;
+  }
   const of = (element: string): { read: ReadLayer; id: string } | undefined => {
     const [, place, ...id] = element.split('.');
     const read = layers[Number(place)];
@@ -113,22 +115,31 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
         return;
       }
       void data(onto, { add: geometry }).then(made => {
-        if (made) shown.pick(`f.${onto.at}.${made}`);
+        if (made) {
+          shown.pick(`f.${onto.at}.${made}`);
+        }
         /* what a filter keeps from the map is in the data all the same: a new user is told where it went */
-        if (made && onto.layer.filter?.trim())
+        if (made && onto.layer.filter?.trim()) {
           host.shell.toast(
             `It was added to ${onto.item.name}; the filter of the layer ${onto.layer.name} may keep it off the map.`,
           );
+        }
       });
     },
     reshape: (element, geometry) => {
       const found = of(element);
-      if (found) void data(found.read, { reshape: found.id, geometry });
+      if (found) {
+        void data(found.read, { reshape: found.id, geometry });
+      }
     },
     erase: element => {
       const found = of(element);
-      if (!found) return;
-      if (shown.picked === element) shown.pick('');
+      if (!found) {
+        return;
+      }
+      if (shown.picked === element) {
+        shown.pick('');
+      }
       void data(found.read, { delete: [found.id] });
     },
   };
@@ -136,8 +147,11 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
 
 /* keeps the base layer a map view chose, or forgets it, so that it shows what the Settings say */
 const setBase = (doc: MapDocument, id: string | undefined): void => {
-  if (id) doc.base = id;
-  else delete doc.base;
+  if (id) {
+    doc.base = id;
+  } else {
+    delete doc.base;
+  }
 };
 
 /* What the Properties say of a map view beside what they say of every item: the base layer it is drawn over, its own
@@ -145,7 +159,9 @@ const setBase = (doc: MapDocument, id: string | undefined): void => {
    the map view's history, and not where the map view cannot be changed. */
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   const doc = host.hierarchy.doc<MapDocument>(item);
-  if (!doc || typeof doc !== 'object' || !Array.isArray(doc.layers)) return false;
+  if (!doc || typeof doc !== 'object' || !Array.isArray(doc.layers)) {
+    return false;
+  }
   const locked = !!host.hierarchy.lockedWhy(item) || !!host.hierarchy.unwritable(item);
   return [
     'Map',
@@ -187,7 +203,9 @@ const menuOf =
           )
         : null;
     const entries = [link, host.collaboration.offer(item)].filter((one): one is MenuEntry => !!one);
-    if (entries.length) host.shell.menu(entries, x, y);
+    if (entries.length) {
+      host.shell.menu(entries, x, y);
+    }
   };
 
 /* the whole zoom each map shows, by its item, as it last said it */
@@ -202,7 +220,9 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
       View: (shown: Shown<MapDocument>): VNode => {
         const { item, doc } = shown;
         const layers = doc ? readLayers(host, doc, shown.named, () => host.shell.redraw(), zooms.get(item.id)) : [];
-        if (!layers) return h(Waiting, { key: item.id }) as VNode;
+        if (!layers) {
+          return h(Waiting, { key: item.id }) as VNode;
+        }
         const opens: MapAt | null =
           doc?.at && doc.zoom !== undefined ? { at: [doc.at[0], doc.at[1]], zoom: doc.zoom } : null;
         return h(MapView, {
@@ -213,7 +233,9 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
           menu: menuOf(host, item, layers),
           zoomed: (zoom: number) => {
             const step = Math.round(zoom);
-            if (zooms.get(item.id) === step) return;
+            if (zooms.get(item.id) === step) {
+              return;
+            }
             zooms.set(item.id, step);
             host.shell.redraw();
           },
@@ -261,9 +283,11 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
         const [what, place, ...rest] = element.split('.');
         const at = Number(place);
         const layer = doc.layers[at];
-        if (!layer) return null;
+        if (!layer) {
+          return null;
+        }
         const read = readLayers(host, doc, named, () => host.shell.redraw())?.[at];
-        if (what === 'f')
+        if (what === 'f') {
           return read?.data && read.item
             ? featureSheet(
                 read.data,
@@ -272,6 +296,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
                 layer.name,
               )
             : null;
+        }
         const mine = (doc: MapDocument): MapLayer => doc.layers[at];
         const tick = (on: boolean, set: (layer: MapLayer, on: boolean) => void): PropField => ({
           field: on ? 'true' : '',
@@ -283,8 +308,12 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
         const put = (by: number) => (): void =>
           void change(doc => void doc.layers.splice(at + by, 0, ...doc.layers.splice(at, 1)), `l.${at + by}`);
         const order: PropRow[] = [];
-        if (at > 0) order.push(['', { action: 'Move up', icon: 'up', run: put(-1) }]);
-        if (at < doc.layers.length - 1) order.push(['', { action: 'Move down', icon: 'down', run: put(1) }]);
+        if (at > 0) {
+          order.push(['', { action: 'Move up', icon: 'up', run: put(-1) }]);
+        }
+        if (at < doc.layers.length - 1) {
+          order.push(['', { action: 'Move down', icon: 'down', run: put(1) }]);
+        }
         return {
           icon: 'layers',
           colour: layer.colour,
@@ -407,7 +436,9 @@ export function useMapView({
     host.problems.report(item, baseWrong ? [{ severity: 'warning', message: baseWrong, select: () => pick('') }] : []),
   );
   useEffect(() => () => host.problems.report(item, []), [item.id]);
-  if (!doc || !layers.length) return { stop: 0 as const, up };
+  if (!doc || !layers.length) {
+    return { stop: 0 as const, up };
+  }
   const move = (to: MapAt | null): void => {
     remember(to);
     take(to);

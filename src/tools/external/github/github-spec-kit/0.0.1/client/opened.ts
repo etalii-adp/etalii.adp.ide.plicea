@@ -56,14 +56,18 @@ function readOf(host: ToolHost, owner: Item, path: string): Read | null | undefi
 /* ticks or unticks tasks of a tasks.md: one save over the version it was read as; a file that changed meanwhile is
    refused, read again, and said */
 async function tick(host: ToolHost, owner: Item, path: string, lines: readonly number[], done: boolean): Promise<void> {
-  if (!lines.length) return;
+  if (!lines.length) {
+    return;
+  }
   const read = readOf(host, owner, path);
   if (!read) {
     host.shell.toast(`${path} is not read yet. Try again in a moment.`);
     return;
   }
   const text = ticked(read.text, lines, done);
-  if (text === read.text) return;
+  if (text === read.text) {
+    return;
+  }
   try {
     const version = await host.hierarchy.saveFile(owner, path, text, read.version);
     lastRead.set(owner.id + '/' + path, { ...read, text, version });
@@ -96,9 +100,13 @@ function sharedPage(host: ToolHost, item: Item, shared: SharedSpecKit, locked: s
     locked,
     tick: (path: string, lines: readonly number[], done: boolean) => {
       const was = read(path);
-      if (!was) return;
+      if (!was) {
+        return;
+      }
       const text = ticked(was.text, lines, done);
-      if (text === was.text) return;
+      if (text === was.text) {
+        return;
+      }
       const doc = sharedText({ ...shared, files: { ...shared.files, [path]: text } });
       void host.shell.editSeveral(() => [{ item, doc }], done ? 'Tick tasks' : 'Untick tasks');
     },
@@ -116,7 +124,9 @@ export const viewWith =
     }
     const shared = typeof doc === 'string' ? sharedOfText(doc) : undefined;
     const owner = item.parent;
-    if (!shared && !owner) return;
+    if (!shared && !owner) {
+      return;
+    }
     draw(
       area,
       h(SpecKitView, {
@@ -316,9 +326,13 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
   const shared = together?.presence() ?? null;
   /* the context menu of the designer outside what has one of its own: Collaborate, where the page offers it */
   const menuOfDesigner = (event: MouseEvent): void => {
-    if ((event.target as Element | null)?.closest('input,textarea,select,.sk-task')) return;
+    if ((event.target as Element | null)?.closest('input,textarea,select,.sk-task')) {
+      return;
+    }
     const entry = together?.offer();
-    if (!entry) return;
+    if (!entry) {
+      return;
+    }
     event.preventDefault();
     page.menu([entry], event.clientX, event.clientY);
   };
@@ -366,7 +380,9 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
      project its text; an address of the web opens in a window of its own */
   const follow = (path: string | undefined, address: string): void => {
     if (!path) {
-      if (/^https?:\/\//i.test(address)) window.open(address, '_blank', 'noopener');
+      if (/^https?:\/\//i.test(address)) {
+        window.open(address, '_blank', 'noopener');
+      }
       return;
     }
     const owner = project.features.find(one => path === one.folder || path.startsWith(one.folder + '/'));
@@ -379,11 +395,14 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
       setLook({ view: 'constitution', file: path });
       return;
     }
-    if (page.paths.includes(path))
+    if (page.paths.includes(path)) {
       page.toast(`${path} is a file of the project, not of a feature: open it in the File System view.`);
+    }
   };
   const copy = (feature: Feature, tasks: readonly Task[]): void => {
-    if (!tasks.length) return;
+    if (!tasks.length) {
+      return;
+    }
     page.clipboard(promptOf(feature.folder, tasks)).then(
       () =>
         page.toast(tasks.length === 1 ? `Prompt for ${tasks[0].id} copied` : `Prompt for ${tasks.length} tasks copied`),
@@ -423,7 +442,9 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
       ];
     },
     keys: event => {
-      if (event.key !== 'Escape' || !selected.lines.length) return false;
+      if (event.key !== 'Escape' || !selected.lines.length) {
+        return false;
+      }
       setSelected({ path: '', lines: [] });
       return true;
     },

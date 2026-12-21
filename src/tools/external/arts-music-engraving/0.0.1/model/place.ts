@@ -29,7 +29,9 @@ import type {
 const LENGTHS = new WeakMap<Duration, Rational>();
 export function lengthOf(duration: Duration): Rational {
   let known = LENGTHS.get(duration);
-  if (!known) LENGTHS.set(duration, (known = lengthNow(duration)));
+  if (!known) {
+    LENGTHS.set(duration, (known = lengthNow(duration)));
+  }
   return known;
 }
 function lengthNow(duration: Duration): Rational {
@@ -111,7 +113,9 @@ class Placer {
   private findVoice(id: string): { staff: Staff; voice: Voice } | undefined {
     for (const staff of this.staves) {
       const voice = staff.voices.find(one => one.id === id);
-      if (voice) return { staff, voice };
+      if (voice) {
+        return { staff, voice };
+      }
     }
     return undefined;
   }
@@ -159,11 +163,17 @@ class Placer {
             parts.push(voice);
             end = max(end, this.place(item, at, { ...place, staff, voice }));
           });
-          if (place.voice) place.voice.role = 0;
-          if (music.combined && parts.length === 2) combine(parts[0]!, parts[1]!, at, end);
+          if (place.voice) {
+            place.voice.role = 0;
+          }
+          if (music.combined && parts.length === 2) {
+            combine(parts[0]!, parts[1]!, at, end);
+          }
           return end;
         }
-        for (const item of music.items) end = max(end, this.place(item, at, place));
+        for (const item of music.items) {
+          end = max(end, this.place(item, at, place));
+        }
         return end;
       }
       case 'event': {
@@ -261,7 +271,9 @@ class Placer {
       case 'addlyrics': {
         const end = this.place(music.music, at, place);
         const voice = this.lastVoice;
-        for (const lyrics of music.lyrics) this.lyrics(lyrics, at, place, {}, voice);
+        for (const lyrics of music.lyrics) {
+          this.lyrics(lyrics, at, place, {}, voice);
+        }
         return end;
       }
       case 'set': {
@@ -288,10 +300,18 @@ class Placer {
           return at;
         }
         const target = GROUP_CONTEXTS.has(music.context) ? place.group : (place.staff ?? place.group);
-        if (music.property === 'instrumentName') target.instrument = music.value;
-        if (music.property === 'shortInstrumentName') target.shortInstrument = music.value;
-        if (music.property === 'midiInstrument') target.midi = music.value;
-        if (music.property === 'transposition') target.transpose = Number(music.value) || 0;
+        if (music.property === 'instrumentName') {
+          target.instrument = music.value;
+        }
+        if (music.property === 'shortInstrumentName') {
+          target.shortInstrument = music.value;
+        }
+        if (music.property === 'midiInstrument') {
+          target.midi = music.value;
+        }
+        if (music.property === 'transposition') {
+          target.transpose = Number(music.value) || 0;
+        }
         return at;
       }
       case 'voice': {
@@ -308,7 +328,9 @@ class Placer {
             const alternative = music.alternatives.length
               ? music.alternatives[Math.max(0, i - (count - music.alternatives.length))]
               : undefined;
-            if (alternative) now = this.place(copy(alternative), now, place);
+            if (alternative) {
+              now = this.place(copy(alternative), now, place);
+            }
           }
           return now;
         }
@@ -328,10 +350,14 @@ class Placer {
             from: music.from,
           });
           let now = at;
-          for (let i = 0; i < Math.max(1, music.count); i++) now = this.place(copy(music.music), now, place);
+          for (let i = 0; i < Math.max(1, music.count); i++) {
+            now = this.place(copy(music.music), now, place);
+          }
           return now;
         }
-        if (music.type === 'volta' || music.type === 'segno') marker('repeat', 'start', at);
+        if (music.type === 'volta' || music.type === 'segno') {
+          marker('repeat', 'start', at);
+        }
         let now = this.place(music.music, at, place);
         const played = {
           at,
@@ -352,7 +378,9 @@ class Placer {
           const end = this.place(alternative, now, place);
           played.alternatives.push({ at: start, end });
           marker('volta', `${numbers}.`, start, sub(end, start));
-          if (index < music.alternatives.length - 1) marker('repeat', 'end', end);
+          if (index < music.alternatives.length - 1) {
+            marker('repeat', 'end', end);
+          }
           now = end;
         });
         return now;
@@ -388,10 +416,18 @@ class Placer {
 
   /* the lyrics of music, each with the name of the voice it follows where \lyricsto gives one */
   private collect(music: Music, at: Rational, follow?: string): { lyrics: Lyrics; follow?: string }[] {
-    if (music.t === 'lyricsto') return this.collect(music.music, at, music.voice);
-    if (music.t === 'seq' || music.t === 'sim') return music.items.flatMap(item => this.collect(item, at, follow));
-    if (music.t === 'context') return this.collect(music.music, at, follow);
-    if (music.t !== 'lyrics') return [];
+    if (music.t === 'lyricsto') {
+      return this.collect(music.music, at, music.voice);
+    }
+    if (music.t === 'seq' || music.t === 'sim') {
+      return music.items.flatMap(item => this.collect(item, at, follow));
+    }
+    if (music.t === 'context') {
+      return this.collect(music.music, at, follow);
+    }
+    if (music.t !== 'lyrics') {
+      return [];
+    }
     return [
       {
         follow,
@@ -413,8 +449,11 @@ class Placer {
   private lyrics(music: Music, at: Rational, place: Place, _given: ContextWith, voice?: Voice): void {
     for (const made of this.collect(music, at, voice?.id)) {
       const staff = (voice && this.findVoice(voice.id)?.staff) ?? place.staff ?? this.staves.at(-1);
-      if (made.follow && !voice) this.lyricsFor.push({ voice: made.follow, lyrics: made.lyrics, staff });
-      else staff?.lyrics.push(made.lyrics);
+      if (made.follow && !voice) {
+        this.lyricsFor.push({ voice: made.follow, lyrics: made.lyrics, staff });
+      } else {
+        staff?.lyrics.push(made.lyrics);
+      }
     }
   }
 
@@ -446,12 +485,15 @@ class Placer {
   /* lyrics given a voice by name go under its staff, once every voice is there */
   finish(): void {
     for (const { staff, voice } of this.moved) {
-      if (!voice.events.length) continue;
+      if (!voice.events.length) {
+        continue;
+      }
       const own = this.owners.get(voice)!;
       voice.role = own.role;
       const target = this.staves.find(one => one.id === staff);
-      if (target) target.voices.push(voice);
-      else {
+      if (target) {
+        target.voices.push(voice);
+      } else {
         /* a staff that is not there: the music stays where it is written */
         own.events.push(...voice.events);
         own.events.sort((a, b) => compare(a.at, b.at));
@@ -459,7 +501,9 @@ class Placer {
     }
     for (const { voice, lyrics, staff } of this.lyricsFor) {
       const found = this.findVoice(voice);
-      if (!found) (lyrics as { voice?: string }).voice = undefined;
+      if (!found) {
+        (lyrics as { voice?: string }).voice = undefined;
+      }
       (found?.staff ?? staff)?.lyrics.push(lyrics);
     }
   }
@@ -470,7 +514,9 @@ const copy = copyOf;
 /* where music in braces or in << >> is written, through \relative, \fixed or \transpose before it: its end is where
    what follows the music may be written */
 function bracedOf(music: Music): From | undefined {
-  if (music.t === 'seq' || music.t === 'sim') return music.from;
+  if (music.t === 'seq' || music.t === 'sim') {
+    return music.from;
+  }
   return music.t === 'relative' ? bracedOf(music.music) : undefined;
 }
 
@@ -499,11 +545,18 @@ function combine(one: Voice, two: Voice, from: Rational, to: Rational): void {
       const alike = second.find(
         other => resting(other) && same(other.at, event.at) && same(other.length, event.length),
       );
-      if (alike) hide(alike);
-      else if (sounding(two, event.at, end)) hide(event);
+      if (alike) {
+        hide(alike);
+      } else if (sounding(two, event.at, end)) {
+        hide(event);
+      }
     }
   }
-  for (const event of second) if (resting(event) && sounding(one, event.at, add(event.at, event.length))) hide(event);
+  for (const event of second) {
+    if (resting(event) && sounding(one, event.at, add(event.at, event.length))) {
+      hide(event);
+    }
+  }
 }
 
 /* every voice of a group of staves */
@@ -532,21 +585,30 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
   for (const voice of voicesOf(placer.root)) {
     let opened: Rational | undefined;
     for (const one of voice.events) {
-      if (one.kind !== 'timing') continue;
-      if (one.value === 'cadenzaOn' && !opened) opened = one.at;
+      if (one.kind !== 'timing') {
+        continue;
+      }
+      if (one.value === 'cadenzaOn' && !opened) {
+        opened = one.at;
+      }
       if (one.value === 'cadenzaOff' && opened) {
         each.push({ from: opened, to: one.at });
         opened = undefined;
       }
     }
-    if (opened) each.push({ from: opened, to: end });
+    if (opened) {
+      each.push({ from: opened, to: end });
+    }
   }
   each.sort((a, b) => compare(a.from, b.from));
   const cadenzas: { from: Rational; to: Rational }[] = [];
   for (const one of each) {
     const last = cadenzas.at(-1);
-    if (last && compare(one.from, last.to) <= 0) last.to = max(last.to, one.to);
-    else cadenzas.push({ ...one });
+    if (last && compare(one.from, last.to) <= 0) {
+      last.to = max(last.to, one.to);
+    } else {
+      cadenzas.push({ ...one });
+    }
   }
   const numbers = timings
     .filter(one => one.value?.startsWith('barNumber='))
@@ -582,9 +644,15 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
       }
     }
     /* a cadenza where a bar would start stands between the bars: the bar starts after it */
-    while (cadenza < cadenzas.length && same(cadenzas[cadenza]!.from, at)) at = cadenzas[cadenza++]!.to;
-    if (compare(at, end) >= 0 && bars.length) break;
-    while (numbered < numbers.length && compare(numbers[numbered]!.at, at) <= 0) number = numbers[numbered++]!.number;
+    while (cadenza < cadenzas.length && same(cadenzas[cadenza]!.from, at)) {
+      at = cadenzas[cadenza++]!.to;
+    }
+    if (compare(at, end) >= 0 && bars.length) {
+      break;
+    }
+    while (numbered < numbers.length && compare(numbers[numbered]!.at, at) <= 0) {
+      number = numbers[numbered++]!.number;
+    }
     bars.push({ at, time, number: number++ });
     let next = add(at, measure);
     /* the bar a cadenza is in lasts as long as the cadenza more */
@@ -593,16 +661,23 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
       cadenza++;
     }
     at = next;
-    if (bars.length > 100000) break;
+    if (bars.length > 100000) {
+      break;
+    }
   }
-  if (!bars.length) bars.push({ at: ZERO, time, number: 1 });
+  if (!bars.length) {
+    bars.push({ at: ZERO, time, number: 1 });
+  }
   const barOf = (moment: Rational): number => {
     let low = 0;
     let high = bars.length - 1;
     while (low < high) {
       const middle = (low + high + 1) >> 1;
-      if (compare(bars[middle]!.at, moment) <= 0) low = middle;
-      else high = middle - 1;
+      if (compare(bars[middle]!.at, moment) <= 0) {
+        low = middle;
+      } else {
+        high = middle - 1;
+      }
     }
     return low;
   };
@@ -681,7 +756,9 @@ function outermost(repeats: readonly Repeat[]): Repeat[] {
   const kept: Repeat[] = [];
   for (const one of sorted) {
     const last = kept.at(-1);
-    if (last && compare(one.at, endOf(last)) < 0) continue;
+    if (last && compare(one.at, endOf(last)) < 0) {
+      continue;
+    }
     kept.push(one);
   }
   return kept;

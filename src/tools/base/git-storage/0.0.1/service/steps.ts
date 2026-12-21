@@ -15,11 +15,12 @@ export function gitSteps(context: GitBase) {
   /* nothing moves the branch while the repository is in the middle of something */
   const notInTheMiddle = (state: RootRead, before: string): void => {
     const middle = MIDDLE[state.operation];
-    if (middle)
+    if (middle) {
       throw new Refused(
         'invalid',
         `The repository is in the middle of ${middle}: conclude or abort it before ${before}.`,
       );
+    }
   };
   /* a commit with its whole message, the files of the project it changed and the branches that have it */
   const commitAt = async (
@@ -27,7 +28,9 @@ export function gitSteps(context: GitBase) {
     hash: string,
   ): Promise<NonNullable<Awaited<ReturnType<typeof readCommit>>>> => {
     const found = await byGit(() => readCommit(opened.git.repository, hash.trim(), opened.git.root));
-    if (!found) throw new Refused('unknown', `There is no commit ${hash} here.`);
+    if (!found) {
+      throw new Refused('unknown', `There is no commit ${hash} here.`);
+    }
     return found;
   };
   return { ...aside, ...updateSteps(context, aside), ...pushSteps(context), notInTheMiddle, commitAt };

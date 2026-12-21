@@ -10,7 +10,9 @@ import { readCascading } from '../../disk/disk';
 import type { CascadingDocument } from '../../document';
 
 export const checks: DocumentChecks = ({ document, text }) => {
-  if (document !== undefined) return said(findingsOf(document as CascadingDocument).map(finding => finding.message));
+  if (document !== undefined) {
+    return said(findingsOf(document as CascadingDocument).map(finding => finding.message));
+  }
   const read = readCascading(text);
   return said('error' in read ? [read.error] : findingsOf(read.graph).map(finding => finding.message));
 };

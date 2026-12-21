@@ -100,13 +100,14 @@ export function readCsproj(text: string): MsProject {
       .filter(one => one.local === 'Sdk')
       .map(one => attributeOf(one, 'Name'))
       .find(Boolean);
-  if (!sdk)
+  if (!sdk) {
     findings.push({
       severity: 'warning',
       message:
         'It names no Sdk, as <Project Sdk="Microsoft.NET.Sdk">: Plicea reads a project in the SDK style, and one in the older style only in part.',
       ...where(root),
     });
+  }
   const packageNames = new Map<string, XmlElement>();
   for (const group of elementsOf(root)) {
     const groupCondition = attributeOf(group, 'Condition');
@@ -119,8 +120,11 @@ export function readCsproj(text: string): MsProject {
           element: property,
           ...(condition ? { condition } : {}),
         };
-        if (condition) conditional.push(read);
-        else properties.set(property.local, read);
+        if (condition) {
+          conditional.push(read);
+        } else {
+          properties.set(property.local, read);
+        }
       }
     } else if (group.local === 'ItemGroup') {
       for (const item of elementsOf(group)) {
@@ -141,19 +145,23 @@ export function readCsproj(text: string): MsProject {
               .filter(one => one.local === 'PrivateAssets')
               .map(one => textOf(one).trim())[0];
           const twice = packageNames.get(include.toLowerCase());
-          if (twice && attributeOf(item, 'Include'))
+          if (twice && attributeOf(item, 'Include')) {
             findings.push({
               severity: 'warning',
               message: `The package ${include} is referenced twice, also on line ${twice.line}.`,
               ...where(item),
             });
-          if (attributeOf(item, 'Include')) packageNames.set(include.toLowerCase(), item);
-          if (version !== undefined && !version)
+          }
+          if (attributeOf(item, 'Include')) {
+            packageNames.set(include.toLowerCase(), item);
+          }
+          if (version !== undefined && !version) {
             findings.push({
               severity: 'warning',
               message: `The package ${include} has an empty Version.`,
               ...where(item),
             });
+          }
           packages.push({
             name: include,
             ...(version ? { version } : {}),
@@ -166,43 +174,50 @@ export function readCsproj(text: string): MsProject {
             continue;
           }
           projects.push({ path: slashed(include), element: item });
-        } else if (item.local === 'FrameworkReference' && include) frameworks.push(include);
+        } else if (item.local === 'FrameworkReference' && include) {
+          frameworks.push(include);
+        }
       }
     }
   }
   const framework = properties.get('TargetFramework')?.value ?? properties.get('TargetFrameworks')?.value;
-  if (sdk && !framework)
+  if (sdk && !framework) {
     findings.push({
       severity: 'error',
       message: 'It names no TargetFramework, as net10.0: MSBuild builds no project without one.',
       ...where(root),
     });
+  }
   for (const one of (framework ?? '')
     .split(';')
     .map(part => part.trim())
-    .filter(Boolean))
-    if (!/^(net\d+\.\d+(-[a-z]+(\d+(\.\d+)*)?)?|netstandard\d\.\d|netcoreapp\d\.\d|net\d{2,3})$/.test(one))
+    .filter(Boolean)) {
+    if (!/^(net\d+\.\d+(-[a-z]+(\d+(\.\d+)*)?)?|netstandard\d\.\d|netcoreapp\d\.\d|net\d{2,3})$/.test(one)) {
       findings.push({
         severity: 'warning',
         message: `${one} is no target framework moniker Plicea knows, as net10.0, net8.0-windows or netstandard2.0.`,
         ...where((properties.get('TargetFramework') ?? properties.get('TargetFrameworks'))!.element),
       });
+    }
+  }
   const output = properties.get('OutputType');
-  if (output && !OUTPUT_TYPES.includes(output.value as OutputType))
+  if (output && !OUTPUT_TYPES.includes(output.value as OutputType)) {
     findings.push({
       severity: 'warning',
       message: `${output.value} is no OutputType of .NET: Library, Exe or WinExe.`,
       ...where(output.element),
     });
+  }
   for (const name of ['Nullable', 'ImplicitUsings'] as const) {
     const said = properties.get(name);
     const allowed = name === 'Nullable' ? NULLABLE : ['enable', 'disable', 'true', 'false'];
-    if (said && !allowed.includes(said.value.toLowerCase()))
+    if (said && !allowed.includes(said.value.toLowerCase())) {
       findings.push({
         severity: 'warning',
         message: `${said.value} is no value of ${name}: ${allowed.join(', ')}.`,
         ...where(said.element),
       });
+    }
   }
   return { ...empty, ...(sdk ? { sdk } : {}) };
 }
@@ -225,8 +240,12 @@ export function outputTypeOf(project: MsProject): OutputType {
     framework. */
 export function isTestProject(project: MsProject): boolean {
   const said = propertyOf(project, 'IsTestProject')?.toLowerCase();
-  if (said === 'true') return true;
-  if (said === 'false') return false;
+  if (said === 'true') {
+    return true;
+  }
+  if (said === 'false') {
+    return false;
+  }
   return project.packages.some(one =>
     /^(Microsoft\.NET\.Test\.Sdk|xunit(\.v3)?|nunit|MSTest(\.TestFramework)?)$/i.test(one.name),
   );
@@ -251,8 +270,9 @@ const refuse = (message: string): never => {
 };
 const readable = (text: string): MsProject => {
   const project = readCsproj(text);
-  if (!project.document.root || project.document.root.local !== 'Project')
+  if (!project.document.root || project.document.root.local !== 'Project') {
     refuse(project.findings[0]?.message ?? 'It is no project file.');
+  }
   return project;
 };
 const NAME = /^[A-Za-z_][\w.-]*$/;
@@ -261,16 +281,24 @@ const NAME = /^[A-Za-z_][\w.-]*$/;
     added to the first PropertyGroup without one, which is made where there is none. An empty value takes the property
     away, so that what MSBuild takes by itself holds again. */
 export function setProperty(text: string, name: string, value: string): string {
-  if (!NAME.test(name)) refuse(`${name} is no name of an MSBuild property.`);
+  if (!NAME.test(name)) {
+    refuse(`${name} is no name of an MSBuild property.`);
+  }
   const project = readable(text);
   const there = project.properties.get(name);
   const clean = value.trim();
-  if (there) return clean ? withText(text, there.element, clean) : withoutElement(text, there.element);
-  if (!clean) return text;
+  if (there) {
+    return clean ? withText(text, there.element, clean) : withoutElement(text, there.element);
+  }
+  if (!clean) {
+    return text;
+  }
   const root = project.document.root!;
   const group = elementsOf(root).find(one => one.local === 'PropertyGroup' && !attributeOf(one, 'Condition'));
   const markup = `<${name}>${escapedText(clean)}</${name}>`;
-  if (group) return withChild(text, group, markup);
+  if (group) {
+    return withChild(text, group, markup);
+  }
   return firstIn(text, root, `<PropertyGroup>\n  ${markup}\n</PropertyGroup>`);
 }
 const escapedText = (value: string): string =>
@@ -280,7 +308,9 @@ const escapedText = (value: string): string =>
    after it as project files keep their groups apart */
 function firstIn(text: string, parent: XmlElement, markup: string): string {
   const first = elementsOf(parent)[0];
-  if (!first) return withChild(text, parent, markup);
+  if (!first) {
+    return withChild(text, parent, markup);
+  }
   const lineStart = text.lastIndexOf('\n', first.span.start - 1) + 1;
   const indent = /^[ \t]*/.exec(text.slice(lineStart))![0];
   const end = lineEndOf(text);
@@ -296,7 +326,9 @@ function withItem(text: string, project: MsProject, kind: string, markup: string
     one =>
       one.local === 'ItemGroup' && !attributeOf(one, 'Condition') && elementsOf(one).some(item => item.local === kind),
   );
-  if (group) return withChild(text, group, markup);
+  if (group) {
+    return withChild(text, group, markup);
+  }
   return withChild(text, root, `<ItemGroup>\n  ${markup}\n</ItemGroup>`);
 }
 /* the text without an item, and without its ItemGroup where that held nothing else */
@@ -304,7 +336,9 @@ function withoutItem(text: string, project: MsProject, item: XmlElement): string
   const group = elementsOf(project.document.root!).find(
     one => one.local === 'ItemGroup' && elementsOf(one).includes(item),
   );
-  if (group && elementsOf(group).length === 1) return withoutElement(text, group);
+  if (group && elementsOf(group).length === 1) {
+    return withoutElement(text, group);
+  }
   return withoutElement(text, item);
 }
 
@@ -318,10 +352,16 @@ export const packageOf = (project: MsProject, name: string): MsPackage | undefin
     already: setPackageVersion changes its version. */
 export function addPackage(text: string, name: string, version = ''): string {
   const id = name.trim();
-  if (!PACKAGE.test(id)) refuse(`${name} is no id of a NuGet package.`);
-  if (version.trim() && !VERSION.test(version.trim())) refuse(`${version} is no version of a NuGet package.`);
+  if (!PACKAGE.test(id)) {
+    refuse(`${name} is no id of a NuGet package.`);
+  }
+  if (version.trim() && !VERSION.test(version.trim())) {
+    refuse(`${version} is no version of a NuGet package.`);
+  }
   const project = readable(text);
-  if (packageOf(project, id)) refuse(`The project references ${id} already.`);
+  if (packageOf(project, id)) {
+    refuse(`The project references ${id} already.`);
+  }
   return withItem(
     text,
     project,
@@ -335,7 +375,9 @@ export function setPackageVersion(text: string, name: string, version: string): 
   const project = readable(text);
   const found = packageOf(project, name) ?? refuse(`The project references no package ${name}.`);
   const clean = version.trim();
-  if (!clean || !VERSION.test(clean)) refuse(`${version} is no version of a NuGet package.`);
+  if (!clean || !VERSION.test(clean)) {
+    refuse(`${version} is no version of a NuGet package.`);
+  }
   const element = elementsOf(found.element).find(one => one.local === 'Version');
   return element ? withText(text, element, clean) : withAttribute(text, found.element, 'Version', clean);
 }
@@ -350,10 +392,13 @@ export function removePackage(text: string, name: string): string {
     Refused where it is referenced already, or names itself. */
 export function addProjectReference(text: string, path: string): string {
   const clean = slashed(path.trim());
-  if (!/\.\w+proj$/i.test(clean)) refuse(`${clean} is no project file: its name ends in .csproj or another *proj.`);
+  if (!/\.\w+proj$/i.test(clean)) {
+    refuse(`${clean} is no project file: its name ends in .csproj or another *proj.`);
+  }
   const project = readable(text);
-  if (project.projects.some(one => one.path.toLowerCase() === clean.toLowerCase()))
+  if (project.projects.some(one => one.path.toLowerCase() === clean.toLowerCase())) {
     refuse(`The project references ${clean} already.`);
+  }
   /* Visual Studio writes the path with backslashes, which every platform's MSBuild reads */
   return withItem(
     text,

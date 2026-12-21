@@ -57,13 +57,14 @@ function toolsOf(page: Page, kinds: readonly string[]): SharedTool[] {
 /* the path to an item from the root, as the breadcrumb of the shared view shows it (FR-007) */
 export function trailOf(item: Item): Crumb[] {
   const path: Crumb[] = [];
-  for (let at: Item | null = item; at; at = at.parent)
+  for (let at: Item | null = item; at; at = at.parent) {
     path.unshift({
       name: at.name,
       kind: at.kind,
       ...(at.icon ? { icon: at.icon } : {}),
       ...(at.colour ? { colour: at.colour } : {}),
     });
+  }
   return path;
 }
 
@@ -91,21 +92,28 @@ export class Hosting {
     room: string,
   ) {
     const form = sharedFormOf(item.kind);
-    if (!form) throw new Error(`A ${item.kind} is not shared by a collaboration.`);
+    if (!form) {
+      throw new Error(`A ${item.kind} is not shared by a collaboration.`);
+    }
     this.form = form;
     const side: HostSide = {
       form: this.form,
       drawing: () => {
         const doc = this.docNow();
-        if (doc === undefined) return undefined;
+        if (doc === undefined) {
+          return undefined;
+        }
         return { identity: this.identity(), drawing: this.sharedOf(doc) };
       },
       write: async drawing => {
         const doc = this.form.docOf(drawing);
         this.seen = drawing;
         this.seenDoc = doc;
-        if (this.form.files) await this.writeWithFiles(doc as WithFiles);
-        else await this.page.write(this.item, doc);
+        if (this.form.files) {
+          await this.writeWithFiles(doc as WithFiles);
+        } else {
+          await this.page.write(this.item, doc);
+        }
         this.page.redraw();
       },
       trail: () => trailOf(this.item),
@@ -117,7 +125,9 @@ export class Hosting {
       const shared = this.sharedOf(doc);
       /* a document whose objects its file does not tell apart, as a mind map whose nodes have no ids, is written with
          them once, so that the host's own changes are known by them */
-      if (this.form.rewrite?.(doc)) void side.write(shared);
+      if (this.form.rewrite?.(doc)) {
+        void side.write(shared);
+      }
     }
     this.unarrive = this.page.onArrive(() => this.arrived());
     this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
@@ -129,7 +139,9 @@ export class Hosting {
      while any of it is on its way. A file past what a collaboration carries is shared as one whose text is not. */
   private docNow(): unknown {
     const doc = this.page.doc(this.item);
-    if (doc === undefined || !this.form.files) return doc;
+    if (doc === undefined || !this.form.files) {
+      return doc;
+    }
     const owner = this.item.parent;
     const files: Record<string, string | null> = {};
     const unwritable: string[] = [];
@@ -144,24 +156,38 @@ export class Hosting {
         }
         const shared = !read.notText && size + read.text.length <= MOST_SHARED_FILES;
         files[path] = shared ? read.text : null;
-        if (!read.writable) unwritable.push(path);
-        if (shared) size += read.text.length;
+        if (!read.writable) {
+          unwritable.push(path);
+        }
+        if (shared) {
+          size += read.text.length;
+        }
       }
-      if (waiting) return undefined;
+      if (waiting) {
+        return undefined;
+      }
     }
     const key = JSON.stringify([doc, files, unwritable]);
-    if (this.withFiles?.key !== key) this.withFiles = { key, doc: { text: doc, files, unwritable } };
+    if (this.withFiles?.key !== key) {
+      this.withFiles = { key, doc: { text: doc, files, unwritable } };
+    }
     return this.withFiles.doc;
   }
   /* writes what a collaboration changed of a document with files: its own text, and each file another changed, saved
      over the version the page read it as */
   private async writeWithFiles(doc: WithFiles): Promise<void> {
-    if (doc.text !== this.page.doc(this.item)) await this.page.write(this.item, doc.text);
+    if (doc.text !== this.page.doc(this.item)) {
+      await this.page.write(this.item, doc.text);
+    }
     const owner = this.item.parent;
-    if (!owner || !this.page.file || !this.page.saveFile) return;
+    if (!owner || !this.page.file || !this.page.saveFile) {
+      return;
+    }
     for (const [path, text] of Object.entries(doc.files)) {
       const read = this.page.file(owner, path);
-      if (text === null || !read || read.notText || read.text === text) continue;
+      if (text === null || !read || read.notText || read.text === text) {
+        continue;
+      }
       await this.page.saveFile(owner, path, text, read.version);
     }
   }
@@ -192,9 +218,13 @@ export class Hosting {
     if (now && (now.name !== this.item.name || now.parent?.id !== this.item.parent?.id)) {
       this.item = now;
       this.collaboration.trailChanged();
-    } else if (now) this.item = now;
+    } else if (now) {
+      this.item = now;
+    }
     const doc = this.docNow();
-    if (doc === undefined || !this.seen || doc === this.seenDoc) return;
+    if (doc === undefined || !this.seen || doc === this.seenDoc) {
+      return;
+    }
     const before = this.seen;
     this.collaboration.outside(before, this.sharedOf(doc));
   }
@@ -255,7 +285,9 @@ export class ScopeHosting {
     /* a document whose file lacks the ids of its parts is written with them at once (sharedOf) */
     for (const [id, item] of this.open) {
       const doc = sharedFormOf(item.kind)?.rewrite ? this.docOf(item) : undefined;
-      if (doc !== undefined) this.sharedOf(id, doc);
+      if (doc !== undefined) {
+        this.sharedOf(id, doc);
+      }
     }
     this.unarrive = this.page.onArrive(() => this.look());
     this.unchanged = this.page.onChanged?.(() => this.look()) ?? (() => undefined);
@@ -288,7 +320,9 @@ export class ScopeHosting {
       open: opens,
     });
     const above: Item[] = [];
-    for (let at = this.root.parent; at; at = at.parent) above.unshift(at);
+    for (let at = this.root.parent; at; at = at.parent) {
+      above.unshift(at);
+    }
     above.forEach((item, at) => items.push(shared(item, at ? above[at - 1].id : '', false)));
     /* an item and what is under it, where any of it is shared: answers whether it is */
     const walk = (item: Item, parent: string): boolean => {
@@ -297,9 +331,13 @@ export class ScopeHosting {
       const mine = shared(item, parent, opens);
       const at = items.push(mine);
       let any = false;
-      for (const child of children ?? []) any = walk(child, item.id) || any;
+      for (const child of children ?? []) {
+        any = walk(child, item.id) || any;
+      }
       if (opens || any) {
-        if (opens) open.set(item.id, item);
+        if (opens) {
+          open.set(item.id, item);
+        }
         return true;
       }
       items.splice(at - 1);
@@ -311,17 +349,25 @@ export class ScopeHosting {
     for (const item of [...open.values()]) {
       const companions = sharedFormOf(item.kind)?.companions;
       const doc = companions && this.page.doc(item);
-      if (!companions || doc === undefined) continue;
+      if (!companions || doc === undefined) {
+        continue;
+      }
       for (const id of companions(doc)) {
         const companion = this.page.byId?.(id);
-        if (!companion || open.has(id) || !isShared(companion.kind)) continue;
+        if (!companion || open.has(id) || !isShared(companion.kind)) {
+          continue;
+        }
         const path: Item[] = [];
-        for (let at: Item | null = companion; at && !listed.has(at.id); at = at.parent) path.unshift(at);
+        for (let at: Item | null = companion; at && !listed.has(at.id); at = at.parent) {
+          path.unshift(at);
+        }
         for (const one of path) {
           const opens = one === companion;
           items.push(shared(one, one.parent?.id ?? '', opens));
           listed.add(one.id);
-          if (opens) open.set(one.id, one);
+          if (opens) {
+            open.set(one.id, one);
+          }
         }
         if (!path.includes(companion)) {
           /* listed already, above the item that is shared: it opens now */
@@ -339,26 +385,34 @@ export class ScopeHosting {
   private side(id: string): DocSide | undefined {
     const item = this.open.get(id);
     const form = item && sharedFormOf(item.kind);
-    if (!item || !form) return undefined;
+    if (!item || !form) {
+      return undefined;
+    }
     return {
       form,
       drawing: () => {
         const now = this.open.get(id);
         const doc = now && this.docOf(now);
-        if (!now || doc === undefined) return undefined;
+        if (!now || doc === undefined) {
+          return undefined;
+        }
         return { identity: { header: [], id, name: now.name, kind: form.fileKind }, drawing: this.sharedOf(id, doc) };
       },
       write: async drawing => {
         const now = this.open.get(id);
-        if (!now) return;
+        if (!now) {
+          return;
+        }
         const doc = form.docOf(drawing);
         const before = this.seen.get(id)?.doc as CanvasDocument | undefined;
         this.seen.set(id, { doc, shared: drawing });
         this.writing++;
         try {
-          if (now.children && this.page.writeCanvas)
+          if (now.children && this.page.writeCanvas) {
             await this.page.writeCanvas(now, before ?? { places: [], flows: [], notes: [] }, doc as CanvasDocument);
-          else await this.page.write(now, doc);
+          } else {
+            await this.page.write(now, doc);
+          }
         } finally {
           this.writing--;
         }
@@ -369,14 +423,18 @@ export class ScopeHosting {
   }
   /* the document of an item as the page holds it: its canvas, with the cards a guest sees, or its content */
   private docOf(item: Item): unknown {
-    if (!item.children) return this.page.doc(item);
+    if (!item.children) {
+      return this.page.doc(item);
+    }
     const shown = new Set((this.page.children?.(item, this) ?? item.children).map(child => child.id));
     return this.page.canvas?.(item, shown);
   }
   /* the objects of a document, which keep what they were where the page's is the same */
   private sharedOf(id: string, doc: unknown): Shared {
     const was = this.seen.get(id);
-    if (was && (was.doc === doc || JSON.stringify(was.doc) === JSON.stringify(doc))) return was.shared;
+    if (was && (was.doc === doc || JSON.stringify(was.doc) === JSON.stringify(doc))) {
+      return was.shared;
+    }
     const form = sharedFormOf(this.open.get(id)!.kind)!;
     const shared = form.sharedOf(doc, was?.shared);
     this.seen.set(id, { doc, shared });
@@ -392,7 +450,9 @@ export class ScopeHosting {
   /* The page drew again, or read something anew: what changed otherwise reaches the guests, as items or as the
      changes of a document; a shared item that was deleted ends the collaboration. */
   private look(): void {
-    if (this.looking || this.writing || !this.collaboration.running) return;
+    if (this.looking || this.writing || !this.collaboration.running) {
+      return;
+    }
     this.looking = true;
     try {
       const now = this.page.now(this.root);
@@ -406,24 +466,36 @@ export class ScopeHosting {
       let arrived = false;
       for (const [id, item] of this.open) {
         const doc = this.docOf(item);
-        if (doc === undefined) continue;
+        if (doc === undefined) {
+          continue;
+        }
         const was = this.seen.get(id);
         if (!was) {
           this.sharedOf(id, doc);
           arrived = true;
           continue;
         }
-        if (was.doc === doc) continue;
+        if (was.doc === doc) {
+          continue;
+        }
         const before = was.shared;
         const after = this.sharedOf(id, doc);
-        if (after !== before) this.collaboration.outside(before, after, id);
+        if (after !== before) {
+          this.collaboration.outside(before, after, id);
+        }
       }
-      for (const id of this.seen.keys()) if (!this.open.has(id)) this.seen.delete(id);
+      for (const id of this.seen.keys()) {
+        if (!this.open.has(id)) {
+          this.seen.delete(id);
+        }
+      }
       if (items !== this.sentItems || arrived) {
         const told = items !== this.sentItems;
         this.sentItems = items;
         this.collaboration.itemsChanged();
-        if (told) this.onItems();
+        if (told) {
+          this.onItems();
+        }
       }
     } finally {
       this.looking = false;
@@ -462,9 +534,14 @@ export class Hostings {
   of(item: Item | string): AnyHosting | undefined {
     const id = typeof item === 'string' ? item : item.id;
     const own = this.running.get(id);
-    if (own?.collaboration.running) return own;
-    for (const hosting of this.running.values())
-      if (hosting instanceof ScopeHosting && hosting.collaboration.running && hosting.covers(id)) return hosting;
+    if (own?.collaboration.running) {
+      return own;
+    }
+    for (const hosting of this.running.values()) {
+      if (hosting instanceof ScopeHosting && hosting.collaboration.running && hosting.covers(id)) {
+        return hosting;
+      }
+    }
     return undefined;
   }
   /* the collaborations of hierarchies that run now */
@@ -486,7 +563,9 @@ export class Hostings {
     connecting?: Connecting,
   ): Promise<{ hosting: AnyHosting; link: string }> {
     const before = this.started(item);
-    if (before) return { hosting: before, link: before.address(before.collaboration.links[0]) };
+    if (before) {
+      return { hosting: before, link: before.address(before.collaboration.links[0]) };
+    }
     /* how the documents are shared, where the page loads it when a collaboration first needs it */
     await sharingReady();
     const room = randomCode();
@@ -502,17 +581,23 @@ export class Hostings {
         ? new ScopeHosting(item, choice.name, this.page, wire, room)
         : new Hosting(item, choice.name, this.page, wire, room);
     this.running.set(item.id, hosting);
-    if (hosting instanceof ScopeHosting) hosting.onItems = () => this.tell(item.id);
+    if (hosting instanceof ScopeHosting) {
+      hosting.onItems = () => this.tell(item.id);
+    }
     const told = hosting.collaboration.watch(() => {
       if (!hosting.collaboration.running) {
         told();
-        if (this.running.get(item.id) === hosting) this.running.delete(item.id);
+        if (this.running.get(item.id) === hosting) {
+          this.running.delete(item.id);
+        }
       }
       this.tell(item.id);
     });
     await hosting.collaboration.ready;
     const first = hosting.collaboration.addLink(choice.access, choice.minutes ?? DEFAULT_LINK_MINUTES);
-    if (hosting instanceof ScopeHosting) hosting.collaboration.itemsChanged();
+    if (hosting instanceof ScopeHosting) {
+      hosting.collaboration.itemsChanged();
+    }
     this.tell(item.id);
     return { hosting, link: hosting.address(first) };
   }
@@ -522,7 +607,9 @@ export class Hostings {
     const asked = typeof item === 'string' ? item : item.id;
     const hosting = this.of(asked) ?? this.running.get(asked);
     const id = [...this.running].find(([, one]) => one === hosting)?.[0];
-    if (!hosting || id === undefined) return;
+    if (!hosting || id === undefined) {
+      return;
+    }
     this.tell(id);
     this.running.delete(id);
     await hosting.stop();
@@ -563,8 +650,20 @@ export class Hostings {
     /* the items of a hierarchy that is shared are told with it */
     const hosting = this.running.get(id);
     const ids = new Set([id]);
-    if (hosting instanceof ScopeHosting) for (const one of this.listeners.keys()) if (hosting.covers(one)) ids.add(one);
-    for (const one of ids) for (const listener of this.listeners.get(one) ?? []) listener();
-    for (const listener of this.everyone) listener();
+    if (hosting instanceof ScopeHosting) {
+      for (const one of this.listeners.keys()) {
+        if (hosting.covers(one)) {
+          ids.add(one);
+        }
+      }
+    }
+    for (const one of ids) {
+      for (const listener of this.listeners.get(one) ?? []) {
+        listener();
+      }
+    }
+    for (const listener of this.everyone) {
+      listener();
+    }
   }
 }

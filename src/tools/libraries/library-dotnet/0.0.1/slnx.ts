@@ -113,12 +113,13 @@ export function readSlnx(text: string): Slnx {
     }
     const path = slashed(written);
     const twice = seen.get(path.toLowerCase());
-    if (twice)
+    if (twice) {
       findings.push({
         severity: 'error',
         message: `${path} is in the solution twice, also on line ${twice.line}.`,
         ...where(element),
       });
+    }
     seen.set(path.toLowerCase(), element);
     const type = attributeOf(element, 'Type');
     const displayName = attributeOf(element, 'DisplayName');
@@ -138,59 +139,71 @@ export function readSlnx(text: string): Slnx {
       configurations = child;
       for (const one of elementsOf(child)) {
         const name = attributeOf(one, 'Name');
-        if (one.local === 'BuildType' && name) buildTypes.push(name);
-        else if (one.local === 'Platform' && name) platforms.push(name);
+        if (one.local === 'BuildType' && name) {
+          buildTypes.push(name);
+        } else if (one.local === 'Platform' && name) {
+          platforms.push(name);
+        }
       }
-    } else if (child.local === 'Project') project(child, '');
-    else if (child.local === 'Folder') {
+    } else if (child.local === 'Project') {
+      project(child, '');
+    } else if (child.local === 'Folder') {
       const written = attributeOf(child, 'Name') ?? '';
       const name = folderNameOf(written);
       if (!name) {
         findings.push({ severity: 'error', message: 'A <Folder> names no Name.', ...where(child) });
         continue;
       }
-      if (written !== name)
+      if (written !== name) {
         findings.push({
           severity: 'warning',
           message: `The folder "${written}" is named as a path from /, ending in /: "${name}".`,
           ...where(child),
         });
-      if (folderNames.has(name))
+      }
+      if (folderNames.has(name)) {
         findings.push({ severity: 'error', message: `The folder ${name} is in the solution twice.`, ...where(child) });
+      }
       folderNames.add(name);
       const files: string[] = [];
       for (const inside of elementsOf(child)) {
-        if (inside.local === 'Project') project(inside, name);
-        else if (inside.local === 'File') {
+        if (inside.local === 'Project') {
+          project(inside, name);
+        } else if (inside.local === 'File') {
           const path = attributeOf(inside, 'Path');
-          if (path) files.push(slashed(path));
+          if (path) {
+            files.push(slashed(path));
+          }
         }
       }
       folders.push({ name, files, element: child });
-    } else if (child.local !== 'Properties')
+    } else if (child.local !== 'Properties') {
       findings.push({
         severity: 'warning',
         message: `<${child.name}> is no part of a solution file that Plicea knows; it is kept as it is.`,
         ...where(child),
       });
+    }
   }
   /* a folder /a/b/ is in /a/, which a solution has as a folder of its own */
   for (const folder of folders) {
     const parent = folder.name.replace(/[^/]+\/$/, '');
-    if (parent !== '/' && !folderNames.has(parent))
+    if (parent !== '/' && !folderNames.has(parent)) {
       findings.push({
         severity: 'warning',
         message: `The folder ${folder.name} is in ${parent}, which the solution does not name.`,
         ...where(folder.element),
       });
+    }
   }
   for (const [name, list] of [
     ['build type', buildTypes],
     ['platform', platforms],
   ] as const) {
     const twice = list.find((one, at) => list.indexOf(one) !== at);
-    if (twice && configurations)
+    if (twice && configurations) {
       findings.push({ severity: 'warning', message: `The ${name} ${twice} is named twice.`, ...where(configurations) });
+    }
   }
   const description = attributeOf(root, 'Description');
   return {
@@ -207,8 +220,9 @@ const refuse = (message: string): never => {
 };
 const readable = (text: string): Slnx => {
   const solution = readSlnx(text);
-  if (!solution.document.root || solution.document.root.local !== 'Solution')
+  if (!solution.document.root || solution.document.root.local !== 'Solution') {
     refuse(solution.findings[0]?.message ?? 'It is no solution file.');
+  }
   return solution;
 };
 
@@ -221,13 +235,21 @@ export const projectOf = (solution: Slnx, path: string): SlnxProject | undefined
 export function addProject(text: string, path: string, folder = ''): string {
   const solution = readable(text);
   const clean = slashed(path.trim());
-  if (!/\.\w+proj$/i.test(clean)) refuse(`${clean} is no project file: its name ends in .csproj or another *proj.`);
-  if (projectOf(solution, clean)) refuse(`${clean} is in the solution already.`);
+  if (!/\.\w+proj$/i.test(clean)) {
+    refuse(`${clean} is no project file: its name ends in .csproj or another *proj.`);
+  }
+  if (projectOf(solution, clean)) {
+    refuse(`${clean} is in the solution already.`);
+  }
   const markup = emptyTag('Project', { Path: clean });
   const name = folderNameOf(folder);
-  if (!name) return withChild(text, solution.document.root!, markup);
+  if (!name) {
+    return withChild(text, solution.document.root!, markup);
+  }
   const there = solution.folders.find(one => one.name === name);
-  if (there) return withChild(text, there.element, markup);
+  if (there) {
+    return withChild(text, there.element, markup);
+  }
   return withChild(text, solution.document.root!, `<Folder Name="${name}">\n  ${markup}\n</Folder>`);
 }
 
@@ -240,7 +262,9 @@ export function removeProject(text: string, path: string): string {
 /** A solution file with a project in another solution folder ("" for the top). */
 export function moveProject(text: string, path: string, folder: string): string {
   const project = projectOf(readable(text), path) ?? refuse(`${slashed(path)} is not in the solution.`);
-  if (project.folder === folderNameOf(folder)) return text;
+  if (project.folder === folderNameOf(folder)) {
+    return text;
+  }
   const without = withoutElement(text, project.element);
   const markup = text.slice(project.element.span.start, project.element.span.end);
   const moved = addProject(without, project.written, folder);
@@ -268,7 +292,9 @@ export function addFolder(text: string, folder: string): string {
     const one = `/${parts.slice(0, at).join('/')}/`;
     const solution = readable(now);
     if (solution.folders.some(folder => folder.name === one)) {
-      if (at === parts.length) refuse(`The solution has a folder ${one} already.`);
+      if (at === parts.length) {
+        refuse(`The solution has a folder ${one} already.`);
+      }
       continue;
     }
     now = withChild(now, solution.document.root!, emptyTag('Folder', { Name: one }));
@@ -282,13 +308,18 @@ export function removeFolder(text: string, folder: string): string {
   const name = folderNameOf(folder);
   let solution = readable(text);
   const inside = solution.folders.filter(one => one.name.startsWith(name));
-  if (!name || !inside.length) refuse(`The solution has no folder ${name || folder}.`);
+  if (!name || !inside.length) {
+    refuse(`The solution has no folder ${name || folder}.`);
+  }
   const moved = solution.projects.filter(one => one.folder.startsWith(name));
   let now = text;
-  for (const project of moved) now = moveProject(now, project.path, '');
+  for (const project of moved) {
+    now = moveProject(now, project.path, '');
+  }
   solution = readable(now);
-  for (const one of solution.folders.filter(one => one.name.startsWith(name)).reverse())
+  for (const one of solution.folders.filter(one => one.name.startsWith(name)).reverse()) {
     now = withoutElement(now, one.element);
+  }
   return now;
 }
 
@@ -297,8 +328,12 @@ export function renameFolder(text: string, folder: string, to: string): string {
   const from = folderNameOf(folder);
   const named = folderNameOf(to) || refuse('A solution folder has a name.');
   const solution = readable(text);
-  if (!solution.folders.some(one => one.name === from)) refuse(`The solution has no folder ${from || folder}.`);
-  if (solution.folders.some(one => one.name === named)) refuse(`The solution has a folder ${named} already.`);
+  if (!solution.folders.some(one => one.name === from)) {
+    refuse(`The solution has no folder ${from || folder}.`);
+  }
+  if (solution.folders.some(one => one.name === named)) {
+    refuse(`The solution has a folder ${named} already.`);
+  }
   return applied(
     text,
     solution.folders
@@ -317,11 +352,17 @@ export function setConfigurations(text: string, buildTypes: readonly string[], p
   const clean = (list: readonly string[]) => [...new Set(list.map(one => one.trim()).filter(Boolean))];
   const types = clean(buildTypes);
   const forms = clean(platforms);
-  if (!types.length) refuse('A solution is built in one build type at least, as Debug.');
-  if (!forms.length) refuse('A solution is built for one platform at least, as Any CPU.');
+  if (!types.length) {
+    refuse('A solution is built in one build type at least, as Debug.');
+  }
+  if (!forms.length) {
+    refuse('A solution is built for one platform at least, as Any CPU.');
+  }
   const usual =
     types.join('\n') === DEFAULT_BUILD_TYPES.join('\n') && forms.join('\n') === DEFAULT_PLATFORMS.join('\n');
-  if (usual && !solution.configurations) return text;
+  if (usual && !solution.configurations) {
+    return text;
+  }
   const markup = [
     '<Configurations>',
     ...types.map(one => `  ${emptyTag('BuildType', { Name: one })}`),
@@ -335,7 +376,9 @@ export function setConfigurations(text: string, buildTypes: readonly string[], p
    none */
 function beforeFirst(text: string, parent: XmlElement, markup: string): string {
   const first = elementsOf(parent)[0];
-  if (!first) return withChild(text, parent, markup);
+  if (!first) {
+    return withChild(text, parent, markup);
+  }
   const lineStart = text.lastIndexOf('\n', first.span.start - 1) + 1;
   const indent = /^[ \t]*/.exec(text.slice(lineStart))![0];
   const end = lineEndOf(text);
@@ -347,6 +390,8 @@ function beforeFirst(text: string, parent: XmlElement, markup: string): string {
     one. */
 export function newSlnx(projects: readonly { path: string; folder?: string }[] = []): string {
   let text = '<Solution>\n</Solution>\n';
-  for (const project of projects) text = addProject(text, project.path, project.folder);
+  for (const project of projects) {
+    text = addProject(text, project.path, project.folder);
+  }
   return text;
 }

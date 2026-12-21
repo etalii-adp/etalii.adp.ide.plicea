@@ -54,10 +54,11 @@ export class Editing {
   constructor(readonly before: string) {
     this.ontology = ontologyOf(readTurtle(before));
     const fault = this.ontology.turtle.fault;
-    if (fault)
+    if (fault) {
       throw new Error(
         `The Turtle cannot be read at line ${fault.line}, column ${fault.column}: ${fault.message}. Correct it as text first.`,
       );
+    }
     this.triples = [...this.ontology.triples];
   }
 
@@ -75,7 +76,9 @@ export class Editing {
     return this.triples.some(one => one.p === p && sameTerm(one.s, s) && sameTerm(one.o, o));
   }
   add(s: Term, p: string, o: Term): void {
-    if (!this.has(s, p, o)) this.triples.push({ s, p, o });
+    if (!this.has(s, p, o)) {
+      this.triples.push({ s, p, o });
+    }
   }
   drop(test: (triple: Triple) => boolean): void {
     this.triples = this.triples.filter(one => !test(one));
@@ -90,8 +93,9 @@ export class Editing {
         .map(one => one.v),
     );
     let label: string;
-    do label = `n.${++this.made}`;
-    while (taken.has(label));
+    do {
+      label = `n.${++this.made}`;
+    } while (taken.has(label));
     return blank(label);
   }
 
@@ -99,9 +103,15 @@ export class Editing {
   closureOf(start: Term): Set<string> {
     const nodes = new Set<string>();
     const walk = (term: Term): void => {
-      if (term.t !== 'blank' || nodes.has(term.v)) return;
+      if (term.t !== 'blank' || nodes.has(term.v)) {
+        return;
+      }
       nodes.add(term.v);
-      for (const one of this.triples) if (one.s.t === 'blank' && one.s.v === term.v) walk(one.o);
+      for (const one of this.triples) {
+        if (one.s.t === 'blank' && one.s.v === term.v) {
+          walk(one.o);
+        }
+      }
     };
     walk(start);
     return nodes;
@@ -119,7 +129,9 @@ export class Editing {
 
   /** A list of terms as an rdf:List, and its first node. */
   listOf(members: readonly Term[]): Term {
-    if (!members.length) return iri(RDF_NIL);
+    if (!members.length) {
+      return iri(RDF_NIL);
+    }
     const nodes = members.map(() => this.newBlank());
     nodes.forEach((node, index) => {
       this.add(node, RDF_FIRST, members[index]!);
@@ -139,9 +151,13 @@ export function edited(text: string, change: (editing: Editing) => void): string
 /* the namespace the entities of an ontology are named in: its empty prefix, else its IRI and #, else an example's */
 export function namespaceOf(ontology: Ontology): string {
   const own = ontology.turtle.prefixes[''];
-  if (own) return own;
+  if (own) {
+    return own;
+  }
   const header = ontology.header.iri;
-  if (header) return /[#/]$/.test(header) ? header : `${header}#`;
+  if (header) {
+    return /[#/]$/.test(header) ? header : `${header}#`;
+  }
   return 'http://example.org/ontology#';
 }
 
@@ -157,13 +173,20 @@ export const localOf = (name: string): string =>
     of a declared prefix is taken as that. */
 export function iriFor(editing: Editing, name: string): string {
   const typed = name.trim();
-  if (/^<[^>\s]+>$/.test(typed)) return typed.slice(1, -1);
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/\S+$/.test(typed) || /^urn:\S+$/.test(typed)) return typed;
+  if (/^<[^>\s]+>$/.test(typed)) {
+    return typed.slice(1, -1);
+  }
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/\S+$/.test(typed) || /^urn:\S+$/.test(typed)) {
+    return typed;
+  }
   const prefixed = /^([A-Za-z][\w.-]*)?:([^\s]+)$/.exec(typed);
-  if (prefixed && (prefixed[1] ?? '') in editing.ontology.turtle.prefixes)
+  if (prefixed && (prefixed[1] ?? '') in editing.ontology.turtle.prefixes) {
     return editing.ontology.turtle.prefixes[prefixed[1] ?? '']! + prefixed[2];
+  }
   const local = localOf(typed);
-  if (!local) throw new Error(`"${name}" makes no name of an entity: use letters or digits.`);
+  if (!local) {
+    throw new Error(`"${name}" makes no name of an entity: use letters or digits.`);
+  }
   const space = namespaceOf(editing.ontology);
   const taken = new Set(
     editing.triples
@@ -172,7 +195,9 @@ export function iriFor(editing: Editing, name: string): string {
       .map(one => one.v),
   );
   let made = `${space}${local}`;
-  for (let count = 2; taken.has(made); count++) made = `${space}${local}${count}`;
+  for (let count = 2; taken.has(made); count++) {
+    made = `${space}${local}${count}`;
+  }
   return made;
 }
 
@@ -184,11 +209,15 @@ export function entityNamed(ontology: Ontology, name: string, sort?: EntitySort)
     const entity = ontology.entities.get(value);
     return !!entity && (!sort || entity.sorts.has(sort));
   };
-  if (fits(typed)) return typed;
+  if (fits(typed)) {
+    return typed;
+  }
   const prefixed = /^([A-Za-z][\w.-]*)?:(.+)$/.exec(typed);
   if (prefixed) {
     const space = ontology.turtle.prefixes[prefixed[1] ?? ''];
-    if (space && fits(space + prefixed[2])) return space + prefixed[2];
+    if (space && fits(space + prefixed[2])) {
+      return space + prefixed[2];
+    }
   }
   const all = [...ontology.entities.keys()].filter(fits);
   const lower = typed.toLowerCase();
@@ -202,7 +231,9 @@ export function entityNamed(ontology: Ontology, name: string, sort?: EntitySort)
 /** Like entityNamed, but an entity that is not there is an Error that says so. */
 export function entityOrError(ontology: Ontology, name: string, sort?: EntitySort): string {
   const found = entityNamed(ontology, name, sort);
-  if (found) return found;
+  if (found) {
+    return found;
+  }
   const what = sort
     ? {
         class: 'class',
@@ -225,14 +256,22 @@ export function addEntity(
   options: { readonly parent?: string; readonly types?: readonly string[]; readonly label?: string } = {},
 ): string {
   const value = iriFor(editing, name);
-  if (isReserved(value)) throw new Error(`${name} is a name OWL keeps for itself.`);
+  if (isReserved(value)) {
+    throw new Error(`${name} is a name OWL keeps for itself.`);
+  }
   const subject = iri(value);
   editing.add(subject, RDF_TYPE, iri(DECLARES[sort]));
   const by = PARENT_OF[sort];
-  if (options.parent && by) editing.add(subject, by, iri(options.parent));
-  for (const type of options.types ?? []) editing.add(subject, RDF_TYPE, iri(type));
+  if (options.parent && by) {
+    editing.add(subject, by, iri(options.parent));
+  }
+  for (const type of options.types ?? []) {
+    editing.add(subject, RDF_TYPE, iri(type));
+  }
   const label = options.label ?? (/[\s]/.test(name.trim()) ? name.trim() : '');
-  if (label) editing.add(subject, LABEL, literal(label, 'en'));
+  if (label) {
+    editing.add(subject, LABEL, literal(label, 'en'));
+  }
   return value;
 }
 
@@ -242,15 +281,24 @@ export function removeEntity(editing: Editing, value: string): void {
   /* the blank node at the top of each structure that names it, from which all of it is taken away */
   const tops = new Set<string>();
   const topOf = (node: Term, seen = new Set<string>()): Term => {
-    if (node.t !== 'blank' || seen.has(node.v)) return node;
+    if (node.t !== 'blank' || seen.has(node.v)) {
+      return node;
+    }
     seen.add(node.v);
     const naming = editing.triples.find(one => one.o.t === 'blank' && one.o.v === node.v);
     return naming && naming.s.t === 'blank' ? topOf(naming.s, seen) : node;
   };
-  for (const one of editing.triples)
-    if (one.s.t === 'blank' && (sameTerm(one.o, term) || one.p === value)) tops.add(termKey(topOf(one.s)));
+  for (const one of editing.triples) {
+    if (one.s.t === 'blank' && (sameTerm(one.o, term) || one.p === value)) {
+      tops.add(termKey(topOf(one.s)));
+    }
+  }
   const doomed = new Set<string>();
-  for (const top of tops) for (const node of editing.closureOf(blank(top.slice(2)))) doomed.add(node);
+  for (const top of tops) {
+    for (const node of editing.closureOf(blank(top.slice(2)))) {
+      doomed.add(node);
+    }
+  }
   editing.drop(
     one =>
       sameTerm(one.s, term) ||
@@ -263,9 +311,12 @@ export function removeEntity(editing: Editing, value: string): void {
 
 /** Gives an entity another IRI, in every triple that names it. */
 export function renameEntity(editing: Editing, from: string, to: string): void {
-  if (from === to) return;
-  if (editing.ontology.entities.has(to))
+  if (from === to) {
+    return;
+  }
+  if (editing.ontology.entities.has(to)) {
     throw new Error(`The ontology has ${shortName(editing.ontology, to)} already.`);
+  }
   const swap = (term: Term): Term => (term.t === 'iri' && term.v === from ? iri(to) : term);
   editing.renamed.set(termKey(iri(to)), termKey(iri(from)));
   editing.triples = editing.triples.map(one => ({ s: swap(one.s), p: one.p === from ? to : one.p, o: swap(one.o) }));
@@ -289,7 +340,9 @@ export function setAnnotation(
       ? values
       : [];
   editing.drop(one => replaced.includes(one));
-  if (value.trim()) editing.add(subject, property, literal(value.trim(), lang));
+  if (value.trim()) {
+    editing.add(subject, property, literal(value.trim(), lang));
+  }
 }
 
 /** Adds an annotation: a literal, in a language where one is given, or an IRI where the value is one. */
@@ -301,7 +354,9 @@ export function addAnnotation(
   language?: string,
 ): void {
   const text = value.trim();
-  if (!text) throw new Error('An annotation has a value.');
+  if (!text) {
+    throw new Error('An annotation has a value.');
+  }
   const asIri = /^<[^>\s]+>$/.test(text) ? text.slice(1, -1) : /^https?:\/\/\S+$/.test(text) ? text : undefined;
   editing.add(subject, property, asIri ? iri(asIri) : literal(text, language?.trim() || undefined));
 }
@@ -317,20 +372,26 @@ export function setNamed(
 ): void {
   const term = iri(subject);
   editing.drop(one => one.p === predicate && sameTerm(one.s, term) && one.o.t === 'iri' && !(keep?.(one.o.v) ?? false));
-  for (const value of values) editing.add(term, predicate, iri(value));
+  for (const value of values) {
+    editing.add(term, predicate, iri(value));
+  }
 }
 
 /** Adds or takes away a named object of a predicate of a subject. */
 export function setLinked(editing: Editing, subject: string, predicate: string, value: string, on: boolean): void {
-  if (on) editing.add(iri(subject), predicate, iri(value));
-  else editing.drop(one => one.p === predicate && sameTerm(one.s, iri(subject)) && sameTerm(one.o, iri(value)));
+  if (on) {
+    editing.add(iri(subject), predicate, iri(value));
+  } else {
+    editing.drop(one => one.p === predicate && sameTerm(one.s, iri(subject)) && sameTerm(one.o, iri(value)));
+  }
 }
 
 /** Gives a property a characteristic, or takes it away, by its name (Functional, Transitive, …). */
 export function setCharacteristic(editing: Editing, property: string, name: string, on: boolean): void {
   const found = CHARACTERISTICS.find(([said]) => said.toLowerCase() === name.trim().toLowerCase());
-  if (!found)
+  if (!found) {
     throw new Error(`${name} is no characteristic of a property: ${CHARACTERISTICS.map(([said]) => said).join(', ')}.`);
+  }
   setLinked(editing, property, RDF_TYPE, found[1], on);
 }
 
@@ -365,18 +426,23 @@ export function addRestriction(
   editing.add(node, `${OWL}onProperty`, iri(property));
   const data = editing.ontology.entities.get(property)?.sorts.has('dataProperty') ?? false;
   if (quantifier === 'some' || quantifier === 'only' || quantifier === 'value') {
-    if (!filler) throw new Error(`A restriction "${quantifier}" names what it restricts the property to.`);
+    if (!filler) {
+      throw new Error(`A restriction "${quantifier}" names what it restricts the property to.`);
+    }
     editing.add(
       node,
       `${OWL}${{ some: 'someValuesFrom', only: 'allValuesFrom', value: 'hasValue' }[quantifier]}`,
       filler,
     );
   } else {
-    if (count === undefined || !Number.isInteger(count) || count < 0)
+    if (count === undefined || !Number.isInteger(count) || count < 0) {
       throw new Error(`A restriction "${quantifier}" has a count: a whole number, 0 or more.`);
+    }
     const predicate = (filler ? QUALIFIED : UNQUALIFIED)[quantifier];
     editing.add(node, `${OWL}${predicate}`, literal(String(count), undefined, `${XSD_NS}nonNegativeInteger`));
-    if (filler) editing.add(node, `${OWL}${data ? 'onDataRange' : 'onClass'}`, filler);
+    if (filler) {
+      editing.add(node, `${OWL}${data ? 'onDataRange' : 'onClass'}`, filler);
+    }
   }
   editing.add(iri(subject), options.equivalent ? EQUIVALENT_CLASS : SUB_CLASS, node);
 }
@@ -386,7 +452,9 @@ export function removeExpression(editing: Editing, subject: string, predicate: s
   const found = editing.triples.find(
     one => one.p === predicate && sameTerm(one.s, iri(subject)) && one.o.t === 'blank' && one.o.v === node,
   );
-  if (found) editing.dropWith(found);
+  if (found) {
+    editing.dropWith(found);
+  }
 }
 
 /** The literal a value of a data property is written as: of the property's range where that is a datatype of XML
@@ -394,7 +462,9 @@ export function removeExpression(editing: Editing, subject: string, predicate: s
 export function valueFor(ontology: Ontology, property: string, value: string): Term {
   const range = objectsOf(ontology, property, RANGE).find(one => one.t === 'iri')?.v;
   const text = value.trim();
-  if (!range || !range.startsWith(XSD_NS) || range === `${XSD_NS}string`) return literal(text);
+  if (!range || !range.startsWith(XSD_NS) || range === `${XSD_NS}string`) {
+    return literal(text);
+  }
   const type = range.slice(XSD_NS.length);
   const fits: Readonly<Record<string, RegExp>> = {
     integer: /^[+-]?\d+$/,
@@ -412,10 +482,11 @@ export function valueFor(ontology: Ontology, property: string, value: string): T
     dateTime: /^-?\d{4,}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/,
   };
   const rule = fits[type];
-  if (rule && !rule.test(text))
+  if (rule && !rule.test(text)) {
     throw new Error(
       `"${value}" is no ${type}, which ${shortName(ontology, property)} takes (its range is xsd:${type}).`,
     );
+  }
   return literal(text, undefined, range);
 }
 
@@ -427,15 +498,18 @@ export function addAssertion(editing: Editing, individual: string, property: str
     editing.add(iri(individual), property, valueFor(editing.ontology, property, value));
     return;
   }
-  if (!entity?.sorts.has('objectProperty'))
+  if (!entity?.sorts.has('objectProperty')) {
     throw new Error(`${shortName(editing.ontology, property)} is neither an object nor a data property.`);
+  }
   editing.add(iri(individual), property, iri(entityOrError(editing.ontology, value, 'individual')));
 }
 
 /** Takes away one triple of a subject by its key (format/turtle.ts, tripleKey), with the blank nodes it leads to. */
 export function removeTriple(editing: Editing, key: string): void {
   const found = editing.triples.find(one => `${termKey(one.s)} <${one.p}> ${termKey(one.o)}` === key);
-  if (found) editing.dropWith(found);
+  if (found) {
+    editing.dropWith(found);
+  }
 }
 
 /** Gives an entity the link id ide-links linked it by, declaring Plicea's annotation where the ontology has not. */
@@ -452,7 +526,9 @@ export function setItemId(editing: Editing, value: string, id: string): void {
 /* the subject of the ontology itself, which an ontology without one gets */
 function headerOf(editing: Editing): Term {
   const found = editing.triples.find(one => one.p === RDF_TYPE && one.o.t === 'iri' && one.o.v === ONTOLOGY)?.s;
-  if (found) return found;
+  if (found) {
+    return found;
+  }
   const made = iri(namespaceOf(editing.ontology).replace(/#$/, ''));
   editing.add(made, RDF_TYPE, iri(ONTOLOGY));
   return made;
@@ -466,8 +542,9 @@ export function setHeader(
   let subject = headerOf(editing);
   if (change.iri !== undefined) {
     const to = change.iri.trim();
-    if (!/^\S+:\S+$/.test(to))
+    if (!/^\S+:\S+$/.test(to)) {
       throw new Error(`"${change.iri}" is no IRI: an IRI is written as http://example.org/ontology.`);
+    }
     const from = subject;
     editing.renamed.set(termKey(iri(to)), termKey(from));
     editing.triples = editing.triples.map(one => ({
@@ -480,12 +557,18 @@ export function setHeader(
   if (change.versionIri !== undefined) {
     const header = subject;
     editing.drop(one => one.p === VERSION_IRI && sameTerm(one.s, header));
-    if (change.versionIri.trim()) editing.add(subject, VERSION_IRI, iri(change.versionIri.trim()));
+    if (change.versionIri.trim()) {
+      editing.add(subject, VERSION_IRI, iri(change.versionIri.trim()));
+    }
   }
   if (change.imports) {
     const header = subject;
     editing.drop(one => one.p === IMPORTS && sameTerm(one.s, header));
-    for (const one of change.imports) if (one.trim()) editing.add(subject, IMPORTS, iri(one.trim()));
+    for (const one of change.imports) {
+      if (one.trim()) {
+        editing.add(subject, IMPORTS, iri(one.trim()));
+      }
+    }
   }
 }
 

@@ -19,7 +19,9 @@ export type Side = 'yours' | 'theirs';
    feed is no part of a line */
 export const linesOf = (text: string): string[] => {
   const all = text.split('\n').map(line => line.replace(/\r$/, ''));
-  if (all.at(-1) === '') all.pop();
+  if (all.at(-1) === '') {
+    all.pop();
+  }
   return all;
 };
 const alike = (first: readonly string[], second: readonly string[]): boolean =>
@@ -29,9 +31,13 @@ function kept(base: readonly string[], other: readonly string[]): Map<number, nu
   const found = new Map<number, number>();
   let [from, to] = [0, 0];
   for (const line of compared(base, other)) {
-    if (line.mark === ' ') found.set(from++, to++);
-    else if (line.mark === '-') from++;
-    else to++;
+    if (line.mark === ' ') {
+      found.set(from++, to++);
+    } else if (line.mark === '-') {
+      from++;
+    } else {
+      to++;
+    }
   }
   return found;
 }
@@ -41,7 +47,9 @@ export function chunksOf(base: readonly string[], yours: readonly string[], thei
   const chunks: Chunk[] = [];
   let same: string[] = [];
   const close = (): void => {
-    if (same.length) chunks.push({ kind: 'same', base: same, yours: same, theirs: same });
+    if (same.length) {
+      chunks.push({ kind: 'same', base: same, yours: same, theirs: same });
+    }
     same = [];
   };
   let [b, y, t] = [0, 0, 0];
@@ -54,7 +62,9 @@ export function chunksOf(base: readonly string[], yours: readonly string[], thei
     }
     /* a change runs to the next line of the base both sides still have, or to the end */
     let to = b;
-    while (to < base.length && !(inYours.has(to) && inTheirs.has(to))) to++;
+    while (to < base.length && !(inYours.has(to) && inTheirs.has(to))) {
+      to++;
+    }
     const [toYours, toTheirs] =
       to < base.length ? [inYours.get(to)!, inTheirs.get(to)!] : [yours.length, theirs.length];
     const part = { base: base.slice(b, to), yours: yours.slice(y, toYours), theirs: theirs.slice(t, toTheirs) };
@@ -94,7 +104,9 @@ export interface Merging {
 export function merging(base: string, yours: string, theirs: string): Merging {
   const chunks = chunksOf(linesOf(base), linesOf(yours), linesOf(theirs));
   /* a text is typed into a part, so there is one even where all three are empty */
-  if (!chunks.length) chunks.push({ kind: 'same', base: [], yours: [], theirs: [] });
+  if (!chunks.length) {
+    chunks.push({ kind: 'same', base: [], yours: [], theirs: [] });
+  }
   return {
     chunks,
     parts: chunks.map(chunk => [...chunk.base]),
@@ -111,8 +123,12 @@ export const resultOf = (merge: Merging): string => {
    what both changed alike waits on both until either is dealt with; a conflict waits on each side by itself. */
 export function open(merge: Merging, change: Change, side: Side): boolean {
   const kind = merge.chunks[change.at].kind;
-  if (kind === 'yours' || kind === 'theirs') return kind === side && !change[side];
-  if (kind === 'both') return !change.yours && !change.theirs;
+  if (kind === 'yours' || kind === 'theirs') {
+    return kind === side && !change[side];
+  }
+  if (kind === 'both') {
+    return !change.yours && !change.theirs;
+  }
   return !change[side];
 }
 /* how many changes still wait, and how many of them are conflicts */
@@ -125,7 +141,9 @@ export function waiting(merge: Merging): { changes: number; conflicts: number } 
    taken already, under it. */
 export function take(merge: Merging, at: number, side: Side): void {
   const change = merge.changes[at];
-  if (!change || !open(merge, change, side)) return;
+  if (!change || !open(merge, change, side)) {
+    return;
+  }
   const chunk = merge.chunks[change.at];
   const other: Side = side === 'yours' ? 'theirs' : 'yours';
   merge.parts[change.at] =
@@ -137,16 +155,22 @@ export function take(merge: Merging, at: number, side: Side): void {
 /* leaves a side of a change out of the result */
 export function ignore(merge: Merging, at: number, side: Side): void {
   const change = merge.changes[at];
-  if (change && open(merge, change, side)) change[side] = 'ignored';
+  if (change && open(merge, change, side)) {
+    change[side] = 'ignored';
+  }
 }
 /* takes every change that is no conflict: of one side, or of both */
 export function applyAll(merge: Merging, which: Side | 'all'): void {
   merge.changes.forEach((change, at) => {
     const kind = merge.chunks[change.at].kind;
-    if (kind === 'conflict') return;
+    if (kind === 'conflict') {
+      return;
+    }
     const side: Side =
       kind === 'both' ? (which === 'theirs' ? 'theirs' : 'yours') : kind === 'theirs' ? 'theirs' : 'yours';
-    if (which === 'all' || which === side) take(merge, at, side);
+    if (which === 'all' || which === side) {
+      take(merge, at, side);
+    }
   });
 }
 /* The result as it was typed. A line that was typed belongs to the part of the line before it, and a line that is
@@ -156,8 +180,12 @@ export function typed(merge: Merging, text: string): void {
   const next: string[][] = merge.parts.map(() => []);
   let [line, last] = [0, 0];
   for (const one of compared(merge.parts.flat(), linesOf(text))) {
-    if (one.mark !== '+') last = owner[line++];
-    if (one.mark !== '-') next[last].push(one.text);
+    if (one.mark !== '+') {
+      last = owner[line++];
+    }
+    if (one.mark !== '-') {
+      next[last].push(one.text);
+    }
   }
   merge.parts = next;
   merge.noEnd = text !== '' && !text.endsWith('\n');
@@ -169,10 +197,13 @@ export function typed(merge: Merging, text: string): void {
 export function merged(base: string, ours: string, theirs: string): { text: string; conflicted: boolean } {
   const chunks = chunksOf(endedLinesOf(base).lines, endedLinesOf(ours).lines, endedLinesOf(theirs).lines);
   const out: string[] = [];
-  for (const chunk of chunks)
-    if (chunk.kind === 'conflict')
+  for (const chunk of chunks) {
+    if (chunk.kind === 'conflict') {
       out.push('<<<<<<< ours', ...chunk.yours, '=======', ...chunk.theirs, '>>>>>>> theirs');
-    else out.push(...(chunk.kind === 'theirs' ? chunk.theirs : chunk.yours));
+    } else {
+      out.push(...(chunk.kind === 'theirs' ? chunk.theirs : chunk.yours));
+    }
+  }
   const ended = (ours === '' || ours.endsWith('\n')) && (theirs === '' || theirs.endsWith('\n'));
   return {
     text: out.length ? out.join('\n') + (ended ? '\n' : '') : '',

@@ -42,7 +42,9 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
           return `t.${doc.types.push({ name, colour: COLOURS[doc.types.length % COLOURS.length], properties: [] }) - 1}`;
         }
         if (entry === 'relation') {
-          if (!doc.types.length) doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
+          if (!doc.types.length) {
+            doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
+          }
           const name = free(
             'relatesTo',
             doc.relations.map(relation => relation.name),
@@ -60,10 +62,14 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
         const { change, locked } = sheets;
         const what = element.slice(0, 1);
         const at = Number(element.slice(2));
-        if (what === 'n') return nodeSheet(doc, element.slice(2), sheets);
+        if (what === 'n') {
+          return nodeSheet(doc, element.slice(2), sheets);
+        }
         if (what === 'e') {
           const edge = doc.edges[at];
-          if (!edge) return null;
+          if (!edge) {
+            return null;
+          }
           const nameOf = (id: string): string => doc.nodes.find(node => node.id === id)?.name ?? id;
           return {
             icon: 'link',
@@ -84,7 +90,9 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
         }
         if (what === 't') {
           const type = doc.types[at];
-          if (!type) return null;
+          if (!type) {
+            return null;
+          }
           const used = doc.nodes.some(node => node.type === type.name);
           const group: PropGroup = [
             'Node type',
@@ -97,13 +105,23 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
                     void change(doc => {
                       const name = to.trim();
                       const was = doc.types[at].name;
-                      if (!name || doc.types.some(one => one.name === name)) return;
+                      if (!name || doc.types.some(one => one.name === name)) {
+                        return;
+                      }
                       /* everything that names the type goes on naming it */
                       doc.types[at].name = name;
-                      for (const node of doc.nodes) if (node.type === was) node.type = name;
+                      for (const node of doc.nodes) {
+                        if (node.type === was) {
+                          node.type = name;
+                        }
+                      }
                       for (const relation of doc.relations) {
-                        if (relation.from === was) relation.from = name;
-                        if (relation.to === was) relation.to = name;
+                        if (relation.from === was) {
+                          relation.from = name;
+                        }
+                        if (relation.to === was) {
+                          relation.to = name;
+                        }
                       }
                     }),
                   locked,
@@ -155,7 +173,9 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
           };
         }
         const relation = doc.relations[at];
-        if (what !== 'r' || !relation) return null;
+        if (what !== 'r' || !relation) {
+          return null;
+        }
         const used = doc.edges.some(edge => edge[1] === relation.name);
         const types = doc.types.map(type => type.name);
         return {
@@ -174,9 +194,15 @@ export const viewWith = ({ Manage }: { Manage: (props: Shown<KnowledgeGraphDocum
                       void change(doc => {
                         const name = to.trim().replace(/\s+/g, '');
                         const was = doc.relations[at].name;
-                        if (!name || doc.relations.some(one => one.name === name)) return;
+                        if (!name || doc.relations.some(one => one.name === name)) {
+                          return;
+                        }
                         doc.relations[at].name = name;
-                        for (const edge of doc.edges) if (edge[1] === was) edge[1] = name;
+                        for (const edge of doc.edges) {
+                          if (edge[1] === was) {
+                            edge[1] = name;
+                          }
+                        }
                       }),
                     locked,
                   ),
@@ -227,7 +253,9 @@ export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', '
 
 /* Adds a node of a type to a graph and says what it is called as an element. A graph without types gets one first. */
 export function addNode(doc: KnowledgeGraphDocument, type?: string): string {
-  if (!doc.types.length) doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
+  if (!doc.types.length) {
+    doc.types.push({ name: 'Thing', colour: COLOURS[0], properties: [] });
+  }
   const of = doc.types.find(one => one.name === type) ?? doc.types[0];
   /* a new id: a ShortGuid, as every id (src/core/platform/ids.ts) */
   const id = newShortGuidBeside(doc.nodes.map(node => node.id));
@@ -260,11 +288,17 @@ export function useManage(shown: Shown<KnowledgeGraphDocument>) {
   const [search, find] = useState('');
   /* what was marked from elsewhere, as by the Toolbox, shows in the table it is in */
   useEffect(() => {
-    if (picked.startsWith('n.')) show('nodes');
-    else if (picked.startsWith('e.')) show('relations');
-    else if (picked) show('types');
+    if (picked.startsWith('n.')) {
+      show('nodes');
+    } else if (picked.startsWith('e.')) {
+      show('relations');
+    } else if (picked) {
+      show('types');
+    }
   }, [picked]);
-  if (!doc) return { stop: 0 as const };
+  if (!doc) {
+    return { stop: 0 as const };
+  }
   /* adds a node of a type and marks it */
   const add = (type: string | undefined): void => {
     let made = '';

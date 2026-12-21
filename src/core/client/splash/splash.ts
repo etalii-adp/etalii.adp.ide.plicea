@@ -46,7 +46,9 @@ const ways = (shown: number): void =>
   draw(pick, h(Ways, { names: STAGES.map(stage => stage[0]), shown, choose: i => cloud.show(i, true) }));
 const tell = (i: number): void => {
   ways(i);
-  for (const list of [lines, stories]) list.forEach((p, j) => p.classList.toggle('shown', i === j));
+  for (const list of [lines, stories]) {
+    list.forEach((p, j) => p.classList.toggle('shown', i === j));
+  }
 };
 tell(0);
 cloud.onturn = tell;
@@ -64,8 +66,12 @@ requestAnimationFrame(fill);
 const turn = () => cloud.show((cloud.index + 1) % STAGES.length, true);
 $('#cloud').onclick = turn;
 addEventListener('keydown', event => {
-  if (event.key === 'ArrowRight') turn();
-  if (event.key === 'ArrowLeft') cloud.show((cloud.index + STAGES.length - 1) % STAGES.length, true);
+  if (event.key === 'ArrowRight') {
+    turn();
+  }
+  if (event.key === 'ArrowLeft') {
+    cloud.show((cloud.index + STAGES.length - 1) % STAGES.length, true);
+  }
 });
 
 pageReady();

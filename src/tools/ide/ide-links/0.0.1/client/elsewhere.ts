@@ -19,7 +19,9 @@ export function elsewhere(
 ): { item: LinkableItem | undefined; documents: LinkableDocument[] } {
   const item = documents.find(document => document.itemId === itemId)?.items.find(one => one.key === key);
   const id = item?.id;
-  if (!id) return { item, documents: [] };
+  if (!id) {
+    return { item, documents: [] };
+  }
   return {
     item,
     documents: documents.filter(
@@ -44,13 +46,21 @@ export function whyNotWith(
   source: { itemId: string; item: LinkableItem },
   other: { itemId: string; item: LinkableItem },
 ): string | undefined {
-  if (other.itemId === source.itemId) return 'It is in the same document.';
-  if (source.item.id && other.item.id === source.item.id) return 'Linked with it already';
+  if (other.itemId === source.itemId) {
+    return 'It is in the same document.';
+  }
+  if (source.item.id && other.item.id === source.item.id) {
+    return 'Linked with it already';
+  }
   /* a document keeps its own id, so two of them, or what each is linked with, never share one */
   const isDocument = (id: string | undefined): boolean => !!id && documents.some(document => document.itemId === id);
-  if (isDocument(source.item.id) && isDocument(other.item.id)) return 'Two documents cannot be linked with each other.';
+  if (isDocument(source.item.id) && isDocument(other.item.id)) {
+    return 'Two documents cannot be linked with each other.';
+  }
   const mine = holdersOf(documents, source.itemId, source.item);
-  if (mine.has(other.itemId)) return 'Its document holds an item linked with it already.';
+  if (mine.has(other.itemId)) {
+    return 'Its document holds an item linked with it already.';
+  }
   const theirs = holdersOf(documents, other.itemId, other.item);
   const both = documents.find(document => mine.has(document.itemId) && theirs.has(document.itemId));
   return both ? `Its links reach ${both.name}, where it has a link already.` : undefined;

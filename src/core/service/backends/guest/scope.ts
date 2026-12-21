@@ -45,8 +45,9 @@ export interface ScopePort {
 function opensOf(items: readonly SharedItem[]): { documentId: string; expandedIds: string[] } {
   const root = items.find(one => one.open)?.id ?? items[0]?.id ?? '';
   const above: string[] = [];
-  for (let at = items.find(one => one.id === root)?.parent; at; at = items.find(one => one.id === at)?.parent)
+  for (let at = items.find(one => one.id === root)?.parent; at; at = items.find(one => one.id === at)?.parent) {
     above.unshift(at);
+  }
   return { documentId: root, expandedIds: [...above, root] };
 }
 
@@ -107,8 +108,12 @@ export class ScopeGuestBackend extends GuestWire {
       workbench?: { documentId?: string };
     };
     const label = CANVAS_WRITES[name];
-    if (label) return this.canvasWrite(method, request, options, asked.itemId ?? '', label);
-    if (!ALLOWED.has(name)) throw new Refused('read-only', ONLY_DRAWN);
+    if (label) {
+      return this.canvasWrite(method, request, options, asked.itemId ?? '', label);
+    }
+    if (!ALLOWED.has(name)) {
+      throw new Refused('read-only', ONLY_DRAWN);
+    }
     if (name === 'History.Undo' || name === 'History.Redo') {
       this.takeBack(name === 'History.Redo');
       return create(method.output, {} as MessageInitShape<O>);
@@ -123,13 +128,18 @@ export class ScopeGuestBackend extends GuestWire {
     if (name === 'Content.Write' || name === 'Content.WriteSeveral') {
       const several = name === 'Content.WriteSeveral';
       const documents = several ? (asked.documents ?? []) : [asked];
-      if (this.looking) throw new Refused('read-only', ONLY_LOOKED_AT);
+      if (this.looking) {
+        throw new Refused('read-only', ONLY_LOOKED_AT);
+      }
       const one = documents[0];
       const form = one && this.forms.get(one.itemId ?? '');
-      if (documents.length !== 1 || !form || this.project.holds(one.itemId!))
+      if (documents.length !== 1 || !form || this.project.holds(one.itemId!)) {
         throw new Refused('read-only', ONLY_DRAWN);
+      }
       const read = form.pageDoc(one.text ?? '');
-      if ('error' in read) throw new Refused('invalid', read.error);
+      if ('error' in read) {
+        throw new Refused('invalid', read.error);
+      }
       /* the text the page changed, which what the host changed meanwhile is not in yet */
       const before = this.project.textBefore(one.itemId!, one.baseVersion);
       const from = before === undefined ? undefined : form.pageDoc(before);
@@ -146,7 +156,9 @@ export class ScopeGuestBackend extends GuestWire {
         (several ? { versions: [answer.version] } : answer) as unknown as MessageInitShape<O>,
       );
     }
-    if (name === 'Content.Read') await this.arrived(asked.itemId ?? '');
+    if (name === 'Content.Read') {
+      await this.arrived(asked.itemId ?? '');
+    }
     return this.asked(method, request, options);
   }
 
@@ -158,8 +170,12 @@ export class ScopeGuestBackend extends GuestWire {
     id: string,
     label: string,
   ): Promise<MessageShape<O>> {
-    if (!this.project.holds(id) || !this.forms.has(id)) throw new Refused('read-only', ONLY_DRAWN);
-    if (this.looking) throw new Refused('read-only', ONLY_LOOKED_AT);
+    if (!this.project.holds(id) || !this.forms.has(id)) {
+      throw new Refused('read-only', ONLY_DRAWN);
+    }
+    if (this.looking) {
+      throw new Refused('read-only', ONLY_LOOKED_AT);
+    }
     this.project.touched(id);
     const answer = await this.asked(method, request, options);
     this.port.changed(await this.project.canvasNow(id), label, id);
@@ -169,8 +185,9 @@ export class ScopeGuestBackend extends GuestWire {
 
   /* waits for a document of the hierarchy that is opened before the host sent it */
   private arrived(id: string): Promise<void> {
-    if (!this.opens(id) || !this.project.item(id) || this.project.holds(id) || this.here.has(id))
+    if (!this.opens(id) || !this.project.item(id) || this.project.holds(id) || this.here.has(id)) {
       return Promise.resolve();
+    }
     return new Promise(resolve => {
       const done = (): void => {
         clearTimeout(timer);
@@ -184,7 +201,9 @@ export class ScopeGuestBackend extends GuestWire {
   /* the host gave this guest another access: every document is read again, written or looked at */
   access(access: 'edit' | 'look' | 'host'): void {
     const looking = access === 'look';
-    if (looking === this.looking) return;
+    if (looking === this.looking) {
+      return;
+    }
     this.looking = looking;
     void this.ready.then(() => this.stale('all'));
   }
@@ -192,21 +211,28 @@ export class ScopeGuestBackend extends GuestWire {
   /* a document as the host has it now, with what this guest changed and the host did not carry out yet */
   shown(drawing: Shared, identity: DocumentIdentity, form: SharedForm): void {
     const id = identity.id;
-    if (!this.project.item(id) || !this.opens(id)) return;
+    if (!this.project.item(id) || !this.opens(id)) {
+      return;
+    }
     this.forms.set(id, form);
     const arrived = (): void => {
       this.here.add(id);
       const waiting = this.waiting.get(id) ?? [];
       this.waiting.delete(id);
-      for (const done of waiting) done();
+      for (const done of waiting) {
+        done();
+      }
     };
-    if (this.project.holds(id))
+    if (this.project.holds(id)) {
       return void this.project
         .canvas(id, form.docOf(drawing) as CanvasDocument)
         .catch(ignored('backends/guest/scope'))
         .finally(arrived);
+    }
     const text = form.pageText(identity, drawing);
-    if (this.project.text(id) === text) return arrived();
+    if (this.project.text(id) === text) {
+      return arrived();
+    }
     this.project.write(id, text).catch(ignored('backends/guest/scope')).finally(arrived);
   }
 
@@ -214,12 +240,13 @@ export class ScopeGuestBackend extends GuestWire {
      ones that are gone are taken away, with their documents. */
   items(items: readonly SharedItem[]): void {
     const now = new Set(items.map(one => one.id));
-    for (const id of this.sharedItems.keys())
+    for (const id of this.sharedItems.keys()) {
       if (!now.has(id)) {
         this.forms.delete(id);
         this.here.delete(id);
         this.said.delete(id);
       }
+    }
     this.sharedItems = new Map(items.map(one => [one.id, one]));
     this.project.set(items).catch(ignored('backends/guest/scope'));
   }
@@ -232,14 +259,18 @@ export class ScopeGuestBackend extends GuestWire {
 
   private listOf(of: Map<string, string[]>): string[] {
     let list = of.get(this.current);
-    if (!list) of.set(this.current, (list = []));
+    if (!list) {
+      of.set(this.current, (list = []));
+    }
     return list;
   }
   /* this guest changed a document while the one that shows showed */
   private made(doc: string): void {
     const changed = this.listOf(this.changedWhile);
     changed.push(doc);
-    if (changed.length > 200) changed.shift();
+    if (changed.length > 200) {
+      changed.shift();
+    }
     this.undoneWhile.set(this.current, []);
   }
   /* the document whose change Undo (or Redo) takes back: the last one this guest changed while this one showed that
@@ -248,7 +279,9 @@ export class ScopeGuestBackend extends GuestWire {
     const list = this.listOf(redo ? this.undoneWhile : this.changedWhile);
     for (let at = list.length - 1; at >= 0; at--) {
       const labels = this.said.get(list[at]);
-      if (redo ? labels?.redo : labels?.undo) return list[at];
+      if (redo ? labels?.redo : labels?.undo) {
+        return list[at];
+      }
     }
     return this.current;
   }

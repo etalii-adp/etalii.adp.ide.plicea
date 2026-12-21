@@ -31,7 +31,9 @@ export function useInfoTip({ text, label, warn = false }: { text: string; label:
   const [place, setPlace] = useState<Place | undefined>(undefined);
   const show = (): void => {
     const at = icon.current?.getBoundingClientRect();
-    if (at) setPlace(placeOf(at));
+    if (at) {
+      setPlace(placeOf(at));
+    }
   };
   const hide = (): void => setPlace(undefined);
   return { id, icon, place, show, hide, text, label, warn };

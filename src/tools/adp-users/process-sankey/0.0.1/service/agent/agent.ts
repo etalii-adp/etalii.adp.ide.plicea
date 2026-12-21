@@ -56,22 +56,31 @@ const nameOf = (doc: Doc, id: string): string => labelOf(doc.nodes[nodeOf(doc, i
 /* a colour, where one is given: a word of the palette, #rrggbb, or "" for none */
 function colourArg(args: Args): string | undefined {
   const value = args.color;
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'string' && isColour(value.trim())) return value.trim();
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'string' && isColour(value.trim())) {
+    return value.trim();
+  }
   throw new Error(`color is one of ${COLOURS.join(', ')}, a colour as #rrggbb, or "" for none.`);
 }
 /* a value of a flow: a number from 0 */
 function valueArg(args: Args, name: string): number | undefined {
   const value = numberArg(args, name);
-  if (value !== undefined && value < 0) throw new Error(`${name} is a number from 0.`);
+  if (value !== undefined && value < 0) {
+    throw new Error(`${name} is a number from 0.`);
+  }
   return value;
 }
 /* a column, counted from 1, or 0 for none: the flows place the node */
 function columnArg(args: Args): number | undefined {
   const value = numberArg(args, 'column');
-  if (value === undefined) return undefined;
-  if (!Number.isInteger(value) || value < 0)
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!Number.isInteger(value) || value < 0) {
     throw new Error('column is a whole number from 1, or 0 to let the flows place the node.');
+  }
   return value;
 }
 /* the place of a flow: by its id, or by the nodes it joins */
@@ -79,14 +88,20 @@ function flowNamed(doc: Doc, args: Args): number {
   const id = textArg(args, 'flow', true);
   if (id) {
     const at = doc.flows.findIndex(flow => flow.id === id);
-    if (at < 0) throw new Error(`No flow has the id "${id}".`);
+    if (at < 0) {
+      throw new Error(`No flow has the id "${id}".`);
+    }
     return at;
   }
   const [from, to] = [textArg(args, 'from', true), textArg(args, 'to', true)];
-  if (!from || !to) throw new Error('Name a flow by its id (flow), or by its two nodes (from and to).');
+  if (!from || !to) {
+    throw new Error('Name a flow by its id (flow), or by its two nodes (from and to).');
+  }
   const [one, other] = [doc.nodes[nodeNamed(doc, from)].id, doc.nodes[nodeNamed(doc, to)].id];
   const at = doc.flows.findIndex(flow => flow.from === one && flow.to === other);
-  if (at < 0) throw new Error(`No flow goes from "${nameOf(doc, one)}" to "${nameOf(doc, other)}".`);
+  if (at < 0) {
+    throw new Error(`No flow goes from "${nameOf(doc, one)}" to "${nameOf(doc, other)}".`);
+  }
   return at;
 }
 
@@ -96,16 +111,26 @@ function setTexts(one: SankeyNode | SankeyFlow, args: Args, keys: readonly strin
   const set = one as unknown as Record<string, unknown>;
   for (const key of keys) {
     const value = args[key];
-    if (value === undefined || value === null) continue;
-    if (typeof value !== 'string') throw new Error(`${key} is a text; "" takes it away.`);
-    if (value.trim()) set[key] = value.trim();
-    else delete set[key];
+    if (value === undefined || value === null) {
+      continue;
+    }
+    if (typeof value !== 'string') {
+      throw new Error(`${key} is a text; "" takes it away.`);
+    }
+    if (value.trim()) {
+      set[key] = value.trim();
+    } else {
+      delete set[key];
+    }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }
   const colour = colourArg(args);
   if (colour !== undefined) {
-    if (colour) one.color = colour;
-    else delete one.color;
+    if (colour) {
+      one.color = colour;
+    } else {
+      delete one.color;
+    }
     said.push(colour ? `its colour is ${colour}` : 'its own colour taken away');
   }
   return said;
@@ -121,7 +146,9 @@ export function describe(doc: Doc): string {
     '',
     `Nodes (${doc.nodes.length}), column by column, top to bottom, each with its id and its value (the larger of what flows in and what flows out):`,
   ];
-  if (!doc.nodes.length) lines.push('- none yet');
+  if (!doc.nodes.length) {
+    lines.push('- none yet');
+  }
   laid.columns.forEach((places, column) => {
     lines.push(`Column ${column + 1}:`);
     for (const at of places) {
@@ -140,15 +167,22 @@ export function describe(doc: Doc): string {
     }
   });
   const undrawn = doc.nodes.filter((_, at) => !laid.byNode.has(at));
-  if (undrawn.length) lines.push(`Not drawn: ${undrawn.map(node => `"${labelOf(node)}"`).join(', ')}.`);
+  if (undrawn.length) {
+    lines.push(`Not drawn: ${undrawn.map(node => `"${labelOf(node)}"`).join(', ')}.`);
+  }
   lines.push('', `Flows (${doc.flows.length}):`);
-  if (!doc.flows.length) lines.push('- none yet');
-  for (const flow of doc.flows)
+  if (!doc.flows.length) {
+    lines.push('- none yet');
+  }
+  for (const flow of doc.flows) {
     lines.push(
       `- "${nameOf(doc, flow.from)}" to "${nameOf(doc, flow.to)}": ${flow.value === undefined ? 'no value' : formatted(doc.format, flow.value)} (flow ${flow.id}${flow.step !== undefined ? `, step ${flow.step}` : ''}${flow.color ? `, colour ${flow.color}` : ''}${flow.description ? `, about ${JSON.stringify(flow.description)}` : ''})`,
     );
+  }
   const findings = findingsOf(doc);
-  if (findings.length) lines.push('', 'What is wrong with it:', ...findings.map(finding => `- ${finding.message}`));
+  if (findings.length) {
+    lines.push('', 'What is wrong with it:', ...findings.map(finding => `- ${finding.message}`));
+  }
   return lines.join('\n');
 }
 
@@ -190,9 +224,14 @@ const FLOW_DETAILS = {
 /* sets the column of a node, where one is given */
 function setColumn(node: SankeyNode, args: Args): string[] {
   const column = columnArg(args);
-  if (column === undefined) return [];
-  if (column > 0) node.column = column;
-  else delete node.column;
+  if (column === undefined) {
+    return [];
+  }
+  if (column > 0) {
+    node.column = column;
+  } else {
+    delete node.column;
+  }
   return [column > 0 ? `it is in column ${column}` : 'its flows place it'];
 }
 /* sets the value and step of a flow, where they are given */
@@ -205,7 +244,9 @@ function setNumbers(flow: SankeyFlow, args: Args): string[] {
   }
   const step = numberArg(args, 'step');
   if (step !== undefined) {
-    if (step <= 0) throw new Error('step is a number above 0.');
+    if (step <= 0) {
+      throw new Error('step is a number above 0.');
+    }
     flow.step = step;
     said.push(`its step is ${step}`);
   }
@@ -215,7 +256,9 @@ function setNumbers(flow: SankeyFlow, args: Args): string[] {
 function placeInColumn(doc: Doc, at: number, place: number): void {
   const laid = laidOut(doc);
   const bar = laid.byNode.get(at);
-  if (!bar) throw new Error(`"${labelOf(doc.nodes[at])}" is not drawn, so it has no place in a column.`);
+  if (!bar) {
+    throw new Error(`"${labelOf(doc.nodes[at])}" is not drawn, so it has no place in a column.`);
+  }
   const others = laid.columns[bar.column].filter(one => one !== at);
   const before = others[Math.max(0, Math.min(place, others.length))];
   const last = others[others.length - 1];
@@ -287,25 +330,37 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (before, args) => {
       const doc = copyOf(before);
       const keys = new Map<string, string>();
-      if (args.nodes === undefined && args.flows === undefined) throw new Error('Give nodes, flows or both.');
+      if (args.nodes === undefined && args.flows === undefined) {
+        throw new Error('Give nodes, flows or both.');
+      }
       const nodes =
         args.nodes === undefined
           ? { taken: 0, refused: [] as string[] }
           : importEach(args, 'nodes', entry => {
               const name = textArg(entry, 'name');
               const key = textArg(entry, 'key', true);
-              if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier node's already.`);
+              if (key && keys.has(key)) {
+                throw new Error(`the key "${key}" is an earlier node's already.`);
+              }
               const node = doc.nodes[Number(addNode(doc, name).slice(2))];
               setColumn(node, entry);
               setTexts(node, entry, NODE_TEXTS);
-              if (key) keys.set(key, node.id);
+              if (key) {
+                keys.set(key, node.id);
+              }
             });
       const endOf = (named: string): string => {
         const keyed = keys.get(named);
-        if (keyed) return keyed;
+        if (keyed) {
+          return keyed;
+        }
         const found = doc.nodes.filter(node => node.id === named || labelOf(node) === named);
-        if (found.length > 1) throw new Error(`several nodes are called "${named}"; name one by its key or id.`);
-        if (found.length) return found[0].id;
+        if (found.length > 1) {
+          throw new Error(`several nodes are called "${named}"; name one by its key or id.`);
+        }
+        if (found.length) {
+          return found[0].id;
+        }
         return doc.nodes[Number(addNode(doc, named).slice(2))].id;
       };
       let added = 0;
@@ -314,14 +369,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
           ? { taken: 0, refused: [] as string[] }
           : importEach(args, 'flows', entry => {
               const value = valueArg(entry, 'value');
-              if (value === undefined) throw new Error('value is a number from 0.');
+              if (value === undefined) {
+                throw new Error('value is a number from 0.');
+              }
               const [fromName, toName] = [textArg(entry, 'from'), textArg(entry, 'to')];
               const start = doc.nodes.length;
               let flow: SankeyFlow;
               try {
                 const [from, to] = [endOf(fromName), endOf(toName)];
                 const why = whyNotFlow(doc, from, to);
-                if (why) throw new Error(why);
+                if (why) {
+                  throw new Error(why);
+                }
                 flow = doc.flows[Number(addFlow(doc, nodeOf(doc, from), nodeOf(doc, to), value).slice(2))];
               } catch (error) {
                 /* the nodes it would have added go with it */
@@ -362,7 +421,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
         said.push(`it is called "${name}"`);
       }
       said.push(...setColumn(node, args), ...setTexts(node, args, NODE_TEXTS));
-      if (!said.length) throw new Error('Say what to change: name, color, note, format, column, description or link.');
+      if (!said.length) {
+        throw new Error('Say what to change: name, color, note, format, column, description or link.');
+      }
       return { document: doc, said: `Changed "${was}": ${said.join(', ')}.`, label: `Change ${was}` };
     },
   ),
@@ -386,12 +447,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const said = setColumn(node, args);
       const place = numberArg(args, 'place', true);
       if (place !== undefined) {
-        if (place < 0) throw new Error('place is a whole number from 0.');
+        if (place < 0) {
+          throw new Error('place is a whole number from 0.');
+        }
         placeInColumn(doc, at, place);
         at = doc.nodes.indexOf(node);
         said.push(`it is at place ${place} of its column`);
       }
-      if (!said.length) throw new Error('Say where to move it: column, or place.');
+      if (!said.length) {
+        throw new Error('Say where to move it: column, or place.');
+      }
       return { document: doc, said: `Moved "${labelOf(node)}": ${said.join(', ')}.`, label: `Move ${labelOf(node)}` };
     },
   ),
@@ -427,9 +492,13 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const doc = copyOf(before);
       const [from, to] = [nodeNamed(doc, textArg(args, 'from')), nodeNamed(doc, textArg(args, 'to'))];
       const value = valueArg(args, 'value');
-      if (value === undefined) throw new Error('value is a number from 0.');
+      if (value === undefined) {
+        throw new Error('value is a number from 0.');
+      }
       const why = whyNotFlow(doc, doc.nodes[from].id, doc.nodes[to].id);
-      if (why) throw new Error(why);
+      if (why) {
+        throw new Error(why);
+      }
       const flow = doc.flows[Number(addFlow(doc, from, to, value).slice(2))];
       setNumbers(flow, { step: args.step });
       setTexts(flow, args, FLOW_TEXTS);
@@ -462,11 +531,15 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const from = newFrom ? doc.nodes[nodeNamed(doc, newFrom)].id : flow.from;
         const to = newTo ? doc.nodes[nodeNamed(doc, newTo)].id : flow.to;
         const why = whyNotFlow({ ...doc, flows: doc.flows.filter(one => one !== flow) }, from, to);
-        if (why) throw new Error(why);
+        if (why) {
+          throw new Error(why);
+        }
         [flow.from, flow.to] = [from, to];
         said.push(`it runs from "${nameOf(doc, from)}" to "${nameOf(doc, to)}"`);
       }
-      if (!said.length) throw new Error('Say what to change: value, step, color, description, new_from or new_to.');
+      if (!said.length) {
+        throw new Error('Say what to change: value, step, color, description, new_from or new_to.');
+      }
       return { document: doc, said: `Changed flow ${flow.id}: ${said.join(', ')}.`, label: 'Change flow' };
     },
   ),
@@ -517,29 +590,44 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const doc = copyOf(before);
       const said: string[] = [];
       if (args.format !== undefined && args.format !== null) {
-        if (typeof args.format !== 'string') throw new Error('format is a text; "" writes the number alone.');
-        if (args.format.trim()) doc.format = args.format.trim();
-        else delete doc.format;
+        if (typeof args.format !== 'string') {
+          throw new Error('format is a text; "" writes the number alone.');
+        }
+        if (args.format.trim()) {
+          doc.format = args.format.trim();
+        } else {
+          delete doc.format;
+        }
         said.push(
           args.format.trim() ? `values are written as "${args.format.trim()}"` : 'values are written as numbers',
         );
       }
       if (args.flow_color !== undefined && args.flow_color !== null) {
-        if (args.flow_color !== 'source' && args.flow_color !== 'target')
+        if (args.flow_color !== 'source' && args.flow_color !== 'target') {
           throw new Error('flow_color is source or target.');
-        if (args.flow_color === 'source') doc['flow-color'] = 'source';
-        else delete doc['flow-color'];
+        }
+        if (args.flow_color === 'source') {
+          doc['flow-color'] = 'source';
+        } else {
+          delete doc['flow-color'];
+        }
         said.push(`flows take the colour of the node they ${args.flow_color === 'source' ? 'leave' : 'reach'}`);
       }
       const thickness = numberArg(args, 'thickness');
       if (thickness !== undefined) {
-        if (thickness < THINNEST || thickness > THICKEST)
+        if (thickness < THINNEST || thickness > THICKEST) {
           throw new Error(`thickness is a number from ${THINNEST} to ${THICKEST}.`);
-        if (thickness === 1) delete doc.thickness;
-        else doc.thickness = thickness;
+        }
+        if (thickness === 1) {
+          delete doc.thickness;
+        } else {
+          doc.thickness = thickness;
+        }
         said.push(`it is drawn ${thickness} times as thick`);
       }
-      if (!said.length) throw new Error('Say what to change: format, flow_color or thickness.');
+      if (!said.length) {
+        throw new Error('Say what to change: format, flow_color or thickness.');
+      }
       return { document: doc, said: `Changed the diagram: ${said.join(', ')}.`, label: 'Change diagram' };
     },
   ),
@@ -551,7 +639,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     before => {
       const doc = copyOf(before);
       const why = whyNotArrange(doc);
-      if (why) throw new Error(why);
+      if (why) {
+        throw new Error(why);
+      }
       arrange(doc);
       return { document: doc, said: 'Arranged the diagram.', label: 'Arrange diagram' };
     },
@@ -570,7 +660,9 @@ export const agent: AgentForm<Doc> = {
     'A Sankey diagram follows a quantity that is kept as it moves, such as money through an income statement or energy from its sources to its uses, and shows how it divides and combines: nodes, and flows from one node to another, each with a value. A bar is as tall as what passes through its node and a band as thick as its value, on one scale. The diagram lays itself out: a node is one column right of what flows into it unless it states a column, and the one thing to arrange is the order of the nodes within a column. A format such as "€{value}M" says what a value is counted in. Read a diagram before you change it. Name a node by its id where you can.',
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { sankey: VERSION, nodes: [], flows: [] };
-    if (!isDocument(doc)) throw new Error('A Sankey diagram has nodes and the flows between them.');
+    if (!isDocument(doc)) {
+      throw new Error('A Sankey diagram has nodes and the flows between them.');
+    }
     return doc as Doc;
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',

@@ -23,10 +23,11 @@ export function withMeta<D>(
   const names = new Set(functions.map(one => one.name));
   const stray = Object.keys(metas).filter(name => !names.has(name));
   const missing = [...names].filter(name => !Object.hasOwn(metas, name));
-  if (stray.length || missing.length)
+  if (stray.length || missing.length) {
     throw new Error(
       `The agent functions and what they tell the agent differ: ${[...missing.map(name => `${name} tells nothing`), ...stray.map(name => `there is no ${name}`)].join(', ')}.`,
     );
+  }
   return functions.map(one => ({ ...one, meta: metas[one.name] }));
 }
 
@@ -34,22 +35,34 @@ type Args = Readonly<Record<string, unknown>>;
 /** A text that is not empty, or, where optional, empty where it was not given. */
 export function textArg(args: Args, name: string, optional = false): string {
   const value = args[name];
-  if (typeof value === 'string' && value.trim()) return value.trim();
-  if (optional && (value === undefined || value === null || value === '')) return '';
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim();
+  }
+  if (optional && (value === undefined || value === null || value === '')) {
+    return '';
+  }
   throw new Error(`${name} is a text that is not empty.`);
 }
 /** A number, rounded where whole is asked; undefined where it was not given. */
 export function numberArg(args: Args, name: string, whole = false): number | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'number' && Number.isFinite(value)) return whole ? Math.round(value) : value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return whole ? Math.round(value) : value;
+  }
   throw new Error(`${name} is a number.`);
 }
 /** A list of texts; empty where it was not given. */
 export function textsArg(args: Args, name: string): string[] {
   const value = args[name];
-  if (value === undefined || value === null) return [];
-  if (Array.isArray(value) && value.every(one => typeof one === 'string')) return value.map(one => one.trim());
+  if (value === undefined || value === null) {
+    return [];
+  }
+  if (Array.isArray(value) && value.every(one => typeof one === 'string')) {
+    return value.map(one => one.trim());
+  }
   throw new Error(`${name} is a list of texts.`);
 }
 /** A copy of a document, which a function changes and answers, leaving the one it was given as it was. */
@@ -69,11 +82,17 @@ export function namedIn<T>(
   whats = `${what}s`,
 ): number {
   const byId = list.findIndex(one => idOf(one) === named);
-  if (byId >= 0) return byId;
+  if (byId >= 0) {
+    return byId;
+  }
   const lower = named.toLowerCase();
   const found = list.flatMap((one, at) => (nameOf(one).toLowerCase() === lower ? [at] : []));
-  if (found.length === 1) return found[0]!;
-  if (found.length > 1) throw new Error(`${found.length} ${whats} are called "${named}": name one by its id.`);
+  if (found.length === 1) {
+    return found[0]!;
+  }
+  if (found.length > 1) {
+    throw new Error(`${found.length} ${whats} are called "${named}": name one by its id.`);
+  }
   const names = list.map(one => `"${nameOf(one)}"`);
   const listed =
     names.length > 40 ? `${names.slice(0, 40).join(', ')} and ${names.length - 40} more` : names.join(', ');
@@ -102,29 +121,37 @@ export function importEach<E = Args>(
   isEntry: (entry: unknown) => entry is E = isObject as (entry: unknown) => entry is E,
 ): Imported {
   const list = args[name];
-  if (!Array.isArray(list) || !list.length) throw new Error(`${name} is a list of one thing to import at least.`);
-  if (list.length > most)
+  if (!Array.isArray(list) || !list.length) {
+    throw new Error(`${name} is a list of one thing to import at least.`);
+  }
+  if (list.length > most) {
     throw new Error(
       `${name} holds ${list.length}: one call imports ${most} at most. Import the first ${most}, then the rest in further calls.`,
     );
+  }
   const refused: string[] = [];
   let taken = 0;
   list.forEach((entry: unknown, at) => {
     try {
-      if (!isEntry(entry)) throw new Error('it is not of the form the list asks for');
+      if (!isEntry(entry)) {
+        throw new Error('it is not of the form the list asks for');
+      }
       take(entry, at + 1);
       taken++;
     } catch (error) {
       refused.push(`${at + 1}: ${(error instanceof Error ? error.message : String(error)).replace(/\.$/, '')}`);
     }
   });
-  if (!taken)
+  if (!taken) {
     throw new Error(`Nothing was imported: every one of the ${list.length} was refused. ${refusedSaid(refused)}`);
+  }
   return { taken, refused };
 }
 /** What was refused, in a sentence the agent can act on; nothing where nothing was. */
 export function refusedSaid(refused: readonly string[]): string {
-  if (!refused.length) return '';
+  if (!refused.length) {
+    return '';
+  }
   const shown = refused.slice(0, 40).join('; ');
   const more = refused.length > 40 ? `; and ${refused.length - 40} more` : '';
   return `Refused ${refused.length} (by their place in the list, counted from 1): ${shown}${more}. Correct those and import them again; what was taken stays.`;

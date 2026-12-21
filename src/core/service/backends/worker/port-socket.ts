@@ -38,18 +38,24 @@ export function portSocket(
     session: '',
     send: data => {
       if (!kept) {
-        if (!closed) port.postMessage(data);
+        if (!closed) {
+          port.postMessage(data);
+        }
         return;
       }
       sending = sending
         .then(kept)
         .catch(ignored('service/backends/worker/port-socket'))
         .then(() => {
-          if (!closed) port.postMessage(data);
+          if (!closed) {
+            port.postMessage(data);
+          }
         });
     },
     close: () => {
-      if (closed) return;
+      if (closed) {
+        return;
+      }
       port.postMessage({ closed: '' } satisfies PortWord);
       end('');
     },
@@ -58,7 +64,9 @@ export function portSocket(
     onclose: null,
   };
   const end = (reason: string) => {
-    if (closed) return;
+    if (closed) {
+      return;
+    }
     closed = true;
     (socket as { reason: string }).reason = reason;
     port.close();
@@ -68,13 +76,17 @@ export function portSocket(
     const data: unknown = event.data;
     if (data instanceof Uint8Array) {
       /* what arrives before the other side listens is kept for it, in order */
-      if (socket.onmessage) socket.onmessage(data);
-      else early.push(data);
+      if (socket.onmessage) {
+        socket.onmessage(data);
+      } else {
+        early.push(data);
+      }
     } else if (data && typeof data === 'object' && 'open' in data) {
       (socket as { session: string }).session = String((data as { session?: unknown }).session ?? '');
       setTimeout(() => socket.onopen?.());
-    } else if (data && typeof data === 'object' && 'closed' in data)
+    } else if (data && typeof data === 'object' && 'closed' in data) {
       end(String((data as { closed?: unknown }).closed ?? ''));
+    }
   };
   port.start();
   /* the side that listens later still hears what came first */
@@ -83,10 +95,14 @@ export function portSocket(
     get: () => listening,
     set: (next: Socket['onmessage']) => {
       listening = next;
-      while (next && early.length) next(early.shift()!);
+      while (next && early.length) {
+        next(early.shift()!);
+      }
     },
   });
-  if (opened) setTimeout(() => socket.onopen?.());
+  if (opened) {
+    setTimeout(() => socket.onopen?.());
+  }
   return socket;
 }
 

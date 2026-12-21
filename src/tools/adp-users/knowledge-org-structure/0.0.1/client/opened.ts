@@ -120,7 +120,9 @@ export const viewWith = ({
         const named = (id: string): string => doc.units[unitOf(doc, id)]?.name ?? `${id} (no such unit)`;
         if (what === 'l') {
           const line = doc.lines[at];
-          if (!line) return null;
+          if (!line) {
+            return null;
+          }
           return {
             icon: 'relation',
             title: `${named(line.from)} → ${named(line.to)}`,
@@ -144,8 +146,11 @@ export const viewWith = ({
                       line.label ?? '',
                       label =>
                         void change(doc => {
-                          if (label.trim()) doc.lines[at].label = label.trim();
-                          else delete doc.lines[at].label;
+                          if (label.trim()) {
+                            doc.lines[at].label = label.trim();
+                          } else {
+                            delete doc.lines[at].label;
+                          }
                         }),
                       locked,
                     ),
@@ -176,7 +181,9 @@ export const viewWith = ({
           };
         }
         const unit = doc.units[at];
-        if (what !== 'u' || !unit) return null;
+        if (what !== 'u' || !unit) {
+          return null;
+        }
         const type = typeOf(unit.type);
         const person = type === 'person';
         const others = doc.units.flatMap((other, place) =>
@@ -226,8 +233,11 @@ export const viewWith = ({
         };
         const text = (key: 'lead' | 'role' | 'about', value: string): void =>
           void change(doc => {
-            if (value.trim()) doc.units[at][key] = value.trim();
-            else delete doc.units[at][key];
+            if (value.trim()) {
+              doc.units[at][key] = value.trim();
+            } else {
+              delete doc.units[at][key];
+            }
           });
         return {
           icon: TYPES[type].icon,
@@ -347,7 +357,9 @@ export function lineEntries(
   run: (operation: (doc: OrgDocument) => string) => void,
 ): MenuEntry[] {
   const unit = doc.units[at];
-  if (!unit) return [];
+  if (!unit) {
+    return [];
+  }
   return LINE_TYPE_NAMES.map(type => ({
     label: `Add ${LINE_TYPES[type].label} To`,
     disabled: no,
@@ -423,14 +435,20 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
-    if (shared) together?.report({ selection: markedAll });
+    if (shared) {
+      together?.report({ selection: markedAll });
+    }
   }, [!!shared, markedAll.join(' ')]);
   /* what is marked stays marked where another's change gave it another place, as a unit taken away before it */
   useLayoutEffect(() => {
-    if (!shared || !doc) return;
+    if (!shared || !doc) {
+      return;
+    }
     const was = marked.current;
     marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) return;
+    if (!was.id || was.doc === doc || markedNow === was.id) {
+      return;
+    }
     const element = elementOfId(doc, was.id);
     if (element && element !== picked) {
       marked.current = { id: was.id, doc };
@@ -441,15 +459,21 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   /* where this page looks, told to the others once the surface was moved or zoomed */
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   useEffect(looked, [!!shared]);
@@ -464,18 +488,26 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   );
   useEffect(() => () => host.problems.report(item, []), [item.id]);
   const findingOf = new Map<string, Finding>();
-  for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  for (const finding of findings) {
+    if (!findingOf.has(finding.element)) {
+      findingOf.set(finding.element, finding);
+    }
+  }
 
   const no = locked ? 'The organization structure cannot be changed.' : null;
   /* changes the document and marks what the change answers; typing starts in what it added */
   const run = (operation: (doc: OrgDocument) => string, typing = false): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let next = '';
     void change(
       doc => void (next = operation(doc)),
       () => next,
     ).then(() => {
-      if (typing && next) rename(next);
+      if (typing && next) {
+        rename(next);
+      }
     });
   };
   /* the entry Collaborate, where the page offers it */
@@ -503,7 +535,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   ];
   /* what can be done to a unit or a line, for its context menu; to several that are selected, Delete */
   const actions = (element: string): MenuEntry[] => {
-    if (!doc) return [];
+    if (!doc) {
+      return [];
+    }
     const [what, place] = element.split('.');
     const at = Number(place);
     if (selecting.ids.length > 1 && selecting.on(element)) {
@@ -521,7 +555,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     }
     if (what === 'l') {
       const line = doc.lines[at];
-      if (!line) return [];
+      if (!line) {
+        return [];
+      }
       return [
         { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
         {
@@ -546,7 +582,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
       ];
     }
     const unit = doc.units[at];
-    if (!unit) return [];
+    if (!unit) {
+      return [];
+    }
     const type = typeOf(unit.type);
     const below = under(doc, at).length;
     const kids = childrenOf(doc, at).length;
@@ -646,10 +684,14 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   const typedIn = (element: string, text: string): void => {
     renamingNow.current = null;
     rename(null);
-    if (!doc) return;
+    if (!doc) {
+      return;
+    }
     const [what, place] = element.split('.');
     const was = what === 'u' ? doc.units[Number(place)]?.name : doc.lines[Number(place)]?.label;
-    if (locked || (what === 'u' && was === undefined) || text.trim() === (was ?? '')) return;
+    if (locked || (what === 'u' && was === undefined) || text.trim() === (was ?? '')) {
+      return;
+    }
     void change(d => relabel(d, element, text));
   };
   const stopTyping = (): void => {
@@ -665,18 +707,25 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     locked,
     choose,
     more: event => {
-      if (!doc || !event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey)
+      if (!doc || !event.key.startsWith('Arrow') || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
         return false;
-      if (selecting.ids.length > 1) return false;
+      }
+      if (selecting.ids.length > 1) {
+        return false;
+      }
       const [what, place] = (selecting.ids[0] ?? '').split('.');
       const at = Number(place);
       if (what === 'u' && doc.units[at]) {
         const next = walked(doc, at, event.key);
-        if (next >= 0) pick(`u.${next}`);
+        if (next >= 0) {
+          pick(`u.${next}`);
+        }
         return true;
       }
       const first = topsOf(doc)[0];
-      if (first === undefined || what === 'l') return false;
+      if (first === undefined || what === 'l') {
+        return false;
+      }
       pick(`u.${first}`);
       return true;
     },
@@ -687,7 +736,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   const connect = (event: PointerEvent, at: number): void => {
     const surface = plane.current;
     const from = laid?.byUnit.get(at);
-    if (!surface || !from || locked || event.button) return;
+    if (!surface || !from || locked || event.button) {
+      return;
+    }
     take(event);
     event.stopPropagation();
     event.preventDefault();
@@ -696,7 +747,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     let moved = false;
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
-        if (!moved && still(dx, dy)) return;
+        if (!moved && still(dx, dy)) {
+          return;
+        }
         moved = true;
         drawBand(toPoint(from, onPlane(surface, { x: now.clientX, y: now.clientY })));
       },
@@ -707,7 +760,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
           return;
         }
         const target = thingAt(surface, now.clientX, now.clientY, 'data-unit');
-        if (target === null) return;
+        if (target === null) {
+          return;
+        }
         const other = Number(target);
         const why = doc && doc.units[other] ? whyNotLine(doc, doc.units[at].id, doc.units[other].id, 'dotted') : null;
         if (why) {
@@ -723,11 +778,15 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   /* A unit pressed and dragged onto another goes under it, with everything under it, once it is let go there. */
   const carry = (event: PointerEvent, at: number): void => {
     const surface = plane.current;
-    if (!surface || locked || event.button || !doc) return;
+    if (!surface || locked || event.button || !doc) {
+      return;
+    }
     const [x, y] = [event.clientX, event.clientY];
     let going: Dragging | null = null;
     const move = (now: PointerEvent): void => {
-      if (!going && Math.hypot(now.clientX - x, now.clientY - y) < STILL) return;
+      if (!going && Math.hypot(now.clientX - x, now.clientY - y) < STILL) {
+        return;
+      }
       const target = thingAt(surface, now.clientX, now.clientY, 'data-unit');
       const over = target === null ? -1 : Number(target);
       const onto = over >= 0 && over !== parentOf(doc, at) && !whyNotUnder(doc, at, over) ? over : -1;
@@ -744,12 +803,16 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     const up = (): void => {
       const was = going;
       end();
-      if (!was) return;
+      if (!was) {
+        return;
+      }
       /* the click that letting go gives is not one on the unit */
       const swallow = (click: Event): void => click.stopPropagation();
       addEventListener('click', swallow, { capture: true, once: true });
       setTimeout(() => removeEventListener('click', swallow, true), 0);
-      if (was.onto >= 0) run(d => moveUnder(d, at, was.onto));
+      if (was.onto >= 0) {
+        run(d => moveUnder(d, at, was.onto));
+      }
     };
     addEventListener('pointermove', move, true);
     addEventListener('pointerup', up, true);
@@ -759,17 +822,24 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   const pressUnit = (at: number) => {
     const press = selecting.press(`u.${at}`);
     return (event: PointerEvent): void => {
-      if (renaming === `u.${at}`) return;
-      if (relating && !addsToSelection(event)) connect(event, at);
-      else {
+      if (renaming === `u.${at}`) {
+        return;
+      }
+      if (relating && !addsToSelection(event)) {
+        connect(event, at);
+      } else {
         press(event);
-        if (!addsToSelection(event)) carry(event, at);
+        if (!addsToSelection(event)) {
+          carry(event, at);
+        }
       }
     };
   };
   /* the box of what another marked, where it shows */
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
-    if (!doc || !laid) return undefined;
+    if (!doc || !laid) {
+      return undefined;
+    }
     const element = elementOfId(doc, id);
     if (element?.startsWith('u.')) {
       const box = laid.byUnit.get(Number(element.slice(2)));
@@ -789,20 +859,27 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   const menu = (event: MouseEvent): void => {
     const on = (event.target as Element).closest('[data-el],[data-link]');
     const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
-    if (element && !selecting.on(element)) pick(element);
+    if (element && !selecting.on(element)) {
+      pick(element);
+    }
     host.shell.menu(element ? actions(element) : everything(), event.clientX, event.clientY);
   };
   /* the pointer of this page, told to the others while the chart is shared */
   const pointed = (event: PointerEvent): void => {
-    if (shared)
+    if (shared) {
       together?.report({ pointer: onPlane(event.currentTarget as Element, { x: event.clientX, y: event.clientY }) });
+    }
   };
   const away = (): void => {
-    if (shared) together?.report({ pointer: null });
+    if (shared) {
+      together?.report({ pointer: null });
+    }
   };
   /* a page that moves its surface itself follows no one */
   const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) together?.follow(null);
+    if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
+      together?.follow(null);
+    }
   };
   return {
     laid,
@@ -840,8 +917,12 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
    left or right to the one beside it; -1 where there is none */
 export function walked(doc: DeepReadonly<OrgDocument>, at: number, key: string): number {
   const parent = parentOf(doc, at);
-  if (key === 'ArrowUp') return parent;
-  if (key === 'ArrowDown') return doc.units[at]?.folded ? -1 : (childrenOf(doc, at)[0] ?? -1);
+  if (key === 'ArrowUp') {
+    return parent;
+  }
+  if (key === 'ArrowDown') {
+    return doc.units[at]?.folded ? -1 : (childrenOf(doc, at)[0] ?? -1);
+  }
   const siblings = parent < 0 ? topsOf(doc) : childrenOf(doc, parent);
   const place = siblings.indexOf(at);
   return siblings[place + (key === 'ArrowLeft' ? -1 : 1)] ?? -1;

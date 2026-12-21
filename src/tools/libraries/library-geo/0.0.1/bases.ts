@@ -72,7 +72,9 @@ export const BASE_IDS: readonly string[] = [...BASES.map(base => base.id), OWN_B
    level and the tile. Anything else is no address of tiles. */
 export function ownTiles(address: string): BaseLayer['tile'] | undefined {
   const said = address.trim();
-  if (!/^https:\/\/[^\s"'<>]+$/.test(said) || !['{z}', '{x}', '{y}'].every(part => said.includes(part))) return;
+  if (!/^https:\/\/[^\s"'<>]+$/.test(said) || !['{z}', '{x}', '{y}'].every(part => said.includes(part))) {
+    return;
+  }
   return (z, x, y) => said.replaceAll('{z}', String(z)).replaceAll('{x}', String(x)).replaceAll('{y}', String(y));
 }
 
@@ -81,7 +83,7 @@ export function ownTiles(address: string): BaseLayer['tile'] | undefined {
 export function baseOf(chosen: string | undefined, own: { tiles: string; credit: string }): BaseLayer {
   if (chosen === OWN_BASE) {
     const tile = ownTiles(own.tiles);
-    if (tile)
+    if (tile) {
       return {
         id: OWN_BASE,
         label: 'Your own tiles',
@@ -90,6 +92,7 @@ export function baseOf(chosen: string | undefined, own: { tiles: string; credit:
         tinted: false,
         most: ZOOM.most,
       };
+    }
   }
   return BASES.find(base => base.id === chosen) ?? BASES[0];
 }

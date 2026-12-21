@@ -48,12 +48,14 @@ export const checks: DocumentChecks = ({ document }) =>
       outOfRange(doc.influences, 'influences', 'trigger', triggers, found, 'trigger');
       outOfRange(doc.influences, 'influences', 'to', trends, found, 'trend');
       (Array.isArray(doc.influences) ? doc.influences : []).forEach((one: unknown, at) => {
-        if (isObject(one) && (one.trend === undefined) === (one.trigger === undefined))
+        if (isObject(one) && (one.trend === undefined) === (one.trigger === undefined)) {
           found.push(`influences[${at}] comes from neither or both a trend and a trigger: it comes from one`);
+        }
       });
       (Array.isArray(doc.trends) ? doc.trends : []).forEach((one: unknown, at) => {
-        if (isObject(one) && typeof one.start === 'string' && typeof one.stop === 'string' && one.stop < one.start)
+        if (isObject(one) && typeof one.start === 'string' && typeof one.stop === 'string' && one.stop < one.start) {
           found.push(`trends[${at}] stops before it starts`);
+        }
       });
     },
   );

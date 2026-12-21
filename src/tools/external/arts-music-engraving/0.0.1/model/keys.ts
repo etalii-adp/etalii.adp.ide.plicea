@@ -17,7 +17,9 @@ const TONICS = [0, 2, 4, -1, 1, 3, 5];
 /* a key as the number of its sharps (up) or flats (down) */
 export function fifthsOf(key: MusicEvent): number {
   const tonic = key.notes?.[0]?.pitch;
-  if (!tonic) return 0;
+  if (!tonic) {
+    return 0;
+  }
   const fifths = TONICS[tonic.step]! + Math.round(tonic.alter * 14) + (MODES[key.value ?? 'major'] ?? 0);
   return Math.max(-7, Math.min(7, fifths));
 }
@@ -26,6 +28,8 @@ const FLATS = [6, 2, 5, 1, 4, 0, 3];
 /* the alteration a key gives each step */
 export function keyAlterations(fifths: number): number[] {
   const alterations = [0, 0, 0, 0, 0, 0, 0];
-  for (let i = 0; i < Math.abs(fifths); i++) alterations[(fifths > 0 ? SHARPS : FLATS)[i]!] = fifths > 0 ? 0.5 : -0.5;
+  for (let i = 0; i < Math.abs(fifths); i++) {
+    alterations[(fifths > 0 ? SHARPS : FLATS)[i]!] = fifths > 0 ? 0.5 : -0.5;
+  }
   return alterations;
 }

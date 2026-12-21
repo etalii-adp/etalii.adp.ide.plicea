@@ -130,7 +130,9 @@ export const reads = document(doc => {
     maybe(doc.scenarios, 'scenarios', list(scenario)),
     maybe(doc.scenario, 'scenario', text),
   );
-  if (fault) return fault;
+  if (fault) {
+    return fault;
+  }
   /* a link to a variable that is not there could not be drawn */
   const count = (doc.variables as unknown[]).length;
   const links = doc.links as { from: number; to: number }[];

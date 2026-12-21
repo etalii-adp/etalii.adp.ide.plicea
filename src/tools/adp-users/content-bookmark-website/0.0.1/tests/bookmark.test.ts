@@ -67,5 +67,7 @@ test('the agent sets and clears the address, and refuses one that is not a web a
   assert.match(agent.describe(set.document!), /shows the website https:\/\/en\.wikipedia\.org/);
   assert.throws(() => run(newExampleFile('Grid'), 'set_url', { url: 'not a url' }), /The URL/);
   assert.equal(urlOf(run(set.document!, 'clear_url', {}).document!), '');
-  for (const fn of agent.functions) assert.ok(fn.meta?.title && fn.meta.effect, fn.name);
+  for (const fn of agent.functions) {
+    assert.ok(fn.meta?.title && fn.meta.effect, fn.name);
+  }
 });

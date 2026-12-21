@@ -31,7 +31,9 @@ const attributes = (pairs: readonly [string, string | number | boolean | undefin
     their relation; a step that is no relation fills both. */
 export function stepCells(formula: Row): string {
   const at = formula.findIndex(isRelation);
-  if (at < 0) return `<mtd columnspan="2">${slotXml(formula)}</mtd>`;
+  if (at < 0) {
+    return `<mtd columnspan="2">${slotXml(formula)}</mtd>`;
+  }
   const left = formula.slice(0, at);
   const right = formula.slice(at);
   return `<mtd>${slotXml(left)}</mtd><mtd><mrow>${rowItemsXml(right)}</mrow></mtd>`;
@@ -104,7 +106,9 @@ const same = (one: unknown, other: unknown): boolean => JSON.stringify(one) === 
 export function written(read: MmlRead, sheet: Sheet): string {
   const end = lineEndOf(read.text);
   if (read.form !== 'sheet' || !read.end) {
-    if (read.form === 'fault') throw new Error('The file is not well-formed XML, so it is changed in its text only.');
+    if (read.form === 'fault') {
+      throw new Error('The file is not well-formed XML, so it is changed in its text only.');
+    }
     const declaration = /^\s*<\?xml[^>]*\?>\s*/.exec(read.text)?.[0] ?? '';
     return declaration + sheetXml(sheet, end);
   }
@@ -116,7 +120,11 @@ export function written(read: MmlRead, sheet: Sheet): string {
     ...read.sheet.frames.map(frame => [frame.id, frame] as const),
   ]);
   const now = new Set([...sheet.cards.map(card => card.id), ...sheet.frames.map(frame => frame.id)]);
-  for (const [id, span] of read.spans) if (!now.has(id)) splices.push({ ...lineSpanOf(read.text, span), text: '' });
+  for (const [id, span] of read.spans) {
+    if (!now.has(id)) {
+      splices.push({ ...lineSpanOf(read.text, span), text: '' });
+    }
+  }
   const added: string[] = [];
   const place = (id: string, made: (indent: string) => string, value: Card | Frame): void => {
     const span = read.spans.get(id);
@@ -124,12 +132,20 @@ export function written(read: MmlRead, sheet: Sheet): string {
       added.push(made(indent) + end);
       return;
     }
-    if (same(before.get(id), value)) return;
+    if (same(before.get(id), value)) {
+      return;
+    }
     splices.push({ ...span, text: made(indentBefore(read.text, span.start)).trimStart() });
   };
-  for (const frame of sheet.frames) place(frame.id, at => frameXml(frame, at), frame);
-  for (const card of sheet.cards) place(card.id, at => cardXml(card, at, step, end), card);
-  if (added.length) splices.push({ start: read.end.at, end: read.end.at, text: added.join('') });
+  for (const frame of sheet.frames) {
+    place(frame.id, at => frameXml(frame, at), frame);
+  }
+  for (const card of sheet.cards) {
+    place(card.id, at => cardXml(card, at, step, end), card);
+  }
+  if (added.length) {
+    splices.push({ start: read.end.at, end: read.end.at, text: added.join('') });
+  }
   return applied(read.text, splices);
 }
 

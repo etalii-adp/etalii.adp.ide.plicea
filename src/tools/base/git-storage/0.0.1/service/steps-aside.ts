@@ -30,7 +30,9 @@ export function asideSteps(context: GitBase) {
     const kept = shelfOf(disk.id);
     const id = newShortGuid();
     const shelved = await byGit(() => shelve(git.repository, git.root, files, kept.patches(account.id, id)));
-    if (!shelved.length) return null;
+    if (!shelved.length) {
+      return null;
+    }
     const one: Shelved = { id, name, at: new Date().toISOString(), deleted: false, files: shelved };
     await kept.change(account.id, shelf => {
       shelf.shelved.unshift(one);
@@ -52,13 +54,18 @@ export function asideSteps(context: GitBase) {
     const kept = shelfOf(disk.id);
     const one = shelvedOf(await kept.of(account.id), id);
     const asked = paths.length ? one.files.filter(file => paths.includes(file.path)) : one.files;
-    if (!asked.length) throw new Refused('invalid', 'Select at least one file to unshelve.');
+    if (!asked.length) {
+      throw new Refused('invalid', 'Select at least one file to unshelve.');
+    }
     const lists = await listsOf(disk.id).of(account.id);
-    if (changelist && !lists.changelists.some(list => list.id === changelist))
+    if (changelist && !lists.changelists.some(list => list.id === changelist)) {
       throw new Refused('unknown', 'That changelist is not there any more.');
+    }
     const done = await byGit(() => unshelve(git.repository, kept.patches(account.id, one.id), asked));
-    if (!done.applied.length) return done;
-    if (changelist)
+    if (!done.applied.length) {
+      return done;
+    }
+    if (changelist) {
       await listsOf(disk.id).change(account.id, mine =>
         move(
           mine,
@@ -66,19 +73,24 @@ export function asideSteps(context: GitBase) {
           changelist,
         ),
       );
+    }
     if (off) {
       const left = one.files.filter(file => !done.applied.includes(file));
       await kept.change(account.id, shelf => {
         const now = shelvedOf(shelf, one.id);
-        if (left.length) now.files = left;
-        else now.deleted = true;
+        if (left.length) {
+          now.files = left;
+        } else {
+          now.deleted = true;
+        }
       });
-      if (left.length)
+      if (left.length) {
         await kept.forget(
           account.id,
           one.id,
           done.applied.map(file => file.patch),
         );
+      }
     }
     return done;
   };
@@ -114,19 +126,24 @@ export function asideSteps(context: GitBase) {
     const { disk, git } = opened;
     const lists = await listsOf(disk.id).of(account.id);
     const perList = new Map<string, Changed[]>();
-    for (const change of before.changed)
+    for (const change of before.changed) {
       if (change.state !== ChangeState.UNVERSIONED) {
         const list = listOf(lists, change.path);
         perList.set(list, [...(perList.get(list) ?? []), change]);
       }
+    }
     const at = inFull(new Date(workspace.clock.now()));
     const aside: { shelved: Shelved; list: string }[] = [];
     const touched = new Set<string>();
     for (const [list, changes] of perList) {
       const name = lists.changelists.find(one => one.id === list)?.name ?? 'Changes';
       const shelved = await setAside(opened, account, changes, `Uncommitted changes before ${what} at ${at} [${name}]`);
-      if (shelved) aside.push({ shelved, list });
-      for (const path of shelved?.files.flatMap(pathsOf) ?? []) touched.add(path);
+      if (shelved) {
+        aside.push({ shelved, list });
+      }
+      for (const path of shelved?.files.flatMap(pathsOf) ?? []) {
+        touched.add(path);
+      }
     }
     const back = async (): Promise<string> => {
       const words: string[] = [];
@@ -134,7 +151,9 @@ export function asideSteps(context: GitBase) {
         const stillThere = lists.changelists.some(one => one.id === list);
         const done = await bringBack(opened, account, shelved.id, [], stillThere ? list : '', true);
         const said = cameBack(done);
-        if (said) words.push(`Your uncommitted changes came back${said}`);
+        if (said) {
+          words.push(`Your uncommitted changes came back${said}`);
+        }
       }
       return words.length ? '. ' + words.join('. ') : '';
     };

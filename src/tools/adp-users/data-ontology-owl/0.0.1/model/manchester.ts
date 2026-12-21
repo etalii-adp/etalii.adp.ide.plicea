@@ -13,10 +13,14 @@ export function listOf(ontology: Ontology, start: Term): Term[] {
   const seen = new Set<string>();
   let node: Term | undefined = start;
   while (node && !(node.t === 'iri' && node.v === RDF_NIL)) {
-    if (node.t !== 'blank' || seen.has(node.v)) break;
+    if (node.t !== 'blank' || seen.has(node.v)) {
+      break;
+    }
     seen.add(node.v);
     const first = objectsOf(ontology, node, RDF_FIRST)[0];
-    if (first) members.push(first);
+    if (first) {
+      members.push(first);
+    }
     node = objectsOf(ontology, node, RDF_REST)[0];
   }
   return members;
@@ -56,21 +60,33 @@ function wrapped(text: string): string {
 /** A term of a class expression as it is said: a name by its name, a literal as Turtle writes it, a blank node as
     the expression it is. */
 export function said(ontology: Ontology, term: Term, depth = 0): string {
-  if (term.t === 'iri') return shownName(ontology, term.v);
-  if (term.t === 'literal') return literalText(term, { xsd: XSD, ...ontology.turtle.prefixes });
-  if (depth > 12) return '…';
+  if (term.t === 'iri') {
+    return shownName(ontology, term.v);
+  }
+  if (term.t === 'literal') {
+    return literalText(term, { xsd: XSD, ...ontology.turtle.prefixes });
+  }
+  if (depth > 12) {
+    return '…';
+  }
   const one = (predicate: string): Term | undefined => objectsOf(ontology, term, `${OWL}${predicate}`)[0];
   const deeper = (part: Term): string => wrapped(said(ontology, part, depth + 1));
   const property = one('onProperty');
   if (property) {
     for (const [predicate, word] of RESTRICTIONS) {
       const filler = one(predicate);
-      if (filler) return `${said(ontology, property, depth + 1)} ${word} ${deeper(filler)}`;
+      if (filler) {
+        return `${said(ontology, property, depth + 1)} ${word} ${deeper(filler)}`;
+      }
     }
-    if (one('hasSelf')) return `${said(ontology, property, depth + 1)} Self`;
+    if (one('hasSelf')) {
+      return `${said(ontology, property, depth + 1)} Self`;
+    }
     for (const [predicate, word] of CARDINALITIES) {
       const count = one(predicate);
-      if (!count) continue;
+      if (!count) {
+        continue;
+      }
       const of = one('onClass') ?? one('onDataRange');
       return `${said(ontology, property, depth + 1)} ${word} ${count.v}${of ? ` ${deeper(of)}` : ''}`;
     }
@@ -81,16 +97,23 @@ export function said(ontology: Ontology, term: Term, depth = 0): string {
     return start ? listOf(ontology, start).map(deeper).join(between) : undefined;
   };
   const and = listed('intersectionOf', ' and ');
-  if (and !== undefined) return and;
+  if (and !== undefined) {
+    return and;
+  }
   const or = listed('unionOf', ' or ');
-  if (or !== undefined) return or;
+  if (or !== undefined) {
+    return or;
+  }
   const complement = one('complementOf') ?? one('datatypeComplementOf');
-  if (complement) return `not ${deeper(complement)}`;
+  if (complement) {
+    return `not ${deeper(complement)}`;
+  }
   const members = one('oneOf');
-  if (members)
+  if (members) {
     return `{${listOf(ontology, members)
       .map(member => said(ontology, member, depth + 1))
       .join(', ')}}`;
+  }
   const datatype = one('onDatatype');
   const facets = one('withRestrictions');
   if (datatype && facets) {

@@ -70,27 +70,38 @@ const groupKey = (node: Node | null | undefined, what: string): string => {
 /* the value of a cell or of a condition, of the keys it has beside the ones its form names */
 function valueOf(found: Map<string, Node | null>, what: string): Partial<TableCell> {
   const held = VALUES.filter(key => found.has(key));
-  if (held.length > 1) fail(`${what} holds more than one value: ${held.join(' and ')}.`);
+  if (held.length > 1) {
+    fail(`${what} holds more than one value: ${held.join(' and ')}.`);
+  }
   const [key] = held;
-  if (key === undefined) return {};
+  if (key === undefined) {
+    return {};
+  }
   const node = found.get(key);
   const of = `${what}, ${key}`;
-  if (key === 'number') return { number: number(node, of) };
-  if (key === 'checked') return flag(node, of) ? { checked: true } : {};
-  if (key === 'options')
+  if (key === 'number') {
+    return { number: number(node, of) };
+  }
+  if (key === 'checked') {
+    return flag(node, of) ? { checked: true } : {};
+  }
+  if (key === 'options') {
     return {
       options: list(node, of).map(item => ({
         option: text(once(pairsOf(item, of), of, ['option']).get('option'), of),
       })),
     };
-  if (key === 'rows')
+  }
+  if (key === 'rows') {
     return {
       rows: list(node, of).map(item => ({ row: text(once(pairsOf(item, of), of, ['row']).get('row'), of) })),
     };
-  if (key === 'items')
+  }
+  if (key === 'items') {
     return {
       items: list(node, of).map(item => ({ item: text(once(pairsOf(item, of), of, ['item']).get('item'), of) })),
     };
+  }
   return { [key]: text(node, of) };
 }
 const hasValue = (cell: Partial<TableCell>): boolean =>
@@ -106,7 +117,9 @@ function optionOf(node: Node, what: string): TableOption {
     name: text(found.get('name'), `${what}, name`),
   };
   const colour = found.has('colour') ? oneOf(found.get('colour'), `${what}, colour`, COLOURS) : 'default';
-  if (colour !== 'default') option.colour = colour;
+  if (colour !== 'default') {
+    option.colour = colour;
+  }
   return option;
 }
 function propertyOf(keys: Keys, what: string): TableProperty {
@@ -134,33 +147,60 @@ function propertyOf(keys: Keys, what: string): TableProperty {
         ? (LINK_BEFORE as TablePropertyType)
         : oneOf(found.get('type'), `${what}, type`, TYPES),
   };
-  if (found.has('title') && flag(found.get('title'), `${what}, title`)) property.title = true;
+  if (found.has('title') && flag(found.get('title'), `${what}, title`)) {
+    property.title = true;
+  }
   const options = list(found.get('options'), `${what}, options`).map(item => optionOf(item, `${what}, options`));
-  if (options.length) property.options = options;
-  if (found.has('target')) property.target = text(found.get('target'), `${what}, target`);
+  if (options.length) {
+    property.options = options;
+  }
+  if (found.has('target')) {
+    property.target = text(found.get('target'), `${what}, target`);
+  }
   const limit = found.has('limit') ? oneOf(found.get('limit'), `${what}, limit`, ['one', 'any', 'none']) : 'none';
-  if (limit !== 'none') property.limit = limit;
-  if (found.has('parent') && flag(found.get('parent'), `${what}, parent`)) property.parent = true;
-  if (found.has('backlinkName')) property.backlinkName = text(found.get('backlinkName'), `${what}, backlinkName`);
-  if (found.has('via')) property.via = text(found.get('via'), `${what}, via`);
-  if (found.has('shows')) property.shows = text(found.get('shows'), `${what}, shows`);
-  if (found.has('nameFrom')) property.nameFrom = text(found.get('nameFrom'), `${what}, nameFrom`);
-  if (found.has('calculate')) property.calculate = oneOf(found.get('calculate'), `${what}, calculate`, CALCULATIONS);
+  if (limit !== 'none') {
+    property.limit = limit;
+  }
+  if (found.has('parent') && flag(found.get('parent'), `${what}, parent`)) {
+    property.parent = true;
+  }
+  if (found.has('backlinkName')) {
+    property.backlinkName = text(found.get('backlinkName'), `${what}, backlinkName`);
+  }
+  if (found.has('via')) {
+    property.via = text(found.get('via'), `${what}, via`);
+  }
+  if (found.has('shows')) {
+    property.shows = text(found.get('shows'), `${what}, shows`);
+  }
+  if (found.has('nameFrom')) {
+    property.nameFrom = text(found.get('nameFrom'), `${what}, nameFrom`);
+  }
+  if (found.has('calculate')) {
+    property.calculate = oneOf(found.get('calculate'), `${what}, calculate`, CALCULATIONS);
+  }
   return property;
 }
 
 function columnOf(node: Node, what: string): TableColumn {
   const found = once(pairsOf(node, what), what, ['property', 'visible', 'width', 'wrap', 'calculate']);
   const column: TableColumn = { property: text(found.get('property'), `${what}, property`) };
-  if (found.has('visible') && !flag(found.get('visible'), `${what}, visible`)) column.visible = false;
+  if (found.has('visible') && !flag(found.get('visible'), `${what}, visible`)) {
+    column.visible = false;
+  }
   if (found.has('width')) {
     const width = number(found.get('width'), `${what}, width`);
-    if (!Number.isInteger(width) || width < MIN_WIDTH)
+    if (!Number.isInteger(width) || width < MIN_WIDTH) {
       fail(`${what}, width is ${width}, and is a whole number of pixels, at least ${MIN_WIDTH}.`);
+    }
     column.width = width;
   }
-  if (found.has('wrap') && flag(found.get('wrap'), `${what}, wrap`)) column.wrap = true;
-  if (found.has('calculate')) column.calculate = oneOf(found.get('calculate'), `${what}, calculate`, CALCULATIONS);
+  if (found.has('wrap') && flag(found.get('wrap'), `${what}, wrap`)) {
+    column.wrap = true;
+  }
+  if (found.has('calculate')) {
+    column.calculate = oneOf(found.get('calculate'), `${what}, calculate`, CALCULATIONS);
+  }
   return column;
 }
 function sortOf(node: Node, what: string): TableSort {
@@ -169,15 +209,18 @@ function sortOf(node: Node, what: string): TableSort {
   if (
     found.has('direction') &&
     oneOf(found.get('direction'), `${what}, direction`, ['ascending', 'descending']) === 'descending'
-  )
+  ) {
     sort.direction = 'descending';
+  }
   return sort;
 }
 /* a condition, or a group of them; level is how deep the list it stands in is, the view's own being the first */
 function filterOf(node: Node, what: string, level: number): TableFilter {
   const keys = pairsOf(node, what);
   if (keys.some(([key]) => key === 'match' || key === 'conditions')) {
-    if (level >= FILTER_DEPTH) fail(`${what} nests its conditions deeper than ${FILTER_DEPTH} levels.`);
+    if (level >= FILTER_DEPTH) {
+      fail(`${what} nests its conditions deeper than ${FILTER_DEPTH} levels.`);
+    }
     const found = once(keys, what, ['match', 'conditions']);
     return {
       match: oneOf(found.get('match'), `${what}, match`, ['all', 'any']),
@@ -208,20 +251,34 @@ function viewOf(keys: Keys, what: string): TableView {
   ]);
   const view: TableView = { id: text(found.get('id'), `${what}, id`), name: text(found.get('name'), `${what}, name`) };
   const columns = list(found.get('columns'), `${what}, columns`).map(item => columnOf(item, `${what}, columns`));
-  if (columns.length) view.columns = columns;
+  if (columns.length) {
+    view.columns = columns;
+  }
   const sorts = list(found.get('sorts'), `${what}, sorts`).map(item => sortOf(item, `${what}, sorts`));
-  if (sorts.length) view.sorts = sorts;
-  if (found.has('filterMatch') && oneOf(found.get('filterMatch'), `${what}, filterMatch`, ['all', 'any']) === 'any')
+  if (sorts.length) {
+    view.sorts = sorts;
+  }
+  if (found.has('filterMatch') && oneOf(found.get('filterMatch'), `${what}, filterMatch`, ['all', 'any']) === 'any') {
     view.filterMatch = 'any';
+  }
   const filter = list(found.get('filter'), `${what}, filter`).map(item => filterOf(item, `${what}, filter`, 1));
-  if (filter.length) view.filter = filter;
-  if (found.has('groupBy')) view.groupBy = text(found.get('groupBy'), `${what}, groupBy`);
-  if (found.has('hideEmptyGroups') && flag(found.get('hideEmptyGroups'), `${what}, hideEmptyGroups`))
+  if (filter.length) {
+    view.filter = filter;
+  }
+  if (found.has('groupBy')) {
+    view.groupBy = text(found.get('groupBy'), `${what}, groupBy`);
+  }
+  if (found.has('hideEmptyGroups') && flag(found.get('hideEmptyGroups'), `${what}, hideEmptyGroups`)) {
     view.hideEmptyGroups = true;
-  if (found.has('freeze')) view.freeze = text(found.get('freeze'), `${what}, freeze`);
+  }
+  if (found.has('freeze')) {
+    view.freeze = text(found.get('freeze'), `${what}, freeze`);
+  }
   for (const key of ['groupOrder', 'hiddenGroups', 'collapsed'] as const) {
     const keysOf = list(found.get(key), `${what}, ${key}`).map(item => groupKey(item, `${what}, ${key}`));
-    if (keysOf.length) view[key] = keysOf;
+    if (keysOf.length) {
+      view[key] = keysOf;
+    }
   }
   return view;
 }
@@ -235,10 +292,15 @@ function rowOf(keys: Keys, what: string): TableRow {
     const held = once(pairsOf(item, of), of, ['property', ...VALUES]);
     const cell: TableCell = { property: text(held.get('property'), `${of}, property`), ...valueOf(held, of) };
     /* a box that is not ticked, and a list of nothing, are no value: such a cell is not there */
-    if (hasValue(cell)) cells.push(cell);
-    else if (!VALUES.some(key => held.has(key))) fail(`${of} has a cell without a value.`);
+    if (hasValue(cell)) {
+      cells.push(cell);
+    } else if (!VALUES.some(key => held.has(key))) {
+      fail(`${of} has a cell without a value.`);
+    }
   }
-  if (cells.length) row.cells = cells;
+  if (cells.length) {
+    row.cells = cells;
+  }
   return row;
 }
 
@@ -249,25 +311,43 @@ const LINK_BEFORE = 'link';
     the items as rows. The table is marked converted, so that it is written as it reads now once it is used. */
 export function convertLinks(table: KnowledgeTableDocument): void {
   for (const property of table.properties) {
-    if ((property.type as string) !== LINK_BEFORE) continue;
+    if ((property.type as string) !== LINK_BEFORE) {
+      continue;
+    }
     property.type = 'relation';
     property.target ??= PROJECT;
-    if (property.limit === 'any') delete property.limit;
-    else property.limit = 'one';
+    if (property.limit === 'any') {
+      delete property.limit;
+    } else {
+      property.limit = 'one';
+    }
     table.converted = true;
   }
-  for (const row of table.rows)
+  for (const row of table.rows) {
     for (const cell of row.cells ?? []) {
-      if (cell.item === undefined && cell.items === undefined) continue;
+      if (cell.item === undefined && cell.items === undefined) {
+        continue;
+      }
       const held = cell.items?.map(one => one.item) ?? (cell.item === undefined ? [] : [cell.item]);
       delete cell.item;
       delete cell.items;
-      if (held.length) cell.rows = held.map(row => ({ row }));
+      if (held.length) {
+        cell.rows = held.map(row => ({ row }));
+      }
       table.converted = true;
     }
+  }
   /* a cell of a property that is no link holds nothing under the keys of a link */
-  for (const row of table.rows) if (row.cells) row.cells = row.cells.filter(cell => hasValue(cell));
-  for (const row of table.rows) if (row.cells && !row.cells.length) delete row.cells;
+  for (const row of table.rows) {
+    if (row.cells) {
+      row.cells = row.cells.filter(cell => hasValue(cell));
+    }
+  }
+  for (const row of table.rows) {
+    if (row.cells && !row.cells.length) {
+      delete row.cells;
+    }
+  }
 }
 
 /* the keys that hold a list of lines, which a merge can leave twice; every other key is there once */
@@ -284,9 +364,13 @@ export function readTable(source: string): TableRead {
   try {
     const lines = new LineCounter();
     const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2', lineCounter: lines });
-    if (document.errors.length) fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+    if (document.errors.length) {
+      fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+    }
     const root = document.contents as Node | null;
-    if (root == null) fail('It is empty.');
+    if (root == null) {
+      fail('It is empty.');
+    }
     const pairs = pairsOf(root, 'The file');
     const keys = once(
       pairs.filter(([key]) => !LISTS.includes(key)),
@@ -300,7 +384,7 @@ export function readTable(source: string): TableRead {
       view: new Map(),
       row: new Map(),
     };
-    for (const [key, value] of pairs.filter(([key]) => LISTS.includes(key)))
+    for (const [key, value] of pairs.filter(([key]) => LISTS.includes(key))) {
       for (const item of list(value, key)) {
         const line = lines.linePos(item.range?.[0] ?? 0).line;
         const what = `Line ${line}`;
@@ -316,23 +400,33 @@ export function readTable(source: string): TableRead {
         const holds = JSON.stringify(entry);
         const earlier = seen[is].get(entry.id);
         if (earlier) {
-          if (earlier.holds !== holds)
+          if (earlier.holds !== holds) {
             fail(`The ${is} "${entry.id}" is there twice, on lines ${earlier.line} and ${line}; take one of them out.`);
+          }
           continue;
         }
         seen[is].set(entry.id, { line, holds });
-        if (is === 'property') table.properties.push(entry as TableProperty);
-        else if (is === 'row') table.rows.push(entry as TableRow);
-        else table.views.push(entry as TableView);
+        if (is === 'property') {
+          table.properties.push(entry as TableProperty);
+        } else if (is === 'row') {
+          table.rows.push(entry as TableRow);
+        } else {
+          table.views.push(entry as TableView);
+        }
       }
+    }
     convertLinks(table);
     if (keys.has('activeView')) {
       const active = text(keys.get('activeView'), 'activeView');
-      if (active !== table.views[0]?.id) table.activeView = active;
+      if (active !== table.views[0]?.id) {
+        table.activeView = active;
+      }
     }
     return { identity, table };
   } catch (error) {
-    if (error instanceof Unreadable) return { error: error.message };
+    if (error instanceof Unreadable) {
+      return { error: error.message };
+    }
     throw error;
   }
 }
@@ -348,12 +442,24 @@ const listOf = <T>(key: string, items: readonly T[] | undefined, one: (item: T) 
 function valueText(cell: Partial<TableCell>): string | false {
   for (const key of VALUES) {
     const value = cell[key];
-    if (value === undefined) continue;
-    if (key === 'number') return Number.isFinite(value) && `number: ${String(value)}`;
-    if (key === 'checked') return !!value && 'checked: true';
-    if (key === 'options') return listOf('options', cell.options, one => `{ option: ${word(one.option)} }`);
-    if (key === 'rows') return listOf('rows', cell.rows, one => `{ row: ${word(one.row)} }`);
-    if (key === 'items') return listOf('items', cell.items, one => `{ item: ${word(one.item)} }`);
+    if (value === undefined) {
+      continue;
+    }
+    if (key === 'number') {
+      return Number.isFinite(value) && `number: ${String(value)}`;
+    }
+    if (key === 'checked') {
+      return !!value && 'checked: true';
+    }
+    if (key === 'options') {
+      return listOf('options', cell.options, one => `{ option: ${word(one.option)} }`);
+    }
+    if (key === 'rows') {
+      return listOf('rows', cell.rows, one => `{ row: ${word(one.row)} }`);
+    }
+    if (key === 'items') {
+      return listOf('items', cell.items, one => `{ item: ${word(one.item)} }`);
+    }
     return `${key}: ${key === 'option' || key === 'item' ? word(value as string) : quoted(value as string)}`;
   }
   return false;
@@ -422,10 +528,14 @@ const rowLine = (row: TableRow): string =>
 /* the text of a table's file: what identifies it, and every property, view and row on a line of its own */
 export function writeTable(identity: TableIdentity, table: KnowledgeTableDocument): string {
   const lines = identityLines(identity);
-  if (table.activeView && table.activeView !== table.views[0]?.id) lines.push(`activeView: ${word(table.activeView)}`);
+  if (table.activeView && table.activeView !== table.views[0]?.id) {
+    lines.push(`activeView: ${word(table.activeView)}`);
+  }
   lines.push('properties:', ...table.properties.map(property => '  - ' + propertyLine(property)));
   lines.push('views:', ...table.views.map(view => '  - ' + viewLine(view)));
-  if (table.rows.length) lines.push('rows:', ...table.rows.map(row => '  - ' + rowLine(row)));
+  if (table.rows.length) {
+    lines.push('rows:', ...table.rows.map(row => '  - ' + rowLine(row)));
+  }
   return lines.join('\n') + '\n';
 }
 
@@ -442,17 +552,24 @@ export const form: DiskForm<KnowledgeTableDocument> = {
   without(table, held) {
     const kept = structuredClone(table);
     const ofProject = new Set(kept.properties.filter(one => one.target === PROJECT).map(one => one.id));
-    for (const property of kept.properties)
-      if (property.target !== undefined && property.target !== PROJECT && !held(property.target))
+    for (const property of kept.properties) {
+      if (property.target !== undefined && property.target !== PROJECT && !held(property.target)) {
         delete property.target;
+      }
+    }
     for (const row of kept.rows) {
       const cells = row.cells?.flatMap(cell => {
-        if (!ofProject.has(cell.property) || !cell.rows) return [cell];
+        if (!ofProject.has(cell.property) || !cell.rows) {
+          return [cell];
+        }
         const rows = cell.rows.filter(one => held(one.row));
         return rows.length ? [{ ...cell, rows }] : [];
       });
-      if (cells?.length) row.cells = cells;
-      else delete row.cells;
+      if (cells?.length) {
+        row.cells = cells;
+      } else {
+        delete row.cells;
+      }
     }
     return kept;
   },

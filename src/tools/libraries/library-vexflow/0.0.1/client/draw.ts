@@ -64,10 +64,18 @@ const keyOf = (pitch: SignPitch): string =>
 const keySpec = (fifths: number): string => KEYS[Math.max(-7, Math.min(7, fifths)) + 7]!;
 /* VexFlow's name of a clef, and the octave sign it carries */
 const clefOf = (clef: Clef): [string, string | undefined] => {
-  if (clef === 'treble_8') return ['treble', '8vb'];
-  if (clef === 'treble^8') return ['treble', '8va'];
-  if (clef === 'bass_8') return ['bass', '8vb'];
-  if (clef === 'baritone-c') return ['baritone-c', undefined];
+  if (clef === 'treble_8') {
+    return ['treble', '8vb'];
+  }
+  if (clef === 'treble^8') {
+    return ['treble', '8va'];
+  }
+  if (clef === 'bass_8') {
+    return ['bass', '8vb'];
+  }
+  if (clef === 'baritone-c') {
+    return ['baritone-c', undefined];
+  }
   return [clef, undefined];
 };
 
@@ -118,10 +126,16 @@ function stavesOf(
 ): { bars: Bar[]; clefAt: (x: number) => Drawn; within: Within[] } {
   const lines = staff.lines ?? 5;
   const ends = [system.left, ...staff.bars.map(bar => bar.x)];
-  if (ends.at(-1)! < system.width - 0.01) ends.push(system.width);
+  if (ends.at(-1)! < system.width - 0.01) {
+    ends.push(system.width);
+  }
   const changes = [...(staff.changes ?? [])].sort((a, b) => a.x - b.x);
   const clefs: { x: number; clef: Drawn }[] = [{ x: -Infinity, clef: drawnIn(staff.clef ?? 'treble') }];
-  for (const change of changes) if (change.clef) clefs.push({ x: change.x, clef: drawnIn(change.clef) });
+  for (const change of changes) {
+    if (change.clef) {
+      clefs.push({ x: change.x, clef: drawnIn(change.clef) });
+    }
+  }
   const bars: Bar[] = [];
   for (let index = 0; index + 1 < ends.length; index++) {
     const from = ends[index]!;
@@ -136,15 +150,23 @@ function stavesOf(
         const [clef, octave] = clefOf(staff.clef);
         stave.addClef(clef, 'default', octave);
       }
-      if (staff.key) stave.addKeySignature(keySpec(staff.key));
-      if (staff.time) stave.addTimeSignature(staff.time);
+      if (staff.key) {
+        stave.addKeySignature(keySpec(staff.key));
+      }
+      if (staff.time) {
+        stave.addTimeSignature(staff.time);
+      }
     }
-    if (staff.bare) stave.setConfigForLines(Array.from({ length: lines }, () => ({ visible: false })));
+    if (staff.bare) {
+      stave.setConfigForLines(Array.from({ length: lines }, () => ({ visible: false })));
+    }
     bars.push({ stave, from, to });
   }
   /* a change at a bar line: its clef before the line, its key and time after it, as LilyPond prints them */
   const within: Within[] = [];
-  for (const change of changes) placeChange(bars, change, within);
+  for (const change of changes) {
+    placeChange(bars, change, within);
+  }
   const clefAt = (x: number): Drawn => clefs.filter(clef => clef.x <= x + 0.01).at(-1)!.clef;
   return { bars, clefAt, within };
 }
@@ -159,18 +181,29 @@ interface Within {
 
 function placeChange(bars: Bar[], change: ChangeSign, within: Within[]): void {
   const at = bars.findIndex(bar => change.x >= bar.from - 0.01 && change.x < bar.to - 0.01);
-  if (at < 0) return;
+  if (at < 0) {
+    return;
+  }
   const bar = bars[at]!;
   const atStart = Math.abs(change.x - bar.from) < 1.5;
   if (change.clef) {
     const [clef, octave] = clefOf(change.clef);
-    if (atStart && at > 0) bars[at - 1]!.stave.addEndClef(clef, 'small', octave);
-    else if (bar.to - change.x < 3) bar.stave.addEndClef(clef, 'small', octave);
-    else if (!atStart) within.push({ stave: bar.stave, x: change.x, clef, octave });
-    else bar.stave.addClef(clef, 'small', octave);
+    if (atStart && at > 0) {
+      bars[at - 1]!.stave.addEndClef(clef, 'small', octave);
+    } else if (bar.to - change.x < 3) {
+      bar.stave.addEndClef(clef, 'small', octave);
+    } else if (!atStart) {
+      within.push({ stave: bar.stave, x: change.x, clef, octave });
+    } else {
+      bar.stave.addClef(clef, 'small', octave);
+    }
   }
-  if (change.key !== undefined) bar.stave.addKeySignature(keySpec(change.key));
-  if (change.time) bar.stave.addTimeSignature(change.time);
+  if (change.key !== undefined) {
+    bar.stave.addKeySignature(keySpec(change.key));
+  }
+  if (change.time) {
+    bar.stave.addTimeSignature(change.time);
+  }
 }
 
 function noteOf(vf: VF, sign: NoteSign, drawn: Drawn): Note {
@@ -190,9 +223,13 @@ function noteOf(vf: VF, sign: NoteSign, drawn: Drawn): Note {
   };
   const note = sign.grace ? new vf.GraceNote({ ...struct, slash: false }) : new vf.StaveNote(struct);
   sign.pitches.forEach((pitch, index) => {
-    if (pitch.accidental === undefined) return;
+    if (pitch.accidental === undefined) {
+      return;
+    }
     const accidental = new vf.Accidental(ACCIDENTALS[String(pitch.accidental)] ?? 'n');
-    if (pitch.cautionary) accidental.setAsCautionary();
+    if (pitch.cautionary) {
+      accidental.setAsCautionary();
+    }
     note.addModifier(accidental, index);
   });
   return note;
@@ -202,7 +239,9 @@ function noteOf(vf: VF, sign: NoteSign, drawn: Drawn): Note {
 function decorate(vf: VF, note: Note, sign: NoteSign): void {
   for (const articulation of sign.articulations ?? []) {
     const char = (vf.VexFlow.Glyphs as unknown as Record<string, string>)[articulation.glyph];
-    if (!char) continue;
+    if (!char) {
+      continue;
+    }
     note.addModifier(
       new vf.Articulation(char).setPosition(
         articulation.above ? vf.Modifier.Position.ABOVE : vf.Modifier.Position.BELOW,
@@ -235,7 +274,9 @@ function decorate(vf: VF, note: Note, sign: NoteSign): void {
     annotation.setVerticalJustification(vf.AnnotationVerticalJustify.BOTTOM);
     note.addModifier(annotation, 0);
   }
-  if (sign.tremolo) note.addModifier(new vf.Tremolo(sign.tremolo), 0);
+  if (sign.tremolo) {
+    note.addModifier(new vf.Tremolo(sign.tremolo), 0);
+  }
 }
 
 const boxOf = (box: { getX(): number; getY(): number; getW(): number; getH(): number }, top: number): SignBox => ({
@@ -264,8 +305,12 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
     firstStaves.push(bars[0]!.stave);
     const group = context.openGroup('staff', staff.id);
     group.setAttribute('data-sign', staff.id);
-    if (staff.from) group.setAttribute('data-from', staff.from);
-    for (const bar of bars) bar.stave.setContext(context).draw();
+    if (staff.from) {
+      group.setAttribute('data-from', staff.from);
+    }
+    for (const bar of bars) {
+      bar.stave.setContext(context).draw();
+    }
     for (const one of within) {
       const clef = new vf.ClefNote(one.clef, 'small', one.octave);
       clef.setStave(one.stave);
@@ -289,7 +334,9 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
           drawLater.push(() => {
             const group = context.openGroup('word', sign.id);
             group.setAttribute('data-sign', sign.id);
-            if (sign.from) group.setAttribute('data-from', sign.from);
+            if (sign.from) {
+              group.setAttribute('data-from', sign.from);
+            }
             const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
             text.setAttribute('class', 'vf-word');
             text.setAttribute('x', String(sign.x * UNIT));
@@ -308,7 +355,9 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
           drawLater.push(() => {
             const group = context.openGroup('space', sign.id);
             group.setAttribute('data-sign', sign.id);
-            if (sign.from) group.setAttribute('data-from', sign.from);
+            if (sign.from) {
+              group.setAttribute('data-from', sign.from);
+            }
             const top = bar.stave.getYForLine(0);
             const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
             rect.setAttribute('class', 'vf-space');
@@ -331,7 +380,9 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
           drawLater.push(() => {
             const group = context.openGroup('note', sign.id);
             group.setAttribute('data-sign', sign.id);
-            if (sign.from) group.setAttribute('data-from', sign.from);
+            if (sign.from) {
+              group.setAttribute('data-from', sign.from);
+            }
             rest.setStave(bar.stave).setContext(context).draw();
             context.closeGroup();
             boxes.set(sign.id, {
@@ -369,7 +420,9 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
       for (const { note, sign } of placed) {
         const group = context.openGroup('note', sign.id);
         group.setAttribute('data-sign', sign.id);
-        if (sign.from) group.setAttribute('data-from', sign.from);
+        if (sign.from) {
+          group.setAttribute('data-from', sign.from);
+        }
         try {
           note.setContext(context).draw();
         } catch {
@@ -377,7 +430,9 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
         }
         context.closeGroup();
         const box = note.getBoundingBox();
-        if (box) boxes.set(sign.id, boxOf(box, top));
+        if (box) {
+          boxes.set(sign.id, boxOf(box, top));
+        }
       }
     });
     drawLater.push(() => drawSpans(vf, context, staff.spans ?? [], notes));
@@ -391,13 +446,19 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
 
   /* beams first, as they set the stems the notes are drawn with */
   const beams: { beam: VexFlowModule.Beam; ids: string[] }[] = [];
-  for (const staff of system.staves)
-    for (const span of staff.spans ?? [])
+  for (const staff of system.staves) {
+    for (const span of staff.spans ?? []) {
       if (span.kind === 'beam') {
         const ids = span.notes.filter(id => notes.has(id));
-        if (ids.length > 1) beams.push({ beam: new vf.Beam(ids.map(id => notes.get(id)!)), ids });
+        if (ids.length > 1) {
+          beams.push({ beam: new vf.Beam(ids.map(id => notes.get(id)!)), ids });
+        }
       }
-  for (const draw of drawLater) draw();
+    }
+  }
+  for (const draw of drawLater) {
+    draw();
+  }
   for (const { beam, ids } of beams) {
     beam.setContext(context).draw();
     ownStems(context.svg, ids, notes);
@@ -406,19 +467,25 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
   for (const group of system.groups ?? []) {
     const from = firstStaves[group.from];
     const to = firstStaves[group.to];
-    if (!from || !to) continue;
+    if (!from || !to) {
+      continue;
+    }
     const connector = new vf.StaveConnector(from, to).setType(group.kind === 'line' ? 'singleLeft' : group.kind);
-    if (group.name) connector.setText(group.name);
+    if (group.name) {
+      connector.setText(group.name);
+    }
     connector.setContext(context).draw();
   }
-  if (system.staves.length > 1 && firstStaves.length > 1)
+  if (system.staves.length > 1 && firstStaves.length > 1) {
     new vf.StaveConnector(firstStaves[0]!, firstStaves.at(-1)!).setType('singleLeft').setContext(context).draw();
-  for (const [index, staff] of system.staves.entries())
+  }
+  for (const [index, staff] of system.staves.entries()) {
     if (staff.name && firstStaves[index]) {
       const text = new vf.StaveText(staff.name, vf.Modifier.Position.LEFT);
       firstStaves[index]!.addModifier(text);
       text.setStave(firstStaves[index]!).setContext(context).draw();
     }
+  }
   return { element: context.svg, height, top, boxes };
 }
 
@@ -426,11 +493,15 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
    found by a click is the whole note, its stem too. The beam's group says which notes it joins (data-signs). */
 function ownStems(svg: SVGElement, ids: readonly string[], notes: ReadonlyMap<string, Note>): void {
   const beam = svg.lastElementChild;
-  if (!beam?.classList.contains('vf-beam')) return;
+  if (!beam?.classList.contains('vf-beam')) {
+    return;
+  }
   beam.setAttribute('data-signs', ids.join(' '));
   const stems = [...beam.children].filter(child => child.classList.contains('vf-stem'));
   const stemmed = ids.filter(id => notes.get(id)!.getStem());
-  if (stems.length !== stemmed.length) return;
+  if (stems.length !== stemmed.length) {
+    return;
+  }
   stemmed.forEach((id, index) => svg.querySelector(`[data-sign="${id}"]`)?.appendChild(stems[index]!));
 }
 
@@ -455,14 +526,16 @@ function drawSpan(vf: VF, context: VexFlowModule.SVGContext, span: SpanSign, not
       case 'tie': {
         const first = notes.get(span.from);
         const last = span.to ? notes.get(span.to) : undefined;
-        if (!first && !last) break;
+        if (!first && !last) {
+          break;
+        }
         /* a tie joins the heads of the same pitch at its two ends */
         const keys = (note: Note) => note.getKeys().map(key => key.toLowerCase());
         const firstKeys = first ? keys(first) : [];
         const lastKeys = last ? keys(last) : [];
         const firstIndexes: number[] = [];
         const lastIndexes: number[] = [];
-        if (first && last)
+        if (first && last) {
           firstKeys.forEach((key, index) => {
             const other = lastKeys.indexOf(key);
             if (other >= 0) {
@@ -470,8 +543,12 @@ function drawSpan(vf: VF, context: VexFlowModule.SVGContext, span: SpanSign, not
               lastIndexes.push(other);
             }
           });
-        else (first ? firstKeys : lastKeys).forEach((_, index) => (firstIndexes.push(index), lastIndexes.push(index)));
-        if (!firstIndexes.length) break;
+        } else {
+          (first ? firstKeys : lastKeys).forEach((_, index) => (firstIndexes.push(index), lastIndexes.push(index)));
+        }
+        if (!firstIndexes.length) {
+          break;
+        }
         new vf.StaveTie({ firstNote: first ?? null, lastNote: last ?? null, firstIndexes, lastIndexes })
           .setContext(context)
           .draw();
@@ -481,7 +558,9 @@ function drawSpan(vf: VF, context: VexFlowModule.SVGContext, span: SpanSign, not
       case 'phrasingSlur': {
         const first = notes.get(span.from);
         const last = span.to ? notes.get(span.to) : undefined;
-        if (!first && !last) break;
+        if (!first && !last) {
+          break;
+        }
         new vf.Curve(first, last, { invert: span.above === false, thickness: span.kind === 'phrasingSlur' ? 1.5 : 2 })
           .setContext(context)
           .draw();
@@ -489,7 +568,9 @@ function drawSpan(vf: VF, context: VexFlowModule.SVGContext, span: SpanSign, not
       }
       case 'tuplet': {
         const held = span.notes.map(id => notes.get(id)).filter((note): note is Note => !!note);
-        if (!held.length) break;
+        if (!held.length) {
+          break;
+        }
         new vf.Tuplet(held, { numNotes: span.actual, notesOccupied: span.normal, bracketed: span.bracket ?? true })
           .setContext(context)
           .draw();
@@ -499,7 +580,9 @@ function drawSpan(vf: VF, context: VexFlowModule.SVGContext, span: SpanSign, not
       case 'decrescendo': {
         const first = notes.get(span.from);
         const last = span.to ? notes.get(span.to) : first;
-        if (!first || !last) break;
+        if (!first || !last) {
+          break;
+        }
         new vf.StaveHairpin({ firstNote: first, lastNote: last }, span.kind === 'crescendo' ? 1 : 2)
           .setContext(context)
           .draw();

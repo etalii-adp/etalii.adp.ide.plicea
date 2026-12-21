@@ -55,7 +55,9 @@ const pages = new Set<MessagePort>();
 let works = false;
 const working = (now: boolean): void => {
   works = now;
-  for (const page of pages) page.postMessage({ working: now });
+  for (const page of pages) {
+    page.postMessage({ working: now });
+  }
 };
 const fs = database
   ? browserFs(database, {
@@ -67,7 +69,9 @@ const fs = database
     })
   : memoryFs(written, working);
 const kept = async (): Promise<void> => {
-  if (!unkept) return;
+  if (!unkept) {
+    return;
+  }
   unkept = false;
   await fs.promises.flush();
 };
@@ -146,15 +150,20 @@ const waiting: MessagePort[] = [];
 let serve: (control: MessagePort) => void = control => void waiting.push(control);
 const page = (control: MessagePort): void => {
   pages.add(control);
-  if (works) control.postMessage({ working: true });
+  if (works) {
+    control.postMessage({ working: true });
+  }
   serve(control);
 };
-if ('onconnect' in self) scope.onconnect = event => page(event.ports[0]);
-else
+if ('onconnect' in self) {
+  scope.onconnect = event => page(event.ports[0]);
+} else {
   scope.onmessage = event => {
-    if (event.data && typeof event.data === 'object' && 'control' in event.data)
+    if (event.data && typeof event.data === 'object' && 'control' in event.data) {
       page(event.data.control as MessagePort);
+    }
   };
+}
 /* A worker of another published version, which a page of it started while a page of this one is still open, waits
    for the lock and says so: the one that holds it hands over, tells its pages to load again (which brings them the
    newest version), and ends. Without this a page of a newer version waited for good, and said the storage does not
@@ -166,7 +175,9 @@ let holds = false;
 const beaten = new Set<string>();
 versions.onmessage = (event: MessageEvent) => {
   const said = event.data as { retired?: unknown; for?: unknown } | null;
-  if (typeof said?.retired === 'string' && said.for === mine) beaten.add(said.retired);
+  if (typeof said?.retired === 'string' && said.for === mine) {
+    beaten.add(said.retired);
+  }
 };
 const asking = setInterval(() => versions.postMessage({ waiting: mine }), 1000);
 versions.postMessage({ waiting: mine });
@@ -178,9 +189,11 @@ if (!database) {
   void toolsGiven.then(() => {
     const shown = made();
     serve = control => shown.serve(control);
-    for (const control of waiting.splice(0)) serve(control);
+    for (const control of waiting.splice(0)) {
+      serve(control);
+    }
   });
-} else
+} else {
   void navigator.locks.request(database, async () => {
     await toolsGiven;
     return new Promise<void>(release => {
@@ -188,13 +201,19 @@ if (!database) {
       holds = true;
       const shown = made();
       serve = control => shown.serve(control);
-      for (const control of waiting.splice(0)) serve(control);
+      for (const control of waiting.splice(0)) {
+        serve(control);
+      }
       versions.onmessage = (event: MessageEvent) => {
         const said = event.data as { waiting?: unknown; retired?: unknown; for?: unknown } | null;
         /* a version that handed over to this one does not take it back: its pages load the newest version */
-        if (typeof said?.retired === 'string' && said.for === mine) beaten.add(said.retired);
+        if (typeof said?.retired === 'string' && said.for === mine) {
+          beaten.add(said.retired);
+        }
         const other = said?.waiting;
-        if (!holds || typeof other !== 'string' || other === mine || beaten.has(other)) return;
+        if (!holds || typeof other !== 'string' || other === mine || beaten.has(other)) {
+          return;
+        }
         holds = false;
         versions.postMessage({ retired: mine, for: other });
         /* what is still being made or kept may never end (a clone half fetched, a program still starting): the lock
@@ -207,3 +226,4 @@ if (!database) {
       };
     });
   });
+}

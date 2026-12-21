@@ -153,7 +153,9 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
         }
       }}
       onBlur={event => {
-        if (renamingNow.current === key) typed(key, event.currentTarget.value);
+        if (renamingNow.current === key) {
+          typed(key, event.currentTarget.value);
+        }
       }}
     />
   );
@@ -167,7 +169,9 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
       <div
         class="tbody"
         onPointerDown={event => {
-          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) together?.follow(null);
+          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
+            together?.follow(null);
+          }
         }}
         onPointerUp={looked}
         onWheel={looked}
@@ -179,9 +183,13 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
           unpick={() => pick('')}
           ruled
           stretch={(factor, across) => {
-            if (!doc) return undefined;
+            if (!doc) {
+              return undefined;
+            }
             const by = stretch(item.id, doc, factor);
-            if (by === 1) return undefined;
+            if (by === 1) {
+              return undefined;
+            }
             again(times => times + 1);
             return GRID.margin + (across - GRID.margin) * by;
           }}
@@ -189,7 +197,9 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
-            if (element && !selecting.on(element)) pick(element);
+            if (element && !selecting.on(element)) {
+              pick(element);
+            }
             const place = placeOf(event.clientX, event.clientY);
             host.shell.menu(
               element
@@ -205,18 +215,23 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
             ref={plane}
             style={`width:${laid.width}px;height:${laid.height}px`}
             onPointerMove={event => {
-              if (shared)
+              if (shared) {
                 together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
+              }
             }}
             onPointerLeave={() => {
-              if (shared) together?.report({ pointer: null });
+              if (shared) {
+                together?.report({ pointer: null });
+              }
             }}
           >
             <svg>
               <Arrow />
               {connections.map((one, i) => {
                 const [from, to] = [placeOfId(doc, one.from), placeOfId(doc, one.to)];
-                if (from < 0 || to < 0) return '';
+                if (from < 0 || to < 0) {
+                  return '';
+                }
                 const [a, b] = [outOf(boxes[from]), into(boxes[to])];
                 const on = selecting.on(connectionKey(i));
                 return (

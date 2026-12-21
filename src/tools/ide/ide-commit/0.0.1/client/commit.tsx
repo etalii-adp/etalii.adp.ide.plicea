@@ -177,10 +177,14 @@ export const Commit = (props: {
                 aria-selected={line.key === selected}
                 aria-expanded={line.file ? undefined : line.open}
                 onClick={event => {
-                  if (onRow(event)) on.select(line.row);
+                  if (onRow(event)) {
+                    on.select(line.row);
+                  }
                 }}
                 onDblClick={event => {
-                  if (onRow(event)) on.act(line.row);
+                  if (onRow(event)) {
+                    on.act(line.row);
+                  }
                 }}
                 onContextMenu={event => {
                   event.preventDefault();

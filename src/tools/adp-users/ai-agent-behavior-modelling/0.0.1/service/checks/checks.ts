@@ -17,10 +17,11 @@ export const checks: FindingChecks = async ({ text, name, beside }) => {
       line: finding.line + 1,
     }));
   const registration = name && beside ? await beside(registrationPath(name)) : undefined;
-  if (registration !== undefined && readRegistration(registration).unreadable)
+  if (registration !== undefined && readRegistration(registration).unreadable) {
     found.push({
       message: `${registrationPath(name!)} is not the registration of this behavior model: its first line names another tool. The places it would hold are not read.`,
       severity: 'warning',
     });
+  }
   return found;
 };

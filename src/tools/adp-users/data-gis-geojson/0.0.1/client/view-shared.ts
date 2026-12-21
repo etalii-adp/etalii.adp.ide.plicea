@@ -44,10 +44,14 @@ export function useGeoData({
   /* a way to draw that is chosen while the table shows shows the map, where it draws */
   const chosen = useRef(way);
   useEffect(() => {
-    if (chosen.current !== way && isDrawing(way) && mode === 'table' && !locked) setTimeout(showMap, 0);
+    if (chosen.current !== way && isDrawing(way) && mode === 'table' && !locked) {
+      setTimeout(showMap, 0);
+    }
     chosen.current = way;
   }, [way]);
-  if (!doc) return { stop: 0 as const };
+  if (!doc) {
+    return { stop: 0 as const };
+  }
   const looked = search.trim().toLowerCase();
   const properties = propertiesOf(doc.features).filter(property => property !== 'name');
   const found = doc.features.filter(feature => says(feature, looked));

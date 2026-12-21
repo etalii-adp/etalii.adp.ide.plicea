@@ -121,7 +121,9 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     host.shell.redraw();
   };
   const edit = (by: (text: string) => string): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     void change(box => {
       box.text = by(box.text);
     }).catch((error: unknown) => host.problems.failed(item, error instanceof Error ? error.message : String(error)));
@@ -168,29 +170,41 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     folderLabel: folder => (folder ? folder : 'Top of the solution'),
     addable,
     addProject: (address, folder) => {
-      if (address) edit(was => addProject(was, address, folder));
+      if (address) {
+        edit(was => addProject(was, address, folder));
+      }
     },
     removeProject: path => edit(was => removeProject(was, path)),
     moveProject: (path, folder) => edit(was => moveProject(was, path, folder)),
     setDisplayName: (path, name) => edit(was => setProjectAttribute(was, path, 'DisplayName', name.trim())),
     open: row => {
-      if (row.item) host.shell.openDoc(row.item);
+      if (row.item) {
+        host.shell.openDoc(row.item);
+      }
     },
     addFolder: name => {
-      if (name.trim()) edit(was => addFolder(was, folderNameOf(name)));
+      if (name.trim()) {
+        edit(was => addFolder(was, folderNameOf(name)));
+      }
     },
     renameFolder: (folder, to) => {
-      if (to.trim() && folderNameOf(to) !== folder) edit(was => renameFolder(was, folder, folderNameOf(to)));
+      if (to.trim() && folderNameOf(to) !== folder) {
+        edit(was => renameFolder(was, folder, folderNameOf(to)));
+      }
     },
     removeFolder: folder => edit(was => removeFolder(was, folder)),
     buildTypes,
     platforms,
     written: !!solution && (solution.buildTypes.length > 0 || solution.platforms.length > 0),
     setBuildTypes: names => {
-      if (names.length) edit(was => setConfigurations(was, names, platforms));
+      if (names.length) {
+        edit(was => setConfigurations(was, names, platforms));
+      }
     },
     setPlatforms: names => {
-      if (names.length) edit(was => setConfigurations(was, buildTypes, names));
+      if (names.length) {
+        edit(was => setConfigurations(was, buildTypes, names));
+      }
     },
     runs,
     configuration,
@@ -199,10 +213,14 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     chooseStartup: path => kept({ startup: path }),
     startable,
     run: () => {
-      if (startup) void runs.run(configuration, { project: startup });
+      if (startup) {
+        void runs.run(configuration, { project: startup });
+      }
     },
     debug: () => {
-      if (startup) void runs.run('Debug', { project: startup, debug: true });
+      if (startup) {
+        void runs.run('Debug', { project: startup, debug: true });
+      }
     },
   };
 }

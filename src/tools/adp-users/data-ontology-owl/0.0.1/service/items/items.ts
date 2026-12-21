@@ -27,7 +27,9 @@ import { Editing, setAnnotation, setItemId } from '../../model/edit';
 /* the IRI of the entity a key names, where the ontology has it */
 function entityOfKey(ontology: Ontology, key: string): string | undefined {
   const place = placeOfKey(key);
-  if (place !== undefined) return ontology.entities.has(place) && !ontology.entities.get(place)?.id ? place : undefined;
+  if (place !== undefined) {
+    return ontology.entities.has(place) && !ontology.entities.get(place)?.id ? place : undefined;
+  }
   return [...ontology.entities.values()].find(one => one.id === key)?.iri;
 }
 
@@ -36,11 +38,15 @@ export const items: ItemsForm<OwlText> = {
   write: text => text,
   items: text => {
     const ontology = ontologyOfText(text);
-    if (ontology.turtle.fault) return [];
+    if (ontology.turtle.fault) {
+      return [];
+    }
     const seen = new Set<string>();
     return SORTS.flatMap(sort =>
       entitiesOf(ontology, sort).flatMap((entity): LinkableItem[] => {
-        if (seen.has(entity.iri)) return [];
+        if (seen.has(entity.iri)) {
+          return [];
+        }
         seen.add(entity.iri);
         return [
           {
@@ -56,13 +62,20 @@ export const items: ItemsForm<OwlText> = {
   },
   update: (text: OwlText, update: ItemUpdate) => {
     const ontology = ontologyOfText(text);
-    if (ontology.turtle.fault) return undefined;
+    if (ontology.turtle.fault) {
+      return undefined;
+    }
     const value = entityOfKey(ontology, update.key);
-    if (!value) return undefined;
+    if (!value) {
+      return undefined;
+    }
     const editing = new Editing(text);
-    if (update.newId) setItemId(editing, value, update.newId);
-    if (update.name !== undefined && update.name.trim() && update.name !== shownName(ontology, value))
+    if (update.newId) {
+      setItemId(editing, value, update.newId);
+    }
+    if (update.name !== undefined && update.name.trim() && update.name !== shownName(ontology, value)) {
       setAnnotation(editing, iri(value), LABEL, update.name, 'en');
+    }
     return editing.text();
   },
   /* a link id is kept as a plain literal: letters and digits, as Link makes them */

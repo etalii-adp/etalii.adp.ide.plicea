@@ -71,7 +71,11 @@ const SET_OF: Readonly<Record<string, keyof Omit<GivenTools, 'readers'>>> = {
    (src/core/log.ts), which nothing here reaches. */
 export type Lacking = (words: string) => void;
 function sayNeedsMissing(tools: Parameters<typeof needsMissing>[0], lacking: Lacking | undefined): void {
-  if (lacking) for (const words of needsMissing(tools)) lacking(words);
+  if (lacking) {
+    for (const words of needsMissing(tools)) {
+      lacking(words);
+    }
+  }
 }
 
 /* Runs a module of the packages by its path below PACKAGES: the program from the files it serves, a page and the
@@ -90,7 +94,9 @@ export async function packagedSet<Host = never>(
   const index = ((await module(PACKAGE_INDEX)) as { default: PackageIndex }).default;
   const schemaOf = (path: string): object => {
     const schema = index.schemas[path];
-    if (!schema) throw new Error(`The packages have no ${path}`);
+    if (!schema) {
+      throw new Error(`The packages have no ${path}`);
+    }
     return schema;
   };
   sayNeedsMissing(
@@ -109,7 +115,9 @@ export async function packagedSet<Host = never>(
     let coming: Promise<ServiceSide> | undefined;
     sides.set(one.tool, () => {
       coming ??= (async () => {
-        if (!said?.service) throw new Error(`${one.tool} has no code for the service`);
+        if (!said?.service) {
+          throw new Error(`${one.tool} has no code for the service`);
+        }
         await lendFor(said.imports?.service);
         return (await module(`${one.package}${said.service}`)) as ServiceSide;
       })();
@@ -128,7 +136,9 @@ export async function packagedSet<Host = never>(
       if (serving && said.serve) {
         await lendFor(said.imports?.serve);
         ({ serve } = (await module(`${one.package}${said.serve}`)) as { serve?: Serve<Host> });
-        if (!serve) throw new Error(`The services of ${one.tool} serve nothing`);
+        if (!serve) {
+          throw new Error(`The services of ${one.tool} serve nothing`);
+        }
       }
       return {
         set: one.set,
@@ -143,7 +153,9 @@ export async function packagedSet<Host = never>(
 
 /* a tool as a package's service side or a tool's folder says it is */
 function loadedOf(tool: string, said: ToolPackage, made: ServiceSide): LoadedTool {
-  if (!made.tool) throw new Error(`The service of ${tool} says no tool`);
+  if (!made.tool) {
+    throw new Error(`The service of ${tool} says no tool`);
+  }
   return {
     package: said,
     shared: made.tool,
@@ -178,7 +190,9 @@ function composed<Host>(
 ): Composed<Host> {
   const setOf = (one: { set: string }) => {
     const set = as ?? SET_OF[one.set];
-    if (!set) throw new Error(`The packages have tools of ${one.set}, which is no set of Plicea`);
+    if (!set) {
+      throw new Error(`The packages have tools of ${one.set}, which is no set of Plicea`);
+    }
     return set;
   };
   const made = (set: 'user' | 'admin' | 'base') => {
@@ -225,11 +239,12 @@ export function sourcedSet<Host = never>(
   { as, lacking }: { readonly as?: 'user' | 'admin' | 'base'; readonly lacking?: Lacking } = {},
 ): Composed<Host> {
   /* every set at once: where one set alone is made (as), the tools of the others are not among these */
-  if (!as)
+  if (!as) {
     sayNeedsMissing(
       tools.map(one => ({ tool: one.tool, version: COMES_WITH, needs: one.side.tool?.needs })),
       lacking,
     );
+  }
   const faces: Record<string, object> = Object.assign({}, ...tools.map(one => one.side.faces ?? {}));
   lendFaces(name => Promise.resolve(faces[name]));
   return composed(

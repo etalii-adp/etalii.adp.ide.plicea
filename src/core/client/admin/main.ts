@@ -82,7 +82,9 @@ async function start(): Promise<void> {
   const { admin, identity } = await connect('administration');
   /* the program opened the browser with its start code after the #, which is taken from the address at once */
   const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
-  if (code) history.replaceState(null, '', location.pathname + location.search);
+  if (code) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
 
   const step = $('#ad-step');
   /* every step is drawn as new elements, so that what one step listened to is gone with it */
@@ -102,15 +104,23 @@ async function start(): Promise<void> {
     } finally {
       showing = false;
     }
-    if (admin.state === 'set-up') setUp();
-    else if (!identity.signedIn) signIn();
-    else if (admin.state === 'folder') folder();
-    else await ready();
+    if (admin.state === 'set-up') {
+      setUp();
+    } else if (!identity.signedIn) {
+      signIn();
+    } else if (admin.state === 'folder') {
+      folder();
+    } else {
+      await ready();
+    }
   }
   /* told while the state is being read, the reading shows what it found */
   signedOut = () => {
-    if (mounted) location.reload();
-    else if (!showing) void shown();
+    if (mounted) {
+      location.reload();
+    } else if (!showing) {
+      void shown();
+    }
   };
 
   function setUp(): void {
@@ -168,11 +178,14 @@ async function start(): Promise<void> {
       );
     });
     /* the sign-in and the new password are steps of one panel, as on the login page */
-    for (const button of $$<HTMLButtonElement>('[data-step]', step))
+    for (const button of $$<HTMLButtonElement>('[data-step]', step)) {
       button.addEventListener('click', () => {
-        for (const part of $$('.lg-step', step)) part.hidden = part.id !== button.dataset.step;
+        for (const part of $$('.lg-step', step)) {
+          part.hidden = part.id !== button.dataset.step;
+        }
         $<HTMLElement>(`#${button.dataset.step} input`).focus();
       });
+    }
     field('#lg-email').focus();
   }
 
@@ -180,7 +193,9 @@ async function start(): Promise<void> {
      administrator is signed in; a sign-in that ended loads the page again, which shows the sign-in. */
   let mounted = false;
   async function ready(): Promise<void> {
-    if (mounted) return;
+    if (mounted) {
+      return;
+    }
     mounted = true;
     says({
       single: true,
@@ -231,7 +246,9 @@ async function start(): Promise<void> {
         return Object.fromEntries(kept);
       },
       itemMenu: (item, menu) => {
-        if (item.pseudo) return menu;
+        if (item.pseudo) {
+          return menu;
+        }
         const own: MenuEntry[] =
           item.kind === USER
             ? userEntries(item)
@@ -268,7 +285,9 @@ async function start(): Promise<void> {
     /* the parts measure where they are drawn, so the shell is in sight while it is mounted */
     $('#v-admin').hidden = true;
     $('#v-ide').hidden = false;
-    if (!(await startShell())) throw new Error('The data folder cannot be opened.');
+    if (!(await startShell())) {
+      throw new Error('The data folder cannot be opened.');
+    }
     /* what the program knows of the users and of the sizes is read with the page, and kept as it is told */
     await Promise.all([storage.admin.loadUsers(), storage.admin.loadSizes()]);
     pageChanged();

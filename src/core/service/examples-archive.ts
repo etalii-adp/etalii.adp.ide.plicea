@@ -20,7 +20,9 @@ export async function pack(fs: RunnerFs, roots: string[], at = ''): Promise<Byte
   const seen = new Map<string, number>();
   const walk = async (folder: string): Promise<void> => {
     const names = (await fs.promises.readdir(at + folder)).sort(textOrder);
-    if (!names.length) files.push([folder + '/', 0]);
+    if (!names.length) {
+      files.push([folder + '/', 0]);
+    }
     for (const name of names) {
       const path = `${folder}/${name}`;
       if ((await fs.promises.stat(at + path)).isDirectory()) {
@@ -34,10 +36,14 @@ export async function pack(fs: RunnerFs, roots: string[], at = ''): Promise<Byte
         seen.set(key, files.length);
         files.push([path, bytes.length]);
         kept.push(bytes);
-      } else files.push([path, bytes.length, same]);
+      } else {
+        files.push([path, bytes.length, same]);
+      }
     }
   };
-  for (const root of [...roots].sort(textOrder)) await walk(root.replace(/\/+$/, ''));
+  for (const root of [...roots].sort(textOrder)) {
+    await walk(root.replace(/\/+$/, ''));
+  }
   const index = new TextEncoder().encode(JSON.stringify({ files }));
   const out = new Uint8Array(4 + index.length + kept.reduce((sum, bytes) => sum + bytes.length, 0));
   new DataView(out.buffer).setUint32(0, index.length);
@@ -53,9 +59,13 @@ export async function pack(fs: RunnerFs, roots: string[], at = ''): Promise<Byte
 /** Writes what an archive holds into a file system; answers how many files it wrote. */
 export async function unpack(archive: Bytes, fs: RunnerFs): Promise<number> {
   const wrong = (): Error => new Error('The example archive cannot be read.');
-  if (archive.length < 4) throw wrong();
+  if (archive.length < 4) {
+    throw wrong();
+  }
   const length = new DataView(archive.buffer, archive.byteOffset, archive.byteLength).getUint32(0);
-  if (4 + length > archive.length) throw wrong();
+  if (4 + length > archive.length) {
+    throw wrong();
+  }
   let files: Listed[];
   try {
     files = (JSON.parse(new TextDecoder().decode(archive.subarray(4, 4 + length))) as { files: Listed[] }).files;
@@ -64,7 +74,9 @@ export async function unpack(archive: Bytes, fs: RunnerFs): Promise<number> {
   }
   const made = new Set<string>();
   const folder = async (path: string): Promise<void> => {
-    if (made.has(path)) return;
+    if (made.has(path)) {
+      return;
+    }
     await fs.promises.mkdir(path, { recursive: true });
     made.add(path);
   };
@@ -78,13 +90,19 @@ export async function unpack(archive: Bytes, fs: RunnerFs): Promise<number> {
       continue;
     }
     const [from, to] = same === undefined ? [at, at + size] : (where[same] ?? [0, -1]);
-    if (to - from !== size || to > archive.length) throw wrong();
-    if (same === undefined) at = to;
+    if (to - from !== size || to > archive.length) {
+      throw wrong();
+    }
+    if (same === undefined) {
+      at = to;
+    }
     where.push([from, to]);
     await folder(path.slice(0, path.lastIndexOf('/')));
     await fs.promises.writeFile(path, archive.slice(from, to));
     written++;
   }
-  if (at !== archive.length) throw wrong();
+  if (at !== archive.length) {
+    throw wrong();
+  }
   return written;
 }

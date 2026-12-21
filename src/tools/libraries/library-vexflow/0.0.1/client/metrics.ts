@@ -38,16 +38,25 @@ export interface Bravura {
 
 export function bravuraOf(metadata: BravuraMetadata, chars: Readonly<Record<string, string>>): Bravura {
   const names = new Map<string, string>();
-  for (const [name, char] of Object.entries(chars)) if (!names.has(char)) names.set(char, name);
+  for (const [name, char] of Object.entries(chars)) {
+    if (!names.has(char)) {
+      names.set(char, name);
+    }
+  }
   const defaults: Record<string, number> = {};
-  for (const [key, value] of Object.entries(metadata.engravingDefaults))
-    if (typeof value === 'number') defaults[key] = value;
+  for (const [key, value] of Object.entries(metadata.engravingDefaults)) {
+    if (typeof value === 'number') {
+      defaults[key] = value;
+    }
+  }
   return {
     version: metadata.fontVersion,
     width: glyph => metadata.glyphAdvanceWidths[glyph] ?? metadata.glyphBBoxes[glyph]?.bBoxNE[0] ?? 0,
     box(glyph) {
       const box = metadata.glyphBBoxes[glyph];
-      if (!box) return undefined;
+      if (!box) {
+        return undefined;
+      }
       const [left, bottom] = box.bBoxSW;
       const [right, top] = box.bBoxNE;
       return { x: left, y: bottom, width: right - left, height: top - bottom };

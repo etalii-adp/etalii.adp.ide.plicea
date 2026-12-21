@@ -184,7 +184,9 @@ export class GitStore {
         await read();
         await Promise.all([this.loadShelf(), ...logs]);
       } catch (error) {
-        if (!this.known) this.unavailable = error instanceof Error ? error.message : String(error);
+        if (!this.known) {
+          this.unavailable = error instanceof Error ? error.message : String(error);
+        }
         link.took('Git');
         throw error;
       } finally {
@@ -199,9 +201,14 @@ export class GitStore {
      a folder that is ignored is ignored with it, where nothing was said of the file itself. */
   ignores(owner: Item, path: string): boolean | undefined {
     const said = this.ignored.get(owner.id + '/' + path);
-    if (said !== undefined) return said;
-    for (let cut = path.lastIndexOf('/'); cut > 0; cut = path.lastIndexOf('/', cut - 1))
-      if (this.ignored.get(owner.id + '/' + path.slice(0, cut))) return true;
+    if (said !== undefined) {
+      return said;
+    }
+    for (let cut = path.lastIndexOf('/'); cut > 0; cut = path.lastIndexOf('/', cut - 1)) {
+      if (this.ignored.get(owner.id + '/' + path.slice(0, cut))) {
+        return true;
+      }
+    }
     return undefined;
   }
 
@@ -274,8 +281,9 @@ export class GitStore {
       filter.author === kept.author &&
       filter.text === kept.text &&
       filter.days === kept.days
-    )
+    ) {
       return null;
+    }
     this.kept = { ...filter, root: filter.root ?? '', every: !!filter.every };
     const read = this.readLog();
     this.link.busy(read);
@@ -283,7 +291,9 @@ export class GitStore {
   }
   /* reads the next part of the log, where it has one; asked again meanwhile, it is the one reading */
   moreLog(): Promise<void> {
-    if (!this.next) return Promise.resolve();
+    if (!this.next) {
+      return Promise.resolve();
+    }
     this.further ??= this.readOn().finally(() => (this.further = null));
     return this.further;
   }
@@ -294,7 +304,9 @@ export class GitStore {
     /* the items of the first files only: a commit can have every file of a large project, whose items nobody asked
        for yet */
     const files = found.files.slice(0, most);
-    for (const file of files) this.solution.seek(file.itemId);
+    for (const file of files) {
+      this.solution.seek(file.itemId);
+    }
     await this.link.idle();
     const commit = found.commit!;
     return {
@@ -384,7 +396,7 @@ export class GitStore {
   async update(how: UpdateWay, root = ''): Promise<Done> {
     try {
       const done = await this.remote(Git.method.update, { how: HOW[how], root });
-      if (done.commits.length)
+      if (done.commits.length) {
         this.updateInfo = {
           at: new Date(),
           commits: done.commits.map(commit => ({
@@ -395,6 +407,7 @@ export class GitStore {
           })),
           files: done.files.map(file => ({ path: file.path, vcs: vcs(file.state) ?? 'M' })),
         };
+      }
       return done;
     } finally {
       await this.loadShelf();
@@ -587,7 +600,9 @@ export class GitStore {
     }
     for (const tracked of snapshot.items) {
       const live = this.solution.byId(tracked.itemId) as Writable<Item> | undefined;
-      if (!live) continue;
+      if (!live) {
+        continue;
+      }
       live.vcs = vcs(tracked.state);
       live.lastChange = !tracked.lastAuthor
         ? undefined
@@ -602,9 +617,14 @@ export class GitStore {
     if (now !== this.logOf) {
       this.logOf = now;
       const log = this.readLog();
-      if (this.beside) this.beside.push(log);
-      else this.link.busy(log);
-    } else this.show();
+      if (this.beside) {
+        this.beside.push(log);
+      } else {
+        this.link.busy(log);
+      }
+    } else {
+      this.show();
+    }
   }
   /* what the storage is asked a part of the log with: the last days start at midnight, so many days ago */
   private part(after = ''): {
@@ -625,7 +645,9 @@ export class GitStore {
   private async readLog(): Promise<void> {
     const asked = ++this.asked;
     const part = await this.reading(Git.method.log, this.part()).catch(() => ({ commits: [], next: '' }));
-    if (asked !== this.asked) return;
+    if (asked !== this.asked) {
+      return;
+    }
     this.log = part.commits;
     this.next = part.next;
     this.more = !!part.next;
@@ -634,7 +656,9 @@ export class GitStore {
   private async readOn(): Promise<void> {
     const asked = this.asked;
     const part = await this.reading(Git.method.log, this.part(this.next));
-    if (asked !== this.asked) return;
+    if (asked !== this.asked) {
+      return;
+    }
     this.log = [...this.log, ...part.commits];
     this.next = part.next;
     this.more = !!part.next;
@@ -643,7 +667,11 @@ export class GitStore {
   /* the commits as the page reads them; an item a commit touched is asked for where it is not here */
   private show(): void {
     this.commits = this.log.map(commit => this.listed(commit));
-    for (const commit of this.log) if (commit.author) this.authors.add(commit.author);
+    for (const commit of this.log) {
+      if (commit.author) {
+        this.authors.add(commit.author);
+      }
+    }
     this.people = this.everyone();
   }
   private everyone(): readonly string[] {

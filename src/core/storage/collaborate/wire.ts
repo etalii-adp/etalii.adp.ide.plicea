@@ -58,7 +58,9 @@ const RELAY = /^wss?:\/\/[^\s,]+$/;
 export function connectingOf(search: string): Connecting | undefined {
   const asked = new URLSearchParams(search);
   const relay = asked.get(RELAY_PARAMETER);
-  if (relay && RELAY.test(relay)) return { ownRelays: [relay], stun: [] };
+  if (relay && RELAY.test(relay)) {
+    return { ownRelays: [relay], stun: [] };
+  }
   const relays = (asked.get(RELAYS_PARAMETER) ?? '').split(',').filter(one => RELAY.test(one));
   return relays.length ? { relays, stun: [...DEFAULT_CONNECTING.stun] } : undefined;
 }
@@ -74,7 +76,9 @@ export interface Collaborating {
    deployment set, else the defaults (R1, R2, R11). */
 export function connectingFor(search: string, person?: Collaborating, deployed?: Collaborating): Connecting {
   const own = connectingOf(search);
-  if (own?.ownRelays) return own;
+  if (own?.ownRelays) {
+    return own;
+  }
   const first = <T>(of: (one: Collaborating) => readonly T[] | undefined): readonly T[] | undefined =>
     [person, deployed].map(one => (one ? of(one) : undefined)).find(list => list?.length);
   const relays = first(one => one.relays) ?? own?.relays;
@@ -98,7 +102,10 @@ export function connectingFor(search: string, person?: Collaborating, deployed?:
 export function sharedViewFor(view: string, connecting: Connecting): string {
   const url = new URL(view);
   url.search = '';
-  if (connecting.ownRelays?.length) url.searchParams.set(RELAY_PARAMETER, connecting.ownRelays[0]);
-  else if (connecting.relays?.length) url.searchParams.set(RELAYS_PARAMETER, connecting.relays.join(','));
+  if (connecting.ownRelays?.length) {
+    url.searchParams.set(RELAY_PARAMETER, connecting.ownRelays[0]);
+  } else if (connecting.relays?.length) {
+    url.searchParams.set(RELAYS_PARAMETER, connecting.relays.join(','));
+  }
   return url.href;
 }

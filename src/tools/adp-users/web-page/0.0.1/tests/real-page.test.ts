@@ -257,13 +257,19 @@ test('a page whose files cannot be read as one page is an error in the words of 
   ];
   for (const [path, left, message, opens] of cases) {
     const what = `${path}, ${typeof message === 'string' ? message : String(message)}`;
-    if (left === null) await deleted(path);
-    else await typed(path, left);
+    if (left === null) {
+      await deleted(path);
+    } else {
+      await typed(path, left);
+    }
     await until(`The error of ${what}`, () => errors().length > 0);
     const found = errors();
     assert.equal(found.length, 1, `${what}: ${found.map(problem => problem.message).join(' | ')}`);
-    if (typeof message === 'string') assert.equal(found[0]!.message, message);
-    else assert.match(found[0]!.message, message, what);
+    if (typeof message === 'string') {
+      assert.equal(found[0]!.message, message);
+    } else {
+      assert.match(found[0]!.message, message, what);
+    }
     assert.equal(found[0]!.disables, true, what);
     assert.deepEqual(found[0]!.action, opens ? { label: 'Open as Text', path: opens } : undefined, what);
     /* no page is drawn from a part of it: the page has no document, and says why, whatever it is by now */

@@ -28,12 +28,14 @@ function converted(folder, into) {
   );
   const most = versions.sort((a, b) => versions.filter(v => v === b).length - versions.filter(v => v === a).length)[0];
   /* a picture a score's cover shows and the published folder left out with the build files: an empty one in its place */
-  for (const path of files)
-    for (const [, picture] of readFileSync(join(into, path), 'utf8').matchAll(/"([^"]+\.eps)"/g))
+  for (const path of files) {
+    for (const [, picture] of readFileSync(join(into, path), 'utf8').matchAll(/"([^"]+\.eps)"/g)) {
       if (!existsSync(join(into, picture)) && !existsSync(join(into, dirname(path), picture))) {
         mkdirSync(dirname(join(into, picture)), { recursive: true });
         writeFileSync(join(into, picture), '%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n');
       }
+    }
+  }
   for (const path of files) {
     const own = /\\version\s+"/.test(readFileSync(join(into, path), 'utf8'));
     execFileSync(CONVERT, ['-e', ...(own || !most ? [] : ['-f', most]), path], { cwd: into, stdio: 'ignore' });
@@ -59,8 +61,9 @@ export const SCORES = {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check');
   const version = execFileSync(LILYPOND, ['--version'], { encoding: 'utf8' });
-  if (!version.includes(`LilyPond ${VERSION}`))
+  if (!version.includes(`LilyPond ${VERSION}`)) {
     throw new Error(`LilyPond ${VERSION} is needed, not ${version.split('\n')[0]}`);
+  }
   const into = join(here, 'json');
   mkdirSync(into, { recursive: true });
   const scratch = mkdtempSync(join(tmpdir(), 'music-reference-'));
@@ -94,16 +97,21 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       );
       /* a file of several books, as Mozart's with its cover, is dumped a book to a file */
       const books = [];
-      for (let book = 1; existsSync(book === 1 ? out : `${out}.${book}`); book++)
+      for (let book = 1; existsSync(book === 1 ? out : `${out}.${book}`); book++) {
         books.push(JSON.parse(readFileSync(book === 1 ? out : `${out}.${book}`, 'utf8')));
+      }
       const made =
         JSON.stringify({ file: path, lilypond: VERSION, books: books.map(({ lilypond, ...book }) => book) })
           .replace(/},\{"kind"/g, '},\n{"kind"')
           .replace(/,\{"book"/g, ',\n{"book"') + '\n';
       const kept = join(into, `${name}.json`);
       if (check) {
-        if (!existsSync(kept) || readFileSync(kept, 'utf8') !== made) differ.push(name);
-      } else writeFileSync(kept, made);
+        if (!existsSync(kept) || readFileSync(kept, 'utf8') !== made) {
+          differ.push(name);
+        }
+      } else {
+        writeFileSync(kept, made);
+      }
       console.log(`${name}: ${((Date.now() - started) / 1000).toFixed(1)} s`);
     }
   } finally {

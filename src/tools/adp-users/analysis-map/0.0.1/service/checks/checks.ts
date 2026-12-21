@@ -37,19 +37,24 @@ export const checks: DocumentChecks = async ({ document }) => {
   const filters = layers.flatMap((one: unknown, at) =>
     isObject(one) && typeof one.filter === 'string' && one.filter.trim() ? [{ at, text: one.filter }] : [],
   );
-  if (filters.length) await loaded();
+  if (filters.length) {
+    await loaded();
+  }
   return checked(document, form, (doc, found) => {
     twice(doc.layers, 'layers', 'id', found);
     const at = doc.at;
-    if (at !== undefined && !(Array.isArray(at) && Math.abs(Number(at[0])) <= 180 && Math.abs(Number(at[1])) <= 90))
+    if (at !== undefined && !(Array.isArray(at) && Math.abs(Number(at[0])) <= 180 && Math.abs(Number(at[1])) <= 90)) {
       found.push('at is no place on the earth: a longitude from -180 to 180 and a latitude from -90 to 90');
-    if (typeof doc.zoom === 'number' && (doc.zoom < ZOOM.least || doc.zoom > ZOOM.most))
+    }
+    if (typeof doc.zoom === 'number' && (doc.zoom < ZOOM.least || doc.zoom > ZOOM.most)) {
       found.push(`zoom is not from ${ZOOM.least} to ${ZOOM.most}, as close as the map shows`);
-    for (const one of filters)
+    }
+    for (const one of filters) {
       try {
         parse(one.text);
       } catch (error) {
         found.push(`layers[${one.at}].filter is no filter: ${error instanceof Error ? error.message : String(error)}`);
       }
+    }
   });
 };

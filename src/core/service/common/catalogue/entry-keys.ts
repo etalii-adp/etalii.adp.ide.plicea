@@ -18,8 +18,9 @@ entryKeysFrom(() => {
 const calledIn = new WeakMap<object, ReadonlySet<string>>();
 const calledOf = (set: ToolSet): ReadonlySet<string> => {
   let called = calledIn.get(set.kinds);
-  if (!called)
+  if (!called) {
     calledIn.set(set.kinds, (called = new Set(set.kinds.flatMap(kind => [kind.called, ...(kind.formerly ?? [])]))));
+  }
   return called;
 };
 kindsKnownFrom(() => {

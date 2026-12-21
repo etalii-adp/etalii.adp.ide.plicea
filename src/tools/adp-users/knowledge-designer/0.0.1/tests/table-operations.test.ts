@@ -880,13 +880,15 @@ test('changePropertyType, number to text: "its written form"; to any other type:
       c: { text: '-3' },
     },
   );
-  for (const to of ['checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection', 'relation'] as const)
+  for (const to of ['checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection', 'relation'] as const) {
     kept('number', to, { number: 1 });
+  }
 });
 test('changePropertyType, checkbox to text: "true"; to any other type: "kept"', () => {
   changed('checkbox', 'text', { a: { checked: true } }, { a: { text: 'true' } });
-  for (const to of ['number', 'date', 'dateTime', 'time', 'selection', 'multipleSelection', 'relation'] as const)
+  for (const to of ['number', 'date', 'dateTime', 'time', 'selection', 'multipleSelection', 'relation'] as const) {
     kept('checkbox', to, { checked: true });
+  }
 });
 test('changePropertyType, a date, a date and time and a time to text: "its written form"; "kept (each to another)" and to any other type', () => {
   changed('date', 'text', { a: { date: '2026-10-08' } }, { a: { text: '2026-10-08' } });
@@ -902,7 +904,7 @@ test('changePropertyType, a date, a date and time and a time to text: "its writt
     dateTime: { dateTime: '2026-10-08T09:30:00Z' },
     time: { time: '09:30' },
   };
-  for (const from of ['date', 'dateTime', 'time'] as const)
+  for (const from of ['date', 'dateTime', 'time'] as const) {
     for (const to of [
       'number',
       'checkbox',
@@ -912,8 +914,12 @@ test('changePropertyType, a date, a date and time and a time to text: "its writt
       'selection',
       'multipleSelection',
       'relation',
-    ] as const)
-      if (from !== to) kept(from, to, moments[from]);
+    ] as const) {
+      if (from !== to) {
+        kept(from, to, moments[from]);
+      }
+    }
+  }
 });
 test('changePropertyType, selection to text: "the option\'s name"; to multiple selection: "the option as the only item"; else "kept"', () => {
   const text = changed(
@@ -931,8 +937,9 @@ test('changePropertyType, selection to text: "the option\'s name"; to multiple s
     { a: { option: 'open' }, b: { option: 'gone' } },
     { a: { options: [{ option: 'open' }] }, b: { options: [{ option: 'gone' }] } },
   );
-  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'relation'] as const)
+  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'relation'] as const) {
     kept('selection', to, { option: 'open' });
+  }
 });
 test('changePropertyType, multiple selection to text: "the names, joined by `, `"; to selection: "the only item, when there is one"; else "kept"', () => {
   changed(
@@ -947,8 +954,9 @@ test('changePropertyType, multiple selection to text: "the names, joined by `, `
     { a: { options: [{ option: 'open' }, { option: 'closed' }] }, b: { options: [{ option: 'closed' }] } },
     { a: { options: [{ option: 'open' }, { option: 'closed' }] }, b: { option: 'closed' } },
   );
-  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'relation'] as const)
+  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'relation'] as const) {
     kept('multipleSelection', to, { options: [{ option: 'open' }] });
+  }
 });
 test('changePropertyType, relation to text: "the related rows\' titles, joined by `, `"; items of the project to text: their names; else "kept"', () => {
   /* rows of this table by their title here */
@@ -970,8 +978,9 @@ test('changePropertyType, relation to text: "the related rows\' titles, joined b
   project.properties[1].target = PROJECT;
   assert.deepEqual(on.changePropertyType(project, 'it', 'text', NAMED), {});
   assert.deepEqual(after(project), { a: { text: 'The plan' }, b: { rows: [{ row: 'gone' }] } });
-  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection'] as const)
+  for (const to of ['number', 'checkbox', 'date', 'dateTime', 'time', 'selection', 'multipleSelection'] as const) {
     kept('relation', to, { rows: [{ row: 'a' }] });
+  }
 });
 test('changePropertyType: "the title property\'s type does not change", a value under another key stays as it is, and the type it has already changes nothing', () => {
   refused(doc => on.changePropertyType(doc, 'name', 'number', NAMED), 'The property that names a row stays a text.');

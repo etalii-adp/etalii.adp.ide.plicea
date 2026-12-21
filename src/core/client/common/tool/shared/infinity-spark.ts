@@ -74,8 +74,11 @@ export function frame(
     g.beginPath();
     for (let k = 0; k <= 160; k++) {
       const [x, y] = path(step + (k * STEPS) / 40 / 160);
-      if (k) g.lineTo(x, y);
-      else g.moveTo(x, y);
+      if (k) {
+        g.lineTo(x, y);
+      } else {
+        g.moveTo(x, y);
+      }
     }
     g.stroke();
   } else {
@@ -92,8 +95,9 @@ export function frame(
     }
     for (const one of sparkles) {
       const r = one.size * Math.min(1, one.left / 7);
-      if (one.star) star(g, one.x, one.y, r, one.turn, 0.3, grow);
-      else {
+      if (one.star) {
+        star(g, one.x, one.y, r, one.turn, 0.3, grow);
+      } else {
         g.beginPath();
         g.arc(one.x, one.y, r * 0.4 + grow, 0, 2 * Math.PI);
         g.fill();
@@ -154,7 +158,9 @@ export function useInfinitySpark({
   useEffect(() => {
     const element = canvas.current;
     const g = element?.getContext('2d');
-    if (!element || !g) return;
+    if (!element || !g) {
+      return;
+    }
     const path = sparkPath(freshSeed());
     const still = reducedMotion();
     let sparkles: Sparkle[] = [];
@@ -166,7 +172,9 @@ export function useInfinitySpark({
     const scale = (): number => {
       const ratio = (typeof devicePixelRatio === 'number' && devicePixelRatio) || 1;
       const pixels = Math.max(1, Math.round(size * ratio));
-      if (element.width !== pixels) element.width = element.height = pixels;
+      if (element.width !== pixels) {
+        element.width = element.height = pixels;
+      }
       g.setTransform(pixels / SIDE, 0, 0, pixels / SIDE, 0, 0);
       return size / SIDE;
     };
@@ -183,7 +191,9 @@ export function useInfinitySpark({
     };
     const tick = (now: number): void => {
       request = 0;
-      if (!started) started = now - ran * STEP_MS;
+      if (!started) {
+        started = now - ran * STEP_MS;
+      }
       const step = (now - started) / STEP_MS;
       ran = step;
       if (Math.floor(step) !== lastStep) {
@@ -191,7 +201,9 @@ export function useInfinitySpark({
         sparkles = sparkle(sparkles, path(step), lastStep);
       }
       draw(step, false);
-      if (shown) request = requestAnimationFrame(tick);
+      if (shown) {
+        request = requestAnimationFrame(tick);
+      }
     };
     if (still) {
       draw(0, true);
@@ -218,7 +230,9 @@ export function useInfinitySpark({
     return () => {
       shown = false;
       watch?.disconnect();
-      if (request) cancelAnimationFrame(request);
+      if (request) {
+        cancelAnimationFrame(request);
+      }
     };
   }, [size, edge]);
   return { canvas, size, label, className, style };

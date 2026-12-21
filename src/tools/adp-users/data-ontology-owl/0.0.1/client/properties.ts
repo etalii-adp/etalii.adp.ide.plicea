@@ -54,7 +54,9 @@ import { partsOfEdge, tripleOfEdge } from './layout';
 
 /* the literal of an annotation in English, else in no language, else the first */
 function annotationOf(ontology: Ontology, subject: Term | undefined, property: string): string {
-  if (!subject) return '';
+  if (!subject) {
+    return '';
+  }
   const values = objectsOf(ontology, subject, property).filter(one => one.t === 'literal');
   const found =
     values.find(one => one.t === 'literal' && one.lang === 'en') ??
@@ -72,9 +74,13 @@ const choicesOf = (ontology: Ontology, sorts: readonly EntitySort[], datatypes =
 /** The IRI a name typed for an entity makes: an IRI as it is, else the local name in the namespace the entity is in. */
 export function renamedTo(value: string, typedName: string): string {
   const text = typedName.trim().replace(/^<(.*)>$/, '$1');
-  if (/^(https?|urn|file):\S+$/.test(text)) return text;
+  if (/^(https?|urn|file):\S+$/.test(text)) {
+    return text;
+  }
   const local = localOf(text);
-  if (!local) throw new Error(`"${typedName}" makes no name of an entity: use letters or digits.`);
+  if (!local) {
+    throw new Error(`"${typedName}" makes no name of an entity: use letters or digits.`);
+  }
   return (/^(.*[#/])[^#/]*$/.exec(value)?.[1] ?? '') + local;
 }
 
@@ -84,10 +90,16 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
   const frozen = locked || !!stale;
   const edit = (make: (editing: Editing) => void, pick?: string | (() => string)): void =>
     void change(doc => void remade(host, item, doc, make), pick);
-  if (element === HEADER) return headerSheet(ontology, frozen, edit);
-  if (element.startsWith('e.')) return arrowSheet(ontology, element, frozen, edit);
+  if (element === HEADER) {
+    return headerSheet(ontology, frozen, edit);
+  }
+  if (element.startsWith('e.')) {
+    return arrowSheet(ontology, element, frozen, edit);
+  }
   const entity = entityOf(element);
-  if (!entity || !ontology.entities.get(entity.value)?.sorts.has(entity.sort)) return null;
+  if (!entity || !ontology.entities.get(entity.value)?.sorts.has(entity.sort)) {
+    return null;
+  }
   const { sort, value } = entity;
   const subject = iri(value);
   /* a list of named things this one has by a predicate, each of which can be taken away and others added */
@@ -190,12 +202,15 @@ function relationGroups(
       ]);
       const same = choicesOf(ontology, [sort]);
       const rows: PropRow[] = [['SubProperty Of', many(parent!, same)]];
-      if (sort !== 'annotationProperty')
+      if (sort !== 'annotationProperty') {
         rows.push(
           ['Domains', many(DOMAIN, classes)],
           ['Ranges', many(RANGE, sort === 'dataProperty' ? choicesOf(ontology, ['datatype'], true) : classes)],
         );
-      if (sort === 'objectProperty') rows.push(['Inverse Of', many(INVERSE_OF, same)]);
+      }
+      if (sort === 'objectProperty') {
+        rows.push(['Inverse Of', many(INVERSE_OF, same)]);
+      }
       return [
         ['Property', rows],
         ...(characteristics.length ? [['Characteristics', characteristics] as PropGroup] : []),
@@ -232,14 +247,17 @@ function arrowSheet(
 ): PropSheet | null {
   const parts = partsOfEdge(element);
   const key = tripleOfEdge(element);
-  if (!parts || !key) return null;
+  if (!parts || !key) {
+    return null;
+  }
   const [s, p, o] = parts;
   if (
     !ontology.triples.some(
       one => one.p === p && one.s.t === 'iri' && one.s.v === s && one.o.t === 'iri' && one.o.v === o,
     )
-  )
+  ) {
     return null;
+  }
   const says = p === SUB_CLASS ? 'Subclass of' : p === RDF_TYPE ? 'Individual of' : 'Object property assertion';
   return {
     icon: 'relation',

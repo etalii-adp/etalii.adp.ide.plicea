@@ -45,29 +45,37 @@ export const moleculeKey = (molecule: string): string => `m:${molecule}`;
 /** What an element of the designer names: an atom, a bond or a molecule, by the molecule's id and its own. */
 export function partsOf(key: string): { what: 'atom' | 'bond' | 'molecule'; molecule: string; id: string } | undefined {
   const found = /^([abm]):([^/\s]+)(?:\/(\S+))?$/.exec(key);
-  if (!found) return undefined;
+  if (!found) {
+    return undefined;
+  }
   const what = found[1] === 'a' ? 'atom' : found[1] === 'b' ? 'bond' : 'molecule';
-  if (what !== 'molecule' && !found[3]) return undefined;
+  if (what !== 'molecule' && !found[3]) {
+    return undefined;
+  }
   return { what, molecule: found[2]!, id: found[3] ?? found[2]! };
 }
 
 /* the molecule of an id, refused where there is none */
 export function moleculeOf(structure: Structure, id: string): Molecule {
   const molecule = structure.molecules.find(one => one.id === id);
-  if (!molecule) throw new Error(`No molecule has the id "${id}".`);
+  if (!molecule) {
+    throw new Error(`No molecule has the id "${id}".`);
+  }
   return molecule;
 }
 /* an atom of a molecule, refused where there is none */
 export function atomOf(molecule: Molecule, id: string): Atom {
   const atom = molecule.atoms.find(one => one.id === id);
-  if (!atom)
+  if (!atom) {
     throw new Error(`The molecule ${molecule.title ? `"${molecule.title}"` : molecule.id} has no atom "${id}".`);
+  }
   return atom;
 }
 export function bondOf(molecule: Molecule, id: string): Bond {
   const bond = molecule.bonds.find(one => one.id === id);
-  if (!bond)
+  if (!bond) {
     throw new Error(`The molecule ${molecule.title ? `"${molecule.title}"` : molecule.id} has no bond "${id}".`);
+  }
   return bond;
 }
 
@@ -77,7 +85,9 @@ export function settle(structure: Structure): void {
   const length = bondLengthOf(structure);
   for (const molecule of structure.molecules) {
     placeMissing(molecule, length);
-    for (const atom of molecule.atoms) delete atom.unplaced;
+    for (const atom of molecule.atoms) {
+      delete atom.unplaced;
+    }
   }
 }
 
@@ -99,14 +109,18 @@ export function addMolecule(structure: Structure, title?: string): Molecule {
 /* the molecule something new goes into: the one named, else a new one, since what is bonded to nothing is a molecule
    of its own (as a ring put down beside the others) */
 function intoMolecule(structure: Structure, id?: string): Molecule {
-  if (id) return moleculeOf(structure, id);
+  if (id) {
+    return moleculeOf(structure, id);
+  }
   return addMolecule(structure);
 }
 
 /** An element written in any case, refused where it is none. */
 export function elementArg(written: string): string {
   const symbol = symbolOf(written);
-  if (!symbol) throw new Error(`"${written}" is no element: write it by its symbol, as C, N, O, Cl or Br.`);
+  if (!symbol) {
+    throw new Error(`"${written}" is no element: write it by its symbol, as C, N, O, Cl or Br.`);
+  }
   return symbol;
 }
 
@@ -144,8 +158,12 @@ export function sprout(
 export function bondAtoms(structure: Structure, a: string, b: string, order: BondOrder = 1, stereo?: string): string {
   const one = partsOf(a);
   const other = partsOf(b);
-  if (one?.what !== 'atom' || other?.what !== 'atom') throw new Error('A bond joins two atoms.');
-  if (one.molecule === other.molecule && one.id === other.id) throw new Error('A bond joins two different atoms.');
+  if (one?.what !== 'atom' || other?.what !== 'atom') {
+    throw new Error('A bond joins two atoms.');
+  }
+  if (one.molecule === other.molecule && one.id === other.id) {
+    throw new Error('A bond joins two different atoms.');
+  }
   const first = moleculeOf(structure, one.molecule);
   atomOf(first, one.id);
   if (one.molecule !== other.molecule) {
@@ -158,11 +176,15 @@ export function bondAtoms(structure: Structure, a: string, b: string, order: Bon
   const there = bondBetween(first, one.id, other.id);
   if (there) {
     there.order = order;
-    if (stereo !== undefined) setStereo(there, stereo || undefined, one.id);
+    if (stereo !== undefined) {
+      setStereo(there, stereo || undefined, one.id);
+    }
     return bondKey(first.id, there.id);
   }
   const bond: Bond = { id: newBondId(bondIds(structure)), from: one.id, to: other.id, order };
-  if (stereo) bond.stereo = stereo;
+  if (stereo) {
+    bond.stereo = stereo;
+  }
   first.bonds.push(bond);
   return bondKey(first.id, bond.id);
 }
@@ -177,9 +199,13 @@ export function setStereo(bond: Bond, stereo: string | undefined, from?: string)
     delete bond.stereo;
     return;
   }
-  if (from && from !== bond.from) [bond.from, bond.to] = [bond.to, bond.from];
+  if (from && from !== bond.from) {
+    [bond.from, bond.to] = [bond.to, bond.from];
+  }
   bond.stereo = stereo;
-  if (bond.order !== 1) bond.order = 1;
+  if (bond.order !== 1) {
+    bond.order = 1;
+  }
 }
 
 /** Sets the element of an atom; its explicit count of hydrogens goes, so that they follow from the new element. */
@@ -190,24 +216,34 @@ export function setElement(atom: Atom, element: string): void {
 
 /** Sets or changes the charge of an atom. */
 export function setCharge(atom: Atom, charge: number): void {
-  if (!Number.isInteger(charge) || Math.abs(charge) > 8) throw new Error('A charge is a whole number from -8 to 8.');
-  if (charge) atom.charge = charge;
-  else delete atom.charge;
+  if (!Number.isInteger(charge) || Math.abs(charge) > 8) {
+    throw new Error('A charge is a whole number from -8 to 8.');
+  }
+  if (charge) {
+    atom.charge = charge;
+  } else {
+    delete atom.charge;
+  }
 }
 
 /** Takes atoms and bonds away, by their keys: an atom with its bonds; a molecule left with no atoms goes. */
 export function removeParts(structure: Structure, keys: readonly string[]): void {
   for (const key of keys) {
     const parts = partsOf(key);
-    if (!parts) continue;
+    if (!parts) {
+      continue;
+    }
     const molecule = structure.molecules.find(one => one.id === parts.molecule);
-    if (!molecule) continue;
+    if (!molecule) {
+      continue;
+    }
     if (parts.what === 'molecule') {
       structure.molecules.splice(structure.molecules.indexOf(molecule), 1);
       continue;
     }
-    if (parts.what === 'bond') molecule.bonds = molecule.bonds.filter(bond => bond.id !== parts.id);
-    else {
+    if (parts.what === 'bond') {
+      molecule.bonds = molecule.bonds.filter(bond => bond.id !== parts.id);
+    } else {
       molecule.atoms = molecule.atoms.filter(atom => atom.id !== parts.id);
       molecule.bonds = molecule.bonds.filter(bond => bond.from !== parts.id && bond.to !== parts.id);
     }
@@ -221,7 +257,9 @@ export function atomsOfKeys(structure: Structure, keys: readonly string[]): { mo
   for (const key of keys) {
     const parts = partsOf(key);
     const molecule = parts && structure.molecules.find(one => one.id === parts.molecule);
-    if (!parts || !molecule) continue;
+    if (!parts || !molecule) {
+      continue;
+    }
     const ids =
       parts.what === 'atom'
         ? [parts.id]
@@ -233,7 +271,9 @@ export function atomsOfKeys(structure: Structure, keys: readonly string[]): { mo
           : molecule.atoms.map(atom => atom.id);
     for (const id of ids) {
       const atom = molecule.atoms.find(one => one.id === id);
-      if (atom) found.set(atom, { molecule, atom });
+      if (atom) {
+        found.set(atom, { molecule, atom });
+      }
     }
   }
   return [...found.values()];
@@ -264,14 +304,20 @@ export function flipParts(structure: Structure, keys: readonly string[], horizon
   const found = atomsOfKeys(structure, keys);
   const centre = centroidOf(found.map(one => one.atom));
   for (const { atom } of found) {
-    if (horizontal) atom.x = 2 * centre.x - atom.x;
-    else atom.y = 2 * centre.y - atom.y;
+    if (horizontal) {
+      atom.x = 2 * centre.x - atom.x;
+    } else {
+      atom.y = 2 * centre.y - atom.y;
+    }
   }
   const moved = new Set(found.map(one => one.atom.id));
-  for (const molecule of new Set(found.map(one => one.molecule)))
-    for (const bond of molecule.bonds)
-      if (moved.has(bond.from) && moved.has(bond.to) && (bond.stereo === 'W' || bond.stereo === 'H'))
+  for (const molecule of new Set(found.map(one => one.molecule))) {
+    for (const bond of molecule.bonds) {
+      if (moved.has(bond.from) && moved.has(bond.to) && (bond.stereo === 'W' || bond.stereo === 'H')) {
         bond.stereo = bond.stereo === 'W' ? 'H' : 'W';
+      }
+    }
+  }
 }
 
 /** Lays a molecule out anew, every bond of one length and every ring regular, around where it was (Clean Up). */
@@ -287,7 +333,9 @@ function ringOrders(
   aromatic: boolean,
   existing: readonly (Bond | undefined)[],
 ): BondOrder[] {
-  if (!aromatic) return ids.map(() => 1);
+  if (!aromatic) {
+    return ids.map(() => 1);
+  }
   const size = ids.length;
   const hasDouble = (id: string): boolean => bondsOf(molecule, id).some(bond => bond.order === 2 || bond.order === 'A');
   let best: BondOrder[] = [];
@@ -297,8 +345,12 @@ function ringOrders(
     let clashes = 0;
     trial.forEach((order, i) => {
       const there = existing[i];
-      if (there && there.order !== order) clashes += 10;
-      if (order === 2 && !there && (hasDouble(ids[i]!) || hasDouble(ids[(i + 1) % size]!))) clashes++;
+      if (there && there.order !== order) {
+        clashes += 10;
+      }
+      if (order === 2 && !there && (hasDouble(ids[i]!) || hasDouble(ids[(i + 1) % size]!))) {
+        clashes++;
+      }
     });
     if (clashes < fewest) {
       fewest = clashes;
@@ -317,16 +369,21 @@ export function addRing(
   aromatic: boolean,
   on: { bond: string } | { atom: string; spiro?: boolean } | { at: Point; molecule?: string },
 ): string[] {
-  if (!Number.isInteger(size) || size < 3 || size > 12) throw new Error('A ring has 3 to 12 atoms.');
-  if (aromatic && size % 2)
+  if (!Number.isInteger(size) || size < 3 || size > 12) {
+    throw new Error('A ring has 3 to 12 atoms.');
+  }
+  if (aromatic && size % 2) {
     throw new Error('An aromatic ring of single and double bonds in turn has an even number of atoms.');
+  }
   const length = bondLengthOf(structure);
   let molecule: Molecule;
   let ids: string[];
   let points: Point[];
   if ('bond' in on) {
     const parts = partsOf(on.bond);
-    if (parts?.what !== 'bond') throw new Error(`"${on.bond}" is no bond.`);
+    if (parts?.what !== 'bond') {
+      throw new Error(`"${on.bond}" is no bond.`);
+    }
     molecule = moleculeOf(structure, parts.molecule);
     const bond = bondOf(molecule, parts.id);
     const a = atomOf(molecule, bond.from);
@@ -345,7 +402,9 @@ export function addRing(
     ids = [a.id, b.id];
   } else if ('atom' in on) {
     const parts = partsOf(on.atom);
-    if (parts?.what !== 'atom') throw new Error(`"${on.atom}" is no atom.`);
+    if (parts?.what !== 'atom') {
+      throw new Error(`"${on.atom}" is no atom.`);
+    }
     molecule = moleculeOf(structure, parts.molecule);
     const atom = atomOf(molecule, parts.id);
     const direction = sproutAngle(molecule, atom);
@@ -376,7 +435,9 @@ export function addRing(
   ids.forEach((id, i) => {
     const next = ids[(i + 1) % size]!;
     const there = existing[i];
-    if (there) return;
+    if (there) {
+      return;
+    }
     molecule.bonds.push({ id: newBondId(bondIds(structure)), from: id, to: next, order: orders[i]! });
   });
   return ids.map(id => atomKey(molecule.id, id));
@@ -401,24 +462,31 @@ function graphInto(structure: Structure, molecule: Molecule, smiles: string): st
   }
   /* a bracket atom's hydrogens are kept where they are not what its valence gives */
   graph.atoms.forEach((atom, i) => {
-    if (atom.hydrogens === undefined) return;
+    if (atom.hydrogens === undefined) {
+      return;
+    }
     const made = molecule.atoms.find(one => one.id === ids[i])!;
     made.hydrogens = atom.hydrogens;
   });
-  for (const bond of graph.bonds)
+  for (const bond of graph.bonds) {
     molecule.bonds.push({
       id: newBondId(bondIds(structure)),
       from: ids[bond.from]!,
       to: ids[bond.to]!,
       order: bond.order,
     });
+  }
   /* a bracket hydrogen count that is what the valence gives anyway is not written */
   for (const id of ids) {
     const atom = molecule.atoms.find(one => one.id === id)!;
-    if (atom.hydrogens === undefined) continue;
+    if (atom.hydrogens === undefined) {
+      continue;
+    }
     const said = atom.hydrogens;
     delete atom.hydrogens;
-    if (implicitHydrogens(molecule, atom) !== said) atom.hydrogens = said;
+    if (implicitHydrogens(molecule, atom) !== said) {
+      atom.hydrogens = said;
+    }
   }
   return ids;
 }
@@ -433,14 +501,18 @@ export function addGroup(
   const length = bondLengthOf(structure);
   if ('atom' in on) {
     const parts = partsOf(on.atom);
-    if (parts?.what !== 'atom') throw new Error(`"${on.atom}" is no atom.`);
+    if (parts?.what !== 'atom') {
+      throw new Error(`"${on.atom}" is no atom.`);
+    }
     const molecule = moleculeOf(structure, parts.molecule);
     const atom = atomOf(molecule, parts.id);
     settleMolecule(molecule, length);
     const ids = graphInto(structure, molecule, smiles);
     molecule.bonds.push({ id: newBondId(bondIds(structure)), from: atom.id, to: ids[0]!, order: on.order ?? 1 });
     placeMissing(molecule, length);
-    for (const id of ids) delete molecule.atoms.find(one => one.id === id)!.unplaced;
+    for (const id of ids) {
+      delete molecule.atoms.find(one => one.id === id)!.unplaced;
+    }
     return ids.map(id => atomKey(molecule.id, id));
   }
   const molecule = intoMolecule(structure, on.molecule);
@@ -459,7 +531,9 @@ export function addGroup(
 }
 const settleMolecule = (molecule: Molecule, length: number): void => {
   placeMissing(molecule, length);
-  for (const atom of molecule.atoms) delete atom.unplaced;
+  for (const atom of molecule.atoms) {
+    delete atom.unplaced;
+  }
 };
 
 /** Adds a whole molecule from its SMILES, laid out, with a title, to the right of what is there or at a point. Answers
@@ -492,9 +566,13 @@ export function showHydrogens(structure: Structure, keys: readonly string[]): st
   const made: string[] = [];
   const length = bondLengthOf(structure);
   for (const { molecule, atom } of atomsOfKeys(structure, keys)) {
-    if (atom.element === 'H') continue;
+    if (atom.element === 'H') {
+      continue;
+    }
     const count = implicitHydrogens(molecule, atom);
-    if (!count) continue;
+    if (!count) {
+      continue;
+    }
     const around = bondsOf(molecule, atom.id).map(bond => atomOf(molecule, otherEnd(bond, atom.id)));
     const angles = anglesFor(atom, around, count);
     const hydrogens = atom.hydrogens;
@@ -505,7 +583,9 @@ export function showHydrogens(structure: Structure, keys: readonly string[]): st
       molecule.bonds.push({ id: newBondId(bondIds(structure)), from: atom.id, to: h.id, order: 1 });
       made.push(atomKey(molecule.id, h.id));
     }
-    if (hydrogens !== undefined) atom.hydrogens = hydrogens;
+    if (hydrogens !== undefined) {
+      atom.hydrogens = hydrogens;
+    }
   }
   return made;
 }
@@ -520,7 +600,9 @@ export function hideHydrogens(structure: Structure, keys: readonly string[]): vo
         (one): one is Atom =>
           !!one && one.element === 'H' && !one.charge && !one.isotope && bondsOf(molecule, one.id).length === 1,
       );
-    if (!hydrogens.length) continue;
+    if (!hydrogens.length) {
+      continue;
+    }
     const gone = new Set(hydrogens.map(one => one.id));
     molecule.atoms = molecule.atoms.filter(one => !gone.has(one.id));
     molecule.bonds = molecule.bonds.filter(bond => !gone.has(bond.from) && !gone.has(bond.to));
@@ -535,14 +617,18 @@ export function moleculeOfKey(structure: Structure, key: string): Molecule | und
 /** The atom of an element of the designer, where it names one. */
 export function atomOfKey(structure: Structure, key: string): { molecule: Molecule; atom: Atom } | undefined {
   const parts = partsOf(key);
-  if (parts?.what !== 'atom') return undefined;
+  if (parts?.what !== 'atom') {
+    return undefined;
+  }
   const found = atomIn(structure, parts.id);
   return found && found.molecule.id === parts.molecule ? found : undefined;
 }
 /** The bond of an element of the designer, where it names one. */
 export function bondOfKey(structure: Structure, key: string): { molecule: Molecule; bond: Bond } | undefined {
   const parts = partsOf(key);
-  if (parts?.what !== 'bond') return undefined;
+  if (parts?.what !== 'bond') {
+    return undefined;
+  }
   const molecule = structure.molecules.find(one => one.id === parts.molecule);
   const bond = molecule?.bonds.find(one => one.id === parts.id);
   return molecule && bond ? { molecule, bond } : undefined;
@@ -555,7 +641,7 @@ export function atomNear(
 ): { molecule: Molecule; atom: Atom } | undefined {
   let best: { molecule: Molecule; atom: Atom } | undefined;
   let distance = within;
-  for (const molecule of structure.molecules)
+  for (const molecule of structure.molecules) {
     for (const atom of molecule.atoms) {
       const d = Math.hypot(atom.x - at.x, atom.y - at.y);
       if (d < distance) {
@@ -563,6 +649,7 @@ export function atomNear(
         best = { molecule, atom };
       }
     }
+  }
   return best;
 }
 

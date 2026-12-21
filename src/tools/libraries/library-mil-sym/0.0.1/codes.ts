@@ -176,7 +176,9 @@ export const ORDERS_OF_BATTLE: readonly Option[] = [
 /* the countries of a letter code: two letters as ISO 3166 has them, named in English where the platform knows them */
 let countries: readonly Option[] | undefined;
 export function letterCountries(): readonly Option[] {
-  if (countries) return countries;
+  if (countries) {
+    return countries;
+  }
   const named: Option[] = [['--', 'None']];
   let names: Intl.DisplayNames | undefined;
   try {
@@ -185,7 +187,7 @@ export function letterCountries(): readonly Option[] {
     names = undefined;
   }
   const A = 'A'.charCodeAt(0);
-  for (let one = 0; one < 26; one++)
+  for (let one = 0; one < 26; one++) {
     for (let two = 0; two < 26; two++) {
       const code = String.fromCharCode(A + one, A + two);
       let name: string | undefined;
@@ -194,8 +196,11 @@ export function letterCountries(): readonly Option[] {
       } catch {
         name = undefined;
       }
-      if (name && name !== code && !/unknown/i.test(name)) named.push([code, `${name} (${code})`]);
+      if (name && name !== code && !/unknown/i.test(name)) {
+        named.push([code, `${name} (${code})`]);
+      }
     }
+  }
   return (countries = named);
 }
 
@@ -204,12 +209,12 @@ export function letterCountries(): readonly Option[] {
 export function letterParts(code: string): readonly CodePart[] {
   const scheme = (code[0] ?? 'S').toUpperCase();
   const parts: CodePart[] = [{ id: 'scheme', label: 'Coding scheme', from: 0, length: 1, options: CODING_SCHEMES }];
-  if (scheme === 'W')
+  if (scheme === 'W') {
     parts.push(
       { id: 'category', label: 'Category', from: 1, length: 1, options: METOC_CATEGORIES },
       { id: 'dimension', label: 'Static or dynamic', from: 2, length: 1, options: DIMENSIONS.W },
     );
-  else
+  } else {
     parts.push(
       { id: 'affiliation', label: 'Affiliation', from: 1, length: 1, options: AFFILIATIONS },
       {
@@ -221,6 +226,7 @@ export function letterParts(code: string): readonly CodePart[] {
       },
       { id: 'status', label: 'Status', from: 3, length: 1, options: statusesOf(scheme) },
     );
+  }
   parts.push({ id: 'function', label: 'Function ID', from: 4, length: 6, sought: true });
   if (scheme === 'S' || scheme === 'O' || scheme === 'E' || scheme === 'I') {
     const eleven = (code[10] ?? '-').toUpperCase();
@@ -235,11 +241,12 @@ export function letterParts(code: string): readonly CodePart[] {
       },
     );
   }
-  if (scheme !== 'W')
+  if (scheme !== 'W') {
     parts.push(
       { id: 'country', label: 'Country code', from: 12, length: 2, options: letterCountries(), sought: true },
       { id: 'order', label: 'Order of battle', from: 14, length: 1, options: ORDERS_OF_BATTLE },
     );
+  }
   return parts;
 }
 
@@ -363,8 +370,12 @@ export function withPart(code: string, part: CodePart, value: string, letters: b
   const put = value.padEnd(part.length, filler).slice(0, part.length);
   const made = padded.slice(0, part.from) + put + padded.slice(part.from + part.length);
   /* a numeric code is 20 digits, or 30 with a country; a country of none takes the 10 off again */
-  if (!letters && part.id === 'country' && /^0+$/.test(put)) return made.slice(0, 20);
-  if (!letters && part.id === 'country') return made.padEnd(30, '0').slice(0, 30);
+  if (!letters && part.id === 'country' && /^0+$/.test(put)) {
+    return made.slice(0, 20);
+  }
+  if (!letters && part.id === 'country') {
+    return made.padEnd(30, '0').slice(0, 30);
+  }
   return letters ? made.toUpperCase().slice(0, 15) : made;
 }
 

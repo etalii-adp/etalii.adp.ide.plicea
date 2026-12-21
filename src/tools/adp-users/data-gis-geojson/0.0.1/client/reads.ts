@@ -24,10 +24,14 @@ const geometry = object((members, at) => {
   return kind ?? needed(members.coordinates, `${at}.coordinates`, SHAPES[members.type as string]);
 });
 const properties = (value: unknown, path: string): Fault => {
-  if (!isObject(value)) return not(path, 'an object');
-  for (const [name, held] of Object.entries(value))
-    if (!['string', 'number', 'boolean'].includes(typeof held))
+  if (!isObject(value)) {
+    return not(path, 'an object');
+  }
+  for (const [name, held] of Object.entries(value)) {
+    if (!['string', 'number', 'boolean'].includes(typeof held)) {
       return not(`${path}.${name}`, 'a text, a number, true or false');
+    }
+  }
   return undefined;
 };
 const feature = object((members, at) =>

@@ -38,8 +38,9 @@ const made = new Map<string, Source>();
 
 /** The source that answers the person who asks, made from the tool's settings for them. */
 export async function sourceFor(host: ToolServiceHost): Promise<Chosen> {
-  if (host.offered.online)
+  if (host.offered.online) {
     throw new Error('The online version of Plicea reads no Claude project: open it in the Plicea program.');
+  }
   const said = await text(host, SETTING.source);
   let id: SourceId = (SOURCE_IDS as readonly string[]).includes(said) ? (said as SourceId) : 'local';
   let warning: string | undefined;
@@ -48,8 +49,9 @@ export async function sourceFor(host: ToolServiceHost): Promise<Chosen> {
     warning =
       'Local Claude Code projects are read only by the Plicea program on your own computer, so this host instance reads the Claude Compliance API instead.';
   }
-  if (id !== 'local' && !host.offered.network)
+  if (id !== 'local' && !host.offered.network) {
     throw new Error('This Plicea reaches no network for its tools, so it cannot read Claude projects.');
+  }
   return { source: await sourceOf(id, host), ...(warning ? { warning } : {}) };
 }
 
@@ -62,7 +64,9 @@ async function sourceOf(id: SourceId, host: ToolServiceHost): Promise<Source> {
   }
   if (id === 'compliance') {
     const key = await host.secret(SETTING.complianceKey);
-    if (!key) throw new Error('No Compliance API access key is set: set one in the tool’s settings.');
+    if (!key) {
+      throw new Error('No Compliance API access key is set: set one in the tool’s settings.');
+    }
     const organization = (await text(host, SETTING.organization)) || undefined;
     const minutes = Number(await text(host, SETTING.checkEvery)) || CHECK_EVERY_FALLBACK;
     return kept(
@@ -71,7 +75,9 @@ async function sourceOf(id: SourceId, host: ToolServiceHost): Promise<Source> {
     );
   }
   const key = await host.secret(SETTING.apiKey);
-  if (!key) throw new Error('No Claude API key is set for Managed Agents: set one in the tool’s settings.');
+  if (!key) {
+    throw new Error('No Claude API key is set for Managed Agents: set one in the tool’s settings.');
+  }
   const archived = (await host.setting(SETTING.showArchived)) === true;
   return kept([host.account, id, key, String(archived)], () => new ManagedSource(io.ask, key, archived));
 }

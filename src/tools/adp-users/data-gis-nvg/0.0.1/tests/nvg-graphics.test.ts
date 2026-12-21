@@ -30,7 +30,9 @@ const BENDS_BADLY = ['Unspecified Wire'];
 async function graphicsOf(set: string): Promise<readonly CatalogueSymbol[]> {
   await new Promise<void>(came => {
     const groups = toolboxGroups(set, came);
-    if (!groups.some(group => group.title === 'Loading the symbols')) came();
+    if (!groups.some(group => group.title === 'Loading the symbols')) {
+      came();
+    }
   });
   return (await symbolCatalogue(set)).filter(one => one.geometry !== 'point' || one.max > 1 || one.shape);
 }
@@ -47,7 +49,9 @@ for (const set of ['app6b', 'app6d']) {
       assert.ok(element?.symbol, `${one.name} is read back with its symbol`);
       const inputs = figureInputs(element, await graphicShape(set, one.code));
       const parts = await graphicFigure(set, one.code, inputs.places, inputs.modifiers, scaleAt(ZOOM, 52));
-      if (parts.some(part => part.kind === 'shape')) continue;
+      if (parts.some(part => part.kind === 'shape')) {
+        continue;
+      }
       if (BENDS_BADLY.includes(one.name)) {
         assert.equal(nvgSource.features(fileOf(xml)).length, 1, `${one.name} is drawn as its plain line`);
         continue;

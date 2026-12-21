@@ -20,12 +20,16 @@ offerSource({
   text: true,
   empty: newExampleFile,
   features: (doc, view) => {
-    if (loaded) return loaded.features(doc, view);
+    if (loaded) {
+      return loaded.features(doc, view);
+    }
     void load();
     return [];
   },
   apply: (doc, edit, shared) => {
-    if (!loaded) throw new Error('NATO Vector Graphics data is still being loaded: try again in a moment.');
+    if (!loaded) {
+      throw new Error('NATO Vector Graphics data is still being loaded: try again in a moment.');
+    }
     return loaded.apply(doc, edit, shared);
   },
   /* an element is an item by its key (service/items), several points of it each a feature 'key#n', and linked by its

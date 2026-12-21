@@ -36,7 +36,9 @@ import { setLabel, symbolRefused } from '../format/symbol-set';
 /* what came of a lookup, by what was asked: undefined while it is on its way */
 const came = new Map<string, unknown>();
 function looked<T>(key: string, ask: () => Promise<T>, redraw: () => void): T | undefined {
-  if (came.has(key)) return came.get(key) as T | undefined;
+  if (came.has(key)) {
+    return came.get(key) as T | undefined;
+  }
   came.set(key, undefined);
   void ask().then(
     value => {
@@ -91,7 +93,9 @@ function optionsOf(part: CodePart, code: string, scheme: string, redraw: () => v
         return part.options;
     }
   })();
-  if (!listed) return undefined;
+  if (!listed) {
+    return undefined;
+  }
   const filler = /^[-0]*$/.test(value);
   return listed.some(([one]) => one === value) || filler
     ? listed
@@ -114,25 +118,30 @@ export function symbolRows(of: SymbolRowsOf): PropRow[] {
       foreign ? `${own}:${code}` : code,
       value => {
         const typedCode = value.trim();
-        if (!typedCode) return write('');
+        if (!typedCode) {
+          return write('');
+        }
         const colon = typedCode.indexOf(':');
         const [scheme, bare] =
           colon > 0 && /^[a-z0-9]+$/i.test(typedCode.slice(0, colon))
             ? [typedCode.slice(0, colon).toLowerCase(), typedCode.slice(colon + 1)]
             : [set, typedCode];
         const wrong = symbolRefused(set, scheme, known?.letters ? bare.toUpperCase() : bare);
-        if (wrong) return refuse(wrong);
+        if (wrong) {
+          return refuse(wrong);
+        }
         write(`${set}:${known?.letters ? bare.toUpperCase() : bare}`);
       },
       locked,
     ),
   ]);
-  if (foreign)
+  if (foreign) {
     rows.push([
       'Symbol set',
       `This symbol is ${setLabel(own)}, and the document's symbol set is ${setLabel(set)}: type a code of ${setLabel(set)} to replace it`,
       1,
     ]);
+  }
   /* each part of the code on a row of its own, of a symbol of the document's set or of one still to be chosen */
   if (known?.drawn && !foreign) {
     const letters = !!known.letters;
@@ -155,14 +164,18 @@ export function symbolRows(of: SymbolRowsOf): PropRow[] {
   const drawnAs = own ? schemeOf(own) : undefined;
   if (code && drawnAs?.drawn) {
     const exact = looked(`k:${drawnAs.id}:${code}`, () => symbolKnown(drawnAs.id, code), redraw);
-    if (exact === false)
+    if (exact === false) {
       rows.push([
         'Stands for',
         `No symbol of ${drawnAs.label} has this code${of.standsFor ? `; it is drawn as ${of.standsFor}` : ''}`,
         1,
       ]);
-    else if (of.standsFor) rows.push(['Stands for', of.standsFor]);
-  } else if (code) rows.push(['Stands for', `${drawnAs?.label ?? own} is read and kept, and not drawn`]);
+    } else if (of.standsFor) {
+      rows.push(['Stands for', of.standsFor]);
+    }
+  } else if (code) {
+    rows.push(['Stands for', `${drawnAs?.label ?? own} is read and kept, and not drawn`]);
+  }
   return rows;
 }
 
@@ -199,7 +212,9 @@ export function modifierRows(of: {
       .join(';');
   const change = (field: ModifierField, value: string): void => {
     const wrong = modifierRefused(field, value);
-    if (wrong) return refuse(wrong);
+    if (wrong) {
+      return refuse(wrong);
+    }
     const own = Object.keys(modifiers).find(one => one.toUpperCase() === field.letter) ?? field.letter;
     of.set(written(own, value));
   };
@@ -207,7 +222,7 @@ export function modifierRows(of: {
     const now = Object.entries(modifiers).find(([name]) => name.toUpperCase() === field.letter)?.[1] ?? '';
     const { input } = field;
     /* a number dragged with a slider (Course, 0 to 360°) holds nothing until it is dragged, and is taken back to nothing */
-    if (input.kind === 'number' && input.slider)
+    if (input.kind === 'number' && input.slider) {
       return [
         field.label,
         slid(
@@ -222,6 +237,7 @@ export function modifierRows(of: {
         undefined,
         now !== '' && !locked ? () => change(field, '') : undefined,
       ];
+    }
     const control =
       input.kind === 'number'
         ? numbered(now, value => change(field, value), locked, {
@@ -245,17 +261,20 @@ export function modifierRows(of: {
               : typed(now, value => change(field, value), locked, !!input.long);
     return [field.label, control];
   });
-  for (const name of others)
+  for (const name of others) {
     rows.push([
       name,
       typed(
         modifiers[name] ?? '',
         value => {
-          if (value.includes(';')) return refuse(`${name} holds no ";": it separates the modifiers.`);
+          if (value.includes(';')) {
+            return refuse(`${name} holds no ";": it separates the modifiers.`);
+          }
           of.set(written(name, value));
         },
         locked,
       ),
     ]);
+  }
   return rows;
 }

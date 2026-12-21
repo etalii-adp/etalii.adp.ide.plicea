@@ -34,10 +34,20 @@ function waitingLayout(): [Record<PanelId, PlaceId>, Record<PlaceId, PanelId | n
   const [docked, shown] = kept ? layoutFrom(kept.docks, kept.active) : defaultLayout();
   for (const place of PLACES) {
     const id = shown[place];
-    if (id && !portal.panels.includes(id)) shown[place] = null;
+    if (id && !portal.panels.includes(id)) {
+      shown[place] = null;
+    }
   }
-  if (innerWidth < 1000) for (const place of PLACES_OF.right) shown[place] = null;
-  if (innerWidth < 700) for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) shown[place] = null;
+  if (innerWidth < 1000) {
+    for (const place of PLACES_OF.right) {
+      shown[place] = null;
+    }
+  }
+  if (innerWidth < 700) {
+    for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) {
+      shown[place] = null;
+    }
+  }
   return [docked, shown];
 }
 
@@ -50,7 +60,9 @@ let showing = 0;
 
 export function showSkeleton(): void {
   const ide = $maybe('#v-ide');
-  if (!ide) return;
+  if (!ide) {
+    return;
+  }
   ide.classList.add('skel-wait');
   showing = window.setTimeout(() => document.documentElement.classList.add('waiting'), SHOWN_AFTER_MS);
   /* the skeleton shimmers, unless the person turned animation off or asks for less motion */
@@ -68,7 +80,9 @@ export function showSkeleton(): void {
     $('#place-' + other).hidden = !low;
     for (const place of [one, other]) {
       const id = shown[place];
-      if (id) put('#place-' + place, h(SkeletonPanel, { id, title: PANELS[id][0] }));
+      if (id) {
+        put('#place-' + place, h(SkeletonPanel, { id, title: PANELS[id][0] }));
+      }
     }
   }
   /* the stripes are what they will be: the buttons of the tool windows, by their place */
@@ -102,8 +116,12 @@ export function showSkeleton(): void {
 /* takes the skeleton away; the parts are mounted and drawn right after, before the page is painted again */
 export function dropSkeleton(): void {
   const ide = $maybe('#v-ide');
-  if (!ide?.classList.contains('skel-wait')) return;
-  for (const part of $$('.skel-part', ide)) part.remove();
+  if (!ide?.classList.contains('skel-wait')) {
+    return;
+  }
+  for (const part of $$('.skel-part', ide)) {
+    part.remove();
+  }
   ide.classList.remove('skel-wait', 'skel-still');
   ide.inert = false;
   clearTimeout(showing);

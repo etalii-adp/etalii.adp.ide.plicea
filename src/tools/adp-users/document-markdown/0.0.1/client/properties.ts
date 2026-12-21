@@ -9,13 +9,20 @@ export function headingsOf(text: string): { level: number; words: string }[] {
   for (const line of text.split(/\r?\n/)) {
     const fenced = /^ {0,3}(`{3,}|~{3,})/.exec(line);
     if (fenced) {
-      if (!fence) fence = fenced[1][0];
-      else if (fenced[1][0] === fence) fence = '';
+      if (!fence) {
+        fence = fenced[1][0];
+      } else if (fenced[1][0] === fence) {
+        fence = '';
+      }
       continue;
     }
-    if (fence) continue;
+    if (fence) {
+      continue;
+    }
     const heading = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
-    if (heading) found.push({ level: heading[1].length, words: heading[2].replace(/[*_`\\]/g, '') });
+    if (heading) {
+      found.push({ level: heading[1].length, words: heading[2].replace(/[*_`\\]/g, '') });
+    }
   }
   return found;
 }
@@ -41,8 +48,12 @@ let counted: { text: string; words: number; headings: { level: number; words: st
 
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   const text = host.hierarchy.doc<string>(item);
-  if (typeof text !== 'string') return false;
-  if (counted?.text !== text) counted = { text, words: wordsOf(text), headings: headingsOf(text) };
+  if (typeof text !== 'string') {
+    return false;
+  }
+  if (counted?.text !== text) {
+    counted = { text, words: wordsOf(text), headings: headingsOf(text) };
+  }
   const { headings, words } = counted;
   return [
     'Markdown',

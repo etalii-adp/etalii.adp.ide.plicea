@@ -43,8 +43,12 @@ export function daysBetween(then: Date, now: Date): number {
 export function whenOf(at: Date, now = new Date()): string {
   const ago = daysBetween(at, now);
   const time = `${two(at.getHours())}:${two(at.getMinutes())}`;
-  if (ago === 0) return 'Today ' + time;
-  if (ago === 1) return 'Yesterday ' + time;
+  if (ago === 0) {
+    return 'Today ' + time;
+  }
+  if (ago === 1) {
+    return 'Yesterday ' + time;
+  }
   return (
     `${at.getDate()} ${MONTHS[at.getMonth()]}` + (at.getFullYear() === now.getFullYear() ? '' : ' ' + at.getFullYear())
   );
@@ -52,9 +56,15 @@ export function whenOf(at: Date, now = new Date()): string {
 /* how long ago something was made here: in minutes within the hour, and as whenOf says it after that */
 export function agoOf(at: Date, now = new Date()): string {
   const minutes = Math.floor((now.getTime() - at.getTime()) / 60000);
-  if (Number.isNaN(minutes)) return '';
-  if (minutes < 1) return 'moments ago';
-  if (minutes < 60) return minutes === 1 ? 'a minute ago' : `${minutes} minutes ago`;
+  if (Number.isNaN(minutes)) {
+    return '';
+  }
+  if (minutes < 1) {
+    return 'moments ago';
+  }
+  if (minutes < 60) {
+    return minutes === 1 ? 'a minute ago' : `${minutes} minutes ago`;
+  }
   return whenOf(at, now);
 }
 export const inFull = (at: Date): string =>

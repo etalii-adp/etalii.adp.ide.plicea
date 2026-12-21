@@ -37,7 +37,9 @@ const installs = () =>
 
 let updater;
 function installer() {
-  if (updater !== undefined) return updater;
+  if (updater !== undefined) {
+    return updater;
+  }
   try {
     updater = require('electron-updater').autoUpdater;
   } catch {
@@ -95,7 +97,9 @@ function feedOf(own, version) {
 
 async function releases() {
   const answer = await net.fetch(RELEASES, { headers: { Accept: 'application/vnd.github+json' } });
-  if (!answer.ok) throw new Error(`GitHub answered ${answer.status}`);
+  if (!answer.ok) {
+    throw new Error(`GitHub answered ${answer.status}`);
+  }
   return answer.json();
 }
 
@@ -103,16 +107,22 @@ async function releases() {
 function check() {
   checking ??= (async () => {
     /* a new version that is fetched or in place stays what is said, and is said again to whoever asked */
-    if (state.state === 'downloading' || state.state === 'ready') return void told(state);
+    if (state.state === 'downloading' || state.state === 'ready') {
+      return void told(state);
+    }
     const before = state;
     set({ state: 'checking' });
     try {
       const found = newest(await releases(), app.getVersion());
-      if (!found) return set({ state: 'none', checked: Date.now() });
+      if (!found) {
+        return set({ state: 'none', checked: Date.now() });
+      }
       const { version, url, preview } = found;
       const own = installs() && installer();
       set({ state: 'available', version, url, preview, installs: !!own, checked: Date.now() });
-      if (!own) return;
+      if (!own) {
+        return;
+      }
       try {
         /* the updater learns of the version here, and fetches it when it is asked to (download) */
         feedOf(own, version);
@@ -125,7 +135,9 @@ function check() {
     } catch (error) {
       log('error', error);
       /* a look that failed leaves a newer version that was found before as it was said */
-      if (before.version) return set(before);
+      if (before.version) {
+        return set(before);
+      }
       set({ state: 'failed', reason: String(error?.message ?? error), checked: Date.now() });
     }
   })().finally(() => {
@@ -138,12 +150,16 @@ function check() {
 function every(minutes) {
   clearInterval(timer);
   const each = Number(minutes);
-  if (Number.isFinite(each) && each > 0) timer = setInterval(check, each * 60_000);
+  if (Number.isFinite(each) && each > 0) {
+    timer = setInterval(check, each * 60_000);
+  }
 }
 
 /* fetches the new version where the app can put it in place; the state says how far it is, and ready when it is */
 async function download() {
-  if (state.state !== 'available' || !state.installs || !updater) return;
+  if (state.state !== 'available' || !state.installs || !updater) {
+    return;
+  }
   set({ ...state, state: 'downloading', percent: 0 });
   try {
     await updater.downloadUpdate();
@@ -155,18 +171,24 @@ async function download() {
 
 /* the release of the new version, with what is new in it, in the browser */
 function whatsNew() {
-  if (state.url) void shell.openExternal(state.url);
+  if (state.url) {
+    void shell.openExternal(state.url);
+  }
 }
 
 /* the new version in place where it was fetched, fetched where it can be, else its release in the browser */
 function install() {
-  if (state.state === 'available' && state.installs && updater) return void download();
+  if (state.state === 'available' && state.installs && updater) {
+    return void download();
+  }
   if (state.state === 'ready' && updater) {
     log('info', `installing ${state.version}`);
     app.isQuitting = true;
     /* silent, and the new version started after it */
     updater.quitAndInstall(true, true);
-  } else if (state.url) shell.openExternal(state.url);
+  } else if (state.url) {
+    shell.openExternal(state.url);
+  }
 }
 
 function start(onState, minutes = 15) {

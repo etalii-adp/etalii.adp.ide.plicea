@@ -198,30 +198,44 @@ export function ontologyOf(turtle: TurtleDocument): Ontology {
   for (const triple of triples) {
     const key = termKey(triple.s);
     const list = of.get(key);
-    if (list) list.push(triple);
-    else of.set(key, [triple]);
+    if (list) {
+      list.push(triple);
+    } else {
+      of.set(key, [triple]);
+    }
   }
   const sorts = new Map<string, Set<EntitySort>>();
   const sorted = (value: string, sort: EntitySort): void => {
-    if (isReserved(value) && !(sort === 'annotationProperty' && value.startsWith(PLICEA))) return;
+    if (isReserved(value) && !(sort === 'annotationProperty' && value.startsWith(PLICEA))) {
+      return;
+    }
     const found = sorts.get(value);
-    if (found) found.add(sort);
-    else sorts.set(value, new Set([sort]));
+    if (found) {
+      found.add(sort);
+    } else {
+      sorts.set(value, new Set([sort]));
+    }
   };
   let header: Term | undefined;
   for (const triple of triples) {
-    if (triple.p !== RDF_TYPE || !isIri(triple.o)) continue;
+    if (triple.p !== RDF_TYPE || !isIri(triple.o)) {
+      continue;
+    }
     if (triple.o.v === ONTOLOGY) {
       header ??= triple.s;
       continue;
     }
     const sort = SORT_OF_TYPE.get(triple.o.v);
-    if (sort && isIri(triple.s)) sorted(triple.s.v, sort);
+    if (sort && isIri(triple.s)) {
+      sorted(triple.s.v, sort);
+    }
   }
   /* a subject typed by a class of the ontology is an individual, as Protégé shows it */
-  for (const triple of triples)
-    if (triple.p === RDF_TYPE && isIri(triple.s) && isIri(triple.o) && sorts.get(triple.o.v)?.has('class'))
+  for (const triple of triples) {
+    if (triple.p === RDF_TYPE && isIri(triple.s) && isIri(triple.o) && sorts.get(triple.o.v)?.has('class')) {
       sorted(triple.s.v, 'individual');
+    }
+  }
   /* an object or a data property says what an individual is related to, which is no annotation of it */
   const asserting = (predicate: string): boolean =>
     !!sorts.get(predicate)?.has('objectProperty') || !!sorts.get(predicate)?.has('dataProperty');
@@ -263,10 +277,14 @@ const MOST_KEPT = 8;
 /** The ontology of a Turtle text, read once for each text. */
 export function ontologyOfText(text: string): Ontology {
   const kept = READ.get(text);
-  if (kept) return kept;
+  if (kept) {
+    return kept;
+  }
   const ontology = ontologyOf(readTurtle(text));
   READ.set(text, ontology);
-  if (READ.size > MOST_KEPT) READ.delete(READ.keys().next().value!);
+  if (READ.size > MOST_KEPT) {
+    READ.delete(READ.keys().next().value!);
+  }
   return ontology;
 }
 
@@ -302,11 +320,14 @@ export function shownName(ontology: Ontology, value: string): string {
 
 /** An IRI by its prefixed name where a prefix of the ontology gives one, else by what follows its last # or /. */
 export function shortName(ontology: Ontology, value: string): string {
-  for (const [name, space] of Object.entries(ontology.turtle.prefixes))
+  for (const [name, space] of Object.entries(ontology.turtle.prefixes)) {
     if (space && value.startsWith(space) && value.length > space.length) {
       const local = value.slice(space.length);
-      if (!/[\s#/]/.test(local)) return name ? `${name}:${local}` : local;
+      if (!/[\s#/]/.test(local)) {
+        return name ? `${name}:${local}` : local;
+      }
     }
+  }
   for (const [name, space] of [
     ['owl', OWL],
     ['rdfs', RDFS],
@@ -314,8 +335,11 @@ export function shortName(ontology: Ontology, value: string): string {
     ['xsd', XSD_NS],
     ['skos', SKOS],
     ['dcterms', DC],
-  ] as const)
-    if (value.startsWith(space)) return `${name}:${value.slice(space.length)}`;
+  ] as const) {
+    if (value.startsWith(space)) {
+      return `${name}:${value.slice(space.length)}`;
+    }
+  }
   /* an entity of the ontology by its local name; any other IRI, as a licence or an import, whole */
   return ontology.entities.has(value) ? (/[^#/]+$/.exec(value.replace(/[#/]$/, ''))?.[0] ?? value) : value;
 }
@@ -331,7 +355,9 @@ export const PARENT_OF: Readonly<Partial<Record<EntitySort, string>>> = {
 /** The named parents of an entity of a sort that has a hierarchy, among the entities of that sort. */
 export function parentsOf(ontology: Ontology, value: string, sort: EntitySort): string[] {
   const by = PARENT_OF[sort];
-  if (!by) return [];
+  if (!by) {
+    return [];
+  }
   return namedOf(objectsOf(ontology, value, by)).filter(
     parent => parent !== value && (ontology.entities.get(parent)?.sorts.has(sort) ?? false),
   );
@@ -397,26 +423,39 @@ export const characteristicsOf = (ontology: Ontology, value: string): string[] =
 export function usedAs(ontology: Ontology): Map<string, Set<EntitySort>> {
   const used = new Map<string, Set<EntitySort>>();
   const use = (value: string, sort: EntitySort): void => {
-    if (isReserved(value)) return;
+    if (isReserved(value)) {
+      return;
+    }
     const found = used.get(value);
-    if (found) found.add(sort);
-    else used.set(value, new Set([sort]));
+    if (found) {
+      found.add(sort);
+    } else {
+      used.set(value, new Set([sort]));
+    }
   };
   for (const triple of ontology.triples) {
-    if (triple.o.t !== 'iri') continue;
+    if (triple.o.t !== 'iri') {
+      continue;
+    }
     if (triple.p === SUB_CLASS || triple.p === EQUIVALENT_CLASS || triple.p === DISJOINT_WITH) {
-      if (triple.s.t === 'iri') use(triple.s.v, 'class');
+      if (triple.s.t === 'iri') {
+        use(triple.s.v, 'class');
+      }
       use(triple.o.v, 'class');
     }
-    if (triple.p === RDF_TYPE && triple.s.t === 'iri' && !isReserved(triple.o.v)) use(triple.o.v, 'class');
-    if (triple.p === `${OWL}onProperty` && !ontology.entities.get(triple.o.v)?.sorts.has('dataProperty'))
+    if (triple.p === RDF_TYPE && triple.s.t === 'iri' && !isReserved(triple.o.v)) {
+      use(triple.o.v, 'class');
+    }
+    if (triple.p === `${OWL}onProperty` && !ontology.entities.get(triple.o.v)?.sorts.has('dataProperty')) {
       use(triple.o.v, 'objectProperty');
+    }
     if (
       (triple.p === `${OWL}someValuesFrom` || triple.p === `${OWL}allValuesFrom` || triple.p === `${OWL}onClass`) &&
       !ontology.entities.get(triple.o.v)?.sorts.has('datatype') &&
       !triple.o.v.startsWith(XSD_NS)
-    )
+    ) {
       use(triple.o.v, 'class');
+    }
   }
   return used;
 }

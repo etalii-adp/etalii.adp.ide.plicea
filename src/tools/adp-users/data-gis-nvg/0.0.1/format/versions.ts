@@ -29,5 +29,6 @@ export const versionFor = (
   setting?: string | undefined,
 ): NvgVersion => versionOf(entry) ?? versionOf(setting) ?? versionOf(declared) ?? NEWEST;
 /* every version held has its name in what the pages offer, and nothing else does */
-if (VERSIONS.map(one => one.version).join() !== VERSION_NAMES.join())
+if (VERSIONS.map(one => one.version).join() !== VERSION_NAMES.join()) {
   throw new Error('The versions of NVG held and their names differ.');
+}

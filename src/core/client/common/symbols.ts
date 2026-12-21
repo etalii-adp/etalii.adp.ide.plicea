@@ -47,7 +47,9 @@ export const provideIcons = (icons: GivenIcons): void => {
   given = icons;
 };
 const handed = (): GivenIcons => {
-  if (!given) throw new Error('The symbols of the IDE were not handed to the page: its entry point gives them first.');
+  if (!given) {
+    throw new Error('The symbols of the IDE were not handed to the page: its entry point gives them first.');
+  }
   return given;
 };
 /* an icon by its name, with the classes that colour it */

@@ -22,7 +22,9 @@ let last: Read | undefined;
 
 /** A text read and checked; the same answer for the same text as the time before. */
 export function readOf(text: string): Read {
-  if (last?.text === text) return last;
+  if (last?.text === text) {
+    return last;
+  }
   const read = readSheet(text, notationsNow());
   /* the step or card an id is in */
   const owner = new Map<string, string>();
@@ -30,7 +32,9 @@ export function readOf(text: string): Read {
     owner.set(card.id, card.id);
     for (const step of card.steps) {
       owner.set(step.id, step.id);
-      for (const id of idsOf(stepMeaning(step, notationsNow()).om).keys()) owner.set(id, step.id);
+      for (const id of idsOf(stepMeaning(step, notationsNow()).om).keys()) {
+        owner.set(id, step.id);
+      }
     }
   }
   const findings = findingsOf(text, carriedIndex()).map(finding => {

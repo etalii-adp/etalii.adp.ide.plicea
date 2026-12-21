@@ -12,8 +12,11 @@ export function placeInWords(path: string): string {
     if ((step === 'cells' || step === 'outputs') && next !== undefined && /^\d+$/.test(next)) {
       words.push(`${step === 'cells' ? 'cell' : 'output'} ${Number(next) + 1}`);
       i++;
-    } else if (/^\d+$/.test(step)) words.push(`item ${Number(step) + 1}`);
-    else words.push(`"${step}"`);
+    } else if (/^\d+$/.test(step)) {
+      words.push(`item ${Number(step) + 1}`);
+    } else {
+      words.push(`"${step}"`);
+    }
   }
   return words.length ? words.join(', ') : 'the notebook';
 }
@@ -30,8 +33,9 @@ const typeWords: Readonly<Record<string, string>> = {
 
 const valueAt = (value: unknown, pointer: string): unknown => {
   let at = value;
-  for (const step of pointer.split('/').slice(1))
+  for (const step of pointer.split('/').slice(1)) {
     at = (at as Record<string, unknown> | undefined)?.[step.replace(/~1/g, '/').replace(/~0/g, '~')];
+  }
   return at;
 };
 
@@ -69,14 +73,16 @@ export function sentenceOf(error: SchemaError, notebook: unknown): string {
       return `${Where} ${error.message}.`;
     case 'oneOf': {
       const at = valueAt(notebook, error.path) as Record<string, unknown> | undefined;
-      if (/^\/cells\/\d+$/.test(error.path))
+      if (/^\/cells\/\d+$/.test(error.path)) {
         return typeof at?.cell_type === 'string'
           ? `${Where} is of the type "${at.cell_type}", which nbformat does not know: a cell is code, markdown or raw.`
           : `${Where} does not say its type: it needs "cell_type" (code, markdown or raw).`;
-      if (/\/outputs\/\d+$/.test(error.path))
+      }
+      if (/\/outputs\/\d+$/.test(error.path)) {
         return typeof at?.output_type === 'string'
           ? `${Where} is of the type "${at.output_type}", which nbformat does not know: an output is execute_result, display_data, stream or error.`
           : `${Where} does not say its type: it needs "output_type".`;
+      }
       return `${Where} ${error.message}.`;
     }
     default:

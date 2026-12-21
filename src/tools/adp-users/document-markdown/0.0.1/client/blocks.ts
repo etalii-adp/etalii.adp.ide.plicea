@@ -71,7 +71,9 @@ const LONGEST = 32 * 1024;
 const KEPT = 4096;
 const chosen = (line: string): boolean => {
   let hash = 2166136261;
-  for (let at = 0; at < Math.min(line.length, 64); at++) hash = Math.imul(hash ^ line.charCodeAt(at), 16777619);
+  for (let at = 0; at < Math.min(line.length, 64); at++) {
+    hash = Math.imul(hash ^ line.charCodeAt(at), 16777619);
+  }
   return (hash >>> 0) % 4 === 0;
 };
 /* each part read: its nodes, moved to where it was last in the text */
@@ -95,11 +97,16 @@ function cutsOf(text: string): number[] {
     const next = text.indexOf('\n', at);
     const line = text.slice(at, next < 0 ? text.length : next).replace(/\r$/, '');
     if (fence) {
-      if (line.trimStart().startsWith(fence)) fence = null;
+      if (line.trimStart().startsWith(fence)) {
+        fence = null;
+      }
     } else if (raw) {
-      if (raw.test(line)) raw = null;
-    } else if (!line.trim()) blank = true;
-    else {
+      if (raw.test(line)) {
+        raw = null;
+      }
+    } else if (!line.trim()) {
+      blank = true;
+    } else {
       if (
         blank &&
         !/^[ \t]/.test(line) &&
@@ -111,11 +118,15 @@ function cutsOf(text: string): number[] {
       }
       blank = false;
       const opened = /^ {0,3}(`{3,}|~{3,})/.exec(line);
-      if (opened) fence = opened[1];
-      else if (/^ {0,3}<!--/.test(line) && !line.includes('-->')) raw = /-->/;
-      else if (/^ {0,3}<(pre|script|style|textarea)\b/i.test(line)) {
+      if (opened) {
+        fence = opened[1];
+      } else if (/^ {0,3}<!--/.test(line) && !line.includes('-->')) {
+        raw = /-->/;
+      } else if (/^ {0,3}<(pre|script|style|textarea)\b/i.test(line)) {
         const tag = /^ {0,3}<(\w+)/.exec(line)![1];
-        if (!new RegExp(`</${tag}>`, 'i').test(line)) raw = new RegExp(`</${tag}>`, 'i');
+        if (!new RegExp(`</${tag}>`, 'i').test(line)) {
+          raw = new RegExp(`</${tag}>`, 'i');
+        }
       }
     }
     at = next < 0 ? text.length : next + 1;
@@ -129,13 +140,19 @@ function moved<N extends Nodes>(node: N, by: number): N {
     position.start = { ...position.start, offset: (position.start.offset ?? 0) + by };
     position.end = { ...position.end, offset: (position.end.offset ?? 0) + by };
   }
-  if ('children' in node) for (const child of node.children as Nodes[]) moved(child, by);
+  if ('children' in node) {
+    for (const child of node.children as Nodes[]) {
+      moved(child, by);
+    }
+  }
   return node;
 }
 /* the nodes of a text at its top level, read in parts where it is large; within a number of milliseconds, the nodes
    read by then and where the rest starts */
 function childrenOf(text: string, within = Infinity): { children: RootContent[]; rest?: number } {
-  if (text.length <= WHOLE) return { children: treeOf(text).children };
+  if (text.length <= WHOLE) {
+    return { children: treeOf(text).children };
+  }
   const definitions = (text.match(/^ {0,3}\[[^\]\n]+\]:.*$/gm) ?? []).join('\n');
   const after = definitions ? '\n\n' + definitions + '\n' : '';
   const cuts = [0, ...cutsOf(text), text.length];
@@ -149,9 +166,13 @@ function childrenOf(text: string, within = Infinity): { children: RootContent[];
     const key = part + after;
     let read = parts.get(key);
     if (!read) {
-      if (reading > within) return { children, rest: cuts[at] };
+      if (reading > within) {
+        return { children, rest: cuts[at] };
+      }
       const began = performance.now();
-      if (parts.size >= KEPT) parts.clear();
+      if (parts.size >= KEPT) {
+        parts.clear();
+      }
       const tree = treeOf(key);
       /* the definitions read after the part are not of it */
       const own = tree.children.filter(node => (node.position?.start.offset ?? 0) < part.length);
@@ -160,10 +181,15 @@ function childrenOf(text: string, within = Infinity): { children: RootContent[];
     }
     /* a part's nodes are its own, and are moved where the part is now; a part that is twice in the text is copied for
        its second place */
-    if (used.has(key)) children.push(...read.children.map(node => moved(structuredClone(node), cuts[at] - read.at)));
-    else {
+    if (used.has(key)) {
+      children.push(...read.children.map(node => moved(structuredClone(node), cuts[at] - read.at)));
+    } else {
       used.add(key);
-      if (read.at !== cuts[at]) for (const node of read.children) moved(node, cuts[at] - read.at);
+      if (read.at !== cuts[at]) {
+        for (const node of read.children) {
+          moved(node, cuts[at] - read.at);
+        }
+      }
       read.at = cuts[at];
       children.push(...read.children);
     }
@@ -176,8 +202,12 @@ function childrenOf(text: string, within = Infinity): { children: RootContent[];
 export function blocksWithin(text: string, within: number): Block[] & { more?: boolean } {
   const { children, rest } = childrenOf(text, within);
   const blocks: Block[] & { more?: boolean } = blocksOfNodes(text.slice(0, rest ?? text.length), children);
-  if (rest === undefined) return blocks;
-  if (blocks.length) blocks[blocks.length - 1] = { ...blocks[blocks.length - 1], to: rest };
+  if (rest === undefined) {
+    return blocks;
+  }
+  if (blocks.length) {
+    blocks[blocks.length - 1] = { ...blocks[blocks.length - 1], to: rest };
+  }
   blocks.push({
     from: rest,
     to: text.length,
@@ -248,7 +278,9 @@ export function shownOf(node: Nodes, text: string, tight = false, base = 0): Sho
       const [from] = offsets(node);
       const marker = node.ordered ? (/^\s*\d+([.)])/.exec(text.slice(from))?.[1] ?? '.') : text[from] || '-';
       const attrs: Record<string, string> = { 'data-m': marker };
-      if (node.ordered) attrs['data-s'] = String(node.start ?? 1);
+      if (node.ordered) {
+        attrs['data-s'] = String(node.start ?? 1);
+      }
       return element(
         node.ordered ? 'ol' : 'ul',
         node,
@@ -258,14 +290,18 @@ export function shownOf(node: Nodes, text: string, tight = false, base = 0): Sho
     }
     case 'listItem': {
       const attrs: Record<string, string> = {};
-      if (typeof node.checked === 'boolean') attrs['data-c'] = node.checked ? 'x' : ' ';
+      if (typeof node.checked === 'boolean') {
+        attrs['data-c'] = node.checked ? 'x' : ' ';
+      }
       return element('li', node, all(node, tight && !node.spread), attrs);
     }
     case 'code': {
       const [from] = offsets(node);
       const fence = /^\s*(`{3,}|~{3,})/.exec(text.slice(from))?.[1];
       const attrs: Record<string, string> = fence ? { 'data-f': fence } : {};
-      if (node.lang) attrs['data-l'] = node.lang + (node.meta ? ' ' + node.meta : '');
+      if (node.lang) {
+        attrs['data-l'] = node.lang + (node.meta ? ' ' + node.meta : '');
+      }
       return element('pre', node, [textNode(node.value)], attrs);
     }
     case 'table': {
@@ -330,8 +366,14 @@ const same = (a: Shown, b: Shown): boolean =>
 /* the nodes of a tree by the stretch they were read from */
 function byRange(node: Nodes, base: number, into = new Map<string, Nodes>()): Map<string, Nodes> {
   const key = rangeOf(node, base);
-  if (!into.has(key)) into.set(key, node);
-  if ('children' in node) for (const child of node.children as Nodes[]) byRange(child, base, into);
+  if (!into.has(key)) {
+    into.set(key, node);
+  }
+  if ('children' in node) {
+    for (const child of node.children as Nodes[]) {
+      byRange(child, base, into);
+    }
+  }
   return into;
 }
 
@@ -358,8 +400,12 @@ const tagOf = (shown: Shown): string => (shown.tag === 'b' ? 'strong' : shown.ta
 function kept(shown: Shown, writing: Writing): string | undefined {
   const range = shown.attrs['data-r'];
   const node = range ? writing.nodes.get(range) : undefined;
-  if (!node) return undefined;
-  if (!same(shown, shownOf(node, writing.text, false, writing.base))) return undefined;
+  if (!node) {
+    return undefined;
+  }
+  if (!same(shown, shownOf(node, writing.text, false, writing.base))) {
+    return undefined;
+  }
   const [from, to] = offsets(node);
   return writing.text.slice(from, to);
 }
@@ -367,7 +413,9 @@ function kept(shown: Shown, writing: Writing): string | undefined {
 /* text that is wrapped in a mark keeps its spaces outside the mark, where Markdown reads it */
 function marked(mark: string, inner: string): string {
   const content = inner.trim();
-  if (!content) return inner;
+  if (!content) {
+    return inner;
+  }
   const lead = inner.slice(0, inner.length - inner.trimStart().length);
   const trail = inner.slice(inner.trimEnd().length);
   return lead + mark + content + mark + trail;
@@ -377,10 +425,16 @@ function inlineOf(nodes: readonly Shown[], writing: Writing): string {
   return nodes.map(node => inline(node, writing)).join('');
 }
 function inline(shown: Shown, writing: Writing): string {
-  if (shown.tag === '#text') return escaped((shown.text ?? '').replace(/\n/g, ' '));
+  if (shown.tag === '#text') {
+    return escaped((shown.text ?? '').replace(/\n/g, ' '));
+  }
   const same = kept(shown, writing);
-  if (same !== undefined) return same;
-  if (shown.tag === '#keep') return shown.text ?? '';
+  if (same !== undefined) {
+    return same;
+  }
+  if (shown.tag === '#keep') {
+    return shown.text ?? '';
+  }
   const inner = (): string => inlineOf(shown.children, writing);
   switch (tagOf(shown)) {
     case 'strong':
@@ -442,16 +496,20 @@ function asBlocks(nodes: readonly Shown[]): Shown[] {
   const blocks: Shown[] = [];
   let loose: Shown[] = [];
   const close = (): void => {
-    if (loose.some(node => textOf(node).trim() || node.tag === 'img' || node.tag === '#keep'))
+    if (loose.some(node => textOf(node).trim() || node.tag === 'img' || node.tag === '#keep')) {
       blocks.push({ tag: 'p', attrs: {}, children: loose });
+    }
     loose = [];
   };
   for (const node of nodes) {
     if (isBlock(node)) {
       close();
       blocks.push(node);
-    } else if (node.tag === 'br' && !node.attrs['data-r']) close();
-    else loose.push(node);
+    } else if (node.tag === 'br' && !node.attrs['data-r']) {
+      close();
+    } else {
+      loose.push(node);
+    }
   }
   close();
   return blocks;
@@ -466,7 +524,9 @@ const indent = (lines: string, by: string): string =>
 /* a block's Markdown, from what is shown of it */
 function block(shown: Shown, writing: Writing): string {
   const same = kept(shown, writing);
-  if (same !== undefined) return same;
+  if (same !== undefined) {
+    return same;
+  }
   switch (shown.tag) {
     case 'h1':
     case 'h2':
@@ -553,10 +613,13 @@ export function writeBlock(text: string, at: Block, shown: readonly Shown[]): st
   const writing: Writing = { text, nodes: at.node.position ? byRange(at.node, at.start) : new Map(), base: at.start };
   /* the block is written with the line end the text has */
   const written = blocksOfShown(shown, writing).replace(/\r?\n/g, text.includes('\r\n') ? '\r\n' : '\n');
-  if (!written) return text.slice(0, at.from) + text.slice(at.to);
+  if (!written) {
+    return text.slice(0, at.from) + text.slice(at.to);
+  }
   /* a block that is added at the end of the text is a paragraph of its own */
-  if (!at.node.position)
+  if (!at.node.position) {
     return text + (text && !/\n\n$/.test(text) ? (text.endsWith('\n') ? '\n' : '\n\n') : '') + written + '\n';
+  }
   return text.slice(0, at.start) + written + text.slice(at.end);
 }
 
@@ -582,7 +645,9 @@ export const lastBlock = (text: string): Block => ({
 /* what a block holds as lines of text, without what makes it the block it is */
 function linesOf(text: string, at: Block): string[] {
   const markdown = markdownOf(text, at);
-  if (at.type === 'code') return markdown.split(/\r?\n/).slice(1, -1);
+  if (at.type === 'code') {
+    return markdown.split(/\r?\n/).slice(1, -1);
+  }
   return markdown
     .split(/\r?\n/)
     .map(line =>
@@ -597,9 +662,12 @@ function linesOf(text: string, at: Block): string[] {
 /* The text once a block takes another form: a paragraph made a heading, a list, a quote or a code block, a heading made
    a paragraph, and a rule put after the block. Only the block's own lines change. */
 export function formOf(text: string, at: Block, form: Form): string | undefined {
-  if (!at.editable || at.type === 'table')
+  if (!at.editable || at.type === 'table') {
     return form === 'rule' ? text.slice(0, at.end) + '\n\n---' + text.slice(at.end) : undefined;
-  if (form === 'rule') return text.slice(0, at.end) + '\n\n---' + text.slice(at.end);
+  }
+  if (form === 'rule') {
+    return text.slice(0, at.end) + '\n\n---' + text.slice(at.end);
+  }
   const lines = linesOf(text, at);
   const eol = text.includes('\r\n') ? '\r\n' : '\n';
   const made = ((): string => {

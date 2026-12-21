@@ -29,7 +29,9 @@ test('an organization structure is its objects and back, and one whose ids canno
   assert.equal(sharedFormOf('orgchart')?.fileKind, 'adp/knowledge-org-structure@0.0.1');
   const shared = sharedOf(chart());
   assert.deepEqual(orgDocOf(shared), chart());
-  for (const object of shared.objects) assert.deepEqual(orgOfLine(ORG_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(orgOfLine(ORG_LINES.lineOf(object)), object);
+  }
   assert.equal(orgNeedsIds(chart()), false);
   const odd = chart();
   odd.units[1].id = 'eng team';

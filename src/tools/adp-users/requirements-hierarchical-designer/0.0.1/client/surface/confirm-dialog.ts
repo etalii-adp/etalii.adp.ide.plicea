@@ -20,11 +20,15 @@ export function useConfirmDialog(props: ConfirmDialogProps) {
   const { open, onCancel } = props;
   const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     dialogRef.current?.querySelector<HTMLElement>('[data-dialog-autofocus]')?.focus();
     const keyed = (event: globalThis.KeyboardEvent): void => {
-      if (event.key === 'Escape') onCancel();
+      if (event.key === 'Escape') {
+        onCancel();
+      }
     };
     document.addEventListener('keydown', keyed);
     return () => {

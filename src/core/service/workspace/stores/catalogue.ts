@@ -33,10 +33,16 @@ export function realCatalogue(all: CatalogueSnapshot = catalogue(), ownTools = f
     .map(kind => {
       const made = clone(KindSchema, kind);
       made.takes = kind.takes.filter(name => !inside.has(name));
-      if (kind.files || shownFromText().has(kind.name)) return made;
-      if (kind.storedFiles.length) made.tool = '';
+      if (kind.files || shownFromText().has(kind.name)) {
+        return made;
+      }
+      if (kind.storedFiles.length) {
+        made.tool = '';
+      }
       /* a file of no kind a tool here knows is shown as text where it is text */
-      else if ((kind.tool && !ownTools) || toolOf(kind.type) === PLAIN_FILE) made.tool = TEXT;
+      else if ((kind.tool && !ownTools) || toolOf(kind.type) === PLAIN_FILE) {
+        made.tool = TEXT;
+      }
       return made;
     });
   const tools = new Set(kinds.map(kind => kind.tool));

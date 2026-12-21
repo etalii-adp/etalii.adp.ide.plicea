@@ -15,12 +15,16 @@ import { useSteady } from './shared';
 export const Side = ({ children }: { children: ComponentChildren }): null => {
   useLayoutEffect(() => {
     const side = document.getElementById('crumb-side');
-    if (side) render(<>{children}</>, side);
+    if (side) {
+      render(<>{children}</>, side);
+    }
   });
   useLayoutEffect(
     () => () => {
       const side = document.getElementById('crumb-side');
-      if (side) render(null, side);
+      if (side) {
+        render(null, side);
+      }
     },
     [],
   );
@@ -33,12 +37,16 @@ export const Side = ({ children }: { children: ComponentChildren }): null => {
 export const After = ({ children }: { children: ComponentChildren }): null => {
   useLayoutEffect(() => {
     const more = document.getElementById('crumb-more');
-    if (more) render(<>{children}</>, more);
+    if (more) {
+      render(<>{children}</>, more);
+    }
   });
   useLayoutEffect(
     () => () => {
       const more = document.getElementById('crumb-more');
-      if (more) render(null, more);
+      if (more) {
+        render(null, more);
+      }
     },
     [],
   );
@@ -50,12 +58,16 @@ export const After = ({ children }: { children: ComponentChildren }): null => {
 export const StatusNote = ({ children }: { children: ComponentChildren }): null => {
   useLayoutEffect(() => {
     const note = document.getElementById('status-tool');
-    if (note) render(<>{children}</>, note);
+    if (note) {
+      render(<>{children}</>, note);
+    }
   });
   useLayoutEffect(
     () => () => {
       const note = document.getElementById('status-tool');
-      if (note) render(null, note);
+      if (note) {
+        render(null, note);
+      }
     },
     [],
   );
@@ -94,7 +106,9 @@ export const Steady = (props: { children: ComponentChildren }): VNode => {
   const { children, at, box } = useSteady(props);
 
   useLayoutEffect(() => {
-    if (box.current) render(<>{children}</>, box.current);
+    if (box.current) {
+      render(<>{children}</>, box.current);
+    }
   });
   return document.getElementById(OVER) ? (
     <span class="steady-at" ref={at} aria-hidden="true" />
@@ -209,12 +223,16 @@ export const Surface = (props: {
         style={`--zoom:${zoom}`}
         onWheel={event => {
           /* the text of a field scrolls by itself */
-          if ((event.target as Element).closest('textarea')) return;
+          if ((event.target as Element).closest('textarea')) {
+            return;
+          }
           event.preventDefault();
           const turn = wheelTurn(event, !!stretch);
           if (turn.does === 'move') {
             const surface = room.current;
-            if (!surface) return;
+            if (!surface) {
+              return;
+            }
             const was = movedOf(of);
             shifts.set(of, { x: was.x + turn.dx, y: was.y + turn.dy });
             place(surface, of, zoom);
@@ -224,7 +242,9 @@ export const Surface = (props: {
           if (plane) {
             const on = plane.getBoundingClientRect();
             const across = stretch(turn.factor, (event.clientX - on.left) / zoom);
-            if (across === undefined) return;
+            if (across === undefined) {
+              return;
+            }
             /* the place under the pointer stays there, across as the diagram answers and down as it was */
             next.current = { x: event.clientX, y: event.clientY, onX: across, onY: (event.clientY - on.top) / zoom };
             redraw(count => count + 1);
@@ -236,26 +256,33 @@ export const Surface = (props: {
         onPointerDown={event => {
           const surface = event.currentTarget;
           /* the keys of the diagram are heard once it was pressed on, beside what is pressed that has the focus */
-          if (!(event.target as Element).closest('input,textarea,select,[contenteditable]'))
+          if (!(event.target as Element).closest('input,textarea,select,[contenteditable]')) {
             surface.focus({ preventScroll: true });
-          if (!isTaken(event)) besideEverything(event, unpick);
+          }
+          if (!isTaken(event)) {
+            besideEverything(event, unpick);
+          }
           if (
             band &&
             framesOnEmpty(event, spaceHeld()) &&
             !isTaken(event) &&
             !(event.target as Element).closest('input,textarea,select')
-          )
+          ) {
             drawBand(
               event,
               surface,
               () => surface.querySelector('.dg'),
               (found, adds) => band(found, adds),
             );
-          else pan(event, surface, of);
+          } else {
+            pan(event, surface, of);
+          }
         }}
         onContextMenu={event => {
           /* the page has already kept the browser's own menu away; menu passes over what has a menu of its own */
-          if (!menu) return;
+          if (!menu) {
+            return;
+          }
           event.preventDefault();
           menu(event);
         }}

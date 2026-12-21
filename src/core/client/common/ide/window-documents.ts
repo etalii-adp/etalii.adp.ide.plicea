@@ -50,10 +50,14 @@ function open(id: PanelId): void {
 function close(id: PanelId): void {
   const tab = tabOf(id);
   const at = state.tabs.indexOf(tab);
-  if (at < 0) return;
+  if (at < 0) {
+    return;
+  }
   changes(() => {
     update('tabs', all => void all.splice(at, 1));
-    if (state.document === tab) openDoc(state.tabs[Math.max(0, at - 1)] ?? ROOT);
+    if (state.document === tab) {
+      openDoc(state.tabs[Math.max(0, at - 1)] ?? ROOT);
+    }
   });
 }
 /* shows a tool window as a document: its place among the docks shows another of its own, or nothing */
@@ -61,11 +65,12 @@ function enter(id: PanelId): void {
   const place = state.docks[id];
   changes(() => {
     update('windowDocuments', all => void (all.includes(id) || all.push(id)));
-    if (state.active[place] === id)
+    if (state.active[place] === id) {
       update(
         'active',
         all => void (all[place] = panelIds().find(other => other !== id && state.docks[other] === place) ?? null),
       );
+    }
   });
   layout();
   open(id);
@@ -73,11 +78,15 @@ function enter(id: PanelId): void {
 /* takes a tool window back to its place among the docks: its tab goes from every group, as the tab of an item that was
    removed does */
 function leave(id: PanelId): void {
-  if (!state.windowDocuments.includes(id)) return;
+  if (!state.windowDocuments.includes(id)) {
+    return;
+  }
   const tab = tabOf(id);
   const at = state.tabs.indexOf(tab);
   changes(() => {
-    if (state.document === tab) openDoc(state.tabs.filter(other => other !== tab)[Math.max(0, at - 1)] ?? ROOT);
+    if (state.document === tab) {
+      openDoc(state.tabs.filter(other => other !== tab)[Math.max(0, at - 1)] ?? ROOT);
+    }
     update('windowDocuments', all => void all.splice(all.indexOf(id), 1));
   });
   retireTab(tab);
@@ -93,15 +102,21 @@ const shows = (id: PanelId): boolean => state.document === tabs.get(id);
 export function mountWindowDocuments(): void {
   documentsAre({ offered, enter, open, close, leave, shows });
   for (const id of state.windowDocuments) {
-    if (!panelIds().includes(id)) continue;
+    if (!panelIds().includes(id)) {
+      continue;
+    }
     const tab = tabOf(id);
-    if (!state.tabs.includes(tab)) update('tabs', all => void all.push(tab));
+    if (!state.tabs.includes(tab)) {
+      update('tabs', all => void all.push(tab));
+    }
   }
   layout();
   /* the button of one that shows as a document is on while it is the document that shows */
   effect(() => {
     void state.document;
-    if (state.windowDocuments.length) untracked(drawStripes);
+    if (state.windowDocuments.length) {
+      untracked(drawStripes);
+    }
   });
 }
 
@@ -111,13 +126,18 @@ export function drawWindow(area: HTMLElement, id: PanelId): void {
   const element = panelElements[id];
   element.classList.add('as-document');
   element.hidden = false;
-  if (element.parentElement === area) return;
+  if (element.parentElement === area) {
+    return;
+  }
   draw(area, null);
   area.replaceChildren(element);
 }
 /* takes the tool windows that show as a document out of the document area of a group, before another document is
    drawn there */
 export function takeWindowsFrom(area: HTMLElement, but?: PanelId): void {
-  for (const id of state.windowDocuments)
-    if (id !== but && panelElements[id].parentElement === area) panelElements[id].remove();
+  for (const id of state.windowDocuments) {
+    if (id !== but && panelElements[id].parentElement === area) {
+      panelElements[id].remove();
+    }
+  }
 }

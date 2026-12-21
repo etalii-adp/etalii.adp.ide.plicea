@@ -65,7 +65,9 @@ test('GeoJSON data is its features and back, each property a member of its own, 
     shared.objects.map(object => object.id),
     ['t-1001', 'feeder'],
   );
-  for (const object of shared.objects) assert.deepEqual(geoOfLine(GEO_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(geoOfLine(GEO_LINES.lineOf(object)), object);
+  }
   assert.equal(shared.objects[0]['p.load'], 87);
   /* a geometry that is no GeoJSON of the tool, and a property that is no text, number or flag, are no objects */
   assert.equal(geoOfLine('{"id":"a","t":"f","g":{"type":"Circle","coordinates":[0,0]}}'), undefined);
@@ -107,7 +109,9 @@ test('a map view is its map and its layers and back, a layer without an id gets 
     shared.objects.map(object => object.id),
     ['map', 'l.outages', 'l.feeders'],
   );
-  for (const object of shared.objects) assert.deepEqual(mapOfLine(MAP_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(mapOfLine(MAP_LINES.lineOf(object)), object);
+  }
   assert.equal(mapOfLine('{"id":"l.x","t":"l","order":1,"name":"A","colour":"red","hidden":false}'), undefined);
   assert.equal(mapOfLine('{"id":"other","t":"m"}'), undefined);
   const moved = view();
@@ -127,7 +131,9 @@ test('a map view is its map and its layers and back, a layer without an id gets 
 
 const item = (id: string, name: string, kind: string, children?: Item[]): Item => {
   const made = { id, name, kind, parent: null, ...(children ? { children } : {}) } as unknown as Item;
-  for (const child of children ?? []) (child as { parent: Item }).parent = made;
+  for (const child of children ?? []) {
+    (child as { parent: Item }).parent = made;
+  }
   return made;
 };
 const find = (from: Item, id: string): Item | undefined =>
@@ -142,7 +148,9 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
     item('dats000000', 'Map data', 'group', [shown, other]),
   ]);
   const bare = view();
-  for (const layer of bare.layers) delete layer.id;
+  for (const layer of bare.layers) {
+    delete layer.id;
+  }
   const docs = new Map<string, unknown>([
     [map.id, bare],
     [shown.id, data()],

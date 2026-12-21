@@ -184,7 +184,9 @@ test('what the table tool writes is the lines that changed in the file of the ta
   const again = await on(folder, git);
   assert.deepEqual(await again.doc(await again.item(PATH)), table);
   /* each write was one command: three steps of Undo, and the clone is as it was */
-  for (let times = 0; times < 3; times++) await project.history.undo();
+  for (let times = 0; times < 3; times++) {
+    await project.history.undo();
+  }
   assert.equal(git('status', '--porcelain'), '');
   assert.equal(await onDisk(PATH), RISKS);
   await until('The table as it was', () => project.content.doc<KnowledgeTableDocument>(risks)?.rows?.length === 2);
@@ -637,11 +639,13 @@ test('a file that cannot be read as a table is an error in the words of the form
         project.solution.setIcon(shown, 'star'),
         project.solution.move(shown, side),
         project.solution.remove(shown),
-      ])
+      ]) {
         assert.equal((await refused(asked)).code, 'disabled', what);
+      }
       /* its tool is handed no table, so none is drawn from a part of the file, and what it writes is refused */
-      if (what !== 'another id than its entry')
+      if (what !== 'another id than its entry') {
         await until(`No table of a file that is ${what}`, () => project.content.doc(shown) === null);
+      }
       const tool = await project.content.write(shown, structuredClone(whole)).then(
         () => 'written',
         (error: unknown) => (error instanceof Refused ? error.code : String(error)),

@@ -22,7 +22,9 @@ export const elementOf = (document: NvgDocument, key: string): NvgElement | unde
   allOf(document.elements).find(element => element.key === key);
 const needed = (document: NvgDocument, key: string): NvgElement => {
   const element = elementOf(document, key);
-  if (!element) throw new Error(`The file holds no element ${key}.`);
+  if (!element) {
+    throw new Error(`The file holds no element ${key}.`);
+  }
   return element;
 };
 
@@ -45,7 +47,9 @@ export function inserted(document: NvgDocument, xml: string, into?: string): Spl
   const text = document.text;
   const group = into ? needed(document, into) : undefined;
   const close = group ? closeOf(text, group) : document.root?.close;
-  if (!close) throw new Error('The file has no end tag to add an element before.');
+  if (!close) {
+    throw new Error('The file has no end tag to add an element before.');
+  }
   const siblings = group ? (group.children ?? []) : document.elements;
   const last = siblings.at(-1);
   const outer = indentOf(text, close.start);
@@ -70,8 +74,9 @@ export function removed(document: NvgDocument, key: string): Splice {
   const before = text.slice(lineStart, span.start);
   const lineEnd = text.indexOf('\n', span.end);
   const after = text.slice(span.end, lineEnd < 0 ? text.length : lineEnd);
-  if (/^[ \t]*$/.test(before) && /^[ \t\r]*$/.test(after))
+  if (/^[ \t]*$/.test(before) && /^[ \t\r]*$/.test(after)) {
     return { start: lineStart, end: lineEnd < 0 ? text.length : lineEnd + 1, text: '' };
+  }
   return { start: span.start, end: span.end, text: '' };
 }
 
@@ -82,16 +87,24 @@ export function attributeSet(document: NvgDocument, key: string, name: string, v
   const element = needed(document, key);
   const there = element.attributes.find(one => one.name === name);
   if (value === undefined) {
-    if (!there) return { start: element.tag.start, end: element.tag.start, text: '' };
+    if (!there) {
+      return { start: element.tag.start, end: element.tag.start, text: '' };
+    }
     let start = there.span.start;
-    while (start > element.tag.start && /[ \t\r\n]/.test(text[start - 1]!)) start--;
+    while (start > element.tag.start && /[ \t\r\n]/.test(text[start - 1]!)) {
+      start--;
+    }
     return { start, end: there.span.end, text: '' };
   }
-  if (there) return { start: there.valueSpan.start, end: there.valueSpan.end, text: escaped(value) };
+  if (there) {
+    return { start: there.valueSpan.start, end: there.valueSpan.end, text: escaped(value) };
+  }
   /* before the > or the /> that ends the start tag */
   const tag = text.slice(element.tag.start, element.tag.end);
   const at = element.tag.start + tag.length - (tag.endsWith('/>') ? 2 : 1);
   let end = at;
-  while (end > element.tag.start && /[ \t]/.test(text[end - 1]!)) end--;
+  while (end > element.tag.start && /[ \t]/.test(text[end - 1]!)) {
+    end--;
+  }
   return { start: end, end, text: ` ${name}="${escaped(value)}"` };
 }

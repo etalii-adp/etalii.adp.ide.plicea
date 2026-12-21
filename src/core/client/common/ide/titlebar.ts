@@ -53,7 +53,9 @@ const fetched = (): void => git(project.git.fetch());
 const signOut = (): void => {
   sharing().stopAll();
   /* a page with a sign-in of its own shows that one; the others go to the login page */
-  if (portal.signedOut) return void storage.identity.signOut().then(portal.signedOut, portal.signedOut);
+  if (portal.signedOut) {
+    return void storage.identity.signOut().then(portal.signedOut, portal.signedOut);
+  }
   /* the login page shows once the sign-in ended, so that it does not load with the old token and lead on again */
   void storage.identity
     .signOut()
@@ -159,14 +161,18 @@ const menus = (): Record<string, MenuEntry[]> => ({
       label: 'Rename',
       shortcut: KEYS.rename,
       action: () => {
-        if (!state.selected.pseudo && !lockedWhy(state.selected)) rename(state.selected);
+        if (!state.selected.pseudo && !lockedWhy(state.selected)) {
+          rename(state.selected);
+        }
       },
     },
     {
       label: 'Move',
       shortcut: KEYS.move,
       action: () => {
-        if (movable(state.selected)) void move(state.selected);
+        if (movable(state.selected)) {
+          void move(state.selected);
+        }
       },
     },
     { label: 'Find in Items', shortcut: KEYS.find, action: search },
@@ -208,7 +214,9 @@ const menus = (): Record<string, MenuEntry[]> => ({
     {
       label: 'Up One Level',
       action: () => {
-        if (state.document.parent) openDoc(state.document.parent);
+        if (state.document.parent) {
+          openDoc(state.document.parent);
+        }
       },
     },
   ],
@@ -301,7 +309,9 @@ const menus = (): Record<string, MenuEntry[]> => ({
 /* the menus of the shell, without Git where no tool holds git's window (page-parts.ts) */
 const ofTools = (): Record<string, MenuEntry[]> => {
   const all = menus();
-  if (!gitPart()) delete all.Git;
+  if (!gitPart()) {
+    delete all.Git;
+  }
   return all;
 };
 const shownMenus = (): Record<string, MenuEntry[]> => withApp(portal.menus ? portal.menus(ofTools()) : ofTools());
@@ -340,7 +350,9 @@ export function renderStatus(): void {
       .now()
       .filter(problem => problem.severity === severity).length;
   const errors = count('error');
-  if (errors > errorsBefore && errorsBefore >= 0) risen++;
+  if (errors > errorsBefore && errorsBefore >= 0) {
+    risen++;
+  }
   errorsBefore = errors;
   const { branch, behind, ahead, fetched: when } = project.git;
   const note = storageNote();
@@ -435,7 +447,9 @@ export function mountTitlebar(): void {
       { label: 'Close Project', action: () => go('projects') },
     ]);
   /* the branch, Update Project, Push and Fetch are git's: without a tool that holds git's window they are not there */
-  for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch']) $(id).hidden = !gitPart();
+  for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch']) {
+    $(id).hidden = !gitPart();
+  }
   $('#w-branch').onclick = event =>
     gitPart()?.branches(at(event), [
       { ...GIT.update, icon: 'update' },
@@ -449,8 +463,12 @@ export function mountTitlebar(): void {
   $('#w-fetch').onclick = fetched;
 
   /* the run widget (runs.ts): a page that shows one project, which is no solution, has nothing to run */
-  if (portal.single) $('.runw').style.display = 'none';
-  if (!portal.single) showRuns();
+  if (portal.single) {
+    $('.runw').style.display = 'none';
+  }
+  if (!portal.single) {
+    showRuns();
+  }
   $('#w-run').onclick = event => void openRuns(at(event));
   draw($('#w-go'), ico('play'));
   $('#w-go').onclick = () => void runChosen(false);
@@ -485,7 +503,9 @@ export function mountTitlebar(): void {
       { label: 'Follow the system', checked: !theme, action: () => setTheme(null) },
     ];
     /* the shared view of a collaboration offers the theme alone (spec 102, FR-008) */
-    if (portal.guest) return menu(themes, rect.right - 210, rect.bottom + 3);
+    if (portal.guest) {
+      return menu(themes, rect.right - 210, rect.bottom + 3);
+    }
     menu(
       [
         ...themes,

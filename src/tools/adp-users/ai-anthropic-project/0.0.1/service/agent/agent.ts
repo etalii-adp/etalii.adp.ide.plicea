@@ -25,19 +25,26 @@ const keepsOf = (doc: Doc): readonly string[] => {
 };
 function keptOf(doc: Doc, context: AgentContext | undefined): KeptProject {
   const chosen = chosenOf(doc);
-  if (!chosen) throw new Error('The item shows no Claude project: choose one first.');
+  if (!chosen) {
+    throw new Error('The item shows no Claude project: choose one first.');
+  }
   let newest: KeptProject | undefined;
   for (const text of Object.values(context?.kept ?? {})) {
-    if (!text) continue;
+    if (!text) {
+      continue;
+    }
     try {
       const kept = JSON.parse(text) as KeptProject;
-      if (kept.version === 1 && (!newest || kept.read > newest.read)) newest = kept;
+      if (kept.version === 1 && (!newest || kept.read > newest.read)) {
+        newest = kept;
+      }
     } catch {
       /* what cannot be read is not shown */
     }
   }
-  if (!newest)
+  if (!newest) {
     throw new Error(`Nothing of "${chosen.name}" was read yet: open the item in Plicea once, so that it is read.`);
+  }
   return newest;
 }
 const numberArg = (args: Readonly<Record<string, unknown>>, name: string, fallback: number): number =>
@@ -45,8 +52,12 @@ const numberArg = (args: Readonly<Record<string, unknown>>, name: string, fallba
 
 /** A part of a message in a line or a few: text as it is, a tool's call folded to one line. */
 export function partText(part: Part): string {
-  if (part.kind === 'text') return part.text;
-  if (part.name === 'result') return `[${part.failed ? 'tool failed' : 'tool result'}: ${oneLine(part.result ?? '')}]`;
+  if (part.kind === 'text') {
+    return part.text;
+  }
+  if (part.name === 'result') {
+    return `[${part.failed ? 'tool failed' : 'tool result'}: ${oneLine(part.result ?? '')}]`;
+  }
   return `[tool ${part.name}: ${oneLine(part.input)}]`;
 }
 const oneLine = (text: string): string => {
@@ -125,11 +136,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const thread = textArg(args, 'thread');
         const said = kept.messages[thread];
         const known = kept.threads.find(one => one.id === thread);
-        if (!said && !known) throw new Error(`The project has no thread ${thread}: list_threads gives the ids.`);
-        if (!said)
+        if (!said && !known) {
+          throw new Error(`The project has no thread ${thread}: list_threads gives the ids.`);
+        }
+        if (!said) {
           return {
             said: `The conversation of "${known?.title ?? thread}" was not read yet: choose it in the viewer once.`,
           };
+        }
         const last = said.items.slice(-numberArg(args, 'last', 20));
         return { said: last.map(messageText).join('\n\n') || 'The thread has no messages yet.' };
       },

@@ -82,8 +82,12 @@ const Adder = (props: {
     <div
       class="owl-adder"
       onKeyDown={event => {
-        if (event.key === 'Escape') close();
-        if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') done();
+        if (event.key === 'Escape') {
+          close();
+        }
+        if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') {
+          done();
+        }
       }}
     >
       {fields.map((field, index) =>
@@ -609,7 +613,9 @@ export const OwlDesigner = (
               data-tab={name}
               choose={() => {
                 show(name);
-                if (name === HEADER) pick(HEADER);
+                if (name === HEADER) {
+                  pick(HEADER);
+                }
               }}
             >
               {label}
@@ -650,8 +656,11 @@ export const OwlDesigner = (
               shut={shut}
               fold={key => {
                 const next = new Set(shut);
-                if (next.has(key)) next.delete(key);
-                else next.add(key);
+                if (next.has(key)) {
+                  next.delete(key);
+                } else {
+                  next.add(key);
+                }
                 setShut(next);
               }}
               picked={picked}

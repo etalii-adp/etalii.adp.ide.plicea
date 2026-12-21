@@ -14,7 +14,9 @@ const WHY_NOT_STARTED = 'The collaboration could not start: ';
 /* the panel of a document's collaboration, as it is now */
 export function collaboratePanel(item: Item): void {
   const hosting = hostings().of(item);
-  if (hosting) return runningPanel(item);
+  if (hosting) {
+    return runningPanel(item);
+  }
   const name = userName();
   dialog(
     `Collaborate on ${item.name}`,
@@ -22,7 +24,9 @@ export function collaboratePanel(item: Item): void {
     'Start',
     form => {
       const typed = $<HTMLInputElement>('#co-n', form).value.trim();
-      if (!nameOk(typed)) return toast('A name is one to twenty characters.');
+      if (!nameOk(typed)) {
+        return toast('A name is one to twenty characters.');
+      }
       const minutes = Number($<HTMLSelectElement>('#co-t', form).value);
       const access = $<HTMLSelectElement>('#co-a', form).value === 'look' ? 'look' : 'edit';
       hostings()
@@ -38,7 +42,9 @@ export function collaboratePanel(item: Item): void {
 /* the collaboration that runs: its links, its participants, and a way to stop it */
 function runningPanel(item: Item): void {
   const hosting = hostings().of(item);
-  if (!hosting) return;
+  if (!hosting) {
+    return;
+  }
   const { collaboration } = hosting;
   dialog(
     `Collaborating on ${item.name}`,
@@ -59,7 +65,9 @@ function runningPanel(item: Item): void {
     'Copy link',
     () => {
       const [first] = collaboration.links.filter(link => !link.ended);
-      if (first) copy(hosting.address(first));
+      if (first) {
+        copy(hosting.address(first));
+      }
     },
     'Close',
     { label: 'Stop collaborating', action: () => void hostings().stop(item) },

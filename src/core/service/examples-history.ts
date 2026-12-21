@@ -46,10 +46,11 @@ export const SOURCE = 'source';
 export function readHistory(text: string, schema: object): History {
   const history: unknown = parse(text, { prettyErrors: true, strict: true, uniqueKeys: true });
   const allows = new Ajv2020({ allErrors: true }).compile(schema);
-  if (!allows(history))
+  if (!allows(history)) {
     throw new Error(
       'history.yaml: ' + (allows.errors ?? []).map(error => `${error.instancePath || '/'} ${error.message}`).join('; '),
     );
+  }
   return history as History;
 }
 
@@ -62,11 +63,15 @@ const under = (path: string, folder: string): boolean =>
 function before(path: string, bytes: Bytes, change: { line: string; was?: string }): Bytes {
   const lines = decoder.decode(bytes).split('\n');
   const found = lines.flatMap((line, at) => (line.trim() === change.line ? [at] : []));
-  if (found.length !== 1)
+  if (found.length !== 1) {
     throw new Error(`history.yaml: ${path} has the line ${change.line} ${found.length} times; it must have it once.`);
+  }
   const at = found[0];
-  if (change.was === undefined) lines.splice(at, 1);
-  else lines[at] = lines[at].replace(change.line, () => change.was!);
+  if (change.was === undefined) {
+    lines.splice(at, 1);
+  } else {
+    lines[at] = lines[at].replace(change.line, () => change.was!);
+  }
   return encoder.encode(lines.join('\n'));
 }
 
@@ -77,41 +82,63 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
   const wrong = (why: string): Error => new Error(`history.yaml: ${why}`);
   const files = new Map([...given].filter(([path]) => !under(path, SOURCE)));
   const day = Date.parse(`${history.date}T00:00:00Z`) / 1000;
-  if (Number.isNaN(day)) throw wrong(`${history.date} is no day.`);
+  if (Number.isNaN(day)) {
+    throw wrong(`${history.date} is no day.`);
+  }
   const exists = (path: string): boolean => path === '.' || [...files.keys()].some(file => under(file, path));
 
   /* what is not committed: files nobody brings, and files whose commit has another line */
   const added = history.changed.flatMap(change => ('added' in change ? [change.path] : []));
   const edited = new Map<string, { line: string; was?: string }>();
   for (const change of history.changed) {
-    if (!exists(change.path)) throw wrong(`${change.path}, which is changed, is no file or folder of the examples.`);
-    if ('added' in change) continue;
-    if (!files.has(change.path)) throw wrong(`${change.path}, of which a line is changed, is no file.`);
-    if (edited.has(change.path)) throw wrong(`${change.path} is changed twice.`);
+    if (!exists(change.path)) {
+      throw wrong(`${change.path}, which is changed, is no file or folder of the examples.`);
+    }
+    if ('added' in change) {
+      continue;
+    }
+    if (!files.has(change.path)) {
+      throw wrong(`${change.path}, of which a line is changed, is no file.`);
+    }
+    if (edited.has(change.path)) {
+      throw wrong(`${change.path} is changed twice.`);
+    }
     edited.set(change.path, change);
   }
   const committed = new Map<string, Bytes>();
   const working = new Map<string, Bytes>();
   for (const [path, bytes] of files) {
-    if (added.some(folder => under(path, folder))) working.set(path, bytes);
-    else if (edited.has(path)) {
+    if (added.some(folder => under(path, folder))) {
+      working.set(path, bytes);
+    } else if (edited.has(path)) {
       committed.set(path, before(path, bytes, edited.get(path)!));
       working.set(path, bytes);
-    } else committed.set(path, bytes);
+    } else {
+      committed.set(path, bytes);
+    }
   }
 
   /* which commit brings a file: the one that names the longest path it is under */
   const ids = new Set<string>();
   const brought = new Map<string, HistoryCommit>();
   for (const commit of history.commits) {
-    if (ids.has(commit.id)) throw wrong(`two commits are named ${commit.id}.`);
+    if (ids.has(commit.id)) {
+      throw wrong(`two commits are named ${commit.id}.`);
+    }
     ids.add(commit.id);
-    if (!(commit.author in history.people)) throw wrong(`${commit.author}, of ${commit.id}, is not among the people.`);
+    if (!(commit.author in history.people)) {
+      throw wrong(`${commit.author}, of ${commit.id}, is not among the people.`);
+    }
     for (const path of commit.brings ?? []) {
-      if (!exists(path)) throw wrong(`${path}, which ${commit.id} brings, is no file or folder of the examples.`);
-      if (brought.has(path)) throw wrong(`${path} is brought by ${brought.get(path)!.id} and by ${commit.id}.`);
-      if (commit.only === 'remote')
+      if (!exists(path)) {
+        throw wrong(`${path}, which ${commit.id} brings, is no file or folder of the examples.`);
+      }
+      if (brought.has(path)) {
+        throw wrong(`${path} is brought by ${brought.get(path)!.id} and by ${commit.id}.`);
+      }
+      if (commit.only === 'remote') {
         throw wrong(`${commit.id} is only on the remote and brings ${path}, which the files here would then lack.`);
+      }
       brought.set(path, commit);
     }
   }
@@ -119,16 +146,22 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
   const own = new Map<string, Map<string, Bytes | null>>(history.commits.map(commit => [commit.id, new Map()]));
   for (const [path, bytes] of committed) {
     let best: [length: number, commit: HistoryCommit] | undefined;
-    for (const [folder, commit] of brought)
-      if (under(path, folder) && (!best || folder.length > best[0]))
+    for (const [folder, commit] of brought) {
+      if (under(path, folder) && (!best || folder.length > best[0])) {
         best = [folder === '.' ? 0 : folder.length, commit];
-    if (!best) throw wrong(`no commit brings ${path}.`);
+      }
+    }
+    if (!best) {
+      throw wrong(`no commit brings ${path}.`);
+    }
     owner.set(path, best[1].id);
     own.get(best[1].id)!.set(`${EXAMPLES}/${path}`, bytes);
   }
-  for (const [path, commit] of brought)
-    if (path !== '.' && ![...owner].some(([file, id]) => id === commit.id && under(file, path)))
+  for (const [path, commit] of brought) {
+    if (path !== '.' && ![...owner].some(([file, id]) => id === commit.id && under(file, path))) {
       throw wrong(`${commit.id} brings ${path}, of which nothing is committed.`);
+    }
+  }
 
   /* the commits, with what is behind each, so that what one appends to is there and what is only on one side is */
   const behind = new Map<string, Set<string>>();
@@ -138,16 +171,26 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
     const before = new Set<string>([commit.id]);
     for (const parent of commit.parents) {
       const theirs = behind.get(parent);
-      if (!theirs) throw wrong(`${commit.id} follows ${parent}, which is not a commit before it.`);
-      for (const one of theirs) before.add(one);
+      if (!theirs) {
+        throw wrong(`${commit.id} follows ${parent}, which is not a commit before it.`);
+      }
+      for (const one of theirs) {
+        before.add(one);
+      }
     }
     behind.set(commit.id, before);
     const mine = own.get(commit.id)!;
     for (const { path, text } of commit.appends ?? []) {
-      if (commit.only !== 'remote') throw wrong(`${commit.id} appends to ${path} and is not only on the remote.`);
+      if (commit.only !== 'remote') {
+        throw wrong(`${commit.id} appends to ${path} and is not only on the remote.`);
+      }
       const from = owner.get(path);
-      if (!from || !before.has(from)) throw wrong(`${commit.id} appends to ${path}, which no commit before it brings.`);
-      if (appended.has(path)) throw wrong(`${path} is appended to twice.`);
+      if (!from || !before.has(from)) {
+        throw wrong(`${commit.id} appends to ${path}, which no commit before it brings.`);
+      }
+      if (appended.has(path)) {
+        throw wrong(`${path} is appended to twice.`);
+      }
       appended.add(path);
       const had = committed.get(path)!;
       const more = encoder.encode(text);
@@ -167,17 +210,24 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
       files: mine,
     });
   }
-  for (let n = 1; n < commits.length; n++)
-    for (const parent of commits[n].parents)
-      if (commits.find(one => one.id === parent)!.at > commits[n].at)
+  for (let n = 1; n < commits.length; n++) {
+    for (const parent of commits[n].parents) {
+      if (commits.find(one => one.id === parent)!.at > commits[n].at) {
         throw wrong(`${commits[n].id} is made before ${parent}, which it follows.`);
+      }
+    }
+  }
 
   const named = (pick: (commit: HistoryCommit) => string | undefined, what: string): Record<string, string> => {
     const refs: Record<string, string> = {};
     for (const commit of history.commits) {
       const name = pick(commit);
-      if (name === undefined) continue;
-      if (name in refs) throw wrong(`the ${what} ${name} is at ${refs[name]} and at ${commit.id}.`);
+      if (name === undefined) {
+        continue;
+      }
+      if (name in refs) {
+        throw wrong(`the ${what} ${name} is at ${refs[name]} and at ${commit.id}.`);
+      }
       refs[name] = commit.id;
     }
     return refs;
@@ -185,17 +235,24 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
   const branches = named(commit => commit.branch, 'branch');
   const remoteBranches = named(commit => commit.remoteBranch, 'branch of the remote');
   const tags = named(commit => commit.tag, 'tag');
-  if (!(history.branch in branches)) throw wrong(`no commit is on the branch ${history.branch}, which is checked out.`);
-  if (!(history.upstream in remoteBranches)) throw wrong(`the remote has no branch ${history.upstream} to follow.`);
+  if (!(history.branch in branches)) {
+    throw wrong(`no commit is on the branch ${history.branch}, which is checked out.`);
+  }
+  if (!(history.upstream in remoteBranches)) {
+    throw wrong(`the remote has no branch ${history.upstream} to follow.`);
+  }
   /* a commit is only on one side where the other side's branches do not reach it */
   const reached = (refs: Record<string, string>): Set<string> =>
     new Set(Object.values(refs).flatMap(id => [...behind.get(id)!]));
   const [here, there] = [reached({ ...branches, ...tags }), reached({ ...remoteBranches, ...tags })];
   for (const commit of history.commits) {
     const only = here.has(commit.id) && !there.has(commit.id) ? 'local' : !here.has(commit.id) ? 'remote' : undefined;
-    if (!here.has(commit.id) && !there.has(commit.id)) throw wrong(`no branch or tag reaches ${commit.id}.`);
-    if (only !== commit.only)
+    if (!here.has(commit.id) && !there.has(commit.id)) {
+      throw wrong(`no branch or tag reaches ${commit.id}.`);
+    }
+    if (only !== commit.only) {
       throw wrong(`${commit.id} is ${only ? `only ${only}` : 'on both sides'} by the branches, and says otherwise.`);
+    }
   }
 
   return {

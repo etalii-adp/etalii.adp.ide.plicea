@@ -19,8 +19,12 @@ const inDocument = (node: Node | null): boolean =>
 /* the text that is selected on the page outside a document and outside a text field, or '' */
 export function selectedText(): string {
   const selection = getSelection();
-  if (!selection || selection.isCollapsed || !selection.rangeCount) return '';
-  if (inDocument(selection.getRangeAt(0).commonAncestorContainer)) return '';
+  if (!selection || selection.isCollapsed || !selection.rangeCount) {
+    return '';
+  }
+  if (inDocument(selection.getRangeAt(0).commonAncestorContainer)) {
+    return '';
+  }
   return selection.toString();
 }
 
@@ -42,7 +46,9 @@ function replace(field: TextField, text: string, start: number, end: number): vo
   field.focus();
   field.setSelectionRange(start, end);
   const done = text ? document.execCommand('insertText', false, text) : document.execCommand('delete');
-  if (done) return;
+  if (done) {
+    return;
+  }
   field.setRangeText(text, start, end, 'end');
   field.dispatchEvent(new Event('input', { bubbles: true }));
 }
@@ -93,13 +99,17 @@ function fieldEntries(field: TextField): MenuEntry[] {
    is selected. A tool window that has a menu of its own for the same place shows its menu in this one's place. */
 export function textMenu(event: MouseEvent): void {
   const target = event.target;
-  if (!(target instanceof Node) || inDocument(target)) return;
+  if (!(target instanceof Node) || inDocument(target)) {
+    return;
+  }
   if (textField(target)) {
     menu(fieldEntries(target), event.clientX, event.clientY);
     return;
   }
   const text = selectedText();
   const selection = getSelection();
-  if (!text || !selection?.getRangeAt(0).intersectsNode(target)) return;
+  if (!text || !selection?.getRangeAt(0).intersectsNode(target)) {
+    return;
+  }
   menu([{ label: 'Copy', shortcut: KEYS.copy, action: () => write(text) }], event.clientX, event.clientY);
 }

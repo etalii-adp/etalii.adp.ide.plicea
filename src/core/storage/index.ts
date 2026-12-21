@@ -114,7 +114,9 @@ export class ProjectStorage {
       /* a storage that keeps no levels of the settings leaves the defaults and the person's own in place */
       this.layers.load().catch(ignored('storage/index')),
     ]);
-    if (settle) await this.link.idle();
+    if (settle) {
+      await this.link.idle();
+    }
   }
   /* once the items the stores name are read */
   settled(): Promise<void> {
@@ -123,8 +125,12 @@ export class ProjectStorage {
 
   /* what a refusal offers to do instead, by the name of its call; null where the page has nothing for it */
   action(method: string): (() => Promise<Done>) | null {
-    if (method === methodName(Git.method.fetch)) return () => this.git.fetch();
-    if (method === methodName(History.method.undo)) return () => this.history.undo();
+    if (method === methodName(Git.method.fetch)) {
+      return () => this.git.fetch();
+    }
+    if (method === methodName(History.method.undo)) {
+      return () => this.history.undo();
+    }
     return null;
   }
 

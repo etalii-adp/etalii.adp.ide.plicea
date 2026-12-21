@@ -25,7 +25,9 @@ export const InfoTip = (props: { text: string; label: string; warn?: boolean }):
         onBlur={hide}
         onKeyDown={event => {
           /* Escape hides the tooltip, and closes the dialog only where no tooltip shows */
-          if (event.key !== 'Escape' || !place) return;
+          if (event.key !== 'Escape' || !place) {
+            return;
+          }
           event.preventDefault();
           event.stopPropagation();
           hide();

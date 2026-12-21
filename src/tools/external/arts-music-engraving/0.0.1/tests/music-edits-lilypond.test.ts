@@ -85,7 +85,9 @@ const firstOn = (texts: Texts, instrument: string): string => {
 function engraves(texts: Texts, what: string): void {
   const folder = mkdtempSync(join(tmpdir(), 'music-edit-'));
   try {
-    for (const [path, text] of texts) writeFileSync(join(folder, path || 'score.ly'), text);
+    for (const [path, text] of texts) {
+      writeFileSync(join(folder, path || 'score.ly'), text);
+    }
     const run = spawnSync(LILYPOND!, ['-dno-point-and-click', '--svg', '-o', 'out', 'score.ly'], {
       cwd: folder,
       encoding: 'utf8',
@@ -198,7 +200,9 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
     ],
     ...MARKS.map(([written, label]): [string, () => Edited] => [label, () => addMark(texts, at(0, 2), written)]),
   ];
-  for (const [what, edit] of edits) engraves(made(edit(), what), what);
+  for (const [what, edit] of edits) {
+    engraves(made(edit(), what), what);
+  }
 });
 
 test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
@@ -255,5 +259,7 @@ test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
     ],
     ['drums added', 'add_part', { instrument: 'Drums', clef: 'percussion', music: '<bd hh>4 sn hh | <bd cymc>2. |' }],
   ];
-  for (const [what, name, args] of changes) engraves(new Map([['', run(own, name, args)]]), `the agent: ${what}`);
+  for (const [what, name, args] of changes) {
+    engraves(new Map([['', run(own, name, args)]]), `the agent: ${what}`);
+  }
 });

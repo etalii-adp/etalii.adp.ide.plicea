@@ -60,63 +60,97 @@ export const isToolName = (called: string): boolean => CALLED.test(called);
 export function compareVersions(one: string, other: string): number {
   const a = SEMVER.exec(one);
   const b = SEMVER.exec(other);
-  if (!a || !b) return one < other ? -1 : one > other ? 1 : 0;
+  if (!a || !b) {
+    return one < other ? -1 : one > other ? 1 : 0;
+  }
   for (let at = 1; at <= 3; at++) {
     const difference = Number(a[at]) - Number(b[at]);
-    if (difference) return difference;
+    if (difference) {
+      return difference;
+    }
   }
-  if (a[4] === undefined || b[4] === undefined) return a[4] === b[4] ? 0 : a[4] === undefined ? 1 : -1;
+  if (a[4] === undefined || b[4] === undefined) {
+    return a[4] === b[4] ? 0 : a[4] === undefined ? 1 : -1;
+  }
   const ours = a[4].split('.');
   const theirs = b[4].split('.');
   for (let at = 0; at < Math.max(ours.length, theirs.length); at++) {
     const x = ours[at];
     const y = theirs[at];
-    if (x === undefined) return -1;
-    if (y === undefined) return 1;
+    if (x === undefined) {
+      return -1;
+    }
+    if (y === undefined) {
+      return 1;
+    }
     const numbers = /^\d+$/.test(x) && /^\d+$/.test(y);
-    if (numbers && Number(x) !== Number(y)) return Number(x) - Number(y);
-    if (!numbers && x !== y) return /^\d+$/.test(x) ? -1 : /^\d+$/.test(y) ? 1 : x < y ? -1 : 1;
+    if (numbers && Number(x) !== Number(y)) {
+      return Number(x) - Number(y);
+    }
+    if (!numbers && x !== y) {
+      return /^\d+$/.test(x) ? -1 : /^\d+$/.test(y) ? 1 : x < y ? -1 : 1;
+    }
   }
   return 0;
 }
 
 /* why what a tool.json holds is no package, in words; empty where it is one */
 export function packageRefused(said: unknown): string {
-  if (!said || typeof said !== 'object' || Array.isArray(said)) return 'It is no JSON object.';
+  if (!said || typeof said !== 'object' || Array.isArray(said)) {
+    return 'It is no JSON object.';
+  }
   const { tool, version, plicea, client, style, service, serve } = said as Record<string, unknown>;
-  if (typeof tool !== 'string' || !isToolName(tool)) return 'Its "tool" is no name of a tool, as knowledge-mind-map.';
-  if (typeof version !== 'string' || !isVersion(version)) return 'Its "version" is no semantic version, as 0.2.0.';
-  if (typeof plicea !== 'string') return 'Its "plicea" does not say which Plicea it was made with.';
-  for (const [name, file] of Object.entries({ client, style, service, serve }))
-    if (file !== undefined && (typeof file !== 'string' || !/^[\w.-]+$/.test(file) || file.startsWith('.')))
+  if (typeof tool !== 'string' || !isToolName(tool)) {
+    return 'Its "tool" is no name of a tool, as knowledge-mind-map.';
+  }
+  if (typeof version !== 'string' || !isVersion(version)) {
+    return 'Its "version" is no semantic version, as 0.2.0.';
+  }
+  if (typeof plicea !== 'string') {
+    return 'Its "plicea" does not say which Plicea it was made with.';
+  }
+  for (const [name, file] of Object.entries({ client, style, service, serve })) {
+    if (file !== undefined && (typeof file !== 'string' || !/^[\w.-]+$/.test(file) || file.startsWith('.'))) {
       return `Its "${name}" is no file beside it.`;
+    }
+  }
   const { chunks } = said as Record<string, unknown>;
   if (
     chunks !== undefined &&
     (!Array.isArray(chunks) ||
       chunks.some(file => typeof file !== 'string' || !/^[\w.-]+\.js$/.test(file) || file.startsWith('.')))
-  )
+  ) {
     return 'Its "chunks" is no list of files of code beside it.';
+  }
   const { needs } = said as Record<string, unknown>;
   if (needs !== undefined) {
-    if (!Array.isArray(needs)) return 'Its "needs" is no list of the tools it depends on.';
+    if (!Array.isArray(needs)) {
+      return 'Its "needs" is no list of the tools it depends on.';
+    }
     for (const need of needs as unknown[]) {
       const wrong = needRefused(need);
-      if (wrong) return `Its "needs" holds ${JSON.stringify(need)}: ${wrong}`;
+      if (wrong) {
+        return `Its "needs" holds ${JSON.stringify(need)}: ${wrong}`;
+      }
     }
   }
   const { imports } = said as Record<string, unknown>;
   if (imports !== undefined) {
-    if (!imports || typeof imports !== 'object' || Array.isArray(imports))
+    if (!imports || typeof imports !== 'object' || Array.isArray(imports)) {
       return 'Its "imports" says nothing of what each side takes of what Plicea lends.';
+    }
     for (const [side, taken] of Object.entries(imports as Record<string, unknown>)) {
-      if (side !== 'client' && side !== 'service' && side !== 'serve')
+      if (side !== 'client' && side !== 'service' && side !== 'serve') {
         return `Its "imports" names "${side}", which is no side.`;
-      if (!taken || typeof taken !== 'object' || Array.isArray(taken))
+      }
+      if (!taken || typeof taken !== 'object' || Array.isArray(taken)) {
         return `Its "imports" of the ${side} is no object of modules.`;
-      for (const [module, names] of Object.entries(taken as Record<string, unknown>))
-        if (!Array.isArray(names) || names.some(name => typeof name !== 'string'))
+      }
+      for (const [module, names] of Object.entries(taken as Record<string, unknown>)) {
+        if (!Array.isArray(names) || names.some(name => typeof name !== 'string')) {
           return `Its "imports" of the ${side} takes no list of names of ${module}.`;
+        }
+      }
     }
   }
   return '';
@@ -124,11 +158,19 @@ export function packageRefused(said: unknown): string {
 
 /* why something is no need of a tool (ToolNeed), in words; empty where it is one */
 export function needRefused(need: unknown): string {
-  if (!need || typeof need !== 'object' || Array.isArray(need)) return 'it is no JSON object.';
+  if (!need || typeof need !== 'object' || Array.isArray(need)) {
+    return 'it is no JSON object.';
+  }
   const { tool, range, optional } = need as Record<string, unknown>;
-  if (typeof tool !== 'string' || !isToolName(tool)) return 'its "tool" is no name of a tool.';
-  if (typeof range !== 'string' || !isRange(range)) return 'its "range" is no semantic version range.';
-  if (optional !== undefined && typeof optional !== 'boolean') return 'its "optional" is neither true nor false.';
+  if (typeof tool !== 'string' || !isToolName(tool)) {
+    return 'its "tool" is no name of a tool.';
+  }
+  if (typeof range !== 'string' || !isRange(range)) {
+    return 'its "range" is no semantic version range.';
+  }
+  if (optional !== undefined && typeof optional !== 'boolean') {
+    return 'its "optional" is neither true nor false.';
+  }
   return '';
 }
 /* the needs of what a package or its code says, those that are needs alone: a version made before tools said what
@@ -136,7 +178,9 @@ export function needRefused(need: unknown): string {
 export const needsGiven = (said: unknown): readonly ToolNeed[] =>
   Array.isArray(said)
     ? (said as unknown[]).flatMap(need => {
-        if (needRefused(need)) return [];
+        if (needRefused(need)) {
+          return [];
+        }
         const { tool, range, optional } = need as ToolNeed;
         return [{ tool, range, ...(optional ? { optional } : {}) }];
       })
@@ -167,7 +211,9 @@ export function needsMissing(
   return tools.flatMap(one =>
     (one.needs ?? []).flatMap(need => {
       const version = versions.get(need.tool);
-      if (need.optional || (version !== undefined && fits(need, version))) return [];
+      if (need.optional || (version !== undefined && fits(need, version))) {
+        return [];
+      }
       const there = version === undefined ? `there is no ${need.tool}` : `${need.tool} ${version} is here`;
       return [`${one.tool} ${one.version} needs ${needSaid(need)}, and ${there}.`];
     }),
@@ -220,24 +266,35 @@ export function settleNeeds(
         const version = versionOf(need.tool);
         return !need.optional && !(version && fits(need, version));
       });
-      if (!unmet) continue;
-      if (taken.has(tool)) refuse(tool, `it needs ${needSaid(unmet)}, and ${running(unmet.tool)}.`);
-      else if (taken.has(unmet.tool)) refuse(unmet.tool, `${tool} needs ${needSaid(unmet)}.`);
-      else continue;
+      if (!unmet) {
+        continue;
+      }
+      if (taken.has(tool)) {
+        refuse(tool, `it needs ${needSaid(unmet)}, and ${running(unmet.tool)}.`);
+      } else if (taken.has(unmet.tool)) {
+        refuse(unmet.tool, `${tool} needs ${needSaid(unmet)}.`);
+      } else {
+        continue;
+      }
       changed = true;
       break;
     }
   }
   const warnings: string[] = [];
-  for (const tool of new Set([...Object.keys(bundled), ...taken.keys()]))
+  for (const tool of new Set([...Object.keys(bundled), ...taken.keys()])) {
     for (const need of taken.get(tool)?.needs ?? bundled[tool] ?? []) {
       const version = versionOf(need.tool);
-      if (!need.optional || (version && fits(need, version))) continue;
-      if (!taken.has(tool) && !taken.has(need.tool)) continue;
+      if (!need.optional || (version && fits(need, version))) {
+        continue;
+      }
+      if (!taken.has(tool) && !taken.has(need.tool)) {
+        continue;
+      }
       warnings.push(
         `${tool} ${versionOf(tool)} runs without ${need.tool}: it works with ${needSaid(need)}, and ${running(need.tool)}.`,
       );
     }
+  }
   return { refused, errors, warnings };
 }
 
@@ -266,8 +323,12 @@ export function chosenVersion(
   const bundled = own.find(one => !one.location) ?? { tool, version: COMES_WITH, location: '', preview: false };
   const newest = (of: readonly ToolVersionThere[]): ToolVersionThere =>
     of.reduce((best, one) => (compareVersions(one.version, best.version) > 0 ? one : best), bundled);
-  if (choice === LATEST || !choice) return { version: newest(own.filter(one => !one.preview)), missing: false };
-  if (choice === LATEST_PREVIEW) return { version: newest(own), missing: false };
+  if (choice === LATEST || !choice) {
+    return { version: newest(own.filter(one => !one.preview)), missing: false };
+  }
+  if (choice === LATEST_PREVIEW) {
+    return { version: newest(own), missing: false };
+  }
   const named = own.find(one => one.version === choice);
   return named ? { version: named, missing: false } : { version: bundled, missing: true };
 }
@@ -328,7 +389,9 @@ export function sharedWithLoaded<S extends SharedTools>(
   let { forms, collaborate, insides } = set as SharedTools;
   for (const one of loaded) {
     const was = replaced(statements, one);
-    if (!was.shared && !one.shared.kind) continue;
+    if (!was.shared && !one.shared.kind) {
+      continue;
+    }
     forms = withOwn(forms, was.type, one.shared.form);
     const gone = new Set(sharings(was.service));
     collaborate = [...collaborate.filter(sharing => !gone.has(sharing)), ...sharings(one.service)];
@@ -345,10 +408,16 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
   for (const one of loaded) {
     const was = replaced(statements, one);
     const kind = one.shared.kind;
-    if (!kind) continue;
+    if (!kind) {
+      continue;
+    }
     const added = !was.shared;
-    if (!added && (!was.shared!.kind || kind.name !== was.shared!.kind.name)) continue;
-    if (added && next.kinds.some(each => each.name === kind.name)) continue;
+    if (!added && (!was.shared!.kind || kind.name !== was.shared!.kind.name)) {
+      continue;
+    }
+    if (added && next.kinds.some(each => each.name === kind.name)) {
+      continue;
+    }
     const name = kind.name;
     const swap = (of: readonly ToolKind[]) =>
       added ? [...of, kind] : of.map(each => (each.name === name ? kind : each));
@@ -380,11 +449,15 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
    kind), what its pages ask its service, what it checks of its files, how a collaboration shares its documents, and
    its place among what the New Project wizard and the agent offer. */
 export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySet<string>): ToolSet {
-  if (!off.size) return set;
+  if (!off.size) {
+    return set;
+  }
   let next = set;
   for (const shared of statements.shared) {
     const kind = shared.kind;
-    if (!kind || !off.has(kind.called)) continue;
+    if (!kind || !off.has(kind.called)) {
+      continue;
+    }
     const type = typeOf(kind);
     const gone = new Set(sharings(statements.served.find(one => one.type === type)?.tool));
     next = {
@@ -432,7 +505,9 @@ export function lendLater(modules: LentLater): void {
 function namedOf(module: object): object {
   const keys = Object.keys(module);
   const whole = (module as { default?: unknown }).default;
-  if (keys.length !== 1 || keys[0] !== 'default' || !whole || typeof whole !== 'object') return module;
+  if (keys.length !== 1 || keys[0] !== 'default' || !whole || typeof whole !== 'object') {
+    return module;
+  }
   return { ...(whole as object), default: whole };
 }
 /* Brings the modules lent later that code taking these takes, and lends them: done once they are lent. Code that does
@@ -440,10 +515,14 @@ function namedOf(module: object): object {
 export async function lendFor(taken: LentImports | undefined): Promise<void> {
   const lent = lentNow();
   const names = Object.keys(taken ?? later).filter(name => !(name in lent));
-  if (!names.length) return;
+  if (!names.length) {
+    return;
+  }
   const brought = await Promise.all(
     names.map(async name => {
-      if (name in later) return [[name, namedOf(await later[name]!())] as const];
+      if (name in later) {
+        return [[name, namedOf(await later[name]!())] as const];
+      }
       const face = faceOwner(name) ? await faceFrom(name) : undefined;
       return face ? [[name, face] as const] : [];
     }),
@@ -469,7 +548,9 @@ export const faceOwner = (name: string): string | undefined =>
 async function faceFrom(name: string): Promise<object | undefined> {
   for (const source of faceSources) {
     const face = await source(name);
-    if (face) return face;
+    if (face) {
+      return face;
+    }
   }
   return undefined;
 }
@@ -478,7 +559,9 @@ async function faceFrom(name: string): Promise<object | undefined> {
 export function unlendFacesOf(tools: ReadonlySet<string>): void {
   const global = globalThis as unknown as Record<string, LentModules | undefined>;
   const lent = global[HOST_MODULES];
-  if (!lent) return;
+  if (!lent) {
+    return;
+  }
   global[HOST_MODULES] = Object.fromEntries(
     Object.entries(lent).filter(([name]) => {
       const owner = faceOwner(name);
@@ -499,14 +582,20 @@ export function importsMissing(taken: LentImports | undefined, lent: LentModules
       missing.push(module);
       continue;
     }
-    for (const name of names) if (name !== '*' && !(name in there)) missing.push(`${module}#${name}`);
+    for (const name of names) {
+      if (name !== '*' && !(name in there)) {
+        missing.push(`${module}#${name}`);
+      }
+    }
   }
   return missing;
 }
 /* why a version cannot run on a side, in words, for what it takes that is not lent; empty where it can */
 export const importsRefused = (taken: LentImports | undefined, lent: LentModules): string => {
   const missing = importsMissing(taken, lent);
-  if (!missing.length) return '';
+  if (!missing.length) {
+    return '';
+  }
   const shown = missing.slice(0, 5).join(', ') + (missing.length > 5 ? ` and ${missing.length - 5} more` : '');
   return `its code takes ${shown}, which this Plicea does not lend: it was made for another version of Plicea.`;
 };
@@ -538,8 +627,9 @@ export function setOfPackages(
       }),
     );
   const unnamed = kinded.filter(({ one }) => one.shared.unnamed);
-  if (unnamed.length > 1)
+  if (unnamed.length > 1) {
     throw new Error(`${unnamed.map(({ kind }) => kind.called).join(' and ')} both read unnamed files`);
+  }
   const offered = kinded
     .filter(({ one }) => one.shared.offered !== undefined)
     .sort((one, other) => one.one.shared.offered! - other.one.shared.offered!)

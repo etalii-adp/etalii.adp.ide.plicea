@@ -12,9 +12,13 @@ import { Properties } from './window.tsx';
 const sheets = new WeakMap<PropSheet, number>();
 let sheetsMade = 0;
 const sheetKey = (item: Item, sheet: PropSheet | null): string => {
-  if (!sheet) return item.id;
+  if (!sheet) {
+    return item.id;
+  }
   let made = sheets.get(sheet);
-  if (made === undefined) sheets.set(sheet, (made = ++sheetsMade));
+  if (made === undefined) {
+    sheets.set(sheet, (made = ++sheetsMade));
+  }
   return `${item.id} ${made}`;
 };
 
@@ -23,7 +27,9 @@ const sheetKey = (item: Item, sheet: PropSheet | null): string => {
    sheet changed (host.shell.redraw) and the stores a sheet is made of. */
 export function renderProps(): void {
   const reach = page();
-  if (!reach) return;
+  if (!reach) {
+    return;
+  }
   const shown = reach.properties.shown();
   draw(
     reach.windows.body('properties'),

@@ -90,10 +90,14 @@ export abstract class GuestWire implements Backend {
   ): Promise<MessageShape<O>> {
     await this.project.ready;
     const name = nameOf(method);
-    if (name === 'History.Read') return create(method.output, this.history() as unknown as MessageInitShape<O>);
+    if (name === 'History.Read') {
+      return create(method.output, this.history() as unknown as MessageInitShape<O>);
+    }
     const answer = await this.answer(name, method, request, options);
     /* a guest's settings are its browser's own: the worker keeps none of them, and is gone with the page */
-    if (name === 'Identity.Read') (answer as unknown as { settings?: unknown }).settings = undefined;
+    if (name === 'Identity.Read') {
+      (answer as unknown as { settings?: unknown }).settings = undefined;
+    }
     return name === 'Content.Read'
       ? (this.marked(answer as unknown as Document) as unknown as MessageShape<O>)
       : answer;
@@ -122,15 +126,23 @@ export abstract class GuestWire implements Backend {
   /* what the program tells: the history of the project is not the guest's, and a document a guest only looks at is
      told as not written */
   private heard(event: Event): void {
-    if (event.projectId !== this.project.id || !this.project.id) return this.tell(event);
-    if (event.store === 'History') return;
-    if (event.store !== 'Content') return this.tell(event);
+    if (event.projectId !== this.project.id || !this.project.id) {
+      return this.tell(event);
+    }
+    if (event.store === 'History') {
+      return;
+    }
+    if (event.store !== 'Content') {
+      return this.tell(event);
+    }
     const changes = fromBinary(ContentChangesSchema, event.changes);
     changes.written = changes.written.map(doc => this.marked(doc));
     this.tellContent(changes, event.cause, event.user);
   }
   private tell(event: Event): void {
-    for (const watcher of [...this.watchers]) watcher(event);
+    for (const watcher of [...this.watchers]) {
+      watcher(event);
+    }
   }
   private tellContent(
     changes: MessageInitShape<typeof ContentChangesSchema> | ContentChanges,
@@ -157,7 +169,9 @@ export abstract class GuestWire implements Backend {
   protected abstract shared(itemId: string): boolean;
   /* a document as this guest is shown it: one it only looks at is not written */
   private marked(doc: Document): Document {
-    if (!this.looking || !this.shared(doc.itemId)) return doc;
+    if (!this.looking || !this.shared(doc.itemId)) {
+      return doc;
+    }
     const told = clone(DocumentSchema, doc);
     told.readOnly = true;
     told.editable = false;

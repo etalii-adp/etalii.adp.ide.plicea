@@ -123,10 +123,14 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
           event.stopPropagation();
           renamingNow.current = null;
           rename(null);
-        } else event.stopPropagation();
+        } else {
+          event.stopPropagation();
+        }
       }}
       onBlur={event => {
-        if (renamingNow.current === element) typed(element, event.currentTarget.value);
+        if (renamingNow.current === element) {
+          typed(element, event.currentTarget.value);
+        }
       }}
     />
   );
@@ -141,7 +145,9 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
         class="tbody"
         onPointerDown={event => {
           /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) together?.follow(null);
+          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
+            together?.follow(null);
+          }
         }}
         onPointerUp={looked}
         onWheel={looked}
@@ -155,7 +161,9 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
-            if (element && !selecting.on(element)) pick(element);
+            if (element && !selecting.on(element)) {
+              pick(element);
+            }
             host.shell.menu(
               element ? actions(element) : everything(placeOf(event.clientX, event.clientY)),
               event.clientX,
@@ -168,11 +176,14 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
             ref={plane}
             style={`width:${width}px;height:${height}px`}
             onPointerMove={event => {
-              if (shared)
+              if (shared) {
                 together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
+              }
             }}
             onPointerLeave={() => {
-              if (shared) together?.report({ pointer: null });
+              if (shared) {
+                together?.report({ pointer: null });
+              }
             }}
             onPointerDownCapture={() => refused && refuse(null)}
           >
@@ -181,7 +192,9 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
               <Heads />
               {doc.relations.map((relation, i) => {
                 const curve = curves[i];
-                if (!curve) return '';
+                if (!curve) {
+                  return '';
+                }
                 const on = selecting.on(`d.${i}`);
                 const state = stateOf(doc.elements.find(node => node.id === relation.from)?.state);
                 return (

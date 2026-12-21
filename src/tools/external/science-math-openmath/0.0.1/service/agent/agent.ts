@@ -99,27 +99,37 @@ const notations = (): Notations => (kept ??= notationsOf());
 function formulaArg(args: Args, name: string): Om {
   const text = textArg(args, name);
   const read = readPopcorn(text);
-  if (read.fault)
+  if (read.fault) {
     throw new Error(
       `${name} is no formula of Popcorn: ${read.fault.message}${read.fault.column ? ` (column ${read.fault.column})` : ''}`,
     );
+  }
   return read.om;
 }
 /* a symbol given as cd.name, which a dictionary has */
 function symbolArg(args: Args, name: string, optional = false): OMS | undefined {
   const text = textArg(args, name, optional);
-  if (!text) return undefined;
+  if (!text) {
+    return undefined;
+  }
   const [, cd, symbol] = /^([A-Za-z_]\w*)\.([A-Za-z_]\w*)$/.exec(text) ?? [];
-  if (!cd || !symbol) throw new Error(`${name} is a symbol written cd.name, as relation1.eq.`);
-  if (!carriedIndex().symbol(cd, symbol))
+  if (!cd || !symbol) {
+    throw new Error(`${name} is a symbol written cd.name, as relation1.eq.`);
+  }
+  if (!carriedIndex().symbol(cd, symbol)) {
     throw new Error(`No dictionary here has the symbol ${text}; find_symbols finds one by a word.`);
+  }
   return oms(cd, symbol);
 }
 function placeArg(args: Args): { x: number; y: number } | undefined {
   const x = numberArg(args, 'x');
   const y = numberArg(args, 'y');
-  if (x === undefined && y === undefined) return undefined;
-  if (x === undefined || y === undefined) throw new Error('Give both x and y, or neither.');
+  if (x === undefined && y === undefined) {
+    return undefined;
+  }
+  if (x === undefined || y === undefined) {
+    throw new Error('Give both x and y, or neither.');
+  }
   return { x, y };
 }
 
@@ -136,10 +146,13 @@ const symbolSaid = (symbol: SymbolEntry): string => {
     relation and reason, the frames, and what is wrong. */
 export function describe(doc: Doc): string {
   const read = readSheet(doc, notations());
-  if (read.unreadable)
+  if (read.unreadable) {
     return `The file is not well-formed XML: ${read.unreadable.message} (line ${read.unreadable.line}). Change it as text first.`;
+  }
   const { sheet } = read;
-  if (!sheet.cards.length) return 'The sheet has no cards yet.';
+  if (!sheet.cards.length) {
+    return 'The sheet has no cards yet.';
+  }
   const lines: string[] = [
     `${sheet.cards.length} card${sheet.cards.length === 1 ? '' : 's'}${read.form === 'objects' ? ' (the file holds formulas with no canvas; the first change writes it as a sheet)' : ''}.`,
   ];
@@ -160,7 +173,7 @@ export function describe(doc: Doc): string {
       );
     }
   }
-  if (sheet.frames.length)
+  if (sheet.frames.length) {
     lines.push(
       '',
       'Frames:',
@@ -169,13 +182,15 @@ export function describe(doc: Doc): string {
           `- ${frame.id} "${frame.title}" at (${frame.x}, ${frame.y}), ${frame.width} by ${frame.height}${frame.collapsed ? ', collapsed' : ''}`,
       ),
     );
+  }
   const findings = findingsOf(doc, carriedIndex());
-  if (findings.length)
+  if (findings.length) {
     lines.push(
       '',
       'Problems:',
       ...findings.map(finding => `- ${finding.severity}: ${finding.message} (line ${finding.line})`),
     );
+  }
   return lines.join('\n');
 }
 
@@ -186,8 +201,9 @@ function changed(
   change: (sheet: Sheet, read: SheetRead) => { sheet: Sheet; said: string },
 ): AgentDone<Doc> {
   const read = readSheet(doc, notations());
-  if (read.unreadable)
+  if (read.unreadable) {
     throw new Error(`The file is not well-formed XML (${read.unreadable.message}); change it as text first.`);
+  }
   const done = change(read.sheet, read);
   const text = sheetText(read, done.sheet, notations());
   const errors = findingsOf(text, carriedIndex()).filter(finding => finding.severity === 'error');
@@ -231,8 +247,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const cd = textArg(args, 'cd');
       const name = textArg(args, 'name');
       const symbol = carriedIndex().symbol(cd, name);
-      if (!symbol)
+      if (!symbol) {
         throw new Error(`No dictionary here has the symbol ${cd}.${name}; find_symbols finds one by a word.`);
+      }
       return { said: symbolSaid(symbol) };
     },
   ),
@@ -282,7 +299,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const why = textArg(args, 'why', true);
       return changed(doc, 'Add step', sheet => {
         const where = stepOf(sheet, after) ? { step: after } : cardOf(sheet, after) ? { card: after } : undefined;
-        if (!where) throw new Error(`No card or step has the id "${after}".`);
+        if (!where) {
+          throw new Error(`No card or step has the id "${after}".`);
+        }
         const made = addStep(sheet, where, stepRow(om, relation, notations()));
         return {
           sheet: why ? withWhy(made.sheet, made.step, why) : made.sheet,
@@ -359,14 +378,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const none = args.relation === 'none';
       const relation = none ? undefined : symbolArg(args, 'relation', true);
       const why = typeof args.why === 'string' ? args.why : undefined;
-      if (args.why !== undefined && args.why !== null && why === undefined) throw new Error('why is a text.');
+      if (args.why !== undefined && args.why !== null && why === undefined) {
+        throw new Error('why is a text.');
+      }
       return changed(doc, 'Set step', sheet => {
         let next = sheet;
         if (relation || none) {
           const meaning = stepMeaning(stepNamed(sheet, step), notations());
           next = withFormula(next, step, stepRow(meaning.om, relation, notations()));
         }
-        if (why !== undefined) next = withWhy(next, step, why);
+        if (why !== undefined) {
+          next = withWhy(next, step, why);
+        }
         return { sheet: next, said: `Step ${step} is set.` };
       });
     },
@@ -472,7 +495,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const dy = numberArg(args, 'dy') ?? 0;
       return changed(doc, 'Move cards', sheet => {
         const unknown = ids.filter(id => !cardOf(sheet, id) && !sheet.frames.some(frame => frame.id === id));
-        if (unknown.length) throw new Error(`No card or frame has the id ${unknown.join(', ')}.`);
+        if (unknown.length) {
+          throw new Error(`No card or frame has the id ${unknown.join(', ')}.`);
+        }
         return { sheet: moved(sheet, ids, dx, dy), said: `Moved ${ids.join(', ')}.` };
       });
     },
@@ -487,7 +512,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const title = textArg(args, 'title');
       return changed(doc, 'Frame cards', sheet => {
         const unknown = ids.filter(id => !cardOf(sheet, id));
-        if (unknown.length) throw new Error(`No card has the id ${unknown.join(', ')}.`);
+        if (unknown.length) {
+          throw new Error(`No card has the id ${unknown.join(', ')}.`);
+        }
         const made = framed(sheet, ids, title);
         return { sheet: made.sheet, said: `Framed ${ids.join(', ')} in ${made.frame} "${title}".` };
       });
@@ -512,7 +539,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const unknown = ids.filter(
           id => !cardOf(sheet, id) && !stepOf(sheet, id) && !sheet.frames.some(frame => frame.id === id),
         );
-        if (unknown.length) throw new Error(`Nothing has the id ${unknown.join(', ')}.`);
+        if (unknown.length) {
+          throw new Error(`Nothing has the id ${unknown.join(', ')}.`);
+        }
         return { sheet: removed(sheet, ids), said: `Removed ${ids.join(', ')}.` };
       });
     },

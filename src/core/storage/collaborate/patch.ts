@@ -60,12 +60,18 @@ export function applied<O extends SharedObject, D extends Shared<O>>(
   const removing = new Set(change.remove);
   const objects: O[] = [];
   for (const object of document.objects) {
-    if (removing.has(object.id)) continue;
+    if (removing.has(object.id)) {
+      continue;
+    }
     const next = setting.get(object.id);
     objects.push(next ?? object);
     setting.delete(object.id);
   }
-  for (const object of setting.values()) if (!removing.has(object.id)) objects.push(object);
+  for (const object of setting.values()) {
+    if (!removing.has(object.id)) {
+      objects.push(object);
+    }
+  }
   const next = { ...document, objects };
   return lines.settled ? { ...next, objects: lines.settled(next).objects } : next;
 }
@@ -73,7 +79,9 @@ export function applied<O extends SharedObject, D extends Shared<O>>(
 /* a change as a participant sends it: each object with what the kind keeps of it as it was before */
 export function sentChange<O extends SharedObject>(change: Change<O>, before: Shared<O>, lines: Lines<O>): Change<O> {
   const sent = lines.sent;
-  if (!sent) return change;
+  if (!sent) {
+    return change;
+  }
   const was = byId(before);
   return { ...change, set: change.set.map(object => sent(object, was.get(object.id))) };
 }
@@ -85,7 +93,9 @@ export function mergedChange<O extends SharedObject>(
   lines: Lines<O>,
 ): Change<O> {
   const merged = lines.merged;
-  if (!merged) return change;
+  if (!merged) {
+    return change;
+  }
   const held = byId(document);
   return {
     ...change,
@@ -108,12 +118,20 @@ export function changeFrom<O extends SharedObject>(patch: Patch, lines: Lines<O>
   const ids = new Set<string>();
   for (const line of patch.set) {
     const object = lines.objectOf(line);
-    if (!object) return { wrong: 'An object of the change is not one the document can hold.' };
-    if (ids.has(object.id)) return { wrong: `The object "${object.id}" is in the change twice.` };
+    if (!object) {
+      return { wrong: 'An object of the change is not one the document can hold.' };
+    }
+    if (ids.has(object.id)) {
+      return { wrong: `The object "${object.id}" is in the change twice.` };
+    }
     ids.add(object.id);
     set.push(object);
   }
-  for (const id of patch.remove) if (ids.has(id)) return { wrong: `The object "${id}" is both changed and removed.` };
+  for (const id of patch.remove) {
+    if (ids.has(id)) {
+      return { wrong: `The object "${id}" is both changed and removed.` };
+    }
+  }
   return { set, remove: [...new Set(patch.remove)] };
 }
 
@@ -141,14 +159,21 @@ function restored(now: SharedObject, from: SharedObject, to: SharedObject): Shar
   const next: Record<string, unknown> = { ...now };
   const keys = new Set([...Object.keys(from), ...Object.keys(to)]);
   for (const key of keys) {
-    if (key === 'id' || key === 'type') continue;
+    if (key === 'id' || key === 'type') {
+      continue;
+    }
     const [was, will] = [
       (from as unknown as Record<string, unknown>)[key],
       (to as unknown as Record<string, unknown>)[key],
     ];
-    if (!same(next[key], was)) continue;
-    if (will === undefined) delete next[key];
-    else next[key] = will;
+    if (!same(next[key], was)) {
+      continue;
+    }
+    if (will === undefined) {
+      delete next[key];
+    } else {
+      next[key] = will;
+    }
   }
   return next as unknown as SharedObject;
 }
@@ -170,17 +195,24 @@ function reversal(
     const current = now.get(id);
     if (left === undefined) {
       /* the step removed it: it comes back, unless something of that id is there again */
-      if (wanted && !current) change.set.push(wanted);
+      if (wanted && !current) {
+        change.set.push(wanted);
+      }
       continue;
     }
-    if (!current) return { refused: gone(id) };
-    if (wanted === undefined) change.remove.push(id);
-    else {
+    if (!current) {
+      return { refused: gone(id) };
+    }
+    if (wanted === undefined) {
+      change.remove.push(id);
+    } else {
       /* a kind that merges takes its own change back as a change of what is there now, so that what another
          changed in the same object since is kept (a block of a text, spec 107 FR-038) */
       const next =
         lines.sent && lines.merged ? lines.merged(current, lines.sent(wanted, left)) : restored(current, left, wanted);
-      if (lines.lineOf(next) !== lines.lineOf(current)) change.set.push(next);
+      if (lines.lineOf(next) !== lines.lineOf(current)) {
+        change.set.push(next);
+      }
     }
   }
   return change;
@@ -199,14 +231,18 @@ export class Steps {
 
   private list(participant: string): Step[] {
     let steps = this.of.get(participant);
-    if (!steps) this.of.set(participant, (steps = []));
+    if (!steps) {
+      this.of.set(participant, (steps = []));
+    }
     return steps;
   }
 
   /* A participant carried out a change on a drawing: it is that participant's next step, and the steps that
      participant took back can no longer be done again. */
   did(participant: string, label: string, document: Shared, change: Change): void {
-    if (isEmpty(change)) return;
+    if (isEmpty(change)) {
+      return;
+    }
     const was = byId(document);
     const step: Step = { label, before: new Map(), after: new Map(), undone: false };
     for (const object of change.set) {
@@ -214,20 +250,28 @@ export class Steps {
       step.after.set(object.id, object);
     }
     for (const id of change.remove) {
-      if (!was.has(id)) continue;
+      if (!was.has(id)) {
+        continue;
+      }
       step.before.set(id, was.get(id));
       step.after.set(id, undefined);
       this.removedBy.set(id, participant);
     }
     const steps = this.list(participant);
-    while (steps.at(-1)?.undone) steps.pop();
+    while (steps.at(-1)?.undone) {
+      steps.pop();
+    }
     steps.push(step);
-    while (steps.length > KEPT_STEPS) steps.shift();
+    while (steps.length > KEPT_STEPS) {
+      steps.shift();
+    }
   }
 
   /* A change another made that is no step of anyone, as one from outside the IDE: who removed what is still known. */
   removedOutside(ids: readonly string[]): void {
-    for (const id of ids) this.removedBy.delete(id);
+    for (const id of ids) {
+      this.removedBy.delete(id);
+    }
   }
 
   private gone = (id: string): string => {
@@ -249,8 +293,12 @@ export class Steps {
   undo(participant: string, document: Shared): Taken {
     const steps = this.list(participant);
     let at = steps.length - 1;
-    while (at >= 0 && steps[at].undone) at--;
-    if (at < 0) return { refused: 'There is nothing to undo.' };
+    while (at >= 0 && steps[at].undone) {
+      at--;
+    }
+    if (at < 0) {
+      return { refused: 'There is nothing to undo.' };
+    }
     const step = steps[at];
     const change = reversal(document, step.after, step.before, this.gone, this.lines);
     if ('refused' in change) {
@@ -258,7 +306,9 @@ export class Steps {
       return change;
     }
     step.undone = true;
-    for (const id of change.remove) this.removedBy.set(id, participant);
+    for (const id of change.remove) {
+      this.removedBy.set(id, participant);
+    }
     return { change, label: step.label };
   }
 
@@ -266,7 +316,9 @@ export class Steps {
   redo(participant: string, document: Shared): Taken {
     const steps = this.list(participant);
     const at = steps.findIndex(step => step.undone);
-    if (at < 0) return { refused: 'There is nothing to redo.' };
+    if (at < 0) {
+      return { refused: 'There is nothing to redo.' };
+    }
     const step = steps[at];
     const change = reversal(document, step.before, step.after, this.gone, this.lines);
     if ('refused' in change) {
@@ -274,7 +326,9 @@ export class Steps {
       return change;
     }
     step.undone = false;
-    for (const id of change.remove) this.removedBy.set(id, participant);
+    for (const id of change.remove) {
+      this.removedBy.set(id, participant);
+    }
     return { change, label: step.label };
   }
 

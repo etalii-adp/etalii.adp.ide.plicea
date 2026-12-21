@@ -95,17 +95,23 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
   const { structure } = readOf(doc.text);
   const { locked } = sheets;
   const parts = partsOf(element);
-  if (!parts) return null;
+  if (!parts) {
+    return null;
+  }
   const run = (operation: (structure: Structure) => string | null | void, pick = element): void =>
     void changeBy(sheets, operation, pick);
   if (parts.what === 'atom') {
     const found = atomOfKey(structure, element);
-    if (!found) return null;
+    if (!found) {
+      return null;
+    }
     const { molecule, atom } = found;
     const onAtom = (does: (atom: NonNullable<ReturnType<typeof atomOfKey>>['atom'], structure: Structure) => void) =>
       run(now => {
         const there = atomOfKey(now, element);
-        if (!there) throw new Error('The atom is no longer there.');
+        if (!there) {
+          throw new Error('The atom is no longer there.');
+        }
         does(there.atom, now);
       });
     const hydrogens = implicitHydrogens(molecule, atom);
@@ -143,10 +149,13 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 value =>
                   onAtom(one => {
                     const mass = Number(value);
-                    if (!value || !mass) delete one.isotope;
-                    else if (!Number.isInteger(mass) || mass < 1 || mass > 300)
+                    if (!value || !mass) {
+                      delete one.isotope;
+                    } else if (!Number.isInteger(mass) || mass < 1 || mass > 300) {
                       throw new Error('An isotope is its mass number, a whole number from 1 to 300.');
-                    else one.isotope = mass;
+                    } else {
+                      one.isotope = mass;
+                    }
                   }),
                 locked,
                 { min: 1, max: 300, step: 1, hint: 'Natural abundance' },
@@ -162,8 +171,11 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 ],
                 value =>
                   onAtom(one => {
-                    if (value === '') delete one.hydrogens;
-                    else one.hydrogens = Number(value);
+                    if (value === '') {
+                      delete one.hydrogens;
+                    } else {
+                      one.hydrogens = Number(value);
+                    }
                   }),
                 locked,
               ),
@@ -175,8 +187,11 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 RADICALS,
                 value =>
                   onAtom(one => {
-                    if (value) one.radical = Number(value);
-                    else delete one.radical;
+                    if (value) {
+                      one.radical = Number(value);
+                    } else {
+                      delete one.radical;
+                    }
                   }),
                 locked,
               ),
@@ -231,12 +246,16 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
   }
   if (parts.what === 'bond') {
     const found = bondOfKey(structure, element);
-    if (!found) return null;
+    if (!found) {
+      return null;
+    }
     const { molecule, bond } = found;
     const onBond = (does: (bond: NonNullable<ReturnType<typeof bondOfKey>>['bond']) => void) =>
       run(now => {
         const there = bondOfKey(now, element);
-        if (!there) throw new Error('The bond is no longer there.');
+        if (!there) {
+          throw new Error('The bond is no longer there.');
+        }
         does(there.bond);
       });
     const from = molecule.atoms.find(atom => atom.id === bond.from);
@@ -259,7 +278,9 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                 value =>
                   onBond(one => {
                     one.order = (value === 'A' ? 'A' : Number(value)) as BondOrder;
-                    if (one.order !== 1) delete one.stereo;
+                    if (one.order !== 1) {
+                      delete one.stereo;
+                    }
                   }),
                 locked,
               ),
@@ -293,7 +314,9 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
     };
   }
   const molecule = moleculeOfKey(structure, element);
-  if (!molecule) return null;
+  if (!molecule) {
+    return null;
+  }
   return {
     icon: 'molecule',
     colour: 'teal',
@@ -310,9 +333,14 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
               value =>
                 run(now => {
                   const there = moleculeOfKey(now, element);
-                  if (!there) throw new Error('The molecule is no longer there.');
-                  if (value.trim()) there.title = value.trim();
-                  else delete there.title;
+                  if (!there) {
+                    throw new Error('The molecule is no longer there.');
+                  }
+                  if (value.trim()) {
+                    there.title = value.trim();
+                  } else {
+                    delete there.title;
+                  }
                 }),
               locked,
             ),
@@ -353,7 +381,9 @@ function shapeGroups(
             icon: 'check',
             run: () =>
               run(now => {
-                for (const id of new Set(keys.map(key => partsOf(key)?.molecule).filter(Boolean))) cleanUp(now, id!);
+                for (const id of new Set(keys.map(key => partsOf(key)?.molecule).filter(Boolean))) {
+                  cleanUp(now, id!);
+                }
               }, picked),
           },
         ],
@@ -401,7 +431,9 @@ export function severalOf(
   const { structure } = readOf(doc.text);
   const atoms = atomsOfKeys(structure, elements);
   const byMolecule = new Map<string, typeof atoms>();
-  for (const one of atoms) byMolecule.set(one.molecule.id, [...(byMolecule.get(one.molecule.id) ?? []), one]);
+  for (const one of atoms) {
+    byMolecule.set(one.molecule.id, [...(byMolecule.get(one.molecule.id) ?? []), one]);
+  }
   const formula = [...byMolecule.values()]
     .map(list =>
       formulaOf(

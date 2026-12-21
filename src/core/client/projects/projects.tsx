@@ -103,7 +103,9 @@ export const ProjectRows = ({
   const listed = (few: readonly ProjectInfo[]): VNode[] =>
     few.map(row => <ProjectRow key={row.id} project={row} open={open} asked={asked} />);
   const none = <div class="hint">{any ? 'No project matches that search.' : 'There are no projects yet.'}</div>;
-  if (!workspaces.length) return rows.length ? <>{listed(rows)}</> : none;
+  if (!workspaces.length) {
+    return rows.length ? <>{listed(rows)}</> : none;
+  }
   const outside = rows.filter(row => !workspaces.some(workspace => workspace.id === row.workspaceId));
   return (
     <>
@@ -228,7 +230,9 @@ export const CloneRepository = ({
       aria-label="Clone Repository"
       onSubmit={event => {
         event.preventDefault();
-        if (ready && !busy) clone();
+        if (ready && !busy) {
+          clone();
+        }
       }}
     >
       <h2>Clone Repository</h2>

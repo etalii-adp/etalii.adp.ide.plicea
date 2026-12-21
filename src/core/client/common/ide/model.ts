@@ -26,14 +26,18 @@ const filesById = new Map<string, Item>();
    in a level nobody opened, is asked for, and the page is drawn again when it is here. */
 export function byId(id: string): Item | undefined {
   const item = filesById.get(id) ?? project.solution.seek(id, true);
-  if (!item && id) awaited();
+  if (!item && id) {
+    awaited();
+  }
   return item;
 }
 /* The items a search finds, as far as they are here: it is asked when nobody asked it before, and the part that is
    drawn with it is drawn again when its items are here. */
 function found(query: Query): readonly Item[] {
   const items = project.solution.found(query);
-  if (!project.solution.settled(query)) awaited();
+  if (!project.solution.settled(query)) {
+    awaited();
+  }
   return items;
 }
 /* true while an item is part of the hierarchy; a file is as long as the item it belongs to is */
@@ -41,7 +45,11 @@ export const alive = (item: Item): boolean =>
   item.pseudo ? !retired.has(item) && alive(ownerOf(item)) : project.solution.has(item);
 /* the nearest item that is still there: the item itself, or what it was in */
 export const nearest = (item: Item): Item => {
-  for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) if (alive(ancestor)) return ancestor;
+  for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) {
+    if (alive(ancestor)) {
+      return ancestor;
+    }
+  }
   return ROOT;
 };
 /* Every item of the project, wherever it is, in the order they were made; and the items a tool is for. The store
@@ -57,7 +65,11 @@ export const inOrder = (items: readonly Item[]): Item[] => {
   const places = new Map(items.map(item => [item, placeOf(item)]));
   return [...items].sort((a, b) => {
     const [at, bt] = [places.get(a)!, places.get(b)!];
-    for (let i = 0; i < at.length && i < bt.length; i++) if (at[i] !== bt[i]) return at[i] - bt[i];
+    for (let i = 0; i < at.length && i < bt.length; i++) {
+      if (at[i] !== bt[i]) {
+        return at[i] - bt[i];
+      }
+    }
     return at.length - bt.length;
   });
 };
@@ -140,7 +152,9 @@ const linkAt = (item: Item): string => {
    settings cannot be read is known by its folder alone, so the settings are looked for under every element: a file
    has none there. */
 export const disabledBy = (item: Item): Problem | undefined => {
-  if (!project.status.problems.some(problem => problem.disables)) return undefined;
+  if (!project.status.problems.some(problem => problem.disables)) {
+    return undefined;
+  }
   const at = pathIn(item);
   const under = (name: string): string => (at ? at + '/' + name : name);
   /* a link is where it leads, and its own file is in the level that holds the link */
@@ -153,7 +167,9 @@ export const disabledBy = (item: Item): Problem | undefined => {
    disables it */
 export const lockedWhy = (item: Item): string | null => {
   const linked = readOnlyBy(item);
-  if (linked) return `Read-only, from ${fromLink(linked)}`;
+  if (linked) {
+    return `Read-only, from ${fromLink(linked)}`;
+  }
   return disabledBy(item) ? 'Disabled by an error' : null;
 };
 /* Why the document of an item is not changed where the item itself can be: the storage read it as one that is not
@@ -175,11 +191,17 @@ export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, 
 export const asFile = (item: Item): boolean => !!item.parent && modeOf(item.parent) === 'files';
 export const crumbsOf = (item: Item): Item[] => {
   const crumbs: Item[] = [];
-  for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) crumbs.unshift(ancestor);
+  for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) {
+    crumbs.unshift(ancestor);
+  }
   return crumbs;
 };
 export const inside = (item: Item, container: Item): boolean => {
-  for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) if (ancestor === container) return true;
+  for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) {
+    if (ancestor === container) {
+      return true;
+    }
+  }
   return false;
 };
 
@@ -269,11 +291,15 @@ const pseudoFiles = (owner: Item, paths: readonly string[], ignored: boolean): I
   for (const path of paths) {
     const cut = path.indexOf('/');
     const file = pseudoFile(owner, cut < 0 ? path : path.slice(0, cut), ignored);
-    if (!top.includes(file)) top.push(file);
+    if (!top.includes(file)) {
+      top.push(file);
+    }
     if (cut >= 0) {
       const inner = pseudoFiles(file, [path.slice(cut + 1)], ignored)[0];
       const entries = folders.get(file)!;
-      if (!entries.includes(inner)) entries.push(inner);
+      if (!entries.includes(inner)) {
+        entries.push(inner);
+      }
     }
   }
   return top;
@@ -286,18 +312,30 @@ export const holdsShown = (item: Item): boolean => shownChildren(item).length > 
 
 /* what the Explorer shows under an item, in the view its level has */
 export function shownChildren(item: Item): Item[] {
-  if (item.pseudo) return [...(item.entries ?? [])];
+  if (item.pseudo) {
+    return [...(item.entries ?? [])];
+  }
   const asFiles = item.children ? modeOf(item) === 'files' : asFile(item);
-  if (!asFiles) return item.children ? [...item.children] : [];
+  if (!asFiles) {
+    return item.children ? [...item.children] : [];
+  }
   const shown = (item.children || []).filter(child => !embedded(child));
-  if (storedAsFiles(item)) shown.push(...filesOf(item).map(name => pseudoFile(item, name)));
-  if (item.files) shown.push(...pseudoFiles(item, item.files, false));
+  if (storedAsFiles(item)) {
+    shown.push(...filesOf(item).map(name => pseudoFile(item, name)));
+  }
+  if (item.files) {
+    shown.push(...pseudoFiles(item, item.files, false));
+  }
   if (item.children || storedAsFiles(item)) {
     shown.push(pseudoFile(item, rules.SETTINGS_FILE));
     if (showAll(item)) {
-      if (item.ignoredFiles) shown.push(...pseudoFiles(item, item.ignoredFiles, true));
+      if (item.ignoredFiles) {
+        shown.push(...pseudoFiles(item, item.ignoredFiles, true));
+      }
       shown.push(pseudoFile(item, rules.USER_SETTINGS_FILE, true));
-      if (storedAsFiles(item)) shown.push(pseudoFile(item, rules.PREVIEW_FILE, true));
+      if (storedAsFiles(item)) {
+        shown.push(pseudoFile(item, rules.PREVIEW_FILE, true));
+      }
     }
   }
   return shown;
@@ -311,22 +349,31 @@ export const addressOf = (from: Item, to: Item): string => {
   const here = path(from).split('/').slice(0, -1);
   const there = path(to).split('/');
   let same = 0;
-  while (same < here.length && same < there.length - 1 && here[same] === there[same]) same++;
+  while (same < here.length && same < there.length - 1 && here[same] === there[same]) {
+    same++;
+  }
   return [...here.slice(same).map(() => '..'), ...there.slice(same)].join('/');
 };
 export const byPath = (from: Item, address: string): Item | undefined => {
-  if (/^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//') || address.startsWith('#')) return undefined;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//') || address.startsWith('#')) {
+    return undefined;
+  }
   let plain: string;
   try {
     plain = decodeURIComponent(address.split(/[?#]/)[0]);
   } catch {
     return undefined;
   }
-  if (!plain) return undefined;
+  if (!plain) {
+    return undefined;
+  }
   const at = plain.startsWith('/') ? path(ROOT).split('/') : path(from).split('/').slice(0, -1);
   for (const part of plain.split('/')) {
-    if (part === '..') at.pop();
-    else if (part && part !== '.') at.push(part);
+    if (part === '..') {
+      at.pop();
+    } else if (part && part !== '.') {
+      at.push(part);
+    }
   }
   const wanted = at.join('/');
   const is = (one: Item): boolean => one !== from && !one.pseudo && path(one) === wanted;
@@ -335,10 +382,14 @@ export const byPath = (from: Item, address: string): Item | undefined => {
   return inHierarchy(ROOT, is) ?? everyItem().find(is);
 };
 const inHierarchy = (item: Item, is: (one: Item) => boolean): Item | undefined => {
-  if (is(item)) return item;
+  if (is(item)) {
+    return item;
+  }
   for (const child of item.children ?? []) {
     const found = inHierarchy(child, is);
-    if (found) return found;
+    if (found) {
+      return found;
+    }
   }
   return undefined;
 };

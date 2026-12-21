@@ -50,18 +50,23 @@ const unread = (error: unknown): FileState => ({
 const hold = (doc: { revision: number; text: string } & Partial<FileState>, form: Form): Held => {
   let parsed: unknown = null;
   let identity: DocumentIdentity | undefined;
-  if (form === 'json' && doc.text)
+  if (form === 'json' && doc.text) {
     try {
       parsed = JSON.parse(doc.text);
     } catch (error) {
       /* not a document a tool can read: it shows as empty */
       log.debug('storage/stores/content', 'An error was let go', error);
     }
-  if (form === 'plain') parsed = doc.text;
+  }
+  if (form === 'plain') {
+    parsed = doc.text;
+  }
   if (form === 'adp') {
     /* a file that cannot be read whole is no document: nothing of it is shown, and nothing is written over it */
     const read = readDocument(doc.text);
-    if (!('error' in read)) ({ identity, document: parsed } = read);
+    if (!('error' in read)) {
+      ({ identity, document: parsed } = read);
+    }
   }
   return {
     revision: doc.revision,
@@ -124,7 +129,9 @@ export class ContentStore {
   /* reads the documents the hierarchy shows: those of the ontology models, wherever they are */
   async load(): Promise<void> {
     /* where no kind is a model, as in a real workspace until its tool reads real files, nothing is read ahead */
-    if (!this.query().kinds?.length) return;
+    if (!this.query().kinds?.length) {
+      return;
+    }
     const models = await this.solution.find(this.query());
     /* a model's level and its document are read side by side; a document that is on its way already is waited for */
     this.refresh();
@@ -136,7 +143,9 @@ export class ContentStore {
      Asking starts the reading; onArrive tells when it is there. */
   doc<T>(item: Item): DeepReadonly<T> | null | undefined {
     const held = this.heldOf(item.id);
-    if (held) return this.formComing.has(item.id) ? undefined : (held.parsed as DeepReadonly<T> | null);
+    if (held) {
+      return this.formComing.has(item.id) ? undefined : (held.parsed as DeepReadonly<T> | null);
+    }
     this.fetch(item.id, () =>
       this.read(item.id).then(
         doc => {
@@ -144,7 +153,9 @@ export class ContentStore {
         },
         /* what the storage refuses to read is not asked again and again: it is held as a file that is not opened */
         error => {
-          if (!(error instanceof Refused)) throw error;
+          if (!(error instanceof Refused)) {
+            throw error;
+          }
           this.docs.set(item.id, hold({ revision: 0, text: '', ...unread(error) }, 'text'));
         },
       ),
@@ -163,7 +174,9 @@ export class ContentStore {
         ? [this.onItsWay.get(item.id)].filter(one => one !== undefined)
         : [...this.onItsWay].filter(([key]) => !key.includes('/')).map(([, one]) => one);
     /* what is read again may be told once more meanwhile; a storage that goes on failing is not waited for forever */
-    for (let times = 0, now = reading(); now.length && times < 8; times++, now = reading()) await Promise.all(now);
+    for (let times = 0, now = reading(); now.length && times < 8; times++, now = reading()) {
+      await Promise.all(now);
+    }
   }
   /* what an item's document is beside its text: why it is not opened, and whether an error keeps it from being
      changed; undefined while it is on its way */
@@ -185,7 +198,9 @@ export class ContentStore {
   file(owner: Item, path: string, outdated = false): FileText | undefined {
     const key = owner.id + '/' + path;
     const held = this.files.get(key);
-    if (held && this.filesRead.get(key) === this.filesChanged) return held;
+    if (held && this.filesRead.get(key) === this.filesChanged) {
+      return held;
+    }
     /* A file read before the last change is read again; asked for as outdated, it is given as it was until then, as a
        document is: a tool that draws from several files, as a score from the files it includes, would otherwise lose
        them all for a moment after every change anywhere, and read and draw itself again as each comes back. */
@@ -206,7 +221,9 @@ export class ContentStore {
           editable: file.editable,
         });
       } catch (error) {
-        if (!(error instanceof Refused)) throw error;
+        if (!(error instanceof Refused)) {
+          throw error;
+        }
         this.files.set(key, { text: '', holds: '', syntax: '', ...unread(error) });
       }
       this.filesRead.set(key, round);
@@ -239,11 +256,15 @@ export class ContentStore {
          what is written next is written on this. What was read meanwhile is no newer: it was asked before this was
          answered. */
       const now = this.docs.get(item.id) ?? held;
-      if (now && written.version) this.docs.set(item.id, { ...hold({ ...now, text }, form), version: written.version });
+      if (now && written.version) {
+        this.docs.set(item.id, { ...hold({ ...now, text }, form), version: written.version });
+      }
       return written;
     } catch (error) {
       /* what was written on is no longer what is there: it is read again, and the page is told when it is */
-      if (error instanceof Refused && error.code === 'conflict') this.readAnew([item]);
+      if (error instanceof Refused && error.code === 'conflict') {
+        this.readAnew([item]);
+      }
       throw error;
     }
   }
@@ -267,11 +288,15 @@ export class ContentStore {
       for (const [at, { item, held, form, text }] of made.entries()) {
         const now = this.docs.get(item.id) ?? held;
         const version = written.versions[at];
-        if (now && version) this.docs.set(item.id, { ...hold({ ...now, text }, form), version });
+        if (now && version) {
+          this.docs.set(item.id, { ...hold({ ...now, text }, form), version });
+        }
       }
       return written;
     } catch (error) {
-      if (error instanceof Refused && error.code === 'conflict') this.readAnew(made.map(one => one.item));
+      if (error instanceof Refused && error.code === 'conflict') {
+        this.readAnew(made.map(one => one.item));
+      }
       throw error;
     }
   }
@@ -297,10 +322,14 @@ export class ContentStore {
       });
       for (const [at, one] of writes.entries()) {
         const version = written.versions[at];
-        if (!version) continue;
+        if (!version) {
+          continue;
+        }
         if ('item' in one) {
           const held = this.docs.get(one.item.id);
-          if (held) this.docs.set(one.item.id, { ...(held as Held), text: one.text, version });
+          if (held) {
+            this.docs.set(one.item.id, { ...(held as Held), text: one.text, version });
+          }
         } else {
           const key = one.owner.id + '/' + one.path;
           const held = this.files.get(key);
@@ -312,8 +341,9 @@ export class ContentStore {
       }
       return written.versions;
     } catch (error) {
-      if (error instanceof Refused && error.code === 'conflict')
+      if (error instanceof Refused && error.code === 'conflict') {
         this.readAnew(writes.flatMap(one => ('item' in one ? [one.item] : [])));
+      }
       throw error;
     }
   }
@@ -324,8 +354,9 @@ export class ContentStore {
     const form = this.form(item.id);
     /* A document is written to a file that says which kind it is. A real file that is a text has no document: so
        an .adp of its own that cannot be read, which no tool reads, and none writes over. */
-    if (typeof doc !== 'string' && (form === 'adp' ? !held?.identity : form === 'text' && !!held?.version))
+    if (typeof doc !== 'string' && (form === 'adp' ? !held?.identity : form === 'text' && !!held?.version)) {
       throw new Refused('unreadable-document', `${item.name} cannot be read as it is. Nothing was written.`);
+    }
     const text =
       typeof doc === 'string'
         ? doc
@@ -339,15 +370,18 @@ export class ContentStore {
   /* documents that are no longer what the storage holds are let go and read again, and the page is told when they
      are there */
   private readAnew(items: readonly Item[]): void {
-    for (const item of items) this.docs.delete(item.id);
+    for (const item of items) {
+      this.docs.delete(item.id);
+    }
     this.refresh();
-    for (const item of items)
+    for (const item of items) {
       this.fetch(item.id, () =>
         this.read(item.id).then(doc => {
           this.keep(doc);
           this.show();
         }),
       );
+    }
   }
 
   /* Saves the text of an item's document, or of a file beside the items, over the version it was read as, and
@@ -359,13 +393,18 @@ export class ContentStore {
       : await this.call(Content.method.write, { itemId: item.id, baseVersion: base, text, typed: true });
     /* what was written is what is held, so nobody is shown the text from before it in between */
     const held = file ? this.files.get(file.owner.id + '/' + file.path) : this.docs.get(item.id);
-    if (file && held) this.files.set(file.owner.id + '/' + file.path, { ...(held as FileText), text, version });
-    else if (held) this.docs.set(item.id, { ...(held as Held), text, version });
+    if (file && held) {
+      this.files.set(file.owner.id + '/' + file.path, { ...(held as FileText), text, version });
+    } else if (held) {
+      this.docs.set(item.id, { ...(held as Held), text, version });
+    }
     return version;
   }
   /* the text of an item's document, or of a file beside the items, as it is now, with its version */
   async again(item: Item, file?: { owner: Item; path: string }): Promise<{ text: string; version: string }> {
-    if (file) return this.ask(Content.method.readFile, { ownerId: file.owner.id, path: file.path });
+    if (file) {
+      return this.ask(Content.method.readFile, { ownerId: file.owner.id, path: file.path });
+    }
     const doc = await this.read(item.id);
     return { text: doc.text, version: doc.version };
   }
@@ -444,16 +483,22 @@ export class ContentStore {
      held as the one is then read as the other from its text, whichever of the two the page was told of first. */
   private heldOf(itemId: string): Held | undefined {
     const held = this.docs.get(itemId);
-    if (!held) return undefined;
+    if (!held) {
+      return undefined;
+    }
     const form = this.form(itemId);
-    if (held.form === form) return held;
+    if (held.form === form) {
+      return held;
+    }
     const now = hold(held, form);
     this.docs.set(itemId, now);
     return now;
   }
   private keep(doc: Document): boolean {
     const was = this.docs.get(doc.itemId);
-    if (was && was.revision > doc.revision) return false;
+    if (was && was.revision > doc.revision) {
+      return false;
+    }
     this.docs.set(doc.itemId, hold(doc, this.form(doc.itemId)));
     /* a document of a kind whose form is not here yet is on its way until it is, and read again then */
     const waiting = this.ready(doc.itemId);
@@ -462,7 +507,9 @@ export class ContentStore {
       void waiting.then(() => {
         this.formComing.delete(doc.itemId);
         const held = this.docs.get(doc.itemId);
-        if (held) this.docs.set(doc.itemId, hold(held, held.form));
+        if (held) {
+          this.docs.set(doc.itemId, hold(held, held.form));
+        }
         this.show();
         this.link.took('Content');
         this.arrivals.tell();
@@ -475,25 +522,34 @@ export class ContentStore {
   }
   private models(): readonly Item[] {
     /* a search for no kind finds every item, and no item is a model then */
-    if (!this.query().kinds?.length) return [];
+    if (!this.query().kinds?.length) {
+      return [];
+    }
     return this.solution.found(this.query(), false);
   }
   /* The level of every model is held open: its entity types are its children, and what its document says of them is
      shown on them. */
   private hold(): void {
-    for (const model of this.models())
-      if (!this.solution.held(model, this)) this.link.busy(this.solution.expand(model, this));
+    for (const model of this.models()) {
+      if (!this.solution.held(model, this)) {
+        this.link.busy(this.solution.expand(model, this));
+      }
+    }
   }
 
   private fetch(key: string, run: () => Promise<void>): void {
-    if (this.asked.has(key)) return;
+    if (this.asked.has(key)) {
+      return;
+    }
     this.asked.add(key);
     const here = run()
       .catch(ignored('storage/stores/content'))
       .finally(() => {
         this.asked.delete(key);
         this.onItsWay.delete(key);
-        if (this.arrived) return;
+        if (this.arrived) {
+          return;
+        }
         this.arrived = true;
         queueMicrotask(() => {
           this.arrived = false;
@@ -504,7 +560,9 @@ export class ContentStore {
   }
 
   private apply(event: Event): void {
-    if (event.revision <= this.revision) return;
+    if (event.revision <= this.revision) {
+      return;
+    }
     /* Something that was told was missed where the number is not the next one. The first thing that is told has no
        number before it: the store listens from before it reads a document, so nothing it holds is older than that,
        whatever number the storage is at by then. */
@@ -514,9 +572,16 @@ export class ContentStore {
     /* a file's text follows from the items, so any change may have changed it: each is read again when it is asked
        for, and shows what it held until then */
     this.filesChanged++;
-    if (changes.allStale || gap) this.docs.clear();
-    else for (const id of changes.stale) this.outdated(id);
-    for (const doc of changes.written) this.keep(doc);
+    if (changes.allStale || gap) {
+      this.docs.clear();
+    } else {
+      for (const id of changes.stale) {
+        this.outdated(id);
+      }
+    }
+    for (const doc of changes.written) {
+      this.keep(doc);
+    }
     this.show();
     this.refresh();
   }
@@ -530,8 +595,11 @@ export class ContentStore {
       return;
     }
     /* what is on its way may be from before this change */
-    if (this.asked.has(id)) this.late.add(id);
-    else this.fetch(id, () => this.readAgain(id));
+    if (this.asked.has(id)) {
+      this.late.add(id);
+    } else {
+      this.fetch(id, () => this.readAgain(id));
+    }
   }
   /* Reads a document that is held until what was read is what the storage holds: one that changed while it was being
      read, by this page or by anybody, is read once more, so that what is held in the end is never an older one. A
@@ -547,7 +615,9 @@ export class ContentStore {
         this.docs.delete(id);
         return;
       }
-      if (this.late.has(id)) continue;
+      if (this.late.has(id)) {
+        continue;
+      }
       this.keep(doc);
       return;
     }
@@ -561,8 +631,12 @@ export class ContentStore {
   /* reads again what the hierarchy shows and is no longer held; the page is told when that changed what it shows */
   private refresh(): void {
     const missing = this.models().filter(model => !this.docs.has(model.id) && !this.asked.has(model.id));
-    if (!missing.length) return;
-    for (const model of missing) this.asked.add(model.id);
+    if (!missing.length) {
+      return;
+    }
+    for (const model of missing) {
+      this.asked.add(model.id);
+    }
     const read = Promise.all(
       missing.map(model =>
         this.read(model.id)
@@ -575,7 +649,9 @@ export class ContentStore {
     ).then(changed => {
       const before = this.shown();
       this.show();
-      if (changed.some(Boolean) && before !== this.shown()) this.link.tell();
+      if (changed.some(Boolean) && before !== this.shown()) {
+        this.link.tell();
+      }
     });
     this.reading = Promise.all([this.reading, read]).then(() => undefined);
   }
@@ -585,7 +661,9 @@ export class ContentStore {
   private show(): void {
     for (const model of this.models() as Writable<Item>[]) {
       const doc = this.docs.get(model.id)?.parsed;
-      if (doc === undefined) continue;
+      if (doc === undefined) {
+        continue;
+      }
       insideFormOf(this.catalogue.kind(model.kind).type)?.shown(doc, model, id => this.solution.byId(id));
     }
   }

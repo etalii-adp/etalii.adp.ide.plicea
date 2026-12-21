@@ -17,7 +17,9 @@ const commands = (d: string): string => d.replace(/[^A-Za-z]/g, '');
 /* the parts of a line of points, as [dx, dy] each */
 const steps = (points: readonly number[]): [number, number][] => {
   const all: [number, number][] = [];
-  for (let i = 0; i + 3 < points.length; i += 2) all.push([points[i + 2] - points[i], points[i + 3] - points[i + 1]]);
+  for (let i = 0; i + 3 < points.length; i += 2) {
+    all.push([points[i + 2] - points[i], points[i + 3] - points[i + 1]]);
+  }
   return all;
 };
 const near = (is: number, was: number, by = 0.01): boolean => Math.abs(is - was) <= by;
@@ -58,8 +60,9 @@ test('a curve is one cubic Bézier curve whose handles leave each end in the dir
 
 test('a curve between two loose ends is straight, and one end that is attached bends it', () => {
   const loose = routed('curve', at(0, 0), at(100, 40));
-  for (let i = 0; i < loose.points.length; i += 2)
+  for (let i = 0; i < loose.points.length; i += 2) {
     assert.ok(near(loose.points[i + 1], loose.points[i] * 0.4, 0.01), 'a point beside the line between the ends');
+  }
   const half = routed('curve', at(0, 0, DOWN), at(100, 0));
   assert.ok(half.middle[1] > 5, 'a curve that leaves downwards lies under the line between its ends');
 });
@@ -122,8 +125,8 @@ test('an angled line leaves each end in its direction for a short stretch and jo
 
 test('an angled line is right angles wherever its ends are and whatever they leave in', () => {
   const ways = [RIGHT, LEFT, UP, DOWN, undefined];
-  for (const leaves of ways)
-    for (const comes of ways)
+  for (const leaves of ways) {
+    for (const comes of ways) {
       for (const [x, y] of [
         [200, 120],
         [-200, 120],
@@ -146,13 +149,20 @@ test('an angled line is right angles wherever its ends are and whatever they lea
         );
         const parts = steps(points);
         assert.ok(parts.length <= 5, `at most two stretches and three parts between them, ${said}`);
-        for (const [dx, dy] of parts) assert.ok((dx === 0) !== (dy === 0), `a part along one axis, ${said}`);
+        for (const [dx, dy] of parts) {
+          assert.ok((dx === 0) !== (dy === 0), `a part along one axis, ${said}`);
+        }
         /* it leaves the begin in its direction, and comes to the end against the direction of the end */
-        if (leaves) assert.deepEqual([Math.sign(parts[0][0]) || 0, Math.sign(parts[0][1]) || 0], [...leaves], said);
+        if (leaves) {
+          assert.deepEqual([Math.sign(parts[0][0]) || 0, Math.sign(parts[0][1]) || 0], [...leaves], said);
+        }
         const last = parts[parts.length - 1];
-        if (comes)
+        if (comes) {
           assert.deepEqual([Math.sign(last[0]) || 0, Math.sign(last[1]) || 0], [-comes[0] || 0, -comes[1] || 0], said);
+        }
       }
+    }
+  }
 });
 
 test('a rounded line is the angled one with corners that are round, and no rounder than its parts are long', () => {

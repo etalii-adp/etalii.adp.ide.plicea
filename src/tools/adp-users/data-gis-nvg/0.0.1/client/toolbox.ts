@@ -45,7 +45,9 @@ export const formationCode = (set: string, letter: string, digits: string): stri
 const catalogues = new Map<string, readonly CatalogueSymbol[] | undefined>();
 
 export function catalogueOf(set: string, came: () => void): readonly CatalogueSymbol[] | undefined {
-  if (catalogues.has(set)) return catalogues.get(set);
+  if (catalogues.has(set)) {
+    return catalogues.get(set);
+  }
   catalogues.set(set, undefined);
   void symbolCatalogue(set).then(
     list => {
@@ -96,18 +98,30 @@ export interface EntryShape {
 }
 
 export function entryShape(entry: string, set: string): EntryShape | undefined {
-  if (entry === 'point') return { geometry: 'point', least: 1 };
-  if (!entry.startsWith('s:')) return undefined;
+  if (entry === 'point') {
+    return { geometry: 'point', least: 1 };
+  }
+  if (!entry.startsWith('s:')) {
+    return undefined;
+  }
   const code = entry.slice(2);
   const known = catalogues.get(set)?.find(one => one.code === code);
   const formation = FORMATIONS.find(([letter, digits]) => formationCode(set, letter, digits) === code);
   const label = known?.name ?? (formation ? `Infantry ${formation[2].toLowerCase()}` : undefined);
   const symbol = `${set}:${code}`;
-  if (!known || (known.geometry === 'point' && known.max <= 1)) return { geometry: 'point', least: 1, symbol, label };
+  if (!known || (known.geometry === 'point' && known.max <= 1)) {
+    return { geometry: 'point', least: 1, symbol, label };
+  }
   const measured = known.shape ? { measured: known.shape } : {};
-  if (placedOnce(known)) return { geometry: 'point', least: 1, symbol, label, ...measured };
-  if (known.shape === 'box') return { geometry: 'line', least: 2, most: 2, symbol, label, ...measured };
-  if (known.shape === 'corridor') return { geometry: 'line', least: 2, symbol, label, ...measured };
+  if (placedOnce(known)) {
+    return { geometry: 'point', least: 1, symbol, label, ...measured };
+  }
+  if (known.shape === 'box') {
+    return { geometry: 'line', least: 2, most: 2, symbol, label, ...measured };
+  }
+  if (known.shape === 'corridor') {
+    return { geometry: 'line', least: 2, symbol, label, ...measured };
+  }
   /* a graphic of several places mil-sym-ts names a point (a wind plot) is drawn as a line of them */
   const geometry = known.geometry === 'point' ? 'line' : known.geometry;
   return {
@@ -127,7 +141,9 @@ const METRES_PER_DEGREE = 111_320;
     width (AM, in metres) among its modifiers; none for another shape. */
 export function measuredXml(shape: EntryShape, places: readonly Place[], size: number): string | undefined {
   const [centre] = places;
-  if (!shape.measured || !centre) return undefined;
+  if (!shape.measured || !centre) {
+    return undefined;
+  }
   const named = { symbol: shape.symbol, label: shape.label };
   const half = Math.max(1, size / 2);
   switch (shape.measured) {
@@ -167,13 +183,19 @@ export const metresOf = (span: number, latitude: number): number =>
     XML; none for an entry that is not one. */
 export function entryXml(entry: string, set: string, middle: Place, span: number): string | undefined {
   const shape = entryShape(entry, set);
-  if (!shape) return undefined;
+  if (!shape) {
+    return undefined;
+  }
   const named = { symbol: shape.symbol, label: shape.label };
   const [x, y] = middle;
   const size = metresOf(span, y);
-  if (shape.measured && shape.geometry === 'point') return measuredXml(shape, [middle], size);
-  if (shape.geometry === 'point') return pointXml(middle, shape.symbol ? named : undefined);
-  if (shape.measured)
+  if (shape.measured && shape.geometry === 'point') {
+    return measuredXml(shape, [middle], size);
+  }
+  if (shape.geometry === 'point') {
+    return pointXml(middle, shape.symbol ? named : undefined);
+  }
+  if (shape.measured) {
     return measuredXml(
       shape,
       [
@@ -182,6 +204,7 @@ export function entryXml(entry: string, set: string, middle: Place, span: number
       ],
       size,
     );
+  }
   /* a tactical graphic: its places in a row from west to east, or around the middle for an area */
   /* a line of three places in a row where it may have them: some graphics (a forward line of troops, an antitank ditch
      with mines) draw what goes along a line only from its third place on */
@@ -204,12 +227,16 @@ export function useGlyph({ scheme, code }: { scheme: string; code: string }) {
   const key = `${scheme}:${code}`;
   const [svg, drew] = useState(glyphs.get(key));
   useEffect(() => {
-    if (glyphs.has(key)) return void drew(glyphs.get(key));
+    if (glyphs.has(key)) {
+      return void drew(glyphs.get(key));
+    }
     let gone = false;
     void symbolPicture(scheme, code, {}, 18).then(
       picture => {
         glyphs.set(key, picture?.svg ?? null);
-        if (!gone) drew(picture?.svg ?? null);
+        if (!gone) {
+          drew(picture?.svg ?? null);
+        }
       },
       () => glyphs.set(key, null),
     );

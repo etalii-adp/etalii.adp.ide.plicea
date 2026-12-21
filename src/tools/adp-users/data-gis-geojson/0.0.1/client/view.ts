@@ -42,7 +42,9 @@ const menuOf =
       : null;
     const offer: MenuEntry | null = host.collaboration.offer(item);
     const entries = [link, offer].filter((one): one is MenuEntry => !!one);
-    if (!entries.length) return false;
+    if (!entries.length) {
+      return false;
+    }
     host.shell.menu(entries, x, y);
     return true;
   };

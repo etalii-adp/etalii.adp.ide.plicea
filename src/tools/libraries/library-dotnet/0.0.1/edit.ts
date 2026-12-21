@@ -17,7 +17,9 @@ import {
     added after its last attribute. */
 export function withAttribute(text: string, element: XmlElement, name: string, value: string): string {
   const there = element.attributes.find(one => one.name === name);
-  if (there) return applied(text, [{ ...there.valueSpan, text: escaped(value) }]);
+  if (there) {
+    return applied(text, [{ ...there.valueSpan, text: escaped(value) }]);
+  }
   /* after its last attribute, else after its name */
   const at = element.attributes.at(-1)?.span.end ?? element.tag.start + 1 + element.name.length;
   return applied(text, [{ start: at, end: at, text: ` ${name}="${escaped(value)}"` }]);
@@ -26,9 +28,13 @@ export function withAttribute(text: string, element: XmlElement, name: string, v
 /** The text without an attribute of an element, with the white space before it. */
 export function withoutAttribute(text: string, element: XmlElement, name: string): string {
   const there = element.attributes.find(one => one.name === name);
-  if (!there) return text;
+  if (!there) {
+    return text;
+  }
   let start = there.span.start;
-  while (start > element.tag.start && /\s/.test(text[start - 1]!)) start--;
+  while (start > element.tag.start && /\s/.test(text[start - 1]!)) {
+    start--;
+  }
   return applied(text, [{ start, end: there.span.end, text: '' }]);
 }
 
@@ -59,8 +65,9 @@ export function addingTo(text: string, parent: XmlElement, markup: string): Spli
   }
   const lineStart = text.lastIndexOf('\n', parent.close.start - 1) + 1;
   /* an end tag on a line of its own takes the new child on the line above it */
-  if (/^[ \t]*$/.test(text.slice(lineStart, parent.close.start)))
+  if (/^[ \t]*$/.test(text.slice(lineStart, parent.close.start))) {
     return { start: lineStart, end: lineStart, text: `${inner}${child}${end}` };
+  }
   return { start: parent.close.start, end: parent.close.start, text: `${end}${inner}${child}${end}${indent}` };
 }
 

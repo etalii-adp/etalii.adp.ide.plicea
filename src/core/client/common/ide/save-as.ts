@@ -68,10 +68,15 @@ export async function saveAs(item: Item): Promise<void> {
   const name = nameOf(item);
   try {
     const listed = await project.content.filesUnder(owner, under);
-    if (listed.folder) await saveFolder(owner, under, name, listed.files);
-    else await saveFile(owner, under, name);
+    if (listed.folder) {
+      await saveFolder(owner, under, name, listed.files);
+    } else {
+      await saveFile(owner, under, name);
+    }
   } catch (error) {
-    if (cancelled(error)) return;
+    if (cancelled(error)) {
+      return;
+    }
     refused(error);
   }
 }
@@ -83,7 +88,9 @@ async function saveFile(owner: Item, under: string, name: string): Promise<void>
     try {
       handle = await showSaveFilePicker.call(window, { suggestedName: name });
     } catch (error) {
-      if (!notAllowed(error)) throw error;
+      if (!notAllowed(error)) {
+        throw error;
+      }
     }
     if (handle) {
       const bytes = await project.content.bytes(owner, under);
@@ -110,7 +117,9 @@ async function saveFolder(
     try {
       chosen = await showDirectoryPicker.call(window, { mode: 'readwrite', id: 'plicea-save-as' });
     } catch (error) {
-      if (!notAllowed(error)) throw error;
+      if (!notAllowed(error)) {
+        throw error;
+      }
     }
     if (chosen) {
       toast(`Saving ${plural(files.length, 'file')} of ${name}…`);
@@ -118,7 +127,9 @@ async function saveFolder(
       for (const file of files) {
         const parts = file.path.split('/');
         let folder = top;
-        for (const part of parts.slice(0, -1)) folder = await folder.getDirectoryHandle(part, { create: true });
+        for (const part of parts.slice(0, -1)) {
+          folder = await folder.getDirectoryHandle(part, { create: true });
+        }
         const handle = await folder.getFileHandle(parts.at(-1)!, { create: true });
         const writable = await handle.createWritable();
         await writable.write((await project.content.bytes(owner, prefix + file.path)) as BlobPart);
@@ -135,8 +146,9 @@ async function saveFolder(
   }
   toast(`Packing ${plural(files.length, 'file')} of ${name} into ${name}.zip…`);
   const read: { path: string; bytes: Uint8Array }[] = [];
-  for (const file of files)
+  for (const file of files) {
     read.push({ path: `${name}/${file.path}`, bytes: await project.content.bytes(owner, prefix + file.path) });
+  }
   download(zipOf(read), `${name}.zip`, 'application/zip');
   toast(`Downloaded ${name}.zip with ${plural(files.length, 'file')}.`);
 }

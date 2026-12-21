@@ -164,7 +164,9 @@ export const listed = (names: readonly string[]): string =>
 export function ownerOf(disk: DiskProject, path: string): Node {
   for (let at = path; at; at = at.includes('/') ? at.slice(0, at.lastIndexOf('/')) : '') {
     const node = disk.at(at);
-    if (node) return node;
+    if (node) {
+      return node;
+    }
   }
   return disk.root;
 }
@@ -189,9 +191,13 @@ export function ignoredOf(disk: DiskProject, state: RootRead): IgnoredInit[] {
   for (const entry of state.ignored) {
     const path = entry.replace(/\/$/, '');
     const name = nameOf(path);
-    if (name === USER_SETTINGS_FILE || name === PREVIEW_FILE) continue;
+    if (name === USER_SETTINGS_FILE || name === PREVIEW_FILE) {
+      continue;
+    }
     const owner = ownerOf(disk, path);
-    if (owner.path === path || owner.linked || owner.via) continue;
+    if (owner.path === path || owner.linked || owner.via) {
+      continue;
+    }
     said.push({ ownerId: owner.id, path: inOwner(owner, path), ignored: true });
   }
   return said;
@@ -199,8 +205,12 @@ export function ignoredOf(disk: DiskProject, state: RootRead): IgnoredInit[] {
 /* the path of the project's root folder a page names by an element and a path there */
 export function pathOf(disk: DiskProject, file: FileRef): string {
   const owner = disk.node(file.itemId);
-  if (!owner) throw new Refused('gone', 'That file is of an item that is no longer there.');
-  if (!owner.found.folder) return owner.path;
+  if (!owner) {
+    throw new Refused('gone', 'That file is of an item that is no longer there.');
+  }
+  if (!owner.found.folder) {
+    return owner.path;
+  }
   return owner.path ? `${owner.path}/${file.path}` : file.path;
 }
 
@@ -210,24 +220,26 @@ export function gitContext(workspace: Workspace) {
   /* the changelists of the accounts of a project, each kept in the account's own folder of the data folder */
   const listsOf = (projectId: string): KeptLists => {
     let kept = lists.get(projectId);
-    if (!kept)
+    if (!kept) {
       lists.set(
         projectId,
         (kept = new KeptLists(accountId =>
           join(workspace.folders.data, 'accounts', accountId, 'projects', projectId, 'changelists.yaml'),
         )),
       );
+    }
     return kept;
   };
   const shelves = new Map<string, KeptShelf>();
   /* the shelf of the accounts of a project, each kept in the account's own folder of the data folder as well */
   const shelfOf = (projectId: string): KeptShelf => {
     let kept = shelves.get(projectId);
-    if (!kept)
+    if (!kept) {
       shelves.set(
         projectId,
         (kept = new KeptShelf(accountId => join(workspace.folders.data, 'accounts', accountId, 'projects', projectId))),
       );
+    }
     return kept;
   };
 
@@ -247,7 +259,9 @@ export function gitContext(workspace: Workspace) {
         continue;
       }
       let kept = linkedKept.get(local);
-      if (!kept) linkedKept.set(local, (kept = {}));
+      if (!kept) {
+        linkedKept.set(local, (kept = {}));
+      }
       const remotes = (await remotesKept(local, kept)).map(({ name, address }) => ({ name, address }));
       /* a link into the project's own repository goes where the project goes, which the project's own root says */
       const ours = kept.folders?.top === (await files.real(opened.git.repository).catch(() => opened.git.repository));
@@ -265,8 +279,9 @@ export function gitContext(workspace: Workspace) {
     const { disk } = opened;
     /* a file that is no longer changed is in no changelist; a state that was read before the program changed the
        repository does not say so, as what it brought back since is changed again and has its changelist */
-    if (opened.git.isNow(state))
+    if (opened.git.isNow(state)) {
       prune(kept, new Set(state.changed.filter(file => file.state !== ChangeState.UNVERSIONED).map(file => file.path)));
+    }
     const groups = new Map<Node, FileInit[]>();
     const items = new Map<string, ChangeState>();
     for (const change of state.changed) {
@@ -281,8 +296,9 @@ export function gitContext(workspace: Workspace) {
       });
       /* what the Explorer says of an item is the state of its own file: an element that is a file, and the settings
          of one that is a folder */
-      if (owner.path === change.path || change.path === (owner.path ? `${owner.path}/` : '') + SETTINGS_FILE)
+      if (owner.path === change.path || change.path === (owner.path ? `${owner.path}/` : '') + SETTINGS_FILE) {
         items.set(owner.id, change.state);
+      }
     }
     return {
       revision: opened.revisions.git,
@@ -362,7 +378,9 @@ export function gitContext(workspace: Workspace) {
       .filter(change => (change.state === ChangeState.DELETED) === !!disk.at(change.path) && !before.has(change.path))
       .map(change => change.path);
     opened.asked = new Set([...state.changed.map(change => change.path).filter(path => before.has(path)), ...unknown]);
-    if (unknown.length) await workspace.opened.changed(disk.id, unknown, NOBODY, true);
+    if (unknown.length) {
+      await workspace.opened.changed(disk.id, unknown, NOBODY, true);
+    }
   };
   /* The state is taken last, after everything else that is waited for: a state that was read while the levels were,
      and is another by now, would otherwise be told as the newest. */
@@ -381,11 +399,15 @@ export function gitContext(workspace: Workspace) {
     const { disk } = opened;
     const ids = new Set<string>();
     server.connections(connection => {
-      if (connection.account && connection.holds(disk.id, disk.root.id)) ids.add(connection.account);
+      if (connection.account && connection.holds(disk.id, disk.root.id)) {
+        ids.add(connection.account);
+      }
     });
     const accounts = [...ids].flatMap(id => workspace.accounts.byId(id) ?? []);
     const kept = new Map<string, Lists>();
-    for (const account of accounts) kept.set(account.id, await listsOf(disk.id).of(account.id));
+    for (const account of accounts) {
+      kept.set(account.id, await listsOf(disk.id).of(account.id));
+    }
     await known(opened);
     const linked = await linkedRemotes(opened);
     const state = await opened.git.state();
@@ -414,7 +436,9 @@ export function gitContext(workspace: Workspace) {
   const linkedRoot = async (opened: Opened, root: string): Promise<LinkedRoot> => {
     await opened.disk.levelsRead();
     const found = opened.disk.linkedRoots().find(one => one.link.id === root);
-    if (!found) throw new Refused('unknown', 'That repository is not one of this project.');
+    if (!found) {
+      throw new Refused('unknown', 'That repository is not one of this project.');
+    }
     return found;
   };
   /* the linked repository a call names, and none where it names the project's own */
@@ -423,7 +447,9 @@ export function gitContext(workspace: Workspace) {
   /* A call that changes a repository names the project's own: a linked one is read, and nothing in it is changed
      from here (FR-040, FR-041). */
   const own = async (opened: Opened, root: string): Promise<void> => {
-    if (root) throw workspace.readOnly((await linkedRoot(opened, root)).link);
+    if (root) {
+      throw workspace.readOnly((await linkedRoot(opened, root)).link);
+    }
   };
   /* a file of a linked repository as a page is told it: under the link, with the item it is of */
   const fileUnder = (disk: DiskProject, link: Node, file: FileRead): CommitFileInit =>
@@ -435,8 +461,9 @@ export function gitContext(workspace: Workspace) {
   /* the path in a linked repository of a file a page names under the link, or of the link's folder for none */
   const inLinked = (linked: LinkedRoot, named: string): string => {
     const { link, followed } = linked;
-    if (named && named !== link.path && !named.startsWith(link.path + '/'))
+    if (named && named !== link.path && !named.startsWith(link.path + '/')) {
       throw new Refused('invalid', `That file is not of ${link.found.name}.`);
+    }
     return [followed.root, named.slice(link.path.length + 1)].filter(Boolean).join('/');
   };
   /* The state as it is now, of a repository git can be asked of. What is another since it was read last is something
@@ -444,7 +471,9 @@ export function gitContext(workspace: Workspace) {
      acts on what the files are at this moment, also where nobody said yet that one changed, so git is asked. */
   const now = async (opened: Opened): Promise<RootRead> => {
     const state = await opened.git.refresh();
-    if (state.unavailable) throw new Refused('unavailable', state.unavailable);
+    if (state.unavailable) {
+      throw new Refused('unavailable', state.unavailable);
+    }
     return state;
   };
   /* The state for a call that only reads: as it was last read where git's own files say that git did nothing since,
@@ -452,7 +481,9 @@ export function gitContext(workspace: Workspace) {
      that change read: a start of git each is what made them slow (record of spec 101, section 6). */
   const seen = async (opened: Opened): Promise<RootRead> => {
     const state = await opened.git.seen();
-    if (state.unavailable) throw new Refused('unavailable', state.unavailable);
+    if (state.unavailable) {
+      throw new Refused('unavailable', state.unavailable);
+    }
     return state;
   };
   /* the changes a page names, each as it is now: one that is no longer a change is refused */
@@ -462,7 +493,9 @@ export function gitContext(workspace: Workspace) {
     for (const file of files) {
       const path = pathOf(disk, file);
       const change = changed.get(path);
-      if (!change) throw new Refused('gone', `${path} is not changed any more.`);
+      if (!change) {
+        throw new Refused('gone', `${path} is not changed any more.`);
+      }
       found.set(path, change);
     }
     return [...found.values()];
@@ -472,7 +505,9 @@ export function gitContext(workspace: Workspace) {
     try {
       return await run();
     } catch (error) {
-      if (error instanceof GitRefused) throw new Refused(error.missing ? 'unavailable' : BY_GIT, error.words);
+      if (error instanceof GitRefused) {
+        throw new Refused(error.missing ? 'unavailable' : BY_GIT, error.words);
+      }
       throw error;
     }
   };
@@ -482,7 +517,9 @@ export function gitContext(workspace: Workspace) {
   /* the file of a linked repository a page names, which is one: by its path from the repository's folder */
   const fileOfLinked = (opened: Opened, linked: LinkedRoot, file: FileRef | undefined): string => {
     const named = namedBy(opened.disk, file);
-    if (!named || named === linked.link.path) throw new Refused('invalid', 'No file was named.');
+    if (!named || named === linked.link.path) {
+      throw new Refused('invalid', 'No file was named.');
+    }
     return inLinked(linked, named);
   };
   const tracked = (state: RootRead): string[] =>

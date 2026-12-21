@@ -15,8 +15,11 @@ const there = existsSync(join(ROOT, 'specs')) && existsSync(join(ROOT, '.specify
 function walk(folder: string, into: string[] = []): string[] {
   for (const name of readdirSync(folder)) {
     const path = join(folder, name);
-    if (statSync(path).isDirectory()) walk(path, into);
-    else into.push(relative(ROOT, path).split('\\').join('/'));
+    if (statSync(path).isDirectory()) {
+      walk(path, into);
+    } else {
+      into.push(relative(ROOT, path).split('\\').join('/'));
+    }
   }
   return into;
 }
@@ -48,7 +51,9 @@ test(
         lines.filter(line => /^\s*- \[[xX]\]/.test(line)).length,
         feature.folder,
       );
-      for (const task of read.tasks) assert.ok(text.split('\n')[task.line].includes(task.written), feature.folder);
+      for (const task of read.tasks) {
+        assert.ok(text.split('\n')[task.line].includes(task.written), feature.folder);
+      }
     }
   },
 );

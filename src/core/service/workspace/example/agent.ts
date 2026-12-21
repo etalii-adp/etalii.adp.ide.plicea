@@ -45,7 +45,9 @@ const has = (text: string, ...words: string[]): boolean => words.some(word => te
 function listed(names: string[]): string {
   const shown = names.slice(0, NAMED);
   const more = names.length - shown.length;
-  if (more) return `${shown.join(', ')} and ${more} more`;
+  if (more) {
+    return `${shown.join(', ')} and ${more} more`;
+  }
   return shown.length > 1 ? `${shown.slice(0, -1).join(', ')} and ${shown.at(-1)}` : (shown[0] ?? '');
 }
 const SEVERITY_WORD: Record<number, string> = {
@@ -70,8 +72,11 @@ export function exampleAgent(words: AgentWords): AgentPart {
     /* the example's conversations, where the project's items are the ones they name */
     const seed = async (project: Opened): Promise<Conversation[]> => {
       const byName = new Map<string, string>();
-      for (const item of await itemsOf(project))
-        if (item.name && item.id && !byName.has(item.name)) byName.set(item.name, item.id);
+      for (const item of await itemsOf(project)) {
+        if (item.name && item.id && !byName.has(item.name)) {
+          byName.set(item.name, item.id);
+        }
+      }
       const named = (names: string[] = []): string[] => names.map(name => byName.get(name) ?? '').filter(Boolean);
       return (
         words.conversations
@@ -132,7 +137,9 @@ export function exampleAgent(words: AgentWords): AgentPart {
       const changes = new Map<string, { path: string; state: ChangeState }[]>();
       for (const change of state.changed) {
         const id = elementAt(disk, change.path);
-        if (!byId.has(id)) continue;
+        if (!byId.has(id)) {
+          continue;
+        }
         changes.set(id, [...(changes.get(id) ?? []), change]);
       }
 
@@ -142,7 +149,9 @@ export function exampleAgent(words: AgentWords): AgentPart {
         const here = under ? problems.filter(problem => under.has(problem.itemId)) : [];
         const shown = here.length ? here : problems;
         const where = here.length ? `under ${about!.name}` : `in ${root.name}`;
-        if (!shown.length) return { text: `Validation finds no problems in ${root.name}.`, itemIds: [], steps };
+        if (!shown.length) {
+          return { text: `Validation finds no problems in ${root.name}.`, itemIds: [], steps };
+        }
         const lines = shown
           .slice(0, NAMED)
           .map(
@@ -165,8 +174,9 @@ export function exampleAgent(words: AgentWords): AgentPart {
       const lately = has(question, 'who ', 'lately', 'history', 'the log', 'recent');
       if (!lately && has(question, 'uncommitted', 'not committed', 'change', 'diff', 'pending', 'modified')) {
         steps.push(`Read the changes on ${state.branch}`);
-        if (!changes.size)
+        if (!changes.size) {
           return { text: `Nothing is waiting to be committed on ${state.branch}.`, itemIds: [], steps };
+        }
         const added = [...changes.values()].filter(files =>
           files.some(file => file.state === ChangeState.ADDED),
         ).length;
@@ -184,7 +194,9 @@ export function exampleAgent(words: AgentWords): AgentPart {
       if (lately || has(question, 'commit')) {
         steps.push(`Read the log of ${state.branch}`);
         const last = state.head ? await git().log(disk.where.repository, 5, 0, 'HEAD', '') : [];
-        if (!last.length) return { text: `There are no commits on ${state.branch} yet.`, itemIds: [], steps };
+        if (!last.length) {
+          return { text: `There are no commits on ${state.branch} yet.`, itemIds: [], steps };
+        }
         return {
           text: `The last ${plural(last.length, 'commit')} on ${state.branch}:\n${last.map(commit => `• ${commit.message.split('\n')[0]} (${commit.author}, ${whenOf(new Date(commit.at))})`).join('\n')}`,
           itemIds: [],
@@ -210,7 +222,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
               .filter(item => asked.some(word => (item.name ?? '').toLowerCase().includes(word)))
               .sort((a, b) => score(b) - score(a))
           : [];
-        if (!hits.length)
+        if (!hits.length) {
           return {
             text: asked.length
               ? `Nothing in ${root.name} has ${listed(asked.map(word => `"${word}"`))} in its name.`
@@ -218,6 +230,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
             itemIds: [],
             steps,
           };
+        }
         const lines = hits
           .slice(0, NAMED)
           .map(hit => `• ${hit.name}, ${label(hit)} in ${parentOf(hit)?.name ?? root.name}`);
@@ -272,27 +285,33 @@ export function exampleAgent(words: AgentWords): AgentPart {
         const on = problems.filter(problem => problem.itemId === about.id);
         const mine = changes.get(about.id ?? '') ?? [];
         const path: string[] = [];
-        for (let ancestor = parentOf(about); ancestor; ancestor = parentOf(ancestor)) path.unshift(ancestor.name ?? '');
+        for (let ancestor = parentOf(about); ancestor; ancestor = parentOf(ancestor)) {
+          path.unshift(ancestor.name ?? '');
+        }
         steps.push(`Read ${about.name}`);
         const word = workspace.catalogue.words[kind?.tool ?? ''];
         const parts = [
           `${about.name} is ${/^[aeiou]/i.test(label(about)) ? 'an' : 'a'} ${label(about)} in ${path.join(' › ')}.`,
         ];
-        if (about.link)
+        if (about.link) {
           parts.push(
             `It comes from ${about.link.repository} at ${about.link.ref}, and what is in it is read-only here.`,
           );
-        if (children.length)
+        }
+        if (children.length) {
           parts.push(
             `It holds ${plural(children.length, 'item')}: ${listed(children.map(child => child.name ?? ''))}.`,
           );
-        else if (word) parts.push(`It opens in ${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word.toLowerCase()}.`);
-        if (mine.length)
+        } else if (word) {
+          parts.push(`It opens in ${/^[aeiou]/i.test(word) ? 'an' : 'a'} ${word.toLowerCase()}.`);
+        }
+        if (mine.length) {
           parts.push(
             mine.every(file => file.state === ChangeState.ADDED)
               ? 'It is new and not committed yet.'
               : 'It has changes that are not committed.',
           );
+        }
         parts.push(
           on.length
             ? `Validation finds ${plural(on.length, 'problem')} on it: ${on.map(problem => problem.message).join('; ')}.`

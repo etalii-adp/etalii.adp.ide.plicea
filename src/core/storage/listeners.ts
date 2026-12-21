@@ -10,6 +10,8 @@ export class Listeners<Told extends unknown[] = []> {
     };
   }
   tell(...told: Told): void {
-    for (const listener of [...this.all]) listener(...told);
+    for (const listener of [...this.all]) {
+      listener(...told);
+    }
   }
 }

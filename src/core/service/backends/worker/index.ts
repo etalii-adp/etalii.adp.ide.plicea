@@ -51,7 +51,9 @@ export function published(): { commit: string; relay: string } {
   const asked = typeof location === 'undefined' ? new URLSearchParams() : new URLSearchParams(location.search);
   for (const key of ['git-relay', 'git-commit'] as const) {
     const given = asked.get(key);
-    if (given !== null) visit.set(key, given);
+    if (given !== null) {
+      visit.set(key, given);
+    }
   }
   return {
     commit: visit.get('git-commit') || (typeof PLICEA_COMMIT === 'undefined' ? '' : PLICEA_COMMIT),
@@ -110,18 +112,25 @@ export class CloneWire extends Wire {
       const data = event.data as CloneState | { newer: true } | { working: boolean } | undefined;
       /* the worker works on its files, or left them alone: said at the page's root, where a test reads it */
       if (data && typeof data === 'object' && 'working' in data) {
-        if (typeof document !== 'undefined')
+        if (typeof document !== 'undefined') {
           document.documentElement.toggleAttribute('data-storage-working', data.working);
+        }
         return;
       }
       /* a worker of a newer published version waits: this page loads again, and so becomes of that version */
       if (data && typeof data === 'object' && 'newer' in data) {
-        if (typeof location !== 'undefined') location.reload();
+        if (typeof location !== 'undefined') {
+          location.reload();
+        }
         return;
       }
-      if (!data || typeof data !== 'object' || !('state' in data)) return;
+      if (!data || typeof data !== 'object' || !('state' in data)) {
+        return;
+      }
       this.said = data;
-      for (const listener of this.cloneListeners) listener(data);
+      for (const listener of this.cloneListeners) {
+        listener(data);
+      }
     });
   }
   /* The other projects of the example workspace are listed beside the one that opens from the clone, as the online version
@@ -131,29 +140,43 @@ export class CloneWire extends Wire {
     request: MessageInitShape<I>,
     options?: CallOptions,
   ): Promise<MessageShape<O>> {
-    if (this.portal === 'admin') return super.call(method, request, options);
-    if (this.asPerson && method === (Identity.method.signOut as unknown)) visit.set(SIGNED_OUT, '1');
+    if (this.portal === 'admin') {
+      return super.call(method, request, options);
+    }
+    if (this.asPerson && method === (Identity.method.signOut as unknown)) {
+      visit.set(SIGNED_OUT, '1');
+    }
     const asked = (request as { projectId?: string }).projectId;
-    if (this.others && method === (Projects.method.open as unknown) && asked && OTHERS.has(asked))
+    if (this.others && method === (Projects.method.open as unknown) && asked && OTHERS.has(asked)) {
       throw new Refused('unavailable', listed.closed.replace('{{name}}', listed.opens));
+    }
     const answer = await super.call(method, request, options).catch((error: unknown) => {
       /* the worker could not reach the repository and keeps no clone: the page says why (FR-025, FR-027) */
-      if (error instanceof Unreachable && this.said.state === 'failed') throw new Unreachable(this.said.reason);
-      if (error instanceof Refused && error.code === CLONE_FAILED) throw new Unreachable(error.message);
+      if (error instanceof Unreachable && this.said.state === 'failed') {
+        throw new Unreachable(this.said.reason);
+      }
+      if (error instanceof Refused && error.code === CLONE_FAILED) {
+        throw new Unreachable(error.message);
+      }
       throw error;
     });
     /* somebody who signs in again where the worker is gone with the page is the examples' person from the next page
        on, as before they signed out: a sign-in of their own would be unknown to that page's worker */
-    if (this.asPerson && this.forgets && method === (Identity.method.signIn as unknown)) visit.set(SIGNED_OUT, '');
+    if (this.asPerson && this.forgets && method === (Identity.method.signIn as unknown)) {
+      visit.set(SIGNED_OUT, '');
+    }
     /* the list of the projects, as it is read and as a change of it answers */
-    if (this.others && method.output.typeName === ProjectsSnapshotSchema.typeName)
+    if (this.others && method.output.typeName === ProjectsSnapshotSchema.typeName) {
       withOthers(answer as unknown as { projects: { id: string; name: string }[] });
+    }
     return answer;
   }
   /* and so does the list a change of it tells */
   override watch(listener: (event: Event) => void): () => void {
     return super.watch(event => {
-      if (!this.others || event.store !== 'Projects') return listener(event);
+      if (!this.others || event.store !== 'Projects') {
+        return listener(event);
+      }
       const told = fromBinary(ProjectsSnapshotSchema, event.changes);
       withOthers(told as unknown as { projects: { id: string; name: string }[] });
       listener({ ...event, changes: toBinary(ProjectsSnapshotSchema, told) });
@@ -166,9 +189,12 @@ export class CloneWire extends Wire {
   /* what the page says beside the state of the storage (backend.ts) */
   get notice(): string {
     const said = this.said;
-    if (said.state === 'ready') return said.record.differs ? DIFFERS : '';
-    if (said.state === 'kept')
+    if (said.state === 'ready') {
+      return said.record.differs ? DIFFERS : '';
+    }
+    if (said.state === 'kept') {
       return `${said.reason} The online version works from what this browser keeps.${said.record.differs ? ' ' + DIFFERS : ''}`;
+    }
     return '';
   }
   onNotice(listener: () => void): () => void {
@@ -187,7 +213,9 @@ export class CloneWire extends Wire {
   startOver(): Promise<void> {
     return new Promise(settled => {
       const stop = this.onClone(state => {
-        if (state.state === 'preparing') return;
+        if (state.state === 'preparing') {
+          return;
+        }
         stop();
         settled();
       });
@@ -228,10 +256,15 @@ export function filesOver(control: MessagePort): {
     const answer = event.data as Answer | undefined;
     const id = answer && typeof answer === 'object' ? (answer.filed ?? answer.read) : undefined;
     const asked = id === undefined ? undefined : waiting.get(id);
-    if (!asked) return;
+    if (!asked) {
+      return;
+    }
     waiting.delete(id!);
-    if (answer!.error) asked.failed(new Error(answer!.error));
-    else asked.done(answer!);
+    if (answer!.error) {
+      asked.failed(new Error(answer!.error));
+    } else {
+      asked.done(answer!);
+    }
   });
   const ask = (word: (id: number) => object): Promise<Answer> =>
     new Promise((done, failed) => {

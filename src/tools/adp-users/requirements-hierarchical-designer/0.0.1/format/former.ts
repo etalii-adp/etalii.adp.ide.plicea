@@ -30,7 +30,9 @@ const titleOf = (value: unknown): string => {
 /* The requirement document a text in the former form reads as, or undefined where the text is not in that form. `name`
    is the document's title. */
 export function fromFormer(text: string, name = 'Requirements'): string | undefined {
-  if (!text.trimStart().startsWith('{')) return undefined;
+  if (!text.trimStart().startsWith('{')) {
+    return undefined;
+  }
   let read: unknown;
   try {
     read = JSON.parse(text);
@@ -38,7 +40,9 @@ export function fromFormer(text: string, name = 'Requirements'): string | undefi
     return undefined;
   }
   const list = (read as { requirements?: unknown } | null)?.requirements;
-  if (!Array.isArray(list)) return undefined;
+  if (!Array.isArray(list)) {
+    return undefined;
+  }
   const counts = { item: 0, requirement: 0 };
   const lines: string[] = [];
   const write = (entries: readonly FormerRequirement[], depth: number): void => {
@@ -54,8 +58,11 @@ export function fromFormer(text: string, name = 'Requirements'): string | undefi
       const indent = '  '.repeat(depth);
       lines.push(`${indent}- ${number} ${titleOf(entry.title)}${words.length ? ` ${words.join(' ')}` : ''}`);
       const described = typeof entry.text === 'string' ? entry.text.trim() : '';
-      for (const line of described ? described.split(/\r?\n/) : [])
-        if (line.trim()) lines.push(`${indent}  ${line.trim().replace(/^([-*+])(\s)/, '\\$1$2')}`);
+      for (const line of described ? described.split(/\r?\n/) : []) {
+        if (line.trim()) {
+          lines.push(`${indent}  ${line.trim().replace(/^([-*+])(\s)/, '\\$1$2')}`);
+        }
+      }
       write(children, depth + 1);
     }
   };

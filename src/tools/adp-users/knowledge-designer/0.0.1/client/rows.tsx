@@ -57,7 +57,9 @@ export const RowLead = (props: {
         }
         onClick={event => {
           event.stopPropagation();
-          if (!wasDragged()) menuUnder(shown.host, event.currentTarget, rowLines(of, row, among));
+          if (!wasDragged()) {
+            menuUnder(shown.host, event.currentTarget, rowLines(of, row, among));
+          }
         }}
       >
         {ico('more')}
@@ -135,7 +137,9 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
         return [];
       default: {
         const asked = field(property.type);
-        if (!asked || property.title) return [];
+        if (!asked || property.title) {
+          return [];
+        }
         return [
           {
             ...sign,
@@ -251,7 +255,9 @@ export const Sums = (props: {
             role={locked ? undefined : 'button'}
             onClick={event => locked || menuUnder(shown.host, event.currentTarget, lines())}
             onKeyDown={event => {
-              if (locked || (event.key !== 'Enter' && event.key !== ' ')) return;
+              if (locked || (event.key !== 'Enter' && event.key !== ' ')) {
+                return;
+              }
               event.preventDefault();
               menuUnder(shown.host, event.currentTarget, lines());
             }}

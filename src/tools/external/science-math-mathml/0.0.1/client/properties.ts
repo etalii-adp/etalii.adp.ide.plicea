@@ -108,7 +108,9 @@ export function sheetOf(doc: DeepReadonly<MmlBox>, element: string, sheets: Shee
   const { locked } = sheets;
   const run = (operation: (sheet: Sheet) => Sheet, pick = element): void => void changeBy(sheets, operation, pick);
   const part = partsOfKey(element);
-  if (part) return itemSheet(sheet, part, sheets);
+  if (part) {
+    return itemSheet(sheet, part, sheets);
+  }
   const card = cardOf(sheet, element);
   if (card) {
     const label = labelsOf(sheet).get(card.id);
@@ -213,7 +215,7 @@ export function sheetOf(doc: DeepReadonly<MmlBox>, element: string, sheets: Shee
     };
   }
   const frame = sheet.frames.find(one => one.id === element);
-  if (frame)
+  if (frame) {
     return {
       icon: 'sigma',
       colour: 'indigo',
@@ -258,6 +260,7 @@ export function sheetOf(doc: DeepReadonly<MmlBox>, element: string, sheets: Shee
         ],
       ],
     };
+  }
   return null;
 }
 
@@ -268,17 +271,23 @@ function itemSheet(
   sheets: Sheets<MmlBox>,
 ): PropSheet | null {
   const found = stepOf(sheet, part.step);
-  if (!found) return null;
+  if (!found) {
+    return null;
+  }
   const path = pathOfKey(part.path);
   const item = rowAt(found.step.formula, path)?.[part.at];
-  if (!item || item.kind === 'raw') return null;
+  if (!item || item.kind === 'raw') {
+    return null;
+  }
   const { locked } = sheets;
   const set = (name: string) => (value: string) =>
     void changeBy(
       sheets,
       now => {
         const there = stepOf(now, part.step);
-        if (!there) throw new Error('The step is no longer there.');
+        if (!there) {
+          throw new Error('The step is no longer there.');
+        }
         return withFormula(now, part.step, withAttribute(there.step.formula, path, part.at, name, value.trim()));
       },
       `${part.step}@${part.path}#${part.at}`,
@@ -293,7 +302,7 @@ function itemSheet(
     ['Intent', typed(value('intent'), set('intent'), locked)],
   ];
   const groups: (PropGroup | Falsy)[] = [['Look', rows]];
-  if (item.kind === 'token' && item.tag === 'mo')
+  if (item.kind === 'token' && item.tag === 'mo') {
     groups.push([
       'Operator',
       [
@@ -305,9 +314,11 @@ function itemSheet(
         ['Space after', typed(value('rspace'), set('rspace'), locked)],
       ],
     ]);
-  if (item.kind === 'box' && item.shape === 'frac')
+  }
+  if (item.kind === 'box' && item.shape === 'frac') {
     groups.push(['Fraction', [['Line thickness', typed(value('linethickness'), set('linethickness'), locked)]]]);
-  if (item.kind === 'box' && item.shape === 'table')
+  }
+  if (item.kind === 'box' && item.shape === 'table') {
     groups.push([
       'Table',
       [
@@ -317,6 +328,7 @@ function itemSheet(
         ['Frame', choice(value('frame'), LINES, set('frame'), locked)],
       ],
     ]);
+  }
   return {
     icon: 'sigma',
     colour: 'indigo',

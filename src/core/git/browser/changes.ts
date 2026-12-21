@@ -67,7 +67,9 @@ export function changes(r: Repository, w: Work): Answering {
       if (upstream) {
         read.upstream = upstream.name;
         const theirs = await git.resolveRef({ ...at(dir), ref: upstream.ref }).catch(letGo('git/browser'));
-        if (theirs && head) [read.ahead, read.behind] = await apart(dir, head, theirs);
+        if (theirs && head) {
+          [read.ahead, read.behind] = await apart(dir, head, theirs);
+        }
       }
     }
     const committed = head
@@ -88,26 +90,42 @@ export function changes(r: Repository, w: Work): Answering {
     const removed: Array<{ path: string; leaf: Leaf }> = [];
     const added: Array<{ path: string; entry: Entry; xy: string }> = [];
     for (const path of new Set([...committed.keys(), ...staged.keys()])) {
-      if (conflicted.has(path)) continue;
+      if (conflicted.has(path)) {
+        continue;
+      }
       const before = committed.get(path);
       const entry = staged.get(path);
       const file = files.get(path);
       let x = '.';
-      if (!before) x = 'A';
-      else if (!entry) x = 'D';
-      else if (before.oid !== entry.oid || before.mode !== entry.mode) x = 'M';
+      if (!before) {
+        x = 'A';
+      } else if (!entry) {
+        x = 'D';
+      } else if (before.oid !== entry.oid || before.mode !== entry.mode) {
+        x = 'M';
+      }
       let y = '.';
       if (entry) {
-        if (!file) y = 'D';
-        else if (file.mode !== entry.mode) y = 'M';
-        else if (file.size !== entry.size || file.mtime !== entry.mtime || entry.mtime >= indexed) {
-          if ((await hashOf(dir, path)) !== entry.oid) y = 'M';
+        if (!file) {
+          y = 'D';
+        } else if (file.mode !== entry.mode) {
+          y = 'M';
+        } else if (file.size !== entry.size || file.mtime !== entry.mtime || entry.mtime >= indexed) {
+          if ((await hashOf(dir, path)) !== entry.oid) {
+            y = 'M';
+          }
         }
       }
-      if (x === '.' && y === '.') continue;
-      if (x === 'D') removed.push({ path, leaf: before as Leaf });
-      else if (x === 'A') added.push({ path, entry: entry as Entry, xy: x + y });
-      else changes.push({ path, state: stateOf(x + y) });
+      if (x === '.' && y === '.') {
+        continue;
+      }
+      if (x === 'D') {
+        removed.push({ path, leaf: before as Leaf });
+      } else if (x === 'A') {
+        added.push({ path, entry: entry as Entry, xy: x + y });
+      } else {
+        changes.push({ path, state: stateOf(x + y) });
+      }
     }
     /* a file that was staged away and staged again under another name, the same, is renamed */
     for (const gone of removed) {
@@ -115,17 +133,25 @@ export function changes(r: Repository, w: Work): Answering {
       if (to >= 0) {
         const [add] = added.splice(to, 1);
         changes.push({ path: add.path, state: ChangeState.RENAMED, previous: gone.path });
-      } else changes.push({ path: gone.path, state: ChangeState.DELETED });
+      } else {
+        changes.push({ path: gone.path, state: ChangeState.DELETED });
+      }
     }
-    for (const add of added) changes.push({ path: add.path, state: stateOf(add.xy) });
-    for (const path of conflicted) changes.push({ path, state: ChangeState.CONFLICTED });
+    for (const add of added) {
+      changes.push({ path: add.path, state: stateOf(add.xy) });
+    }
+    for (const path of conflicted) {
+      changes.push({ path, state: ChangeState.CONFLICTED });
+    }
     changes.sort(byPath);
     /* what git does not track: each file, or what it ignores, a folder that matches as a whole once */
     const tracked = new Set([...staged.keys(), ...conflicted]);
     const trackedFolders = new Set<string>();
     for (const path of tracked) {
       const names = path.split('/');
-      for (let n = 1; n < names.length; n++) trackedFolders.add(names.slice(0, n).join('/'));
+      for (let n = 1; n < names.length; n++) {
+        trackedFolders.add(names.slice(0, n).join('/'));
+      }
     }
     const untracked: string[] = [];
     const walk = async (folder: string): Promise<void> => {
@@ -134,14 +160,23 @@ export function changes(r: Repository, w: Work): Answering {
       );
       for (const name of names) {
         const path = folder ? `${folder}/${name}` : name;
-        if (path === '.git' || tracked.has(path)) continue;
+        if (path === '.git' || tracked.has(path)) {
+          continue;
+        }
         const stats = await fs.promises.lstat(`${dir}/${path}`);
         if (stats.isDirectory()) {
           if (!trackedFolders.has(path) && (await ignored(dir, path + '/'))) {
-            if ((await worktreeOf(dir, path)).size) read.ignored.push(path + '/');
-          } else await walk(path);
-        } else if (await ignored(dir, path)) read.ignored.push(path);
-        else untracked.push(path);
+            if ((await worktreeOf(dir, path)).size) {
+              read.ignored.push(path + '/');
+            }
+          } else {
+            await walk(path);
+          }
+        } else if (await ignored(dir, path)) {
+          read.ignored.push(path);
+        } else {
+          untracked.push(path);
+        }
       }
     };
     await walk(within);
@@ -160,9 +195,12 @@ export function changes(r: Repository, w: Work): Answering {
     as?: { name: string; email: string },
   ): Promise<void> => {
     const message = cleaned((await fs.promises.readFile(file, 'utf8')) as string);
-    if (!message) return refuse('Aborting commit due to empty commit message.', 1);
-    if ((await unmerged(dir)).length)
+    if (!message) {
+      return refuse('Aborting commit due to empty commit message.', 1);
+    }
+    if ((await unmerged(dir)).length) {
       return refuse('error: Committing is not possible because you have unmerged files.', 128);
+    }
     const head = await headOf(dir);
     /* the first commit of a repository is on the branch HEAD names, which is not there yet */
     const branch =
@@ -171,7 +209,9 @@ export function changes(r: Repository, w: Work): Answering {
         ? undefined
         : (await git.currentBranch({ ...at(dir), fullname: false }).catch(letGo('git/browser'))) || undefined);
     const previous = head ? await commitOf(dir, head, await shallowOf(dir)) : undefined;
-    if (amend && !previous) return refuse('fatal: You have nothing to amend.');
+    if (amend && !previous) {
+      return refuse('fatal: You have nothing to amend.');
+    }
     const committed = await treeFiles(dir, head);
     const index = await indexTree(dir);
     let files: Map<string, Leaf>;
@@ -182,17 +222,22 @@ export function changes(r: Repository, w: Work): Answering {
     );
     if (!paths.length) {
       /* an amended commit that names no file gets another message alone */
-      if (!amend) return refuse('fatal: No paths with --include/--only does not make sense.');
+      if (!amend) {
+        return refuse('fatal: No paths with --include/--only does not make sense.');
+      }
       files = committed;
     } else {
       files = new Map(committed);
-      for (const path of paths)
-        if (!named.some(file => file === path || file.startsWith(`${path}/`)))
+      for (const path of paths) {
+        if (!named.some(file => file === path || file.startsWith(`${path}/`))) {
           return refuse(`error: pathspec '${path}' did not match any file(s) known to git`, 1);
+        }
+      }
       for (const path of named) {
         const there = await exists(dir, path);
-        if (!there) files.delete(path);
-        else {
+        if (!there) {
+          files.delete(path);
+        } else {
           const { oid } = await git.hashBlob({ object: await contentOf(dir, path) });
           await git.writeBlob({ ...at(dir), blob: await contentOf(dir, path) });
           files.set(path, { mode: worktreeMode(await fs.promises.lstat(`${dir}/${path}`)), oid });
@@ -201,13 +246,18 @@ export function changes(r: Repository, w: Work): Answering {
     }
     const tree = await writeTree(dir, files);
     const parents = amend ? (previous as Commit).parents : head ? [head] : [];
-    if (!amend && previous && tree === previous.tree) return refuse('nothing to commit, working tree clean', 1);
+    if (!amend && previous && tree === previous.tree) {
+      return refuse('nothing to commit, working tree clean', 1);
+    }
     const committer = await person(dir, as);
     const author = amend && !as ? (previous as Commit).author : committer;
     const oid = await makeCommit(dir, tree, parents, message, author, committer);
     for (const path of named) {
-      if (await exists(dir, path)) await git.add({ ...at(dir), filepath: path });
-      else if (index.has(path)) await git.remove({ ...at(dir), filepath: path });
+      if (await exists(dir, path)) {
+        await git.add({ ...at(dir), filepath: path });
+      } else if (index.has(path)) {
+        await git.remove({ ...at(dir), filepath: path });
+      }
     }
     await pointHead(dir, branch, oid);
   };
@@ -216,20 +266,30 @@ export function changes(r: Repository, w: Work): Answering {
     status: async (dir, [root]) => status(dir, String(root)),
     checkIgnore: async (dir, [paths]) => {
       const found: string[] = [];
-      for (const path of paths as string[]) if (await ignored(dir, path)) found.push(path);
+      for (const path of paths as string[]) {
+        if (await ignored(dir, path)) {
+          found.push(path);
+        }
+      }
       return found;
     },
     add: async (dir, [paths]) => {
       for (const path of paths as string[]) {
-        if (await exists(dir, path)) await git.add({ ...at(dir), filepath: path });
-        else if ((await indexTree(dir)).has(path)) await git.remove({ ...at(dir), filepath: path });
-        else refuse(`fatal: pathspec '${path}' did not match any files`);
+        if (await exists(dir, path)) {
+          await git.add({ ...at(dir), filepath: path });
+        } else if ((await indexTree(dir)).has(path)) {
+          await git.remove({ ...at(dir), filepath: path });
+        } else {
+          refuse(`fatal: pathspec '${path}' did not match any files`);
+        }
       }
     },
     forget: async (dir, [paths]) => {
       const index = await indexTree(dir);
       for (const path of paths as string[]) {
-        if (!index.has(path)) refuse(`fatal: pathspec '${path}' did not match any files`);
+        if (!index.has(path)) {
+          refuse(`fatal: pathspec '${path}' did not match any files`);
+        }
         await git.remove({ ...at(dir), filepath: path });
       }
     },
@@ -237,9 +297,11 @@ export function changes(r: Repository, w: Work): Answering {
       const head = await headOf(dir);
       const committed = await treeFiles(dir, head);
       const index = await indexTree(dir);
-      for (const path of paths as string[])
-        if (!committed.has(path) && !index.has(path))
+      for (const path of paths as string[]) {
+        if (!committed.has(path) && !index.has(path)) {
           refuse(`error: pathspec '${path}' did not match any file(s) known to git`, 1);
+        }
+      }
       for (const path of paths as string[]) {
         const leaf = committed.get(path);
         if (leaf) {
@@ -253,8 +315,11 @@ export function changes(r: Repository, w: Work): Answering {
     },
     clean: async (dir, [paths]) => {
       const index = await indexTree(dir);
-      for (const path of [...(paths as string[])].sort(textOrder))
-        if (!index.has(path) && (await exists(dir, path)) && !(await ignored(dir, path))) await removeFile(dir, path);
+      for (const path of [...(paths as string[])].sort(textOrder)) {
+        if (!index.has(path) && (await exists(dir, path)) && !(await ignored(dir, path))) {
+          await removeFile(dir, path);
+        }
+      }
     },
     commit: async (dir, [file, amend, paths]) => commitRow(dir, String(file), Boolean(amend), paths as string[]),
     commitAs: async (dir, [file, name, email, paths, amend]) =>

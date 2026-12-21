@@ -86,7 +86,9 @@ export type Command = keyof typeof DEFAULT_KEYS;
 export const KEYS: Record<Command, string> = { ...DEFAULT_KEYS };
 /* puts the keys the Keymap sets in the place of the defaults; a command it sets nothing for has its default */
 export function applyKeymap(set: Partial<Record<Command, string>>): void {
-  for (const command of Object.keys(DEFAULT_KEYS) as Command[]) KEYS[command] = set[command] || DEFAULT_KEYS[command];
+  for (const command of Object.keys(DEFAULT_KEYS) as Command[]) {
+    KEYS[command] = set[command] || DEFAULT_KEYS[command];
+  }
 }
 /* what each command is called in the Keymap, in the order it lists them */
 export const COMMAND_NAMES: Record<Command, string> = {
@@ -163,7 +165,9 @@ export const COMMAND_NAMES: Record<Command, string> = {
    is held down alone, as Shift, is no key of a command. */
 export function keyOf(event: KeyboardEvent): string {
   const key = event.key;
-  if (['Control', 'Shift', 'Alt', 'Meta'].includes(key)) return '';
+  if (['Control', 'Shift', 'Alt', 'Meta'].includes(key)) {
+    return '';
+  }
   const named: Record<string, string> = {
     Delete: 'Del',
     ArrowUp: 'Up',
@@ -196,9 +200,13 @@ export const pressesOf = (keys: string): string[][] =>
     .map(one => one.trim())
     .filter(Boolean)
     .map(one => {
-      if (one === '+') return ['+'];
+      if (one === '+') {
+        return ['+'];
+      }
       const parts = one.split('+');
-      if (one.endsWith('++')) return [...parts.slice(0, -2), '+'];
+      if (one.endsWith('++')) {
+        return [...parts.slice(0, -2), '+'];
+      }
       return parts;
     });
 /* A command of two presses of one key in a row, as "D D" (Jupyter's delete): the press, where the keys are such a pair.
@@ -210,7 +218,9 @@ export const twicePressOf = (keys: string): string | undefined => {
 /* Whether a press is the second of a pair of a command's keys within 800 ms of the first; the first is kept in last. */
 export function twice(event: KeyboardEvent, keys: string, last: { at: number; keys: string }): boolean {
   const press = twicePressOf(keys);
-  if (!press || !pressed(event, press)) return false;
+  if (!press || !pressed(event, press)) {
+    return false;
+  }
   const now = performance.now();
   const second = last.keys === keys && now - last.at < 800;
   last.keys = second ? '' : keys;
@@ -279,14 +289,18 @@ const SCOPES = new WeakMap<Element, KeyScope>();
 export const keyScope =
   (scope: KeyScope) =>
   (element: Element | null): void => {
-    if (element) SCOPES.set(element, scope);
+    if (element) {
+      SCOPES.set(element, scope);
+    }
   };
 /* the scopes an element is in, the innermost first */
 const scopesOf = (from: Element | null): [Element, KeyScope][] => {
   const found: [Element, KeyScope][] = [];
   for (let at = from; at; at = at.parentElement) {
     const scope = SCOPES.get(at);
-    if (scope) found.push([at, scope]);
+    if (scope) {
+      found.push([at, scope]);
+    }
   }
   return found;
 };
@@ -298,8 +312,12 @@ export const inField = (target: EventTarget | null): boolean =>
    keys, and with Ctrl the ones that edit and move in a text. */
 const fieldKeeps = (event: KeyboardEvent): boolean => {
   const ctrl = event.ctrlKey || event.metaKey;
-  if (!ctrl && !event.altKey) return !/^F\d{1,2}$/.test(event.key) && event.key !== 'Escape';
-  if (!ctrl || event.altKey) return false;
+  if (!ctrl && !event.altKey) {
+    return !/^F\d{1,2}$/.test(event.key) && event.key !== 'Escape';
+  }
+  if (!ctrl || event.altKey) {
+    return false;
+  }
   return /^(a|c|v|x|z|y|arrow\w+|home|end|backspace|delete)$/i.test(event.key);
 };
 /* the lines of a menu with their submenus, as a flat list */
@@ -318,7 +336,9 @@ export const runKeyed = (entries: readonly KeyedEntry[], event: KeyboardEvent | 
       !!one.action &&
       (typeof event === 'string' ? one.shortcut === event : pressed(event, one.shortcut)),
   );
-  if (!line || 'heading' in line) return false;
+  if (!line || 'heading' in line) {
+    return false;
+  }
   line.action?.();
   return true;
 };
@@ -342,8 +362,11 @@ export function listenKeys({ global, open, blocked, popup }: Listening): void {
   const remember = (event: Event): void => {
     const target = event.target instanceof Element ? event.target : null;
     const found = scopesOf(target)[0];
-    if (found) active = found[0];
-    else if (target && target !== document.body) active = null;
+    if (found) {
+      active = found[0];
+    } else if (target && target !== document.body) {
+      active = null;
+    }
   };
   addEventListener('focusin', remember, true);
   addEventListener('pointerdown', remember, true);
@@ -361,25 +384,35 @@ export function listenKeys({ global, open, blocked, popup }: Listening): void {
   addEventListener(
     'keyup',
     event => {
-      if (event.key !== 'Shift' || !shiftAlone || blocked() || popup()) return;
+      if (event.key !== 'Shift' || !shiftAlone || blocked() || popup()) {
+        return;
+      }
       const now = performance.now();
-      if (now - shiftDown > 300) return untapped();
+      if (now - shiftDown > 300) {
+        return untapped();
+      }
       if (now - shiftAt < 400) {
         shiftAt = 0;
         runKeyed(global(), SHIFT_TWICE);
-      } else shiftAt = now;
+      } else {
+        shiftAt = now;
+      }
     },
     true,
   );
   addEventListener('keydown', event => {
     if (event.key === 'Shift') {
-      if (!event.repeat) shiftDown = performance.now();
+      if (!event.repeat) {
+        shiftDown = performance.now();
+      }
       shiftAlone = !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey;
       return;
     }
     shiftAlone = false;
     shiftAt = 0;
-    if (event.isComposing || blocked()) return;
+    if (event.isComposing || blocked()) {
+      return;
+    }
     /* while a menu is open its keys are its own, and the IDE's commands that are pressed with Ctrl or Alt, as Undo, still
        run, as the commands of what the menu is of do not */
     if (popup()) {
@@ -398,19 +431,29 @@ export function listenKeys({ global, open, blocked, popup }: Listening): void {
     };
     for (const [element, scope] of scopesOf(lost ? (active?.isConnected ? active : null) : target)) {
       if (typing) {
-        if (scope.fields && scope.keys?.(event)) return take();
+        if (scope.fields && scope.keys?.(event)) {
+          return take();
+        }
         continue;
       }
       const commands = scope.commands?.() ?? [];
-      if (runKeyed(commands, event)) return take();
-      if (scope.keys?.(event)) return take();
+      if (runKeyed(commands, event)) {
+        return take();
+      }
+      if (scope.keys?.(event)) {
+        return take();
+      }
       if (linesOf(commands).length && pressed(event, KEYS.contextMenu)) {
         take();
         const at = (lost ? element : (target ?? element)).getBoundingClientRect();
         return open(commands, Math.max(at.left, 0) + 16, Math.min(at.bottom, innerHeight - 8));
       }
     }
-    if (typing && fieldKeeps(event)) return;
-    if (runKeyed(global(), event)) take();
+    if (typing && fieldKeeps(event)) {
+      return;
+    }
+    if (runKeyed(global(), event)) {
+      take();
+    }
   });
 }

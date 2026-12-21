@@ -77,9 +77,13 @@ export function readSheet(text: string, notations: Notations): SheetRead {
     const unreadable = { message: read.fault.message, line: read.fault.line, column: read.fault.column };
     return { ...empty, faults: [unreadable], unreadable };
   }
-  if (!text.trim() || !read.objects.length) return { ...empty, faults: text.trim() ? read.faults : [] };
+  if (!text.trim() || !read.objects.length) {
+    return { ...empty, faults: text.trim() ? read.faults : [] };
+  }
   const only = read.objects.length === 1 ? read.objects[0]!.om : undefined;
-  if (only && isCanvas(only)) return { ...readCanvas(only, text, notations), faults: read.faults };
+  if (only && isCanvas(only)) {
+    return { ...readCanvas(only, text, notations), faults: read.faults };
+  }
   /* objects with no canvas: one card each */
   const used = new Set(read.objects.flatMap(({ om }) => [...idsOf(om).keys()]));
   const fresh = freshIds(used);
@@ -94,7 +98,9 @@ export function readSheet(text: string, notations: Notations): SheetRead {
 
 /* whether an object is a sheet: a list of cards attributed with their places, or a list attributed with frames */
 function isCanvas(om: Om): boolean {
-  if (om.kind === 'OMATTR' && om.pairs.some(pair => isSymbol(pair.key, SHEET_CD, 'frames'))) return true;
+  if (om.kind === 'OMATTR' && om.pairs.some(pair => isSymbol(pair.key, SHEET_CD, 'frames'))) {
+    return true;
+  }
   const list = bare(om);
   return (
     list.kind === 'OMA' &&
@@ -111,7 +117,9 @@ function readCanvas(om: Om, text: string, notations: Notations): Omit<SheetRead,
   const spans = new Map<string, Span>();
   const cards = list.args.map(cardOm => {
     const card = cardOf(cardOm, notations, fresh);
-    if (cardOm.span) spans.set(card.id, cardOm.span);
+    if (cardOm.span) {
+      spans.set(card.id, cardOm.span);
+    }
     return card;
   });
   const framesValue = om.kind === 'OMATTR' ? attributionOf(om, SHEET_CD, 'frames') : undefined;
@@ -129,8 +137,12 @@ function readCanvas(om: Om, text: string, notations: Notations): Omit<SheetRead,
 
 const textOfOm = (om: Om | undefined): string | undefined => (om?.kind === 'OMSTR' ? om.text : undefined);
 const numberOf = (om: Om | undefined): number => {
-  if (om?.kind === 'OMF') return Number(om.dec ?? 0) || 0;
-  if (om?.kind === 'OMI') return Number(om.text) || 0;
+  if (om?.kind === 'OMF') {
+    return Number(om.dec ?? 0) || 0;
+  }
+  if (om?.kind === 'OMI') {
+    return Number(om.text) || 0;
+  }
   return 0;
 };
 
@@ -162,7 +174,9 @@ const isStep = (om: Om): boolean =>
   om.pairs.some(pair => isSymbol(pair.key, SHEET_CD, 'step') || isSymbol(pair.key, SHEET_CD, 'relation'));
 
 function stepOf(om: Om, notations: Notations, fresh: (prefix: string) => string): Step {
-  if (!isStep(om)) return { id: fresh('s'), formula: rowOfOm(om, notations) };
+  if (!isStep(om)) {
+    return { id: fresh('s'), formula: rowOfOm(om, notations) };
+  }
   const attributed = om as Extract<Om, { kind: 'OMATTR' }>;
   const relation = attributionOf(om, SHEET_CD, 'relation');
   const why = textOfOm(attributionOf(om, SHEET_CD, 'why'));
@@ -184,12 +198,18 @@ export function relationToken(symbol: OMS, notations: Notations): Item {
 }
 
 function framesOf(om: Om): Frame[] {
-  if (om.kind !== 'OMA' || !isSymbol(om.head, 'list1', 'list')) return [];
+  if (om.kind !== 'OMA' || !isSymbol(om.head, 'list1', 'list')) {
+    return [];
+  }
   return om.args.flatMap(one => {
-    if (one.kind !== 'OMA' || !isSymbol(one.head, SHEET_CD, 'frame')) return [];
+    if (one.kind !== 'OMA' || !isSymbol(one.head, SHEET_CD, 'frame')) {
+      return [];
+    }
     const [id, x, y, width, height, title, collapsed] = one.args;
     const name = textOfOm(id);
-    if (!name) return [];
+    if (!name) {
+      return [];
+    }
     return [
       {
         id: name,
@@ -208,7 +228,9 @@ function framesOf(om: Om): Frame[] {
 function freshIds(used: Set<string>): (prefix: string) => string {
   return prefix => {
     let n = 1;
-    while (used.has(`${prefix}${n}`)) n++;
+    while (used.has(`${prefix}${n}`)) {
+      n++;
+    }
     used.add(`${prefix}${n}`);
     return `${prefix}${n}`;
   };
@@ -224,7 +246,9 @@ export function stepMeaning(step: Step, notations: Notations): { om: Om; relatio
       first.attributes[CD] && first.attributes[NAME]
         ? oms(first.attributes[CD], first.attributes[NAME])
         : notations.operator(first.text, 'infix');
-    if (relation) return { om: meaningOf(step.formula.slice(1), notations).om, relation };
+    if (relation) {
+      return { om: meaningOf(step.formula.slice(1), notations).om, relation };
+    }
   }
   return { om: meaningOf(step.formula, notations).om };
 }
@@ -237,16 +261,28 @@ export interface CardObjects {
 /** A card, given as objects, as the object that keeps it. */
 export function cardObject({ card, steps }: CardObjects): Om {
   const pairs: Pair[] = [{ key: fact('place'), value: oma(LIST, omf(card.x), omf(card.y)) }];
-  if (card.frame) pairs.push({ key: fact('frame'), value: omstr(card.frame) });
-  if (card.label) pairs.push({ key: fact('label'), value: omstr(card.label) });
-  if (card.numbered) pairs.push({ key: fact('numbered'), value: TRUE });
-  if (card.definition) pairs.push({ key: fact('definition'), value: TRUE });
-  if (card.from) pairs.push({ key: fact('from'), value: omstr(card.from) });
+  if (card.frame) {
+    pairs.push({ key: fact('frame'), value: omstr(card.frame) });
+  }
+  if (card.label) {
+    pairs.push({ key: fact('label'), value: omstr(card.label) });
+  }
+  if (card.numbered) {
+    pairs.push({ key: fact('numbered'), value: TRUE });
+  }
+  if (card.definition) {
+    pairs.push({ key: fact('definition'), value: TRUE });
+  }
+  if (card.from) {
+    pairs.push({ key: fact('from'), value: omstr(card.from) });
+  }
   const stepOms = steps.map(({ id, om, relation, why }) => {
     const facts: Pair[] = relation
       ? [{ key: fact('relation'), value: relation }]
       : [{ key: fact('step'), value: omstr('') }];
-    if (why) facts.push({ key: fact('why'), value: omstr(why) });
+    if (why) {
+      facts.push({ key: fact('why'), value: omstr(why) });
+    }
     return { ...omattr(facts, om), id };
   });
   return { ...omattr(pairs, oma(LIST, ...stepOms)), id: card.id };
@@ -303,18 +339,25 @@ export function sheetText(read: SheetRead, sheet: Sheet, notations: Notations): 
   const { text } = read;
   const eol = lineEndOf(text);
   const step = indentStepOf(text);
-  if (read.unreadable || read.form !== 'sheet' || read.listClose === undefined)
+  if (read.unreadable || read.form !== 'sheet' || read.listClose === undefined) {
     return sheetDocument(sheet, notations, eol, step);
+  }
   const before = new Map(read.sheet.cards.map(card => [card.id, card]));
   const now = new Set(sheet.cards.map(card => card.id));
   const splices: Splice[] = [];
   const framesChanged = JSON.stringify(read.sheet.frames) !== JSON.stringify(sheet.frames);
   if (framesChanged) {
-    if (!read.frames) return sheetDocument(sheet, notations, eol, step);
+    if (!read.frames) {
+      return sheetDocument(sheet, notations, eol, step);
+    }
     const layout = { indent: indentOf(text, read.frames.start), step, eol };
     splices.push({ ...read.frames, text: omXml(framesValueOm(sheet.frames), layout) });
   }
-  for (const [id, span] of read.cards) if (!now.has(id)) splices.push({ ...lineSpanOf(text, span), text: '' });
+  for (const [id, span] of read.cards) {
+    if (!now.has(id)) {
+      splices.push({ ...lineSpanOf(text, span), text: '' });
+    }
+  }
   const cardIndent = (() => {
     const first = [...read.cards.values()][0];
     return first ? indentOf(text, first.start) : indentOf(text, read.listClose) + step;
@@ -324,12 +367,15 @@ export function sheetText(read: SheetRead, sheet: Sheet, notations: Notations): 
     const old = before.get(card.id);
     const span = read.cards.get(card.id);
     if (old && span) {
-      if (JSON.stringify(old) !== JSON.stringify(card))
+      if (JSON.stringify(old) !== JSON.stringify(card)) {
         splices.push({
           ...span,
           text: omXml(cardOm(card, notations), { indent: indentOf(text, span.start), step, eol }),
         });
-    } else added.push(cardIndent + omXml(cardOm(card, notations), { indent: cardIndent, step, eol }) + eol);
+      }
+    } else {
+      added.push(cardIndent + omXml(cardOm(card, notations), { indent: cardIndent, step, eol }) + eol);
+    }
   }
   if (added.length) {
     /* new cards go before the closing tag of the list, on lines of their own */

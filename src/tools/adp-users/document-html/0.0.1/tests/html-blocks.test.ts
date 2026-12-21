@@ -9,7 +9,11 @@ function differing(before: string, after: string): number[] {
   const a = before.split('\n');
   const b = after.split('\n');
   const lines: number[] = [];
-  for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) lines.push(i);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (a[i] !== b[i]) {
+      lines.push(i);
+    }
+  }
   return lines;
 }
 
@@ -68,13 +72,15 @@ test('the blocks of an HTML document are the elements of its body that hold text
 });
 
 test('an HTML block that shows as it was read is written as it was, and every block so leaves the text as it is', () => {
-  for (const text of [PAGE, PAGE.replace(/\n/g, '\r\n')])
-    for (const [at] of html.blocksOf(text).entries())
+  for (const text of [PAGE, PAGE.replace(/\n/g, '\r\n')]) {
+    for (const [at] of html.blocksOf(text).entries()) {
       assert.equal(
         htmlChanged(text, at, () => {}),
         text,
         `block ${at}`,
       );
+    }
+  }
 });
 
 test('typing in an HTML paragraph changes only its line, and keeps its tags, its marks and its entities', () => {

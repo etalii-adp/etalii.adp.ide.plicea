@@ -21,7 +21,9 @@ export const newCascadingId = newShortGuid;
 export function freeId(doc: DeepReadonly<CascadingDocument>): string {
   const taken = new Set([...doc.elements.map(one => one.id), ...doc.dependencies.map(one => one.id)]);
   let id = newCascadingId();
-  while (taken.has(id)) id = newCascadingId();
+  while (taken.has(id)) {
+    id = newCascadingId();
+  }
   return id;
 }
 /* a place, kept with one decimal at most */
@@ -38,7 +40,9 @@ export const elementAt = (doc: DeepReadonly<CascadingDocument>, id: string): num
 /* the dependencies from or to the element at a place, by their places */
 export function attached(doc: DeepReadonly<CascadingDocument>, at: number): number[] {
   const id = doc.elements[at]?.id;
-  if (id === undefined || elementAt(doc, id) !== at) return [];
+  if (id === undefined || elementAt(doc, id) !== at) {
+    return [];
+  }
   return doc.dependencies.flatMap((one, place) => (one.from === id || one.to === id ? [place] : []));
 }
 
@@ -68,7 +72,9 @@ export function addBelow(doc: CascadingDocument, at: number): string {
 /* where an element goes that is added with no place: to the right of the one marked, and otherwise under every one */
 export function placeForNew(doc: DeepReadonly<CascadingDocument>, picked?: number): Point {
   const element = picked === undefined ? undefined : doc.elements[picked];
-  if (element) return { x: element.x + STEP.x, y: element.y };
+  if (element) {
+    return { x: element.x + STEP.x, y: element.y };
+  }
   return doc.elements.length
     ? { x: Math.min(...doc.elements.map(one => one.x)), y: Math.max(...doc.elements.map(one => one.y)) + STEP.y }
     : { x: 0, y: 0 };
@@ -77,25 +83,34 @@ export function placeForNew(doc: DeepReadonly<CascadingDocument>, picked?: numbe
 /* Why a dependency of one element on another cannot be made; nothing where it can. from is the input, to the element
    that depends on it. */
 export function whyNotDependency(doc: DeepReadonly<CascadingDocument>, from: string, to: string): string | null {
-  if (from === to) return 'An element cannot depend on itself.';
-  if (elementAt(doc, from) < 0 || elementAt(doc, to) < 0)
+  if (from === to) {
+    return 'An element cannot depend on itself.';
+  }
+  if (elementAt(doc, from) < 0 || elementAt(doc, to) < 0) {
     return 'Both ends of a dependency must be elements of this graph.';
+  }
   return null;
 }
 /* Makes the dependency of the element at to on the element at from, and answers it as the element to mark: the one
    there is already where those two have one; nothing where it cannot be. */
 export function addDependency(doc: CascadingDocument, from: number, to: number): string {
   const [input, dependent] = [doc.elements[from]?.id, doc.elements[to]?.id];
-  if (input === undefined || dependent === undefined || whyNotDependency(doc, input, dependent)) return '';
+  if (input === undefined || dependent === undefined || whyNotDependency(doc, input, dependent)) {
+    return '';
+  }
   const found = doc.dependencies.findIndex(one => one.from === input && one.to === dependent);
-  if (found >= 0) return `d.${found}`;
+  if (found >= 0) {
+    return `d.${found}`;
+  }
   return `d.${doc.dependencies.push({ id: freeId(doc), from: input, to: dependent }) - 1}`;
 }
 /* A drag from an element's anchor that was let go on the empty canvas: a new element there, and the dependency, as one
    change. From the right anchor (out) the new element depends on the dragged one; from the left anchor (in) the
    dragged one depends on the new one. Answers the new element. */
 export function addDependencyToNew(doc: CascadingDocument, at: number, out: boolean, point: Point): string {
-  if (!doc.elements[at]) return '';
+  if (!doc.elements[at]) {
+    return '';
+  }
   const made = addElementAt(doc, point);
   const place = Number(made.slice(2));
   addDependency(doc, out ? at : place, out ? place : at);
@@ -105,7 +120,9 @@ export function addDependencyToNew(doc: CascadingDocument, at: number, out: bool
 /* Takes an element away with every dependency to or from it. */
 export function removeElement(doc: CascadingDocument, at: number): void {
   const going = new Set(attached(doc, at));
-  if (!doc.elements[at]) return;
+  if (!doc.elements[at]) {
+    return;
+  }
   doc.elements.splice(at, 1);
   doc.dependencies = doc.dependencies.filter((_, place) => !going.has(place));
 }
@@ -117,54 +134,81 @@ export function removeElements(doc: CascadingDocument, elements: readonly string
       .map(element => Number(element.slice(2)))
       .sort((a, b) => b - a);
   const ids = places('e').map(at => doc.elements[at]?.id);
-  for (const at of places('d')) doc.dependencies.splice(at, 1);
+  for (const at of places('d')) {
+    doc.dependencies.splice(at, 1);
+  }
   for (const id of ids) {
     const at = id === undefined ? -1 : elementAt(doc, id);
-    if (at >= 0) removeElement(doc, at);
+    if (at >= 0) {
+      removeElement(doc, at);
+    }
   }
   return '';
 }
 /* moves an element by as far as it was dragged */
 export function moveElement(doc: CascadingDocument, at: number, dx: number, dy: number): void {
   const element = doc.elements[at];
-  if (!element) return;
+  if (!element) {
+    return;
+  }
   element.x = placeOf(element.x + dx);
   element.y = placeOf(element.y + dy);
 }
 /* turns a dependency round: the input depends on what depended on it */
 export function turn(doc: CascadingDocument, place: number): string {
   const one = doc.dependencies[place];
-  if (one) [one.from, one.to] = [one.to, one.from];
+  if (one) {
+    [one.from, one.to] = [one.to, one.from];
+  }
   return `d.${place}`;
 }
 /* an element's name, typed in; an empty one is "New element" */
 export function rename(doc: CascadingDocument, at: number, text: string): void {
-  if (doc.elements[at]) doc.elements[at].name = text.trim() || NEW_ELEMENT;
+  if (doc.elements[at]) {
+    doc.elements[at].name = text.trim() || NEW_ELEMENT;
+  }
 }
 /* the thresholds and whether an element is critical */
 export function setKnockout(doc: CascadingDocument, at: number, value: number): void {
-  if (doc.elements[at]) doc.elements[at].knockout = percent(value);
+  if (doc.elements[at]) {
+    doc.elements[at].knockout = percent(value);
+  }
 }
 /* a warning threshold, or none */
 export function setWarning(doc: CascadingDocument, at: number, value: number | null): void {
   const element = doc.elements[at];
-  if (!element) return;
-  if (value === null) delete element.warning;
-  else element.warning = percent(value);
+  if (!element) {
+    return;
+  }
+  if (value === null) {
+    delete element.warning;
+  } else {
+    element.warning = percent(value);
+  }
 }
 export function setCritical(doc: CascadingDocument, at: number, critical: boolean): void {
   const element = doc.elements[at];
-  if (!element) return;
-  if (critical) element.critical = true;
-  else delete element.critical;
+  if (!element) {
+    return;
+  }
+  if (critical) {
+    element.critical = true;
+  } else {
+    delete element.critical;
+  }
 }
 /* the route of the lines of some dependencies, by their places; straight is kept as none */
 export function setRoute(doc: CascadingDocument, places: readonly number[], route: CascadingRoute): void {
   for (const at of places) {
     const dependency = doc.dependencies[at];
-    if (!dependency) continue;
-    if (route === STRAIGHT) delete dependency.route;
-    else dependency.route = route;
+    if (!dependency) {
+      continue;
+    }
+    if (route === STRAIGHT) {
+      delete dependency.route;
+    } else {
+      dependency.route = route;
+    }
   }
 }
 /* pressing the circle of an element's state: critical where it was not, and no longer where it was */
@@ -189,7 +233,9 @@ export function idOfElement(doc: DeepReadonly<CascadingDocument>, element: strin
 }
 export function elementOfId(doc: DeepReadonly<CascadingDocument>, id: string): string | undefined {
   const element = elementAt(doc, id);
-  if (element >= 0) return `e.${element}`;
+  if (element >= 0) {
+    return `e.${element}`;
+  }
   const dependency = doc.dependencies.findIndex(one => one.id === id);
   return dependency >= 0 ? `d.${dependency}` : undefined;
 }
@@ -207,47 +253,54 @@ export function findingsOf(doc: DeepReadonly<CascadingDocument>): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();
   const ided = (id: string, element: string): void => {
-    if (seen.has(id))
+    if (seen.has(id)) {
       findings.push({
         code: 'cascade.duplicate-id',
         element,
         message: `The id '${id}' is declared more than once, which makes every reference to it ambiguous.`,
       });
-    else seen.add(id);
+    } else {
+      seen.add(id);
+    }
   };
   doc.elements.forEach((element, at) => ided(element.id, `e.${at}`));
   doc.dependencies.forEach((one, at) => ided(one.id, `d.${at}`));
   const pairs = new Set<string>();
   doc.dependencies.forEach((one, at) => {
-    for (const end of [one.from, one.to])
-      if (elementAt(doc, end) < 0)
+    for (const end of [one.from, one.to]) {
+      if (elementAt(doc, end) < 0) {
         findings.push({
           code: 'cascade.dangling-dependency',
           element: `d.${at}`,
           message: `A dependency names '${end}', and no element with that id is in this graph.`,
         });
-    if (one.from === one.to)
+      }
+    }
+    if (one.from === one.to) {
       findings.push({
         code: 'cascade.self-dependency',
         element: `d.${at}`,
         message: `'${one.from}' is declared to depend on itself, which counts for nothing.`,
       });
+    }
     const pair = `${one.from}\u0000${one.to}`;
-    if (pairs.has(pair))
+    if (pairs.has(pair)) {
       findings.push({
         code: 'cascade.duplicate-dependency',
         element: `d.${at}`,
         message: `'${one.to}' depends on '${one.from}' more than once; it counts as one input.`,
       });
+    }
     pairs.add(pair);
   });
   doc.elements.forEach((element, at) => {
-    if (!element.critical && element.warning !== undefined && element.warning <= element.knockout)
+    if (!element.critical && element.warning !== undefined && element.warning <= element.knockout) {
       findings.push({
         code: 'cascade.warning-below-knockout',
         element: `e.${at}`,
         message: `'${element.name}' warns at ${element.warning}%, which is not above its knockout threshold of ${element.knockout}%, so it is never yellow.`,
       });
+    }
   });
   return findings;
 }

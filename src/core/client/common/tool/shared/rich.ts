@@ -87,13 +87,19 @@ export function shownFrom(nodes: Iterable<Node>): ShownNode[] {
       shown.push({ tag: '#text', text: node.textContent ?? '', attrs: {}, children: [] });
       continue;
     }
-    if (!(node instanceof HTMLElement)) continue;
+    if (!(node instanceof HTMLElement)) {
+      continue;
+    }
     const tag = node.tagName.toLowerCase();
-    if (tag === 'input') continue;
+    if (tag === 'input') {
+      continue;
+    }
     const attrs: Record<string, string> = {};
-    for (const attribute of Array.from(node.attributes))
-      if (attribute.name.startsWith('data-') || (tag === 'img' && attribute.name === 'alt'))
+    for (const attribute of Array.from(node.attributes)) {
+      if (attribute.name.startsWith('data-') || (tag === 'img' && attribute.name === 'alt')) {
         attrs[attribute.name] = attribute.value;
+      }
+    }
     if (node.classList.contains('rich-keep')) {
       shown.push({ tag: '#keep', text: '', attrs, children: [] });
       continue;
@@ -104,15 +110,21 @@ export function shownFrom(nodes: Iterable<Node>): ShownNode[] {
     }
     if (tag === 'li') {
       const box = node.querySelector(':scope > input[type=checkbox]');
-      if (box instanceof HTMLInputElement) attrs['data-c'] = box.checked ? 'x' : ' ';
+      if (box instanceof HTMLInputElement) {
+        attrs['data-c'] = box.checked ? 'x' : ' ';
+      }
     }
     shown.push({ tag, attrs, children: shownFrom(node.childNodes) });
   }
   /* a line break that ends an element shows nothing: it is the one a browser leaves in a block whose words were all
      taken out, and read back it would become a hard line break of its own */
   let last = shown.length - 1;
-  while (last >= 0 && shown[last].tag === '#text' && !shown[last].text) last--;
-  if (last >= 0 && shown[last].tag === 'br' && !shown[last].attrs['data-r']) shown.splice(last, 1);
+  while (last >= 0 && shown[last].tag === '#text' && !shown[last].text) {
+    last--;
+  }
+  if (last >= 0 && shown[last].tag === 'br' && !shown[last].attrs['data-r']) {
+    shown.splice(last, 1);
+  }
   return shown;
 }
 
@@ -127,9 +139,13 @@ function offsetIn(root: Node, node: Node, offset: number): number {
 
 export function caretIn(root: HTMLElement): { from: number; to: number } | null {
   const selection = getSelection();
-  if (!selection?.rangeCount) return null;
+  if (!selection?.rangeCount) {
+    return null;
+  }
   const range = selection.getRangeAt(0);
-  if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return null;
+  if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) {
+    return null;
+  }
   return {
     from: offsetIn(root, range.startContainer, range.startOffset),
     to: offsetIn(root, range.endContainer, range.endOffset),
@@ -173,13 +189,22 @@ export interface BlockProps {
 export function pictured(at: HTMLElement, picture: (address: string) => Promise<string | undefined>): void {
   for (const alt of Array.from(at.querySelectorAll<HTMLElement>('.rich-alt[data-h]'))) {
     const address = alt.dataset.h ?? '';
-    if (!address || /^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//')) continue;
+    if (!address || /^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//')) {
+      continue;
+    }
     void picture(address).then(src => {
-      if (!src || !alt.isConnected) return;
+      if (!src || !alt.isConnected) {
+        return;
+      }
       const img = document.createElement('img');
-      for (const attribute of Array.from(alt.attributes))
-        if (attribute.name !== 'class') img.setAttribute(attribute.name, attribute.value);
-      if (!img.hasAttribute('alt')) img.setAttribute('alt', alt.textContent ?? '');
+      for (const attribute of Array.from(alt.attributes)) {
+        if (attribute.name !== 'class') {
+          img.setAttribute(attribute.name, attribute.value);
+        }
+      }
+      if (!img.hasAttribute('alt')) {
+        img.setAttribute('alt', alt.textContent ?? '');
+      }
       img.contentEditable = 'false';
       img.src = src;
       alt.replaceWith(img);
@@ -217,7 +242,9 @@ export const BAR: readonly { mark?: Mark; form?: Form; label: string; keys: stri
 
 /* the button of the bar a key stands for */
 export function barKey(event: KeyboardEvent): (typeof BAR)[number] | undefined {
-  if (!(event.ctrlKey || event.metaKey)) return undefined;
+  if (!(event.ctrlKey || event.metaKey)) {
+    return undefined;
+  }
   const key = event.key.toLowerCase();
   const code = event.code;
   const named = (event.shiftKey ? 'Shift+' : '') + (event.altKey ? 'Alt+' : '');
@@ -228,10 +255,18 @@ export function barKey(event: KeyboardEvent): (typeof BAR)[number] | undefined {
       .slice(0, -1)
       .map(part => part + '+')
       .join('');
-    if (wants !== named) return false;
-    if (/^[0-9]$/.test(last)) return code === 'Digit' + last;
-    if (last === '.') return code === 'Period';
-    if (last === '-') return code === 'Minus';
+    if (wants !== named) {
+      return false;
+    }
+    if (/^[0-9]$/.test(last)) {
+      return code === 'Digit' + last;
+    }
+    if (last === '.') {
+      return code === 'Period';
+    }
+    if (last === '-') {
+      return code === 'Minus';
+    }
     return key === last;
   });
 }
@@ -259,13 +294,17 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   const [reads, readMore] = useState(0);
   const blocks = useMemo(() => format.blocks(text), [format, text, reads]);
   useEffect(() => {
-    if (!blocks.more) return;
+    if (!blocks.more) {
+      return;
+    }
     const timer = setTimeout(() => readMore(times => times + 1), 0);
     return () => clearTimeout(timer);
   }, [blocks]);
   const [drawn, drawMore] = useState(FIRST_DRAWN);
   useEffect(() => {
-    if (drawn >= blocks.length) return;
+    if (drawn >= blocks.length) {
+      return;
+    }
     const timer = setTimeout(() => drawMore(count => count + MORE_DRAWN), 0);
     return () => clearTimeout(timer);
   }, [drawn, blocks.length]);
@@ -280,7 +319,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   const caretAfter = useRef<{ index: number; count: number; at: number } | null>(null);
   useLayoutEffect(() => {
     const after = caretAfter.current;
-    if (!after || blocks.length <= after.count) return;
+    if (!after || blocks.length <= after.count) {
+      return;
+    }
     caretAfter.current = null;
     const next = root.current?.querySelector<HTMLElement>(`.rich-block[data-b="${after.index}"]`);
     if (next) {
@@ -308,29 +349,38 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   const settle = (label = 'Typing'): string => {
     const was = pending.current;
     const { text: current, format: shape, merged } = now.current;
-    if (!was) return current;
+    if (!was) {
+      return current;
+    }
     clearTimeout(was.timer);
     pending.current = null;
     typing.delete(was.element);
     const open = opened.current?.element === was.element ? opened.current : null;
     if (open) {
       opened.current = null;
-      if (!open.paragraph.textContent) open.paragraph.remove();
-      else {
+      if (!open.paragraph.textContent) {
+        open.paragraph.remove();
+      } else {
         /* the caret stays where it is in the new paragraph, once it is a block of its own */
         const at = caretIn(open.paragraph);
-        if (at) caretAfter.current = { index: open.index + 1, count: blocksNow.current.length, at: at.from };
+        if (at) {
+          caretAfter.current = { index: open.index + 1, count: blocksNow.current.length, at: at.from };
+        }
       }
     }
     const found = blockOf(was.element);
-    if (!found) return current;
+    if (!found) {
+      return current;
+    }
     const inner = was.element.querySelector(':scope > .rich-in') ?? was.element;
     /* a block whose words were all taken out, with no picture or rule left in it, is taken away: an empty heading
        is not kept as a heading of no words */
     const emptied = !inner.textContent?.trim() && !inner.querySelector('img, hr, table, .rich-keep, .rich-alt');
     let next = shape.write(current, found.block, emptied ? [] : shownFrom(inner.childNodes));
     /* the opened paragraph is drawn as a block of its own from now on, also where the block it left did not change */
-    if (open?.paragraph.isConnected) open.paragraph.remove();
+    if (open?.paragraph.isConnected) {
+      open.paragraph.remove();
+    }
     /* the block changed meanwhile, as another typed in it where the document is shared (spec 107, FR-036): what was
        typed here is a change of the text it was drawn from, and both changes are kept */
     const base = drawnOf.get(was.element);
@@ -340,7 +390,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       const mine = next.slice(start, next.length - (current.length - end));
       next = current.slice(0, start) + merged(base, there, mine) + current.slice(end);
     }
-    if (next !== current) writeOwn(next, label, current);
+    if (next !== current) {
+      writeOwn(next, label, current);
+    }
     return next;
   };
 
@@ -353,10 +405,16 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
 
   const onInput = (event: Event): void => {
     const element = blockElement(event.target as Node);
-    if (!element || locked) return;
-    if (pending.current && pending.current.element !== element) settle();
+    if (!element || locked) {
+      return;
+    }
+    if (pending.current && pending.current.element !== element) {
+      settle();
+    }
     typing.add(element);
-    if (pending.current) clearTimeout(pending.current.timer);
+    if (pending.current) {
+      clearTimeout(pending.current.timer);
+    }
     pending.current = { element, timer: window.setTimeout(() => settle(), QUIET) };
   };
 
@@ -364,7 +422,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   const caretBlock = (): { element: HTMLElement; block: B; index: number; at: { from: number; to: number } } | null => {
     const selection = getSelection();
     const element = blockElement(selection?.anchorNode ?? null);
-    if (!element || !root.current?.contains(element)) return null;
+    if (!element || !root.current?.contains(element)) {
+      return null;
+    }
     const found = blockOf(element);
     const at = caretIn(element);
     return found && at ? { element, ...found, at } : null;
@@ -372,12 +432,17 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
 
   const mark = (which: Mark): void => {
     const place = caretBlock();
-    if (!place || !place.block.editable) return;
+    if (!place || !place.block.editable) {
+      return;
+    }
     const command = MARK_COMMAND[which];
-    if (command) document.execCommand(command);
-    else if (which === 'code') {
+    if (command) {
+      document.execCommand(command);
+    } else if (which === 'code') {
       const selection = getSelection();
-      if (!selection?.rangeCount || selection.isCollapsed) return;
+      if (!selection?.rangeCount || selection.isCollapsed) {
+        return;
+      }
       const range = selection.getRangeAt(0);
       const code = document.createElement('code');
       code.textContent = range.toString();
@@ -386,7 +451,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     } else if (which === 'link') {
       const selection = getSelection();
       const range = selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
-      if (!range || range.collapsed) return;
+      if (!range || range.collapsed) {
+        return;
+      }
       const given = (range.startContainer.parentElement?.closest('a') as HTMLElement | null)?.dataset.h ?? '';
       now.current.askLink(given, address => {
         const link = document.createElement('a');
@@ -402,7 +469,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       return;
     }
     typing.add(place.element);
-    if (pending.current && pending.current.element !== place.element) settle();
+    if (pending.current && pending.current.element !== place.element) {
+      settle();
+    }
     pending.current = { element: place.element, timer: 0 };
     settle(BAR.find(button => button.mark === which)!.label);
   };
@@ -410,16 +479,23 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   const form = (which: Form): void => {
     const written = settle();
     const place = caretBlock();
-    if (!place) return;
+    if (!place) {
+      return;
+    }
     const block = now.current.format.blocks(written)[place.index];
-    if (!block) return;
+    if (!block) {
+      return;
+    }
     const next = now.current.format.form(written, block, which);
-    if (next !== undefined && next !== written)
+    if (next !== undefined && next !== written) {
       writeOwn(next, BAR.find(button => button.form === which)!.label, written);
+    }
   };
 
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     const z = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'z';
     const y = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'y';
     if (z || y) {
@@ -433,13 +509,18 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     if (button) {
       event.preventDefault();
       event.stopPropagation();
-      if (button.mark) mark(button.mark);
-      else if (button.form) form(button.form);
+      if (button.mark) {
+        mark(button.mark);
+      } else if (button.form) {
+        form(button.form);
+      }
       return;
     }
     if (event.key === 'Enter' && !event.shiftKey) {
       const place = caretBlock();
-      if (!place) return;
+      if (!place) {
+        return;
+      }
       if (place.element.querySelector('pre')) {
         event.preventDefault();
         document.execCommand('insertText', false, '\n');
@@ -447,11 +528,15 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       }
       /* a list makes its next item itself; a paragraph or a heading ends there, and what is after the caret is a
          paragraph of its own */
-      if (place.element.querySelector('li')) return;
+      if (place.element.querySelector('li')) {
+        return;
+      }
       event.preventDefault();
       const inner = place.element.querySelector(':scope > .rich-in') ?? place.element;
       const selection = getSelection();
-      if (!selection?.rangeCount) return;
+      if (!selection?.rangeCount) {
+        return;
+      }
       const range = selection.getRangeAt(0);
       range.deleteContents();
       const after = document.createRange();
@@ -460,8 +545,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       const rest = after.extractContents();
       const paragraph = document.createElement('p');
       paragraph.append(...Array.from(rest.textContent ? rest.childNodes : [document.createTextNode('')]));
-      for (const node of Array.from(paragraph.querySelectorAll('h1,h2,h3,h4,h5,h6,p')))
+      for (const node of Array.from(paragraph.querySelectorAll('h1,h2,h3,h4,h5,h6,p'))) {
         node.replaceWith(...Array.from(node.childNodes));
+      }
       inner.append(paragraph);
       typing.add(place.element);
       if (!paragraph.textContent) {
@@ -471,13 +557,19 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
         caret.setStart(paragraph, 0);
         selection.removeAllRanges();
         selection.addRange(caret);
-        if (pending.current && pending.current.element !== place.element) settle();
-        if (pending.current) clearTimeout(pending.current.timer);
+        if (pending.current && pending.current.element !== place.element) {
+          settle();
+        }
+        if (pending.current) {
+          clearTimeout(pending.current.timer);
+        }
         opened.current = { element: place.element, paragraph, index: place.index };
         pending.current = { element: place.element, timer: window.setTimeout(() => settle(), QUIET) };
         return;
       }
-      if (pending.current && pending.current.element !== place.element) settle();
+      if (pending.current && pending.current.element !== place.element) {
+        settle();
+      }
       pending.current = { element: place.element, timer: 0 };
       caretAfter.current = { index: place.index + 1, count: blocksNow.current.length, at: 0 };
       settle('Typing');
@@ -498,7 +590,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
         event.preventDefault();
         return;
       }
-      if (pending.current && pending.current.element !== element) settle();
+      if (pending.current && pending.current.element !== element) {
+        settle();
+      }
       typing.add(element);
       pending.current = { element, timer: 0 };
       settle(target.checked ? 'Tick' : 'Untick');
@@ -507,9 +601,14 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
 
   const onFocusOut = (event: FocusEvent): void => {
     const element = blockElement(event.target as Node);
-    if (!element) return;
-    if (pending.current?.element === element) settle();
-    else typing.delete(element);
+    if (!element) {
+      return;
+    }
+    if (pending.current?.element === element) {
+      settle();
+    } else {
+      typing.delete(element);
+    }
   };
 
   /* where the caret is: told to whoever asked, and to the others where the document is shared (FR-037) */
@@ -521,11 +620,15 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     const tell = now.current.together;
     if (tell?.presence()) {
       const line = caretLine(at);
-      if (line !== reported.current) tell.report({ live: (reported.current = line) });
+      if (line !== reported.current) {
+        tell.report({ live: (reported.current = line) });
+      }
     }
   };
   useEffect(() => {
-    if (!props.caret && !together) return;
+    if (!props.caret && !together) {
+      return;
+    }
     document.addEventListener('selectionchange', onSelection);
     return () => document.removeEventListener('selectionchange', onSelection);
   }, [props.caret, together]);
@@ -533,7 +636,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   /* the context menu of the document: Collaborate, where the page offers it; elsewhere the browser's own */
   const onContextMenu = (event: MouseEvent): void => {
     const entry = together?.offer();
-    if (!entry || !props.menu) return;
+    if (!entry || !props.menu) {
+      return;
+    }
     event.preventDefault();
     props.menu([entry], event.clientX, event.clientY);
   };

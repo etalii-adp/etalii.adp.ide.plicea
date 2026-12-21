@@ -368,7 +368,9 @@ function linesOf(
       action: () =>
         act(table => {
           const copied = duplicateProperty(table, id);
-          if (copied.made) moveColumn(table, view.id, copied.made, id);
+          if (copied.made) {
+            moveColumn(table, view.id, copied.made, id);
+          }
           return copied;
         }),
     },
@@ -438,7 +440,7 @@ export const Headers = (
           'data-sized': drawn.includes(' sized') ? '1' : undefined,
           style,
         };
-        if (naming === property.id && !locked)
+        if (naming === property.id && !locked) {
           return (
             <th {...marks} class={'on' + drawn}>
               {lead}
@@ -448,7 +450,9 @@ export const Headers = (
                 aria-label="Name of the property"
                 ref={typedIn(property.name)}
                 onKeyDown={event => {
-                  if (event.key !== 'Enter' && event.key !== 'Escape') return;
+                  if (event.key !== 'Enter' && event.key !== 'Escape') {
+                    return;
+                  }
                   event.stopPropagation();
                   named(property.id, event.currentTarget, event.key === 'Enter');
                 }}
@@ -456,6 +460,7 @@ export const Headers = (
               />
             </th>
           );
+        }
         return (
           <th
             {...marks}
@@ -471,10 +476,16 @@ export const Headers = (
               )
             }
             onClick={event => {
-              if (wasDragged()) return;
+              if (wasDragged()) {
+                return;
+              }
               const head = event.currentTarget;
-              if (picked !== `p.${property.id}`) pick(`p.${property.id}`);
-              if (!locked) menuUnder(shown.host, head, linesOf(of, properties, property, open));
+              if (picked !== `p.${property.id}`) {
+                pick(`p.${property.id}`);
+              }
+              if (!locked) {
+                menuUnder(shown.host, head, linesOf(of, properties, property, open));
+              }
             }}
           >
             {lead}
@@ -518,8 +529,9 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
   const remove = (id: string, name: string): void => {
     const uses = usesOf(doc, property.id, id);
     const gone = (): void => act(table => deleteOption(table, property.id, id));
-    if (!uses) gone();
-    else
+    if (!uses) {
+      gone();
+    } else {
       shown.host.shell.dialog(
         'Delete Option',
         <p>
@@ -530,6 +542,7 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
         'Delete',
         gone,
       );
+    }
   };
   return (
     <div class="km-list">
@@ -609,7 +622,9 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
           placeholder="New option"
           aria-label="Name of a new option"
           onKeyDown={event => {
-            if (event.key !== 'Enter') return;
+            if (event.key !== 'Enter') {
+              return;
+            }
             const field = event.currentTarget;
             const name = field.value;
             field.value = '';

@@ -19,9 +19,13 @@ function headingsOf(text: string): Heading[] {
   const headings: Heading[] = [];
   let fenced = false;
   text.split('\n').forEach((line, at) => {
-    if (/^\s{0,3}(```|~~~)/.test(line)) fenced = !fenced;
+    if (/^\s{0,3}(```|~~~)/.test(line)) {
+      fenced = !fenced;
+    }
     const heading = fenced ? null : /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
-    if (heading) headings.push({ line: at, level: heading[1]!.length, words: heading[2]! });
+    if (heading) {
+      headings.push({ line: at, level: heading[1]!.length, words: heading[2]! });
+    }
   });
   return headings;
 }
@@ -33,8 +37,12 @@ function headingAt(text: string, named: string): Heading {
     .toLowerCase();
   const all = headingsOf(text);
   const found = all.filter(heading => heading.words.toLowerCase() === asked);
-  if (found.length === 1) return found[0]!;
-  if (found.length > 1) throw new Error(`${found.length} headings say "${named}".`);
+  if (found.length === 1) {
+    return found[0]!;
+  }
+  if (found.length > 1) {
+    throw new Error(`${found.length} headings say "${named}".`);
+  }
   throw new Error(
     `No heading says "${named}". The headings are: ${all.map(heading => `"${heading.words}"`).join(', ') || 'none'}.`,
   );
@@ -113,12 +121,17 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['find'],
     (before, args) => {
       const find = typeof args.find === 'string' ? args.find : '';
-      if (!find) throw new Error('find is a text that is not empty.');
+      if (!find) {
+        throw new Error('find is a text that is not empty.');
+      }
       const replace = typeof args.replace === 'string' ? args.replace : '';
       const count = before.split(find).length - 1;
-      if (!count) throw new Error('The document does not have that passage: read it, and give it as it is written.');
-      if (count > 1 && args.every !== true)
+      if (!count) {
+        throw new Error('The document does not have that passage: read it, and give it as it is written.');
+      }
+      if (count > 1 && args.every !== true) {
         throw new Error(`The document has that passage ${count} times: give more of it, or set every to true.`);
+      }
       return {
         document: before.split(find).join(replace),
         said: `Replaced ${count === 1 ? 'the passage' : `${count} passages`}.`,

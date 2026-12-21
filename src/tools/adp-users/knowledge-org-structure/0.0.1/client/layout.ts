@@ -55,7 +55,9 @@ export interface Laid {
 function edgeOf(box: Placed, toward: Point): Point {
   const centre = { x: box.x + BOX.width / 2, y: box.y + BOX.height / 2 };
   const [dx, dy] = [toward.x - centre.x, toward.y - centre.y];
-  if (!dx && !dy) return centre;
+  if (!dx && !dy) {
+    return centre;
+  }
   const scale = Math.min(dx ? BOX.width / 2 / Math.abs(dx) : Infinity, dy ? BOX.height / 2 / Math.abs(dy) : Infinity);
   return { x: centre.x + dx * scale, y: centre.y + dy * scale };
 }
@@ -97,10 +99,11 @@ export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
   const measure = (at: number): { width: number; height: number } => {
     const kids = shown(at);
     let size: { width: number; height: number };
-    if (!kids.length) size = { width: BOX.width, height: BOX.height };
-    else if (stacked(at))
+    if (!kids.length) {
+      size = { width: BOX.width, height: BOX.height };
+    } else if (stacked(at)) {
       size = { width: INDENT + BOX.width, height: BOX.height + kids.length * (BOX.height + STACK_GAP) };
-    else {
+    } else {
       const measured = kids.map(measure);
       const across = measured.reduce((sum, one) => sum + one.width, 0) + GAP_X * (kids.length - 1);
       size = {
@@ -130,7 +133,9 @@ export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
   const place = (at: number, left: number, top: number): Placed => {
     const kids = shown(at);
     const width = sizes.get(at)!.width;
-    if (!kids.length) return put(at, left + (width - BOX.width) / 2, top);
+    if (!kids.length) {
+      return put(at, left + (width - BOX.width) / 2, top);
+    }
     if (stacked(at)) {
       const own = put(at, left, top);
       const across = left + INDENT / 2;
@@ -152,11 +157,12 @@ export function laidOut(doc: DeepReadonly<OrgDocument>): Laid {
     const middle = (centres[0] + centres[centres.length - 1]) / 2;
     const own = put(at, middle - BOX.width / 2, top);
     const bar = top + BOX.height + GAP_Y / 2;
-    for (const one of placed)
+    for (const one of placed) {
       joints.push({
         d: `M${middle} ${top + BOX.height}V${bar}H${one.x + BOX.width / 2}V${one.y}`,
         child: one.at,
       });
+    }
     return own;
   };
   let left = MARGIN;

@@ -91,7 +91,9 @@ export function kindsByEnding(
 /* the ending of a kind a file's name has, its stored one or another it may have (alsoSuffixes), the longest where
    several fit; empty where none does, or the name is no more than the ending */
 export function endingOf(file: string, kind: Pick<KindOnDisk, 'storedSuffix' | 'alsoSuffixes'>): string {
-  if (!kind.storedSuffix) return '';
+  if (!kind.storedSuffix) {
+    return '';
+  }
   const endings = [kind.storedSuffix, ...(kind.alsoSuffixes ?? [])].filter(
     ending => file.length > ending.length && file.endsWith(ending),
   );
@@ -125,7 +127,11 @@ export function readLevel(
   const used = new Set<string>();
   /* by name, so that a folder of ten thousand files is read in one pass (SC-013); the first of a name is the one */
   const named = new Map<string, Listed>();
-  for (const listed of listing) if (!named.has(listed.name)) named.set(listed.name, listed);
+  for (const listed of listing) {
+    if (!named.has(listed.name)) {
+      named.set(listed.name, listed);
+    }
+  }
   const onDisk = (name: string): Listed | undefined => named.get(name);
   const self = kinds.find(kind => typeOf(kind.type) === typeOf(settings.kind));
   const kept = new Set(self?.storedFiles ?? []);
@@ -176,7 +182,7 @@ export function readLevel(
         continue;
       }
       const { identity } = read;
-      if (identity.id !== entry.id)
+      if (identity.id !== entry.id) {
         errors.push({
           code: 'id-mismatch',
           message: `${own} enters ${path} with the id ${entry.id}, and ${path} gives it ${identity.id}.`,
@@ -184,6 +190,7 @@ export function readLevel(
           itemId: entry.id,
           asText: true,
         });
+      }
       items.push({
         id: entry.id,
         name: identity.name,
@@ -229,13 +236,14 @@ export function readLevel(
       continue;
     }
     const child = listed.own.settings;
-    if (child.id !== entry.id)
+    if (child.id !== entry.id) {
       errors.push({
         code: 'id-mismatch',
         message: `${own} enters ${path} with the id ${entry.id}, and ${theirs} gives it ${child.id}.`,
         paths: [own, theirs],
         itemId: entry.id,
       });
+    }
     items.push({
       id: entry.id,
       name: child.name,
@@ -255,10 +263,14 @@ export function readLevel(
   const files: Found[] = [];
   const beside: string[] = [];
   for (const listed of listing) {
-    if (used.has(listed.name)) continue;
+    if (used.has(listed.name)) {
+      continue;
+    }
     const path = join(folder, listed.name);
     if (listed.folder) {
-      if (!listed.own) continue;
+      if (!listed.own) {
+        continue;
+      }
       if ('error' in listed.own) {
         errors.push({
           code: 'unreadable-settings',
@@ -308,13 +320,14 @@ export function readLevel(
         carried.push({ id: identity.id, settings: path, path, name: identity.name });
         continue;
       }
-      if (read && 'error' in read)
+      if (read && 'error' in read) {
         errors.push({
           code: 'unreadable-settings',
           message: `${path} cannot be read. ${read.error}`,
           paths: [path],
           asText: true,
         });
+      }
       beside.push(listed.name);
       continue;
     }
@@ -340,7 +353,9 @@ export function readLevel(
   for (const { name } of listing) {
     const folded = foldedName(name);
     const other = first.get(folded);
-    if (other === undefined || name < other) first.set(folded, name);
+    if (other === undefined || name < other) {
+      first.set(folded, name);
+    }
   }
   for (const listed of listing) {
     const refused =
@@ -348,19 +363,22 @@ export function readLevel(
       (first.get(foldedName(listed.name)) !== listed.name
         ? `"${listed.name}" differs from another name in the folder only in its capitals.`
         : undefined);
-    if (refused)
+    if (refused) {
       errors.push({
         code: 'name',
         message: `${join(folder, listed.name)}: ${refused}`,
         paths: [join(folder, listed.name)],
         itemId: items.find(item => item.disk === listed.name)?.id,
       });
+    }
   }
   /* a kind no tool here knows, or a newer version of one than the tool */
   const known = kinds.map(kind => kind.type);
   for (const item of items) {
     const wrong = item.kind ? kindError(item.kind, known, join(folder, item.disk), item.id) : undefined;
-    if (wrong) errors.push(wrong);
+    if (wrong) {
+      errors.push(wrong);
+    }
   }
   return { items, files: beside.sort(textOrder), errors, carried };
 }

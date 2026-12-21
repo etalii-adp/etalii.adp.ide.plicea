@@ -16,17 +16,27 @@ export const checks: DocumentChecks = ({ text }) => {
     return [`it is not YAML: ${(error instanceof Error ? error.message : String(error)).split('\n')[0]}`];
   }
   const found: string[] = [];
-  if (read === null || read === undefined) return found;
-  if (!isObject(read)) return ['it is not a mapping of keys to values, as project: <id>'];
-  if (read.project !== undefined && read.project !== null && typeof read.project !== 'string')
+  if (read === null || read === undefined) {
+    return found;
+  }
+  if (!isObject(read)) {
+    return ['it is not a mapping of keys to values, as project: <id>'];
+  }
+  if (read.project !== undefined && read.project !== null && typeof read.project !== 'string') {
     found.push('project is not a text: the id of the Claude project it shows, chosen in the Properties');
-  if (read.name !== undefined && read.name !== null && typeof read.name !== 'string')
+  }
+  if (read.name !== undefined && read.name !== null && typeof read.name !== 'string') {
     found.push('name is not a text: what the Claude project it shows is called');
-  if (typeof read.name === 'string' && !read.project)
+  }
+  if (typeof read.name === 'string' && !read.project) {
     found.push('name is set while no project is: choose the project in the Properties');
-  for (const key of Object.keys(read))
-    if (key === 'source')
+  }
+  for (const key of Object.keys(read)) {
+    if (key === 'source') {
       found.push('source is not read: the source is chosen in the tool’s settings, for each person, never in the file');
-    else if (!KEYS.has(key)) found.push(`${key} is not read: the file holds project and name alone`);
+    } else if (!KEYS.has(key)) {
+      found.push(`${key} is not read: the file holds project and name alone`);
+    }
+  }
   return said(found);
 };

@@ -39,7 +39,9 @@ const AROMATIC_BRACKET = ['se', 'as', 'te', 'b', 'c', 'n', 'o', 'p', 's'];
 /** The atoms and bonds of a SMILES, kekulized; a SMILES that is not one is refused with where and why. */
 export function readSmiles(smiles: string): SmilesGraph {
   const text = smiles.trim();
-  if (!text) throw new Error('The SMILES is empty.');
+  if (!text) {
+    throw new Error('The SMILES is empty.');
+  }
   const atoms: SmilesAtom[] = [];
   const bonds: (SmilesBond & { said: boolean })[] = [];
   const branches: number[] = [];
@@ -57,20 +59,26 @@ export function readSmiles(smiles: string): SmilesGraph {
   const added = (atom: SmilesAtom): void => {
     atoms.push(atom);
     const now = atoms.length - 1;
-    if (previous >= 0) join(previous, now, pending);
+    if (previous >= 0) {
+      join(previous, now, pending);
+    }
     pending = undefined;
     previous = now;
   };
   while (at < text.length) {
     const char = text[at]!;
     if (char === '(') {
-      if (previous < 0) refuse('a branch opens before any atom.');
+      if (previous < 0) {
+        refuse('a branch opens before any atom.');
+      }
       branches.push(previous);
       at++;
       continue;
     }
     if (char === ')') {
-      if (!branches.length) refuse('this ) closes no branch.');
+      if (!branches.length) {
+        refuse('this ) closes no branch.');
+      }
       previous = branches.pop()!;
       at++;
       continue;
@@ -92,7 +100,9 @@ export function readSmiles(smiles: string): SmilesGraph {
               ? 'A'
               : undefined;
     if (order !== undefined || char === '$') {
-      if (char === '$') refuse('quadruple bonds ($) are not drawn.');
+      if (char === '$') {
+        refuse('quadruple bonds ($) are not drawn.');
+      }
       pending = order;
       at++;
       continue;
@@ -101,35 +111,49 @@ export function readSmiles(smiles: string): SmilesGraph {
       let number: number;
       if (char === '%') {
         const digits = text.slice(at + 1, at + 3);
-        if (!/^\d\d$/.test(digits)) refuse('% is followed by two digits.');
+        if (!/^\d\d$/.test(digits)) {
+          refuse('% is followed by two digits.');
+        }
         number = Number(digits);
         at += 3;
       } else {
         number = Number(char);
         at++;
       }
-      if (previous < 0) refuse('a ring closure comes before any atom.');
+      if (previous < 0) {
+        refuse('a ring closure comes before any atom.');
+      }
       const open = rings.get(number);
       if (open) {
         rings.delete(number);
         join(open.atom, previous, pending ?? open.order);
-      } else rings.set(number, { atom: previous, order: pending });
+      } else {
+        rings.set(number, { atom: previous, order: pending });
+      }
       pending = undefined;
       continue;
     }
     if (char === '[') {
       const end = text.indexOf(']', at);
-      if (end < 0) refuse('this [ is never closed.');
+      if (end < 0) {
+        refuse('this [ is never closed.');
+      }
       const inside = text.slice(at + 1, end);
       const found = /^(\d+)?([A-Z][a-z]?|se|as|te|[bcnops]|\*)(@@?)?(?:H(\d*))?([+-]+\d*|[+-]\d+)?(?::\d+)?$/.exec(
         inside,
       );
-      if (!found) refuse(`[${inside}] is no bracket atom.`);
+      if (!found) {
+        refuse(`[${inside}] is no bracket atom.`);
+      }
       const [, isotope, symbol, , h, charge] = found!;
-      if (symbol === '*') refuse('a wildcard atom (*) stands for no element.');
+      if (symbol === '*') {
+        refuse('a wildcard atom (*) stands for no element.');
+      }
       const aromatic = AROMATIC_BRACKET.includes(symbol!) && symbol === symbol!.toLowerCase();
       const element = aromatic ? symbol![0]!.toUpperCase() + symbol!.slice(1) : symbol!;
-      if (!isElement(element)) refuse(`${symbol} is no element.`);
+      if (!isElement(element)) {
+        refuse(`${symbol} is no element.`);
+      }
       added({
         element,
         aromatic,
@@ -154,8 +178,12 @@ export function readSmiles(smiles: string): SmilesGraph {
     }
     refuse(`"${char}" is no part of SMILES.`);
   }
-  if (branches.length) refuse('a branch is never closed.');
-  if (rings.size) refuse(`ring ${[...rings.keys()].join(', ')} is never closed.`);
+  if (branches.length) {
+    refuse('a branch is never closed.');
+  }
+  if (rings.size) {
+    refuse(`ring ${[...rings.keys()].join(', ')} is never closed.`);
+  }
   const graph = { atoms, bonds: bonds.map(({ from, to, order }) => ({ from, to, order })) };
   kekulized(graph);
   return graph;
@@ -163,7 +191,9 @@ export function readSmiles(smiles: string): SmilesGraph {
 
 /* a charge as written in brackets: +, ++, +2, -, -- */
 function chargeOf(written: string | undefined): number {
-  if (!written) return 0;
+  if (!written) {
+    return 0;
+  }
   const sign = written[0] === '+' ? 1 : -1;
   const digits = written.replace(/[+-]/g, '');
   return sign * (digits ? Number(digits) : written.length);
@@ -174,16 +204,25 @@ function chargeOf(written: string | undefined): number {
    the bonds stay aromatic. */
 function kekulized(graph: SmilesGraph): void {
   const aromaticBonds = graph.bonds.map((bond, at) => ({ bond, at })).filter(one => one.bond.order === 'A');
-  if (!aromaticBonds.length) return;
+  if (!aromaticBonds.length) {
+    return;
+  }
   const needs = (index: number): boolean => {
     const atom = graph.atoms[index]!;
-    if (!atom.aromatic) return false;
+    if (!atom.aromatic) {
+      return false;
+    }
     let others = 0;
     let aromatic = 0;
     for (const bond of graph.bonds) {
-      if (bond.from !== index && bond.to !== index) continue;
-      if (bond.order === 'A') aromatic++;
-      else others += bond.order;
+      if (bond.from !== index && bond.to !== index) {
+        continue;
+      }
+      if (bond.order === 'A') {
+        aromatic++;
+      } else {
+        others += bond.order;
+      }
     }
     const valence = valencesOf(atom.element, atom.charge)[0] ?? 0;
     return valence - others - aromatic - (atom.hydrogens ?? 0) >= 1;
@@ -191,14 +230,18 @@ function kekulized(graph: SmilesGraph): void {
   const wanting = new Set(graph.atoms.map((_, at) => at).filter(needs));
   const edges = new Map<number, { other: number; bond: number }[]>();
   for (const { bond, at } of aromaticBonds) {
-    if (!wanting.has(bond.from) || !wanting.has(bond.to)) continue;
+    if (!wanting.has(bond.from) || !wanting.has(bond.to)) {
+      continue;
+    }
     edges.set(bond.from, [...(edges.get(bond.from) ?? []), { other: bond.to, bond: at }]);
     edges.set(bond.to, [...(edges.get(bond.to) ?? []), { other: bond.from, bond: at }]);
   }
   const mate = new Map<number, { other: number; bond: number }>();
   const augment = (atom: number, seen: Set<number>): boolean => {
     for (const edge of edges.get(atom) ?? []) {
-      if (seen.has(edge.other)) continue;
+      if (seen.has(edge.other)) {
+        continue;
+      }
       seen.add(edge.other);
       const taken = mate.get(edge.other);
       if (!taken || augment(taken.other, seen)) {
@@ -209,10 +252,18 @@ function kekulized(graph: SmilesGraph): void {
     }
     return false;
   };
-  for (const atom of wanting) if (!mate.has(atom)) augment(atom, new Set([atom]));
-  if ([...wanting].some(atom => !mate.has(atom))) return;
+  for (const atom of wanting) {
+    if (!mate.has(atom)) {
+      augment(atom, new Set([atom]));
+    }
+  }
+  if ([...wanting].some(atom => !mate.has(atom))) {
+    return;
+  }
   const doubles = new Set([...mate.values()].map(edge => edge.bond));
-  for (const { at } of aromaticBonds) graph.bonds[at]!.order = doubles.has(at) ? 2 : 1;
+  for (const { at } of aromaticBonds) {
+    graph.bonds[at]!.order = doubles.has(at) ? 2 : 1;
+  }
 }
 
 /* the elements of the organic subset, which SMILES writes without brackets where their hydrogens follow from their
@@ -229,7 +280,9 @@ function atomSmiles(molecule: Molecule, atom: Atom): string {
     !atom.isotope &&
     !atom.radical &&
     implicitHydrogens(molecule, plain) === hydrogens;
-  if (bare) return atom.element;
+  if (bare) {
+    return atom.element;
+  }
   const charge = atom.charge
     ? `${atom.charge > 0 ? '+' : '-'}${Math.abs(atom.charge) > 1 ? Math.abs(atom.charge) : ''}`
     : '';
@@ -260,11 +313,16 @@ export function smilesOf(molecule: Molecule, only?: ReadonlySet<string>): string
     visited.add(id);
     order.push(id);
     for (const bond of bondsAt.get(id)!) {
-      if (bond === from || usedBonds.has(bond)) continue;
+      if (bond === from || usedBonds.has(bond)) {
+        continue;
+      }
       usedBonds.add(bond);
       const other = otherEnd(bond, id);
-      if (visited.has(other)) closures.set(bond, 0);
-      else walk(other, bond);
+      if (visited.has(other)) {
+        closures.set(bond, 0);
+      } else {
+        walk(other, bond);
+      }
     }
   };
   const parts: string[] = [];
@@ -274,7 +332,9 @@ export function smilesOf(molecule: Molecule, only?: ReadonlySet<string>): string
     let text = atomSmiles(molecule, byId.get(id)!);
     /* the rings it closes and opens */
     for (const bond of bondsAt.get(id)!) {
-      if (!closures.has(bond)) continue;
+      if (!closures.has(bond)) {
+        continue;
+      }
       const other = otherEnd(bond, id);
       if (written.has(other) && opened.get(other)?.some(one => one.bond === bond)) {
         const open = opened.get(other)!.find(one => one.bond === bond)!;
@@ -296,7 +356,9 @@ export function smilesOf(molecule: Molecule, only?: ReadonlySet<string>): string
     return text;
   };
   for (const atom of atoms) {
-    if (visited.has(atom.id)) continue;
+    if (visited.has(atom.id)) {
+      continue;
+    }
     walk(atom.id);
     parts.push(write(atom.id));
   }

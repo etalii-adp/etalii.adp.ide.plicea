@@ -13,7 +13,9 @@ export const USAGE_BETA = 'oauth-2025-04-20';
 /** A window as the endpoint says it; its utilization is a percentage. */
 export function windowOf(said: unknown): Window | undefined {
   const window = readOf(said);
-  if (typeof window.utilization !== 'number') return undefined;
+  if (typeof window.utilization !== 'number') {
+    return undefined;
+  }
   const used = Math.min(1, Math.max(0, window.utilization / 100));
   const resets = textOf(window.resets_at);
   return { used, ...(resets ? { resets } : {}) };
@@ -21,9 +23,13 @@ export function windowOf(said: unknown): Window | undefined {
 
 /** The plan usage of the person who asks, or why it cannot be read. */
 export async function usageFor(host: ToolServiceHost): Promise<Usage | NoUsage> {
-  if (host.offered.online || !host.offered.network) return { unread: 'Usage cannot be read here.' };
+  if (host.offered.online || !host.offered.network) {
+    return { unread: 'Usage cannot be read here.' };
+  }
   const token = await host.secret(SETTING.usageToken);
-  if (!token) return { unread: 'Usage cannot be read: no claude.ai sign-in token is set.' };
+  if (!token) {
+    return { unread: 'Usage cannot be read: no claude.ai sign-in token is set.' };
+  }
   try {
     const said = readOf(
       await askJson(

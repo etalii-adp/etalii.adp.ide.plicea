@@ -26,8 +26,12 @@ export function identityOf(keys: Map<string, Node | null>, source: string): Docu
     name: text(keys.get('name'), 'name'),
     kind: text(keys.get('kind'), 'kind'),
   };
-  if (keys.has('icon')) identity.icon = text(keys.get('icon'), 'icon');
-  if (keys.has('colour')) identity.colour = iconColour(keys.get('colour'), 'colour');
+  if (keys.has('icon')) {
+    identity.icon = text(keys.get('icon'), 'icon');
+  }
+  if (keys.has('colour')) {
+    identity.colour = iconColour(keys.get('colour'), 'colour');
+  }
   return identity;
 }
 /* the first lines of a document's file: its comment, and what identifies it */
@@ -38,7 +42,11 @@ export function identityLines(identity: DocumentIdentity): string[] {
     `name: ${quoted(identity.name)}`,
     `kind: ${word(identity.kind)}`,
   ];
-  if (identity.icon) lines.push(`icon: ${word(identity.icon)}`);
-  if (identity.colour) lines.push(`colour: ${word(identity.colour)}`);
+  if (identity.icon) {
+    lines.push(`icon: ${word(identity.icon)}`);
+  }
+  if (identity.colour) {
+    lines.push(`colour: ${word(identity.colour)}`);
+  }
   return lines;
 }

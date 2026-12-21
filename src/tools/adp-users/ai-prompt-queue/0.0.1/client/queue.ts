@@ -78,7 +78,9 @@ const blank = (line: string): boolean => line.trim() === '';
 export function readQueue(text: string): Queue {
   const closed = text.endsWith('\n');
   const lines = (closed ? text.slice(0, -1) : text).split('\n').map(line => line.replace(/\r$/, ''));
-  if (text === '') lines.length = 0;
+  if (text === '') {
+    lines.length = 0;
+  }
   const listAt = lines.findIndex(line => LIST.test(line));
   const headEnd = listAt < 0 ? lines.length : listAt;
   /* the header: its first heading of level 1 and the items of its list */
@@ -94,10 +96,14 @@ export function readQueue(text: string): Queue {
       continue;
     }
     const field = FIELD.exec(line);
-    if (!field) continue;
+    if (!field) {
+      continue;
+    }
     let to = i + 1;
     const values = [field[2] ?? ''];
-    while (to < headEnd && lines[to].startsWith('  ')) values.push(unindented(lines[to++]));
+    while (to < headEnd && lines[to].startsWith('  ')) {
+      values.push(unindented(lines[to++]));
+    }
     const named = FIELDS.find(one => one.toLowerCase() === field[1].trim().toLowerCase());
     fields.push({ name: named ?? field[1], known: !!named, value: values.join('\n').trimEnd(), from: i, to });
     i = to - 1;
@@ -113,9 +119,13 @@ export function readQueue(text: string): Queue {
       const item = ITEM.exec(line);
       if (item) {
         let to = i + 1;
-        while (to < lines.length && !ITEM.test(lines[to]) && !TOP_ITEM.test(lines[to])) to++;
+        while (to < lines.length && !ITEM.test(lines[to]) && !TOP_ITEM.test(lines[to])) {
+          to++;
+        }
         let end = to;
-        while (end > i + 1 && blank(lines[end - 1])) end--;
+        while (end > i + 1 && blank(lines[end - 1])) {
+          end--;
+        }
         const rest = REST.exec(item[2])!;
         const done = item[1] !== ' ';
         const processing = !done && !!rest[2];
@@ -143,8 +153,9 @@ export function readQueue(text: string): Queue {
         entries.push(entry);
         rows.push(entry);
         i = to;
-      } else if (blank(line)) i++;
-      else {
+      } else if (blank(line)) {
+        i++;
+      } else {
         rows.push({ row: 'note', text: line, from: i, to: i + 1 });
         i++;
       }
@@ -165,7 +176,9 @@ const splicedAll = (queue: Queue, splices: readonly { from: number; to: number; 
   const lines = [...queue.lines];
   let closed = queue.closed;
   for (const one of [...splices].sort((a, b) => b.from - a.from)) {
-    if (one.to >= queue.lines.length) closed = true;
+    if (one.to >= queue.lines.length) {
+      closed = true;
+    }
     lines.splice(one.from, one.to - one.from, ...one.put);
   }
   return lines.length ? lines.join('\n') + (closed ? '\n' : '') : '';
@@ -212,15 +225,21 @@ export function addedEntry(
   const lines = entryLines({ state: entry.state ?? 'prepared', type: entry.type ?? '', prompt: entry.prompt ?? '' });
   if (queue.listAt < 0) {
     const head = [...queue.lines];
-    while (head.length && blank(head[head.length - 1])) head.pop();
+    while (head.length && blank(head[head.length - 1])) {
+      head.pop();
+    }
     const put = [...(head.length ? [''] : []), '## Prompts', '', ...lines];
     return { text: spliced(queue, head.length, queue.lines.length, put), at: 0 };
   }
   const next = before === undefined ? undefined : queue.entries[before];
-  if (next) return { text: spliced(queue, next.from, next.from, lines), at: next.at };
+  if (next) {
+    return { text: spliced(queue, next.from, next.from, lines), at: next.at };
+  }
   /* after the last line that is not empty: the file's empty lines at its end stay at its end */
   let at = queue.lines.length;
-  while (at > queue.listAt + 1 && blank(queue.lines[at - 1])) at--;
+  while (at > queue.listAt + 1 && blank(queue.lines[at - 1])) {
+    at--;
+  }
   const put = at === queue.listAt + 1 ? ['', ...lines] : lines;
   return { text: spliced(queue, at, at, put), at: queue.entries.length };
 }
@@ -239,7 +258,9 @@ export function removedEntries(text: string, ats: readonly number[]): string {
    there. What lies between the entries, empty lines and notes, stays where it is. */
 export function reordered(text: string, order: readonly number[]): string {
   const queue = readQueue(text);
-  if (order.length !== queue.entries.length || order.every((at, n) => at === n)) return text;
+  if (order.length !== queue.entries.length || order.every((at, n) => at === n)) {
+    return text;
+  }
   const own = (one: Entry): string[] => queue.lines.slice(one.from, one.end) as string[];
   return splicedAll(
     queue,
@@ -257,7 +278,9 @@ export function movedEntries(text: string, ats: readonly number[], by: -1 | 1): 
   const places = [...order.keys()];
   for (const place of by < 0 ? places : places.reverse()) {
     const next = place + by;
-    if (!moving.has(order[place]) || next < 0 || next >= order.length || moving.has(order[next])) continue;
+    if (!moving.has(order[place]) || next < 0 || next >= order.length || moving.has(order[next])) {
+      continue;
+    }
     [order[place], order[next]] = [order[next], order[place]];
   }
   return { text: reordered(text, order), ats: order.flatMap((at, n) => (moving.has(at) ? [n] : [])) };
@@ -270,7 +293,9 @@ export const movedEntry = (text: string, at: number, by: -1 | 1): string => move
 export function movedBefore(text: string, ats: readonly number[], before?: number): { text: string; ats: number[] } {
   const queue = readQueue(text);
   const moving = new Set(ats.filter(at => at >= 0 && at < queue.entries.length));
-  if (before !== undefined && moving.has(before)) return { text, ats: [...moving].sort((a, b) => a - b) };
+  if (before !== undefined && moving.has(before)) {
+    return { text, ats: [...moving].sort((a, b) => a - b) };
+  }
   const rest = orderOf(queue).filter(at => !moving.has(at));
   const at = before === undefined ? rest.length : rest.indexOf(before);
   const order = [...rest.slice(0, at), ...[...moving].sort((a, b) => a - b), ...rest.slice(at)];
@@ -289,23 +314,37 @@ export function changedField(text: string, name: FieldName, value: string): stri
   const [first, ...more] = trimmed.split('\n');
   const put = trimmed ? [`- ${name}: ${first}`, ...more.map(line => (line.trim() ? '  ' + line : ''))] : [];
   const field = queue.fields.find(one => one.known && one.name === name);
-  if (field) return field.value === trimmed ? text : spliced(queue, field.from, field.to, put);
-  if (!trimmed) return text;
+  if (field) {
+    return field.value === trimmed ? text : spliced(queue, field.from, field.to, put);
+  }
+  if (!trimmed) {
+    return text;
+  }
   const last = queue.fields.at(-1);
-  if (last) return spliced(queue, last.to, last.to, put);
+  if (last) {
+    return spliced(queue, last.to, last.to, put);
+  }
   /* no field yet: after the title and the lines up to the first empty one after them (the legend), before the list */
   const headEnd = queue.listAt < 0 ? queue.lines.length : queue.listAt;
   let at = queue.titleAt + 1;
-  while (at < headEnd && blank(queue.lines[at])) at++;
-  while (at < headEnd && queue.lines[at].startsWith('<!--')) {
-    while (at < headEnd && !queue.lines[at].includes('-->')) at++;
+  while (at < headEnd && blank(queue.lines[at])) {
     at++;
-    while (at < headEnd && blank(queue.lines[at])) at++;
+  }
+  while (at < headEnd && queue.lines[at].startsWith('<!--')) {
+    while (at < headEnd && !queue.lines[at].includes('-->')) {
+      at++;
+    }
+    at++;
+    while (at < headEnd && blank(queue.lines[at])) {
+      at++;
+    }
   }
   if (at >= headEnd) {
     /* the header ends here: an empty line before the field where it has none, and one between it and the list */
     let end = headEnd;
-    while (end > 0 && blank(queue.lines[end - 1])) end--;
+    while (end > 0 && blank(queue.lines[end - 1])) {
+      end--;
+    }
     return spliced(queue, end, headEnd, ['', ...put, ...(queue.listAt >= 0 ? [''] : [])]);
   }
   return spliced(queue, at, at, [...put, '']);
@@ -315,7 +354,9 @@ export function changedField(text: string, name: FieldName, value: string): stri
 export function changedTitle(text: string, title: string): string {
   const queue = readQueue(text);
   const line = `# ${title.replace(/\r?\n/g, ' ').trim()}`;
-  if (queue.titleAt >= 0) return spliced(queue, queue.titleAt, queue.titleAt + 1, [line]);
+  if (queue.titleAt >= 0) {
+    return spliced(queue, queue.titleAt, queue.titleAt + 1, [line]);
+  }
   const at = queue.lines[0]?.startsWith('<!--') ? 1 : 0;
   return spliced(queue, at, at, [line]);
 }
@@ -327,7 +368,9 @@ export function copiedText(queue: Queue, ats: readonly number[]): string {
     .sort((a, b) => a - b)
     .map(at => queue.entries[at])
     .filter((entry): entry is Entry => !!entry);
-  if (chosen.length === 1) return chosen[0].prompt;
+  if (chosen.length === 1) {
+    return chosen[0].prompt;
+  }
   const said = chosen.filter(entry => entry.prompt.trim());
   const preamble = fieldOf(queue, 'Preamble');
   const parts = [

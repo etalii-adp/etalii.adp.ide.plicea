@@ -26,7 +26,9 @@ const textOf = (example: string, level: string, file: string): string =>
   readFileSync(`examples/${example}/${level}/${file}`, 'utf8');
 function drawingOf(source: string): { identity: DocumentIdentity; drawing: ScribblesDocument } {
   const got = readScribbles(source);
-  if ('error' in got) throw new Error(`It did not read: ${got.error}`);
+  if ('error' in got) {
+    throw new Error(`It did not read: ${got.error}`);
+  }
   return got;
 }
 const all = (): ScribblesObject[] =>
@@ -194,7 +196,9 @@ test('a copy of each example gives its drawings to the tool as their files hold 
     const project = await opened(storage, (await storage.projects.create(answers)).id);
     for (const [folder, level, file, name] of DRAWINGS) {
       const item = [...project.solution.all()].find(here => here.name === name);
-      if (!item) continue;
+      if (!item) {
+        continue;
+      }
       found.push(name);
       project.content.text(item);
       await project.content.settled(item);

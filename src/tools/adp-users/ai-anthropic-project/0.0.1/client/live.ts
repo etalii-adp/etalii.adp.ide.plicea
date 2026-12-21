@@ -43,7 +43,9 @@ const readings = new Map<string, Reading>();
 const problems = new Map<string, Map<string, ToolProblem>>();
 const problemsOf = (item: Item): Map<string, ToolProblem> => {
   let known = problems.get(item.id);
-  if (!known) problems.set(item.id, (known = new Map()));
+  if (!known) {
+    problems.set(item.id, (known = new Map()));
+  }
   return known;
 };
 
@@ -69,7 +71,9 @@ function failed(
   report(host, item, reading);
 }
 function done(host: ToolHost, item: Item, reading: { problems: Map<string, ToolProblem> }, cause: string): void {
-  if (reading.problems.delete(cause)) report(host, item, reading);
+  if (reading.problems.delete(cause)) {
+    report(host, item, reading);
+  }
 }
 function sourced(
   host: ToolHost,
@@ -79,9 +83,14 @@ function sourced(
 ): void {
   reading.source = answer.source;
   const had = reading.problems.get('source')?.message;
-  if (answer.warning) reading.problems.set('source', { severity: 'warning', message: answer.warning });
-  else reading.problems.delete('source');
-  if (had !== answer.warning) report(host, item, reading);
+  if (answer.warning) {
+    reading.problems.set('source', { severity: 'warning', message: answer.warning });
+  } else {
+    reading.problems.delete('source');
+  }
+  if (had !== answer.warning) {
+    report(host, item, reading);
+  }
 }
 
 /* Asks the service, and says what failed under its cause; answers undefined where it failed. */
@@ -106,7 +115,9 @@ async function ask<R>(
 /** What the page knows of the project an item shows, made and started the first time it is asked. */
 export function readingOf(host: ToolHost, item: Item, project: string): Reading {
   const known = readings.get(item.id);
-  if (known && known.project === project) return known;
+  if (known && known.project === project) {
+    return known;
+  }
   known?.stop?.();
   const reading: Reading = {
     project,
@@ -127,7 +138,9 @@ export function readingOf(host: ToolHost, item: Item, project: string): Reading 
 /** Lets go of what the page knows of an item, as its viewer closes: the watch ends and its problems are taken away. */
 export function closeReading(host: ToolHost, item: Item): void {
   const reading = readings.get(item.id);
-  if (!reading) return;
+  if (!reading) {
+    return;
+  }
   reading.stop?.();
   readings.delete(item.id);
   reading.problems.clear();
@@ -145,24 +158,31 @@ async function start(host: ToolHost, item: Item, reading: Reading): Promise<void
     sourced(host, item, reading, kept);
     reading.sends = kept.sends;
     reading.threads = kept.kept.threads;
-    for (const [thread, said] of Object.entries(kept.kept.messages))
+    for (const [thread, said] of Object.entries(kept.kept.messages)) {
       reading.messages.set(thread, { items: said.items, cursor: said.read });
+    }
     reading.chosen ??= reading.threads[0]?.id;
     redraw();
   }
   await readThreads(host, item, reading);
-  if (reading.chosen) await readMessages(host, item, reading, reading.chosen);
+  if (reading.chosen) {
+    await readMessages(host, item, reading, reading.chosen);
+  }
   void readModels(host, item, reading);
   void readUsage(host, item, reading);
 
   const off = host.service.on(TYPE, 'changed', body => {
     const told = body as { project?: unknown; what?: unknown };
-    if (told.project !== project || typeof told.what !== 'string') return;
-    if (told.what === 'threads') void readThreads(host, item, reading);
-    else if (told.what.startsWith('messages:')) {
+    if (told.project !== project || typeof told.what !== 'string') {
+      return;
+    }
+    if (told.what === 'threads') {
+      void readThreads(host, item, reading);
+    } else if (told.what.startsWith('messages:')) {
       const thread = told.what.slice('messages:'.length);
-      if (thread === reading.chosen) void readMessages(host, item, reading, thread);
-      else if (!reading.changed.has(thread)) {
+      if (thread === reading.chosen) {
+        void readMessages(host, item, reading, thread);
+      } else if (!reading.changed.has(thread)) {
         reading.changed.add(thread);
         redraw();
       }
@@ -192,7 +212,9 @@ export async function readThreads(host: ToolHost, item: Item, reading: Reading):
     answer = await host.service.call<Sourced & { threads: Thread[] }>(item, 'threads', { project: reading.project });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    if (!MISSING.test(message)) return failed(host, item, reading, 'threads', error);
+    if (!MISSING.test(message)) {
+      return failed(host, item, reading, 'threads', error);
+    }
     /* a project the source does not know is one line in the viewer and one warning, not an error (FR-010d) */
     reading.missing = message;
     reading.problems.set('threads', { severity: 'warning', message });
@@ -205,7 +227,9 @@ export async function readThreads(host: ToolHost, item: Item, reading: Reading):
   sourced(host, item, reading, answer);
   reading.threads = answer.threads;
   reading.fresh = true;
-  if (!reading.chosen || !answer.threads.some(one => one.id === reading.chosen)) reading.chosen = answer.threads[0]?.id;
+  if (!reading.chosen || !answer.threads.some(one => one.id === reading.chosen)) {
+    reading.chosen = answer.threads[0]?.id;
+  }
   host.shell.redraw();
 }
 
@@ -219,7 +243,9 @@ export async function readMessages(host: ToolHost, item: Item, reading: Reading,
     'messages',
     { project: reading.project, thread, ...(known?.cursor ? { after: known.cursor } : {}) },
   );
-  if (!answer) return;
+  if (!answer) {
+    return;
+  }
   const before = answer.fresh && known ? known.items : [];
   const ids = new Set(before.map(one => one.id));
   reading.messages.set(thread, {
@@ -234,10 +260,14 @@ async function readModels(host: ToolHost, item: Item, reading: Reading): Promise
     project: reading.project,
     ...(reading.chosen ? { thread: reading.chosen } : {}),
   });
-  if (!answer) return;
+  if (!answer) {
+    return;
+  }
   reading.models = answer.models;
   reading.sends = answer.sends;
-  if (!reading.model || !answer.models.some(one => one.id === reading.model)) reading.model = answer.models[0]?.id;
+  if (!reading.model || !answer.models.some(one => one.id === reading.model)) {
+    reading.model = answer.models[0]?.id;
+  }
   host.shell.redraw();
 }
 
@@ -253,7 +283,9 @@ async function readUsage(host: ToolHost, item: Item, reading: Reading): Promise<
 
 /** Chooses a thread of the project: its messages are shown, read on from where they were, and it is followed. */
 export function chooseThread(host: ToolHost, item: Item, reading: Reading, thread: string): void {
-  if (reading.chosen === thread) return;
+  if (reading.chosen === thread) {
+    return;
+  }
   reading.chosen = thread;
   reading.changed.delete(thread);
   host.shell.redraw();
@@ -265,7 +297,9 @@ export function chooseThread(host: ToolHost, item: Item, reading: Reading, threa
 /** Sends a message into the chosen thread; what failed is a problem of the item, and the text is kept to try again. */
 export async function send(host: ToolHost, item: Item, reading: Reading, text: string): Promise<boolean> {
   const thread = reading.chosen;
-  if (!thread || reading.sending || !text.trim()) return false;
+  if (!thread || reading.sending || !text.trim()) {
+    return false;
+  }
   reading.sending = true;
   host.shell.redraw();
   const sent = await ask<{ sent: true }>(host, item, reading, 'send', 'send', {
@@ -276,7 +310,9 @@ export async function send(host: ToolHost, item: Item, reading: Reading, text: s
   });
   reading.sending = false;
   host.shell.redraw();
-  if (sent) void readMessages(host, item, reading, thread);
+  if (sent) {
+    void readMessages(host, item, reading, thread);
+  }
   return !!sent;
 }
 
@@ -288,7 +324,9 @@ export async function forgetKept(host: ToolHost, item: Item, reading: Reading): 
   reading.fresh = false;
   host.shell.redraw();
   await readThreads(host, item, reading);
-  if (reading.chosen) await readMessages(host, item, reading, reading.chosen);
+  if (reading.chosen) {
+    await readMessages(host, item, reading, reading.chosen);
+  }
 }
 
 /* ---- the projects the Properties offer ---- */
@@ -302,7 +340,9 @@ const offered = new Map<string, Offered>();
 /** The projects of the chosen source, as the Properties offer them; read when first asked and a minute after. */
 export function projectsOffered(host: ToolHost, item: Item): readonly Project[] | undefined {
   const known = offered.get(item.id);
-  if (known && (known.reading || Date.now() - known.at < PROJECTS_MS)) return known.projects;
+  if (known && (known.reading || Date.now() - known.at < PROJECTS_MS)) {
+    return known.projects;
+  }
   const next: Offered = { at: Date.now(), ...(known?.projects ? { projects: known.projects } : {}) };
   offered.set(item.id, next);
   next.reading = host.service

@@ -167,7 +167,9 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   const toggle = (key: string): void =>
     open(now => {
       const next = new Set(now);
-      if (!next.delete(key)) next.add(key);
+      if (!next.delete(key)) {
+        next.add(key);
+      }
       return next;
     });
   /* the pages of their own that are shown: the one that is chosen, or, while the field searches, each it finds */

@@ -13,15 +13,27 @@ const outside = (path: string, why: string): Refused => new Refused(OUTSIDE, `${
 /* The names a path is made of, with / between them, from a folder down; none for the folder itself. Refused where it
    is a whole path, climbs, or holds a name no folder of a project holds (project-format.md, section 4). */
 export function partsOf(path: string): string[] {
-  if (path.includes('\0')) throw outside('', 'holds a character no path has.');
-  if (/^([/\\]|[A-Za-z]:)/.test(path)) throw outside(path, 'is a whole path, and a file is named from its folder.');
-  if (path.includes('\\')) throw outside(path, 'is written with \\ and a path has / between its folders.');
-  if (!path) return [];
+  if (path.includes('\0')) {
+    throw outside('', 'holds a character no path has.');
+  }
+  if (/^([/\\]|[A-Za-z]:)/.test(path)) {
+    throw outside(path, 'is a whole path, and a file is named from its folder.');
+  }
+  if (path.includes('\\')) {
+    throw outside(path, 'is written with \\ and a path has / between its folders.');
+  }
+  if (!path) {
+    return [];
+  }
   const parts = path.split('/');
   for (const part of parts) {
-    if (part === '..' || part === '.') throw outside(path, 'leaves its folder.');
+    if (part === '..' || part === '.') {
+      throw outside(path, 'leaves its folder.');
+    }
     const refused = refusedName(part);
-    if (refused) throw outside(path, `is not a path of a project: ${refused}`);
+    if (refused) {
+      throw outside(path, `is not a path of a project: ${refused}`);
+    }
   }
   return parts;
 }
@@ -35,7 +47,9 @@ async function realOf(path: string): Promise<string> {
       return join(await realpath(at), ...missing);
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
-      if ((code !== 'ENOENT' && code !== 'ENOTDIR') || dirname(at) === at) throw error;
+      if ((code !== 'ENOENT' && code !== 'ENOTDIR') || dirname(at) === at) {
+        throw error;
+      }
       missing.unshift(at.slice(dirname(at).length).replace(/^[/\\]/, ''));
     }
   }
@@ -72,7 +86,9 @@ export class Roots {
      resolves to is inside the folders. */
   async resolve(folder: string, path: string): Promise<string> {
     const real = await realOf(join(folder, ...partsOf(path)));
-    if (!this.holds(real)) throw outside(path, 'leads out of the folders of the project.');
+    if (!this.holds(real)) {
+      throw outside(path, 'leads out of the folders of the project.');
+    }
     return real;
   }
 
@@ -80,14 +96,20 @@ export class Roots {
      a file that is never read where it leads out or nowhere. */
   async list(folder: string): Promise<Entry[]> {
     const real = await realOf(folder);
-    if (!this.holds(real)) throw outside('', 'leads out of the folders of the project.');
+    if (!this.holds(real)) {
+      throw outside('', 'leads out of the folders of the project.');
+    }
     const entries = await readdir(real, { withFileTypes: true });
     return Promise.all(
       entries.map(async (entry): Promise<Entry> => {
-        if (!entry.isSymbolicLink()) return { name: entry.name, folder: entry.isDirectory(), leadsOut: false };
+        if (!entry.isSymbolicLink()) {
+          return { name: entry.name, folder: entry.isDirectory(), leadsOut: false };
+        }
         try {
           const to = await realpath(join(real, entry.name));
-          if (!this.holds(to)) return { name: entry.name, folder: false, leadsOut: true };
+          if (!this.holds(to)) {
+            return { name: entry.name, folder: false, leadsOut: true };
+          }
           return { name: entry.name, folder: (await stat(to)).isDirectory(), leadsOut: false };
         } catch {
           /* a link that leads nowhere */

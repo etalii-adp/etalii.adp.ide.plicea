@@ -72,17 +72,22 @@ test('a stroke that is drawn is kept as the smallest box around it and its point
   );
   assert.deepEqual(stroke.points, [0, 4.1, 22.5, 0, 61, 9.2, 131.5, 5.5]);
   /* what has its default is not said, and a pen that is no brush has no widths */
-  for (const key of ['pen', 'dash', 'size', 'colour', 'widths', 'rotation'] as const)
+  for (const key of ['pen', 'dash', 'size', 'colour', 'widths', 'rotation'] as const) {
     assert.ok(!(key in stroke), `${key} is said of a stroke that has its default`);
+  }
   assert.notEqual(doc, EMPTY);
   assert.equal(EMPTY.objects.length, 0, 'the drawing that was handed is changed');
 });
 
 test('a stroke gets an id of ten characters of 0-9 and a-z that no object of the document has', () => {
   let doc = EMPTY;
-  for (let i = 0; i < 200; i++) doc = addStroke(doc, { points: [i, i, i + 5, i + 5] });
+  for (let i = 0; i < 200; i++) {
+    doc = addStroke(doc, { points: [i, i, i + 5, i + 5] });
+  }
   const ids = doc.objects.map(object => object.id);
-  for (const id of ids) assert.match(id, /^[0-9a-z]{25}$/);
+  for (const id of ids) {
+    assert.match(id, /^[0-9a-z]{25}$/);
+  }
   assert.equal(new Set(ids).size, 200);
   /* an id the document has is not given again, however often it is made */
   const made = ['aaaaaaaaaa', 'aaaaaaaaaa', 'bbbbbbbbbb', 'cccccccccc'];
@@ -110,7 +115,9 @@ test('a stroke lies over all others, and a highlighter stroke under them', () =>
   /* the first of a document under nothing */
   assert.equal(addStroke(EMPTY, { points: [0, 0, 5, 5], pen: 'highlighter' }).objects[0].order, -1);
   /* the objects there were are the same objects, in the places they had */
-  for (let i = 0; i < 4; i++) assert.equal(over.objects[i], lower.objects[i]);
+  for (let i = 0; i < 4; i++) {
+    assert.equal(over.objects[i], lower.objects[i]);
+  }
 });
 
 test('a stroke says the pen type, stroke type, size and colour it was drawn with where they are not the default', () => {
@@ -341,9 +348,11 @@ test('a look is given to every selected object that has the property, and to no 
   /* what a shape has beside it is left, and a default is not said */
   assert.equal((byId(looked, 'shape00001') as Extract<ScribblesObject, { type: 'shape' }>).fill, 'blue');
   const plain = setLook(looked, ALL, { size: 2, dash: 'solid', colour: 'ink', pen: 'pen' });
-  for (const object of plain.objects)
-    for (const key of ['pen', 'dash', 'size', 'colour'])
+  for (const object of plain.objects) {
+    for (const key of ['pen', 'dash', 'size', 'colour']) {
       assert.ok(!(key in object), `${key} is said of the ${object.type} that has its default`);
+    }
+  }
   /* a pen type alone changes the strokes, and a drawing whose named objects have none is the drawing it was */
   assert.equal(setLook(MIXED, ['shape00001', 'label00001'], { pen: 'brush' }), MIXED);
 });
@@ -354,7 +363,9 @@ test('remove takes the named objects out, and the others are the objects they we
     left.objects.map(object => object.id),
     ['stroke0001', 'line000001', 'memo000001'],
   );
-  for (const id of ['stroke0001', 'memo000001']) assert.equal(byId(left, id), byId(MIXED, id));
+  for (const id of ['stroke0001', 'memo000001']) {
+    assert.equal(byId(left, id), byId(MIXED, id));
+  }
   /* the line alone is another: its first end is loose at the place it last had, and nothing else of it changed */
   const { from, ...rest } = byId(left, 'line000001') as Extract<ScribblesObject, { type: 'line' }>;
   const { from: was, ...before } = byId(MIXED, 'line000001') as Extract<ScribblesObject, { type: 'line' }>;
@@ -424,7 +435,9 @@ test('a paste makes new objects of what was copied, sixteen units right of and u
     doc.objects.map(object => object.id),
     [...ALL, ...ids],
   );
-  for (const id of ALL) assert.equal(byId(doc, id), byId(MIXED, id));
+  for (const id of ALL) {
+    assert.equal(byId(doc, id), byId(MIXED, id));
+  }
   assert.equal(MIXED.objects.length, 5, 'the drawing that was handed is changed');
   /* each copy is what it is a copy of, with another id, a place in the order over everything, and moved */
   const [stroke, shape, line] = ids.map(id => byId(doc, id));
@@ -473,7 +486,9 @@ test('a paste gives every copy an id no object of the document has, and nothing 
   );
   assert.deepEqual(ids, ['copy000001', 'copy000002']);
   assert.equal(new Set(doc.objects.map(object => object.id)).size, 7);
-  for (const id of paste(MIXED, lines, AS).ids) assert.match(id, /^[0-9a-z]{25}$/);
+  for (const id of paste(MIXED, lines, AS).ids) {
+    assert.match(id, /^[0-9a-z]{25}$/);
+  }
   /* nothing, and what is not what a file holds, change nothing */
   for (const none of [[], ['  - { id: short, type: stroke }'], ['hello'], [lines[0], 'objects:']]) {
     const pasted = paste(MIXED, none, AS);
@@ -725,7 +740,9 @@ test('a shape is added at the size its primitive is dropped at divided by the zo
   /* a size is kept in tenths */
   assert.deepEqual(sized(3).slice(2), [40, 26.7]);
   /* a zoom that is none is as 100% */
-  for (const zoom of [0, -1, NaN, Infinity]) assert.deepEqual(sized(zoom), [240, 160, 120, 80]);
+  for (const zoom of [0, -1, NaN, Infinity]) {
+    assert.deepEqual(sized(zoom), [240, 160, 120, 80]);
+  }
 });
 
 test('a shape of a primitive the tool has not, and one at a place that is none, are not added', () => {
@@ -738,7 +755,9 @@ test('a shape of a primitive the tool has not, and one at a place that is none, 
 
 test('every primitive the tool has is added as a shape that its file gives back', () => {
   let doc = EMPTY;
-  for (const [at, primitive] of primitives().entries()) doc = addShape(doc, spelled(primitive), [at * 150, 0]).doc;
+  for (const [at, primitive] of primitives().entries()) {
+    doc = addShape(doc, spelled(primitive), [at * 150, 0]).doc;
+  }
   assert.equal(doc.objects.length, primitives().length);
   assert.deepEqual(
     shapes(doc).map(shape => [shape.primitive, shape.width, shape.height, shape.order]),
@@ -765,7 +784,9 @@ test('a shape is given a fill, which can be none, beside the colour, the size an
     ...rest
   } = byId(looked, 'a000000001') as ScribblesShape;
   assert.deepEqual(rest, byId(doc, 'a000000001'));
-  for (const id of ALL) assert.equal(byId(looked, id), byId(doc, id));
+  for (const id of ALL) {
+    assert.equal(byId(looked, id), byId(doc, id));
+  }
   /* a value of its own, and none again: what has its default is not said */
   assert.equal(of(setLook(looked, ids, { fill: '#12ab34' })).fill, '#12ab34');
   const none = setLook(looked, ids, { fill: 'none' });
@@ -781,7 +802,9 @@ test('a shape is given a fill, which can be none, beside the colour, the size an
   assert.equal(of(all).fill, 'green');
   assert.equal(of(all, 'shape00001').fill, 'green');
   assert.equal(of(all, 'memo000001').fill, 'green');
-  for (const id of ['stroke0001', 'line000001', 'label00001']) assert.equal(byId(all, id), byId(doc, id));
+  for (const id of ['stroke0001', 'line000001', 'label00001']) {
+    assert.equal(byId(all, id), byId(doc, id));
+  }
   assert.equal(setLook(doc, ['stroke0001', 'line000001'], { fill: 'green' }), doc);
 });
 
@@ -885,8 +908,9 @@ test('an end of a line is on an anchor point of a shape or loose: never on a str
       { x: Number.NaN, y: 0 },
       { x: 1, y: 1 },
     ],
-  ])
+  ]) {
     assert.deepEqual(addLine(BOXES, from, to), { doc: BOXES, ids: [] });
+  }
 });
 
 test('a shape that is moved, turned or scaled leaves its lines the objects they were, and they end on its anchor points where those are now', () => {
@@ -1091,7 +1115,9 @@ test('the stroke eraser takes every stroke its circle came over as a whole, and 
   /* through the crossing: the two strokes that cross, and nothing else of all that lies there */
   const through = eraseStrokes(CROSSED, [190, 90, 210, 110], 4);
   assert.deepEqual(idsOf(through), ['away000001', 'shape00001', 'line000001', 'label00001', 'memo000001']);
-  for (const id of idsOf(through)) assert.equal(byId(through, id), byId(CROSSED, id), id);
+  for (const id of idsOf(through)) {
+    assert.equal(byId(through, id), byId(CROSSED, id), id);
+  }
   assert.deepEqual(written(through), through);
   assert.equal(CROSSED.objects.length, 7, 'the drawing that was handed is changed');
   /* one that is only touched at its width goes as a whole: the stroke across is 4 wide */
@@ -1136,7 +1162,9 @@ test('the area eraser takes what was under its circle: of the parts that are lef
   });
   assert.deepEqual(byId(cut, 'part000002'), { ...byId(cut, 'down000001'), id: 'part000002', y: 125 });
   /* everything else is the object it was, and the file holds what is left as it is */
-  for (const id of idsOf(CROSSED).slice(2)) assert.equal(byId(cut, id), byId(CROSSED, id), id);
+  for (const id of idsOf(CROSSED).slice(2)) {
+    assert.equal(byId(cut, id), byId(CROSSED, id), id);
+  }
   assert.deepEqual(written(cut), cut);
   assert.equal((byId(CROSSED, 'across0001') as ScribblesStroke).width, 200, 'the drawing that was handed is changed');
   /* a new id is one no object of the drawing has, also not a part that was added before it */
@@ -1156,7 +1184,9 @@ test('a stroke the area eraser takes whole leaves nothing, one it cuts in severa
     idsOf(whole),
     idsOf(CROSSED).filter(id => id !== 'away000001'),
   );
-  for (const id of idsOf(whole)) assert.equal(byId(whole, id), byId(CROSSED, id), id);
+  for (const id of idsOf(whole)) {
+    assert.equal(byId(whole, id), byId(CROSSED, id), id);
+  }
   /* in two places: three strokes, in the order of the line */
   const twice = eraseArea(CROSSED, [150, 290, 150, 320, 250, 320, 250, 290], 4, made('part000001', 'part000002'));
   assert.deepEqual(
@@ -1239,7 +1269,9 @@ const MEASURE: Measure = (words, wrap) => {
   const most = wrap === undefined ? Infinity : Math.max(1, Math.floor(wrap / (size / 2)));
   const lines = (words.text ?? '').split('\n').flatMap(line => {
     const parts: string[] = [];
-    for (let at = 0; at === 0 || at < line.length; at += most) parts.push(line.slice(at, at + most));
+    for (let at = 0; at === 0 || at < line.length; at += most) {
+      parts.push(line.slice(at, at + most));
+    }
     return parts;
   });
   return [Math.max(...lines.map(line => line.length)) * (size / 2), lines.length * size * 1.2];
@@ -1324,7 +1356,9 @@ test('a label is added at a place and a memo in a box, over all others: each say
     'y',
   ]);
   assert.equal('fill' in addMemo(EMPTY, { x: 0, y: 0, width: 9, height: 9 }, 'Quiet', plain).doc.objects[0], false);
-  for (const doc of [memo.doc, { objects: [said] }, { objects: [note] }]) assert.deepEqual(written(doc), doc);
+  for (const doc of [memo.doc, { objects: [said] }, { objects: [note] }]) {
+    assert.deepEqual(written(doc), doc);
+  }
 });
 
 test('what is typed is kept as plain lines, without what trails it; a text that says nothing, a place that is none and a box without a size add nothing', () => {
@@ -1341,8 +1375,9 @@ test('what is typed is kept as plain lines, without what trails it; a text that 
     { x: 0, y: 0, width: 0, height: 10 },
     { x: 0, y: 0, width: 10, height: -1 },
     { x: Number.NaN, y: 0, width: 10, height: 10 },
-  ])
+  ]) {
     assert.equal(addMemo(MIXED, box, 'a').doc, MIXED);
+  }
   /* an id no object of the drawing has */
   const ids = ['label00001', 'memo000001', 'fresh00001'];
   assert.deepEqual(addLabel(MIXED, [0, 0], 'a', {}, () => ids.shift()!).ids, ['fresh00001']);
@@ -1489,8 +1524,9 @@ test('a text has a font, a size of its letters, a weight, italic, an alignment a
     { weight: 'heavy' },
     { align: 'middle' },
     { textSize: Number.NaN },
-  ])
+  ]) {
     assert.equal(setLook(MIXED, ['label00001'], look as never), MIXED);
+  }
   /* a shape and a line that say nothing have no text to write otherwise, and a stroke never has */
   assert.equal(
     setLook(MIXED, ['shape00001', 'line000001', 'stroke0001'], { font: 'mono', italic: true, textColour: 'red' }),
@@ -1558,8 +1594,9 @@ test('a label that is scaled has letters of another size, between the smallest a
   /* back at its default the size is not said */
   const back = scale(twice, ['label00001'], { across: 0.5, down: 0.5, about, turn: 0 }, MEASURE);
   assert.deepEqual(byId(back, 'label00001'), byId(MIXED, 'label00001'));
-  for (const doc of [twice, back])
+  for (const doc of [twice, back]) {
     assert.equal('width' in byId(doc, 'label00001'), false, 'a label has a size in its file');
+  }
 });
 
 test('a label is turned about the middle of what it measures, and with others about the place they are turned about', () => {
@@ -1569,7 +1606,9 @@ test('a label is turned about the middle of what it measures, and with others ab
   const round = byId(turn(MIXED, ['label00001'], 180, [400, 20], false, MEASURE), 'label00001') as ScribblesText;
   assert.deepEqual([round.x, round.y, round.rotation], [360, 0.8, 180]);
   assert.equal('width' in round, false);
-  for (const turned of [own, round]) assert.deepEqual(written({ objects: [turned] }), { objects: [turned] });
+  for (const turned of [own, round]) {
+    assert.deepEqual(written({ objects: [turned] }), { objects: [turned] });
+  }
 });
 
 test('a memo whose letters get larger or whose box gets narrower is as high as its text needs afterwards, by what the caller measures with, and without a measure it is the box it was', () => {

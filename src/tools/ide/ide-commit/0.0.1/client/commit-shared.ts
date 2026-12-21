@@ -93,7 +93,9 @@ export const whereOf = (item: Item): string =>
 export function movedFrom(file: string, was: string): string {
   const slash = was.lastIndexOf('/');
   const name = was.slice(slash + 1);
-  if (name !== file.slice(file.lastIndexOf('/') + 1)) return `renamed from ${was}`;
+  if (name !== file.slice(file.lastIndexOf('/') + 1)) {
+    return `renamed from ${was}`;
+  }
   return slash < 0 ? 'moved from the root folder' : `moved from ${was.slice(0, slash)}`;
 }
 

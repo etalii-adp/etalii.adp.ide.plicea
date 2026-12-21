@@ -28,7 +28,9 @@ const ON_CANVAS = {
 
 const words = (args: Readonly<Record<string, unknown>>, name: string): string => {
   const value = args[name];
-  if (typeof value === 'string' && value.trim()) return value.trim();
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim();
+  }
   throw new Refused('invalid', `"${name}" is a text that is not empty.`);
 };
 const maybeWords = (args: Readonly<Record<string, unknown>>, name: string): string | undefined =>
@@ -50,13 +52,16 @@ export function hierarchyTools(
 
   const nodeOf = async (id: string, what = 'item'): Promise<Node> => {
     const node = disk.node(id) ?? (await disk.levelsRead(), disk.node(id));
-    if (!node) throw new Refused('gone', `No ${what} has the id "${id}". list_items gives the ids.`);
+    if (!node) {
+      throw new Refused('gone', `No ${what} has the id "${id}". list_items gives the ids.`);
+    }
     return node;
   };
   const levelOf = async (id: string): Promise<Node> => {
     const node = await nodeOf(id, 'level');
-    if (!disk.isLevel(node))
+    if (!disk.isLevel(node)) {
       throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(node)}, which has no canvas.`);
+    }
     await disk.children(node);
     return node;
   };
@@ -64,12 +69,17 @@ export function hierarchyTools(
   const childOf = (level: Node, named: string): Node => {
     const children = level.held?.children ?? [];
     const byId = children.find(child => child.id === named);
-    if (byId) return byId;
+    if (byId) {
+      return byId;
+    }
     const lower = named.toLowerCase();
     const found = children.filter(child => child.found.name.toLowerCase() === lower);
-    if (found.length === 1) return found[0]!;
-    if (found.length > 1)
+    if (found.length === 1) {
+      return found[0]!;
+    }
+    if (found.length > 1) {
       throw new Refused('invalid', `${found.length} items are called "${named}": name one by its id.`);
+    }
     throw new Refused(
       'invalid',
       `No item of "${level.found.name}" is called "${named}". Its items are: ${children.map(child => `"${child.found.name}"`).join(', ') || 'none yet'}.`,
@@ -113,12 +123,15 @@ export function hierarchyTools(
       lines.push(`- "${child.found.name}", a ${labelOf(child)} (id ${child.id})${at}`);
     }
     lines.push('', `Arrows (${flows.length}):`);
-    for (const flow of flows) lines.push(`- ${name(flow.from)} → ${name(flow.to)}`);
+    for (const flow of flows) {
+      lines.push(`- ${name(flow.from)} → ${name(flow.to)}`);
+    }
     lines.push('', `Notes (${notes.length}), each with its top left corner and size:`);
-    for (const note of notes)
+    for (const note of notes) {
       lines.push(
         `- note ${note.id} (${note.colour}) at x ${note.box?.x ?? 0}, y ${note.box?.y ?? 0}, ${note.box?.width ?? 0} × ${note.box?.height ?? 0}: ${note.of ? `${name(note.of)} shown as a note; its text is that document's file` : JSON.stringify(note.text ?? '')}`,
       );
+    }
     const kinds = takenBy(level);
     lines.push(
       '',
@@ -159,12 +172,18 @@ export function hierarchyTools(
         const holds = held.length ? `, holds ${held.length}` : '';
         const can = readable(node) ? ', you can read and change it' : '';
         lines.push(`${'  '.repeat(depth)}- "${node.found.name}", a ${labelOf(node)}, id ${node.id}${holds}${can}`);
-        if (depth < deepest) for (const child of held) await walk(child, depth + 1);
-        else if (held.length)
+        if (depth < deepest) {
+          for (const child of held) {
+            await walk(child, depth + 1);
+          }
+        } else if (held.length) {
           lines.push(`${'  '.repeat(depth + 1)}- … list_items with "under": "${node.id}" lists them`);
+        }
       };
       await walk(start, 0);
-      if (cut) lines.push(`… and more: list a part of it with "under".`);
+      if (cut) {
+        lines.push(`… and more: list a part of it with "under".`);
+      }
       return { said: lines.join('\n'), step: `Listed ${start.parent ? start.found.name : 'the project'}` };
     },
   };
@@ -192,11 +211,12 @@ export function hierarchyTools(
       const asked = words(args, 'kind');
       const kinds = takenBy(parent);
       const kind = kinds.find(one => one.name === asked || one.label.toLowerCase() === asked.toLowerCase());
-      if (!kind)
+      if (!kind) {
         throw new Refused(
           'invalid',
           `"${parent.found.name}" takes no ${asked}. It takes: ${kinds.map(one => one.name).join(', ') || 'nothing'}.`,
         );
+      }
       const { itemId } = await server.run(
         Solution.method.add,
         { projectId, parentId: parent.id, kind: kind.name, empty: true },
@@ -204,7 +224,9 @@ export function hierarchyTools(
       );
       const name = maybeWords(args, 'name');
       /* named for the first time: its file takes a name made from it too */
-      if (name) await server.run(Solution.method.rename, { projectId, itemId, name, first: true }, nextCall());
+      if (name) {
+        await server.run(Solution.method.rename, { projectId, itemId, name, first: true }, nextCall());
+      }
       const added = await nodeOf(itemId);
       return {
         said: `Added "${added.found.name}", a ${kind.label}, to "${parent.found.name}": its id is ${itemId}.`,
@@ -228,7 +250,9 @@ export function hierarchyTools(
     run: async args => {
       const node = await nodeOf(words(args, 'item'));
       const [was, name] = [node.found.name, words(args, 'name')];
-      if (!node.parent) throw new Refused('invalid', 'The project itself is renamed by the person, not here.');
+      if (!node.parent) {
+        throw new Refused('invalid', 'The project itself is renamed by the person, not here.');
+      }
       await server.run(Solution.method.rename, { projectId, itemId: node.id, name }, nextCall());
       return { said: `Renamed "${was}" to "${name}".`, changed: [node.id], step: `Renamed ${was}` };
     },
@@ -261,18 +285,23 @@ export function hierarchyTools(
     },
     run: async args => {
       const node = await nodeOf(words(args, 'item'));
-      if (!node.parent) throw new Refused('invalid', 'The project itself stays where it is.');
+      if (!node.parent) {
+        throw new Refused('invalid', 'The project itself stays where it is.');
+      }
       const toId = maybeWords(args, 'to');
       const to = toId ? await levelOf(toId) : node.parent;
       await disk.children(to);
       const beforeId = maybeWords(args, 'before');
       const before = beforeId ? (to.held?.children ?? []).find(child => child.id === beforeId) : undefined;
-      if (beforeId && !before)
+      if (beforeId && !before) {
         throw new Refused(
           'invalid',
           `No item of "${to.found.name}" has the id "${beforeId}". list_items gives the ids.`,
         );
-      if (before === node) throw new Refused('invalid', `"${node.found.name}" cannot go before itself.`);
+      }
+      if (before === node) {
+        throw new Refused('invalid', `"${node.found.name}" cannot go before itself.`);
+      }
       await server.run(
         Solution.method.move,
         { projectId, itemId: node.id, parentId: to.id, beforeId: before?.id ?? '' },
@@ -408,7 +437,9 @@ export function hierarchyTools(
         right: (note.box?.x ?? 0) + (note.box?.width ?? 0),
       })),
     ];
-    if (!boxes.length) return { x: 0, y: 0 };
+    if (!boxes.length) {
+      return { x: 0, y: 0 };
+    }
     return { x: Math.max(...boxes.map(box => box.right)) + 60, y: Math.min(...boxes.map(box => box.y)) };
   };
   const NOTE = { type: 'string', description: 'The id of the note, as read_canvas gives it.' } as const;
@@ -436,7 +467,9 @@ export function hierarchyTools(
       const level = await levelOf(words(args, 'level'));
       const noteId = words(args, 'note');
       const note = settingsOf(level)?.notes?.find(one => one.id === noteId);
-      if (!note) throw new Refused('gone', `"${level.found.name}" has no note ${noteId}. read_canvas lists its notes.`);
+      if (!note) {
+        throw new Refused('gone', `"${level.found.name}" has no note ${noteId}. read_canvas lists its notes.`);
+      }
       const moved = ['x', 'y', 'width', 'height'].some(key => whole(args[key]) !== undefined);
       await server.run(
         Levels.method.changeNote,
@@ -496,10 +529,14 @@ export function hierarchyTools(
       const level = await levelOf(words(args, 'level'));
       const child = childOf(level, words(args, 'item'));
       const as = words(args, 'as');
-      if (as !== 'note' && as !== 'card') throw new Refused('invalid', '"as" is note or card.');
+      if (as !== 'note' && as !== 'card') {
+        throw new Refused('invalid', '"as" is note or card.');
+      }
       const note = settingsOf(level)?.notes?.find(one => one.of === child.id);
       if (as === 'card') {
-        if (!note) return { said: `"${child.found.name}" shows as its card already.`, changed: [] };
+        if (!note) {
+          return { said: `"${child.found.name}" shows as its card already.`, changed: [] };
+        }
         await server.run(Levels.method.removeNote, { projectId, itemId: level.id, noteId: note.id }, nextCall());
         return {
           said: `"${child.found.name}" shows as its card again.`,
@@ -507,7 +544,9 @@ export function hierarchyTools(
           step: `Showed ${child.found.name} as a card`,
         };
       }
-      if (note) return { said: `"${child.found.name}" shows as note ${note.id} already.`, changed: [] };
+      if (note) {
+        return { said: `"${child.found.name}" shows as note ${note.id} already.`, changed: [] };
+      }
       const place = placesOf(level).find(one => one.itemId === child.id) ?? besideAll(level);
       const { noteId } = await server.run(
         Levels.method.addNote,

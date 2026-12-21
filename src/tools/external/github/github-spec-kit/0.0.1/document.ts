@@ -17,7 +17,9 @@ const MARK = 'sharedSpecKit';
 export const sharedText = (doc: SharedSpecKit): string => JSON.stringify({ [MARK]: doc });
 /* a Spec Kit item as a guest's page holds it, where the text is one; undefined for the text of a .speckit.yaml */
 export function sharedOfText(text: string): SharedSpecKit | undefined {
-  if (!text.startsWith(`{"${MARK}"`)) return undefined;
+  if (!text.startsWith(`{"${MARK}"`)) {
+    return undefined;
+  }
   try {
     const read = (JSON.parse(text) as Record<string, unknown>)[MARK];
     return isShared(read) ? read : undefined;
@@ -26,7 +28,9 @@ export function sharedOfText(text: string): SharedSpecKit | undefined {
   }
 }
 export function isShared(value: unknown): value is SharedSpecKit {
-  if (typeof value !== 'object' || value === null) return false;
+  if (typeof value !== 'object' || value === null) {
+    return false;
+  }
   const { text, files, unwritable } = value as Partial<SharedSpecKit>;
   return (
     typeof text === 'string' &&
@@ -43,7 +47,9 @@ export function isShared(value: unknown): value is SharedSpecKit {
 export function projectFiles(root: string, paths: readonly string[]): string[] {
   const under = root ? root + '/' : '';
   return paths.filter(path => {
-    if (!path.startsWith(under)) return false;
+    if (!path.startsWith(under)) {
+      return false;
+    }
     const rest = path.slice(under.length);
     return rest.startsWith('.specify/memory/') || rest.startsWith('specs/');
   });
@@ -56,8 +62,12 @@ export function rootOf(text: string): string {
   const plain = said.replace(/^(['"])(.*)\1$/, '$2');
   const parts: string[] = [];
   for (const part of plain.split('/')) {
-    if (!part || part === '.') continue;
-    if (part === '..') return '';
+    if (!part || part === '.') {
+      continue;
+    }
+    if (part === '..') {
+      return '';
+    }
     parts.push(part);
   }
   return parts.join('/');

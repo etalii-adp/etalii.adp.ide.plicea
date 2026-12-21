@@ -25,15 +25,18 @@ export function examplesInFolder(folder: string): ExampleSource {
     const top = folder.replace(/[\\/]+$/, '');
     /* a worker that started on nothing has no examples */
     const entries = await readdir(top, { recursive: true, withFileTypes: true }).catch((error: unknown) => {
-      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return [];
+      }
       throw error;
     });
-    for (const entry of entries)
+    for (const entry of entries) {
       if (entry.isFile()) {
         const path = `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/');
         const read = await readFile(path);
         files.set(path.slice(top.length + 1), typeof read === 'string' ? new TextEncoder().encode(read) : read);
       }
+    }
     return files;
   };
 }
@@ -47,7 +50,9 @@ export function examplesInArchive(archive: Uint8Array, folder: string): ExampleS
       promises: {
         mkdir: () => Promise.resolve(),
         writeFile: (path: string, data: Uint8Array) => {
-          if (path.startsWith(under)) files.set(path.slice(under.length), data);
+          if (path.startsWith(under)) {
+            files.set(path.slice(under.length), data);
+          }
           return Promise.resolve();
         },
       },
@@ -87,7 +92,9 @@ const LIST = 'examples.yaml';
 async function listed(): Promise<{ files: Map<string, Uint8Array>; list: Listed }> {
   const files = await all();
   const text = files.get(LIST);
-  if (!text) return { files, list: { inRepository: 'examples', examples: [] } };
+  if (!text) {
+    return { files, list: { inRepository: 'examples', examples: [] } };
+  }
   const list = parse(textOf(text)) as Listed;
   return { files, list: { inRepository: list.inRepository || 'examples', examples: list.examples ?? [] } };
 }
@@ -119,22 +126,31 @@ export async function exampleOffers(): Promise<ProjectExample[]> {
 /* the folder of the examples a link of an example leads into, where it leads into the repository the example is in */
 function leadOf(text: string, inRepository: string): string | undefined {
   const found = readSettings(text);
-  if ('error' in found) return undefined;
+  if ('error' in found) {
+    return undefined;
+  }
   const link = found.settings.link;
-  if (link?.repository !== '.' || !link.root?.startsWith(inRepository + '/')) return undefined;
+  if (link?.repository !== '.' || !link.root?.startsWith(inRepository + '/')) {
+    return undefined;
+  }
   return link.root.slice(inRepository.length + 1).split('/')[0];
 }
 /* a folder of the examples and every folder its links lead into, through the links of those as well */
 function withLeads(files: Map<string, Uint8Array>, folder: string, inRepository: string): Set<string> {
   const folders = new Set<string>();
   const add = (one: string): void => {
-    if (folders.has(one)) return;
+    if (folders.has(one)) {
+      return;
+    }
     folders.add(one);
-    for (const [path, bytes] of files)
+    for (const [path, bytes] of files) {
       if (path.startsWith(one + '/') && path.split('/').pop() === SETTINGS_FILE) {
         const lead = leadOf(textOf(bytes), inRepository);
-        if (lead) add(lead);
+        if (lead) {
+          add(lead);
+        }
       }
+    }
   };
   add(folder);
   return folders;
@@ -159,12 +175,18 @@ function adapted(
   inRepository: string,
 ): string {
   const read = readSettings(text);
-  if ('error' in read) return text;
+  if ('error' in read) {
+    return text;
+  }
   const { settings } = read;
   const link = settings.link;
   const linked = link?.repository === '.' && !!link.root?.startsWith(inRepository + '/');
-  if (named === undefined && !linked) return text;
-  if (named !== undefined) settings.name = named;
+  if (named === undefined && !linked) {
+    return text;
+  }
+  if (named !== undefined) {
+    settings.name = named;
+  }
   if (link && linked) {
     settings.link = { repository: link.repository, root: linkRoot(link.root!.slice(inRepository.length + 1)) };
   }
@@ -181,8 +203,9 @@ function adapted(
 export async function exampleCopy(exampleId: string, name: string, inRepository: string): Promise<Copy> {
   const { files: every, list } = await listed();
   const example = list.examples.find(one => one.id === exampleId);
-  if (!example || !every.has(`${example.folder}/${SETTINGS_FILE}`))
+  if (!example || !every.has(`${example.folder}/${SETTINGS_FILE}`)) {
     throw new Refused('invalid', 'That example is not here.');
+  }
   const folders = withLeads(every, example.folder, list.inRepository);
   const own = example.folder + '/';
   const linksOut = folders.size > 1;
@@ -191,7 +214,9 @@ export async function exampleCopy(exampleId: string, name: string, inRepository:
   const linkRoot = (path: string): string => (inRepository ? inRepository + '/' : '') + path;
   const copy = new Map<string, string | Uint8Array>();
   for (const [path, bytes] of every) {
-    if (!folders.has(path.split('/')[0]) || !path.includes('/')) continue;
+    if (!folders.has(path.split('/')[0]) || !path.includes('/')) {
+      continue;
+    }
     const at = path.startsWith(own) ? under(path.slice(own.length)) : path;
     /* a picture of the example is written as the bytes it is (spec 107) */
     if (pictureType(bytes)) {

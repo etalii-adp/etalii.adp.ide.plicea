@@ -21,7 +21,9 @@ export function inFolders<T>(
     const parts = ref.name.split('/');
     for (let depth = 0; depth < parts.length - 1; depth++) {
       const key = `${group}/${parts.slice(0, depth + 1).join('/')}`;
-      if (folders.has(key)) continue;
+      if (folders.has(key)) {
+        continue;
+      }
       folders.add(key);
       lines.push(folder(key, parts[depth], depth));
     }

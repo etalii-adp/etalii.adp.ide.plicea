@@ -14,12 +14,16 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     onCancel,
   } = props;
   const { dialogRef } = useConfirmDialog(props);
-  if (!open) return null;
+  if (!open) {
+    return null;
+  }
   return (
     <div
       class="dialog-overlay hs-tokens"
       onMouseDown={event => {
-        if (event.target === event.currentTarget) onCancel();
+        if (event.target === event.currentTarget) {
+          onCancel();
+        }
       }}
     >
       <div class="dialog dialog-compact" role="dialog" aria-modal="true" ref={dialogRef}>

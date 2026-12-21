@@ -119,10 +119,14 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
           event.stopPropagation();
           renamingNow.current = null;
           rename(null);
-        } else event.stopPropagation();
+        } else {
+          event.stopPropagation();
+        }
       }}
       onBlur={event => {
-        if (renamingNow.current === element) typed(element, event.currentTarget.value);
+        if (renamingNow.current === element) {
+          typed(element, event.currentTarget.value);
+        }
       }}
     />
   );
@@ -136,7 +140,9 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
       <div
         class="tbody"
         onPointerDown={event => {
-          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) together?.follow(null);
+          if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
+            together?.follow(null);
+          }
         }}
         onPointerUp={looked}
         onWheel={looked}
@@ -150,7 +156,9 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
-            if (element && !selecting.on(element)) pick(element);
+            if (element && !selecting.on(element)) {
+              pick(element);
+            }
             host.shell.menu(
               element ? actions(element) : everything(placeOf(event.clientX, event.clientY)),
               event.clientX,
@@ -163,11 +171,14 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
             ref={plane}
             style={`width:${width}px;height:${height}px`}
             onPointerMove={event => {
-              if (shared)
+              if (shared) {
                 together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
+              }
             }}
             onPointerLeave={() => {
-              if (shared) together?.report({ pointer: null });
+              if (shared) {
+                together?.report({ pointer: null });
+              }
             }}
             onPointerDownCapture={() => refused && refuse(null)}
           >
@@ -176,7 +187,9 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
               <Heads />
               {doc.dependencies.map((one, i) => {
                 const line = lines[i];
-                if (!line) return '';
+                if (!line) {
+                  return '';
+                }
                 const on = selecting.on(`d.${i}`);
                 const state = stateOf(one.from).state;
                 return (
@@ -240,8 +253,12 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
                       onClick={event => {
                         event.stopPropagation();
                         /* the element whose circle is pressed is the one the Properties are about */
-                        if (!selecting.on(`e.${i}`)) pick(`e.${i}`);
-                        if (!locked) run(d => toggleCritical(d, i));
+                        if (!selecting.on(`e.${i}`)) {
+                          pick(`e.${i}`);
+                        }
+                        if (!locked) {
+                          run(d => toggleCritical(d, i));
+                        }
                       }}
                     />
                     {renaming === `e.${i}` ? (

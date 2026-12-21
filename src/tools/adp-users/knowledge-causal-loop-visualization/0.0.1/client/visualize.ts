@@ -12,7 +12,9 @@ const WAIT = 15_000;
 /* the document of an item, waited for where it is on its way */
 function documentOf(host: ToolHost, item: Item): Promise<DeepReadonly<CausalLoopDocument> | null> {
   const now = host.hierarchy.doc<CausalLoopDocument>(item);
-  if (now !== undefined) return Promise.resolve(now);
+  if (now !== undefined) {
+    return Promise.resolve(now);
+  }
   return new Promise(resolve => {
     const done = (doc: DeepReadonly<CausalLoopDocument> | null): void => {
       clearTimeout(timer);
@@ -22,7 +24,9 @@ function documentOf(host: ToolHost, item: Item): Promise<DeepReadonly<CausalLoop
     const timer = setTimeout(() => done(null), WAIT);
     const stop = host.hierarchy.onArrive(() => {
       const doc = host.hierarchy.doc<CausalLoopDocument>(item);
-      if (doc !== undefined) done(doc);
+      if (doc !== undefined) {
+        done(doc);
+      }
     });
   });
 }

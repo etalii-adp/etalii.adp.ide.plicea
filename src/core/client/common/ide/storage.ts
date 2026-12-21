@@ -27,14 +27,20 @@ export async function openStorage(): Promise<boolean> {
   const all = storage.projects.list.map(project => project.id);
   const ids = portal.single ? all : [visit.get('project'), storage.projects.lastOpenedId, ...all];
   for (const id of new Set(ids)) {
-    if (!id) continue;
+    if (!id) {
+      continue;
+    }
     try {
       /* the page reads the levels it shows beside the items the stores name, and waits for both (main.ts) */
       project = await storage.open(id, false);
-      if (!portal.single) visit.set('project', id);
+      if (!portal.single) {
+        visit.set('project', id);
+      }
       return true;
     } catch (error) {
-      if (!(error instanceof Refused)) throw error;
+      if (!(error instanceof Refused)) {
+        throw error;
+      }
     }
   }
   return false;
@@ -47,16 +53,20 @@ export const onAction = (method: string, ask: () => void): void => void asking.s
 /* shows why something was not done, in the Problems (failed.ts); a refusal that offers another step gets a button for it */
 export function refused(error: unknown): void {
   const ask = error instanceof Refused ? asking.get(error.actionMethod) : undefined;
-  if (ask && error instanceof Refused) return failed(error.message, { label: error.actionLabel, run: ask });
+  if (ask && error instanceof Refused) {
+    return failed(error.message, { label: error.actionLabel, run: ask });
+  }
   const again = error instanceof Refused && error.actionMethod ? project.action(error.actionMethod) : null;
-  if (again && error instanceof Refused)
+  if (again && error instanceof Refused) {
     failed(error.message, {
       label: error.actionLabel,
       run: () => {
         void act(again());
       },
     });
-  else failed(reason(error));
+  } else {
+    failed(reason(error));
+  }
 }
 
 /* What changes the documents of the project has its turn, one after the other: the edits of the tools, and what
@@ -88,12 +98,16 @@ export async function act<T extends Done>(command: Promise<T>): Promise<T | null
   const before = !project.git.known || project.git.conflicts.length;
   try {
     const done = await command;
-    if (done.message) toast(done.message);
+    if (done.message) {
+      toast(done.message);
+    }
     return done;
   } catch (error) {
     refused(error);
     return null;
   } finally {
-    if (!before && project.git.conflicts.length) conflicts?.();
+    if (!before && project.git.conflicts.length) {
+      conflicts?.();
+    }
   }
 }

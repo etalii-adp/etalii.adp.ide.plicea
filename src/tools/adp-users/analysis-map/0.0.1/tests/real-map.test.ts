@@ -73,7 +73,9 @@ test('what a tool writes one right after the other lands each on the one before,
   await until('The document as the file has it', async () => project.content.text(map) === (await onDisk(MAP)));
   assert.equal(colours(project, map), 'red,orange,orange,purple');
   /* each was a command of its own: three times Undo is the file as it was */
-  for (let times = 0; times < 3; times++) await project.history.undo();
+  for (let times = 0; times < 3; times++) {
+    await project.history.undo();
+  }
   assert.equal(await onDisk(MAP), was);
   await until('The document as it was', () => colours(project, map) === 'red,muted,orange,purple');
 });
@@ -85,7 +87,9 @@ test('a document that changes again while it is read again goes on showing, and 
   const was = await onDisk(MAP);
   const gone: number[] = [];
   project.content.onArrive(() => {
-    if (project.content.doc(map) === undefined) gone.push(Date.now());
+    if (project.content.doc(map) === undefined) {
+      gone.push(Date.now());
+    }
   });
   /* the first change is read by the program, and its answer is on its way when the second change is told */
   backend.hold();
@@ -227,8 +231,9 @@ test('a new map view and GeoJSON data each get a file with what the online versi
   const data = await item(DATA);
   const was = await onDisk(MAP);
   /* whoever renames an element has its level open */
-  for (const level of ['data-analysis/maps', 'data-analysis/map-data'])
+  for (const level of ['data-analysis/maps', 'data-analysis/map-data']) {
     await project.solution.expand(await item(level), project);
+  }
   await project.solution.rename(data, 'Every transformer');
   await project.solution.rename(map, 'Loaded');
   /* a rename keeps the files' names; Rename File gives them others */

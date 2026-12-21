@@ -8,5 +8,7 @@ import { toast } from '../popups';
 import { problemsPart } from './given-parts';
 
 export function failed(message: string, step?: FailedStep, item?: Item): void {
-  if (!problemsPart().failed(message, item, step)) toast(message, step?.label, step?.run);
+  if (!problemsPart().failed(message, item, step)) {
+    toast(message, step?.label, step?.run);
+  }
 }

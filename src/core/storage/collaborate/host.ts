@@ -159,8 +159,12 @@ export class HostCollaboration {
      shared hierarchy the one named, where it is an item a guest opens. */
   private docSide(doc?: string): { key: string; side: DocSide } | undefined {
     const side = this.side;
-    if (!('scope' in side)) return { key: '', side };
-    if (!doc || !side.scope.items().some(item => item.id === doc && item.open)) return undefined;
+    if (!('scope' in side)) {
+      return { key: '', side };
+    }
+    if (!doc || !side.scope.items().some(item => item.id === doc && item.open)) {
+      return undefined;
+    }
     const found = side.scope.doc(doc);
     return found && { key: doc, side: found };
   }
@@ -194,7 +198,9 @@ export class HostCollaboration {
     return () => this.listeners.delete(listener);
   }
   private changed(): void {
-    for (const listener of this.listeners) listener();
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
 
   /* every participant as the others know it, the host first */
@@ -222,14 +228,18 @@ export class HostCollaboration {
   /* ends a link before its time; the guests that came by it stay (FR-023) */
   endLink(code: string): void {
     const link = this.links.find(one => one.code === code);
-    if (link) link.ended = true;
+    if (link) {
+      link.ended = true;
+    }
     this.changed();
   }
 
   /* changes the access of a guest (FR-031) */
   setAccess(id: string, access: 'edit' | 'look'): void {
     const one = this.participants.get(id);
-    if (!one || one === this.me) return;
+    if (!one || one === this.me) {
+      return;
+    }
     one.access = access;
     this.send({ v: 1, t: 'access', access }, one.peer);
     this.broadcastRoster();
@@ -237,17 +247,23 @@ export class HostCollaboration {
   /* disconnects a guest, which cannot come back by any link of this collaboration under its key (FR-032) */
   disconnect(id: string): void {
     const one = this.participants.get(id);
-    if (!one || one === this.me) return;
+    if (!one || one === this.me) {
+      return;
+    }
     this.banned.add(one.user);
     this.send({ v: 1, t: 'ended', why: 'disconnected' }, one.peer);
     this.remove(one);
   }
   /* ends the collaboration for everyone, with why (FR-034) */
   async stop(why: EndedWhy = 'stopped'): Promise<void> {
-    if (this.ended) return;
+    if (this.ended) {
+      return;
+    }
     this.ended = true;
     this.send({ v: 1, t: 'ended', why });
-    for (const link of this.links) link.ended = true;
+    for (const link of this.links) {
+      link.ended = true;
+    }
     this.changed();
     await this.wire.close();
   }
@@ -261,7 +277,9 @@ export class HostCollaboration {
     return this.inTurn(async () => {
       const found = this.docSide(doc);
       const now = found?.side.drawing();
-      if (!found || !now) return;
+      if (!found || !now) {
+        return;
+      }
       const { form } = found.side;
       /* the change the host's page made from the document it showed, which a guest's change may have reached since:
          where the kind merges, both are kept */
@@ -281,14 +299,18 @@ export class HostCollaboration {
   /* The drawing changed otherwise, as outside the IDE: what changed is sent, and is no step of anyone. */
   outside(before: Shared, after: Shared, doc?: string): void {
     const found = this.docSide(doc);
-    if (!found) return;
+    if (!found) {
+      return;
+    }
     const { form } = found.side;
     const change = changeOf(before, after, form.lines);
-    if (isEmpty(change)) return;
+    if (isEmpty(change)) {
+      return;
+    }
     this.stepsOf.get(found.key)?.removedOutside(change.remove);
     this.seq++;
     /* every guest is sent every change, so that its seq holds; one that does not hold the document yet leaves it */
-    for (const one of this.guests())
+    for (const one of this.guests()) {
       this.send(
         {
           v: 1,
@@ -301,29 +323,46 @@ export class HostCollaboration {
         },
         one.peer,
       );
+    }
   }
   /* The items of a shared hierarchy changed, or a document of it arrived: the guests get the items as they are now
      and every document they do not hold yet. */
   itemsChanged(): void {
-    if (!('scope' in this.side)) return;
+    if (!('scope' in this.side)) {
+      return;
+    }
     const items = this.side.scope.items();
     const open = new Set(items.filter(item => item.open).map(item => item.id));
     for (const one of this.guests()) {
-      for (const id of one.sent) if (!open.has(id)) one.sent.delete(id);
+      for (const id of one.sent) {
+        if (!open.has(id)) {
+          one.sent.delete(id);
+        }
+      }
       this.send({ v: 1, t: 'items', items }, one.peer);
       this.documentsTo(one, items);
     }
-    for (const [key] of this.stepsOf) if (key && !open.has(key)) this.stepsOf.delete(key);
+    for (const [key] of this.stepsOf) {
+      if (key && !open.has(key)) {
+        this.stepsOf.delete(key);
+      }
+    }
     this.changed();
   }
   /* the documents of the shared hierarchy a guest does not hold yet, where they are there */
   private documentsTo(one: Kept, items: readonly SharedItem[]): void {
-    if (!('scope' in this.side)) return;
+    if (!('scope' in this.side)) {
+      return;
+    }
     for (const item of items) {
-      if (!item.open || one.sent.has(item.id)) continue;
+      if (!item.open || one.sent.has(item.id)) {
+        continue;
+      }
       const side = this.side.scope.doc(item.id);
       const now = side?.drawing();
-      if (!side || !now) continue;
+      if (!side || !now) {
+        continue;
+      }
       one.sent.add(item.id);
       this.send(
         {
@@ -357,7 +396,9 @@ export class HostCollaboration {
     return [...this.participants.values()].find(one => one.peer === peer && one.state !== 'gone');
   }
   private send(message: HostMessage, to?: string): void {
-    if (to === undefined && !this.guests().length) return;
+    if (to === undefined && !this.guests().length) {
+      return;
+    }
     this.wire.send(message, to);
   }
   private broadcastRoster(): void {
@@ -366,19 +407,27 @@ export class HostCollaboration {
   }
 
   private heard(raw: unknown, from: From): void {
-    if (this.ended) return;
+    if (this.ended) {
+      return;
+    }
     if (otherVersion(raw)) {
       this.refuse(from.peer, 'version');
       return;
     }
     const message = guestMessage(raw);
-    if (!message) return;
-    const one = this.byPeer(from.peer);
-    if (!one) {
-      if (message.t === 'join') void this.joining(message, from);
+    if (!message) {
       return;
     }
-    if (one.user !== from.user) return;
+    const one = this.byPeer(from.peer);
+    if (!one) {
+      if (message.t === 'join') {
+        void this.joining(message, from);
+      }
+      return;
+    }
+    if (one.user !== from.user) {
+      return;
+    }
     one.heardAt = this.now();
     if (one.state === 'away') {
       one.state = 'here';
@@ -416,7 +465,9 @@ export class HostCollaboration {
       }
       this.remove(away);
     }
-    if (!('scope' in this.side) && !this.side.drawing()) return;
+    if (!('scope' in this.side) && !this.side.drawing()) {
+      return;
+    }
     /* a guest that comes back while it is away is the participant it was */
     let one = [...this.participants.values()].find(kept => kept.user === from.user && kept.state === 'away');
     if (one) {
@@ -443,9 +494,11 @@ export class HostCollaboration {
     this.welcome(one);
     this.broadcastRoster();
     /* what the others are doing already, as what they marked before this one came, is told to it too */
-    for (const other of this.participants.values())
-      if (other !== one && other.state !== 'gone' && Object.keys(other.doing).length)
+    for (const other of this.participants.values()) {
+      if (other !== one && other.state !== 'gone' && Object.keys(other.doing).length) {
         this.send({ v: 1, t: 'presence', by: other.id, ...other.doing }, one.peer);
+      }
+    }
   }
 
   /* the versions of the tools as the guests were told them last */
@@ -458,12 +511,20 @@ export class HostCollaboration {
   /* The project of the host's page may run another version of a tool now: the guests are told where one is another
      than they were told last, and each whose page has another leaves (guest.ts). */
   toolsNow(): void {
-    if (this.ended || !this.side.tools) return;
+    if (this.ended || !this.side.tools) {
+      return;
+    }
     const tools = this.toolsOf();
     const now = JSON.stringify(tools);
-    if (now === this.toolsTold) return;
+    if (now === this.toolsTold) {
+      return;
+    }
     this.toolsTold = now;
-    for (const one of this.guests()) if (one.state !== 'gone') this.send({ v: 1, t: 'tools', tools }, one.peer);
+    for (const one of this.guests()) {
+      if (one.state !== 'gone') {
+        this.send({ v: 1, t: 'tools', tools }, one.peer);
+      }
+    }
   }
 
   private welcome(one: Kept): void {
@@ -497,7 +558,9 @@ export class HostCollaboration {
       return;
     }
     const now = side.drawing();
-    if (!now) return;
+    if (!now) {
+      return;
+    }
     this.send(
       {
         v: 1,
@@ -528,12 +591,17 @@ export class HostCollaboration {
       case 'presence': {
         const second = Math.floor(this.now() / 1000);
         const seen = this.presences.get(one.id);
-        if (seen?.second === second && seen.count >= PRESENCE_PER_SECOND) return;
+        if (seen?.second === second && seen.count >= PRESENCE_PER_SECOND) {
+          return;
+        }
         this.presences.set(one.id, { second, count: seen?.second === second ? seen.count + 1 : 1 });
         const { v: _v, t: _t, ...doing } = message;
         Object.assign(one.doing, doing);
-        for (const other of this.guests())
-          if (other !== one) this.send({ v: 1, t: 'presence', by: one.id, ...doing }, other.peer);
+        for (const other of this.guests()) {
+          if (other !== one) {
+            this.send({ v: 1, t: 'presence', by: one.id, ...doing }, other.peer);
+          }
+        }
         this.changed();
         return;
       }
@@ -546,7 +614,9 @@ export class HostCollaboration {
           }
           const found = this.docSide(message.doc);
           /* a change of a document that is no longer shared is dropped; the items the guest is sent say so */
-          if (!found) return;
+          if (!found) {
+            return;
+          }
           const change = changeFrom(message.patch, found.side.form.lines);
           const now = found.side.drawing();
           if ('wrong' in change || !now) {
@@ -565,7 +635,9 @@ export class HostCollaboration {
             return;
           }
           const why = await this.undoOf(one, message.t === 'redo', message.doc);
-          if (why) this.refuse(one.peer, 'undo', why);
+          if (why) {
+            this.refuse(one.peer, 'undo', why);
+          }
         });
         return;
     }
@@ -588,13 +660,17 @@ export class HostCollaboration {
     of?: number,
   ): Promise<void> {
     if (isEmpty(change)) {
-      if (of !== undefined) this.welcome(one);
+      if (of !== undefined) {
+        this.welcome(one);
+      }
       return;
     }
     const { form } = found.side;
     /* a change of an object the host holds otherwise by now is merged with it, where its kind merges (FR-036) */
     change = mergedChange(drawing, change, form.lines);
-    if (asStep) this.steps(found.key, form).did(one.id, label, drawing, change);
+    if (asStep) {
+      this.steps(found.key, form).did(one.id, label, drawing, change);
+    }
     await found.side.write(applied(drawing, change, form.lines));
     this.patched(one, change, label, found, of);
   }
@@ -602,7 +678,7 @@ export class HostCollaboration {
   private patched(one: Kept, change: Change, label: string, found: { key: string; side: DocSide }, of?: number): void {
     this.seq++;
     const patch = patchOf(change, label, found.side.form.lines);
-    for (const guest of this.guests())
+    for (const guest of this.guests()) {
       this.send(
         {
           v: 1,
@@ -616,18 +692,23 @@ export class HostCollaboration {
         },
         guest.peer,
       );
+    }
     this.changed();
   }
 
   private async undoOf(one: Kept, redo: boolean, doc?: string): Promise<string | undefined> {
     const found = this.docSide(doc);
     const now = found?.side.drawing();
-    if (!found || !now) return 'The drawing cannot be read.';
+    if (!found || !now) {
+      return 'The drawing cannot be read.';
+    }
     const steps = this.steps(found.key, found.side.form);
     const taken = redo ? steps.redo(one.id, now.drawing) : steps.undo(one.id, now.drawing);
     if ('refused' in taken) {
       this.changed();
-      if (one !== this.me) this.patchedLabels(one, found.key);
+      if (one !== this.me) {
+        this.patchedLabels(one, found.key);
+      }
       return taken.refused;
     }
     await this.carryOut(one, taken.label, found, now.drawing, taken.change, false);
@@ -635,10 +716,14 @@ export class HostCollaboration {
   }
   /* tells a guest its own labels where nothing changed */
   private patchedLabels(one: Kept, key: string): void {
-    if (!key) return this.welcome(one);
+    if (!key) {
+      return this.welcome(one);
+    }
     const found = this.docSide(key);
     const now = found?.side.drawing();
-    if (!found || !now) return;
+    if (!found || !now) {
+      return;
+    }
     this.send(
       {
         v: 1,
@@ -655,21 +740,32 @@ export class HostCollaboration {
 
   private left(from: From): void {
     const one = this.byPeer(from.peer);
-    if (!one || one === this.me) return;
+    if (!one || one === this.me) {
+      return;
+    }
     one.state = 'away';
     one.awaySince = this.now();
     this.broadcastRoster();
   }
   /* Looks at who is away: one away for longer than a minute is gone. The page calls it every few seconds. */
   tick(): void {
-    for (const one of this.participants.values())
-      if (one.state === 'away' && one.awaySince !== undefined && this.now() - one.awaySince > AWAY_MS) this.remove(one);
+    for (const one of this.participants.values()) {
+      if (one.state === 'away' && one.awaySince !== undefined && this.now() - one.awaySince > AWAY_MS) {
+        this.remove(one);
+      }
+    }
   }
   private remove(one: Kept): void {
     one.state = 'gone';
-    for (const steps of this.stepsOf.values()) steps.forget(one.id);
+    for (const steps of this.stepsOf.values()) {
+      steps.forget(one.id);
+    }
     this.participants.delete(one.id);
-    for (const other of this.participants.values()) if (other.doing.follows === one.id) delete other.doing.follows;
+    for (const other of this.participants.values()) {
+      if (other.doing.follows === one.id) {
+        delete other.doing.follows;
+      }
+    }
     this.broadcastRoster();
   }
 }

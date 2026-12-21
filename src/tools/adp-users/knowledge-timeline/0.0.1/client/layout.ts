@@ -23,9 +23,13 @@ const fitted = new Map<string, { per: number; pad: number }>();
 /* the scale of a timeline: kept from its first fit, or fitted now */
 export function scaleOf(item: string, doc: DeepReadonly<TimelineDocument>): { per: number; pad: number } {
   const kept = fitted.get(item);
-  if (kept) return kept;
+  if (kept) {
+    return kept;
+  }
   const span = spanOf(doc);
-  if (!span) return { per: EMPTY_DAY / DAY, pad: 3 * DAY };
+  if (!span) {
+    return { per: EMPTY_DAY / DAY, pad: 3 * DAY };
+  }
   const length = Math.max(span.last - span.first, DAY);
   const per = Math.min(MOST / DAY, Math.max(LEAST / DAY, GRID.fit / (length * (1 + 2 * GRID.pad))));
   const made = { per, pad: length * GRID.pad };
@@ -102,10 +106,13 @@ export interface Placed {
 export function placed(laid: Laid, element: DeepReadonly<TimelineDocument>['elements'][number]): Placed {
   const begin = beginOf(element);
   const middle = laid.y(element.row) + GRID.row / 2;
-  if (begin === undefined)
+  if (begin === undefined) {
     return { left: GRID.margin / 2, right: GRID.margin / 2 + GRID.diamond, middle, moment: true };
+  }
   const left = laid.x(begin);
-  if (element.end === undefined) return { left, right: left + GRID.diamond, middle, moment: true };
+  if (element.end === undefined) {
+    return { left, right: left + GRID.diamond, middle, moment: true };
+  }
   return { left, right: Math.max(left + 2, laid.x(finishOf(element)!)), middle, moment: false };
 }
 
@@ -150,13 +157,20 @@ export interface Tick {
 function said(time: number, step: (typeof STEPS)[number]): string {
   const at = new Date(time);
   const [month, day] = [at.getUTCMonth(), at.getUTCDate()];
-  if ('months' in step)
+  if ('months' in step) {
     return step.months >= 12 || month === 0
       ? String(at.getUTCFullYear())
       : `${monthShort(month)} ${at.getUTCFullYear()}`;
-  if (step.ms < MINUTE) return `${two(at.getUTCHours())}:${two(at.getUTCMinutes())}:${two(at.getUTCSeconds())}`;
-  if (step.ms < DAY && time % DAY) return `${two(at.getUTCHours())}:${two(at.getUTCMinutes())}`;
-  if (month === 0 && day === 1) return String(at.getUTCFullYear());
+  }
+  if (step.ms < MINUTE) {
+    return `${two(at.getUTCHours())}:${two(at.getUTCMinutes())}:${two(at.getUTCSeconds())}`;
+  }
+  if (step.ms < DAY && time % DAY) {
+    return `${two(at.getUTCHours())}:${two(at.getUTCMinutes())}`;
+  }
+  if (month === 0 && day === 1) {
+    return String(at.getUTCFullYear());
+  }
   return day === 1 ? `${monthShort(month)} ${at.getUTCFullYear()}` : `${monthShort(month)} ${day}`;
 }
 /* The times the ruler says between two times, for how many points a millisecond is drawn as on the page. */
@@ -174,7 +188,9 @@ export function ticks(from: number, to: number, perOnPage: number): Tick[] {
         label: said(time, step),
         year: at.getUTCMonth() === 0 && at.getUTCDate() === 1 && !(time % DAY),
       });
-      if (found.length > 2000) break;
+      if (found.length > 2000) {
+        break;
+      }
     }
     return found;
   }
@@ -183,8 +199,12 @@ export function ticks(from: number, to: number, perOnPage: number): Tick[] {
   month = Math.ceil(month / step.months) * step.months;
   for (; ; month += step.months) {
     const time = Date.UTC(Math.floor(month / 12), month % 12, 1);
-    if (time < from) continue;
-    if (time > to || found.length > 2000) break;
+    if (time < from) {
+      continue;
+    }
+    if (time > to || found.length > 2000) {
+      break;
+    }
     found.push({ time, label: said(time, step), year: month % 12 === 0 });
   }
   return found;

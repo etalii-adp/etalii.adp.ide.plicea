@@ -37,7 +37,9 @@ function proceed(): void {
 /* "Abort Merge" and the like, which gives up what was resolved so far, and so asks first */
 function abort(): void {
   const name = going();
-  if (!name) return;
+  if (!name) {
+    return;
+  }
   dialog(
     `Abort ${name}`,
     h(
@@ -53,15 +55,20 @@ function abort(): void {
    middle of can go on. */
 function settled(): void {
   const name = going();
-  if (project.git.conflicts.length) askConflicts();
-  else if (name) toast('All conflicts are resolved.', `Continue ${name}`, proceed);
+  if (project.git.conflicts.length) {
+    askConflicts();
+  } else if (name) {
+    toast('All conflicts are resolved.', `Continue ${name}`, proceed);
+  }
 }
 /* What the menu "Git" has at its top while files are in conflict or the repository is in the middle of something;
    nothing otherwise. It is not continued while a file is in conflict. */
 export function goingEntries(): MenuEntry[] {
   const name = going();
   const conflicts = project.git.conflicts.length;
-  if (!name && !conflicts) return [];
+  if (!name && !conflicts) {
+    return [];
+  }
   return [
     conflicts ? { label: 'Resolve Conflicts', action: askConflicts } : null,
     name
@@ -102,8 +109,14 @@ export function askConflicts(): void {
   const view = (): ComponentChild => {
     const files = git.conflicts;
     drawn = keys();
-    for (const key of [...picked]) if (!files.some(file => keyOf(file) === key)) picked.delete(key);
-    if (!picked.size && files.length) picked.add(keyOf(files[0]));
+    for (const key of [...picked]) {
+      if (!files.some(file => keyOf(file) === key)) {
+        picked.delete(key);
+      }
+    }
+    if (!picked.size && files.length) {
+      picked.add(keyOf(files[0]));
+    }
     const rows: ConflictRow[] = files.map(file => {
       const sides = read.get(keyOf(file));
       return {
@@ -125,9 +138,14 @@ export function askConflicts(): void {
       mergeable: !!one() && !!sides && sides.yours !== null && sides.theirs !== null && !sides.notText,
       on: {
         select: (key, more) => {
-          if (!more) picked.clear();
-          if (more && picked.has(key) && picked.size > 1) picked.delete(key);
-          else picked.add(key);
+          if (!more) {
+            picked.clear();
+          }
+          if (more && picked.has(key) && picked.size > 1) {
+            picked.delete(key);
+          } else {
+            picked.add(key);
+          }
           again();
         },
         yours: () => accept('yours'),
@@ -139,7 +157,9 @@ export function askConflicts(): void {
           }
           const file = one();
           const found = file && read.get(keyOf(file));
-          if (!file || !found || found.yours === null || found.theirs === null || found.notText) return again();
+          if (!file || !found || found.yours === null || found.theirs === null || found.notText) {
+            return again();
+          }
           close();
           openMerge(file);
         },
@@ -154,7 +174,9 @@ export function askConflicts(): void {
   const readSides = (): void => {
     for (const file of git.conflicts) {
       const key = keyOf(file);
-      if (read.has(key) || reading.has(key)) continue;
+      if (read.has(key) || reading.has(key)) {
+        continue;
+      }
       reading.add(key);
       git.conflict(file).then(
         found => {
@@ -167,27 +189,42 @@ export function askConflicts(): void {
     }
   };
   const again = (): void => {
-    if (!popup.isConnected) return;
+    if (!popup.isConnected) {
+      return;
+    }
     redraw(popup, view());
     readSides();
   };
   function close(): void {
     drop(popup);
-    if (asked !== popup) return;
+    if (asked !== popup) {
+      return;
+    }
     asked = null;
     follows = null;
   }
   follows = () => {
-    if (!popup.isConnected) return void (follows = null);
-    if (keys() === drawn) return;
-    if (git.conflicts.length) again();
-    else close();
+    if (!popup.isConnected) {
+      return void (follows = null);
+    }
+    if (keys() === drawn) {
+      return;
+    }
+    if (git.conflicts.length) {
+      again();
+    } else {
+      close();
+    }
   };
   function accept(side: MergeSide): void {
     const files = git.conflicts.filter(file => picked.has(keyOf(file)));
-    if (!files.length) return;
+    if (!files.length) {
+      return;
+    }
     void act(side === 'yours' ? git.acceptYours(files) : git.acceptTheirs(files)).then(() => {
-      if (git.conflicts.length) return again();
+      if (git.conflicts.length) {
+        return again();
+      }
       close();
       settled();
     });
@@ -214,16 +251,23 @@ export const isMerge = (item: Item): boolean => open.has(item);
 /* "Merge": opens the three panes of a file in conflict in a tab of its own; a tab that was closed starts anew */
 export function openMerge(file: FileOf): void {
   const item = tabItem(`merge/${keyOf(file)}`, 'Merge: ' + nameOf(file.file), 'Merge');
-  if (!open.has(item) || !state.tabs.includes(item)) open.set(item, { file, asked: false, at: -1, touched: false });
+  if (!open.has(item) || !state.tabs.includes(item)) {
+    open.set(item, { file, asked: false, at: -1, touched: false });
+  }
   openDoc(item);
 }
 /* closes the tab of a merge; the tab before it opens */
 function close(item: Item): void {
   open.delete(item);
   const at = state.tabs.indexOf(item);
-  if (at >= 0) update('tabs', tabs => void tabs.splice(at, 1));
-  if (state.document === item) openDoc(state.tabs[Math.max(0, at - 1)] || ROOT);
-  else toolChanged();
+  if (at >= 0) {
+    update('tabs', tabs => void tabs.splice(at, 1));
+  }
+  if (state.document === item) {
+    openDoc(state.tabs[Math.max(0, at - 1)] || ROOT);
+  } else {
+    toolChanged();
+  }
 }
 
 /* a side as its pane shows it: its lines, numbered, in the parts of the merge */
@@ -231,11 +275,14 @@ function blocksOf(merge: three.Merging, side: MergeSide): MergeBlock[] {
   let [number, change] = [0, -1];
   return merge.chunks.map(chunk => {
     const numbered = (): MergeLine[] => chunk[side].map(text => ({ number: ++number, text }));
-    if (chunk.kind === 'same') return { change: -1, kind: '', waits: false, lines: numbered() };
+    if (chunk.kind === 'same') {
+      return { change: -1, kind: '', waits: false, lines: numbered() };
+    }
     change++;
     /* what the other side alone changed is to this side what both started from */
-    if (chunk.kind !== 'both' && chunk.kind !== 'conflict' && chunk.kind !== side)
+    if (chunk.kind !== 'both' && chunk.kind !== 'conflict' && chunk.kind !== side) {
       return { change, kind: '', waits: false, lines: numbered() };
+    }
     /* what this side changed within the lines both started from, word by word */
     const within = changedWithin(chunk.base, chunk[side]).come;
     const lines = numbered().map((line, at) => (within[at] ? { ...line, pieces: within[at] } : line));
@@ -277,16 +324,22 @@ const countOf = (merge: three.Merging): string => {
 /* draws the three panes of the file a tab is of; the file is read once, when the tab opens */
 export const mergeTool: PageTool = (area, item) => {
   const shown = open.get(item);
-  if (!shown) return draw(area, null);
+  if (!shown) {
+    return draw(area, null);
+  }
   const again = (): void => {
-    if (area.isConnected && open.get(item) === shown && state.document === item) mergeTool(area, item);
+    if (area.isConnected && open.get(item) === shown && state.document === item) {
+      mergeTool(area, item);
+    }
   };
   if (!shown.asked) {
     shown.asked = true;
     project.git.conflict(shown.file).then(
       found => {
         shown.found = found;
-        if (!found.notText) shown.merge = three.merging(found.base ?? '', found.yours ?? '', found.theirs ?? '');
+        if (!found.notText) {
+          shown.merge = three.merging(found.base ?? '', found.yours ?? '', found.theirs ?? '');
+        }
         again();
       },
       (error: unknown) => {
@@ -299,7 +352,9 @@ export const mergeTool: PageTool = (area, item) => {
   /* a command that resolves the file closes its tab, and what is left is asked about */
   const resolved = (command: Promise<Done>): void => {
     void act(command).then(done => {
-      if (!done) return;
+      if (!done) {
+        return;
+      }
       close(item);
       settled();
     });
@@ -310,7 +365,9 @@ export const mergeTool: PageTool = (area, item) => {
     return (shown.found?.base ?? shown.found?.yours ?? '').includes('\r\n') ? text.replace(/\n/g, '\r\n') : text;
   };
   const change = (how: () => void): void => {
-    if (!merge) return;
+    if (!merge) {
+      return;
+    }
     how();
     shown.touched = true;
     again();
@@ -331,15 +388,20 @@ export const mergeTool: PageTool = (area, item) => {
       on: {
         go: by => {
           const count = merge?.changes.length ?? 0;
-          if (!merge || !count) return;
+          if (!merge || !count) {
+            return;
+          }
           shown.at = shown.at < 0 || shown.at >= count ? (by > 0 ? 0 : count - 1) : (shown.at + by + count) % count;
           again();
           /* each pane goes to the change by itself: the sides to their part of it, the result to its lines */
-          for (const side of ['yours', 'theirs'])
+          for (const side of ['yours', 'theirs']) {
             $maybe(`#mg-${side} [data-c="${shown.at}"]`, area)?.scrollIntoView({ block: 'center' });
+          }
           $maybe('#mg-gutter .at', area)?.scrollIntoView({ block: 'center' });
           const [gutter, text] = [$maybe('#mg-gutter', area), $maybe('#mg-text', area)];
-          if (gutter && text) text.scrollTop = gutter.scrollTop;
+          if (gutter && text) {
+            text.scrollTop = gutter.scrollTop;
+          }
         },
         take: (at, side) => change(() => three.take(merge!, at, side)),
         ignore: (at, side) => change(() => three.ignore(merge!, at, side)),
@@ -348,7 +410,9 @@ export const mergeTool: PageTool = (area, item) => {
         accept: side => resolved(side === 'yours' ? project.git.acceptYours([file]) : project.git.acceptTheirs([file])),
         /* nothing is written; what was taken and typed is given up, which is asked first */
         cancel: () => {
-          if (!shown.touched) return close(item);
+          if (!shown.touched) {
+            return close(item);
+          }
           dialog(
             'Cancel Merge',
             h('p', { class: 'dlg-hint' }, 'The result is not written: what was taken and typed here is given up.'),
@@ -358,10 +422,14 @@ export const mergeTool: PageTool = (area, item) => {
           );
         },
         apply: () => {
-          if (!merge) return;
+          if (!merge) {
+            return;
+          }
           const { changes, conflicts } = three.waiting(merge);
           const write = (): void => resolved(project.git.resolve(file, result()));
-          if (!changes && !conflicts) return write();
+          if (!changes && !conflicts) {
+            return write();
+          }
           dialog(
             'Apply Changes',
             h(

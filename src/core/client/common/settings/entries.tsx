@@ -25,12 +25,13 @@ export const EntriesAdd = ({ row, on, off }: { row: EntriesRow; on: EntriesActio
 export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boolean }): VNode => {
   const { row, on, entries, columns, locked, keep, move, remove, template } = useEntries(props);
 
-  if (!entries.length)
+  if (!entries.length) {
     return (
       <div class="st-entries">
         <small class="st-note">None: add one.</small>
       </div>
     );
+  }
   return (
     <ol class="st-entries" aria-label={row.label}>
       {entries.map((entry, at) => {
@@ -62,7 +63,9 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
                     onChange={event => {
                       const typed = event.currentTarget.value.trim();
                       event.currentTarget.value = '';
-                      if (typed) on.change(secretKey(row, column.key, entry.id), typed);
+                      if (typed) {
+                        on.change(secretKey(row, column.key, entry.id), typed);
+                      }
                     }}
                   />
                 );

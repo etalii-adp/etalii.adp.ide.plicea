@@ -136,7 +136,9 @@ const isShare = (value: unknown): value is number => isNumber(value) && value >=
 const isValues = (value: unknown): value is LoopsScenarioValue[] =>
   Array.isArray(value) &&
   value.every(one => {
-    if (typeof one !== 'object' || one === null || Array.isArray(one)) return false;
+    if (typeof one !== 'object' || one === null || Array.isArray(one)) {
+      return false;
+    }
     const each = one as LoopsScenarioValue;
     return (
       typeof each.variable === 'string' &&
@@ -322,39 +324,80 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'v' && t !== 'l' && t !== 'o' && t !== 's') return undefined;
-  if (Object.keys(object).some(key => !KEYS[t].has(key))) return undefined;
-  if (typeof object.id !== 'string') return undefined;
+  if (t !== 'v' && t !== 'l' && t !== 'o' && t !== 's') {
+    return undefined;
+  }
+  if (Object.keys(object).some(key => !KEYS[t].has(key))) {
+    return undefined;
+  }
+  if (typeof object.id !== 'string') {
+    return undefined;
+  }
   if (t === 'l') {
-    if (typeof object.from !== 'string' || !ID.test(object.from)) return undefined;
-    if (typeof object.to !== 'string' || !ID.test(object.to) || object.to === object.from) return undefined;
-    if (object.id !== linkId(object.from, object.to)) return undefined;
-    if (object.sign !== '+' && object.sign !== '-') return undefined;
-    if (object.delay !== undefined && object.delay !== true) return undefined;
-    if (object.flipped !== undefined && object.flipped !== true) return undefined;
+    if (typeof object.from !== 'string' || !ID.test(object.from)) {
+      return undefined;
+    }
+    if (typeof object.to !== 'string' || !ID.test(object.to) || object.to === object.from) {
+      return undefined;
+    }
+    if (object.id !== linkId(object.from, object.to)) {
+      return undefined;
+    }
+    if (object.sign !== '+' && object.sign !== '-') {
+      return undefined;
+    }
+    if (object.delay !== undefined && object.delay !== true) {
+      return undefined;
+    }
+    if (object.flipped !== undefined && object.flipped !== true) {
+      return undefined;
+    }
     return object as unknown as LoopsObject;
   }
   if (t === 's') {
-    if (!ID.test(object.id) || !isText(object.name)) return undefined;
-    if (object.values !== undefined && !isValues(object.values)) return undefined;
-    if (object.variables !== undefined && !isScenarioVariables(object.variables)) return undefined;
-    if (object.links !== undefined && !isScenarioLinks(object.links)) return undefined;
-    if (object.loops !== undefined && !isScenarioLoops(object.loops)) return undefined;
-    if (object.selected !== undefined && object.selected !== true) return undefined;
-    return object as unknown as LoopsObject;
-  }
-  if (!ID.test(object.id) || !isText(object.name) || !isNumber(object.x) || !isNumber(object.y)) return undefined;
-  if (t === 'v') {
-    if (object.link !== undefined && !isText(object.link)) return undefined;
-    if (object.inspect !== undefined && (typeof object.inspect !== 'string' || !INSPECTIONS.has(object.inspect)))
+    if (!ID.test(object.id) || !isText(object.name)) {
       return undefined;
-    if (object.pressure !== undefined && !isShare(object.pressure)) return undefined;
+    }
+    if (object.values !== undefined && !isValues(object.values)) {
+      return undefined;
+    }
+    if (object.variables !== undefined && !isScenarioVariables(object.variables)) {
+      return undefined;
+    }
+    if (object.links !== undefined && !isScenarioLinks(object.links)) {
+      return undefined;
+    }
+    if (object.loops !== undefined && !isScenarioLoops(object.loops)) {
+      return undefined;
+    }
+    if (object.selected !== undefined && object.selected !== true) {
+      return undefined;
+    }
     return object as unknown as LoopsObject;
   }
-  if (object.loop !== 'R' && object.loop !== 'B') return undefined;
+  if (!ID.test(object.id) || !isText(object.name) || !isNumber(object.x) || !isNumber(object.y)) {
+    return undefined;
+  }
+  if (t === 'v') {
+    if (object.link !== undefined && !isText(object.link)) {
+      return undefined;
+    }
+    if (object.inspect !== undefined && (typeof object.inspect !== 'string' || !INSPECTIONS.has(object.inspect))) {
+      return undefined;
+    }
+    if (object.pressure !== undefined && !isShare(object.pressure)) {
+      return undefined;
+    }
+    return object as unknown as LoopsObject;
+  }
+  if (object.loop !== 'R' && object.loop !== 'B') {
+    return undefined;
+  }
   const members = object.members;
   if (
     members !== undefined &&
@@ -363,8 +406,9 @@ export function loopsOfLine(line: string): LoopsObject | undefined {
       members.length <= MOST_MEMBERS &&
       members.every(member => typeof member === 'string' && ID.test(member))
     )
-  )
+  ) {
     return undefined;
+  }
   return object as unknown as LoopsObject;
 }
 
@@ -379,12 +423,18 @@ export function settledLoops(document: LoopsShared): LoopsShared {
   let changed = kept.length !== document.objects.length;
   let picked = false;
   const objects = kept.flatMap((object): LoopsObject[] => {
-    if (object.t !== 's') return [object];
+    if (object.t !== 's') {
+      return [object];
+    }
     const added = new Set(addedBy(object));
     const values = object.values?.filter(one => variables.has(one.variable) || added.has(one.variable));
     const selected = !!object.selected && !picked;
-    if (object.selected) picked = true;
-    if ((values?.length ?? 0) !== (object.values?.length ?? 0) || selected !== !!object.selected) changed = true;
+    if (object.selected) {
+      picked = true;
+    }
+    if ((values?.length ?? 0) !== (object.values?.length ?? 0) || selected !== !!object.selected) {
+      changed = true;
+    }
     return [
       {
         id: object.id,
@@ -480,11 +530,17 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
   >[];
   const was = new Set((before?.objects ?? []).map(object => object.id));
   const idOf = (one: { id?: string; name: string }, t: 'v' | 'o' | 's'): string => {
-    if (one.id && ID.test(one.id) && !taken.has(one.id)) return one.id;
+    if (one.id && ID.test(one.id) && !taken.has(one.id)) {
+      return one.id;
+    }
     const same = unclaimed.findIndex(object => object.t === t && object.name === one.name && !taken.has(object.id));
-    if (same >= 0) return unclaimed.splice(same, 1)[0].id;
+    if (same >= 0) {
+      return unclaimed.splice(same, 1)[0].id;
+    }
     let id = newLoopsId();
-    while (taken.has(id) || was.has(id)) id = newLoopsId();
+    while (taken.has(id) || was.has(id)) {
+      id = newLoopsId();
+    }
     return id;
   };
   const objects: LoopsObject[] = [];
@@ -506,7 +562,9 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
   const joined = new Set<string>();
   for (const link of doc.links) {
     const [from, to] = [ids[link.from], ids[link.to]];
-    if (!from || !to || from === to || joined.has(linkId(from, to))) continue;
+    if (!from || !to || from === to || joined.has(linkId(from, to))) {
+      continue;
+    }
     joined.add(linkId(from, to));
     objects.push({
       id: linkId(from, to),
@@ -567,7 +625,9 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
 export function loopsNeedIds(doc: LoopsDocument): boolean {
   const seen = new Set<string>();
   return [...doc.variables, ...doc.loops, ...(doc.scenarios ?? [])].some(one => {
-    if (!one.id || !ID.test(one.id) || seen.has(one.id)) return true;
+    if (!one.id || !ID.test(one.id) || seen.has(one.id)) {
+      return true;
+    }
     seen.add(one.id);
     return false;
   });

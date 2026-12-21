@@ -48,19 +48,21 @@ export const COORDINATOR = 'coordinator';
 /* the parts of a line's message, as Claude Code writes its content: a text, or blocks of text, of a tool's call and of
    its result; thinking is not shown */
 function partsOf(content: unknown): Part[] {
-  if (typeof content === 'string') return content.trim() ? [{ kind: 'text', text: content }] : [];
+  if (typeof content === 'string') {
+    return content.trim() ? [{ kind: 'text', text: content }] : [];
+  }
   const parts: Part[] = [];
   for (const entry of listOf(content)) {
     const block = readOf(entry);
-    if (block.type === 'text' && typeof block.text === 'string' && block.text.trim())
+    if (block.type === 'text' && typeof block.text === 'string' && block.text.trim()) {
       parts.push({ kind: 'text', text: block.text });
-    else if (block.type === 'tool_use')
+    } else if (block.type === 'tool_use') {
       parts.push({
         kind: 'tool',
         name: textOf(block.name) ?? 'tool',
         input: JSON.stringify(block.input ?? {}, null, 2),
       });
-    else if (block.type === 'tool_result')
+    } else if (block.type === 'tool_result') {
       parts.push({
         kind: 'tool',
         name: 'result',
@@ -68,6 +70,7 @@ function partsOf(content: unknown): Part[] {
         result: resultOf(block.content),
         ...(block.is_error === true ? { failed: true } : {}),
       });
+    }
   }
   return parts;
 }
@@ -98,12 +101,15 @@ function unwrapped(parts: Part[]): { parts: Part[]; from?: string; relays: Relay
 
 /** The message one line of a session's file holds, or null where it holds none that is shown. */
 export function messageOf(line: Read): Message | null {
-  if ((line.type !== 'user' && line.type !== 'assistant') || line.isSidechain === true || line.isMeta === true)
+  if ((line.type !== 'user' && line.type !== 'assistant') || line.isSidechain === true || line.isMeta === true) {
     return null;
+  }
   const message = readOf(line.message);
   const read = partsOf(message.content);
   const { parts, from } = line.type === 'user' ? unwrapped(read) : { parts: read, from: undefined };
-  if (!parts.length) return null;
+  if (!parts.length) {
+    return null;
+  }
   const results = parts.every(part => part.kind === 'tool');
   const model = textOf(message.model);
   return {
@@ -119,10 +125,14 @@ export function messageOf(line: Read): Message | null {
 /** The lines of a file's text that are whole, as JSON, and how many bytes they took. */
 export function linesOf(text: string): { lines: Read[]; used: number } {
   const end = text.lastIndexOf('\n');
-  if (end < 0) return { lines: [], used: 0 };
+  if (end < 0) {
+    return { lines: [], used: 0 };
+  }
   const lines: Read[] = [];
   for (const line of text.slice(0, end).split('\n')) {
-    if (!line.trim()) continue;
+    if (!line.trim()) {
+      continue;
+    }
     try {
       lines.push(readOf(JSON.parse(line)));
     } catch {
@@ -139,9 +149,13 @@ function wholeLinesOf(text: string, cut: boolean): Read[] {
 
 /* the text of a user line, as Claude Code writes it: a string, or blocks of text */
 const userTextOf = (line: Read): string | undefined => {
-  if (line.type !== 'user' || line.isMeta === true || line.isSidechain === true) return undefined;
+  if (line.type !== 'user' || line.isMeta === true || line.isSidechain === true) {
+    return undefined;
+  }
   const content = readOf(line.message).content;
-  if (typeof content === 'string') return content;
+  if (typeof content === 'string') {
+    return content;
+  }
   const texts = listOf(content)
     .map(entry => readOf(entry))
     .filter(block => block.type === 'text')
@@ -199,13 +213,17 @@ export class LocalSource implements Source {
     return `${this.folder}/${PROJECTS}`;
   }
   #checked(project: string): string {
-    if (!/^[^/\\]+$/.test(project) || /^\.+$/.test(project)) throw new Error(`${project} is no local project.`);
+    if (!/^[^/\\]+$/.test(project) || /^\.+$/.test(project)) {
+      throw new Error(`${project} is no local project.`);
+    }
     return project;
   }
 
   /* the start and the end of a file, so much as tells what it is */
   async #ends(path: string, size: number): Promise<Read[]> {
-    if (size <= HEAD + TAIL) return linesOf(decoder.decode(await this.io.files.read(path))).lines;
+    if (size <= HEAD + TAIL) {
+      return linesOf(decoder.decode(await this.io.files.read(path))).lines;
+    }
     const [head, tail] = await Promise.all([
       this.io.files.readFrom(path, 0, HEAD),
       this.io.files.readFrom(path, size - TAIL, TAIL),
@@ -216,7 +234,9 @@ export class LocalSource implements Source {
   /* what a session's file says of itself, read again only once it changed */
   async #tell(path: string, size: number, changed: number): Promise<Told> {
     const known = this.#told.get(path);
-    if (known && known.size === size && known.changed === changed) return known;
+    if (known && known.size === size && known.changed === changed) {
+      return known;
+    }
     let cwd: string | undefined;
     let project: string | undefined;
     let named: string | undefined;
@@ -226,9 +246,13 @@ export class LocalSource implements Source {
     for (const line of await this.#ends(path, size)) {
       cwd ??= textOf(line.cwd);
       /* the last title wins: Claude Code writes it again and again as a session goes on */
-      if (line.type === 'custom-title') named = textOf(line.customTitle) ?? named;
-      else if (line.type === 'ai-title' && !named) named = textOf(line.aiTitle);
-      else if (line.type === 'summary') named = textOf(line.summary) ?? named;
+      if (line.type === 'custom-title') {
+        named = textOf(line.customTitle) ?? named;
+      } else if (line.type === 'ai-title' && !named) {
+        named = textOf(line.aiTitle);
+      } else if (line.type === 'summary') {
+        named = textOf(line.summary) ?? named;
+      }
       const text = userTextOf(line);
       if (text !== undefined && users < 8) {
         users++;
@@ -237,7 +261,9 @@ export class LocalSource implements Source {
       }
       if (line.type === 'assistant') {
         const said = textOf(readOf(line.message).model);
-        if (said && said !== '<synthetic>') model = said;
+        if (said && said !== '<synthetic>') {
+          model = said;
+        }
       }
     }
     const title = (named ?? first ?? '').replace(/\s+/g, ' ').trim().slice(0, 120) || 'Untitled session';
@@ -257,7 +283,9 @@ export class LocalSource implements Source {
      is the one that changed last */
   async #sessions(): Promise<Session[]> {
     const now = Date.now();
-    if (this.#scan && now - this.#scan.at < SCAN_MS) return this.#scan.sessions;
+    if (this.#scan && now - this.#scan.at < SCAN_MS) {
+      return this.#scan.sessions;
+    }
     const sessions = this.#look();
     this.#scan = { at: now, sessions };
     sessions.catch(() => (this.#scan = undefined));
@@ -281,13 +309,19 @@ export class LocalSource implements Source {
         continue;
       }
       for (const file of files) {
-        if (file.folder || !file.name.endsWith('.jsonl')) continue;
+        if (file.folder || !file.name.endsWith('.jsonl')) {
+          continue;
+        }
         const id = file.name.slice(0, -'.jsonl'.length);
         const known = byId.get(id);
-        if (known && known.changed >= file.changed) continue;
+        if (known && known.changed >= file.changed) {
+          continue;
+        }
         const path = `${this.#root()}/${folder.name}/${file.name}`;
         const told = await this.#tell(path, file.size, file.changed).catch(() => undefined);
-        if (!told) continue;
+        if (!told) {
+          continue;
+        }
         byId.set(id, { id, folder: folder.name, path, size: file.size, changed: file.changed, told });
       }
     }
@@ -298,17 +332,25 @@ export class LocalSource implements Source {
   async #of(project: string): Promise<Session[]> {
     this.#checked(project);
     const sessions = await this.#sessions();
-    if (isClaudeProject(project)) return sessions.filter(one => one.told.project === project);
+    if (isClaudeProject(project)) {
+      return sessions.filter(one => one.told.project === project);
+    }
     const key = folderKeyOf(project);
     const found = sessions.filter(one => folderKeyOf(one.folder) === key);
-    if (!found.length) throw new Error(`Claude Code keeps no project ${project} in ${this.folder}.`);
+    if (!found.length) {
+      throw new Error(`Claude Code keeps no project ${project} in ${this.folder}.`);
+    }
     return found;
   }
 
   async #session(project: string, thread: string): Promise<Session> {
-    if (!/^[A-Za-z0-9-]+$/.test(thread)) throw new Error(`${thread} is no Claude Code session.`);
+    if (!/^[A-Za-z0-9-]+$/.test(thread)) {
+      throw new Error(`${thread} is no Claude Code session.`);
+    }
     const found = (await this.#of(project)).find(one => one.id === thread);
-    if (!found) throw new Error(`Claude Code keeps no session ${thread} in ${project}.`);
+    if (!found) {
+      throw new Error(`Claude Code keeps no session ${thread} in ${project}.`);
+    }
     return found;
   }
 
@@ -325,16 +367,20 @@ export class LocalSource implements Source {
     for (const of of byKey.values()) {
       const own = of.filter(one => !WORKTREE.test(one.folder));
       const counted = new Map<string, number>();
-      for (const one of own.length ? own : of) counted.set(one.folder, (counted.get(one.folder) ?? 0) + 1);
+      for (const one of own.length ? own : of) {
+        counted.set(one.folder, (counted.get(one.folder) ?? 0) + 1);
+      }
       const id = [...counted.entries()].sort((one, other) => other[1] - one[1])[0][0];
       const cwd = of.map(one => one.told.cwd).find(Boolean);
       projects.push({ id, name: cwd ? cwdOutOfWorktree(cwd) : id, updated: latest(of) });
     }
     /* the claude.ai projects whose threads ran here */
     const byProject = new Map<string, Session[]>();
-    for (const session of sessions)
-      if (session.told.project)
+    for (const session of sessions) {
+      if (session.told.project) {
         byProject.set(session.told.project, [...(byProject.get(session.told.project) ?? []), session]);
+      }
+    }
     for (const [id, of] of byProject) {
       const folders = [
         ...new Set(
@@ -381,13 +427,17 @@ export class LocalSource implements Source {
     const all: (Relay & { thread: string })[] = [];
     for (const session of of) {
       let kept = this.#relays.get(session.path);
-      if (!kept || kept.used > session.size) kept = { used: 0, relays: [] };
+      if (!kept || kept.used > session.size) {
+        kept = { used: 0, relays: [] };
+      }
       if (kept.used < session.size) {
         const { lines, used } = linesOf(decoder.decode(await this.io.files.readFrom(session.path, kept.used)));
         const relays = [...kept.relays];
         for (const line of lines) {
           const text = userTextOf(line);
-          if (text?.includes('<relay')) relays.push(...unwrap(text).relays);
+          if (text?.includes('<relay')) {
+            relays.push(...unwrap(text).relays);
+          }
         }
         kept = { used: kept.used + used, relays };
         this.#relays.set(session.path, kept);
@@ -398,7 +448,9 @@ export class LocalSource implements Source {
     return all
       .filter(relay => {
         const sign = `${relay.at ?? ''}\u0000${relay.text}`;
-        if (seen.has(sign)) return false;
+        if (seen.has(sign)) {
+          return false;
+        }
         seen.add(sign);
         return true;
       })
@@ -437,31 +489,45 @@ export class LocalSource implements Source {
     const watched = new Map<string, () => void>();
     const tell = (names: string[]): void => {
       changed('threads');
-      for (const name of names)
+      for (const name of names) {
         if (name.endsWith('.jsonl')) {
           changed(`messages:${name.slice(0, -'.jsonl'.length)}`);
-          if (claude) changed(`messages:${COORDINATOR}`);
+          if (claude) {
+            changed(`messages:${COORDINATOR}`);
+          }
         }
+      }
     };
     /* the folders the project's sessions are in, and any folder that comes, as a worktree or a new thread's */
     const follow = async (): Promise<void> => {
       this.#scan = undefined;
       const folders = new Set((await this.#of(project).catch(() => [])).map(one => one.folder));
-      if (!claude)
-        for (const entry of await this.io.files.list(this.#root()).catch(() => []))
-          if (entry.folder && folderKeyOf(entry.name) === folderKeyOf(project)) folders.add(entry.name);
-      for (const folder of folders)
-        if (!watched.has(folder)) watched.set(folder, this.io.files.watch(`${this.#root()}/${folder}`, tell));
+      if (!claude) {
+        for (const entry of await this.io.files.list(this.#root()).catch(() => [])) {
+          if (entry.folder && folderKeyOf(entry.name) === folderKeyOf(project)) {
+            folders.add(entry.name);
+          }
+        }
+      }
+      for (const folder of folders) {
+        if (!watched.has(folder)) {
+          watched.set(folder, this.io.files.watch(`${this.#root()}/${folder}`, tell));
+        }
+      }
     };
     /* the folder a project of folders is named by is watched at once, before the others are looked up */
-    if (!claude) watched.set(project, this.io.files.watch(`${this.#root()}/${this.#checked(project)}`, tell));
+    if (!claude) {
+      watched.set(project, this.io.files.watch(`${this.#root()}/${this.#checked(project)}`, tell));
+    }
     void follow();
     const root = this.io.files.watch(this.#root(), () => {
       void follow().then(() => changed('threads'));
     });
     return () => {
       root();
-      for (const stop of watched.values()) stop();
+      for (const stop of watched.values()) {
+        stop();
+      }
       watched.clear();
     };
   }
@@ -475,15 +541,19 @@ export class LocalSource implements Source {
   }
 
   async send(project: string, thread: string, text: string, model?: string): Promise<void> {
-    if (thread === COORDINATOR)
+    if (thread === COORDINATOR) {
       throw new Error(
         'The coordinator of a Claude project runs at claude.ai: send it a message in the project’s chat there.',
       );
+    }
     const session = await this.#session(project, thread);
-    if (Date.now() - session.changed < RUNNING_MS)
+    if (Date.now() - session.changed < RUNNING_MS) {
       throw new Error('This session is at work: send once it is done, so that two do not write into it at once.');
+    }
     const cwd = session.told.cwd;
-    if (!cwd) throw new Error(`The folder session ${thread} worked in is not known, so it cannot be resumed.`);
+    if (!cwd) {
+      throw new Error(`The folder session ${thread} worked in is not known, so it cannot be resumed.`);
+    }
     const args = [
       '-p',
       '--resume',
@@ -494,9 +564,10 @@ export class LocalSource implements Source {
       text,
     ];
     const ran = await this.io.run(this.command, args, { root: cwd, timeoutMs: SEND_MS });
-    if (ran.code !== 0)
+    if (ran.code !== 0) {
       throw new Error(
         `${this.command} answered ${ran.code}: ${(ran.err || ran.out).trim().slice(0, 300) || 'nothing'}`,
       );
+    }
   }
 }

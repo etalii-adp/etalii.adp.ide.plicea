@@ -19,7 +19,9 @@ export function closePopup(): void {
 export function place(popup: HTMLElement, x: number, y: number): void {
   openPopup = popup;
   const rect = popup.getBoundingClientRect();
-  if (x + rect.width * 2 > innerWidth) popup.classList.add('flip');
+  if (x + rect.width * 2 > innerWidth) {
+    popup.classList.add('flip');
+  }
   popup.style.left = clamp(x, 6, innerWidth - rect.width - 6) + 'px';
   popup.style.top = clamp(y, 6, innerHeight - rect.height - 6) + 'px';
 }
@@ -28,19 +30,27 @@ export function place(popup: HTMLElement, x: number, y: number): void {
    that is higher than the window scrolls. */
 function fit(line: Element | null): void {
   const inner = line && $maybe(':scope > .menu', line);
-  if (!inner) return;
+  if (!inner) {
+    return;
+  }
   /* in a popup that scrolls the menu is placed in the window, beside its line where that is now */
   if (getComputedStyle(inner).position === 'fixed') {
     const [beside, size] = [line.getBoundingClientRect(), inner.getBoundingClientRect()];
-    if (!size.height) return;
+    if (!size.height) {
+      return;
+    }
     const left = beside.right - 2 + size.width > innerWidth ? beside.left + 2 - size.width : beside.right - 2;
     inner.style.left = clamp(left, 6, innerWidth - size.width - 6) + 'px';
     inner.style.top = clamp(beside.top - 7, 6, Math.max(innerHeight - size.height - 6, 6)) + 'px';
     return;
   }
-  if (inner.dataset.fitted) return;
+  if (inner.dataset.fitted) {
+    return;
+  }
   const rect = inner.getBoundingClientRect();
-  if (!rect.height) return;
+  if (!rect.height) {
+    return;
+  }
   inner.dataset.fitted = '1';
   const room = innerHeight - 12;
   if (rect.height > room) {
@@ -48,7 +58,9 @@ function fit(line: Element | null): void {
     inner.style.overflowY = 'auto';
   }
   const over = rect.top + Math.min(rect.height, room) - (innerHeight - 6);
-  if (over > 0) inner.style.top = inner.offsetTop - over + 'px';
+  if (over > 0) {
+    inner.style.top = inner.offsetTop - over + 'px';
+  }
 }
 
 /* Raises a popup that is built of a menu's lines at a point: what is drawn is given what choosing a line does, which
@@ -81,7 +93,9 @@ export function popupAt(
 ): HTMLElement | null {
   const was = button.classList.contains('open');
   closePopup();
-  if (was) return null;
+  if (was) {
+    return null;
+  }
   const rect = button.getBoundingClientRect();
   const raised = popup(what, rect.left, rect.bottom + 3);
   button.classList.add('open');
@@ -211,7 +225,9 @@ export function wirePopups(): void {
   addEventListener(
     'pointerdown',
     event => {
-      if (openPopup && !openPopup.contains(event.target as Node) && !hit(event, '.tbtn.open')) closePopup();
+      if (openPopup && !openPopup.contains(event.target as Node) && !hit(event, '.tbtn.open')) {
+        closePopup();
+      }
     },
     true,
   );

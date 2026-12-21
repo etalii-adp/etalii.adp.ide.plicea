@@ -40,7 +40,9 @@ const middleOfBox = (box: Placed): Point => ({ x: box.x + BOX.width / 2, y: box.
 function edgeOf(box: Placed, towards: Point, gap: number): Point {
   const middle = middleOfBox(box);
   const [dx, dy] = [towards.x - middle.x, towards.y - middle.y];
-  if (!dx && !dy) return middle;
+  if (!dx && !dy) {
+    return middle;
+  }
   const scale = Math.min(
     dx ? (BOX.width / 2 + gap) / Math.abs(dx) : Infinity,
     dy ? (BOX.height / 2 + gap) / Math.abs(dy) : Infinity,
@@ -86,12 +88,16 @@ function sideOf(box: Placed, towards: Point, shift: number, gap: number): RouteE
 }
 /* The line of a dependency along a route: straight as above, or as Scribbles routes it. */
 export function routedLine(from: Placed, to: Placed, bend: number, route: CascadingRoute = 'straight'): Line {
-  if (route === 'straight') return dependencyLine(from, to, bend);
+  if (route === 'straight') {
+    return dependencyLine(from, to, bend);
+  }
   const start = sideOf(from, middleOfBox(to), bend, 0);
   const end = sideOf(to, middleOfBox(from), -bend, 2);
   const line = routed(route, start, end);
   const points: Point[] = [];
-  for (let i = 0; i + 1 < line.points.length; i += 2) points.push({ x: line.points[i], y: line.points[i + 1] });
+  for (let i = 0; i + 1 < line.points.length; i += 2) {
+    points.push({ x: line.points[i], y: line.points[i + 1] });
+  }
   return {
     d: line.d,
     middle: { x: line.middle[0], y: line.middle[1] },
@@ -126,7 +132,9 @@ export function laidOut(doc: DeepReadonly<CascadingDocument>): {
   const pairs = new Set(doc.dependencies.map(one => `${one.from}\u0000${one.to}`));
   const lines = doc.dependencies.map(one => {
     const [from, to] = [elementAt(doc, one.from), elementAt(doc, one.to)];
-    if (from < 0 || to < 0 || from === to) return null;
+    if (from < 0 || to < 0 || from === to) {
+      return null;
+    }
     return routedLine(boxes[from], boxes[to], pairs.has(`${one.to}\u0000${one.from}`) ? BEND : 0, one.route);
   });
   return { boxes, lines, moved, width: right - left + MARGIN * 2, height: bottom - top + MARGIN * 2 };

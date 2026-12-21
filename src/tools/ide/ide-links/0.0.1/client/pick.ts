@@ -62,7 +62,9 @@ export function useProjectPicker({
     .slice(0, SHOWN);
   const marked = Math.min(at, found.length - 1);
   const take = (line: (typeof found)[number] | undefined): void => {
-    if (!line) return;
+    if (!line) {
+      return;
+    }
     done();
     choose(line.picked);
   };

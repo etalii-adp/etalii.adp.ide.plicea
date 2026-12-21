@@ -65,10 +65,14 @@ async function start(): Promise<void> {
     signedIn
       .then(
         () => {
-          if (mine === asked) void onward();
+          if (mine === asked) {
+            void onward();
+          }
         },
         (error: unknown) => {
-          if (mine === asked) say(target, reason(error));
+          if (mine === asked) {
+            say(target, reason(error));
+          }
         },
       )
       .finally(() =>
@@ -86,7 +90,9 @@ async function start(): Promise<void> {
     });
     $$('.lg-msg').forEach(msg => say(msg, ''));
     field('#lg-pw').classList.remove('bad');
-    if (id === 'ssoForm') field('#sso-ws').value = field('#lg-ws').value;
+    if (id === 'ssoForm') {
+      field('#sso-ws').value = field('#lg-ws').value;
+    }
     $<HTMLElement>(`#${id} input, #${id} button`).focus();
   }
 
@@ -146,7 +152,9 @@ async function start(): Promise<void> {
 
   document.addEventListener('click', event => {
     const to = hit(event, '[data-step]');
-    if (to) show(to.dataset.step!);
+    if (to) {
+      show(to.dataset.step!);
+    }
   });
 
   /* the workspace is the computer itself: its name stands, and its accounts are made here */
@@ -160,9 +168,15 @@ async function start(): Promise<void> {
        amendment 1) */
     const inBrowser = identity.inBrowser;
     /* the online version's workspaces are chosen on the projects page, never at sign-in (etalii.adp spec 105, FR-039) */
-    if (inBrowser) for (const shown of [field('#lg-ws'), $('label[for=lg-ws]')]) shown.hidden = true;
+    if (inBrowser) {
+      for (const shown of [field('#lg-ws'), $('label[for=lg-ws]')]) {
+        shown.hidden = true;
+      }
+    }
     $('#loginForm').append(elementOf(h(AccountLinks, { resets: !inBrowser })));
-    if (inBrowser) $('#loginForm').append(elementOf(h('p', { class: 'lg-hint', id: 'lg-in-browser' }, IN_BROWSER)));
+    if (inBrowser) {
+      $('#loginForm').append(elementOf(h('p', { class: 'lg-hint', id: 'lg-in-browser' }, IN_BROWSER)));
+    }
     $('.lg').append(
       elementOf(h(CreateAccount, { first: !identity.accounts, inBrowser })),
       ...(inBrowser ? [] : [elementOf(h(ResetPassword, { email: true }))]),
@@ -170,7 +184,9 @@ async function start(): Promise<void> {
     if (!inBrowser) {
       /* the program opened the browser with its start code after the #, which is taken from the address at once */
       const code = /^#code=([\w-]+)$/.exec(location.hash)?.[1] ?? '';
-      if (code) history.replaceState(null, '', location.pathname + location.search);
+      if (code) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
       field('#cr-code').defaultValue = field('#rs-code').defaultValue = code;
     }
 
@@ -191,7 +207,7 @@ async function start(): Promise<void> {
         )
         .then(onward, (error: unknown) => say(target, reason(error), 'bad'));
     });
-    if (!inBrowser)
+    if (!inBrowser) {
       $('#resetForm').addEventListener('submit', event => {
         event.preventDefault();
         const email = field('#rs-email').value.trim();
@@ -206,7 +222,10 @@ async function start(): Promise<void> {
           (error: unknown) => say($('#rs-msg'), reason(error), 'bad'),
         );
       });
-    if (!identity.accounts) show('createForm');
+    }
+    if (!identity.accounts) {
+      show('createForm');
+    }
   }
   pageReady();
 }

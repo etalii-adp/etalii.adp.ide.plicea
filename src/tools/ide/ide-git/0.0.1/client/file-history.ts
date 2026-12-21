@@ -45,17 +45,25 @@ export function closeHistory(): void {
 /* reads the history from its start, where the repository is another than when it was read */
 function read(of: Shown): void {
   const asked = String(project.git.revision);
-  if (of.asked === asked) return;
+  if (of.asked === asked) {
+    return;
+  }
   of.asked = asked;
   project.git.fileHistory(of.file).then(
     part => {
-      if (shown !== of || of.asked !== asked) return;
+      if (shown !== of || of.asked !== asked) {
+        return;
+      }
       [of.commits, of.next, of.words] = [part.commits, part.next, part.commits.length ? '' : 'No commit changed it.'];
-      if (!of.commits.some(commit => commit.hash === of.selected)) of.selected = of.commits[0]?.hash ?? '';
+      if (!of.commits.some(commit => commit.hash === of.selected)) {
+        of.selected = of.commits[0]?.hash ?? '';
+      }
       mine.changed();
     },
     (error: unknown) => {
-      if (shown !== of || of.asked !== asked) return;
+      if (shown !== of || of.asked !== asked) {
+        return;
+      }
       [of.commits, of.next] = [[], ''];
       of.words = error instanceof Refused ? error.message : 'The history could not be read.';
       mine.changed();
@@ -64,18 +72,24 @@ function read(of: Shown): void {
 }
 /* reads the commits after the ones that are here, once the list is scrolled near its end */
 function readOn(of: Shown, rows: HTMLElement): void {
-  if (!of.next || of.further || rows.scrollTop + rows.clientHeight < rows.scrollHeight - 400) return;
+  if (!of.next || of.further || rows.scrollTop + rows.clientHeight < rows.scrollHeight - 400) {
+    return;
+  }
   const [asked, after] = [of.asked, of.next];
   of.further = true;
   project.git
     .fileHistory(of.file, after)
     .then(
       part => {
-        if (shown !== of || of.asked !== asked) return;
+        if (shown !== of || of.asked !== asked) {
+          return;
+        }
         [of.commits, of.next] = [[...of.commits, ...part.commits], part.next];
       },
       () => {
-        if (shown === of && of.asked === asked) of.next = '';
+        if (shown === of && of.asked === asked) {
+          of.next = '';
+        }
       },
     )
     .finally(() => {
@@ -90,7 +104,9 @@ const diff = (of: Shown, commit: Commit): void => diffOfCommit(of.file, of.name,
 export function history(now: Date): ComponentChild {
   mine.read();
   const of = shown;
-  if (!of) return null;
+  if (!of) {
+    return null;
+  }
   read(of);
   const chosen = of.commits.find(commit => commit.hash === of.selected);
   const pick = (hash: string): Commit | undefined => {
@@ -116,12 +132,15 @@ export function history(now: Date): ComponentChild {
       select: hash => void pick(hash),
       diff: hash => {
         const commit = pick(hash);
-        if (commit) diff(of, commit);
+        if (commit) {
+          diff(of, commit);
+        }
       },
       menu: (hash, x, y) => {
         const commit = pick(hash);
-        if (commit)
+        if (commit) {
           menu([{ label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diff(of, commit) }], x, y);
+        }
       },
       scrolled: rows => readOn(of, rows),
     },

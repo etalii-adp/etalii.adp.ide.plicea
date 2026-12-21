@@ -47,32 +47,47 @@ export function parse(given: readonly string[]): Arguments | { error: string } {
   const parsed: Arguments = { folder: '', root: '', port: 0, adminPort: 0, adminOnUserPort: false, open: true };
   for (let i = 0; i < given.length; i++) {
     const argument = given[i];
-    if (argument === '--no-open') parsed.open = false;
-    else if (argument === '--admin-on-user-port') parsed.adminOnUserPort = true;
-    else if (argument === '--root' || argument === '--port' || argument === '--admin-port') {
+    if (argument === '--no-open') {
+      parsed.open = false;
+    } else if (argument === '--admin-on-user-port') {
+      parsed.adminOnUserPort = true;
+    } else if (argument === '--root' || argument === '--port' || argument === '--admin-port') {
       const value = given[++i];
-      if (value === undefined || value.startsWith('--')) return { error: `${argument} needs a value.` };
-      if (argument === '--root') parsed.root = value;
-      else {
-        const port = Number(value);
-        if (!Number.isInteger(port) || port < 1 || port > 65535)
-          return { error: `${value} is not a port. A port is a number from 1 to 65535.` };
-        if (argument === '--port') parsed.port = port;
-        else parsed.adminPort = port;
+      if (value === undefined || value.startsWith('--')) {
+        return { error: `${argument} needs a value.` };
       }
-    } else if (argument.startsWith('--')) return { error: `${argument} is not an argument of the program.` };
-    else if (parsed.folder) return { error: `One folder is opened, and ${parsed.folder} and ${argument} are two.` };
-    else parsed.folder = argument;
+      if (argument === '--root') {
+        parsed.root = value;
+      } else {
+        const port = Number(value);
+        if (!Number.isInteger(port) || port < 1 || port > 65535) {
+          return { error: `${value} is not a port. A port is a number from 1 to 65535.` };
+        }
+        if (argument === '--port') {
+          parsed.port = port;
+        } else {
+          parsed.adminPort = port;
+        }
+      }
+    } else if (argument.startsWith('--')) {
+      return { error: `${argument} is not an argument of the program.` };
+    } else if (parsed.folder) {
+      return { error: `One folder is opened, and ${parsed.folder} and ${argument} are two.` };
+    } else {
+      parsed.folder = argument;
+    }
   }
-  if (parsed.adminPort && parsed.adminOnUserPort)
+  if (parsed.adminPort && parsed.adminOnUserPort) {
     return {
       error:
         "The administration portal is on a port of its own or on the user portal's: give --admin-port or --admin-on-user-port, not both.",
     };
-  if (parsed.adminPort && parsed.adminPort === parsed.port)
+  }
+  if (parsed.adminPort && parsed.adminPort === parsed.port) {
     return {
       error: `The administration portal is on a port of its own, so that the pages of the two portals are of two origins and neither reads the other's sign-in: name another port than ${parsed.port}, or give --admin-on-user-port.`,
     };
+  }
   return parsed;
 }
 
@@ -132,7 +147,9 @@ export function portalsOf(
   return {
     user: {
       pages: file => {
-        if (file.startsWith(ADMIN)) return undefined;
+        if (file.startsWith(ADMIN)) {
+          return undefined;
+        }
         if (isPage(file) && !open()) {
           const offline = pages(OFFLINE);
           return offline && { ...offline, status: 503 };
@@ -163,8 +180,12 @@ export const setUpAddress = (admin: string, startCode: string): string => `${adm
 
 /* how a system opens an address in the person's browser: a program and its arguments, with no shell in between */
 export function opener(platform: string, address: string): { command: string; args: string[] } {
-  if (platform === 'win32') return { command: 'rundll32', args: ['url.dll,FileProtocolHandler', address] };
-  if (platform === 'darwin') return { command: 'open', args: [address] };
+  if (platform === 'win32') {
+    return { command: 'rundll32', args: ['url.dll,FileProtocolHandler', address] };
+  }
+  if (platform === 'darwin') {
+    return { command: 'open', args: [address] };
+  }
   return { command: 'xdg-open', args: [address] };
 }
 
@@ -201,7 +222,9 @@ export async function start(
   }
   /* the project it is started on; a root folder that was named and holds none is said, and the projects are listed */
   const on = await startedOn(folder, parsed.root);
-  if (on && 'said' in on) says(on.said + '\n');
+  if (on && 'said' in on) {
+    says(on.said + '\n');
+  }
   const started = on && !('said' in on) ? on : undefined;
   /* how it is deployed, from the environment: on this computer alone unless it says otherwise */
   const deployment = deploymentOf(with_.env ?? process.env);
@@ -289,7 +312,9 @@ export async function start(
   });
   /* the files of the versions of tools the program loaded, which a page of a project that runs one loads */
   const served = (path: string): Page | undefined => {
-    if (!path.startsWith('plicea-tools/')) return pages(path);
+    if (!path.startsWith('plicea-tools/')) {
+      return pages(path);
+    }
     const body = workspace.tools?.fileOf(path);
     const type = path.endsWith('.css')
       ? 'text/css; charset=utf-8'
@@ -311,13 +336,14 @@ export async function start(
       portals: parsed.adminOnUserPort ? [portals.user, portals.admin] : [portals.user],
       deployment,
     });
-    if (!parsed.adminOnUserPort)
+    if (!parsed.adminOnUserPort) {
       adminListening = await listen({
         port: parsed.adminPort,
         from: listening.port + 1,
         portals: [portals.adminAlone],
         deployment,
       });
+    }
   } catch (error) {
     says((error instanceof Error ? error.message : String(error)) + '\n');
     /* the port of the administration portal was not to be had: the user portal, which listens by then, is let go */
@@ -325,14 +351,17 @@ export async function start(
     return null;
   }
   const adminUrl = (adminListening?.url ?? shown()) + ADMIN;
-  if (reachable(deployment))
+  if (reachable(deployment)) {
     says(
       `It listens on ${deployment.address}, where other computers reach it: who signs in is still asked for the start code it says, so a proxy in front of it is what keeps others out.\n`,
     );
+  }
   const project =
     started && [started.repository, started.root, await refOf(started.repository)].filter(Boolean).join(' · ');
   /* where git cannot be run it is said before the banner, which ends with how the program is stopped */
-  if (git.problem) says(gitWarning(git.problem));
+  if (git.problem) {
+    says(gitWarning(git.problem));
+  }
   says(
     setUp.ready
       ? banner(shown(), startCode.text, project, adminUrl)
@@ -340,8 +369,9 @@ export async function start(
   );
   if (parsed.open) {
     const address = setUp.ready ? firstAddress(shown(), startCode.text) : setUpAddress(adminUrl, startCode.text);
-    if (with_.open) with_.open(address);
-    else {
+    if (with_.open) {
+      with_.open(address);
+    } else {
       const { command, args } = opener(process.platform, address);
       /* a computer without a browser to open says so, and the address above is opened by hand */
       spawn(command, args, { stdio: 'ignore', detached: true })

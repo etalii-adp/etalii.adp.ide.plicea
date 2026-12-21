@@ -14,7 +14,9 @@ let last: Read | undefined;
 
 /** A text read and checked; the same answer for the same text as the time before. */
 export function readOf(text: string): Read {
-  if (last?.text === text) return last;
+  if (last?.text === text) {
+    return last;
+  }
   const read = readMml(text);
   last = { text, read, findings: findingsOf(read) };
   return last;

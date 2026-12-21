@@ -56,7 +56,11 @@ export class AgentStore {
       true,
     );
     solution.onArrived(() => {
-      for (const [id, messages] of this.sent) if (this.said.has(id)) this.keep(id, messages);
+      for (const [id, messages] of this.sent) {
+        if (this.said.has(id)) {
+          this.keep(id, messages);
+        }
+      }
       this.listeners.tell();
     });
   }
@@ -84,7 +88,9 @@ export class AgentStore {
      is told when it is there. */
   messages(id: string): readonly AgentMessage[] | undefined {
     const known = this.said.get(id);
-    if (known || this.asked.has(id) || !this.conversation(id)) return known;
+    if (known || this.asked.has(id) || !this.conversation(id)) {
+      return known;
+    }
     this.asked.add(id);
     this.call(Agent.method.readConversation, { conversationId: id })
       .then(
@@ -136,11 +142,15 @@ export class AgentStore {
   }
 
   private apply(event: Event): void {
-    if (event.revision <= this.revision) return;
+    if (event.revision <= this.revision) {
+      return;
+    }
     this.revision = event.revision;
     const change = fromBinary(AgentChangesSchema, event.changes);
     this.conversations = change.conversations.map(info);
-    if (change.spoken?.about) this.keep(change.spoken.about.id, change.spoken.messages);
+    if (change.spoken?.about) {
+      this.keep(change.spoken.about.id, change.spoken.messages);
+    }
     /* what is held of a conversation that is gone, or that has more in it than is held here, is let go */
     for (const [id, held] of this.said) {
       const now = this.conversation(id);

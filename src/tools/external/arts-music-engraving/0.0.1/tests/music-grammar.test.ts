@@ -107,7 +107,9 @@ test('spaces and comments are no tokens, and every token has its place', () => {
     tokens.map(token => token.value),
     ['c', '4', '"two\nlines"', 'd'],
   );
-  for (const token of tokens) assert.equal(text.slice(token.startPos, token.endPos), token.value);
+  for (const token of tokens) {
+    assert.equal(text.slice(token.startPos, token.endPos), token.value);
+  }
   assert.deepEqual([tokens[0]!.line, tokens[0]!.column, tokens[3]!.line], [4, 3, 5]);
 });
 
@@ -132,8 +134,11 @@ test('every regression input of LilyPond is read', { skip: !existsSync(REGRESSIO
   const walk = (folder: string) => {
     for (const name of readdirSync(folder)) {
       const path = join(folder, name);
-      if (statSync(path).isDirectory()) walk(path);
-      else if (/\.i?ly$/.test(name)) files.push(path);
+      if (statSync(path).isDirectory()) {
+        walk(path);
+      } else if (/\.i?ly$/.test(name)) {
+        files.push(path);
+      }
     }
   };
   walk(REGRESSION);

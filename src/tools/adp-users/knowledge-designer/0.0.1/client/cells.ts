@@ -31,7 +31,9 @@ const openers = new WeakMap<Element, () => void>();
 export const opens =
   (open: (from: HTMLElement) => void) =>
   (from: HTMLElement | null): void => {
-    if (from) openers.set(from, () => open(from));
+    if (from) {
+      openers.set(from, () => open(from));
+    }
   };
 
 /* the cell an element is in, which has the focus of the grid when nothing in it is edited */
@@ -70,8 +72,9 @@ function placeOf(from: Element | null): { cell: HTMLElement; line: HTMLElement }
 /* the row of the sheet before or after one, past the headings and the lines between the rows */
 function rowBeside(line: Element, step: 1 | -1): HTMLElement | undefined {
   let other = step > 0 ? line.nextElementSibling : line.previousElementSibling;
-  while (other && !(other instanceof HTMLElement && other.dataset.el?.startsWith('r.')))
+  while (other && !(other instanceof HTMLElement && other.dataset.el?.startsWith('r.'))) {
     other = step > 0 ? other.nextElementSibling : other.previousElementSibling;
+  }
   return other instanceof HTMLElement ? other : undefined;
 }
 
@@ -81,14 +84,18 @@ const cellsOf = (line: Element): HTMLElement[] => [...line.querySelectorAll<HTML
 function cellBeside(cell: HTMLElement, line: HTMLElement, step: 1 | -1): HTMLElement | undefined {
   const cells = cellsOf(line);
   const beside = cells[cells.indexOf(cell) + step];
-  if (beside) return beside;
+  if (beside) {
+    return beside;
+  }
   const other = rowBeside(line, step);
   return other && cellsOf(other).at(step > 0 ? 0 : -1);
 }
 
 /* A text that wraps is as high as its lines, where the browser does not size a field to what it holds itself */
 export function fitHeight(field: HTMLTextAreaElement | HTMLInputElement | null): void {
-  if (!(field instanceof HTMLTextAreaElement)) return;
+  if (!(field instanceof HTMLTextAreaElement)) {
+    return;
+  }
   field.style.height = 'auto';
   field.style.height = `${field.scrollHeight}px`;
 }
@@ -97,14 +104,19 @@ export function fitHeight(field: HTMLTextAreaElement | HTMLInputElement | null):
    opens. */
 export function start(cell: HTMLElement): void {
   const field = cell.querySelector<HTMLElement>('input:not(.km-tick), textarea, select, .km-many');
-  if (!field || field.matches(':disabled, [aria-disabled="true"]')) return;
+  if (!field || field.matches(':disabled, [aria-disabled="true"]')) {
+    return;
+  }
   const open = openers.get(field);
-  if (open) open();
-  else if (field instanceof HTMLInputElement && field.type === 'checkbox') field.click();
-  else {
+  if (open) {
+    open();
+  } else if (field instanceof HTMLInputElement && field.type === 'checkbox') {
+    field.click();
+  } else {
     field.focus();
-    if ((field instanceof HTMLInputElement && field.type !== 'date') || field instanceof HTMLTextAreaElement)
+    if ((field instanceof HTMLInputElement && field.type !== 'date') || field instanceof HTMLTextAreaElement) {
       field.select();
+    }
   }
 }
 
@@ -118,15 +130,23 @@ export function sheetKeys(
   does: { addUnder: (row: string, column: string, group?: string) => void },
 ): boolean {
   const place = placeOf(event.target as Element);
-  if (!place || event.ctrlKey || event.metaKey || event.altKey) return false;
+  if (!place || event.ctrlKey || event.metaKey || event.altKey) {
+    return false;
+  }
   const { cell, line } = place;
   const to = (other: HTMLElement | null | undefined): boolean => {
-    if (!other) return false;
+    if (!other) {
+      return false;
+    }
     other.focus();
     return true;
   };
-  if (event.key === 'Tab') return to(cellBeside(cell, line, event.shiftKey ? -1 : 1));
-  if (event.target !== cell) return false;
+  if (event.key === 'Tab') {
+    return to(cellBeside(cell, line, event.shiftKey ? -1 : 1));
+  }
+  if (event.target !== cell) {
+    return false;
+  }
   const under = (step: 1 | -1): HTMLElement | null | undefined =>
     rowBeside(line, step)?.querySelector<HTMLElement>(`:scope > td[data-col="${CSS.escape(cell.dataset.col ?? '')}"]`);
   switch (event.key) {
@@ -139,12 +159,17 @@ export function sheetKeys(
     case 'ArrowDown':
       return to(under(1));
     case 'Enter':
-      if (event.shiftKey) does.addUnder(line.dataset.el?.slice(2) ?? '', cell.dataset.col ?? '', line.dataset.in);
-      else start(cell);
+      if (event.shiftKey) {
+        does.addUnder(line.dataset.el?.slice(2) ?? '', cell.dataset.col ?? '', line.dataset.in);
+      } else {
+        start(cell);
+      }
       return true;
   }
   /* the key that renames, as F2, types into the cell as well */
-  if (!pressed(event, KEYS.rename)) return false;
+  if (!pressed(event, KEYS.rename)) {
+    return false;
+  }
   start(cell);
   return true;
 }
@@ -193,21 +218,33 @@ export function usePicker({
   ];
   const marked = Math.min(at, offered.length - 1);
   const take = (one: (typeof offered)[number] | undefined): void => {
-    if (!one) return;
+    if (!one) {
+      return;
+    }
     if (one.kind === 'none') {
-      for (const id of ticked) choose(id, false);
+      for (const id of ticked) {
+        choose(id, false);
+      }
       done();
     } else if (one.kind === 'make') {
       const line = make?.(query.trim());
-      if (!line) return;
-      if (!many) return done();
+      if (!line) {
+        return;
+      }
+      if (!many) {
+        return done();
+      }
       add([...made, line]);
       tick([...ticked, line.id]);
       ask('');
     } else {
       const on = !ticked.includes(one.line.id);
-      if (many || on) choose(one.line.id, on);
-      if (!many) return done();
+      if (many || on) {
+        choose(one.line.id, on);
+      }
+      if (!many) {
+        return done();
+      }
       tick(on ? [...ticked, one.line.id] : ticked.filter(id => id !== one.line.id));
     }
   };
@@ -284,7 +321,9 @@ export function useCell({
     },
     onChange: (event: Event) => {
       const field = event.currentTarget as HTMLInputElement;
-      if (field.value.trim() !== shows && !keep(field.value.trim())) field.value = shows;
+      if (field.value.trim() !== shows && !keep(field.value.trim())) {
+        field.value = shows;
+      }
     },
   });
   return { shown, property, row, wraps, locked, named, open, act, value, on, mark, typed };

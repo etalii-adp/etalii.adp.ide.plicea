@@ -43,7 +43,9 @@ export const StickyNote = (props: { view: StickyView; colours: readonly string[]
                 onPointerDown={keepFocus}
                 onClick={event => {
                   const textarea = field(event);
-                  if (textarea) on.format(view.id, what, textarea);
+                  if (textarea) {
+                    on.format(view.id, what, textarea);
+                  }
                 }}
               >
                 {shows()}

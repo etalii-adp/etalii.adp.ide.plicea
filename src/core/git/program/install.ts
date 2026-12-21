@@ -33,19 +33,31 @@ export function linuxCommand(osRelease: string): string {
   const field = (name: string): string =>
     (new RegExp(`^${name}=(.*)$`, 'm').exec(osRelease)?.[1] ?? '').replace(/^"|"$/g, '').toLowerCase();
   const like = `${field('ID')} ${field('ID_LIKE')}`;
-  if (/\b(debian|ubuntu)\b/.test(like)) return 'sudo apt install git';
-  if (/\b(fedora|rhel|centos)\b/.test(like)) return 'sudo dnf install git';
-  if (/\b(arch)\b/.test(like)) return 'sudo pacman -S git';
-  if (/\b(suse|opensuse)\b/.test(like)) return 'sudo zypper install git';
-  if (/\balpine\b/.test(like)) return 'sudo apk add git';
+  if (/\b(debian|ubuntu)\b/.test(like)) {
+    return 'sudo apt install git';
+  }
+  if (/\b(fedora|rhel|centos)\b/.test(like)) {
+    return 'sudo dnf install git';
+  }
+  if (/\b(arch)\b/.test(like)) {
+    return 'sudo pacman -S git';
+  }
+  if (/\b(suse|opensuse)\b/.test(like)) {
+    return 'sudo zypper install git';
+  }
+  if (/\balpine\b/.test(like)) {
+    return 'sudo apk add git';
+  }
   return 'the package manager of the system, as in sudo apt install git';
 }
 /* how git is installed by hand where it is not installed from here */
 export async function installHint(platform: string = process.platform): Promise<string> {
-  if (platform === 'win32')
+  if (platform === 'win32') {
     return 'Or install Git for Windows from https://git-scm.com/downloads/win and start Plicea again.';
-  if (platform === 'darwin')
+  }
+  if (platform === 'darwin') {
     return 'Or install git with Homebrew (brew install git), or from https://git-scm.com/downloads/mac.';
+  }
   const release = await readFile('/etc/os-release', 'utf8').catch(() => '');
   return `Install git with ${linuxCommand(release)}.`;
 }
@@ -61,13 +73,17 @@ interface Asset {
    Git-<version>-arm64.exe, and nothing for another processor */
 export function windowsAsset(assets: readonly Asset[], arch: string): Asset | undefined {
   const ending = arch === 'arm64' ? 'arm64' : arch === 'x64' ? '64-bit' : '';
-  if (!ending) return undefined;
+  if (!ending) {
+    return undefined;
+  }
   return assets.find(asset => new RegExp(`^Git-[\\d.]+(?:\\.windows\\.\\d+)?-${ending}\\.exe$`).test(asset.name));
 }
 /* the SHA-256 of an asset: the digest GitHub gives, or else the line of the release's notes that names the file */
 export function sha256Of(asset: Asset, notes: string): string {
   const digest = /^sha256:([0-9a-f]{64})$/i.exec(asset.digest ?? '')?.[1];
-  if (digest) return digest.toLowerCase();
+  if (digest) {
+    return digest.toLowerCase();
+  }
   const line = notes.split('\n').find(one => one.includes(asset.name));
   return (/\b([0-9a-f]{64})\b/i.exec(line ?? '')?.[1] ?? '').toLowerCase();
 }
@@ -75,8 +91,11 @@ export function sha256Of(asset: Asset, notes: string): string {
 const run = (command: string, args: readonly string[], timeout: number): Promise<void> =>
   new Promise((done, failed) => {
     execFile(command, args, { timeout, windowsHide: true }, (error, _out, err) => {
-      if (error) failed(new Error(String(err || '').trim() || error.message));
-      else done();
+      if (error) {
+        failed(new Error(String(err || '').trim() || error.message));
+      } else {
+        done();
+      }
     });
   });
 
@@ -88,12 +107,15 @@ export function installGit(
   arch: string = process.arch,
   says: (text: string) => void = () => undefined,
 ): Promise<string> {
-  if (installing) return Promise.reject(new Refused('busy', 'Git is being installed already.'));
+  if (installing) {
+    return Promise.reject(new Refused('busy', 'Git is being installed already.'));
+  }
   const how = installerOf(platform);
-  if (!how)
+  if (!how) {
     return installHint(platform).then(hint => {
       throw new Refused('cannot-install', `Git is not installed from here on this system. ${hint}`);
     });
+  }
   installing = (how === 'windows' ? installForWindows(arch, says) : installForMac(says)).finally(() => {
     installing = undefined;
   });
@@ -108,20 +130,30 @@ async function installForWindows(arch: string, says: (text: string) => void): Pr
       throw failed(`GitHub could not be reached: ${error instanceof Error ? error.message : String(error)}`);
     },
   );
-  if (!listed.ok) throw failed(`GitHub answered ${listed.status} for the releases of Git for Windows.`);
+  if (!listed.ok) {
+    throw failed(`GitHub answered ${listed.status} for the releases of Git for Windows.`);
+  }
   const release = (await listed.json()) as { tag_name?: string; body?: string; assets?: Asset[] };
   const asset = windowsAsset(release.assets ?? [], arch);
-  if (!asset) throw failed(`Git for Windows ${release.tag_name ?? ''} has no installer for a ${arch} processor.`);
+  if (!asset) {
+    throw failed(`Git for Windows ${release.tag_name ?? ''} has no installer for a ${arch} processor.`);
+  }
   const sha256 = sha256Of(asset, release.body ?? '');
-  if (!sha256) throw failed(`GitHub gives no SHA-256 for ${asset.name}, so it is not run.`);
+  if (!sha256) {
+    throw failed(`GitHub gives no SHA-256 for ${asset.name}, so it is not run.`);
+  }
   says(`Downloading ${asset.name}.\n`);
   const got = await fetch(asset.browser_download_url).catch((error: unknown) => {
     throw failed(`${asset.name} could not be downloaded: ${error instanceof Error ? error.message : String(error)}`);
   });
-  if (!got.ok) throw failed(`${asset.name} could not be downloaded: ${got.status}.`);
+  if (!got.ok) {
+    throw failed(`${asset.name} could not be downloaded: ${got.status}.`);
+  }
   const bytes = Buffer.from(await got.arrayBuffer());
   const actual = createHash('sha256').update(bytes).digest('hex');
-  if (actual !== sha256) throw failed(`${asset.name} is not the file GitHub lists: its SHA-256 differs.`);
+  if (actual !== sha256) {
+    throw failed(`${asset.name} is not the file GitHub lists: its SHA-256 differs.`);
+  }
   const folder = await mkdtemp(join(tmpdir(), 'plicea-git-'));
   const file = join(folder, asset.name);
   try {
@@ -145,11 +177,12 @@ async function installForMac(says: (text: string) => void): Promise<string> {
   } catch (error) {
     const why = error instanceof Error ? error.message : String(error);
     /* the tools are there already: what is wrong is elsewhere */
-    if (/already installed/i.test(why))
+    if (/already installed/i.test(why)) {
       throw new Refused(
         'install-failed',
         "Apple's Command Line Tools are installed already. Set the path of git, or run sudo xcodebuild -license.",
       );
+    }
     throw new Refused('install-failed', `Apple's Command Line Tools could not be asked for. ${why}`);
   }
   return "macOS shows its dialog for Apple's Command Line Tools: install them there, and git can be run once they are.";

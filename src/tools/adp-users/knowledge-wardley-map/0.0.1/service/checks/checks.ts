@@ -28,8 +28,9 @@ export const checks: DocumentChecks = ({ document }) =>
       outOfRange(doc.needs, 'needs', 0, count, found, 'component');
       outOfRange(doc.needs, 'needs', 1, count, found, 'component');
       (Array.isArray(doc.needs) ? doc.needs : []).forEach((one: unknown, at) => {
-        if (Array.isArray(one) && one.length !== 2)
+        if (Array.isArray(one) && one.length !== 2) {
           found.push(`needs[${at}] is not two components: the one that needs, and the one it needs`);
+        }
       });
       twice(doc.components, 'components', 'name', found);
     },

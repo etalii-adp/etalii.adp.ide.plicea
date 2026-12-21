@@ -31,7 +31,9 @@ onGitChanged(() => {
    that a git that was installed meanwhile is found without starting the program again. A git whose version is known is
    not run for it. */
 export function gitMissing(now = Date.now()): Promise<string> {
-  if (asked && now - asked.at < 60_000) return asked.why;
+  if (asked && now - asked.at < 60_000) {
+    return asked.why;
+  }
   const why = knownVersion(gitCommand())
     .then(version => version ?? git().version(process.cwd()))
     .then(tooOld, (error: unknown) => (error instanceof GitRefused ? error.words : String(error)));
@@ -75,10 +77,14 @@ export async function foldersOf(folder: string): Promise<GitFolders | null> {
   const where = await git()
     .where(folder)
     .catch((error: unknown) => {
-      if (error instanceof GitRefused && !error.missing) return null;
+      if (error instanceof GitRefused && !error.missing) {
+        return null;
+      }
       throw error;
     });
-  if (!where) return null;
+  if (!where) {
+    return null;
+  }
   const { top, own, common } = where;
   return {
     top: resolve(top),
@@ -96,13 +102,19 @@ const MIDDLE: [name: string, operation: Operation][] = [
   ['REVERT_HEAD', Operation.REVERT],
 ];
 async function operationOf(own: string): Promise<Operation> {
-  for (const [name, operation] of MIDDLE) if (await stat(join(own, name)).catch(() => null)) return operation;
+  for (const [name, operation] of MIDDLE) {
+    if (await stat(join(own, name)).catch(() => null)) {
+      return operation;
+    }
+  }
   return Operation.UNSPECIFIED;
 }
 /* when the remotes were last asked, in a few words: git writes down what it fetched each time */
 async function fetchedOf(common: string, now: Date): Promise<string> {
   const about = await stat(join(common, 'FETCH_HEAD')).catch(() => null);
-  if (!about) return 'Never fetched';
+  if (!about) {
+    return 'Never fetched';
+  }
   const when = whenOf(about.mtime, now);
   return 'Fetched ' + (/^(Today|Yesterday)/.test(when) ? when[0].toLowerCase() + when.slice(1) : when);
 }
@@ -126,7 +138,9 @@ export interface Kept {
   ownMark?: string;
 }
 const forget = (kept: Kept): void => {
-  for (const name of Object.keys(kept) as (keyof Kept)[]) delete kept[name];
+  for (const name of Object.keys(kept) as (keyof Kept)[]) {
+    delete kept[name];
+  }
 };
 
 /* how a file is now, without reading it: when it was written, how long it is and which file it is */
@@ -139,7 +153,9 @@ const aboutFile = async (file: string): Promise<string> => {
    follows. The same words mean the same branches and tags. A repository that keeps them as a reftable has no such
    files, and says nothing: git is asked every time. */
 async function refsMarkOf(folders: GitFolders): Promise<string | undefined> {
-  if (await stat(join(folders.common, 'reftable')).catch(() => null)) return undefined;
+  if (await stat(join(folders.common, 'reftable')).catch(() => null)) {
+    return undefined;
+  }
   const refs = join(folders.common, 'refs');
   const entries = await readdir(refs, { recursive: true, withFileTypes: true }).catch(() => []);
   const loose = await Promise.all(
@@ -181,9 +197,13 @@ async function refsOf(
   marked: Promise<string | undefined>,
 ): Promise<RefRead[]> {
   const mark = kept && (await marked);
-  if (kept?.refs && mark !== undefined && mark === kept.refsMark) return kept.refs;
+  if (kept?.refs && mark !== undefined && mark === kept.refsMark) {
+    return kept.refs;
+  }
   const refs = await git().refs(repository);
-  if (kept) Object.assign(kept, { refs, refsMark: mark });
+  if (kept) {
+    Object.assign(kept, { refs, refsMark: mark });
+  }
   return refs;
 }
 
@@ -203,9 +223,13 @@ async function remotesOf(repository: string, kept: Kept | undefined, folders: Gi
         await Promise.all([aboutFile(join(folders.common, 'config')), aboutFile(join(folders.own, 'config.worktree'))])
       ).join(' ')
     : undefined;
-  if (kept?.remotes && mark === kept.remotesMark) return kept.remotes;
+  if (kept?.remotes && mark === kept.remotesMark) {
+    return kept.remotes;
+  }
   const remotes = await git().remotesWithAddresses(repository);
-  if (kept) Object.assign(kept, { remotes, remotesMark: mark });
+  if (kept) {
+    Object.assign(kept, { remotes, remotesMark: mark });
+  }
   return remotes;
 }
 
@@ -214,7 +238,9 @@ async function remotesOf(repository: string, kept: Kept | undefined, folders: Gi
    in no repository. */
 export async function remotesKept(repository: string, kept: Kept): Promise<RemoteRead[]> {
   kept.folders ??= (await foldersOf(repository).catch(() => null)) ?? undefined;
-  if (!kept.folders) return [];
+  if (!kept.folders) {
+    return [];
+  }
   return remotesOf(repository, kept, kept.folders).catch(() => []);
 }
 
@@ -223,17 +249,23 @@ export async function remotesKept(repository: string, kept: Kept): Promise<Remot
    was kept of the read before, it asks git only for what may be another by now, and says the same. */
 export async function readRoot(repository: string, root: string, now = new Date(), kept?: Kept): Promise<RootRead> {
   const missing = await gitMissing();
-  if (missing) return { ...unavailable(missing), gitMissing: missing };
+  if (missing) {
+    return { ...unavailable(missing), gitMissing: missing };
+  }
   const known = kept?.folders;
   try {
     const folders = known ?? (await foldersOf(repository));
     if (!folders) {
-      if (kept) forget(kept);
+      if (kept) {
+        forget(kept);
+      }
       return unavailable(NO_REPOSITORY);
     }
     /* what git's own files say is read before git is asked anything, so that what git does meanwhile is found */
     const refsMark = kept ? refsMarkOf(folders) : Promise.resolve(undefined);
-    if (kept) Object.assign(kept, { folders, ownMark: await ownMarkOf(folders, refsMark) });
+    if (kept) {
+      Object.assign(kept, { folders, ownMark: await ownMarkOf(folders, refsMark) });
+    }
     /* one run says what changed and what is ignored: an entry of the one is no entry of the other */
     const [status, refs, remotes, operation, fetched] = await Promise.all([
       git().status(repository, root),
@@ -245,17 +277,22 @@ export async function readRoot(repository: string, root: string, now = new Date(
     const { ignored } = status;
     /* the commit that is checked out, whatever it changed: its message is the last field of the one commit read */
     let lastMessage = '';
-    if (status.head && kept?.head === status.head) lastMessage = kept.lastMessage ?? '';
-    else if (status.head) {
+    if (status.head && kept?.head === status.head) {
+      lastMessage = kept.lastMessage ?? '';
+    } else if (status.head) {
       lastMessage = (await git().log(repository, 1, 0, status.head, ''))[0]?.message ?? '';
-      if (kept) Object.assign(kept, { head: status.head, lastMessage });
+      if (kept) {
+        Object.assign(kept, { head: status.head, lastMessage });
+      }
     }
     const inside = root ? root + '/' : '';
     const within = (path: string | undefined): string | undefined =>
       path?.startsWith(inside) ? path.slice(inside.length) : undefined;
     const said = status.changed.flatMap((change): Changed[] => {
       const path = within(change.path);
-      if (path === undefined) return [];
+      if (path === undefined) {
+        return [];
+      }
       /* where it was, where that is in the project: git names no place outside the folder it was asked of */
       const previous = within(change.previous);
       return [{ path, state: change.state, ...(previous === undefined ? {} : { previous }) }];
@@ -281,10 +318,16 @@ export async function readRoot(repository: string, root: string, now = new Date(
       unavailable: '',
     };
   } catch (error) {
-    if (!(error instanceof GitRefused)) throw error;
-    if (kept) forget(kept);
+    if (!(error instanceof GitRefused)) {
+      throw error;
+    }
+    if (kept) {
+      forget(kept);
+    }
     /* git refused where the repository was known to be: it may be no repository any more, which is asked */
-    if (known) return readRoot(repository, root, now, kept);
+    if (known) {
+      return readRoot(repository, root, now, kept);
+    }
     return error.missing ? { ...unavailable(error.words), gitMissing: error.words } : unavailable(error.words);
   }
 }
@@ -337,8 +380,12 @@ export class WatchedRoot implements GitRoot {
   async seen(): Promise<RootRead> {
     /* a read that is going on began before this was asked: whether git did something since it began is what git's
        files say once it is there, and several that ask meanwhile start nothing more */
-    if (this.running) await this.running.catch(ignored('git/program/status'));
-    if (!this.current || !(await this.unchanged())) return this.refresh();
+    if (this.running) {
+      await this.running.catch(ignored('git/program/status'));
+    }
+    if (!this.current || !(await this.unchanged())) {
+      return this.refresh();
+    }
     gitTrace?.('seen: git did nothing since the last read');
     return this.current;
   }
@@ -348,8 +395,12 @@ export class WatchedRoot implements GitRoot {
      they were two one after the other. */
   settled(): Promise<RootRead> {
     const writes = gitWrites();
-    if (this.following) return this.following;
-    if (this.running && !writes.going && this.beganAfter === writes.begun) return this.running;
+    if (this.following) {
+      return this.following;
+    }
+    if (this.running && !writes.going && this.beganAfter === writes.begun) {
+      return this.running;
+    }
     return this.refresh(false);
   }
   /* whether git's own files say what they said when the last read began */
@@ -364,7 +415,9 @@ export class WatchedRoot implements GitRoot {
      is told: a command that changed the repository tells of it itself, with the call that caused it. */
   refresh(tell = true): Promise<RootRead> {
     this.telling ||= tell;
-    if (!this.running) return (this.running = this.read());
+    if (!this.running) {
+      return (this.running = this.read());
+    }
     this.tellingNext ||= tell;
     return (this.following ??= this.running.catch(ignored('git/program/status')).then(() => {
       this.following = undefined;
@@ -395,9 +448,13 @@ export class WatchedRoot implements GitRoot {
       this.last = now;
       this.telling = false;
       this.current = Promise.resolve(read);
-      if (!this.watched && !read.unavailable) await this.watch();
+      if (!this.watched && !read.unavailable) {
+        await this.watch();
+      }
       gitTrace?.(`read ends: ${differs ? 'another state' : 'the same state'}${differs && tell ? ', told' : ''}`);
-      if (differs && tell && !this.stopped) this.told();
+      if (differs && tell && !this.stopped) {
+        this.told();
+      }
       return read;
     } finally {
       this.running = undefined;
@@ -405,8 +462,12 @@ export class WatchedRoot implements GitRoot {
   }
   /* something of git's own changed: asked again a moment after the last of it */
   private hint(): void {
-    if (this.stopped) return;
-    if (this.settle !== undefined) clearTimeout(this.settle);
+    if (this.stopped) {
+      return;
+    }
+    if (this.settle !== undefined) {
+      clearTimeout(this.settle);
+    }
     this.settle = setTimeout(() => {
       this.settle = undefined;
       gitTrace?.('watcher settled');
@@ -421,7 +482,9 @@ export class WatchedRoot implements GitRoot {
      is read from them alone. */
   private async watch(): Promise<void> {
     const folders = this.kept.folders ?? (await foldersOf(this.repository).catch(() => null));
-    if (!folders || this.stopped) return;
+    if (!folders || this.stopped) {
+      return;
+    }
     this.watched = true;
     for (const folder of new Set([folders.own, folders.common])) {
       /* a test hands in how a folder is watched, and is told nothing it did not say itself */
@@ -439,7 +502,9 @@ export class WatchedRoot implements GitRoot {
         const watching = watchFolder(folder, { persistent: false }, (_event, name) => {
           gitTrace?.(`watcher: ${name ?? '(no name)'}`);
           /* a lock is git in the middle of writing: what it writes is hinted when it is there */
-          if (name === null || !String(name).endsWith('.lock')) this.hint();
+          if (name === null || !String(name).endsWith('.lock')) {
+            this.hint();
+          }
         });
         watching.on('error', () => watching.close());
         this.stops.push(() => watching.close());
@@ -459,8 +524,12 @@ export class WatchedRoot implements GitRoot {
   }
   stop(): void {
     this.stopped = true;
-    if (this.settle !== undefined) clearTimeout(this.settle);
-    for (const stop of this.stops.splice(0)) stop();
+    if (this.settle !== undefined) {
+      clearTimeout(this.settle);
+    }
+    for (const stop of this.stops.splice(0)) {
+      stop();
+    }
   }
 }
 

@@ -42,7 +42,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
   const { host, item, locked, up } = props;
   const diagram = useAbm(props, NotesField);
   const { behavior, laid, selecting, findingOf, renaming, dragging, others, shared } = diagram;
-  if (!behavior.nodes.length)
+  if (!behavior.nodes.length) {
     return (
       <div
         class="abm-empty"
@@ -57,6 +57,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
         </Nothing>
       </div>
     );
+  }
   return (
     <div
       class="tool"
@@ -134,11 +135,14 @@ export const AbmDiagram = (props: AbmShown): VNode => {
                           event.preventDefault();
                           event.stopPropagation();
                           diagram.stopTyping();
-                        } else event.stopPropagation();
+                        } else {
+                          event.stopPropagation();
+                        }
                       }}
                       onBlur={event => {
-                        if (diagram.renamingNow.current === element)
+                        if (diagram.renamingNow.current === element) {
                           diagram.typedIn(element, event.currentTarget.value);
+                        }
                       }}
                     />
                   ) : (

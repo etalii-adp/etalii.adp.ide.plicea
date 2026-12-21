@@ -18,14 +18,18 @@ export function givenIds(text: string, renew = true): string {
   const seen = new Set<string>();
   const splices: Splice[] = [];
   for (const cell of notebook.cells) {
-    if (cell.node.kind !== 'object') continue;
+    if (cell.node.kind !== 'object') {
+      continue;
+    }
     const id = cell.id;
     const fine = id !== undefined && VALID_ID.test(id) && !seen.has(id);
     if (fine) {
       seen.add(id);
       continue;
     }
-    if (id !== undefined && VALID_ID.test(id) && !renew) continue;
+    if (id !== undefined && VALID_ID.test(id) && !renew) {
+      continue;
+    }
     const next = newShortGuidBeside(taken);
     taken.add(next);
     seen.add(next);
@@ -38,11 +42,19 @@ export function givenIds(text: string, renew = true): string {
 /** A notebook brought to nbformat 4.5. */
 export function upgraded(text: string): string {
   const parsed = parseJson(text);
-  if (parsed.fault || parsed.root?.kind !== 'object') throw new Error('Only a notebook that is JSON can be upgraded.');
+  if (parsed.fault || parsed.root?.kind !== 'object') {
+    throw new Error('Only a notebook that is JSON can be upgraded.');
+  }
   const major = fieldOf(parsed.root, 'nbformat');
-  if (major?.kind !== 'number') throw new Error('The notebook does not say its version.');
-  if (major.value < 4) return upgraded(fromThree(plainOf(parsed.root) as Record<string, unknown>, layoutOf(text)));
-  if (major.value > 4) throw new Error(`nbformat ${major.value} is newer than 4.5.`);
+  if (major?.kind !== 'number') {
+    throw new Error('The notebook does not say its version.');
+  }
+  if (major.value < 4) {
+    return upgraded(fromThree(plainOf(parsed.root) as Record<string, unknown>, layoutOf(text)));
+  }
+  if (major.value > 4) {
+    throw new Error(`nbformat ${major.value} is newer than 4.5.`);
+  }
   const layout = layoutOf(text);
   const minor = fieldOf(parsed.root, 'nbformat_minor');
   const set = minor
@@ -74,7 +86,7 @@ const joined = (value: unknown): string =>
 function fromThree(old: Record<string, unknown>, layout: ReturnType<typeof layoutOf>): string {
   const worksheets = Array.isArray(old.worksheets) ? (old.worksheets as Record<string, unknown>[]) : [];
   const cells: unknown[] = [];
-  for (const sheet of worksheets)
+  for (const sheet of worksheets) {
     for (const cell of (Array.isArray(sheet.cells) ? sheet.cells : []) as Record<string, unknown>[]) {
       const metadata = (cell.metadata as Record<string, unknown> | undefined) ?? {};
       switch (cell.cell_type) {
@@ -104,6 +116,7 @@ function fromThree(old: Record<string, unknown>, layout: ReturnType<typeof layou
           });
       }
     }
+  }
   const metadata = { ...((old.metadata as Record<string, unknown> | undefined) ?? {}) };
   delete metadata.name;
   delete metadata.signature;
@@ -112,18 +125,23 @@ function fromThree(old: Record<string, unknown>, layout: ReturnType<typeof layou
 
 function outputFromThree(output: Record<string, unknown>): unknown {
   const type = output.output_type;
-  if (type === 'stream')
+  if (type === 'stream') {
     return { name: output.stream ?? 'stdout', output_type: 'stream', text: linesOf(joined(output.text)) };
-  if (type === 'pyerr')
+  }
+  if (type === 'pyerr') {
     return {
       ename: output.ename ?? '',
       evalue: output.evalue ?? '',
       output_type: 'error',
       traceback: output.traceback ?? [],
     };
+  }
   const data: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(output))
-    if (MIME_OF[key]) data[MIME_OF[key]] = key === 'json' ? value : linesOf(joined(value));
+  for (const [key, value] of Object.entries(output)) {
+    if (MIME_OF[key]) {
+      data[MIME_OF[key]] = key === 'json' ? value : linesOf(joined(value));
+    }
+  }
   return type === 'pyout'
     ? {
         data,

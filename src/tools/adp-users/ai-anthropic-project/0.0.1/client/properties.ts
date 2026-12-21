@@ -21,23 +21,33 @@ const textOf = (host: ToolHost, item: Item): string | undefined => {
 /** Writes another project into an item's file as one command, which Undo takes back. */
 export function choose(host: ToolHost, item: Item, id: string, name?: string): void {
   const text = textOf(host, item);
-  if (text === undefined) return host.problems.failed(item, 'The file is not read yet. Try again in a moment.');
+  if (text === undefined) {
+    return host.problems.failed(item, 'The file is not read yet. Try again in a moment.');
+  }
   const trimmed = id.trim();
-  if (/[\r\n]/.test(trimmed)) return host.problems.failed(item, 'A project id is one line.');
+  if (/[\r\n]/.test(trimmed)) {
+    return host.problems.failed(item, 'A project id is one line.');
+  }
   const chosen = trimmed ? { id: trimmed, name: name?.trim() || trimmed } : null;
   const doc = withChosen(text, chosen);
-  if (doc === text) return;
+  if (doc === text) {
+    return;
+  }
   void host.shell.editSeveral(() => [{ item, doc }], chosen ? `Choose project ${chosen.name}` : 'Clear project');
 }
 
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   const text = textOf(host, item);
-  if (text === undefined) return false;
+  if (text === undefined) {
+    return false;
+  }
   const chosen = chosenOf(text);
   const locked = !!(host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item));
   const projects = projectsOffered(host, item) ?? [];
   const options: Choice[] = [['', 'None'], ...projects.map(one => [one.id, one.name] as Choice)];
-  if (chosen && !projects.some(one => one.id === chosen.id)) options.push([chosen.id, chosen.name]);
+  if (chosen && !projects.some(one => one.id === chosen.id)) {
+    options.push([chosen.id, chosen.name]);
+  }
   const nameOf = (id: string): string | undefined => projects.find(one => one.id === id)?.name;
   return [
     'Claude project',

@@ -7,7 +7,9 @@ const LOCKED = 'Locked out';
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   const facts = factsOf(host, item);
   /* a user that was deleted has no account: nothing of one is said of it */
-  if (!facts) return false;
+  if (!facts) {
+    return false;
+  }
   return [
     'Account',
     [

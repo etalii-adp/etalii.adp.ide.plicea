@@ -77,7 +77,9 @@ export const FindBox = ({
         value={search}
         onInput={event => find(event.currentTarget.value)}
         onKeyDown={event => {
-          if (event.key !== 'Escape') return;
+          if (event.key !== 'Escape') {
+            return;
+          }
           event.stopPropagation();
           find('');
           seek(false);

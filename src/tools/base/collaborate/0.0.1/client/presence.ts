@@ -37,10 +37,18 @@ export function collaborator(one: Participant, doing: Reported | undefined, me: 
 /* what a tool reports, as the protocol sends it */
 export function reported(what: Doing): Reported {
   const doing: Reported = {};
-  if (what.pointer !== undefined) doing.pointer = what.pointer && { x: what.pointer.x, y: what.pointer.y };
-  if (what.selection !== undefined) doing.selection = [...what.selection];
-  if (what.view !== undefined) doing.view = { ...what.view };
-  if (what.live !== undefined) doing.live = what.live;
+  if (what.pointer !== undefined) {
+    doing.pointer = what.pointer && { x: what.pointer.x, y: what.pointer.y };
+  }
+  if (what.selection !== undefined) {
+    doing.selection = [...what.selection];
+  }
+  if (what.view !== undefined) {
+    doing.view = { ...what.view };
+  }
+  if (what.live !== undefined) {
+    doing.live = what.live;
+  }
   return doing;
 }
 
@@ -53,8 +61,9 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
     pending.delete(id);
     const hosting = hostings.of(id);
     /* in a hierarchy that is shared, what this page does is in the document it shows */
-    if (doing && hosting)
+    if (doing && hosting) {
       hosting.collaboration.hostDoing(hosting instanceof ScopeHosting ? { ...doing, doc: id } : doing);
+    }
   };
   return {
     offer: item =>
@@ -67,7 +76,9 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
         : null,
     presence: (item): Presence | null => {
       const hosting = hostings.of(item);
-      if (!hosting) return null;
+      if (!hosting) {
+        return null;
+      }
       const { collaboration } = hosting;
       const doings = collaboration.doings();
       /* in a hierarchy that is shared, only what the others do in this document shows on it */
@@ -82,7 +93,9 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
           ),
         );
       const me = all.find(one => one.me);
-      if (!me) return null;
+      if (!me) {
+        return null;
+      }
       const followed = hosting.following ? all.find(one => one.id === hosting.following && !one.me) : undefined;
       return {
         me,
@@ -92,14 +105,20 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
       };
     },
     report: (item, what) => {
-      if (!hostings.of(item)) return;
+      if (!hostings.of(item)) {
+        return;
+      }
       const had = pending.get(item.id);
       pending.set(item.id, { ...had, ...reported(what) });
-      if (!had) setTimeout(() => flush(item.id), REPORT_MS);
+      if (!had) {
+        setTimeout(() => flush(item.id), REPORT_MS);
+      }
     },
     follow: (item, id) => {
       const hosting = hostings.of(item);
-      if (!hosting || hosting.following === id) return;
+      if (!hosting || hosting.following === id) {
+        return;
+      }
       hosting.following = id;
       hosting.collaboration.hostDoing(
         hosting instanceof ScopeHosting ? { follows: id, doc: item.id } : { follows: id },
@@ -123,7 +142,9 @@ export function followingOf(hostings: Hostings): PageFollowing {
         const doings = collaboration.doings();
         for (const one of collaboration.roster()) {
           const doc = doings.get(one.id)?.doc;
-          if (one.id === collaboration.id || !doc || !hosting.covers(doc)) continue;
+          if (one.id === collaboration.id || !doc || !hosting.covers(doc)) {
+            continue;
+          }
           by.set(doc, [...(by.get(doc) ?? []), collaborator(one, doings.get(one.id), collaboration.id)]);
         }
       }
@@ -132,7 +153,9 @@ export function followingOf(hostings: Hostings): PageFollowing {
     },
     leads: item => {
       const hosting = hostings.of(item);
-      if (!(hosting instanceof ScopeHosting) || !hosting.following) return undefined;
+      if (!(hosting instanceof ScopeHosting) || !hosting.following) {
+        return undefined;
+      }
       const doc = hosting.collaboration.doings().get(hosting.following)?.doc;
       return doc && doc !== item.id && hosting.covers(doc) ? doc : undefined;
     },

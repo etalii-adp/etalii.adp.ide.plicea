@@ -50,11 +50,15 @@ export type RepositoryDetails =
    - What runs a command (`ext::`, `fd::`) or is nothing shows as nothing. */
 export function shownAddress(address: string): string {
   const given = address.trim();
-  if (!given || /[\0-\x1f\x7f]/.test(given) || /^[A-Za-z0-9+.-]+::/.test(given)) return '';
+  if (!given || /[\0-\x1f\x7f]/.test(given) || /^[A-Za-z0-9+.-]+::/.test(given)) {
+    return '';
+  }
   const way = /^([A-Za-z][A-Za-z0-9+.-]*):\/\/([^/?#]*)(.*)$/.exec(given);
   if (way) {
     const [, scheme, authority, rest] = way;
-    if (scheme.toLowerCase() === 'file') return given;
+    if (scheme.toLowerCase() === 'file') {
+      return given;
+    }
     const at = authority.lastIndexOf('@');
     const host = authority.slice(at + 1);
     const who = at < 0 ? '' : authority.slice(0, at);
@@ -63,7 +67,9 @@ export function shownAddress(address: string): string {
     return `${scheme}://${name ? name + '@' : ''}${host}${rest.replace(/[?#].*$/, '')}`;
   }
   /* a path of Windows, and a path that names a folder first, are folders */
-  if (/^[A-Za-z]:[\\/]/.test(given) || /^[./\\~]/.test(given)) return given;
+  if (/^[A-Za-z]:[\\/]/.test(given) || /^[./\\~]/.test(given)) {
+    return given;
+  }
   /* the short form of ssh: [name@]host:path, where nothing before the colon is a folder */
   const short = /^([^/\\]*?)@([^/\\:@]+):(.*)$/.exec(given);
   if (short) {
@@ -78,11 +84,14 @@ export function shownAddress(address: string): string {
 export async function detailsOf(folder: string): Promise<RepositoryDetails> {
   try {
     const { top } = await git().where(folder);
-    if ((await realpath(top)) !== (await realpath(folder))) return { repository: false };
+    if ((await realpath(top)) !== (await realpath(folder))) {
+      return { repository: false };
+    }
   } catch (error) {
     /* a folder that is not there cannot be started in, which is no refusal of git's */
-    if (error instanceof GitRefused || (error as NodeJS.ErrnoException | null)?.code === 'ENOENT')
+    if (error instanceof GitRefused || (error as NodeJS.ErrnoException | null)?.code === 'ENOENT') {
       return { repository: false };
+    }
     throw error;
   }
 
@@ -130,13 +139,14 @@ export async function detailsOf(folder: string): Promise<RepositoryDetails> {
   let upstream = refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === branch)?.upstream ?? '';
   branches.sort(textOrder);
   let [ahead, behind] = [0, 0];
-  if (upstream)
+  if (upstream) {
     try {
       ({ ahead, behind } = await git().aheadBehind(folder, upstream));
     } catch {
       /* the branch it follows is gone from the clone: it is ahead of and behind nothing */
       upstream = '';
     }
+  }
 
   const changedFiles = status.changed.length;
   return { repository: true, remotes, checkedOut, lastCommit, upstream, ahead, behind, changedFiles, branches };

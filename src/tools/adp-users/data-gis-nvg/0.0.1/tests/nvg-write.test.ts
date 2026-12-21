@@ -69,7 +69,9 @@ test('what NVG does not know of stays byte for byte through every kind of change
     replaced(document, '@13', '<text x="5" y="52">Ford</text>'),
   ]) {
     const after = applied(EVERY, splice);
-    for (const part of kept) assert.ok(after.includes(part), part);
+    for (const part of kept) {
+      assert.ok(after.includes(part), part);
+    }
     assert.equal(readNvg(after).fault, undefined);
   }
 });

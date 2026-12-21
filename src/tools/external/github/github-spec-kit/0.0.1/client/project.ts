@@ -76,10 +76,18 @@ const COMPANION = '.spec-context.json';
 
 /* the tab of a file of a feature, by its name inside the feature */
 function tabOf(name: string): Tab {
-  if (Object.hasOwn(NAMED, name)) return NAMED[name];
-  if (name.startsWith('contracts/')) return 'Contracts';
-  if (name.startsWith('checklists/')) return 'Checklists';
-  if (!name.includes('/') && name.endsWith('.spec.md')) return 'Specification';
+  if (Object.hasOwn(NAMED, name)) {
+    return NAMED[name];
+  }
+  if (name.startsWith('contracts/')) {
+    return 'Contracts';
+  }
+  if (name.startsWith('checklists/')) {
+    return 'Checklists';
+  }
+  if (!name.includes('/') && name.endsWith('.spec.md')) {
+    return 'Specification';
+  }
   return 'Other';
 }
 
@@ -92,22 +100,31 @@ export function projectOf(paths: readonly string[], root: string): Project {
   let specify = false;
   const files = new Map<string, { group?: string; names: string[] }>();
   for (const path of paths) {
-    if (!path.startsWith(under)) continue;
+    if (!path.startsWith(under)) {
+      continue;
+    }
     const rest = path.slice(under.length);
     if (rest.startsWith('.specify/')) {
       specify = true;
-      if (rest === '.specify/memory/constitution.md') constitution = path;
-      else if (rest.startsWith('.specify/memory/') && rest.endsWith('.md')) memory.push(path);
+      if (rest === '.specify/memory/constitution.md') {
+        constitution = path;
+      } else if (rest.startsWith('.specify/memory/') && rest.endsWith('.md')) {
+        memory.push(path);
+      }
       continue;
     }
-    if (!rest.startsWith('specs/')) continue;
+    if (!rest.startsWith('specs/')) {
+      continue;
+    }
     const parts = rest.slice('specs/'.length).split('/');
     if (parts.length === 1) {
       others.push(path);
       continue;
     }
     const grouped = !FEATURE.test(parts[0]) && parts.length > 2 && FEATURE.test(parts[1]);
-    if (!FEATURE.test(parts[0]) && !grouped) continue;
+    if (!FEATURE.test(parts[0]) && !grouped) {
+      continue;
+    }
     const folder = under + 'specs/' + parts.slice(0, grouped ? 2 : 1).join('/');
     const held = files.get(folder) ?? { group: grouped ? parts[0] : undefined, names: [] };
     held.names.push(parts.slice(grouped ? 2 : 1).join('/'));
@@ -159,8 +176,12 @@ export function stageOf(feature: Feature, tasks: TaskFile | undefined): Stage {
   if (feature.tasks) {
     const done = tasks?.tasks.filter(task => task.done).length ?? 0;
     const all = tasks?.tasks.length ?? 0;
-    if (all && done === all) return 'done';
-    if (done) return 'implementing';
+    if (all && done === all) {
+      return 'done';
+    }
+    if (done) {
+      return 'implementing';
+    }
     return 'tasks';
   }
   return feature.plan ? 'planned' : 'specified';
@@ -197,15 +218,23 @@ export function companionOf(text: string): { step: string; status: string } | un
 /* a path relative to a file, resolved from the level's folder; nothing where it leaves the level or is an address of
    the web */
 export function resolved(from: string, address: string): string | undefined {
-  if (/^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//') || address.startsWith('#')) return undefined;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('//') || address.startsWith('#')) {
+    return undefined;
+  }
   const plain = address.split(/[?#]/)[0];
-  if (!plain) return undefined;
+  if (!plain) {
+    return undefined;
+  }
   const at = from.split('/').slice(0, -1);
   for (const part of plain.split('/')) {
     if (part === '..') {
-      if (!at.length) return undefined;
+      if (!at.length) {
+        return undefined;
+      }
       at.pop();
-    } else if (part && part !== '.') at.push(part);
+    } else if (part && part !== '.') {
+      at.push(part);
+    }
   }
   return at.join('/');
 }

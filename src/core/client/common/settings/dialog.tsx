@@ -119,7 +119,9 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       onChange={event => {
         const typed = event.currentTarget.value.trim();
         event.currentTarget.value = '';
-        if (typed) on.change(row.key, typed);
+        if (typed) {
+          on.change(row.key, typed);
+        }
       }}
     />
   ) : row.kind === 'lines' ? (
@@ -201,11 +203,15 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       title="Press the keys for this command here"
       aria-label={`Key of ${row.label}`}
       onKeyDown={event => {
-        if (event.key === 'Tab' && !event.ctrlKey && !event.altKey) return;
+        if (event.key === 'Tab' && !event.ctrlKey && !event.altKey) {
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         const key = on.record(event);
-        if (key) on.change(row.key, key);
+        if (key) {
+          on.change(row.key, key);
+        }
       }}
     />
   );
@@ -305,7 +311,9 @@ export const SettingRowShown = (props: {
       {row.note ? <small class="st-note">{row.note}</small> : ''}
     </div>
   );
-  if (!panel.length) return shownRow;
+  if (!panel.length) {
+    return shownRow;
+  }
   return (
     <div class="st-tool" data-key={row.key}>
       {shownRow}

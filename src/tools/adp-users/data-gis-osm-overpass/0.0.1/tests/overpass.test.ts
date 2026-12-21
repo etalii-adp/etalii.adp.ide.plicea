@@ -32,7 +32,9 @@ function hostWith(
     ask: async (address, init = {}) => {
       asked.push({ address, init });
       const answer = answers[new URL(address).hostname];
-      if (!answer) throw new TypeError('fetch failed');
+      if (!answer) {
+        throw new TypeError('fetch failed');
+      }
       return answer({ address, init });
     },
   };

@@ -36,7 +36,9 @@ export function lineOfTimeline(object: TimelineObject): string {
   const line: Record<string, unknown> = {};
   for (const key of KEYS[object.t]) {
     const value = (object as Record<string, unknown>)[key];
-    if (value !== undefined) line[key] = value;
+    if (value !== undefined) {
+      line[key] = value;
+    }
   }
   return JSON.stringify(line);
 }
@@ -48,23 +50,42 @@ export function timelineOfLine(line: string): TimelineObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'e' && t !== 'c') return undefined;
-  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) return undefined;
-  const prefix = t === 'e' ? ELEMENT : CONNECTION;
-  if (typeof object.id !== 'string' || !object.id.startsWith(prefix) || !isId(object.id.slice(prefix.length)))
+  if (t !== 'e' && t !== 'c') {
     return undefined;
-  if (!isNumber(object.order)) return undefined;
-  if (object.label !== undefined && !isText(object.label)) return undefined;
+  }
+  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) {
+    return undefined;
+  }
+  const prefix = t === 'e' ? ELEMENT : CONNECTION;
+  if (typeof object.id !== 'string' || !object.id.startsWith(prefix) || !isId(object.id.slice(prefix.length))) {
+    return undefined;
+  }
+  if (!isNumber(object.order)) {
+    return undefined;
+  }
+  if (object.label !== undefined && !isText(object.label)) {
+    return undefined;
+  }
   if (t === 'e') {
-    if (!isText(object.label) || !isText(object.begin) || !Number.isInteger(object.row)) return undefined;
-    if (object.end !== undefined && !isText(object.end)) return undefined;
-    if (object.link !== undefined && !isText(object.link)) return undefined;
+    if (!isText(object.label) || !isText(object.begin) || !Number.isInteger(object.row)) {
+      return undefined;
+    }
+    if (object.end !== undefined && !isText(object.end)) {
+      return undefined;
+    }
+    if (object.link !== undefined && !isText(object.link)) {
+      return undefined;
+    }
     return object as TimelineObject;
   }
-  if (!isText(object.from) || !isText(object.to)) return undefined;
+  if (!isText(object.from) || !isText(object.to)) {
+    return undefined;
+  }
   return object as TimelineObject;
 }
 
@@ -105,7 +126,9 @@ export function timelineSharedOf(
   const taken = new Set<string>();
   const idOf = (id: string | undefined, prefix: string): string => {
     let made = isId(id) && !taken.has(prefix + id) ? id : newId();
-    while (taken.has(prefix + made)) made = newId();
+    while (taken.has(prefix + made)) {
+      made = newId();
+    }
     taken.add(prefix + made);
     return prefix + made;
   };

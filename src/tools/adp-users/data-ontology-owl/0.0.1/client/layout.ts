@@ -88,8 +88,12 @@ export function across(from: Point, to: Point): { d: string; middle: Point } {
    side of the other; between two nodes of one column, out of the right side of both, around. */
 function curveOf(from: GraphNode, to: GraphNode): { d: string; middle: Point } {
   const [fy, ty] = [from.y + NODE.height / 2, to.y + NODE.height / 2];
-  if (to.x > from.x) return across({ x: from.x + NODE.width, y: fy }, { x: to.x - 2, y: ty });
-  if (to.x < from.x) return across({ x: from.x, y: fy }, { x: to.x + NODE.width + 2, y: ty });
+  if (to.x > from.x) {
+    return across({ x: from.x + NODE.width, y: fy }, { x: to.x - 2, y: ty });
+  }
+  if (to.x < from.x) {
+    return across({ x: from.x, y: fy }, { x: to.x + NODE.width + 2, y: ty });
+  }
   const right = from.x + NODE.width;
   const loop = 24 + Math.min(56, Math.abs(ty - fy) / 4);
   return path({ x: right, y: fy }, { x: right + loop, y: fy }, { x: right + loop, y: ty }, { x: right + 2, y: ty });
@@ -107,21 +111,32 @@ export function graphOf(ontology: Ontology, individuals: boolean, properties = t
   const above = (value: string): string | undefined => under.get(value);
   for (const value of classes) {
     const parent = parentsOf(ontology, value, 'class').find(one => {
-      for (let up: string | undefined = one; up; up = above(up)) if (up === value) return false;
+      for (let up: string | undefined = one; up; up = above(up)) {
+        if (up === value) {
+          return false;
+        }
+      }
       return true;
     });
-    if (parent) under.set(value, parent);
+    if (parent) {
+      under.set(value, parent);
+    }
   }
   for (const value of people) {
     const type = typesOf(ontology, value).find(one => known.has(one));
-    if (type) under.set(value, type);
+    if (type) {
+      under.set(value, type);
+    }
   }
   const children = new Map<string, string[]>();
   const roots: string[] = [];
   for (const value of [...classes, ...people]) {
     const parent = under.get(value);
-    if (parent) children.set(parent, [...(children.get(parent) ?? []), value]);
-    else roots.push(value);
+    if (parent) {
+      children.set(parent, [...(children.get(parent) ?? []), value]);
+    } else {
+      roots.push(value);
+    }
   }
   /* each in its column by how deep it is, the leaves one under the other and a node in the middle of its children */
   const placed = new Map<string, GraphNode>();
@@ -141,29 +156,41 @@ export function graphOf(ontology: Ontology, individuals: boolean, properties = t
     });
     return y;
   };
-  for (const value of roots) place(value, 0);
+  for (const value of roots) {
+    place(value, 0);
+  }
   const nodes = [...placed.values()];
   const edges: GraphEdge[] = [];
   const join = (element: string, kind: EdgeKind, from: string, to: string, label?: string): void => {
     const [a, b] = [placed.get(from), placed.get(to)];
-    if (!a || !b || a === b) return;
+    if (!a || !b || a === b) {
+      return;
+    }
     edges.push({ element, kind, from, to, ...(label ? { label } : {}), ...curveOf(a, b) });
   };
-  for (const value of classes)
-    for (const parent of parentsOf(ontology, value, 'class'))
+  for (const value of classes) {
+    for (const parent of parentsOf(ontology, value, 'class')) {
       join(edgeOf(value, SUB_CLASS, parent), 'sub', value, parent);
+    }
+  }
   for (const value of people) {
-    for (const type of typesOf(ontology, value)) join(edgeOf(value, RDF_TYPE, type), 'type', value, type);
-    for (const one of properties ? assertionsOf(ontology, value).object : [])
-      if (one.o.t === 'iri')
+    for (const type of typesOf(ontology, value)) {
+      join(edgeOf(value, RDF_TYPE, type), 'type', value, type);
+    }
+    for (const one of properties ? assertionsOf(ontology, value).object : []) {
+      if (one.o.t === 'iri') {
         join(edgeOf(value, one.p, one.o.v), 'assertion', value, one.o.v, shownName(ontology, one.p));
+      }
+    }
   }
   for (const property of properties ? entitiesOf(ontology, 'objectProperty') : []) {
     const domains = namedOf(objectsOf(ontology, property.iri, DOMAIN)).filter(one => known.has(one));
     const ranges = namedOf(objectsOf(ontology, property.iri, RANGE)).filter(one => known.has(one));
-    for (const domain of domains)
-      for (const range of ranges)
+    for (const domain of domains) {
+      for (const range of ranges) {
         join(elementOf('objectProperty', property.iri), 'property', domain, range, shownName(ontology, property.iri));
+      }
+    }
   }
   const width = Math.max(NODE.width, ...nodes.map(one => one.x + NODE.width)) + MARGIN + 120;
   const height = Math.max(NODE.height, ...nodes.map(one => one.y + NODE.height)) + MARGIN;

@@ -49,13 +49,17 @@ export function asTerminal(text: string): string {
   return text
     .split('\n')
     .map(line => {
-      if (!line.includes('\r') && !line.includes('\b')) return line;
+      if (!line.includes('\r') && !line.includes('\b')) {
+        return line;
+      }
       let out: string[] = [];
       let at = 0;
       for (const char of line) {
-        if (char === '\r') at = 0;
-        else if (char === '\b') at = Math.max(0, at - 1);
-        else {
+        if (char === '\r') {
+          at = 0;
+        } else if (char === '\b') {
+          at = Math.max(0, at - 1);
+        } else {
           out[at] = char;
           at += 1;
         }
@@ -69,8 +73,9 @@ export function asTerminal(text: string): string {
 /* the size of a picture a bundle holds, read from its PNG header where it is one */
 function pictureSaid(kind: string, value: unknown, metadata: Readonly<Record<string, unknown>>): string {
   const sized = metadata[kind] as { width?: unknown; height?: unknown } | undefined;
-  if (typeof sized?.width === 'number' && typeof sized.height === 'number')
+  if (typeof sized?.width === 'number' && typeof sized.height === 'number') {
     return `[picture ${kind}, ${sized.width} × ${sized.height}]`;
+  }
   if (kind === 'image/png' && typeof value === 'string') {
     try {
       const head = atob(value.replace(/\s+/g, '').slice(0, 44));
@@ -104,14 +109,20 @@ export function outputSaid(output: Output): string {
       const kinds = kindsOf(output.data);
       const said: string[] = [];
       const plain = output.data['text/plain'];
-      if (typeof plain === 'string') said.push(withoutAnsi(plain));
-      for (const kind of kinds)
-        if (kind.startsWith('image/') && kind !== 'image/svg+xml')
+      if (typeof plain === 'string') {
+        said.push(withoutAnsi(plain));
+      }
+      for (const kind of kinds) {
+        if (kind.startsWith('image/') && kind !== 'image/svg+xml') {
           said.push(pictureSaid(kind, output.data[kind], output.metadata));
+        }
+      }
       const others = kinds.filter(
         kind => kind !== 'text/plain' && !(kind.startsWith('image/') && kind !== 'image/svg+xml'),
       );
-      if (others.length) said.push(`[also ${others.join(', ')}]`);
+      if (others.length) {
+        said.push(`[also ${others.join(', ')}]`);
+      }
       return `${output.type === 'execute_result' ? `result${output.count ? ` [${output.count}]` : ''}` : 'display'}: ${said.join('\n')}`;
     }
   }

@@ -5,22 +5,36 @@ import { app, type UpdateState } from './app';
 
 /* what the button says, or nothing where there is no newer version to say anything of */
 export function updateLabel(state: UpdateState | undefined): string {
-  if (!state?.version) return '';
-  if (state.state === 'ready') return 'Restart to Update';
-  if (state.state === 'downloading') return `Downloading ${state.percent ?? 0}%`;
-  if (state.state === 'available') return 'Update Plicea';
+  if (!state?.version) {
+    return '';
+  }
+  if (state.state === 'ready') {
+    return 'Restart to Update';
+  }
+  if (state.state === 'downloading') {
+    return `Downloading ${state.percent ?? 0}%`;
+  }
+  if (state.state === 'available') {
+    return 'Update Plicea';
+  }
   return '';
 }
 
 /* what is said of the new version in a sentence: in the button's tooltip, and when it was asked for */
 export function updateSaid(state: UpdateState | undefined): string {
-  if (!state?.version) return '';
+  if (!state?.version) {
+    return '';
+  }
   const which = `Plicea ${state.version}${state.preview ? ' (preview)' : ''}`;
-  if (state.state === 'ready') return `Update ready: ${which}. Restart Plicea to install it.`;
-  if (state.state === 'downloading')
+  if (state.state === 'ready') {
+    return `Update ready: ${which}. Restart Plicea to install it.`;
+  }
+  if (state.state === 'downloading') {
     return `Update available: ${which}, downloading${state.percent ? ` (${state.percent}%)` : ''}.`;
-  if (state.state === 'available')
+  }
+  if (state.state === 'available') {
     return `Update available: ${which}. You have ${state.current}.${state.installs ? '' : ' Download it from its release.'}`;
+  }
   return '';
 }
 

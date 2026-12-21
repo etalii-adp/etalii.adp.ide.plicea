@@ -62,7 +62,9 @@ const itemOf = (note: Note | undefined, level: Item | undefined = stage?.level):
 
 /* the text of a note: its own, or the text of the file of the item it shows; undefined while that is on its way */
 const textOf = (note: Note): string | undefined => {
-  if (!note.of) return note.text;
+  if (!note.of) {
+    return note.text;
+  }
   const item = itemOf(note);
   return item ? project.content.text(item) : '';
 };
@@ -131,9 +133,12 @@ function sheetOf(note: Note, level: Item): PropSheet {
 function show(): void {
   const note = noteOf(selected);
   const level = stage?.level;
-  if (note && level) state.inspected = sheet = sheetOf(note, level);
-  else {
-    if (sheet && state.inspected === sheet) state.inspected = null;
+  if (note && level) {
+    state.inspected = sheet = sheetOf(note, level);
+  } else {
+    if (sheet && state.inspected === sheet) {
+      state.inspected = null;
+    }
     sheet = null;
     selected = null;
   }
@@ -160,33 +165,46 @@ const change = (id: string, what: NoteChange): Promise<void> => {
 function commit(): void {
   const current = editing;
   const note = noteOf(current?.id ?? null);
-  if (!current) return;
+  if (!current) {
+    return;
+  }
   editing = null;
   const item = itemOf(note);
   /* the text of a note of an item is its file, changed as the document's own tool changes it: one command, merged with
      what changed the file meanwhile, and shared where the document is */
   if (item) {
-    if (current.from !== current.draft)
+    if (current.from !== current.draft) {
       void editSeveral(() => [{ item, doc: current.draft, from: current.from }], `Edit ${item.name}`).then(changed);
-    else stage?.paint();
+    } else {
+      stage?.paint();
+    }
     return;
   }
-  if (note && note.text !== current.draft) void change(current.id, { text: current.draft });
-  else stage?.paint();
+  if (note && note.text !== current.draft) {
+    void change(current.id, { text: current.draft });
+  } else {
+    stage?.paint();
+  }
 }
 
 /* The canvas of a level shows from here on. On another level than before, nothing is selected or typed in. */
 export function showNotes(on: Stage): void {
-  if (stage && stage.level.id !== on.level.id) leaveNotes(null);
+  if (stage && stage.level.id !== on.level.id) {
+    leaveNotes(null);
+  }
   stage = on;
 }
 
 /* The document area shows something else from here on, or with next the canvas of that level: what was typed is handed
    over, and no note is selected. */
 export function leaveNotes(next: Item | null): void {
-  if (!stage || stage.level.id === next?.id) return;
+  if (!stage || stage.level.id === next?.id) {
+    return;
+  }
   commit();
-  if (sheet && state.inspected === sheet) state.inspected = null;
+  if (sheet && state.inspected === sheet) {
+    state.inspected = null;
+  }
   stage = null;
   selected = null;
   editing = null;
@@ -200,22 +218,30 @@ export const noteSelected = (): boolean => !!selected && state.inspected === she
 /* the notes of the canvas as it draws them now */
 export function noteViews(): NoteView[] {
   const level = stage?.level;
-  if (!level) return [];
+  if (!level) {
+    return [];
+  }
   /* the Properties went on to something else, or the note is gone */
   if (selected && (state.inspected !== sheet || !noteOf(selected))) {
     selected = null;
     sheet = null;
     clicks.forget();
   }
-  if (editing && !noteOf(editing.id)) editing = null;
+  if (editing && !noteOf(editing.id)) {
+    editing = null;
+  }
   const locked = !!lockOf(level);
   const now = new Date();
   const shown = new Set<string>();
   return (level.notes ?? []).flatMap(note => {
     const item = itemOf(note, level);
     /* a note of an item that left the level shows nothing, and a second note of one item neither */
-    if (note.of && (!item || shown.has(item.id))) return [];
-    if (item) shown.add(item.id);
+    if (note.of && (!item || shown.has(item.id))) {
+      return [];
+    }
+    if (item) {
+      shown.add(item.id);
+    }
     const typed = editing?.id === note.id ? editing.draft : null;
     const box = moving?.id === note.id ? moving.box : { x: note.x, y: note.y, width: note.width, height: note.height };
     const text = textOf(note);
@@ -252,10 +278,14 @@ const fieldOf = (id: string): HTMLTextAreaElement | null => {
 
 /* selects a note, or none */
 export function selectNote(id: string | null): void {
-  if (editing && editing.id !== id) commit();
+  if (editing && editing.id !== id) {
+    commit();
+  }
   selected = id;
   /* a click after the selection went elsewhere is a first click again */
-  if (!id) clicks.forget();
+  if (!id) {
+    clicks.forget();
+  }
   show();
 }
 
@@ -263,12 +293,18 @@ export function selectNote(id: string | null): void {
 function edit(id: string): void {
   const note = noteOf(id);
   const level = stage?.level;
-  if (!note || !level || lockOf(level)) return;
+  if (!note || !level || lockOf(level)) {
+    return;
+  }
   /* a file that is not written is not typed in: the note says so by its Edit button, which is off */
-  if (fileLocked(note)) return;
+  if (fileLocked(note)) {
+    return;
+  }
   const text = textOf(note);
   /* the file of an item is typed in once it is here */
-  if (text === undefined) return;
+  if (text === undefined) {
+    return;
+  }
   if (editing?.id !== id) {
     commit();
     editing = { id, draft: text, from: text };
@@ -276,14 +312,18 @@ function edit(id: string): void {
   selected = id;
   show();
   const field = fieldOf(id);
-  if (!field) return;
+  if (!field) {
+    return;
+  }
   field.focus();
   field.setSelectionRange(field.value.length, field.value.length);
 }
 
 /* puts a text with its selection in the field, as what was typed there */
 function put(id: string, field: HTMLTextAreaElement, to: Typed | null): void {
-  if (!to || editing?.id !== id) return;
+  if (!to || editing?.id !== id) {
+    return;
+  }
   putTyped(field, to);
   editing.draft = to.text;
 }
@@ -291,13 +331,17 @@ function put(id: string, field: HTMLTextAreaElement, to: Typed | null): void {
 /* deletes a note; Undo puts it back while that is still what was done last */
 function remove(id: string): void {
   const level = stage?.level;
-  if (!level || lockOf(level)) return;
+  if (!level || lockOf(level)) {
+    return;
+  }
   const item = itemOf(noteOf(id));
   if (item) {
     void showAsCard(item);
     return;
   }
-  if (editing?.id === id) editing = null;
+  if (editing?.id === id) {
+    editing = null;
+  }
   project.levels.removeNote(level, id).then(done => {
     changed();
     stage?.surface()?.focus();
@@ -312,7 +356,9 @@ export const noteActions: NoteActions = {
   edit,
   remove,
   colour: (id, colour) => {
-    if (noteOf(id)?.colour !== colour) void change(id, { colour });
+    if (noteOf(id)?.colour !== colour) {
+      void change(id, { colour });
+    }
   },
   tick: (id, box, checked) => {
     const note = noteOf(id);
@@ -322,10 +368,14 @@ export const noteActions: NoteActions = {
       void editSeveral(() => [{ item, doc: tick(text, box, checked), from: text }], `Edit ${item.name}`).then(changed);
       return;
     }
-    if (note && !note.of) void change(id, { text: tick(note.text, box, checked) });
+    if (note && !note.of) {
+      void change(id, { text: tick(note.text, box, checked) });
+    }
   },
   input: (id, text) => {
-    if (editing?.id === id) editing.draft = text;
+    if (editing?.id === id) {
+      editing.draft = text;
+    }
   },
   key: (id, event, field) => {
     if (event.key === 'Escape') {
@@ -341,21 +391,31 @@ export const noteActions: NoteActions = {
   },
   format: (id, what, field) => put(id, field, formatted(what, typedIn(field))),
   done: id => {
-    if (editing?.id === id) commit();
+    if (editing?.id === id) {
+      commit();
+    }
   },
 };
 
 /* What a key does on the canvas while a note is selected: Delete takes it away, Enter and F2 start typing in it, Escape
    selects nothing. False for a key that is not for a note. */
 export function noteKey(event: KeyboardEvent): boolean {
-  if (!noteSelected() || !selected || editing) return false;
+  if (!noteSelected() || !selected || editing) {
+    return false;
+  }
   /* Delete takes a note of an item away no more than it takes the item away: the item shows as a card from its menu */
   if (pressed(event, KEYS.remove)) {
-    if (noteOf(selected)?.of) return false;
+    if (noteOf(selected)?.of) {
+      return false;
+    }
     remove(selected);
-  } else if (pressed(event, KEYS.open) || pressed(event, KEYS.rename)) edit(selected);
-  else if (event.key === 'Escape') selectNote(null);
-  else return false;
+  } else if (pressed(event, KEYS.open) || pressed(event, KEYS.rename)) {
+    edit(selected);
+  } else if (event.key === 'Escape') {
+    selectNote(null);
+  } else {
+    return false;
+  }
   event.preventDefault();
   return true;
 }
@@ -366,20 +426,28 @@ export function pressNote(event: PointerEvent, at: HTMLElement, surface: HTMLEle
   const on = stage;
   const id = at.dataset.note ?? '';
   const note = noteOf(id);
-  if (!on || !note) return;
+  if (!on || !note) {
+    return;
+  }
   const locked = !!lockOf(on.level);
   const resizes = !locked && !!hit(event, '[data-resize]');
   const from: NoteBox = { x: note.x, y: note.y, width: note.width, height: note.height };
   let moved = false;
   const move = (byX: number, byY: number): void | false => {
-    if (stage !== on) return false;
-    if (locked || editing?.id === id || (!moved && still(byX, byY))) return;
+    if (stage !== on) {
+      return false;
+    }
+    if (locked || editing?.id === id || (!moved && still(byX, byY))) {
+      return;
+    }
     const scale = on.view().k;
     const dx = byX / scale;
     const dy = byY / scale;
     if (!moved) {
       moved = true;
-      if (editing) commit();
+      if (editing) {
+        commit();
+      }
       selected = id;
       state.inspected = sheet = sheetOf(note, on.level);
     }
@@ -411,8 +479,11 @@ export function pressNote(event: PointerEvent, at: HTMLElement, surface: HTMLEle
       });
       return;
     }
-    if (clicks.second(id, !locked)) edit(id);
-    else if (editing?.id !== id) selectNote(id);
+    if (clicks.second(id, !locked)) {
+      edit(id);
+    } else if (editing?.id !== id) {
+      selectNote(id);
+    }
   };
   follow(event, surface, { move, up });
 }
@@ -442,7 +513,7 @@ function freePlace(on: Stage, surface: HTMLElement): Point {
     );
   let best: Point | null = null;
   let near = Infinity;
-  for (let x = left; x <= right; x += grid)
+  for (let x = left; x <= right; x += grid) {
     for (let y = top; y <= bottom; y += grid) {
       const far = Math.hypot(x - middleX, y - middleY);
       if (far < near && free(x, y)) {
@@ -450,6 +521,7 @@ function freePlace(on: Stage, surface: HTMLElement): Point {
         near = far;
       }
     }
+  }
   const step = ((on.level.notes?.length ?? 0) % 6) * 24;
   return best ?? { x: middleX + step, y: middleY + step };
 }
@@ -457,8 +529,11 @@ function freePlace(on: Stage, surface: HTMLElement): Point {
 /* starts typing in a note that was just added, once the level that shows holds it: the answer to adding it can come
    before the level is read again with it, as it does where reading the level takes a while */
 function editWhenShown(id: string, until = performance.now() + 3000): void {
-  if (noteOf(id)) edit(id);
-  else if (performance.now() < until && selected === id) requestAnimationFrame(() => editWhenShown(id, until));
+  if (noteOf(id)) {
+    edit(id);
+  } else if (performance.now() < until && selected === id) {
+    requestAnimationFrame(() => editWhenShown(id, until));
+  }
 }
 
 /* Puts a new note on the canvas that shows and starts typing in it: with its middle at a point of the page, or without
@@ -466,7 +541,9 @@ function editWhenShown(id: string, until = performance.now() + 3000): void {
 export async function addNote(at?: Point): Promise<void> {
   const on = stage;
   const surface = on?.surface();
-  if (!on || !surface) return;
+  if (!on || !surface) {
+    return;
+  }
   const rect = surface.getBoundingClientRect();
   const view = on.view();
   const point = at
@@ -477,7 +554,9 @@ export async function addNote(at?: Point): Promise<void> {
     : freePlace(on, surface);
   try {
     const made = await project.levels.addNote(on.level, { x: Math.round(point.x), y: Math.round(point.y), ...FRESH });
-    if (stage?.level.id !== on.level.id) return;
+    if (stage?.level.id !== on.level.id) {
+      return;
+    }
     selected = made.note.id;
     changed();
     editWhenShown(made.note.id);
@@ -493,7 +572,9 @@ const SHOWN = { width: 320, height: 240 };
    canvas of the level shows. */
 export async function showAsNote(item: Item): Promise<void> {
   const level = item.parent;
-  if (!level || noteFor(level, item)) return;
+  if (!level || noteFor(level, item)) {
+    return;
+  }
   const at = layoutOf(level)[(level.children ?? []).indexOf(item)] ?? { x: 0, y: 0 };
   try {
     const made = await project.levels.addNote(
@@ -504,7 +585,9 @@ export async function showAsNote(item: Item): Promise<void> {
       '',
       item.id,
     );
-    if (stage?.level.id !== level.id) return;
+    if (stage?.level.id !== level.id) {
+      return;
+    }
     selected = made.note.id;
     changed();
   } catch (error) {
@@ -516,11 +599,17 @@ export async function showAsNote(item: Item): Promise<void> {
 export async function showAsCard(item: Item): Promise<void> {
   const level = item.parent;
   const note = level && noteFor(level, item);
-  if (!level || !note) return;
-  if (editing?.id === note.id) commit();
+  if (!level || !note) {
+    return;
+  }
+  if (editing?.id === note.id) {
+    commit();
+  }
   try {
     await project.levels.removeNote(level, note.id);
-    if (selected === note.id) selected = null;
+    if (selected === note.id) {
+      selected = null;
+    }
     changed();
   } catch (error) {
     refused(error);

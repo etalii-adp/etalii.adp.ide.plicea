@@ -80,10 +80,11 @@ export function changeBy(
 /* a formula of Popcorn typed in a field, or what is wrong with it */
 function popcornTyped(value: string) {
   const read = readPopcorn(value);
-  if (read.fault)
+  if (read.fault) {
     throw new Error(
       `This is no Popcorn: ${read.fault.message}${read.fault.column ? ` (column ${read.fault.column})` : ''}`,
     );
+  }
   return read.om;
 }
 
@@ -95,7 +96,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
   const { locked } = sheets;
   const run = (operation: (sheet: Sheet) => Sheet, pick = element): void => void changeBy(sheets, operation, pick);
   const part = partsOfKey(element);
-  if (part) return itemSheet(sheet, part, sheets);
+  if (part) {
+    return itemSheet(sheet, part, sheets);
+  }
   const card = cardOf(sheet, element);
   if (card) {
     const label = labelsOf(sheet).get(card.id);
@@ -222,7 +225,7 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
     };
   }
   const frame = sheet.frames.find(one => one.id === element);
-  if (frame)
+  if (frame) {
     return {
       icon: 'sigma',
       colour: 'indigo',
@@ -267,15 +270,24 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
         ],
       ],
     };
+  }
   return null;
 }
 
 /* what an item of a formula means, in words */
 function itemSaid(item: Item): string {
-  if (item.kind !== 'token') return 'Term';
-  if (item.attributes[CD] && item.attributes[NAME]) return `Symbol ${item.attributes[CD]}.${item.attributes[NAME]}`;
-  if (item.attributes[OM] === 'v' || item.tag === 'mi') return `Variable ${item.text}`;
-  if (item.tag === 'mn') return `Number ${item.text}`;
+  if (item.kind !== 'token') {
+    return 'Term';
+  }
+  if (item.attributes[CD] && item.attributes[NAME]) {
+    return `Symbol ${item.attributes[CD]}.${item.attributes[NAME]}`;
+  }
+  if (item.attributes[OM] === 'v' || item.tag === 'mi') {
+    return `Variable ${item.text}`;
+  }
+  if (item.tag === 'mn') {
+    return `Number ${item.text}`;
+  }
   return `Sign ${item.text}`;
 }
 
@@ -286,10 +298,14 @@ function itemSheet(
   sheets: Sheets<OmtBox>,
 ): PropSheet | null {
   const found = stepOf(sheet, part.step);
-  if (!found) return null;
+  if (!found) {
+    return null;
+  }
   const notations = notationsNow();
   const item = rowAt(found.step.formula, pathOfKey(part.path))?.[part.at];
-  if (!item || item.kind === 'raw') return null;
+  if (!item || item.kind === 'raw') {
+    return null;
+  }
   const { locked } = sheets;
   const groups: (PropGroup | Falsy)[] = [];
   const cd = item.kind === 'token' ? item.attributes[CD] : undefined;
@@ -313,7 +329,7 @@ function itemSheet(
         ['Meaning', symbol.description.replace(/\s+/g, ' ').trim()],
       ],
     ]);
-  } else if (item.kind === 'token' && (item.attributes[OM] === 'v' || (item.tag === 'mi' && !cd)))
+  } else if (item.kind === 'token' && (item.attributes[OM] === 'v' || (item.tag === 'mi' && !cd))) {
     groups.push([
       'Variable',
       [
@@ -332,6 +348,7 @@ function itemSheet(
         ],
       ],
     ]);
+  }
   const path = termOfItems(found.step, [item], notations);
   const meaning = meaningOf([item], notations).om;
   groups.push([
@@ -346,12 +363,13 @@ function itemSheet(
                 '',
                 value => {
                   const named = value.trim();
-                  if (named)
+                  if (named) {
                     void changeBy(
                       sheets,
                       now => madeDefinition(now, part.step, path.join('.'), named, notations).sheet,
                       part.step,
                     );
+                  }
                 },
                 locked,
               ),

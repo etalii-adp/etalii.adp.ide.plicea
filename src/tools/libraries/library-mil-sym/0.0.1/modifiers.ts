@@ -174,25 +174,34 @@ export function modifierFieldsOf(takes: readonly string[], has: readonly string[
 
 /** What is wrong with a value of a modifier, in words; nothing where it fits. */
 export function modifierRefused(field: ModifierField, value: string): string | undefined {
-  if (!value) return undefined;
-  if (value.includes(';')) return `${field.label} holds no ";": it separates the modifiers.`;
+  if (!value) {
+    return undefined;
+  }
+  if (value.includes(';')) {
+    return `${field.label} holds no ";": it separates the modifiers.`;
+  }
   const { input } = field;
   if (input.kind === 'number') {
     const number = Number(value);
-    if (!Number.isFinite(number) || (input.whole && !Number.isInteger(number)))
+    if (!Number.isFinite(number) || (input.whole && !Number.isInteger(number))) {
       return `${field.label} is ${input.whole ? 'a whole number' : 'a number'}, not "${value}".`;
-    if ((input.min !== undefined && number < input.min) || (input.max !== undefined && number > input.max))
+    }
+    if ((input.min !== undefined && number < input.min) || (input.max !== undefined && number > input.max)) {
       return `${field.label} is a number from ${input.min ?? '-∞'} to ${input.max ?? '∞'}, not ${value}.`;
+    }
   }
-  if (input.kind === 'country' && !/^[A-Z]{3}$/.test(value))
+  if (input.kind === 'country' && !/^[A-Z]{3}$/.test(value)) {
     return `${field.label} is a country by its three capital letters, as NLD, not "${value}".`;
-  if (input.kind === 'time' && !DTG.test(value))
+  }
+  if (input.kind === 'time' && !DTG.test(value)) {
     return `${field.label} is a date-time group, as 141200ZDEC2026, not "${value}".`;
-  if (input.kind === 'choice' && !input.options.some(([one]) => one === value))
+  }
+  if (input.kind === 'choice' && !input.options.some(([one]) => one === value)) {
     return `${field.label} is one of ${input.options
       .filter(([one]) => one)
       .map(([one]) => one)
       .join(', ')}, not "${value}".`;
+  }
   return undefined;
 }
 
@@ -205,7 +214,9 @@ const two = (value: number): string => String(value).padStart(2, '0');
     '' for nothing or what is no date. */
 export function dtgOf(local: string): string {
   const found = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(local);
-  if (!found) return '';
+  if (!found) {
+    return '';
+  }
   const [, year, month, day, hours, minutes] = found;
   return `${day}${hours}${minutes}Z${MONTHS[Number(month) - 1] ?? ''}${year}`;
 }
@@ -213,7 +224,9 @@ export function dtgOf(local: string): string {
     cannot be read. */
 export function localOf(dtg: string): string {
   const found = DTG.exec(dtg.trim().toUpperCase());
-  if (!found) return '';
+  if (!found) {
+    return '';
+  }
   const [, day, hours, minutes, , , month, year] = found;
   const full = year!.length === 2 ? `20${year}` : year!;
   return `${full}-${two(MONTHS.indexOf(month!) + 1)}-${day}T${hours}:${minutes}`;

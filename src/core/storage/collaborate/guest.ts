@@ -94,7 +94,9 @@ export class GuestCollaboration {
   ) {
     wire.onMessage((message, from) => this.heard(message, from));
     wire.onLeave(from => {
-      if (from.peer === this.host?.peer) this.events.roster?.([]);
+      if (from.peer === this.host?.peer) {
+        this.events.roster?.([]);
+      }
     });
   }
 
@@ -102,7 +104,9 @@ export class GuestCollaboration {
   join(link: string, name: string): void {
     const ask = (peer: string): void => this.wire.send({ v: 1, t: 'join', link, name }, peer);
     this.wire.onJoin(from => {
-      if (from.user !== this.hostKey || this.over) return;
+      if (from.user !== this.hostKey || this.over) {
+        return;
+      }
       this.host = from;
       ask(from.peer);
     });
@@ -119,11 +123,14 @@ export class GuestCollaboration {
   /* a document as this page shows it: the host's, with what was sent and not answered laid over it */
   shown(doc?: string): Shared | undefined {
     const held = this.held.get(this.keyOf(doc));
-    if (!held) return undefined;
+    if (!held) {
+      return undefined;
+    }
     let drawing = held.confirmed;
     /* where the kind merges, a change made from an earlier text keeps what the host changed since, as at the host */
-    for (const change of held.pending.values())
+    for (const change of held.pending.values()) {
       drawing = applied(drawing, mergedChange(drawing, change, held.form.lines), held.form.lines);
+    }
     return drawing;
   }
   /* whether this page holds a document of a shared hierarchy */
@@ -139,11 +146,15 @@ export class GuestCollaboration {
     const key = this.keyOf(doc);
     const held = this.held.get(key);
     const shown = this.shown(doc);
-    if (!held || !shown || !this.host || this.over) return;
+    if (!held || !shown || !this.host || this.over) {
+      return;
+    }
     const { form } = held;
     const before = from === undefined || !form.lines.merged ? shown : form.sharedOf(from, shown);
     const change = sentChange(changeOf(before, form.sharedOf(after, before), form.lines), before, form.lines);
-    if (isEmpty(change)) return;
+    if (isEmpty(change)) {
+      return;
+    }
     const id = ++this.sentId;
     held.pending.set(id, change);
     this.wire.send(
@@ -153,12 +164,15 @@ export class GuestCollaboration {
     this.tell(key);
   }
   undo(redo = false, doc?: string): void {
-    if (this.host && !this.over)
+    if (this.host && !this.over) {
       this.wire.send({ v: 1, t: redo ? 'redo' : 'undo', ...this.ofDoc(this.keyOf(doc)) }, this.host.peer);
+    }
   }
   /* what this page does now; sent at most thirty times a second, the last of a burst always */
   doing(doing: Doing): void {
-    if (!this.host || this.over) return;
+    if (!this.host || this.over) {
+      return;
+    }
     this.presenceWaiting = { ...this.presenceWaiting, ...doing };
     const wait = this.presenceAt + PRESENCE_MS - Date.now();
     if (wait > 0) {
@@ -168,13 +182,17 @@ export class GuestCollaboration {
     this.flushPresence();
   }
   private flushPresence(): void {
-    if (!this.presenceWaiting || !this.host) return;
+    if (!this.presenceWaiting || !this.host) {
+      return;
+    }
     this.presenceAt = Date.now();
     this.wire.send({ v: 1, t: 'presence', ...this.presenceWaiting }, this.host.peer);
     this.presenceWaiting = undefined;
   }
   async leave(): Promise<void> {
-    if (this.host && !this.over) this.wire.send({ v: 1, t: 'leave' }, this.host.peer);
+    if (this.host && !this.over) {
+      this.wire.send({ v: 1, t: 'leave' }, this.host.peer);
+    }
     this.forget();
     await this.wire.close();
   }
@@ -182,7 +200,9 @@ export class GuestCollaboration {
   private tell(key: string): void {
     const held = this.held.get(key);
     const drawing = this.shown(key || undefined);
-    if (held && drawing) this.events.drawing?.(drawing, held.identity, held.form);
+    if (held && drawing) {
+      this.events.drawing?.(drawing, held.identity, held.form);
+    }
   }
   /* forgets the drawing, as when the collaboration ended (FR-013) */
   private forget(): void {
@@ -193,20 +213,26 @@ export class GuestCollaboration {
   /* holds a document as the host sent it */
   private hold(key: string, form: SharedForm, text: string): boolean {
     const read = form.welcomed(text);
-    if ('error' in read) return false;
+    if ('error' in read) {
+      return false;
+    }
     this.held.set(key, { confirmed: read.shared, identity: read.identity, form, pending: new Map() });
     return true;
   }
 
   private heard(raw: unknown, from: From): void {
-    if (from.user !== this.hostKey || this.over) return;
+    if (from.user !== this.hostKey || this.over) {
+      return;
+    }
     if (otherVersion(raw)) {
       this.forget();
       this.events.refused?.('version', 'This link was made by another version of Plicea.');
       return;
     }
     const message = hostMessage(raw);
-    if (message) this.take(message);
+    if (message) {
+      this.take(message);
+    }
   }
 
   private take(message: HostMessage): void {
@@ -232,7 +258,9 @@ export class GuestCollaboration {
           this.events.refused?.('version', 'This link shares a kind of document this version of Plicea cannot show.');
           return;
         }
-        if (!this.hold('', form, message.document)) return;
+        if (!this.hold('', form, message.document)) {
+          return;
+        }
         this.you = message.you;
         this.seq = message.seq;
         this.access = message.participants.find(one => one.id === message.you)?.access ?? 'look';
@@ -245,24 +273,34 @@ export class GuestCollaboration {
         return;
       }
       case 'items': {
-        if (!this.items) return;
+        if (!this.items) {
+          return;
+        }
         this.items = message.items;
         const open = new Set(message.items.filter(item => item.open).map(item => item.id));
-        for (const key of this.held.keys()) if (!open.has(key)) this.held.delete(key);
+        for (const key of this.held.keys()) {
+          if (!open.has(key)) {
+            this.held.delete(key);
+          }
+        }
         this.events.items?.(message.items);
         return;
       }
       case 'document': {
         const item = this.items?.find(one => one.id === message.doc && one.open);
         const form = item && this.formOf(item.kind);
-        if (!form || !this.hold(message.doc, form, message.document)) return;
+        if (!form || !this.hold(message.doc, form, message.document)) {
+          return;
+        }
         this.events.docLabels?.(message.doc, { undo: message.undo, redo: message.redo });
         this.tell(message.doc);
         return;
       }
       case 'patched': {
         if (message.seq !== this.seq + 1) {
-          if (this.host) this.wire.send({ v: 1, t: 'again' }, this.host.peer);
+          if (this.host) {
+            this.wire.send({ v: 1, t: 'again' }, this.host.peer);
+          }
           return;
         }
         const key = this.keyOf(message.doc);
@@ -274,15 +312,20 @@ export class GuestCollaboration {
         }
         const change = changeFrom(message.patch, held.form.lines);
         if ('wrong' in change) {
-          if (this.host) this.wire.send({ v: 1, t: 'again' }, this.host.peer);
+          if (this.host) {
+            this.wire.send({ v: 1, t: 'again' }, this.host.peer);
+          }
           return;
         }
         this.seq = message.seq;
         held.confirmed = applied(held.confirmed, change, held.form.lines);
-        if (message.of !== undefined) held.pending.delete(message.of);
+        if (message.of !== undefined) {
+          held.pending.delete(message.of);
+        }
         const labels = { undo: message.undo, redo: message.redo };
-        if (key) this.events.docLabels?.(key, labels);
-        else {
+        if (key) {
+          this.events.docLabels?.(key, labels);
+        } else {
           this.labels = labels;
           this.events.labels?.(labels);
         }
@@ -311,9 +354,13 @@ export class GuestCollaboration {
           const own = this.events.runs?.(one.kind);
           return own !== undefined && own !== one.version;
         });
-        if (!other) return;
+        if (!other) {
+          return;
+        }
         const called = this.formOf(other.kind)?.called ?? other.kind;
-        if (this.host) this.wire.send({ v: 1, t: 'leave' }, this.host.peer);
+        if (this.host) {
+          this.wire.send({ v: 1, t: 'leave' }, this.host.peer);
+        }
         this.forget();
         this.events.refused?.(
           'version',
@@ -322,7 +369,9 @@ export class GuestCollaboration {
         return;
       }
       case 'refused':
-        if (message.code === 'link' || message.code === 'version' || message.code === 'full') this.forget();
+        if (message.code === 'link' || message.code === 'version' || message.code === 'full') {
+          this.forget();
+        }
         this.events.refused?.(message.code, message.message);
         return;
       case 'ended':

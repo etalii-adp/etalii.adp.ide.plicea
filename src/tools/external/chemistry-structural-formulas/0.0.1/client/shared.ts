@@ -21,11 +21,15 @@ let last: Read | undefined;
 
 /** A text read, placed and checked; the same answer for the same text as the time before. */
 export function readOf(text: string): Read {
-  if (last?.text === text) return last;
+  if (last?.text === text) {
+    return last;
+  }
   const document = readCml(text);
   const structure = structureOf(document);
   const length = bondLengthOf(structure);
-  for (const molecule of structure.molecules) placeMissing(molecule, length);
+  for (const molecule of structure.molecules) {
+    placeMissing(molecule, length);
+  }
   last = { text, document, structure, findings: findingsOf(document) };
   return last;
 }
@@ -35,8 +39,9 @@ export function readOf(text: string): Read {
     what it writes has every atom where it was drawn. A file that is not well-formed is not changed: it is said why. */
 export function edited<R>(text: string, operation: (structure: Structure) => R): { text: string; made: R } {
   const document = readCml(text);
-  if (document.fault)
+  if (document.fault) {
     throw new Error(`The file is not well-formed XML (${document.fault.message}), so it is changed in its text only.`);
+  }
   const structure = structureOf(document);
   settle(structure);
   const made = operation(structure);

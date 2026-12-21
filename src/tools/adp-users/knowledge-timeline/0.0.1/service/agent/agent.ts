@@ -41,34 +41,49 @@ function copyOf(doc: Doc): Doc {
 
 const text = (args: Args, name: string, optional = false): string => {
   const value = args[name];
-  if (typeof value === 'string' && value.trim()) return value.trim();
-  if (optional && (value === undefined || value === null || value === '')) return '';
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim();
+  }
+  if (optional && (value === undefined || value === null || value === '')) {
+    return '';
+  }
   throw new Error(`${name} is a text that is not empty.`);
 };
 /* a time that reads, as a date (2027-03-01) or a date and a time of day (2027-03-01T14:30:00) */
 const timeOf = (args: Args, name: string): string => {
   const value = text(args, name);
-  if (readTime(value) === undefined)
+  if (readTime(value) === undefined) {
     throw new Error(
       `${name} '${value}' is not a time a timeline reads: write a date as 2027-03-01, or 2027-03-01T14:30:00.`,
     );
+  }
   return value;
 };
 const rowOf = (args: Args): number | undefined => {
   const value = args.row;
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'number' && Number.isInteger(value)) return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'number' && Number.isInteger(value)) {
+    return value;
+  }
   throw new Error('row is a whole number; rows may be negative and need not follow each other.');
 };
 
 /* the place of an element, by its id or its label (case aside); refused where none or two have it */
 function elementNamed(doc: Doc, named: string): number {
   const byId = placeOfId(doc, named);
-  if (byId >= 0) return byId;
+  if (byId >= 0) {
+    return byId;
+  }
   const lower = named.toLowerCase();
   const found = doc.elements.flatMap((element, at) => (element.label.toLowerCase() === lower ? [at] : []));
-  if (found.length === 1) return found[0];
-  if (found.length > 1) throw new Error(`${found.length} elements say "${named}": name one by its id.`);
+  if (found.length === 1) {
+    return found[0];
+  }
+  if (found.length > 1) {
+    throw new Error(`${found.length} elements say "${named}": name one by its id.`);
+  }
   const labels = doc.elements.map(element => `"${shownLabel(element)}" (id ${element.id})`);
   const listed =
     labels.length > 40 ? `${labels.slice(0, 40).join(', ')} and ${labels.length - 40} more` : labels.join(', ');
@@ -80,7 +95,9 @@ function connectionNamed(doc: Doc, args: Args): number {
   const id = text(args, 'connection', true);
   if (id) {
     const at = connections.findIndex(one => one.id === id);
-    if (at < 0) throw new Error(`No connection has the id ${id}.`);
+    if (at < 0) {
+      throw new Error(`No connection has the id ${id}.`);
+    }
     return at;
   }
   const [from, to] = [
@@ -88,9 +105,12 @@ function connectionNamed(doc: Doc, args: Args): number {
     doc.elements[elementNamed(doc, text(args, 'to'))].id,
   ];
   const found = connections.flatMap((one, at) => (one.from === from && one.to === to ? [at] : []));
-  if (!found.length) throw new Error('No connection leads from that element to that one.');
-  if (found.length > 1)
+  if (!found.length) {
+    throw new Error('No connection leads from that element to that one.');
+  }
+  if (found.length > 1) {
     throw new Error(`${found.length} connections lead from that element to that one: name one by its id.`);
+  }
   return found[0];
 }
 const quoted = (element: Readonly<TimelineElement> | undefined): string => `"${element ? shownLabel(element) : '?'}"`;
@@ -103,14 +123,19 @@ export function describe(doc: Doc): string {
   const lines = [
     `Elements (${doc.elements.length}), in the order of time; a moment has no end, and a row is only where it is drawn:`,
   ];
-  if (!order.length) lines.push('- none yet');
-  for (const { element } of order)
+  if (!order.length) {
+    lines.push('- none yet');
+  }
+  for (const { element } of order) {
     lines.push(
       `- "${shownLabel(element)}" (id ${element.id ?? 'none'}): ${element.end === undefined ? `moment at ${element.begin}` : `${element.begin} to ${element.end}`}, row ${element.row}${element.link ? `, link: ${element.link}` : ''}`,
     );
+  }
   const connections = doc.connections ?? [];
   lines.push('', `Connections (${connections.length}), each from an element to what it leads to:`);
-  if (!connections.length) lines.push('- none yet');
+  if (!connections.length) {
+    lines.push('- none yet');
+  }
   for (const one of connections) {
     const [from, to] = [doc.elements[placeOfId(doc, one.from)], doc.elements[placeOfId(doc, one.to)]];
     lines.push(
@@ -118,7 +143,9 @@ export function describe(doc: Doc): string {
     );
   }
   const findings = findingsOf(doc);
-  if (findings.length) lines.push('', 'What is wrong:', ...findings.map(finding => `- ${finding.message}`));
+  if (findings.length) {
+    lines.push('', 'What is wrong:', ...findings.map(finding => `- ${finding.message}`));
+  }
   return lines.join('\n');
 }
 
@@ -167,14 +194,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const end = text(args, 'end', true) ? timeOf(args, 'end') : undefined;
       if (end !== undefined) {
         const why = whyNotEnd({ label, begin, row: 0 }, end);
-        if (why) throw new Error(why);
+        if (why) {
+          throw new Error(why);
+        }
       }
       const row = rowOf(args) ?? (doc.elements.length ? Math.max(...doc.elements.map(one => one.row)) + 1 : 0);
       const after = text(args, 'after', true);
       const from = after ? elementNamed(doc, after) : -1;
       const link = text(args, 'link', true);
       const made = elementAt(doc, addElement(doc, { label, begin, end, row, ...(link ? { link } : {}) }));
-      if (from >= 0) relate(doc, from, made);
+      if (from >= 0) {
+        relate(doc, from, made);
+      }
       const added = doc.elements[made];
       return {
         document: doc,
@@ -223,8 +254,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['elements'],
     (before, args) => {
       const doc = copyOf(before);
-      if (args.arrange !== undefined && args.arrange !== null && typeof args.arrange !== 'boolean')
+      if (args.arrange !== undefined && args.arrange !== null && typeof args.arrange !== 'boolean') {
         throw new Error('arrange is true or false.');
+      }
       const keys = new Map<string, string>();
       let connected = 0;
       const { taken, refused } = importEach(args, 'elements', entry => {
@@ -233,10 +265,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const end = text(entry, 'end', true) ? timeOf(entry, 'end') : undefined;
         if (end !== undefined) {
           const why = whyNotEnd({ label, begin, row: 0 }, end);
-          if (why) throw new Error(why);
+          if (why) {
+            throw new Error(why);
+          }
         }
         const key = text(entry, 'key', true);
-        if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier element's already.`);
+        if (key && keys.has(key)) {
+          throw new Error(`the key "${key}" is an earlier element's already.`);
+        }
         const after = text(entry, 'after', true);
         const from = !after ? -1 : keys.has(after) ? placeOfId(doc, keys.get(after)) : elementNamed(doc, after);
         const link = text(entry, 'link', true);
@@ -246,7 +282,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
           relate(doc, from, made);
           connected++;
         }
-        if (key) keys.set(key, doc.elements[made].id!);
+        if (key) {
+          keys.set(key, doc.elements[made].id!);
+        }
       });
       const arranged = args.arrange === true ? arrange(doc) : 0;
       return {
@@ -287,19 +325,27 @@ export const functions: readonly AgentFunction<Doc>[] = [
       if (text(args, 'begin', true)) {
         const begin = timeOf(args, 'begin');
         const why = whyNotBegin(element, begin);
-        if (why) throw new Error(why);
+        if (why) {
+          throw new Error(why);
+        }
         element.begin = begin;
         said.push(`it begins at ${begin}`);
       }
       if (args.end !== undefined && args.end !== null) {
-        if (typeof args.end !== 'string') throw new Error('end is a text; "" makes the element a moment.');
+        if (typeof args.end !== 'string') {
+          throw new Error('end is a text; "" makes the element a moment.');
+        }
         if (!args.end.trim()) {
-          if (element.end !== undefined) said.push('it is a moment now');
+          if (element.end !== undefined) {
+            said.push('it is a moment now');
+          }
           delete element.end;
         } else {
           const end = timeOf(args, 'end');
           const why = whyNotEnd(element, end);
-          if (why) throw new Error(why);
+          if (why) {
+            throw new Error(why);
+          }
           element.end = end;
           said.push(`it ends at ${end}`);
         }
@@ -310,12 +356,19 @@ export const functions: readonly AgentFunction<Doc>[] = [
         said.push(`it is on row ${row}`);
       }
       if (args.link !== undefined && args.link !== null) {
-        if (typeof args.link !== 'string') throw new Error('link is a text; "" takes it away.');
-        if (args.link.trim()) element.link = args.link.trim();
-        else delete element.link;
+        if (typeof args.link !== 'string') {
+          throw new Error('link is a text; "" takes it away.');
+        }
+        if (args.link.trim()) {
+          element.link = args.link.trim();
+        } else {
+          delete element.link;
+        }
         said.push(args.link.trim() ? 'its link set' : 'its link taken away');
       }
-      if (!said.length) throw new Error('Say what to change: label, begin, end, row or link.');
+      if (!said.length) {
+        throw new Error('Say what to change: label, begin, end, row or link.');
+      }
       return { document: doc, said: `Changed "${was}": ${said.join(', ')}.`, label: `Change ${was}` };
     },
   ),
@@ -333,18 +386,28 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const at = elementNamed(doc, text(args, 'element'));
       const element = doc.elements[at];
       const days = args.days ?? 0;
-      if (typeof days !== 'number' || !Number.isInteger(days)) throw new Error('days is a whole number.');
+      if (typeof days !== 'number' || !Number.isInteger(days)) {
+        throw new Error('days is a whole number.');
+      }
       const row = rowOf(args);
-      if (!days && row === undefined) throw new Error('Say how far it moves: days, a row, or both.');
+      if (!days && row === undefined) {
+        throw new Error('Say how far it moves: days, a row, or both.');
+      }
       const shift = (value: string): string => {
         const time = readTime(value);
-        if (time === undefined) throw new Error(`"${shownLabel(element)}" has a time that does not read: '${value}'.`);
+        if (time === undefined) {
+          throw new Error(`"${shownLabel(element)}" has a time that does not read: '${value}'.`);
+        }
         const moved = new Date(time + days * 86_400_000).toISOString();
         return hasClock(value) ? moved.slice(0, 19) : moved.slice(0, 10);
       };
       element.begin = shift(element.begin);
-      if (element.end !== undefined) element.end = shift(element.end);
-      if (row !== undefined) element.row = row;
+      if (element.end !== undefined) {
+        element.end = shift(element.end);
+      }
+      if (row !== undefined) {
+        element.row = row;
+      }
       return {
         document: doc,
         said: `Moved "${shownLabel(element)}": it ${element.end === undefined ? `is at ${element.begin}` : `runs from ${element.begin} to ${element.end}`}, on row ${element.row}.`,
@@ -364,7 +427,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (before, args) => {
       const doc = copyOf(before);
       const [from, to] = [elementNamed(doc, text(args, 'from')), elementNamed(doc, text(args, 'to'))];
-      if (from === to) throw new Error(SELF);
+      if (from === to) {
+        throw new Error(SELF);
+      }
       const label = text(args, 'label', true);
       const made = relate(doc, from, to, label || undefined);
       const one = doc.connections![Number(made.slice(2))];
@@ -388,10 +453,15 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (before, args) => {
       const doc = copyOf(before);
       const at = connectionNamed(doc, args);
-      if (typeof args.label !== 'string') throw new Error('label is a text; "" takes it away.');
+      if (typeof args.label !== 'string') {
+        throw new Error('label is a text; "" takes it away.');
+      }
       const one = doc.connections![at];
-      if (args.label.trim()) one.label = args.label.trim();
-      else delete one.label;
+      if (args.label.trim()) {
+        one.label = args.label.trim();
+      } else {
+        delete one.label;
+      }
       return {
         document: doc,
         said: args.label.trim()
@@ -443,7 +513,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     [],
     before => {
       const doc = copyOf(before);
-      if (!doc.elements.length) throw new Error('There is nothing to arrange until this timeline has an element.');
+      if (!doc.elements.length) {
+        throw new Error('There is nothing to arrange until this timeline has an element.');
+      }
       const changed = arrange(doc);
       return {
         document: doc,
@@ -465,7 +537,9 @@ export const agent: AgentForm<Doc> = {
     'A timeline shows what happens when: each element is a period from its begin to its end, or a moment where it has no end, drawn on a row a person chooses (a row is only where it is drawn, not a lane with a meaning), and a connection leads from one element to another. Times are dates (2027-03-01) or dates with a time of day (2027-03-01T14:30:00), at offset zero; both times of one element are in the same form. Read a timeline before you change it, and name an element by its id where you can.',
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { timeline: 1, elements: [], connections: [] };
-    if (!isDocument(doc)) throw new Error('A timeline has elements.');
+    if (!isDocument(doc)) {
+      throw new Error('A timeline has elements.');
+    }
     return doc;
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',

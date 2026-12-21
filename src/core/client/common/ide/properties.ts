@@ -40,7 +40,7 @@ const present = <T>(list: (T | Falsy)[]): T[] => list.filter(Boolean) as T[];
    what git and validation say of it */
 export function sheetOf(item: Item): PropSheet {
   const tab = tabOf(item);
-  if (tab)
+  if (tab) {
     return {
       icon: item.icon ?? 'file',
       colour: 'muted',
@@ -48,6 +48,7 @@ export function sheetOf(item: Item): PropSheet {
       subtitle: tab,
       groups: [[tab, [['Name', item.name]]]],
     };
+  }
   if (item.pseudo) {
     const owner = ownerOf(item);
     const what = item.entries ? 'Folder' : 'File';
@@ -155,11 +156,15 @@ export function sheetOf(item: Item): PropSheet {
    is typed. */
 function entryRows(item: Item, lock: boolean): PropRow[] {
   const keys = KINDS[item.kind]?.entryKeys ?? [];
-  if (!keys.length || item.children) return [];
+  if (!keys.length || item.children) {
+    return [];
+  }
   return keys.map(({ key, choices, title }): PropRow => {
     const field = item.entryKeys?.[key] ?? '';
     const set = (value: string): void => {
-      if (value !== field) void act(project.solution.setEntryKey(item, key, value));
+      if (value !== field) {
+        void act(project.solution.setEntryKey(item, key, value));
+      }
     };
     return [
       title || capital(key),

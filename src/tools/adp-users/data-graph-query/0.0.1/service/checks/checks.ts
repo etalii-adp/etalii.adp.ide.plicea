@@ -6,9 +6,13 @@ import { loaded, parse } from '../../../../../libraries/library-graph-query/0.0.
 
 export const checks: DocumentChecks = async ({ document }) => {
   const query = isObject(document) && typeof document.text === 'string' && document.text.trim() ? document.text : '';
-  if (query) await loaded();
+  if (query) {
+    await loaded();
+  }
   return checked(document, objectOf({ text, shows: oneOf('table', 'graph') }, ['text']), (_, found) => {
-    if (!query) return;
+    if (!query) {
+      return;
+    }
     try {
       parse(query);
     } catch (error) {

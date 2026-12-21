@@ -23,7 +23,9 @@ test('a graph is shared as its objects, each a line that reads back as itself, a
   const doc = newExampleFile();
   const shared = cascadingSharedOf(ordersOf, doc);
   assert.equal(shared.objects.length, doc.elements.length + doc.dependencies.length);
-  for (const object of shared.objects) assert.deepEqual(cascadingOfLine(lineOfCascading(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(cascadingOfLine(lineOfCascading(object)), object);
+  }
   assert.deepEqual(cascadingDocOf(shared), doc);
   const again = cascadingSharedOf(ordersOf, doc, shared);
   assert.deepEqual(again, shared, 'what did not change keeps its numbers');
@@ -40,8 +42,9 @@ test('a line that is no object of the graph is refused', () => {
     line.replace('"name":"A"', '"name":3'),
     line.replace('"order":1', '"order":1,"state":"red"'),
     'not json',
-  ])
+  ]) {
     assert.equal(cascadingOfLine(wrong), undefined, wrong);
+  }
 });
 
 test('a graph whose ids are held twice is given ids before it is shared', () => {

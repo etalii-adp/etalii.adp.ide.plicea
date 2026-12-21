@@ -13,19 +13,28 @@ function rising(numbers: readonly (number | undefined)[]): Set<number> {
   const ends: number[] = [];
   const before = new Array<number>(numbers.length).fill(-1);
   numbers.forEach((value, at) => {
-    if (value === undefined) return;
+    if (value === undefined) {
+      return;
+    }
     let low = 0;
     let high = ends.length;
     while (low < high) {
       const middle = (low + high) >> 1;
-      if (numbers[ends[middle]]! < value) low = middle + 1;
-      else high = middle;
+      if (numbers[ends[middle]]! < value) {
+        low = middle + 1;
+      } else {
+        high = middle;
+      }
     }
-    if (low > 0) before[at] = ends[low - 1];
+    if (low > 0) {
+      before[at] = ends[low - 1];
+    }
     ends[low] = at;
   });
   const kept = new Set<number>();
-  for (let at = ends.at(-1) ?? -1; at >= 0; at = before[at]) kept.add(at);
+  for (let at = ends.at(-1) ?? -1; at >= 0; at = before[at]) {
+    kept.add(at);
+  }
   return kept;
 }
 
@@ -34,7 +43,9 @@ export function ordersOf(ids: readonly string[], was: ReadonlyMap<string, number
   const known = ids.map(id => was.get(id));
   const kept = rising(known);
   const orders = new Array<number>(ids.length);
-  if (!kept.size) return ids.map((_, at) => at + 1);
+  if (!kept.size) {
+    return ids.map((_, at) => at + 1);
+  }
   let at = 0;
   while (at < ids.length) {
     if (kept.has(at)) {
@@ -44,15 +55,21 @@ export function ordersOf(ids: readonly string[], was: ReadonlyMap<string, number
     }
     /* a run of objects that take new numbers, between two that keep theirs */
     let end = at;
-    while (end < ids.length && !kept.has(end)) end++;
+    while (end < ids.length && !kept.has(end)) {
+      end++;
+    }
     const count = end - at;
     const high = end < ids.length ? known[end]! : undefined;
     const low = at > 0 ? orders[at - 1] : undefined;
     const from = low ?? high! - (count + 1);
     const to = high ?? low! + count + 1;
     const step = (to - from) / (count + 1);
-    if (!(step > ROOM * Math.max(1, Math.abs(from)))) return ids.map((_, place) => place + 1);
-    for (let one = 0; one < count; one++) orders[at + one] = from + step * (one + 1);
+    if (!(step > ROOM * Math.max(1, Math.abs(from)))) {
+      return ids.map((_, place) => place + 1);
+    }
+    for (let one = 0; one < count; one++) {
+      orders[at + one] = from + step * (one + 1);
+    }
     at = end;
   }
   return orders;

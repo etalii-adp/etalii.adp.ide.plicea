@@ -45,7 +45,7 @@ const idOf = (text: string): string =>
 export function headingsOf(tree: Root): Heading[] {
   const seen = new Map<string, number>();
   const found: Heading[] = [];
-  for (const node of tree.children)
+  for (const node of tree.children) {
     if (node.type === 'heading') {
       const text = plain(node);
       const id = idOf(text);
@@ -53,5 +53,6 @@ export function headingsOf(tree: Root): Heading[] {
       seen.set(id, times + 1);
       found.push({ depth: node.depth, text, id: times ? `${id}-${times}` : id });
     }
+  }
   return found;
 }

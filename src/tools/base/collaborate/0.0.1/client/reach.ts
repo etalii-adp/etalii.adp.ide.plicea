@@ -5,7 +5,9 @@ import type { PageReach, SharedPage } from '../../../../../core/client/common/to
 let reach: PageReach | undefined;
 export const reachOf = (given: PageReach): void => void (reach = given);
 const page = (): PageReach => {
-  if (!reach) throw new Error('collaboration is asked for before the page started it');
+  if (!reach) {
+    throw new Error('collaboration is asked for before the page started it');
+  }
   return reach;
 };
 /* what a collaboration needs of the page that hosts it */

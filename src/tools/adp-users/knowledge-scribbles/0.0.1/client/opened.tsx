@@ -279,7 +279,9 @@ export const Scribbles = (
   const moving = useMemo(() => <Objects objects={above} among={all} />, [above, all]);
   /* the lines that follow the layer, as the change makes them now, between what is on the layer as it makes that */
   const follows = useMemo(() => {
-    if (!up?.anew || !trail) return null;
+    if (!up?.anew || !trail) {
+      return null;
+    }
     const lines = trail.filter(object => up.anew?.has(object.id));
     return <Objects objects={lines} among={overlaid(amongOf(trail), all)} />;
   }, [up, trail, all]);
@@ -337,23 +339,31 @@ export const Scribbles = (
           onPointerCancel={release}
           onLostPointerCapture={release}
           onKeyUp={event => {
-            if (event.key === ' ') hold(false);
+            if (event.key === ' ') {
+              hold(false);
+            }
           }}
           onDblClick={event => {
             /* with Select chosen a double click on a text, a shape or a line types into it, with the caret where it
                was clicked (FR-034, FR-035); a shape that has no fill and says nothing yet also where nothing of it
                is drawn, within its box */
-            if (locked || typing || way !== SELECT || space) return;
+            if (locked || typing || way !== SELECT || space) {
+              return;
+            }
             const box = event.currentTarget.getBoundingClientRect();
             const [x, y] = onPlane(event.clientX - box.left, event.clientY - box.top);
             const on = under(current, x, y, CLICK / at.current.k) ?? shapeAt(current, x, y, 0);
-            if (on && on.type !== 'stroke') typeInto(on, { x: event.clientX, y: event.clientY });
+            if (on && on.type !== 'stroke') {
+              typeInto(on, { x: event.clientX, y: event.clientY });
+            }
           }}
           onBlur={() => hold(false)}
           onPointerEnter={() => shift.over(true)}
           onPointerLeave={() => {
             shift.over(false);
-            if (together) report({ pointer: null });
+            if (together) {
+              report({ pointer: null });
+            }
             hover(undefined);
             ringAt(null);
           }}
@@ -366,7 +376,9 @@ export const Scribbles = (
               way === SELECT
                 ? under(current, ...onPlane(event.clientX - box.left, event.clientY - box.top), CLICK / at.current.k)
                 : undefined;
-            if (on && !selected.includes(on.id)) select([on.id]);
+            if (on && !selected.includes(on.id)) {
+              select([on.id]);
+            }
             asks(event.clientX, event.clientY, on?.id);
           }}
         >

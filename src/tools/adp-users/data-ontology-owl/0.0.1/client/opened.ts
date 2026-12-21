@@ -164,14 +164,20 @@ function menuOf(
         ]
       : [...arrow, ...empty];
     const offer = host.collaboration.offer(item);
-    if (offer) entries.push('-', offer);
+    if (offer) {
+      entries.push('-', offer);
+    }
     return entries;
   };
   return Object.assign(
     (element: string, x: number, y: number): boolean => {
       const entries = entriesOf(element);
-      if (!entries.some(one => one && one !== '-')) return false;
-      if (element && element !== shown.picked) pick(element);
+      if (!entries.some(one => one && one !== '-')) {
+        return false;
+      }
+      if (element && element !== shown.picked) {
+        pick(element);
+      }
       host.shell.menu(entries, x, y);
       return true;
     },
@@ -212,10 +218,16 @@ export const viewWith = ({
           const values = [...new Set(elements.map(one => entityOf(one)?.value).filter((one): one is string => !!one))];
           /* the arrows of the Diagram that are one triple each */
           const triples = elements.map(tripleOfEdge).filter((one): one is string => !!one);
-          if (!values.length && !triples.length) return;
+          if (!values.length && !triples.length) {
+            return;
+          }
           box.text = edited(box.text, editing => {
-            for (const key of triples) removeTriple(editing, key);
-            for (const value of values) removeEntity(editing, value);
+            for (const key of triples) {
+              removeTriple(editing, key);
+            }
+            for (const value of values) {
+              removeEntity(editing, value);
+            }
           });
         },
       },
@@ -227,14 +239,21 @@ export const viewWith = ({
    it names itself; they are taken away in the text, where the whole list is */
 export function disjointGroupsOf(ontology: Ontology, value: string): string[] {
   const found = new Set<string>();
-  for (const one of ontology.triples)
+  for (const one of ontology.triples) {
     if (one.p === RDF_TYPE && one.o.t === 'iri' && one.o.v === `${OWL}AllDisjointClasses`) {
       const members = ontology.triples.find(
         other => termKey(other.s) === termKey(one.s) && other.p === `${OWL}members`,
       );
       const named = members ? listOf(ontology, members.o).flatMap(term => (term.t === 'iri' ? [term.v] : [])) : [];
-      if (named.includes(value)) for (const other of named) if (other !== value) found.add(other);
+      if (named.includes(value)) {
+        for (const other of named) {
+          if (other !== value) {
+            found.add(other);
+          }
+        }
+      }
     }
+  }
   return [...found];
 }
 
@@ -337,7 +356,9 @@ export function addRestrictionOf(
   equivalent: boolean,
 ): void {
   const [property, quantifier, filler, typed] = values;
-  if (!property) throw new Error('A restriction names a property: declare an object or a data property first.');
+  if (!property) {
+    throw new Error('A restriction names a property: declare an object or a data property first.');
+  }
   const ontology = editing.ontology;
   const data = ontology.entities.get(property)?.sorts.has('dataProperty') ?? false;
   const counted = ['min', 'max', 'exactly'].includes(quantifier ?? '');
@@ -521,7 +542,9 @@ export function useIndividualDescription({ describing }: { describing: Describin
 
 /* what Description shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useDescription({ describing, item }: { describing: Describing | undefined; item: Item }) {
-  if (!describing) return { stop: 0 as const };
+  if (!describing) {
+    return { stop: 0 as const };
+  }
   const { ontology, value, sort } = describing;
   return { stop: 1 as const, describing, item, ontology, value, sort };
 }
@@ -544,12 +567,18 @@ export function useOwlDesigner(
      hidden mark, and shows once its tab does */
   useEffect(() => {
     const at = root.current;
-    if (!at) return;
+    if (!at) {
+      return;
+    }
     const reveal = (event: Event): void => {
       const marked = (event.target as HTMLElement).closest<HTMLElement>('[data-el]');
       const element = marked?.dataset.el;
-      if (!element) return;
-      if (marked.closest('.owl-linked')) event.preventDefault();
+      if (!element) {
+        return;
+      }
+      if (marked.closest('.owl-linked')) {
+        event.preventDefault();
+      }
       picking.current(element);
     };
     at.addEventListener(REVEAL, reveal);
@@ -558,16 +587,24 @@ export function useOwlDesigner(
   /* what was marked from elsewhere, as by the Toolbox or Link, shows on the tab it is on */
   useEffect(() => {
     const on = tabOf(picked);
-    if (on && on !== tab) show(on);
+    if (on && on !== tab) {
+      show(on);
+    }
   }, [picked]);
   useEffect(() => {
-    if (!picked) return;
+    if (!picked) {
+      return;
+    }
     root.current
       ?.querySelector<HTMLElement>(`.owl-list [data-el="${CSS.escape(picked)}"]`)
       ?.scrollIntoView({ block: 'nearest' });
   }, [picked, tab]);
-  if (!doc) return { stop: 0 as const, root };
-  if (shown.shows === 'diagram') return { stop: 1 as const, shown, root };
+  if (!doc) {
+    return { stop: 0 as const, root };
+  }
+  if (shown.shows === 'diagram') {
+    return { stop: 1 as const, shown, root };
+  }
   const { ontology, stale } = ontologyOfItem(item, doc.text);
   const edit =
     locked || stale ? undefined : (make: (editing: Editing) => void): void => void changed(host, item, change, make);
@@ -581,7 +618,9 @@ export function useOwlDesigner(
           ...(edit ? { edit } : {}),
           go: value => {
             const element = elementOfTerm(ontology, value);
-            if (element) pick(element);
+            if (element) {
+              pick(element);
+            }
           },
         }
       : undefined;

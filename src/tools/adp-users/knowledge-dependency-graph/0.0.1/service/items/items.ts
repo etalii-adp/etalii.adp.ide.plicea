@@ -16,15 +16,23 @@ export const items: ItemsForm<Doc> = {
   update: (doc: Doc, update: ItemUpdate) => {
     const copy = structuredClone(doc);
     const found = copy.elements.find(node => node.id === update.key);
-    if (!found) return undefined;
+    if (!found) {
+      return undefined;
+    }
     if (update.newId) {
       for (const relation of copy.relations) {
-        if (relation.from === found.id) relation.from = update.newId;
-        if (relation.to === found.id) relation.to = update.newId;
+        if (relation.from === found.id) {
+          relation.from = update.newId;
+        }
+        if (relation.to === found.id) {
+          relation.to = update.newId;
+        }
       }
       found.id = update.newId;
     }
-    if (update.name !== undefined) found.label = update.name;
+    if (update.name !== undefined) {
+      found.label = update.name;
+    }
     return copy;
   },
   accepts: id => ID.test(id),

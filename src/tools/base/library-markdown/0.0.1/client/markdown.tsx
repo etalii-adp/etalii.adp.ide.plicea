@@ -36,12 +36,13 @@ export function Markdown(props: {
       case 'paragraph': {
         /* a formula alone in its paragraph ($$…$$ on one line, as notebooks write a display) is drawn as a display */
         const only = node.children.length === 1 ? node.children[0] : undefined;
-        if (only?.type === 'inlineMath')
+        if (only?.type === 'inlineMath') {
           return (
             <div key={key} class="mdv-math mdv-display">
               {props.formula ? props.formula(only.value, true) : <code>{`$$${only.value}$$`}</code>}
             </div>
           );
+        }
         return <p key={key}>{inner()}</p>;
       }
       case 'text':

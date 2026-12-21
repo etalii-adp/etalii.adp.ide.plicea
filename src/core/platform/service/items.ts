@@ -96,9 +96,15 @@ export function namedLists<D extends object>(
             : -1
           : all.findIndex(entry => entry.id === update.key);
         const found = all[at];
-        if (!found) continue;
-        if (update.newId) found.id = update.newId;
-        if (update.name !== undefined) found[list.name] = update.name;
+        if (!found) {
+          continue;
+        }
+        if (update.newId) {
+          found.id = update.newId;
+        }
+        if (update.name !== undefined) {
+          found[list.name] = update.name;
+        }
         return copy;
       }
       return undefined;

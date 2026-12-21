@@ -40,10 +40,14 @@ const CANVAS: CanvasDocument = {
 
 const workers: Awaited<ReturnType<typeof guestServer>>[] = [];
 after(async () => {
-  for (const worker of workers) await worker.close();
+  for (const worker of workers) {
+    await worker.close();
+  }
 });
 async function until(holds: () => boolean, what: string): Promise<void> {
-  for (let tries = 0; tries < 600 && !holds(); tries++) await soon();
+  for (let tries = 0; tries < 600 && !holds(); tries++) {
+    await soon();
+  }
   assert.ok(holds(), what);
 }
 
@@ -196,6 +200,7 @@ test('every other command is refused', async () => {
     () => project.solution.add(level, 'note'),
     () => project.solution.rename(level, 'Other'),
     () => project.git.commit('Commit', [], false),
-  ])
+  ]) {
     await assert.rejects(refused, (error: Error) => error.message === ONLY_DRAWN);
+  }
 });

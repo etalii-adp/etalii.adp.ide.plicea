@@ -75,12 +75,18 @@ export interface Given {
 export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Kind>): Part {
   const kind = kinds.get(given.kind)!;
   const part: Part = { id: given.id, name: given.name, kind: kind.type, disk, entered: true };
-  if (given.icon) part.icon = given.icon;
-  if (given.colour) part.colour = given.colour;
+  if (given.icon) {
+    part.icon = given.icon;
+  }
+  if (given.colour) {
+    part.colour = given.colour;
+  }
   if (!asFolder(kind)) {
     part.text = keptAs(kind.name, given.document ?? '');
     /* a kind that is kept as an .adp of its own says its id, name, kind and icon in that file */
-    if (kind.storedSuffix === SETTINGS_FILE) part.adp = true;
+    if (kind.storedSuffix === SETTINGS_FILE) {
+      part.adp = true;
+    }
     return part;
   }
   const settings: Settings = {
@@ -92,7 +98,9 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
     canvas: [...(given.canvas ?? [])],
   };
   const accepts = (given.accepts ?? []).flatMap(taken => kinds.get(taken)?.type ?? []).map(typeOf);
-  if (accepts.length) settings.accepts = accepts;
+  if (accepts.length) {
+    settings.accepts = accepts;
+  }
   /* the document of a kind that is kept as the files of a folder is the first of them, and a web page is its three */
   const started = startedAs(kind, given.name, given.document);
   Object.assign(settings, started.keys);

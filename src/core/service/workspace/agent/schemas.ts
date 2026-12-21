@@ -27,31 +27,47 @@ function faultsOf(schema: unknown, at: string, faults: string[]): void {
     return;
   }
   const one = schema as Record<string, unknown>;
-  if (!TYPES.has(one.type as string)) faults.push(`${at} has no type JSON Schema knows (${String(one.type)})`);
-  if (one.description !== undefined && typeof one.description !== 'string') faults.push(`${at}.description is no text`);
-  for (const key of BOUNDS)
-    if (one[key] !== undefined && !(Number.isInteger(one[key]) && (one[key] as number) >= 0))
+  if (!TYPES.has(one.type as string)) {
+    faults.push(`${at} has no type JSON Schema knows (${String(one.type)})`);
+  }
+  if (one.description !== undefined && typeof one.description !== 'string') {
+    faults.push(`${at}.description is no text`);
+  }
+  for (const key of BOUNDS) {
+    if (one[key] !== undefined && !(Number.isInteger(one[key]) && (one[key] as number) >= 0)) {
       faults.push(`${at}.${key} is no whole number of 0 or more`);
-  for (const key of ['minimum', 'maximum'] as const)
-    if (one[key] !== undefined && !(typeof one[key] === 'number' && Number.isFinite(one[key])))
+    }
+  }
+  for (const key of ['minimum', 'maximum'] as const) {
+    if (one[key] !== undefined && !(typeof one[key] === 'number' && Number.isFinite(one[key]))) {
       faults.push(`${at}.${key} is no number`);
-  if (one.enum !== undefined && !Array.isArray(one.enum)) faults.push(`${at}.enum is no list`);
-  if (one.items !== undefined) faultsOf(one.items, `${at}[]`, faults);
+    }
+  }
+  if (one.enum !== undefined && !Array.isArray(one.enum)) {
+    faults.push(`${at}.enum is no list`);
+  }
+  if (one.items !== undefined) {
+    faultsOf(one.items, `${at}[]`, faults);
+  }
   if (one.properties !== undefined) {
-    if (typeof one.properties !== 'object' || one.properties === null || Array.isArray(one.properties))
+    if (typeof one.properties !== 'object' || one.properties === null || Array.isArray(one.properties)) {
       faults.push(`${at}.properties is no object`);
-    else
+    } else {
       for (const [name, member] of Object.entries(one.properties)) {
         const path = at ? `${at}.${name}` : name;
-        if (!NAME.test(name)) faults.push(`${path} is no name of a parameter an API takes`);
+        if (!NAME.test(name)) {
+          faults.push(`${path} is no name of a parameter an API takes`);
+        }
         faultsOf(member, path, faults);
       }
+    }
   }
   if (one.required !== undefined) {
-    if (!Array.isArray(one.required) || one.required.some(name => typeof name !== 'string'))
+    if (!Array.isArray(one.required) || one.required.some(name => typeof name !== 'string')) {
       faults.push(`${at || 'the parameters'}: required is no list of names`);
-    else if (new Set(one.required).size !== one.required.length)
+    } else if (new Set(one.required).size !== one.required.length) {
       faults.push(`${at || 'the parameters'}: required names a parameter twice`);
+    }
   }
 }
 
@@ -61,16 +77,19 @@ export function schemaFaults(parameters: AgentParameters): string[] {
   const sent: unknown = JSON.parse(JSON.stringify(parameters));
   const faults: string[] = [];
   faultsOf(sent, '', faults);
-  if ((sent as { type?: unknown }).type !== 'object') faults.push('the parameters are no object');
+  if ((sent as { type?: unknown }).type !== 'object') {
+    faults.push('the parameters are no object');
+  }
   return faults;
 }
 
 /** What is wrong with a function of a tool's document, as it is offered with "item" beside its own parameters. */
 export function documentFunctionFaults(parameters: AgentParameters): string[] {
-  if (Object.hasOwn(parameters.properties, DOCUMENT_PARAMETER) || parameters.required?.includes(DOCUMENT_PARAMETER))
+  if (Object.hasOwn(parameters.properties, DOCUMENT_PARAMETER) || parameters.required?.includes(DOCUMENT_PARAMETER)) {
     return [
       `it names a parameter "${DOCUMENT_PARAMETER}", which every function of a document is given as the id of the document`,
     ];
+  }
   return schemaFaults(parameters);
 }
 
@@ -82,18 +101,26 @@ export function agentFunctionFaults(): readonly { readonly name: string; readonl
   /* found once for a set of tools, which changes only when tools are added: Status asks for it at every read */
   const set = userTools();
   const known = faultsOfSet.get(set);
-  if (known) return known;
+  if (known) {
+    return known;
+  }
   const found: { name: string; faults: string[] }[] = [];
-  for (const [, form] of agentForms())
+  for (const [, form] of agentForms()) {
     for (const one of form.functions) {
       const faults = documentFunctionFaults(one.parameters);
-      if (faults.length) found.push({ name: `${form.name}_${one.name}`, faults });
+      if (faults.length) {
+        found.push({ name: `${form.name}_${one.name}`, faults });
+      }
     }
-  for (const one of set.functions ?? [])
+  }
+  for (const one of set.functions ?? []) {
     for (const fn of one.functions) {
       const faults = schemaFaults(fn.parameters);
-      if (faults.length) found.push({ name: `${one.named.name}_${fn.name}`, faults });
+      if (faults.length) {
+        found.push({ name: `${one.named.name}_${fn.name}`, faults });
+      }
     }
+  }
   faultsOfSet.set(set, found);
   return found;
 }

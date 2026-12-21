@@ -133,51 +133,75 @@ function moleculeNamed(structure: Structure, named: string): Molecule {
 /* the key of an atom a parameter names */
 function atomNamed(structure: Structure, id: string): string {
   const found = atomIn(structure, id);
-  if (!found) throw new Error(`No atom has the id "${id}". read_structure lists the atoms of each molecule.`);
+  if (!found) {
+    throw new Error(`No atom has the id "${id}". read_structure lists the atoms of each molecule.`);
+  }
   return atomKey(found.molecule.id, found.atom.id);
 }
 /* the key of a bond: by its id, or by the two atoms it joins */
 function bondNamed(structure: Structure, args: Args): string {
   const id = textArg(args, 'bond', true);
   if (id) {
-    for (const molecule of structure.molecules)
-      if (molecule.bonds.some(bond => bond.id === id)) return bondKey(molecule.id, id);
+    for (const molecule of structure.molecules) {
+      if (molecule.bonds.some(bond => bond.id === id)) {
+        return bondKey(molecule.id, id);
+      }
+    }
     throw new Error(`No bond has the id "${id}". read_structure lists the bonds of each molecule.`);
   }
   const from = textArg(args, 'from', true);
   const to = textArg(args, 'to', true);
-  if (!from || !to) throw new Error('Name the bond by its id (bond), or by the two atoms it joins (from and to).');
+  if (!from || !to) {
+    throw new Error('Name the bond by its id (bond), or by the two atoms it joins (from and to).');
+  }
   const found = atomIn(structure, from);
   const bond = found?.molecule.bonds.find(
     one => (one.from === from && one.to === to) || (one.from === to && one.to === from),
   );
-  if (!found || !bond) throw new Error(`No bond joins the atoms "${from}" and "${to}".`);
+  if (!found || !bond) {
+    throw new Error(`No bond joins the atoms "${from}" and "${to}".`);
+  }
   return bondKey(found.molecule.id, bond.id);
 }
 function choiceArg<T extends string>(args: Args, name: string, among: readonly T[]): T | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'string' && (among as readonly string[]).includes(value)) return value as T;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'string' && (among as readonly string[]).includes(value)) {
+    return value as T;
+  }
   throw new Error(`${name} is one of ${among.join(', ')}.`);
 }
 function booleanArg(args: Args, name: string): boolean | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'boolean') return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'boolean') {
+    return value;
+  }
   throw new Error(`${name} is true or false.`);
 }
 function wholeArg(args: Args, name: string, least: number, most: number): number | undefined {
   const value = numberArg(args, name);
-  if (value === undefined) return undefined;
-  if (!Number.isInteger(value) || value < least || value > most)
+  if (value === undefined) {
+    return undefined;
+  }
+  if (!Number.isInteger(value) || value < least || value > most) {
     throw new Error(`${name} is a whole number from ${least} to ${most}.`);
+  }
   return value;
 }
 function placeArg(args: Args): { x: number; y: number } | undefined {
   const x = numberArg(args, 'x');
   const y = numberArg(args, 'y');
-  if (x === undefined && y === undefined) return undefined;
-  if (x === undefined || y === undefined) throw new Error('Give both x and y, or neither.');
+  if (x === undefined && y === undefined) {
+    return undefined;
+  }
+  if (x === undefined || y === undefined) {
+    throw new Error('Give both x and y, or neither.');
+  }
   return { x, y };
 }
 
@@ -189,10 +213,13 @@ const bondSaid = (bond: Bond): string =>
 /** The structure in words: each molecule with what a chemist reads from it, its atoms and its bonds by their ids. */
 export function describe(doc: Doc): string {
   const document = readCml(doc);
-  if (document.fault)
+  if (document.fault) {
     return `The file is not well-formed XML: ${document.fault.message} (line ${document.fault.line}). Change it as text first.`;
+  }
   const structure = structureOf(document);
-  if (!structure.molecules.length) return 'The structural formula has no molecules yet.';
+  if (!structure.molecules.length) {
+    return 'The structural formula has no molecules yet.';
+  }
   const lines: string[] = [`${structure.molecules.length} molecule${structure.molecules.length === 1 ? '' : 's'}.`];
   for (const molecule of structure.molecules) {
     lines.push(
@@ -210,12 +237,13 @@ export function describe(doc: Doc): string {
     );
   }
   const findings = findingsOf(document);
-  if (findings.length)
+  if (findings.length) {
     lines.push(
       '',
       'Problems:',
       ...findings.map(finding => `- ${finding.severity}: ${finding.message} (line ${finding.line})`),
     );
+  }
   return lines.join('\n');
 }
 
@@ -356,22 +384,37 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const radical = choiceArg(args, 'radical', RADICALS);
       return changed(doc, 'Change atom', structure => {
         const found = atomIn(structure, id);
-        if (!found) throw new Error(`No atom has the id "${id}".`);
+        if (!found) {
+          throw new Error(`No atom has the id "${id}".`);
+        }
         const { atom } = found;
-        if (element) setElement(atom, element);
-        if (charge !== undefined) setCharge(atom, charge);
+        if (element) {
+          setElement(atom, element);
+        }
+        if (charge !== undefined) {
+          setCharge(atom, charge);
+        }
         if (isotope !== undefined) {
-          if (isotope) atom.isotope = isotope;
-          else delete atom.isotope;
+          if (isotope) {
+            atom.isotope = isotope;
+          } else {
+            delete atom.isotope;
+          }
         }
         if (hydrogens !== undefined) {
-          if (hydrogens < 0) delete atom.hydrogens;
-          else atom.hydrogens = hydrogens;
+          if (hydrogens < 0) {
+            delete atom.hydrogens;
+          } else {
+            atom.hydrogens = hydrogens;
+          }
         }
         if (radical !== undefined) {
           const multiplicity = RADICAL_OF[radical];
-          if (multiplicity) atom.radical = multiplicity;
-          else delete atom.radical;
+          if (multiplicity) {
+            atom.radical = multiplicity;
+          } else {
+            delete atom.radical;
+          }
         }
         return `The atom ${id} is ${atom.isotope ?? ''}${atom.element}${chargeText(atom.charge)} and carries ${implicitHydrogens(found.molecule, atom)} hydrogens.`;
       });
@@ -403,10 +446,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const bond = molecule.bonds.find(one => one.id === parts.id)!;
         if (order) {
           bond.order = ORDER_OF[order];
-          if (bond.order !== 1) delete bond.stereo;
+          if (bond.order !== 1) {
+            delete bond.stereo;
+          }
         }
-        if (stereo) setStereo(bond, stereo === 'none' ? undefined : stereo === 'wedge' ? 'W' : 'H');
-        if (turn) [bond.from, bond.to] = [bond.to, bond.from];
+        if (stereo) {
+          setStereo(bond, stereo === 'none' ? undefined : stereo === 'wedge' ? 'W' : 'H');
+        }
+        if (turn) {
+          [bond.from, bond.to] = [bond.to, bond.from];
+        }
         return `The bond ${bondSaid(bond)} is ${ORDER_NAME(bond.order)}.`;
       });
     },
@@ -481,8 +530,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const atoms = textsArg(args, 'atoms');
       const bonds = textsArg(args, 'bonds');
       const molecules = textsArg(args, 'molecules');
-      if (!atoms.length && !bonds.length && !molecules.length)
+      if (!atoms.length && !bonds.length && !molecules.length) {
         throw new Error('Name the atoms, bonds or molecules to take away.');
+      }
       return changed(doc, 'Remove', structure => {
         const keys = [
           ...atoms.map(id => atomNamed(structure, id)),
@@ -521,15 +571,21 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const degrees = numberArg(args, 'degrees');
       const dx = numberArg(args, 'dx') ?? 0;
       const dy = numberArg(args, 'dy') ?? 0;
-      if (how === 'rotate' && degrees === undefined) throw new Error('rotate needs degrees.');
+      if (how === 'rotate' && degrees === undefined) {
+        throw new Error('rotate needs degrees.');
+      }
       return changed(doc, 'Arrange molecule', structure => {
         const molecule = moleculeNamed(structure, named);
         const keys = atoms.length ? atoms.map(id => atomNamed(structure, id)) : [moleculeKey(molecule.id)];
-        if (how === 'clean_up') cleanUp(structure, molecule.id);
-        else if (how === 'flip_horizontal' || how === 'flip_vertical')
+        if (how === 'clean_up') {
+          cleanUp(structure, molecule.id);
+        } else if (how === 'flip_horizontal' || how === 'flip_vertical') {
           flipParts(structure, keys, how === 'flip_horizontal');
-        else if (how === 'rotate') rotateParts(structure, keys, degrees!);
-        else moveParts(structure, keys, dx, dy);
+        } else if (how === 'rotate') {
+          rotateParts(structure, keys, degrees!);
+        } else {
+          moveParts(structure, keys, dx, dy);
+        }
         return `Done: ${how.replace('_', ' ')} of the molecule ${molecule.id}.`;
       });
     },
@@ -545,7 +601,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['drawn', 'molecule'],
     (doc, args) => {
       const drawn = booleanArg(args, 'drawn')!;
-      if (drawn === undefined) throw new Error('drawn is true or false.');
+      if (drawn === undefined) {
+        throw new Error('drawn is true or false.');
+      }
       const named = textArg(args, 'molecule');
       const atoms = textsArg(args, 'atoms');
       return changed(doc, drawn ? 'Draw hydrogens' : 'Fold in hydrogens', structure => {
@@ -568,11 +626,16 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (doc, args) => {
       const named = textArg(args, 'molecule');
       const title = typeof args.title === 'string' ? args.title.trim() : '';
-      if (typeof args.title !== 'string') throw new Error('title is a text.');
+      if (typeof args.title !== 'string') {
+        throw new Error('title is a text.');
+      }
       return changed(doc, 'Set title', structure => {
         const molecule = moleculeNamed(structure, named);
-        if (title) molecule.title = title;
-        else delete molecule.title;
+        if (title) {
+          molecule.title = title;
+        } else {
+          delete molecule.title;
+        }
         return title
           ? `The molecule ${molecule.id} is titled "${title}".`
           : `The molecule ${molecule.id} has no title.`;
@@ -584,7 +647,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
 /* a place to the right of every atom, at the height of the first */
 function besideAll(structure: Structure): { x: number; y: number } {
   const atoms = structure.molecules.flatMap(one => one.atoms);
-  if (!atoms.length) return { x: 0, y: 0 };
+  if (!atoms.length) {
+    return { x: 0, y: 0 };
+  }
   return { x: Math.max(...atoms.map(atom => atom.x)) + 4, y: atoms[0]!.y };
 }
 

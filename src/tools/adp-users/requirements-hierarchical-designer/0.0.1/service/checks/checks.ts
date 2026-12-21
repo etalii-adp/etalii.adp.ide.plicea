@@ -11,7 +11,9 @@ import { readRegistration, registrationPath } from '../../format/registration';
 
 export const checks: FindingChecks = async ({ text, name, beside }) => {
   /* a file still in the form the tool had before is no fault: the designer reads it, and writes it anew */
-  if (fromFormer(text) !== undefined) return [];
+  if (fromFormer(text) !== undefined) {
+    return [];
+  }
   /* An entry written with NEW in place of its number is no fault: it is how an entry is added to the file as text,
      and the designer numbers it with the next change. The designer says so over the document; the Problems list
      what somebody has to put right. */
@@ -23,10 +25,11 @@ export const checks: FindingChecks = async ({ text, name, beside }) => {
       line: finding.line,
     }));
   const registration = name && beside ? await beside(registrationPath(name)) : undefined;
-  if (registration !== undefined && readRegistration(registration).unreadable)
+  if (registration !== undefined && readRegistration(registration).unreadable) {
     found.push({
       message: `${registrationPath(name!)} is not the registration of this document: its first line names another designer. The lists, filters and widths it would hold are not read.`,
       severity: 'warning',
     });
+  }
   return found;
 };

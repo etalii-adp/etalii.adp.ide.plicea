@@ -141,8 +141,9 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                 row: Math.max(...all.map(one => one.row)) + 1,
               }
             : { month: new Date().getFullYear() * 12, row: 0 };
-        if (entry === 'trigger')
+        if (entry === 'trigger') {
           return `g.${doc.triggers.push({ name: 'New trigger', at: monthText(place.month), row: place.row }) - 1}`;
+        }
         return `t.${
           doc.trends.push({
             name: 'New trend',
@@ -188,7 +189,9 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                           trigger.at,
                           value =>
                             void change(doc => {
-                              if (isMonth(value)) doc.triggers[at].at = value;
+                              if (isMonth(value)) {
+                                doc.triggers[at].at = value;
+                              }
                             }),
                           locked,
                         ),
@@ -211,12 +214,16 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
             : null;
         }
         const trend = doc.trends[at];
-        if (!trend) return null;
+        if (!trend) {
+          return null;
+        }
         const set = (by: (trend: Trend) => void): void => void change(doc => by(doc.trends[at]));
         /* a month that is typed is taken when it is one */
         const month = (value: string, by: (trend: Trend, month: string) => void): void =>
           set(trend => {
-            if (isMonth(value)) by(trend, value);
+            if (isMonth(value)) {
+              by(trend, value);
+            }
           });
         const shown = phasesOf(trend);
         return {
@@ -269,7 +276,9 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                     value =>
                       month(value, (trend, start) => {
                         trend.start = start;
-                        if (monthOf(trend.stop) < monthOf(start)) trend.stop = start;
+                        if (monthOf(trend.stop) < monthOf(start)) {
+                          trend.stop = start;
+                        }
                       }),
                     locked,
                   ),
@@ -312,8 +321,11 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                     trend[ENDS[i]] ?? '',
                     value =>
                       set(trend => {
-                        if (!value) trend[ENDS[i]] = undefined;
-                        else if (isMonth(value)) trend[ENDS[i]] = value;
+                        if (!value) {
+                          trend[ENDS[i]] = undefined;
+                        } else if (isMonth(value)) {
+                          trend[ENDS[i]] = value;
+                        }
                       }),
                     locked,
                   ),
@@ -412,9 +424,15 @@ export function moveTrend(trend: Trend, months: number, rows: number): void {
   const moved = (month: string): string => monthText(monthOf(month) + months);
   trend.start = moved(trend.start);
   trend.stop = moved(trend.stop);
-  if (trend.peakEnd) trend.peakEnd = moved(trend.peakEnd);
-  if (trend.troughEnd) trend.troughEnd = moved(trend.troughEnd);
-  if (trend.slopeEnd) trend.slopeEnd = moved(trend.slopeEnd);
+  if (trend.peakEnd) {
+    trend.peakEnd = moved(trend.peakEnd);
+  }
+  if (trend.troughEnd) {
+    trend.troughEnd = moved(trend.troughEnd);
+  }
+  if (trend.slopeEnd) {
+    trend.slopeEnd = moved(trend.slopeEnd);
+  }
   trend.row = Math.max(0, trend.row + rows);
 }
 
@@ -445,7 +463,9 @@ export function useHypeGraph({
   /* the tags the trends are filtered by, and whether a trend needs all of them or any */
   const [chosen, choose] = useState<readonly string[]>([]);
   const [all, setAll] = useState(false);
-  if (!doc || !(doc.trends.length + doc.triggers.length)) return { stop: 0 as const, up };
+  if (!doc || !(doc.trends.length + doc.triggers.length)) {
+    return { stop: 0 as const, up };
+  }
   const { first, count, wide, rows } = laidOut(doc);
   const x = (month: number): number => GRID.names + (month - first) * wide;
   const y = (row: number): number => GRID.margin + row * GRID.row + (GRID.row - GRID.banner) / 2;
@@ -464,7 +484,9 @@ export function useHypeGraph({
       const [what, place] = element.split('.');
       const at = Number(place);
       const row = what === 't' ? doc.trends[at]?.row : what === 'g' ? doc.triggers[at]?.row : undefined;
-      if (row === undefined) return undefined;
+      if (row === undefined) {
+        return undefined;
+      }
       const to = (dx: number, dy: number): [months: number, rows: number] => [
         Math.round(dx / wide),
         Math.max(-row, Math.round(dy / GRID.row)),

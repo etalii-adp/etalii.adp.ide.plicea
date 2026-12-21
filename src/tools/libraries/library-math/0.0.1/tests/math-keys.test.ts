@@ -29,13 +29,18 @@ function typing(text: string, state: Editing = editingOf([])): Editing {
       let name = text.slice(at + 1, end);
       const key: { -readonly [K in keyof Key]: Key[K] } = { key: '' };
       while (/^[\^+]/.test(name)) {
-        if (name[0] === '^') key.control = true;
-        else key.shift = true;
+        if (name[0] === '^') {
+          key.control = true;
+        } else {
+          key.shift = true;
+        }
         name = name.slice(1);
       }
       key.key = name;
       const answer = pressed(now, key);
-      if (answer) now = answer.state;
+      if (answer) {
+        now = answer.state;
+      }
       at = end;
       continue;
     }

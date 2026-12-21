@@ -42,11 +42,15 @@ export function durationText(duration: Duration): string {
    64*16 are one length written two ways */
 export function lengthText(text: string): string {
   const found = /^(\\breve|\\longa|\d+)(\.*)(?:\*(\d+)(?:\/(\d+))?)?$/.exec(text);
-  if (!found) return text;
+  if (!found) {
+    return text;
+  }
   const base =
     found[1] === '\\breve' ? rational(2) : found[1] === '\\longa' ? rational(4) : rational(1, Number(found[1]));
   let length = base;
-  for (let dot = 1; dot <= found[2]!.length; dot++) length = add(length, rational(base.n, base.d * 2 ** dot));
+  for (let dot = 1; dot <= found[2]!.length; dot++) {
+    length = add(length, rational(base.n, base.d * 2 ** dot));
+  }
   const factor = found[3] ? rational(Number(found[3]), Number(found[4] ?? 1)) : rational(1);
   return fraction(mul(length, factor));
 }
@@ -105,16 +109,24 @@ function modelKeys(
     );
   };
   for (const voice of staff.voices) {
-    if (voice.hidden) continue;
-    for (const event of voice.events)
-      if (event.kind === 'note' || event.kind === 'chord')
-        for (const note of event.notes ?? [])
+    if (voice.hidden) {
+      continue;
+    }
+    for (const event of voice.events) {
+      if (event.kind === 'note' || event.kind === 'chord') {
+        for (const note of event.notes ?? []) {
           add(event, 'note', nameOf(note.pitch, 'nederlands') + marksOf(note.pitch.octave));
-      else if (event.kind === 'rest') add(event, 'rest');
-      else if (event.kind === 'fullBarRest')
-        /* rests of whole bars set as one, where \compressFullBarRests or skipBars asks it, are one rest */
-        for (let bar = 0; bar < (compressed(event) ? 1 : (event.bars ?? 1)); bar++)
+        }
+      } else if (event.kind === 'rest') {
+        add(event, 'rest');
+      } else if (event.kind === 'fullBarRest')
+      /* rests of whole bars set as one, where \compressFullBarRests or skipBars asks it, are one rest */
+      {
+        for (let bar = 0; bar < (compressed(event) ? 1 : (event.bars ?? 1)); bar++) {
           keys.push(keyOf((event.bar === 0 ? 1 : event.bar) + bar, '0/1', false, 'fullBarRest'));
+        }
+      }
+    }
   }
   return keys.sort();
 }
@@ -133,12 +145,17 @@ function dumpedKeys(events: readonly Dumped[]): string[] {
 /* what one side has that the other has not, as a multiset */
 function difference(a: readonly string[], b: readonly string[]): string[] {
   const left = new Map<string, number>();
-  for (const key of b) left.set(key, (left.get(key) ?? 0) + 1);
+  for (const key of b) {
+    left.set(key, (left.get(key) ?? 0) + 1);
+  }
   const only: string[] = [];
   for (const key of a) {
     const count = left.get(key) ?? 0;
-    if (count) left.set(key, count - 1);
-    else only.push(key);
+    if (count) {
+      left.set(key, count - 1);
+    } else {
+      only.push(key);
+    }
   }
   return only;
 }
@@ -184,7 +201,9 @@ function shownBars(books: readonly DumpedBook[], staff: number): (bar: number) =
   for (const book of books) {
     const systems = book.pages.flatMap(page => page.systems);
     systems.forEach((system, index) => {
-      if (!system.staves.some(one => one.number === staff)) return;
+      if (!system.staves.some(one => one.number === staff)) {
+        return;
+      }
       const next = systems[index + 1]?.firstBar;
       ranges.push([system.firstBar, next !== undefined && next > system.firstBar ? next : Infinity]);
     });
@@ -219,16 +238,25 @@ export function compare(reference: Reference, root: string): Compared {
           staff,
           compressed: (event: MusicEvent) => {
             let on = false;
-            for (const one of music.music.children.length ? timingsOf(music.music) : [])
-              if (order(one.at, event.at) <= 0) on = one.value === 'compress';
+            for (const one of music.music.children.length ? timingsOf(music.music) : []) {
+              if (order(one.at, event.at) <= 0) {
+                on = one.value === 'compress';
+              }
+            }
             return on;
           },
           /* the start of the bar an event is in, the bar numbered 1 for an upbeat, as LilyPond counts its place */
           start: (event: MusicEvent) => {
             const bars = music.bars;
-            if (event.bar === 0) return bars.find(b => b.number === 1)?.at ?? bars[0]!.at;
+            if (event.bar === 0) {
+              return bars.find(b => b.number === 1)?.at ?? bars[0]!.at;
+            }
             let found = bars[0]!;
-            for (const bar of bars) if (order(bar.at, event.at) <= 0) found = bar;
+            for (const bar of bars) {
+              if (order(bar.at, event.at) <= 0) {
+                found = bar;
+              }
+            }
             return found.at;
           },
         })),
@@ -236,8 +264,9 @@ export function compare(reference: Reference, root: string): Compared {
   );
   const staves: StaffCompared[] = [];
   const problems: string[] = [];
-  if (read.length !== numbers.length)
+  if (read.length !== numbers.length) {
     problems.push(`the designer reads ${read.length} staves, LilyPond engraved ${numbers.length}`);
+  }
   for (let at = 0; at < Math.min(read.length, numbers.length); at++) {
     /* a staff LilyPond took out of a system where it is empty (\RemoveEmptyStaves) shows none of its rests there */
     const shown = shownBars(dumped, numbers[at]!);

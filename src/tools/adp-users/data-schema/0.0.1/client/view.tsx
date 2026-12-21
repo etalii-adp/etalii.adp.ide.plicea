@@ -169,7 +169,9 @@ export const Schema = ({
                     aria-label="Maps to ontology"
                     disabled={locked}
                     ref={field => {
-                      if (field) on.mark(field, schemaField[4]);
+                      if (field) {
+                        on.mark(field, schemaField[4]);
+                      }
                     }}
                     onChange={event => {
                       const maps = event.currentTarget.value.trim();

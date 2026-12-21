@@ -22,7 +22,9 @@ export function withoutRepeats(places: readonly Position[]): Position[] {
   const kept: Position[] = [];
   for (const place of places) {
     const last = kept.at(-1);
-    if (!last || last[0] !== place[0] || last[1] !== place[1]) kept.push([place[0], place[1]]);
+    if (!last || last[0] !== place[0] || last[1] !== place[1]) {
+      kept.push([place[0], place[1]]);
+    }
   }
   return kept;
 }
@@ -30,9 +32,15 @@ export function withoutRepeats(places: readonly Position[]): Position[] {
    starts, as GeoJSON has it. */
 export function drawn(way: DrawWay, places: readonly Position[]): Geometry | null {
   const kept = withoutRepeats(places);
-  if (way === POINT) return kept.length ? { type: 'Point', coordinates: kept[0] } : null;
-  if (kept.length < LEAST[way]) return null;
-  if (way === LINE) return { type: 'LineString', coordinates: kept };
+  if (way === POINT) {
+    return kept.length ? { type: 'Point', coordinates: kept[0] } : null;
+  }
+  if (kept.length < LEAST[way]) {
+    return null;
+  }
+  if (way === LINE) {
+    return { type: 'LineString', coordinates: kept };
+  }
   return { type: 'Polygon', coordinates: [[...kept, [kept[0][0], kept[0][1]]]] };
 }
 
@@ -55,7 +63,9 @@ export function addDrawn(doc: GeoDocument, geometry: Geometry): string {
 /* puts the geometry of a feature of a collection in place of what it had; a feature that is gone is left so */
 export function reshape(doc: GeoDocument, id: string, geometry: Geometry): void {
   const feature = doc.features.find(one => one.id === id);
-  if (feature) feature.geometry = structuredClone(geometry);
+  if (feature) {
+    feature.geometry = structuredClone(geometry);
+  }
 }
 /* takes features of a collection away, by their ids */
 export function erase(doc: GeoDocument, ids: readonly string[]): void {
@@ -93,28 +103,39 @@ export interface Corner {
 }
 /* the rings of a line or an area as lists of corners: a line is one, an area's without the place that closes it */
 export function ringsOf(geometry: Readonly<Geometry>): Position[][] {
-  if (geometry.type === 'Point') return [];
-  if (geometry.type === 'LineString') return [geometry.coordinates.map(place => [place[0], place[1]])];
+  if (geometry.type === 'Point') {
+    return [];
+  }
+  if (geometry.type === 'LineString') {
+    return [geometry.coordinates.map(place => [place[0], place[1]])];
+  }
   return geometry.coordinates.map(ring => ring.slice(0, -1).map(place => [place[0], place[1]] as Position));
 }
 /* a line or an area made of its rings of corners again */
 function ofRings(geometry: Readonly<Geometry>, rings: Position[][]): Geometry {
-  if (geometry.type === 'LineString') return { type: 'LineString', coordinates: rings[0] };
-  if (geometry.type === 'Polygon')
+  if (geometry.type === 'LineString') {
+    return { type: 'LineString', coordinates: rings[0] };
+  }
+  if (geometry.type === 'Polygon') {
     return { type: 'Polygon', coordinates: rings.map(ring => [...ring, [ring[0][0], ring[0][1]]]) };
+  }
   return structuredClone(geometry) as Geometry;
 }
 /* the geometry with one corner somewhere else */
 export function withCorner(geometry: Readonly<Geometry>, corner: Corner, to: Readonly<Position>): Geometry {
   const rings = ringsOf(geometry);
-  if (!rings[corner.ring]?.[corner.at]) return structuredClone(geometry) as Geometry;
+  if (!rings[corner.ring]?.[corner.at]) {
+    return structuredClone(geometry) as Geometry;
+  }
   rings[corner.ring][corner.at] = rounded(to);
   return ofRings(geometry, rings);
 }
 /* the geometry with a corner put in after another, which is what dragging the dot between two corners does */
 export function withNewCorner(geometry: Readonly<Geometry>, after: Corner, at: Readonly<Position>): Geometry {
   const rings = ringsOf(geometry);
-  if (!rings[after.ring]?.[after.at]) return structuredClone(geometry) as Geometry;
+  if (!rings[after.ring]?.[after.at]) {
+    return structuredClone(geometry) as Geometry;
+  }
   rings[after.ring].splice(after.at + 1, 0, rounded(at));
   return ofRings(geometry, rings);
 }
@@ -123,7 +144,9 @@ export function withoutCorner(geometry: Readonly<Geometry>, corner: Corner): Geo
   const rings = ringsOf(geometry);
   const ring = rings[corner.ring];
   const least = geometry.type === 'LineString' ? LEAST[LINE] : LEAST[AREA];
-  if (!ring?.[corner.at] || ring.length <= least) return null;
+  if (!ring?.[corner.at] || ring.length <= least) {
+    return null;
+  }
   ring.splice(corner.at, 1);
   return ofRings(geometry, rings);
 }

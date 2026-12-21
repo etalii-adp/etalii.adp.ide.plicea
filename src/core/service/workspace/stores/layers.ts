@@ -34,14 +34,18 @@ export const PROJECT_SETTINGS = 'adp-settings.yaml';
 /* A level as its file has it: each key with the JSON text of its value. A file that cannot be read sets nothing. */
 export async function levelIn(file: string): Promise<Record<string, string>> {
   const text = await readKept(file);
-  if (!text) return {};
+  if (!text) {
+    return {};
+  }
   let kept: unknown;
   try {
     kept = parse(text);
   } catch {
     return {};
   }
-  if (!kept || typeof kept !== 'object' || Array.isArray(kept)) return {};
+  if (!kept || typeof kept !== 'object' || Array.isArray(kept)) {
+    return {};
+  }
   return Object.fromEntries(
     Object.entries(kept as Record<string, unknown>).flatMap(([key, value]) =>
       value === undefined || value === null ? [] : [[key, JSON.stringify(value)]],
@@ -66,8 +70,9 @@ const TOOL_SETTINGS_KEY = 'toolSettings.';
 /* a project takes the settings of its tools as its levels say them now, and its files of a kind whose settings are
    other ones are checked again */
 async function followToolSettings(workspace: Workspace, project: Opened): Promise<void> {
-  if (project.disk.useToolSettings(await toolSettingsIn(workspace, project.disk.folder)))
+  if (project.disk.useToolSettings(await toolSettingsIn(workspace, project.disk.folder))) {
     await workspace.opened.changed(project.disk.id, []);
+  }
 }
 /* writes a level as its file, one key a line where it can, in the order of the keys */
 async function writeLevel(file: string, level: Record<string, string>): Promise<void> {
@@ -86,21 +91,31 @@ async function writeLevel(file: string, level: Record<string, string>): Promise<
    setting of the agent is set only at the levels it allows, a secret never as a setting, and only as its check allows
    (etalii.adp spec 114, FR-024, FR-025); taking one away is always allowed, so a hand-edited file can be cleaned. */
 function checked(key: string, value: string, level: AgentLevel): void {
-  if (!key) throw new Refused('invalid', 'A setting is named by its key.');
-  if (!value) return;
+  if (!key) {
+    throw new Refused('invalid', 'A setting is named by its key.');
+  }
+  if (!value) {
+    return;
+  }
   let parsed: unknown;
   try {
     parsed = JSON.parse(value);
   } catch {
     throw new Refused('invalid', 'A setting is set as JSON text.');
   }
-  if (!settableAt(key, level)) throw new Refused('read-only', notSettableWhy(key, level));
+  if (!settableAt(key, level)) {
+    throw new Refused('read-only', notSettableWhy(key, level));
+  }
   const refused = levelledValueRefused(key, parsed);
-  if (refused) throw new Refused('invalid', refused);
+  if (refused) {
+    throw new Refused('invalid', refused);
+  }
 }
 /* a secret as it is asked to be set at a level: a secret of the agent, at a level that may keep it */
 function secretChecked(key: string, level: AgentLevel): void {
-  if (!settableAt(key, level)) throw new Refused('read-only', notSettableWhy(key, level));
+  if (!settableAt(key, level)) {
+    throw new Refused('read-only', notSettableWhy(key, level));
+  }
 }
 
 /* The levels at the administration portal (spec 101): the host instance alone, which its administrator sets for every
@@ -121,11 +136,16 @@ export function serveHostLayer(server: Workspace['server'], file: string, settin
   });
   server.on(Layers.method.read, () => snapshotOf(), true);
   server.on(Layers.method.set, async (request, call) => {
-    if (request.layer !== Layer.HOST) throw new Refused('read-only', LOCKED);
+    if (request.layer !== Layer.HOST) {
+      throw new Refused('read-only', LOCKED);
+    }
     checked(request.key, request.value, 'host');
     const level = await levelIn(file);
-    if (request.value) level[request.key] = request.value;
-    else delete level[request.key];
+    if (request.value) {
+      level[request.key] = request.value;
+    } else {
+      delete level[request.key];
+    }
     await writeLevel(file, level);
     const snapshot = await snapshotOf();
     snapshot.revision = ++revision;
@@ -133,7 +153,9 @@ export function serveHostLayer(server: Workspace['server'], file: string, settin
     return {};
   });
   server.on(Layers.method.setSecret, async (request, call) => {
-    if (request.layer !== Layer.HOST) throw new Refused('read-only', LOCKED);
+    if (request.layer !== Layer.HOST) {
+      throw new Refused('read-only', LOCKED);
+    }
     secretChecked(request.key, 'host');
     await keepSecret(secrets, request.key, request.value);
     const snapshot = await snapshotOf();
@@ -186,11 +208,20 @@ export async function toolSettingsFor(
   const settings = `${TOOL_SETTINGS_KEY}${kind}.`;
   const owned = `toolOwn.${kind}.`;
   const held: Record<string, string> = {};
-  for (const level of [host, user, kept, own])
-    for (const [key, value] of Object.entries(level))
-      if (key.startsWith(settings)) held[key.slice(settings.length)] = value;
-  for (const level of [host, user])
-    for (const [key, value] of Object.entries(level)) if (key.startsWith(owned)) held[key.slice(owned.length)] = value;
+  for (const level of [host, user, kept, own]) {
+    for (const [key, value] of Object.entries(level)) {
+      if (key.startsWith(settings)) {
+        held[key.slice(settings.length)] = value;
+      }
+    }
+  }
+  for (const level of [host, user]) {
+    for (const [key, value] of Object.entries(level)) {
+      if (key.startsWith(owned)) {
+        held[key.slice(owned.length)] = value;
+      }
+    }
+  }
   return held;
 }
 /* What a tool without a kind is told of its levels for an account in a project, beside its settings (toolSettingsFor):
@@ -213,7 +244,9 @@ export async function toolLevelsFor(
   let on = true;
   for (const level of [host, user, kept, own]) {
     const text = level[`tools.${name}`];
-    if (text !== undefined) on = text !== 'false';
+    if (text !== undefined) {
+      on = text !== 'false';
+    }
   }
   const owned = `toolOwn.${name}.`;
   const values = [host, user].flatMap(level =>
@@ -266,12 +299,16 @@ export function serveLayers(workspace: Workspace): void {
   const tellAll = async (project: Opened, call: Call): Promise<void> => {
     const accounts = new Set<string>();
     server.connections(connection => {
-      if (connection.account) accounts.add(connection.account);
+      if (connection.account) {
+        accounts.add(connection.account);
+      }
     });
     const told = new Map<string, Awaited<ReturnType<typeof snapshotOf>>>();
     for (const id of accounts) {
       const account = workspace.accounts.byId(id);
-      if (account) told.set(id, { ...(await snapshotOf(project, account)), revision: ++revision });
+      if (account) {
+        told.set(id, { ...(await snapshotOf(project, account)), revision: ++revision });
+      }
     }
     server.emit(
       'Layers',
@@ -284,19 +321,21 @@ export function serveLayers(workspace: Workspace): void {
   };
   workspace.toolsChanged = projectId => {
     const opened = workspace.opened.known(projectId);
-    if (opened)
+    if (opened) {
       void opened
         .then(async project => {
           await tellAll(project, { id: '', user: '' });
           /* the documents of the kinds whose tool is another now are read and checked again with the tool that runs:
              what the tool that ran found in them is no longer said, and what this one finds is */
           const turned = workspace.tools?.turnedOf(projectId) ?? new Set<string>();
-          if (turned.size && project.disk.useTools(turned))
+          if (turned.size && project.disk.useTools(turned)) {
             await workspace.tools!.within(projectId, () => workspace.opened.changed(projectId, []));
+          }
           /* what went wrong in finding them is in the project's Problems */
           await workspace.opened.tellStatus(project);
         })
         .catch(() => undefined);
+    }
   };
 
   server.on(
@@ -309,37 +348,45 @@ export function serveLayers(workspace: Workspace): void {
     checked(request.key, request.value, request.layer === Layer.PROJECT ? 'project' : 'workspace');
     const at = files(project);
     const file = request.layer === Layer.PROJECT ? at.project : request.layer === Layer.WORKSPACE ? at.workspace : '';
-    if (!file)
+    if (!file) {
       throw new Refused(
         'read-only',
         request.layer === Layer.HOST ? HOST_LOCKED : 'Your own settings are set as yours.',
       );
+    }
     const level = await levelIn(file);
-    if (request.value) level[request.key] = request.value;
-    else delete level[request.key];
+    if (request.value) {
+      level[request.key] = request.value;
+    } else {
+      delete level[request.key];
+    }
     await writeLevel(file, level);
     /* a level that changed what versions of tools the project runs, which are off, or where they are found, has them found again */
     if (workspace.tools && /^tool(Versions|Locations|s)\./.test(request.key)) {
       const tools = workspace.tools;
       await tools.follow(project.disk.id, project.disk.folder);
       /* the workspace's level holds for every project that does not say otherwise */
-      if (request.layer === Layer.WORKSPACE)
-        for (const id of workspace.opened.ids().filter(one => one !== project.disk.id))
+      if (request.layer === Layer.WORKSPACE) {
+        for (const id of workspace.opened.ids().filter(one => one !== project.disk.id)) {
           void workspace.opened
             .known(id)
             ?.then(other => tools.follow(other.disk.id, other.disk.folder))
             .catch(() => undefined);
+        }
+      }
     }
     /* a level that changed a setting of a tool has the files of its kind checked again with it, in every project the
        level holds for */
     if (request.key.startsWith(TOOL_SETTINGS_KEY)) {
       await followToolSettings(workspace, project);
-      if (request.layer === Layer.WORKSPACE)
-        for (const id of workspace.opened.ids().filter(one => one !== project.disk.id))
+      if (request.layer === Layer.WORKSPACE) {
+        for (const id of workspace.opened.ids().filter(one => one !== project.disk.id)) {
           void workspace.opened
             .known(id)
             ?.then(other => followToolSettings(workspace, other))
             .catch(() => undefined);
+        }
+      }
     }
     await tellAll(project, call);
     return {};
@@ -357,7 +404,7 @@ export function serveLayers(workspace: Workspace): void {
   server.on(Layers.method.setSecret, async (request, call) => {
     const project = await opened(request, call);
     const account = accountOf(workspace, call);
-    if (request.layer !== Layer.USER)
+    if (request.layer !== Layer.USER) {
       throw new Refused(
         'read-only',
         request.layer === Layer.HOST
@@ -365,7 +412,10 @@ export function serveLayers(workspace: Workspace): void {
           : notSettableWhy(request.key, request.layer === Layer.PROJECT ? 'project' : 'workspace') ||
               'A secret is kept for you or for the host instance.',
       );
-    if (workspace.inBrowser) throw new Refused('read-only', SECRETS_LOCKED);
+    }
+    if (workspace.inBrowser) {
+      throw new Refused('read-only', SECRETS_LOCKED);
+    }
     secretChecked(request.key, 'user');
     await keepSecret(accountSecretsFile(workspace.folders.settings, account), request.key, request.value);
     const snapshot = await snapshotOf(project, account);

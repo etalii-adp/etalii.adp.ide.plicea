@@ -22,7 +22,9 @@ const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; 
       style={`--d:${depth}`}
       role="treeitem"
       onClick={event => {
-        if (!hit(event, '.rn')) on.click(item.id, !!hit(event, '.tw'));
+        if (!hit(event, '.rn')) {
+          on.click(item.id, !!hit(event, '.tw'));
+        }
       }}
       onContextMenu={event => {
         event.preventDefault();
@@ -30,13 +32,18 @@ const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; 
       }}
       draggable={!item.pseudo && !!item.parent ? true : undefined}
       onDragStart={event => {
-        if (!on.drag(item.id)) event.preventDefault();
-        else event.dataTransfer?.setData('text/plain', item.name);
+        if (!on.drag(item.id)) {
+          event.preventDefault();
+        } else {
+          event.dataTransfer?.setData('text/plain', item.name);
+        }
       }}
       onDragOver={event => {
         const place = on.over(item.id, depthIn(event));
         event.currentTarget.classList.remove(...DROPS);
-        if (!place) return;
+        if (!place) {
+          return;
+        }
         event.preventDefault();
         event.currentTarget.classList.add(place === 'into' ? 'drop' : 'drop-' + place);
       }}
@@ -58,8 +65,12 @@ const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; 
           aria-label="Name"
           onKeyDown={event => {
             event.stopPropagation();
-            if (event.key === 'Enter') naming.done(true);
-            if (event.key === 'Escape') naming.done(false);
+            if (event.key === 'Enter') {
+              naming.done(true);
+            }
+            if (event.key === 'Escape') {
+              naming.done(false);
+            }
           }}
           onBlur={naming.left}
           onInput={event => naming.typed(event.currentTarget.value)}

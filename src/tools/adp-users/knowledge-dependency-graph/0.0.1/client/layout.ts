@@ -48,7 +48,9 @@ export function dependencyCurve(from: Placed, to: Placed): Curve {
   const start = { x: from.x + BOX.width, y: from.y + BOX.height / 2 };
   /* the arrowhead ends on the edge, the line a little before it */
   const end = { x: to.x - 2, y: to.y + BOX.height / 2 };
-  if (end.x > start.x) return across(start, end);
+  if (end.x > start.x) {
+    return across(start, end);
+  }
   const loop = Math.max(60, Math.min(160, (start.x - end.x) / 2 + 40));
   return cubic(start, { x: start.x + loop, y: start.y }, { x: end.x - loop, y: end.y }, end);
 }

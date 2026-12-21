@@ -47,9 +47,14 @@ const join = (folder: string, name: string): string => (folder === '/' ? '' : fo
 export function normal(path: string): string {
   const parts: string[] = [];
   for (const part of path.replace(/\\/g, '/').split('/')) {
-    if (part === '' || part === '.') continue;
-    if (part === '..') parts.pop();
-    else parts.push(part);
+    if (part === '' || part === '.') {
+      continue;
+    }
+    if (part === '..') {
+      parts.pop();
+    } else {
+      parts.push(part);
+    }
   }
   return '/' + parts.join('/');
 }
@@ -144,7 +149,9 @@ export function browserFs(
     async appendFile(path, data) {
       const at = normal(path);
       const before = await lightning.readFile(at, 'utf8').catch(error => {
-        if (codeOf(error) === 'ENOENT') return '';
+        if (codeOf(error) === 'ENOENT') {
+          return '';
+        }
         throw error;
       });
       await lightning.writeFile(at, before + data, 'utf8');
@@ -158,7 +165,9 @@ export function browserFs(
     readdir: (async (path: string, options?: { withFileTypes?: boolean }) => {
       const at = normal(path);
       const names = (await lightning.readdir(at)).sort(textOrder);
-      if (!options?.withFileTypes) return names;
+      if (!options?.withFileTypes) {
+        return names;
+      }
       const entries: Entry[] = [];
       for (const name of names) {
         const type: string = (await lightning.lstat(join(at, name))).type;
@@ -180,10 +189,14 @@ export function browserFs(
         return;
       }
       if (await exists(at)) {
-        if ((await lightning.stat(at)).type !== 'dir') throw failed('EEXIST', 'mkdir', at);
+        if ((await lightning.stat(at)).type !== 'dir') {
+          throw failed('EEXIST', 'mkdir', at);
+        }
         return;
       }
-      if (at !== '/') await promises.mkdir(parent(at), { recursive: true });
+      if (at !== '/') {
+        await promises.mkdir(parent(at), { recursive: true });
+      }
       await lightning.mkdir(at);
       told(at);
     },
@@ -198,12 +211,20 @@ export function browserFs(
       try {
         stats = statsOf(await lightning.lstat(at));
       } catch (error) {
-        if (options?.force && codeOf(error) === 'ENOENT') return;
+        if (options?.force && codeOf(error) === 'ENOENT') {
+          return;
+        }
         throw error;
       }
-      if (!stats.isDirectory()) return promises.unlink(at);
-      if (!options?.recursive) throw failed('EISDIR', 'rm', at);
-      for (const name of await lightning.readdir(at)) await promises.rm(join(at, name), { recursive: true });
+      if (!stats.isDirectory()) {
+        return promises.unlink(at);
+      }
+      if (!options?.recursive) {
+        throw failed('EISDIR', 'rm', at);
+      }
+      for (const name of await lightning.readdir(at)) {
+        await promises.rm(join(at, name), { recursive: true });
+      }
       await promises.rmdir(at);
     },
     async rename(from, to) {
@@ -237,7 +258,9 @@ export function browserFs(
           }
           walked = here;
         }
-        if (!linked) return walked;
+        if (!linked) {
+          return walked;
+        }
       }
       throw failed('ELOOP', 'realpath', path);
     },
@@ -253,12 +276,18 @@ export function browserFs(
       const [a, b] = [normal(from), normal(to)];
       const stats = statsOf(await lightning.lstat(a));
       if (!stats.isDirectory()) {
-        if (options?.force === false && (await exists(b))) return;
+        if (options?.force === false && (await exists(b))) {
+          return;
+        }
         return promises.copyFile(a, b);
       }
-      if (!options?.recursive) throw failed('EISDIR', 'cp', a);
+      if (!options?.recursive) {
+        throw failed('EISDIR', 'cp', a);
+      }
       await promises.mkdir(b, { recursive: true });
-      for (const name of await lightning.readdir(a)) await promises.cp(join(a, name), join(b, name), options);
+      for (const name of await lightning.readdir(a)) {
+        await promises.cp(join(a, name), join(b, name), options);
+      }
     },
     async chmod(path, mode) {
       const at = normal(path);
@@ -270,14 +299,18 @@ export function browserFs(
       await lightning.flush();
     },
     async gathered(run) {
-      if (!kept) return run();
+      if (!kept) {
+        return run();
+      }
       const made = await kept.gather(run);
       /* the tree as it is after it, which lightning-fs keeps a moment after a write otherwise */
       await lightning.flush();
       return made;
     },
   };
-  if (!working) return { promises };
+  if (!working) {
+    return { promises };
+  }
   /* told while anything is asked of the files, and until a moment after: what the program does on after it answered,
      as reading git's state again, is work too */
   let asked = 0;
@@ -287,13 +320,19 @@ export function browserFs(
   let changed = false;
   const begun = (reads: boolean) => {
     asked++;
-    if (!reads) changed = true;
+    if (!reads) {
+      changed = true;
+    }
     clearTimeout(rests);
-    if (!busy) working((busy = true));
+    if (!busy) {
+      working((busy = true));
+    }
   };
   const ended = () => {
     asked--;
-    if (asked) return;
+    if (asked) {
+      return;
+    }
     rests = setTimeout(
       () => {
         changed = false;

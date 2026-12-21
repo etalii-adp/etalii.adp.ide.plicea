@@ -22,7 +22,9 @@ test('a timeline is shared as its elements and connections, and made of them aga
     shared.objects.map(object => object.id),
     ['e.a', 'e.b', 'c.c'],
   );
-  for (const object of shared.objects) assert.deepEqual(TIMELINE_LINES.objectOf(TIMELINE_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(TIMELINE_LINES.objectOf(TIMELINE_LINES.lineOf(object)), object);
+  }
   assert.deepEqual(timelineDocOf(shared), doc);
   /* an element without an id gets one, and a line that is no part of a timeline is refused */
   const named = timelineSharedOf(ordersOf, { elements: [{ label: 'C', begin: '2027-01-01', row: 0 }] });

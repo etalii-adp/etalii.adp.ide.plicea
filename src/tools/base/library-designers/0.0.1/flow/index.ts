@@ -41,7 +41,9 @@ function paint(area: HTMLElement, item: Item, host: ToolHost): void {
       run: () => void host.hierarchy.run(item),
       pick: step => pick(area, item, host, step),
       unpick: () => {
-        if (views(area).picked < 0) return;
+        if (views(area).picked < 0) {
+          return;
+        }
         views(area).picked = -1;
         paint(area, item, host);
         host.properties.uninspect(host.properties.inspected());
@@ -50,7 +52,9 @@ function paint(area: HTMLElement, item: Item, host: ToolHost): void {
       menu: (step, x, y) => {
         const node = doc?.nodes[step];
         const link = node && host.links.entry(item, node.id ?? `@s.${step}`, host.hierarchy.lockedWhy(item) ?? null);
-        if (!link) return;
+        if (!link) {
+          return;
+        }
         pick(area, item, host, step);
         host.shell.menu([link], x, y);
       },
@@ -62,7 +66,9 @@ function paint(area: HTMLElement, item: Item, host: ToolHost): void {
 /* marks a step and shows it in the Properties, as a click on it does */
 function pick(area: HTMLElement, item: Item, host: ToolHost, step: number): void {
   const node = host.hierarchy.doc<FlowDocument>(item)?.nodes[step];
-  if (!node) return;
+  if (!node) {
+    return;
+  }
   views(area).picked = step;
   paint(area, item, host);
   host.properties.inspect({
@@ -109,9 +115,13 @@ function add(area: HTMLElement, item: Item, host: ToolHost, type: StepType, at?:
         column = Math.max(0, Math.round((on.x - GRID.margin - GRID.stepWidth / 2) / GRID.columnWidth));
         row = Math.max(0, Math.round((on.y - GRID.margin - GRID.stepHeight / 2) / GRID.rowHeight));
       }
-      while (taken(column, row)) row++;
+      while (taken(column, row)) {
+        row++;
+      }
       made = doc.nodes.push({ n: 'New ' + type.toLowerCase(), t: type, x: column, y: row, f: 'new' }) - 1;
-      if (!at && last >= 0) doc.edges.push([last, made]);
+      if (!at && last >= 0) {
+        doc.edges.push([last, made]);
+      }
     })
     .then(() =>
       added(area, '.dg,.surf', made, host.hierarchy.doc<FlowDocument>(item)?.nodes[made]?.t === type, step =>
@@ -127,7 +137,9 @@ export const flow =
     const view = views(area);
     /* the names of the steps, with the link icon after those that are linked where the tool gives a label (ide-links) */
     view.label = label;
-    if (view.pickedIn !== item.id) view.picked = -1;
+    if (view.pickedIn !== item.id) {
+      view.picked = -1;
+    }
     view.pickedIn = item.id;
     host.toolbox.offers(
       item,

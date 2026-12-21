@@ -66,7 +66,9 @@ export function extentOf(
     })),
     ...sheet.frames,
   ];
-  if (!boxes.length) return { left: 0, top: 0, width: 900, height: 600 };
+  if (!boxes.length) {
+    return { left: 0, top: 0, width: 900, height: 600 };
+  }
   const left = Math.min(...boxes.map(one => one.x)) - 40;
   const top = Math.min(...boxes.map(one => one.y)) - 40;
   const right = Math.max(...boxes.map(one => one.x + one.width)) + 60;
@@ -77,7 +79,9 @@ export function extentOf(
 /* the formula of a step as it shows: aligned on its relation, or across both columns where it has none */
 function stepCells(row: Row, marks: Marks): VNode[] {
   const at = relationAt(row);
-  if (at < 0 || !row.length) return [el('td', { class: 'mm-whole', colSpan: 2 }, h(Formula, { row, marks }))];
+  if (at < 0 || !row.length) {
+    return [el('td', { class: 'mm-whole', colSpan: 2 }, h(Formula, { row, marks }))];
+  }
   return [
     el('td', { class: 'mm-lhs' }, at > 0 ? h(Formula, { row, to: at, marks }) : null),
     el('td', { class: 'mm-rhs' }, h(Formula, { row, from: at, marks })),
@@ -97,13 +101,17 @@ const EditMarks = ({
   const [boxes, setBoxes] = useState<{ caret?: Box; selection: Box[] }>({ selection: [] });
   useLayoutEffect(() => {
     const element = frame.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     const range = selectedRange(state);
     const next = {
       caret: caretBox(element, state.caret),
       selection: range ? selectionBoxes(element, state.caret.path, range[0], range[1]) : [],
     };
-    if (JSON.stringify(next) !== JSON.stringify(boxes)) setBoxes(next);
+    if (JSON.stringify(next) !== JSON.stringify(boxes)) {
+      setBoxes(next);
+    }
   });
   const caret = boxes.caret;
   const completions = state.command !== undefined ? completionsOf(state.command, commands ?? COMMANDS).slice(0, 8) : [];
@@ -184,7 +192,9 @@ const CardView = ({ card, props }: { card: Card; props: SheetPlaneProps }): VNod
                 ...(said ? { title: said } : {}),
                 onPointerDown: (event: PointerEvent) => {
                   const target = event.target as Element;
-                  if (target.closest('.mm-why a')) return;
+                  if (target.closest('.mm-why a')) {
+                    return;
+                  }
                   event.stopPropagation();
                   press(step.id, event, target.closest('math') ? caretAt(target, event.clientX) : undefined);
                 },
@@ -253,12 +263,16 @@ export const SheetPlane = (props: SheetPlaneProps): VNode => {
   /* once laid out: the lines of the branches between what was drawn, and the sizes of the cards */
   useLayoutEffect(() => {
     const element = plane.current;
-    if (!element) return;
+    if (!element) {
+      return;
+    }
     const zoom = Number(element.closest<HTMLElement>('[data-zoom]')?.dataset.zoom) || 1;
     const outer = element.getBoundingClientRect();
     const boxOf = (selector: string): Box | undefined => {
       const found = element.querySelector(selector);
-      if (!found) return undefined;
+      if (!found) {
+        return undefined;
+      }
       const rect = found.getBoundingClientRect();
       return {
         x: (rect.left - outer.left) / zoom,
@@ -271,10 +285,16 @@ export const SheetPlane = (props: SheetPlaneProps): VNode => {
     const measured = new Map<string, { width: number; height: number }>();
     for (const card of shown) {
       const box = boxOf(`[data-card="${card.id}"]`);
-      if (box) measured.set(card.id, { width: Math.round(box.width), height: Math.round(box.height) });
-      if (!card.from || !box) continue;
+      if (box) {
+        measured.set(card.id, { width: Math.round(box.width), height: Math.round(box.height) });
+      }
+      if (!card.from || !box) {
+        continue;
+      }
       const from = boxOf(`[data-step="${card.from}"]`);
-      if (!from) continue;
+      if (!from) {
+        continue;
+      }
       next.push({
         key: card.id,
         x1: from.x + from.width,
@@ -283,7 +303,9 @@ export const SheetPlane = (props: SheetPlaneProps): VNode => {
         y2: box.y + Math.min(box.height / 2, 22),
       });
     }
-    if (JSON.stringify(next) !== JSON.stringify(lines)) setLines(next);
+    if (JSON.stringify(next) !== JSON.stringify(lines)) {
+      setLines(next);
+    }
     const before = sizes.current;
     const changed =
       measured.size !== before.size ||

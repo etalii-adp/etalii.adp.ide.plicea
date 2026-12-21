@@ -40,8 +40,12 @@ export const rewrite = (
 
 /* the XML of an element drawn on the map: a point, a line, or an area without its closing place */
 export function drawnXml(geometry: Geometry, said: Said = {}): string {
-  if (geometry.type === 'Point') return pointXml(geometry.coordinates, said);
-  if (geometry.type === 'LineString') return shapeXml('polyline', geometry.coordinates, said);
+  if (geometry.type === 'Point') {
+    return pointXml(geometry.coordinates, said);
+  }
+  if (geometry.type === 'LineString') {
+    return shapeXml('polyline', geometry.coordinates, said);
+  }
   const ring = geometry.coordinates[0] ?? [];
   const [first] = ring;
   const last = ring.at(-1);
@@ -67,10 +71,16 @@ export function reshaped(text: string, element: string, geometry: Geometry): str
   const key = keyOf(element);
   const part = /#(\d+)$/.exec(element);
   const to = placesOf(geometry);
-  if (part && to[0]) return withPlaceAt(text, key, Number(part[1]), to[0]);
+  if (part && to[0]) {
+    return withPlaceAt(text, key, Number(part[1]), to[0]);
+  }
   const found = allOf(readable(text).elements).find(one => one.key === key);
-  if (!found) return text;
-  if (['point', 'text', 'polyline', 'polygon'].includes(found.type)) return withPlaces(text, key, to);
+  if (!found) {
+    return text;
+  }
+  if (['point', 'text', 'polyline', 'polygon'].includes(found.type)) {
+    return withPlaces(text, key, to);
+  }
   const was = featuresOf([found])[0];
   const from = was && placesOf(was.geometry)[0];
   return from && to[0] ? withMoved(text, key, to[0][0] - from[0], to[0][1] - from[1]) : text;

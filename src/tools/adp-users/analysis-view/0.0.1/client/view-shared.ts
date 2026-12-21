@@ -5,7 +5,9 @@ import type { DashboardDocument } from '../document';
 
 /* what Dashboard shows and what its events do, worked out before it is drawn; ${tag} says which of its returns it reached */
 export function useDashboard({ doc }: { doc: DeepReadonly<DashboardDocument> | null }) {
-  if (!doc) return { stop: 0 as const };
+  if (!doc) {
+    return { stop: 0 as const };
+  }
   /* the two lines of the chart, hour by hour: the actual one, and the one it is compared with */
   const actual: number[] = [];
   const compared: number[] = [];

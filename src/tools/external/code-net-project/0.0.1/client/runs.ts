@@ -20,7 +20,9 @@ export const runs = (items: readonly Item[], host: ToolHost): RunConfiguration[]
     const doc = host.hierarchy.doc<unknown>(item);
     const project = typeof doc === 'string' ? readCsproj(doc) : null;
     const runner = () => dotnetOf(host, item, TYPE);
-    if (project && (isTestProject(project) || !isRunnable(project))) return [];
+    if (project && (isTestProject(project) || !isRunnable(project))) {
+      return [];
+    }
     return [
       {
         id: `${item.id}:run`,

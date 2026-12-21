@@ -48,11 +48,15 @@ export const calledOf = (element: NvgElement): string =>
   element.label ?? element.modifiers.T ?? element.content?.trim() ?? element.key;
 
 export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox>): PropSheet | null {
-  if (!element.startsWith(ELEMENT)) return null;
+  if (!element.startsWith(ELEMENT)) {
+    return null;
+  }
   const key = keyOf(element);
   const { document } = documentOf(sheets.item, box.text);
   const found = allOf(document.elements).find(one => one.key === key);
-  if (!found) return null;
+  if (!found) {
+    return null;
+  }
   const { change, locked, host, item } = sheets;
   const refuse = (message: string): void => host.problems.failed(item, message);
   const edit = (make: (text: string) => string, pick?: string): void =>
@@ -109,8 +113,9 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
               degree(place[0]),
               value => {
                 const x = Number(value);
-                if (!value.trim() || !Number.isFinite(x) || x < -180 || x > 180)
+                if (!value.trim() || !Number.isFinite(x) || x < -180 || x > 180) {
                   return refuse(`The longitude of ${calledOf(found)} is a number from -180 to 180, not "${value}".`);
+                }
                 edit(text => withPlaces(text, key, [[x, place[1]]]));
               },
               locked,
@@ -122,8 +127,9 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
               degree(place[1]),
               value => {
                 const y = Number(value);
-                if (!value.trim() || !Number.isFinite(y) || y < -90 || y > 90)
+                if (!value.trim() || !Number.isFinite(y) || y < -90 || y > 90) {
                   return refuse(`The latitude of ${calledOf(found)} is a number from -90 to 90, not "${value}".`);
+                }
                 edit(text => withPlaces(text, key, [[place[0], y]]));
               },
               locked,
@@ -150,10 +156,11 @@ export function elementSheet(box: NvgBox, element: string, sheets: Sheets<NvgBox
               value.trim() !== '' &&
               Number.isFinite(number) &&
               (unit === 'deg' ? number >= 0 && number <= 360 : least === 0 ? number >= 0 : number > 0);
-            if (!fits)
+            if (!fits) {
               return refuse(
                 `The ${label.replace(/ \(.*\)$/, '').toLowerCase()} of ${calledOf(element)} is ${unit === 'deg' ? 'a number of degrees from 0 to 360' : least === 0 ? 'a number of metres, 0 or more' : 'a number of metres more than 0'}, not "${value}".`,
               );
+            }
             edit(text => withAttribute(text, key, measure, String(number)));
           },
           locked,

@@ -29,12 +29,13 @@ export function merges(r: Repository, w: Work): Answering {
   const going = async (dir: string, kept: 'MERGE_HEAD' | 'CHERRY_PICK_HEAD' | 'REVERT_HEAD', how: string) => {
     const theirs = await readOwn(dir, kept);
     const what = kept === 'MERGE_HEAD' ? 'merge' : kept === 'CHERRY_PICK_HEAD' ? 'cherry-pick' : 'revert';
-    if (!theirs)
+    if (!theirs) {
       return refuse(
         kept === 'MERGE_HEAD'
           ? 'fatal: There is no merge to abort (MERGE_HEAD missing).'
           : `error: no cherry-pick or revert in progress\nfatal: ${what} failed`,
       );
+    }
     const head = (await headOf(dir)) as string;
     const branch = await branchOf(dir);
     if (how === 'abort') {
@@ -42,18 +43,20 @@ export function merges(r: Repository, w: Work): Answering {
       await removeOwn(dir, kept, 'MERGE_MSG');
       return;
     }
-    if ((await unmerged(dir)).length)
+    if ((await unmerged(dir)).length) {
       return refuse(
         `error: Committing is not possible because you have unmerged files.\nhint: Fix them up in the work tree, and then use 'git add/rm <file>'\nfatal: Exiting because of an unresolved conflict.`,
       );
+    }
     const message = cleaned((await readOwn(dir, 'MERGE_MSG')) ?? `${what}\n`);
     const tree = await writeTree(dir, await indexTree(dir));
     /* a cherry-pick or a revert that leaves nothing to commit makes no empty commit: git says so, and is still in it */
-    if (kept !== 'MERGE_HEAD' && tree === (await git.readCommit({ ...at(dir), oid: head })).commit.tree)
+    if (kept !== 'MERGE_HEAD' && tree === (await git.readCommit({ ...at(dir), oid: head })).commit.tree) {
       return refuse(
         `On branch ${branch}\nYou are currently ${what === 'revert' ? 'reverting' : 'cherry-picking'} commit ${short(theirs)}.\n\nnothing to commit`,
         1,
       );
+    }
     const committer = await person(dir);
     const picked = kept === 'CHERRY_PICK_HEAD' ? await commitOf(dir, theirs, new Set()) : undefined;
     const oid = await makeCommit(
@@ -73,9 +76,13 @@ export function merges(r: Repository, w: Work): Answering {
       const head = await headOf(dir);
       const branch = await branchOf(dir);
       const theirOid = await commitNamed(dir, String(theirs));
-      if (!head || !branch) return refuse(NOT_HERE, 1);
+      if (!head || !branch) {
+        return refuse(NOT_HERE, 1);
+      }
       const ours = await reachable(dir, head);
-      if (ours.has(theirOid)) return;
+      if (ours.has(theirOid)) {
+        return;
+      }
       const name = String(theirs);
       const what = /^[0-9a-f]{4,40}$/.test(name)
         ? `commit '${name}'`
@@ -108,7 +115,9 @@ export function merges(r: Repository, w: Work): Answering {
         await pointHead(dir, branch, done.oid as string);
         await git.writeRef({ ...at(dir), ref: 'ORIG_HEAD', value: head, force: true });
       } catch (error) {
-        if ((error as { code?: string }).code !== 'MergeConflictError') throw error;
+        if ((error as { code?: string }).code !== 'MergeConflictError') {
+          throw error;
+        }
         await fs.promises.writeFile(own(dir, 'MERGE_HEAD'), `${theirOid}\n`);
         await fs.promises.writeFile(own(dir, 'MERGE_MSG'), message);
         await fs.promises.writeFile(own(dir, 'ORIG_HEAD'), `${head}\n`);
@@ -124,7 +133,9 @@ export function merges(r: Repository, w: Work): Answering {
       const head = await headOf(dir);
       const branch = await branchOf(dir);
       const oid = await commitNamed(dir, String(hash));
-      if (!head) return refuse(NOT_HERE, 1);
+      if (!head) {
+        return refuse(NOT_HERE, 1);
+      }
       const picked = await commitOf(dir, oid, new Set());
       try {
         const made = await git.cherryPick({
@@ -137,7 +148,9 @@ export function merges(r: Repository, w: Work): Answering {
         await moveFiles(dir, head, made);
         await pointHead(dir, branch, made);
       } catch (error) {
-        if ((error as { code?: string }).code !== 'MergeConflictError') throw error;
+        if ((error as { code?: string }).code !== 'MergeConflictError') {
+          throw error;
+        }
         await fs.promises.writeFile(own(dir, 'CHERRY_PICK_HEAD'), `${oid}\n`);
         await fs.promises.writeFile(own(dir, 'MERGE_MSG'), picked.message);
         await markedAsGit(dir, branch, [short(oid), `${short(oid)} (${picked.message.split('\n')[0]})`]);
@@ -155,10 +168,16 @@ export function merges(r: Repository, w: Work): Answering {
       const head = await headOf(dir);
       const branch = await branchOf(dir);
       const oid = await commitNamed(dir, String(hash));
-      if (!head) return refuse(NOT_HERE, 1);
+      if (!head) {
+        return refuse(NOT_HERE, 1);
+      }
       const { commit } = await git.readCommit({ ...at(dir), oid });
-      if (commit.parent.length > 1) return refuse(`error: commit ${oid} is a merge but no -m option was given.`, 1);
-      if (!commit.parent.length) return refuse(NOT_HERE, 1);
+      if (commit.parent.length > 1) {
+        return refuse(`error: commit ${oid} is a merge but no -m option was given.`, 1);
+      }
+      if (!commit.parent.length) {
+        return refuse(NOT_HERE, 1);
+      }
       const { commit: parent } = await git.readCommit({ ...at(dir), oid: commit.parent[0] });
       const me = await person(dir);
       const subject = commit.message.split('\n')[0];
@@ -175,7 +194,9 @@ export function merges(r: Repository, w: Work): Answering {
         await moveFiles(dir, head, made);
         await pointHead(dir, branch, made);
       } catch (error) {
-        if ((error as { code?: string }).code !== 'MergeConflictError') throw error;
+        if ((error as { code?: string }).code !== 'MergeConflictError') {
+          throw error;
+        }
         await fs.promises.writeFile(own(dir, 'REVERT_HEAD'), `${oid}\n`);
         await fs.promises.writeFile(own(dir, 'MERGE_MSG'), message);
         await markedAsGit(dir, branch, [short(back), `parent of ${short(oid)} (${subject})`]);
@@ -189,7 +210,9 @@ export function merges(r: Repository, w: Work): Answering {
     resolveWith: async (dir, [side, file]) => {
       const stage = side === 'ours' ? 2 : 3;
       const entry = (await indexOf(fs, `${dir}/.git`)).find(found => found.path === file && found.stage === stage);
-      if (!entry) return refuse(`error: path '${file}' does not have ${side === 'ours' ? 'our' : 'their'} version`, 1);
+      if (!entry) {
+        return refuse(`error: path '${file}' does not have ${side === 'ours' ? 'our' : 'their'} version`, 1);
+      }
       await writeFile(dir, String(file), { mode: entry.mode, oid: entry.oid });
     },
     ...Object.fromEntries(NOT_AVAILABLE.map(name => [name, async () => refuse(NOT_HERE, 1)])),

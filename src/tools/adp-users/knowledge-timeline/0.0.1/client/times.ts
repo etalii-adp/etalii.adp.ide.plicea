@@ -40,17 +40,25 @@ const FORMS: readonly [RegExp, (parts: readonly string[]) => [number, number | u
 /* The instant a text names, in milliseconds since 1970 at offset zero; undefined where it is no time a timeline
    reads. A date that does not exist (2026-02-30) is none. */
 export function readTime(text: string | undefined): number | undefined {
-  if (typeof text !== 'string') return undefined;
+  if (typeof text !== 'string') {
+    return undefined;
+  }
   let rest = text.trim();
   const weekday = /^([a-z]+\.?),?\s+(?=\S)/i.exec(rest);
   const day = weekday ? named(WEEKDAYS, weekday[1]) : undefined;
-  if (weekday && day !== undefined) rest = rest.slice(weekday[0].length);
+  if (weekday && day !== undefined) {
+    rest = rest.slice(weekday[0].length);
+  }
   for (const [form, date] of FORMS) {
     const parts = form.exec(rest);
-    if (!parts) continue;
+    if (!parts) {
+      continue;
+    }
     const [year, month, dayOfMonth] = date(parts.slice(1, 4));
     const [hour, minute, second] = parts.slice(4, 7).map(part => (part === undefined ? 0 : Number(part)));
-    if (month === undefined) return undefined;
+    if (month === undefined) {
+      return undefined;
+    }
     const at = new Date(0);
     at.setUTCFullYear(year, month - 1, dayOfMonth);
     at.setUTCHours(hour, minute, second, parts[7] === undefined ? 0 : Math.floor(Number(`0.${parts[7]}`) * 1000));
@@ -61,11 +69,16 @@ export function readTime(text: string | undefined): number | undefined {
       hour > 23 ||
       minute > 59 ||
       second > 59
-    )
+    ) {
       return undefined;
-    if (day !== undefined && at.getUTCDay() !== day) return undefined;
+    }
+    if (day !== undefined && at.getUTCDay() !== day) {
+      return undefined;
+    }
     const offset = parts[8];
-    if (offset === undefined || offset.toUpperCase() === 'Z') return at.getTime();
+    if (offset === undefined || offset.toUpperCase() === 'Z') {
+      return at.getTime();
+    }
     const sign = offset.startsWith('-') ? -1 : 1;
     return at.getTime() - sign * (Number(offset.slice(1, 3)) * 60 + Number(offset.slice(4, 6))) * 60_000;
   }
@@ -99,7 +112,9 @@ export const today = (): number => dayOf(Date.now());
 const SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 export function timeName(text: string | undefined): string {
   const time = readTime(text);
-  if (time === undefined) return text ? `"${text}"` : 'no time';
+  if (time === undefined) {
+    return text ? `"${text}"` : 'no time';
+  }
   const at = new Date(time);
   const day = `${at.getUTCDate()} ${SHORT[at.getUTCMonth()]} ${at.getUTCFullYear()}`;
   return hasClock(text) ? `${day}, ${two(at.getUTCHours())}:${two(at.getUTCMinutes())}` : day;
@@ -108,16 +123,26 @@ export const monthShort = (month: number): string => SHORT[month];
 
 /* how long an element lasts, in words: a moment, or its days, weeks or months */
 export function lasting(begin: string, end: string | undefined): string {
-  if (end === undefined) return 'A moment';
+  if (end === undefined) {
+    return 'A moment';
+  }
   const [from, to] = [readTime(begin), readTime(end)];
-  if (from === undefined || to === undefined) return 'Unknown';
+  if (from === undefined || to === undefined) {
+    return 'Unknown';
+  }
   const days = Math.round((to - from) / DAY);
   if (to - from < 2 * DAY && (hasClock(begin) || hasClock(end))) {
     const hours = Math.round((to - from) / 3_600_000);
     return hours === 1 ? '1 hour' : `${hours} hours`;
   }
-  if (days < 1) return 'Less than a day';
-  if (days < 15) return days === 1 ? '1 day' : `${days} days`;
-  if (days < 63) return `${Math.round(days / 7)} weeks`;
+  if (days < 1) {
+    return 'Less than a day';
+  }
+  if (days < 15) {
+    return days === 1 ? '1 day' : `${days} days`;
+  }
+  if (days < 63) {
+    return `${Math.round(days / 7)} weeks`;
+  }
   return `${Math.round(days / 30.44)} months`;
 }

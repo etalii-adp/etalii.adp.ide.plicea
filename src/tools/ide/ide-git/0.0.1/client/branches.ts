@@ -26,8 +26,9 @@ export async function checkout(ref: string, how: CheckoutWay = ''): Promise<void
   try {
     toast((await project.git.checkout(ref, how)).message);
   } catch (error) {
-    if (!(error instanceof Refused) || error.code !== IN_THE_WAY || how) refused(error);
-    else {
+    if (!(error instanceof Refused) || error.code !== IN_THE_WAY || how) {
+      refused(error);
+    } else {
       /* the words are a sentence, and under it a file to a line */
       const [words, ...files] = error.message.split('\n');
       dialog(
@@ -61,13 +62,17 @@ function askRevision(): void {
     .map(ref => ref.name);
   dialog('Checkout', h(RevisionForm, { names }), 'Checkout', form => {
     const ref = $<HTMLInputElement>('#rv-n', form).value.trim();
-    if (ref) void checkout(ref);
+    if (ref) {
+      void checkout(ref);
+    }
   });
 }
 function askRename(name: string): void {
   dialog(`Rename Branch ${name}`, h(RenameBranchForm, { name }), 'Rename', form => {
     const to = $<HTMLInputElement>('#rb-n', form).value.trim();
-    if (to !== name) run(project.git.renameBranch(name, to));
+    if (to !== name) {
+      run(project.git.renameBranch(name, to));
+    }
   });
 }
 /* "Delete" deletes at once, also a branch with commits no other has; what it answers says how many those were, and
@@ -98,7 +103,9 @@ function actionsOf(ref: GitRef): MenuEntry[] {
   const local = ref.kind === 'local';
   const noBranch = git.detached ? 'No branch is checked out' : null;
   const first = current ? null : 'Check it out first';
-  if (ref.kind === 'tag') return [{ label: 'Checkout', action: () => void checkout(ref.name) }];
+  if (ref.kind === 'tag') {
+    return [{ label: 'Checkout', action: () => void checkout(ref.name) }];
+  }
   return [
     !current && { label: 'Checkout', action: () => void checkout(ref.name) },
     { label: `New Branch from '${ref.name}'`, action: () => askNewBranch(ref.name) },
@@ -193,5 +200,7 @@ export function openBranches(button: HTMLElement, commands: readonly MenuItem[])
       choose,
     }),
   );
-  if (raised) $<HTMLInputElement>('#br-q', raised).focus();
+  if (raised) {
+    $<HTMLInputElement>('#br-q', raised).focus();
+  }
 }

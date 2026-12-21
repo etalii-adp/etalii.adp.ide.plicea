@@ -12,8 +12,14 @@ const MARK = /^<!--\s*ded:\s*[\d.]+\s+designer:\s*etalii\/prompt-queue\s*-->/;
 export const checks: DocumentChecks = ({ text }) => {
   const found: string[] = [];
   const queue = readQueue(text);
-  if (!MARK.test(queue.lines[0] ?? '')) found.push(`line 1 does not say what the file is: ${ENVELOPE}`);
-  if (queue.titleAt < 0) found.push('it has no title: a heading of level 1, as # Prompts for the release');
-  if (queue.listAt < 0) found.push('it has no list of prompts: a line ## Prompts, with the prompts under it');
+  if (!MARK.test(queue.lines[0] ?? '')) {
+    found.push(`line 1 does not say what the file is: ${ENVELOPE}`);
+  }
+  if (queue.titleAt < 0) {
+    found.push('it has no title: a heading of level 1, as # Prompts for the release');
+  }
+  if (queue.listAt < 0) {
+    found.push('it has no list of prompts: a line ## Prompts, with the prompts under it');
+  }
   return said(found);
 };

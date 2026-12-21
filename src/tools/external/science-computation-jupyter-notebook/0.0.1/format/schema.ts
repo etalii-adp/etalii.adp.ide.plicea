@@ -115,38 +115,57 @@ export class SchemaChecker {
 
   /* every keyword of the schema is one this reads or one that only describes */
   private known(schema: unknown, at: string): void {
-    if (typeof schema === 'boolean' || !schema || typeof schema !== 'object') return;
+    if (typeof schema === 'boolean' || !schema || typeof schema !== 'object') {
+      return;
+    }
     for (const [keyword, value] of Object.entries(schema)) {
       if (keyword === 'definitions') {
         this.definitions(value, `${at}/definitions`);
         continue;
       }
-      if (DESCRIBING.has(keyword) || !DRAFT_4.has(keyword)) continue;
-      if (!CHECKING.has(keyword)) throw new Error(`The notebook's schema asks ${keyword} at ${at}, which is not read.`);
-      if (keyword === 'properties' || keyword === 'patternProperties')
-        for (const [name, inner] of Object.entries(value as object)) this.known(inner, `${at}/${keyword}/${name}`);
-      else if (keyword === 'oneOf') (value as unknown[]).forEach((inner, i) => this.known(inner, `${at}/oneOf/${i}`));
-      else if (keyword === 'items' || keyword === 'additionalProperties' || keyword === 'not')
+      if (DESCRIBING.has(keyword) || !DRAFT_4.has(keyword)) {
+        continue;
+      }
+      if (!CHECKING.has(keyword)) {
+        throw new Error(`The notebook's schema asks ${keyword} at ${at}, which is not read.`);
+      }
+      if (keyword === 'properties' || keyword === 'patternProperties') {
+        for (const [name, inner] of Object.entries(value as object)) {
+          this.known(inner, `${at}/${keyword}/${name}`);
+        }
+      } else if (keyword === 'oneOf') {
+        (value as unknown[]).forEach((inner, i) => this.known(inner, `${at}/oneOf/${i}`));
+      } else if (keyword === 'items' || keyword === 'additionalProperties' || keyword === 'not') {
         this.known(value, `${at}/${keyword}`);
+      }
     }
   }
   /* definitions may be grouped (#/definitions/misc/mimebundle): a group is an object of schemas */
   private definitions(value: unknown, at: string): void {
-    if (!value || typeof value !== 'object') return;
+    if (!value || typeof value !== 'object') {
+      return;
+    }
     for (const [name, inner] of Object.entries(value)) {
       const keys = inner && typeof inner === 'object' ? Object.keys(inner) : [];
       const isSchema = keys.some(key => CHECKING.has(key) || DESCRIBING.has(key));
-      if (isSchema) this.known(inner, `${at}/${name}`);
-      else this.definitions(inner, `${at}/${name}`);
+      if (isSchema) {
+        this.known(inner, `${at}/${name}`);
+      } else {
+        this.definitions(inner, `${at}/${name}`);
+      }
     }
   }
 
   private resolve(ref: string): Schema {
-    if (!ref.startsWith('#')) throw new Error(`The notebook's schema refers to ${ref}, outside itself.`);
+    if (!ref.startsWith('#')) {
+      throw new Error(`The notebook's schema refers to ${ref}, outside itself.`);
+    }
     let at: unknown = this.root;
     for (const step of ref.slice(1).split('/').slice(1)) {
       at = (at as Record<string, unknown> | undefined)?.[step.replace(/~1/g, '/').replace(/~0/g, '~')];
-      if (at === undefined) throw new Error(`The notebook's schema refers to ${ref}, which it does not have.`);
+      if (at === undefined) {
+        throw new Error(`The notebook's schema refers to ${ref}, which it does not have.`);
+      }
     }
     return at as Schema;
   }
@@ -169,7 +188,9 @@ export class SchemaChecker {
   /* The errors of a value, in the order of the schema's own keywords, as jsonschema finds them: nbformat narrows a cell
      or an output that fits none of its shapes to the first error of the shape its type names. */
   private at(value: unknown, schema: Schema, path: string, schemaPath: string, out: SchemaError[]): void {
-    if (schema === true) return;
+    if (schema === true) {
+      return;
+    }
     if (schema === false) {
       out.push({ path, keyword: 'false', schemaPath, message: 'is not allowed here' });
       return;
@@ -183,7 +204,9 @@ export class SchemaChecker {
     const by = new Map<string, SchemaError[]>();
     const into = (keyword: string): SchemaError[] => {
       let found = by.get(keyword);
-      if (!found) by.set(keyword, (found = []));
+      if (!found) {
+        by.set(keyword, (found = []));
+      }
       return found;
     };
     if (s.type !== undefined) {
@@ -198,63 +221,71 @@ export class SchemaChecker {
         return;
       }
     }
-    if (Array.isArray(s.enum) && !s.enum.some(one => equal(one, value)))
+    if (Array.isArray(s.enum) && !s.enum.some(one => equal(one, value))) {
       into('enum').push({
         path,
         keyword: 'enum',
         schemaPath: `${schemaPath}/enum`,
         message: `must be one of ${s.enum.map(one => JSON.stringify(one)).join(', ')}`,
       });
+    }
     if (typeof value === 'string') {
-      if (typeof s.minLength === 'number' && [...value].length < s.minLength)
+      if (typeof s.minLength === 'number' && [...value].length < s.minLength) {
         into('minLength').push({
           path,
           keyword: 'minLength',
           schemaPath: `${schemaPath}/minLength`,
           message: `must have at least ${s.minLength} characters`,
         });
-      if (typeof s.maxLength === 'number' && [...value].length > s.maxLength)
+      }
+      if (typeof s.maxLength === 'number' && [...value].length > s.maxLength) {
         into('maxLength').push({
           path,
           keyword: 'maxLength',
           schemaPath: `${schemaPath}/maxLength`,
           message: `must have at most ${s.maxLength} characters`,
         });
-      if (typeof s.pattern === 'string' && !this.pattern(s.pattern).test(value))
+      }
+      if (typeof s.pattern === 'string' && !this.pattern(s.pattern).test(value)) {
         into('pattern').push({
           path,
           keyword: 'pattern',
           schemaPath: `${schemaPath}/pattern`,
           message: `must match ${s.pattern}`,
         });
+      }
     }
     if (typeof value === 'number') {
-      if (typeof s.minimum === 'number' && value < s.minimum)
+      if (typeof s.minimum === 'number' && value < s.minimum) {
         into('minimum').push({
           path,
           keyword: 'minimum',
           schemaPath: `${schemaPath}/minimum`,
           message: `must be ${s.minimum} or more`,
         });
-      if (typeof s.maximum === 'number' && value > s.maximum)
+      }
+      if (typeof s.maximum === 'number' && value > s.maximum) {
         into('maximum').push({
           path,
           keyword: 'maximum',
           schemaPath: `${schemaPath}/maximum`,
           message: `must be ${s.maximum} or less`,
         });
+      }
     }
     if (Array.isArray(value)) {
       if (s.items !== undefined) {
-        if (Array.isArray(s.items))
+        if (Array.isArray(s.items)) {
           s.items.forEach((inner, i) => {
-            if (i < value.length)
+            if (i < value.length) {
               this.at(value[i], inner as Schema, `${path}/${i}`, `${schemaPath}/items/${i}`, into('items'));
+            }
           });
-        else
+        } else {
           value.forEach((one, i) =>
             this.at(one, s.items as Schema, `${path}/${i}`, `${schemaPath}/items`, into('items')),
           );
+        }
       }
       if (s.uniqueItems === true) {
         const seen = new Set<string>();
@@ -275,9 +306,9 @@ export class SchemaChecker {
     }
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       const object = value as Record<string, unknown>;
-      if (Array.isArray(s.required))
-        for (const name of s.required as string[])
-          if (!(name in object))
+      if (Array.isArray(s.required)) {
+        for (const name of s.required as string[]) {
+          if (!(name in object)) {
             into('required').push({
               path,
               keyword: 'required',
@@ -285,10 +316,13 @@ export class SchemaChecker {
               message: `must have "${name}"`,
               member: name,
             });
+          }
+        }
+      }
       /* as jsonschema walks them: the properties in the schema's order, each pattern over the members, then the rest */
       const properties = (s.properties ?? {}) as Record<string, Schema>;
-      for (const [name, inner] of Object.entries(properties))
-        if (name in object)
+      for (const [name, inner] of Object.entries(properties)) {
+        if (name in object) {
           this.at(
             object[name],
             inner,
@@ -296,10 +330,12 @@ export class SchemaChecker {
             `${schemaPath}/properties/${name}`,
             into('properties'),
           );
+        }
+      }
       const patterns = Object.entries((s.patternProperties ?? {}) as Record<string, Schema>);
-      for (const [source, patterned] of patterns)
-        for (const [name, inner] of Object.entries(object))
-          if (this.pattern(source).test(name))
+      for (const [source, patterned] of patterns) {
+        for (const [name, inner] of Object.entries(object)) {
+          if (this.pattern(source).test(name)) {
             this.at(
               inner,
               patterned,
@@ -307,10 +343,15 @@ export class SchemaChecker {
               `${schemaPath}/patternProperties/${source}`,
               into('patternProperties'),
             );
-      if (s.additionalProperties !== undefined && s.additionalProperties !== true)
+          }
+        }
+      }
+      if (s.additionalProperties !== undefined && s.additionalProperties !== true) {
         for (const [name, inner] of Object.entries(object)) {
-          if (name in properties || patterns.some(([source]) => this.pattern(source).test(name))) continue;
-          if (s.additionalProperties === false)
+          if (name in properties || patterns.some(([source]) => this.pattern(source).test(name))) {
+            continue;
+          }
+          if (s.additionalProperties === false) {
             into('additionalProperties').push({
               path,
               keyword: 'additionalProperties',
@@ -318,7 +359,7 @@ export class SchemaChecker {
               message: `must not have "${name}"`,
               member: name,
             });
-          else
+          } else {
             this.at(
               inner,
               s.additionalProperties as Schema,
@@ -326,7 +367,9 @@ export class SchemaChecker {
               `${schemaPath}/additionalProperties`,
               into('additionalProperties'),
             );
+          }
         }
+      }
     }
     if (Array.isArray(s.oneOf)) {
       const branches = s.oneOf.map((inner, i) => {
@@ -335,7 +378,7 @@ export class SchemaChecker {
         return found;
       });
       const passing = branches.filter(one => !one.length).length;
-      if (passing !== 1)
+      if (passing !== 1) {
         into('oneOf').push({
           path,
           keyword: 'oneOf',
@@ -346,18 +389,22 @@ export class SchemaChecker {
             inner && typeof inner === 'object' ? ((inner as { $ref?: string }).$ref ?? undefined) : undefined,
           ),
         });
+      }
     }
     if (s.not !== undefined) {
       const found: SchemaError[] = [];
       this.at(value, s.not as Schema, path, `${schemaPath}/not`, found);
-      if (!found.length)
+      if (!found.length) {
         into('not').push({
           path,
           keyword: 'not',
           schemaPath: `${schemaPath}/not`,
           message: 'is a value it may not be',
         });
+      }
     }
-    for (const keyword of Object.keys(s)) out.push(...(by.get(keyword) ?? []));
+    for (const keyword of Object.keys(s)) {
+      out.push(...(by.get(keyword) ?? []));
+    }
   }
 }

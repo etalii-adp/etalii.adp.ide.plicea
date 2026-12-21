@@ -73,7 +73,9 @@ export function wayTo(from: string, to: string): string {
   const a = from.split('/').filter(Boolean);
   const b = to.split('/').filter(Boolean);
   let same = 0;
-  while (same < a.length && same < b.length && a[same] === b[same]) same++;
+  while (same < a.length && same < b.length && a[same] === b[same]) {
+    same++;
+  }
   return [...a.slice(same).map(() => '..'), ...b.slice(same)].join('/') || '.';
 }
 /* the name an element has on disk: the one it was given, or one made from its name */
@@ -93,17 +95,22 @@ export interface Form<T> {
    it */
 export const pathOf = <T>(item: T, form: Form<T>): string => {
   const parent = form.parentOf(item);
-  if (!parent) return form.root();
+  if (!parent) {
+    return form.root();
+  }
   const element = form.read(item);
-  if (element.kept.inside)
+  if (element.kept.inside) {
     return pathOf(parent, form) + '/' + (form.read(parent).kept.files[0] ?? '') + '#' + element.name;
+  }
   /* what is linked from the project's own repository is where its root folder is, as seen from the project's folder;
      another repository is drawn as a clone beside the project */
   if (element.repository === OWN_REPOSITORY) {
     const way = wayTo(form.rootIn?.() ?? '', element.root ?? '');
     return way.startsWith('..') ? way : way === '.' ? form.root() : form.root() + '/' + way;
   }
-  if (element.repository) return '../shared/' + element.repository.split('/').pop()!.replace('.git', '');
+  if (element.repository) {
+    return '../shared/' + element.repository.split('/').pop()!.replace('.git', '');
+  }
   return pathOf(parent, form) + '/' + diskOf(element);
 };
 /* the linked repository an item is, or is in. What makes an item read-only is the one its parent is, or is in: not one
@@ -278,22 +285,32 @@ function repositoryRefused(line: string): string {
   } catch {
     return `"${line}" is no address, as https://github.com/… .`;
   }
-  if (address.username || address.password) return `"${line}" holds a name or a password, which an address never does.`;
+  if (address.username || address.password) {
+    return `"${line}" holds a name or a password, which an address never does.`;
+  }
   /* file:// for a repository of this computer, as a tool's own clone is while it is made */
-  if (!['https:', 'http:', 'file:'].includes(address.protocol))
+  if (!['https:', 'http:', 'file:'].includes(address.protocol)) {
     return `"${line}" is no https://, http:// or file:// address.`;
+  }
   return '';
 }
 /* why a value of a setting of the places tools are found in is refused, in words; empty where it is not */
 export function toolLocationsRefused(key: string, value: unknown): string {
-  if (key !== TOOL_FOLDERS && key !== TOOL_REPOSITORIES) return '';
-  if (typeof value !== 'string') return 'It is set as text, one place a line.';
+  if (key !== TOOL_FOLDERS && key !== TOOL_REPOSITORIES) {
+    return '';
+  }
+  if (typeof value !== 'string') {
+    return 'It is set as text, one place a line.';
+  }
   for (const line of locationsIn(value)) {
-    if (key === TOOL_FOLDERS && !isFolderPath(line))
+    if (key === TOOL_FOLDERS && !isFolderPath(line)) {
       return `"${line}" is no whole path of a folder, as C:\\tools or /home/me/tools.`;
+    }
     if (key === TOOL_REPOSITORIES) {
       const refused = repositoryRefused(line);
-      if (refused) return refused;
+      if (refused) {
+        return refused;
+      }
     }
   }
   return '';
@@ -318,7 +335,9 @@ const CANVAS_CHOICES: Readonly<Record<string, readonly string[]>> = {
 /* why a value of a setting of the canvas is refused, in words; empty where it is not, or where it is no such setting */
 export function canvasValueRefused(key: string, value: unknown): string {
   const choices = CANVAS_CHOICES[key];
-  if (!choices) return '';
+  if (!choices) {
+    return '';
+  }
   return typeof value === 'string' && choices.includes(value) ? '' : `It is one of ${choices.join(', ')}.`;
 }
 
@@ -334,29 +353,45 @@ export const settableAt = (key: string, level: AgentLevel): boolean =>
 /* why a setting cannot be set at a level, in words for the person; empty where it can */
 export function notSettableWhy(key: string, level: AgentLevel): string {
   const setting = levelledSettingOf(key);
-  if (!setting || setting.levels.includes(level)) return '';
-  if (key.startsWith(TOOL_VERSION_PREFIX))
+  if (!setting || setting.levels.includes(level)) {
+    return '';
+  }
+  if (key.startsWith(TOOL_VERSION_PREFIX)) {
     return 'Everyone who works in a project runs the same versions of its tools: a version is chosen for the project, the workspace or the host instance.';
-  if (setting.key === TOOL_FOLDERS || setting.key === TOOL_REPOSITORIES)
+  }
+  if (setting.key === TOOL_FOLDERS || setting.key === TOOL_REPOSITORIES) {
     return 'A place tools are loaded from is never taken from a project’s files: a project would have your computer run its code.';
-  if (key.startsWith(TOOL_OWN_PREFIX))
+  }
+  if (key.startsWith(TOOL_OWN_PREFIX)) {
     return 'This setting names something on your own computer, so only you or the host instance set it, never a project or a workspace.';
-  if (setting.secret)
+  }
+  if (setting.secret) {
     return 'A secret is kept by the program for you or for the host instance, never in a shared file.';
-  if (setting.key === AGENT_ENDPOINT) return 'An address your key is sent to is never taken from a project’s files.';
+  }
+  if (setting.key === AGENT_ENDPOINT) {
+    return 'An address your key is sent to is never taken from a project’s files.';
+  }
   return 'A command that runs on your computer is never taken from a project’s files.';
 }
 /* why a value of an agent setting is refused, in words for the person; empty where it is not. A value is a string, and a switch of a server tool true or false. */
 export function agentValueRefused(key: string, value: unknown): string {
   const setting = agentSettingOf(key);
-  if (!setting) return '';
+  if (!setting) {
+    return '';
+  }
   /* a server tool, and tool search, is switched on or off */
-  if (AGENT_SWITCHES.includes(key)) return typeof value === 'boolean' ? '' : 'It is switched on or off.';
-  if (typeof value !== 'string') return 'It is set as text.';
-  if (key === AGENT_CONNECTION && !(AGENT_CONNECTIONS as readonly string[]).includes(value))
+  if (AGENT_SWITCHES.includes(key)) {
+    return typeof value === 'boolean' ? '' : 'It is switched on or off.';
+  }
+  if (typeof value !== 'string') {
+    return 'It is set as text.';
+  }
+  if (key === AGENT_CONNECTION && !(AGENT_CONNECTIONS as readonly string[]).includes(value)) {
     return 'It is a model through its API or a coding agent through ACP.';
-  if (key === AGENT_API && !(AGENT_APIS as readonly string[]).includes(value))
+  }
+  if (key === AGENT_API && !(AGENT_APIS as readonly string[]).includes(value)) {
     return 'It is Anthropic Messages, OpenAI, Google Gemini or OpenAI-compatible.';
+  }
   if (key === AGENT_ENDPOINT) {
     let address: URL;
     try {
@@ -364,14 +399,24 @@ export function agentValueRefused(key: string, value: unknown): string {
     } catch {
       return 'It is an address, as https://… .';
     }
-    if (address.username || address.password) return 'An address holds no name or password.';
+    if (address.username || address.password) {
+      return 'An address holds no name or password.';
+    }
     /* https:// and http:// alike: a model may be served on a computer of the local network, over plain http as well */
-    if (address.protocol === 'https:' || address.protocol === 'http:') return '';
+    if (address.protocol === 'https:' || address.protocol === 'http:') {
+      return '';
+    }
     return 'It is an https:// or an http:// address.';
   }
-  if ((key === AGENT_COMMAND || key === AGENT_MODEL) && /[\r\n]/.test(value)) return 'It is one line.';
-  if (key === AGENT_PROMPT && value.length > LONGEST_PROMPT) return `It holds ${LONGEST_PROMPT} characters at most.`;
-  if (!value.trim()) return 'It is not empty.';
+  if ((key === AGENT_COMMAND || key === AGENT_MODEL) && /[\r\n]/.test(value)) {
+    return 'It is one line.';
+  }
+  if (key === AGENT_PROMPT && value.length > LONGEST_PROMPT) {
+    return `It holds ${LONGEST_PROMPT} characters at most.`;
+  }
+  if (!value.trim()) {
+    return 'It is not empty.';
+  }
   return '';
 }
 /* What holds of an agent setting, from the levels as each sets it (undefined where it sets nothing), and the level that
@@ -383,7 +428,9 @@ export function agentHolds(
 ): { value: string; from: AgentLevel } | undefined {
   for (const level of ['project', 'workspace', 'user', 'host'] as const) {
     const value = at[level];
-    if (value === undefined || !settableAt(key, level) || agentValueRefused(key, value)) continue;
+    if (value === undefined || !settableAt(key, level) || agentValueRefused(key, value)) {
+      continue;
+    }
     /* a switch holds as "true" or "false" */
     return { value: String(value), from: level };
   }

@@ -128,13 +128,20 @@ const tables = new Map<string, Map<string, readonly [number, number]>>();
 export function namesOf(language: string): Map<string, readonly [number, number]> | undefined {
   const called = ALIASES[language] ?? language;
   const given = LANGUAGES[called];
-  if (!given) return undefined;
+  if (!given) {
+    return undefined;
+  }
   let table = tables.get(called);
   if (!table) {
     table = new Map();
-    for (const [name, step] of Object.entries(given.steps))
-      for (const [ending, alter] of given.endings) table.set(name + ending, [step, alter]);
-    for (const [name, value] of Object.entries(given.more ?? {})) table.set(name, value);
+    for (const [name, step] of Object.entries(given.steps)) {
+      for (const [ending, alter] of given.endings) {
+        table.set(name + ending, [step, alter]);
+      }
+    }
+    for (const [name, value] of Object.entries(given.more ?? {})) {
+      table.set(name, value);
+    }
     tables.set(called, table);
   }
   return table;
@@ -155,8 +162,12 @@ export const steps = (pitch: Pitch): number => pitch.octave * 7 + pitch.step;
 /* the pitch a note of \relative is: the one of its step nearest the one before (within a fourth), moved by its marks */
 export function relativeTo(before: Pitch, step: number, alter: number, marks: number): Pitch {
   let diff = step - before.step;
-  if (diff > 3) diff -= 7;
-  if (diff < -3) diff += 7;
+  if (diff > 3) {
+    diff -= 7;
+  }
+  if (diff < -3) {
+    diff += 7;
+  }
   const at = steps(before) + diff + marks * 7;
   return { step, alter, octave: Math.floor(at / 7) };
 }
@@ -175,8 +186,11 @@ export function transposed(pitch: Pitch, from: Pitch, to: Pitch): Pitch {
 export function nameOf(pitch: Pitch, language: string): string {
   const table = namesOf(language) ?? namesOf('nederlands')!;
   let best = '';
-  for (const [name, [step, alter]] of table)
-    if (step === pitch.step && alter === pitch.alter && (!best || name.length < best.length)) best = name;
+  for (const [name, [step, alter]] of table) {
+    if (step === pitch.step && alter === pitch.alter && (!best || name.length < best.length)) {
+      best = name;
+    }
+  }
   return best || 'c';
 }
 export const marksOf = (octave: number): string => (octave >= 0 ? "'".repeat(octave + 1) : ','.repeat(-octave - 1));

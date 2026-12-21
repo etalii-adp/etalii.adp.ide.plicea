@@ -122,7 +122,9 @@ export const TOOL_VERSION_KEY = 'toolVersions.';
 export const TOOLS_RELOAD = 'toolLocations.reload';
 /* does what the button of an action of the dialog does: answers once it is done, and fails with why it could not */
 export async function actOn(key: string): Promise<void> {
-  if (key === TOOLS_RELOAD) await project?.layers.reloadTools();
+  if (key === TOOLS_RELOAD) {
+    await project?.layers.reloadTools();
+  }
 }
 /* the key of a setting a tool has of its own (ToolSetting), after the kind of the tool: toolSettings.<kind>.<key> */
 export const TOOL_SETTING_KEY = 'toolSettings.';
@@ -451,7 +453,9 @@ function needsNote(type: string): { note?: string; tip?: string } {
   const refused = versions.find(one => one.tool === tool && one.refused);
   const note = refused ? { note: `Not run: ${refused.version} ${refused.refused}` } : {};
   const running = versions.find(one => one.tool === tool && one.loaded);
-  if (!running?.needs.length) return note;
+  if (!running?.needs.length) {
+    return note;
+  }
   return { ...note, tip: needsTip(running.needs) };
 }
 /* the tools a tool needs, one to a line with the versions of it that fit, those it can do without after them: what the
@@ -472,7 +476,9 @@ export function needsTip(needs: readonly { tool: string; range: string; optional
 function versionOptions(kindName: string, type: string): readonly (readonly [string, string])[] {
   const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');
   const there = (project?.layers.toolVersions ?? []).filter(one => one.tool === tool);
-  if (!there.length) return TOOL_VERSIONS;
+  if (!there.length) {
+    return TOOL_VERSIONS;
+  }
   const seen = new Set<string>();
   const versions = [...there]
     .sort((one, other) => compareVersions(other.version, one.version))
@@ -529,15 +535,20 @@ const settingsOfTool = (kind: string, own: readonly ToolSetting[]): Setting[] =>
 /* The secret a secret column of a list of entries keeps for one entry (toolSecrets.<kind>.<column>_<id>), as a setting
    of its own, which the dialog writes and takes away as it does every secret; none where no list has such a column. */
 function entrySecretOf(key: string): Setting | undefined {
-  if (!key.startsWith(TOOL_SECRET_PREFIX)) return undefined;
-  for (const list of toolSettings())
-    for (const column of list.columns ?? [])
+  if (!key.startsWith(TOOL_SECRET_PREFIX)) {
+    return undefined;
+  }
+  for (const list of toolSettings()) {
+    for (const column of list.columns ?? []) {
       if (
         column.kind === 'secret' &&
         list.secretsAs &&
         new RegExp(`^${escaped(list.secretsAs + column.key)}_[A-Za-z0-9]+$`).test(key)
-      )
+      ) {
         return { key, page: list.page, label: `${list.label}: ${column.label}`, kind: 'secret', fallback: '' };
+      }
+    }
+  }
   return undefined;
 }
 const escaped = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -577,8 +588,12 @@ export function toolVersion(kind: string): string {
 /* what a level sets of a setting, or undefined where it sets nothing */
 export function valueAt(level: LevelName, setting: Setting): string | boolean | undefined {
   /* a setting of the agent's is passed over where it cannot be set, as in a project's file, or is no value of it */
-  if (!settableAt(setting.key, level)) return undefined;
-  if (setting.kind === 'secret') return secretsAt(level).includes(setting.key) || undefined;
+  if (!settableAt(setting.key, level)) {
+    return undefined;
+  }
+  if (setting.kind === 'secret') {
+    return secretsAt(level).includes(setting.key) || undefined;
+  }
   const value = ownValueAt(level, setting);
   return value !== undefined && levelledValueRefused(setting.key, value) ? undefined : value;
 }
@@ -615,38 +630,51 @@ const parsed = (text: string): string | boolean | undefined => {
 export function resolved(setting: Setting): { value: string | boolean; from: LevelName | 'default' } {
   for (const level of [...LEVELS].reverse()) {
     const value = valueAt(level, setting);
-    if (value !== undefined) return { value, from: level };
+    if (value !== undefined) {
+      return { value, from: level };
+    }
   }
   return { value: setting.fallback, from: 'default' };
 }
 
 /* why a level cannot be written here, where it cannot */
 export function lockedWhy(level: LevelName): string {
-  if (level === 'user') return '';
+  if (level === 'user') {
+    return '';
+  }
   return project?.layers[level].locked ?? 'No project is open.';
 }
 /* where a level is kept, in words */
 export function whereOf(level: LevelName): string {
-  if (level === 'user') return 'your profile, kept with your account where you are signed in, and in this browser';
+  if (level === 'user') {
+    return 'your profile, kept with your account where you are signed in, and in this browser';
+  }
   return project?.layers[level].where ?? '';
 }
 
 /* sets a setting at a level, or takes it away from there where value is undefined */
 export async function setAt(level: LevelName, setting: Setting, value: string | boolean | undefined): Promise<void> {
   /* the agent's settings and the places of tools have no value that is empty: an empty one is taken away (FR-027) */
-  if (levelledSettingOf(setting.key) && value === '') value = undefined;
+  if (levelledSettingOf(setting.key) && value === '') {
+    value = undefined;
+  }
   if (setting.kind === 'secret') {
-    if (level !== 'host' && level !== 'user') throw new Error('A secret is kept for you or for the host instance.');
+    if (level !== 'host' && level !== 'user') {
+      throw new Error('A secret is kept for you or for the host instance.');
+    }
     await project.layers.setSecret(level, setting.key, typeof value === 'string' ? value : '');
     return;
   }
   if (level === 'user') {
-    if (setting.own)
+    if (setting.own) {
       personal.set({ [setting.own]: value === '' && setting.own === 'theme' ? null : value } as Personal);
-    else {
+    } else {
       const values = { ...personal.get().values };
-      if (value === undefined) delete values[setting.key];
-      else values[setting.key] = JSON.stringify(value);
+      if (value === undefined) {
+        delete values[setting.key];
+      } else {
+        values[setting.key] = JSON.stringify(value);
+      }
       personal.set({ values });
     }
     applyLayered();
@@ -660,12 +688,14 @@ export async function setAt(level: LevelName, setting: Setting, value: string | 
 /* what the levels other than the person's own set of the person's other settings, as the look of the page takes them */
 function ownOf(levels: readonly LevelName[]): Personal {
   const prefs: Record<string, unknown> = {};
-  for (const setting of FIXED)
+  for (const setting of FIXED) {
     for (const level of levels) {
       const value = valueAt(level, setting);
-      if (setting.own && value !== undefined)
+      if (setting.own && value !== undefined) {
         prefs[setting.own] = setting.own === 'theme' && value === '' ? null : value;
+      }
     }
+  }
   return prefs as Personal;
 }
 
@@ -673,11 +703,12 @@ function ownOf(levels: readonly LevelName[]): Personal {
 export function applyLayered(): void {
   layerPrefs(ownOf(['host']), ownOf(['workspace', 'project']));
   const keys: Partial<Record<Command, string>> = {};
-  for (const setting of FIXED)
+  for (const setting of FIXED) {
     if (setting.kind === 'key') {
       const { value } = resolved(setting);
       keys[setting.key.slice('keymap.'.length) as Command] = typeof value === 'string' ? value : '';
     }
+  }
   applyKeymap(keys);
   /* what the mouse does on every canvas */
   applyGestures({
@@ -688,26 +719,34 @@ export function applyLayered(): void {
   });
   /* the tools that are switched off; what shows is drawn again where that changed */
   const off = settings().filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false);
-  if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length))))) pageChanged();
+  if (switchOff(new Set(off.map(setting => setting.key.slice(TOOL_KEY.length))))) {
+    pageChanged();
+  }
   /* the dots of the grid on every canvas and diagram, which the page's styles leave out where they are switched off */
   document.documentElement.classList.toggle('no-grid', resolved(settingOf('appearance.grid')!).value === false);
   updateEvery(Number(resolved(settingOf(UPDATE_EVERY)!).value));
   const toolSettingsAre = JSON.stringify(toolSettings().map(setting => resolved(setting).value));
   if (toolSettingsAre !== toolSettingsWere) {
-    if (toolSettingsWere) toolChanged();
+    if (toolSettingsWere) {
+      toolChanged();
+    }
     toolSettingsWere = toolSettingsAre;
   }
   /* the versions of tools the project runs that the page did not come with: taken in, and what shows drawn again */
   const running = (project?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
   void portal?.loadTools?.(running).then(async changed => {
-    if (!changed) return;
+    if (!changed) {
+      return;
+    }
     /* a tool that was added or taken away while the program runs is a kind more or less: the catalogue is read again */
     await storage.catalogue.load().catch(() => undefined);
     toolChanged();
     pageChanged();
   });
   const animate = resolved(settingOf('appearance.animate')!);
-  if (animate.from !== 'default') state.animated = animate.value === true;
+  if (animate.from !== 'default') {
+    state.animated = animate.value === true;
+  }
 }
 
 /* from the moment a project is open: what holds is in place, and follows every change of a level */
@@ -715,7 +754,9 @@ let following: (() => void) | null = null;
 export function followLayers(): void {
   following?.();
   following = project.layers.onChanged(applyLayered);
-  if (!followsOwn) personal.onTaken(applyLayered);
+  if (!followsOwn) {
+    personal.onTaken(applyLayered);
+  }
   followsOwn = true;
   applyLayered();
 }

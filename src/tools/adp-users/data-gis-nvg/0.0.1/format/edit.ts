@@ -60,10 +60,11 @@ export const corridorXml = (places: readonly Place[], width: number, said: Said 
 /* the document of a text, refused where the text is not well-formed */
 export function readable(text: string): NvgDocument {
   const document = readNvg(text);
-  if (document.fault)
+  if (document.fault) {
     throw new Error(
       `The file is not well-formed XML at line ${document.fault.line}, column ${document.fault.column} (${document.fault.message}): it is changed as text until it is.`,
     );
+  }
   return document;
 }
 /* the uri an XML of one element says it has */
@@ -78,14 +79,18 @@ export function withRemoved(text: string, keys: readonly string[]): string {
   let now = text;
   for (const key of keys) {
     const document = readable(now);
-    if (elementOf(document, key)) now = applied(now, removed(document, key));
+    if (elementOf(document, key)) {
+      now = applied(now, removed(document, key));
+    }
   }
   return now;
 }
 /** The text with an attribute of an element set, or taken away where value is empty. */
 export function withAttribute(text: string, key: string, name: string, value: string): string {
   const document = readable(text);
-  if (!elementOf(document, key)) return text;
+  if (!elementOf(document, key)) {
+    return text;
+  }
   return applied(text, attributeSet(document, key, name, value || undefined));
 }
 
@@ -108,7 +113,9 @@ export function withPlaces(text: string, key: string, places: readonly Place[]):
   const document = readable(text);
   const element = elementOf(document, key);
   const first = places[0];
-  if (!element || !first) return text;
+  if (!element || !first) {
+    return text;
+  }
   if (BY_X_Y.has(element.type)) {
     const moved = withAttribute(text, key, 'x', degree(first[0]));
     return withAttribute(moved, key, 'y', degree(first[1]));
@@ -127,7 +134,9 @@ export function withPlaces(text: string, key: string, places: readonly Place[]):
 /** The text with an element moved east and north by degrees: its centre, and the points of its line. */
 export function withMoved(text: string, key: string, east: number, north: number): string {
   const element = elementOf(readable(text), key);
-  if (!element || (!east && !north)) return text;
+  if (!element || (!east && !north)) {
+    return text;
+  }
   let now = text;
   const centre = centreOf(element);
   const [x, y] = element.places[0] ?? [0, 0];
@@ -135,14 +144,17 @@ export function withMoved(text: string, key: string, east: number, north: number
     now = withAttribute(now, key, centre, degree(x + east));
     now = withAttribute(now, key, centre === 'cx' ? 'cy' : 'y', degree(y + north));
   }
-  if (element.attributes.some(one => one.name === 'points'))
+  if (element.attributes.some(one => one.name === 'points')) {
     now = withAttribute(now, key, 'points', pointsOf(element.places.map(([px, py]): Place => [px + east, py + north])));
+  }
   return now;
 }
 /** The text with one place of several points (a multipoint) moved, the first being 1. */
 export function withPlaceAt(text: string, key: string, at: number, place: Place): string {
   const element = elementOf(readable(text), key);
-  if (!element || element.type !== 'multipoint' || at < 1 || at > element.places.length) return text;
+  if (!element || element.type !== 'multipoint' || at < 1 || at > element.places.length) {
+    return text;
+  }
   const places = element.places.map((one, index): Place => (index === at - 1 ? place : one));
   return withAttribute(text, key, 'points', pointsOf(places));
 }

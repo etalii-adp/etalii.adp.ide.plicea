@@ -34,7 +34,9 @@ export class ToolsStore {
   on(kind: string, topic: string, run: (body: unknown) => void): () => void {
     const key = `${kind}\n${topic}`;
     let listeners = this.heard.get(key);
-    if (!listeners) this.heard.set(key, (listeners = new Listeners()));
+    if (!listeners) {
+      this.heard.set(key, (listeners = new Listeners()));
+    }
     return listeners.add(run);
   }
 

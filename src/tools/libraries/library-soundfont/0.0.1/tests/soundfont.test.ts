@@ -61,7 +61,9 @@ test('a name of a staff says its instrument, in the words scores are written in,
     ['', undefined],
     [undefined, undefined],
   ];
-  for (const [name, program] of said) assert.equal(programOf(name), program, `${name} sounds as program ${program}`);
+  for (const [name, program] of said) {
+    assert.equal(programOf(name), program, `${name} sounds as program ${program}`);
+  }
 });
 
 test('a dynamic says how hard a note is played, softest to loudest', () => {
@@ -91,7 +93,9 @@ test('the bank is the one PROVENANCE.md names, and plays every instrument the to
     synth.noteOn(0, 60, 96);
     const left = new Float32Array(rate / 2);
     const right = new Float32Array(rate / 2);
-    for (let at = 0; at < left.length; at += 2048) synth.process(left, right, at, Math.min(2048, left.length - at));
+    for (let at = 0; at < left.length; at += 2048) {
+      synth.process(left, right, at, Math.min(2048, left.length - at));
+    }
     const peak = left.reduce((most, one) => Math.max(most, Math.abs(one)), 0);
     assert.ok(peak > 0.01, `program ${program} sounds (peak ${peak})`);
     assert.ok(peak < 1, `program ${program} does not clip (peak ${peak})`);

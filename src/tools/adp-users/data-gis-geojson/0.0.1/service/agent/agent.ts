@@ -45,7 +45,9 @@ const featureOf = (doc: Doc, id: string): GeoFeature => {
 const WAYS: Record<string, DrawWay> = { point: POINT, line: LINE, area: AREA };
 const placeText = ([longitude, latitude]: Readonly<Position>): string => `${longitude} ${latitude}`;
 function whereOf(geometry: Geometry): string {
-  if (geometry.type === 'Point') return `point at ${placeText(geometry.coordinates)}`;
+  if (geometry.type === 'Point') {
+    return `point at ${placeText(geometry.coordinates)}`;
+  }
   const places = geometry.type === 'LineString' ? geometry.coordinates : (geometry.coordinates[0] ?? []).slice(0, -1);
   const shown = places.slice(0, MOST_PLACES).map(placeText).join(', ');
   const more = places.length > MOST_PLACES ? ` and ${places.length - MOST_PLACES} more` : '';
@@ -63,39 +65,51 @@ export function describe(doc: Doc): string {
       `- ${name}(id ${feature.id}), ${whereOf(feature.geometry)}${properties.length ? `; ${properties.join(', ')}` : ''}`,
     );
   }
-  if (doc.features.length > MOST_FEATURES) lines.push(`… and ${doc.features.length - MOST_FEATURES} features more.`);
+  if (doc.features.length > MOST_FEATURES) {
+    lines.push(`… and ${doc.features.length - MOST_FEATURES} features more.`);
+  }
   return lines.join('\n');
 }
 
 /* the places a function was given, longitude and latitude by turns */
 function placesOf(args: Args): Position[] {
   const value = args.places;
-  if (!Array.isArray(value) || value.length < 2 || value.length % 2 || !value.every(one => typeof one === 'number'))
+  if (!Array.isArray(value) || value.length < 2 || value.length % 2 || !value.every(one => typeof one === 'number')) {
     throw new Error('places is a list of numbers: longitude, latitude, longitude, latitude and so on.');
+  }
   const places: Position[] = [];
   for (let at = 0; at < value.length; at += 2) {
     const place: Position = [value[at] as number, value[at + 1] as number];
-    if (Math.abs(place[0]) > 180 || Math.abs(place[1]) > 90)
+    if (Math.abs(place[0]) > 180 || Math.abs(place[1]) > 90) {
       throw new Error(`${placeText(place)} is not a place: longitude is -180 to 180, latitude -90 to 90.`);
+    }
     places.push(rounded(place));
   }
   return places;
 }
 function geometryOf(way: string, args: Args): Geometry {
   const drawing = WAYS[way];
-  if (!drawing) throw new Error('kind is point, line or area.');
+  if (!drawing) {
+    throw new Error('kind is point, line or area.');
+  }
   const geometry = drawn(drawing, placesOf(args));
-  if (!geometry) throw new Error(`A ${way} needs ${way === 'line' ? 'two' : 'three'} different places at least.`);
+  if (!geometry) {
+    throw new Error(`A ${way} needs ${way === 'line' ? 'two' : 'three'} different places at least.`);
+  }
   return geometry;
 }
 /* a value as it is kept: a number or a yes or no where it reads as one, and a text otherwise */
 function valueOf(text: string, as: string): GeoValue {
   if (as === 'number' || (as === '' && /^-?\d+(\.\d+)?$/.test(text))) {
     const number = Number(text);
-    if (!Number.isFinite(number)) throw new Error(`"${text}" is not a number.`);
+    if (!Number.isFinite(number)) {
+      throw new Error(`"${text}" is not a number.`);
+    }
     return number;
   }
-  if (as === 'boolean' || (as === '' && /^(true|false)$/.test(text))) return /^(true|yes)$/i.test(text);
+  if (as === 'boolean' || (as === '' && /^(true|false)$/.test(text))) {
+    return /^(true|yes)$/i.test(text);
+  }
   return text;
 }
 
@@ -109,11 +123,16 @@ const MOST_TEXT = 100_000;
 /* a ring of an area that is being imported: closed where it is not, as add_feature closes one */
 function importedRing(places: Position[]): Position[] {
   const ring = [...places];
-  if (ring.length > MOST_IMPORTED_PLACES)
+  if (ring.length > MOST_IMPORTED_PLACES) {
     throw new Error(`a hole has ${ring.length} places, more than ${MOST_IMPORTED_PLACES}.`);
+  }
   const [first, last] = [ring[0]!, ring.at(-1)!];
-  if (first[0] !== last[0] || first[1] !== last[1]) ring.push([first[0], first[1]]);
-  if (ring.length < 4) throw new Error('a hole of an area needs three different places at least.');
+  if (first[0] !== last[0] || first[1] !== last[1]) {
+    ring.push([first[0], first[1]]);
+  }
+  if (ring.length < 4) {
+    throw new Error('a hole of an area needs three different places at least.');
+  }
   return ring;
 }
 
@@ -210,21 +229,32 @@ export const functions: readonly AgentFunction<Doc>[] = [
           const kind = textArg(entry, 'kind');
           const geometry = geometryOf(kind, entry);
           const holes = Array.isArray(entry.holes) ? entry.holes : [];
-          if (holes.length && geometry.type !== 'Polygon') throw new Error(`a ${kind} has no holes.`);
-          if (geometry.type === 'Polygon')
-            for (const hole of holes) geometry.coordinates.push(importedRing(placesOf({ places: hole })));
+          if (holes.length && geometry.type !== 'Polygon') {
+            throw new Error(`a ${kind} has no holes.`);
+          }
+          if (geometry.type === 'Polygon') {
+            for (const hole of holes) {
+              geometry.coordinates.push(importedRing(placesOf({ places: hole })));
+            }
+          }
           const properties: Record<string, GeoValue> = {};
           for (const one of Array.isArray(entry.properties) ? (entry.properties as Args[]) : []) {
             const text = textArg(one, 'value', true);
             const as = textArg(one, 'as', true);
-            if (text) properties[textArg(one, 'name')] = valueOf(text, as === 'text' ? 'text' : as);
+            if (text) {
+              properties[textArg(one, 'name')] = valueOf(text, as === 'text' ? 'text' : as);
+            }
           }
           const name = textArg(entry, 'name', true);
-          if (name) properties.name = name;
+          if (name) {
+            properties.name = name;
+          }
           const id = addDrawn(doc, geometry);
           const feature = featureOf(doc, id);
           const wanted = textArg(entry, 'id', true);
-          if (wanted && wanted.length <= MOST_ID && !doc.features.some(one => one.id === wanted)) feature.id = wanted;
+          if (wanted && wanted.length <= MOST_ID && !doc.features.some(one => one.id === wanted)) {
+            feature.id = wanted;
+          }
           feature.properties = { ...feature.properties, ...properties };
         },
         MOST_IMPORTED_FEATURES,
@@ -271,13 +301,19 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (before, args) => {
       const doc = copyOf(before);
       const features = textsArg(args, 'features').map(id => featureOf(doc, id));
-      if (!features.length) throw new Error('features names at least one feature.');
+      if (!features.length) {
+        throw new Error('features names at least one feature.');
+      }
       const property = textArg(args, 'property');
       const text = typeof args.value === 'string' ? args.value.trim() : '';
       const as = textArg(args, 'as', true);
-      for (const feature of features)
-        if (text) feature.properties[property] = valueOf(text, as === 'text' ? 'text' : as);
-        else delete feature.properties[property];
+      for (const feature of features) {
+        if (text) {
+          feature.properties[property] = valueOf(text, as === 'text' ? 'text' : as);
+        } else {
+          delete feature.properties[property];
+        }
+      }
       const which = features.length === 1 ? features[0]!.id : `${features.length} features`;
       return {
         document: doc,
@@ -312,7 +348,9 @@ export const agent: AgentForm<Doc> = {
     'GeoJSON data holds features: points, lines and areas, each at places of longitude and latitude in degrees, with properties, of which name is what it is called. A map view shows it in a layer. Read the data before you change it, and give places as precise as you know them.',
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { type: 'FeatureCollection', features: [] };
-    if (!isDocument(doc)) throw new Error('GeoJSON data is a FeatureCollection with features.');
+    if (!isDocument(doc)) {
+      throw new Error('GeoJSON data is a FeatureCollection with features.');
+    }
     return doc;
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',

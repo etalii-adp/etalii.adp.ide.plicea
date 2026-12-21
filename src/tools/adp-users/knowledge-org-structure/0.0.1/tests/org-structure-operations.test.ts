@@ -120,12 +120,14 @@ test('what is wrong: a unit under one that is not there, units in a loop, and a 
 
 test('the chart is laid out with no two units overlapping, many units without units under them stacked, and hidden ones counted', () => {
   const doc = chart();
-  for (let i = 0; i < 5; i++) addBelow(doc, unitOf(doc, 'ops'), 'person');
+  for (let i = 0; i < 5; i++) {
+    addBelow(doc, unitOf(doc, 'ops'), 'person');
+  }
   const laid = laidOut(doc);
   assert.equal(laid.boxes.length, doc.units.length);
-  for (const one of laid.boxes)
-    for (const other of laid.boxes)
-      if (one !== other)
+  for (const one of laid.boxes) {
+    for (const other of laid.boxes) {
+      if (one !== other) {
         assert.ok(
           one.x + BOX.width <= other.x ||
             other.x + BOX.width <= one.x ||
@@ -133,6 +135,9 @@ test('the chart is laid out with no two units overlapping, many units without un
             other.y + BOX.height <= one.y,
           `${doc.units[one.at].name} overlaps ${doc.units[other.at].name}`,
         );
+      }
+    }
+  }
   /* the five people of Operations are stacked: one above the other, all at one x */
   const people = childrenOf(doc, unitOf(doc, 'ops')).map(at => laid.byUnit.get(at)!);
   assert.equal(new Set(people.map(box => box.x)).size, 1);

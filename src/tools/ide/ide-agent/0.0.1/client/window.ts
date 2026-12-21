@@ -107,8 +107,11 @@ const on: AgentActions = {
   /* stops the agent answering in the conversation that is open, or as soon as the question on its way is asked */
   stop: () => {
     const id = reach().state.conversationId;
-    if (id && project().agent.conversation(id)?.answering) void act(project().agent.stop(id));
-    else if (sending) stopAsked = true;
+    if (id && project().agent.conversation(id)?.answering) {
+      void act(project().agent.stop(id));
+    } else if (sending) {
+      stopAsked = true;
+    }
   },
   /* a question can be sent once there is one */
   typed: text => {
@@ -121,12 +124,16 @@ const on: AgentActions = {
   },
   open: itemId => {
     const item = itemAt(itemId);
-    if (item && alive(item)) openDoc(item);
+    if (item && alive(item)) {
+      openDoc(item);
+    }
   },
   show: showConversation,
   /* a link the agent gives to the web opens beside Plicea; any other address leads nowhere from here */
   link: address => {
-    if (/^https?:\/\//i.test(address)) window.open(address, '_blank', 'noopener');
+    if (/^https?:\/\//i.test(address)) {
+      window.open(address, '_blank', 'noopener');
+    }
   },
   more: (conversation, button) => {
     const rect = button.getBoundingClientRect();
@@ -145,7 +152,9 @@ const on: AgentActions = {
    the @, and to what the agent is given of the conversation. Escape leaves the @ as it was typed. */
 async function mention(field: HTMLTextAreaElement): Promise<void> {
   const at = field.selectionStart - 1;
-  if (field.value[at] !== '@' || (at > 0 && !/\s/.test(field.value[at - 1] ?? ''))) return;
+  if (field.value[at] !== '@' || (at > 0 && !/\s/.test(field.value[at - 1] ?? ''))) {
+    return;
+  }
   const documents = await project()
     .content.linkables()
     .catch((error: unknown) => {
@@ -183,7 +192,9 @@ function fresh(): void {
 /* the list of the conversations, in place of the one that shows, or that one again */
 function all(): void {
   reach().state.showsConversations = !reach().state.showsConversations;
-  if (reach().state.showsConversations) search().focus();
+  if (reach().state.showsConversations) {
+    search().focus();
+  }
 }
 /* What it has while the tool window shows as a document of the document area (Peter, 2026-12-19): where a document has
    its ways, the conversation (Chat) or the list of the conversations (History); beside the breadcrumbs, a new
@@ -214,7 +225,9 @@ export function mountAgent(): void {
 
 function conversationMenu(id: string, x: number, y: number): void {
   const conversation = project().agent.conversation(id);
-  if (!conversation) return;
+  if (!conversation) {
+    return;
+  }
   reach().popups.menu(
     [
       { label: 'Open', action: () => showConversation(id) },
@@ -249,7 +262,9 @@ const partNamed = (part: PropSheet): string => (part.subtitle ? `${part.subtitle
 /* asks the agent, in the conversation that is open or in a new one */
 function say(text: string): void {
   const question = text.trim();
-  if (!question || sending) return;
+  if (!question || sending) {
+    return;
+  }
   const about = aboutSelected && selected() !== root() ? selected() : undefined;
   const part = about && about === ownerOf(reach().state.document) ? pickedPart() : null;
   const typed = field().value;
@@ -266,12 +281,18 @@ function say(text: string): void {
     .then(
       id => {
         reach().state.conversationId = id;
-        if (stopAsked) void act(project().agent.stop(id));
+        if (stopAsked) {
+          void act(project().agent.stop(id));
+        }
       },
       (error: unknown) => {
         refused(error);
-        if (!field().value) field().value = typed;
-        if (!mentions.length) mentions = added;
+        if (!field().value) {
+          field().value = typed;
+        }
+        if (!mentions.length) {
+          mentions = added;
+        }
       },
     )
     .finally(() => {
@@ -287,7 +308,9 @@ function renderAbout(): void {
 }
 /* the item a question is asked of follows the selection */
 export function agentFollowsSelection(): void {
-  if (drawn && !element().hidden) renderAbout();
+  if (drawn && !element().hidden) {
+    renderAbout();
+  }
 }
 
 export function renderAgent(): void {
@@ -298,7 +321,9 @@ export function renderAgent(): void {
   if (gone) {
     const was = reach().state.conversationId;
     queueMicrotask(() => {
-      if (reach().state.conversationId === was && !project().agent.conversation(was)) reach().state.conversationId = '';
+      if (reach().state.conversationId === was && !project().agent.conversation(was)) {
+        reach().state.conversationId = '';
+      }
     });
   }
   const open = agent.conversation(reach().state.conversationId);

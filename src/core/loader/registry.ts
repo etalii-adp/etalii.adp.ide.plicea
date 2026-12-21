@@ -42,7 +42,9 @@ export class LoadedRegistry {
      whatever fails; what failed is answered in words, for the Problems. */
   async unload(key: string): Promise<string[]> {
     const one = this.entered.get(key);
-    if (!one) return [];
+    if (!one) {
+      return [];
+    }
     this.entered.delete(key);
     const failed: string[] = [];
     for (const [step, what] of [
@@ -60,7 +62,11 @@ export class LoadedRegistry {
   /* unloads every version whose key is not among these, and answers what failed */
   async retain(keys: ReadonlySet<string>): Promise<string[]> {
     const failed: string[] = [];
-    for (const key of [...this.entered.keys()]) if (!keys.has(key)) failed.push(...(await this.unload(key)));
+    for (const key of [...this.entered.keys()]) {
+      if (!keys.has(key)) {
+        failed.push(...(await this.unload(key)));
+      }
+    }
     return failed;
   }
 }

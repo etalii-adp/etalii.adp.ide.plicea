@@ -42,26 +42,38 @@ export function addressRefused(url: string): string | undefined {
   } catch {
     return `${url} is no address.`;
   }
-  if (parsed.protocol !== 'https:') return `${url} is not an https address.`;
+  if (parsed.protocol !== 'https:') {
+    return `${url} is not an https address.`;
+  }
   return undefined;
 }
 
 /** The endpoints a kept text lists, in their order, each whole: an entry with no address, or one that is not https,
     is left out. A text that is no list is read as none. */
 export function endpointsIn(text: string | undefined): Endpoint[] {
-  if (text === undefined) return [...DEFAULT_ENDPOINTS];
+  if (text === undefined) {
+    return [...DEFAULT_ENDPOINTS];
+  }
   let read: unknown;
   try {
     read = JSON.parse(text);
   } catch {
     return [];
   }
-  if (!Array.isArray(read)) return [];
+  if (!Array.isArray(read)) {
+    return [];
+  }
   return read.flatMap((one: unknown): Endpoint[] => {
-    if (!one || typeof one !== 'object') return [];
+    if (!one || typeof one !== 'object') {
+      return [];
+    }
     const { id, url, parameters } = one as Record<string, unknown>;
-    if (typeof id !== 'string' || !/^[A-Za-z0-9]+$/.test(id)) return [];
-    if (typeof url !== 'string' || !url.trim() || addressRefused(url.trim())) return [];
+    if (typeof id !== 'string' || !/^[A-Za-z0-9]+$/.test(id)) {
+      return [];
+    }
+    if (typeof url !== 'string' || !url.trim() || addressRefused(url.trim())) {
+      return [];
+    }
     return [
       {
         id,
@@ -76,7 +88,11 @@ export function endpointsIn(text: string | undefined): Endpoint[] {
 export function addressOf(endpoint: Endpoint): string {
   const url = new URL(endpoint.url);
   const parameters = new URLSearchParams(endpoint.parameters?.replace(/\r?\n/g, '&') ?? '');
-  for (const [name, value] of parameters) if (name) url.searchParams.append(name, value);
+  for (const [name, value] of parameters) {
+    if (name) {
+      url.searchParams.append(name, value);
+    }
+  }
   return url.href;
 }
 

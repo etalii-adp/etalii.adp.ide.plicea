@@ -44,7 +44,9 @@ const readable = new Map<string, { text: string; ontology: Ontology }>();
 /** The ontology of a text, read once for each text: where it breaks, the last one that could be read, with the fault. */
 export function ontologyOfItem(item: Item, text: string): { ontology: Ontology; stale?: Ontology['turtle']['fault'] } {
   const kept = readable.get(item.id);
-  if (kept?.text === text) return { ontology: kept.ontology };
+  if (kept?.text === text) {
+    return { ontology: kept.ontology };
+  }
   const ontology = ontologyOfText(text);
   if (!ontology.turtle.fault) {
     readable.set(item.id, { text, ontology });

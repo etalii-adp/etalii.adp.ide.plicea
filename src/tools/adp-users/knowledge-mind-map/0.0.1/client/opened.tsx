@@ -81,7 +81,9 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
         class="tbody"
         onPointerDown={event => {
           /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.km-fold,.co-row')) together?.follow(null);
+          if (shared?.following && !(event.target as Element).closest('.kx,.km-fold,.co-row')) {
+            together?.follow(null);
+          }
         }}
         onPointerUp={looked}
         onWheel={looked}
@@ -93,7 +95,9 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
           unpick={() => pick('')}
           opens={centred}
           menu={event => {
-            if ((event.target as Element).closest('.kx,.km-fold,.km-note')) return;
+            if ((event.target as Element).closest('.kx,.km-fold,.km-note')) {
+              return;
+            }
             const at = plane.current && onPlane(plane.current, { x: event.clientX, y: event.clientY });
             host.shell.menu(everything(at), event.clientX, event.clientY);
           }}
@@ -103,11 +107,14 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
             ref={plane}
             style={`width:${width}px;height:${height}px`}
             onPointerMove={event => {
-              if (shared)
+              if (shared) {
                 together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
+              }
             }}
             onPointerLeave={() => {
-              if (shared) together?.report({ pointer: null });
+              if (shared) {
+                together?.report({ pointer: null });
+              }
             }}
           >
             <svg>
@@ -176,7 +183,9 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                     },
                     onBlur: (event: FocusEvent) => {
                       const field = event.currentTarget as HTMLInputElement | HTMLTextAreaElement;
-                      if (renamingNow.current === path) typed(path, field.value);
+                      if (renamingNow.current === path) {
+                        typed(path, field.value);
+                      }
                     },
                   })
                 ) : (

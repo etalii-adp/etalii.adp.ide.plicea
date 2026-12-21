@@ -15,7 +15,9 @@ let at = -1;
    stepped back from is forgotten, as the forward of a browser is after a new page. */
 export function visited(item: Item, mode: DocMode): void {
   const now: Place = `${item.id} ${mode}`;
-  if (trail[at] === now) return;
+  if (trail[at] === now) {
+    return;
+  }
   trail = [...trail.slice(Math.max(0, at + 2 - LONGEST), at + 1), now];
   at = trail.length - 1;
 }

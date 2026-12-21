@@ -9,15 +9,25 @@ const place = objectOf({ x: number, y: number }, ['x', 'y']);
 
 export const checks: DocumentChecks = async ({ document }) => {
   const query = isObject(document) && typeof document.query === 'string' && document.query.trim() ? document.query : '';
-  if (query) await loaded();
+  if (query) {
+    await loaded();
+  }
   return checked(
     document,
     objectOf({ query: text, layout: oneOf('layers', 'rings', 'web') }, ['query']),
     (doc, found) => {
-      if (doc.places !== undefined)
-        if (!isObject(doc.places)) found.push('places is not an object');
-        else for (const [id, at] of Object.entries(doc.places)) place(at, `places.${id}`, found);
-      if (!query) return;
+      if (doc.places !== undefined) {
+        if (!isObject(doc.places)) {
+          found.push('places is not an object');
+        } else {
+          for (const [id, at] of Object.entries(doc.places)) {
+            place(at, `places.${id}`, found);
+          }
+        }
+      }
+      if (!query) {
+        return;
+      }
       try {
         parse(query);
       } catch (error) {

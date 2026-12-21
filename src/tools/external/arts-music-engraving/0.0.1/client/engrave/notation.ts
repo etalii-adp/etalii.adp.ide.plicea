@@ -107,7 +107,9 @@ export function signOf(
   stemUp: boolean,
 ): { glyph: string; above: boolean } | undefined {
   const sign = SIGNS[name];
-  if (!sign) return undefined;
+  if (!sign) {
+    return undefined;
+  }
   const [glyph, alwaysAbove] = sign;
   const above = direction === 'up' ? true : direction === 'down' ? false : alwaysAbove || !stemUp;
   const placed = glyph.startsWith('artic') || glyph.startsWith('fermata') ? glyph + (above ? 'Above' : 'Below') : glyph;

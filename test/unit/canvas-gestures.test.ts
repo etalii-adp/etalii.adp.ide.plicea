@@ -173,7 +173,7 @@ test('every canvas hands its presses on the ground to besideEverything', () => {
   assert.match(surface, /\n  unpick: \(\) => void;/);
   /* Scribbles finds what is under the pointer itself, and a click where nothing is selects nothing */
   const scribbles = readFileSync('src/tools/adp-users/knowledge-scribbles/0.0.1/client/opened.ts', 'utf8');
-  assert.match(scribbles, /if \(on \|\| selected\.length\) select\(on \? \[on\] : \[\]\);/);
+  assert.match(scribbles, /if \(on \|\| selected\.length\) \{\s*select\(on \? \[on\] : \[\]\);\s*\}/);
   assert.deepEqual(found, []);
 });
 
@@ -189,7 +189,7 @@ test('a map clips what goes past its edge, and nothing is scrolled to what is on
     parts.indexOf('export const reveal'),
     parts.indexOf('\n};\n', parts.indexOf('export const reveal')),
   );
-  assert.match(reveal, /overflowX === 'clip' \|\| style\.overflowY === 'clip'\) return;/);
+  assert.match(reveal, /overflowX === 'clip' \|\| style\.overflowY === 'clip'\) \{\s*return;\s*\}/);
   assert.doesNotMatch(reveal, /scrollIntoView/);
   const found = files('src').filter(
     file => /\.scrollIntoView\(/.test(readFileSync(file, 'utf8')) && /library-geo|analysis-map|data-gis/.test(file),

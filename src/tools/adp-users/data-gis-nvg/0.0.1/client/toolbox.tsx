@@ -43,7 +43,9 @@ export function toolboxGroups(set: string, came: () => void): readonly ToolboxGr
     },
   ];
   const catalogue = catalogueOf(set, came);
-  if (!catalogue) return [...groups, { title: 'Loading the symbols', entries: [] }];
+  if (!catalogue) {
+    return [...groups, { title: 'Loading the symbols', entries: [] }];
+  }
   const byGroup = new Map<string, ToolboxEntry[]>();
   for (const one of catalogue) {
     const entries = byGroup.get(one.group) ?? [];
@@ -56,6 +58,8 @@ export function toolboxGroups(set: string, came: () => void): readonly ToolboxGr
     });
     byGroup.set(one.group, entries);
   }
-  for (const [title, entries] of byGroup) groups.push({ title, folded: true, entries });
+  for (const [title, entries] of byGroup) {
+    groups.push({ title, folded: true, entries });
+  }
   return groups;
 }

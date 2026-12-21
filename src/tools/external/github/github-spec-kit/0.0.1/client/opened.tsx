@@ -296,7 +296,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     const done = shown.filter(one => one.stage === 'done');
     const groups = (list: Known[]): VNode[] => {
       const by = new Map<string, Known[]>();
-      for (const one of list) by.set(one.feature.group ?? '', [...(by.get(one.feature.group ?? '') ?? []), one]);
+      for (const one of list) {
+        by.set(one.feature.group ?? '', [...(by.get(one.feature.group ?? '') ?? []), one]);
+      }
       return [...by].map(([group, ones]) => (
         <div key={group} class="sk-group">
           {group ? <h4 class="sk-group-name">{group}</h4> : ''}
@@ -365,7 +367,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
   /* the rows of the tasks of a feature, filtered, by phase */
   const taskList = (one: Known, path: string, grouped: boolean): VNode | null => {
     const { tasks } = one;
-    if (!tasks) return null;
+    if (!tasks) {
+      return null;
+    }
     /* a tasks.md this storage keeps as it is cannot be ticked, and says so on its boxes */
     const locked = page.locked ?? (page.read(path)?.writable === false ? KEPT : null);
     const words = look.find.trim().toLowerCase();
@@ -399,7 +403,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     const menu = (task: Task, event: MouseEvent): void => {
       event.preventDefault();
       const on = lines.includes(task.line) ? lines : [task.line];
-      if (!lines.includes(task.line)) setSelected({ path, lines: [task.line], anchor: task.line });
+      if (!lines.includes(task.line)) {
+        setSelected({ path, lines: [task.line], anchor: task.line });
+      }
       const acted = tasks.tasks.filter(t => on.includes(t.line));
       page.menu(
         [
@@ -456,20 +462,23 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
       />
     );
     const note = locked && !page.locked ? <p class="sk-empty sk-kept">{locked}</p> : '';
-    if (!grouped)
+    if (!grouped) {
       return (
         <div class="sk-tasks">
           {note}
           {shown.map(row)}
         </div>
       );
+    }
     return (
       <div class="sk-tasks">
         {note}
         {tasks.phases.map((phase, at) => {
           const all = tasks.tasks.filter(t => t.phase === at);
           const here = shown.filter(t => t.phase === at);
-          if (!here.length) return null;
+          if (!here.length) {
+            return null;
+          }
           return (
             <section key={at} class="sk-phase">
               <h4 class="sk-phase-head">
@@ -562,9 +571,15 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     const file: Document | undefined = files.find(d => d.path === look.file) ?? files[0];
     const read = file ? page.read(file.path) : undefined;
     const body = (): VNode => {
-      if (!file) return <p class="sk-empty">This feature has no documents yet.</p>;
-      if (read === undefined) return <p class="sk-empty">Reading {file.name}</p>;
-      if (read === null) return <p class="sk-empty">{file.name} cannot be read.</p>;
+      if (!file) {
+        return <p class="sk-empty">This feature has no documents yet.</p>;
+      }
+      if (read === undefined) {
+        return <p class="sk-empty">Reading {file.name}</p>;
+      }
+      if (read === null) {
+        return <p class="sk-empty">{file.name} cannot be read.</p>;
+      }
       if (tab === 'Tasks' && !look.source && one.tasks) {
         const shown = one.tasks.tasks.length;
         return (
@@ -574,7 +589,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
           </>
         );
       }
-      if (look.source || !file.markdown) return <Source text={read.text} line={look.line} highlight={page.highlight} />;
+      if (look.source || !file.markdown) {
+        return <Source text={read.text} line={look.line} highlight={page.highlight} />;
+      }
       return <Reading key={file.path} text={read.text} path={file.path} follow={follow} />;
     };
     return (
@@ -702,7 +719,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
 
   const constitution = (): VNode => {
     const docs = [project.constitution, ...project.memory].filter((p): p is string => !!p);
-    if (!docs.length) return <p class="sk-empty sk-page">This project has no constitution yet.</p>;
+    if (!docs.length) {
+      return <p class="sk-empty sk-page">This project has no constitution yet.</p>;
+    }
     const path = docs.includes(look.file ?? '') ? look.file! : docs[0];
     const read = page.read(path);
     const under = (root ? root + '/' : '') + '.specify/memory/';

@@ -147,7 +147,9 @@ export const viewWith = ({
       /* What is dropped goes where it was dropped, its middle at the point. Otherwise it goes to the right of the element
        that is marked, and under every element where none is. */
       add: (doc, { at, picked }) => {
-        if (at) return addElementAt(doc, placeAt(doc, at));
+        if (at) {
+          return addElementAt(doc, placeAt(doc, at));
+        }
         const marked = picked?.startsWith('e.') ? Number(picked.slice(2)) : undefined;
         const place = placeForNew(doc, marked);
         return addElement(doc, place.x, place.y);
@@ -159,7 +161,9 @@ export const viewWith = ({
         const named = (id: string): string => doc.elements[elementAt(doc, id)]?.name ?? `${id} (no such element)`;
         if (what === 'd') {
           const dependency = doc.dependencies[at];
-          if (!dependency) return null;
+          if (!dependency) {
+            return null;
+          }
           return {
             icon: 'relation',
             title: `${named(dependency.from)} → ${named(dependency.to)}`,
@@ -192,7 +196,9 @@ export const viewWith = ({
           };
         }
         const node = doc.elements[at];
-        if (what !== 'e' || !node) return null;
+        if (what !== 'e' || !node) {
+          return null;
+        }
         const worked = cascade(doc).get(node.id) ?? { state: 'green' as const, inputs: 0, red: 0 };
         const others = doc.elements.flatMap((other, place) =>
           place !== at && elementAt(doc, other.id) === place ? [[other.id, other.name] as Choice] : [],
@@ -380,13 +386,19 @@ export function useCascading({
   const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
-    if (shared) together?.report({ selection: markedAll });
+    if (shared) {
+      together?.report({ selection: markedAll });
+    }
   }, [!!shared, markedAll.join(' ')]);
   useLayoutEffect(() => {
-    if (!shared || !doc) return;
+    if (!shared || !doc) {
+      return;
+    }
     const was = marked.current;
     marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) return;
+    if (!was.id || was.doc === doc || markedNow === was.id) {
+      return;
+    }
     const element = elementOfId(doc, was.id);
     if (element && element !== picked) {
       marked.current = { id: was.id, doc };
@@ -396,14 +408,20 @@ export function useCascading({
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   useEffect(looked, [!!shared]);
@@ -418,13 +436,17 @@ export function useCascading({
   useEffect(() => () => host.problems.report(item, []), [item.id]);
   const no = locked ? 'The cascading dependency graph cannot be changed.' : null;
   const run = (operation: (doc: CascadingDocument) => string, typing = false): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let next = '';
     void change(
       doc => void (next = operation(doc)),
       () => next,
     ).then(() => {
-      if (typing && next) rename(next);
+      if (typing && next) {
+        rename(next);
+      }
     });
   };
   const offered = (): MenuEntry[] => {
@@ -435,7 +457,9 @@ export function useCascading({
     { label: 'Add Element Here', icon: 'plus', disabled: no, action: () => run(d => addElementAt(d, place), true) },
     ...offered(),
   ];
-  if (!doc?.elements.length) return { stop: 0 as const, host, up, everything };
+  if (!doc?.elements.length) {
+    return { stop: 0 as const, host, up, everything };
+  }
   const { boxes, lines, moved, width, height } = laidOut(doc);
   const states = cascade(doc);
   const stateOf = (id: string): Cascaded => states.get(id) ?? GREEN;
@@ -444,7 +468,11 @@ export function useCascading({
     return { x: Math.round(on.x - moved.x), y: Math.round(on.y - moved.y) };
   };
   const findingOf = new Map<string, Finding>();
-  for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  for (const finding of findings) {
+    if (!findingOf.has(finding.element)) {
+      findingOf.set(finding.element, finding);
+    }
+  }
   const actions = (element: string): MenuEntry[] => {
     const [what, place] = element.split('.');
     const at = Number(place);
@@ -462,7 +490,9 @@ export function useCascading({
       ];
     }
     if (what === 'd') {
-      if (!doc.dependencies[at]) return [];
+      if (!doc.dependencies[at]) {
+        return [];
+      }
       return [
         { label: 'Turn Round', icon: 'relation', disabled: no, action: () => run(d => turn(d, at)) },
         '-',
@@ -477,7 +507,9 @@ export function useCascading({
       ];
     }
     const element_ = doc.elements[at];
-    if (!element_) return [];
+    if (!element_) {
+      return [];
+    }
     const going = attached(doc, at).length;
     return [
       { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
@@ -519,7 +551,9 @@ export function useCascading({
     rename(null);
     const at = Number(element.slice(2));
     const was = doc.elements[at]?.name;
-    if (locked || was === undefined || text.trim() === was) return;
+    if (locked || was === undefined || text.trim() === was) {
+      return;
+    }
     void change(d => renameElement(d, at, text));
   };
   /* the keys of the graph, as every canvas has them (keys.ts), and the arrows, which move the selected elements by ten
@@ -534,11 +568,17 @@ export function useCascading({
     more: event => {
       const step = !event.ctrlKey && !event.metaKey && !event.altKey && ARROWS[event.key];
       const moving = selecting.ids.filter(one => one.startsWith('e.') && doc.elements[Number(one.slice(2))]);
-      if (!step || !moving.length) return false;
-      if (locked) return true;
+      if (!step || !moving.length) {
+        return false;
+      }
+      if (locked) {
+        return true;
+      }
       const far = event.shiftKey ? 1 : 10;
       void change(d => {
-        for (const one of moving) moveElement(d, Number(one.slice(2)), step[0] * far, step[1] * far);
+        for (const one of moving) {
+          moveElement(d, Number(one.slice(2)), step[0] * far, step[1] * far);
+        }
       }, picked);
       return true;
     },
@@ -547,7 +587,9 @@ export function useCascading({
      let go on) to the pointer, and once it is let go makes it. */
   const connect = (event: PointerEvent, at: number, out: boolean): void => {
     const surface = plane.current;
-    if (!surface || locked || event.button) return;
+    if (!surface || locked || event.button) {
+      return;
+    }
     take(event);
     event.stopPropagation();
     event.preventDefault();
@@ -557,7 +599,9 @@ export function useCascading({
     let moved = false;
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
-        if (!moved && still(dx, dy)) return;
+        if (!moved && still(dx, dy)) {
+          return;
+        }
         moved = true;
         const pointer = onPlane(surface, { x: now.clientX, y: now.clientY });
         drawBand((out ? across(anchor, pointer) : across(pointer, anchor)).d);
@@ -589,9 +633,14 @@ export function useCascading({
   const pressElement = (at: number) => {
     const press = selecting.press(`e.${at}`);
     return (event: PointerEvent): void => {
-      if (renaming === `e.${at}`) return;
-      if (relating && !addsToSelection(event)) connect(event, at, true);
-      else press(event);
+      if (renaming === `e.${at}`) {
+        return;
+      }
+      if (relating && !addsToSelection(event)) {
+        connect(event, at, true);
+      } else {
+        press(event);
+      }
     };
   };
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {

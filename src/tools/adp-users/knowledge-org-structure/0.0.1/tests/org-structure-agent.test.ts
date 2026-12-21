@@ -23,7 +23,9 @@ const START: OrgDocument = {
 };
 
 test('every function says what it does, and the agent reads a chart as its hierarchy', () => {
-  for (const one of agent.functions) assert.ok(one.meta?.title, one.name);
+  for (const one of agent.functions) {
+    assert.ok(one.meta?.title, one.name);
+  }
   const described = agent.describe(START);
   assert.match(
     described,

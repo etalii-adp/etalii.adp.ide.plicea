@@ -215,7 +215,9 @@ export const isElement = (symbol: string): boolean => BY_SYMBOL.has(symbol);
 /** A symbol written in any case as the periodic table writes it (cl, CL: Cl), or undefined where it names none. */
 export function symbolOf(written: string): string | undefined {
   const trimmed = written.trim();
-  if (!trimmed) return undefined;
+  if (!trimmed) {
+    return undefined;
+  }
   const symbol = trimmed[0]!.toUpperCase() + trimmed.slice(1).toLowerCase();
   return BY_SYMBOL.has(symbol) ? symbol : undefined;
 }
@@ -234,16 +236,22 @@ const P_BLOCK = new Set([5, 6, 7, 8, 9, 13, 14, 15, 16, 17, 31, 32, 33, 34, 35, 
     carries no hydrogens it does not draw. */
 export function valencesOf(symbol: string, charge = 0): readonly number[] {
   const number = atomicNumber(symbol);
-  if (!charge) return VALENCES[symbol] ?? [];
+  if (!charge) {
+    return VALENCES[symbol] ?? [];
+  }
   const like = number - charge;
   /* an atom of the p block with a charge takes the valences of the element with as many electrons, in its own row */
   if (P_BLOCK.has(number) && P_BLOCK.has(like) && Math.abs(like - number) <= 4) {
     const same = SYMBOLS[like - 1];
-    if (same === 'B' && charge < 0) return [4];
+    if (same === 'B' && charge < 0) {
+      return [4];
+    }
     return same ? (VALENCES[same] ?? []) : [];
   }
   /* a charged carbon (C+, C-) takes three, a charged hydrogen none */
-  if (symbol === 'C') return [3];
+  if (symbol === 'C') {
+    return [3];
+  }
   return [];
 }
 

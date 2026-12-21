@@ -48,13 +48,14 @@ const MessageView = ({ message, follow }: { message: Message; follow: (address: 
 const Prompt = (props: { host: ToolHost; item: Item; reading: Reading }): VNode => {
   const { host, reading, text, setText, go, usage } = usePrompt(props);
 
-  if (!reading.sends)
+  if (!reading.sends) {
     return (
       <div class="cp-prompt" data-read-only="">
         <p class="cp-hint">This source only reads: no message can be sent into its threads.</p>
         {usage ? <p class="cp-usage">{usage}</p> : null}
       </div>
     );
+  }
   return (
     <div class="cp-prompt">
       <textarea
@@ -166,13 +167,14 @@ const Shown = (props: { host: ToolHost; item: Item; chosen: ChosenProject; sourc
 };
 
 export const ProjectView = (props: ProjectProps) => {
-  if (!props.chosen)
+  if (!props.chosen) {
     return (
       <div class="cp cp-empty" data-empty="">
         <p class="cp-hint">Choose a project in the Properties.</p>
       </div>
     );
-  if (!props.keySet)
+  }
+  if (!props.keySet) {
     return (
       <div class="cp cp-empty" data-no-key="">
         <p class="cp-hint">
@@ -180,6 +182,7 @@ export const ProjectView = (props: ProjectProps) => {
         </p>
       </div>
     );
+  }
   return <Shown host={props.host} item={props.item} chosen={props.chosen} source={props.source} />;
 };
 

@@ -39,9 +39,13 @@ export interface Sheet {
 
 /* a length of \paper as LilyPond writes one: 15\mm, 1\cm, 0.5\in, 12\pt */
 const millimetres = (value: string | undefined): number | undefined => {
-  if (!value) return undefined;
+  if (!value) {
+    return undefined;
+  }
   const found = /^\s*(-?\d+(?:\.\d+)?)\s*\\?(mm|cm|in|pt)?\b/.exec(value);
-  if (!found) return undefined;
+  if (!found) {
+    return undefined;
+  }
   const number = Number(found[1]);
   return found[2] === 'cm'
     ? number * 10

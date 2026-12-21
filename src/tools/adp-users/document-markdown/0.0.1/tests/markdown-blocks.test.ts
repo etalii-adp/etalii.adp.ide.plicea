@@ -57,7 +57,11 @@ function differing(before: string, after: string): number[] {
   const a = before.split('\n');
   const b = after.split('\n');
   const lines: number[] = [];
-  for (let i = 0; i < Math.max(a.length, b.length); i++) if (a[i] !== b[i]) lines.push(i);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (a[i] !== b[i]) {
+      lines.push(i);
+    }
+  }
   return lines;
 }
 const indexOf = (text: string, type: string, nth = 0) => {
@@ -69,7 +73,11 @@ test('the blocks of a text cover it byte for byte, also with CRLF and without a 
   for (const text of [CORPUS, CORPUS.replace(/\n/g, '\r\n'), CORPUS + '\n', '', '\n\n# Only\n']) {
     const blocks = blocksOf(text);
     assert.equal(blocks.map(block => text.slice(block.from, block.to)).join(''), text);
-    for (const [at, block] of blocks.entries()) if (at) assert.equal(block.from, blocks[at - 1].to);
+    for (const [at, block] of blocks.entries()) {
+      if (at) {
+        assert.equal(block.from, blocks[at - 1].to);
+      }
+    }
   }
 });
 
@@ -93,14 +101,17 @@ test('the blocks have their types, and only the ones the rich view writes back a
 });
 
 test('a block that shows as it was is written as it was', () => {
-  for (const text of [CORPUS, CORPUS.replace(/\n/g, '\r\n')])
-    for (const [at, block] of blocksOf(text).entries())
-      if (block.editable)
+  for (const text of [CORPUS, CORPUS.replace(/\n/g, '\r\n')]) {
+    for (const [at, block] of blocksOf(text).entries()) {
+      if (block.editable) {
         assert.equal(
           changed(text, at, () => {}),
           text,
           `block ${at}, ${block.type}`,
         );
+      }
+    }
+  }
 });
 
 test('typing in a paragraph changes the lines of that paragraph alone, and keeps what was not touched', () => {
@@ -218,13 +229,14 @@ test('a CRLF text keeps CRLF in a block that changed', () => {
    loose lists, indented code, a definition used before it is made, a footnote, HTML, a table */
 function largeText(size: number): string {
   let text = '---\ntitle: Large\n---\n# Large\n\nSee [the reference][ref] and the note[^n].\n\n';
-  for (let at = 1; text.length < size; at++)
+  for (let at = 1; text.length < size; at++) {
     text +=
       `## Part ${at}\n\nA paragraph of part ${at} with *marks*, \`code\` and [a link](https://example.org/${at}).\n\n` +
       `- one of ${at}\n\n- two of ${at}\n\n1. first\n2. second\n\n` +
       '```js\nconst a = 1;\n\nconst b = 2;\n```\n\n<!-- a comment\n\nover lines -->\n\n' +
       `    indented code ${at}\n\n    more of it\n\n> a quote of ${at}\n\n| a | b |\n| - | - |\n| ${at} | x |\n\n` +
       `<div>\n\n<p>HTML ${at}</p>\n\n</div>\n\n`;
+  }
   return text + '[ref]: https://example.org/ref\n\n[^n]: The note.\n';
 }
 const shape = (blocks: readonly { from: number; to: number; start: number; end: number; type: string }[]) =>
@@ -236,8 +248,9 @@ test('a large text read in parts has the blocks it has read whole, also after a 
     const parts = blocksOf(text);
     const whole = blocksOf(text, treeOf(text));
     assert.deepEqual(shape(parts), shape(whole));
-    for (const at of [0, 7, Math.floor(parts.length / 2), parts.length - 1])
+    for (const at of [0, 7, Math.floor(parts.length / 2), parts.length - 1]) {
       assert.deepEqual(shownOfBlock(parts[at], text), shownOfBlock(whole[at], text), `block ${at}`);
+    }
     /* a change in the middle, and one at the start, as typing makes them */
     const middle = Math.floor(text.length / 2);
     text = change % 2 ? 'Typed. ' + text : text.slice(0, middle) + ' typed ' + text.slice(middle);
@@ -250,7 +263,9 @@ test('a large text is read a part at a time within the time given, and the rest 
   assert.ok(blocks.more, 'the first reading reads it all at once');
   assert.equal(blocks.at(-1)!.to, text.length);
   assert.deepEqual(shownOfBlock(blocks.at(-1)!, text), []);
-  for (let times = 0; blocks.more && times < 1000; times++) blocks = blocksWithin(text, 0);
+  for (let times = 0; blocks.more && times < 1000; times++) {
+    blocks = blocksWithin(text, 0);
+  }
   assert.ok(!blocks.more);
   assert.deepEqual(shape(blocks), shape(blocksOf(text, treeOf(text))));
 });

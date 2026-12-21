@@ -32,21 +32,29 @@ export function readRegistration(text: string | undefined): Registration {
     tail: [],
     eol: '\n',
   };
-  if (text === undefined) return registration;
+  if (text === undefined) {
+    return registration;
+  }
   registration.eol = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text.split(/\r?\n/);
-  if (lines[lines.length - 1] === '') lines.pop();
+  if (lines[lines.length - 1] === '') {
+    lines.pop();
+  }
   if ((lines[0] ?? '').replace(/^\uFEFF/, '').trim() !== ORIGIN) {
     registration.unreadable = `Its first line is not ${ORIGIN}.`;
     return registration;
   }
   let at = 1;
-  while (at < lines.length && !/^layout:\s*$/.test(lines[at])) registration.head.push(lines[at++]);
+  while (at < lines.length && !/^layout:\s*$/.test(lines[at])) {
+    registration.head.push(lines[at++]);
+  }
   if (at < lines.length) {
     at++;
     for (; at < lines.length && (/^\s+\S/.test(lines[at]) || !lines[at].trim()); at++) {
       const entry = /^\s+([0-9.]+)\s*:\s*(-?[\d.]+)\s+(-?[\d.]+)\s*$/.exec(lines[at]);
-      if (entry) registration.layout.set(entry[1], { x: Number(entry[2]), y: Number(entry[3]) });
+      if (entry) {
+        registration.layout.set(entry[1], { x: Number(entry[2]), y: Number(entry[3]) });
+      }
     }
   }
   registration.tail = lines.slice(at);

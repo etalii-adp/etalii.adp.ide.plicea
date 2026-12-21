@@ -110,7 +110,9 @@ const entityParameter = (description: string): AgentParameter => ({
 /* the sort an argument names */
 function sortArg(args: Readonly<Record<string, unknown>>): EntitySort {
   const sort = SORT_WORDS[textArg(args, 'sort')];
-  if (!sort) throw new Error(`sort is one of ${SORT_ENUM.join(', ')}.`);
+  if (!sort) {
+    throw new Error(`sort is one of ${SORT_ENUM.join(', ')}.`);
+  }
   return sort;
 }
 
@@ -126,10 +128,14 @@ function sortOf(ontology: Ontology, value: string): EntitySort {
 /* a class or a datatype a property ranges over or a restriction names: one of the ontology, or a datatype of XML Schema */
 function rangeOf(ontology: Ontology, name: string): string {
   const found = entityNamed(ontology, name);
-  if (found) return found;
+  if (found) {
+    return found;
+  }
   const local = name.trim().replace(/^xsd:/, '');
   const datatype = BUILT_IN_DATATYPES.find(one => one.endsWith(`#${local}`));
-  if (datatype) return datatype;
+  if (datatype) {
+    return datatype;
+  }
   throw new Error(`The ontology has no class or datatype "${name}", and XML Schema has no datatype of that name.`);
 }
 
@@ -137,10 +143,16 @@ function rangeOf(ontology: Ontology, name: string): string {
 function annotationOf(ontology: Ontology, name: string): string {
   const typed = name.trim();
   const short = typed.toLowerCase();
-  if (short === 'label') return LABEL;
-  if (short === 'comment') return COMMENT;
+  if (short === 'label') {
+    return LABEL;
+  }
+  if (short === 'comment') {
+    return COMMENT;
+  }
   const known = BUILT_IN_ANNOTATIONS.find(one => shortName(ontology, one).toLowerCase() === short || one === typed);
-  if (known) return known;
+  if (known) {
+    return known;
+  }
   return named(ontology, typed, 'annotationProperty');
 }
 
@@ -152,8 +164,9 @@ const subjectOf = (editing: Editing, name: string): Term =>
 export function describe(doc: Doc): string {
   const ontology = ontologyOfText(doc);
   const fault = ontology.turtle.fault;
-  if (fault)
+  if (fault) {
     return `Its Turtle cannot be read at line ${fault.line}, column ${fault.column}: ${fault.message}. Nothing of the ontology can be read until it is corrected as text.`;
+  }
   const lines: string[] = [];
   const { header } = ontology;
   lines.push(
@@ -161,9 +174,12 @@ export function describe(doc: Doc): string {
       ? `The ontology ${header.iri}${header.versionIri ? `, version ${header.versionIri}` : ''}.`
       : 'The file declares no ontology IRI.',
   );
-  if (header.imports.length) lines.push(`It imports ${header.imports.join(', ')}.`);
-  for (const annotation of header.annotations)
+  if (header.imports.length) {
+    lines.push(`It imports ${header.imports.join(', ')}.`);
+  }
+  for (const annotation of header.annotations) {
     lines.push(`${shortName(ontology, annotation.property)}: ${said(ontology, annotation.value)}`);
+  }
   lines.push(
     'It holds ' +
       SORTS.map(sort => {
@@ -179,7 +195,9 @@ export function describe(doc: Doc): string {
   };
   lines.push('', 'Classes, each under its superclasses:');
   const tree = (value: string, depth: number, seen: Set<string>): void => {
-    if (seen.has(value)) return;
+    if (seen.has(value)) {
+      return;
+    }
     seen.add(value);
     const expressions = [
       ...unnamedOf(objectsOf(ontology, value, SUB_CLASS)).map(one => `subclass of ${said(ontology, one)}`),
@@ -189,13 +207,18 @@ export function describe(doc: Doc): string {
     lines.push(`${'  '.repeat(depth)}- ${name(value)}${expressions.length ? `: ${expressions.join('; ')}` : ''}`);
     for (const child of entitiesOf(ontology, 'class').filter(one =>
       parentsOf(ontology, one.iri, 'class').includes(value),
-    ))
+    )) {
       tree(child.iri, depth + 1, new Set(seen));
+    }
   };
-  for (const root of rootsOf(ontology, 'class')) tree(root.iri, 0, new Set());
+  for (const root of rootsOf(ontology, 'class')) {
+    tree(root.iri, 0, new Set());
+  }
   for (const sort of ['objectProperty', 'dataProperty', 'annotationProperty'] as const) {
     const all = entitiesOf(ontology, sort);
-    if (!all.length) continue;
+    if (!all.length) {
+      continue;
+    }
     lines.push('', `${SORT_NAMES[sort][1]}:`);
     for (const property of all) {
       const parts = [
@@ -221,7 +244,9 @@ export function describe(doc: Doc): string {
     }
   }
   const datatypes = entitiesOf(ontology, 'datatype');
-  if (datatypes.length) lines.push('', `Datatypes: ${datatypes.map(one => name(one.iri)).join(', ')}.`);
+  if (datatypes.length) {
+    lines.push('', `Datatypes: ${datatypes.map(one => name(one.iri)).join(', ')}.`);
+  }
   return lines.length > MOST_LINES
     ? [...lines.slice(0, MOST_LINES), `… and ${lines.length - MOST_LINES} more lines.`].join('\n')
     : lines.join('\n');
@@ -241,7 +266,9 @@ function addOne(editing: Editing, args: Readonly<Record<string, unknown>>): stri
     ...(label ? { label } : {}),
   });
   const comment = textArg(args, 'comment', true);
-  if (comment) setAnnotation(editing, iri(value), COMMENT, comment, 'en');
+  if (comment) {
+    setAnnotation(editing, iri(value), COMMENT, comment, 'en');
+  }
   return value;
 }
 
@@ -299,15 +326,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const refused: string[] = [];
       let added = 0;
       const document = edited(before, editing => {
-        for (const [index, one] of list.entries())
+        for (const [index, one] of list.entries()) {
           try {
             addOne(editing, one);
             added++;
           } catch (error) {
             refused.push(`entity ${index + 1}: ${(error as Error).message}`);
           }
+        }
       });
-      if (!added) throw new Error(`Nothing was added. ${refused.join(' ')}`);
+      if (!added) {
+        throw new Error(`Nothing was added. ${refused.join(' ')}`);
+      }
       return {
         document,
         said: `${added} added.${refused.length ? ` Not added: ${refused.join(' ')}` : ''}`,
@@ -422,12 +452,15 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const value = named(editing.ontology, textArg(args, 'entity'));
         const sort = sortOf(editing.ontology, value);
         const by = PARENT_OF[sort];
-        if (!by)
+        if (!by) {
           throw new Error(
             `${shortName(editing.ontology, value)} is ${SORT_NAMES[sort][0].toLowerCase()}, which has no parents.`,
           );
+        }
         const parents = textsArg(args, 'parents').map(one => named(editing.ontology, one, sort));
-        if (parents.includes(value)) throw new Error('An entity is not its own parent.');
+        if (parents.includes(value)) {
+          throw new Error('An entity is not its own parent.');
+        }
         setNamed(editing, value, by, parents);
       });
       return { document, said: 'Its parents are set.', label: 'Set parents' };
@@ -449,7 +482,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['entity', 'relation', 'values'],
     (before, args) => {
       const relation = textArg(args, 'relation') as Relation;
-      if (!RELATIONS.includes(relation)) throw new Error(`relation is one of ${RELATIONS.join(', ')}.`);
+      if (!RELATIONS.includes(relation)) {
+        throw new Error(`relation is one of ${RELATIONS.join(', ')}.`);
+      }
       const document = edited(before, editing => {
         const ontology = editing.ontology;
         const value = named(ontology, textArg(args, 'entity'));
@@ -458,7 +493,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const values = textsArg(args, 'values');
         const among = (of: EntitySort): string[] => values.map(one => named(ontology, one, of));
         if (relation === 'types') {
-          if (sort !== 'individual') throw new Error('types is a relation of an individual.');
+          if (sort !== 'individual') {
+            throw new Error('types is a relation of an individual.');
+          }
           return setNamed(
             editing,
             value,
@@ -467,10 +504,13 @@ export const functions: readonly AgentFunction<Doc>[] = [
             one => !ontology.entities.get(one)?.sorts.has('class'),
           );
         }
-        if (relation === 'same_as' || relation === 'different_from')
+        if (relation === 'same_as' || relation === 'different_from') {
           return setNamed(editing, value, relation === 'same_as' ? SAME_AS : DIFFERENT_FROM, among('individual'));
+        }
         if (relation === 'domain' || relation === 'range') {
-          if (!property) throw new Error(`${relation} is a relation of a property.`);
+          if (!property) {
+            throw new Error(`${relation} is a relation of a property.`);
+          }
           const targets =
             relation === 'range' && sort === 'dataProperty'
               ? values.map(one => rangeOf(ontology, one))
@@ -478,7 +518,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
           return setNamed(editing, value, relation === 'domain' ? DOMAIN : RANGE, targets);
         }
         if (relation === 'inverse_of') {
-          if (sort !== 'objectProperty') throw new Error('inverse_of is a relation of an object property.');
+          if (sort !== 'objectProperty') {
+            throw new Error('inverse_of is a relation of an object property.');
+          }
           return setNamed(editing, value, INVERSE_OF, among('objectProperty'));
         }
         const predicate =
@@ -513,7 +555,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['class', 'property', 'quantifier'],
     (before, args) => {
       const quantifier = textArg(args, 'quantifier') as Quantifier;
-      if (!QUANTIFIERS.includes(quantifier)) throw new Error(`quantifier is one of ${QUANTIFIERS.join(', ')}.`);
+      if (!QUANTIFIERS.includes(quantifier)) {
+        throw new Error(`quantifier is one of ${QUANTIFIERS.join(', ')}.`);
+      }
       const document = edited(before, editing => {
         const ontology = editing.ontology;
         const value = named(ontology, textArg(args, 'class'), 'class');
@@ -521,13 +565,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const data = ontology.entities.get(property)?.sorts.has('dataProperty') ?? false;
         const fillerName = textArg(args, 'filler', true);
         let filler: Term | undefined;
-        if (fillerName)
+        if (fillerName) {
           filler =
             quantifier === 'value'
               ? data
                 ? valueFor(ontology, property, fillerName)
                 : iri(named(ontology, fillerName, 'individual'))
               : iri(data ? rangeOf(ontology, fillerName) : named(ontology, fillerName, 'class'));
+        }
         addRestriction(editing, value, {
           property,
           quantifier,
@@ -565,8 +610,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
             one.o.t === 'blank' &&
             said(ontology, one.o).replace(/\s+/g, ' ').toLowerCase() === wanted,
         );
-        if (!found)
+        if (!found) {
           throw new Error(`${shortName(ontology, value)} has no class expression "${textArg(args, 'expression')}".`);
+        }
         editing.dropWith(found);
       });
       return { document, said: 'The class expression is taken away.', label: 'Remove class expression' };
@@ -592,9 +638,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
         const wanted = new Set(textsArg(args, 'characteristics').map(one => one.replace(/_/g, ' ')));
         for (const [name, , sorts] of CHARACTERISTICS) {
           const on = wanted.has(name.toLowerCase());
-          if (on && !sorts.includes(sort))
+          if (on && !sorts.includes(sort)) {
             throw new Error(`A ${SORT_NAMES[sort][0].toLowerCase()} cannot be ${name.toLowerCase()}.`);
-          if (sorts.includes(sort)) setCharacteristic(editing, value, name, on);
+          }
+          if (sorts.includes(sort)) {
+            setCharacteristic(editing, value, name, on);
+          }
         }
       });
       return { document, said: 'Its characteristics are set.', label: 'Set characteristics' };
@@ -650,8 +699,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
             one.p === property &&
             (target === undefined || one.o.v === target),
         );
-        if (editing.triples.length === before)
+        if (editing.triples.length === before) {
           throw new Error(`${shortName(ontology, individual)} has no such value of ${shortName(ontology, property)}.`);
+        }
       });
       return { document, said: 'The assertion is taken away.', label: 'Remove assertion' };
     },

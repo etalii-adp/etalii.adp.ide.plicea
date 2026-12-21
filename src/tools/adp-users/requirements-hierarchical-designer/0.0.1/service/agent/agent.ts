@@ -20,34 +20,45 @@ type Args = Readonly<Record<string, unknown>>;
 /* one operation of the designer on the text; a refusal is thrown, in the designer's words */
 function done(text: Doc, operation: string, target: string, params: Params = {}): { text: Doc; added?: string } {
   const applied = apply({ body: text, registration: undefined, bodyName: '', open: true }, operation, target, params);
-  if (applied.refusal) throw new Error(applied.refusal);
+  if (applied.refusal) {
+    throw new Error(applied.refusal);
+  }
   return { text: applied.body ?? text, added: applied.added };
 }
 
 /* the entry a number names */
 function entryNamed(body: Body, number: string, what = 'entry'): Entry {
   const found = body.entries.find(entry => entry.id === entry.number && sameName(entry.number, number));
-  if (!found)
+  if (!found) {
     throw new Error(`No ${what} has the number "${number}". Read the document for the numbers of its entries.`);
+  }
   return found;
 }
 const itemNamed = (body: Body, number: string): Entry => {
   const found = entryNamed(body, number, 'item');
-  if (!found.item) throw new Error(`${found.number} is a requirement, and holds nothing. Name an item (ITEM-).`);
+  if (!found.item) {
+    throw new Error(`${found.number} is a requirement, and holds nothing. Name an item (ITEM-).`);
+  }
   return found;
 };
 
 /* a text that may be empty, where one is given; undefined where none is */
 function givenText(args: Args, name: string): string | undefined {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value !== 'string') throw new Error(`${name} is a text; "" takes it away.`);
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== 'string') {
+    throw new Error(`${name} is a text; "" takes it away.`);
+  }
   return value.trim();
 }
 /* a name of a tag, a category or a state: one word */
 function word(value: string, what: string): string {
   const name = value.replace(/^#/, '').trim();
-  if (!name || /\s/.test(name)) throw new Error(`A ${what} is one word without spaces; "${value}" is not.`);
+  if (!name || /\s/.test(name)) {
+    throw new Error(`A ${what} is one word without spaces; "${value}" is not.`);
+  }
   return name;
 }
 
@@ -57,7 +68,9 @@ function setDetails(text: Doc, id: string, args: Args, said: string[]): Doc {
   const entry = (): Entry => readBody(now).entries.find(one => one.id === id)!;
   const title = givenText(args, 'title');
   if (title !== undefined) {
-    if (!title) throw new Error('title is a text that is not empty.');
+    if (!title) {
+      throw new Error('title is a text that is not empty.');
+    }
     if (title !== entry().title) {
       now = done(now, 'setTitle', id, { title }).text;
       said.push('its title set');
@@ -70,10 +83,16 @@ function setDetails(text: Doc, id: string, args: Args, said: string[]): Doc {
   }
   if (args.tags !== undefined && args.tags !== null) {
     const wanted = textsArg(args, 'tags').map(tag => word(tag, 'tag'));
-    for (const tag of entry().tags)
-      if (!wanted.some(one => sameName(one, tag))) now = done(now, 'removeTag', id, { name: tag }).text;
-    for (const tag of wanted)
-      if (!entry().tags.some(one => sameName(one, tag))) now = done(now, 'addTag', id, { name: tag }).text;
+    for (const tag of entry().tags) {
+      if (!wanted.some(one => sameName(one, tag))) {
+        now = done(now, 'removeTag', id, { name: tag }).text;
+      }
+    }
+    for (const tag of wanted) {
+      if (!entry().tags.some(one => sameName(one, tag))) {
+        now = done(now, 'addTag', id, { name: tag }).text;
+      }
+    }
     said.push(wanted.length ? `its tags are ${wanted.map(tag => `#${tag}`).join(' ')}` : 'its tags taken away');
   }
   for (const [key, set, clear] of [
@@ -81,7 +100,9 @@ function setDetails(text: Doc, id: string, args: Args, said: string[]): Doc {
     ['state', 'setState', 'clearState'],
   ] as const) {
     const value = givenText(args, key);
-    if (value === undefined) continue;
+    if (value === undefined) {
+      continue;
+    }
     now = value ? done(now, set, id, { [key]: word(value, key) }).text : done(now, clear, id).text;
     said.push(value ? `its ${key} is ${value}` : `its ${key} cleared`);
   }
@@ -91,7 +112,9 @@ function setDetails(text: Doc, id: string, args: Args, said: string[]): Doc {
 /* the document as the agent reads it: its entries as an outline, and the assessments about them */
 function describe(text: Doc): string {
   const body = readBody(text);
-  if (body.readOnly) return `It cannot be read as a requirement document: ${body.readOnly}`;
+  if (body.readOnly) {
+    return `It cannot be read as a requirement document: ${body.readOnly}`;
+  }
   const lines: string[] = [];
   const write = (entries: readonly Entry[], depth: number): void => {
     for (const entry of entries) {
@@ -101,8 +124,11 @@ function describe(text: Doc): string {
         ...(entry.state ? [`state:${entry.state}`] : []),
       ];
       lines.push(`${'  '.repeat(depth)}- ${entry.number} ${entry.title}${words.length ? ` ${words.join(' ')}` : ''}`);
-      if (entry.description)
-        for (const line of entry.description.split(/\r?\n/)) lines.push(`${'  '.repeat(depth + 1)}${line}`);
+      if (entry.description) {
+        for (const line of entry.description.split(/\r?\n/)) {
+          lines.push(`${'  '.repeat(depth + 1)}${line}`);
+        }
+      }
       write(childrenOf(body, entry), depth + 1);
     }
   };
@@ -151,7 +177,9 @@ const PLACE = {
 function assessmentAt(body: Body, args: Args): string {
   const place = args.assessment;
   const found = typeof place === 'number' ? body.assessments[Math.round(place) - 1] : undefined;
-  if (!found) throw new Error(`No assessment is at that place; the document has ${body.assessments.length}.`);
+  if (!found) {
+    throw new Error(`No assessment is at that place; the document has ${body.assessments.length}.`);
+  }
   return found.id;
 }
 
@@ -208,7 +236,9 @@ const functions: readonly AgentFunction<Doc>[] = [
       const entry = entryNamed(readBody(before), textArg(args, 'entry'));
       const said: string[] = [];
       const text = setDetails(before, entry.id, args, said);
-      if (!said.length) throw new Error('Say what to change: title, description, tags, category or state.');
+      if (!said.length) {
+        throw new Error('Say what to change: title, description, tags, category or state.');
+      }
       return { document: text, said: `Changed ${entry.number}: ${said.join(', ')}.`, label: `Change ${entry.number}` };
     },
   ),

@@ -28,7 +28,9 @@ export const provideSymbols = (symbols: GivenSymbols): void => {
   given = { ...given, ...symbols, library: symbols.library ?? given?.library };
 };
 const handed = (): GivenSymbols => {
-  if (!given) throw new Error('The symbols of the IDE were not handed to the core: its entry point gives them first.');
+  if (!given) {
+    throw new Error('The symbols of the IDE were not handed to the core: its entry point gives them first.');
+  }
   return given;
 };
 /* the colours an icon is drawn in, by their names */

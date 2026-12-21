@@ -29,8 +29,12 @@ export function serveConflicts(context: GitContext): void {
     const conflicted = new Set(conflictedIn(state));
     const paths = files.map(file => {
       const path = file?.itemId ? pathOf(disk, file).replace(/\/$/, '') : (file?.path ?? '');
-      if (!path) throw new Refused('invalid', 'No file was named.');
-      if (!conflicted.has(path)) throw new Refused('gone', `${path} is not in conflict.`);
+      if (!path) {
+        throw new Refused('invalid', 'No file was named.');
+      }
+      if (!conflicted.has(path)) {
+        throw new Refused('gone', `${path} is not in conflict.`);
+      }
       return path;
     });
     return [...new Set(paths)];
@@ -89,7 +93,9 @@ export function serveConflicts(context: GitContext): void {
       return inTurn(opened, async () => {
         const state = await now(opened);
         const paths = await inConflict(opened, state, request.files);
-        if (!paths.length) throw new Refused('invalid', 'Select at least one file in conflict.');
+        if (!paths.length) {
+          throw new Refused('invalid', 'Select at least one file in conflict.');
+        }
         const side = sidesIn(state.operation)[whose];
         await byGit(() =>
           accept(
@@ -116,20 +122,29 @@ export function serveConflicts(context: GitContext): void {
         const { disk, git } = opened;
         const before = await now(opened);
         const name = NAMED[before.operation];
-        if (!name)
+        if (!name) {
           throw new Refused('invalid', `The repository is in the middle of nothing: there is nothing to ${how}.`);
+        }
         const open = conflictedIn(before).length;
-        if (how === 'continue' && open)
+        if (how === 'continue' && open) {
           throw new Refused(
             'invalid',
             `${plural(open, 'file')} ${open === 1 ? 'is' : 'are'} still in conflict: resolve ${open === 1 ? 'it' : 'them'} before the ${name} is continued.`,
           );
+        }
         const touched = new Set(before.changed.flatMap(pathsOf));
         const told = async (): Promise<RootRead> => {
           const state = await git.settled();
-          for (const file of await filesBetween(git.repository, before.head, state.head, git.root).catch(() => []))
-            for (const path of pathsOf(file)) touched.add(path);
-          for (const change of state.changed) for (const path of pathsOf(change)) touched.add(path);
+          for (const file of await filesBetween(git.repository, before.head, state.head, git.root).catch(() => [])) {
+            for (const path of pathsOf(file)) {
+              touched.add(path);
+            }
+          }
+          for (const change of state.changed) {
+            for (const path of pathsOf(change)) {
+              touched.add(path);
+            }
+          }
           await workspace.opened.changed(disk.id, touched, call);
           await tell(opened, call);
           return state;
@@ -137,13 +152,16 @@ export function serveConflicts(context: GitContext): void {
         try {
           await byGit(() => going(git.repository, before.operation, how));
         } catch (error) {
-          if (!(error instanceof Refused)) throw error;
+          if (!(error instanceof Refused)) {
+            throw error;
+          }
           const state = await told();
           const stopped = conflictedIn(state).length;
-          if (how === 'continue' && NAMED[state.operation] && stopped)
+          if (how === 'continue' && NAMED[state.operation] && stopped) {
             return {
               message: `The ${name} stopped at a conflict in ${plural(stopped, 'file')}. Resolve ${stopped === 1 ? 'it' : 'them'} and continue the ${name}.`,
             };
+          }
           throw error;
         }
         await told();

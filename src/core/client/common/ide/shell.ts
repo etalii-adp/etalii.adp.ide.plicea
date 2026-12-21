@@ -35,7 +35,9 @@ function shown(name: Part, stores: readonly string[], draw: () => void): void {
 export async function startShell(): Promise<boolean> {
   /* every part shows the shape of what it will show while the project is opened and read */
   showSkeleton();
-  if (!(await openStorage())) return false;
+  if (!(await openStorage())) {
+    return false;
+  }
   addIcons(storage.catalogue.icons.drawings);
   bindModel();
   /* what the window kept was read with the project; the levels it shows and the linked repositories are read beside
@@ -78,10 +80,19 @@ export async function startShell(): Promise<boolean> {
   project.content.onArrive(arrived);
 
   /* a narrow window starts with fewer tool windows open */
-  if (innerWidth < 1000) for (const place of PLACES_OF.right) update('active', all => void (all[place] = null));
-  if (innerWidth < 700)
-    for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) update('active', all => void (all[place] = null));
-  if (!state.tabs.length) state.tabs = [ROOT];
+  if (innerWidth < 1000) {
+    for (const place of PLACES_OF.right) {
+      update('active', all => void (all[place] = null));
+    }
+  }
+  if (innerWidth < 700) {
+    for (const place of [...PLACES_OF.left, ...PLACES_OF.bottom]) {
+      update('active', all => void (all[place] = null));
+    }
+  }
+  if (!state.tabs.length) {
+    state.tabs = [ROOT];
+  }
 
   layout();
   /* What a store took, the page's own change as well, draws the parts that read that store (contracts/window-state.md);
@@ -92,7 +103,7 @@ export async function startShell(): Promise<boolean> {
     readsStore('Git');
     untracked(conflictsFollow);
   });
-  for (const one of pageParts())
+  for (const one of pageParts()) {
     if (one.follows) {
       const follows = one.follows;
       effect(() => {
@@ -101,6 +112,7 @@ export async function startShell(): Promise<boolean> {
         untracked(follows);
       });
     }
+  }
   /* the Explorer shows the hierarchy, what git says of each item and the levels' settings (etalii.adp spec 109, T044) */
   shown('explorer', ['Solution', 'Git', 'Levels', 'Admin'], () => {
     renderExplorer();
@@ -115,9 +127,13 @@ export async function startShell(): Promise<boolean> {
   /* the tool windows the tools draw: the Properties (ide-properties, T046), the Agent (ide-agent, T049), the Problems (ide-problems, T048) and git storage's Commit and Git tool windows
      (T049, etalii.adp spec 113) */
   /* a page without one of those tool windows draws nothing of it */
-  for (const one of pageParts())
-    for (const drawn of one.drawn ?? [])
-      if (portal.panels.includes(drawn.window)) shown(drawn.window, drawn.stores, drawn.draw);
+  for (const one of pageParts()) {
+    for (const drawn of one.drawn ?? []) {
+      if (portal.panels.includes(drawn.window)) {
+        shown(drawn.window, drawn.stores, drawn.draw);
+      }
+    }
+  }
   /* the document area shows the open item in its tool, and marks what is selected in it without drawing the open item
      again; it reads what the Properties show, so it is drawn after them (T045), and the layouts of the levels, so a
      card placed after an earlier drawing shows where it was placed. The administration portal's own store (its users,

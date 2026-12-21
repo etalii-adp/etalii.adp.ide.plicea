@@ -51,9 +51,15 @@ export function bytes(count: number): string {
 const files = (count: number): string => `${count.toLocaleString('en')} file${count === 1 ? '' : 's'}`;
 /* what a size says: how far a count is, what it came to, or that there is none */
 export function sizeWords(size: ReturnType<typeof sizeOf>): string {
-  if (!size) return 'Not calculated';
-  if (size.state === 'counting') return `Counting… ${bytes(size.bytes)} in ${files(size.files)} so far`;
-  if (size.state === 'gone') return 'Its folder is not there';
+  if (!size) {
+    return 'Not calculated';
+  }
+  if (size.state === 'counting') {
+    return `Counting… ${bytes(size.bytes)} in ${files(size.files)} so far`;
+  }
+  if (size.state === 'gone') {
+    return 'Its folder is not there';
+  }
   const counted = `${bytes(size.bytes)} in ${files(size.files)}`;
   return size.state === 'stopped' ? `More than ${counted} (stopped)` : counted;
 }

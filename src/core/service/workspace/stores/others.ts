@@ -30,7 +30,9 @@ export function serveOthers(workspace: Workspace, opensOnLevel = false): void {
       const account = accountOf(workspace, call);
       const project = await opened(request, call);
       const kept = await readKept(windowFile(account.id, request.projectId));
-      if (!kept) return firstWindowOf(project, opensOnLevel, workspace.parts?.firstWindow);
+      if (!kept) {
+        return firstWindowOf(project, opensOnLevel, workspace.parts?.firstWindow);
+      }
       try {
         return fromJson(WorkbenchSnapshotSchema, parse(kept) as JsonValue, { ignoreUnknownFields: true });
       } catch {
@@ -65,9 +67,14 @@ async function firstWindowOf(opened: Opened, onLevel: boolean, named?: NamedWind
     await disk.whole();
     const ids = new Map<string, string>();
     /* the root by the name it has in the window, the first that is open, as a copy is named otherwise */
-    if (named.expanded[0]) ids.set(named.expanded[0], disk.root.id);
-    for (const item of await disk.items(disk.all()))
-      if (item.name && item.id && !ids.has(item.name)) ids.set(item.name, item.id);
+    if (named.expanded[0]) {
+      ids.set(named.expanded[0], disk.root.id);
+    }
+    for (const item of await disk.items(disk.all())) {
+      if (item.name && item.id && !ids.has(item.name)) {
+        ids.set(item.name, item.id);
+      }
+    }
     if (named.tabs.every(name => ids.has(name)) && ids.has(named.selected) && ids.has(named.document)) {
       const known = (names: readonly string[]): string[] => names.flatMap(name => ids.get(name) ?? []);
       return create(WorkbenchSnapshotSchema, {

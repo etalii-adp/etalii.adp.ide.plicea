@@ -12,13 +12,19 @@ export class Connection {
   }
   hold(projectId: string, itemId: string): void {
     let levels = this.open.get(projectId);
-    if (!levels) this.open.set(projectId, (levels = new Set()));
+    if (!levels) {
+      this.open.set(projectId, (levels = new Set()));
+    }
     levels.add(itemId);
   }
   /* lets go of levels; what is told of them from then on is how many children they have */
   let(projectId: string, itemIds: Iterable<string>): void {
     const levels = this.open.get(projectId);
-    if (levels) for (const id of itemIds) levels.delete(id);
+    if (levels) {
+      for (const id of itemIds) {
+        levels.delete(id);
+      }
+    }
   }
   /* the levels of a project that are open */
   held(projectId: string): string[] {

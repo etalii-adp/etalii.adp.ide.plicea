@@ -302,7 +302,9 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
 
 export const NetProject = (props: NetProjectShown): VNode => {
   const p = useNetProject(props);
-  if (!p.project) return <div class="tool net"></div>;
+  if (!p.project) {
+    return <div class="tool net"></div>;
+  }
   return (
     <div class="tool net">
       <RunBar

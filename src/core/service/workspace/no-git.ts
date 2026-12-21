@@ -11,11 +11,15 @@ import type { Server } from '../common/core';
 export const NO_GIT = 'Git is not part of this program: its projects are kept, but not as repositories.';
 
 export function serveNoGit(server: Server): void {
-  if (server.answers(Git.method.read)) return;
+  if (server.answers(Git.method.read)) {
+    return;
+  }
   server.on(Git.method.read, () => ({ changelists: listsOf(null).changelists, gitMissing: NO_GIT }), true);
-  for (const method of Object.values(Git.method) as DescMethodUnary<DescMessage, DescMessage>[])
-    if (!server.answers(method))
+  for (const method of Object.values(Git.method) as DescMethodUnary<DescMessage, DescMessage>[]) {
+    if (!server.answers(method)) {
       server.on(method, () => {
         throw new Refused('disabled', NO_GIT);
       });
+    }
+  }
 }

@@ -54,7 +54,9 @@ export const EntityList = (props: {
             onClick={() => pick(element)}
             onContextMenu={event => {
               pick(element);
-              if (menu(element, event.clientX, event.clientY)) event.preventDefault();
+              if (menu(element, event.clientX, event.clientY)) {
+                event.preventDefault();
+              }
             }}
           >
             {row.children ? (

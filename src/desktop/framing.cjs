@@ -44,9 +44,13 @@ function unframed(headers) {
     if (lower === 'content-security-policy') {
       const list = (Array.isArray(values) ? values : [values]).map(String);
       const left = list.map(withoutFrameAncestors);
-      if (left.some((policy, at) => policy !== list[at].trim())) changed = true;
+      if (left.some((policy, at) => policy !== list[at].trim())) {
+        changed = true;
+      }
       const nonEmpty = left.filter(Boolean);
-      if (nonEmpty.length) kept[name] = nonEmpty;
+      if (nonEmpty.length) {
+        kept[name] = nonEmpty;
+      }
       continue;
     }
     kept[name] = values;
@@ -57,8 +61,12 @@ function unframed(headers) {
 /** Whether a response is the first load of a website bookmark's frame in the window: a frame of that window, at https,
     whose parent is a page of the program. */
 function isBookmarkFrame(details, window) {
-  if (details.resourceType !== 'subFrame' || !window || details.webContentsId !== window.webContents.id) return false;
-  if (!/^https:/i.test(details.url)) return false;
+  if (details.resourceType !== 'subFrame' || !window || details.webContentsId !== window.webContents.id) {
+    return false;
+  }
+  if (!/^https:/i.test(details.url)) {
+    return false;
+  }
   const parent = details.frame?.parent;
   return !!parent && isOwn(parent.url);
 }

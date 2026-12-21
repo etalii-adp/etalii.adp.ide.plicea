@@ -66,13 +66,17 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
             ...place,
             user: entry === 'user' || undefined,
           }) - 1;
-        if (!at && under && entry !== 'user') doc.needs.push([Number(picked), made]);
+        if (!at && under && entry !== 'user') {
+          doc.needs.push([Number(picked), made]);
+        }
         return String(made);
       },
       sheet: (doc, element, sheets) => {
         const at = Number(element);
         const component = doc.components[at];
-        if (!component) return null;
+        if (!component) {
+          return null;
+        }
         const { change, locked } = sheets;
         const named = (list: readonly number[]): Choice[] =>
           list.filter(other => doc.components[other]).map(other => [String(other), doc.components[other].name]);
@@ -193,7 +197,9 @@ export function useWardley({
 }: Shown<WardleyDocument>) {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [doc, live] = useLive<WardleyDocument>(kept);
-  if (!doc?.components.length) return { stop: 0 as const, up };
+  if (!doc?.components.length) {
+    return { stop: 0 as const, up };
+  }
   const { components } = doc;
   /* what is selected, as on every canvas: a component is dragged to how visible and how evolved it is, and what is
      selected with it goes as far */
@@ -201,7 +207,9 @@ export function useWardley({
     { picked, pick, change, locked },
     element => {
       const component = components[Number(element)];
-      if (!component) return undefined;
+      if (!component) {
+        return undefined;
+      }
       const to = (dx: number, dy: number) =>
         placeAt({ x: x(component.evolution) + dx, y: y(component.visibility) + dy });
       return {
