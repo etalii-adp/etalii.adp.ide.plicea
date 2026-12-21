@@ -220,8 +220,8 @@ export function processesOf(tool: Declaring) {
           };
         };
         const bytes = told.bytes;
-        child.stdout.on('data', bytes ? (chunk: Buffer) => bytes(new Uint8Array(chunk)) : lines(false));
-        child.stderr.on('data', lines(true));
+        child.stdout?.on('data', bytes ? (chunk: Buffer) => bytes(new Uint8Array(chunk)) : lines(false));
+        child.stderr?.on('data', lines(true));
         child.once('error', error => refuse(new Error(`${command} cannot be started: ${error.message}`)));
         child.once('spawn', () =>
           done({
