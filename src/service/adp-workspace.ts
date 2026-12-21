@@ -29,6 +29,14 @@ const toolsFolder = toolsAt >= 0 && given[toolsAt + 1] ? resolve(given[toolsAt +
 if (toolsAt >= 0) {
   given.splice(toolsAt, 2);
 }
+/* --tools-from <clone>: the clone whose src/tools that folder is built from (npm run application), which Reload of
+   Settings > Tools builds it from again (tool-loading.ts) */
+const FROM_ARGUMENT = '--tools-from';
+const fromAt = given.indexOf(FROM_ARGUMENT);
+const toolsFrom = fromAt >= 0 && given[fromAt + 1] ? resolve(given[fromAt + 1]!) : undefined;
+if (fromAt >= 0) {
+  given.splice(fromAt, 2);
+}
 
 const built = new Map(Object.entries(pages));
 
@@ -72,8 +80,8 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 /* A file of the packages, by its path from the folder of the start page: from the folder of the tools where its tool
    is one that can be taken out and the program was given that folder, else as the program carries it. A tool that was
-   taken out has no files; one whose file went while the program runs is served as the program carries it, until it
-   starts again. */
+   taken out has no files; one whose file went while the program runs, as when Reload builds the folder again, is
+   served as the program carries it. */
 let fromFolder: (path: string) => { type: string; body: Buffer } | null | undefined = () => undefined;
 if (toolsFolder) {
   const textOf = (path: string): string =>
@@ -143,7 +151,7 @@ if (archive) {
   useExamples(examplesInArchive(Buffer.from(archive.body, 'base64'), '/plicea/examples'));
 }
 const started = await start(given, fileOf, text => process.stdout.write(text), {
-  tools: { ...tools, ...(toolsFolder ? { own: toolsFolder } : {}) },
+  tools: { ...tools, ...(toolsFolder ? { own: toolsFolder, ...(toolsFrom ? { from: toolsFrom } : {}) } : {}) },
 });
 if (!started) {
   process.exit(1);

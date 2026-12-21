@@ -16,9 +16,16 @@ const PROGRAM = app.isPackaged
   : existsSync(join(__dirname, 'program', 'adp-workspace.mjs'))
     ? join(__dirname, 'program', 'adp-workspace.mjs')
     : join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
-/* The tools an installed app can be taken out of, a folder each, beside the program (after-pack.cjs): the program takes
-   them from there, and a tool whose folder was removed does not run once it starts again (Peter, 2026-12-21). */
-const TOOLS = app.isPackaged ? join(process.resourcesPath, 'tools') : null;
+/* The tools that can be taken out of Plicea, a folder each, which the program takes from there (--tools), so that a
+   tool whose folder was removed does not run once it starts again (Peter, 2026-12-21): beside the program once the app
+   is installed (after-pack.cjs), and, started from a clone (npm run application), the packages the build made of the
+   clone's src/tools, which run.mjs builds again where src/tools changed. The npm package has them inside the program. */
+const BUILT_TOOLS = join(__dirname, '../..', 'dist', 'pages', 'tools', 'packages');
+const TOOLS = app.isPackaged
+  ? join(process.resourcesPath, 'tools')
+  : PROGRAM === join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs')
+    ? BUILT_TOOLS
+    : null;
 /* Plicea's logo, for the window, the taskbar and the Dock where the app is not installed: run from a clone (npm run
    application) or from the npm package, Electron would show its own. An installed app has the logo from its installer. */
 const ICON = join(__dirname, 'build', 'icon.png');
@@ -91,6 +98,10 @@ function startProgram(folder) {
   output = '';
   return new Promise((resolve, reject) => {
     const tools = TOOLS && existsSync(TOOLS) ? ['--tools', TOOLS] : [];
+    /* started from a clone, Reload of Settings > Tools builds them again from its src/tools first */
+    if (tools.length && TOOLS === BUILT_TOOLS) {
+      tools.push('--tools-from', join(__dirname, '../..'));
+    }
     const child = spawn(process.execPath, [PROGRAM, folder, '--no-open', ...tools], {
       cwd: folder,
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },

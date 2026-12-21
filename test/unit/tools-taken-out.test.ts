@@ -3,7 +3,7 @@
    removed does not run, nor does a tool that cannot run without it, and the folder is listed among the folders tools
    are found in (Settings > Tools). */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -72,7 +72,7 @@ test('the folder is listed first among the folders tools are found in, once', as
   }
 });
 
-test('the program lists its own folder, finds no second version there of a tool it runs, and says when one was taken out', async () => {
+test('the program lists its own folder, finds no second version there of a tool it runs while it is unchanged, and follows a change and a removal there live', async () => {
   const home = await mkdtemp(join(tmpdir(), 'tools-own-'));
   let tools: ProjectTools | undefined;
   try {
@@ -106,11 +106,28 @@ test('the program lists its own folder, finds no second version there of a tool 
       'a tool it does not come with is added',
     );
 
+    /* a package that changed there, as Reload builds it again from a clone's src/tools, runs in place of the one Plicea
+       came with, without a restart */
+    const client = join(own, 'knowledge-mind-map@0.0.1', 'tool.json');
+    const told = JSON.parse(await readFile(client, 'utf8')) as Record<string, unknown>;
+    await writeFile(client, JSON.stringify({ ...told, plicea: 'changed' }));
+    await tools.reload(true);
+    assert.deepEqual(
+      tools
+        .versionsOf('project')
+        .filter(one => one.tool === 'knowledge-mind-map' && one.loaded)
+        .map(one => one.location),
+      [own],
+    );
+
+    /* a tool whose folder was taken out is off for every project, without a restart */
     await rm(join(own, 'knowledge-mind-map@0.0.1'), { recursive: true });
-    await tools.reload();
+    await tools.reload(true);
+    assert.ok(tools.offOf('project').includes('knowledge-mind-map'));
     assert.ok(
-      tools.problemsOf('').some(one => one.message.startsWith(`knowledge-mind-map was taken out of ${own}`)),
-      'Problems says it runs until Plicea starts again',
+      tools
+        .problemsOf('project')
+        .some(one => one.message === `knowledge-mind-map was taken out of ${own}, so it is off for every project.`),
     );
   } finally {
     tools?.close();

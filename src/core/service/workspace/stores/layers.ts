@@ -408,7 +408,7 @@ export function serveLayers(workspace: Workspace): void {
      project whose versions changed tells its pages (tool-loading.ts). */
   server.on(Layers.method.reloadTools, async (request, call) => {
     await opened(request, call);
-    await workspace.tools?.reload();
+    await workspace.tools?.reload(true);
     return {};
   });
   /* A person's own secret, kept for their account; the host instance's are its administrator's. What the snapshot
