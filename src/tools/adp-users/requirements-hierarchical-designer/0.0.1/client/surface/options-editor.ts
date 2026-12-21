@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type CSSProperties, type HTMLAttributes } from './events';
+import type { CSSProperties, HTMLAttributes } from './events';
 import { usePointerGesture } from './pointer-gesture';
-import { type TableGesture } from './table-types';
-import { type TableColumn, type TableOption } from './table-types';
+import type { TableGesture } from './table-types';
+import type { TableColumn, TableOption } from './table-types';
 import { dropIndex } from './table-types';
 
 /** The setting a column says under how many rows have one of its options. */
@@ -53,7 +53,9 @@ export function useOptionsEditor(props: OptionsEditorProps) {
   // An option is put in its place by dragging its handle: one gesture, when the drag ends, as a sort's is. While it is
   // dragged, it follows the pointer and the others make way for it, as the list would stand once it is dropped.
   const drag = usePointerGesture<TableOption>({
-    onPress: () => {},
+    onPress: () => {
+      /* nothing to do */
+    },
     onDragMove: (option, _dx, dy) => {
       setMoving(placeOf(option, dy));
     },

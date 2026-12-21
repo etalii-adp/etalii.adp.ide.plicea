@@ -586,14 +586,20 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
       label: 'Expand All',
       disabled: no,
       action: () => {
-        run(d => (foldAll(d, false), picked));
+        run(d => {
+          foldAll(d, false);
+          return picked;
+        });
       },
     },
     {
       label: 'Collapse All',
       disabled: no,
       action: () => {
-        run(d => (foldAll(d, true), ''));
+        run(d => {
+          foldAll(d, true);
+          return '';
+        });
       },
     },
     ...offered(),
@@ -641,7 +647,10 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
             label: LINE_TYPES[type].label,
             checked: line.type === type,
             action: () => {
-              run(d => ((d.lines[at].type = type), element));
+              run(d => {
+                d.lines[at].type = type;
+                return element;
+              });
             },
           })),
         },
@@ -712,7 +721,10 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
           icon: TYPES[one].icon,
           checked: type === one,
           action: () => {
-            run(d => ((d.units[at].type = one), element));
+            run(d => {
+              d.units[at].type = one;
+              return element;
+            });
           },
         })),
       },

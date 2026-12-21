@@ -122,7 +122,7 @@ export function packagedPageTools(
           page.style ? styled(new URL(page.style, base).href, entry.tool) : undefined,
         ]);
         return made;
-      })().catch(error => {
+      })().catch((error: unknown) => {
         /* asked for again the next time */
         coming = undefined;
         throw error;

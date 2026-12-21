@@ -323,8 +323,8 @@ export function logOfRoots(
         async (count, skip) =>
           root
             ? root.from
-              ? await git().log(root.repository, count, skip, root.from, root.within)
-              : await git().logAll(root.repository, count, skip, root.within)
+              ? git().log(root.repository, count, skip, root.from, root.within)
+              : git().logAll(root.repository, count, skip, root.within)
             : [],
     ),
     ask,

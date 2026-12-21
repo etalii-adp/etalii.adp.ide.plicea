@@ -65,10 +65,9 @@ function moduleOf(code: string, path: string): unknown {
     // oxlint-disable-next-line no-new-func -- the code is a package the build made, carried inside the program
     return new AsyncFunction(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
   }
-  if (code.startsWith('export default '))
-  // oxlint-disable-next-line no-new-func -- the index of the packages the build made, carried inside the program
-  {
+  if (code.startsWith('export default ')) {
     return {
+      // oxlint-disable-next-line no-new-func, typescript/no-implied-eval -- the index of the packages the build made, carried inside the program
       default: new Function(`"use strict";\nreturn ${code.replace(DEFAULT_EXPORT, '').replace(/;\s*$/, '')};`)(),
     };
   }

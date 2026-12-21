@@ -74,7 +74,7 @@ export function changeBy(
     .change(box => {
       box.text = edited(box.text, sheet => ({ sheet: operation(sheet) }), notationsNow()).text;
     }, pick)
-    .catch(error => {
+    .catch((error: unknown) => {
       sheets.host.problems.failed(sheets.item, saidOf(error));
     });
 }

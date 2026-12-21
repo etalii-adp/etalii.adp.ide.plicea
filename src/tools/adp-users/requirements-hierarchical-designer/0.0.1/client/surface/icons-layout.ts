@@ -1,4 +1,4 @@
-import { type RefObject } from './events';
+import type { RefObject } from './events';
 import { useLayoutEffect, useState } from 'preact/hooks';
 
 /** The size of a box's controls: every icon of its list, and its delete. */

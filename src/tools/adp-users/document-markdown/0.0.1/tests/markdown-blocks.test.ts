@@ -106,7 +106,9 @@ test('a block that shows as it was is written as it was', () => {
     for (const [at, block] of blocksOf(text).entries()) {
       if (block.editable) {
         assert.equal(
-          changed(text, at, () => {}),
+          changed(text, at, () => {
+            /* not needed here */
+          }),
           text,
           `block ${at}, ${block.type}`,
         );

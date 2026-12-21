@@ -13,7 +13,7 @@ import {
   fetch,
 } from '../../../../ide/ide-git/0.0.1/service/public';
 import { BY_GIT, type GitBase } from './context';
-import { type Call, type Opened } from './host';
+import type { Call, Opened } from './host';
 
 export function pushSteps(context: GitBase) {
   const { tell, now, byGit } = context;

@@ -286,7 +286,7 @@ export function addCard(
 ): { sheet: Sheet; card: string; steps: string[] } {
   const card = newId(sheet, 'c');
   const steps: string[] = [];
-  for (let n = 0; n < formulas.length; n++) {
+  while (steps.length < formulas.length) {
     steps.push(newId(sheet, 's', [card, ...steps]));
   }
   const made: Card = {

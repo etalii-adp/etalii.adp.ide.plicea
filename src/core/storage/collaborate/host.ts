@@ -649,7 +649,9 @@ export class HostCollaboration {
 
   private inTurn<T>(run: () => Promise<T>): Promise<T> {
     const next = this.turn.then(run, run);
-    this.turn = next.catch(() => {});
+    this.turn = next.catch(() => {
+      /* nothing to do */
+    });
     return next;
   }
 

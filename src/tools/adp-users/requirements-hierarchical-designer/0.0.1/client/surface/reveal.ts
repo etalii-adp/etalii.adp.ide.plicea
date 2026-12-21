@@ -1,4 +1,4 @@
-import { type SurfaceNode } from '../../format/model';
+import type { SurfaceNode } from '../../format/model';
 import { ancestorsOf, type HierarchyIndex } from './layout';
 import { present } from '../../../../../../core/platform/present';
 

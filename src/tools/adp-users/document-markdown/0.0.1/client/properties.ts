@@ -11,7 +11,7 @@ export function headingsOf(text: string): Array<{ level: number; words: string }
     if (fenced) {
       if (!fence) {
         fence = fenced[1][0];
-      } else if (fenced[1][0] === fence) {
+      } else if (fenced[1].startsWith(fence)) {
         fence = '';
       }
       continue;

@@ -163,7 +163,7 @@ function partsOf(text: string): { name: string; marks: number; tail: string } | 
   if (!found) {
     return undefined;
   }
-  const marks = [...present(found[2], 'found[2]')].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0);
+  const marks = Array.from(present(found[2], 'found[2]')).reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0);
   return { name: present(found[1], 'found[1]'), marks, tail: (found[3] ?? '') + present(found[4], 'found[4]') };
 }
 /* the drum nearest at or below a pitch, as it is drawn: what a note of a staff of drums becomes */

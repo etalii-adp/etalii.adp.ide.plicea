@@ -148,7 +148,7 @@ export function browserFs(
     },
     async appendFile(path, data) {
       const at = normal(path);
-      const before = await lightning.readFile(at, 'utf8').catch(error => {
+      const before = await lightning.readFile(at, 'utf8').catch((error: unknown) => {
         if (codeOf(error) === 'ENOENT') {
           return '';
         }

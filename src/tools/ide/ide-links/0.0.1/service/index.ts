@@ -15,7 +15,7 @@
    (StoreLinks, src/core/platform/service/store-host.ts), it answers what the files are to become, and the program writes
    them as one command. */
 import { Refused } from '../../../../../core/storage/backend';
-import { type ItemsForm, type ItemUpdate, type LinkableItem } from '../../../../../core/platform/service/items';
+import type { ItemsForm, ItemUpdate, LinkableItem } from '../../../../../core/platform/service/items';
 import { asShortGuid, newShortGuid } from '../../../../../core/platform/ids';
 import type {
   OpenedProject,

@@ -1,4 +1,4 @@
-import { type SurfaceNode } from '../../format/model';
+import type { SurfaceNode } from '../../format/model';
 
 export interface HierarchySurfaceTrailProps {
   /** The levels down to the one the selection stands in, from the top down; empty for none. */

@@ -78,11 +78,11 @@ export function readDictionary(text: string, signatures?: string, own = true): D
   const objects: string[] = [];
   for (const definition of elementsOf(root).filter(one => one.local === 'CDDefinition')) {
     const symbol = said(definition, 'Name');
-    const role_ = said(definition, 'Role');
+    const roleSaid = said(definition, 'Role');
     const signed = arities.get(symbol);
-    const role: Role = ROLES.has(role_ as Role)
-      ? (role_ as Role)
-      : role_ === ''
+    const role: Role = ROLES.has(roleSaid as Role)
+      ? (roleSaid as Role)
+      : roleSaid === ''
         ? signed === 'constant'
           ? 'constant'
           : 'application'

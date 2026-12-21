@@ -23,13 +23,8 @@ const TABLE = ((): Uint32Array => {
 /* the CRC-32 of some bytes, as ZIP checks a file with */
 export function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
-  for (let at = 0; at < bytes.length; at++) {
-    crc =
-      present(
-        TABLE[(crc ^ present(bytes[at], 'bytes[at]')) & 0xff],
-        "TABLE[(crc ^ present(bytes[at], 'bytes[at]')) & 0xff]",
-      ) ^
-      (crc >>> 8);
+  for (const byte of bytes) {
+    crc = present(TABLE[(crc ^ byte) & 0xff], 'TABLE[(crc ^ byte) & 0xff]') ^ (crc >>> 8);
   }
   return (crc ^ 0xffffffff) >>> 0;
 }

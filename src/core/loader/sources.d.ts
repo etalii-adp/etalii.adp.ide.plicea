@@ -1,6 +1,8 @@
 /* What scripts/tools.mjs makes of the tools' folders while a bundle is made (toolSources), which no file holds: the
    tools as the unit tests and the programs they build take them, and what Plicea lends the code of a package it loads.
    Only the modules that compose what an entry point is given import them (checks.mjs). */
+/* oxlint-disable typescript/consistent-type-imports -- an ambient module may not import a relative path, so its types are
+   taken with import() */
 declare module 'plicea:tools' {
   /* the tools of every set, each from its folder */
   export const TOOLS: ReadonlyArray<import('./packaged').SourceTool<unknown>>;

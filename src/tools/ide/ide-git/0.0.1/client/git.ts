@@ -4,18 +4,18 @@ import { Fragment, h, type ComponentChild } from 'preact';
 import { $, clamp, draw } from '../../../../../core/client/common/tool/kit';
 import { follow } from '../../../../../core/client/common/tool/kit';
 import { copy, dialog, menu, menuAt, toast } from './reach';
-import { type MenuEntry } from '../../../../../core/client/common/tool/kit';
+import type { MenuEntry } from '../../../../../core/client/common/tool/kit';
 import { personal } from './reach';
-import {
-  type Commit,
-  type CommitDetails,
-  type Compared as ComparedWith,
-  type FileNamed,
-  type GitRef,
-  type Outgoing,
-  type UpdateWay,
-  type Vcs,
-  type HostingServiceInfo,
+import type {
+  Commit,
+  CommitDetails,
+  Compared as ComparedWith,
+  FileNamed,
+  GitRef,
+  Outgoing,
+  UpdateWay,
+  Vcs,
+  HostingServiceInfo,
 } from '../../../../../core/client/common/tool/kit';
 import { Refused } from '../../../../../core/storage/backend';
 import { FILES_AT_ONCE, PUSH_ACTION, REJECTED } from '../../../../../core/storage/changes';
@@ -35,14 +35,7 @@ import {
   UpdateInfo,
   UpdateTab,
 } from './git.tsx';
-import {
-  type CommitShown,
-  type GitTab,
-  type IncomingRow,
-  type MoreTab,
-  type OutgoingFolder,
-  type RefRow,
-} from './git-shared';
+import type { CommitShown, GitTab, IncomingRow, MoreTab, OutgoingFolder, RefRow } from './git-shared';
 import { commitKey, graphOf, labelsOf } from './git-graph';
 import { byId, linkedRepos } from './reach';
 import { openDoc } from './reach';

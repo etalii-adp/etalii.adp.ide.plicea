@@ -10,7 +10,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-ASYNC-003 | `typescript/no-misused-promises` | error |  |
 | ADP-ASYNC-004 | `typescript/await-thenable` | error |  |
 | ADP-ASYNC-004 | `typescript/require-await` | warn | 79 |
-| ADP-ASYNC-005 | `typescript/return-await` | warn | 3 |
+| ADP-ASYNC-005 | `typescript/return-await` | error |  |
 | ADP-CLASS-002 | `typescript/prefer-readonly` | error |  |
 | ADP-CLASS-003 | `typescript/explicit-member-accessibility` | error |  |
 | ADP-CLASS-005 | `typescript/parameter-properties` | warn | 134 |
@@ -18,22 +18,22 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-CLASS-009 | `typescript/class-literal-property-style` | error |  |
 | ADP-COLLECTION-001 | `guard-for-in` | error |  |
 | ADP-COLLECTION-001 | `typescript/no-for-in-array` | error |  |
-| ADP-COLLECTION-003 | `typescript/prefer-for-of` | warn | 9 |
+| ADP-COLLECTION-003 | `typescript/prefer-for-of` | error |  |
 | ADP-COLLECTION-004 | `typescript/no-array-delete` | error |  |
 | ADP-COLLECTION-004 | `typescript/no-dynamic-delete` | warn | 42 |
-| ADP-COLLECTION-006 | `typescript/no-misused-spread` | warn | 12 |
+| ADP-COLLECTION-006 | `typescript/no-misused-spread` | error |  |
 | ADP-COLLECTION-007 | `typescript/prefer-includes` | error |  |
-| ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | warn | 3 |
+| ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | error |  |
 | ADP-COLLECTION-008 | `typescript/prefer-reduce-type-parameter` | error |  |
 | ADP-ENUM-001 | `typescript/no-namespace` | error |  |
 | ADP-ENUM-003 | `typescript/no-duplicate-enum-values` | error |  |
 | ADP-ENUM-003 | `typescript/no-mixed-enums` | error |  |
 | ADP-ENUM-003 | `typescript/prefer-literal-enum-member` | error |  |
-| ADP-ENUM-004 | `typescript/no-unsafe-enum-comparison` | warn | 4 |
+| ADP-ENUM-004 | `typescript/no-unsafe-enum-comparison` | error |  |
 | ADP-ERROR-001 | `no-throw-literal` | error |  |
-| ADP-ERROR-001 | `typescript/only-throw-error` | warn | 1 |
-| ADP-ERROR-002 | `typescript/prefer-promise-reject-errors` | warn | 4 |
-| ADP-ERROR-003 | `typescript/use-unknown-in-catch-callback-variable` | warn | 14 |
+| ADP-ERROR-001 | `typescript/only-throw-error` | error |  |
+| ADP-ERROR-002 | `typescript/prefer-promise-reject-errors` | error |  |
+| ADP-ERROR-003 | `typescript/use-unknown-in-catch-callback-variable` | error |  |
 | ADP-ERROR-004 | `no-empty` | error |  |
 | ADP-ERROR-005 | `preserve-caught-error` | error |  |
 | ADP-FLOW-001 | `eqeqeq` | error |  |
@@ -43,30 +43,30 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-FLOW-005 | `typescript/no-unnecessary-condition` | warn | 779 |
 | ADP-FLOW-006 | `no-debugger` | error |  |
 | ADP-FLOW-006 | `no-labels` | error |  |
-| ADP-FLOW-006 | `no-sequences` | warn | 27 |
+| ADP-FLOW-006 | `no-sequences` | error |  |
 | ADP-FLOW-006 | `no-with` | error |  |
-| ADP-FLOW-007 | `no-cond-assign` | warn | 3 |
+| ADP-FLOW-007 | `no-cond-assign` | error |  |
 | ADP-FUNC-002 | `prefer-arrow-callback` | error |  |
 | ADP-FUNC-003 | `typescript/no-this-alias` | error |  |
 | ADP-FUNC-008 | `typescript/unified-signatures` | error |  |
 | ADP-FUNC-009 | `typescript/adjacent-overload-signatures` | error |  |
 | ADP-FUNC-014 | `typescript/no-invalid-void-type` | warn | 44 |
 | ADP-FUNC-015 | `typescript/no-confusing-void-expression` | warn | 105 |
-| ADP-FUNC-016 | `no-empty-function` | warn | 25 |
+| ADP-FUNC-016 | `no-empty-function` | error |  |
 | ADP-GENERIC-001 | `typescript/no-unnecessary-type-constraint` | error |  |
 | ADP-GENERIC-002 | `typescript/no-unnecessary-type-parameters` | warn | 8 |
 | ADP-MODULE-001 | `import/no-commonjs` | warn | 20 |
 | ADP-MODULE-001 | `typescript/no-require-imports` | warn | 14 |
-| ADP-MODULE-001 | `typescript/triple-slash-reference` | warn | 1 |
+| ADP-MODULE-001 | `typescript/triple-slash-reference` | error |  |
 | ADP-MODULE-002 | `import/no-default-export` | warn | 10 |
-| ADP-MODULE-003 | `typescript/consistent-type-imports` | warn | 20 |
-| ADP-MODULE-003 | `typescript/no-import-type-side-effects` | warn | 113 |
+| ADP-MODULE-003 | `typescript/consistent-type-imports` | error |  |
+| ADP-MODULE-003 | `typescript/no-import-type-side-effects` | error |  |
 | ADP-MODULE-004 | `import/no-mutable-exports` | error |  |
 | ADP-MODULE-006 | `typescript/no-extraneous-class` | error |  |
 | ADP-MODULE-007 | `no-extend-native` | error |  |
 | ADP-MODULE-007 | `no-implicit-globals` | error |  |
 | ADP-MODULE-009 | `import/no-cycle` | error |  |
-| ADP-NAMING-007 | `no-underscore-dangle` | warn | 4 |
+| ADP-NAMING-007 | `no-underscore-dangle` | error |  |
 | ADP-NULL-008 | `typescript/prefer-nullish-coalescing` | warn | 185 |
 | ADP-NULL-008 | `typescript/prefer-optional-chain` | warn | 53 |
 | ADP-SAFETY-001 | `typescript/no-explicit-any` | warn | 18 |
@@ -82,8 +82,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-SAFETY-009 | `typescript/no-unsafe-return` | warn | 27 |
 | ADP-SECURITY-003 | `no-eval` | error |  |
 | ADP-SECURITY-003 | `no-implied-eval` | error |  |
-| ADP-SECURITY-003 | `no-new-func` | warn | 1 |
-| ADP-SECURITY-003 | `typescript/no-implied-eval` | warn | 1 |
+| ADP-SECURITY-003 | `no-new-func` | error |  |
+| ADP-SECURITY-003 | `typescript/no-implied-eval` | error |  |
 | ADP-SECURITY-006 | `typescript/no-base-to-string` | warn | 28 |
 | ADP-TYPE-001 | `typescript/no-inferrable-types` | error |  |
 | ADP-TYPE-002 | `typescript/explicit-module-boundary-types` | warn | 274 |
@@ -95,14 +95,14 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-TYPE-008 | `typescript/no-unsafe-function-type` | error |  |
 | ADP-TYPE-008 | `typescript/no-wrapper-object-types` | error |  |
 | ADP-VAR-001 | `no-var` | error |  |
-| ADP-VAR-001 | `prefer-const` | warn | 2 |
+| ADP-VAR-001 | `prefer-const` | error |  |
 | ADP-VAR-002 | `one-var` | error |  |
 | ADP-VAR-005 | `no-array-constructor` | error |  |
 | ADP-VAR-005 | `no-new-wrappers` | error |  |
 | ADP-VAR-005 | `no-object-constructor` | error |  |
 | ADP-VAR-006 | `typescript/prefer-as-const` | error |  |
-| ADP-VAR-007 | `no-implicit-coercion` | warn | 1 |
+| ADP-VAR-007 | `no-implicit-coercion` | error |  |
 | ADP-VAR-007 | `radix` | error |  |
-| ADP-VAR-008 | `typescript/restrict-template-expressions` | warn | 15 |
+| ADP-VAR-008 | `typescript/restrict-template-expressions` | error |  |
 
 Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum) and ADP-DOC-002 (no type in a `@param`).

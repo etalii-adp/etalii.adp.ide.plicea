@@ -4,7 +4,9 @@
 import { personal } from '../../../storage';
 import { state } from './state';
 
-let drawn = (): void => {};
+let drawn = (): void => {
+  /* nothing to do */
+};
 /** What draws again the buttons that say whether moving is animated: the canvas's. */
 export function onAnimated(draw: () => void): void {
   drawn = draw;

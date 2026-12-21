@@ -672,7 +672,10 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       label: 'Default',
       checked: !now,
       action: () => {
-        run(d => (set(d, ''), picked));
+        run(d => {
+          set(d, '');
+          return picked;
+        });
       },
     },
     '-',
@@ -680,7 +683,10 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       label: word[0].toUpperCase() + word.slice(1),
       checked: now === word,
       action: () => {
-        run(d => (set(d, word), picked));
+        run(d => {
+          set(d, word);
+          return picked;
+        });
       },
     })),
   ];
@@ -708,7 +714,10 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       icon: 'plus',
       disabled: no || (doc ? whyNotThicker(doc, 1) : null),
       action: () => {
-        run(d => (scaleThickness(d, 1), picked));
+        run(d => {
+          scaleThickness(d, 1);
+          return picked;
+        });
       },
     },
     {
@@ -716,7 +725,10 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
       icon: 'minus',
       disabled: no || (doc ? whyNotThicker(doc, -1) : null),
       action: () => {
-        run(d => (scaleThickness(d, -1), picked));
+        run(d => {
+          scaleThickness(d, -1);
+          return picked;
+        });
       },
     },
     {
@@ -884,7 +896,10 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
             label: 'Placed by Its Flows',
             checked: node.column === undefined,
             action: () => {
-              run(d => (delete d.nodes[at].column, element));
+              run(d => {
+                delete d.nodes[at].column;
+                return element;
+              });
             },
           },
           '-',
@@ -892,7 +907,10 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
             label: `Column ${i + 1}`,
             checked: node.column === i + 1,
             action: () => {
-              run(d => ((d.nodes[at].column = i + 1), element));
+              run(d => {
+                d.nodes[at].column = i + 1;
+                return element;
+              });
             },
           })),
         ],

@@ -14,7 +14,7 @@ export const PICTURES: ReadonlyArray<[colour: string, picture: Stroke[]]> = [
 const rgbOf = (name: string): Rgb => {
   const h = getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace('#', '');
   return h.length === 3
-    ? [...h].map(character => parseInt(character + character, 16))
+    ? Array.from(h).map(character => parseInt(character + character, 16))
     : [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
 };
 

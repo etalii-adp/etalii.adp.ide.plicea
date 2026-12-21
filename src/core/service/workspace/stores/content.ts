@@ -18,7 +18,7 @@ import { Content } from '../../../storage/gen/adp/storage/v1/content_pb';
 import { inSentence, keptName, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storage/rules';
 import type { Kind } from '../../../storage/gen/adp/storage/v1/catalogue_pb';
 import { OUTSIDE, partsOf } from '../paths';
-import { type DiskProject } from '../project';
+import type { DiskProject } from '../project';
 import { READ_ONLY, readOnly as fromLink, type Node } from '../nodes';
 import * as text from '../text';
 import { PICTURE_MOST, pictureOf, picturePath } from '../../../storage/pictures';

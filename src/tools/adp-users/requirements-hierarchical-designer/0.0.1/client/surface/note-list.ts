@@ -1,7 +1,7 @@
-import { type KeyboardEvent } from './events';
+import type { KeyboardEvent } from './events';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { type SurfaceNote } from '../../format/model';
-import { type HierarchySurfaceDefinition } from './definition';
+import type { SurfaceNote } from '../../format/model';
+import type { HierarchySurfaceDefinition } from './definition';
 
 export interface NoteListProps {
   /** The notes the list shows: those about the box's node, and with a collapsed level, about everything inside it. */
@@ -50,7 +50,9 @@ export function useNoteList(props: NoteListProps) {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   // Escape drops a change being typed, and otherwise closes the list.
-  const escapeRef = useRef(() => {});
+  const escapeRef = useRef(() => {
+    /* nothing to do */
+  });
   escapeRef.current = () => {
     changing !== null ? setChanging(null) : onClose();
   };

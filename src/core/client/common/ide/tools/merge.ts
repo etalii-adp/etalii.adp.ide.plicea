@@ -13,7 +13,7 @@ import { openDoc } from '../open';
 import { state, toolChanged, update } from '../state';
 import { act, onConflicts, project } from '../storage';
 import { Conflicts, Merge } from './merge.tsx';
-import { type ConflictRow, type MergeBlock, type MergeLine, type MergeSide } from './merge-shared';
+import type { ConflictRow, MergeBlock, MergeLine, MergeSide } from './merge-shared';
 import type { PageTool } from './shared';
 import * as three from '../../../../git/diff/three-way';
 import { changedWithin } from '../../../../git/diff/words';

@@ -17,7 +17,7 @@ import { changesOf, GitRefused, gitTrace, gitWrites } from './run';
 import { gitCommand, knownVersion, onGitChanged, tooOld } from './executable';
 import { git } from './answers';
 import { withMoves } from './moves';
-import { type Changed, type GitRoot, type RefRead, type RemoteRead, type RootRead } from '../port';
+import type { Changed, GitRoot, RefRead, RemoteRead, RootRead } from '../port';
 import { textOrder } from '../../platform/order';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */

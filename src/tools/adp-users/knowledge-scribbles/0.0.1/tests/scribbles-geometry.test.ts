@@ -261,7 +261,7 @@ test('a brush is wide where it was drawn slowly and narrow where it was drawn fa
   assert.ok(widths[9] < 0.6, `Fast drawn, it is ${widths[9]} of its size.`);
   /* the width does not jump from one place to the next */
   for (let i = 1; i < 10; i++) {
-    assert.ok(Math.abs(widths[i] - widths[i - 1]) <= 0.7, `${widths}`);
+    assert.ok(Math.abs(widths[i] - widths[i - 1]) <= 0.7, widths.join(','));
   }
   /* how fast is counted on the screen: the same places at twice the zoom are drawn twice as fast */
   assert.ok(widthsOf(points, times, 2)[3] < widths[3]);

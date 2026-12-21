@@ -47,7 +47,7 @@ const changeBy = (sheets: Sheets<NotebookBox>, how: (text: string) => string, pi
     .change(box => {
       box.text = how(box.text);
     }, pick)
-    .catch(error => {
+    .catch((error: unknown) => {
       sheets.host.problems.failed(sheets.item, saidOf(error));
     });
 

@@ -136,9 +136,9 @@ export function reads(r: Repository): Answering {
     remotes: async dir => (await git.listRemotes({ ...at(dir) })).map(remote => remote.remote),
     remoteAddress: async (dir, [name, push]) => {
       const url =
-        (push ? await git.getConfig({ ...at(dir), path: `remote.${name}.pushurl` }) : undefined) ??
-        (await git.getConfig({ ...at(dir), path: `remote.${name}.url` }));
-      return typeof url === 'string' ? url : refuse(`error: No such remote '${name}'`, 2);
+        (push ? await git.getConfig({ ...at(dir), path: `remote.${String(name)}.pushurl` }) : undefined) ??
+        (await git.getConfig({ ...at(dir), path: `remote.${String(name)}.url` }));
+      return typeof url === 'string' ? url : refuse(`error: No such remote '${String(name)}'`, 2);
     },
     /* each remote's address to fetch from, and to push to where that is another, in the order of their names */
     remotesWithAddresses: async dir => {

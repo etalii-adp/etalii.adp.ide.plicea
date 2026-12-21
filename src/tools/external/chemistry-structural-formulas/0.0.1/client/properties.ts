@@ -85,7 +85,7 @@ export function changeBy(
       },
       () => (typeof made === 'string' ? made : (pick ?? '')),
     )
-    .catch(error => {
+    .catch((error: unknown) => {
       sheets.host.problems.failed(sheets.item, saidOf(error));
     });
 }

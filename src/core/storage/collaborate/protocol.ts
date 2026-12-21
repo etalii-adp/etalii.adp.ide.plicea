@@ -142,7 +142,7 @@ const nullable =
 const ID = str(64);
 /* a short name: one to twenty characters, not only spaces */
 export const nameOk = (value: unknown): boolean =>
-  typeof value === 'string' && [...value].length <= MAX_NAME && value.trim().length > 0;
+  typeof value === 'string' && Array.from(value).length <= MAX_NAME && value.trim().length > 0;
 
 /* the fields of each shape a message is checked by, for the test that holds them to the contract's tables */
 export const FIELDS = new WeakMap<Check, readonly string[]>();

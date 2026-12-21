@@ -1,4 +1,4 @@
-import { type Item, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 
 let read: Promise<void> | null = null;
 /* the facts of a user; none until they were read, and none of a user that was deleted, which has no account */

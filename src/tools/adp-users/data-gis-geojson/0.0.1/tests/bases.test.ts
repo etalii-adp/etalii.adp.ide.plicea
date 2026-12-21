@@ -73,7 +73,14 @@ test('the row of the Properties offers what the Settings say, every base layer a
   assert.equal(chosen, 'topo');
   row.set?.('');
   assert.equal(chosen, undefined, 'choosing what the Settings say forgets the choice');
-  const odd = baseChoice(host, 'satellite', () => {}, true);
+  const odd = baseChoice(
+    host,
+    'satellite',
+    () => {
+      /* not needed here */
+    },
+    true,
+  );
   assert.equal(odd.field, 'satellite');
   assert.equal(odd.options?.at(-1)?.[0], 'satellite');
   assert.equal(odd.lock, true);

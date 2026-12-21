@@ -50,7 +50,12 @@ function pretend(
       },
       watch: () => () => undefined,
     },
-    start: async () => ({ pid: 0, stop: () => {} }),
+    start: async () => ({
+      pid: 0,
+      stop: () => {
+        /* not needed here */
+      },
+    }),
     run: async (command, args, within) => {
       ran.push({ command, args, root: within.root });
       return { code: 0, out: '{}', err: '' };

@@ -8,7 +8,7 @@ import { $, $$, clamp, draw, elementOf } from '../dom';
 import { follow, still } from '../drag';
 import { menu } from '../popups';
 import { Panel, Stripe } from './docks.tsx';
-import { type StripeButton, type StripeGroup } from './docks-shared';
+import type { StripeButton, StripeGroup } from './docks-shared';
 import { pageParts } from './given-parts';
 import { portal } from './portal';
 import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';

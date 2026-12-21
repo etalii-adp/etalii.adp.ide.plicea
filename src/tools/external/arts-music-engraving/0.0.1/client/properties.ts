@@ -72,7 +72,7 @@ export function pitchesOfText(text: string, language: string): Pitch[] | undefin
   for (const word of text.trim().replace(/[<>]/g, ' ').split(/\s+/).filter(Boolean)) {
     const found = /^([a-z-]+?)([',]*)$/.exec(word);
     const marks = found
-      ? [...present(found[2], 'found[2]')].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0)
+      ? Array.from(present(found[2], 'found[2]')).reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0)
       : 0;
     const pitch = found ? pitchOf(present(found[1], 'found[1]'), marks, language) : undefined;
     if (!pitch) {

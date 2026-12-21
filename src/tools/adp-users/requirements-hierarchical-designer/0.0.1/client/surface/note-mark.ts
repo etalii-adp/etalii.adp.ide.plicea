@@ -1,5 +1,5 @@
-import { type SurfaceNote } from '../../format/model';
-import { type HierarchySurfaceDefinition } from './definition';
+import type { SurfaceNote } from '../../format/model';
+import type { HierarchySurfaceDefinition } from './definition';
 import { present } from '../../../../../../core/platform/present';
 
 /** The icon a node shows for its open notes, and what its tooltip says; null when it has none. */

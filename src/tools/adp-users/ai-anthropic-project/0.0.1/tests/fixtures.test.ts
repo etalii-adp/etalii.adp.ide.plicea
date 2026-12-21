@@ -33,12 +33,12 @@ test('the Claude Code folder of the fixtures: two projects, four sessions, the l
     read.items[1].parts.map(part => part.kind),
     ['text', 'tool'],
   );
-  const test_ = present(
+  const emptyBasket = present(
     shop.find(one => one.id.endsWith('0002')),
     "shop.find(one => one.id.endsWith('0002'))",
   );
-  assert.equal(test_.title, 'Add a test for the empty basket');
-  const half = await source.messages('-home-me-shop', test_.id);
+  assert.equal(emptyBasket.title, 'Add a test for the empty basket');
+  const half = await source.messages('-home-me-shop', emptyBasket.id);
   /* the side agent's line is not shown, and the last line, not yet whole, waits */
   assert.deepEqual(
     half.items.map(one => one.id),

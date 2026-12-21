@@ -3,7 +3,7 @@
    bar while there is none, which says where the commits stay and opens Manage Remotes. */
 import { h } from 'preact';
 import { dialog } from './reach';
-import { type Done, type HostingServiceInfo } from '../../../../../core/client/common/tool/kit';
+import type { Done, HostingServiceInfo } from '../../../../../core/client/common/tool/kit';
 import { commitsStay, visitsClone } from './reach';
 import { PLICEA_REPOSITORY } from '../../../../../core/storage/remotes';
 import { ManageRemotes } from './remotes.tsx';
@@ -73,7 +73,9 @@ export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Prom
       remove: (name: string) => change(project.git.removeRemote(name)),
     }),
     'Close',
-    () => {},
+    () => {
+      /* nothing to do */
+    },
   );
 }
 

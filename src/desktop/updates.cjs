@@ -22,7 +22,9 @@ const FIRST_CHECK_AFTER = 10_000;
 const RELEASE_FILES = version => `https://github.com/${REPOSITORY}/releases/download/v${version}`;
 
 let state = { state: 'idle', current: app.getVersion() };
-let told = () => {};
+let told = () => {
+  /* nothing to do */
+};
 let timer;
 let checking;
 
@@ -97,7 +99,9 @@ const logger = () => ({
   error: (...said) => {
     log('error', ...said);
   },
-  debug: () => {},
+  debug: () => {
+    /* nothing to do */
+  },
 });
 
 /* The updater is pointed at the files of the release releases.cjs chose, rather than left to find one on GitHub

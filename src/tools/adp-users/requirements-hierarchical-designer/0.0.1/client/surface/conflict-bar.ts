@@ -1,4 +1,4 @@
-import { type MouseEvent } from './events';
+import type { MouseEvent } from './events';
 
 /** The bar's class, by which the field knows the focus left for the bar rather than the page. */
 export const CONFLICT_BAR = 'hs-conflict';

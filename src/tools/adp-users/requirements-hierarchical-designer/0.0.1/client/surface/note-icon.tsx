@@ -1,5 +1,5 @@
 import { ADD_NOTE_ICON } from './definition';
-import { type NoteIconProps } from './note-icon';
+import type { NoteIconProps } from './note-icon';
 
 /**
  * The icon at a box's top right (FR-015): the kind's icon for one open note, the icon for several with their count, and

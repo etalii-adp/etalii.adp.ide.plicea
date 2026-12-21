@@ -184,13 +184,13 @@ test('the sustain pedal holds the notes of both staves of a piano until it comes
       present(swell[1], 'swell[1]') < present(swell[2], 'swell[2]') &&
       present(swell[2], 'swell[2]') < present(swell[3], 'swell[3]') &&
       present(swell[3], 'swell[3]') < present(swell[4], 'swell[4]'),
-    `${swell}`,
+    swell.join(','),
   );
   assert.ok(
     present(swell[5], 'swell[5]') > present(swell[6], 'swell[6]') &&
       present(swell[6], 'swell[6]') > present(swell[7], 'swell[7]') &&
       present(swell[7], 'swell[7]') > present(swell[8], 'swell[8]'),
-    `${swell}`,
+    swell.join(','),
   );
   assert.equal(swell[9], swell[8]);
 });

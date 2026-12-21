@@ -1,4 +1,4 @@
-import { type SurfaceModel, type SurfaceNode } from '../../format/model';
+import type { SurfaceModel, SurfaceNode } from '../../format/model';
 
 /** The width of a level's own box, in pixels: each level that fits takes this much of the page. */
 export const LEVEL_WIDTH = 240;

@@ -1493,8 +1493,7 @@ export class DiskProject {
       const pages = new Set<Node>();
       /* a level after the one above it, which may have read its settings anew */
       const queue = [...again].sort((a, b) => a.path.length - b.path.length);
-      for (let at = 0; at < queue.length; at++) {
-        const node = queue[at];
+      for (const node of queue) {
         candidates.add(node);
         if (this.byId.get(node.id) !== node) {
           continue;
@@ -1690,13 +1689,13 @@ export class DiskProject {
           await this.heldOf(node);
           await this.check(node);
           const under = [...(node.held?.children ?? [])];
-          for (let at = 0; at < under.length; at++) {
-            if (this.left.has(under[at].id)) {
-              thereAgain(under[at]);
+          for (const child of under) {
+            if (this.left.has(child.id)) {
+              thereAgain(child);
             }
-            await this.heldOf(under[at]);
-            await this.check(under[at]);
-            under.push(...(under[at].held?.children ?? []));
+            await this.heldOf(child);
+            await this.check(child);
+            under.push(...(child.held?.children ?? []));
           }
         }
       }

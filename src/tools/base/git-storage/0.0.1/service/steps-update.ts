@@ -29,7 +29,7 @@ import {
 } from './context';
 
 import type { asideSteps } from './steps-aside';
-import { type Account, type Call, type Opened } from './host';
+import type { Account, Call, Opened } from './host';
 
 export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<typeof asideSteps>, 'changesAside'>) {
   const { workspace, tell, fileUnder, now, byGit } = context;

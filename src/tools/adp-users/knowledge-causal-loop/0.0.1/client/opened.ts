@@ -876,7 +876,10 @@ export function useCausalLoops({
               checked: sign === '+',
               disabled: no,
               action: () => {
-                run(d => (setCause(d, at, to, '+'), `v.${at}`));
+                run(d => {
+                  setCause(d, at, to, '+');
+                  return `v.${at}`;
+                });
               },
             },
             {
@@ -884,7 +887,10 @@ export function useCausalLoops({
               checked: sign === '-',
               disabled: no,
               action: () => {
-                run(d => (setCause(d, at, to, '-'), `v.${at}`));
+                run(d => {
+                  setCause(d, at, to, '-');
+                  return `v.${at}`;
+                });
               },
             },
             {
@@ -892,7 +898,10 @@ export function useCausalLoops({
               checked: !sign,
               disabled: no,
               action: () => {
-                run(d => (setCause(d, at, to, null), `v.${at}`));
+                run(d => {
+                  setCause(d, at, to, null);
+                  return `v.${at}`;
+                });
               },
             },
           ],
@@ -986,7 +995,10 @@ export function useCausalLoops({
           checked: link.sign === '+',
           disabled: no,
           action: () => {
-            run(d => ((d.links[at].sign = '+'), element));
+            run(d => {
+              d.links[at].sign = '+';
+              return element;
+            });
           },
         },
         {
@@ -994,7 +1006,10 @@ export function useCausalLoops({
           checked: link.sign === '-',
           disabled: no,
           action: () => {
-            run(d => ((d.links[at].sign = '-'), element));
+            run(d => {
+              d.links[at].sign = '-';
+              return element;
+            });
           },
         },
         {
@@ -1002,7 +1017,10 @@ export function useCausalLoops({
           checked: !!link.delay,
           disabled: no,
           action: () => {
-            run(d => ((d.links[at].delay = !d.links[at].delay || undefined), element));
+            run(d => {
+              d.links[at].delay = !d.links[at].delay || undefined;
+              return element;
+            });
           },
         },
         {
@@ -1063,7 +1081,10 @@ export function useCausalLoops({
             checked: loop.type === type,
             disabled: no,
             action: () => {
-              run(d => ((d.loops[at].type = type), element));
+              run(d => {
+                d.loops[at].type = type;
+                return element;
+              });
             },
           })),
         },

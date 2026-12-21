@@ -1,4 +1,4 @@
-import { type NoteMark } from './note-mark';
+import type { NoteMark } from './note-mark';
 
 export interface NoteIconProps {
   /** The mark of the open notes the box stands for, or null when it has none. */

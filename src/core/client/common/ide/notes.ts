@@ -155,7 +155,7 @@ function changed(): void {
 const change = (id: string, what: NoteChange): Promise<void> => {
   const level = stage?.level;
   return level
-    ? project.levels.changeNote(level, id, what).then(changed, error => {
+    ? project.levels.changeNote(level, id, what).then(changed, (error: unknown) => {
         refused(error);
         stage?.paint();
       })

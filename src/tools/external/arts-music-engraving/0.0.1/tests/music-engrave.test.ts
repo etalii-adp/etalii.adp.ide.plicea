@@ -40,7 +40,7 @@ test('a forced break starts a new system, and systems are drawn across the line'
   const systems = pages.flatMap(page => page.systems);
   assert.ok(
     systems.some(system => system.firstBar === 13),
-    `a system starts at bar 13: ${systems.map(s => s.firstBar)}`,
+    `a system starts at bar 13: ${systems.map(s => s.firstBar).join(',')}`,
   );
   const line = sheet.width - sheet.left - sheet.right;
   for (const system of systems.slice(0, -1)) {

@@ -320,7 +320,7 @@ export function useStructuralFormula({
         box.text = done.text;
       },
       () => (typeof made === 'string' ? made : (keep ?? picked)),
-    ).catch(error => {
+    ).catch((error: unknown) => {
       host.problems.failed(item, saidOf(error));
     });
   };

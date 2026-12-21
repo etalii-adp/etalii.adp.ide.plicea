@@ -48,7 +48,12 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
       watch: () => () => undefined,
     },
     run: async () => ({ code: 0, out: '', err: '' }),
-    start: async () => ({ pid: 0, stop: () => {} }),
+    start: async () => ({
+      pid: 0,
+      stop: () => {
+        /* not needed here */
+      },
+    }),
     ask: async () => new Response('', { status: 404 }),
   };
 }
@@ -203,7 +208,13 @@ test('a large session is known by its start and its end, never read whole to lis
   let whole = 0;
   const counted: ToolCallIo = {
     ...io,
-    files: { ...io.files, read: path => (whole++, io.files.read(path)) },
+    files: {
+      ...io.files,
+      read: path => {
+        whole++;
+        return io.files.read(path);
+      },
+    },
   };
   const source = new LocalSource(counted, ROOT, 'claude');
   const [thread] = await source.threads('-home-me-adp');

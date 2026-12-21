@@ -154,7 +154,7 @@ export async function functionChoices(scheme: string, dimension: string): Promis
   const wanted = scheme.toUpperCase();
   const dim = dimension.toUpperCase();
   return all
-    .filter(one => one.code[0] === wanted && one.code[2] === dim)
+    .filter(one => one.code.startsWith(wanted) && one.code[2] === dim)
     .map(
       one =>
         [one.code.slice(4, 10), `${one.path ? `${one.path} / ` : ''}${one.name} (${one.code.slice(4, 10)})`] as const,

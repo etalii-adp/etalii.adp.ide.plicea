@@ -14,7 +14,7 @@ import {
   type RootRead,
 } from '../../../../ide/ide-git/0.0.1/service/public';
 import { pathsOf, type GitBase } from './context';
-import { type Account, type Call, type Opened } from './host';
+import type { Account, Call, Opened } from './host';
 
 export function asideSteps(context: GitBase) {
   const { workspace, listsOf, shelfOf, tell, byGit } = context;

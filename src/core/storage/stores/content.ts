@@ -155,7 +155,7 @@ export class ContentStore {
           this.keep(doc);
         },
         /* what the storage refuses to read is not asked again and again: it is held as a file that is not opened */
-        error => {
+        (error: unknown) => {
           if (!(error instanceof Refused)) {
             throw error;
           }

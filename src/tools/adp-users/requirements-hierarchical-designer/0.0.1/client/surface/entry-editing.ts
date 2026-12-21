@@ -1,4 +1,4 @@
-import { type SurfaceNode } from '../../format/model';
+import type { SurfaceNode } from '../../format/model';
 
 /** Which text of a node a field is open on. */
 export type EntryTextAttribute = 'title' | 'description';

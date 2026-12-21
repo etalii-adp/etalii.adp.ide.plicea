@@ -11,7 +11,7 @@ import { plural } from '../../../../storage/text';
 import { compared } from '../../../../git/diff/difference';
 import { changedWithin } from '../../../../git/diff/words';
 import { Difference } from './diff.tsx';
-import { type DiffLine, type DiffRow } from './diff-shared';
+import type { DiffLine, DiffRow } from './diff-shared';
 import type { Pieces } from '../../../../git/diff/words';
 import type { PageTool } from './shared';
 

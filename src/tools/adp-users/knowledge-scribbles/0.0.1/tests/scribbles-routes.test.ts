@@ -138,7 +138,7 @@ test('an angled line is right angles wherever its ends are and whatever they lea
         [5, 5],
       ]) {
         const { points } = routed('angled', at(0, 0, leaves), at(x, y, comes));
-        const said = `from 0,0 ${leaves} to ${x},${y} ${comes}: ${points}`;
+        const said = `from 0,0 ${JSON.stringify(leaves)} to ${x},${y} ${JSON.stringify(comes)}: ${points.join(' ')}`;
         assert.deepEqual(
           [points.slice(0, 2), points.slice(-2)],
           [

@@ -211,7 +211,7 @@ export function merges(r: Repository, w: Work): Answering {
       const stage = side === 'ours' ? 2 : 3;
       const entry = (await indexOf(fs, `${dir}/.git`)).find(found => found.path === file && found.stage === stage);
       if (!entry) {
-        return refuse(`error: path '${file}' does not have ${side === 'ours' ? 'our' : 'their'} version`, 1);
+        return refuse(`error: path '${String(file)}' does not have ${side === 'ours' ? 'our' : 'their'} version`, 1);
       }
       await writeFile(dir, String(file), { mode: entry.mode, oid: entry.oid });
     },

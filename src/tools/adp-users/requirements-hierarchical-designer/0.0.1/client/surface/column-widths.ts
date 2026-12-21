@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'preact/hooks';
-import { type SurfaceColumnWidth } from '../../format/model';
-import { type HierarchySurfaceWidths } from './definition';
+import type { SurfaceColumnWidth } from '../../format/model';
+import type { HierarchySurfaceWidths } from './definition';
 import { DOCUMENT_TARGET } from './list-editing';
 import { LEVEL_WIDTH } from './layout';
 

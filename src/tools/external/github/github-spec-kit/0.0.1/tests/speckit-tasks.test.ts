@@ -43,7 +43,9 @@ test('tasks, their phases, marks and files are read as written', () => {
 
 test('a tick changes the one character in each box and nothing else', () => {
   const on = ticked(TASKS, [5, 10], true);
-  const differ = [...TASKS].map((one, at) => (one === on[at] ? -1 : at)).filter(at => at >= 0);
+  const differ = Array.from(TASKS)
+    .map((one, at) => (one === on[at] ? -1 : at))
+    .filter(at => at >= 0);
   assert.equal(on.length, TASKS.length);
   assert.equal(differ.length, 2);
   assert.deepEqual(

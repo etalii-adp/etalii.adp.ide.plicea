@@ -7,7 +7,7 @@ import { MIDDLE, type GitBase } from './context';
 import { asideSteps } from './steps-aside';
 import { pushSteps } from './steps-push';
 import { updateSteps } from './steps-update';
-import { type Opened } from './host';
+import type { Opened } from './host';
 
 export function gitSteps(context: GitBase) {
   const { byGit } = context;

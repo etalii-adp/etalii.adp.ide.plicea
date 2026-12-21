@@ -10,7 +10,7 @@
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { changing } from './run';
 import { git } from './answers';
-import { type CommitRead, type FileRead } from '../port';
+import type { CommitRead, FileRead } from '../port';
 
 export type { CommitRead, FileRead } from '../port';
 

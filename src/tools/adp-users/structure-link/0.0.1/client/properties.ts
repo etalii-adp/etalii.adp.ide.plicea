@@ -1,5 +1,5 @@
 import { kind } from '../tool';
-import { type Item, type PropGroup, type PropRow, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
 
 export const linked = (item: Item, host: ToolHost): PropGroup | false =>
   !!item.link && [

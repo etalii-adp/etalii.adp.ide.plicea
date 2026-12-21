@@ -1,5 +1,5 @@
 import { useId, useMemo, useState } from 'preact/hooks';
-import { type KeyboardEvent } from './events';
+import type { KeyboardEvent } from './events';
 
 export interface SearchListItem {
   id: string;

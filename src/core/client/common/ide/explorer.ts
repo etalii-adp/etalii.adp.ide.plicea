@@ -8,7 +8,7 @@ import { PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../../../storag
 import { iconColours, IconPicker } from '../symbols';
 import { body, panelElements, show } from './docks';
 import { Explorer, ExplorerButtons, FileName, LinkRepository, MoveItem } from './explorer.tsx';
-import { type ExplorerActions, type Naming, type Place, type TreeLine } from './explorer-shared';
+import type { ExplorerActions, Naming, Place, TreeLine } from './explorer-shared';
 import { acceptsPick } from './accepts';
 import { offersSaveAs, saveAs, unsavable } from './save-as';
 import { gitPart, linksPart } from './given-parts';
