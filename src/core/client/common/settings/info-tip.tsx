@@ -4,7 +4,7 @@
    itself (fixed), beside the icon, so that no part of the dialog that scrolls cuts it off. Its style is settings.css. */
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
-import { useInfoTip } from './info-tip';
+import { styleOf, useInfoTip } from './info-tip';
 
 /* warn draws a warning sign in place of the info icon, for what cannot be done rather than what something is for */
 export const InfoTip = (props: { text: string; label: string; warn?: boolean }): VNode => {
@@ -40,9 +40,7 @@ export const InfoTip = (props: { text: string; label: string; warn?: boolean }):
         id={id}
         role="tooltip"
         hidden={!place}
-        style={
-          place ? (place.above ? { left: place.left, bottom: place.top } : { left: place.left, top: place.top }) : {}
-        }
+        style={styleOf(place)}
       >
         {text}
       </span>
