@@ -7,6 +7,7 @@
 import { isElement, monoisotopicOf, valencesOf, weightOf } from './elements';
 import { atomsById, bondsOf, orderValue, otherEnd, type Atom, type Bond, type Molecule } from './model';
 import { textOrder } from '../../../../../core/platform/order';
+import { present } from '../../../../../core/platform/present';
 
 /** How many an atom's bonds count for, as its valence is filled by them: an aromatic atom counts one for each of its
     aromatic bonds and one more for the double bond it shares, as the aromatic carbon of benzene fills four with two
@@ -64,7 +65,7 @@ export function atomProblem(molecule: Molecule, atom: Atom): string | undefined 
     return undefined;
   }
   const sum = bondSum(molecule, atom);
-  const most = valences.at(-1)!;
+  const most = present(valences.at(-1), 'valences.at(-1)');
   if (sum > most + 1e-9) {
     return `${atom.element}${chargeText(atom.charge)} takes at most ${most} bonds, and this one has ${Math.round(sum * 10) / 10}.`;
   }
@@ -114,7 +115,9 @@ export function formulaOf(molecule: Molecule, atoms: readonly Atom[] = molecule.
   });
   const charge = atoms.reduce((sum, atom) => sum + (atom.charge ?? 0), 0);
   return (
-    order.map(symbol => `${symbol}${counts.get(symbol)! > 1 ? counts.get(symbol) : ''}`).join('') + chargeText(charge)
+    order
+      .map(symbol => `${symbol}${present(counts.get(symbol), 'counts.get(symbol)') > 1 ? counts.get(symbol) : ''}`)
+      .join('') + chargeText(charge)
   );
 }
 
@@ -151,7 +154,7 @@ export function fragmentsOf(molecule: Molecule): string[][] {
     const queue = [atom.id];
     seen.add(atom.id);
     while (queue.length) {
-      const id = queue.shift()!;
+      const id = present(queue.shift(), 'queue.shift()');
       fragment.push(id);
       for (const next of neighbours.get(id) ?? []) {
         if (!seen.has(next)) {
@@ -185,7 +188,7 @@ export function smallestRingOf(
   const came = new Map<string, string>([[bond.to, '']]);
   const queue = [bond.to];
   while (queue.length) {
-    const id = queue.shift()!;
+    const id = present(queue.shift(), 'queue.shift()');
     for (const next of neighbours.get(id) ?? []) {
       if (id === bond.to && next === bond.from) {
         continue;
@@ -196,7 +199,7 @@ export function smallestRingOf(
       came.set(next, id);
       if (next === bond.from) {
         const ring: string[] = [];
-        for (let at: string = next; at; at = came.get(at)!) {
+        for (let at: string = next; at; at = present(came.get(at), 'came.get(at)')) {
           ring.push(at);
         }
         return ring;

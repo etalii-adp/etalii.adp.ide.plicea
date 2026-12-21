@@ -23,6 +23,7 @@ import type {
   StaffKind,
   Voice,
 } from './types';
+import { present } from '../../../../../core/platform/present';
 
 /* how long a duration lasts, as a fraction of a whole note; once for each duration, which reading a score again
    mostly shares */
@@ -167,7 +168,7 @@ class Placer {
             place.voice.role = 0;
           }
           if (music.combined && parts.length === 2) {
-            combine(parts[0]!, parts[1]!, at, end);
+            combine(present(parts[0], 'parts[0]'), present(parts[1], 'parts[1]'), at, end);
           }
           return end;
         }
@@ -488,7 +489,7 @@ class Placer {
       if (!voice.events.length) {
         continue;
       }
-      const own = this.owners.get(voice)!;
+      const own = present(this.owners.get(voice), 'this.owners.get(voice)');
       voice.role = own.role;
       const target = this.staves.find(one => one.id === staff);
       if (target) {
@@ -612,7 +613,7 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
   }
   const numbers = timings
     .filter(one => one.value?.startsWith('barNumber='))
-    .map(one => ({ at: one.at, number: Number(one.value!.slice('barNumber='.length)) }));
+    .map(one => ({ at: one.at, number: Number(present(one.value, 'one.value').slice('barNumber='.length)) }));
   let cadenza = 0;
   let numbered = 0;
   const bars: Array<{ at: Rational; time: string; number: number }> = [];
@@ -627,37 +628,40 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
   if (timeAt0?.value) {
     time = timeAt0.value;
     const [n, d] = time.split('/').map(Number);
-    measure = rational(n!, d!);
+    measure = rational(present(n, 'n'), present(d, 'd'));
   }
   if (upbeat?.value) {
     const [n, d] = upbeat.value.split('/').map(Number);
     bars.push({ at: ZERO, time, number: 0 });
-    at = rational(n!, d!);
+    at = rational(present(n, 'n'), present(d, 'd'));
   }
   while (compare(at, end) < 0 || (!bars.length && same(at, end))) {
-    while (index < changes.length && compare(changes[index]!.at, at) <= 0) {
-      const change = changes[index++]!;
+    while (index < changes.length && compare(present(changes[index], 'changes[index]').at, at) <= 0) {
+      const change = present(changes[index++], 'changes[index++]');
       if (change.kind === 'time' && change.value) {
         time = change.value;
         const [n, d] = time.split('/').map(Number);
-        measure = rational(n!, d!);
+        measure = rational(present(n, 'n'), present(d, 'd'));
       }
     }
     /* a cadenza where a bar would start stands between the bars: the bar starts after it */
-    while (cadenza < cadenzas.length && same(cadenzas[cadenza]!.from, at)) {
-      at = cadenzas[cadenza++]!.to;
+    while (cadenza < cadenzas.length && same(present(cadenzas[cadenza], 'cadenzas[cadenza]').from, at)) {
+      at = present(cadenzas[cadenza++], 'cadenzas[cadenza++]').to;
     }
     if (compare(at, end) >= 0 && bars.length) {
       break;
     }
-    while (numbered < numbers.length && compare(numbers[numbered]!.at, at) <= 0) {
-      number = numbers[numbered++]!.number;
+    while (numbered < numbers.length && compare(present(numbers[numbered], 'numbers[numbered]').at, at) <= 0) {
+      number = present(numbers[numbered++], 'numbers[numbered++]').number;
     }
     bars.push({ at, time, number: number++ });
     let next = add(at, measure);
     /* the bar a cadenza is in lasts as long as the cadenza more */
-    while (cadenza < cadenzas.length && compare(cadenzas[cadenza]!.from, next) < 0) {
-      next = add(next, sub(cadenzas[cadenza]!.to, cadenzas[cadenza]!.from));
+    while (cadenza < cadenzas.length && compare(present(cadenzas[cadenza], 'cadenzas[cadenza]').from, next) < 0) {
+      next = add(
+        next,
+        sub(present(cadenzas[cadenza], 'cadenzas[cadenza]').to, present(cadenzas[cadenza], 'cadenzas[cadenza]').from),
+      );
       cadenza++;
     }
     at = next;
@@ -673,7 +677,7 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
     let high = bars.length - 1;
     while (low < high) {
       const middle = (low + high + 1) >> 1;
-      if (compare(bars[middle]!.at, moment) <= 0) {
+      if (compare(present(bars[middle], 'bars[middle]').at, moment) <= 0) {
         low = middle;
       } else {
         high = middle - 1;
@@ -682,11 +686,11 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
     return low;
   };
   for (const event of events) {
-    const bar = bars[barOf(event.at)]!;
+    const bar = present(bars[barOf(event.at)], 'bars[barOf(event.at)]');
     event.bar = bar.number;
     if (event.kind === 'fullBarRest') {
       const [n, d] = bar.time.split('/').map(Number);
-      const bars = div(event.length, rational(n!, d!));
+      const bars = div(event.length, rational(present(n, 'n'), present(d, 'd')));
       event.bars = Math.max(1, Math.round(bars.n / bars.d));
     }
   }

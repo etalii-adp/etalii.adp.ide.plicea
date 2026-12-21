@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isSymbolCode, schemes } from '../public';
 import { graphicFigure, scaleAt, symbolInfo, symbolList, symbolPicture } from '../client/public';
+import { present } from '../../../../../core/platform/present';
 
 const INFANTRY = '10031000001211000000';
 const FORWARD_LINE = '10032500001401000000';
@@ -152,7 +153,12 @@ test('a course is drawn as the arrow of a land unit, for an aircraft and a ship 
   const arrow = courseArrow({ x: 0, y: 0, width: 60, height: 40.90185676392573 }, 29, 45);
   const near = (one: number[][], two: number[][]): boolean =>
     one.length === two.length &&
-    one.every((point, at) => point.every((value, xy) => Math.abs(value - two[at]![xy]!) < 0.01));
+    one.every((point, at) =>
+      point.every(
+        (value, xy) =>
+          Math.abs(value - present(present(two[at], 'two[at]')[xy], "present(two[at], 'two[at]')[xy]")) < 0.01,
+      ),
+    );
   assert.ok(
     near(arrow.line, [
       [29, 40.90185676392573],

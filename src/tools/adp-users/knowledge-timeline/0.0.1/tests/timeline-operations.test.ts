@@ -23,6 +23,7 @@ import {
 import { DAY, lasting, readTime } from '../client/times';
 import { laidOut, ticks } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
+import { present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -91,7 +92,9 @@ test('an element added after or below another is related from it; a relation to 
   );
   const ids = doc.elements.map(one => one.id);
   assert.deepEqual(
-    doc.connections!.slice(1).map(one => [one.from, one.to]),
+    present(doc.connections, 'doc.connections')
+      .slice(1)
+      .map(one => [one.from, one.to]),
     [
       ['discovery', ids[after]],
       ['discovery', ids[below]],
@@ -101,7 +104,15 @@ test('an element added after or below another is related from it; a relation to 
   /* let go on the empty timeline from an element's begin: the new one leads to it */
   const made = elementAt(doc, addRelated(doc, 1, Date.UTC(2025, 10, 3, 17), 4, true));
   assert.deepEqual([doc.elements[made].begin, doc.elements[made].row], ['2025-11-03', 4]);
-  assert.deepEqual([doc.connections!.at(-1)!.from, doc.connections!.at(-1)!.to], [doc.elements[made].id, 'launch']);
+  assert.deepEqual(
+    [
+      present(present(doc.connections, 'doc.connections').at(-1), "present(doc.connections, 'doc.connections').at(-1)")
+        .from,
+      present(present(doc.connections, 'doc.connections').at(-1), "present(doc.connections, 'doc.connections').at(-1)")
+        .to,
+    ],
+    [doc.elements[made].id, 'launch'],
+  );
 });
 
 test('an element is taken away with every connection to it or from it', () => {
@@ -194,6 +205,18 @@ test('the scale is fitted once and kept; the ruler says round times as often as 
 test('the tool reads a timeline with elements and connections, and refuses one whose row is not whole', () => {
   const reads = READS.timeline;
   assert.equal(reads(START()), undefined);
-  assert.match(reads({ elements: [{ label: 'A', begin: '2026-01-01', row: 1.5 }] })!, /row is not a whole number/);
-  assert.match(reads({ elements: [], connections: [{ from: 'a' }] })!, /connections\[0\]\.to is missing/);
+  assert.match(
+    present(
+      reads({ elements: [{ label: 'A', begin: '2026-01-01', row: 1.5 }] }),
+      "reads({ elements: [{ label: 'A', begin: '2026-01-01', row...",
+    ),
+    /row is not a whole number/,
+  );
+  assert.match(
+    present(
+      reads({ elements: [], connections: [{ from: 'a' }] }),
+      "reads({ elements: [], connections: [{ from: 'a' }] })",
+    ),
+    /connections\[0\]\.to is missing/,
+  );
 });

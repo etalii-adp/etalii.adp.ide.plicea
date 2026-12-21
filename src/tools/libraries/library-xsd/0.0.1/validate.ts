@@ -9,6 +9,7 @@
    The package of this tool is loaded only where a tool that checks XML is (src/core/loader/loaded.ts), and the program runs
    a package as the body of an async function, where that wait is allowed (src/service/adp-workspace.ts). */
 import * as libxml from 'libxml2-wasm';
+import { present } from '../../../../core/platform/present';
 
 /* a set of schema files: what it is known by, the file a document is checked against, and every file of it as text by
    the name its includes and imports use */
@@ -41,7 +42,7 @@ const loaded = (): Promise<Libxml> =>
   (library ??= Promise.resolve(libxml).then(found => {
     found.xmlRegisterInputProvider({
       match: name => nameOf(name) in buffers,
-      open: name => found.openBuffer(buffers[nameOf(name)]!),
+      open: name => found.openBuffer(present(buffers[nameOf(name)], 'buffers[nameOf(name)]')),
       read: (fd, buffer) => found.readBuffer(fd, buffer),
       close: fd => {
         found.closeBuffer(fd);
@@ -109,7 +110,7 @@ async function validatorOf(set: SchemaSet): Promise<InstanceType<Libxml['XsdVali
     validators.set(set.id, { files: set.files, made });
     return made;
   } catch (error) {
-    const first = detailsOf(error)[0]!;
+    const first = present(detailsOf(error)[0], 'detailsOf(error)[0]');
     return {
       message: `The schema ${first.file ? nameOf(first.file).split('/').at(-1) : set.entry} of ${set.id} cannot be read: ${said(first.message)}`,
       severity: 'error',

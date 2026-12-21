@@ -37,6 +37,7 @@ import {
   type Sheet,
 } from '../../../../libraries/library-math/0.0.1/public';
 import { partsOfKey, readOf, saidOf } from './shared';
+import { present } from '../../../../../core/platform/present';
 
 type Falsy = false | null | undefined | '' | 0;
 
@@ -101,7 +102,7 @@ const itemSaid = (item: Item): string =>
     ? `${{ mi: 'Identifier', mn: 'Number', mo: 'Operator', mtext: 'Text', ms: 'String', mspace: 'Space' }[item.tag]} ${item.text}`
     : item.kind === 'raw'
       ? `${item.name}, kept as written`
-      : `${item.shape[0]!.toUpperCase()}${item.shape.slice(1)}`;
+      : `${present(item.shape[0], 'item.shape[0]').toUpperCase()}${item.shape.slice(1)}`;
 
 /** The sheet of a card, a step, a frame or an item of a formula, by its key; none for anything else. */
 export function sheetOf(doc: DeepReadonly<MmlBox>, element: string, sheets: Sheets<MmlBox>): PropSheet | null {

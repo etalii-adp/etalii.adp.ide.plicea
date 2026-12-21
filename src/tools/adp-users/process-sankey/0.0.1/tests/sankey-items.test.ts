@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { SankeyDocument } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const DOC: SankeyDocument = {
   sankey: 1,
@@ -30,7 +31,10 @@ test('a Sankey diagram lists its nodes by id, one without a name by its id', () 
 });
 
 test('a node that takes a new id takes it in the flows that name it too', () => {
-  const updated = items.update(DOC, { key: 'income', newId: 'revenue', name: 'Revenue' })!;
+  const updated = present(
+    items.update(DOC, { key: 'income', newId: 'revenue', name: 'Revenue' }),
+    "items.update(DOC, { key: 'income', newId: 'revenue', name...",
+  );
   assert.deepEqual(updated.nodes[0], { id: 'revenue', name: 'Revenue' });
   assert.deepEqual(
     updated.flows.map(flow => flow.from),

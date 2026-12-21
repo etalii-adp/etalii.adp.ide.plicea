@@ -10,6 +10,7 @@
    neither is placed by the designer. What CML holds beside atoms and bonds (names, properties, reactions, spectra,
    foreign elements) is kept in the text and never read, but for a molecule's name. */
 import { SaxesParser, type SaxesTagNS } from 'saxes';
+import { present } from '../../../../../core/platform/present';
 
 /* the namespace of CML, which a file may or may not name */
 export const CML_NAMESPACE = 'http://www.xml-cml.org/schema';
@@ -121,10 +122,10 @@ export function attributesOf(text: string, tag: Span): Attribute[] {
   ATTRIBUTE.lastIndex = 0;
   for (let match = ATTRIBUTE.exec(inside); match; match = ATTRIBUTE.exec(inside)) {
     const start = tag.start + match.index;
-    const quoted = match[2]!;
+    const quoted = present(match[2], 'match[2]');
     const valueStart = start + match[0].length - quoted.length + 1;
     found.push({
-      name: match[1]!,
+      name: present(match[1], 'match[1]'),
       value: unescaped(match[3] ?? match[4] ?? ''),
       span: { start, end: start + match[0].length },
       valueSpan: { start: valueStart, end: valueStart + quoted.length - 2 },
@@ -139,7 +140,7 @@ const unescaped = (value: string): string =>
       ? String.fromCodePoint(parseInt(name.slice(2), 16))
       : name.startsWith('#')
         ? String.fromCodePoint(parseInt(name.slice(1), 10))
-        : ENTITIES[name]!,
+        : present(ENTITIES[name], 'ENTITIES[name]'),
   );
 
 /* the line and column of an offset, from 1 */

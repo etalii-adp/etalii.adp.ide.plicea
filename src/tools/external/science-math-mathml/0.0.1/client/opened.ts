@@ -93,6 +93,7 @@ import { extentOf, markKey, type Marks } from '../../../../libraries/library-mat
 import { changeBy, severalOf, sheetOf } from './properties';
 import { itemKey, partsOfKey, readOf, saidOf } from './shared';
 import { CARD_WAY, commandOfEntry, WAYS } from './toolbox';
+import { present } from '../../../../../core/platform/present';
 
 /* what a sheet asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
@@ -284,7 +285,7 @@ export function useMathSheet({
         ...(finding.element
           ? {
               select: () => {
-                pick(finding.element!);
+                pick(present(finding.element, 'finding.element'));
               },
             }
           : {}),
@@ -453,11 +454,15 @@ export function useMathSheet({
         return added.sheet;
       }
       if (how === 'branch') {
-        const added = addBranch(withNow, now.step, sizes.current.get(stepOf(withNow, now.step)!.card.id)?.width ?? 320);
+        const added = addBranch(
+          withNow,
+          now.step,
+          sizes.current.get(present(stepOf(withNow, now.step), 'stepOf(withNow, now.step)').card.id)?.width ?? 320,
+        );
         made = added.step;
         return added.sheet;
       }
-      const card = stepOf(withNow, now.step)!.card;
+      const card = present(stepOf(withNow, now.step), 'stepOf(withNow, now.step)').card;
       const height = sizes.current.get(card.id)?.height ?? 56 * card.steps.length;
       const added = addCard(withNow, { x: card.x, y: card.y + height + 32 });
       made = added.steps[0];
@@ -476,7 +481,7 @@ export function useMathSheet({
   };
   /* the keys while a formula is typed in; answers whether it took the press */
   const typingKey = (event: KeyboardEvent): boolean => {
-    const now = typingNow.current!;
+    const now = present(typingNow.current, 'typingNow.current');
     const control = event.ctrlKey || event.metaKey;
     if (event.key === 'Enter' && !event.altKey && now.state.command === undefined) {
       newStep(control ? 'card' : event.shiftKey ? 'branch' : 'step');
@@ -566,7 +571,7 @@ export function useMathSheet({
   /* --------------------------------------------------------------------------------------------- the pointer */
 
   const pointOf = (event: { clientX: number; clientY: number }): { x: number; y: number } => {
-    const at = onPlane(plane.current!, { x: event.clientX, y: event.clientY });
+    const at = onPlane(present(plane.current, 'plane.current'), { x: event.clientX, y: event.clientY });
     return { x: at.x + origin.left, y: at.y + origin.top };
   };
   /* A press on a card, a step or a frame: on a formula it puts the caret there; else it selects, and a drag moves what
@@ -733,7 +738,7 @@ export function useMathSheet({
       }
       const control = event.ctrlKey || event.metaKey;
       const ids = selecting.ids;
-      const one = ids.length === 1 ? ids[0]! : undefined;
+      const one = ids.length === 1 ? present(ids[0], 'ids[0]') : undefined;
       const stepId = one
         ? (partsOfKey(one)?.step ??
           (stepOf(sheet, one) ? one : sheet.cards.find(card => card.id === one)?.steps.at(-1)?.id))
@@ -815,7 +820,7 @@ export function useMathSheet({
   };
   /* what can be done to what is selected, for its context menu */
   const actions = (ids: readonly string[]): MenuEntry[] => {
-    const first = ids[0]!;
+    const first = present(ids[0], 'ids[0]');
     const step = stepOf(sheet, partsOfKey(first)?.step ?? first);
     const card = sheet.cards.find(one => one.id === first) ?? step?.card;
     const frame = sheet.frames.find(one => one.id === first);
@@ -966,7 +971,7 @@ export function useMathSheet({
   };
   /* what can be done while a formula is typed in: fold what is selected, and the steps */
   const typingActions = (): MenuEntry[] => {
-    const now = typingNow.current!;
+    const now = present(typingNow.current, 'typingNow.current');
     const range = selectedRange(now.state);
     return [
       {
@@ -1141,7 +1146,10 @@ export function useMathSheet({
       marked.set(place.step, marks);
     }
   }
-  const marksOf = (step: Step): Marks => ({ open, ...(marked.has(step.id) ? { marked: marked.get(step.id)! } : {}) });
+  const marksOf = (step: Step): Marks => ({
+    open,
+    ...(marked.has(step.id) ? { marked: present(marked.get(step.id), 'marked.get(step.id)') } : {}),
+  });
   const problems = new Map<string, string>();
   for (const finding of findings) {
     if (finding.element && !problems.has(finding.element) && !finding.message.startsWith('Hint:')) {

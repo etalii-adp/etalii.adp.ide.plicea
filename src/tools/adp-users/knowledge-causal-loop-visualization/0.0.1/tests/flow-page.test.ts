@@ -10,6 +10,7 @@ import { flowData, flowLayout, flowPage, pageName } from '../client/flow-page/pa
 import { TEMPLATE } from '../client/flow-page/template';
 import { FRAME_PAGE, FRAME_SCRIPT, frameHash, framePage, frameScript } from '../client/flow-page/frame';
 import { pages } from '../client/pages';
+import { present } from '../../../../../core/platform/present';
 
 /* the starter's shape: a reinforcing loop of four and a balancing loop of three, sharing Demand and Quality */
 const diagram = (): CausalLoopDocument => ({
@@ -131,13 +132,15 @@ test('the visualization is the copied flow page with the diagram written in', ()
   /* a scenario that takes an arrow and a loop away and adds a variable with an arrow: the page holds them all, and
      says of None and of the scenario which are there */
   const changed = scenaried();
-  changed.scenarios![0].links = [
+  present(changed.scenarios, 'changed.scenarios')[0].links = [
     { from: 'd', to: 'r', removed: true },
     { from: 'n', to: 'q', added: true, sign: '-', delay: true },
     { from: 'r', to: 'i', sign: '-' },
   ];
-  changed.scenarios![0].variables = [{ id: 'n', added: true, name: 'Noise', x: 500, y: 300 }];
-  changed.scenarios![0].loops = [{ id: 'g', removed: true }];
+  present(changed.scenarios, 'changed.scenarios')[0].variables = [
+    { id: 'n', added: true, name: 'Noise', x: 500, y: 300 },
+  ];
+  present(changed.scenarios, 'changed.scenarios')[0].loops = [{ id: 'g', removed: true }];
   const states = JSON.parse(flowData(changed, flowLayout(changed))) as {
     v: string[][];
     l: Array<[string, string, number]>;

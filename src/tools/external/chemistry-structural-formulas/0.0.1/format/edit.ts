@@ -37,6 +37,7 @@ import {
 } from './model';
 import type { BondOrder } from './read';
 import { newAtomId, newBondId, newMoleculeId } from './write';
+import { present } from '../../../../../core/platform/present';
 
 /* what the designer calls an atom, a bond and a molecule: a letter, the molecule's id and the atom's or bond's */
 export const atomKey = (molecule: string, atom: string): string => `a:${molecule}/${atom}`;
@@ -52,7 +53,7 @@ export function partsOf(key: string): { what: 'atom' | 'bond' | 'molecule'; mole
   if (what !== 'molecule' && !found[3]) {
     return undefined;
   }
-  return { what, molecule: found[2]!, id: found[3] ?? found[2]! };
+  return { what, molecule: present(found[2], 'found[2]'), id: found[3] ?? present(found[2], 'found[2]') };
 }
 
 /* the molecule of an id, refused where there is none */
@@ -348,7 +349,11 @@ function ringOrders(
       if (there && there.order !== order) {
         clashes += 10;
       }
-      if (order === 2 && !there && (hasDouble(ids[i]!) || hasDouble(ids[(i + 1) % size]!))) {
+      if (
+        order === 2 &&
+        !there &&
+        (hasDouble(present(ids[i], 'ids[i]')) || hasDouble(present(ids[(i + 1) % size], 'ids[(i + 1) % size]')))
+      ) {
         clashes++;
       }
     });
@@ -426,19 +431,29 @@ export function addRing(
   }
   /* the atoms of the ring: those it shares, then new carbons, each at its corner */
   for (let i = ids.length; i < size; i++) {
-    const atom: Atom = { id: newAtomId(atomIds(structure)), element: 'C', x: points[i]!.x, y: points[i]!.y };
+    const atom: Atom = {
+      id: newAtomId(atomIds(structure)),
+      element: 'C',
+      x: present(points[i], 'points[i]').x,
+      y: present(points[i], 'points[i]').y,
+    };
     molecule.atoms.push(atom);
     ids.push(atom.id);
   }
-  const existing = ids.map((id, i) => bondBetween(molecule, id, ids[(i + 1) % size]!));
+  const existing = ids.map((id, i) => bondBetween(molecule, id, present(ids[(i + 1) % size], 'ids[(i + 1) % size]')));
   const orders = ringOrders(molecule, ids, aromatic, existing);
   ids.forEach((id, i) => {
-    const next = ids[(i + 1) % size]!;
+    const next = present(ids[(i + 1) % size], 'ids[(i + 1) % size]');
     const there = existing[i];
     if (there) {
       return;
     }
-    molecule.bonds.push({ id: newBondId(bondIds(structure)), from: id, to: next, order: orders[i]! });
+    molecule.bonds.push({
+      id: newBondId(bondIds(structure)),
+      from: id,
+      to: next,
+      order: present(orders[i], 'orders[i]'),
+    });
   });
   return ids.map(id => atomKey(molecule.id, id));
 }
@@ -465,20 +480,26 @@ function graphInto(structure: Structure, molecule: Molecule, smiles: string): st
     if (atom.hydrogens === undefined) {
       return;
     }
-    const made = molecule.atoms.find(one => one.id === ids[i])!;
+    const made = present(
+      molecule.atoms.find(one => one.id === ids[i]),
+      'molecule.atoms.find(one => one.id === ids[i])',
+    );
     made.hydrogens = atom.hydrogens;
   });
   for (const bond of graph.bonds) {
     molecule.bonds.push({
       id: newBondId(bondIds(structure)),
-      from: ids[bond.from]!,
-      to: ids[bond.to]!,
+      from: present(ids[bond.from], 'ids[bond.from]'),
+      to: present(ids[bond.to], 'ids[bond.to]'),
       order: bond.order,
     });
   }
   /* a bracket hydrogen count that is what the valence gives anyway is not written */
   for (const id of ids) {
-    const atom = molecule.atoms.find(one => one.id === id)!;
+    const atom = present(
+      molecule.atoms.find(one => one.id === id),
+      'molecule.atoms.find(one => one.id === id)',
+    );
     if (atom.hydrogens === undefined) {
       continue;
     }
@@ -508,10 +529,18 @@ export function addGroup(
     const atom = atomOf(molecule, parts.id);
     settleMolecule(molecule, length);
     const ids = graphInto(structure, molecule, smiles);
-    molecule.bonds.push({ id: newBondId(bondIds(structure)), from: atom.id, to: ids[0]!, order: on.order ?? 1 });
+    molecule.bonds.push({
+      id: newBondId(bondIds(structure)),
+      from: atom.id,
+      to: present(ids[0], 'ids[0]'),
+      order: on.order ?? 1,
+    });
     placeMissing(molecule, length);
     for (const id of ids) {
-      delete molecule.atoms.find(one => one.id === id)!.unplaced;
+      delete present(
+        molecule.atoms.find(one => one.id === id),
+        'molecule.atoms.find(one => one.id === id)',
+      ).unplaced;
     }
     return ids.map(id => atomKey(molecule.id, id));
   }

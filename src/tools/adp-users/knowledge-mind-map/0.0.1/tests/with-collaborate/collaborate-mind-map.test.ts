@@ -24,6 +24,7 @@ import {
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
+import { present } from '../../../../../../core/platform/present';
 
 /* a mind map whose nodes have ids: the central topic r, its branches a, b, c, d, and x under a */
 const tree = (): MindTree => ({
@@ -49,7 +50,10 @@ function moved(doc: MindTree, parent: string, from: number, to: number): MindTre
   const copy = structuredClone(doc);
   const find = (node: MindTreeNode): MindTreeNode | undefined =>
     node.id === parent ? node : (node.children ?? []).map(find).find(found => found);
-  const row = find(copy.root)!.children!;
+  const row = present(
+    present(find(copy.root), 'find(copy.root)').children,
+    "present(find(copy.root), 'find(copy.root)').children",
+  );
   const [node] = row.splice(from, 1);
   row.splice(to, 0, node);
   return copy;
@@ -82,7 +86,7 @@ test('a node that is moved or added is the only node that changes', () => {
   );
   assert.deepEqual(move.remove, []);
   const added = structuredClone(tree());
-  added.root.children!.splice(2, 0, { text: 'New branch' });
+  present(added.root.children, 'added.root.children').splice(2, 0, { text: 'New branch' });
   const add = changeOf(before, nodesOf(added, before), MIND_LINES);
   assert.equal(add.set.length, 1);
   assert.equal((add.set[0] as MindObject).text, 'New branch');
@@ -121,11 +125,14 @@ test('Undo of a move puts the node back, after another moved a node too', () => 
 test('a branch that is added under a node another deleted is gone everywhere', () => {
   const start = nodesOf(tree());
   const deleted = structuredClone(tree());
-  deleted.root.children!.splice(0, 1);
+  present(deleted.root.children, 'deleted.root.children').splice(0, 1);
   const remove = changeOf(start, nodesOf(deleted, start), MIND_LINES);
   assert.deepEqual([...remove.remove].sort(), ['a', 'x']);
   const grown = structuredClone(tree());
-  grown.root.children![0].children!.push({ text: 'Y' });
+  present(
+    present(grown.root.children, 'grown.root.children')[0].children,
+    "present(grown.root.children, 'grown.root.children')[0].ch...",
+  ).push({ text: 'Y' });
   const add = changeOf(start, nodesOf(grown, start), MIND_LINES);
   const after = applied(applied(start, remove, MIND_LINES), add, MIND_LINES);
   assert.deepEqual(under(treeOf(after)), ['B', 'C', 'D']);
@@ -136,8 +143,8 @@ test('a node moved under another node is that one node changed, and goes there e
   const start = nodesOf(tree());
   /* A, with X under it, goes under C */
   const moving = structuredClone(tree());
-  const [a] = moving.root.children!.splice(0, 1);
-  moving.root.children![1].children = [a];
+  const [a] = present(moving.root.children, 'moving.root.children').splice(0, 1);
+  present(moving.root.children, 'moving.root.children')[1].children = [a];
   const move = changeOf(start, nodesOf(moving, start), MIND_LINES);
   assert.deepEqual(
     move.set.map(node => [node.id, (node as MindObject).parent]),
@@ -154,7 +161,7 @@ test('two nodes each moved under the other at once are both kept, alike everywhe
   /* Ana moves B under C while Bo moves C under B, both on the mind map as it was */
   const under0 = (child: number, parent: number): MindTree => {
     const copy = structuredClone(tree());
-    const row = copy.root.children!;
+    const row = present(copy.root.children, 'copy.root.children');
     const [node] = row.splice(child, 1);
     (row[parent > child ? parent - 1 : parent].children ??= []).push(node);
     return copy;
@@ -224,18 +231,23 @@ test('a mind map is shared: Collaborate is offered on it, its nodes get ids once
   assert.equal(ana.told.kind, mindMapForm.fileKind);
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames B while Bo moves C to the front and the host adds a branch under A */
-  const renamed = structuredClone(ana.told.doc!);
-  renamed.root.children![1].text = 'Bee';
+  const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
+  present(renamed.root.children, 'renamed.root.children')[1].text = 'Bee';
   ana.collaboration.changed(renamed, 'Change');
-  const reordered = structuredClone(bo.told.doc!);
-  reordered.root.children!.unshift(reordered.root.children!.pop()!);
+  const reordered = structuredClone(present(bo.told.doc, 'bo.told.doc'));
+  present(reordered.root.children, 'reordered.root.children').unshift(
+    present(
+      present(reordered.root.children, 'reordered.root.children').pop(),
+      "present(reordered.root.children, 'reordered.root.children...",
+    ),
+  );
   bo.collaboration.changed(reordered, 'Change');
   const grown = structuredClone(host.doc());
-  grown.root.children![0].children = [{ text: 'Under A' }];
-  await host.hostings.of(MAP)!.collaboration.hostChanged(grown, 'Change');
+  present(grown.root.children, 'grown.root.children')[0].children = [{ text: 'Under A' }];
+  await present(host.hostings.of(MAP), 'host.hostings.of(MAP)').collaboration.hostChanged(grown, 'Change');
   await settle();
   assert.deepEqual(under(host.doc(), host.doc().root.id), ['C', 'A', 'Bee']);
-  assert.deepEqual(under(host.doc(), host.doc().root.children![1].id), ['Under A']);
+  assert.deepEqual(under(host.doc(), present(host.doc().root.children, 'host.doc().root.children')[1].id), ['Under A']);
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   assert.deepEqual(plain(bo.told.doc), plain(host.doc()));
   /* Bo takes back his own move, and Ana's rename stays */

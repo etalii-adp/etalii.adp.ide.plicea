@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { LinkableDocument } from '../../../../../core/client/common/tool/kit';
 import { elsewhere, LISTED, pathOf, whyNotWith } from '../client/elsewhere';
+import { present } from '../../../../../core/platform/present';
 
 const document = (itemId: string, path: string[], items: Array<{ key: string; id?: string; name: string }>) =>
   ({
@@ -79,7 +80,10 @@ test('an item is linked with one item of each other document at most, and two do
   const all = [a, b, c];
   const of = (one: LinkableDocument, key: string) => ({
     itemId: one.itemId,
-    item: one.items.find(item => item.key === key)!,
+    item: present(
+      one.items.find(item => item.key === key),
+      'one.items.find(item => item.key === key)',
+    ),
   });
   /* x is linked in a and b: another item of b cannot join it, nor y, whose links reach b */
   assert.equal(whyNotWith(all, of(a, 'x'), of(b, 'x')), 'Linked with it already');

@@ -12,6 +12,7 @@ import {
 } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { form } from '../../service/collaborate/collaborate';
 import { agent } from '../../service/agent/agent';
+import { present } from '../../../../../../core/platform/present';
 
 const SCORE = String.raw`\version "2.26.0"
 \header { title = "Duet" }
@@ -28,7 +29,13 @@ lower = \relative c { \clef bass \time 3/4 c4 d e | f2. | }
 }
 `;
 const edit = (text: string, args: Record<string, unknown>): string =>
-  agent.functions.find(one => one.name === 'set_note')!.run(text, args).document!;
+  present(
+    present(
+      agent.functions.find(one => one.name === 'set_note'),
+      "agent.functions.find(one => one.name === 'set_note')",
+    ).run(text, args).document,
+    "present(agent.functions.find(one => one.name === 'set_not...",
+  );
 
 test('two people changing notes on different staves at once both keep what they changed', () => {
   const music = formOfSharing(form);

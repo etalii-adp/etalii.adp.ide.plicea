@@ -3,6 +3,7 @@
    caret that moves, a hover, another's pointer) read it once. */
 import { findingsOf } from '../format/findings';
 import { readMml, type MmlFinding, type MmlRead } from '../format/read';
+import { present } from '../../../../../core/platform/present';
 
 export interface Read {
   readonly text: string;
@@ -30,5 +31,7 @@ export const saidOf = (error: unknown): string => (error instanceof Error ? erro
 export const itemKey = (step: string, path: string, at: number): string => `${step}@${path}#${at}`;
 export function partsOfKey(key: string): { step: string; path: string; at: number } | undefined {
   const found = /^([^@\s]+)@([^#\s]*)#(\d+)$/.exec(key);
-  return found ? { step: found[1]!, path: found[2]!, at: Number(found[3]) } : undefined;
+  return found
+    ? { step: present(found[1], 'found[1]'), path: present(found[2], 'found[2]'), at: Number(found[3]) }
+    : undefined;
 }

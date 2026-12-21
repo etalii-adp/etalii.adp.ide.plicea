@@ -6,6 +6,7 @@ import { findingsOf, type OmFinding } from '../format/findings';
 import { notationsOf } from '../format/notations';
 import { readSheet, stepMeaning, type SheetRead } from '../format/sheet';
 import { idsOf, type Notations } from '../../../../libraries/library-math/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 export interface Read {
   readonly text: string;
@@ -53,5 +54,7 @@ export const saidOf = (error: unknown): string => (error instanceof Error ? erro
 export const itemKey = (step: string, path: string, at: number): string => `${step}@${path}#${at}`;
 export function partsOfKey(key: string): { step: string; path: string; at: number } | undefined {
   const found = /^([^@\s]+)@([^#\s]*)#(\d+)$/.exec(key);
-  return found ? { step: found[1]!, path: found[2]!, at: Number(found[3]) } : undefined;
+  return found
+    ? { step: present(found[1], 'found[1]'), path: present(found[2], 'found[2]'), at: Number(found[3]) }
+    : undefined;
 }

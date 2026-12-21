@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { ANCHOR_POINTS } from '../anchor-points';
 import { anchorGuide } from '../client/public';
+import { present } from '../../../../../core/platform/present';
 
 /* the anchor points of each draw rule as the installed package documents them */
 function documented(): Record<string, string> {
@@ -16,13 +17,13 @@ function documented(): Record<string, string> {
   const rules = text.slice(from, text.indexOf('\n}', from));
   const found: Record<string, string> = {};
   for (const [, doc, name] of rules.matchAll(/\/\*\*([\s\S]*?)\*\/\s*static readonly (\w+): number;/g)) {
-    const flat = doc!
+    const flat = present(doc, 'doc')
       .replace(/^\s*\* ?/gm, '')
       .replace(/\s+/g, ' ')
       .trim();
     const anchors = /Anchor Points:(.*?)(?:Size\/Shape:|Orientation:|Used by:|$)/.exec(flat)?.[1]?.trim();
     if (anchors) {
-      found[name!] = anchors;
+      found[present(name, 'name')] = anchors;
     }
   }
   return found;

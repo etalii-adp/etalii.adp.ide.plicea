@@ -10,6 +10,7 @@
 import { attributeOf, elementsOf, readXml, type XmlDocument, type XmlElement } from '../../library-xml/0.0.1/public';
 import { emptyTag, stepped, withAttribute, withChild, withoutAttribute, withoutElement } from './edit';
 import { applied, indentStepOf, lineEndOf } from '../../library-xml/0.0.1/public';
+import { present } from '../../../../core/platform/present';
 
 /** A project of a solution: the path of its project file as the solution names it, with / between folders whatever
     the file writes, its solution folder ("" for the top), and what else it says of it. */
@@ -95,7 +96,7 @@ export function readSlnx(text: string): Slnx {
     });
     return empty;
   }
-  const root = document.root!;
+  const root = present(document.root, 'document.root');
   if (root.local !== 'Solution') {
     findings.push({
       severity: 'error',
@@ -244,13 +245,17 @@ export function addProject(text: string, path: string, folder = ''): string {
   const markup = emptyTag('Project', { Path: clean });
   const name = folderNameOf(folder);
   if (!name) {
-    return withChild(text, solution.document.root!, markup);
+    return withChild(text, present(solution.document.root, 'solution.document.root'), markup);
   }
   const there = solution.folders.find(one => one.name === name);
   if (there) {
     return withChild(text, there.element, markup);
   }
-  return withChild(text, solution.document.root!, `<Folder Name="${name}">\n  ${markup}\n</Folder>`);
+  return withChild(
+    text,
+    present(solution.document.root, 'solution.document.root'),
+    `<Folder Name="${name}">\n  ${markup}\n</Folder>`,
+  );
 }
 
 /** A solution file without a project. */
@@ -270,7 +275,7 @@ export function moveProject(text: string, path: string, folder: string): string 
   const moved = addProject(without, project.written, folder);
   /* the project keeps what else its element said: its Type, its DisplayName and what it holds */
   const now = readSlnx(moved);
-  const placed = projectOf(now, path)!;
+  const placed = present(projectOf(now, path), 'projectOf(now, path)');
   return applied(moved, [{ ...placed.element.span, text: markup }]);
 }
 
@@ -297,7 +302,7 @@ export function addFolder(text: string, folder: string): string {
       }
       continue;
     }
-    now = withChild(now, solution.document.root!, emptyTag('Folder', { Name: one }));
+    now = withChild(now, present(solution.document.root, 'solution.document.root'), emptyTag('Folder', { Name: one }));
   }
   return now;
 }
@@ -339,7 +344,10 @@ export function renameFolder(text: string, folder: string, to: string): string {
     solution.folders
       .filter(one => one.name.startsWith(from))
       .map(one => {
-        const attribute = one.element.attributes.find(at => at.name === 'Name')!;
+        const attribute = present(
+          one.element.attributes.find(at => at.name === 'Name'),
+          "one.element.attributes.find(at => at.name === 'Name')",
+        );
         return { ...attribute.valueSpan, text: named + one.name.slice(from.length) };
       }),
   );
@@ -370,7 +378,7 @@ export function setConfigurations(text: string, buildTypes: readonly string[], p
     '</Configurations>',
   ].join('\n');
   const now = solution.configurations ? withoutElement(text, solution.configurations) : text;
-  return beforeFirst(now, readable(now).document.root!, markup);
+  return beforeFirst(now, present(readable(now).document.root, 'readable(now).document.root'), markup);
 }
 /* the text with markup added as the first child of an element, indented as its first child is; at its end where it has
    none */
@@ -380,7 +388,7 @@ function beforeFirst(text: string, parent: XmlElement, markup: string): string {
     return withChild(text, parent, markup);
   }
   const lineStart = text.lastIndexOf('\n', first.span.start - 1) + 1;
-  const indent = /^[ \t]*/.exec(text.slice(lineStart))![0];
+  const indent = present(/^[ \t]*/.exec(text.slice(lineStart)), '/^[ \\t]*/.exec(text.slice(lineStart))')[0];
   const end = lineEndOf(text);
   const lines = stepped(markup, indentStepOf(text)).map(line => indent + line);
   return applied(text, [{ start: lineStart, end: lineStart, text: lines.join(end) + end }]);

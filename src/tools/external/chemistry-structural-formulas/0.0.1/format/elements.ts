@@ -3,6 +3,7 @@
    in brackets for those without one), the mass of their most common isotope where an exact mass asks for it, the
    valences an atom of them takes as drawn in organic chemistry, which say how many hydrogens an atom carries that are
    not drawn, and the colour an atom of them is labelled in (after the CPK colours most editors use). */
+import { present } from '../../../../../core/platform/present';
 
 /* the symbols, from hydrogen (1) to oganesson (118) */
 export const SYMBOLS = [
@@ -218,7 +219,7 @@ export function symbolOf(written: string): string | undefined {
   if (!trimmed) {
     return undefined;
   }
-  const symbol = trimmed[0]!.toUpperCase() + trimmed.slice(1).toLowerCase();
+  const symbol = present(trimmed[0], 'trimmed[0]').toUpperCase() + trimmed.slice(1).toLowerCase();
   return BY_SYMBOL.has(symbol) ? symbol : undefined;
 }
 /** The standard atomic weight of an element. */

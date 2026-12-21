@@ -20,6 +20,7 @@ import {
   propertyOf,
   readCsproj,
 } from '../../../../libraries/library-dotnet/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -40,25 +41,46 @@ test('every function says what it does and asks for typed values, never a text o
 test('the agent sets properties, adds packages and references, and takes them away again', () => {
   const start = newEmptyFile();
   assert.match(agent.describe(start), /built as Library for net10\.0/);
-  const exe = run(start, 'set_property', { name: 'OutputType', value: 'Exe' }).document!;
+  const exe = present(
+    run(start, 'set_property', { name: 'OutputType', value: 'Exe' }).document,
+    "run(start, 'set_property', { name: 'OutputType', value: '...",
+  );
   assert.equal(propertyOf(readCsproj(exe), 'OutputType'), 'Exe');
-  const packed = run(exe, 'add_package', { package: 'Serilog', version: '4.3.0' }).document!;
+  const packed = present(
+    run(exe, 'add_package', { package: 'Serilog', version: '4.3.0' }).document,
+    "run(exe, 'add_package', { package: 'Serilog', version: '4...",
+  );
   assert.equal(readCsproj(packed).packages[0]?.version, '4.3.0');
-  const newer = run(packed, 'set_package_version', { package: 'Serilog', version: '4.3.1' }).document!;
+  const newer = present(
+    run(packed, 'set_package_version', { package: 'Serilog', version: '4.3.1' }).document,
+    "run(packed, 'set_package_version', { package: 'Serilog', ...",
+  );
   assert.equal(readCsproj(newer).packages[0]?.version, '4.3.1');
-  const referenced = run(newer, 'add_project_reference', { project: '../Core/Core.csproj' }).document!;
+  const referenced = present(
+    run(newer, 'add_project_reference', { project: '../Core/Core.csproj' }).document,
+    "run(newer, 'add_project_reference', { project: '../Core/C...",
+  );
   assert.deepEqual(
     readCsproj(referenced).projects.map(one => one.path.replaceAll('\\', '/')),
     ['../Core/Core.csproj'],
   );
-  const back = run(
-    run(referenced, 'remove_project_reference', { project: '../Core/Core.csproj' }).document!,
-    'remove_package',
-    { package: 'Serilog' },
-  ).document!;
+  const back = present(
+    run(
+      present(
+        run(referenced, 'remove_project_reference', { project: '../Core/Core.csproj' }).document,
+        "run(referenced, 'remove_project_reference', { project: '....",
+      ),
+      'remove_package',
+      { package: 'Serilog' },
+    ).document,
+    "run( present(run(referenced, 'remove_project_reference', ...",
+  );
   assert.equal(readCsproj(back).packages.length, 0);
   assert.equal(readCsproj(back).projects.length, 0);
-  const gone = run(back, 'set_property', { name: 'OutputType', value: '' }).document!;
+  const gone = present(
+    run(back, 'set_property', { name: 'OutputType', value: '' }).document,
+    "run(back, 'set_property', { name: 'OutputType', value: ''...",
+  );
   assert.equal(propertyOf(readCsproj(gone), 'OutputType'), undefined);
 });
 
@@ -67,7 +89,10 @@ test('the checks say what is wrong, where, and a reference to a project that is 
   const broken = newEmptyFile().replace(/<TargetFramework>[^<]*<\/TargetFramework>/, '');
   const found = await checks({ text: broken });
   assert.ok(found.some(one => one.severity === 'error' && one.message.includes('TargetFramework')));
-  const referencing = run(newEmptyFile(), 'add_project_reference', { project: '../Gone/Gone.csproj' }).document!;
+  const referencing = present(
+    run(newEmptyFile(), 'add_project_reference', { project: '../Gone/Gone.csproj' }).document,
+    "run(newEmptyFile(), 'add_project_reference', { project: '...",
+  );
   const missing = await checks({ text: referencing, beside: async () => undefined });
   assert.ok(missing.some(one => one.message.includes('Gone.csproj, which is not there')));
   const there = await checks({ text: referencing, beside: async () => '<Project />' });

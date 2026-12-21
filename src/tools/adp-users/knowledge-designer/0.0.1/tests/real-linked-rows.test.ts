@@ -6,6 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { realOpened as opened } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 /* of the Smart Charging Strategy example */
 const MIND = 'explore/charging-options.mm';
@@ -17,15 +18,25 @@ test('a row linked with a node of a mind map shares one id with it, and is liste
   const mind = await item(MIND);
   const table = await item(TABLE);
   const listed = await project.content.linkables();
-  const rows = listed.find(one => one.itemId === table.id)!.items;
-  const row = rows.find(one => one.name === 'Every car starts charging at midnight')!;
+  const rows = present(
+    listed.find(one => one.itemId === table.id),
+    'listed.find(one => one.itemId === table.id)',
+  ).items;
+  const row = present(
+    rows.find(one => one.name === 'Every car starts charging at midnight'),
+    "rows.find(one => one.name === 'Every car starts charging ...",
+  );
   assert.ok(row?.id, 'a row is known by its id');
   assert.match(row.id, SHORT_GUID);
   assert.equal(row.key, row.id);
-  const node = listed
-    .find(one => one.itemId === mind.id)!
-    .items.find(one => one.id && one.key !== '@' && one.uses === 1)!;
-  assert.match(node.id!, SHORT_GUID, 'a node of the mind map holds an id of its own');
+  const node = present(
+    present(
+      listed.find(one => one.itemId === mind.id),
+      'listed .find(one => one.itemId === mind.id)',
+    ).items.find(one => one.id && one.key !== '@' && one.uses === 1),
+    "present(listed .find(one => one.itemId === mind.id), 'lis...",
+  );
+  assert.match(present(node.id, 'node.id'), SHORT_GUID, 'a node of the mind map holds an id of its own');
 
   const { id } = await project.content.linkItems(
     [
@@ -36,7 +47,7 @@ test('a row linked with a node of a mind map shares one id with it, and is liste
     1,
   );
   assert.ok(id === row.id || id === node.id, 'both take one of the ids they held');
-  const other = id === row.id ? node.id! : row.id;
+  const other = id === row.id ? present(node.id, 'node.id') : row.id;
   assert.match(
     await onDisk(TABLE),
     new RegExp(`- \\{ id: ${id}, cells: \\[\\{ property: [0-9a-z]{25}, text: "${node.name}" \\}`),
@@ -46,7 +57,10 @@ test('a row linked with a node of a mind map shares one id with it, and is liste
   assert.ok(!(await onDisk(TABLE)).includes(other), 'nor in the table');
 
   const again = await project.content.linkables();
-  const linked = again.find(one => one.itemId === table.id)!.items.find(one => one.id === id);
+  const linked = present(
+    again.find(one => one.itemId === table.id),
+    'again.find(one => one.itemId === table.id)',
+  ).items.find(one => one.id === id);
   assert.ok(linked, 'the row is listed by the id');
   assert.equal(linked.key, id);
   assert.equal(linked.uses, 2);

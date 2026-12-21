@@ -11,6 +11,7 @@ import { test } from 'node:test';
 import { addedEntry, changedEntry, readQueue } from '../client/queue';
 import { newExampleFile } from '../disk/starter';
 import { adp, commit, onProject, tempFolder, until, write } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 const QUEUE = [
   '<!-- ded: 0.2 designer: etalii/prompt-queue -->',
@@ -51,7 +52,7 @@ test('a queue is opened by the designer as the text of its file', async () => {
   assert.equal(storage.catalogue.kind(next.kind).tool, 'queue');
   assert.equal(await doc(next), QUEUE);
   assert.deepEqual(
-    readQueue(project.content.text(next)!).entries.map(entry => entry.type),
+    readQueue(present(project.content.text(next), 'project.content.text(next)')).entries.map(entry => entry.type),
     ['Fix', 'Docs'],
   );
   assert.deepEqual(errors(), []);
@@ -63,7 +64,10 @@ test('Add makes one .prompts.md file that starts the queue, and one line of its 
   assert.equal(added.name, 'New prompt queue');
   assert.equal(await onDisk('prompts/new-prompt-queue.prompts.md'), newExampleFile('New prompt queue') + '\n');
   assert.equal(lines('prompts/.adp').length, 1);
-  assert.match(lines('prompts/.adp')[0]!, /^\+ {2}- \{ id: \w+, file: new-prompt-queue\.prompts\.md/);
+  assert.match(
+    present(lines('prompts/.adp')[0], "lines('prompts/.adp')[0]"),
+    /^\+ {2}- \{ id: \w+, file: new-prompt-queue\.prompts\.md/,
+  );
   assert.deepEqual(staged(), ['A  prompts/new-prompt-queue.prompts.md', 'M  prompts/.adp']);
   await project.history.undo();
   assert.equal(git('status', '--porcelain'), '');
@@ -105,7 +109,13 @@ test('a queue another program changes shows anew, and a .prompts.md dropped into
   const theirs = QUEUE.replace('- [ ] **Fix**', '- [x] **Fix**');
   await typed('prompts/next.prompts.md', theirs);
   await until('The queue as the other program left it', () => project.content.text(next) === theirs);
-  assert.equal(readQueue(project.content.text(next)!).entries[0]!.state, 'processed');
+  assert.equal(
+    present(
+      readQueue(present(project.content.text(next), 'project.content.text(next)')).entries[0],
+      "readQueue(present(project.content.text(next), 'project.co...",
+    ).state,
+    'processed',
+  );
   /* a queue nobody entered */
   await typed('prompts/later.prompts.md', QUEUE.replace('# Next', '# Later'));
   await until('The dropped queue in its level', async () => (await level('prompts')).length === 2);

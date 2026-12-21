@@ -6,10 +6,11 @@ import { scoreOfTexts, fromKey } from '../format/edit';
 import { eventsOf } from '../model/place';
 import { text } from '../model/rational';
 import { quartersOf, tonesOf } from '../client/play';
+import { present } from '../../../../../core/platform/present';
 
 test('the tones of a book: one a note, a chord its notes, a tie one longer tone, a rest none', () => {
   const score = scoreOfTexts(new Map([['', "\\relative c' { \\tempo 4 = 120 c4 <e g> r d~ | d2 }"]]));
-  const book = score.books[0]!;
+  const book = present(score.books[0], 'score.books[0]');
   const { tones, tempi, start } = tonesOf(book, []);
   assert.deepEqual(
     tones.map(tone => [text(tone.at), text(tone.length), tone.pitch]),
@@ -40,7 +41,10 @@ test('the tones of a book: one a note, a chord its notes, a tie one longer tone,
     heard.every(one => /^:\d+:\d+$/.test(one.from)),
     'each is where it is written',
   );
-  const second = eventsOf(book.scores[0]!.music).filter(event => event.kind === 'chord')[0]!;
+  const second = present(
+    eventsOf(present(book.scores[0], 'book.scores[0]').music).filter(event => event.kind === 'chord')[0],
+    "eventsOf(present(book.scores[0], 'book.scores[0]').music)...",
+  );
   assert.equal(text(tonesOf(book, [fromKey(second)]).start), '1/4', 'from the selected note');
   assert.equal(quartersOf('Allegro molto (2 = 80)'), 160);
   assert.equal(quartersOf('Andante'), 80);
@@ -62,7 +66,7 @@ test('each staff plays as the instrument its name says, a piano where it says no
       ],
     ]),
   );
-  const { tones } = tonesOf(score.books[0]!, []);
+  const { tones } = tonesOf(present(score.books[0], 'score.books[0]'), []);
   const violin = tones.filter(tone => tone.program === 40);
   assert.deepEqual(
     violin.map(tone => tone.velocity),
@@ -92,17 +96,23 @@ test('a band is heard: drums at their keys of General MIDI, guitars and a bass g
       ],
     ]),
   );
-  const { tones } = tonesOf(score.books[0]!, []);
+  const { tones } = tonesOf(present(score.books[0], 'score.books[0]'), []);
   assert.deepEqual(tones.map(tone => [tone.drum ?? tone.program]).sort(), [[27], [30], [33], [36], [42]].sort());
   /* a staff named only Bass is a singer where no band plays */
   const choir = scoreOfTexts(new Map([['', String.raw`\new Staff \with { instrumentName = "Bass" } { c4 }`]]));
-  assert.equal(tonesOf(choir.books[0]!, []).tones[0]!.program, 52);
+  assert.equal(
+    present(
+      tonesOf(present(choir.books[0], 'choir.books[0]'), []).tones[0],
+      "tonesOf(present(choir.books[0], 'choir.books[0]'), []).to...",
+    ).program,
+    52,
+  );
 });
 
 /* the tones of a score as written in a file: when each starts in quarters, and its pitch */
 const played = (text: string) => {
   const score = scoreOfTexts(new Map([['', text]]));
-  return tonesOf(score.books[0]!, []).tones;
+  return tonesOf(present(score.books[0], 'score.books[0]'), []).tones;
 };
 
 test('repeats are played as often as they say, each time with its ending, and \\unfoldRepeats too (Peter, 2026-12-18)', () => {
@@ -130,8 +140,8 @@ test('repeats are played as often as they say, each time with its ending, and \\
       ],
     ]),
   );
-  assert.equal(both.books[0]!.scores.length, 1);
-  assert.equal(tonesOf(both.books[0]!, []).tones.length, 2);
+  assert.equal(present(both.books[0], 'both.books[0]').scores.length, 1);
+  assert.equal(tonesOf(present(both.books[0], 'both.books[0]'), []).tones.length, 2);
 });
 
 test('chord names play their chords softly, a tablature staff plays as a guitar, and a transposing instrument at the pitch it sounds (Peter, 2026-12-18)', () => {
@@ -170,9 +180,17 @@ test('the sustain pedal holds the notes of both staves of a piano until it comes
   assert.deepEqual(lengths, { [-12]: '3/4', 0: '3/4', 2: '1/2', 4: '1/4', 5: '1/4', 7: '1' });
   const swell = played(String.raw`{ c'4\p\< d' e' f' g'1\f a'4\> b' c'' d''\! e''1 }`).map(tone => tone.velocity);
   assert.ok(
-    swell[0]! < swell[1]! && swell[1]! < swell[2]! && swell[2]! < swell[3]! && swell[3]! < swell[4]!,
+    present(swell[0], 'swell[0]') < present(swell[1], 'swell[1]') &&
+      present(swell[1], 'swell[1]') < present(swell[2], 'swell[2]') &&
+      present(swell[2], 'swell[2]') < present(swell[3], 'swell[3]') &&
+      present(swell[3], 'swell[3]') < present(swell[4], 'swell[4]'),
     `${swell}`,
   );
-  assert.ok(swell[5]! > swell[6]! && swell[6]! > swell[7]! && swell[7]! > swell[8]!, `${swell}`);
+  assert.ok(
+    present(swell[5], 'swell[5]') > present(swell[6], 'swell[6]') &&
+      present(swell[6], 'swell[6]') > present(swell[7], 'swell[7]') &&
+      present(swell[7], 'swell[7]') > present(swell[8], 'swell[8]'),
+    `${swell}`,
+  );
   assert.equal(swell[9], swell[8]);
 });

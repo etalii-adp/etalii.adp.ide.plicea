@@ -16,6 +16,7 @@ import {
 } from '../format/edit';
 import { allOf, readNvg } from '../format/read';
 import { drawnXml, reshaped } from '../client/operations';
+import { present } from '../../../../../core/platform/present';
 
 const FILE = [
   '<?xml version="1.0" encoding="UTF-8"?>',
@@ -31,11 +32,11 @@ const elementOf = (text: string, key: string) => allOf(readNvg(text).elements).f
 
 test('an element that is added gets a uri and comes at the end, the rest of the text as it was', () => {
   const xml = pointXml([6, 53], { label: 'New & old', symbol: 'app6d:10031000001211000000' });
-  const uri = uriIn(xml)!;
+  const uri = present(uriIn(xml), 'uriIn(xml)');
   assert.match(uri, /^urn:plicea:[0-9a-z]{25}$/);
   const text = withAdded(FILE, xml);
   assert.ok(text.startsWith(FILE.split('</nvg>')[0]));
-  const added = elementOf(text, uri)!;
+  const added = present(elementOf(text, uri), 'elementOf(text, uri)');
   assert.equal(added.label, 'New & old');
   assert.deepEqual(added.places, [[6, 53]]);
   assert.ok(text.includes('<!-- kept as it is -->'));
@@ -65,9 +66,9 @@ test('a line and an area are drawn through their places, an area without its clo
 
 test('the Properties set and take away an attribute, and Delete removes elements', () => {
   let text = withAttribute(FILE, 'urn:unit:1', 'label', 'HQ 2');
-  assert.equal(elementOf(text, 'urn:unit:1')!.label, 'HQ 2');
+  assert.equal(present(elementOf(text, 'urn:unit:1'), "elementOf(text, 'urn:unit:1')").label, 'HQ 2');
   text = withAttribute(text, 'urn:unit:1', 'label', '');
-  assert.equal(elementOf(text, 'urn:unit:1')!.label, undefined);
+  assert.equal(present(elementOf(text, 'urn:unit:1'), "elementOf(text, 'urn:unit:1')").label, undefined);
   text = withRemoved(text, ['urn:unit:1', 'urn:round', 'urn:none']);
   assert.equal(elementOf(text, 'urn:unit:1'), undefined);
   assert.equal(elementOf(text, 'urn:round'), undefined);
@@ -75,23 +76,38 @@ test('the Properties set and take away an attribute, and Delete removes elements
 });
 
 test('a point moves to its place, one point of several alone, and a circle as far as its outline moved', () => {
-  assert.deepEqual(elementOf(withPlaces(FILE, 'urn:unit:1', [[7, 50]]), 'urn:unit:1')!.places, [[7, 50]]);
-  assert.deepEqual(elementOf(withPlaceAt(FILE, 'urn:many', 2, [9, 9]), 'urn:many')!.places, [
-    [1, 1],
-    [9, 9],
-  ]);
   assert.deepEqual(
-    elementOf(reshaped(FILE, 'n.urn:many#1', { type: 'Point', coordinates: [3, 3] }), 'urn:many')!.places,
+    present(
+      elementOf(withPlaces(FILE, 'urn:unit:1', [[7, 50]]), 'urn:unit:1'),
+      "elementOf(withPlaces(FILE, 'urn:unit:1', [[7, 50]]), 'urn...",
+    ).places,
+    [[7, 50]],
+  );
+  assert.deepEqual(
+    present(
+      elementOf(withPlaceAt(FILE, 'urn:many', 2, [9, 9]), 'urn:many'),
+      "elementOf(withPlaceAt(FILE, 'urn:many', 2, [9, 9]), 'urn:...",
+    ).places,
+    [
+      [1, 1],
+      [9, 9],
+    ],
+  );
+  assert.deepEqual(
+    present(
+      elementOf(reshaped(FILE, 'n.urn:many#1', { type: 'Point', coordinates: [3, 3] }), 'urn:many'),
+      "elementOf(reshaped(FILE, 'n.urn:many#1', { type: 'Point',...",
+    ).places,
     [
       [3, 3],
       [2, 2],
     ],
   );
-  const circle = elementOf(FILE, 'urn:round')!;
+  const circle = present(elementOf(FILE, 'urn:round'), "elementOf(FILE, 'urn:round')");
   const moved = reshaped(FILE, 'n.urn:round', { type: 'Polygon', coordinates: [[[0, 0]]] });
-  const now = elementOf(moved, 'urn:round')!;
+  const now = present(elementOf(moved, 'urn:round'), "elementOf(moved, 'urn:round')");
   assert.notDeepEqual(now.places, circle.places);
-  assert.ok(Math.abs(now.places[0]![1] - 51) > 0.5);
+  assert.ok(Math.abs(present(now.places[0], 'now.places[0]')[1] - 51) > 0.5);
 });
 
 test('a text that is not well-formed is refused, not changed', () => {

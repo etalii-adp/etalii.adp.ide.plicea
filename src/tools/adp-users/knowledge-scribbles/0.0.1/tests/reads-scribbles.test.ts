@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { addPrimitive, primitiveOf, primitives, removePrimitive, spelled } from '../client/primitives';
 import { reads } from '../client/reads';
 import { newExampleFile } from '../disk/starter';
+import { present } from '../../../../../core/platform/present';
 
 test('Scribbles reads a drawing of every type of object a file holds', () => {
   const stroke = { id: 'a000000001', type: 'stroke', order: 1, x: 0, y: 0, width: 4, height: 0, points: [0, 0, 4, 0] };
@@ -43,7 +44,7 @@ test('Scribbles reads a shape of a primitive it has, and names the first shape o
     'the object "a000000002" is a shape of the primitive "basic/blob", which Scribbles does not have',
   );
   /* one that is handed to the tool is read from then on, and no longer once it is taken out again */
-  const blob = { ...primitiveOf('basic/star')!, id: 'blob', name: 'Blob' };
+  const blob = { ...present(primitiveOf('basic/star'), "primitiveOf('basic/star')"), id: 'blob', name: 'Blob' };
   addPrimitive(blob);
   try {
     assert.equal(reads({ objects: [{ ...shape, primitive: 'basic/blob' }] }), undefined);

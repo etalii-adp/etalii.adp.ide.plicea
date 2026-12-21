@@ -12,6 +12,7 @@
 import type { Tree } from '@etalii/lark';
 import type { GraphEdge, GraphNode, GraphValue } from './graph';
 import { QueryError, reader, trees, word, isTree } from './lark';
+import { present } from '../../../../core/platform/present';
 
 export { QueryError } from './lark';
 
@@ -348,14 +349,17 @@ const holds = (condition: Condition, match: Match): boolean => {
     return String(left).toLowerCase().startsWith(String(right).toLowerCase());
   }
   const order = compare(left, right);
-  return {
-    '=': order === 0,
-    '<>': order !== 0,
-    '<': order < 0,
-    '<=': order <= 0,
-    '>': order > 0,
-    '>=': order >= 0,
-  }[condition.sign as '=']!;
+  return present(
+    {
+      '=': order === 0,
+      '<>': order !== 0,
+      '<': order < 0,
+      '<=': order <= 0,
+      '>': order > 0,
+      '>=': order >= 0,
+    }[condition.sign as '='],
+    "{ '=': order === 0, '<>': order !== 0, '<': order < 0, '<...",
+  );
 };
 /* numbers by their size, everything else as texts */
 export const compare = (a: GraphValue | '', b: GraphValue | ''): number =>

@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { nvgSource } from '../client/layers';
+import { present } from '../../../../../core/platform/present';
 
 const FILE = [
   '<?xml version="1.0" encoding="UTF-8"?>',
@@ -23,10 +24,10 @@ test('the elements are features with their attributes for a filter', () => {
       ['urn:route', 'LineString'],
     ],
   );
-  assert.equal(features[0]!.properties.type, 'point');
-  assert.equal(features[0]!.properties.symbol, 'app6d:10031000001211000000');
-  assert.equal(features[0]!.properties.T, '1-1');
-  assert.equal(features[0]!.properties.name, 'HQ 1');
+  assert.equal(present(features[0], 'features[0]').properties.type, 'point');
+  assert.equal(present(features[0], 'features[0]').properties.symbol, 'app6d:10031000001211000000');
+  assert.equal(present(features[0], 'features[0]').properties.T, '1-1');
+  assert.equal(present(features[0], 'features[0]').properties.name, 'HQ 1');
   assert.deepEqual(nvgSource.features('<nvg'), [], 'a text that is not well-formed has no features');
 });
 

@@ -20,6 +20,7 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { applied, changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
+import { present } from '../../../../../../core/platform/present';
 
 const diagram = (): SankeyDocument => ({
   sankey: 1,
@@ -136,16 +137,16 @@ test('a Sankey diagram is shared: two guests and the host change it at once, and
   await settle();
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana raises a flow while Bo adds a node with a flow to it and the host writes values another way */
-  const raised = structuredClone(ana.told.doc!);
+  const raised = structuredClone(present(ana.told.doc, 'ana.told.doc'));
   raised.flows[0].value = 22;
   ana.collaboration.changed(raised, 'Change');
-  const grown = structuredClone(bo.told.doc!);
+  const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.nodes.push({ id: 'food', name: 'Food' });
   grown.flows.push({ id: 'f4', from: 'net', to: 'food', value: 15 });
   bo.collaboration.changed(grown, 'Change');
   const written = structuredClone(host.doc());
   written.format = '{value} EUR';
-  await host.hostings.of(FLOWS)!.collaboration.hostChanged(written, 'Change');
+  await present(host.hostings.of(FLOWS), 'host.hostings.of(FLOWS)').collaboration.hostChanged(written, 'Change');
   await settle();
   assert.deepEqual(
     host.doc().nodes.map(node => node.name),

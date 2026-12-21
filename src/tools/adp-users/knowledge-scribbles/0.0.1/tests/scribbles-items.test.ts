@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { ScribblesObject } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const objects = [
   {
@@ -44,14 +45,17 @@ test('a drawing lists the shapes and texts that say something', () => {
 });
 
 test('a shape that takes a new id takes it at the ends of its lines too', () => {
-  const updated = items.update(DOC, { key: 'a000000001', newId: 'b000000001', name: 'API gateway' })!;
+  const updated = present(
+    items.update(DOC, { key: 'a000000001', newId: 'b000000001', name: 'API gateway' }),
+    "items.update(DOC, { key: 'a000000001', newId: 'b000000001...",
+  );
   const [shape, , , line] = updated.drawing.objects as unknown as Array<{
     id: string;
     text?: string;
     from?: { object?: string };
   }>;
-  assert.deepEqual([shape!.id, shape!.text], ['b000000001', 'API gateway']);
-  assert.equal(line!.from!.object, 'b000000001');
+  assert.deepEqual([present(shape, 'shape').id, present(shape, 'shape').text], ['b000000001', 'API gateway']);
+  assert.equal(present(present(line, 'line').from, "present(line, 'line').from").object, 'b000000001');
   assert.equal((objects[0] as { id: string }).id, 'a000000001');
   assert.equal(items.update(DOC, { key: 'a000000004', name: 'X' }), undefined, 'a line is not linked');
   assert.ok(items.accepts('a1b2c3d4e5') && !items.accepts('demand'));

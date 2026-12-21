@@ -44,6 +44,7 @@ import { applied, insertedInto, layoutOf } from '../format/write';
 import { cellKey, indexOfKey, readOf, saidOf } from './shared';
 import { sheetOf } from './properties';
 import { typeOfEntry } from './toolbox';
+import { present } from '../../../../../core/platform/present';
 
 /* the props the template is drawn with */
 export type NotebookShown = Shown<NotebookBox> & { groups: readonly ToolboxGroup[] };
@@ -94,7 +95,7 @@ export const viewWith = ({
             .filter((one): one is number => one !== undefined);
           const column = dropped ? columnAt(dropped.x, dropped.y) : null;
           const at = column
-            ? landingIn(column, dropped!.y)
+            ? landingIn(column, present(dropped, 'dropped').y)
             : chosen.length
               ? Math.max(...chosen) + 1
               : notebook.cells.length;
@@ -256,7 +257,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
       return;
     }
     const index = indexOfKey(notebook, now.key);
-    if (index === undefined || notebook.cells[index]!.source === now.text) {
+    if (index === undefined || present(notebook.cells[index], 'notebook.cells[index]').source === now.text) {
       setDraft(null);
       return;
     }
@@ -302,7 +303,11 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const targets = (): number[] => (chosen.length ? chosen : []);
   const insert = (where: 'above' | 'below', cellType: CellType = 'code'): void => {
     const at =
-      where === 'above' ? (chosen[0] ?? 0) : chosen.length ? chosen[chosen.length - 1]! + 1 : notebook.cells.length;
+      where === 'above'
+        ? (chosen[0] ?? 0)
+        : chosen.length
+          ? present(chosen[chosen.length - 1], 'chosen[chosen.length - 1]') + 1
+          : notebook.cells.length;
     run(text => {
       const done = addCell(text, at, cellType);
       return { text: done.text, pick: keyAt(done.text, at) };
@@ -324,9 +329,12 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     }
     deleted.current = [
       ...deleted.current.slice(-19),
-      { at: indexes[0]!, cells: indexes.map(index => jsonOf(doc.text, notebook.cells[index]!)) },
+      {
+        at: present(indexes[0], 'indexes[0]'),
+        cells: indexes.map(index => jsonOf(doc.text, present(notebook.cells[index], 'notebook.cells[index]'))),
+      },
     ];
-    const next = Math.min(indexes[0]!, notebook.cells.length - indexes.length - 1);
+    const next = Math.min(present(indexes[0], 'indexes[0]'), notebook.cells.length - indexes.length - 1);
     run(text => {
       const now = removeCells(text, indexes);
       return { text: now, pick: next >= 0 ? keyAt(now, next) : '' };
@@ -347,7 +355,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     if (!indexes.length) {
       return;
     }
-    copied = indexes.map(index => jsonOf(doc.text, notebook.cells[index]!));
+    copied = indexes.map(index => jsonOf(doc.text, present(notebook.cells[index], 'notebook.cells[index]')));
     if (cut) {
       remove();
     } else {
@@ -358,7 +366,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     if (!copied.length) {
       return;
     }
-    const at = chosen.length ? chosen[chosen.length - 1]! + 1 : notebook.cells.length;
+    const at = chosen.length
+      ? present(chosen[chosen.length - 1], 'chosen[chosen.length - 1]') + 1
+      : notebook.cells.length;
     const cells = copied;
     run(text => {
       const now = pasted(text, at, cells);
@@ -369,15 +379,15 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     const indexes =
       chosen.length > 1
         ? chosen
-        : chosen.length === 1 && chosen[0]! + 1 < notebook.cells.length
-          ? [chosen[0]!, chosen[0]! + 1]
+        : chosen.length === 1 && present(chosen[0], 'chosen[0]') + 1 < notebook.cells.length
+          ? [present(chosen[0], 'chosen[0]'), present(chosen[0], 'chosen[0]') + 1]
           : [];
     if (indexes.length < 2) {
       return;
     }
     run(text => {
       const now = mergeCells(text, indexes);
-      return { text: now, pick: keyAt(now, indexes[0]!) };
+      return { text: now, pick: keyAt(now, present(indexes[0], 'indexes[0]')) };
     });
   };
   const split = (key: string, line: number): void => {
@@ -397,7 +407,10 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     if (!indexes.length) {
       return;
     }
-    const to = by < 0 ? indexes[0]! - 1 : indexes[indexes.length - 1]! + 2;
+    const to =
+      by < 0
+        ? present(indexes[0], 'indexes[0]') - 1
+        : present(indexes[indexes.length - 1], 'indexes[indexes.length - 1]') + 2;
     if (to < 0 || to > notebook.cells.length) {
       return;
     }
@@ -416,7 +429,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     }
     const from = by < 0 ? (chosen[0] ?? notebook.cells.length) : (chosen[chosen.length - 1] ?? -1);
     const to = Math.max(0, Math.min(notebook.cells.length - 1, from + by));
-    const key = cellKey(notebook.cells[to]!);
+    const key = cellKey(present(notebook.cells[to], 'notebook.cells[to]'));
     pick(extend ? pickedOf([...new Set([...chosenKeys, key])]) : key);
   };
   const clearAll = (indexes?: readonly number[]): void => {
@@ -435,7 +448,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
 
   /* what can be done to the chosen cells, for their context menu and their keys */
   const cellActions = (): MenuEntry[] => {
-    const one = chosen.length === 1 ? notebook.cells[chosen[0]!] : undefined;
+    const one = chosen.length === 1 ? notebook.cells[present(chosen[0], 'chosen[0]')] : undefined;
     const codes = chosen.some(index => notebook.cells[index]?.type === 'code');
     const link = one ? host.links.entry(item, cellKey(one), no) : null;
     return [
@@ -495,7 +508,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         shortcut: KEYS.mergeCells,
         disabled:
           no ??
-          (chosen.length > 1 || (chosen.length === 1 && chosen[0]! + 1 < notebook.cells.length)
+          (chosen.length > 1 || (chosen.length === 1 && present(chosen[0], 'chosen[0]') + 1 < notebook.cells.length)
             ? null
             : 'Choose the cells to merge'),
         action: merge,
@@ -545,7 +558,11 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
       {
         label: 'Move Down',
         shortcut: KEYS.moveDown,
-        disabled: no ?? (chosen[chosen.length - 1]! < notebook.cells.length - 1 ? null : 'At the bottom'),
+        disabled:
+          no ??
+          (present(chosen[chosen.length - 1], 'chosen[chosen.length - 1]') < notebook.cells.length - 1
+            ? null
+            : 'At the bottom'),
         action: () => {
           move(1);
         },
@@ -670,7 +687,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         return true;
       }
       if (chosen.length === 1 && pressed(event, KEYS.editCell)) {
-        enter(chosenKeys[0]!);
+        enter(present(chosenKeys[0], 'chosenKeys[0]'));
         return true;
       }
       if (pressed(event, KEYS.leaveCell) && chosen.length) {
@@ -706,7 +723,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
   const click = (event: MouseEvent, cell: Cell): void => {
     const key = cellKey(cell);
     if (event.shiftKey && chosen.length) {
-      const from = chosen[0]!;
+      const from = present(chosen[0], 'chosen[0]');
       const range = notebook.cells.slice(Math.min(from, cell.index), Math.max(from, cell.index) + 1).map(cellKey);
       pick(pickedOf(range));
     } else if (event.ctrlKey || event.metaKey) {
@@ -756,7 +773,14 @@ function pasted(text: string, at: number, cells: readonly string[]): string {
   for (const json of cells) {
     const notebook = editable(now);
     now = applied(now, [
-      insertedInto(now, notebook.cellList!, Math.min(index, notebook.cells.length), undefined, layoutOf(now), json),
+      insertedInto(
+        now,
+        present(notebook.cellList, 'notebook.cellList'),
+        Math.min(index, notebook.cells.length),
+        undefined,
+        layoutOf(now),
+        json,
+      ),
     ]);
     index++;
   }

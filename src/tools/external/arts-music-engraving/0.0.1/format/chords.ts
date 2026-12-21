@@ -3,6 +3,7 @@
    with + or -, ^ for steps left out) and by a bass after a slash, in semitones from middle c. */
 import type { Pitch } from '../model/types';
 import { semitones } from './pitch';
+import { present } from '../../../../../core/platform/present';
 
 /* the semitones of each step of the scale above the root, as a dominant chord stacks them (the seventh minor) */
 const STEP: Readonly<Record<number, number>> = { 1: 0, 2: 2, 3: 4, 4: 5, 5: 7, 6: 9, 7: 10, 9: 14, 11: 17, 13: 21 };
@@ -18,7 +19,7 @@ export function chordTones(root: Pitch, suffix: string, bass?: Pitch): number[] 
   const [kept, removed = ''] = modifiers.split('^');
   let seventh = 10;
   let first = true;
-  for (const item of kept!.split('.').filter(Boolean)) {
+  for (const item of present(kept, 'kept').split('.').filter(Boolean)) {
     if (/^1$/.test(item) && first) {
       steps.delete(3);
       steps.delete(5);
@@ -49,7 +50,7 @@ export function chordTones(root: Pitch, suffix: string, bass?: Pitch): number[] 
     }
     if (word === 'sus') {
       steps.delete(3);
-      steps.set(digits === '2' ? 2 : 4, STEP[digits === '2' ? 2 : 4]!);
+      steps.set(digits === '2' ? 2 : 4, present(STEP[digits === '2' ? 2 : 4], "STEP[digits === '2' ? 2 : 4]"));
       continue;
     }
     if (!digits) {
@@ -61,10 +62,10 @@ export function chordTones(root: Pitch, suffix: string, bass?: Pitch): number[] 
     if (first && step >= 7) {
       steps.set(7, seventh);
       if (step >= 9) {
-        steps.set(9, STEP[9]!);
+        steps.set(9, present(STEP[9], 'STEP[9]'));
       }
       if (step === 11) {
-        steps.set(11, STEP[11]!);
+        steps.set(11, present(STEP[11], 'STEP[11]'));
       }
     }
     const semis = step === 7 ? seventh : (STEP[step] ?? (step - 1) * 2);
@@ -80,14 +81,15 @@ export function chordTones(root: Pitch, suffix: string, bass?: Pitch): number[] 
   if (bass && slash !== undefined) {
     const pitch = semitones({ ...bass, octave: root.octave });
     const rest = slash === '+' ? tones : tones.filter(one => (one - pitch) % 12 !== 0);
-    return [pitch - (pitch >= rest[0]! ? 12 : 0), ...rest];
+    return [pitch - (pitch >= present(rest[0], 'rest[0]') ? 12 : 0), ...rest];
   }
   return tones;
 }
 
 const NAMES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 const ACCIDENTAL: Readonly<Record<number, string>> = { [-1]: '♭♭', [-0.5]: '♭', 0.5: '♯', 1: '♯♯' };
-const named = (pitch: Pitch): string => NAMES[pitch.step]! + (ACCIDENTAL[pitch.alter] ?? '');
+const named = (pitch: Pitch): string =>
+  present(NAMES[pitch.step], 'NAMES[pitch.step]') + (ACCIDENTAL[pitch.alter] ?? '');
 
 /* the name of a chord as it is printed above the music: C, Am7, G7, F♯dim, Csus4, C/E */
 export function chordText(root: Pitch, suffix: string, bass?: Pitch): string {

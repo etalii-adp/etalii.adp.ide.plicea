@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { allOf, NVG_NAMESPACE, readNvg } from '../format/read';
+import { present } from '../../../../../core/platform/present';
 
 const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/0.0.1/tests/fixtures/every-element.nvg', 'utf8');
 
@@ -41,7 +42,11 @@ test('every element of NVG 2.0 is read in the order of the file, a group with it
 
 test('an element says its places, measures, symbol, modifiers, style, label and time as written', () => {
   const all = allOf(readNvg(EVERY).elements);
-  const of = (key: string) => all.find(element => element.key === key)!;
+  const of = (key: string) =>
+    present(
+      all.find(element => element.key === key),
+      'all.find(element => element.key === key)',
+    );
   const unit = of('urn:unit:1');
   assert.deepEqual(unit.places, [[5.12, 52.09]]);
   assert.equal(unit.label, 'HQ');
@@ -65,17 +70,26 @@ test('an element says its places, measures, symbol, modifiers, style, label and 
 
 test('the span of an element is its whole text, and its attributes say where their values are', () => {
   const document = readNvg(EVERY);
-  const unit = document.elements[0]!;
+  const unit = present(document.elements[0], 'document.elements[0]');
   assert.match(EVERY.slice(unit.span.start, unit.span.end), /^<point uri="urn:unit:1"[\s\S]*<\/point>$/);
   assert.equal(unit.line, 5);
   assert.equal(unit.column, 3);
-  const label = unit.attributes.find(one => one.name === 'label')!;
+  const label = present(
+    unit.attributes.find(one => one.name === 'label'),
+    "unit.attributes.find(one => one.name === 'label')",
+  );
   assert.equal(EVERY.slice(label.valueSpan.start, label.valueSpan.end), 'HQ');
   assert.equal(EVERY.slice(label.span.start, label.span.end), 'label="HQ"');
-  const multipoint = document.elements[1]!;
+  const multipoint = present(document.elements[1], 'document.elements[1]');
   assert.equal(EVERY.slice(multipoint.span.start, multipoint.span.end).endsWith('/>'), true);
   /* the root's end tag, where an element is added */
-  assert.equal(EVERY.slice(document.root!.close!.start, document.root!.close!.end), '</nvg>');
+  assert.equal(
+    EVERY.slice(
+      present(present(document.root, 'document.root').close, "present(document.root, 'document.root').close").start,
+      present(present(document.root, 'document.root').close, "present(document.root, 'document.root').close").end,
+    ),
+    '</nvg>',
+  );
 });
 
 test('a text that is not well-formed is a fault at its line and column, with what was read before it', () => {

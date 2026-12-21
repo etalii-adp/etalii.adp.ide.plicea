@@ -48,6 +48,7 @@ import {
   toFront,
   turn,
 } from '../client/operations';
+import { present } from '../../../../../core/platform/present';
 
 const EMPTY: ScribblesDocument = { objects: [] };
 const KIND = 'adp/knowledge-scribbles@0.0.1';
@@ -91,9 +92,9 @@ test('a stroke gets an id of ten characters of 0-9 and a-z that no object of the
   assert.equal(new Set(ids).size, 200);
   /* an id the document has is not given again, however often it is made */
   const made = ['aaaaaaaaaa', 'aaaaaaaaaa', 'bbbbbbbbbb', 'cccccccccc'];
-  const taken = addStroke(EMPTY, { points: [0, 0, 1, 1] }, () => made.shift()!);
+  const taken = addStroke(EMPTY, { points: [0, 0, 1, 1] }, () => present(made.shift(), 'made.shift()'));
   assert.equal(taken.objects[0].id, 'aaaaaaaaaa');
-  const next = addStroke(taken, { points: [0, 0, 1, 1] }, () => made.shift()!);
+  const next = addStroke(taken, { points: [0, 0, 1, 1] }, () => present(made.shift(), 'made.shift()'));
   assert.equal(next.objects[1].id, 'bbbbbbbbbb');
   assert.deepEqual(made, ['cccccccccc']);
   /* one that is made is the end of an item's id, where it differs most */
@@ -261,7 +262,11 @@ const MIXED: ScribblesDocument = written({
   ],
 });
 const ALL = MIXED.objects.map(object => object.id);
-const byId = (doc: ScribblesDocument, id: string): ScribblesObject => doc.objects.find(object => object.id === id)!;
+const byId = (doc: ScribblesDocument, id: string): ScribblesObject =>
+  present(
+    doc.objects.find(object => object.id === id),
+    'doc.objects.find(object => object.id === id)',
+  );
 const box = (doc: ScribblesDocument, id: string): Array<number | undefined> => {
   const { x, y, width, height, rotation } = byId(doc, id) as ScribblesStroke;
   return [x, y, width, height, rotation];
@@ -717,7 +722,7 @@ test('a shape of a primitive is added with its middle at a place, at the size th
   const drawn = addStroke(addStroke(EMPTY, { points: [0, 0, 9, 9] }), { points: [0, 0, 9, 9], pen: 'highlighter' });
   const taken = drawn.objects.map(object => object.id);
   const ids = [...taken, 'b000000002'];
-  const over = addShape(drawn, 'symbols/heart', [10.26, 20.24], 1, () => ids.shift()!);
+  const over = addShape(drawn, 'symbols/heart', [10.26, 20.24], 1, () => present(ids.shift(), 'ids.shift()'));
   assert.deepEqual(over.ids, ['b000000002']);
   assert.deepEqual(over.doc.objects.slice(0, 2), drawn.objects);
   assert.equal(over.doc.objects[0], drawn.objects[0]);
@@ -1380,7 +1385,7 @@ test('what is typed is kept as plain lines, without what trails it; a text that 
   }
   /* an id no object of the drawing has */
   const ids = ['label00001', 'memo000001', 'fresh00001'];
-  assert.deepEqual(addLabel(MIXED, [0, 0], 'a', {}, () => ids.shift()!).ids, ['fresh00001']);
+  assert.deepEqual(addLabel(MIXED, [0, 0], 'a', {}, () => present(ids.shift(), 'ids.shift()')).ids, ['fresh00001']);
 });
 
 test('a memo is as high as what it says needs, measured by what the caller hands: never lower than it was drawn, and higher where its text wraps over more lines', () => {

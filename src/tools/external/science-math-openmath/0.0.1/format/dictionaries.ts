@@ -11,6 +11,7 @@ import {
   type XmlElement,
 } from '../../../../libraries/library-math/0.0.1/public';
 import { DICTIONARIES, SIGNATURES } from './cd/files';
+import { present } from '../../../../../core/platform/present';
 
 export type Role = 'application' | 'binder' | 'attribution' | 'semantic-attribution' | 'error' | 'constant' | 'unknown';
 
@@ -137,7 +138,7 @@ function aritiesOf(text: string): Map<string, Arity | 'constant'> {
       arg =>
         arg.local === 'OMA' &&
         elementsOf(arg)[0] &&
-        ['nassoc', 'nary'].includes(attributeOf(elementsOf(arg)[0]!, 'name') ?? ''),
+        ['nassoc', 'nary'].includes(attributeOf(present(elementsOf(arg)[0], 'elementsOf(arg)[0]'), 'name') ?? ''),
     );
     const fixed = args.length - (many ? 1 : 0);
     found.set(name, many ? { min: fixed } : { min: fixed, max: fixed });

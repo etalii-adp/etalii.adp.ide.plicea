@@ -5,6 +5,7 @@ import type { Bravura, Clef } from '../../../../../libraries/library-vexflow/0.0
 import { add, compare, rational, same, sub, value, ZERO, type Rational } from '../../model/rational';
 import type { Lyrics, MusicEvent, ScoreMusic, Staff, StaffGroup, Voice } from '../../model/types';
 import { clefNamed, fifthsOf, timeShown } from './notation';
+import { present } from '../../../../../../core/platform/present';
 
 /* LilyPond's defaults: the space added for each doubling of a duration, and how many of it the shortest gets */
 export const SPACING_INCREMENT = 1.2;
@@ -154,13 +155,13 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
     let high = bars.length - 1;
     while (low < high) {
       const middle = (low + high + 1) >> 1;
-      if (compare(bars[middle]!.at, at) <= 0) {
+      if (compare(present(bars[middle], 'bars[middle]').at, at) <= 0) {
         low = middle;
       } else {
         high = middle - 1;
       }
     }
-    return bars[low]!;
+    return present(bars[low], 'bars[low]');
   };
   /* a bar that ends where a moment is: the bar before the one that starts there */
   const barEnding = (at: Rational): BarPlan | undefined => {
@@ -189,7 +190,7 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
                   ? { key: fifthsOf(event) }
                   : { time: timeShown(event.value ?? '4/4') };
             if (same(event.at, ZERO)) {
-              Object.assign(opening[plan.index]!, change);
+              Object.assign(present(opening[plan.index], 'opening[plan.index]'), change);
             } else if (atStart) {
               /* a time is every staff's */
               const staves = event.kind === 'time' ? plans.map(one => one.index) : [plan.index];
@@ -393,7 +394,7 @@ function flaggedOf(bar: BarPlan): Set<MusicEvent> {
       if (!voices.has(key)) {
         voices.set(key, []);
       }
-      voices.get(key)!.push(event);
+      present(voices.get(key), 'voices.get(key)').push(event);
     }
   }
   const short = (event: MusicEvent | undefined): boolean =>
@@ -431,7 +432,9 @@ function widthsOf(bar: BarPlan, shortest: number, flagged: ReadonlySet<MusicEven
       const head = event.kind === 'rest' ? 1.2 : bravura.width(HEADS[log] ?? 'noteheadBlack');
       /* a second in a chord puts a head on the other side of the stem */
       const steps = (event.notes ?? []).map(note => note.pitch.octave * 7 + note.pitch.step).sort((a, b) => a - b);
-      const seconds = steps.some((step, index) => index > 0 && step - steps[index - 1]! === 1);
+      const seconds = steps.some(
+        (step, index) => index > 0 && step - present(steps[index - 1], 'steps[index - 1]') === 1,
+      );
       ink = Math.max(ink, head * (seconds ? 2 : 1) * (event.grace ? 0.7 : 1));
       const accidentals = (event.notes ?? []).filter(note => note.pitch.alter !== 0 || note.accidental).length;
       before = Math.max(before, Math.min(accidentals, 3) * 1.1);

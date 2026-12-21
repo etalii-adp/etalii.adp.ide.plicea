@@ -21,6 +21,7 @@ import {
 import { readSmiles, smilesOf } from '../format/smiles';
 import { addSmilesMolecule, sprout } from '../format/edit';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
+import { present } from '../../../../../core/platform/present';
 
 const FORMALDEHYDE = `<?xml version="1.0"?>
 <!-- written by hand -->
@@ -44,7 +45,7 @@ const FORMALDEHYDE = `<?xml version="1.0"?>
 const made = (smiles: string) => {
   const structure = { molecules: [] };
   addSmilesMolecule(structure, smiles);
-  return structure.molecules[0]!;
+  return present(structure.molecules[0], 'structure.molecules[0]');
 };
 
 test('a file of CML is read as molecules of atoms and bonds, with its title and places', () => {
@@ -52,17 +53,23 @@ test('a file of CML is read as molecules of atoms and bonds, with its title and 
   assert.equal(document.fault, undefined);
   assert.equal(document.root?.name, 'cml');
   const [molecule] = structureOf(document).molecules;
-  assert.equal(molecule!.title, 'Formaldehyde');
+  assert.equal(present(molecule, 'molecule').title, 'Formaldehyde');
   assert.deepEqual(
-    molecule!.atoms.map(atom => [atom.id, atom.element, atom.x, atom.y]),
+    present(molecule, 'molecule').atoms.map(atom => [atom.id, atom.element, atom.x, atom.y]),
     [
       ['a1', 'C', 0, 0],
       ['a2', 'O', 1.5, 0],
     ],
   );
-  assert.deepEqual(molecule!.bonds, [{ id: 'b1', from: 'a1', to: 'a2', order: 2 }]);
-  assert.equal(formulaOf(molecule!), 'CH2O');
-  assert.equal(implicitHydrogens(molecule!, molecule!.atoms[0]!), 2);
+  assert.deepEqual(present(molecule, 'molecule').bonds, [{ id: 'b1', from: 'a1', to: 'a2', order: 2 }]);
+  assert.equal(formulaOf(present(molecule, 'molecule')), 'CH2O');
+  assert.equal(
+    implicitHydrogens(
+      present(molecule, 'molecule'),
+      present(present(molecule, 'molecule').atoms[0], "present(molecule, 'molecule').atoms[0]"),
+    ),
+    2,
+  );
   assert.deepEqual(findingsOf(document), []);
 });
 
@@ -71,18 +78,24 @@ test('the compact form, places in three dimensions and the orders S, D and T are
     readCml(`<molecule id="m"><atomArray atomID="a1 a2 a3" elementType="C C N" x3="0 1.5 3" y3="0 0 0" z3="0 0 0"/>
 <bondArray atomRef1="a1 a2" atomRef2="a2 a3" order="S T"/></molecule>`);
   const [molecule] = structureOf(compact).molecules;
-  assert.equal(formulaOf(molecule!), 'C2H3N');
+  assert.equal(formulaOf(present(molecule, 'molecule')), 'C2H3N');
   assert.deepEqual(
-    molecule!.bonds.map(bond => bond.order),
+    present(molecule, 'molecule').bonds.map(bond => bond.order),
     [1, 3],
   );
-  assert.equal(compact.molecules[0]!.atoms[2]!.from3d, true);
+  assert.equal(
+    present(
+      present(compact.molecules[0], 'compact.molecules[0]').atoms[2],
+      "present(compact.molecules[0], 'compact.molecules[0]').ato...",
+    ).from3d,
+    true,
+  );
 });
 
 test('a change is written as splices: what was not changed stays as it was, comments and other elements too', () => {
   const document = readCml(FORMALDEHYDE);
   const structure = structureOf(document);
-  const molecule = structure.molecules[0]!;
+  const molecule = present(structure.molecules[0], 'structure.molecules[0]');
   sprout(structure, molecule.id, 'a1', 'O');
   const text = written(document, structure);
   assert.ok(text.includes('<!-- written by hand -->'));
@@ -92,9 +105,12 @@ test('a change is written as splices: what was not changed stays as it was, comm
   /* only an atom and a bond were added, each a line of its own */
   const added = text.split('\n').filter(line => !FORMALDEHYDE.split('\n').includes(line));
   assert.equal(added.length, 2, added.join('\n'));
-  assert.match(added[0]!, /^ {6}<atom id="a\w+" elementType="O" x2="[-\d.]+" y2="[-\d.]+"\/>$/);
-  assert.match(added[1]!, /^ {6}<bond id="b\w+" atomRefs2="a1 a\w+" order="1"\/>$/);
-  assert.equal(formulaOf(structureOf(readCml(text)).molecules[0]!), 'CH2O2');
+  assert.match(present(added[0], 'added[0]'), /^ {6}<atom id="a\w+" elementType="O" x2="[-\d.]+" y2="[-\d.]+"\/>$/);
+  assert.match(present(added[1], 'added[1]'), /^ {6}<bond id="b\w+" atomRefs2="a1 a\w+" order="1"\/>$/);
+  assert.equal(
+    formulaOf(present(structureOf(readCml(text)).molecules[0], 'structureOf(readCml(text)).molecules[0]')),
+    'CH2O2',
+  );
   /* nothing changed is written as it was */
   assert.equal(written(readCml(FORMALDEHYDE), structureOf(readCml(FORMALDEHYDE))), FORMALDEHYDE);
 });
@@ -128,7 +144,7 @@ test('what is wrong in a file is said where it is written, as an error or a warn
   const said = (text: string) =>
     findingsOf(readCml(text)).map(finding => [finding.severity, finding.message, finding.line]);
   assert.deepEqual(said(''), [['error', 'The file is empty: it holds no CML.', 1]]);
-  assert.equal(said('<cml><molecule>')[0]![0], 'error');
+  assert.equal(present(said('<cml><molecule>')[0], "said('<cml><molecule>')[0]")[0], 'error');
   const wrong = said(`<cml>
 <molecule id="m">
 <atomArray>

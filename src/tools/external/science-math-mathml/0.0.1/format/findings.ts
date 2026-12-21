@@ -14,6 +14,7 @@ import {
   type XmlElement,
 } from '../../../../libraries/library-math/0.0.1/public';
 import { readMml, type MmlFinding, type MmlRead } from './read';
+import { present } from '../../../../../core/platform/present';
 
 /* the elements of MathML 4, presentation and content */
 const KNOWN = new Set(
@@ -113,8 +114,8 @@ function canvasOf(read: MmlRead): MmlFinding[] {
     found.push({
       severity: 'warning',
       message: `Hint: ${name} is used but not defined on the sheet.`,
-      ...placeOf(places[0]!.card),
-      element: places[0]!.step,
+      ...placeOf(present(places[0], 'places[0]').card),
+      element: present(places[0], 'places[0]').step,
     });
   }
   const labels = new Set(labelsOf(sheet).values());

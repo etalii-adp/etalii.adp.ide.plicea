@@ -38,6 +38,7 @@ import {
 } from '../../format/model';
 import { outputSaid } from '../../format/outputs';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -239,8 +240,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     },
     ['type', 'source'],
     (doc, args) => {
-      const type = typeArg(args, 'type')!;
-      const source = sourceArg(args, 'source')!;
+      const type = present(typeArg(args, 'type'), "typeArg(args, 'type')");
+      const source = present(sourceArg(args, 'source'), "sourceArg(args, 'source')");
       const tags = textsArg(args, 'tags').filter(Boolean);
       return changed(doc, 'Add cell', notebook => {
         const at = placeOf(notebook, args);
@@ -422,7 +423,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const field = args.field;
       return changed(doc, 'Set metadata', () => {
         if (field === 'title') {
-          const title = sourceArg(args, 'value')!.trim();
+          const title = present(sourceArg(args, 'value'), "sourceArg(args, 'value')").trim();
           return {
             text: setNotebookMetadata(doc, ['title'], title || undefined),
             said: title ? `The notebook is titled "${title}".` : 'The notebook has no title.',

@@ -34,6 +34,7 @@ import {
   useTaskRow,
   useSpecKitView,
 } from './opened';
+import { present } from '../../../../../../core/platform/present';
 
 function Bar(props: { done: number; all: number; small?: boolean }): VNode {
   const { share } = useBar(props);
@@ -768,7 +769,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
                   {one.done}/{one.all}
                 </span>
               </h4>
-              {taskList(one, one.feature.tasks!, false)}
+              {taskList(one, present(one.feature.tasks, 'one.feature.tasks'), false)}
             </section>
           ))
         ) : (
@@ -783,7 +784,7 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
     if (!docs.length) {
       return <p class="sk-empty sk-page">This project has no constitution yet.</p>;
     }
-    const path = docs.includes(look.file ?? '') ? look.file! : docs[0];
+    const path = docs.includes(look.file ?? '') ? present(look.file, 'look.file') : docs[0];
     const read = page.read(path);
     const under = (root ? root + '/' : '') + '.specify/memory/';
     return (

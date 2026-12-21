@@ -48,6 +48,7 @@ import { findingsOf } from '../../format/findings';
 import { edited, formulaFrom, itemAt, pathOfNumbers, replacedIn, treeOf, withAttribute } from '../../format/edit';
 import { readMml } from '../../format/read';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -280,7 +281,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const definition = booleanArg(args, 'definition');
       return changed(doc, 'Add card', sheet => {
         const next = beside ? cardNamed(sheet, beside) : undefined;
-        const at = x !== undefined ? { x, y: y! } : next ? { x: next.x + 420, y: next.y } : besideAll(sheet);
+        const at =
+          x !== undefined ? { x, y: present(y, 'y') } : next ? { x: next.x + 420, y: next.y } : besideAll(sheet);
         const made = addCard(sheet, at, steps, {
           ...(label ? { label } : {}),
           ...(numbered ? { numbered } : {}),

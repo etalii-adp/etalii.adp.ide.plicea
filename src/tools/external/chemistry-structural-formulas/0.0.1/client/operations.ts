@@ -20,6 +20,7 @@ import {
 import { bondBetween, bondsOf, type Structure } from '../format/model';
 import type { Point } from '../format/layout';
 import type { WayOf } from './toolbox';
+import { present } from '../../../../../core/platform/present';
 
 /* where a way is used: on an atom or a bond by its key, or at a place of CML */
 export type Target = { atom: string } | { bond: string } | { at: Point };
@@ -52,7 +53,10 @@ export function usedOn(structure: Structure, way: WayOf, target: Target): string
       case 'bond': {
         const made = sprout(structure, molecule.id, atom.id, 'C', way.order);
         if (way.stereo) {
-          const bond = bondBetween(molecule, atom.id, partsOf(made)!.id)!;
+          const bond = present(
+            bondBetween(molecule, atom.id, present(partsOf(made), 'partsOf(made)').id),
+            "bondBetween(molecule, atom.id, present(partsOf(made), 'pa...",
+          );
           setStereo(bond, way.stereo, atom.id);
         }
         return made;
@@ -128,7 +132,7 @@ export function drawnFrom(
     return bondAtoms(structure, from, to.atom, order, stereo);
   }
   const element = way.what === 'atom' ? way.element : 'C';
-  const parts = partsOf(from)!;
+  const parts = present(partsOf(from), 'partsOf(from)');
   const made = addAtom(structure, element, to.at, parts.molecule);
   const bond = bondAtoms(structure, from, made, order, stereo);
   return way.what === 'atom' ? made : bond;

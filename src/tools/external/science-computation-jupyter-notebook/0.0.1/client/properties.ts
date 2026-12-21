@@ -24,6 +24,7 @@ import {
 import { CELL_TYPES, kernelOf, languageOf, type Cell, type CellType } from '../format/model';
 import { idsOf } from '../../../../../core/client/common/tool/kit';
 import { indexOfKey, readOf, saidOf } from './shared';
+import { present } from '../../../../../core/platform/present';
 
 type Falsy = false | null | undefined | '' | 0;
 
@@ -64,11 +65,11 @@ export function sheetOf(
   if (!keys.length) {
     return notebookSheet(doc, sheets);
   }
-  const index = indexOfKey(notebook, keys[0]!);
+  const index = indexOfKey(notebook, present(keys[0], 'keys[0]'));
   if (index === undefined) {
     return notebookSheet(doc, sheets);
   }
-  return cellSheet(notebook.cells[index]!, element, sheets);
+  return cellSheet(present(notebook.cells[index], 'notebook.cells[index]'), element, sheets);
 }
 
 function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): PropSheet {
@@ -208,7 +209,14 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
     removes(
       'Cell',
       () => {
-        changeBy(sheets, text => removeCells(text, [indexOfKey(readOf(text).notebook, element)!]), '');
+        changeBy(
+          sheets,
+          text =>
+            removeCells(text, [
+              present(indexOfKey(readOf(text).notebook, element), 'indexOfKey(readOf(text).notebook, element)'),
+            ]),
+          '',
+        );
       },
       locked,
     ),

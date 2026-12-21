@@ -13,6 +13,7 @@ import { atPointer, placeOf, plainOf } from './json';
 import { readNotebook, type Notebook } from './model';
 import { SchemaChecker, type Schema, type SchemaError } from './schema';
 import { sentenceOf } from './sentences';
+import { present } from '../../../../../core/platform/present';
 
 export type Fix = 'give-ids' | 'new-ids' | 'upgrade';
 
@@ -36,7 +37,7 @@ const checkers = new Map<number, SchemaChecker>();
 const checkerOf = (minor: number): SchemaChecker => {
   let found = checkers.get(minor);
   if (!found) {
-    found = new SchemaChecker(SCHEMAS[minor]!);
+    found = new SchemaChecker(present(SCHEMAS[minor], 'SCHEMAS[minor]'));
     checkers.set(minor, found);
   }
   return found;
@@ -99,7 +100,7 @@ export function findingsOfNotebook(notebook: Notebook): Finding[] {
       },
     ];
   }
-  const root = notebook.root!;
+  const root = present(notebook.root, 'notebook.root');
   const findings: Finding[] = [];
   const located = (path: string): { line: number; column: number; cell?: Finding['cell'] } => {
     const { value } = atPointer(root, path);

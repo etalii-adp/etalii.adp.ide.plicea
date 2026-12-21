@@ -37,6 +37,7 @@ import {
 } from '../../../../libraries/library-math/0.0.1/public';
 import { readPopcorn } from './popcorn';
 import { readSheet, relationToken, sheetText, stepMeaning } from './sheet';
+import { present } from '../../../../../core/platform/present';
 
 const ASSIGN = oms('prog1', 'assignment');
 
@@ -137,7 +138,7 @@ export function madeDefinition(
   if (!path.length) {
     throw new Error('A definition is made of a part of a formula, not of the whole of it.');
   }
-  const taken = omAt(meaning.om, path)!;
+  const taken = present(omAt(meaning.om, path), 'omAt(meaning.om, path)');
   const id = freshId(sheet, notations, name);
   const definition = withId(oma(ASSIGN, omv(name), { ...taken, id: undefined } as Om), id);
   const withReference = withFormula(
@@ -168,12 +169,12 @@ export function putBack(sheet: Sheet, definition: string, notations: Notations):
       if (!path) {
         continue;
       }
-      const found = omAt(om, path)!;
+      const found = present(omAt(om, path), 'omAt(om, path)');
       if (found.kind !== 'OMA' || !isSymbol(found.head, 'prog1', 'assignment') || found.args.length !== 2) {
         throw new Error(`The object ${definition} assigns nothing: only a definition is put back.`);
       }
       owner = step.id;
-      body = found.args[1]!;
+      body = present(found.args[1], 'found.args[1]');
     }
   }
   if (!owner || !body) {

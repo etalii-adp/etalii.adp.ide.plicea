@@ -1,6 +1,7 @@
 /* The colours of a terminal in the text of an output (etalii.adp spec 123, FR-024): a text with ANSI codes as pieces,
    each with the colours and weight its codes set (the 16 colours as classes of the page's palette, the 256 and the
    true colours as they are), and every other code left out. Nothing here draws. */
+import { present } from '../../../../../core/platform/present';
 
 export interface Piece {
   readonly text: string;
@@ -17,7 +18,7 @@ const NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'wh
 /* one of the 256 colours: the 16 by their names, the cube and the greys as they are */
 function colour256(n: number): string {
   if (n < 8) {
-    return NAMES[n]!;
+    return present(NAMES[n], 'NAMES[n]');
   }
   if (n < 16) {
     return `bright-${NAMES[n - 8]}`;
@@ -54,7 +55,7 @@ export function piecesOf(text: string): Piece[] {
     const codes = match[1] === '' ? [0] : match[1].split(';').map(Number);
     let next: Record<string, unknown> = { ...look };
     for (let i = 0; i < codes.length; i++) {
-      const code = codes[i]!;
+      const code = present(codes[i], 'codes[i]');
       if (code === 0) {
         next = {};
       } else if (code === 1) {

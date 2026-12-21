@@ -27,6 +27,7 @@ import {
   rowsIn,
   type Named,
 } from '../client/query';
+import { present } from '../../../../../core/platform/present';
 
 /* a table with a property of every type, and rows that have and lack a value for each */
 const risks = (): KnowledgeTableDocument => ({
@@ -565,11 +566,11 @@ test('a row whose parent does not show, is gone, or is under itself in a circle,
   assert.deepEqual(nested({ groupBy: 'under' }, 'D'), ['d 0']);
   /* a parent that is gone */
   const lost = tree();
-  lost.rows[2].cells![1] = { property: 'under', rows: [{ row: 'gone' }] };
+  present(lost.rows[2].cells, 'lost.rows[2].cells')[1] = { property: 'under', rows: [{ row: 'gone' }] };
   assert.deepEqual(nested({ groupBy: 'under' }, '', lost), ['a 0+', 'b 1+', 'd 2', 'c 0', 'e 0']);
   /* a circle that a file holds: every row shows once, and none is lost */
   const circle = tree();
-  circle.rows[1].cells!.push({ property: 'under', rows: [{ row: 'd' }] });
+  present(circle.rows[1].cells, 'circle.rows[1].cells').push({ property: 'under', rows: [{ row: 'd' }] });
   const shown = nested({ groupBy: 'under' }, '', circle) ?? [];
   assert.deepEqual(shown.map(one => one.split(' ')[0]).sort(), ['a', 'b', 'c', 'd', 'e']);
   assert.equal(shown.includes('e 0'), true);

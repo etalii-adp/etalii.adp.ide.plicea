@@ -28,6 +28,7 @@ import {
   type OMS,
   type Om,
 } from '../../../../libraries/library-math/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 const GRAMMAR = String.raw`
 start: expr
@@ -116,7 +117,7 @@ export function readPopcorn(text: string): PopcornRead {
     };
   }
   try {
-    return { om: objectOf(tree.children[0]!) };
+    return { om: objectOf(present(tree.children[0], 'tree.children[0]')) };
   } catch (error) {
     return { fault: { message: (error as Error).message } };
   }
@@ -141,7 +142,7 @@ function objectOf(node: Node): Om {
     throw new Error(`${JSON.stringify(tokenText(node))} is not expected here.`);
   }
   const c = node.children;
-  const at = (n: number): Om => objectOf(c[n]!);
+  const at = (n: number): Om => objectOf(present(c[n], 'c[n]'));
   switch (node.data) {
     case 'block':
       return oma(oms('prog1', 'block'), ...c.map(objectOf));
@@ -156,7 +157,11 @@ function objectOf(node: Node): Om {
     case 'and':
       return oma(oms('logic1', 'and'), ...c.map(objectOf));
     case 'relation':
-      return oma(oms('relation1', RELATIONS[signOf(c[1]!)]!), at(0), at(2));
+      return oma(
+        oms('relation1', present(RELATIONS[signOf(present(c[1], 'c[1]'))], "RELATIONS[signOf(present(c[1], 'c[1]'))]")),
+        at(0),
+        at(2),
+      );
     case 'interval':
       return oma(oms('interval1', 'interval'), at(0), at(1));
     case 'sum':
@@ -168,7 +173,7 @@ function objectOf(node: Node): Om {
     case 'complex':
       return oma(oms('complex1', 'complex_cartesian'), at(0), at(1));
     case 'negative': {
-      const inner = c[0]!;
+      const inner = present(c[0], 'c[0]');
       /* a number written right after its minus is one negative number */
       if (isTree(inner) && (inner.data === 'integer' || inner.data === 'float' || inner.data === 'hexinteger')) {
         const number = objectOf(inner);
@@ -231,10 +236,13 @@ function objectOf(node: Node): Om {
 
 /* a chain such as a + b - c + d, read from the left: + joins the plus before it, - makes a minus of two */
 function chained(children: readonly Node[], names: Record<string, string>, joins: string): Om {
-  let acc = objectOf(children[0]!);
+  let acc = objectOf(present(children[0], 'children[0]'));
   for (let n = 1; n < children.length; n += 2) {
-    const name = names[signOf(children[n]!)]!;
-    const next = objectOf(children[n + 1]!);
+    const name = present(
+      names[signOf(present(children[n], 'children[n]'))],
+      "names[signOf(present(children[n], 'children[n]'))]",
+    );
+    const next = objectOf(present(children[n + 1], 'children[n + 1]'));
     if (
       name === joins &&
       GATHERED.has(acc) &&
@@ -258,7 +266,7 @@ function boundOf(node: Node): Om {
 const pairsOf = (tree: Tree) =>
   tree.children.map(pair => {
     const [key, value] = (pair as Tree).children;
-    return { key: symbolOf(tokenText(key)), value: objectOf(value!) };
+    return { key: symbolOf(tokenText(key)), value: objectOf(present(value, 'value')) };
   });
 
 /* ---- writing ---- */
@@ -391,9 +399,9 @@ function writtenApplication(head: Om, args: readonly Om[]): Written {
     return { text: `{${args.map(arg => written(arg).text).join(', ')}}`, at: P.atom };
   }
   if (key === 'arith1.unary_minus' && args.length === 1) {
-    const operand = written(args[0]!);
+    const operand = written(present(args[0], 'args[0]'));
     /* a number right after a minus would read as one negative number */
-    const number = args[0]!.kind === 'OMI' || args[0]!.kind === 'OMF';
+    const number = present(args[0], 'args[0]').kind === 'OMI' || present(args[0], 'args[0]').kind === 'OMF';
     return { text: `-${number || operand.at < P.neg ? `(${operand.text})` : operand.text}`, at: P.neg };
   }
   const operator = INFIX[key];

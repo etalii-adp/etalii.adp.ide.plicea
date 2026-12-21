@@ -7,6 +7,7 @@
 import { newShortGuidBeside } from '../../../../../core/platform/ids';
 import { readCml, type Attribute, type CmlArray, type CmlDocument, type CmlMolecule, type Span } from './read';
 import type { Atom, Bond, Molecule, Structure } from './model';
+import { present } from '../../../../../core/platform/present';
 
 /* what replaces the text from start up to end */
 export interface Splice {
@@ -28,7 +29,8 @@ export function applied(text: string, splices: readonly Splice[]): string {
 
 const ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 /* a value as it is written between double quotes */
-export const escaped = (value: string): string => value.replace(/[&<>"]/g, found => ESCAPES[found]!);
+export const escaped = (value: string): string =>
+  value.replace(/[&<>"]/g, found => present(ESCAPES[found], 'ESCAPES[found]'));
 
 /* the ids made for what is added: a letter for what it is (an id of XML starts with a letter) and a ShortGuid, as
    every id of Plicea (src/core/platform/ids.ts) */
@@ -47,14 +49,14 @@ export const coordinate = (value: number): string => {
 /* the white space a line starts with, of the line an offset is on */
 function indentOf(text: string, offset: number): string {
   const start = text.lastIndexOf('\n', offset - 1) + 1;
-  return /^[ \t]*/.exec(text.slice(start))![0];
+  return present(/^[ \t]*/.exec(text.slice(start)), '/^[ \\t]*/.exec(text.slice(start))')[0];
 }
 /* the line ending the text uses */
 const endOf = (text: string): string => (text.includes('\r\n') ? '\r\n' : '\n');
 /* one step of indentation as the file indents: what its second level has more than its first, else two spaces */
 function stepOf(text: string): string {
   const found = /\n([ \t]+)<[^/!?]/.exec(text);
-  return found ? found[1]!.slice(0, Math.min(found[1]!.length, 4)) : '  ';
+  return found ? present(found[1], 'found[1]').slice(0, Math.min(present(found[1], 'found[1]').length, 4)) : '  ';
 }
 
 /* the attributes of an atom as CML writes them, in its order, with nothing for what it does not have */
@@ -142,7 +144,7 @@ function tagSplices(
         continue;
       }
       let start = there.span.start;
-      while (start > tag.start && /[ \t\r\n]/.test(text[start - 1]!)) {
+      while (start > tag.start && /[ \t\r\n]/.test(present(text[start - 1], 'text[start - 1]'))) {
         start--;
       }
       splices.push({ start, end: there.span.end, text: '' });
@@ -155,7 +157,7 @@ function tagSplices(
   if (added) {
     const inside = text.slice(tag.start, tag.end);
     let at = tag.start + inside.length - (inside.endsWith('/>') ? 2 : 1);
-    while (at > tag.start && /[ \t]/.test(text[at - 1]!)) {
+    while (at > tag.start && /[ \t]/.test(present(text[at - 1], 'text[at - 1]'))) {
       at--;
     }
     splices.push({ start: at, end: at, text: added });
@@ -249,7 +251,9 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
   const nowBonds = new Set(now.bonds.map(bond => bond.id));
   const atomsChanged =
     now.atoms.length !== read.atoms.length ||
-    now.atoms.some((atom, at) => read.atoms[at]?.key !== atom.id || !sameAtom(read.atoms[at]!, atom));
+    now.atoms.some(
+      (atom, at) => read.atoms[at]?.key !== atom.id || !sameAtom(present(read.atoms[at], 'read.atoms[at]'), atom),
+    );
   const bondsChanged =
     now.bonds.length !== read.bonds.length ||
     now.bonds.some((bond, at) => {
@@ -270,7 +274,7 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
   const indent = indentOf(text, read.tag.start) + step;
   if (compact) {
     /* the arrays are written anew in the full form, in the place of the first and with the second taken out */
-    const first = read.atomArray ?? read.bondArray!;
+    const first = read.atomArray ?? present(read.bondArray, 'read.bondArray');
     splices.push({
       start: first.span.start,
       end: first.span.end,
@@ -320,24 +324,27 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
       if (was.stereoSpan && !bond.stereo) {
         splices.push(removedSpan(text, was.stereoSpan));
       } else if (was.stereoSpan) {
-        splices.push({ ...was.stereoSpan, text: `<bondStereo>${escaped(bond.stereo!)}</bondStereo>` });
+        splices.push({
+          ...was.stereoSpan,
+          text: `<bondStereo>${escaped(present(bond.stereo, 'bond.stereo'))}</bondStereo>`,
+        });
       } else {
         const inside = text.slice(was.tag.start, was.tag.end);
         if (inside.endsWith('/>')) {
           let at = was.tag.end - 2;
-          while (at > was.tag.start && /[ \t]/.test(text[at - 1]!)) {
+          while (at > was.tag.start && /[ \t]/.test(present(text[at - 1], 'text[at - 1]'))) {
             at--;
           }
           splices.push({
             start: at,
             end: was.tag.end,
-            text: `><bondStereo>${escaped(bond.stereo!)}</bondStereo></bond>`,
+            text: `><bondStereo>${escaped(present(bond.stereo, 'bond.stereo'))}</bondStereo></bond>`,
           });
         } else {
           splices.push({
             start: was.tag.end,
             end: was.tag.end,
-            text: `<bondStereo>${escaped(bond.stereo!)}</bondStereo>`,
+            text: `<bondStereo>${escaped(present(bond.stereo, 'bond.stereo'))}</bondStereo>`,
           });
         }
       }
@@ -364,7 +371,7 @@ function moleculeSplices(text: string, read: CmlMolecule, now: Molecule, step: s
       /* a self-closing array becomes one with an end tag */
       const own = indentOf(text, array.tag.start);
       let at = array.tag.end - 2;
-      while (at > array.tag.start && /[ \t]/.test(text[at - 1]!)) {
+      while (at > array.tag.start && /[ \t]/.test(present(text[at - 1], 'text[at - 1]'))) {
         at--;
       }
       return { start: at, end: array.tag.end, text: `>${lines(own + step, xmls)}${eol}${own}</${name}>` };
@@ -418,7 +425,7 @@ function endOfMolecule(text: string, read: CmlMolecule, fresh: string, eol: stri
       : { start: read.close.start, end: read.close.start, text: `${fresh}${eol}${own}` };
   }
   let at = read.tag.end - 2;
-  while (at > read.tag.start && /[ \t]/.test(text[at - 1]!)) {
+  while (at > read.tag.start && /[ \t]/.test(present(text[at - 1], 'text[at - 1]'))) {
     at--;
   }
   return { start: at, end: read.tag.end, text: `>${fresh}${eol}${own}</molecule>` };
@@ -465,13 +472,13 @@ export function written(document: CmlDocument, now: Structure): string {
       }
     } else {
       let at = document.root.tag.end - 2;
-      while (at > document.root.tag.start && /[ \t]/.test(text[at - 1]!)) {
+      while (at > document.root.tag.start && /[ \t]/.test(present(text[at - 1], 'text[at - 1]'))) {
         at--;
       }
       splices.push({
         start: at,
         end: document.root.tag.end,
-        text: `>${eol}${xml}${eol}${rootIndent}</${text.slice(document.root.tag.start + 1).match(/^[^\s/>]+/)![0]}>`,
+        text: `>${eol}${xml}${eol}${rootIndent}</${present(text.slice(document.root.tag.start + 1).match(/^[^\s/>]+/), 'text.slice(document.root.tag.start + 1).match(/^[^\\s/>]+/)')[0]}>`,
       });
     }
   }

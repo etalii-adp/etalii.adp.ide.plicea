@@ -9,6 +9,7 @@ import { cmlOf } from '../format/write';
 import { structureOf } from '../format/model';
 import { readCml } from '../format/read';
 import { addSmilesMolecule } from '../format/edit';
+import { present } from '../../../../../core/platform/present';
 
 const ethanol = (): string => {
   const structure = structureOf(readCml(newEmptyFile()));
@@ -19,16 +20,28 @@ const ethanol = (): string => {
 test('molecules and their atoms are listed, and a new id is written in its place and in the bonds naming it', () => {
   const text = ethanol();
   const listed = items.items(text);
-  const molecule = listed.find(one => one.what === 'Molecule')!;
+  const molecule = present(
+    listed.find(one => one.what === 'Molecule'),
+    "listed.find(one => one.what === 'Molecule')",
+  );
   assert.equal(molecule.name, 'Ethanol');
   const atoms = listed.filter(one => one.what === 'Atom');
   assert.equal(atoms.length, 3);
-  assert.deepEqual(atoms[0]!.path, ['Ethanol']);
-  const renamed = items.update(text, { key: atoms[0]!.key, newId: 'methyl' })!;
+  assert.deepEqual(present(atoms[0], 'atoms[0]').path, ['Ethanol']);
+  const renamed = present(
+    items.update(text, { key: present(atoms[0], 'atoms[0]').key, newId: 'methyl' }),
+    "items.update(text, { key: present(atoms[0], 'atoms[0]').k...",
+  );
   assert.ok(renamed.includes('id="methyl"'));
-  assert.ok(new RegExp(`atomRefs2="methyl ${atoms[1]!.key}"`).test(renamed), renamed);
-  const titled = items.update(text, { key: molecule.key, name: 'Alcohol' })!;
-  assert.equal(structureOf(readCml(titled)).molecules[0]!.title, 'Alcohol');
+  assert.ok(new RegExp(`atomRefs2="methyl ${present(atoms[1], 'atoms[1]').key}"`).test(renamed), renamed);
+  const titled = present(
+    items.update(text, { key: molecule.key, name: 'Alcohol' }),
+    "items.update(text, { key: molecule.key, name: 'Alcohol' })",
+  );
+  assert.equal(
+    present(structureOf(readCml(titled)).molecules[0], 'structureOf(readCml(titled)).molecules[0]').title,
+    'Alcohol',
+  );
   assert.equal(items.update(text, { key: 'nothing', name: 'x' }), undefined);
   assert.equal(items.accepts('a b'), false);
   assert.equal(items.accepts('carbon-1'), true);

@@ -8,6 +8,7 @@ import { agent } from '../service/agent/agent';
 import { notationsOf } from '../format/notations';
 import { readSheet, stepMeaning } from '../format/sheet';
 import { popcornOf } from '../format/popcorn';
+import { present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -33,13 +34,20 @@ test('every function says what it does and asks for typed values, never a text o
 
 test('the agent writes a derivation, reads it back and finds symbols', () => {
   assert.match(run(newEmptyFile(), 'read_sheet', {}).said, /no cards yet/);
-  const one = run(newEmptyFile(), 'add_formula', { popcorn: '($x + 1) ^ 2', label: 'Square' }).document!;
+  const one = present(
+    run(newEmptyFile(), 'add_formula', { popcorn: '($x + 1) ^ 2', label: 'Square' }).document,
+    "run(newEmptyFile(), 'add_formula', { popcorn: '($x + 1) ^...",
+  );
   const [first] = stepsOf(one);
-  const two = run(one, 'add_step', { after: first!.id, popcorn: '$x ^ 2 + 2 * $x + 1', why: 'expanding' }).document!;
+  const two = present(
+    run(one, 'add_step', { after: present(first, 'first').id, popcorn: '$x ^ 2 + 2 * $x + 1', why: 'expanding' })
+      .document,
+    "run(one, 'add_step', { after: present(first, 'first').id,...",
+  );
   const steps = stepsOf(two);
   assert.equal(steps.length, 2);
-  assert.equal(steps[1]!.relation?.name, 'eq');
-  assert.equal(steps[1]!.why, 'expanding');
+  assert.equal(present(steps[1], 'steps[1]').relation?.name, 'eq');
+  assert.equal(present(steps[1], 'steps[1]').why, 'expanding');
   const read = run(two, 'read_sheet', {}).said;
   assert.match(read, /label "Square"/);
   assert.match(read, /relation1\.eq \$x\^2 \+ 2 \* \$x \+ 1 {3}\[why: expanding\]/);
@@ -49,28 +57,88 @@ test('the agent writes a derivation, reads it back and finds symbols', () => {
 
 test('terms are replaced, defined, put back and renamed, and the sheet is arranged', () => {
   let doc = newExampleFile();
-  doc = run(doc, 'replace_term', { step: 's1', term: '1.1', popcorn: '$y' }).document!;
-  assert.equal(popcornOf(stepsOf(doc)[0]!.om), '($y + 1)^2');
-  doc = run(doc, 'rename_variable', { step: 's1', from: 'y', to: 'z' }).document!;
-  assert.equal(popcornOf(stepsOf(doc)[0]!.om), '($z + 1)^2');
-  doc = run(doc, 'make_definition', { step: 's1', term: '1', name: 'u' }).document!;
-  assert.equal(popcornOf(stepsOf(doc).find(step => step.id === 's1')!.om), '#u^2');
+  doc = present(
+    run(doc, 'replace_term', { step: 's1', term: '1.1', popcorn: '$y' }).document,
+    "run(doc, 'replace_term', { step: 's1', term: '1.1', popco...",
+  );
+  assert.equal(popcornOf(present(stepsOf(doc)[0], 'stepsOf(doc)[0]').om), '($y + 1)^2');
+  doc = present(
+    run(doc, 'rename_variable', { step: 's1', from: 'y', to: 'z' }).document,
+    "run(doc, 'rename_variable', { step: 's1', from: 'y', to: ...",
+  );
+  assert.equal(popcornOf(present(stepsOf(doc)[0], 'stepsOf(doc)[0]').om), '($z + 1)^2');
+  doc = present(
+    run(doc, 'make_definition', { step: 's1', term: '1', name: 'u' }).document,
+    "run(doc, 'make_definition', { step: 's1', term: '1', name...",
+  );
+  assert.equal(
+    popcornOf(
+      present(
+        stepsOf(doc).find(step => step.id === 's1'),
+        "stepsOf(doc).find(step => step.id === 's1')",
+      ).om,
+    ),
+    '#u^2',
+  );
   assert.ok(stepsOf(doc).some(step => popcornOf(step.om) === '($u := $z + 1):u'));
-  doc = run(doc, 'put_definition_back', { definition: 'u' }).document!;
-  assert.equal(popcornOf(stepsOf(doc).find(step => step.id === 's1')!.om), '($z + 1)^2');
+  doc = present(
+    run(doc, 'put_definition_back', { definition: 'u' }).document,
+    "run(doc, 'put_definition_back', { definition: 'u' }).docu...",
+  );
+  assert.equal(
+    popcornOf(
+      present(
+        stepsOf(doc).find(step => step.id === 's1'),
+        "stepsOf(doc).find(step => step.id === 's1')",
+      ).om,
+    ),
+    '($z + 1)^2',
+  );
   assert.equal(stepsOf(doc).length, 4);
-  doc = run(doc, 'set_attribution', { step: 's4', term: '1', key: 'sts.type', popcorn: 'setname1.R' }).document!;
-  assert.match(popcornOf(stepsOf(doc).find(step => step.id === 's4')!.om)!, /\{sts\.type -> setname1\.R\}/);
-  doc = run(doc, 'set_step', { step: 's2', relation: 'relation1.leq', why: '' }).document!;
-  const s2 = stepsOf(doc).find(step => step.id === 's2')!;
+  doc = present(
+    run(doc, 'set_attribution', { step: 's4', term: '1', key: 'sts.type', popcorn: 'setname1.R' }).document,
+    "run(doc, 'set_attribution', { step: 's4', term: '1', key:...",
+  );
+  assert.match(
+    present(
+      popcornOf(
+        present(
+          stepsOf(doc).find(step => step.id === 's4'),
+          "stepsOf(doc).find(step => step.id === 's4')",
+        ).om,
+      ),
+      "popcornOf(present(stepsOf(doc).find(step => step.id === '...",
+    ),
+    /\{sts\.type -> setname1\.R\}/,
+  );
+  doc = present(
+    run(doc, 'set_step', { step: 's2', relation: 'relation1.leq', why: '' }).document,
+    "run(doc, 'set_step', { step: 's2', relation: 'relation1.l...",
+  );
+  const s2 = present(
+    stepsOf(doc).find(step => step.id === 's2'),
+    "stepsOf(doc).find(step => step.id === 's2')",
+  );
   assert.equal(s2.relation?.name, 'leq');
   assert.equal(s2.why, undefined);
-  doc = run(doc, 'move_cards', { cards: ['c2'], dx: 100, dy: 0 }).document!;
-  doc = run(doc, 'frame_cards', { cards: ['c1', 'c2'], title: 'Algebra' }).document!;
-  assert.equal(readSheet(doc, notations).sheet.frames[0]!.title, 'Algebra');
-  doc = run(doc, 'add_branch', { from: 's2', popcorn: '$z ^ 2 + 1' }).document!;
+  doc = present(
+    run(doc, 'move_cards', { cards: ['c2'], dx: 100, dy: 0 }).document,
+    "run(doc, 'move_cards', { cards: ['c2'], dx: 100, dy: 0 })...",
+  );
+  doc = present(
+    run(doc, 'frame_cards', { cards: ['c1', 'c2'], title: 'Algebra' }).document,
+    "run(doc, 'frame_cards', { cards: ['c1', 'c2'], title: 'Al...",
+  );
+  assert.equal(
+    present(readSheet(doc, notations).sheet.frames[0], 'readSheet(doc, notations).sheet.frames[0]').title,
+    'Algebra',
+  );
+  doc = present(
+    run(doc, 'add_branch', { from: 's2', popcorn: '$z ^ 2 + 1' }).document,
+    "run(doc, 'add_branch', { from: 's2', popcorn: '$z ^ 2 + 1...",
+  );
   assert.equal(readSheet(doc, notations).sheet.cards.length, 3);
-  doc = run(doc, 'remove', { ids: ['c2'] }).document!;
+  doc = present(run(doc, 'remove', { ids: ['c2'] }).document, "run(doc, 'remove', { ids: ['c2'] }).document");
   assert.equal(readSheet(doc, notations).sheet.cards.length, 2);
 });
 

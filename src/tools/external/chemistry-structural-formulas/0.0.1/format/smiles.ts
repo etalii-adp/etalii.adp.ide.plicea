@@ -12,6 +12,7 @@ import { isElement, valencesOf } from './elements';
 import { implicitHydrogens } from './chemistry';
 import { bondsOf, otherEnd, type Atom, type Bond, type Molecule } from './model';
 import type { BondOrder } from './read';
+import { present } from '../../../../../core/platform/present';
 
 /* an atom as SMILES says it, before it has an id or a place */
 export interface SmilesAtom {
@@ -53,7 +54,7 @@ export function readSmiles(smiles: string): SmilesGraph {
     throw new Error(`The SMILES "${text}" cannot be read at character ${at + 1}: ${why}`);
   };
   const join = (from: number, to: number, order: BondOrder | undefined): void => {
-    const aromatic = atoms[from]!.aromatic && atoms[to]!.aromatic;
+    const aromatic = present(atoms[from], 'atoms[from]').aromatic && present(atoms[to], 'atoms[to]').aromatic;
     bonds.push({ from, to, order: order ?? (aromatic ? 'A' : 1), said: order !== undefined });
   };
   const added = (atom: SmilesAtom): void => {
@@ -66,7 +67,7 @@ export function readSmiles(smiles: string): SmilesGraph {
     previous = now;
   };
   while (at < text.length) {
-    const char = text[at]!;
+    const char = present(text[at], 'text[at]');
     if (char === '(') {
       if (previous < 0) {
         refuse('a branch opens before any atom.');
@@ -79,7 +80,7 @@ export function readSmiles(smiles: string): SmilesGraph {
       if (!branches.length) {
         refuse('this ) closes no branch.');
       }
-      previous = branches.pop()!;
+      previous = present(branches.pop(), 'branches.pop()');
       at++;
       continue;
     }
@@ -145,12 +146,16 @@ export function readSmiles(smiles: string): SmilesGraph {
       if (!found) {
         refuse(`[${inside}] is no bracket atom.`);
       }
-      const [, isotope, symbol, , h, charge] = found!;
+      const [, isotope, symbol, , h, charge] = present(found, 'found');
       if (symbol === '*') {
         refuse('a wildcard atom (*) stands for no element.');
       }
-      const aromatic = AROMATIC_BRACKET.includes(symbol!) && symbol === symbol!.toLowerCase();
-      const element = aromatic ? symbol![0]!.toUpperCase() + symbol!.slice(1) : symbol!;
+      const aromatic =
+        AROMATIC_BRACKET.includes(present(symbol, 'symbol')) && symbol === present(symbol, 'symbol').toLowerCase();
+      const element = aromatic
+        ? present(present(symbol, 'symbol')[0], "present(symbol, 'symbol')[0]").toUpperCase() +
+          present(symbol, 'symbol').slice(1)
+        : present(symbol, 'symbol');
       if (!isElement(element)) {
         refuse(`${symbol} is no element.`);
       }
@@ -208,7 +213,7 @@ function kekulized(graph: SmilesGraph): void {
     return;
   }
   const needs = (index: number): boolean => {
-    const atom = graph.atoms[index]!;
+    const atom = present(graph.atoms[index], 'graph.atoms[index]');
     if (!atom.aromatic) {
       return false;
     }
@@ -262,7 +267,7 @@ function kekulized(graph: SmilesGraph): void {
   }
   const doubles = new Set([...mate.values()].map(edge => edge.bond));
   for (const { at } of aromaticBonds) {
-    graph.bonds[at]!.order = doubles.has(at) ? 2 : 1;
+    present(graph.bonds[at], 'graph.bonds[at]').order = doubles.has(at) ? 2 : 1;
   }
 }
 
@@ -306,13 +311,14 @@ export function smilesOf(molecule: Molecule, only?: ReadonlySet<string>): string
   const opened = new Map<string, Array<{ bond: Bond; number: number }>>();
   const free: number[] = [];
   let next = 1;
-  const take = (): number => (free.length ? free.sort((a, b) => a - b).shift()! : next++);
+  const take = (): number =>
+    free.length ? present(free.sort((a, b) => a - b).shift(), 'free.sort((a, b) => a - b).shift()') : next++;
   /* first a walk that finds which bonds close rings */
   const order: string[] = [];
   const walk = (id: string, from?: Bond): void => {
     visited.add(id);
     order.push(id);
-    for (const bond of bondsAt.get(id)!) {
+    for (const bond of present(bondsAt.get(id), 'bondsAt.get(id)')) {
       if (bond === from || usedBonds.has(bond)) {
         continue;
       }
@@ -329,15 +335,18 @@ export function smilesOf(molecule: Molecule, only?: ReadonlySet<string>): string
   const written = new Set<string>();
   const write = (id: string, from?: Bond): string => {
     written.add(id);
-    let text = atomSmiles(molecule, byId.get(id)!);
+    let text = atomSmiles(molecule, present(byId.get(id), 'byId.get(id)'));
     /* the rings it closes and opens */
-    for (const bond of bondsAt.get(id)!) {
+    for (const bond of present(bondsAt.get(id), 'bondsAt.get(id)')) {
       if (!closures.has(bond)) {
         continue;
       }
       const other = otherEnd(bond, id);
       if (written.has(other) && opened.get(other)?.some(one => one.bond === bond)) {
-        const open = opened.get(other)!.find(one => one.bond === bond)!;
+        const open = present(
+          present(opened.get(other), 'opened.get(other)').find(one => one.bond === bond),
+          "present(opened.get(other), 'opened.get(other)').find(one ...",
+        );
         text += BOND_SMILES(bond.order) + (open.number > 9 ? `%${open.number}` : open.number);
         free.push(open.number);
       } else if (!written.has(other)) {
@@ -346,9 +355,9 @@ export function smilesOf(molecule: Molecule, only?: ReadonlySet<string>): string
         text += BOND_SMILES(bond.order) + (number > 9 ? `%${number}` : number);
       }
     }
-    const children = bondsAt
-      .get(id)!
-      .filter(bond => bond !== from && !closures.has(bond) && !written.has(otherEnd(bond, id)));
+    const children = present(bondsAt.get(id), 'bondsAt .get(id)').filter(
+      bond => bond !== from && !closures.has(bond) && !written.has(otherEnd(bond, id)),
+    );
     children.forEach((bond, at) => {
       const branch = BOND_SMILES(bond.order) + write(otherEnd(bond, id), bond);
       text += at < children.length - 1 ? `(${branch})` : branch;

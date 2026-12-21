@@ -22,6 +22,7 @@ import {
 } from '../../../../libraries/library-math/0.0.1/public';
 import { carriedDictionaries } from '../format/dictionaries';
 import { popcornOf, readPopcorn } from '../format/popcorn';
+import { present } from '../../../../../core/platform/present';
 
 const read = (text: string): Om => {
   const result = readPopcorn(text);
@@ -73,8 +74,8 @@ test('what is typed means what it says', () => {
 });
 
 test('what is wrong is said with where', () => {
-  assert.match(readPopcorn('').fault!.message, /empty/);
-  assert.match(readPopcorn('$x +').fault!.message, /ends before/);
+  assert.match(present(readPopcorn('').fault, "readPopcorn('').fault").message, /empty/);
+  assert.match(present(readPopcorn('$x +').fault, "readPopcorn('$x +').fault").message, /ends before/);
   const wrong = readPopcorn('$x + + 1');
   assert.equal(wrong.fault?.line, 1);
   assert.equal(wrong.fault?.column, 6);
@@ -99,7 +100,7 @@ test('every object of the carried dictionaries that Popcorn writes is read back 
         count++;
         const again = readPopcorn(text);
         if (!again.om || !sameOm(valued(plain), valued(again.om))) {
-          wrong.push(`${dictionary.name}: ${text}\n  ${again.fault?.message ?? omXml(again.om!)}`);
+          wrong.push(`${dictionary.name}: ${text}\n  ${again.fault?.message ?? omXml(present(again.om, 'again.om'))}`);
         }
       }
     }

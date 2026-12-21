@@ -47,6 +47,7 @@ import { smilesOf } from '../format/smiles';
 import { bondsOf, type Structure } from '../format/model';
 import type { BondOrder } from '../format/read';
 import { edited, readOf, saidOf } from './shared';
+import { present } from '../../../../../core/platform/present';
 
 const ORDERS: readonly Choice[] = [
   ['1', 'Single'],
@@ -457,7 +458,7 @@ function shapeGroups(
             run: () => {
               run(now => {
                 for (const id of new Set(keys.map(key => partsOf(key)?.molecule).filter(Boolean))) {
-                  cleanUp(now, id!);
+                  cleanUp(now, present(id, 'id'));
                 }
               }, picked);
             },
@@ -543,7 +544,7 @@ export function severalOf(
   const formula = [...byMolecule.values()]
     .map(list =>
       formulaOf(
-        list[0]!.molecule,
+        present(list[0], 'list[0]').molecule,
         list.map(one => one.atom),
       ),
     )

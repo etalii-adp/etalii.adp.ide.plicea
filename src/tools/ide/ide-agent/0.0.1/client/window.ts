@@ -14,9 +14,10 @@ import { Agent, AgentButtons, RenameConversation } from './window.tsx';
 import { type About, type AgentActions, type Listing, type Talk } from './window-shared';
 import { page } from './reach';
 import { ProjectPicker, type Picked } from '../../../ide-links/0.0.1/client/public';
+import { present } from '../../../../../core/platform/present';
 
 /* the page, once it started the part; nothing here is asked before that */
-const reach = () => page()!;
+const reach = () => present(page(), 'page()');
 const project = () => reach().project();
 const act: ReturnType<typeof reach>['act'] = command => reach().act(command);
 const refused = (error: unknown): void => {

@@ -4,6 +4,7 @@
    and hi-hats are drawn. A drum is drawn at the pitch of its place in a treble clef's lines, which a staff of drums
    shows as its percussion clef. */
 import type { Pitch } from '../model/types';
+import { present } from '../../../../../core/platform/present';
 
 export interface Drum {
   /* the key of General MIDI's drums (channel 10) it sounds at */
@@ -107,7 +108,7 @@ export function drumAt(pitch: Pitch): string {
   }
   for (let at = Math.min(place, 6); at >= -5; at--) {
     if (first.has(at)) {
-      return first.get(at)!;
+      return present(first.get(at), 'first.get(at)');
     }
   }
   return 'bd';

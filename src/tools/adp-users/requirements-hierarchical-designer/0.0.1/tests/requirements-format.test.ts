@@ -12,6 +12,7 @@ import { surfaceOfTexts } from '../format/model';
 import { apply, DRIFTED } from '../format/operations';
 import { isRegistration, readRegistration, registrationPath } from '../format/registration';
 import { WEB_SHOP, WEB_SHOP_REGISTRATION } from './requirements-example';
+import { present } from '../../../../../core/platform/present';
 
 const TEXTS = { body: WEB_SHOP, registration: WEB_SHOP_REGISTRATION, bodyName: 'web-shop.md' };
 const linesOf = (text: string): string[] => text.split('\n');
@@ -35,12 +36,21 @@ test('the web shop is read as its items, requirements and assessments, and an en
   );
   const surface = surfaceOfTexts(WEB_SHOP, WEB_SHOP_REGISTRATION, 'web-shop.md');
   assert.equal(surface.title, 'Web shop');
-  const first = surface.nodes.find(node => node.id === 'REQ-0001')!;
+  const first = present(
+    surface.nodes.find(node => node.id === 'REQ-0001'),
+    "surface.nodes.find(node => node.id === 'REQ-0001')",
+  );
   assert.deepEqual(
     [first.role, first.parentId, first.labels.map(label => label.values.join())],
     ['entry', 'ITEM-0001', ['search', 'functional', 'accepted']],
   );
-  assert.equal(surface.nodes.find(node => node.id === 'REQ-0002')!.collapsed, true);
+  assert.equal(
+    present(
+      surface.nodes.find(node => node.id === 'REQ-0002'),
+      "surface.nodes.find(node => node.id === 'REQ-0002')",
+    ).collapsed,
+    true,
+  );
 });
 
 test('a new requirement takes the next number, numbers the placeholder, moves the mark line and leaves the rest', () => {
@@ -48,29 +58,35 @@ test('a new requirement takes the next number, numbers the placeholder, moves th
   assert.equal(added.refusal, undefined);
   assert.equal(added.added, 'REQ-0014');
   assert.equal(added.registration, undefined);
-  const now = linesOf(added.body!);
+  const now = linesOf(present(added.body, 'added.body'));
   assert.equal(now[0], ENVELOPE);
   assert.equal(now[1], '<!-- last: ITEM-0007 REQ-0014 -->');
   assert.ok(now.some(line => line.includes('REQ-0013 A guest is offered an account')));
   const before = new Set(linesOf(WEB_SHOP));
   const changed = now.filter(line => !before.has(line));
   assert.equal(changed.length, 3, changed.join('\n'));
-  assert.deepEqual(readBody(added.body!).findings, []);
+  assert.deepEqual(readBody(present(added.body, 'added.body')).findings, []);
   /* a number is never used again: the next one counts on from the mark line */
-  const gone = apply({ ...TEXTS, body: added.body! }, 'deleteEntry', 'REQ-0014');
-  assert.equal(apply({ ...TEXTS, body: gone.body! }, 'addRequirement', 'ITEM-0001', {}).added, 'REQ-0015');
+  const gone = apply({ ...TEXTS, body: present(added.body, 'added.body') }, 'deleteEntry', 'REQ-0014');
+  assert.equal(
+    apply({ ...TEXTS, body: present(gone.body, 'gone.body') }, 'addRequirement', 'ITEM-0001', {}).added,
+    'REQ-0015',
+  );
 });
 
 test('collapsing writes the registration alone, and makes one beside a file that has none', () => {
   const collapsed = apply(TEXTS, 'toggleCollapsed', 'ITEM-0004');
   assert.equal(collapsed.body, undefined);
-  assert.match(collapsed.registration!, /^etalii\/hierarchical-requirement\nbody: web-shop\.md\n/);
-  assert.match(collapsed.registration!, /collapsed:\n(  .*\n)*  ITEM-0004: yes\n/);
-  assert.ok(collapsed.registration!.includes('  functional: blue\n'));
+  assert.match(
+    present(collapsed.registration, 'collapsed.registration'),
+    /^etalii\/hierarchical-requirement\nbody: web-shop\.md\n/,
+  );
+  assert.match(present(collapsed.registration, 'collapsed.registration'), /collapsed:\n(  .*\n)*  ITEM-0004: yes\n/);
+  assert.ok(present(collapsed.registration, 'collapsed.registration').includes('  functional: blue\n'));
   const made = apply({ ...TEXTS, registration: undefined }, 'toggleCollapsed', 'ITEM-0004');
   assert.equal(made.registration, 'etalii/hierarchical-requirement\nbody: web-shop.md\ncollapsed:\n  ITEM-0004: yes\n');
   assert.equal(registrationPath('plan/web-shop.md'), 'plan/web-shop.adp');
-  assert.ok(isRegistration(made.registration!));
+  assert.ok(isRegistration(present(made.registration, 'made.registration')));
   assert.ok(!isRegistration('id: abc\nname: "A level"\n'));
   assert.deepEqual(
     readRegistration(made.registration).blocks.map(block => block.name),
@@ -80,7 +96,10 @@ test('collapsing writes the registration alone, and makes one beside a file that
 
 test('what the designer does not know, or what names an entry that is gone, is refused and changes nothing', () => {
   assert.equal(apply(TEXTS, 'deleteEntry', 'REQ-9999').refusal, DRIFTED);
-  assert.match(apply(TEXTS, 'paint', 'REQ-0001').refusal!, /no operation of the designer/);
+  assert.match(
+    present(apply(TEXTS, 'paint', 'REQ-0001').refusal, "apply(TEXTS, 'paint', 'REQ-0001').refusal"),
+    /no operation of the designer/,
+  );
   assert.equal(apply(TEXTS, 'deleteEntry', 'REQ-9999').body, undefined);
 });
 
@@ -100,7 +119,7 @@ test('a new document is the standalone designer’s template, and one the agent 
   /* the first entry of an empty document is ITEM-0001, written with the line endings of the file */
   const first = apply({ body: newEmptyFile('Billing'), registration: undefined, bodyName: 'b.md' }, 'addTopItem', '');
   assert.equal(first.added, 'ITEM-0001');
-  assert.match(first.body!, /\r\n- ITEM-0001 [^\r\n]*\r\n/);
+  assert.match(present(first.body, 'first.body'), /\r\n- ITEM-0001 [^\r\n]*\r\n/);
 });
 
 test('a document of the tool this one replaced is read as items and requirements', () => {
@@ -113,7 +132,7 @@ test('a document of the tool this one replaced is read as items and requirements
       },
     ],
   });
-  const now = fromFormer(former, 'Charging')!;
+  const now = present(fromFormer(former, 'Charging'), "fromFormer(former, 'Charging')");
   assert.ok(now.startsWith(`${ENVELOPE}\n<!-- last: ITEM-0001 REQ-0001 -->\n# Charging\n`));
   assert.ok(now.includes('- ITEM-0001 Charge cheaply\n  - REQ-0001 Shift load #must state:accepted\n    Move it.\n'));
   assert.deepEqual(readBody(now).findings, []);

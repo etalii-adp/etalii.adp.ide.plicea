@@ -7,6 +7,7 @@
    Objects are read from the library's XML (xml.ts) and keep where each is written, so that a designer changes a file by
    splices; they are written back as the XML encoding. Every object may carry an id, which references and links name. */
 import { attributeOf, elementsOf, escaped, readXml, textOf, type Span, type XmlElement, type XmlFault } from './xml';
+import { present } from '../../../../core/platform/present';
 
 /* the namespace of OpenMath objects */
 export const OPENMATH = 'http://www.openmath.org/OpenMath';
@@ -145,7 +146,9 @@ const UNREADABLE = (element: XmlElement): Om => ({
 function read(element: XmlElement, text: string, faults: OmFault[]): Om {
   const written: Written = {
     span: element.span,
-    ...(attributeOf(element, 'id') !== undefined ? { id: attributeOf(element, 'id')! } : {}),
+    ...(attributeOf(element, 'id') !== undefined
+      ? { id: present(attributeOf(element, 'id'), "attributeOf(element, 'id')") }
+      : {}),
   };
   const children = elementsOf(element);
   const need = (count: number, what: string): boolean => {
@@ -161,7 +164,7 @@ function read(element: XmlElement, text: string, faults: OmFault[]): Om {
       if (!need(1, 'an object')) {
         return UNREADABLE(element);
       }
-      return read(children[0]!, text, faults);
+      return read(children[0], text, faults);
     }
     case 'OMS': {
       const cd = attributeOf(element, 'cd');
@@ -209,32 +212,32 @@ function read(element: XmlElement, text: string, faults: OmFault[]): Om {
         return UNREADABLE(element);
       }
       const [head, ...args] = children.map(child => read(child, text, faults));
-      return { kind: 'OMA', head: head!, args, ...written };
+      return { kind: 'OMA', head: head, args, ...written };
     }
     case 'OME': {
       if (!need(1, 'a symbol')) {
         return UNREADABLE(element);
       }
       const [first, ...args] = children.map(child => read(child, text, faults));
-      if (first!.kind !== 'OMS') {
+      if (first.kind !== 'OMS') {
         faults.push(faultAt(element, 'OME starts with a symbol.'));
       }
-      const symbol = first!.kind === 'OMS' ? first! : oms('moreerrors', 'unexpected');
+      const symbol = first.kind === 'OMS' ? first : oms('moreerrors', 'unexpected');
       return { kind: 'OME', symbol, args, ...written };
     }
     case 'OMBIND': {
       if (!need(3, 'a binder, its variables and a body')) {
         return UNREADABLE(element);
       }
-      const vars = children[1]!;
+      const vars = children[1];
       if (vars.local !== 'OMBVAR') {
         faults.push(faultAt(vars, 'The variables of OMBIND are in OMBVAR.'));
       }
       return {
         kind: 'OMBIND',
-        binder: read(children[0]!, text, faults),
+        binder: read(children[0], text, faults),
         vars: elementsOf(vars).map(child => read(child, text, faults)),
-        body: read(children[2]!, text, faults),
+        body: read(children[2], text, faults),
         ...written,
       };
     }
@@ -242,17 +245,17 @@ function read(element: XmlElement, text: string, faults: OmFault[]): Om {
       if (!need(2, 'its attributions and an object')) {
         return UNREADABLE(element);
       }
-      const pairs = children[0]!;
+      const pairs = children[0];
       if (pairs.local !== 'OMATP') {
         faults.push(faultAt(pairs, 'The attributions of OMATTR are in OMATP.'));
       }
       const inside = elementsOf(pairs);
       const read_pairs: Pair[] = [];
       for (let at = 0; at + 1 < inside.length; at += 2) {
-        const key = read(inside[at]!, text, faults);
-        const value = read(inside[at + 1]!, text, faults);
+        const key = read(inside[at], text, faults);
+        const value = read(inside[at + 1], text, faults);
         if (key.kind !== 'OMS') {
-          faults.push(faultAt(inside[at]!, 'A key of OMATP is a symbol.'));
+          faults.push(faultAt(inside[at], 'A key of OMATP is a symbol.'));
         } else {
           read_pairs.push({ key, value });
         }
@@ -260,7 +263,7 @@ function read(element: XmlElement, text: string, faults: OmFault[]): Om {
       if (inside.length % 2) {
         faults.push(faultAt(pairs, 'OMATP holds pairs of a key and a value.'));
       }
-      return { kind: 'OMATTR', pairs: read_pairs, object: read(children[1]!, text, faults), ...written };
+      return { kind: 'OMATTR', pairs: read_pairs, object: read(children[1], text, faults), ...written };
     }
     case 'OMFOREIGN': {
       const encoding = attributeOf(element, 'encoding');
@@ -312,7 +315,7 @@ export function readOpenMath(text: string): OmTextRead {
     const element = back(root);
     const read_ = omOf(element, original);
     faults.push(...read_.faults);
-    return { element, om: read_.om! };
+    return { element, om: present(read_.om, 'read_.om') };
   });
   if (!roots.length) {
     faults.push({ message: 'The text holds no OpenMath object.', line: 1, column: 1 });
@@ -444,11 +447,11 @@ export function mapped(om: Om, change: (child: Om, at: number) => Om): Om {
   switch (om.kind) {
     case 'OMA': {
       const [head, ...args] = [om.head, ...om.args].map(change);
-      return { ...om, head: head!, args };
+      return { ...om, head: head, args };
     }
     case 'OMBIND': {
       const all = [om.binder, ...om.vars, om.body].map(change);
-      return { ...om, binder: all[0]!, vars: all.slice(1, -1), body: all.at(-1)! };
+      return { ...om, binder: all[0], vars: all.slice(1, -1), body: present(all.at(-1), 'all.at(-1)') };
     }
     case 'OMATTR': {
       let at = 0;
@@ -461,7 +464,7 @@ export function mapped(om: Om, change: (child: Om, at: number) => Om): Om {
     }
     case 'OME': {
       const [symbol, ...args] = [om.symbol, ...om.args].map(change);
-      return { ...om, symbol: symbol!.kind === 'OMS' ? symbol! : om.symbol, args };
+      return { ...om, symbol: symbol.kind === 'OMS' ? symbol : om.symbol, args };
     }
     default:
       return om;
@@ -493,7 +496,7 @@ export function* walked(om: Om, path: OmPath = []): Generator<{ om: Om; path: Om
   yield { om, path };
   const children = childrenOf(om);
   for (let at = 0; at < children.length; at++) {
-    yield* walked(children[at]!, [...path, at]);
+    yield* walked(children[at], [...path, at]);
   }
 }
 
@@ -537,7 +540,7 @@ export function sameOm(one: Om, other: Om): boolean {
       if (one.kind === 'OMATTR' && one.pairs.length !== (other as OMATTR).pairs.length) {
         return false;
       }
-      return mine.length === theirs.length && mine.every((child, at) => sameOm(child, theirs[at]!));
+      return mine.length === theirs.length && mine.every((child, at) => sameOm(child, theirs[at]));
     }
   }
 }

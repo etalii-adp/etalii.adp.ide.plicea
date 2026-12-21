@@ -15,6 +15,7 @@ import { newExampleFile } from '../disk/starter';
 import { renamedTo } from '../client/properties';
 import { edgeOf, graphOf, partsOfEdge, tripleOfEdge, NODE } from '../client/layout';
 import type { Finding } from '../../../../../core/platform/service/statement';
+import { present } from '../../../../../core/platform/present';
 
 const found = async (text: string) => (await checks({ text })) as readonly Finding[];
 const NS = 'http://example.org/grid#';
@@ -86,9 +87,12 @@ test('the model reads OWL 2 entities, hierarchies and class expressions, said in
     ['Asset', 'Line', 'Pump'],
   );
   assert.deepEqual(parentsOf(ontology, `${NS}Pump`, 'class'), [`${NS}Asset`]);
-  const restriction = ontology.triples.find(
-    one => one.p === SUB_CLASS && one.s.t === 'iri' && one.s.v === `${NS}Pump` && one.o.t === 'blank',
-  )!;
+  const restriction = present(
+    ontology.triples.find(
+      one => one.p === SUB_CLASS && one.s.t === 'iri' && one.s.v === `${NS}Pump` && one.o.t === 'blank',
+    ),
+    'ontology.triples.find( one => one.p === SUB_CLASS && one....',
+  );
   assert.equal(said(ontology, restriction.o), 'feeds some Line');
   const more = edited(GRID, editing => {
     addRestriction(editing, `${NS}Line`, {
@@ -101,7 +105,10 @@ test('the model reads OWL 2 entities, hierarchies and class expressions, said in
     addEntity(editing, 'class', 'Power transformer', { parent: `${NS}Asset` });
   });
   const after = ontologyOfText(more);
-  const line = after.triples.find(one => one.p === SUB_CLASS && one.s.t === 'iri' && one.s.v === `${NS}Line`)!;
+  const line = present(
+    after.triples.find(one => one.p === SUB_CLASS && one.s.t === 'iri' && one.s.v === `${NS}Line`),
+    'after.triples.find(one => one.p === SUB_CLASS && one.s.t ...',
+  );
   assert.equal(said(after, line.o), 'feeds min 2 Pump');
   assert.equal(shownName(after, `${NS}PowerTransformer`), 'Power transformer');
 });
@@ -111,7 +118,11 @@ test('a new ontology reads without findings, and the checks say what does not ho
   const broken = await found('@prefix : <x#> .\n:a :b');
   assert.equal(broken[0]?.severity, 'error');
   const wrong = await found(`${newExampleFile('Grid')}\n:ada :worksFor "Acme" .\n:x a :Undeclared .\n`);
-  assert.ok(wrong.some(one => one.message.includes('worksFor') && one.severity === 'warning' && one.line! > 1));
+  assert.ok(
+    wrong.some(
+      one => one.message.includes('worksFor') && one.severity === 'warning' && present(one.line, 'one.line') > 1,
+    ),
+  );
   assert.ok(wrong.some(one => one.message.includes('Undeclared') && one.severity === 'warning'));
 });
 
@@ -154,7 +165,7 @@ test('the agent adds, relates, restricts, renames and removes entities, with its
         one.o.v === `${base}Company`,
     ),
   );
-  assert.match(agent.describe!(text), /Employee/);
+  assert.match(present(agent.describe, 'agent.describe')(text), /Employee/);
   assert.throws(() => run('add_entity', { sort: 'colour', name: 'Red' }));
   run('remove_entity', { entity: 'Company' });
   assert.ok(!ontologyOfText(text).entities.has(`${base}Company`));
@@ -164,8 +175,15 @@ test('Link lists each entity once, and an update gives it the id and name as ann
   const text = newExampleFile('Grid');
   const listed = items.items(items.read(text));
   assert.ok(listed.some(one => one.name === 'Person' && one.key.startsWith('@')));
-  const person = listed.find(one => one.name === 'Person')!;
-  const updated = items.update!(items.read(text), { key: person.key, newId: 'abc123defg', name: 'Human' }) as string;
+  const person = present(
+    listed.find(one => one.name === 'Person'),
+    "listed.find(one => one.name === 'Person')",
+  );
+  const updated = present(items.update, 'items.update')(items.read(text), {
+    key: person.key,
+    newId: 'abc123defg',
+    name: 'Human',
+  }) as string;
   const ontology = ontologyOfText(updated);
   const entity = [...ontology.entities.values()].find(one => one.id === 'abc123defg');
   assert.ok(entity);
@@ -193,7 +211,11 @@ test('the Diagram lays the classes out as a tree from left to right, with the in
 `;
   const ontology = ontologyOfText(text);
   const graph = graphOf(ontology, true);
-  const at = (value: string) => graph.nodes.find(one => one.value === `${NS}${value}`)!;
+  const at = (value: string) =>
+    present(
+      graph.nodes.find(one => one.value === `${NS}${value}`),
+      'graph.nodes.find(one => one.value === `${NS}${value}`)',
+    );
   assert.deepEqual(graph.nodes.map(one => one.value.slice(NS.length)).sort(), ['Asset', 'Line', 'Pump', 'l1', 'p1']);
   assert.ok(at('Pump').x > at('Asset').x, 'a subclass is right of its class');
   assert.ok(at('p1').x > at('Pump').x && at('l1').x > at('Line').x, 'an individual is right of its class');
@@ -225,7 +247,7 @@ test('an arrow of the Diagram is a triple: drawn, it is added, and deleted, it i
   assert.deepEqual(parentsOf(ontologyOfText(drawn), `${NS}Line`, 'class'), [`${NS}Asset`]);
   assert.ok(graphOf(ontologyOfText(drawn), true).edges.some(one => one.element === element));
   const deleted = edited(drawn, editing => {
-    removeTriple(editing, tripleOfEdge(element)!);
+    removeTriple(editing, present(tripleOfEdge(element), 'tripleOfEdge(element)'));
   });
   assert.equal(deleted, GRID);
 });

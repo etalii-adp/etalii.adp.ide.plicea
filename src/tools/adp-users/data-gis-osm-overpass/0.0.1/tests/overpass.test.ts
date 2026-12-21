@@ -12,6 +12,7 @@ import { io } from '../tool';
 import { networkOf } from '../../../../ide/ide-io/0.0.1/service/public';
 import { hostsNamedIn } from '../../../../../core/service/workspace/tool-functions';
 import { wrongArgs } from '../../../../../core/service/workspace/agent/tools';
+import { present } from '../../../../../core/platform/present';
 
 interface Asked {
   readonly address: string;
@@ -68,13 +69,19 @@ test('the query is posted as data, with the User-Agent of the settings, or the o
     { userAgent: 'Atlas survey (ops@example.org)' },
   );
   await askOverpass({ query: QUERY }, host);
-  const { init } = host.asked[0]!;
+  const { init } = present(host.asked[0], 'host.asked[0]');
   assert.equal(init.method, 'POST');
   assert.equal(new URLSearchParams(String(init.body)).get('data'), QUERY);
   assert.equal((init.headers as Record<string, string>)['User-Agent'], 'Atlas survey (ops@example.org)');
   const plain = hostWith({ 'overpass-api.de': () => json({ elements: [] }) });
   await askOverpass({ query: QUERY }, plain);
-  assert.match((plain.asked[0]!.init.headers as Record<string, string>)['User-Agent']!, /^Plicea-OSM-Overpass\//);
+  assert.match(
+    present(
+      (present(plain.asked[0], 'plain.asked[0]').init.headers as Record<string, string>)['User-Agent'],
+      "(present(plain.asked[0], 'plain.asked[0]').init.headers a...",
+    ),
+    /^Plicea-OSM-Overpass\//,
+  );
 });
 
 test('an endpoint is asked with its parameters and its token, and neither is ever told', async () => {
@@ -93,7 +100,7 @@ test('an endpoint is asked with its parameters and its token, and neither is eve
     { [tokenKey('down')]: 'TOKEN-ONE', [tokenKey('own')]: 'TOKEN-TWO' },
   );
   const answered = await askOverpass({ query: QUERY }, host);
-  const second = host.asked[1]!;
+  const second = present(host.asked[1], 'host.asked[1]');
   assert.equal(new URL(second.address).searchParams.get('key'), 'k1');
   assert.equal(new URL(second.address).searchParams.get('lang'), 'nl');
   assert.equal((second.init.headers as Record<string, string>).Authorization, 'Bearer TOKEN-TWO');
@@ -146,7 +153,7 @@ test('an endpoint that keeps it waiting is passed over once the wait is up', asy
     'overpass-api.de': ({ init }) =>
       new Promise<Response>((_, refuse) =>
         init.signal?.addEventListener('abort', () => {
-          refuse(init.signal!.reason as Error);
+          refuse(present(init.signal, 'init.signal').reason as Error);
         }),
       ),
     'overpass.private.coffee': () => json({ elements: [] }),
@@ -220,10 +227,16 @@ test('ide-io lets it ask the hosts it comes with and those its own settings name
 
 test('its function says it is the only way to query Overpass, and takes typed arguments alone', () => {
   const [query] = functions;
-  assert.equal(query!.name, 'query');
-  assert.match(query!.description, /only way an agent may query OpenStreetMap Overpass data/);
-  assert.match(query!.meta.when ?? '', /only way to query the Overpass API/);
-  assert.match(wrongArgs(query!.parameters, {}) ?? '', /"query" is missing/);
-  assert.match(wrongArgs(query!.parameters, { query: QUERY, waitSeconds: '10' }) ?? '', /must be a whole number/);
-  assert.equal(wrongArgs(query!.parameters, { query: QUERY, waitSeconds: 30, maxCharacters: 2000 }), undefined);
+  assert.equal(present(query, 'query').name, 'query');
+  assert.match(present(query, 'query').description, /only way an agent may query OpenStreetMap Overpass data/);
+  assert.match(present(query, 'query').meta.when ?? '', /only way to query the Overpass API/);
+  assert.match(wrongArgs(present(query, 'query').parameters, {}) ?? '', /"query" is missing/);
+  assert.match(
+    wrongArgs(present(query, 'query').parameters, { query: QUERY, waitSeconds: '10' }) ?? '',
+    /must be a whole number/,
+  );
+  assert.equal(
+    wrongArgs(present(query, 'query').parameters, { query: QUERY, waitSeconds: 30, maxCharacters: 2000 }),
+    undefined,
+  );
 });

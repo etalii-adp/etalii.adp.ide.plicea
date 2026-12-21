@@ -11,6 +11,7 @@ import type { DocumentIdentity } from '../../../../../core/disk/identity';
 import { readScribbles, writeScribbles } from '../disk/disk';
 import * as form from '../disk/values';
 import * as tool from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const ID = '5v0e2a6k1m9q3s7u4w8y0b2d4';
 const KIND = 'adp/knowledge-scribbles@0.0.1';
@@ -52,7 +53,10 @@ const again = (source: string): string => {
 };
 const linesOf = (source: string): string[] => source.split('\n');
 const byId = (drawing: ScribblesDocument, id: string): ScribblesObject =>
-  drawing.objects.find(object => object.id === id)!;
+  present(
+    drawing.objects.find(object => object.id === id),
+    'drawing.objects.find(object => object.id === id)',
+  );
 
 test('the example of the contract is read as objects of the four types, and written again it is the same text', () => {
   const { identity, drawing } = read(EXAMPLE);

@@ -17,6 +17,7 @@ import { NAME_GAP, namePlace, POINT_SIZE } from '../../../../libraries/library-g
 import { keep, loaded, parse } from '../client/filter';
 import type { GeoFeature, Position } from '../../../../libraries/library-geo/0.0.1/public';
 import { documentsOf, exampleProject } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 const point = (id: string, at: Position, properties: GeoFeature['properties'] = {}): GeoFeature => ({
   type: 'Feature',
@@ -210,7 +211,7 @@ test('a tile that has not come is stood in for by one of another level that has,
 });
 
 test('a map that shows everything has all of it in its room, and is no further away than that takes', () => {
-  const box = boxOf(features)!;
+  const box = present(boxOf(features), 'boxOf(features)');
   assert.deepEqual(box, { west: 5, south: 52, east: 5.3, north: 52.3 });
   for (const [width, height] of [
     [900, 500],
@@ -233,7 +234,7 @@ test('a map that shows everything has all of it in its room, and is no further a
     assert.ok(!shows(zoom + 0.25), `closer would do in ${width} by ${height}`);
   }
   /* one place alone is shown as close as a neighbourhood, not as close as a map goes */
-  assert.equal(fit(boxOf([features[2]])!, 900, 500).zoom, 15);
+  assert.equal(fit(present(boxOf([features[2]]), 'boxOf([features[2]])'), 900, 500).zoom, 15);
   assert.equal(boxOf([]), null);
 });
 
@@ -376,22 +377,29 @@ test('the maps of the example are whole: every layer has its data, and every fil
   }
   /* the data says what the knowledge graph says: a substation is in the region that contains it, a feeder starts at
      the substation that feeds it and goes through the transformers it supplies */
-  const nameOf = (id: string): string => graph.nodes.find(node => node.id === id)!.name;
+  const nameOf = (id: string): string =>
+    present(
+      graph.nodes.find(node => node.id === id),
+      'graph.nodes.find(node => node.id === id)',
+    ).name;
   for (const [from, relation, to] of graph.edges) {
     const [a, b] = [called(nameOf(from)), called(nameOf(to))];
     if (relation === 'contains') {
-      assert.deepEqual(keep(`within('${nameOf(from)}')`, [b!], called), { features: [b] }, nameOf(to));
-      assert.equal(b!.properties.region, nameOf(from));
+      assert.deepEqual(keep(`within('${nameOf(from)}')`, [present(b, 'b')], called), { features: [b] }, nameOf(to));
+      assert.equal(present(b, 'b').properties.region, nameOf(from));
     }
     if (relation === 'feeds') {
-      assert.equal(b!.properties.substation, nameOf(from));
-      assert.deepEqual((b!.geometry as { coordinates: Position[] }).coordinates[0], a!.geometry.coordinates);
+      assert.equal(present(b, 'b').properties.substation, nameOf(from));
+      assert.deepEqual(
+        (present(b, 'b').geometry as { coordinates: Position[] }).coordinates[0],
+        present(a, 'a').geometry.coordinates,
+      );
     }
     if (relation === 'supplies') {
-      assert.equal(b!.properties.feeder, nameOf(from));
+      assert.equal(present(b, 'b').properties.feeder, nameOf(from));
       assert.ok(
-        (a!.geometry as { coordinates: Position[] }).coordinates.some(
-          place => String(place) === String(b!.geometry.coordinates),
+        (present(a, 'a').geometry as { coordinates: Position[] }).coordinates.some(
+          place => String(place) === String(present(b, 'b').geometry.coordinates),
         ),
         `${nameOf(from)} does not go through ${nameOf(to)}`,
       );

@@ -14,6 +14,7 @@ import {
 } from '../../../../libraries/library-math/0.0.1/public';
 import type { DictionaryIndex } from './dictionaries';
 import { SHEET_CD } from './sheet';
+import { present } from '../../../../../core/platform/present';
 
 export interface OmFinding {
   readonly severity: 'error' | 'warning';
@@ -89,7 +90,12 @@ export function findingsOf(text: string, index: DictionaryIndex): OmFinding[] {
   }
   const cycle = circleOf(refersTo);
   if (cycle) {
-    say('error', ids.get(cycle[0]!)!, `References go round in a circle: ${cycle.join(' → ')}.`, cycle[0]);
+    say(
+      'error',
+      present(ids.get(present(cycle[0], 'cycle[0]')), "ids.get(present(cycle[0], 'cycle[0]'))"),
+      `References go round in a circle: ${cycle.join(' → ')}.`,
+      cycle[0],
+    );
   }
 
   /* symbols, signatures and binders */

@@ -14,6 +14,7 @@ const checks = async (...args: Parameters<typeof checksOf>): Promise<Finding[]> 
     one => (typeof one === 'string' ? { severity: 'error', message: one } : one) as Finding,
   );
 import { readSlnx } from '../../../../libraries/library-dotnet/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -33,40 +34,77 @@ test('every function says what it does and asks for typed values, never a text o
 
 test('the agent adds projects into folders, moves, names and takes them away, and sets the configurations', () => {
   assert.match(agent.describe(newExampleFile()), /0 projects[\s\S]*Solution folders: \/src\/\./);
-  const one = run(newEmptyFile(), 'add_project', { project: 'src/Grid/Grid.csproj', folder: 'src' }).document!;
+  const one = present(
+    run(newEmptyFile(), 'add_project', { project: 'src/Grid/Grid.csproj', folder: 'src' }).document,
+    "run(newEmptyFile(), 'add_project', { project: 'src/Grid/G...",
+  );
   assert.deepEqual(
     readSlnx(one).projects.map(project => [project.path, project.folder]),
     [['src/Grid/Grid.csproj', '/src/']],
   );
-  const two = run(one, 'add_project', { project: 'tests/Grid.Tests/Grid.Tests.csproj' }).document!;
-  const moved = run(two, 'move_project', {
-    project: 'tests/Grid.Tests/Grid.Tests.csproj',
-    folder: '/tests/',
-  }).document!;
+  const two = present(
+    run(one, 'add_project', { project: 'tests/Grid.Tests/Grid.Tests.csproj' }).document,
+    "run(one, 'add_project', { project: 'tests/Grid.Tests/Grid...",
+  );
+  const moved = present(
+    run(two, 'move_project', {
+      project: 'tests/Grid.Tests/Grid.Tests.csproj',
+      folder: '/tests/',
+    }).document,
+    "run(two, 'move_project', { project: 'tests/Grid.Tests/Gri...",
+  );
   assert.equal(readSlnx(moved).projects.find(project => project.path.startsWith('tests'))?.folder, '/tests/');
-  const named = run(moved, 'set_display_name', { project: 'src/Grid/Grid.csproj', name: 'Grid' }).document!;
+  const named = present(
+    run(moved, 'set_display_name', { project: 'src/Grid/Grid.csproj', name: 'Grid' }).document,
+    "run(moved, 'set_display_name', { project: 'src/Grid/Grid....",
+  );
   assert.equal(readSlnx(named).projects[0]?.displayName, 'Grid');
-  const renamed = run(named, 'rename_folder', { folder: '/tests/', to: '/test/' }).document!;
+  const renamed = present(
+    run(named, 'rename_folder', { folder: '/tests/', to: '/test/' }).document,
+    "run(named, 'rename_folder', { folder: '/tests/', to: '/te...",
+  );
   assert.ok(readSlnx(renamed).folders.some(folder => folder.name === '/test/'));
-  const flat = run(renamed, 'remove_folder', { folder: '/test/' }).document!;
+  const flat = present(
+    run(renamed, 'remove_folder', { folder: '/test/' }).document,
+    "run(renamed, 'remove_folder', { folder: '/test/' }).document",
+  );
   assert.equal(readSlnx(flat).projects.find(project => project.path.startsWith('tests'))?.folder, '');
-  const configured = run(flat, 'set_configurations', {
-    build_types: ['Debug', 'Release', 'Staging'],
-    platforms: ['Any CPU', 'x64'],
-  }).document!;
+  const configured = present(
+    run(flat, 'set_configurations', {
+      build_types: ['Debug', 'Release', 'Staging'],
+      platforms: ['Any CPU', 'x64'],
+    }).document,
+    "run(flat, 'set_configurations', { build_types: ['Debug', ...",
+  );
   assert.deepEqual(readSlnx(configured).buildTypes, ['Debug', 'Release', 'Staging']);
   assert.deepEqual(readSlnx(configured).platforms, ['Any CPU', 'x64']);
-  const fewer = run(configured, 'remove_project', { project: 'src/Grid/Grid.csproj' }).document!;
+  const fewer = present(
+    run(configured, 'remove_project', { project: 'src/Grid/Grid.csproj' }).document,
+    "run(configured, 'remove_project', { project: 'src/Grid/Gr...",
+  );
   assert.equal(readSlnx(fewer).projects.length, 1);
 });
 
 test('the checks say what is wrong, where, and a project that is not there', async () => {
   assert.deepEqual(await checks({ text: newExampleFile() }), []);
-  const twice = run(run(newEmptyFile(), 'add_project', { project: 'a/A.csproj' }).document!, 'add_project', {
-    project: 'b/B.csproj',
-  }).document!.replace('b/B.csproj', 'a/A.csproj');
+  const twice = present(
+    run(
+      present(
+        run(newEmptyFile(), 'add_project', { project: 'a/A.csproj' }).document,
+        "run(newEmptyFile(), 'add_project', { project: 'a/A.csproj...",
+      ),
+      'add_project',
+      {
+        project: 'b/B.csproj',
+      },
+    ).document,
+    "run(present(run(newEmptyFile(), 'add_project', { project:...",
+  ).replace('b/B.csproj', 'a/A.csproj');
   assert.ok((await checks({ text: twice })).some(one => one.severity === 'error' && one.message.includes('twice')));
-  const named = run(newEmptyFile(), 'add_project', { project: 'gone/Gone.csproj' }).document!;
+  const named = present(
+    run(newEmptyFile(), 'add_project', { project: 'gone/Gone.csproj' }).document,
+    "run(newEmptyFile(), 'add_project', { project: 'gone/Gone....",
+  );
   const missing = await checks({ text: named, beside: async () => undefined });
   assert.ok(missing.some(one => one.message.includes('gone/Gone.csproj, which is not there')));
   const there = await checks({ text: named, beside: async () => '<Project />' });

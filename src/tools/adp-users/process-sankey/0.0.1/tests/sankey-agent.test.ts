@@ -8,6 +8,7 @@ import type { SankeyDocument } from '../document';
 import { findingsOf } from '../client/operations';
 import { laidOut } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
+import { present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
 const run = (doc: SankeyDocument, name: string, args: Record<string, unknown>) => {
@@ -43,10 +44,16 @@ test('every function says what it does, and the agent reads a diagram column by 
 
 test('the agent adds a node and a flow to it, and the diagram it was given stays', () => {
   const before = structuredClone(START);
-  let doc = run(before, 'add_node', { name: 'Rent', color: 'blue', note: 'monthly' }).document!;
+  let doc = present(
+    run(before, 'add_node', { name: 'Rent', color: 'blue', note: 'monthly' }).document,
+    "run(before, 'add_node', { name: 'Rent', color: 'blue', no...",
+  );
   assert.deepEqual(before, START);
   assert.deepEqual([doc.nodes[3].name, doc.nodes[3].color, doc.nodes[3].note], ['Rent', 'blue', 'monthly']);
-  doc = run(doc, 'add_flow', { from: 'Net income', to: 'Rent', value: 25, description: 'the flat' }).document!;
+  doc = present(
+    run(doc, 'add_flow', { from: 'Net income', to: 'Rent', value: 25, description: 'the flat' }).document,
+    "run(doc, 'add_flow', { from: 'Net income', to: 'Rent', va...",
+  );
   assert.deepEqual([doc.flows[2].from, doc.flows[2].to, doc.flows[2].value], ['net', doc.nodes[3].id, 25]);
   assert.equal(READS.sankey(doc), undefined);
   assert.throws(() => run(doc, 'add_flow', { from: 'Net income', to: 'Rent', value: 1 }));
@@ -65,7 +72,7 @@ test('the agent imports a whole diagram in one call, a flow naming a node of the
       { from: 'h', to: 'h', value: 1 },
     ],
   });
-  const doc = done.document!;
+  const doc = present(done.document, 'done.document');
   assert.match(done.said, /Imported 2 nodes and 2 flows\./);
   assert.match(done.said, /flow 3: .*flow 4: /);
   assert.deepEqual(
@@ -78,30 +85,54 @@ test('the agent imports a whole diagram in one call, a flow naming a node of the
 });
 
 test('the agent changes, moves and takes away nodes and flows, and changes and arranges the diagram', () => {
-  let doc = run(START, 'change_node', { node: 'Tax', name: 'Taxes', column: 3, description: 'to the state' }).document!;
+  let doc = present(
+    run(START, 'change_node', { node: 'Tax', name: 'Taxes', column: 3, description: 'to the state' }).document,
+    "run(START, 'change_node', { node: 'Tax', name: 'Taxes', c...",
+  );
   assert.deepEqual([doc.nodes[1].name, doc.nodes[1].column], ['Taxes', 3]);
-  doc = run(doc, 'move_node', { node: 'Taxes', column: 0 }).document!;
+  doc = present(
+    run(doc, 'move_node', { node: 'Taxes', column: 0 }).document,
+    "run(doc, 'move_node', { node: 'Taxes', column: 0 }).document",
+  );
   assert.equal(doc.nodes[1].column, undefined);
-  doc = run(doc, 'move_node', { node: 'Net income', place: 0 }).document!;
+  doc = present(
+    run(doc, 'move_node', { node: 'Net income', place: 0 }).document,
+    "run(doc, 'move_node', { node: 'Net income', place: 0 }).d...",
+  );
   assert.deepEqual(
     laidOut(doc).columns[1].map(at => doc.nodes[at].id),
     ['net', 'tax'],
   );
-  doc = run(doc, 'change_flow', { flow: 'f1', value: 22, step: 2, color: 'red' }).document!;
+  doc = present(
+    run(doc, 'change_flow', { flow: 'f1', value: 22, step: 2, color: 'red' }).document,
+    "run(doc, 'change_flow', { flow: 'f1', value: 22, step: 2,...",
+  );
   assert.deepEqual([doc.flows[0].value, doc.flows[0].step, doc.flows[0].color], [22, 2, 'red']);
-  doc = run(doc, 'change_flow', { from: 'Income', to: 'Net income', color: '' }).document!;
+  doc = present(
+    run(doc, 'change_flow', { from: 'Income', to: 'Net income', color: '' }).document,
+    "run(doc, 'change_flow', { from: 'Income', to: 'Net income...",
+  );
   assert.throws(() => run(doc, 'change_flow', { flow: 'f1', new_to: 'Net income' }));
   assert.throws(() => run(doc, 'change_flow', { flow: 'f1' }), /Say what to change/);
-  doc = run(doc, 'change_diagram', { format: '{value} EUR', flow_color: 'source', thickness: 2 }).document!;
+  doc = present(
+    run(doc, 'change_diagram', { format: '{value} EUR', flow_color: 'source', thickness: 2 }).document,
+    "run(doc, 'change_diagram', { format: '{value} EUR', flow_...",
+  );
   assert.deepEqual([doc.format, doc['flow-color'], doc.thickness], ['{value} EUR', 'source', 2]);
   assert.throws(() => run(doc, 'change_diagram', { thickness: 100 }), /thickness is a number/);
   assert.throws(() => run(doc, 'arrange_diagram', {}));
-  doc = run(doc, 'remove_flow', { from: 'Income', to: 'Taxes' }).document!;
+  doc = present(
+    run(doc, 'remove_flow', { from: 'Income', to: 'Taxes' }).document,
+    "run(doc, 'remove_flow', { from: 'Income', to: 'Taxes' })....",
+  );
   assert.deepEqual(
     doc.flows.map(flow => flow.id),
     ['f2'],
   );
   const gone = run(doc, 'remove_node', { node: 'net' });
   assert.match(gone.said, /with its flow/);
-  assert.deepEqual([gone.document!.nodes.length, gone.document!.flows.length], [2, 0]);
+  assert.deepEqual(
+    [present(gone.document, 'gone.document').nodes.length, present(gone.document, 'gone.document').flows.length],
+    [2, 0],
+  );
 });

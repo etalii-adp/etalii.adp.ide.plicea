@@ -4,6 +4,7 @@
    skips. Its full name, Namespace.Class.Method, is the name the test runner reports its result under, so that a result
    finds its test. This is a reading of the text, not of the compiled code: a test made by a base class or a source
    generator shows only once it ran. */
+import { present } from '../../../../core/platform/present';
 
 /** One test as the source says it. */
 export interface SourceTest {
@@ -59,7 +60,12 @@ export function testsInSource(text: string): SourceTest[] {
         break;
       }
     }
-    scopes.push({ name: match[2]!, kind: match[1] === 'namespace' ? 'namespace' : 'class', start, end });
+    scopes.push({
+      name: present(match[2], 'match[2]'),
+      kind: match[1] === 'namespace' ? 'namespace' : 'class',
+      start,
+      end,
+    });
   }
   const attribute = /\[\s*(?:Xunit\.)?(Fact|Theory)\b([^\]]*)\]/g;
   for (let match = attribute.exec(code); match; match = attribute.exec(code)) {
@@ -79,7 +85,7 @@ export function testsInSource(text: string): SourceTest[] {
       continue;
     }
     const namespaces = around.filter(scope => scope.kind === 'namespace').map(scope => scope.name);
-    const namespace = [...(fileScoped ? [fileScoped[1]!] : []), ...namespaces].join('.');
+    const namespace = [...(fileScoped ? [present(fileScoped[1], 'fileScoped[1]')] : []), ...namespaces].join('.');
     /* a nested class is Outer+Inner to the runner */
     const className = classes.join('+');
     const kind = match[1] === 'Theory' ? 'theory' : 'fact';
@@ -89,9 +95,9 @@ export function testsInSource(text: string): SourceTest[] {
     const inline = /\[\s*InlineData\s*\(([^)]*)\)\s*\]/g;
     const written = text.slice(match.index + match[0].length, match.index + match[0].length + attributes.length);
     for (let one = inline.exec(written); one; one = inline.exec(written)) {
-      cases.push(one[1]!.trim());
+      cases.push(present(one[1], 'one[1]').trim());
     }
-    const name = method[1]!;
+    const name = present(method[1], 'method[1]');
     found.push({
       fullName: [namespace, className, name].filter(Boolean).join('.'),
       namespace,

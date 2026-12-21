@@ -7,6 +7,7 @@ import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { page } from './reach';
 import type { Picked } from '../../../ide-links/0.0.1/client/public';
 import type { Talk, Listing, About, AgentActions } from './window-shared';
+import { present } from '../../../../../core/platform/present';
 
 /* where a question is asked: the names above it, which give way first where there is no room, and its own name */
 const Where = ({ path }: { path: readonly string[] }): VNode =>
@@ -29,7 +30,10 @@ const Chip = ({ item, open }: { item: Item; open: (itemId: string) => void }): V
       open(item.id);
     }}
   >
-    {ico(item.icon || page()!.kinds.of[item.kind].icon, 'c-' + page()!.kinds.colour(item))}
+    {ico(
+      item.icon || present(page(), 'page()').kinds.of[item.kind].icon,
+      'c-' + present(page(), 'page()').kinds.colour(item),
+    )}
     <span>{item.name}</span>
   </button>
 );
@@ -208,7 +212,9 @@ export const Agent = ({
       hidden={lists}
       onSubmit={event => {
         event.preventDefault();
-        on.say(event.currentTarget.querySelector('textarea')!.value);
+        on.say(
+          present(event.currentTarget.querySelector('textarea'), "event.currentTarget.querySelector('textarea')").value,
+        );
       }}
     >
       <div class="ag-about">
@@ -216,7 +222,7 @@ export const Agent = ({
           ''
         ) : about.whole ? (
           <span class="ag-on">
-            {ico(about.item.icon || page()!.kinds.of[about.item.kind].icon)}
+            {ico(about.item.icon || present(page(), 'page()').kinds.of[about.item.kind].icon)}
             <span>About the whole project</span>
           </span>
         ) : (
@@ -232,7 +238,11 @@ export const Agent = ({
                 : `Click to ask of ${about.path.join(' › ')}.`
             }
           >
-            {ico(about.selected && about.icon ? about.icon : about.item.icon || page()!.kinds.of[about.item.kind].icon)}
+            {ico(
+              about.selected && about.icon
+                ? about.icon
+                : about.item.icon || present(page(), 'page()').kinds.of[about.item.kind].icon,
+            )}
             {about.selected ? <Where path={about.path} /> : <span>About the whole project</span>}
           </button>
         )}

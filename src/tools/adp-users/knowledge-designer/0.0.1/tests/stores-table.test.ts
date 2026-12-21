@@ -5,6 +5,7 @@ import type { Writable } from '../../../../../core/storage';
 import type { KnowledgeTableDocument } from '../document';
 import { readTable } from '../disk/disk';
 import { named, opened, storesPage, storesUntil } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 test('a knowledge table is kept as the text of its own .adp: its tool is handed the table, and what it writes, a rename and an icon are lines of that text', async () => {
   const { storage } = await storesPage();
@@ -20,11 +21,14 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   project.content.doc(risks);
   await storesUntil(() => project.content.doc(risks) !== undefined, 'the table did not arrive');
   /* the tool is handed the table, and nothing of what identifies it */
-  const table = project.content.doc<KnowledgeTableDocument>(risks)!;
+  const table = present(
+    project.content.doc<KnowledgeTableDocument>(risks),
+    'project.content.doc<KnowledgeTableDocument>(risks)',
+  );
   assert.deepEqual(Object.keys(table).sort(), ['properties', 'rows', 'views']);
   assert.ok(table.rows.length > 3 && table.views.length === 3);
   /* its stored form is the text of its file, which says what it is first */
-  const text = project.content.text(risks)!;
+  const text = present(project.content.text(risks), 'project.content.text(risks)');
   assert.ok(
     text.startsWith(`id: ${risks.id}\nname: "Risks"\nkind: adp/knowledge-designer@0.0.1\nproperties:\n`),
     text.slice(0, 120),
@@ -34,7 +38,12 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   assert.deepEqual(read.table, table);
   /* and its level names that file by the id of the table, and says nothing else of it */
   const level = async (): Promise<string> =>
-    (await project.content.again(risks.parent!, { owner: risks.parent!, path: '.adp' })).text;
+    (
+      await project.content.again(present(risks.parent, 'risks.parent'), {
+        owner: present(risks.parent, 'risks.parent'),
+        path: '.adp',
+      })
+    ).text;
   assert.ok((await level()).includes(`\n  - { id: ${risks.id}, file: risks.adp }\n`), await level());
 
   /* what the tool writes is the line of what it changed */
@@ -48,7 +57,7 @@ test('a knowledge table is kept as the text of its own .adp: its tool is handed 
   assert.deepEqual(project.content.doc(risks), changed);
 
   /* a rename and an icon are said in the file of the table, and what it holds stays */
-  const written = project.content.text(risks)!;
+  const written = present(project.content.text(risks), 'project.content.text(risks)');
   await project.solution.rename(risks, 'Open risks');
   await project.solution.setIcon(risks, 'shield');
   await project.solution.setColour(risks, 'red');

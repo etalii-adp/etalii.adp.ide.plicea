@@ -11,10 +11,11 @@ import { arranged, computed } from '../format/layout';
 import { arrange, dropNode } from '../format/arrange';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { BUG_FIXER, RESEARCH_ASSISTANT, RESEARCH_REGISTRATION } from './abm-example';
+import { present } from '../../../../../core/platform/present';
 
 const text = (edited: { text?: string; refused?: string }): string => {
   assert.equal(edited.refused, undefined);
-  return edited.text!;
+  return present(edited.text, 'edited.text');
 };
 const outline = (source: string): string[] =>
   readBehavior(source).nodes.map(node => `${node.id} ${node.kind} ${node.label}`);
@@ -29,9 +30,12 @@ test('the tree is the list under the Behavior heading, each item a node with its
     '1.1.2 ask How can the bug be reproduced?',
     '1.2 action Write a test that fails because of the bug',
   ]);
-  const retry = behavior.nodes.find(node => node.kind === 'retry')!;
+  const retry = present(
+    behavior.nodes.find(node => node.kind === 'retry'),
+    "behavior.nodes.find(node => node.kind === 'retry')",
+  );
   assert.deepEqual([retry.id, retry.attempts, retry.keywordText], ['1.3.1.1.2', 2, 'Retry up to 2 times']);
-  assert.match(behavior.byId.get('1.2')!.notes, /^Run it, and see it fail/);
+  assert.match(present(behavior.byId.get('1.2'), "behavior.byId.get('1.2')").notes, /^Run it, and see it fail/);
   assert.deepEqual(findingsOf(behavior), []);
 });
 
@@ -41,7 +45,10 @@ test('an edit changes only its own lines, and the rest of the file comes back by
   assert.equal(renamed.replace('Write a failing test', 'Write a test that fails because of the bug'), crlf);
   assert.equal(text(setLabel(BUG_FIXER, '1.2', 'Write a test that fails because of the bug')), BUG_FIXER);
   const noted = text(setNotes(BUG_FIXER, '1.1.1', 'Look in the issue first.\nThen in its comments.'));
-  assert.equal(readBehavior(noted).byId.get('1.1.1')!.notes, 'Look in the issue first.\nThen in its comments.');
+  assert.equal(
+    present(readBehavior(noted).byId.get('1.1.1'), "readBehavior(noted).byId.get('1.1.1')").notes,
+    'Look in the issue first.\nThen in its comments.',
+  );
   assert.equal(text(setNotes(noted, '1.1.1', '')), BUG_FIXER);
 });
 
@@ -49,7 +56,10 @@ test('a node is added, moved, turned and taken away as the diagram does it, and 
   const added = addNode(BUG_FIXER, '1.1', 1, 'action', 'Search earlier issues');
   assert.equal(added.refused, undefined);
   assert.equal(added.refused === undefined && added.id, '1.1.2');
-  assert.equal(readBehavior(text(added)).byId.get('1.1.3')!.label, 'How can the bug be reproduced?');
+  assert.equal(
+    present(readBehavior(text(added)).byId.get('1.1.3'), "readBehavior(text(added)).byId.get('1.1.3')").label,
+    'How can the bug be reproduced?',
+  );
   assert.match(addNode(BUG_FIXER, '1.2', undefined, 'action').refused ?? '', /holds no children/);
   assert.match(setKind(BUG_FIXER, '1', 'check').refused ?? '', /children/);
   const moved = moveNode(BUG_FIXER, '1.4', '1.1', 0);
@@ -111,8 +121,8 @@ test('the registration keeps where dragged nodes are, and everything it does not
   const behavior = readBehavior(RESEARCH_ASSISTANT);
   const plain = computed(behavior);
   const placed = arranged(behavior, registration.layout);
-  assert.equal(placed.get('1.2')!.y, 160);
-  assert.ok(placed.get('1.2')!.y > plain.get('1.2')!.y);
+  assert.equal(present(placed.get('1.2'), "placed.get('1.2')").y, 160);
+  assert.ok(present(placed.get('1.2'), "placed.get('1.2')").y > present(plain.get('1.2'), "plain.get('1.2')").y);
   /* Arrange forgets the stored places */
   const done = arrange(RESEARCH_ASSISTANT, RESEARCH_REGISTRATION);
   assert.equal(done.refused, undefined);
@@ -122,17 +132,21 @@ test('the registration keeps where dragged nodes are, and everything it does not
 test('a dragged node is stored at its new height, and moves among its siblings past their middles', () => {
   const behavior = readBehavior(BUG_FIXER);
   const corners = computed(behavior);
-  const second = corners.get('1.2')!;
+  const second = present(corners.get('1.2'), "corners.get('1.2')");
   const lower = dropNode(BUG_FIXER, undefined, '1.2', { x: second.x, y: second.y + 40 });
   assert.equal(lower.refused, undefined);
   /* the row it is in moves down with it, and everything beneath them, as the standalone diagram stores it */
   const stored = readRegistration(lower.refused === undefined ? lower.registration : '').layout;
   assert.deepEqual(
     [stored.get('1.2'), stored.get('1.1'), stored.get('1.1.1')?.y],
-    [{ x: second.x, y: second.y + 40 }, { x: corners.get('1.1')!.x, y: second.y + 40 }, corners.get('1.1.1')!.y + 40],
+    [
+      { x: second.x, y: second.y + 40 },
+      { x: present(corners.get('1.1'), "corners.get('1.1')").x, y: second.y + 40 },
+      present(corners.get('1.1.1'), "corners.get('1.1.1')").y + 40,
+    ],
   );
   assert.equal(lower.refused === undefined && lower.body, undefined);
-  const third = corners.get('1.3')!;
+  const third = present(corners.get('1.3'), "corners.get('1.3')");
   const past = dropNode(BUG_FIXER, undefined, '1.2', { x: third.x + 120, y: second.y });
   assert.equal(past.refused === undefined && past.id, '1.3');
 });

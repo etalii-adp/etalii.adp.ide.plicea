@@ -23,6 +23,7 @@ import type { VNode } from 'preact';
 import type { HypeGraphDocument } from '../document';
 import { useState } from 'preact/hooks';
 import { textOrder } from '../../../../../core/platform/order';
+import { present } from '../../../../../core/platform/present';
 
 export type Trend = HypeGraphDocument['trends'][number];
 
@@ -92,7 +93,7 @@ const without = (list: Influence[], what: 'trend' | 'trigger', at: number): Infl
     .filter(influence => influence[what] !== at && !(what === 'trend' && influence.to === at))
     .map(influence =>
       what === 'trend'
-        ? { ...influence, trend: up(influence.trend), to: up(influence.to)! }
+        ? { ...influence, trend: up(influence.trend), to: present(up(influence.to), 'up(influence.to)') }
         : { ...influence, trigger: up(influence.trigger) },
     );
 };

@@ -8,6 +8,7 @@ import { mergedText } from '../../../../../../core/storage/merge-text';
 import { findingsOf, readBehavior } from '../../format/body';
 import { setLabel, setNotes, type Edited } from '../../format/edit';
 import { OUTAGE_TRIAGE } from '../abm-example';
+import { present } from '../../../../../../core/platform/present';
 
 test('a behavior model is shared as its text, under the kind of the diagram', () => {
   const form = sharedFormOf('abm');
@@ -20,7 +21,12 @@ test('two people who change two nodes at once both keep their change', () => {
   const guest = edited(setNotes(OUTAGE_TRIAGE, '1.5', 'Every 15 minutes, never more often.'));
   const merged = readBehavior(mergedText(OUTAGE_TRIAGE, host, guest));
   assert.deepEqual(
-    [merged.byId.get('1.1.1')!.label, merged.byId.get('1.5')!.notes, merged.nodes.length, findingsOf(merged)],
+    [
+      present(merged.byId.get('1.1.1'), "merged.byId.get('1.1.1')").label,
+      present(merged.byId.get('1.5'), "merged.byId.get('1.5')").notes,
+      merged.nodes.length,
+      findingsOf(merged),
+    ],
     ['The alert names the service', 'Every 15 minutes, never more often.', 20, []],
   );
 });
