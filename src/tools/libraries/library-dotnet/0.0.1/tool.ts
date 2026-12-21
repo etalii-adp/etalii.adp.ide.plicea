@@ -15,6 +15,7 @@ export const needs = [
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 export const tool = { needs } satisfies ToolShared;

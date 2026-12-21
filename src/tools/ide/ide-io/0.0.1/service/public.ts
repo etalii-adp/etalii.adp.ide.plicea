@@ -153,19 +153,25 @@ export interface RunIn {
   readonly timeoutMs?: number;
 }
 
-/* what a command that was started says while it runs, line by line, and how it ended */
+/* what a command that was started says while it runs, line by line, and how it ended; with bytes, what it writes to
+   its output is told as it comes instead, as a program that speaks a protocol of its own writes it (what it writes to
+   its errors is still told line by line) */
 export interface Told {
   out(line: string, err: boolean): void;
   exit(code: number): void;
+  bytes?(chunk: Uint8Array): void;
 }
-/* a command that was started and runs on: its process, and stopping it */
+/* a command that was started and runs on: its process, stopping it, and, where it takes input, writing to it */
 export interface Started {
   readonly pid: number;
   stop(): void;
+  write?(data: string | Uint8Array): void;
 }
-/* how a command is started: as it runs, with what its environment has beside the program's own */
+/* how a command is started: as it runs, with what its environment has beside the program's own, and whether it takes
+   what is written to it */
 export interface StartIn extends RunIn {
   readonly env?: Readonly<Record<string, string>>;
+  readonly input?: boolean;
 }
 
 /* the commands a tool may run: those it declares, in a folder inside the root it names */
@@ -200,7 +206,7 @@ export function processesOf(tool: Declaring) {
           shell: false,
           windowsHide: true,
           env: { ...process.env, ...within.env },
-          stdio: ['ignore', 'pipe', 'pipe'],
+          stdio: [within.input ? 'pipe' : 'ignore', 'pipe', 'pipe'],
         });
         const lines = (err: boolean) => {
           let rest = '';
@@ -213,8 +219,9 @@ export function processesOf(tool: Declaring) {
             }
           };
         };
-        child.stdout.on('data', lines(false));
-        child.stderr.on('data', lines(true));
+        const bytes = told.bytes;
+        child.stdout?.on('data', bytes ? (chunk: Buffer) => bytes(new Uint8Array(chunk)) : lines(false));
+        child.stderr?.on('data', lines(true));
         child.once('error', error => refuse(new Error(`${command} cannot be started: ${error.message}`)));
         child.once('spawn', () =>
           done({
@@ -224,6 +231,15 @@ export function processesOf(tool: Declaring) {
                 child.kill();
               }
             },
+            ...(within.input
+              ? {
+                  write: (data: string | Uint8Array) => {
+                    if (child.exitCode === null && child.stdin?.writable) {
+                      child.stdin.write(data);
+                    }
+                  },
+                }
+              : {}),
           }),
         );
         child.once('close', code => told.exit(typeof code === 'number' ? code : 1));

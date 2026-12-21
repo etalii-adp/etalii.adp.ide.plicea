@@ -34,7 +34,7 @@ import {
   type Slnx,
   type SlnxProject,
 } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { useDotnet, type DotnetRuns } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import { debugProject, useDotnet, type DotnetRuns } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind } from '../tool';
 import type { SlnxBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
@@ -217,9 +217,14 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
         void runs.run(configuration, { project: startup });
       }
     },
+    /* the startup project is debugged as itself, by the tool of its kind, which starts its program under its debugger */
     debug: () => {
-      if (startup) {
-        void runs.run('Debug', { project: startup, debug: true });
+      const project = rows.find(row => row.project.path === startup)?.item;
+      const type = project ? (host.hierarchy.kind(project.kind)?.type ?? '').replace(/@.*$/, '') : '';
+      if (project && type) {
+        void debugProject(host, project, type);
+      } else if (startup) {
+        host.problems.failed(item, `${startup} is not in the hierarchy, so it cannot be debugged.`);
       }
     },
   };

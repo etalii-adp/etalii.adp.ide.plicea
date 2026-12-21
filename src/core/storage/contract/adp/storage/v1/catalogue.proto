@@ -53,6 +53,9 @@ message Kind {
   // True where an item of the kind can show on its level's canvas as a note whose text is its file, in the place of
   // its card.
   bool notes = 18;
+  // The endings of the files a tool of the kind debugs the programs of, as ".cs": the code editor offers breakpoints
+  // beside the lines of such a file.
+  repeated string debugs = 19;
 }
 
 // A key the entry of a file of a kind may carry, with the values it may take where it is one of some.

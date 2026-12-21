@@ -31,7 +31,7 @@ import {
   setProperty,
   type MsProject,
 } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { useDotnet, type DotnetRuns } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import { debugProject, useDotnet, type DotnetRuns } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind } from '../tool';
 import type { CsprojBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
@@ -243,7 +243,7 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
     chooseConfiguration: configuration => kept({ configuration }),
     runnable: !!project && isRunnable(project),
     run: () => void runs.run(configuration),
-    debug: () => void runs.run('Debug', { debug: true }),
+    debug: () => void debugProject(host, item, TYPE),
   };
 }
 

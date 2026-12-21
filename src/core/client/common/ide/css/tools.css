@@ -230,6 +230,21 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* the breakpoints of a file a tool debugs (ide-debug): a click beside a line's number sets one, a red dot marks it,
+   hollow where the program that is debugged cannot stop there, and the line a program stopped at is marked across */
+.code.debugs .lines div::before,
+.code.debugs > div::before {
+  cursor: pointer;
+}
+.code div.bp::before {
+  background: radial-gradient(circle at 9px 50%, var(--red) 0 5px, transparent 5.5px);
+}
+.code div.bp.bp-off::before {
+  background: radial-gradient(circle at 9px 50%, transparent 0 3.5px, var(--red) 4px 5px, transparent 5.5px);
+}
+.code div.bp-at {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
 /* the difference between a file on disk and the text here */
 .code.difference div::before {
   content: none;
