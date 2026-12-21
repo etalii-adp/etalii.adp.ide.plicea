@@ -156,3 +156,26 @@ test('a tool without a kind that the project runs none of adds nothing: no way, 
   }
   assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
 });
+
+test('a version of a tool without a kind that a project runs shows in place of the one Plicea comes with, and that one again once it runs no more', async () => {
+  const { viewsOf } = await import('../../src/core/loader/client/page-views');
+  const adds = (label: string) =>
+    ({
+      adds: [{ kind: 'netproj', way: 'tests', view: () => {}, added: label, tool: 'adp/code-net-tests-xunit' }],
+    }) as unknown as ToolClient;
+  const bundled = adds('Tests');
+  const shown = new ShownTools(
+    [['netproj', tool(['designer'])]],
+    new Map([['netproj', () => Promise.resolve(tool(['designer']))]]),
+    () => Promise.resolve([bundled]),
+  );
+  shown.adderOf.set(bundled, 'code-net-tests-xunit');
+  await shown.want(['netproj']);
+  const views = viewsOf({ shown } as never);
+  const item = { id: 'off', name: 'off', kind: 'netproj' } as never;
+  assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests' }]);
+  shown.placeAdders(new Map([['code-net-tests-xunit', adds('Tests, changed')]]));
+  assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests, changed' }]);
+  shown.placeAdders(new Map());
+  assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests' }]);
+});

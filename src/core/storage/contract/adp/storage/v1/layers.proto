@@ -96,6 +96,12 @@ message ToolVersion {
   // What its package holds, as a hash of its files, where the program read it: a package that changed at the same
   // version has another, so that the program and its pages load it anew. Empty for the one Plicea comes with.
   string hash = 11;
+  // What Settings > Tools call a tool without a kind, as its package says (src/core/platform/kind.ts, ToolShared
+  // label or named): empty for a tool of a kind, which is called by its kind.
+  string label = 12;
+  // The name the levels switch a tool without a kind off and choose its version by (tools.<name>, toolVersions.<name>):
+  // the name it is called by (overpass), or else its folder. Empty for a tool of a kind, which goes by its kind.
+  string name = 13;
 }
 
 // A tool a version of a tool depends on: the tool, the versions of it that fit as an npm semantic version range

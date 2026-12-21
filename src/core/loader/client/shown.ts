@@ -70,9 +70,22 @@ export class ShownTools {
   ownless(kind: string): boolean {
     return !this.shown.has(kind) && !this.bundled.has(kind) && !this.placed.has(kind) && !this.loads.has(kind);
   }
-  /* the tools without a kind that came, but those the project runs none of */
+  /* the versions of tools without a kind a project runs in place of those Plicea comes with, by their folders */
+  private placedAdders: ReadonlyMap<string, ToolClient> = new Map();
+  /* The tools without a kind that came, each in the version the project runs, but those it runs none of. */
   addingNow(): ToolClient[] {
-    return this.adding.filter(tool => !toolsOff.has(this.adderOf.get(tool) ?? ''));
+    const own = this.adding.filter(tool => {
+      const folder = this.adderOf.get(tool) ?? '';
+      return !toolsOff.has(folder) && !this.placedAdders.has(folder);
+    });
+    return [...own, ...[...this.placedAdders].filter(([folder]) => !toolsOff.has(folder)).map(([, tool]) => tool)];
+  }
+  /* Shows the versions of tools without a kind a project runs in place of those Plicea comes with, by their folders. */
+  placeAdders(versions: ReadonlyMap<string, ToolClient>): void {
+    this.placedAdders = new Map(versions);
+    for (const [folder, tool] of versions) {
+      this.adderOf.set(tool, folder);
+    }
   }
   /* the tools that are here */
   here(): IterableIterator<ToolClient> {

@@ -9,4 +9,7 @@ import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of XML it reads MathML and OpenMath with */
 export const needs = [{ tool: 'library-xml', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
 
-export const tool = { needs } satisfies ToolShared;
+/* what Settings > Tools call it */
+export const label = 'Math library';
+
+export const tool = { needs, label } satisfies ToolShared;

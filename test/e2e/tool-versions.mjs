@@ -123,6 +123,27 @@ await test("a tool taken out of the program's own folder of tools while it runs 
       ['Latest (0.0.1)', 'Latest preview (0.0.1)', '0.0.1 · comes with Plicea'],
       'the versions of OSM Overpass',
     );
+    /* and so has every other tool without a kind, as the xUnit tests and the libraries (Peter, 2026-12-21) */
+    equal(
+      await page.locator('[id="st-toolVersions.code-net-tests-xunit"] option').allInnerTexts(),
+      ['Latest (0.0.1)', 'Latest preview (0.0.1)', '0.0.1 · comes with Plicea'],
+      'the versions of the xUnit tests',
+    );
+    /* a tool another tool that is on cannot run without cannot be switched off, and says which; once those are off
+       in the dialog, it no longer names them */
+    const library = page.locator('[id="st-tools.library-dotnet"]');
+    const needs = page.locator('.st-row[data-key="tools.library-dotnet"] .st-locked');
+    if (!(await library.isDisabled())) throw new Error('the .NET library can be switched off while tools need it');
+    if (!(await needs.innerText()).includes('.NET xUnit tests'))
+      throw new Error(`the .NET library says ${await needs.innerText()}`);
+    await page.locator('[id="st-tools.code-net-tests-xunit"]').uncheck();
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector('.st-row[data-key="tools.library-dotnet"] .st-locked')
+          ?.textContent?.includes('.NET xUnit tests'),
+    );
+    await page.locator('[id="st-tools.code-net-tests-xunit"]').check();
     await ok(page);
     /* the solution shows the Tests the xUnit tool adds to it */
     await expand(page, '.NET code');
@@ -149,6 +170,10 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await page.locator('#tabs .tab.on', { hasText: 'Atlas.Grid' }).waitFor();
     if (await page.locator('#dm button[data-dm="tests"]').count())
       throw new Error('the solution still shows the Tests of the tool that was taken out');
+    /* and Tools no longer lists it */
+    await settingsOpen(page);
+    await page.locator('[id="st-tools.code-net-tests-xunit"]').waitFor({ state: 'detached' });
+    await ok(page);
   } finally {
     await program.stop();
   }

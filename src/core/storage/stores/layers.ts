@@ -48,6 +48,9 @@ export class LayersStore {
       readonly refused?: string;
       /* what its package holds, as a hash of its files, where the program read it */
       readonly hash?: string;
+      /* what Settings > Tools call a tool without a kind, and the name the levels say it by */
+      readonly label?: string;
+      readonly name?: string;
     }
   > = [];
   /* the tools the project runs none of, by their folders, where the program says so (layers.proto, tools_off): switched
@@ -134,8 +137,24 @@ export class LayersStore {
     };
     this.project = { values: { ...snapshot.project }, where: snapshot.projectWhere, locked: snapshot.projectLocked };
     this.toolVersions = snapshot.toolVersions.map(
-      ({ tool, version, location, preview, loaded, client, style, needs, clientImports, refused, hash }) => ({
+      ({
+        tool,
+        version,
+        location,
+        preview,
+        loaded,
+        client,
+        style,
+        needs,
+        clientImports,
+        refused,
+        hash,
+        label,
+        name,
+      }) => ({
         ...(hash ? { hash } : {}),
+        ...(label ? { label } : {}),
+        ...(name ? { name } : {}),
         tool,
         version,
         location,
