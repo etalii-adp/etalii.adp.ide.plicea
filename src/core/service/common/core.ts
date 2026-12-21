@@ -11,6 +11,7 @@ import {
 } from '@bufbuild/protobuf';
 import { methodName, Refused } from '../../storage/backend';
 import { EventSchema, type Event } from '../../storage/gen/adp/storage/v1/envelope_pb';
+import { asked } from './activity';
 import { Connection } from './open-levels';
 
 /* one call: its id, the user it is made for, and the connection it came over, where it came over one */
@@ -115,6 +116,8 @@ export class Server {
     id: string,
     connection?: Connection,
   ): Promise<Uint8Array> {
+    /* what a page asks for goes before work that nobody waits for (activity.ts) */
+    const answered = asked();
     try {
       const decoded = fromBinary(handler.input, request) as { projectId?: unknown };
       const projectId = typeof decoded.projectId === 'string' ? decoded.projectId : '';
@@ -132,6 +135,7 @@ export class Server {
       if (error instanceof Refused && !handler.afresh) this.remember(key, error);
       throw error;
     } finally {
+      answered();
       this.settle();
     }
   }

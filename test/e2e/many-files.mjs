@@ -24,8 +24,6 @@ const browser = await chromium.launch();
 const { test, done } = runner(browser);
 /* within how long a first screen shows (SC-013) */
 const SOON = 2000;
-/* how many times the project is opened at most, until one opening is within SOON */
-const OPENINGS = 3;
 /* the file that holds a conflict */
 const CONFLICT = FILES - 1;
 
@@ -64,36 +62,16 @@ await test(`a folder with ${FILES} files in a repository with ${COMMITS} commits
         .split('\n')
         .filter(Boolean);
     /* the project opens: the Explorer shows its first screen, and the log of ten thousand commits shows its own, the
-       newest hundred as git in a terminal orders them, counted from when the project was asked for as well. A runner
-       of GitHub's is busy with something else for a moment now and then, and an opening measured then took 2.1 to 2.3
-       seconds where the others take 1.1 to 1.9: the project is opened up to three times, from the projects page each
-       time, and the first opening within two seconds counts. */
-    const openings = [];
-    for (let attempt = 1; attempt <= OPENINGS; attempt++) {
-      if (attempt > 1) {
-        await open(page, program, 'projects/');
-        await onPage(page, 'projects');
-        await page.locator('.pj-row').first().waitFor();
-      }
-      const started = Date.now();
-      await page.locator('.pj-row').first().dblclick();
-      await row(page, 'Large').waitFor();
-      const project = Date.now() - started;
+       newest hundred as git in a terminal orders them, counted from when the project was asked for as well. The files
+       of the project are looked at meanwhile, and give way to what the page asks for (activity.ts). */
+    await within('showing the log of the project that opens', async () => {
+      await within('opening the project', async () => {
+        await page.locator('.pj-row').first().dblclick();
+        await row(page, 'Large').waitFor();
+      });
       if (!(await log.isVisible())) await page.locator('[data-tw="git"]').first().click();
       await page.locator('#g-rows .g-row').first().waitFor();
-      openings.push({ project, log: Date.now() - started });
-      if (openings.at(-1).project <= SOON && openings.at(-1).log <= SOON) break;
-    }
-    const last = openings.at(-1);
-    const tries = openings.map(one => `${one.project}/${one.log}`).join(', ');
-    took['opening the project'] = last.project;
-    took['showing the log of the project that opens'] = last.log;
-    assert(last.project <= SOON, `opening the project took ${last.project} ms, longer than ${SOON} ms (${tries}).`);
-    assert(
-      last.log <= SOON,
-      `showing the log of the project that opens took ${last.log} ms, longer than ${SOON} ms (${tries}).`,
-    );
-    if (openings.length > 1) console.log(`      the project was opened ${openings.length} times: ${tries} ms`);
+    });
     equal(await subjects(), told('-n', '100'), 'the first screen of the log');
     await expand(page, 'Large');
     await row(page, LEVEL).waitFor();
