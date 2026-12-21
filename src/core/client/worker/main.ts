@@ -26,6 +26,7 @@ import { examplesInFolder, useExamples } from '../../service/workspace/examples'
 import { online, type Start } from './online';
 import { useFs, written } from './shims/current';
 import { offerToolCalls } from '../../service/workspace/tool-calls';
+import { present } from '../../platform/present';
 
 /* the online version's service runs in the browser: its tools' calls run no command, reach no network and read no secret */
 offerToolCalls({ processes: false, network: false, ownComputer: false, online: true });
@@ -116,7 +117,11 @@ const made = () =>
       ? {}
       : {
           person: given.get('person')
-            ? { ...EXAMPLE_PERSON, name: given.get('person')!, email: 'guest@plicea.invalid' }
+            ? {
+                ...EXAMPLE_PERSON,
+                name: present(given.get('person'), "given.get('person')"),
+                email: 'guest@plicea.invalid',
+              }
             : EXAMPLE_PERSON,
           passwordCost: 1024,
         }),

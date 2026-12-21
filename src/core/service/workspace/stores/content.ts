@@ -30,6 +30,7 @@ import { rename } from '../hierarchy';
 import { nodeOf } from './node-of';
 import { shownFromText, SHOWN_WORDS } from './catalogue';
 import { AS_TEXT } from './status';
+import { present } from '../../../platform/present';
 
 /* a file as it is answered: its text and its version, or why it is not opened */
 interface Answered {
@@ -396,7 +397,7 @@ async function saveFolder(
   written: string,
 ): Promise<{ version: string }> {
   const { disk } = opened;
-  const kind = disk.kind(node)!;
+  const kind = present(disk.kind(node), 'disk.kind(node)');
   const before = await folderAt(disk, node, kind, form, true);
   if (before.version !== base) {
     throw new Refused(CONFLICT, `${node.path} changed on disk since it was opened here. Nothing was written.`);
@@ -580,7 +581,7 @@ export function serveContent(workspace: Workspace): void {
        is repaired there by a person. */
     /* an element kept as the files of its folder, where the files are examples: its tool's document is written to
        each of them and to what its .adp keeps of it, as one command */
-    const form = project.disk.kind(node) && folderOf(project.disk.kind(node)!);
+    const form = project.disk.kind(node) && folderOf(present(project.disk.kind(node), 'project.disk.kind(node)'));
     if (form && workspace.parts?.ownTools && !request.typed) {
       return inTurn(project, () => saveFolder(workspace, project, call, node, form, request.baseVersion, request.text));
     }

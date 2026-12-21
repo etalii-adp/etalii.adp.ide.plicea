@@ -11,6 +11,7 @@ import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import type { Answer } from './conversations';
 import { McpServer } from './mcp';
 import type { AgentTools } from './tools';
+import { present } from '../../../platform/present';
 
 export interface AcpSettings {
   command: string;
@@ -99,7 +100,9 @@ class Session {
       START_MS,
     )) as { agentCapabilities?: { mcpCapabilities?: { http?: boolean } } } | undefined;
     this.offered = !!this.mcp && initialized?.agentCapabilities?.mcpCapabilities?.http === true;
-    const mcpServers = this.offered ? [{ type: 'http', name: 'plicea', url: this.mcp!.url, headers: [] }] : [];
+    const mcpServers = this.offered
+      ? [{ type: 'http', name: 'plicea', url: present(this.mcp, 'this.mcp').url, headers: [] }]
+      : [];
     const opened = (await this.request('session/new', { cwd: folder, mcpServers }, START_MS)) as {
       sessionId?: string;
     };
@@ -357,7 +360,7 @@ export class AcpSessions {
           partial(said, [...steps, ...done]);
         },
         PROMPT_MS,
-        offered ? tools!.context : '',
+        offered ? present(tools, 'tools').context : '',
         stop,
       );
       return { ...answer, itemIds: [...changed], steps: [...steps, ...answer.steps] };

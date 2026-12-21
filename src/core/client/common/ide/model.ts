@@ -9,6 +9,7 @@ import { awaited } from './parts';
 import { project, storage } from './storage';
 import type { Item, Problem, ToolName, ViewMode } from './types';
 import { FILE } from '../../../loader/system';
+import { present } from '../../../platform/present';
 
 /* the root of the project that is open */
 // oxlint-disable-next-line import/no-mutable-exports -- set by bindModel() when a project opens, then only read
@@ -64,7 +65,7 @@ const placeOf = (item: Item): number[] =>
 export const inOrder = (items: readonly Item[]): Item[] => {
   const places = new Map(items.map(item => [item, placeOf(item)]));
   return [...items].sort((a, b) => {
-    const [at, bt] = [places.get(a)!, places.get(b)!];
+    const [at, bt] = [present(places.get(a), 'places.get(a)'), present(places.get(b), 'places.get(b)')];
     for (let i = 0; i < at.length && i < bt.length; i++) {
       if (at[i] !== bt[i]) {
         return at[i] - bt[i];
@@ -130,7 +131,7 @@ export const readOnlyBy = (item: Item): Item | null => linkOf(item.parent);
 /* where an item is on disk; a file of the File System view is in the folder of what it is under */
 export const path = (item: Item): string =>
   item.pseudo
-    ? path(item.parent!) + '/' + item.name
+    ? path(present(item.parent, 'item.parent')) + '/' + item.name
     : rules.pathOf(item, {
         parentOf,
         read: elementOf,
@@ -208,7 +209,7 @@ export const inside = (item: Item, container: Item): boolean => {
 /* a file of the File System view that holds no text */
 export const binary = (item: Item): boolean => !!item.pseudo && /\.(dll|pdb|exe|pyc)$/.test(item.name);
 /* the item a file of the File System view belongs to, and the file's path from there */
-export const ownerOf = (item: Item): Item => (item.pseudo ? ownerOf(item.parent!) : item);
+export const ownerOf = (item: Item): Item => (item.pseudo ? ownerOf(present(item.parent, 'item.parent')) : item);
 export const fileOf = (item: Item): string => (item.parent?.pseudo ? fileOf(item.parent) + '/' + item.name : item.name);
 
 /* a file under an item or under a folder of files; whether git ignores it is what a person said of it, or else what its
@@ -296,7 +297,7 @@ const pseudoFiles = (owner: Item, paths: readonly string[], ignored: boolean): I
     }
     if (cut >= 0) {
       const inner = pseudoFiles(file, [path.slice(cut + 1)], ignored)[0];
-      const entries = folders.get(file)!;
+      const entries = present(folders.get(file), 'folders.get(file)');
       if (!entries.includes(inner)) {
         entries.push(inner);
       }

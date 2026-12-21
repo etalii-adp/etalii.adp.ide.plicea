@@ -21,6 +21,7 @@ import type { SharedItem } from '../../../storage/collaborate/protocol';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { GuestProject, type GuestServer } from './project';
 import { ALLOWED, GuestWire, ONLY_DRAWN, ONLY_LOOKED_AT } from './wire';
+import { present } from '../../../platform/present';
 
 /* what a guest's page writes the canvas of a level with, and what each is called as a change */
 const CANVAS_WRITES: Record<string, string> = {
@@ -133,7 +134,7 @@ export class ScopeGuestBackend extends GuestWire {
       }
       const one = documents[0];
       const form = one && this.forms.get(one.itemId ?? '');
-      if (documents.length !== 1 || !form || this.project.holds(one.itemId!)) {
+      if (documents.length !== 1 || !form || this.project.holds(present(one.itemId, 'one.itemId'))) {
         throw new Refused('read-only', ONLY_DRAWN);
       }
       const read = form.pageDoc(one.text ?? '');
@@ -141,16 +142,16 @@ export class ScopeGuestBackend extends GuestWire {
         throw new Refused('invalid', read.error);
       }
       /* the text the page changed, which what the host changed meanwhile is not in yet */
-      const before = this.project.textBefore(one.itemId!, one.baseVersion);
+      const before = this.project.textBefore(present(one.itemId, 'one.itemId'), one.baseVersion);
       const from = before === undefined ? undefined : form.pageDoc(before);
-      const answer = await this.project.write(one.itemId!, one.text ?? '', options);
+      const answer = await this.project.write(present(one.itemId, 'one.itemId'), one.text ?? '', options);
       this.port.changed(
         read.doc,
         (several && asked.label) || 'Change',
-        one.itemId!,
+        present(one.itemId, 'one.itemId'),
         from === undefined || 'error' in from ? undefined : from.doc,
       );
-      this.made(one.itemId!);
+      this.made(present(one.itemId, 'one.itemId'));
       return create(
         method.output,
         (several ? { versions: [answer.version] } : answer) as unknown as MessageInitShape<O>,

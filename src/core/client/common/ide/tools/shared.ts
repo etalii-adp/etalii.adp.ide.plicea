@@ -30,6 +30,7 @@ import {
   type Tool,
 } from '../../tool/parts';
 import type { ToolHost } from '../../tool/contract';
+import { present } from '../../../../platform/present';
 
 /* the parts that hold nothing of the window are in src/core/client/common/tool/parts.ts, and the page has them from here too */
 export {
@@ -430,7 +431,7 @@ export function editor<T>(tool: {
       selectAll:
         now && tool.selection?.all(now).length
           ? () => {
-              select(tool.selection!.all(now));
+              select(present(tool.selection, 'tool.selection').all(now));
             }
           : 'Nothing to select',
       remove:

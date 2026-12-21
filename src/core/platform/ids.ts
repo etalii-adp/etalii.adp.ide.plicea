@@ -4,6 +4,7 @@
    smallest width every UUID fits in (36^25 > 2^128). Every tool, the page and the program make their ids here, and
    test/unit/ids.test.ts refuses another way of making one. Files written before keep the ids they hold: they are read
    as they are, and only what is made from now on has this shape. */
+import { present } from './present';
 export const SHORT_GUID_LENGTH = 25;
 export const SHORT_GUID = /^[0-9a-z]{25}$/;
 /* whether a text is an id of this shape */
@@ -25,8 +26,8 @@ export const newShortGuid = (): string => {
     }
   }
   const bytes = crypto.getRandomValues(new Uint8Array(16));
-  bytes[6] = (bytes[6]! & 15) | 64;
-  bytes[8] = (bytes[8]! & 63) | 128;
+  bytes[6] = (present(bytes[6], 'bytes[6]') & 15) | 64;
+  bytes[8] = (present(bytes[8], 'bytes[8]') & 63) | 128;
   const made = shortGuid(bytes);
   replay?.ids.push(made);
   if (replay) {
@@ -66,7 +67,7 @@ export const shortGuidOf = (name: string): string => {
   for (let i = 0; i < 4; i++) {
     let hash = 2166136261 ^ Math.imul(i + 1, 0x9e3779b1);
     for (const character of name) {
-      hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619);
+      hash = Math.imul(hash ^ present(character.codePointAt(0), 'character.codePointAt(0)'), 16777619);
     }
     hash ^= hash >>> 16;
     hash = Math.imul(hash, 0x85ebca6b);
@@ -75,8 +76,8 @@ export const shortGuidOf = (name: string): string => {
     hash ^= hash >>> 16;
     view.setUint32(i * 4, hash >>> 0);
   }
-  bytes[6] = (bytes[6]! & 15) | 128;
-  bytes[8] = (bytes[8]! & 63) | 128;
+  bytes[6] = (present(bytes[6], 'bytes[6]') & 15) | 128;
+  bytes[8] = (present(bytes[8], 'bytes[8]') & 63) | 128;
   return shortGuid(bytes);
 };
 

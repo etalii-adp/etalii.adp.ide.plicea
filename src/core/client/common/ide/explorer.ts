@@ -58,6 +58,7 @@ import { act, inTurn, project, refused, storage } from './storage';
 import { annotate, gitFile } from './tools/code';
 import { diffLocal, diffWithLocal } from './tools/diff';
 import type { Item, KindName, ViewMode } from './types';
+import { present } from '../../../platform/present';
 
 /* what this module keeps for itself and draws from; the part that draws it reads it */
 const mine = own();
@@ -72,7 +73,7 @@ const expand = (item: Item, on = !expanded(item)): void => {
     update('expanded', set => void set.delete(item.id));
   }
 };
-const itemOf = (row: HTMLElement): Item => byId(row.dataset.id!) ?? ROOT;
+const itemOf = (row: HTMLElement): Item => byId(present(row.dataset.id, 'row.dataset.id')) ?? ROOT;
 const tree = (): HTMLElement => $('#tree');
 
 /* A tree of more rows than this is drawn as the rows that are in view and some beyond them, and the others as it is
@@ -788,7 +789,7 @@ function convertEntries(folder: Item): MenuEntry[] {
   if (!folder.entries || tabOf(folder)) {
     return [];
   }
-  const level = folder.parent!;
+  const level = present(folder.parent, 'folder.parent');
   const why = folder.ignored
     ? 'Git ignores this folder'
     : level.pseudo

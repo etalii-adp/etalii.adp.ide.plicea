@@ -48,6 +48,7 @@ import { CollaborationSettings } from './settings.tsx';
 import { type CollaborationShown } from './settings-shared';
 import { failed } from './failed';
 import { storage } from './storage';
+import { present } from '../../../platform/present';
 
 const RELAY = /^wss?:\/\/[^\s,]+$/;
 
@@ -151,7 +152,7 @@ function rowsOf(
         return { value, from: LEVEL_NAMES[one] };
       }
     }
-    const setting = settingOf(key)!;
+    const setting = present(settingOf(key), 'settingOf(key)');
     /* the agent's settings have no default: nothing holds of them where no level sets them */
     return { value: setting.fallback, from: agentSettingOf(key) ? NOT_SET_FROM : 'Default' };
   };
@@ -235,7 +236,7 @@ function agentRow(key: string, level: LevelName): Pick<SettingRow, 'locked' | 'n
     return {};
   }
   const locked = notSettableWhy(key, level) || (agent.secret ? secretsLockedWhy() : '');
-  const setting = settingOf(key)!;
+  const setting = present(settingOf(key), 'settingOf(key)');
   /* a project's file can say what its level cannot set, as a clone of a project made elsewhere: it is not used */
   const ignored = (['project', 'workspace'] as const).find(
     one => !settableAt(key, one) && ownValueAt(one, setting) !== undefined,
@@ -280,10 +281,14 @@ const Body = ({
   own: readonly OwnSettings[];
 }): ComponentChild => {
   const { pages, levels } = shownHere();
-  const [page, setPage] = useState(pages.includes(first) ? first : pages[0]!);
+  const [page, setPage] = useState(pages.includes(first) ? first : present(pages[0], 'pages[0]'));
   const [sought, seek] = useState('');
   const [level, setLevel] = useState<LevelName>(
-    levels.length === 1 ? levels[0]! : first === PAGES.tools && !lockedWhy('project') ? 'project' : 'user',
+    levels.length === 1
+      ? present(levels[0], 'levels[0]')
+      : first === PAGES.tools && !lockedWhy('project')
+        ? 'project'
+        : 'user',
   );
   const [, redraw] = useState(0);
   return h(SettingsDialog, {

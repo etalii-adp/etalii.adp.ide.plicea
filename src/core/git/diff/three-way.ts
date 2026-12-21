@@ -3,6 +3,7 @@
    from a side or left out. Nothing here draws: the merge viewer shows it (merge.ts). */
 import { compared } from './difference';
 import { linesOf as endedLinesOf } from './lines';
+import { present } from '../../platform/present';
 
 /* A part of the three texts: the same in all three, changed by yours alone, by theirs alone, by both alike, or by both
    differently, which is a conflict. Changes of both sides that touch are one conflict, as git has them. */
@@ -66,7 +67,9 @@ export function chunksOf(base: readonly string[], yours: readonly string[], thei
       to++;
     }
     const [toYours, toTheirs] =
-      to < base.length ? [inYours.get(to)!, inTheirs.get(to)!] : [yours.length, theirs.length];
+      to < base.length
+        ? [present(inYours.get(to), 'inYours.get(to)'), present(inTheirs.get(to), 'inTheirs.get(to)')]
+        : [yours.length, theirs.length];
     const part = { base: base.slice(b, to), yours: yours.slice(y, toYours), theirs: theirs.slice(t, toTheirs) };
     close();
     chunks.push({

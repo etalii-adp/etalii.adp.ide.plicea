@@ -7,6 +7,7 @@ import { writeProject } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, newAttributesFile, newIgnoreFile } from '../../disk/root-files';
 import type { CatalogueSnapshot, ProjectWizard } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { newShortGuid } from '../../storage/ids';
+import { present } from '../../platform/present';
 
 export { asFolder, keptAs, startedAs } from '../common/given';
 
@@ -36,7 +37,7 @@ export function newProject(
     children: planned.children.map(given),
   });
   const root = partOf(given(plan.root), '', kinds);
-  root.folder!.beside.set(IGNORE_FILE, newIgnoreFile());
-  root.folder!.beside.set(ATTRIBUTES_FILE, newAttributesFile());
+  present(root.folder, 'root.folder').beside.set(IGNORE_FILE, newIgnoreFile());
+  present(root.folder, 'root.folder').beside.set(ATTRIBUTES_FILE, newAttributesFile());
   return { plan, files: writeProject(root) };
 }

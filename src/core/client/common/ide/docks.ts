@@ -14,6 +14,7 @@ import { portal } from './portal';
 import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
 import { state, update } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
+import { present } from '../../../platform/present';
 
 /* the tool windows: title and icon */
 export const PANELS: Record<PanelId, [title: string, icon: string]> = {
@@ -57,7 +58,7 @@ export const documentsAre = (given: AsDocument): void => void (asDocument = give
 export const inDocument = (id: PanelId): boolean => !!asDocument && state.windowDocuments.includes(id);
 /* whether a tool window is in sight: in its place, or as the document that shows */
 export const isShown = (id: PanelId): boolean =>
-  inDocument(id) ? asDocument!.shows(id) : state.active[state.docks[id]] === id;
+  inDocument(id) ? present(asDocument, 'asDocument').shows(id) : state.active[state.docks[id]] === id;
 
 /* the menu of a tool window, in its header and on its button of a stripe: the place it goes to, the document area
    where it can show as a document, and in or out of sight */
@@ -81,7 +82,7 @@ const whereTo = (id: PanelId, x: number, y: number): void => {
         icon: 'place-document',
         disabled: asOne,
         action: () => {
-          asDocument!.enter(id);
+          present(asDocument, 'asDocument').enter(id);
         },
       },
       '-',
@@ -181,7 +182,8 @@ function grab(id: PanelId, event: PointerEvent): void {
 export function layout(): void {
   /* a place shows only a tool window this page has: the Git window a layout kept is not there without git's tool */
   const have = new Set<string>(panelIds());
-  const shows = (place: PlaceId): boolean => !!state.active[place] && have.has(state.active[place]!);
+  const shows = (place: PlaceId): boolean =>
+    !!state.active[place] && have.has(present(state.active[place], 'state.active[place]'));
   for (const dock of docks) {
     const [one, other] = PLACES_OF[dock];
     const [up, low] = [shows(one), shows(other)];
@@ -258,7 +260,7 @@ export function drawStripes(): void {
 export function toggle(id: PanelId): void {
   /* one that shows as a document opens its tab, or closes it where it is the document that shows */
   if (inDocument(id)) {
-    isShown(id) ? asDocument!.close(id) : asDocument!.open(id);
+    isShown(id) ? present(asDocument, 'asDocument').close(id) : present(asDocument, 'asDocument').open(id);
     return;
   }
   const place = state.docks[id];
@@ -267,7 +269,7 @@ export function toggle(id: PanelId): void {
 }
 export function show(id: PanelId): void {
   if (inDocument(id)) {
-    asDocument!.open(id);
+    present(asDocument, 'asDocument').open(id);
     return;
   }
   update('active', all => void (all[state.docks[id]] = id));
@@ -277,7 +279,7 @@ export function show(id: PanelId): void {
 export function move(id: PanelId, place: PlaceId): void {
   /* one that shows as a document leaves the document area for the place, and shows there */
   if (inDocument(id)) {
-    asDocument!.leave(id);
+    present(asDocument, 'asDocument').leave(id);
     if (state.docks[id] === place) {
       show(id);
       return;

@@ -13,6 +13,7 @@ import type { Node } from '../nodes';
 import type { Opened } from '../stores/opened';
 import type { Workspace } from '../stores/shared';
 import type { AgentTool, AgentToolAnswer } from './function';
+import { present } from '../../../platform/present';
 
 /* how deep list_items goes when nobody says, and at most; how many lines it answers at most */
 const DEPTH = 2;
@@ -75,7 +76,7 @@ export function hierarchyTools(
     const lower = named.toLowerCase();
     const found = children.filter(child => child.found.name.toLowerCase() === lower);
     if (found.length === 1) {
-      return found[0]!;
+      return present(found[0], 'found[0]');
     }
     if (found.length > 1) {
       throw new Refused('invalid', `${found.length} items are called "${named}": name one by its id.`);

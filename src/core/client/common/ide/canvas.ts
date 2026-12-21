@@ -48,6 +48,7 @@ import {
   wayOfKey,
 } from '../tool/shared/select';
 import { relate as relateFrom, thingAt } from '../tool/shared/relate';
+import { present } from '../../../platform/present';
 
 /* Tweens between what the document area shows. Going into an item zooms in completely: what showed stays as a picture
    that grows until the item's card is all there is to see, while what the item shows, a canvas or a tool, grows out of
@@ -741,7 +742,7 @@ function key(event: KeyboardEvent): boolean {
   if (noteKey(event)) {
     return true;
   }
-  const canvas = live!;
+  const canvas = present(live, 'live');
   const picked = canvas.edges.find(edge => edge.key === canvas.picked);
   if (picked && pressed(event, KEYS.remove)) {
     canvas.picked = null;
@@ -882,7 +883,7 @@ const on: CanvasActions = {
       if (noteSelected()) {
         selectNote(null);
       }
-      choose(toggled(chosenNow(), card.dataset.id!));
+      choose(toggled(chosenNow(), present(card.dataset.id, 'card.dataset.id')));
       return;
     }
     /* the empty plane draws a frame that selects, or moves the plane as the Canvas settings say; with Space held it
@@ -900,7 +901,7 @@ const on: CanvasActions = {
       return;
     }
     /* a card that is selected moves with every other selected one; another one is selected alone once it moves */
-    const id = card.dataset.id!;
+    const id = present(card.dataset.id, 'card.dataset.id');
     const among = chosenNow().includes(id);
     /* the cards that move, by their items' ids, and where each was: the same level drawn afresh meanwhile has them in
        places of its own */
@@ -971,7 +972,7 @@ const on: CanvasActions = {
     /* an item that shows as a note has the menu of the item, as its card has */
     const card = hit(event, '.card') ?? hit(event, '.note[data-of]');
     event.preventDefault();
-    const item = (card && byId(card.dataset.id ?? card.dataset.of!)) || canvas.level;
+    const item = (card && byId(card.dataset.id ?? present(card.dataset.of, 'card.dataset.of'))) || canvas.level;
     if (card && !chosenNow().includes(item.id)) {
       choose([item.id]);
     }

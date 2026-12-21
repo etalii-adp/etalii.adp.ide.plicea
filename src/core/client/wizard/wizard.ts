@@ -22,6 +22,7 @@ import { Examples, Naming, NoRecipes, Questions, Recipes, Sizes, Wizard } from '
 import { type Level } from './wizard-shared';
 import { AREA, GROUP, SOLUTION } from '../../loader/system';
 import { log } from '../../log';
+import { present } from '../../platform/present';
 
 const STEPS = [
   {
@@ -281,7 +282,7 @@ async function start(): Promise<void> {
         render(false);
       },
       refused,
-      icon: copied ? copied.icon : size()!.icon,
+      icon: copied ? copied.icon : present(size(), 'size()').icon,
       summary: copied ? `A copy of ${copied.name} · ${copied.summary}` : summary(),
       asked: copied ? [['It shows', copied.parts]] : answersOf(catalogue.questionsFor(sizeId), options),
       typed,
@@ -324,7 +325,7 @@ async function start(): Promise<void> {
     }
     const far = by * 36;
     const rect = now.getBoundingClientRect();
-    const within = now.parentElement!.getBoundingClientRect();
+    const within = present(now.parentElement, 'now.parentElement').getBoundingClientRect();
     was.classList.add('was');
     was.setAttribute('aria-hidden', 'true');
     for (const element of [was, ...$$('[id]', was)]) {
@@ -336,7 +337,7 @@ async function start(): Promise<void> {
       width: `${rect.width}px`,
       height: `${rect.height}px`,
     });
-    now.parentElement!.append(was);
+    present(now.parentElement, 'now.parentElement').append(was);
     const over = (): void => {
       was.parentNode?.removeChild(was);
     };

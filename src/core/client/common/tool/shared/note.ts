@@ -3,6 +3,7 @@
 import type { Line } from './markdown';
 import type { VNode } from 'preact';
 import { type Typed, wrap, list, indent, enter } from './note-text';
+import { present } from '../../../../platform/present';
 
 /* what a button of the bar does to the text that is being typed */
 export type Format = 'bold' | 'italic' | 'underline' | 'bullet' | 'check' | 'in' | 'out';
@@ -124,7 +125,10 @@ export function useStickyNote({
   on: StickyActions;
 }) {
   const field = (event: Event): HTMLTextAreaElement | null =>
-    (event.currentTarget as HTMLElement).closest('.note')!.querySelector('textarea');
+    present(
+      (event.currentTarget as HTMLElement).closest('.note'),
+      "(event.currentTarget as HTMLElement).closest('.note')",
+    ).querySelector('textarea');
   const head = view.head;
   return { field, head, view, colours, on };
 }

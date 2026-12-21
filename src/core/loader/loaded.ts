@@ -10,6 +10,7 @@ import { starterIn, type ToolKind, type ToolNeed, type ToolShared } from '../pla
 import type { SharedTools, ToolSet } from './set';
 import type { ToolService } from '../platform/service/statement';
 import type { FolderReader } from '../platform/disk';
+import { present } from '../platform/present';
 
 /* what a package's tool.json says of it */
 export interface ToolPackage {
@@ -252,8 +253,8 @@ export function settleNeeds(
   const refuse = (tool: string, why: string): void => {
     errors.push(
       tool in bundled
-        ? `${tool} ${taken.get(tool)!.version} is not run, and ${tool} ${COMES_WITH} runs in its place: ${why}`
-        : `${tool} ${taken.get(tool)!.version} is not run: ${why}`,
+        ? `${tool} ${present(taken.get(tool), 'taken.get(tool)').version} is not run, and ${tool} ${COMES_WITH} runs in its place: ${why}`
+        : `${tool} ${present(taken.get(tool), 'taken.get(tool)').version} is not run: ${why}`,
     );
     taken.delete(tool);
     refused.add(tool);
@@ -412,7 +413,8 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
       continue;
     }
     const added = !was.shared;
-    if (!added && (!was.shared!.kind || kind.name !== was.shared!.kind.name)) {
+    const before = was.shared;
+    if (before && (!before.kind || kind.name !== before.kind.name)) {
       continue;
     }
     if (added && next.kinds.some(each => each.name === kind.name)) {
@@ -428,7 +430,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
       wizard: added
         ? [...next.wizard, ...(one.shared.wizard ? [one.shared.wizard] : [])]
         : next.wizard.flatMap(part =>
-            part === was.shared!.wizard ? (one.shared.wizard ? [one.shared.wizard] : []) : [part],
+            part === present(was.shared, 'was.shared').wizard ? (one.shared.wizard ? [one.shared.wizard] : []) : [part],
           ),
       starters: withOwn(next.starters, name, starterIn(one.shared)),
       folders: withOwn(next.folders, typeOf(kind), one.shared.folder),
@@ -521,7 +523,7 @@ export async function lendFor(taken: LentImports | undefined): Promise<void> {
   const brought = await Promise.all(
     names.map(async name => {
       if (name in later) {
-        return [[name, namedOf(await later[name]!())] as const];
+        return [[name, namedOf(await present(later[name], 'later[name]')())] as const];
       }
       const face = faceOwner(name) ? await faceFrom(name) : undefined;
       return face ? [[name, face] as const] : [];
@@ -632,7 +634,11 @@ export function setOfPackages(
   }
   const offered = kinded
     .filter(({ one }) => one.shared.offered !== undefined)
-    .sort((one, other) => one.one.shared.offered! - other.one.shared.offered!)
+    .sort(
+      (one, other) =>
+        present(one.one.shared.offered, 'one.one.shared.offered') -
+        present(other.one.shared.offered, 'other.one.shared.offered'),
+    )
     .map(({ kind }) => kind);
   const set: ToolSet = {
     kinds: kinded.map(({ kind }) => kind),

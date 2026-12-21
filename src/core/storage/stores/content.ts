@@ -24,6 +24,7 @@ import type {
 } from '../views';
 import type { CatalogueStore } from './catalogue';
 import type { Query, SolutionStore } from './solution';
+import { present } from '../../platform/present';
 
 /* How the text of a document is what its tool reads: JSON, the text itself, or the file of a document that is an .adp
    of its own (project-format.md, section 11), whose first lines say what the item is and are not the tool's. */
@@ -363,7 +364,7 @@ export class ContentStore {
       typeof doc === 'string'
         ? doc
         : form === 'adp'
-          ? writeDocument(held!.identity!, doc as AdpDocument)
+          ? writeDocument(present(present(held, 'held').identity, "present(held, 'held').identity"), doc as AdpDocument)
           : held?.version
             ? JSON.stringify(doc, null, 2) + '\n'
             : JSON.stringify(doc);

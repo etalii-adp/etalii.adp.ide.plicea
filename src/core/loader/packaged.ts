@@ -20,6 +20,7 @@ import {
 } from './loaded';
 import type { GivenTools } from './set';
 import type { FolderReader } from '../platform/disk';
+import { present } from '../platform/present';
 
 /* where the packages are, among the files the pages are served with */
 export const PACKAGES = 'tools/packages';
@@ -167,8 +168,8 @@ export async function packagedSet<Host = never>(
   });
   const loaded = await Promise.all(
     index.tools.map(async (one): Promise<Placed<Host>> => {
-      const made = await sides.get(one.tool)!();
-      const said = index.said[one.package]!;
+      const made = await present(sides.get(one.tool), 'sides.get(one.tool)')();
+      const said = present(index.said[one.package], 'index.said[one.package]');
       let serve: Serve<Host> | undefined;
       if (serving && said.serve) {
         await lendFor(said.imports?.serve);

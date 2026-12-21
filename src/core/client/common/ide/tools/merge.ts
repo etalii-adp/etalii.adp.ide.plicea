@@ -17,6 +17,7 @@ import { type ConflictRow, type MergeBlock, type MergeLine, type MergeSide } fro
 import type { PageTool } from './shared';
 import * as three from '../../../../git/diff/three-way';
 import { changedWithin } from '../../../../git/diff/words';
+import { present } from '../../../../platform/present';
 
 /* what the repository is in the middle of, as a command names it */
 const NAMES: Record<string, string> = {
@@ -412,22 +413,22 @@ export const mergeTool: PageTool = (area, item) => {
         },
         take: (at, side) => {
           change(() => {
-            three.take(merge!, at, side);
+            three.take(present(merge, 'merge'), at, side);
           });
         },
         ignore: (at, side) => {
           change(() => {
-            three.ignore(merge!, at, side);
+            three.ignore(present(merge, 'merge'), at, side);
           });
         },
         all: which => {
           change(() => {
-            three.applyAll(merge!, which);
+            three.applyAll(present(merge, 'merge'), which);
           });
         },
         typed: text => {
           change(() => {
-            three.typed(merge!, text);
+            three.typed(present(merge, 'merge'), text);
           });
         },
         accept: side => {

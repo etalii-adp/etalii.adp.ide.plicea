@@ -32,6 +32,7 @@ import { linkSteps } from './content';
 import { nodeOf } from './node-of';
 import { sent, type Opened } from './opened';
 import type { Workspace } from './shared';
+import { present } from '../../../platform/present';
 
 type ChildrenInit = MessageInitShape<typeof ChildrenSchema>;
 
@@ -82,7 +83,13 @@ export function serveSolution(workspace: Workspace): void {
       return {
         revision: revisions.solution,
         rootId: disk.root.id,
-        items: [sent(disk.id, root, call.connection), ...(await childrenSent(disk, disk.root, call)).items!],
+        items: [
+          sent(disk.id, root, call.connection),
+          ...present(
+            (await childrenSent(disk, disk.root, call)).items,
+            '(await childrenSent(disk, disk.root, call)).items',
+          ),
+        ],
         path: disk.folder,
         root: disk.where.root,
       };

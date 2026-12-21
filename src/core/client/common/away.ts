@@ -6,6 +6,7 @@ import { raise } from './dom';
 import { pageReady } from './nav';
 import { Refused } from '../../storage';
 import { reason } from './reason';
+import { present } from '../../platform/present';
 
 /* runs a page's start; when the storage cannot be reached, the page comes up with the notice instead */
 export function startStored(start: () => Promise<void>): void {
@@ -23,6 +24,6 @@ export function startStored(start: () => Promise<void>): void {
       }),
     );
     pageReady();
-    element.querySelector('button')!.focus();
+    present(element.querySelector('button'), "element.querySelector('button')").focus();
   });
 }

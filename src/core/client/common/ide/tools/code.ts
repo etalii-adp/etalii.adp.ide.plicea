@@ -19,6 +19,7 @@ import { diffLocal } from './diff';
 import { compared, difference } from '../../../../git/diff/difference';
 import type { PageTool } from './shared';
 import { offsetOf, textPlaceOf } from '../text-place';
+import { present } from '../../../../platform/present';
 
 /* a text highlighted as its language, by what the page was handed, or plain where it was handed nothing */
 const highlight = (source: string, language?: Language): string =>
@@ -124,7 +125,7 @@ export const saveTyped = (): Promise<unknown> =>
         if (typed.saving) {
           await typed.saving;
         } else if (typed.timer) {
-          await save(itemOfTyped.get(id)!, typed);
+          await save(present(itemOfTyped.get(id), 'itemOfTyped.get(id)'), typed);
         } else {
           break;
         }

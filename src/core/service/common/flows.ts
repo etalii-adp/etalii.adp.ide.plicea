@@ -1,6 +1,7 @@
 /* What an arrow between two children of a level can be, the same for every backend: from one child to another, one
    arrow for each pair, and what a change to one is called. */
 import { Refused } from '../../storage/backend';
+import { present } from '../../platform/present';
 
 export type Pair = readonly [from: string, to: string];
 /* what is asked: the arrow that was, where one was, and the one it is from now on, where it stays */
@@ -46,7 +47,7 @@ export function flowsAfter(
   }
   const of = (pair: Pair): string => `from ${name(pair[0])} to ${name(pair[1])}`;
   if (!was) {
-    return { flows: [...flows, now!], label: `Add an arrow ${of(now!)}`, message: '' };
+    return { flows: [...flows, present(now, 'now')], label: `Add an arrow ${of(present(now, 'now'))}`, message: '' };
   }
   const kept = flows.filter((_, i) => i !== at(was));
   if (!now) {

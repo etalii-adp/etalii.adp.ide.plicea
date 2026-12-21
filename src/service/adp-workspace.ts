@@ -10,6 +10,7 @@ import { startLogging } from './logging';
 import { examplesInArchive, useExamples } from '../core/service/workspace/examples';
 import { start } from './main';
 import { VERSION } from '../core/service/version';
+import { present } from '../core/platform/present';
 
 /* node adp-workspace.mjs --version says the version and starts nothing */
 if (process.argv.includes('--version')) {
@@ -25,7 +26,8 @@ startLogging();
 const TOOLS_ARGUMENT = '--tools';
 const given = process.argv.slice(2);
 const toolsAt = given.indexOf(TOOLS_ARGUMENT);
-const toolsFolder = toolsAt >= 0 && given[toolsAt + 1] ? resolve(given[toolsAt + 1]!) : undefined;
+const toolsFolder =
+  toolsAt >= 0 && given[toolsAt + 1] ? resolve(present(given[toolsAt + 1], 'given[toolsAt + 1]')) : undefined;
 if (toolsAt >= 0) {
   given.splice(toolsAt, 2);
 }
@@ -33,7 +35,8 @@ if (toolsAt >= 0) {
    Settings > Tools builds it from again (tool-loading.ts) */
 const FROM_ARGUMENT = '--tools-from';
 const fromAt = given.indexOf(FROM_ARGUMENT);
-const toolsFrom = fromAt >= 0 && given[fromAt + 1] ? resolve(given[fromAt + 1]!) : undefined;
+const toolsFrom =
+  fromAt >= 0 && given[fromAt + 1] ? resolve(present(given[fromAt + 1], 'given[fromAt + 1]')) : undefined;
 if (fromAt >= 0) {
   given.splice(fromAt, 2);
 }
@@ -51,7 +54,7 @@ const DEFAULT_EXPORT = /^export default /;
 function moduleOf(code: string, path: string): unknown {
   const named = NAMED_EXPORTS.exec(code);
   if (named) {
-    const exported = named[1]!
+    const exported = present(named[1], 'named[1]')
       .split(',')
       .map(one => one.trim())
       .filter(Boolean)
@@ -85,7 +88,9 @@ const TYPES: Readonly<Record<string, string>> = {
 let fromFolder: (path: string) => { type: string; body: Buffer } | null | undefined = () => undefined;
 if (toolsFolder) {
   const textOf = (path: string): string =>
-    Buffer.from(built.get(`${PACKAGES}/${path}`)!.body, 'base64').toString('utf8');
+    Buffer.from(present(built.get(`${PACKAGES}/${path}`), 'built.get(`${PACKAGES}/${path}`)').body, 'base64').toString(
+      'utf8',
+    );
   const index = (moduleOf(textOf(PACKAGE_INDEX), PACKAGE_INDEX) as { default: PackageIndex }).default;
   const { runs, left } = takenFrom(index, folder => existsSync(join(toolsFolder, folder, 'tool.json')));
   for (const words of left) {
@@ -99,7 +104,7 @@ if (toolsFolder) {
   const json = JSON.parse(textOf('index.json')) as { tools: Array<{ tool: string }> };
   const said = (path: string, text: string) =>
     built.set(`${PACKAGES}/${path}`, {
-      ...built.get(`${PACKAGES}/${path}`)!,
+      ...present(built.get(`${PACKAGES}/${path}`), 'built.get(`${PACKAGES}/${path}`)'),
       body: Buffer.from(text).toString('base64'),
     });
   said(PACKAGE_INDEX, `export default ${JSON.stringify({ ...index, tools: kept(index.tools) })};\n`);

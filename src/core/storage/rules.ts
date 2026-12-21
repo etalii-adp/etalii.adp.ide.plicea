@@ -2,6 +2,7 @@
    has on disk and its path, the linked repository it is in, a setting a level has from the level above, how a kind
    reads inside a sentence, and what the New Project wizard offers and was told. Each side has its own form of an item,
    so a rule is handed how to read one. Nothing here keeps anything or knows a backend. */
+import { present } from '../platform/present';
 
 /* the files a folder has beside its elements: its settings, what a person set for themselves, and what a tool keeps to
    show it faster */
@@ -109,7 +110,10 @@ export const pathOf = <T>(item: T, form: Form<T>): string => {
     return way.startsWith('..') ? way : way === '.' ? form.root() : form.root() + '/' + way;
   }
   if (element.repository) {
-    return '../shared/' + element.repository.split('/').pop()!.replace('.git', '');
+    return (
+      '../shared/' +
+      present(element.repository.split('/').pop(), "element.repository.split('/').pop()").replace('.git', '')
+    );
   }
   return pathOf(parent, form) + '/' + diskOf(element);
 };

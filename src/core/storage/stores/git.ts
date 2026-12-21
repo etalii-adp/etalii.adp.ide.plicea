@@ -45,6 +45,7 @@ import type {
   Writable,
 } from '../views';
 import type { SolutionStore } from './solution';
+import { present } from '../../platform/present';
 
 const VCS: Partial<Record<ChangeState, Vcs>> = {
   [ChangeState.MODIFIED]: 'M',
@@ -310,7 +311,7 @@ export class GitStore {
       this.solution.seek(file.itemId);
     }
     await this.link.idle();
-    const commit = found.commit!;
+    const commit = present(found.commit, 'found.commit');
     return {
       hash: commit.hash,
       parents: commit.parents,

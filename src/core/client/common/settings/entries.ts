@@ -2,6 +2,7 @@
    holds only what is drawn. */
 import type { EntryColumn } from '../tool/types';
 import { newShortGuid } from '../../../platform/ids';
+import { present } from '../../../platform/present';
 
 /* what the list reads of its setting's row (dialog.tsx, SettingRow), and what it changes through */
 export interface EntriesRow {
@@ -70,11 +71,11 @@ export function useEntries({ row, on, off }: { row: EntriesRow; on: EntriesActio
   const move = (at: number, by: number) => {
     const next = [...entries];
     const [one] = next.splice(at, 1);
-    next.splice(at + by, 0, one!);
+    next.splice(at + by, 0, present(one, 'one'));
     keep(next);
   };
   const remove = (at: number) => {
-    const gone = entries[at]!;
+    const gone = present(entries[at], 'entries[at]');
     for (const column of columns) {
       if (column.kind === 'secret' && row.secretsSet?.includes(secretKey(row, column.key, gone.id))) {
         on.change(secretKey(row, column.key, gone.id), undefined);

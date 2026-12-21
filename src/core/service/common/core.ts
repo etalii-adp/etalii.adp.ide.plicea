@@ -13,6 +13,7 @@ import { methodName, Refused } from '../../storage/backend';
 import { EventSchema, type Event } from '../../storage/gen/adp/storage/v1/envelope_pb';
 import { asked } from './activity';
 import { Connection } from './open-levels';
+import { present } from '../../platform/present';
 
 /* one call: its id, the user it is made for, and the connection it came over, where it came over one */
 export interface Call {
@@ -171,7 +172,7 @@ export class Server {
   private remember(key: string, answer: Uint8Array | Refused): void {
     this.answered.set(key, answer);
     if (this.answered.size > REMEMBERED) {
-      this.answered.delete(this.answered.keys().next().value!);
+      this.answered.delete(present(this.answered.keys().next().value, 'this.answered.keys().next().value'));
     }
   }
 

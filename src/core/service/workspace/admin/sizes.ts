@@ -5,6 +5,7 @@
    is written to no file: it is no change of the data folder. */
 import { lstat, opendir } from 'node:fs/promises';
 import { join } from 'node:path';
+import { present } from '../../../platform/present';
 
 export interface Size {
   /* counting: on its way, with what is counted so far; done; stopped: on request, with what was counted until then;
@@ -112,7 +113,7 @@ export class Sizes {
     await otherWork();
     const folders = [root];
     while (folders.length) {
-      const folder = folders.pop()!;
+      const folder = present(folders.pop(), 'folders.pop()');
       let entries;
       try {
         entries = await opendir(folder);

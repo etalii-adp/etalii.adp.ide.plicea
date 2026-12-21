@@ -12,6 +12,7 @@ import { SHARED_HEADER, type Settings } from '../../disk/settings';
 import type { Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { SETTINGS_FILE } from '../../storage/rules';
 import { toolOf as typeOf } from '../../platform/kind';
+import { present } from '../../platform/present';
 
 /* A kind with a tool and no files of its own is kept as one file; any other is a folder. */
 export const asFolder = (kind: Pick<Kind, 'storedSuffix' | 'storedFiles' | 'tool'>): boolean =>
@@ -73,7 +74,7 @@ export interface Given {
 /* The part an element that is given is written as, with the parts it holds: a level is a folder with its .adp, every
    other element the file or the folder its kind is kept as. */
 export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Kind>): Part {
-  const kind = kinds.get(given.kind)!;
+  const kind = present(kinds.get(given.kind), 'kinds.get(given.kind)');
   const part: Part = { id: given.id, name: given.name, kind: kind.type, disk, entered: true };
   if (given.icon) {
     part.icon = given.icon;
@@ -107,7 +108,7 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
   const folder: Folder = { settings, parts: [], beside: started.files };
   const taken = [...kind.storedFiles];
   for (const child of given.children) {
-    const of = kinds.get(child.kind)!;
+    const of = present(kinds.get(child.kind), 'kinds.get(child.kind)');
     const named = child.disk || newDiskName(child.name, asFolder(of) ? '' : of.storedSuffix, taken);
     taken.push(named);
     folder.parts.push(partOf(child, named, kinds));

@@ -3,6 +3,7 @@
    thrown as an Error, whose words the agent is answered with. */
 import type { AgentFunction, AgentFunctionMeta, AgentParameter } from './agent';
 import { newShortGuid } from '../ids';
+import { present } from '../present';
 
 /** A function of a tool's agent statement, from its name, what it does, its parameters and what it runs. */
 export const agentFunction = <D>(
@@ -88,7 +89,7 @@ export function namedIn<T>(
   const lower = named.toLowerCase();
   const found = list.flatMap((one, at) => (nameOf(one).toLowerCase() === lower ? [at] : []));
   if (found.length === 1) {
-    return found[0]!;
+    return present(found[0], 'found[0]');
   }
   if (found.length > 1) {
     throw new Error(`${found.length} ${whats} are called "${named}": name one by its id.`);

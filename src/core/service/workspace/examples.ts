@@ -14,6 +14,7 @@ import { ProjectExampleSchema, type ProjectExample } from '../../storage/gen/adp
 import { SETTINGS_FILE, slug } from '../../storage/rules';
 import { unpack } from '../examples-archive';
 import type { RunnerFs } from '../../git/browser/file-system';
+import { present } from '../../platform/present';
 
 /** The files of the examples, each by its path from their folder, read when the wizard first asks. */
 export type ExampleSource = () => Promise<Map<string, Uint8Array>>;
@@ -188,7 +189,10 @@ function adapted(
     settings.name = named;
   }
   if (link && linked) {
-    settings.link = { repository: link.repository, root: linkRoot(link.root!.slice(inRepository.length + 1)) };
+    settings.link = {
+      repository: link.repository,
+      root: linkRoot(present(link.root, 'link.root').slice(inRepository.length + 1)),
+    };
   }
   return writeSettings(settings);
 }
