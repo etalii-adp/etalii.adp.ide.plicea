@@ -79,7 +79,7 @@ export const items: ItemsForm<Doc> = {
   update: (doc: Doc, update: ItemUpdate) => {
     const copy = structuredClone(doc);
     const place = placeOfKey(update.key);
-    const at = (list: readonly { id?: string }[], sort: string): number =>
+    const at = (list: ReadonlyArray<{ id?: string }>, sort: string): number =>
       place
         ? place.startsWith(`${sort}.`) && !list[Number(place.slice(2))]?.id
           ? Number(place.slice(2))

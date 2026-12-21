@@ -66,13 +66,13 @@ export function asideSteps(context: GitBase) {
       return done;
     }
     if (changelist) {
-      await listsOf(disk.id).change(account.id, mine =>
+      await listsOf(disk.id).change(account.id, mine => {
         move(
           mine,
           done.applied.map(file => file.path),
           changelist,
-        ),
-      );
+        );
+      });
     }
     if (off) {
       const left = one.files.filter(file => !done.applied.includes(file));
@@ -133,7 +133,7 @@ export function asideSteps(context: GitBase) {
       }
     }
     const at = inFull(new Date(workspace.clock.now()));
-    const aside: { shelved: Shelved; list: string }[] = [];
+    const aside: Array<{ shelved: Shelved; list: string }> = [];
     const touched = new Set<string>();
     for (const [list, changes] of perList) {
       const name = lists.changelists.find(one => one.id === list)?.name ?? 'Changes';

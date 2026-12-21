@@ -26,12 +26,12 @@ export function listOf(ontology: Ontology, start: Term): Term[] {
   return members;
 }
 
-const RESTRICTIONS: readonly (readonly [string, string])[] = [
+const RESTRICTIONS: ReadonlyArray<readonly [string, string]> = [
   ['someValuesFrom', 'some'],
   ['allValuesFrom', 'only'],
   ['hasValue', 'value'],
 ];
-const CARDINALITIES: readonly (readonly [string, string])[] = [
+const CARDINALITIES: ReadonlyArray<readonly [string, string]> = [
   ['minQualifiedCardinality', 'min'],
   ['maxQualifiedCardinality', 'max'],
   ['qualifiedCardinality', 'exactly'],

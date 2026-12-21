@@ -56,7 +56,9 @@ const Typing = (props: { says: string; written: Written; wraps: boolean; typed: 
       class={`sc-text typed${wraps ? ' wraps' : ''}`}
       {...written}
       spellcheck={false}
-      onBlur={event => leave(!event.relatedTarget)}
+      onBlur={event => {
+        leave(!event.relatedTarget);
+      }}
       onKeyDown={event => {
         if (event.key !== 'Escape') {
           return;
@@ -366,7 +368,7 @@ const Drawn = ({
    end of a line may be on, where those are more than the ones that are drawn here; typed is the text that is typed in
    place, of the object of these it is the text of. */
 export const Objects = (props: {
-  objects: readonly DeepReadonly<ScribblesObject>[];
+  objects: ReadonlyArray<DeepReadonly<ScribblesObject>>;
   among?: Among;
   typed?: Typed;
 }): VNode => {

@@ -68,7 +68,7 @@ const filters = new Proxy({} as State['git'], {
 });
 
 /* the ages the log can be kept to, in days */
-const DAYS: readonly (readonly [days: number | null, label: string])[] = [
+const DAYS: ReadonlyArray<readonly [days: number | null, label: string]> = [
   [null, 'Any time'],
   [1, 'Last 24 hours'],
   [7, 'Last 7 days'],
@@ -200,7 +200,7 @@ function foldersOf(commits: Outgoing['commits']): OutgoingFolder[] {
       }
     }
   }
-  const folders = new Map<string, { name: string; vcs: Vcs }[]>();
+  const folders = new Map<string, Array<{ name: string; vcs: Vcs }>>();
   for (const [path, vcs] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
     /* a file of the project's root folder is under the project's name */
     const folder = folderOf(path) || project.info.name;
@@ -315,7 +315,8 @@ function showPush(setup?: RemoteSetup, name = 'origin'): void {
         const refusal = named ? defining.check() : 'A remote needs a name.';
         if (refusal) {
           toast(refusal);
-          return showPush(defining, named);
+          showPush(defining, named);
+          return;
         }
         void push(false, { name: named, address: defining.address() }, credential(form));
       },
@@ -347,7 +348,9 @@ function showPush(setup?: RemoteSetup, name = 'origin'): void {
 }
 /* an update that is refused because the branch follows none offers the push, which shows what goes out first (part.ts
    offers it when the page starts the part) */
-export const offerPush = (): void => onAction(PUSH_ACTION, askPush);
+export const offerPush = (): void => {
+  onAction(PUSH_ACTION, askPush);
+};
 
 /* "Update Info": the commits the last update brought in, and the files that are another since */
 function updateInfo(now: Date): ComponentChild {
@@ -455,11 +458,11 @@ type Listed = Pick<Commit, 'hash' | 'message' | 'author' | 'committer' | 'at'> &
 function shownOf(commit: Listed, root: string, now: Date): CommitShown {
   const read = details?.hash === commit.hash && detailsIn === root ? details : null;
   const [subject, ...rest] = (read?.message ?? commit.message).split('\n');
-  const groups: {
+  const groups: Array<{
     item?: Commit['touched'][number]['item'];
     vcs: Vcs;
-    files: CommitShown['groups'][number]['files'][number][];
-  }[] = [];
+    files: Array<CommitShown['groups'][number]['files'][number]>;
+  }> = [];
   for (const [at, file] of (read?.files ?? []).entries()) {
     let group = groups.find(one => one.item === file.item);
     if (!group) {
@@ -506,10 +509,28 @@ function fileMenu(at: number, x: number, y: number): void {
   const own = !detailsIn;
   menu(
     [
-      { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => fileDiff(at) },
-      own && { label: 'Compare with Local', action: () => diffWithLocal(named, name, commit.hash) },
+      {
+        label: 'Show Diff',
+        shortcut: KEYS.diff,
+        icon: 'diff',
+        action: () => {
+          fileDiff(at);
+        },
+      },
+      own && {
+        label: 'Compare with Local',
+        action: () => {
+          diffWithLocal(named, name, commit.hash);
+        },
+      },
       own && '-',
-      own && { label: 'Show History', icon: 'clock', action: () => showHistory(named, name) },
+      own && {
+        label: 'Show History',
+        icon: 'clock',
+        action: () => {
+          showHistory(named, name);
+        },
+      },
     ],
     x,
     y,
@@ -638,19 +659,23 @@ export function renderGit(): void {
   const git = project.git;
   /* until git said something first there is no branch, no log and no linked repository to show, or to keep the log to */
   if (!git.known) {
-    return draw(body('git'), h('div', { class: 'hint' }, git.unavailable));
+    draw(body('git'), h('div', { class: 'hint' }, git.unavailable));
+    return;
   }
   const commits = git.commits;
   const now = new Date();
   const tabs = moreTabs();
   if (tab === 'update') {
-    return draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
+    draw(body('git'), h(Fragment, null, tabs, updateInfo(now)));
+    return;
   }
   if (tab === 'compare') {
-    return draw(body('git'), h(Fragment, null, tabs, comparison(now)));
+    draw(body('git'), h(Fragment, null, tabs, comparison(now)));
+    return;
   }
   if (tab === 'history') {
-    return draw(body('git'), h(Fragment, null, tabs, history(now)));
+    draw(body('git'), h(Fragment, null, tabs, history(now)));
+    return;
   }
   /* a linked repository whose link is gone has no log any more: that of every repository shows */
   const linked = git.linked.find(one => one.id === log.root);
@@ -778,7 +803,7 @@ export function renderGit(): void {
             mine.changed();
           },
           /* the log of every repository, of the project's own, or of one a link reads: of what that link follows */
-          repositories: button =>
+          repositories: button => {
             menuAt(button, [
               {
                 label: ALL,
@@ -813,14 +838,15 @@ export function renderGit(): void {
                   again();
                 },
               })),
-            ]),
+            ]);
+          },
           /* the stripes say the names of the repositories, or no longer */
           nameRoots: () => {
             rootsNamed = !rootsNamed;
             mine.changed();
           },
           /* a branch that is chosen is one of the project's own repository, whose log shows then */
-          branches: button =>
+          branches: button => {
             menuAt(button, [
               {
                 label: 'All branches',
@@ -845,7 +871,8 @@ export function renderGit(): void {
                   again();
                 },
               })),
-            ]),
+            ]);
+          },
           users: button => {
             const me = storage.identity.user.name;
             menuAt(button, [
@@ -878,7 +905,7 @@ export function renderGit(): void {
                 })),
             ]);
           },
-          dates: button =>
+          dates: button => {
             menuAt(
               button,
               DAYS.map(([days, label]) => ({
@@ -889,7 +916,8 @@ export function renderGit(): void {
                   again();
                 },
               })),
-            ),
+            );
+          },
           fetch: () => void act(project.git.fetch()),
           keepTo: ref => {
             log.branch = !linked && log.branch === ref ? null : ref;
@@ -938,7 +966,18 @@ export function renderGit(): void {
             mine.changed();
             /* a commit of a linked repository is read: nothing of it is taken into what is checked out here */
             if (commit.root) {
-              menu([{ label: 'Copy Revision Number', action: () => copy(commit.full) }], x, y);
+              menu(
+                [
+                  {
+                    label: 'Copy Revision Number',
+                    action: () => {
+                      copy(commit.full);
+                    },
+                  },
+                ],
+                x,
+                y,
+              );
             } else {
               offered(commit, x, y);
             }

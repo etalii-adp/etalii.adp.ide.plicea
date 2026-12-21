@@ -20,7 +20,14 @@ export const Panel = ({
     <header class="ph">
       <b>{title}</b>
       <span data-pa="" style="display:flex;gap:2px"></span>
-      <button class="ib" data-pm="" title="Move or hide this tool window" onClick={event => more(event.currentTarget)}>
+      <button
+        class="ib"
+        data-pm=""
+        title="Move or hide this tool window"
+        onClick={event => {
+          more(event.currentTarget);
+        }}
+      >
         {ico('more')}
       </button>
       <button class="ib" data-hide="" title="Hide" onClick={hide}>
@@ -59,8 +66,12 @@ export const Stripe = ({
           data-tw={stripeButton.id}
           title={stripeButton.title}
           aria-label={stripeButton.title}
-          onClick={() => toggle(stripeButton.id)}
-          onPointerDown={event => grab(stripeButton.id, event)}
+          onClick={() => {
+            toggle(stripeButton.id);
+          }}
+          onPointerDown={event => {
+            grab(stripeButton.id, event);
+          }}
           onContextMenu={event => {
             event.preventDefault();
             more(stripeButton.id, event);

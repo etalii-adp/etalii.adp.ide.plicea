@@ -70,7 +70,14 @@ function fieldEntries(field: TextField): MenuEntry[] {
         replace(field, '', start!, end!);
       },
     },
-    { label: 'Copy', shortcut: KEYS.copy, disabled: !selected, action: () => write(text) },
+    {
+      label: 'Copy',
+      shortcut: KEYS.copy,
+      disabled: !selected,
+      action: () => {
+        write(text);
+      },
+    },
     {
       label: 'Paste',
       shortcut: KEYS.paste,
@@ -78,7 +85,9 @@ function fieldEntries(field: TextField): MenuEntry[] {
       action: () => {
         navigator.clipboard
           .readText()
-          .then(pasted => replace(field, pasted, start!, end!))
+          .then(pasted => {
+            replace(field, pasted, start!, end!);
+          })
           .catch(() => undefined);
       },
     },
@@ -111,5 +120,17 @@ export function textMenu(event: MouseEvent): void {
   if (!text || !selection?.getRangeAt(0).intersectsNode(target)) {
     return;
   }
-  menu([{ label: 'Copy', shortcut: KEYS.copy, action: () => write(text) }], event.clientX, event.clientY);
+  menu(
+    [
+      {
+        label: 'Copy',
+        shortcut: KEYS.copy,
+        action: () => {
+          write(text);
+        },
+      },
+    ],
+    event.clientX,
+    event.clientY,
+  );
 }

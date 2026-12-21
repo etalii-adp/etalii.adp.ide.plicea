@@ -20,7 +20,9 @@ export const Handle = ({
   <button
     class="ib km-grip"
     title="Drag to another place, or press for the menu"
-    onPointerDown={event => dragAmong(event, event.currentTarget.parentElement, false, done)}
+    onPointerDown={event => {
+      dragAmong(event, event.currentTarget.parentElement, false, done);
+    }}
     onClick={event => wasDragged() || menuUnder(host, event.currentTarget, lines())}
   >
     {ico('more')}

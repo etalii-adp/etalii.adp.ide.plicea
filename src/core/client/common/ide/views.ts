@@ -113,7 +113,11 @@ export function choose(view: View): void {
     update('documentModes', all => void delete all[item.id]);
     /* the document may keep it already, under another way this window had chosen */
     if (kept.of(project.content.doc(item)) !== view) {
-      void edit(item, kept.empty(), doc => kept.set(doc, view)).then(() => toolChanged({ view: true, sheet: true }));
+      void edit(item, kept.empty(), doc => {
+        kept.set(doc, view);
+      }).then(() => {
+        toolChanged({ view: true, sheet: true });
+      });
     }
   } else {
     update('documentModes', all => void (all[item.id] = view));

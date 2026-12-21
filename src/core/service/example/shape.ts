@@ -30,7 +30,7 @@ export interface WorkspaceData {
   projects: ProjectData[];
   /* a repository to offer when one is linked in, the level it is offered under, and what a linked repository brings */
   suggestedLink: { repository: string; name: string; refs: string[]; under: string };
-  linkedRepository: { icon: string; refs: string[]; items: { name: string; kind: KindName }[] };
+  linkedRepository: { icon: string; refs: string[]; items: Array<{ name: string; kind: KindName }> };
   sinceFetch: string;
   environment: string;
   /* what the New Project wizard says of the project that opens, where it offers it as an example */
@@ -50,8 +50,8 @@ export interface WorkspaceData {
 
 /* status.yaml, workbench.yaml, agent.yaml */
 export interface StatusData {
-  problems: { severity: Severity; message: string; item: string }[];
-  environments: { name: string; healthy: boolean; note: string }[];
+  problems: Array<{ severity: Severity; message: string; item: string }>;
+  environments: Array<{ name: string; healthy: boolean; note: string }>;
   defaultRun: string;
 }
 export interface WorkbenchData {
@@ -61,12 +61,12 @@ export interface WorkbenchData {
   expanded: string[];
 }
 export interface AgentData {
-  conversations: {
+  conversations: Array<{
     title: string;
     day: string;
     time: string;
-    messages: { author: 'user' | 'agent'; time: string; text: string; items?: string[]; steps?: string[] }[];
-  }[];
+    messages: Array<{ author: 'user' | 'agent'; time: string; text: string; items?: string[]; steps?: string[] }>;
+  }>;
 }
 
 export interface Data {

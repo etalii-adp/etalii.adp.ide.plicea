@@ -120,7 +120,7 @@ export function numericOf(code: string): Converted | undefined {
 
 /** The letter codes the table knows, each a friend that is present, with the numeric code it is drawn as: what a picker
     of a letter-based symbol set lists. */
-export function letterCodes(): readonly { letters: string; numeric: string }[] {
+export function letterCodes(): ReadonlyArray<{ letters: string; numeric: string }> {
   return Object.keys(C_TO_D).flatMap(key => {
     const letters = `${key[0]}F${key[2]}P${key.slice(4)}-----`;
     const converted = numericOf(letters);

@@ -96,8 +96,12 @@ export function useEntryTextField(props: EntryTextFieldProps) {
     className: `hs-field hs-field-inplace${multiline ? ' hs-field-multiline' : ' hs-field-title'}`,
     'aria-label': label,
     value: text,
-    onClick: (event: MouseEvent) => event.stopPropagation(),
-    onDblClick: (event: MouseEvent) => event.stopPropagation(),
+    onClick: (event: MouseEvent) => {
+      event.stopPropagation();
+    },
+    onDblClick: (event: MouseEvent) => {
+      event.stopPropagation();
+    },
     onBlur: leave,
     onKeyDown: (event: KeyboardEvent) => {
       if (event.key === 'Escape') {

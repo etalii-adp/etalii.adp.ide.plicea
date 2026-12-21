@@ -39,7 +39,9 @@ const linksOf = (host: ToolHost, item: Item) =>
       dialog: host.shell.dialog,
       menu: host.shell.menu,
       byPath: host.hierarchy.byPath,
-      open: item => host.shell.openDoc(item),
+      open: item => {
+        host.shell.openDoc(item);
+      },
     },
     item,
   );
@@ -48,8 +50,12 @@ const togetherOf = (host: ToolHost, item: Item) => ({
   offer: () => host.collaboration.offer(item),
   presence: () => host.collaboration.presence(item),
   watch: (changed: () => void) => host.collaboration.watch(item, changed),
-  report: (what: Doing) => host.collaboration.report(item, what),
-  follow: (id: string | null) => host.collaboration.follow(item, id),
+  report: (what: Doing) => {
+    host.collaboration.report(item, what);
+  },
+  follow: (id: string | null) => {
+    host.collaboration.follow(item, id);
+  },
 });
 
 export const view: Tool = (area, item, host) => {
@@ -66,7 +72,9 @@ export const view: Tool = (area, item, host) => {
       format: MARKDOWN,
       locked: host.hierarchy.unwritable(item),
       write: written(host, item),
-      undo: redo => host.shell.undo(redo),
+      undo: redo => {
+        host.shell.undo(redo);
+      },
       picture: (address: string) => host.shell.picture(item, address),
       merged: host.shell.merged,
       together: togetherOf(host, item),

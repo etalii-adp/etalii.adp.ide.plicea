@@ -136,7 +136,7 @@ const made = once(() => {
   ];
 
   const all: string[] = [];
-  const options = (...rows: [id: string, label: string, about: string][]): Question['options'] =>
+  const options = (...rows: Array<[id: string, label: string, about: string]>): Question['options'] =>
     rows.map(([id, label, about]) => ({ id, label, about }));
 
   /* the languages of the tools in the build, in their order */

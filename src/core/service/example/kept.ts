@@ -9,12 +9,12 @@ import { insideFormOf } from '../../loader/service/insides';
 /* the tools whose document is text as it is, beside the kinds that say so of themselves */
 const TEXT = new Set(['code']);
 /* how a kind is kept, as these ask it: its tool, its ending, and whether its document is its file's text */
-type KeptKind = {
+interface KeptKind {
   readonly tool: string;
   readonly type?: string;
   readonly storedSuffix: string;
   readonly text?: boolean;
-};
+}
 const isText = (kind: KeptKind): boolean => !!kind.text || TEXT.has(kind.tool);
 
 /* the text of a file, from what was put in it */

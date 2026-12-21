@@ -22,8 +22,8 @@ const toolOf = (kind: string): string => kind.replace(/@.*$/, '');
 
 /* the settings schemas of the sets of tools that hold now, each set's as one list: the tools give them (src/core/loader/set.ts,
    provideTools), as a project with versions of tools of its own has others */
-let source: () => readonly (readonly object[])[] = () => [];
-export function entryKeysFrom(schemas: () => readonly (readonly object[])[]): void {
+let source: () => ReadonlyArray<readonly object[]> = () => [];
+export function entryKeysFrom(schemas: () => ReadonlyArray<readonly object[]>): void {
   source = schemas;
 }
 /* The kinds the tools that hold now know, by what each is called (its type after adp/, without a version): the tools

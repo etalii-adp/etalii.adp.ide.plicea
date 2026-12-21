@@ -316,7 +316,7 @@ function firstWrong(
 }
 
 /* the events a list of signs names, as the score has them now, with their place in the order they are written */
-function named(score: Score, froms: readonly string[]): { event: MusicEvent; index: number }[] {
+function named(score: Score, froms: readonly string[]): Array<{ event: MusicEvent; index: number }> {
   const all = written(score);
   return froms
     .map(from => all.findIndex(event => fromKey(event) === from))
@@ -635,7 +635,11 @@ function spacerOf(length: Rational): { text: string; meant: Meant } {
 
 /* the notes and chords named, in the order they are written, where they follow one another in one file with nothing
    but spaces between them: what Make Chord joins and Split into Voices parts; or why they do not */
-function inARow(texts: Texts, score: Score, froms: readonly string[]): { event: MusicEvent; index: number }[] | string {
+function inARow(
+  texts: Texts,
+  score: Score,
+  froms: readonly string[],
+): Array<{ event: MusicEvent; index: number }> | string {
   const events = named(score, froms)
     .filter(one => PITCHED.has(one.event.kind))
     .sort((a, b) => a.index - b.index);
@@ -717,7 +721,7 @@ export function splitVoices(texts: Texts, froms: readonly string[]): Edited {
     const rest = sorted.slice(0, -1);
     const tail = tailOf(text, event);
     const duration = durationText(event.duration?.log ?? 2, event.duration?.dots ?? 0);
-    const tie = /~/.test(text.slice(durationAt(text, event).end, event.from.end)) ? '~' : '';
+    const tie = text.slice(durationAt(text, event).end, event.from.end).includes('~') ? '~' : '';
     const lower = rest.map(pitch => pitchText(pitch, score.language, event.drums));
     return {
       upper: pitchText(top, score.language, event.drums) + tail,
@@ -762,7 +766,7 @@ function keyBefore(score: Score, event: MusicEvent): number {
   }
   return 0;
 }
-const voicesOfGroup = (group: Score['books'][number]['scores'][number]['music']): { events: MusicEvent[] }[] =>
+const voicesOfGroup = (group: Score['books'][number]['scores'][number]['music']): Array<{ events: MusicEvent[] }> =>
   group.children.flatMap(child => (child.type === 'group' ? voicesOfGroup(child) : child.voices));
 
 /* ---- keyboard entry (etalii.adp spec 120, FR-033, research R7) ---- */
@@ -1497,8 +1501,8 @@ export function musicOf(
   texts: Texts,
   events: readonly MusicEvent[],
   language: string,
-): { bar: number; text: string }[] {
-  const bars: { bar: number; text: string }[] = [];
+): Array<{ bar: number; text: string }> {
+  const bars: Array<{ bar: number; text: string }> = [];
   let parts: string[] = [];
   let tuplet: { factor: Rational; parts: string[] } | undefined;
   const close = (): void => {
@@ -1521,7 +1525,7 @@ export function musicOf(
     const text = texts.get(event.from.file) ?? '';
     const one = (event.grace ? '\\grace ' : '') + absoluteText(text, event, language);
     const factor = event.duration?.factor;
-    const scaled = factor && !same(factor, rational(1)) && !/\*/.test(text.slice(event.from.start, event.from.end));
+    const scaled = factor && !same(factor, rational(1)) && !text.slice(event.from.start, event.from.end).includes('*');
     if (scaled && tuplet && same(tuplet.factor, factor)) {
       tuplet.parts.push(one);
     } else {

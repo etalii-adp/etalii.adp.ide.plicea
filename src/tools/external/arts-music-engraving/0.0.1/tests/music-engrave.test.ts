@@ -14,7 +14,7 @@ const engraved = async (text: string, files: Record<string, string> = {}) => {
   const { bravura } = await engraving();
   return engrave(score.books[0]!, bravura);
 };
-const notesOf = (signs: readonly (readonly NoteSign[])[]) => signs.flat();
+const notesOf = (signs: ReadonlyArray<readonly NoteSign[]>) => signs.flat();
 
 test('a longer note takes more space than a shorter one, by LilyPond rule of doubling', async () => {
   const { pages } = await engraved("\\paper { ragged-right = ##t ragged-last = ##t }\n{ c'8 c' c'4 c'2 | c'1 }");

@@ -49,7 +49,7 @@ export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<
     const commits: CommitInit[] = [];
     const refused: Refused[] = [];
     const changed = new Set<string>();
-    const moved: { tree: string; before: string; after: string; links: LinkedRoot[] }[] = [];
+    const moved: Array<{ tree: string; before: string; after: string; links: LinkedRoot[] }> = [];
     /* links that follow the same branch of the same repository read one work tree, which is updated once */
     const trees = new Map<string, LinkedRoot[]>();
     for (const root of roots) {

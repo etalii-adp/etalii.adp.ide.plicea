@@ -11,7 +11,7 @@ export interface Read {
   readonly text: string;
   readonly read: SheetRead;
   /* each with the card or step it is in, where it is in one */
-  readonly findings: readonly (OmFinding & { element?: string })[];
+  readonly findings: ReadonlyArray<OmFinding & { element?: string }>;
 }
 
 let notations: Notations | undefined;

@@ -9,7 +9,7 @@ import { agent } from '../service/agent/agent';
 
 const run = (doc: string, name: string, args: Record<string, unknown>): string =>
   agent.functions.find(one => one.name === name)!.run(doc, args).document!;
-const findings = (text: string) => checks({ text }) as { severity?: string; message: string; line?: number }[];
+const findings = (text: string) => checks({ text }) as Array<{ severity?: string; message: string; line?: number }>;
 
 test('cards, steps and definitions are listed, and a new id is written everywhere it is named', () => {
   const text = run(newExampleFile(), 'make_definition', { step: 's1', term: '1', name: 'u' });
@@ -52,6 +52,6 @@ test('the checks say what is wrong, on its line', () => {
   assert.match(findings(om(twice))[0]!.message, /given to two objects/);
   const circle =
     '<OMA><OMS cd="list1" name="list"/><OMA id="p"><OMS cd="list1" name="list"/><OMR href="#q"/></OMA><OMA id="q"><OMS cd="list1" name="list"/><OMR href="#p"/></OMA></OMA>';
-  assert.ok(findings(om(circle)).some(one => /circle/.test(one.message)));
+  assert.ok(findings(om(circle)).some(one => one.message.includes('circle')));
   assert.match(findings(om('<OME><OMS cd="plicea_sheet1" name="empty"/></OME>'))[0]!.message, /still empty/);
 });

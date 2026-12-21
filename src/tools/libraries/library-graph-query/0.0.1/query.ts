@@ -80,7 +80,7 @@ export const WORDS =
 export interface NodePattern {
   as?: string;
   type?: string;
-  has: [property: string, value: GraphValue][];
+  has: Array<[property: string, value: GraphValue]>;
 }
 /* a relation as a query draws it: the way it leads, and the relations it may be; none for any */
 export interface Step {
@@ -109,7 +109,7 @@ export interface Query {
   where?: Condition;
   returns?: Shown[];
   distinct: boolean;
-  order: { by: Shown; descending: boolean }[];
+  order: Array<{ by: Shown; descending: boolean }>;
   limit?: number;
 }
 const language = reader(GRAMMAR, 'The query', 'A query starts with MATCH.');
@@ -226,8 +226,8 @@ export function parse(text: string): Query {
 
 /* the nodes of a graph and what relates them, as a query reads them */
 export interface ReadGraph {
-  readonly nodes: readonly Readonly<GraphNode>[];
-  readonly edges: readonly Readonly<GraphEdge>[];
+  readonly nodes: ReadonlyArray<Readonly<GraphNode>>;
+  readonly edges: ReadonlyArray<Readonly<GraphEdge>>;
 }
 /* one way a query fits the graph: the node each name stands for, and every node and relation it went over */
 interface Match {
@@ -283,7 +283,7 @@ function matchesOf(graph: ReadGraph, paths: readonly Path[]): Match[] {
     }
     const step = path.steps[at];
     const next = path.nodes[at + 1];
-    const ways: [edge: number, other: string][] = [];
+    const ways: Array<[edge: number, other: string]> = [];
     if (step.way !== 'back') {
       for (const i of out.get(node.id) ?? []) {
         ways.push([i, graph.edges[i][2]]);
@@ -381,7 +381,7 @@ export function find(graph: ReadGraph, query: Query): Found {
     return { value: one.what === 'field' ? (valueOf(node, one.field ?? '') ?? '') : node.name, node: node.id };
   };
   const counted = shown.some(one => one.what === 'count');
-  let rows: { cells: Cell[]; of: Match[] }[];
+  let rows: Array<{ cells: Cell[]; of: Match[] }>;
   if (counted) {
     /* the rows that agree in everything but what is counted are one row */
     const groups = new Map<string, { cells: Cell[]; of: Match[] }>();

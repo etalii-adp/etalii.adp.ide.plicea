@@ -15,7 +15,9 @@ export const EntriesAdd = ({ row, on, off }: { row: EntriesRow; on: EntriesActio
     id={'st-' + row.key}
     title={row.locked || `Add an entry to ${row.label}`}
     disabled={off || !!row.locked}
-    onClick={() => on.change(row.key, JSON.stringify([...entriesIn(row.value), { id: newId() }]))}
+    onClick={() => {
+      on.change(row.key, JSON.stringify([...entriesIn(row.value), { id: newId() }]));
+    }}
   >
     {ico('plus')} Add
   </button>
@@ -83,13 +85,13 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
                   autocomplete="off"
                   spellcheck={false}
                   disabled={locked}
-                  onChange={event =>
+                  onChange={event => {
                     keep(
                       entries.map((one, index) =>
                         index === at ? { ...one, [column.key]: event.currentTarget.value.trim() } : one,
                       ),
-                    )
-                  }
+                    );
+                  }}
                 />
               );
             })}
@@ -99,7 +101,9 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
               title="Move up"
               aria-label={`Move entry ${at + 1} up`}
               disabled={locked || at === 0}
-              onClick={() => move(at, -1)}
+              onClick={() => {
+                move(at, -1);
+              }}
             >
               {ico('up')}
             </button>
@@ -109,7 +113,9 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
               title="Move down"
               aria-label={`Move entry ${at + 1} down`}
               disabled={locked || at === entries.length - 1}
-              onClick={() => move(at, 1)}
+              onClick={() => {
+                move(at, 1);
+              }}
             >
               {ico('down')}
             </button>
@@ -119,7 +125,9 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
               title="Remove"
               aria-label={`Remove entry ${at + 1}`}
               disabled={locked}
-              onClick={() => remove(at)}
+              onClick={() => {
+                remove(at);
+              }}
             >
               {ico('x')}
             </button>

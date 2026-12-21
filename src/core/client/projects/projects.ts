@@ -33,7 +33,9 @@ async function start(): Promise<void> {
     void identity
       .signOut()
       .catch(ignored('client/projects/projects'))
-      .finally(() => go('login'));
+      .finally(() => {
+        go('login');
+      });
   };
 
   /* the IDE page opens the project the visit remembers */
@@ -43,7 +45,9 @@ async function start(): Promise<void> {
         visit.set('project', id);
         go('ide');
       },
-      (error: unknown) => toast(reason(error)),
+      (error: unknown) => {
+        toast(reason(error));
+      },
     );
   };
   function renderProjects(): void {
@@ -69,11 +73,14 @@ async function start(): Promise<void> {
   }
   /* What is done to a workspace, from the button of its header. Each is asked of the storage, and what it refuses is
      said. */
-  const said = (error: unknown): void => toast(reason(error));
-  const named = (title: string, ok: string, name: string, done: (name: string) => Promise<void>): void =>
+  const said = (error: unknown): void => {
+    toast(reason(error));
+  };
+  const named = (title: string, ok: string, name: string, done: (name: string) => Promise<void>): void => {
     dialog(title, h(WorkspaceName, { name }), ok, form => {
       done($<HTMLInputElement>('#ws-name', form).value).then(renderProjects, said);
     });
+  };
   /* the online version's Examples are the published examples: never renamed or deleted (etalii.adp spec 105, FR-041) */
   const fixed = (workspace: WorkspaceInfo): string | false =>
     workspace.id === EXAMPLES && `${workspace.name} holds the published examples. Start Over takes them afresh.`;
@@ -81,9 +88,10 @@ async function start(): Promise<void> {
      can be pressed (FR-044); elsewhere the dialog asks as it did. */
   const deleting = async (workspace: WorkspaceInfo): Promise<void> => {
     if (!servedInPage()) {
-      return dialog('Delete Workspace', h(WorkspaceGoes, { workspace }), 'Delete', () => {
+      dialog('Delete Workspace', h(WorkspaceGoes, { workspace }), 'Delete', () => {
         projects.deleteWorkspace(workspace.id, workspace.repositories > 0).then(renderProjects, said);
       });
+      return;
     }
     const losses = await projects.workspaceLoss(workspace.id);
     let typed = '';
@@ -114,13 +122,16 @@ async function start(): Promise<void> {
     menuAt(button, [
       {
         label: 'New Workspace',
-        action: () => named('New Workspace', 'Create', '', name => projects.createWorkspace(name)),
+        action: () => {
+          named('New Workspace', 'Create', '', name => projects.createWorkspace(name));
+        },
       },
       {
         label: 'Rename',
         disabled: fixed(workspace),
-        action: () =>
-          named('Rename Workspace', 'Rename', workspace.name, name => projects.renameWorkspace(workspace.id, name)),
+        action: () => {
+          named('Rename Workspace', 'Rename', workspace.name, name => projects.renameWorkspace(workspace.id, name));
+        },
       },
       {
         label: 'Delete',
@@ -140,7 +151,9 @@ async function start(): Promise<void> {
             {
               label: 'Remove from List',
               action: () => {
-                projects.forget(project.id).then(renderProjects, (error: unknown) => toast(reason(error)));
+                projects.forget(project.id).then(renderProjects, (error: unknown) => {
+                  toast(reason(error));
+                });
               },
             },
           ],
@@ -152,13 +165,14 @@ async function start(): Promise<void> {
   if (projects.folders) {
     const opens = $<HTMLButtonElement>('[data-nyi=Open]');
     delete opens.dataset.nyi;
-    opens.onclick = () =>
+    opens.onclick = () => {
       dialog('Open Folder', h(OpenFolder, null), 'Open', form => {
         const value = (id: string): string => $<HTMLInputElement>(id, form).value.trim();
-        projects
-          .add(value('#of-folder'), value('#of-root'))
-          .then(renderProjects, (error: unknown) => toast(reason(error)));
+        projects.add(value('#of-folder'), value('#of-root')).then(renderProjects, (error: unknown) => {
+          toast(reason(error));
+        });
       });
+    };
     /* "Clone Repository" asks what names the project and has the storage clone it. The dialog stays while git clones,
        and says why where that is refused; the project that is cloned opens. Closed meanwhile, the clone goes on, and a
        message says how it ended. */
@@ -197,19 +211,24 @@ async function start(): Promise<void> {
                   drop(asked);
                   open(project.id);
                 } else {
-                  toast(`${project.name} is cloned.`, 'Open', () => open(project.id));
+                  toast(`${project.name} is cloned.`, 'Open', () => {
+                    open(project.id);
+                  });
                 }
               },
               (error: unknown) => {
                 if (!asked.isConnected) {
-                  return toast(reason(error));
+                  toast(reason(error));
+                  return;
                 }
                 [busy, refused] = [false, reason(error)];
                 again();
               },
             );
           },
-          cancel: () => drop(asked),
+          cancel: () => {
+            drop(asked);
+          },
         });
       const asked: HTMLElement = raise(view());
       const again = (): void => {
@@ -225,7 +244,9 @@ async function start(): Promise<void> {
   /* a new project starts with the wizard, which is a page of its own */
   const add = $<HTMLButtonElement>('#pj-new');
   add.disabled = false;
-  add.onclick = () => go('wizard');
+  add.onclick = () => {
+    go('wizard');
+  };
   /* a project that was made in another window is listed here as well */
   projects.onChange(renderProjects);
   document.addEventListener('click', event => {

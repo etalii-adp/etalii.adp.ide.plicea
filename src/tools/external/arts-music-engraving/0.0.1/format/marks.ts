@@ -1,7 +1,7 @@
 /* The marks an edit writes on a note, chord or rest (etalii.adp spec 120, FR-030, FR-031): what is written, what it is
    called, and the group of the Toolbox and the Properties it is in. */
 export type MarkGroup = 'Articulations' | 'Ornaments' | 'Dynamics' | 'Hairpins' | 'Ties and slurs';
-export const MARKS: readonly (readonly [written: string, label: string, group: MarkGroup])[] = [
+export const MARKS: ReadonlyArray<readonly [written: string, label: string, group: MarkGroup]> = [
   ['-.', 'Staccato', 'Articulations'],
   ['-!', 'Staccatissimo', 'Articulations'],
   ['->', 'Accent', 'Articulations'],

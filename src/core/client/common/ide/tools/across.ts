@@ -59,9 +59,13 @@ export function useAcross({ group, room }: { group: string; room: string }) {
     if (around.querySelector(`.ac-bar[data-across="${group}"]`) !== own) {
       return;
     }
-    const turned = (event: WheelEvent): void => wheel(event, around, group);
+    const turned = (event: WheelEvent): void => {
+      wheel(event, around, group);
+    };
     around.addEventListener('wheel', turned, { passive: false });
-    return () => around.removeEventListener('wheel', turned);
+    return () => {
+      around.removeEventListener('wheel', turned);
+    };
   });
   return { bar, wide, group, room };
 }

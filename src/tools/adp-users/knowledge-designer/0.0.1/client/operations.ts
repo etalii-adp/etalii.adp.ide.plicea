@@ -57,7 +57,7 @@ function moved<T>(list: T[], from: number, after: number | undefined): void {
 /* The view a table is left in: the one it names, and its first where it names none or one that is gone. */
 export const activeView = (doc: {
   readonly activeView?: string;
-  readonly views: readonly { readonly id: string }[];
+  readonly views: ReadonlyArray<{ readonly id: string }>;
 }): string | undefined => (doc.views.find(one => one.id === doc.activeView) ?? doc.views[0])?.id;
 /* writes the view the table is left in: the first view is the one a table without the key is in */
 function leaveIn(doc: KnowledgeTableDocument, id: string | undefined): void {
@@ -930,7 +930,7 @@ function fromText(text: string, to: TablePropertyType, option: (name: string) =>
 /* A value as a text: its written form, an option by its name, a related row by its title and an item by its name.
    Nothing where one of them is gone, so that the value stays. */
 function asText(doc: KnowledgeTableDocument, property: TableProperty, cell: TableCell, named: Named): Converted {
-  const said = (names: readonly (string | undefined)[]): Converted =>
+  const said = (names: ReadonlyArray<string | undefined>): Converted =>
     names.length && names.every(name => name !== undefined) ? { text: names.join(', ') } : undefined;
   const optionName = (id: string): string | undefined => property.options?.find(one => one.id === id)?.name;
   switch (property.type) {
@@ -1621,7 +1621,7 @@ export function removeCalculation(doc: KnowledgeTableDocument, id: string, prope
    tick that changes nothing, and was lost. */
 export class Ahead<T> {
   private table: T | undefined;
-  private readonly waiting: ((table: T) => unknown)[] = [];
+  private readonly waiting: Array<(table: T) => unknown> = [];
   /* the table ahead, while operations are on their way */
   now(): T | undefined {
     return this.table;

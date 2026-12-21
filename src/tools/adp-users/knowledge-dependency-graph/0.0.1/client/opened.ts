@@ -68,7 +68,7 @@ const upgrading =
   (by, pick) =>
     change(doc => {
       upgrade(doc);
-      return by(doc);
+      by(doc);
     }, pick);
 
 /* the document as it shows: the one of now */
@@ -105,8 +105,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(given.item),
             presence: () => host.collaboration.presence(given.item),
             watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => host.collaboration.report(given.item, what),
-            follow: id => host.collaboration.follow(given.item, id),
+            report: what => {
+              host.collaboration.report(given.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(given.item, id);
+            },
           },
         }),
       empty: () => ({ elements: [], relations: [] }),
@@ -374,7 +378,13 @@ export function useDependencies({
   const [doc, live] = useLive<DependencyDocument>(kept);
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   /* the node or dependency whose label is typed in place */
   const [renaming, rename] = useState<string | null>(null);
@@ -401,7 +411,13 @@ export function useDependencies({
   const selecting = selectingOf(
     { picked, pick, change, locked },
     element =>
-      element.startsWith('n.') ? { by: (doc, dx, dy) => moveNode(doc, Number(element.slice(2)), dx, dy) } : undefined,
+      element.startsWith('n.')
+        ? {
+            by: (doc, dx, dy) => {
+              moveNode(doc, Number(element.slice(2)), dx, dy);
+            },
+          }
+        : undefined,
     { held, live },
   );
   useLayoutEffect(() => {
@@ -460,13 +476,24 @@ export function useDependencies({
   /* what is wrong with the graph is listed in the Problems window while it shows, and picking one there selects what
      it is about */
   const findings: Finding[] = doc ? findingsOf(doc) : [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
-      findings.map(finding => ({ severity: 'warning', message: finding.message, select: () => pick(finding.element) })),
-    ),
+      findings.map(finding => ({
+        severity: 'warning',
+        message: finding.message,
+        select: () => {
+          pick(finding.element);
+        },
+      })),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   const no = locked ? 'The dependency graph cannot be changed.' : null;
   /* changes the document and marks what the change answers; typing starts in what it added */
   const run = (operation: (doc: DependencyDocument) => string, typing = false): void => {
@@ -494,7 +521,9 @@ export function useDependencies({
       label: 'Add Node Here',
       icon: 'plus',
       disabled: no,
-      action: () => run(d => addNodeAt(d, place), true),
+      action: () => {
+        run(d => addNodeAt(d, place), true);
+      },
     },
     ...offered(),
   ];
@@ -525,7 +554,9 @@ export function useDependencies({
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, all)),
+          action: () => {
+            run(d => removeElements(d, all));
+          },
         },
         ...offered(),
       ];
@@ -535,15 +566,31 @@ export function useDependencies({
         return [];
       }
       return [
-        { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
-        { label: 'Turn Round', icon: 'relation', disabled: no, action: () => run(d => turn(d, at)) },
+        {
+          label: 'Relabel',
+          shortcut: KEYS.rename,
+          disabled: no,
+          action: () => {
+            rename(element);
+          },
+        },
+        {
+          label: 'Turn Round',
+          icon: 'relation',
+          disabled: no,
+          action: () => {
+            run(d => turn(d, at));
+          },
+        },
         '-',
         {
           label: 'Delete',
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, [element])),
+          action: () => {
+            run(d => removeElements(d, [element]));
+          },
         },
         ...offered(),
       ];
@@ -553,7 +600,14 @@ export function useDependencies({
     }
     const going = attached(doc, at).length;
     return [
-      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
+      {
+        label: 'Rename',
+        shortcut: KEYS.rename,
+        disabled: no,
+        action: () => {
+          rename(element);
+        },
+      },
       /* linked with an item of another document (ide-links), by its id */
       host.links.entry(item, doc.elements[at].id, no),
       '-',
@@ -561,13 +615,17 @@ export function useDependencies({
         label: 'Add Node to the Right',
         shortcut: KEYS.addChild,
         disabled: no,
-        action: () => run(d => addRight(d, at), true),
+        action: () => {
+          run(d => addRight(d, at), true);
+        },
       },
       {
         label: 'Add Node Below',
         shortcut: KEYS.addSibling,
         disabled: no,
-        action: () => run(d => addBelow(d, at), true),
+        action: () => {
+          run(d => addBelow(d, at), true);
+        },
       },
       '-',
       {
@@ -576,7 +634,9 @@ export function useDependencies({
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => run(d => removeElements(d, [element])),
+        action: () => {
+          run(d => removeElements(d, [element]));
+        },
       },
       ...offered(),
     ];
@@ -590,7 +650,9 @@ export function useDependencies({
     if (locked || (what === 'n' && was === undefined) || text.trim() === (was ?? '')) {
       return;
     }
-    void change(d => relabel(d, element, text));
+    void change(d => {
+      relabel(d, element, text);
+    });
   };
   /* the keys of the graph, as every canvas has them (keys.ts), and the arrows, which move the selected nodes by ten
      points, by one with Shift */
@@ -665,7 +727,9 @@ export function useDependencies({
         const [from, to] = right ? [at, other] : [other, at];
         run(d => addDependency(d, from, to) || picked);
       },
-      cancel: () => drawBand(null),
+      cancel: () => {
+        drawBand(null);
+      },
     });
   };
   /* a press on a node: with Relation it starts a dependency, and otherwise selects it and moves what is selected */

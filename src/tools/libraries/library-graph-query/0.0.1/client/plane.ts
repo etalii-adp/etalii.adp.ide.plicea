@@ -12,7 +12,7 @@ export const DOT = { radius: 11, gap: 4, named: 84 } as const;
 export const NAMED = 36;
 
 /* the types of a graph, as far as a drawing needs them: what each is called, and its colour */
-export type Types = readonly { readonly name: string; readonly colour: string }[];
+export type Types = ReadonlyArray<{ readonly name: string; readonly colour: string }>;
 
 /* the types of a graph that some of its nodes are of, in the order the graph has them */
 export const typesIn = (types: Types, graph: ReadGraph): Types =>

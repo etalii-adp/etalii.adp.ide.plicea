@@ -28,7 +28,11 @@ globals.process ??= {
   argv: [],
   versions: {},
   cwd: () => '/',
-  nextTick: (step: (...values: unknown[]) => void, ...values: unknown[]) => queueMicrotask(() => step(...values)),
+  nextTick: (step: (...values: unknown[]) => void, ...values: unknown[]) => {
+    queueMicrotask(() => {
+      step(...values);
+    });
+  },
   emitWarning: () => undefined,
   on: () => undefined,
   exit: () => undefined,

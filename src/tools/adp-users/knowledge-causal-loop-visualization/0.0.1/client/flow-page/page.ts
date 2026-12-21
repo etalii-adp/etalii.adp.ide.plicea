@@ -36,8 +36,8 @@ const SETTINGS = '{"delayLength":5,"density":3,"heatmap":"backlog","inertia":1.2
 
 /* a diagram as the page needs it laid out: the middle of each variable, and the side each arrow bends to */
 export interface FlowLayout {
-  middles: readonly { x: number; y: number }[];
-  sides: readonly (1 | -1 | undefined)[];
+  middles: ReadonlyArray<{ x: number; y: number }>;
+  sides: ReadonlyArray<1 | -1 | undefined>;
 }
 
 /* a diagram laid out as the page shows it: with every variable and arrow any of its scenarios adds */

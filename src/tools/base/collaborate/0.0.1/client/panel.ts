@@ -15,7 +15,8 @@ const WHY_NOT_STARTED = 'The collaboration could not start: ';
 export function collaboratePanel(item: Item): void {
   const hosting = hostings().of(item);
   if (hosting) {
-    return runningPanel(item);
+    runningPanel(item);
+    return;
   }
   const name = userName();
   dialog(
@@ -25,15 +26,20 @@ export function collaboratePanel(item: Item): void {
     form => {
       const typed = $<HTMLInputElement>('#co-n', form).value.trim();
       if (!nameOk(typed)) {
-        return toast('A name is one to twenty characters.');
+        toast('A name is one to twenty characters.');
+        return;
       }
       const minutes = Number($<HTMLSelectElement>('#co-t', form).value);
       const access = $<HTMLSelectElement>('#co-a', form).value === 'look' ? 'look' : 'edit';
       hostings()
         .start(item, { name: typed, access, minutes })
         .then(
-          () => runningPanel(item),
-          error => failed(WHY_NOT_STARTED + (error instanceof Error ? error.message : String(error))),
+          () => {
+            runningPanel(item);
+          },
+          error => {
+            failed(WHY_NOT_STARTED + (error instanceof Error ? error.message : String(error)));
+          },
         );
     },
   );
@@ -56,9 +62,15 @@ function runningPanel(item: Item): void {
       minutes: DEFAULT_LINK_MINUTES,
       controls: {
         copy,
-        setAccess: (id, access) => collaboration.setAccess(id, access),
-        disconnect: id => collaboration.disconnect(id),
-        endLink: code => collaboration.endLink(code),
+        setAccess: (id, access) => {
+          collaboration.setAccess(id, access);
+        },
+        disconnect: id => {
+          collaboration.disconnect(id);
+        },
+        endLink: code => {
+          collaboration.endLink(code);
+        },
         addLink: (access, minutes) => void collaboration.addLink(access, minutes),
       },
     }),

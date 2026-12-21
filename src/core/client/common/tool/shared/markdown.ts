@@ -50,7 +50,7 @@ export const stepsOf = (lead: string): number => {
 export const MARKER = /^([ \t]*)(?:([-*+]) \[([ xX])\] |([-*+]) |(\d{1,3})([.)]) )/;
 
 /* the marks that set a part of a line apart, in the order they are looked for where two start at the same place */
-const MARKS: readonly (readonly [RegExp, keyof Style | 'both'])[] = [
+const MARKS: ReadonlyArray<readonly [RegExp, keyof Style | 'both']> = [
   [/`([^`]+)`/, 'code'],
   [/\*\*\*(?=\S)(.+?)(?<=\S)\*\*\*/, 'both'],
   [/\*\*(?=\S)(.+?)(?<=\S)\*\*/, 'bold'],

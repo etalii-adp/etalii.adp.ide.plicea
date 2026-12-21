@@ -86,8 +86,12 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
     <div
       class="tool"
       ref={keyScope(chart.keys)}
-      onPointerEnter={() => chart.held.over(true)}
-      onPointerLeave={() => chart.held.over(false)}
+      onPointerEnter={() => {
+        chart.held.over(true);
+      }}
+      onPointerLeave={() => {
+        chart.held.over(false);
+      }}
     >
       <div
         class="tbody"
@@ -99,8 +103,16 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => props.pick('')}
-          band={locked ? undefined : (elements, adds) => selecting.band(elements, adds)}
+          unpick={() => {
+            props.pick('');
+          }}
+          band={
+            locked
+              ? undefined
+              : (elements, adds) => {
+                  selecting.band(elements, adds);
+                }
+          }
           menu={chart.menu}
         >
           <div
@@ -213,7 +225,9 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
                       aria-label={box.hidden ? 'Expand' : 'Collapse'}
                       disabled={locked}
                       onPointerDown={event => event.stopPropagation()}
-                      onClick={() => chart.fold(i)}
+                      onClick={() => {
+                        chart.fold(i);
+                      }}
                     >
                       {box.hidden ? String(box.hidden) : '−'}
                     </button>

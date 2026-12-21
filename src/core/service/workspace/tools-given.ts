@@ -17,7 +17,9 @@ import type { StoreHost } from '../../platform/service/store-host';
 /* what a version of a tool that is loaded asks of Plicea's own (src/core/loader/loaded.ts), lent before any is loaded */
 lendModules(MODULES);
 const { sets, statements, readers, serves } = sourcedSet<StoreHost>(TOOLS, COMMON, {
-  lacking: words => log.error('tools', words),
+  lacking: words => {
+    log.error('tools', words);
+  },
 });
 
 /* the sets as the program comes with them, and what each tool of the user portal's says of itself, of which a project

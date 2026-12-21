@@ -239,7 +239,7 @@ function largeText(size: number): string {
   }
   return text + '[ref]: https://example.org/ref\n\n[^n]: The note.\n';
 }
-const shape = (blocks: readonly { from: number; to: number; start: number; end: number; type: string }[]) =>
+const shape = (blocks: ReadonlyArray<{ from: number; to: number; start: number; end: number; type: string }>) =>
   blocks.map(block => `${block.from}:${block.to}:${block.start}:${block.end}:${block.type}`);
 
 test('a large text read in parts has the blocks it has read whole, also after a change, and shows the same', () => {

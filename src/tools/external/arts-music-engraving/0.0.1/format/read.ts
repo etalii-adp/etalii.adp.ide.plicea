@@ -246,7 +246,9 @@ const FILES = new WeakMap<object, string>();
 function register(node: Node, file: string): void {
   FILES.set(node, file);
   if (isTree(node)) {
-    kids(node).forEach(child => register(child, file));
+    kids(node).forEach(child => {
+      register(child, file);
+    });
   }
 }
 
@@ -283,7 +285,7 @@ export function markupText(tree: Tree): string {
       words.push(node.value);
     } else if (node.type === 'STRING') {
       words.push(unquote(node.value));
-    } else if (node.type === 'SCHEME' && /^#"/.test(node.value)) {
+    } else if (node.type === 'SCHEME' && node.value.startsWith('#"')) {
       words.push(unquote(node.value.slice(1)));
     }
   };
@@ -338,7 +340,7 @@ const LANGUAGE_FILES = new Set([
 /* what reading a value at the top noted, and what it made: see Reader.rememberedValue */
 interface Journal {
   readonly reads: Map<string, Value | undefined>;
-  readonly uses: [string, From][];
+  readonly uses: Array<[string, From]>;
   readonly chord: Note[] | undefined;
   usesChord: boolean;
   impure: boolean;
@@ -355,7 +357,7 @@ interface Remembered {
   readonly value: Value | undefined;
   readonly problems: readonly Problem[];
   readonly gaps: readonly Gap[];
-  readonly uses: readonly [string, From][];
+  readonly uses: ReadonlyArray<[string, From]>;
   readonly durationAfter: Duration;
   readonly chordAfter: { readonly changed: boolean; readonly chord: Note[] | undefined };
   readonly graceAfter: Rational;
@@ -448,7 +450,9 @@ class Reader {
     const nodes = kids(read.tree);
     /* a tree read before under the same path was registered then: the reader keeps the trees of texts it read lately */
     if (FILES.get(read.tree) !== path) {
-      nodes.forEach(node => register(node, path));
+      nodes.forEach(node => {
+        register(node, path);
+      });
       FILES.set(read.tree, path);
     }
     return nodes;
@@ -1464,7 +1468,11 @@ class Reader {
       }
       if (isToken(node, 'ARTIC')) {
         cursor.next();
-        const direction: Direction = node.value[0] === '^' ? 'up' : node.value[0] === '_' ? 'down' : 'default';
+        const direction: Direction = node.value.startsWith('^')
+          ? 'up'
+          : node.value.startsWith('_')
+            ? 'down'
+            : 'default';
         mark('articulation', ARTICULATIONS[node.value[1]!] ?? node.value, direction);
         continue;
       }
@@ -1602,7 +1610,7 @@ class Reader {
       /* \override Staff.Stem #'direction: the property of the forms before 2.18 */
       if (
         isToken(cursor.peek(), 'SCHEME') &&
-        /^#'/.test((cursor.peek() as Token).value) &&
+        (cursor.peek() as Token).value.startsWith("#'") &&
         !isToken(cursor.peek(1), 'COMMAND')
       ) {
         if (isToken(cursor.peek(1), 'SIGN', '=') || isToken(cursor.peek(1), 'SCHEME')) {
@@ -2149,7 +2157,7 @@ class Reader {
             staff = named.type === 'STRING' ? unquote(named.value) : named.value;
           }
         }
-        return isToken(context) && /Staff$/.test(context.value) && staff
+        return isToken(context) && context.value.endsWith('Staff') && staff
           ? { t: 'change', staff, from }
           : { t: 'seq', items: [], from };
       }

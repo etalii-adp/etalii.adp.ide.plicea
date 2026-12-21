@@ -85,7 +85,7 @@ export function useDialog({
   /* another way out of it, where it has one: a button apart from the two */
   other?: { label: string; act: () => void };
   /* what is under the arrow beside the button that confirms, where it has more than one way to */
-  more?: readonly { label: string; why?: string; act: () => void }[];
+  more?: ReadonlyArray<{ label: string; why?: string; act: () => void }>;
   /* there is nothing to confirm */
   disabled?: boolean;
   /* a dialog with two parts beside each other */
@@ -123,7 +123,9 @@ export function useDialog({
       sizeKept.set({ width: Math.round(now.width), height: Math.round(now.height) });
     });
     /* the opening size is not a choice: observe once the first layout is done */
-    const start = setTimeout(() => watch.observe(element), 0);
+    const start = setTimeout(() => {
+      watch.observe(element);
+    }, 0);
     return () => {
       clearTimeout(start);
       watch.disconnect();

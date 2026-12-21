@@ -8,5 +8,13 @@ export const tool = {
   view,
   shows,
   properties: repositoryProperties,
-  menu: (item, host) => [{ label: 'Calculate Size', icon: 'clock', action: () => calculate(host, item) }],
+  menu: (item, host) => [
+    {
+      label: 'Calculate Size',
+      icon: 'clock',
+      action: () => {
+        calculate(host, item);
+      },
+    },
+  ],
 } satisfies ToolClient;

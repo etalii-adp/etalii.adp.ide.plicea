@@ -13,6 +13,8 @@ export interface ConflictBarProps {
 /* what ConflictBar shows and does, for its template */
 export function useConflictBar() {
   // A press keeps the focus in the field: leaving it commits the text, which is what the buttons decide on.
-  const keepFocus = (event: MouseEvent) => event.preventDefault();
+  const keepFocus = (event: MouseEvent) => {
+    event.preventDefault();
+  };
   return { keepFocus };
 }

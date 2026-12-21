@@ -31,7 +31,9 @@ export function serveCommit(context: GitContext): void {
       await byGit(() =>
         commit(git.repository, git.root, files, message, request.amend, join(workspace.folders.data, 'scratch'), by),
       );
-      await listsOf(disk.id).change(account.id, kept => committedWith(kept, message));
+      await listsOf(disk.id).change(account.id, kept => {
+        committedWith(kept, message);
+      });
       await git.settled();
       await tell(opened, call);
       const where = state.branch ? ` ${request.amend ? 'on' : 'to'} ${state.branch}` : '';

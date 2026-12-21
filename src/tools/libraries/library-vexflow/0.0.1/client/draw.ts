@@ -130,7 +130,7 @@ function stavesOf(
     ends.push(system.width);
   }
   const changes = [...(staff.changes ?? [])].sort((a, b) => a.x - b.x);
-  const clefs: { x: number; clef: Drawn }[] = [{ x: -Infinity, clef: drawnIn(staff.clef ?? 'treble') }];
+  const clefs: Array<{ x: number; clef: Drawn }> = [{ x: -Infinity, clef: drawnIn(staff.clef ?? 'treble') }];
   for (const change of changes) {
     if (change.clef) {
       clefs.push({ x: change.x, clef: drawnIn(change.clef) });
@@ -298,7 +298,7 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
   const boxes = new Map<string, SignBox>();
   const firstStaves: Stave[] = [];
   const notes = new Map<string, Note>();
-  const drawLater: (() => void)[] = [];
+  const drawLater: Array<() => void> = [];
 
   for (const staff of system.staves) {
     const { bars, clefAt, within } = stavesOf(vf, staff, system, top);
@@ -325,7 +325,7 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
 
     /* the notes at one x of a staff share a tick context, so that their heads and accidentals keep out of each other's way */
     const atX = new Map<number, { context: VexFlowModule.TickContext; bar: Bar }>();
-    const placed: { note: Note; sign: NoteSign }[] = [];
+    const placed: Array<{ note: Note; sign: NoteSign }> = [];
     staff.voices.forEach((voice, voiceIndex) => {
       for (const sign of voice) {
         const bar = barOf(sign.x);
@@ -435,7 +435,9 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
         }
       }
     });
-    drawLater.push(() => drawSpans(vf, context, staff.spans ?? [], notes));
+    drawLater.push(() => {
+      drawSpans(vf, context, staff.spans ?? [], notes);
+    });
     boxes.set(staff.id, {
       x: system.left,
       y: staff.y,
@@ -445,7 +447,7 @@ export function drawSystem(vf: VF, target: HTMLDivElement, system: SystemSign): 
   }
 
   /* beams first, as they set the stems the notes are drawn with */
-  const beams: { beam: VexFlowModule.Beam; ids: string[] }[] = [];
+  const beams: Array<{ beam: VexFlowModule.Beam; ids: string[] }> = [];
   for (const staff of system.staves) {
     for (const span of staff.spans ?? []) {
       if (span.kind === 'beam') {

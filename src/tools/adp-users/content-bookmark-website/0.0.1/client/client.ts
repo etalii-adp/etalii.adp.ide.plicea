@@ -12,7 +12,17 @@ import { openInBrowser } from './links';
 const menu = (item: Item, host: ToolHost): readonly MenuEntry[] => {
   const doc = host.hierarchy.doc<unknown>(item);
   const url = typeof doc === 'string' ? urlOf(doc) : '';
-  return url && !urlFault(url) ? [{ label: 'Open in Browser', icon: 'globe', action: () => openInBrowser(url) }] : [];
+  return url && !urlFault(url)
+    ? [
+        {
+          label: 'Open in Browser',
+          icon: 'globe',
+          action: () => {
+            openInBrowser(url);
+          },
+        },
+      ]
+    : [];
 };
 
 export const tool = { view, shows, thumb, language, properties, menu } satisfies ToolClient;

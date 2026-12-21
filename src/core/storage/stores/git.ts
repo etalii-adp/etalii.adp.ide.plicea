@@ -156,7 +156,7 @@ export class GitStore {
   /* reads it the first time for a page that is drawn meanwhile: what this reads, the log with it, is nothing a page
      waits for that waits for its items (Link.idle) */
   readonly loadBeside: () => Promise<void>;
-  private beside: Promise<void>[] | null = null;
+  private beside: Array<Promise<void>> | null = null;
 
   constructor(
     private readonly link: Link,
@@ -171,7 +171,9 @@ export class GitStore {
       projectId,
       GitSnapshotSchema,
       () => this.reading(Git.method.read),
-      snapshot => this.take(snapshot),
+      snapshot => {
+        this.take(snapshot);
+      },
     );
     this.load = async () => {
       await read();
@@ -179,7 +181,7 @@ export class GitStore {
       await link.idle();
     };
     this.loadBeside = async () => {
-      const logs: Promise<void>[] = (this.beside = []);
+      const logs: Array<Promise<void>> = (this.beside = []);
       try {
         await read();
         await Promise.all([this.loadShelf(), ...logs]);

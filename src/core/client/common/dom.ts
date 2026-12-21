@@ -69,7 +69,9 @@ class Guarded extends Component<{ children?: ComponentChildren }, { round: numbe
     const now = Date.now();
     this.failures = [...this.failures.filter(at => now - at < 1000), now];
     this.setState({ round: this.state.round + 1, failing: this.failures.length > TRIES });
-    queueMicrotask(() => toldOf(error));
+    queueMicrotask(() => {
+      toldOf(error);
+    });
   }
   override componentDidUpdate(previous: { children?: ComponentChildren }): void {
     /* drawn again from outside, what was left empty is tried again */

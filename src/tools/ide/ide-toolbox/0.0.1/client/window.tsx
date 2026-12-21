@@ -56,7 +56,9 @@ export const Toolbox = ({
             value={view.sought}
             placeholder={view.search}
             aria-label={view.search}
-            onInput={event => seek(event.currentTarget.value)}
+            onInput={event => {
+              seek(event.currentTarget.value);
+            }}
           />
         </div>
       ) : null}
@@ -85,7 +87,9 @@ export const Toolbox = ({
                     view.locked ||
                     (entry.key ? `${entry.label} (${entry.key})` : entry.label) + (entry.hint ? `. ${entry.hint}` : '')
                   }
-                  onClick={() => choose(entry.id)}
+                  onClick={() => {
+                    choose(entry.id);
+                  }}
                 >
                   <Sign entry={entry} />
                   <span>{entry.label}</span>
@@ -112,8 +116,12 @@ export const Toolbox = ({
                   aria-pressed={entry.draws ? view.chosen === entry.id : undefined}
                   disabled={!!view.locked}
                   title={view.locked || (entry.draws ? DRAWS[entry.draws] : view.how)}
-                  onPointerDown={event => press(event, entry.id)}
-                  onDblClick={() => add(entry.id)}
+                  onPointerDown={event => {
+                    press(event, entry.id);
+                  }}
+                  onDblClick={() => {
+                    add(entry.id);
+                  }}
                   onKeyDown={event => {
                     if (event.key === 'Enter') {
                       event.preventDefault();
@@ -158,7 +166,14 @@ const GroupHead = ({
   shut: boolean;
   fold: (group: ToolboxGroup) => void;
 }): VNode => (
-  <button class={'tx-g' + (shut ? ' shut' : '')} aria-expanded={!shut} title={group.title} onClick={() => fold(group)}>
+  <button
+    class={'tx-g' + (shut ? ' shut' : '')}
+    aria-expanded={!shut}
+    title={group.title}
+    onClick={() => {
+      fold(group);
+    }}
+  >
     {ico('chev')}
     <span>{group.title}</span>
   </button>

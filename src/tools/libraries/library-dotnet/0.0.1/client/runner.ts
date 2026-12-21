@@ -104,7 +104,11 @@ const problemsOf = (host: ToolHost, item: Item, found: readonly BuildDiagnostic[
     return {
       severity: one.severity,
       message: saidOf(one),
-      select: file ? () => host.shell.openDoc(file, 'text') : undefined,
+      select: file
+        ? () => {
+            host.shell.openDoc(file, 'text');
+          }
+        : undefined,
     };
   });
 
@@ -115,7 +119,9 @@ const failuresOf = (host: ToolHost, item: Item, results: readonly TestResult[]):
     .map(one => ({
       severity: 'error' as const,
       message: `The test ${one.name} failed${one.message ? `: ${one.message.split('\n')[0]}` : '.'}`,
-      select: () => host.shell.openDoc(item, 'tests'),
+      select: () => {
+        host.shell.openDoc(item, 'tests');
+      },
     }));
 
 /* hears what the service of a kind tells of the programs it runs, once for each kind */
@@ -226,7 +232,9 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
     }
     void host.service.call(item, 'stop', { run: running }).catch(refused);
   };
-  const clear = (): void => set(id, { output: [] });
+  const clear = (): void => {
+    set(id, { output: [] });
+  };
   return { ...keptOf(id).state, build, test, run, stop, clear };
 }
 
@@ -235,7 +243,9 @@ export function useDotnet(host: ToolHost, item: Item, type: string): DotnetRuns 
   const [, tick] = useState(0);
   useEffect(() => {
     const one = keptOf(item.id);
-    const tell = () => tick(n => n + 1);
+    const tell = () => {
+      tick(n => n + 1);
+    };
     one.told.add(tell);
     return () => void one.told.delete(tell);
   }, [item.id]);

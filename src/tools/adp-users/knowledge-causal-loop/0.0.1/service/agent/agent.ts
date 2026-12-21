@@ -287,7 +287,7 @@ const inScenario = (one: AgentFunction<Doc>): AgentFunction<Doc> => ({
 const VARIABLE = { type: 'string', description: 'The name of a variable, or its id where two have one name.' } as const;
 
 /* the functions that change the diagram */
-const changing: readonly AgentFunction<Doc>[] = [
+const changing: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_variable',
     'Adds a variable. Without x and y it is put where nothing is yet, near the others.',
@@ -603,7 +603,7 @@ const changing: readonly AgentFunction<Doc>[] = [
   ),
 ];
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ...changing.map(inScenario),
   fn(
     'add_scenario',

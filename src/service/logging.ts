@@ -19,10 +19,15 @@ export function startLogging(
   write: (text: string) => void = text => void process.stderr.write(text),
   level: string | undefined = process.env.PLICEA_LOG,
 ): void {
-  logsTo(record => write(line(record) + '\n'), logLevelOf(level) ?? 'info');
-  process.on('unhandledRejection', reason =>
-    log.error('workspace', 'A promise was rejected and nobody took it', reason),
+  logsTo(
+    record => {
+      write(line(record) + '\n');
+    },
+    logLevelOf(level) ?? 'info',
   );
+  process.on('unhandledRejection', reason => {
+    log.error('workspace', 'A promise was rejected and nobody took it', reason);
+  });
   process.on('uncaughtException', error => {
     log.error('workspace', 'An error was thrown past everything: the program ends', error);
     process.exitCode = 1;

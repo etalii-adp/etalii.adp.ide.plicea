@@ -294,8 +294,8 @@ export const keyScope =
     }
   };
 /* the scopes an element is in, the innermost first */
-const scopesOf = (from: Element | null): [Element, KeyScope][] => {
-  const found: [Element, KeyScope][] = [];
+const scopesOf = (from: Element | null): Array<[Element, KeyScope]> => {
+  const found: Array<[Element, KeyScope]> = [];
   for (let at = from; at; at = at.parentElement) {
     const scope = SCOPES.get(at);
     if (scope) {
@@ -321,7 +321,7 @@ const fieldKeeps = (event: KeyboardEvent): boolean => {
   return /^(a|c|v|x|z|y|arrow\w+|home|end|backspace|delete)$/i.test(event.key);
 };
 /* the lines of a menu with their submenus, as a flat list */
-const linesOf = (entries: readonly KeyedEntry[]): Exclude<KeyedEntry, '-' | false | null | undefined>[] =>
+const linesOf = (entries: readonly KeyedEntry[]): Array<Exclude<KeyedEntry, '-' | false | null | undefined>> =>
   entries.flatMap(entry =>
     !entry || entry === '-' ? [] : 'submenu' in entry && entry.submenu ? [entry, ...linesOf(entry.submenu)] : [entry],
   );
@@ -389,7 +389,8 @@ export function listenKeys({ global, open, blocked, popup }: Listening): void {
       }
       const now = performance.now();
       if (now - shiftDown > 300) {
-        return untapped();
+        untapped();
+        return;
       }
       if (now - shiftAt < 400) {
         shiftAt = 0;
@@ -432,21 +433,25 @@ export function listenKeys({ global, open, blocked, popup }: Listening): void {
     for (const [element, scope] of scopesOf(lost ? (active?.isConnected ? active : null) : target)) {
       if (typing) {
         if (scope.fields && scope.keys?.(event)) {
-          return take();
+          take();
+          return;
         }
         continue;
       }
       const commands = scope.commands?.() ?? [];
       if (runKeyed(commands, event)) {
-        return take();
+        take();
+        return;
       }
       if (scope.keys?.(event)) {
-        return take();
+        take();
+        return;
       }
       if (linesOf(commands).length && pressed(event, KEYS.contextMenu)) {
         take();
         const at = (lost ? element : (target ?? element)).getBoundingClientRect();
-        return open(commands, Math.max(at.left, 0) + 16, Math.min(at.bottom, innerHeight - 8));
+        open(commands, Math.max(at.left, 0) + 16, Math.min(at.bottom, innerHeight - 8));
+        return;
       }
     }
     if (typing && fieldKeeps(event)) {

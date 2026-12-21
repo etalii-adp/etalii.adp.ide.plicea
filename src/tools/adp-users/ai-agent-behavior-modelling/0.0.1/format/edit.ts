@@ -122,7 +122,7 @@ function placesAfter(behavior: Behavior, reshape: Reshape): Map<string, string> 
   };
   reshape(roots, find);
   const places = new Map<string, string>();
-  const number = (list: Shape[], above: string): void =>
+  const number = (list: Shape[], above: string): void => {
     list.forEach((shape, at) => {
       const place = above ? `${above}.${at + 1}` : String(at + 1);
       if (shape.old) {
@@ -130,6 +130,7 @@ function placesAfter(behavior: Behavior, reshape: Reshape): Map<string, string> 
       }
       number(shape.kids, place);
     });
+  };
   number(roots, '');
   return places;
 }

@@ -71,7 +71,7 @@ export interface BarPlan {
   /* what is asked of the break after it */
   breakAfter?: 'break' | 'pageBreak' | 'noBreak';
   /* tempo marks, rehearsal marks and volta numbers above it, at their moments */
-  readonly above: { readonly at: Rational; readonly text: string }[];
+  readonly above: Array<{ readonly at: Rational; readonly text: string }>;
 }
 
 export interface Plan {
@@ -171,7 +171,7 @@ export function planOf(score: ScoreMusic, bravura: Bravura): Plan {
     clef: plan.staff.kind === 'DrumStaff' ? 'percussion' : 'treble',
   }));
   const columns = new Map<string, Column>();
-  const compressedAt: { at: Rational; on: boolean }[] = [];
+  const compressedAt: Array<{ at: Rational; on: boolean }> = [];
   for (const plan of plans) {
     plan.voices.forEach((voice, voiceIndex) => {
       let graceRun: MusicEvent[] = [];

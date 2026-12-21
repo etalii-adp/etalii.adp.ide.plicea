@@ -39,7 +39,7 @@ export interface Dictionary {
 }
 
 /* the subject each carried dictionary is listed under in the Toolbox, in the order of the list */
-const SUBJECTS: readonly (readonly [string, readonly string[]])[] = [
+const SUBJECTS: ReadonlyArray<readonly [string, readonly string[]]> = [
   ['Arithmetic', ['arith1', 'nums1', 'integer1', 'rounding1', 'minmax1', 'bigfloat1', 'complex1', 'combinat1']],
   ['Relations and logic', ['relation1', 'relation3', 'logic1', 'quant1']],
   ['Algebra', ['alg1', 'linalg1', 'linalg2']],
@@ -233,7 +233,7 @@ export function searched(index: DictionaryIndex, query: string, limit = 20): Sym
     return index.symbols.slice(0, limit);
   }
   const words = asked.split(/\s+/);
-  const scored: { symbol: SymbolEntry; score: number; at: number }[] = [];
+  const scored: Array<{ symbol: SymbolEntry; score: number; at: number }> = [];
   index.symbols.forEach((symbol, at) => {
     const name = symbol.name.toLowerCase();
     const whole = `${symbol.cd}.${symbol.name}`.toLowerCase();

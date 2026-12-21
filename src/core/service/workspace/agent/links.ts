@@ -83,7 +83,7 @@ export function linkTools(workspace: Workspace, projectId: string, nextCall: () 
       required: ['items', 'name'],
     },
     run: async args => {
-      const items = (args.items as readonly { document: string; key: string }[]).map(one => ({
+      const items = (args.items as ReadonlyArray<{ document: string; key: string }>).map(one => ({
         itemId: one.document,
         key: one.key,
       }));
@@ -126,7 +126,7 @@ export function linkTools(workspace: Workspace, projectId: string, nextCall: () 
       required: ['items'],
     },
     run: async args => {
-      const items = (args.items as readonly { document: string; key: string }[]).map(one => ({
+      const items = (args.items as ReadonlyArray<{ document: string; key: string }>).map(one => ({
         itemId: one.document,
         key: one.key,
       }));

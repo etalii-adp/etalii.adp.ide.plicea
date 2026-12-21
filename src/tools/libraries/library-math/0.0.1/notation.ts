@@ -862,7 +862,10 @@ class Reader {
         one => !(one.kind === 'token' && one.tag === 'mtext' && /^\s*if\s*$/.test(one.text)),
       );
       const isOtherwise =
-        cond.length === 1 && cond[0]!.kind === 'token' && cond[0]!.tag === 'mtext' && /otherwise/.test(cond[0]!.text);
+        cond.length === 1 &&
+        cond[0]!.kind === 'token' &&
+        cond[0]!.tag === 'mtext' &&
+        cond[0]!.text.includes('otherwise');
       return isOtherwise ? oma(otherwise, this.row(value ?? [])) : oma(piece, this.row(value ?? []), this.row(cond));
     });
     return oma(symbol, ...pieces);

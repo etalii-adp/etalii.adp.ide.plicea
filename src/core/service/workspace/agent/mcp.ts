@@ -96,20 +96,24 @@ export class McpServer {
     };
     /* a web page that found the port is not answered: only a program on this computer asks without an Origin */
     if (request.headers.origin) {
-      return send(403);
+      send(403);
+      return;
     }
     const token = /^\/mcp\/([0-9a-f]{48})$/.exec((request.url ?? '').split('?')[0])?.[1];
     const tools = token ? this.bound.get(token) : undefined;
     if (!tools) {
-      return send(404);
+      send(404);
+      return;
     }
     if (request.method === 'DELETE') {
-      return send(200);
+      send(200);
+      return;
     }
     /* the stream a client listens on for what the server tells it unasked (Streamable HTTP, GET) */
     if (request.method === 'GET') {
       if (!String(request.headers.accept ?? '').includes('text/event-stream')) {
-        return send(405);
+        send(405);
+        return;
       }
       response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
       response.write(': open\n\n');
@@ -119,31 +123,36 @@ export class McpServer {
       return;
     }
     if (request.method !== 'POST') {
-      return send(405);
+      send(405);
+      return;
     }
     let text = '';
     try {
       for await (const chunk of request) {
         text += String(chunk);
         if (text.length > MOST_BYTES) {
-          return send(413);
+          send(413);
+          return;
         }
       }
     } catch {
-      return send(400);
+      send(400);
+      return;
     }
     let read: unknown;
     try {
       read = JSON.parse(text);
     } catch {
-      return send(400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'What was sent is not JSON.' } });
+      send(400, { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'What was sent is not JSON.' } });
+      return;
     }
     const messages = (Array.isArray(read) ? read : [read]) as Message[];
     const answers = (await Promise.all(messages.map(message => this.answerOne(tools, message)))).filter(
       (one): one is NonNullable<typeof one> => one !== undefined,
     );
     if (!answers.length) {
-      return send(202);
+      send(202);
+      return;
     }
     send(200, Array.isArray(read) ? answers : answers[0]);
   }

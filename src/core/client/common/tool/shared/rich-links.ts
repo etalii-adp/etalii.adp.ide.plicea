@@ -6,7 +6,7 @@ import type { Item } from '../types';
 
 export interface LinkHost {
   dialog(title: string, body: ComponentChild, okLabel: string, accept: (dialogElement: HTMLElement) => void): void;
-  menu(items: { label: string; icon?: string; action?: () => void }[], x: number, y: number): void;
+  menu(items: Array<{ label: string; icon?: string; action?: () => void }>, x: number, y: number): void;
   byPath(from: Item, address: string): Item | undefined;
   open(item: Item): void;
 }

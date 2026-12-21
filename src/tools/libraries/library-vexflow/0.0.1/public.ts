@@ -52,13 +52,13 @@ export interface NoteSign {
   readonly stem?: 'up' | 'down';
   readonly grace?: boolean;
   /* signs above or below it: SMuFL names of articulations and ornaments ('articStaccatoAbove', 'fermataAbove', ...) */
-  readonly articulations?: readonly { readonly glyph: string; readonly above: boolean }[];
+  readonly articulations?: ReadonlyArray<{ readonly glyph: string; readonly above: boolean }>;
   /* a dynamic below it, as LilyPond writes one ('p', 'mf', 'sfz') */
   readonly dynamic?: string;
   /* words above or below it */
-  readonly texts?: readonly { readonly text: string; readonly above: boolean; readonly italic?: boolean }[];
+  readonly texts?: ReadonlyArray<{ readonly text: string; readonly above: boolean; readonly italic?: boolean }>;
   /* the syllables under it, one per verse */
-  readonly lyrics?: readonly { readonly text: string; readonly hyphen?: boolean; readonly extender?: boolean }[];
+  readonly lyrics?: ReadonlyArray<{ readonly text: string; readonly hyphen?: boolean; readonly extender?: boolean }>;
   /* strokes across its stem: 1 to 4 */
   readonly tremolo?: number;
 }
@@ -106,10 +106,10 @@ export interface StaffSign {
   /* the name at its left */
   readonly name?: string;
   /* the bar lines after the start, by their x */
-  readonly bars: readonly { readonly x: number; readonly line: BarLine; readonly number?: number }[];
+  readonly bars: ReadonlyArray<{ readonly x: number; readonly line: BarLine; readonly number?: number }>;
   readonly changes?: readonly ChangeSign[];
   /* its voices, each its notes in order */
-  readonly voices: readonly (readonly NoteSign[])[];
+  readonly voices: ReadonlyArray<readonly NoteSign[]>;
   readonly spans?: readonly SpanSign[];
   /* a staff of words alone, or of chord names, draws no lines */
   readonly bare?: boolean;
@@ -122,12 +122,12 @@ export interface SystemSign {
   readonly left: number;
   readonly staves: readonly StaffSign[];
   /* braces and brackets on the left, from one staff to another by their indexes */
-  readonly groups?: readonly {
+  readonly groups?: ReadonlyArray<{
     readonly kind: 'brace' | 'bracket' | 'line';
     readonly from: number;
     readonly to: number;
     readonly name?: string;
-  }[];
+  }>;
   /* the number of the first bar, written above it */
   readonly firstBar?: number;
 }

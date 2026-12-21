@@ -163,8 +163,12 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
     <div
       class="tool"
       ref={keyScope(keys)}
-      onPointerEnter={() => held.over(true)}
-      onPointerLeave={() => held.over(false)}
+      onPointerEnter={() => {
+        held.over(true);
+      }}
+      onPointerLeave={() => {
+        held.over(false);
+      }}
     >
       <div
         class="tbody"
@@ -180,7 +184,9 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => pick('')}
+          unpick={() => {
+            pick('');
+          }}
           ruled
           stretch={(factor, across) => {
             if (!doc) {
@@ -305,12 +311,16 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                       <span
                         class="km-anchor km-begin"
                         title="Drag to an element that leads to this one"
-                        onPointerDown={event => relateFrom(event, i, true)}
+                        onPointerDown={event => {
+                          relateFrom(event, i, true);
+                        }}
                       ></span>
                       <span
                         class="km-anchor km-end"
                         title="Drag to an element this one leads to"
-                        onPointerDown={event => relateFrom(event, i, false)}
+                        onPointerDown={event => {
+                          relateFrom(event, i, false);
+                        }}
                       ></span>
                     </>
                   )}

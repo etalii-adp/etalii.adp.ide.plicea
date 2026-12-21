@@ -131,7 +131,9 @@ test("a scenario's arrow said as the diagram says it is no change, and None chan
   assert.deepEqual(listed(doc), []);
 
   /* with None selected the diagram is changed, and a scenario's change of a variable taken away goes with it */
-  changeInScenario(doc, shown => setPressure(shown, 2, 0.3));
+  changeInScenario(doc, shown => {
+    setPressure(shown, 2, 0.3);
+  });
   delete doc.scenario;
   changeInScenario(doc, shown => void (shown.links[0].sign = '-'));
   assert.equal(doc.links[0].sign, '-');

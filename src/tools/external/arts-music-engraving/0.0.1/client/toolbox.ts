@@ -19,7 +19,7 @@ export const REST = 'rest:';
 export const MARK = 'mark:';
 
 /* the signs of SMuFL each entry is drawn with */
-export const NOTES: readonly (readonly [log: number, label: string, note: string, rest: string])[] = [
+export const NOTES: ReadonlyArray<readonly [log: number, label: string, note: string, rest: string]> = [
   [0, 'Whole', '', ''],
   [1, 'Half', '', ''],
   [2, 'Quarter', '', ''],

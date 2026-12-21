@@ -43,7 +43,9 @@ export function relate(event: PointerEvent, holder: HTMLElement, from: string, o
         on.done(other);
       }
     },
-    cancel: () => on.draw(null),
+    cancel: () => {
+      on.draw(null);
+    },
   });
 }
 

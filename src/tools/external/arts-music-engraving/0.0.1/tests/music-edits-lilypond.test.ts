@@ -118,7 +118,7 @@ test('the score the edits start from is engraved by LilyPond', { skip }, () => {
 test('every edit of notes, rests and marks leaves a score LilyPond engraves', { skip }, () => {
   const texts = textsOf();
   const at = (...indices: number[]) => nth(texts, ...indices);
-  const edits: [string, () => Edited][] = [
+  const edits: Array<[string, () => Edited]> = [
     ['a duration', () => setDuration(texts, at(1), 2, 0)],
     ['a dotted duration of two notes', () => setDuration(texts, at(0, 5), 3, 1)],
     ['a step up', () => transpose(texts, at(2, 3), 1)],
@@ -217,7 +217,7 @@ test("the agent's changes leave a score LilyPond engraves", { skip }, () => {
 \header { title = "Song" }
 \score { \new Staff \with { instrumentName = "Flute" } \relative c'' { \key g \major \time 3/4 g4 a b | c2. | } }
 `;
-  const changes: [string, string, Record<string, unknown>][] = [
+  const changes: Array<[string, string, Record<string, unknown>]> = [
     [
       'a pitch',
       'set_note',

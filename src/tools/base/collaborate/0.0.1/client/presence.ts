@@ -71,7 +71,9 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
         ? {
             label: hostings.of(item) ? 'Collaborating' : 'Collaborate',
             icon: 'people',
-            action: () => panel(item),
+            action: () => {
+              panel(item);
+            },
           }
         : null,
     presence: (item): Presence | null => {
@@ -111,7 +113,9 @@ export function collaborateOf(hostings: Hostings, panel: (item: Item) => void): 
       const had = pending.get(item.id);
       pending.set(item.id, { ...had, ...reported(what) });
       if (!had) {
-        setTimeout(() => flush(item.id), REPORT_MS);
+        setTimeout(() => {
+          flush(item.id);
+        }, REPORT_MS);
       }
     },
     follow: (item, id) => {

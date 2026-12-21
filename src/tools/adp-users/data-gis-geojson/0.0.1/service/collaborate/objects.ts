@@ -9,7 +9,7 @@ import type { GeoDocument, GeoFeature, GeoValue, Geometry, Position } from '../.
 import { newShortGuidBeside } from '../../../../../../core/platform/ids';
 
 /* a feature as an object: its id, its geometry, and its properties as members of their own */
-export type GeoObject = { id: string; t: 'f'; g: Geometry } & { [property: `p.${string}`]: GeoValue };
+export type GeoObject = { id: string; t: 'f'; g: Geometry } & Record<`p.${string}`, GeoValue>;
 export type GeoShared = Shared<GeoObject>;
 
 /* the member of an object that holds a property */

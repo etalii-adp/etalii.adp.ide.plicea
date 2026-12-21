@@ -222,7 +222,7 @@ export const drawnOf = new WeakMap<HTMLElement, string>();
 
 export const QUIET = 700;
 
-export const BAR: readonly { mark?: Mark; form?: Form; label: string; keys: string; icon: string }[] = [
+export const BAR: ReadonlyArray<{ mark?: Mark; form?: Form; label: string; keys: string; icon: string }> = [
   { mark: 'bold', label: 'Bold', keys: 'Ctrl+B', icon: 'B' },
   { mark: 'italic', label: 'Italic', keys: 'Ctrl+I', icon: 'I' },
   { mark: 'strike', label: 'Strikethrough', keys: 'Ctrl+Shift+X', icon: 'S' },
@@ -282,7 +282,13 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
   const { format, together } = props;
   /* the others, where the document is shared: drawn again whenever they do something */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [together],
+  );
   const shared = together?.presence() ?? null;
   /* a participant who may only look is told so where the bar would be, and types in nothing (FR-039) */
   const locked =
@@ -297,16 +303,24 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     if (!blocks.more) {
       return;
     }
-    const timer = setTimeout(() => readMore(times => times + 1), 0);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => {
+      readMore(times => times + 1);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [blocks]);
   const [drawn, drawMore] = useState(FIRST_DRAWN);
   useEffect(() => {
     if (drawn >= blocks.length) {
       return;
     }
-    const timer = setTimeout(() => drawMore(count => count + MORE_DRAWN), 0);
-    return () => clearTimeout(timer);
+    const timer = setTimeout(() => {
+      drawMore(count => count + MORE_DRAWN);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [drawn, blocks.length]);
   const root = useRef<HTMLElement>(null);
   /* what is pending of a change: the block typed in, and the timer that ends the change */
@@ -630,7 +644,9 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       return;
     }
     document.addEventListener('selectionchange', onSelection);
-    return () => document.removeEventListener('selectionchange', onSelection);
+    return () => {
+      document.removeEventListener('selectionchange', onSelection);
+    };
   }, [props.caret, together]);
 
   /* the context menu of the document: Collaborate, where the page offers it; elsewhere the browser's own */

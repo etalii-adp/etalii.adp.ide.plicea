@@ -48,7 +48,9 @@ export const Entity = ({
                   value={attribute.name}
                   aria-label="Attribute name"
                   disabled={locked}
-                  onChange={event => on.name(i, event.currentTarget.value)}
+                  onChange={event => {
+                    on.name(i, event.currentTarget.value);
+                  }}
                 />
               </td>
               <td>
@@ -59,7 +61,9 @@ export const Entity = ({
                   aria-label="Data type"
                   value={attribute.type}
                   disabled={locked}
-                  onChange={event => on.type(i, event.currentTarget.value)}
+                  onChange={event => {
+                    on.type(i, event.currentTarget.value);
+                  }}
                 >
                   {[...new Set([attribute.type, ...types])].map(option => (
                     <option>{option}</option>
@@ -85,7 +89,13 @@ export const Entity = ({
       <div style="padding:8px 10px">
         {locked ? (
           original ? (
-            <button class="lnk" data-ent={original.id} onClick={() => on.open(original)}>
+            <button
+              class="lnk"
+              data-ent={original.id}
+              onClick={() => {
+                on.open(original);
+              }}
+            >
               {ico('shapes', 'c-purple')}
               {`Open ${item.name} in ${item.definedIn}`}
             </button>
@@ -111,7 +121,13 @@ export const Entity = ({
                 <td class="mono">{relation[2]}</td>
                 {[relation[0], relation[1]].map(entity => (
                   <td>
-                    <button class="lnk" data-ent={entity.id} onClick={() => on.open(entity)}>
+                    <button
+                      class="lnk"
+                      data-ent={entity.id}
+                      onClick={() => {
+                        on.open(entity);
+                      }}
+                    >
                       {ico(entity.icon || 'shapes', 'c-purple')}
                       {entity.name}
                     </button>

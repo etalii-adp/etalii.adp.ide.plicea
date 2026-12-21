@@ -232,7 +232,7 @@ export function courseArrow(
   frame: { x: number; y: number; width: number; height: number },
   middle: number,
   degrees: number,
-): { line: [number, number][]; head: [number, number][] } {
+): { line: Array<[number, number]>; head: Array<[number, number]> } {
   const length = Math.round(frame.height * 0.7);
   const x = Math.round(middle);
   const foot = frame.y + frame.height;
@@ -272,7 +272,7 @@ export function behindArrow(picture: SymbolPicture, degrees: number, colour: str
   const right = Math.max(picture.width, ...all.map(([x]) => x + room));
   const bottom = Math.max(picture.height, ...all.map(([, y]) => y + room));
   const [width, height] = [right - left, bottom - top];
-  const path = (points: [number, number][]): string =>
+  const path = (points: Array<[number, number]>): string =>
     points.map(([x, y], at) => `${at ? 'L' : 'M'}${x - left} ${y - top}`).join('');
   const inner = picture.svg.replace(
     /<svg\b[^>]*>/,
@@ -330,7 +330,10 @@ export async function symbolPicture(
 }
 
 /* the lines and areas of a geometry of the library's GeoJSON */
-type Their = { type: string; coordinates: unknown };
+interface Their {
+  type: string;
+  coordinates: unknown;
+}
 type Shape = Extract<FigurePart, { kind: 'shape' }>['geometry'];
 function shapesOf(geometry: Their): Shape[] {
   switch (geometry.type) {
@@ -353,7 +356,7 @@ const counted = (value: unknown): number | undefined => {
 /* a size the library says in points (12pt) or pixels, in pixels */
 const pixelsOf = (size: unknown): number | undefined => {
   const number = counted(size);
-  return number === undefined ? undefined : /pt$/.test(String(size)) ? Math.round((number * 4) / 3) : number;
+  return number === undefined ? undefined : String(size).endsWith('pt') ? Math.round((number * 4) / 3) : number;
 };
 /* the size of an SVG picture given as a data address, read from its width and height */
 function pictureSize(href: string): { width: number; height: number } | undefined {
@@ -481,7 +484,7 @@ export async function graphicFigure(
   } catch {
     return [];
   }
-  let read: { features?: { geometry?: Their; properties?: Record<string, unknown> }[] };
+  let read: { features?: Array<{ geometry?: Their; properties?: Record<string, unknown> }> };
   try {
     read = JSON.parse(made);
   } catch {

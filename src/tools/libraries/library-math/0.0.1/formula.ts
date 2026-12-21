@@ -493,8 +493,8 @@ export function plainOf(row: Row): string {
 }
 
 /** Every token of a row and of all within it, with the path of its row and its place there. */
-export function tokensOf(root: Row, path: Path = []): { token: Token; path: Path; at: number }[] {
-  const found: { token: Token; path: Path; at: number }[] = [];
+export function tokensOf(root: Row, path: Path = []): Array<{ token: Token; path: Path; at: number }> {
+  const found: Array<{ token: Token; path: Path; at: number }> = [];
   root.forEach((item, at) => {
     if (item.kind === 'token') {
       found.push({ token: item, path, at });

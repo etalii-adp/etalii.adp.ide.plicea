@@ -58,7 +58,7 @@ function stepOf(text: string): string {
 }
 
 /* the attributes of an atom as CML writes them, in its order, with nothing for what it does not have */
-function atomAttributes(atom: Atom): [string, string | undefined][] {
+function atomAttributes(atom: Atom): Array<[string, string | undefined]> {
   return [
     ['id', atom.id],
     ['elementType', atom.element],
@@ -72,14 +72,14 @@ function atomAttributes(atom: Atom): [string, string | undefined][] {
   ];
 }
 const ORDER_WRITTEN = (order: Bond['order']): string => String(order);
-function bondAttributes(bond: Bond): [string, string | undefined][] {
+function bondAttributes(bond: Bond): Array<[string, string | undefined]> {
   return [
     ['id', bond.id.startsWith('@') ? undefined : bond.id],
     ['atomRefs2', `${bond.from} ${bond.to}`],
     ['order', ORDER_WRITTEN(bond.order)],
   ];
 }
-const attributesWritten = (all: readonly [string, string | undefined][]): string =>
+const attributesWritten = (all: ReadonlyArray<[string, string | undefined]>): string =>
   all.flatMap(([name, value]) => (value === undefined ? [] : [` ${name}="${escaped(value)}"`])).join('');
 
 /** An atom as an element of CML. */
@@ -127,7 +127,7 @@ function tagSplices(
   text: string,
   tag: Span,
   written: readonly Attribute[],
-  now: readonly [string, string | undefined][],
+  now: ReadonlyArray<[string, string | undefined]>,
   was: (name: string) => string | undefined,
 ): Splice[] {
   const splices: Splice[] = [];

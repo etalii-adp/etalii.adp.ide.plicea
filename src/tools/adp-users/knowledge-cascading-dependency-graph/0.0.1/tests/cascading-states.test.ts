@@ -16,7 +16,7 @@ const element = (id: string, more: Partial<CascadingElement> = {}): CascadingEle
 });
 const statesOf = (doc: CascadingDocument): Record<string, string> =>
   Object.fromEntries([...cascade(doc)].map(([id, worked]) => [id, worked.state]));
-const depends = (pairs: [string, string][]) => pairs.map(([from, to], i) => ({ id: `d${i}`, from, to }));
+const depends = (pairs: Array<[string, string]>) => pairs.map(([from, to], i) => ({ id: `d${i}`, from, to }));
 
 test('an element without inputs is green, and red only where it is critical', () => {
   assert.deepEqual(statesOf({ elements: [element('a'), element('b', { critical: true })], dependencies: [] }), {

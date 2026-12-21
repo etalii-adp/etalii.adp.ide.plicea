@@ -34,11 +34,11 @@ export interface KindInfo {
   readonly notes?: boolean;
   /* the keys the entry of one of its files may carry, in their order, with the values each may take where it is one
      of some (etalii.adp spec 117, FR-016) */
-  readonly entryKeys?: readonly {
+  readonly entryKeys?: ReadonlyArray<{
     readonly key: string;
     readonly choices: readonly string[];
     readonly title?: string;
-  }[];
+  }>;
 }
 
 /* modified, or added and not committed */
@@ -117,7 +117,7 @@ export interface Item {
   readonly accepts?: readonly KindName[];
   readonly link?: RepoLink;
   /* a level on the canvas: the flows between its children */
-  readonly flows?: readonly (readonly [from: Item, to: Item])[];
+  readonly flows?: ReadonlyArray<readonly [from: Item, to: Item]>;
   /* an application's source: the name it has on disk where that is not made from the item's name, the files its folder
      holds beside its items, and the ones git ignores */
   readonly file?: string;
@@ -220,7 +220,7 @@ export interface Commit {
   /* who committed it, where that is somebody else than its author */
   readonly committer: string;
   readonly at: Date;
-  readonly touched: readonly { readonly item: Item; readonly vcs: Vcs }[];
+  readonly touched: ReadonlyArray<{ readonly item: Item; readonly vcs: Vcs }>;
 }
 /* What a log is kept to: what a branch or a tag has behind it, the commits of an author, the ones whose message holds
    a text or whose hash starts with it, and the ones of the last days, today being the first. Nothing and 0 keep it to
@@ -246,7 +246,7 @@ export interface CommitDetails {
   readonly email: string;
   readonly committer: string;
   readonly at: Date;
-  readonly files: readonly (ShelvedFile & { readonly item?: Item; readonly was: string })[];
+  readonly files: ReadonlyArray<ShelvedFile & { readonly item?: Item; readonly was: string }>;
   readonly fileCount: number;
   readonly branches: readonly string[];
 }
@@ -322,7 +322,7 @@ export interface LinkedRepository {
   /* where it is, as its link names it: an address, or a folder of this computer (spec 106, FR-010) */
   readonly repository: string;
   /* where it goes: the address its link names, or the remotes of that folder's repository; none where it goes nowhere */
-  readonly remotes: readonly { readonly name: string; readonly address: string }[];
+  readonly remotes: ReadonlyArray<{ readonly name: string; readonly address: string }>;
 }
 /* a file that is not committed: its path in the folder of its item, the changelist it is in, and where it was before
    it was renamed */
@@ -367,12 +367,12 @@ export type UpdateWay = 'merge' | 'rebase' | 'reset';
    that are another now, each by its path from the project's root folder. */
 export interface UpdateInfo {
   readonly at: Date;
-  readonly commits: readonly {
+  readonly commits: ReadonlyArray<{
     readonly hash: string;
     readonly message: string;
     readonly author: string;
     readonly at: Date;
-  }[];
+  }>;
   readonly files: readonly ShelvedFile[];
 }
 
@@ -385,13 +385,13 @@ export interface Outgoing {
   readonly remoteBranch: string;
   readonly newBranch: boolean;
   readonly protectedBranch: boolean;
-  readonly commits: readonly {
+  readonly commits: ReadonlyArray<{
     readonly hash: string;
     readonly message: string;
     readonly author: string;
     readonly at: Date;
     readonly files: readonly ShelvedFile[];
-  }[];
+  }>;
 }
 
 /* A branch, a tag or a commit beside what is checked out: the commits only it has, the commits only what is checked
@@ -612,10 +612,11 @@ export interface WindowState {
 
 /* a document as a tool reads it: nothing in it can be written to; a tool that changes one makes a copy and hands it to
    the store */
-export type DeepReadonly<T> = T extends (infer E)[]
-  ? number extends T['length']
-    ? readonly DeepReadonly<E>[]
-    : { readonly [K in keyof T]: DeepReadonly<T[K]> }
-  : T extends object
-    ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
-    : T;
+export type DeepReadonly<T> =
+  T extends Array<infer E>
+    ? number extends T['length']
+      ? ReadonlyArray<DeepReadonly<E>>
+      : { readonly [K in keyof T]: DeepReadonly<T[K]> }
+    : T extends object
+      ? { readonly [K in keyof T]: DeepReadonly<T[K]> }
+      : T;

@@ -46,7 +46,9 @@ export class StatusStore {
       projectId,
       StatusSnapshotSchema,
       () => link.of(projectId, true)(Status.method.read),
-      snapshot => this.take(snapshot),
+      snapshot => {
+        this.take(snapshot);
+      },
     );
     /* a problem names its item wherever it is: once the item arrived, the problem is there */
     solution.onArrived(() => this.last && this.take(this.last));

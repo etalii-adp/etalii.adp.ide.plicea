@@ -39,7 +39,9 @@ export function EntryTextField(props: EntryTextFieldProps) {
       <textarea
         {...shared}
         rows={1}
-        onInput={event => change(event.currentTarget.value, event.currentTarget.selectionStart)}
+        onInput={event => {
+          change(event.currentTarget.value, event.currentTarget.selectionStart);
+        }}
       />
       {lookup}
     </>

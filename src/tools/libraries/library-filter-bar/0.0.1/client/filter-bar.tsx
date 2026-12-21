@@ -75,7 +75,9 @@ export const FindBox = ({
         aria-label={title}
         ref={typedIn}
         value={search}
-        onInput={event => find(event.currentTarget.value)}
+        onInput={event => {
+          find(event.currentTarget.value);
+        }}
         onKeyDown={event => {
           if (event.key !== 'Escape') {
             return;
@@ -88,7 +90,14 @@ export const FindBox = ({
       />
     </label>
   ) : (
-    <button class="ib" id={id} title={title} onClick={() => seek(true)}>
+    <button
+      class="ib"
+      id={id}
+      title={title}
+      onClick={() => {
+        seek(true);
+      }}
+    >
       {ico('search')}
     </button>
   );
@@ -146,7 +155,9 @@ export const Conditions = ({
         aria-label="All or any"
         data-match={at}
         value={match}
-        onChange={event => setMatch(event.currentTarget.value === 'any' ? 'any' : 'all')}
+        onChange={event => {
+          setMatch(event.currentTarget.value === 'any' ? 'any' : 'all');
+        }}
       >
         <option value="all">all</option>
         <option value="any">any</option>

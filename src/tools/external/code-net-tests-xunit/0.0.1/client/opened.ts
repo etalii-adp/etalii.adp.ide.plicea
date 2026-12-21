@@ -64,15 +64,22 @@ export interface TestsView {
 }
 
 /* the worst of what several came to: a failure over all, then running, then not run, then passed, then skipped */
-const ORDER: readonly Came['outcome'][] = ['failed', 'running', 'not run', 'passed', 'skipped'];
-const worst = (all: readonly Came['outcome'][]): Came['outcome'] => ORDER.find(one => all.includes(one)) ?? 'not run';
+const ORDER: ReadonlyArray<Came['outcome']> = ['failed', 'running', 'not run', 'passed', 'skipped'];
+const worst = (all: ReadonlyArray<Came['outcome']>): Came['outcome'] =>
+  ORDER.find(one => all.includes(one)) ?? 'not run';
 
 /** Works out the tree and what the buttons do. */
 export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsView {
   const [, tick] = useState(0);
   const [picked, pick] = useState('');
   const [onlyFailed, setOnlyFailed] = useState(false);
-  useEffect(() => watchTests(() => tick(n => n + 1)), []);
+  useEffect(
+    () =>
+      watchTests(() => {
+        tick(n => n + 1);
+      }),
+    [],
+  );
   useEffect(() => {
     if (!foundAt(item)) {
       void discover(host, item);
@@ -90,10 +97,10 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
       (classes.get(key) ?? classes.set(key, []).get(key)!).push(test);
     }
     const projectRow = rows.length;
-    const outcomes: Came['outcome'][] = [];
+    const outcomes: Array<Came['outcome']> = [];
     for (const [key, tests] of [...classes].sort(([a], [b]) => a.localeCompare(b))) {
       const classRow = rows.length;
-      const ofClass: Came['outcome'][] = [];
+      const ofClass: Array<Came['outcome']> = [];
       for (const test of tests) {
         const one = came.get(test.fullName) ?? { outcome: 'not run' as const, ms: 0, results: [] };
         counts[one.outcome]++;
@@ -152,11 +159,15 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
     ms,
     testing,
     onlyFailed,
-    toggleFailed: () => setOnlyFailed(was => !was),
+    toggleFailed: () => {
+      setOnlyFailed(was => !was);
+    },
     picked,
     pick,
     chosen,
-    open: row => openTest(host, row.project, row.test),
+    open: row => {
+      openTest(host, row.project, row.test);
+    },
     refresh: () => void discover(host, item),
     runAll: () => void runTests(host, item, 'all'),
     runFailed: () => void runTests(host, item, 'failed'),
@@ -177,5 +188,6 @@ export const tookOf = (ms: number): string =>
 /* the tool, drawn with the component of its template (opened.tsx), which hands it in */
 export const viewWith =
   ({ Tests }: { Tests: (props: { item: Item; host: ToolHost }) => VNode }): Tool =>
-  (area, item, host) =>
+  (area, item, host) => {
     draw(area, h(Tests, { key: item.id, item, host }));
+  };

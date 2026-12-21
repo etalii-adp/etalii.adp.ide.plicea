@@ -104,8 +104,10 @@ async function targetOf(io: ToolCallIo, root: string, file: string): Promise<str
       timeoutMs: 120_000,
     });
   } catch (error) {
-    if (error instanceof Error && /ENOENT/.test(error.message)) {
-      throw new Error('dotnet cannot be found: install the .NET SDK from https://dotnet.microsoft.com/download.');
+    if (error instanceof Error && error.message.includes('ENOENT')) {
+      throw new Error('dotnet cannot be found: install the .NET SDK from https://dotnet.microsoft.com/download.', {
+        cause: error,
+      });
     }
     throw error;
   }
@@ -175,7 +177,7 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
         );
       } catch (error) {
         if (error instanceof Error && /ENOENT|cannot be started/.test(error.message)) {
-          throw new Error(NO_DEBUGGER);
+          throw new Error(NO_DEBUGGER, { cause: error });
         }
         throw error;
       }
@@ -263,7 +265,7 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
           if (!address) {
             throw new Error('Breakpoints are set in a file, by its address.');
           }
-          const answer = await dap.ask<{ breakpoints?: { source?: { path?: string } }[] }>('setBreakpoints', {
+          const answer = await dap.ask<{ breakpoints?: Array<{ source?: { path?: string } }> }>('setBreakpoints', {
             source: { path: pathIn(root, address) },
             breakpoints: (lines ?? []).map(line => ({ line })),
           });
@@ -275,7 +277,7 @@ export function debugCalls(tool: ToolDeclaring): ToolCalls {
           };
         }
         case 'stackTrace': {
-          const answer = await dap.ask<{ stackFrames?: { source?: { path?: string } }[] }>('stackTrace', {
+          const answer = await dap.ask<{ stackFrames?: Array<{ source?: { path?: string } }> }>('stackTrace', {
             threadId: thread ?? 0,
             startFrame: 0,
             levels: 200,

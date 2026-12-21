@@ -310,7 +310,7 @@ test('two different lines with one id are an error that names both lines, for a 
 });
 
 test('a file that is not a table cannot be read, and says what is wrong with its line', () => {
-  const wrong: [source: string, why: RegExp][] = [
+  const wrong: Array<[source: string, why: RegExp]> = [
     ['', /^It is empty\.$/],
     ['# nothing here\n', /^It is empty\.$/],
     ['id: [\n', /^It is not YAML: .* at line \d+, column \d+/],

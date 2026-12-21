@@ -26,10 +26,24 @@ const Text = ({ line, kind }: { line: Line; kind: string }): VNode => (
 export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions }): VNode => (
   <div class="tool diff">
     <div class="diff-bar">
-      <button class="ib" id="df-prev" title="Previous Difference" onClick={() => on.go(-1)}>
+      <button
+        class="ib"
+        id="df-prev"
+        title="Previous Difference"
+        onClick={() => {
+          on.go(-1);
+        }}
+      >
         {ico('up')}
       </button>
-      <button class="ib" id="df-next" title="Next Difference" onClick={() => on.go(1)}>
+      <button
+        class="ib"
+        id="df-next"
+        title="Next Difference"
+        onClick={() => {
+          on.go(1);
+        }}
+      >
         {ico('down')}
       </button>
       <select
@@ -37,7 +51,9 @@ export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions })
         id="df-view"
         aria-label="Viewer"
         value={shown.unified ? 'unified' : 'side'}
-        onChange={event => on.view(event.currentTarget.value === 'unified')}
+        onChange={event => {
+          on.view(event.currentTarget.value === 'unified');
+        }}
       >
         <option value="side">Side-by-side viewer</option>
         <option value="unified">Unified viewer</option>

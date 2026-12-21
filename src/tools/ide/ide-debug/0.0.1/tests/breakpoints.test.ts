@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { Breakpoints, type Kept } from '../client/breakpoints';
 
 test('a click sets a breakpoint on a line, another takes it away, and each change is kept', () => {
-  const kept: (Kept | null)[] = [];
+  const kept: Array<Kept | null> = [];
   const points = new Breakpoints(null, one => kept.push(one));
   assert.deepEqual(points.toggle('src/App/Program.cs', 16), [16]);
   assert.deepEqual(points.toggle('src/App/Program.cs', 4), [4, 16]);

@@ -238,12 +238,12 @@ export function findingsOf(doc: DeepReadonly<DependencyDocument>): Finding[] {
       seen.add(id);
     }
   };
-  doc.elements.forEach((node, at) =>
-    ided(node.id, `n.${at}`, `'${node.label}' has no id, so nothing can select, connect or edit it.`),
-  );
-  doc.relations.forEach((relation, at) =>
-    ided(relation.id, `d.${at}`, 'A dependency has no id, so nothing can select, connect or edit it.'),
-  );
+  doc.elements.forEach((node, at) => {
+    ided(node.id, `n.${at}`, `'${node.label}' has no id, so nothing can select, connect or edit it.`);
+  });
+  doc.relations.forEach((relation, at) => {
+    ided(relation.id, `d.${at}`, 'A dependency has no id, so nothing can select, connect or edit it.');
+  });
   doc.relations.forEach((relation, at) => {
     for (const end of [relation.from, relation.to]) {
       if (end && nodeOf(doc, end) < 0) {

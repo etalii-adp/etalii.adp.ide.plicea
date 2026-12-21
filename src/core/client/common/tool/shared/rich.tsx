@@ -41,7 +41,7 @@ function drawn(node: ShownNode): ComponentChild {
     if (kind === 'comment') {
       return h('span', { class: 'rich-keep', hidden: true, contentEditable: 'false', ...node.attrs });
     }
-    const block = (kind === 'html' && /\n/.test(node.text ?? '')) || kind === 'block';
+    const block = (kind === 'html' && (node.text ?? '').includes('\n')) || kind === 'block';
     const inner = kind === 'html' || kind === 'htmlInline' || kind === 'block' ? safeHtml(node.text ?? '') : node.text;
     return h(block ? 'div' : 'span', { class: 'rich-keep', contentEditable: 'false', ...node.attrs }, inner);
   }
@@ -173,7 +173,9 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
                 title={`${button.label} (${button.keys})`}
                 aria-label={button.label}
                 onMouseDown={event => event.preventDefault()}
-                onClick={() => (button.mark ? mark(button.mark) : form(button.form!))}
+                onClick={() => {
+                  button.mark ? mark(button.mark) : form(button.form!);
+                }}
               >
                 {button.icon}
               </button>

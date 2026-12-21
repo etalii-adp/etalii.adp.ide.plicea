@@ -18,7 +18,9 @@ export class ToolsStore {
     link.listen(
       'Tools',
       projectId,
-      event => this.apply(event),
+      event => {
+        this.apply(event);
+      },
       async () => undefined,
       true,
     );

@@ -7,7 +7,7 @@ export type Step = 'resume' | 'pause' | 'stepOver' | 'stepInto' | 'stepOut';
 export type Shown = 'debugger' | 'console' | 'breakpoints';
 
 /* when a step can be taken: while the program is stopped, while it runs, or either */
-export const STEPS: readonly (readonly [step: Step, label: string, icon: string, when: 'stopped' | 'running'])[] = [
+export const STEPS: ReadonlyArray<readonly [step: Step, label: string, icon: string, when: 'stopped' | 'running']> = [
   ['resume', 'Resume Program', 'play', 'stopped'],
   ['pause', 'Pause Program', 'pause', 'running'],
   ['stepOver', 'Step Over', 'redo', 'stopped'],

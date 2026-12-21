@@ -67,7 +67,7 @@ const oneLine = (text: string): string => {
 const messageText = (message: Message): string =>
   `${message.from ?? (message.role === 'user' ? 'User' : message.role === 'assistant' ? 'Claude' : 'Tool')}${message.at ? ` (${message.at})` : ''}: ${message.parts.map(partText).join('\n')}`;
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'choose_project',
     'Chooses the Claude project the item shows, by its id, with what it is called.',

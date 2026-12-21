@@ -488,7 +488,7 @@ const BLOCK_TAGS = new Set([
 ]);
 const isBlock = (shown: Shown): boolean =>
   BLOCK_TAGS.has(shown.tag) ||
-  (shown.tag === '#keep' && shown.attrs['data-k'] === 'html' && /\n/.test(shown.text ?? ''));
+  (shown.tag === '#keep' && shown.attrs['data-k'] === 'html' && (shown.text ?? '').includes('\n'));
 
 /* Shown nodes as blocks: inline nodes that stand among blocks, as the browser leaves them after a line was typed, make
    a paragraph of their own. */
@@ -542,7 +542,7 @@ function block(shown: Shown, writing: Writing): string {
       const code = textOf(shown).replace(/\n$/, '');
       const longest = Math.max(
         0,
-        ...[...code.matchAll(new RegExp(`^${fence[0] === '~' ? '~' : '`'}{3,}`, 'gm'))].map(run => run[0].length),
+        ...[...code.matchAll(new RegExp(`^${fence.startsWith('~') ? '~' : '`'}{3,}`, 'gm'))].map(run => run[0].length),
       );
       const fenced = fence.length > longest ? fence : fence[0].repeat(longest + 1);
       return `${fenced}${shown.attrs['data-l'] ?? ''}\n${code}\n${fenced}`;
@@ -618,7 +618,7 @@ export function writeBlock(text: string, at: Block, shown: readonly Shown[]): st
   }
   /* a block that is added at the end of the text is a paragraph of its own */
   if (!at.node.position) {
-    return text + (text && !/\n\n$/.test(text) ? (text.endsWith('\n') ? '\n' : '\n\n') : '') + written + '\n';
+    return text + (text && !text.endsWith('\n\n') ? (text.endsWith('\n') ? '\n' : '\n\n') : '') + written + '\n';
   }
   return text.slice(0, at.start) + written + text.slice(at.end);
 }

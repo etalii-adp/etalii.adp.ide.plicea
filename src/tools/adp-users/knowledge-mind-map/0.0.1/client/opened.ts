@@ -80,8 +80,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(shown.item),
             presence: () => host.collaboration.presence(shown.item),
             watch: changed => host.collaboration.watch(shown.item, changed),
-            report: what => host.collaboration.report(shown.item, what),
-            follow: id => host.collaboration.follow(shown.item, id),
+            report: what => {
+              host.collaboration.report(shown.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(shown.item, id);
+            },
           },
         }),
       empty: () => ({ root: { id: newNodeId(), text: 'Central topic' } }),
@@ -129,7 +133,10 @@ export const viewWith = ({
                     {
                       swatch: note.colour,
                       swatches: NOTE_COLOURS.map(name => [name, named(name), colourCss(name)] as const),
-                      set: colour => void change(doc => changeNote(doc, marked, { colour })),
+                      set: colour =>
+                        void change(doc => {
+                          changeNote(doc, marked, { colour });
+                        }),
                       lock: locked,
                     },
                   ],
@@ -140,7 +147,15 @@ export const viewWith = ({
                 [
                   [
                     'Text',
-                    typed(note.text, text => void change(doc => changeNote(doc, marked, { text })), locked, true),
+                    typed(
+                      note.text,
+                      text =>
+                        void change(doc => {
+                          changeNote(doc, marked, { text });
+                        }),
+                      locked,
+                      true,
+                    ),
                   ],
                   ['Stored as', 'Markdown, in the mind map'],
                 ],
@@ -152,7 +167,14 @@ export const viewWith = ({
                   ['Size', `${Math.round(note.width)} × ${Math.round(note.height)}`],
                 ],
               ],
-              removes('note', () => void change(doc => removeNote(doc, marked), ''), locked),
+              removes(
+                'note',
+                () =>
+                  void change(doc => {
+                    removeNote(doc, marked);
+                  }, ''),
+                locked,
+              ),
             ],
           };
         }
@@ -339,7 +361,7 @@ const sized = (
   root = false,
 ): { width: number; height: number } => sizeOf(node.text, mode, besides(node, linked, root));
 
-const shownUnder = (node: DeepReadonly<MindNode>): readonly DeepReadonly<MindNode>[] =>
+const shownUnder = (node: DeepReadonly<MindNode>): ReadonlyArray<DeepReadonly<MindNode>> =>
   node.folded ? [] : (node.children ?? []);
 
 /* how high a node is with everything under it */
@@ -556,7 +578,13 @@ export function useMindMap({
 }: Shown<MindMapDocument> & { together?: Together }) {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   /* the node that is marked, by its id, and the document it was marked in */
   const marked = useRef<{ id?: string; doc?: object }>({});
@@ -594,7 +622,9 @@ export function useMindMap({
     change,
     locked,
     plane,
-    menu: (entries, x, y) => host.shell.menu(entries, x, y),
+    menu: (entries, x, y) => {
+      host.shell.menu(entries, x, y);
+    },
   });
   /* what this page marked, told to the others while the mind map is shared: a node, or a note */
   const markedNow = doc?.root ? (nodeAt(doc, picked)?.id ?? noteMarked(picked) ?? undefined) : undefined;
@@ -715,15 +745,26 @@ export function useMindMap({
         shortcut: KEYS.addChild,
         icon: 'plus',
         disabled: no,
-        action: () => run(d => addChild(d, path), true),
+        action: () => {
+          run(d => addChild(d, path), true);
+        },
       },
       !root && {
         label: 'Add Sibling',
         shortcut: KEYS.addSibling,
         disabled: no,
-        action: () => run(d => addSibling(d, path), true),
+        action: () => {
+          run(d => addSibling(d, path), true);
+        },
       },
-      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(path) },
+      {
+        label: 'Rename',
+        shortcut: KEYS.rename,
+        disabled: no,
+        action: () => {
+          rename(path);
+        },
+      },
       /* how its text shows: in the map's mode, or in one of its own */
       {
         label: 'Text Mode',
@@ -732,13 +773,17 @@ export function useMindMap({
           {
             label: `As the Map (${MODE_LABELS[mapMode(doc)]})`,
             checked: !one.mode,
-            action: () => run(d => setMode(d, path, undefined)),
+            action: () => {
+              run(d => setMode(d, path, undefined));
+            },
           },
           '-',
           ...TEXT_MODES.map(mode => ({
             label: MODE_LABELS[mode],
             checked: one.mode === mode,
-            action: () => run(d => setMode(d, path, mode)),
+            action: () => {
+              run(d => setMode(d, path, mode));
+            },
           })),
         ],
       },
@@ -748,34 +793,44 @@ export function useMindMap({
         label: one.folded ? 'Expand' : 'Collapse',
         shortcut: KEYS.fold,
         disabled: no,
-        action: () => run(d => toggleFold(d, path)),
+        action: () => {
+          run(d => toggleFold(d, path));
+        },
       },
       !root && '-',
       !root && {
         label: 'Move Up',
         shortcut: KEYS.moveUp,
         disabled: no || (placeOf(path) === 0 ? 'It is the first.' : null),
-        action: () => run(d => moveTo(d, path, placeOf(path) - 1)),
+        action: () => {
+          run(d => moveTo(d, path, placeOf(path) - 1));
+        },
       },
       !root && {
         label: 'Move Down',
         shortcut: KEYS.moveDown,
         disabled: no || (placeOf(path) === siblings - 1 ? 'It is the last.' : null),
-        action: () => run(d => moveTo(d, path, placeOf(path) + 1)),
+        action: () => {
+          run(d => moveTo(d, path, placeOf(path) + 1));
+        },
       },
       !root && {
         label: 'Move In',
         sub: 'Under the branch before it',
         shortcut: sideOf(path) < 0 ? KEYS.moveLeft : KEYS.moveRight,
         disabled: no || whyNotIn(doc, path),
-        action: () => run(d => moveIn(d, path)),
+        action: () => {
+          run(d => moveIn(d, path));
+        },
       },
       !root && {
         label: 'Move Out',
         sub: 'Next to the node it is under',
         shortcut: sideOf(path) < 0 ? KEYS.moveRight : KEYS.moveLeft,
         disabled: no || whyNotOut(doc, path),
-        action: () => run(d => moveOut(d, path)),
+        action: () => {
+          run(d => moveOut(d, path));
+        },
       },
       !root && {
         label: 'Move To',
@@ -784,7 +839,9 @@ export function useMindMap({
           label: place.text || '(no text)',
           depth: place.depth,
           disabled: whyNotUnder(doc, path, place.path),
-          action: () => run(d => moveUnder(d, path, place.path)),
+          action: () => {
+            run(d => moveUnder(d, path, place.path));
+          },
         })),
       },
       !root && '-',
@@ -793,7 +850,9 @@ export function useMindMap({
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => run(d => remove(d, path)),
+        action: () => {
+          run(d => remove(d, path));
+        },
       },
       ...offered(),
     ];
@@ -802,20 +861,28 @@ export function useMindMap({
   const everything = (at: { x: number; y: number } | null): MenuEntry[] => {
     const no = locked ? 'The mind map cannot be changed.' : null;
     return [
-      { label: 'Add Branch', icon: 'plus', disabled: no, action: () => run(d => addChild(d, 'r'), true) },
+      {
+        label: 'Add Branch',
+        icon: 'plus',
+        disabled: no,
+        action: () => {
+          run(d => addChild(d, 'r'), true);
+        },
+      },
       /* a note where the menu was opened, counted from the middle of the central topic */
       {
         label: 'Add Note',
         icon: 'note',
         disabled: no,
-        action: () =>
+        action: () => {
           run(d =>
             noteMark(
               addNote(d, at ? { x: at.x - origin.x, y: at.y - origin.y } : { x: 40, y: 60 }, {
                 author: host.shell.me(),
               }),
             ),
-          ),
+          );
+        },
       },
       '-',
       /* the mode the nodes without one of their own show their text in */
@@ -825,15 +892,25 @@ export function useMindMap({
         submenu: TEXT_MODES.map(mode => ({
           label: MODE_LABELS[mode],
           checked: mapMode(doc) === mode,
-          action: () => run(d => (setMapMode(d, mode), picked)),
+          action: () => {
+            run(d => (setMapMode(d, mode), picked));
+          },
         })),
       },
       '-',
-      { label: 'Expand All', disabled: no, action: () => run(d => (foldAll(d, false), picked)) },
+      {
+        label: 'Expand All',
+        disabled: no,
+        action: () => {
+          run(d => (foldAll(d, false), picked));
+        },
+      },
       {
         label: 'Collapse All',
         disabled: no,
-        action: () => run(d => (foldAll(d, true), nodeAt(d, picked) ? picked : '')),
+        action: () => {
+          run(d => (foldAll(d, true), nodeAt(d, picked) ? picked : ''));
+        },
       },
       ...offered(),
     ];
@@ -930,9 +1007,13 @@ export function useMindMap({
         return;
       }
       /* the click that letting go gives is not one on the node */
-      const swallow = (click: Event): void => click.stopPropagation();
+      const swallow = (click: Event): void => {
+        click.stopPropagation();
+      };
       addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => removeEventListener('click', swallow, true), 0);
+      setTimeout(() => {
+        removeEventListener('click', swallow, true);
+      }, 0);
       const place = to;
       if (target !== undefined) {
         /* the node goes under the one it was let go onto: in the map as it was drawn, the dragged node at its place */

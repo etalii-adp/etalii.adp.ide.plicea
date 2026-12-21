@@ -359,7 +359,7 @@ test('each web page of the examples is its three files: written again from what 
 });
 
 test('a new section gets a ShortGuid that no other section of the page has', () => {
-  const has = (...ids: (string | undefined)[]): Pick<PageDocument, 'sections'> => ({
+  const has = (...ids: Array<string | undefined>): Pick<PageDocument, 'sections'> => ({
     sections: ids.map(id => ({ id, html: '', name: '', binding: '', refresh: '' })),
   });
   const id = sectionIdOf(has('header', 'cards', undefined));

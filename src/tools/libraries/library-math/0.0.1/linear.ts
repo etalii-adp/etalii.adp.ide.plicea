@@ -559,7 +559,7 @@ function readEnvironment(reader: Reader, kind: string): Item {
 /* the fences of a row: an opening sign and its closing one, or \left and \right, made into a fence */
 function fenced(items: Item[], whole = true): Item[] {
   const out: Item[] = [];
-  const opened: { at: number; open: string; left: boolean }[] = [];
+  const opened: Array<{ at: number; open: string; left: boolean }> = [];
   for (const item of items) {
     if (item.kind === 'token' && item.tag === 'mo') {
       const left = item.text.startsWith('\\left');

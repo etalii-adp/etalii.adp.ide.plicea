@@ -10,7 +10,7 @@ import { type Format, type StickyView, type StickyActions, keepFocus, useStickyN
 
 /* the buttons of the bar while a note is typed in; their icons are made when they are drawn, once the page has its
    symbols */
-const FORMATS: readonly (readonly [Format, title: string, shows: () => string | VNode])[] = [
+const FORMATS: ReadonlyArray<readonly [Format, title: string, shows: () => string | VNode]> = [
   ['bold', 'Bold (Ctrl+B)', () => <b>B</b>],
   ['italic', 'Italic (Ctrl+I)', () => <i>I</i>],
   ['underline', 'Underline (Ctrl+U)', () => <u>U</u>],
@@ -58,7 +58,9 @@ export const StickyNote = (props: { view: StickyView; colours: readonly string[]
               title="Edit (Enter)"
               aria-label="Edit"
               disabled={view.fileLocked || view.coming}
-              onClick={() => on.edit(view.id)}
+              onClick={() => {
+                on.edit(view.id);
+              }}
             >
               {ico('edit')}
             </button>
@@ -72,7 +74,9 @@ export const StickyNote = (props: { view: StickyView; colours: readonly string[]
               aria-label={capital(colour)}
               aria-pressed={colour === view.colour}
               onPointerDown={keepFocus}
-              onClick={() => on.colour(view.id, colour)}
+              onClick={() => {
+                on.colour(view.id, colour);
+              }}
             ></button>
           ))}
           <span class="nsep"></span>
@@ -82,7 +86,9 @@ export const StickyNote = (props: { view: StickyView; colours: readonly string[]
             title={view.removal?.title ?? 'Delete (Del)'}
             aria-label={view.removal?.title ?? 'Delete'}
             onPointerDown={keepFocus}
-            onClick={() => on.remove(view.id)}
+            onClick={() => {
+              on.remove(view.id);
+            }}
           >
             {view.removal?.icon ?? ico('x')}
           </button>
@@ -105,9 +111,15 @@ export const StickyNote = (props: { view: StickyView; colours: readonly string[]
           spellcheck={false}
           aria-label={head ? `Text of ${head.name}, as Markdown` : 'Text of the note, as Markdown'}
           placeholder="Type a note. **bold**, *italic*, - bullets, - [ ] checkboxes"
-          onInput={event => on.input(view.id, event.currentTarget.value)}
-          onKeyDown={event => on.key(view.id, event, event.currentTarget)}
-          onBlur={() => on.done(view.id)}
+          onInput={event => {
+            on.input(view.id, event.currentTarget.value);
+          }}
+          onKeyDown={event => {
+            on.key(view.id, event, event.currentTarget);
+          }}
+          onBlur={() => {
+            on.done(view.id);
+          }}
         ></textarea>
       ) : (
         <div class="nb">
@@ -116,7 +128,13 @@ export const StickyNote = (props: { view: StickyView; colours: readonly string[]
           ) : view.text.trim() ? (
             <Markdown
               lines={view.lines}
-              tick={view.locked || view.fileLocked ? undefined : (box, checked) => on.tick(view.id, box, checked)}
+              tick={
+                view.locked || view.fileLocked
+                  ? undefined
+                  : (box, checked) => {
+                      on.tick(view.id, box, checked);
+                    }
+              }
             />
           ) : (
             <span class="nempty">{head ? `${head.name} is empty` : 'Empty note'}</span>

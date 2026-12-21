@@ -55,7 +55,9 @@ export const Schema = ({
               data-h="format"
               value={chosen(formats, settings.format)}
               disabled={locked}
-              onChange={event => on.setting('format', event.currentTarget.value)}
+              onChange={event => {
+                on.setting('format', event.currentTarget.value);
+              }}
             >
               {offered(formats)}
             </select>
@@ -69,7 +71,9 @@ export const Schema = ({
               value={settings.version}
               style="max-width:120px"
               disabled={locked}
-              onChange={event => on.setting('version', event.currentTarget.value)}
+              onChange={event => {
+                on.setting('version', event.currentTarget.value);
+              }}
             />
           </div>
           <div class="fl">
@@ -80,7 +84,9 @@ export const Schema = ({
               data-h="compat"
               value={chosen(compatibilities, settings.compat)}
               disabled={locked}
-              onChange={event => on.setting('compat', event.currentTarget.value)}
+              onChange={event => {
+                on.setting('compat', event.currentTarget.value);
+              }}
             >
               {offered(compatibilities)}
             </select>
@@ -90,7 +96,14 @@ export const Schema = ({
             <span class="chips">
               {used.length ? (
                 used.map(item => (
-                  <button type="button" class="lnk" data-ent={item.id} onClick={() => on.open(item)}>
+                  <button
+                    type="button"
+                    class="lnk"
+                    data-ent={item.id}
+                    onClick={() => {
+                      on.open(item);
+                    }}
+                  >
                     <ItemIcon host={host} item={item} />
                     {item.name}
                   </button>
@@ -126,7 +139,9 @@ export const Schema = ({
                     value={schemaField[0]}
                     aria-label="Field name"
                     disabled={locked}
-                    onChange={event => on.text(i, 0, event.currentTarget.value.trim())}
+                    onChange={event => {
+                      on.text(i, 0, event.currentTarget.value.trim());
+                    }}
                   />
                 </td>
                 <td>
@@ -137,7 +152,9 @@ export const Schema = ({
                     aria-label="Type"
                     value={chosen(types, schemaField[1])}
                     disabled={locked}
-                    onChange={event => on.text(i, 1, event.currentTarget.value.trim())}
+                    onChange={event => {
+                      on.text(i, 1, event.currentTarget.value.trim());
+                    }}
                   >
                     {offered(types)}
                   </select>
@@ -154,7 +171,9 @@ export const Schema = ({
                     placeholder="None"
                     aria-label="Constraint"
                     disabled={locked}
-                    onChange={event => on.text(i, 3, event.currentTarget.value.trim())}
+                    onChange={event => {
+                      on.text(i, 3, event.currentTarget.value.trim());
+                    }}
                   />
                 </td>
                 {/* whether the mapping is right shows on the field itself and follows what is typed, so it is marked on

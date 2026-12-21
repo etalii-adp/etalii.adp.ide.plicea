@@ -5,7 +5,7 @@
    that asks more is noticed rather than half checked. Nothing here reads a disk. */
 import { textOrder } from '../../../../../core/platform/order';
 
-export type Schema = boolean | { readonly [keyword: string]: unknown };
+export type Schema = boolean | Readonly<Record<string, unknown>>;
 
 export interface SchemaError {
   /* where in the notebook, as a JSON pointer (/cells/3/outputs/0) */
@@ -17,9 +17,9 @@ export interface SchemaError {
   /* for required, the member that is missing; for additionalProperties, the one that is too many */
   readonly member?: string;
   /* for oneOf, what each of its branches refused */
-  readonly branches?: readonly (readonly SchemaError[])[];
+  readonly branches?: ReadonlyArray<readonly SchemaError[]>;
   /* for oneOf, the schema each branch refers to, where it is a $ref */
-  readonly refs?: readonly (string | undefined)[];
+  readonly refs?: ReadonlyArray<string | undefined>;
 }
 
 /* the keywords that say what a value must be, and those that only describe it */
@@ -134,7 +134,9 @@ export class SchemaChecker {
           this.known(inner, `${at}/${keyword}/${name}`);
         }
       } else if (keyword === 'oneOf') {
-        (value as unknown[]).forEach((inner, i) => this.known(inner, `${at}/oneOf/${i}`));
+        (value as unknown[]).forEach((inner, i) => {
+          this.known(inner, `${at}/oneOf/${i}`);
+        });
       } else if (keyword === 'items' || keyword === 'additionalProperties' || keyword === 'not') {
         this.known(value, `${at}/${keyword}`);
       }
@@ -282,9 +284,9 @@ export class SchemaChecker {
             }
           });
         } else {
-          value.forEach((one, i) =>
-            this.at(one, s.items as Schema, `${path}/${i}`, `${schemaPath}/items`, into('items')),
-          );
+          value.forEach((one, i) => {
+            this.at(one, s.items as Schema, `${path}/${i}`, `${schemaPath}/items`, into('items'));
+          });
         }
       }
       if (s.uniqueItems === true) {

@@ -183,7 +183,7 @@ function assessmentAt(body: Body, args: Args): string {
   return found.id;
 }
 
-const functions: readonly AgentFunction<Doc>[] = [
+const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
     'add_item',
     'Adds an item: a part of the subject, which holds requirements and further items. It is added at the end of the item it goes into, or of the top, and is given the next number.',

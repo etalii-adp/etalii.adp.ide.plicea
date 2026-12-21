@@ -90,8 +90,9 @@ export interface ToolsRun {
   follow(projectId: string, projectFolder: string): Promise<void>;
   /* the kinds of a project whose tool is another since this was last asked, by name */
   turnedOf(projectId: string): ReadonlySet<string>;
-  /* looks at the places tools are found in again and gives every project its versions anew (Reload) */
-  reload(): Promise<void>;
+  /* looks at the places tools are found in again and gives every project its versions anew; asked: by a person,
+     with Reload of Settings > Tools */
+  reload(asked?: boolean): Promise<void>;
 }
 
 /** What an agent says: its words, the items they name, and what it did to get there, a few words each. */

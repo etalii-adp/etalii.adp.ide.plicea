@@ -9,7 +9,7 @@ import { VERSIONS } from '../format/versions';
 
 const FOLDER = 'src/tools/adp-users/data-gis-nvg/0.0.1/tests/fixtures/conformance/';
 const recorded = JSON.parse(readFileSync(`${FOLDER}xmllint.json`, 'utf8')) as {
-  findings: Record<string, [number, string][]>;
+  findings: Record<string, Array<[number, string]>>;
 };
 const files = readdirSync(FOLDER)
   .filter(name => name.endsWith('.nvg'))

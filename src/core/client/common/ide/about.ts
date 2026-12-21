@@ -50,7 +50,9 @@ export function openAbout(): void {
     'About Plicea',
     h(AboutBody, { facts, openSource: openSourcePage() }),
     'Copy and Close',
-    () => copy(aboutText(facts)),
+    () => {
+      copy(aboutText(facts));
+    },
     'Close',
   );
 }

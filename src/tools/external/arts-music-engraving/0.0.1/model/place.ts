@@ -58,12 +58,12 @@ interface Place {
 class Placer {
   readonly root: StaffGroup;
   private readonly staves: Staff[] = [];
-  private readonly lyricsFor: { voice: string; lyrics: Lyrics; staff?: Staff }[] = [];
-  readonly checks: { at: Rational; from: From }[] = [];
+  private readonly lyricsFor: Array<{ voice: string; lyrics: Lyrics; staff?: Staff }> = [];
+  readonly checks: Array<{ at: Rational; from: From }> = [];
   /* the voice music last went into, which \addlyrics follows */
   private lastVoice: Voice | undefined;
   /* the parts of voices that \change Staff moved to another staff, which are put on it once every staff is there */
-  private readonly moved: { staff: string; voice: Voice }[] = [];
+  private readonly moved: Array<{ staff: string; voice: Voice }> = [];
   private made = 0;
   /* the repeats played, as each staff writes them */
   readonly repeats: Repeat[] = [];
@@ -363,7 +363,7 @@ class Placer {
           at,
           end: now,
           count: Math.max(1, music.count),
-          alternatives: [] as { at: Rational; end: Rational }[],
+          alternatives: [] as Array<{ at: Rational; end: Rational }>,
         };
         this.repeats.push(played);
         if (!music.alternatives.length) {
@@ -415,7 +415,7 @@ class Placer {
   }
 
   /* the lyrics of music, each with the name of the voice it follows where \lyricsto gives one */
-  private collect(music: Music, at: Rational, follow?: string): { lyrics: Lyrics; follow?: string }[] {
+  private collect(music: Music, at: Rational, follow?: string): Array<{ lyrics: Lyrics; follow?: string }> {
     if (music.t === 'lyricsto') {
       return this.collect(music.music, at, music.voice);
     }
@@ -581,7 +581,7 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
   /* a cadenza holds the bar it is in open until it ends; a bar number set counts on from there */
   const timings = events.filter(event => event.kind === 'timing').sort((a, b) => compare(a.at, b.at));
   /* each voice's cadenzas, and where those of several voices overlap, the one from the first start to the last end */
-  const each: { from: Rational; to: Rational }[] = [];
+  const each: Array<{ from: Rational; to: Rational }> = [];
   for (const voice of voicesOf(placer.root)) {
     let opened: Rational | undefined;
     for (const one of voice.events) {
@@ -601,7 +601,7 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
     }
   }
   each.sort((a, b) => compare(a.from, b.from));
-  const cadenzas: { from: Rational; to: Rational }[] = [];
+  const cadenzas: Array<{ from: Rational; to: Rational }> = [];
   for (const one of each) {
     const last = cadenzas.at(-1);
     if (last && compare(one.from, last.to) <= 0) {
@@ -615,7 +615,7 @@ function timing(placer: Placer, end: Rational, problems: Problem[]): ScoreMusic[
     .map(one => ({ at: one.at, number: Number(one.value!.slice('barNumber='.length)) }));
   let cadenza = 0;
   let numbered = 0;
-  const bars: { at: Rational; time: string; number: number }[] = [];
+  const bars: Array<{ at: Rational; time: string; number: number }> = [];
   let time = '4/4';
   let measure = rational(1);
   let at = ZERO;

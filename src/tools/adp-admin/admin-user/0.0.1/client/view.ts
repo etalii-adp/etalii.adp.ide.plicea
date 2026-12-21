@@ -37,4 +37,7 @@ export const viewWith =
 export const shows = ['form'] as const;
 
 /* a section of the form: what it is called, and its lines, each a label and what it says */
-export type Section = readonly [title: string, lines: readonly (readonly [label: string, says: string, id?: string])[]];
+export type Section = readonly [
+  title: string,
+  lines: ReadonlyArray<readonly [label: string, says: string, id?: string]>,
+];

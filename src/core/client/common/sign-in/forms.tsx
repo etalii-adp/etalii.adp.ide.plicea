@@ -9,7 +9,14 @@ import { IN_BROWSER } from './forms';
 export const Providers = ({ names, choose }: { names: readonly string[]; choose: (name: string) => void }): VNode => (
   <>
     {names.map(name => (
-      <button class="btn" type="button" data-provider={name} onClick={() => choose(name)}>
+      <button
+        class="btn"
+        type="button"
+        data-provider={name}
+        onClick={() => {
+          choose(name);
+        }}
+      >
         {ico('branch', 'c-muted')}
         {name}
       </button>

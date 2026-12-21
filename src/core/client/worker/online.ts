@@ -58,7 +58,7 @@ export type ControlWord =
   /* of a worker that started on nothing alone (the guest of a shared view, etalii.adp spec 109, research R10): the
      files the page writes into it and takes out of it, each by its path from the worker's folder, a text or null for
      one that goes; and the files it reads back. Each is answered under its `id`: with `filed` and the worker's `folder`, or with `texts`. */
-  | { files: [path: string, text: string | null][]; id: number }
+  | { files: Array<[path: string, text: string | null]>; id: number }
   | { read: string[]; id: number };
 /** The portal a connection is to: the user portal, or the administration portal (T028). */
 export type Portal = 'user' | 'admin';
@@ -269,7 +269,8 @@ export function online(settings: OnlineSettings): Online {
   const connect = async (port: MessagePort, portal: Portal = 'user') => {
     if (portal === 'admin') {
       if (!(await prepare())) {
-        return sayClosed(port, now.state === 'failed' ? now.reason : 'The online version is not ready.');
+        sayClosed(port, now.state === 'failed' ? now.reason : 'The online version is not ready.');
+        return;
       }
       admin ??= administration(settings, settings.userPortal ?? '');
       const made = await admin.catch((error: unknown) => {
@@ -284,7 +285,8 @@ export function online(settings: OnlineSettings): Online {
         return;
       }
       attachAdmin(made.portal, portSocket(port, { opened: true, kept: settings.kept }));
-      return sayOpen(port, made.session);
+      sayOpen(port, made.session);
+      return;
     }
     /* the user portal is open at once, signed in to nothing: the page signs in over it (amendment 1) */
     const workspace = await accounts();
@@ -347,7 +349,7 @@ export function online(settings: OnlineSettings): Online {
     }
     return `${settings.dir}/${path}`;
   };
-  const filed = async (files: readonly [string, string | null][]): Promise<void> => {
+  const filed = async (files: ReadonlyArray<[string, string | null]>): Promise<void> => {
     for (const [path, text] of files) {
       const at = inside(path);
       if (text === null) {
@@ -358,7 +360,7 @@ export function online(settings: OnlineSettings): Online {
       }
     }
   };
-  const readBack = (paths: readonly string[]): Promise<(string | null)[]> =>
+  const readBack = (paths: readonly string[]): Promise<Array<string | null>> =>
     Promise.all(
       paths.map(path =>
         settings.fs.promises
@@ -389,13 +391,21 @@ export function online(settings: OnlineSettings): Online {
           void fresh();
         } else if ('files' in word) {
           void filed(word.files).then(
-            () => control.postMessage({ filed: word.id, folder: settings.dir }),
-            (error: unknown) => control.postMessage({ filed: word.id, error: String(error) }),
+            () => {
+              control.postMessage({ filed: word.id, folder: settings.dir });
+            },
+            (error: unknown) => {
+              control.postMessage({ filed: word.id, error: String(error) });
+            },
           );
         } else if ('read' in word) {
           void readBack(word.read).then(
-            texts => control.postMessage({ read: word.id, texts }),
-            (error: unknown) => control.postMessage({ read: word.id, texts: [], error: String(error) }),
+            texts => {
+              control.postMessage({ read: word.id, texts });
+            },
+            (error: unknown) => {
+              control.postMessage({ read: word.id, texts: [], error: String(error) });
+            },
           );
         }
       };

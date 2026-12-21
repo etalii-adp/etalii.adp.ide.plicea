@@ -36,8 +36,12 @@ export const Repositories = ({
               key={row.id}
               class={'clk' + (row.id === selected ? ' on' : '')}
               data-id={row.id}
-              onClick={() => pick(row.id)}
-              onDblClick={() => open(row.id)}
+              onClick={() => {
+                pick(row.id);
+              }}
+              onDblClick={() => {
+                open(row.id);
+              }}
             >
               <td>
                 {ico('branch', 'c-orange')}

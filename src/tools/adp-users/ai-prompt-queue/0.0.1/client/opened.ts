@@ -54,8 +54,12 @@ const togetherOf = (host: ToolHost, item: Item): Together => ({
   offer: () => host.collaboration.offer(item),
   presence: () => host.collaboration.presence(item),
   watch: changed => host.collaboration.watch(item, changed),
-  report: what => host.collaboration.report(item, what),
-  follow: id => host.collaboration.follow(item, id),
+  report: what => {
+    host.collaboration.report(item, what);
+  },
+  follow: id => {
+    host.collaboration.follow(item, id);
+  },
 });
 
 /* the names the tab and search, and the width of the Type column, of a queue are kept under in this browser */
@@ -79,20 +83,31 @@ export const viewWith =
         text: typeof doc === 'string' ? doc : '',
         locked: host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item),
         write: (text, label, from) => void host.shell.editSeveral(() => [{ item, doc: text, from }], label),
-        undo: redo => host.shell.undo(redo),
+        undo: redo => {
+          host.shell.undo(redo);
+        },
         menu: host.shell.menu,
-        toast: message => host.shell.toast(message),
-        failed: message => host.problems.failed(item, message),
+        toast: message => {
+          host.shell.toast(message);
+        },
+        failed: message => {
+          host.problems.failed(item, message);
+        },
         clipboard: text => navigator.clipboard.writeText(text),
         kept: filterOf(host.shell.looked(LOOK(item.id))),
-        keep: filter =>
+        keep: filter => {
           host.shell.look(
             LOOK(item.id),
             filter.tab !== 'all' || filter.search || filter.sort !== 'none' ? filter : null,
-          ),
+          );
+        },
         typeWidth: widthOf(host.shell.looked(WIDTH(item.id))),
-        keepTypeWidth: width => host.shell.look(WIDTH(item.id), width),
-        edits: what => takes(host, what),
+        keepTypeWidth: width => {
+          host.shell.look(WIDTH(item.id), width);
+        },
+        edits: what => {
+          takes(host, what);
+        },
         together: togetherOf(host, item),
       }),
     );
@@ -230,8 +245,12 @@ export function useTyped({
     undo(redo);
   };
   const steps = {
-    onKeyDown: (event: KeyboardEvent): void => step(event, historyKey(event)),
-    onBeforeInput: (event: InputEvent): void => step(event, historyStep(event)),
+    onKeyDown: (event: KeyboardEvent): void => {
+      step(event, historyKey(event));
+    },
+    onBeforeInput: (event: InputEvent): void => {
+      step(event, historyStep(event));
+    },
   };
   return { draft, typeIn, done, steps, value, many, field, rest };
 }
@@ -292,7 +311,13 @@ export function useQueueView(page: QueuePage) {
   /* the others, where the queue is shared: drawn again as they come and go, told what this page selects */
   const { together } = page;
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [together],
+  );
   const shared = together?.presence() ?? null;
   useEffect(() => {
     if (shared) {
@@ -437,7 +462,7 @@ export function useQueueView(page: QueuePage) {
     anchor.current = entry.key;
   };
   /* Collaborate, where the page offers it, at the end of a context menu */
-  const collaborateEntry = (): ('-' | MenuEntry)[] => {
+  const collaborateEntry = (): Array<'-' | MenuEntry> => {
     const entry = together?.offer();
     return entry ? ['-', entry] : [];
   };
@@ -484,32 +509,53 @@ export function useQueueView(page: QueuePage) {
         submenu: STATES.map(state => ({
           label: STATE_NAMES[state],
           icon: LOOKS[state].icon,
-          action: () => setState(on, state),
+          action: () => {
+            setState(on, state);
+          },
         })),
       },
       '-',
-      { label: 'Add entry above', disabled: why, action: () => add(first, queue.entries[first]?.type ?? '') },
+      {
+        label: 'Add entry above',
+        disabled: why,
+        action: () => {
+          add(first, queue.entries[first]?.type ?? '');
+        },
+      },
       {
         label: 'Add entry below',
         shortcut: KEYS.addEntry,
         disabled: why,
-        action: () => add(last + 1 < queue.entries.length ? last + 1 : undefined, queue.entries[last]?.type ?? ''),
+        action: () => {
+          add(last + 1 < queue.entries.length ? last + 1 : undefined, queue.entries[last]?.type ?? '');
+        },
       },
       '-',
       {
         label: 'Move up',
         shortcut: KEYS.moveUp,
         disabled: why ?? (ordered ? NOT_MOVED : first === 0),
-        action: () => move(on, -1),
+        action: () => {
+          move(on, -1);
+        },
       },
       {
         label: 'Move down',
         shortcut: KEYS.moveDown,
         disabled: why ?? (ordered ? NOT_MOVED : last === queue.entries.length - 1),
-        action: () => move(on, 1),
+        action: () => {
+          move(on, 1);
+        },
       },
       '-',
-      { label: 'Delete', shortcut: KEYS.remove, disabled: why, action: () => remove(on) },
+      {
+        label: 'Delete',
+        shortcut: KEYS.remove,
+        disabled: why,
+        action: () => {
+          remove(on);
+        },
+      },
       ...collaborateEntry(),
     ];
   };
@@ -517,12 +563,22 @@ export function useQueueView(page: QueuePage) {
   const editsRef = useRef<() => Edits>(() => ({}));
   editsRef.current = (): Edits => ({
     copy: ats.length ? () => void copy(ats) : 'Select the entries to copy',
-    selectAll: () => select(shown.map(entry => entry.key)),
-    remove: page.locked ?? (ats.length ? () => remove(ats) : 'Select the entries to delete'),
+    selectAll: () => {
+      select(shown.map(entry => entry.key));
+    },
+    remove:
+      page.locked ??
+      (ats.length
+        ? () => {
+            remove(ats);
+          }
+        : 'Select the entries to delete'),
   });
   /* taken again with every drawing: the page lets go of what a document took each time it draws it, as when the
      storage tells of a change, while this view stays as it is */
-  useLayoutEffect(() => page.edits(() => editsRef.current()));
+  useLayoutEffect(() => {
+    page.edits(() => editsRef.current());
+  });
   /* the prompt of a new entry takes the caret once it is drawn */
   useLayoutEffect(() => {
     if (!caret) {
@@ -560,7 +616,17 @@ export function useQueueView(page: QueuePage) {
      selects none, and the arrows, which go from entry to entry */
   const keys: KeyScope = {
     commands: () =>
-      ats.length ? entriesFor(ats) : [{ shortcut: KEYS.addEntry, disabled: page.locked, action: () => add() }],
+      ats.length
+        ? entriesFor(ats)
+        : [
+            {
+              shortcut: KEYS.addEntry,
+              disabled: page.locked,
+              action: () => {
+                add();
+              },
+            },
+          ],
     keys: event => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
         return false;

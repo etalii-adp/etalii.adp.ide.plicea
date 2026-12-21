@@ -44,7 +44,9 @@ export function useClassificationPicker(props: ClassificationPickerProps) {
       }
     };
     document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+    };
   }, [open]);
   return { operations, params, words, value, member, open, setOpen, editorAt, setEditorAt, ref };
 }

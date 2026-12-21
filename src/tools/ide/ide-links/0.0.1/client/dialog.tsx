@@ -59,7 +59,9 @@ export const LinkPicker = ({
       aria-label={placeholder}
       autocomplete="off"
       value={filtered}
-      onInput={event => on.filter(event.currentTarget.value)}
+      onInput={event => {
+        on.filter(event.currentTarget.value);
+      }}
     />
     <div class="lk-list" role="listbox" aria-label="Items" aria-multiselectable={many}>
       {reading ? (
@@ -84,7 +86,9 @@ export const LinkPicker = ({
                   name="lk-item"
                   checked={row.chosen}
                   disabled={!!row.why}
-                  onChange={() => on.choose(row.id)}
+                  onChange={() => {
+                    on.choose(row.id);
+                  }}
                 />
                 <span class="lk-what">
                   <span class="lk-name">
@@ -112,7 +116,14 @@ export const LinkPicker = ({
         <legend>Name of the linked item</legend>
         {names.map(one => (
           <label key={one} class="lk-choice">
-            <input type="radio" name="lk-name" checked={one === name} onChange={() => on.name(one)} />
+            <input
+              type="radio"
+              name="lk-name"
+              checked={one === name}
+              onChange={() => {
+                on.name(one);
+              }}
+            />
             {one}
           </label>
         ))}

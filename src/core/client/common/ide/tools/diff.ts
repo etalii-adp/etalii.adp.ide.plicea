@@ -151,7 +151,8 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
 export const diffTool: PageTool = (area, item) => {
   const shown = open.get(item);
   if (!shown) {
-    return draw(area, null);
+    draw(area, null);
+    return;
   }
   /* the document area is one for every tab: an answer that comes after another tab was shown is kept for when this
      one shows again, and is drawn over nothing */

@@ -42,8 +42,12 @@ import { sizeSymbols, labelSymbols } from './layers';
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
   presence: () => host.collaboration.presence(item),
   watch: changed => host.collaboration.watch(item, changed),
-  report: what => host.collaboration.report(item, what),
-  follow: id => host.collaboration.follow(item, id),
+  report: what => {
+    host.collaboration.report(item, what);
+  },
+  follow: id => {
+    host.collaboration.follow(item, id);
+  },
 });
 
 /* the context menu of an element (Link, with an item of another document) and of the map (Collaborate) */
@@ -107,14 +111,18 @@ export const viewWith = ({
           chooseBase: (x: number, y: number) => {
             const chose = shown.item.entryKeys?.base || undefined;
             host.shell.menu(
-              basesMenu(host, baseFor(host, chose), chose, id => chooseBase(host, shown.item, id)),
+              basesMenu(host, baseFor(host, chose), chose, id => {
+                chooseBase(host, shown.item, id);
+              }),
               x,
               y,
             );
           },
           together: togetherOf(host, shown.item),
           menu: menuOf(host, shown.item),
-          showMap: () => host.shell.openDoc(shown.item, 'map'),
+          showMap: () => {
+            host.shell.openDoc(shown.item, 'map');
+          },
           add: () => {
             let made = '';
             void shown.change(
@@ -129,7 +137,10 @@ export const viewWith = ({
       ways: DRAW_WAYS,
       /* and adds a point, a unit or any symbol or tactical graphic of the document's symbol set, in the middle of
        what is there (toolbox.ts); the field above them finds one by what it stands for */
-      offers: item => toolboxGroups(symbolSetOf(host, item), () => host.shell.redraw()),
+      offers: item =>
+        toolboxGroups(symbolSetOf(host, item), () => {
+          host.shell.redraw();
+        }),
       search: 'Search symbols and tactical graphics',
       /* what is dropped on the map goes where it was let go; what is added otherwise, in the middle of the map where it
        shows, else of the data; a tactical graphic some 160 pixels of the map wide, so that it fits what is shown */
@@ -222,7 +233,9 @@ export function useNvgData({
     /* an entry that was clicked shows the map only once it is not a double click, which adds it at once (and ends
        its choice) */
     const later = setTimeout(showMap, armed ? DOUBLE_CLICK : 0);
-    return () => clearTimeout(later);
+    return () => {
+      clearTimeout(later);
+    };
   }, [way]);
   useEffect(() => {
     if (!armed) {
@@ -234,7 +247,9 @@ export function useNvgData({
       }
     };
     addEventListener('keydown', key);
-    return () => removeEventListener('keydown', key);
+    return () => {
+      removeEventListener('keydown', key);
+    };
   }, [!!armed]);
   /* whether the map says the labels of its elements, as this browser keeps it (the button beside the search) */
   const [labels, shownLabels] = useState(() => host?.shell.looked(LABELS_LOOK) !== false);

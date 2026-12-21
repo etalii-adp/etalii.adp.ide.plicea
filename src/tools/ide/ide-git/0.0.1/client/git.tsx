@@ -46,7 +46,14 @@ const syncMark = (way: SyncWay, count = 0): VNode | '' =>
 
 const Ref = ({ row, on }: { row: RefRow; on: GitActions }): VNode =>
   row.folder ? (
-    <div class="row g-fold" data-fold={row.name} style={`--d:${row.depth ?? 0}`} onClick={() => on.fold(row.name)}>
+    <div
+      class="row g-fold"
+      data-fold={row.name}
+      style={`--d:${row.depth ?? 0}`}
+      onClick={() => {
+        on.fold(row.name);
+      }}
+    >
       <span class={'tw' + (row.open ? ' open' : '')}>{ico('chev')}</span>
       {ico('folder', 'c-muted')}
       <span class="nm">{row.label}</span>
@@ -56,7 +63,9 @@ const Ref = ({ row, on }: { row: RefRow; on: GitActions }): VNode =>
       class={'row' + (row.selected ? ' sel' : '')}
       data-b={row.as ?? row.name}
       style={`--d:${row.depth ?? 0}`}
-      onClick={() => on.keepTo(row.name)}
+      onClick={() => {
+        on.keepTo(row.name);
+      }}
       onContextMenu={event => {
         event.preventDefault();
         on.refMenu(row, event.clientX, event.clientY);
@@ -125,7 +134,14 @@ export const Git = ({
       ))}
       <h5>Linked repositories</h5>
       {linked.map(repository => (
-        <div class="row" style="--d:0" data-open={repository.id} onClick={() => on.open(repository.id)}>
+        <div
+          class="row"
+          style="--d:0"
+          data-open={repository.id}
+          onClick={() => {
+            on.open(repository.id);
+          }}
+        >
           <span class="tw"></span>
           {ico('link', 'c-muted')}
           <span class="nm">{repository.name}</span>
@@ -133,7 +149,12 @@ export const Git = ({
         </div>
       ))}
     </div>
-    <Sash id="g-sash-br" grab={event => on.resize('branches', event)} />
+    <Sash
+      id="g-sash-br"
+      grab={event => {
+        on.resize('branches', event);
+      }}
+    />
     <div class="g-log">
       <div class="g-bar">
         <input
@@ -141,25 +162,51 @@ export const Git = ({
           id="g-q"
           placeholder="Text or hash"
           aria-label="Search commits"
-          onInput={event => on.search(event.currentTarget.value)}
+          onInput={event => {
+            on.search(event.currentTarget.value);
+          }}
         />
         {filters.repository === undefined ? (
           ''
         ) : (
-          <button class="tbtn" id="g-fr" onClick={event => on.repositories(event.currentTarget)}>
+          <button
+            class="tbtn"
+            id="g-fr"
+            onClick={event => {
+              on.repositories(event.currentTarget);
+            }}
+          >
             Repository: <b>{filters.repository}</b>
             <Drop />
           </button>
         )}
-        <button class="tbtn" id="g-fb" onClick={event => on.branches(event.currentTarget)}>
+        <button
+          class="tbtn"
+          id="g-fb"
+          onClick={event => {
+            on.branches(event.currentTarget);
+          }}
+        >
           Branch: <b>{filters.branch}</b>
           <Drop />
         </button>
-        <button class="tbtn" id="g-fu" onClick={event => on.users(event.currentTarget)}>
+        <button
+          class="tbtn"
+          id="g-fu"
+          onClick={event => {
+            on.users(event.currentTarget);
+          }}
+        >
           User: <b>{filters.user}</b>
           <Drop />
         </button>
-        <button class="tbtn" id="g-fd" onClick={event => on.dates(event.currentTarget)}>
+        <button
+          class="tbtn"
+          id="g-fd"
+          onClick={event => {
+            on.dates(event.currentTarget);
+          }}
+        >
           Date: <b>{filters.date}</b>
           <Drop />
         </button>
@@ -172,7 +219,9 @@ export const Git = ({
         class="g-rows"
         id="g-rows"
         style={`--gw:${graph.width}px`}
-        onScroll={event => on.scrolled(event.currentTarget)}
+        onScroll={event => {
+          on.scrolled(event.currentTarget);
+        }}
       >
         {rows.length ? (
           <>
@@ -189,7 +238,9 @@ export const Git = ({
                 class={'g-row' + (selected ? ' on' : '')}
                 data-c={at}
                 data-h={commit.hash}
-                onClick={() => on.select(commit)}
+                onClick={() => {
+                  on.select(commit);
+                }}
                 onContextMenu={event => {
                   event.preventDefault();
                   on.menu(commit, event.clientX, event.clientY);
@@ -231,7 +282,12 @@ export const Git = ({
         )}
       </div>
     </div>
-    <Sash id="g-sash-det" grab={event => on.resize('details', event)} />
+    <Sash
+      id="g-sash-det"
+      grab={event => {
+        on.resize('details', event);
+      }}
+    />
     <div class="g-det" id="g-det">
       {shown ? (
         <>
@@ -264,7 +320,9 @@ export const Git = ({
                 <div
                   class="sf-f g-file"
                   data-f={file.at}
-                  onDblClick={() => on.fileDiff(file.at)}
+                  onDblClick={() => {
+                    on.fileDiff(file.at);
+                  }}
                   onContextMenu={event => {
                     event.preventDefault();
                     on.fileMenu(file.at, event.clientX, event.clientY);
@@ -302,7 +360,13 @@ export const GitTabs = ({
   pick: (tab: GitTab) => void;
 }): VNode => (
   <TabStrip label="Git">
-    <Tab id="g-tab-log" on={tab === 'log'} choose={() => pick('log')}>
+    <Tab
+      id="g-tab-log"
+      on={tab === 'log'}
+      choose={() => {
+        pick('log');
+      }}
+    >
       Log
     </Tab>
     {more.map(one => (
@@ -310,7 +374,9 @@ export const GitTabs = ({
         key={one.id}
         id={'g-tab-' + one.id}
         on={tab === one.id}
-        choose={() => pick(one.id)}
+        choose={() => {
+          pick(one.id);
+        }}
         close={one.close}
         closes={one.closes}
         closeId={one.id === 'update' ? 'g-tab-close' : 'g-tab-close-' + one.id}
@@ -337,7 +403,7 @@ export const UpdateInfo = ({
 }: {
   summary: string;
   rows: readonly IncomingRow[];
-  files: readonly { name: string; folder: string; vcs: Vcs }[];
+  files: ReadonlyArray<{ name: string; folder: string; vcs: Vcs }>;
 }): VNode => (
   <div class="git g-up">
     <div class="g-log">
@@ -383,7 +449,7 @@ export const Compared = ({
   onlyTheirs: string;
   onlyOurs: string;
   summary: string;
-  files: readonly { name: string; folder: string; vcs: Vcs }[];
+  files: ReadonlyArray<{ name: string; folder: string; vcs: Vcs }>;
   /* a file is asked for its difference, by where it is in the list */
   diff: (at: number) => void;
 }): VNode => {
@@ -413,7 +479,13 @@ export const Compared = ({
       <div class="g-uf" id="g-cmp-files">
         <h6>{summary}</h6>
         {files.map((file, at) => (
-          <div class="sf-f g-file" data-f={at} onDblClick={() => diff(at)}>
+          <div
+            class="sf-f g-file"
+            data-f={at}
+            onDblClick={() => {
+              diff(at);
+            }}
+          >
             {ico('file', 'c-muted')}
             <span class={'mono nm v' + file.vcs}>{file.name}</span>
             <RowNote>{file.folder}</RowNote>
@@ -451,14 +523,20 @@ export const History = ({
         class="g-rows"
         id="g-hist-rows"
         aria-label={`Commits that changed ${name}`}
-        onScroll={event => on.scrolled(event.currentTarget)}
+        onScroll={event => {
+          on.scrolled(event.currentTarget);
+        }}
       >
         {rows.map(row => (
           <button
             class={'g-row' + (row.selected ? ' on' : '')}
             data-h={row.hash}
-            onClick={() => on.select(row.hash)}
-            onDblClick={() => on.diff(row.hash)}
+            onClick={() => {
+              on.select(row.hash);
+            }}
+            onDblClick={() => {
+              on.diff(row.hash);
+            }}
             onContextMenu={event => {
               event.preventDefault();
               on.menu(row.hash, event.clientX, event.clientY);
@@ -574,7 +652,9 @@ export const PushForm = (props: {
             role="option"
             class={'push-l' + (chosen < 0 ? ' on' : '')}
             aria-selected={chosen < 0}
-            onClick={() => choose(-1)}
+            onClick={() => {
+              choose(-1);
+            }}
           >
             {branch}
             {' → '}
@@ -592,7 +672,9 @@ export const PushForm = (props: {
               aria-selected={chosen === at}
               title={row.about}
               data-c={at}
-              onClick={() => choose(at)}
+              onClick={() => {
+                choose(at);
+              }}
             >
               {row.message}
             </button>

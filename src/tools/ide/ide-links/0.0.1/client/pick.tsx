@@ -58,7 +58,9 @@ export const ProjectPicker = (props: {
           class={'mi' + (place === marked ? ' open' : '')}
           role="option"
           data-pick={`${line.picked.itemId} ${line.picked.key}`}
-          onPointerEnter={() => mark(place)}
+          onPointerEnter={() => {
+            mark(place);
+          }}
           /* a press on a line leaves the focus in the search */
           onMouseDown={event => event.preventDefault()}
           onClick={event => {

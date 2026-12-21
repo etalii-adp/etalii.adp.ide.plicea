@@ -148,7 +148,9 @@ export function drag(
       event.preventDefault();
     };
     addEventListener('click', swallow, { capture: true, once: true });
-    setTimeout(() => removeEventListener('click', swallow, true), 0);
+    setTimeout(() => {
+      removeEventListener('click', swallow, true);
+    }, 0);
     done(went[0], went[1]);
   };
   addEventListener('pointermove', move, true);
@@ -183,7 +185,7 @@ export const typed = (value: string, set: (value: string) => void, locked: boole
 /* one of a list */
 export const choice = (
   value: string,
-  options: readonly (string | Choice)[],
+  options: ReadonlyArray<string | Choice>,
   set: (value: string) => void,
   locked: boolean,
 ): PropField => ({
@@ -256,7 +258,8 @@ export function later(load: () => Promise<{ view: Tool }>): Tool {
   let loading: Promise<void> | null = null;
   return (area, item, host) => {
     if (loaded) {
-      return loaded(area, item, host);
+      loaded(area, item, host);
+      return;
     }
     draw(area, null);
     if (loading) {

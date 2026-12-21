@@ -43,7 +43,7 @@ test('each part of a letter code is read and written in its place', () => {
     letterParts('GFGPGLB--------').some(one => one.id === 'modifier'),
     false,
   );
-  assert.ok(part(parts, 'country').options!.some(([value, name]) => value === 'NL' && /Netherlands/.test(name)));
+  assert.ok(part(parts, 'country').options!.some(([value, name]) => value === 'NL' && name.includes('Netherlands')));
 });
 
 test('each part of a numeric code is read and written in its place, the country lengthening it', () => {
@@ -81,10 +81,10 @@ test('every symbol of APP-6B and APP-6D is in its group, with its geometry and t
 });
 
 test('the parts that depend on the symbols are looked up in mil-sym-ts, and a code it does not know is said to be so', async () => {
-  assert.ok((await functionChoices('S', 'G')).some(([fn, name]) => fn === 'UCI---' && /Infantry/.test(name)));
+  assert.ok((await functionChoices('S', 'G')).some(([fn, name]) => fn === 'UCI---' && name.includes('Infantry')));
   assert.ok((await entityChoices('app6d', '10')).some(([entity]) => entity === '121100'));
   assert.ok((await modifierChoices('app6d', '10', 1)).length > 10);
-  assert.ok((await countryChoices()).some(([digits, name]) => digits === '528' && /NLD/.test(name)));
+  assert.ok((await countryChoices()).some(([digits, name]) => digits === '528' && name.includes('NLD')));
   assert.equal(await symbolKnown('app6b', 'SFGPUCI--------'), true);
   assert.equal(await symbolKnown('app6b', 'SFGPUZZZ-------'), false);
   assert.equal(await symbolKnown('app6d', '10031000001211000000'), true);

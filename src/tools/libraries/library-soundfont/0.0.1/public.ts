@@ -4,7 +4,7 @@
 /* the words of a name of an instrument, in English, Italian, German and French as scores write them, and the program
    of General MIDI that sounds like it, counted from 0; the first that a name holds wins, so the longer names come
    before the words they hold ("double bass" before "bass", "english horn" before "horn") */
-const PROGRAMS: readonly (readonly [RegExp, number])[] = [
+const PROGRAMS: ReadonlyArray<readonly [RegExp, number]> = [
   [/\b(double ?bass|contra-?bass|kontrabass|contrebasse|violone)/, 43],
   [/\b(english horn|cor anglais|corno inglese|englischhorn)/, 69],
   [/\b(contrabassoon|contrafagotto|kontrafagott)/, 70],

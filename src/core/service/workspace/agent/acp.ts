@@ -71,14 +71,18 @@ class Session {
     });
     this.child.stdout.setEncoding('utf8');
     this.child.stderr.setEncoding('utf8');
-    this.child.stdout.on('data', (chunk: string) => this.read(chunk));
+    this.child.stdout.on('data', (chunk: string) => {
+      this.read(chunk);
+    });
     this.child.stderr.on('data', (chunk: string) => {
       this.errors = (this.errors + chunk).slice(-4 * SAID);
     });
-    this.child.on('error', error => this.end(`${settings.command} could not be started: ${error.message}`));
-    this.child.on('exit', (code, signal) =>
-      this.end(`${settings.command} ended${signal ? ` (${signal})` : code === null ? '' : ` with code ${code}`}.`),
-    );
+    this.child.on('error', error => {
+      this.end(`${settings.command} could not be started: ${error.message}`);
+    });
+    this.child.on('exit', (code, signal) => {
+      this.end(`${settings.command} ended${signal ? ` (${signal})` : code === null ? '' : ` with code ${code}`}.`);
+    });
     /* a write to a program that is gone is said by its end */
     this.child.stdin.on('error', () => {});
     this.started = this.start(folder);
@@ -126,7 +130,9 @@ class Session {
   ): Promise<Answer> {
     await this.started;
     /* the person stopped the answer: the agent is told to cancel the turn, and ends it as cancelled */
-    const cancel = (): void => this.notify('session/cancel', { sessionId: this.sessionId });
+    const cancel = (): void => {
+      this.notify('session/cancel', { sessionId: this.sessionId });
+    };
     const turn: Turn = { text: '', steps: [], partial };
     this.turn = turn;
     const told = context && context !== this.told ? [{ type: 'text', text: context }] : [];
@@ -139,7 +145,9 @@ class Session {
         'session/prompt',
         { sessionId: this.sessionId, prompt: [...told, { type: 'text', text }] },
         timeoutMs,
-        () => this.notify('session/cancel', { sessionId: this.sessionId }),
+        () => {
+          this.notify('session/cancel', { sessionId: this.sessionId });
+        },
       )) as { stopReason?: string };
       const stopped =
         done?.stopReason && done.stopReason !== 'end_turn' ? `\n\n(The agent stopped: ${done.stopReason}.)` : '';
@@ -289,7 +297,9 @@ export class AcpSessions {
 
   constructor() {
     if (typeof process !== 'undefined') {
-      process.once('exit', () => this.stopAll());
+      process.once('exit', () => {
+        this.stopAll();
+      });
     }
   }
 
@@ -343,7 +353,9 @@ export class AcpSessions {
       }
       const answer = await session.ask(
         text,
-        (said, done) => partial(said, [...steps, ...done]),
+        (said, done) => {
+          partial(said, [...steps, ...done]);
+        },
         PROMPT_MS,
         offered ? tools!.context : '',
         stop,

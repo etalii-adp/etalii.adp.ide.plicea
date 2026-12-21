@@ -52,7 +52,7 @@ export function pathOfNumbers(numbers: readonly number[]): Path {
   if (numbers.length % 2) {
     throw new Error('A path is pairs of whole numbers: the place of a box in its row, and the slot of it.');
   }
-  const path: [number, number][] = [];
+  const path: Array<[number, number]> = [];
   for (let at = 0; at < numbers.length; at += 2) {
     path.push([numbers[at]!, numbers[at + 1]!]);
   }

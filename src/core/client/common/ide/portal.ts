@@ -78,7 +78,7 @@ export interface Portal {
      alone, for every person of the user portal. */
   settings?: {
     pages: readonly string[];
-    levels: readonly ('host' | 'user' | 'workspace' | 'project')[];
+    levels: ReadonlyArray<'host' | 'user' | 'workspace' | 'project'>;
     /* pages of the page's own that draw their fields themselves and keep them in their own way, each with what OK
        does with them */
     sections?: () => readonly OwnSettings[];

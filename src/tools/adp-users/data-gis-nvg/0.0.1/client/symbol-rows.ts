@@ -119,7 +119,8 @@ export function symbolRows(of: SymbolRowsOf): PropRow[] {
       value => {
         const typedCode = value.trim();
         if (!typedCode) {
-          return write('');
+          write('');
+          return;
         }
         const colon = typedCode.indexOf(':');
         const [scheme, bare] =
@@ -128,7 +129,8 @@ export function symbolRows(of: SymbolRowsOf): PropRow[] {
             : [set, typedCode];
         const wrong = symbolRefused(set, scheme, known?.letters ? bare.toUpperCase() : bare);
         if (wrong) {
-          return refuse(wrong);
+          refuse(wrong);
+          return;
         }
         write(`${set}:${known?.letters ? bare.toUpperCase() : bare}`);
       },
@@ -148,7 +150,9 @@ export function symbolRows(of: SymbolRowsOf): PropRow[] {
     const base = code || BLANK[letters ? 'letters' : 'numeric']!;
     for (const part of partsOf(letters, base)) {
       const options = optionsOf(part, base, known.id, redraw);
-      const change = (value: string): void => write(`${known.id}:${withPart(base, part, value, letters)}`);
+      const change = (value: string): void => {
+        write(`${known.id}:${withPart(base, part, value, letters)}`);
+      };
       const value = partOf(base, part);
       rows.push([
         part.label,
@@ -213,7 +217,8 @@ export function modifierRows(of: {
   const change = (field: ModifierField, value: string): void => {
     const wrong = modifierRefused(field, value);
     if (wrong) {
-      return refuse(wrong);
+      refuse(wrong);
+      return;
     }
     const own = Object.keys(modifiers).find(one => one.toUpperCase() === field.letter) ?? field.letter;
     of.set(written(own, value));
@@ -230,35 +235,70 @@ export function modifierRows(of: {
           input.min ?? 0,
           input.max ?? 100,
           input.step ?? 1,
-          value => change(field, String(value)),
+          value => {
+            change(field, String(value));
+          },
           locked,
           { unit: input.unit, unset: now === '' },
         ),
         undefined,
-        now !== '' && !locked ? () => change(field, '') : undefined,
+        now !== '' && !locked
+          ? () => {
+              change(field, '');
+            }
+          : undefined,
       ];
     }
     const control =
       input.kind === 'number'
-        ? numbered(now, value => change(field, value), locked, {
-            min: input.min,
-            max: input.max,
-            step: input.step ?? (input.whole ? 1 : undefined),
-            unit: input.unit,
-          })
+        ? numbered(
+            now,
+            value => {
+              change(field, value);
+            },
+            locked,
+            {
+              min: input.min,
+              max: input.max,
+              step: input.step ?? (input.whole ? 1 : undefined),
+              unit: input.unit,
+            },
+          )
         : input.kind === 'time'
-          ? timed(localOf(now), value => change(field, value ? dtgOf(value) : ''), locked)
+          ? timed(
+              localOf(now),
+              value => {
+                change(field, value ? dtgOf(value) : '');
+              },
+              locked,
+            )
           : input.kind === 'choice'
-            ? choice(now, input.options, value => change(field, value), locked)
+            ? choice(
+                now,
+                input.options,
+                value => {
+                  change(field, value);
+                },
+                locked,
+              )
             : input.kind === 'country'
               ? sought(
                   now,
                   looked('a3', countryLetterChoices, redraw) ?? [['', 'Not said']],
-                  value => change(field, value),
+                  value => {
+                    change(field, value);
+                  },
                   locked,
                   'Search countries',
                 )
-              : typed(now, value => change(field, value), locked, !!input.long);
+              : typed(
+                  now,
+                  value => {
+                    change(field, value);
+                  },
+                  locked,
+                  !!input.long,
+                );
     return [field.label, control];
   });
   for (const name of others) {
@@ -268,7 +308,8 @@ export function modifierRows(of: {
         modifiers[name] ?? '',
         value => {
           if (value.includes(';')) {
-            return refuse(`${name} holds no ";": it separates the modifiers.`);
+            refuse(`${name} holds no ";": it separates the modifiers.`);
+            return;
           }
           of.set(written(name, value));
         },

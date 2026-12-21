@@ -279,7 +279,7 @@ function layOut(graph: CascadingDocument, ids: ReadonlySet<string>, top: number)
   }
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
     'add_element',
     'Adds an element. Without a place it goes to the right of the element named in right_of, and otherwise under every element. It may depend on inputs, and others on it, at once.',

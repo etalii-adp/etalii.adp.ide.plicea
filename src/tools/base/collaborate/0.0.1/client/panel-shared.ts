@@ -34,14 +34,20 @@ export function useRunning({
   controls,
 }: {
   watch: (changed: () => void) => () => void;
-  links: () => readonly { link: Link; address: string }[];
+  links: () => ReadonlyArray<{ link: Link; address: string }>;
   participants: () => readonly Participant[];
   times: readonly number[];
   minutes: number;
   controls: HostControls;
 }) {
   const [, again] = useState(0);
-  useEffect(() => watch(() => again(times => times + 1)), []);
+  useEffect(
+    () =>
+      watch(() => {
+        again(times => times + 1);
+      }),
+    [],
+  );
   /* what the next link is to be, as chosen; kept here so that a change of the collaboration does not undo it */
   const [addTime, setAddTime] = useState(minutes);
   const [addAccess, setAddAccess] = useState<'edit' | 'look'>('edit');

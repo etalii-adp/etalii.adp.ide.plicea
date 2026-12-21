@@ -80,8 +80,12 @@ export const OwlGraph = (
     <div
       class="tbody owl-graph"
       ref={keyScope(keys)}
-      onPointerEnter={() => held.over(true)}
-      onPointerLeave={() => held.over(false)}
+      onPointerEnter={() => {
+        held.over(true);
+      }}
+      onPointerLeave={() => {
+        held.over(false);
+      }}
     >
       <Side>
         <div class="seg owl-g-shows" role="group" aria-label="What the Diagram shows">
@@ -144,8 +148,16 @@ export const OwlGraph = (
               {ico('motion')}
             </button>
           }
-          unpick={() => pick('')}
-          band={frozen ? undefined : (elements, adds) => selecting.band(elements, adds)}
+          unpick={() => {
+            pick('');
+          }}
+          band={
+            frozen
+              ? undefined
+              : (elements, adds) => {
+                  selecting.band(elements, adds);
+                }
+          }
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? '';
@@ -260,7 +272,9 @@ export const OwlGraph = (
                           ? 'Drag to the class this one is a kind of, or to an individual of it'
                           : 'Drag to the class of this individual, or to another individual it has by an object property'
                       }
-                      onPointerDown={event => connect(event, node)}
+                      onPointerDown={event => {
+                        connect(event, node);
+                      }}
                     />
                   )}
                 </div>

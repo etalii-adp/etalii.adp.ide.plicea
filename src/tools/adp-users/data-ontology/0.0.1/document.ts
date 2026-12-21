@@ -12,5 +12,5 @@ export interface EntityContent {
 }
 export interface OntologyDocument {
   entities: Record<string, EntityContent>;
-  relations: [fromId: string, toId: string, label: string][];
+  relations: Array<[fromId: string, toId: string, label: string]>;
 }

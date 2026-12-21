@@ -12,7 +12,7 @@ export type Leads =
   | { readonly to: 'nowhere' };
 
 /** Where an address of a message leads, given the threads of the project. */
-export function leadsOf(address: string, threads: readonly { id: string }[]): Leads {
+export function leadsOf(address: string, threads: ReadonlyArray<{ id: string }>): Leads {
   const said = address.trim();
   if (/^https?:\/\//i.test(said)) {
     return { to: 'web', address: said };

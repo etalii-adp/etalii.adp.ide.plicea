@@ -73,7 +73,7 @@ export const form: InsideForm<OntologyDocument> = {
       const to = itemOf(toId);
       return from && to ? [[from, to, label]] : [];
     });
-    for (const entity of (model.children ?? []) as (typeof model)[]) {
+    for (const entity of (model.children ?? []) as Array<typeof model>) {
       const content: EntityContent = entities[entity.id] ?? { attrs: [] };
       entity.attributes = content.attrs;
       /* where nobody said, the first two attributes are the required ones */

@@ -218,7 +218,7 @@ export function completionsOf(
   typed: string,
   labels: readonly HierarchySurfaceLabelDefinition[],
   optionLists: SurfaceModel['optionLists'],
-  sortKeys: readonly { key: string; label: string }[],
+  sortKeys: ReadonlyArray<{ key: string; label: string }>,
 ): Completion[] {
   const words: Completion[] = [];
   for (const label of labels) {

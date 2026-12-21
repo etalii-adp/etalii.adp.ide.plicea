@@ -48,7 +48,9 @@ const GitPage = ({ first }: { first: GitInfo | undefined }): ComponentChild => {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!first) {
-      void storage.admin.readGit().then(setGit, (error: unknown) => setSaid(reason(error)));
+      void storage.admin.readGit().then(setGit, (error: unknown) => {
+        setSaid(reason(error));
+      });
     }
   }, []);
   const test = async (): Promise<void> => {
@@ -102,7 +104,9 @@ export function gitSettings(): OwnSettings {
             readAgain();
           }
         },
-        (error: unknown) => failed(`The path of git was not kept: ${reason(error)}`),
+        (error: unknown) => {
+          failed(`The path of git was not kept: ${reason(error)}`);
+        },
       );
     },
   };
@@ -111,15 +115,23 @@ export function gitSettings(): OwnSettings {
 /* the notice of the administration portal: why, and what sets it right, as IntelliJ's "Git is not installed" with
    "Download and Install" and "Configure" */
 export function noticeAdmin(why: string, git?: GitInfo): void {
-  const offer = (known: GitInfo | undefined): void =>
+  const offer = (known: GitInfo | undefined): void => {
     notice(GIT_NOTICE, 'Git cannot be run', `${why}\nThe git views stay empty until git can be run.`, [
       ...(known?.installer ? [{ label: 'Download and Install', action: () => void install() }] : []),
-      { label: 'Configure', action: () => openSettings(PAGES.git) },
+      {
+        label: 'Configure',
+        action: () => {
+          openSettings(PAGES.git);
+        },
+      },
     ]);
+  };
   if (git) {
     offer(git);
   } else {
-    storage.admin.readGit().then(offer, () => offer(undefined));
+    storage.admin.readGit().then(offer, () => {
+      offer(undefined);
+    });
   }
 }
 

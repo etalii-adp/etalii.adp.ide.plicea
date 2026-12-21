@@ -63,10 +63,10 @@ const typeOf = (called: string): string => `adp/${called}`;
 export class PageTools {
   /* the views, by the name of a kind, as they came */
   private readonly loads = new Map<string, () => Promise<ToolClient>>();
-  private readonly adders: (() => Promise<ToolClient>)[] = [];
+  private readonly adders: Array<() => Promise<ToolClient>> = [];
   readonly shown = new ShownTools([], this.loads, () => Promise.all(this.adders.map(load => load())));
   /* every kind, as a statement that says its kind's name and type alone */
-  readonly kindsOnly: { kind: Pick<ToolKind, 'name' | 'called'> }[] = [];
+  readonly kindsOnly: Array<{ kind: Pick<ToolKind, 'name' | 'called'> }> = [];
   /* the forms, what keeps each from reading a document and how documents hold items, filled as they come */
   readonly forms: Record<string, DiskForm<unknown>> = {};
   readonly reads: Record<string, Reads> = {};
@@ -81,7 +81,7 @@ export class PageTools {
   /* what the tools add to the page besides views of their items, in the order the source said them, once they came
      (allReady) */
   readonly parts: PagePart[] = [];
-  private readonly partsLater: (() => Promise<PagePart | undefined>)[] = [];
+  private readonly partsLater: Array<() => Promise<PagePart | undefined>> = [];
   /* the kinds a collaboration shares, by name, and how each is shared, by type, once it came, also as one list */
   readonly sharingKinds: string[] = [];
   readonly sharingOf: Record<string, Sharing | readonly Sharing[]> = {};
@@ -90,7 +90,7 @@ export class PageTools {
   private sharing: Promise<void> | undefined;
   /* by the type of a kind whose documents hold items of their own, what brings how they hold them */
   private readonly holding = new Map<string, () => Promise<InsideForm<unknown> | undefined>>();
-  private readonly listeners: (() => void)[] = [];
+  private readonly listeners: Array<() => void> = [];
   private said = false;
   /* the public faces of each tool Plicea comes with, and of the versions a project runs in their place, by tool */
   private readonly faces = new Map<string, FacesOf>();

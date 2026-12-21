@@ -230,7 +230,7 @@ test('a page whose files cannot be read as one page is an error in the words of 
   const sides = (text: string): string => text.replace('\n', '\n<<<<<<< HEAD\n=======\n>>>>>>> theirs\n');
 
   /* what is done to which file, what the error says, and the file it opens as text, where there is one */
-  const cases: [string, string | Uint8Array | null, string | RegExp, string | undefined][] = [
+  const cases: Array<[string, string | Uint8Array | null, string | RegExp, string | undefined]> = [
     [HTML, null, `"My usage" is a web page and its file, ${HTML}, is not there.`, undefined],
     [CSS, null, `"My usage" is a web page and its file, ${CSS}, is not there.`, undefined],
     [HTML, '', `${HTML} cannot be read. It is empty.`, HTML],

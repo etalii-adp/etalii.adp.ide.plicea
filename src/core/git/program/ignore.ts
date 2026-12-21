@@ -17,12 +17,12 @@ export function lineOf(path: string, folder: boolean): string {
 }
 
 /* how the lines of a text end: as its first line does, and with a line feed in a text with no line */
-const endOf = (text: string): string => (/\r\n/.test(text) ? '\r\n' : '\n');
+const endOf = (text: string): string => (text.includes('\r\n') ? '\r\n' : '\n');
 
 /* a .gitignore with one more line, which comes after a last line that was not ended */
 export function added(text: string, line: string): string {
   const end = endOf(text);
-  return text + (text && !/\n$/.test(text) ? end : '') + line + end;
+  return text + (text && !text.endsWith('\n') ? end : '') + line + end;
 }
 
 /* a .gitignore without the lines that name a path alone, as a file or as a folder; null where no line does */

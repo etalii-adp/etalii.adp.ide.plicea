@@ -53,7 +53,7 @@ const elements = new Map<string, Elements>();
    are among its elements: the active group's elements carry them. The row of tabs carries #tabs on the TabStrip the
    active group draws. */
 let template: HTMLElement | null = null;
-let named: (readonly [number, string])[] = [];
+let named: Array<readonly [number, string]> = [];
 const elementsIn = (root: HTMLElement): Elements => ({
   root,
   all: [...root.querySelectorAll<HTMLElement>('*')],
@@ -97,7 +97,8 @@ function idsOn(id: string): void {
    into it, and puts them back on the active group after. */
 export function withIds(id: string, run: () => void): void {
   if (id === activeGroupId()) {
-    return run();
+    run();
+    return;
   }
   idsOn(id);
   try {
@@ -154,7 +155,9 @@ function build(part: Layout): HTMLElement {
   const bar = document.createElement('div');
   bar.className = 'ed-splitter';
   bar.title = 'Drag to give one side more room';
-  bar.addEventListener('pointerdown', event => dragSplitter(event, bar, box, part.id, first, second));
+  bar.addEventListener('pointerdown', event => {
+    dragSplitter(event, bar, box, part.id, first, second);
+  });
   box.append(first, bar, second);
   return box;
 }
@@ -247,7 +250,13 @@ export function activate(id: string): void {
    what the press reaches works on the document that group shows. */
 function hearPresses(id: string, root: HTMLElement): void {
   for (const kind of ['pointerdown', 'wheel', 'focusin'] as const) {
-    root.addEventListener(kind, () => activate(id), { capture: true, passive: true });
+    root.addEventListener(
+      kind,
+      () => {
+        activate(id);
+      },
+      { capture: true, passive: true },
+    );
   }
 }
 
@@ -340,7 +349,8 @@ export function openInRightSplit(item: Item): void {
   const group = activeGroup(layout);
   const right = group && rightOf(layout, group);
   if (!right) {
-    return splitWith('right', item);
+    splitWith('right', item);
+    return;
   }
   activate(right.group);
   openDoc(item);
@@ -443,12 +453,46 @@ export function splitEntries(item: Item = state.document): MenuEntry[] {
   /* a tool window that shows as a document is in one place only: it is split and moved, never opened twice */
   const once = isWindowTab(item);
   return [
-    !once && { label: 'Split Right', shortcut: KEYS.splitRight, action: () => splitWith('right', item) },
-    !once && { label: 'Split Down', action: () => splitWith('down', item) },
-    { label: 'Split and Move Right', disabled: !canMove, action: () => splitWith('right', item, true) },
-    { label: 'Split and Move Down', disabled: !canMove, action: () => splitWith('down', item, true) },
-    split && { label: 'Move to Opposite Group', action: () => toOpposite(item) },
-    split && !once && { label: 'Open in Opposite Group', action: () => toOpposite(item, true) },
+    !once && {
+      label: 'Split Right',
+      shortcut: KEYS.splitRight,
+      action: () => {
+        splitWith('right', item);
+      },
+    },
+    !once && {
+      label: 'Split Down',
+      action: () => {
+        splitWith('down', item);
+      },
+    },
+    {
+      label: 'Split and Move Right',
+      disabled: !canMove,
+      action: () => {
+        splitWith('right', item, true);
+      },
+    },
+    {
+      label: 'Split and Move Down',
+      disabled: !canMove,
+      action: () => {
+        splitWith('down', item, true);
+      },
+    },
+    split && {
+      label: 'Move to Opposite Group',
+      action: () => {
+        toOpposite(item);
+      },
+    },
+    split &&
+      !once && {
+        label: 'Open in Opposite Group',
+        action: () => {
+          toOpposite(item, true);
+        },
+      },
     split && { label: 'Unsplit', action: unsplit },
     split && { label: 'Unsplit All', action: unsplitAll },
   ];
@@ -458,8 +502,18 @@ export function editorTabsEntries(): MenuEntry[] {
   return [
     ...splitEntries(),
     isSplit() && '-',
-    isSplit() && { label: 'Go to Next Splitter', action: () => nextGroup(1) },
-    isSplit() && { label: 'Go to Previous Splitter', action: () => nextGroup(-1) },
+    isSplit() && {
+      label: 'Go to Next Splitter',
+      action: () => {
+        nextGroup(1);
+      },
+    },
+    isSplit() && {
+      label: 'Go to Previous Splitter',
+      action: () => {
+        nextGroup(-1);
+      },
+    },
   ];
 }
 
@@ -489,7 +543,7 @@ function dropAt(x: number, y: number, from: string, item: Item): Drop | null {
   const box = own.doc.getBoundingClientRect();
   const across = (x - box.left) / Math.max(1, box.width);
   const down = (y - box.top) / Math.max(1, box.height);
-  const sides: [number, Side, boolean, Drop['mark']][] = [
+  const sides: Array<[number, Side, boolean, Drop['mark']]> = [
     [across, 'right', true, { left: 0, top: 0, width: 0.5, height: 1 }],
     [1 - across, 'right', false, { left: 0.5, top: 0, width: 0.5, height: 1 }],
     [down, 'down', true, { left: 0, top: 0, width: 1, height: 0.5 }],
@@ -567,7 +621,9 @@ function mountTabDrags(): void {
           moveTab(item, group, drop.to);
         }
       },
-      cancel: () => showDrop(null),
+      cancel: () => {
+        showDrop(null);
+      },
     });
   });
   host.addEventListener(

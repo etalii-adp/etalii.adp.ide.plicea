@@ -268,7 +268,11 @@ function endOf(node: Node | null | undefined, what: string): ScribblesEnd {
 }
 
 /* one object, from the keys of its line; streams holds the streams of a line that were taken out of it as text */
-function objectOf(pairs: [string, Node | null][], what: string, streams?: Record<string, string>): ScribblesObject {
+function objectOf(
+  pairs: Array<[string, Node | null]>,
+  what: string,
+  streams?: Record<string, string>,
+): ScribblesObject {
   const all = once(pairs, what, EVERY);
   const type = oneOf(all.get('type'), `${what}, type`, OBJECT_TYPES);
   for (const key of [...all.keys(), ...Object.keys(streams ?? {})]) {
@@ -438,7 +442,7 @@ function lineOf(line: string, at: number): ScribblesObject {
 
 /* the objects of a drawing as its lines gave them: the same line twice is one object, two different lines with one
    id are an error, and an end of a line that names what is not a shape of the drawing is loose where it last was */
-function drawingOf(read: { object: ScribblesObject; line: number }[]): ScribblesDocument {
+function drawingOf(read: Array<{ object: ScribblesObject; line: number }>): ScribblesDocument {
   const seen = new Map<string, { line: number; object: ScribblesObject }>();
   const objects: ScribblesObject[] = [];
   for (const { object, line } of read) {
@@ -488,7 +492,7 @@ function byLine(source: string): ScribblesRead | undefined {
     return undefined;
   }
   const identity = identityOf(once(pairsOf(document.contents, 'The file'), 'The file', IDENTITY), source);
-  const read: { object: ScribblesObject; line: number }[] = [];
+  const read: Array<{ object: ScribblesObject; line: number }> = [];
   body.forEach((line, index) => {
     if (line !== 'objects:') {
       read.push({ object: lineOf(line, first + 2 + index), line: first + 2 + index });
@@ -516,7 +520,7 @@ function whole(source: string): ScribblesRead {
     ),
     source,
   );
-  const read: { object: ScribblesObject; line: number }[] = [];
+  const read: Array<{ object: ScribblesObject; line: number }> = [];
   for (const [, value] of pairs.filter(([key]) => key === 'objects')) {
     for (const item of value != null && isScalar(value) && value.value === null ? [] : listed(value, 'objects')) {
       const line = lines.linePos(item.range?.[0] ?? 0).line;
@@ -540,7 +544,7 @@ export function readScribbles(source: string): ScribblesRead {
 
 /* ---- writing --------------------------------------------------------------------------------------------------- */
 
-const braces = (parts: (string | false | undefined)[]): string => `{ ${parts.filter(Boolean).join(', ')} }`;
+const braces = (parts: Array<string | false | undefined>): string => `{ ${parts.filter(Boolean).join(', ')} }`;
 const num = (value: number): string => String(tenth(value));
 const colour = (value: string): string => (COLOUR_VALUE.test(value) ? quoted(value) : value);
 const boxText = (object: {
@@ -549,19 +553,19 @@ const boxText = (object: {
   width?: number;
   height?: number;
   rotation?: number;
-}): (string | false)[] => [
+}): Array<string | false> => [
   `x: ${num(object.x)}`,
   `y: ${num(object.y)}`,
   object.width !== undefined && `width: ${num(object.width)}`,
   object.height !== undefined && `height: ${num(object.height)}`,
   !!object.rotation && tenth(object.rotation) !== 0 && `rotation: ${num(object.rotation)}`,
 ];
-const lookText = (object: { size?: number; dash?: string; colour?: string }): (string | false)[] => [
+const lookText = (object: { size?: number; dash?: string; colour?: string }): Array<string | false> => [
   object.size !== undefined && object.size !== DEFAULTS.size && `size: ${num(object.size)}`,
   !!object.dash && object.dash !== DEFAULTS.dash && `dash: ${object.dash}`,
   !!object.colour && object.colour !== DEFAULTS.colour && `colour: ${colour(object.colour)}`,
 ];
-const wordsText = (object: ScribblesWords, own: boolean): (string | false)[] =>
+const wordsText = (object: ScribblesWords, own: boolean): Array<string | false> =>
   object.text
     ? [
         `text: ${quoted(object.text)}`,

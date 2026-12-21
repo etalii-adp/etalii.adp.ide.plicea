@@ -268,7 +268,7 @@ function placeInColumn(doc: Doc, at: number, place: number): void {
   doc.nodes.splice(to, 0, node);
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
     'add_node',
     'Adds a node: something a quantity flows into and out of. Its height is what flows through it, so it has no value of its own; draw flows to and from it.',

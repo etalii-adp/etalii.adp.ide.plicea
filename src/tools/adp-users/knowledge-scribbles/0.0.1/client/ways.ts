@@ -182,7 +182,7 @@ export function setLineLookOf(of: Chosen, look: Omit<LineLook, 'route'>): boolea
     size: size ?? was.size,
     colour: colour ?? was.colour,
   };
-  if ((Object.keys(is) as (keyof Joining)[]).every(key => is[key] === was[key])) {
+  if ((Object.keys(is) as Array<keyof Joining>).every(key => is[key] === was[key])) {
     return false;
   }
   of.line = is;
@@ -227,7 +227,7 @@ export function setTextLookOf(of: Chosen, look: TextLook): boolean {
     colour: colour ?? was.colour,
     fill: fill ?? was.fill,
   };
-  if ((Object.keys(is) as (keyof Writing)[]).every(key => is[key] === was[key])) {
+  if ((Object.keys(is) as Array<keyof Writing>).every(key => is[key] === was[key])) {
     return false;
   }
   of.text = is;

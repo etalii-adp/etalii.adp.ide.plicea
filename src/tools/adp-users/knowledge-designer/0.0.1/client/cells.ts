@@ -32,7 +32,9 @@ export const opens =
   (open: (from: HTMLElement) => void) =>
   (from: HTMLElement | null): void => {
     if (from) {
-      openers.set(from, () => open(from));
+      openers.set(from, () => {
+        open(from);
+      });
     }
   };
 
@@ -211,7 +213,7 @@ export function usePicker({
   const found = every.filter(line => line.label.toLowerCase().includes(asked));
   const exact = every.some(line => line.label.trim().toLowerCase() === asked);
   /* the lines as they stand under the search: the one that empties the cell, those that were found, the one that makes */
-  const offered: readonly ({ kind: 'none' } | { kind: 'line'; line: Choice } | { kind: 'make' })[] = [
+  const offered: ReadonlyArray<{ kind: 'none' } | { kind: 'line'; line: Choice } | { kind: 'make' }> = [
     ...(none && !asked && ticked.length ? [{ kind: 'none' as const }] : []),
     ...found.map(line => ({ kind: 'line' as const, line })),
     ...(make && asked && !exact ? [{ kind: 'make' as const }] : []),
@@ -232,7 +234,8 @@ export function usePicker({
         return;
       }
       if (!many) {
-        return done();
+        done();
+        return;
       }
       add([...made, line]);
       tick([...ticked, line.id]);
@@ -243,7 +246,8 @@ export function usePicker({
         choose(one.line.id, on);
       }
       if (!many) {
-        return done();
+        done();
+        return;
       }
       tick(on ? [...ticked, one.line.id] : ticked.filter(id => id !== one.line.id));
     }

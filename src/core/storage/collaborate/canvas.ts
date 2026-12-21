@@ -7,8 +7,8 @@ import type { Shared } from './patch';
 
 /* a canvas as a page holds it: the place of each card that shows, the arrows, and the notes */
 export interface CanvasDocument {
-  places: { item: string; x: number; y: number }[];
-  flows: [from: string, to: string][];
+  places: Array<{ item: string; x: number; y: number }>;
+  flows: Array<[from: string, to: string]>;
   notes: CanvasNote[];
 }
 /* a note of an item (of) shows that item in the place of its card: its text is the item's file, which is shared as a

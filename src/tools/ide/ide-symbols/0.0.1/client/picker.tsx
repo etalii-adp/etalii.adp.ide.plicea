@@ -55,7 +55,9 @@ export const IconPicker = ({
         placeholder={`Search ${count} icons`}
         aria-label="Search icons"
         autocomplete="off"
-        onInput={event => on.search(event.currentTarget.value)}
+        onInput={event => {
+          on.search(event.currentTarget.value);
+        }}
         onKeyDown={event => {
           if (event.key === 'Enter') {
             on.first();
@@ -66,7 +68,9 @@ export const IconPicker = ({
         class="in"
         id="ip-cat"
         aria-label="Category or domain"
-        onChange={event => on.only(event.currentTarget.value)}
+        onChange={event => {
+          on.only(event.currentTarget.value);
+        }}
       >
         <option value="">All categories</option>
         <optgroup label="General">
@@ -80,8 +84,12 @@ export const IconPicker = ({
     <div
       class="ip-list"
       id="ip-list"
-      onMouseOver={event => on.over(hit(event, '[data-ic]')?.title ?? null)}
-      onMouseLeave={() => on.over(null)}
+      onMouseOver={event => {
+        on.over(hit(event, '[data-ic]')?.title ?? null);
+      }}
+      onMouseLeave={() => {
+        on.over(null);
+      }}
     >
       {found.length ? (
         found.map(([category, icons]) => (

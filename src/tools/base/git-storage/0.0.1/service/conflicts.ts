@@ -22,7 +22,7 @@ export function serveConflicts(context: GitContext): void {
   const inConflict = async (
     opened: Opened,
     state: RootRead,
-    files: readonly (FileRef | undefined)[],
+    files: ReadonlyArray<FileRef | undefined>,
   ): Promise<string[]> => {
     const { disk } = opened;
     await disk.levelsRead();

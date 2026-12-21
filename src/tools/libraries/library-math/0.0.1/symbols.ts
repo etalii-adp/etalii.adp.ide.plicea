@@ -38,7 +38,7 @@ const structure = (name: string, title: string, item: () => Item, slot = 0, show
   ...(shows ? { shows } : {}),
 });
 
-const GREEK: readonly (readonly [string, string])[] = [
+const GREEK: ReadonlyArray<readonly [string, string]> = [
   ['alpha', 'α'],
   ['beta', 'β'],
   ['gamma', 'γ'],
@@ -77,7 +77,7 @@ const GREEK: readonly (readonly [string, string])[] = [
   ['Omega', 'Ω'],
 ];
 
-const RELATIONS: readonly (readonly [string, string, string])[] = [
+const RELATIONS: ReadonlyArray<readonly [string, string, string]> = [
   ['leq', '≤', 'less than or equal to'],
   ['le', '≤', 'less than or equal to'],
   ['geq', '≥', 'greater than or equal to'],
@@ -104,7 +104,7 @@ const RELATIONS: readonly (readonly [string, string, string])[] = [
   ['parallel', '∥', 'parallel to'],
   ['mid', '∣', 'divides'],
 ];
-const OPERATORS: readonly (readonly [string, string, string])[] = [
+const OPERATORS: ReadonlyArray<readonly [string, string, string]> = [
   ['pm', '±', 'plus or minus'],
   ['mp', '∓', 'minus or plus'],
   ['times', '×', 'times'],
@@ -136,7 +136,7 @@ const OPERATORS: readonly (readonly [string, string, string])[] = [
   ['triangle', '△', 'triangle'],
   ['degree', '°', 'degree'],
 ];
-const ARROWS: readonly (readonly [string, string, string])[] = [
+const ARROWS: ReadonlyArray<readonly [string, string, string]> = [
   ['to', '→', 'to'],
   ['rightarrow', '→', 'right arrow'],
   ['leftarrow', '←', 'left arrow'],
@@ -152,7 +152,7 @@ const ARROWS: readonly (readonly [string, string, string])[] = [
   ['longrightarrow', '⟶', 'long right arrow'],
   ['rightleftharpoons', '⇌', 'equilibrium'],
 ];
-const LETTERLIKE: readonly (readonly [string, string, string])[] = [
+const LETTERLIKE: ReadonlyArray<readonly [string, string, string]> = [
   ['infty', '∞', 'infinity'],
   ['emptyset', '∅', 'empty set'],
   ['forall', '∀', 'for all'],
@@ -176,7 +176,7 @@ const LETTERLIKE: readonly (readonly [string, string, string])[] = [
 ];
 
 /* the large operators, drawn with their limits under and over them, or as scripts for an integral */
-const LARGE: readonly (readonly [string, string, string, 'underover' | 'subsup'])[] = [
+const LARGE: ReadonlyArray<readonly [string, string, string, 'underover' | 'subsup']> = [
   ['sum', '∑', 'sum', 'underover'],
   ['prod', '∏', 'product', 'underover'],
   ['coprod', '∐', 'coproduct', 'underover'],
@@ -362,7 +362,7 @@ export const SHORTCUTS: Readonly<Record<string, string>> = {
 };
 
 /** The look-alikes Tab cycles through, right after a sign was typed or made. */
-export const VARIANTS: readonly (readonly string[])[] = [
+export const VARIANTS: ReadonlyArray<readonly string[]> = [
   ['≤', '⩽', '≦', '≪'],
   ['≥', '⩾', '≧', '≫'],
   ['<', '≺', '⊂', '∈'],

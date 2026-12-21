@@ -69,7 +69,13 @@ const RelationAsked = (props: { shown: TableShown; of?: Property }): VNode => {
   return (
     <>
       <label for="kp-table">Relates to</label>
-      <select class="in" id="kp-table" onChange={event => setTarget((event.currentTarget as HTMLSelectElement).value)}>
+      <select
+        class="in"
+        id="kp-table"
+        onChange={event => {
+          setTarget((event.currentTarget as HTMLSelectElement).value);
+        }}
+      >
         <option value="" selected={!target}>
           Rows of this table
         </option>
@@ -149,7 +155,9 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
         <select
           class="in"
           id="kp-shows"
-          onChange={event => setShowing((event.currentTarget as HTMLSelectElement).value)}
+          onChange={event => {
+            setShowing((event.currentTarget as HTMLSelectElement).value);
+          }}
         >
           {shows.map(([id, name]) => (
             <option value={id} selected={showing === id}>
@@ -164,7 +172,9 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
           autocomplete="off"
           placeholder="The name of a property they have"
           value={showing}
-          onInput={event => setShowing((event.currentTarget as HTMLInputElement).value)}
+          onInput={event => {
+            setShowing((event.currentTarget as HTMLInputElement).value);
+          }}
         />
       )}
       {showing === HIERARCHICAL_NAME ? (
@@ -208,7 +218,9 @@ const NewProperty = (props: { shown: TableShown }): VNode => {
       <select
         class="in"
         id="kp-type"
-        onChange={event => setType((event.currentTarget as HTMLSelectElement).value as TablePropertyType)}
+        onChange={event => {
+          setType((event.currentTarget as HTMLSelectElement).value as TablePropertyType);
+        }}
       >
         {EVERY_TYPE.map(one => (
           <option value={one}>{TYPES[one].label}</option>
@@ -283,32 +295,60 @@ function linesOf(
   const column = view.columns?.find(one => one.property === id);
   /* the element the column is, whatever was done to it */
   const mine = (): string => `p.${id}`;
-  const sort = (direction: 'ascending' | 'descending') => (): void =>
+  const sort = (direction: 'ascending' | 'descending') => (): void => {
     act(table => {
       const sorts = viewIn(table, view.id)?.sorts ?? [];
       const has = sorts.findIndex(one => one.property === id);
       return has < 0 ? addSort(table, view.id, id, direction) : setSortDirection(table, view.id, has, direction);
     });
+  };
   const values = doc.rows.filter(row => row.cells?.some(cell => cell.property === id)).length;
-  const remove = (): void =>
+  const remove = (): void => {
     act(
       table => deleteProperty(table, id),
       () => '',
     );
+  };
   return [
-    { label: 'Rename', icon: 'edit', action: () => open.rename(id) },
+    {
+      label: 'Rename',
+      icon: 'edit',
+      action: () => {
+        open.rename(id);
+      },
+    },
     !property.title && {
       label: 'Change type',
       submenu: CHANGED_TO.map(type => ({
         label: TYPES[type].label,
         icon: TYPES[type].icon,
         checked: property.type === type,
-        action: () => act(table => changePropertyType(table, id, type, shown.names), mine),
+        action: () => {
+          act(table => changePropertyType(table, id, type, shown.names), mine);
+        },
       })),
     },
-    selects(property) && { label: 'Edit options', icon: 'list', action: () => open.options(id) },
-    property.type === 'relation' && { label: 'Edit relation', icon: 'join', action: () => askRelation(of, property) },
-    property.type === 'rollup' && { label: 'Edit rollup', icon: 'fetch', action: () => askRollup(of, property) },
+    selects(property) && {
+      label: 'Edit options',
+      icon: 'list',
+      action: () => {
+        open.options(id);
+      },
+    },
+    property.type === 'relation' && {
+      label: 'Edit relation',
+      icon: 'join',
+      action: () => {
+        askRelation(of, property);
+      },
+    },
+    property.type === 'rollup' && {
+      label: 'Edit rollup',
+      icon: 'fetch',
+      action: () => {
+        askRollup(of, property);
+      },
+    },
     '-',
     property.type !== 'rollup' && {
       label: 'Filter',
@@ -323,60 +363,92 @@ function linesOf(
     groupable(property) && {
       label: 'Group',
       checked: view.groupBy === id,
-      action: () => act(table => (view.groupBy === id ? ungroup(table, view.id) : groupBy(table, view.id, id))),
+      action: () => {
+        act(table => (view.groupBy === id ? ungroup(table, view.id) : groupBy(table, view.id, id)));
+      },
     },
     /* a relation to the table itself can say which row a row is under: a view grouped by it nests the rows */
     property.type === 'relation' &&
       (!property.target || property.target === shown.item.id) && {
         label: 'Nest rows by this',
         checked: !!property.parent,
-        action: () => act(table => setParentRelation(table, id, shown.item.id), mine),
+        action: () => {
+          act(table => setParentRelation(table, id, shown.item.id), mine);
+        },
       },
     '-',
     !property.title && {
       label: 'Hide in view',
       icon: 'eye',
-      action: () =>
+      action: () => {
         act(
           table => setColumn(table, view.id, id, { visible: false }),
           () => '',
-        ),
+        );
+      },
     },
     {
       label: 'Wrap text',
       checked: !!column?.wrap,
-      action: () => act(table => setColumn(table, view.id, id, { wrap: !column?.wrap })),
+      action: () => {
+        act(table => setColumn(table, view.id, id, { wrap: !column?.wrap }));
+      },
     },
     view.freeze === id
-      ? { label: 'Unfreeze columns', action: () => act(table => unfreeze(table, view.id)) }
-      : { label: 'Freeze up to column', action: () => act(table => freeze(table, view.id, id)) },
+      ? {
+          label: 'Unfreeze columns',
+          action: () => {
+            act(table => unfreeze(table, view.id));
+          },
+        }
+      : {
+          label: 'Freeze up to column',
+          action: () => {
+            act(table => freeze(table, view.id, id));
+          },
+        },
     '-',
     {
       label: 'Move left',
       disabled: at === 0,
-      action: () => act(table => moveColumn(table, view.id, id, properties[at - 2]?.id), mine),
+      action: () => {
+        act(table => moveColumn(table, view.id, id, properties[at - 2]?.id), mine);
+      },
     },
     {
       label: 'Move right',
       disabled: at === properties.length - 1,
-      action: () => act(table => moveColumn(table, view.id, id, properties[at + 1]?.id), mine),
+      action: () => {
+        act(table => moveColumn(table, view.id, id, properties[at + 1]?.id), mine);
+      },
     },
-    { label: 'Insert left', action: () => askProperty(of, at === 0 ? null : properties[at - 1].id) },
-    { label: 'Insert right', action: () => askProperty(of, id) },
+    {
+      label: 'Insert left',
+      action: () => {
+        askProperty(of, at === 0 ? null : properties[at - 1].id);
+      },
+    },
+    {
+      label: 'Insert right',
+      action: () => {
+        askProperty(of, id);
+      },
+    },
     {
       label: 'Duplicate',
-      action: () =>
+      action: () => {
         act(table => {
           const copied = duplicateProperty(table, id);
           if (copied.made) {
             moveColumn(table, view.id, copied.made, id);
           }
           return copied;
-        }),
+        });
+      },
     },
     !property.title && {
       label: 'Delete',
-      action: () =>
+      action: () => {
         values
           ? shown.host.shell.dialog(
               'Delete Property',
@@ -384,7 +456,8 @@ function linesOf(
               'Delete',
               remove,
             )
-          : remove(),
+          : remove();
+      },
     },
   ];
 }
@@ -426,7 +499,9 @@ export const Headers = (
                 checked={all.on}
                 onClick={event => event.stopPropagation()}
                 onPointerDown={event => event.stopPropagation()}
-                onChange={event => all.select(event.currentTarget.checked)}
+                onChange={event => {
+                  all.select(event.currentTarget.checked);
+                }}
               />
             </span>
           ) : (
@@ -456,7 +531,9 @@ export const Headers = (
                   event.stopPropagation();
                   named(property.id, event.currentTarget, event.key === 'Enter');
                 }}
-                onBlur={event => named(property.id, event.currentTarget, true)}
+                onBlur={event => {
+                  named(property.id, event.currentTarget, true);
+                }}
               />
             </th>
           );
@@ -468,12 +545,12 @@ export const Headers = (
             title={`${property.name}: ${signOf(property).label}`}
             onPointerDown={event =>
               locked ||
-              dragAmong(event, event.currentTarget, true, after =>
+              dragAmong(event, event.currentTarget, true, after => {
                 act(
                   table => moveColumn(table, view.id, property.id, after),
                   () => `p.${property.id}`,
-                ),
-              )
+                );
+              })
             }
             onClick={event => {
               if (wasDragged()) {
@@ -497,7 +574,9 @@ export const Headers = (
               <span
                 class="km-size"
                 title="Drag to make the column wider or narrower"
-                onPointerDown={event => resize(event, of, property.id)}
+                onPointerDown={event => {
+                  resize(event, of, property.id);
+                }}
                 onClick={event => event.stopPropagation()}
               ></span>
             )}
@@ -508,7 +587,14 @@ export const Headers = (
         ''
       ) : (
         <th class="km-add">
-          <button class="ib" id="km-property" title="Add a property" onClick={() => askProperty(of, undefined)}>
+          <button
+            class="ib"
+            id="km-property"
+            title="Add a property"
+            onClick={() => {
+              askProperty(of, undefined);
+            }}
+          >
             {ico('plus')}
           </button>
         </th>
@@ -528,7 +614,9 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
 
   const remove = (id: string, name: string): void => {
     const uses = usesOf(doc, property.id, id);
-    const gone = (): void => act(table => deleteOption(table, property.id, id));
+    const gone = (): void => {
+      act(table => deleteOption(table, property.id, id));
+    };
     if (!uses) {
       gone();
     } else {
@@ -553,37 +641,50 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
           <div key={option.id} class="fb-line km-opt" data-key={option.id} data-option={option.id}>
             <Handle
               host={shown.host}
-              done={after => act(table => moveOption(table, property.id, option.id, after))}
+              done={after => {
+                act(table => moveOption(table, property.id, option.id, after));
+              }}
               lines={() => [
                 {
                   label: 'Move up',
                   disabled: i === 0,
-                  action: () => act(table => moveOption(table, property.id, option.id, options[i - 2]?.id)),
+                  action: () => {
+                    act(table => moveOption(table, property.id, option.id, options[i - 2]?.id));
+                  },
                 },
                 {
                   label: 'Move down',
                   disabled: i === options.length - 1,
-                  action: () => act(table => moveOption(table, property.id, option.id, options[i + 1]?.id)),
+                  action: () => {
+                    act(table => moveOption(table, property.id, option.id, options[i + 1]?.id));
+                  },
                 },
                 '-',
-                { label: 'Delete', action: () => remove(option.id, option.name) },
+                {
+                  label: 'Delete',
+                  action: () => {
+                    remove(option.id, option.name);
+                  },
+                },
               ]}
             />
             <button
               class={'pill c-' + colour}
               title="Give this option another colour"
               data-colour={option.id}
-              onClick={event =>
+              onClick={event => {
                 menuUnder(
                   shown.host,
                   event.currentTarget,
                   PALETTE.map(([to, label]) => ({
                     label,
                     checked: (option.colour ?? PLAIN) === to,
-                    action: () => act(table => recolourOption(table, property.id, option.id, to)),
+                    action: () => {
+                      act(table => recolourOption(table, property.id, option.id, to));
+                    },
                   })),
-                )
-              }
+                );
+              }}
             >
               {option.name}
             </button>
@@ -607,7 +708,9 @@ export const Options = (props: { shown: TableShown; doc: Doc; property: Property
               class="ib"
               title="Delete this option"
               data-drop={option.id}
-              onClick={() => remove(option.id, option.name)}
+              onClick={() => {
+                remove(option.id, option.name);
+              }}
             >
               {ico('x')}
             </button>

@@ -10,9 +10,9 @@ const PACKAGES = join(__dirname, '..', '..', 'dist', 'pages', 'tools', 'packages
 /* what the folder says to a person who opens it */
 const README = `The tools of Plicea that can be taken out of it, a folder each (<tool>@<version>).
 
-To take a tool out of Plicea, quit Plicea, or choose File, Restart Program after this, and remove the tool's folder.
-A tool that cannot run without it is taken out with it. Settings, Tools lists this folder among the folders tools are
-found in, and a package of a tool put here is added to every project.
+To take a tool out of Plicea, remove its folder. It is switched off for every project a moment later, with every tool
+that cannot run without it, and once Plicea starts again it is not there at all. Settings, Tools lists this folder
+among the folders tools are found in, and a package of a tool put here is added to every project.
 
 Installing a newer version of Plicea brings back every tool that comes with it.
 `;

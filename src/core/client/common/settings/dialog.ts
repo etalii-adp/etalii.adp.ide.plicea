@@ -14,7 +14,7 @@ export interface SettingRow {
   about?: string;
   /* an action is a button that does something now and keeps no value, as Reload of the Tools page */
   kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
-  options?: readonly (readonly [string, string])[];
+  options?: ReadonlyArray<readonly [string, string]>;
   /* what a text field shows where it is left empty */
   placeholder?: string;
   /* of a list of entries (entries.tsx): the columns of each entry, what a secret of an entry is kept by before its
@@ -80,7 +80,7 @@ export interface SettingsShown {
   sought: string;
   levels: readonly LevelChoice[];
   level: string;
-  rows: readonly (SettingRow & { page: string })[];
+  rows: ReadonlyArray<SettingRow & { page: string }>;
   sections: readonly SettingsSection[];
 }
 
@@ -164,7 +164,7 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
       : opened.has(row.key) || (seeking && row.panel.some(one => rowFound(shown.sought, one)))
         ? 'open'
         : 'folded';
-  const toggle = (key: string): void =>
+  const toggle = (key: string): void => {
     open(now => {
       const next = new Set(now);
       if (!next.delete(key)) {
@@ -172,6 +172,7 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
       }
       return next;
     });
+  };
   /* the pages of their own that are shown: the one that is chosen, or, while the field searches, each it finds */
   const sections = shown.sections.filter(section =>
     seeking ? found(shown.sought, [section.page, ...section.words]) : section.page === shown.page,

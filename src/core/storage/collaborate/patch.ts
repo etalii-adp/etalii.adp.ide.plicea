@@ -274,7 +274,7 @@ export class Steps {
     }
   }
 
-  private gone = (id: string): string => {
+  private readonly gone = (id: string): string => {
     const who = this.removedBy.get(id);
     return who ? `The object was deleted by ${this.nameOf(who)}.` : 'The object is no longer in the document.';
   };

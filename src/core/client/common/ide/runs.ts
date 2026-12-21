@@ -35,7 +35,9 @@ interface Kept {
 }
 const keptName = (): string => `runs:${project.info.id}`;
 const kept = (): Kept => (looks.get(keptName()) as Kept | null) ?? {};
-const keep = (change: Kept): void => looks.set(keptName(), { ...kept(), ...change });
+const keep = (change: Kept): void => {
+  looks.set(keptName(), { ...kept(), ...change });
+};
 
 /* what the project starts by itself, for a kind whose tool offers no configurations */
 const startedBy = (kind: string): RunConfiguration[] =>

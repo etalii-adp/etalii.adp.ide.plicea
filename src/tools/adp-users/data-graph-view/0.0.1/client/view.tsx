@@ -42,7 +42,12 @@ export const GraphView = (props: ViewShown): VNode => {
       </div>
       <div class="tbody">
         <LevelHead up={up} />
-        <Surface of={item.id} unpick={() => pick('')}>
+        <Surface
+          of={item.id}
+          unpick={() => {
+            pick('');
+          }}
+        >
           {graph && part && !says ? (
             <Plane
               graph={part}
@@ -50,7 +55,9 @@ export const GraphView = (props: ViewShown): VNode => {
               layout={layout}
               moved={doc?.places}
               picked={picked.startsWith('n.') ? picked.slice(2) : ''}
-              pick={id => pick(`n.${id}`)}
+              pick={id => {
+                pick(`n.${id}`);
+              }}
               move={
                 locked
                   ? undefined

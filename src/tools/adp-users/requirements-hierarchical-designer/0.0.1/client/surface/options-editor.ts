@@ -54,7 +54,9 @@ export function useOptionsEditor(props: OptionsEditorProps) {
   // dragged, it follows the pointer and the others make way for it, as the list would stand once it is dropped.
   const drag = usePointerGesture<TableOption>({
     onPress: () => {},
-    onDragMove: (option, _dx, dy) => setMoving(placeOf(option, dy)),
+    onDragMove: (option, _dx, dy) => {
+      setMoving(placeOf(option, dy));
+    },
     onDragEnd: (option, _dx, dy) => {
       setMoving(null);
       const place = placeOf(option, dy);
@@ -62,7 +64,9 @@ export function useOptionsEditor(props: OptionsEditorProps) {
         raise({ kind: 'moveOption', columnId: column.id, targetId: option.id, index: place.to });
       }
     },
-    onDragAbandon: () => setMoving(null),
+    onDragAbandon: () => {
+      setMoving(null);
+    },
   });
 
   /** How a line stands while an option is dragged: the dragged one under the pointer, the ones it passed a line further. */
@@ -137,7 +141,9 @@ export function useOptionLine(props: OptionLineProps) {
   const [name, setName] = useState(option.name);
 
   // The model's name is the truth: a rename that was refused, or made elsewhere, shows here.
-  useEffect(() => setName(option.name), [option.name]);
+  useEffect(() => {
+    setName(option.name);
+  }, [option.name]);
 
   const rename = () => {
     const next = name.trim();
@@ -148,7 +154,9 @@ export function useOptionLine(props: OptionLineProps) {
     raise({ kind: 'renameOption', columnId: column.id, targetId: option.id, values: [next] });
   };
 
-  const move = (to: number) => raise({ kind: 'moveOption', columnId: column.id, targetId: option.id, index: to });
+  const move = (to: number) => {
+    raise({ kind: 'moveOption', columnId: column.id, targetId: option.id, index: to });
+  };
 
   // How many rows have the option, as the column says it; nothing said is none.
   const uses = Number(column.settings[`${USES_PREFIX}${option.id}`] ?? '0') || 0;

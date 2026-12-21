@@ -71,10 +71,22 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
         <div class="tb km-tags">
           <span>Filter by tags</span>
           <span class="seg">
-            <button class={all ? '' : 'on'} data-tags="any" onClick={() => setAll(false)}>
+            <button
+              class={all ? '' : 'on'}
+              data-tags="any"
+              onClick={() => {
+                setAll(false);
+              }}
+            >
               Any
             </button>
-            <button class={all ? 'on' : ''} data-tags="all" onClick={() => setAll(true)}>
+            <button
+              class={all ? 'on' : ''}
+              data-tags="all"
+              onClick={() => {
+                setAll(true);
+              }}
+            >
               All
             </button>
           </span>
@@ -84,7 +96,9 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
               class={'pill' + (picks.includes(tag) ? ' on' : '')}
               data-tag={tag}
               aria-pressed={picks.includes(tag)}
-              onClick={() => choose(picks.includes(tag) ? picks.filter(other => other !== tag) : [...picks, tag])}
+              onClick={() => {
+                choose(picks.includes(tag) ? picks.filter(other => other !== tag) : [...picks, tag]);
+              }}
             >
               {tag}
             </button>
@@ -97,7 +111,9 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => pick('')}
+          unpick={() => {
+            pick('');
+          }}
           ruled
           band={locked ? undefined : selecting.band}
           /* a right click on an item offers Link, with an item of another document (ide-links) */

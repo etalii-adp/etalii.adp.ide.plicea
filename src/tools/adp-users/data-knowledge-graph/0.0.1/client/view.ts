@@ -242,7 +242,7 @@ export type Doc = DeepReadonly<KnowledgeGraphDocument>;
 
 export type Shows = 'nodes' | 'relations' | 'types';
 
-export const TABS: readonly (readonly [Shows, string])[] = [
+export const TABS: ReadonlyArray<readonly [Shows, string]> = [
   ['nodes', 'Nodes'],
   ['relations', 'Relations'],
   ['types', 'Types'],
@@ -310,7 +310,7 @@ export function useManage(shown: Shown<KnowledgeGraphDocument>) {
     );
   };
   const looked = search.trim().toLowerCase();
-  const has = (...texts: (GraphValue | '')[]): boolean =>
+  const has = (...texts: Array<GraphValue | ''>): boolean =>
     !looked || texts.some(text => String(text).toLowerCase().includes(looked));
   const nameOf = (id: string): string => doc.nodes.find(node => node.id === id)?.name ?? id;
   const typeOf = doc.types.find(one => one.name === type);
@@ -323,7 +323,9 @@ export function useManage(shown: Shown<KnowledgeGraphDocument>) {
   const row = (element: string): { class: string; 'data-el': string; onClick: () => void } => ({
     class: 'clk' + (picked === element ? ' on' : ''),
     'data-el': element,
-    onClick: () => pick(element),
+    onClick: () => {
+      pick(element);
+    },
   });
   return {
     stop: 1 as const,

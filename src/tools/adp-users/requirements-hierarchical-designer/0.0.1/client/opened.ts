@@ -233,24 +233,43 @@ export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (fro
     }
     inspected.current = sheet;
   }, [selected, model]);
-  useEffect(() => () => host.properties.uninspect(inspected.current), []);
+  useEffect(
+    () => () => {
+      host.properties.uninspect(inspected.current);
+    },
+    [],
+  );
 
   /* the collaboration on the document, where the page offers one: who else is here, and what each has selected */
   const [, again] = useState(0);
-  useEffect(() => host.collaboration.watch(item, () => again(times => times + 1)), [host, item]);
+  useEffect(
+    () =>
+      host.collaboration.watch(item, () => {
+        again(times => times + 1);
+      }),
+    [host, item],
+  );
   const shared: Presence | null = host.collaboration.presence(item);
   useEffect(() => {
     if (shared) {
       host.collaboration.report(item, { selection: selected ? [selected] : [] });
     }
   }, [shared !== null, selected]);
-  const follow = (id: string | null): void => host.collaboration.follow(item, id);
+  const follow = (id: string | null): void => {
+    host.collaboration.follow(item, id);
+  };
 
   /* the entries that are linked with items of other documents carry the link's icon after their title */
   const linked = useLinkedKeys(host, item);
   const extras: SurfaceExtras = {
     mark: (node): ComponentChildren =>
-      node.link && linked.has(node.link) ? h(LinkMark, { go: from => host.links.go(item, node.link, from) }) : null,
+      node.link && linked.has(node.link)
+        ? h(LinkMark, {
+            go: from => {
+              host.links.go(item, node.link, from);
+            },
+          })
+        : null,
     held: node => {
       const who = shared?.others.find(other => !other.away && other.selection.includes(node.id));
       return who ? `var(--${who.colour})` : undefined;
@@ -318,7 +337,7 @@ function sheetOf(node: SurfaceNode, item: Item): PropSheet {
             ? ([
                 ['Category', of('category')],
                 ['State', of('state')],
-              ] as [string, string][])
+              ] as Array<[string, string]>)
             : []),
           ['In', item.name],
         ],
