@@ -83,6 +83,7 @@ export class CatalogueStore {
         ...(kind.files ? { files: true } : {}),
         ...(kind.text ? { text: true } : {}),
         ...(kind.runs ? { runs: true } : {}),
+        ...(kind.debugs.length ? { debugs: kind.debugs } : {}),
         ...(kind.inherits ? { inherits: true } : {}),
         ...(kind.adopts ? { adopts: true } : {}),
         ...(kind.notes ? { notes: true } : {}),

@@ -24,6 +24,17 @@ export function placeOf(icon: DOMRect): Place {
   return { left, top: above ? window.innerHeight - icon.top + GAP : icon.bottom + GAP, above };
 }
 
+/* where the tooltip is drawn, in pixels: Preact 11 sets a style's number as it is, and a length without its unit is
+   no length, so a bare number would leave the tooltip where the page put it rather than beside its icon */
+export function styleOf(place: Place | undefined): { left?: string; top?: string; bottom?: string } {
+  if (!place) {
+    return {};
+  }
+  return place.above
+    ? { left: `${place.left}px`, bottom: `${place.top}px` }
+    : { left: `${place.left}px`, top: `${place.top}px` };
+}
+
 /* what InfoTip shows and what its events do, worked out before it is drawn */
 export function useInfoTip({ text, label, warn = false }: { text: string; label: string; warn?: boolean }) {
   const id = useId();
