@@ -21,7 +21,7 @@ import { SHEET, type MmlRead } from './read';
 const MATHML = 'http://www.w3.org/1998/Math/MathML';
 
 /* the attributes of a row, those that are set */
-const attributes = (pairs: readonly [string, string | number | boolean | undefined][]): string =>
+const attributes = (pairs: ReadonlyArray<[string, string | number | boolean | undefined]>): string =>
   pairs
     .filter(([, value]) => value !== undefined && value !== false)
     .map(([name, value]) => (value === true ? ` ${name}=""` : ` ${name}="${escaped(String(value))}"`))

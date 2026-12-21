@@ -38,7 +38,7 @@ export const StartForm = ({
    another added with its own time and access; each guest's access is changed here, and a guest disconnected. */
 export const Running = (props: {
   watch: (changed: () => void) => () => void;
-  links: () => readonly { link: Link; address: string }[];
+  links: () => ReadonlyArray<{ link: Link; address: string }>;
   participants: () => readonly Participant[];
   times: readonly number[];
   minutes: number;
@@ -51,13 +51,25 @@ export const Running = (props: {
       {links().map(({ link, address }) => (
         <div class="co-link" data-code={link.code}>
           <input class="in mono co-address" readOnly value={address} aria-label="Link" />
-          <button class="btn" type="button" onClick={() => controls.copy(address)}>
+          <button
+            class="btn"
+            type="button"
+            onClick={() => {
+              controls.copy(address);
+            }}
+          >
             Copy link
           </button>
           <div class="co-about">
             {`${ACCESS_NAMES[link.access]}. ${untilName(link, now)}.`}
             {link.ended || link.until <= now ? null : (
-              <button class="lnk co-end" type="button" onClick={() => controls.endLink(link.code)}>
+              <button
+                class="lnk co-end"
+                type="button"
+                onClick={() => {
+                  controls.endLink(link.code);
+                }}
+              >
                 End link
               </button>
             )}
@@ -70,7 +82,9 @@ export const Running = (props: {
           id="co-add-t"
           value={String(addTime)}
           aria-label="The new link can be used to join for"
-          onChange={event => setAddTime(Number((event.currentTarget as HTMLSelectElement).value))}
+          onChange={event => {
+            setAddTime(Number((event.currentTarget as HTMLSelectElement).value));
+          }}
         >
           {times.map(time => (
             <option value={String(time)}>{timeName(time)}</option>
@@ -81,14 +95,21 @@ export const Running = (props: {
           id="co-add-a"
           value={addAccess}
           aria-label="People who join by the new link"
-          onChange={event =>
-            setAddAccess((event.currentTarget as HTMLSelectElement).value === 'look' ? 'look' : 'edit')
-          }
+          onChange={event => {
+            setAddAccess((event.currentTarget as HTMLSelectElement).value === 'look' ? 'look' : 'edit');
+          }}
         >
           <option value="edit">{ACCESS_NAMES.edit}</option>
           <option value="look">{ACCESS_NAMES.look}</option>
         </select>
-        <button class="btn" type="button" id="co-add-link" onClick={() => controls.addLink(addAccess, addTime)}>
+        <button
+          class="btn"
+          type="button"
+          id="co-add-link"
+          onClick={() => {
+            controls.addLink(addAccess, addTime);
+          }}
+        >
           Add link
         </button>
       </div>
@@ -106,18 +127,24 @@ export const Running = (props: {
                   class="in co-set-access"
                   value={one.access}
                   aria-label={`What ${one.name} may do`}
-                  onChange={event =>
+                  onChange={event => {
                     controls.setAccess(
                       one.id,
                       (event.currentTarget as HTMLSelectElement).value === 'look' ? 'look' : 'edit',
-                    )
-                  }
+                    );
+                  }}
                 >
                   <option value="edit">{ACCESS_NAMES.edit}</option>
                   <option value="look">{ACCESS_NAMES.look}</option>
                 </select>
                 {one.state === 'away' ? <span class="co-access">Away</span> : null}
-                <button class="lnk co-disconnect" type="button" onClick={() => controls.disconnect(one.id)}>
+                <button
+                  class="lnk co-disconnect"
+                  type="button"
+                  onClick={() => {
+                    controls.disconnect(one.id);
+                  }}
+                >
                   Disconnect
                 </button>
               </>

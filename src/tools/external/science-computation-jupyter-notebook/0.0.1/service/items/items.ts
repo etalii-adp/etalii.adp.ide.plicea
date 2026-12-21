@@ -57,7 +57,7 @@ export const items: ItemsForm<string> = {
     }
     const found: LinkableItem[] = [];
     /* the headings the cells stand under, by their level */
-    const under: { level: number; text: string }[] = [];
+    const under: Array<{ level: number; text: string }> = [];
     for (const cell of notebook.cells) {
       const heading = headingOf(cell);
       if (heading) {

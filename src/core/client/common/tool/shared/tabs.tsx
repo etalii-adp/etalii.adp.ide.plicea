@@ -12,7 +12,14 @@ import { keyed, listKeyed, useOverflow, type HiddenTab } from './tabs';
 /* the list of the tabs of a row that are hidden, under its arrow, in the look of a menu: each tab with its name, the
    one chosen in bold; the icon of its tab is put in its lead (tabs.ts). Up and Down move along it, Escape closes it. */
 const HiddenTabs = ({ tabs, close }: { tabs: readonly HiddenTab[]; close: () => void }): VNode => (
-  <div class="menu hidden-tabs" role="menu" aria-label="Hidden tabs" onKeyDown={event => listKeyed(event, close)}>
+  <div
+    class="menu hidden-tabs"
+    role="menu"
+    aria-label="Hidden tabs"
+    onKeyDown={event => {
+      listKeyed(event, close);
+    }}
+  >
     {tabs.map(hidden => (
       <button type="button" class={'mi' + (hidden.on ? ' on' : '')} role="menuitem" onClick={hidden.pick}>
         <span class="lead" />
@@ -93,8 +100,12 @@ export const Tab = ({
     class={'tab' + (on ? ' on' : '') + (close ? ' closable' : '') + (more ? ' ' + more : '')}
     aria-selected={on}
     tabIndex={on ? 0 : -1}
-    onClick={event => choose(event)}
-    onKeyDown={event => keyed(event, close)}
+    onClick={event => {
+      choose(event);
+    }}
+    onKeyDown={event => {
+      keyed(event, close);
+    }}
   >
     {children}
     {close ? (

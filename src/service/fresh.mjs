@@ -6,6 +6,9 @@ import { join, relative, sep } from 'node:path';
 /* the program, and what it and the pages inside it are built from, from the folder of the concept */
 export const PROGRAM = 'dist/workspace/adp-workspace.mjs';
 export const BUILT_FROM = ['src', 'scripts', 'package.json', 'package-lock.json'];
+/* the folder whose folders say, by when they were written, that a tool's folder was taken out of it or put in it,
+   which leaves no file newer than the program: npm run application then builds without it (Peter, 2026-12-21) */
+export const TOOLS = 'src/tools';
 /* what the build writes among those itself: it says nothing of whether the program is behind */
 export const WRITTEN = ['src/core/storage/gen/', 'src/core/service/example/gen/'];
 
@@ -31,6 +34,20 @@ function filesOf(path) {
     .map(entry => join(entry.parentPath, entry.name));
 }
 
+/* a folder and every folder under it; none where it is not there */
+function foldersOf(path) {
+  try {
+    return [
+      path,
+      ...readdirSync(path, { recursive: true, withFileTypes: true })
+        .filter(entry => entry.isDirectory())
+        .map(entry => join(entry.parentPath, entry.name)),
+    ];
+  } catch {
+    return [];
+  }
+}
+
 /* Why the program in a folder of the concept has to be built: it is not there, or a file it is built from was
    written after it, as a pull, a checkout or a change by hand leaves it. Nothing where it is as new as its sources.
 
@@ -40,6 +57,11 @@ export function stale(root) {
   const built = writtenAt(join(root, PROGRAM));
   if (built === undefined) {
     return 'They are not built yet.';
+  }
+  for (const folder of foldersOf(join(root, TOOLS))) {
+    if ((writtenAt(folder) ?? 0) > built) {
+      return `${relative(root, folder).split(sep).join('/')} changed since they were built.`;
+    }
   }
   for (const from of BUILT_FROM) {
     for (const file of filesOf(join(root, from))) {

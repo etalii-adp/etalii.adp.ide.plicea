@@ -2,7 +2,7 @@
    template imports nothing of its module, which draws it, so what both read is here. */
 
 /* rows of a tree, by their depth and the width of their name */
-export const TREE: readonly [number, number][] = [
+export const TREE: ReadonlyArray<[number, number]> = [
   [0, 120],
   [1, 90],
   [2, 70],

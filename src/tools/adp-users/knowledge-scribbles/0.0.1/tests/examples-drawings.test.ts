@@ -6,7 +6,7 @@ import { everyPart, examples, KNOWLEDGE, OPENS, read, typeOf } from '../../../..
 
 /* the drawings of the examples (spec 100, FR-037): each a file of its level, read as a Scribbles document */
 test('the examples hold their three Scribbles documents, each an element of its level under its own name', () => {
-  const drawings: [string, string, string][] = [
+  const drawings: Array<[string, string, string]> = [
     [OPENS, 'documentation/platform-sketch.adp', 'Platform sketch'],
     [OPENS, 'ingestion/smart-meter-data-flow.adp', 'Smart meter data flow'],
     [KNOWLEDGE, 'explore/charging-day.adp', 'Charging day'],

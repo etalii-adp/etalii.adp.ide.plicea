@@ -41,8 +41,12 @@ export const Users = (props: {
                 key={row.id}
                 class={'clk' + (row.id === selected ? ' on' : '')}
                 data-id={row.id}
-                onClick={() => pick(row.id)}
-                onDblClick={() => open(row.id)}
+                onClick={() => {
+                  pick(row.id);
+                }}
+                onDblClick={() => {
+                  open(row.id);
+                }}
               >
                 <td>
                   {ico('user', row.state === 'locked' ? 'c-muted' : 'c-green')}

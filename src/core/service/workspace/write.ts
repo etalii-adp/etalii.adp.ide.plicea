@@ -430,7 +430,7 @@ export class Changes {
    made where it is not there, and no file that is there is written over. Where one cannot be written, what was
    written and made is removed again, and it is refused with `failed`. */
 export async function writeNew(folder: string, files: ReadonlyMap<string, string | Uint8Array>): Promise<void> {
-  const back: (() => Promise<unknown>)[] = [];
+  const back: Array<() => Promise<unknown>> = [];
   try {
     const first = await mkdir(folder, { recursive: true });
     if (first) {

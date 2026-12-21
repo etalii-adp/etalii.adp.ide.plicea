@@ -80,7 +80,7 @@ export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Prom
 /* The repositories of the project that go nowhere (FR-010): its own, where git was read and has no remote, and each
    linked one that is a folder of this computer whose repository has none. By the root, empty for the project's own,
    and the name each shows by. */
-export function goingNowhere(): { id: string; name: string }[] {
+export function goingNowhere(): Array<{ id: string; name: string }> {
   const git = project.git;
   const own = !git.unavailable && (git.branch || git.refs.length) && !git.remotes.length;
   return [

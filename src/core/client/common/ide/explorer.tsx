@@ -73,7 +73,9 @@ const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; 
             }
           }}
           onBlur={naming.left}
-          onInput={event => naming.typed(event.currentTarget.value)}
+          onInput={event => {
+            naming.typed(event.currentTarget.value);
+          }}
         />
       ) : (
         <span class={'nm' + (git && item.vcs ? ' v' + item.vcs : '') + (isFile || item.pseudo ? ' mono' : '')}>
@@ -150,7 +152,9 @@ export const Explorer = ({
         id="ex-q"
         placeholder="Search items"
         aria-label="Search items"
-        onInput={event => on.search(event.currentTarget.value)}
+        onInput={event => {
+          on.search(event.currentTarget.value);
+        }}
       />
     </div>
     <div
@@ -197,7 +201,7 @@ export const MoveItem = ({
   levels,
   from,
 }: {
-  levels: readonly (readonly [id: string, trail: string])[];
+  levels: ReadonlyArray<readonly [id: string, trail: string]>;
   from: string;
 }): VNode => (
   <>

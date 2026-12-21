@@ -169,7 +169,7 @@ const KINDS: Readonly<Record<string, string>> = {
   country: ' (a country by its three letters, as NLD)',
 };
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'find_symbols',
     'Finds the symbols and tactical graphics whose name holds every word searched for (as infantry battalion, boundary, minefield, hurricane), each with its code in APP-6B and in APP-6D, as a friend that is present; change the affiliation, status and echelon in the code where needed. Changes nothing.',

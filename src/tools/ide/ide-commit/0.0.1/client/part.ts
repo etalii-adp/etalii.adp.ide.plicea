@@ -9,7 +9,9 @@ export const part: PagePart = {
   uses: 'git',
   drawn: [{ window: 'commit', stores: ['Git', 'Solution'], draw: renderCommit }],
   commit: {
-    commit: files => askCommit(files),
+    commit: files => {
+      askCommit(files);
+    },
     rollback,
     rollbackSelected,
   },

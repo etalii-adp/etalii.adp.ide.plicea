@@ -95,8 +95,8 @@ function relaysOf(text: string): Relay[] {
 }
 
 /* the messages of people a wake carries, each as who wrote it and what */
-function peopleOf(text: string): { from: string; text: string }[] {
-  const said: { from: string; text: string }[] = [];
+function peopleOf(text: string): Array<{ from: string; text: string }> {
+  const said: Array<{ from: string; text: string }> = [];
   for (const message of elementsOf(text, 'message')) {
     const from =
       attributeOf(message.attributes, 'author') ??

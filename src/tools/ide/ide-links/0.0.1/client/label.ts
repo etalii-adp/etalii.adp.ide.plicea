@@ -61,7 +61,9 @@ export function linkedKeys(host: ToolHost, item: Item): ReadonlySet<string> {
 export function useLinkedKeys(host: ToolHost, item: Item): ReadonlySet<string> {
   const [, draw] = useState(0);
   useEffect(() => {
-    const again = (): void => draw(count => count + 1);
+    const again = (): void => {
+      draw(count => count + 1);
+    };
     drawn.add(again);
     return () => void drawn.delete(again);
   }, []);
@@ -76,7 +78,9 @@ export const useLinked = (host: ToolHost, item: Item, key: string | undefined): 
 export const LINK_ICON_WIDTH = 16;
 
 /* keeps a press on the icon from reaching what it is in, where a press starts a drag, a selection or a rename */
-export const kept = (event: Event): void => event.stopPropagation();
+export const kept = (event: Event): void => {
+  event.stopPropagation();
+};
 
 /* what the icon says of itself where the element is linked */
 export const GOES = 'Linked: go to where else it is';

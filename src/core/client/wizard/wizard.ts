@@ -101,7 +101,7 @@ async function start(): Promise<void> {
   const setup = new RemoteSetup(catalogue.hosting, () => name, 'none', visitsClone);
   /* the repository the project is made in where it is one already, and its remotes (spec 106, FR-003), for the name,
      the path and the workspace it was asked for */
-  let existing: { folder: string; remotes: { name: string; address: string }[] } | null = null;
+  let existing: { folder: string; remotes: Array<{ name: string; address: string }> } | null = null;
   let existingFor = '';
   const keeps = (): boolean => !!existing?.remotes.length;
   function askExisting(): void {
@@ -224,7 +224,9 @@ async function start(): Promise<void> {
         key: id,
         setup,
         notNow: true,
-        changed: idle((focus?: string) => (focus ? show(focus) : draw(stage, view()))),
+        changed: idle((focus?: string) => {
+          focus ? show(focus) : draw(stage, view());
+        }),
       });
     }
     if (id === 'size') {
@@ -475,7 +477,9 @@ async function start(): Promise<void> {
         does(...args);
       }
     };
-  const close = idle(() => go('projects'));
+  const close = idle(() => {
+    go('projects');
+  });
   /* a copy of an example is asked nothing between the first step and the last */
   const back = idle(() => {
     step = exampleId && step === NAMING ? 0 : Math.max(0, step - 1);

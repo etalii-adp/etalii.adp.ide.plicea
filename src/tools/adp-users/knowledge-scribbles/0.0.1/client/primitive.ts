@@ -125,7 +125,7 @@ export function pathParts(d: string): PathPart[] {
 /* The places a form reaches, as the box that holds them is reckoned from: the corners of a rectangle and of the box of
    an ellipse, the ends of a line, the corners of a polygon, and of a path every place it goes to and every point a
    curve is drawn towards. An arc is counted by where it ends. */
-export function placesOf(form: Form): [number, number][] {
+export function placesOf(form: Form): Array<[number, number]> {
   if (form.is === 'rect') {
     return [
       [form.x, form.y],
@@ -144,7 +144,7 @@ export function placesOf(form: Form): [number, number][] {
       [form.x2, form.y2],
     ];
   }
-  const places: [number, number][] = [];
+  const places: Array<[number, number]> = [];
   const pairs = (numbers: readonly number[]): void => {
     for (let at = 0; at + 1 < numbers.length; at += 2) {
       places.push([numbers[at], numbers[at + 1]]);

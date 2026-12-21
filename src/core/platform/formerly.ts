@@ -8,7 +8,7 @@ const FORMER = new Map<string, string>();
 
 /* Learns what the kinds were called before: adp/<former> is read as adp/<called> from now on. */
 export function knowFormerly(
-  kinds: readonly { readonly called: string; readonly formerly?: readonly string[] }[],
+  kinds: ReadonlyArray<{ readonly called: string; readonly formerly?: readonly string[] }>,
 ): void {
   for (const kind of kinds) {
     for (const former of kind.formerly ?? []) {

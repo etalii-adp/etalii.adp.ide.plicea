@@ -26,7 +26,13 @@ export const Problems = ({
   <>
     <div class="prb-bar">
       {severities.map(severity => (
-        <button data-s={severity} class={shown[severity] ? 'on' : ''} onClick={() => toggle(severity)}>
+        <button
+          data-s={severity}
+          class={shown[severity] ? 'on' : ''}
+          onClick={() => {
+            toggle(severity);
+          }}
+        >
           {ico(look[severity][0], 'c-' + look[severity][1])}
           {`${found.filter(problem => problem.severity === severity).length} ${severity === 'info' ? 'notes' : severity + 's'}`}
         </button>
@@ -35,7 +41,12 @@ export const Problems = ({
     <div class="prb">
       {found.map((problem, i) =>
         shown[problem.severity] ? (
-          <button data-i={i} onClick={() => open(i)}>
+          <button
+            data-i={i}
+            onClick={() => {
+              open(i);
+            }}
+          >
             {ico(look[problem.severity][0], 'c-' + look[problem.severity][1])}
             <span>
               {problem.message}

@@ -73,9 +73,9 @@ test('the visualization is the copied flow page with the diagram written in', ()
   const doc = assigned();
   const layout = layoutOf(doc);
   const data = JSON.parse(flowData(doc, layout)) as {
-    v: [string, string, number, number, number, number, string][];
-    l: [string, string, number, number, string, number, number][];
-    o: [string, string, string[], number?, number?][];
+    v: Array<[string, string, number, number, number, number, string]>;
+    l: Array<[string, string, number, number, string, number, number]>;
+    o: Array<[string, string, string[], number?, number?]>;
     c: string[];
   };
   assert.deepEqual(
@@ -104,8 +104,8 @@ test('the visualization is the copied flow page with the diagram written in', ()
 
   /* the Inspection, the external pressure and the scenario of a diagram, as the page reads them */
   const withScenario = JSON.parse(flowData(scenaried(), layoutOf(scenaried()))) as {
-    v: (string | number)[][];
-    s: [string, string, number, [string, number | null, number | null][], unknown][];
+    v: Array<Array<string | number>>;
+    s: Array<[string, string, number, Array<[string, number | null, number | null]>, unknown]>;
     n: unknown;
   };
   assert.equal(withScenario.v[0][4], 0.65);
@@ -140,9 +140,9 @@ test('the visualization is the copied flow page with the diagram written in', ()
   changed.scenarios![0].loops = [{ id: 'g', removed: true }];
   const states = JSON.parse(flowData(changed, flowLayout(changed))) as {
     v: string[][];
-    l: [string, string, number][];
+    l: Array<[string, string, number]>;
     n: { v: number[]; l: number[][]; o: number[] };
-    s: [string, string, number, unknown, { v: number[]; l: number[][]; o: number[] }][];
+    s: Array<[string, string, number, unknown, { v: number[]; l: number[][]; o: number[] }]>;
   };
   assert.deepEqual(
     states.v.map(one => one[1]),
@@ -183,7 +183,9 @@ test('the visualization is the copied flow page with the diagram written in', ()
   /* only the loops the user configured are shown: a cycle of the arrows that no loop says it is, is not */
   const one = assigned();
   one.loops[1].members = undefined;
-  const configured = JSON.parse(flowData(one, layoutOf(one))) as { o: [string, string, string[], number, number][] };
+  const configured = JSON.parse(flowData(one, layoutOf(one))) as {
+    o: Array<[string, string, string[], number, number]>;
+  };
   assert.deepEqual(
     configured.o.map(loop => [loop[0], loop[1]]),
     [['R1', one.loops[0].name]],
@@ -200,7 +202,7 @@ test('the frame of the Visualize view is the flow page as two files, its script 
   const script = frameScript();
   assert.deepEqual(pages, { [FRAME_PAGE]: page, [FRAME_SCRIPT]: script });
   /* the page runs nothing inline: its one script is the file beside it */
-  assert.ok(!/<script>/.test(page));
+  assert.ok(!page.includes('<script>'));
   assert.ok(page.includes(`<script src="${FRAME_SCRIPT}"></script>`));
   assert.ok(!page.includes('/*FLOW_PAGE_TITLE*/'));
   /* the script is the template's, the line that held the data apart, and still strict */

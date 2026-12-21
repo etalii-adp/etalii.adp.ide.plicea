@@ -156,7 +156,9 @@ const page = (control: MessagePort): void => {
   serve(control);
 };
 if ('onconnect' in self) {
-  scope.onconnect = event => page(event.ports[0]);
+  scope.onconnect = event => {
+    page(event.ports[0]);
+  };
 } else {
   scope.onmessage = event => {
     if (event.data && typeof event.data === 'object' && 'control' in event.data) {
@@ -179,7 +181,9 @@ versions.onmessage = (event: MessageEvent) => {
     beaten.add(said.retired);
   }
 };
-const asking = setInterval(() => versions.postMessage({ waiting: mine }), 1000);
+const asking = setInterval(() => {
+  versions.postMessage({ waiting: mine });
+}, 1000);
 versions.postMessage({ waiting: mine });
 /* a worker that keeps its files in memory is one page's own: nobody else writes there, and it serves at once */
 /* the pages are served once the sets of the tools are given: the user portal's come from their packages */
@@ -188,7 +192,9 @@ if (!database) {
   versions.close();
   void toolsGiven.then(() => {
     const shown = made();
-    serve = control => shown.serve(control);
+    serve = control => {
+      shown.serve(control);
+    };
     for (const control of waiting.splice(0)) {
       serve(control);
     }
@@ -200,7 +206,9 @@ if (!database) {
       clearInterval(asking);
       holds = true;
       const shown = made();
-      serve = control => shown.serve(control);
+      serve = control => {
+        shown.serve(control);
+      };
       for (const control of waiting.splice(0)) {
         serve(control);
       }

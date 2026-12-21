@@ -388,7 +388,7 @@ function beforeFirst(text: string, parent: XmlElement, markup: string): string {
 
 /** A new solution file: the projects given, at its top, and nothing else, as `dotnet new sln --format slnx` writes
     one. */
-export function newSlnx(projects: readonly { path: string; folder?: string }[] = []): string {
+export function newSlnx(projects: ReadonlyArray<{ path: string; folder?: string }> = []): string {
   let text = '<Solution>\n</Solution>\n';
   for (const project of projects) {
     text = addProject(text, project.path, project.folder);

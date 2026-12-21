@@ -64,7 +64,9 @@ export function showSkeleton(): void {
     return;
   }
   ide.classList.add('skel-wait');
-  showing = window.setTimeout(() => document.documentElement.classList.add('waiting'), SHOWN_AFTER_MS);
+  showing = window.setTimeout(() => {
+    document.documentElement.classList.add('waiting');
+  }, SHOWN_AFTER_MS);
   /* the skeleton shimmers, unless the person turned animation off or asks for less motion */
   const still = personal.get().anim === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
   ide.classList.toggle('skel-still', still);

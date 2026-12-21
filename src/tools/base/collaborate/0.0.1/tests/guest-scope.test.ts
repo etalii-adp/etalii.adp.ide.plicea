@@ -38,7 +38,7 @@ const CANVAS: CanvasDocument = {
   notes: [],
 };
 
-const workers: Awaited<ReturnType<typeof guestServer>>[] = [];
+const workers: Array<Awaited<ReturnType<typeof guestServer>>> = [];
 after(async () => {
   for (const worker of workers) {
     await worker.close();
@@ -52,8 +52,8 @@ async function until(holds: () => boolean, what: string): Promise<void> {
 }
 
 async function opened() {
-  const changes: { doc: string; label: string; after: unknown }[] = [];
-  const undos: [boolean, string][] = [];
+  const changes: Array<{ doc: string; label: string; after: unknown }> = [];
+  const undos: Array<[boolean, string]> = [];
   const worker = await guestServer();
   workers.push(worker);
   const backend = new ScopeGuestBackend(

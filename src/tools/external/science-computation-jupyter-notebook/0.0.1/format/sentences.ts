@@ -58,12 +58,12 @@ export function sentenceOf(error: SchemaError, notebook: unknown): string {
     case 'enum':
       return `${Where} ${error.message}.`;
     case 'pattern':
-      return /\/id$/.test(error.path)
+      return error.path.endsWith('/id')
         ? `${Where} is no valid cell id: it holds only letters, digits, - and _, from 1 to 64 of them.`
         : `${Where} is not written as it must be (${error.message}).`;
     case 'minLength':
     case 'maxLength':
-      return /\/id$/.test(error.path)
+      return error.path.endsWith('/id')
         ? `${Where} is no valid cell id: it holds from 1 to 64 characters.`
         : `${Where} ${error.message}.`;
     case 'minimum':

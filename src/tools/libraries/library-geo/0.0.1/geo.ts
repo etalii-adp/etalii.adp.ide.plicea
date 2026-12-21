@@ -212,7 +212,7 @@ export function kmBetween(a: Place, b: Place): number {
   return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(half)));
 }
 /* whether a place is inside an area: inside its outline, and in none of its holes */
-export function inside(place: Place, rings: readonly (readonly Place[])[]): boolean {
+export function inside(place: Place, rings: ReadonlyArray<readonly Place[]>): boolean {
   const within = (ring: readonly Place[]): boolean => {
     let isIn = false;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {

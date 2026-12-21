@@ -38,14 +38,18 @@ export function rowLines({ shown, doc, view }: Of, row: Row, among: readonly Row
       shortcut: KEYS.moveUp,
       icon: 'up',
       disabled: no ?? (sorted ? SORTED : !above),
-      action: () => above && act(table => moveRow(table, view.id, row.id, beforeOf(doc, above.id)), mine),
+      action: () => {
+        above && act(table => moveRow(table, view.id, row.id, beforeOf(doc, above.id)), mine);
+      },
     },
     {
       label: 'Move down',
       shortcut: KEYS.moveDown,
       icon: 'down',
       disabled: no ?? (sorted ? SORTED : !under),
-      action: () => under && act(table => moveRow(table, view.id, row.id, under.id), mine),
+      action: () => {
+        under && act(table => moveRow(table, view.id, row.id, under.id), mine);
+      },
     },
     '-',
     shown.host.links.entry(shown.item, keyOfRow(row), no),
@@ -54,7 +58,9 @@ export function rowLines({ shown, doc, view }: Of, row: Row, among: readonly Row
       shortcut: KEYS.remove,
       icon: 'x',
       disabled: no,
-      action: () => shown.remove([row.id]),
+      action: () => {
+        shown.remove([row.id]);
+      },
     },
     !!together && '-',
     together,

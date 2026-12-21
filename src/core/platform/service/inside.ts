@@ -23,7 +23,7 @@ export interface InsideForm<D = unknown> {
   read(file: unknown): D;
   /* the document with a new item inside it, among the items it holds already (fresh: added since the project was
      read), and the document without an item and what it said of it */
-  added(document: D, id: string, siblings: readonly { id: string; fresh: boolean }[]): D;
+  added(document: D, id: string, siblings: ReadonlyArray<{ id: string; fresh: boolean }>): D;
   removed(document: D, id: string): D;
   /* What the document says of itself and of the items it holds is put on those items, as the hierarchy of the pages
      shows them; null where nothing was written of it yet. itemOf finds any item of the project. */

@@ -52,14 +52,25 @@ export const viewWith =
         key: item.id,
         rows,
         selected: host.hierarchy.selected().id,
-        pick: id =>
+        pick: id => {
           of(id, repository => {
             host.hierarchy.pick(repository);
             host.shell.redraw();
-          }),
-        open: id => of(id, host.shell.openDoc),
-        calculate: id => of(id, repository => calculate(host, repository)),
-        stop: id => of(id, repository => stop(host, repository)),
+          });
+        },
+        open: id => {
+          of(id, host.shell.openDoc);
+        },
+        calculate: id => {
+          of(id, repository => {
+            calculate(host, repository);
+          });
+        },
+        stop: id => {
+          of(id, repository => {
+            stop(host, repository);
+          });
+        },
       }),
     );
   };

@@ -62,8 +62,12 @@ export const AbmDiagram = (props: AbmShown): VNode => {
     <div
       class="tool"
       ref={keyScope(diagram.keys)}
-      onPointerEnter={() => diagram.held.over(true)}
-      onPointerLeave={() => diagram.held.over(false)}
+      onPointerEnter={() => {
+        diagram.held.over(true);
+      }}
+      onPointerLeave={() => {
+        diagram.held.over(false);
+      }}
     >
       <div
         class="tbody"
@@ -75,8 +79,16 @@ export const AbmDiagram = (props: AbmShown): VNode => {
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => props.pick('')}
-          band={locked ? undefined : (elements, adds) => selecting.band(elements, adds)}
+          unpick={() => {
+            props.pick('');
+          }}
+          band={
+            locked
+              ? undefined
+              : (elements, adds) => {
+                  selecting.band(elements, adds);
+                }
+          }
           menu={diagram.menu}
         >
           <div

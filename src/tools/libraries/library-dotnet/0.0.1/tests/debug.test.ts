@@ -36,7 +36,7 @@ test('messages are read whole however they are cut, and what is no message is sk
 
 test('a request is answered by the response that names it, a refusal is an error, and events are told', async () => {
   const written: DapMessage[] = [];
-  const told: [string, unknown][] = [];
+  const told: Array<[string, unknown]> = [];
   const reader = new DapReader();
   const client = new DapClient(
     frame => written.push(...reader.push(frame)),

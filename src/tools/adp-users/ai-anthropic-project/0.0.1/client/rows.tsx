@@ -41,7 +41,9 @@ export const ThreadRows = (props: { host: ToolHost; item: Item; reading: Reading
           class="in cp-state-filter"
           aria-label="State"
           value={state}
-          onChange={event => setState(event.currentTarget.value as ThreadState | '')}
+          onChange={event => {
+            setState(event.currentTarget.value as ThreadState | '');
+          }}
         >
           <option value="">Every state</option>
           {(Object.keys(STATES) as ThreadState[]).map(one => (
@@ -81,7 +83,9 @@ export const ThreadRows = (props: { host: ToolHost; item: Item; reading: Reading
               style={{ top: `${(first + at) * ROW}px` }}
               data-thread={one.id}
               title={one.title}
-              onClick={() => chooseThread(host, item, reading, one.id)}
+              onClick={() => {
+                chooseThread(host, item, reading, one.id);
+              }}
               onContextMenu={event => {
                 event.preventDefault();
                 host.shell.menu(threadMenu(host, item, reading, one), event.clientX, event.clientY);

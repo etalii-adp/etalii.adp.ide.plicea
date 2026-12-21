@@ -50,8 +50,12 @@ export const Conflicts = ({
                 <tr
                   class={selected.has(row.key) ? 'sel' : undefined}
                   aria-selected={selected.has(row.key)}
-                  onClick={event => on.select(row.key, event.ctrlKey || event.metaKey)}
-                  onDblClick={() => on.merge(row.key)}
+                  onClick={event => {
+                    on.select(row.key, event.ctrlKey || event.metaKey);
+                  }}
+                  onDblClick={() => {
+                    on.merge(row.key);
+                  }}
                 >
                   <td title={row.where}>
                     <span class="mono nm vC">{row.name}</span>
@@ -71,7 +75,15 @@ export const Conflicts = ({
           <button type="button" class="btn" id="cf-theirs" disabled={!selected.size} onClick={on.theirs}>
             Accept Theirs
           </button>
-          <button type="button" class="btn pri" id="cf-merge" disabled={!mergeable} onClick={() => on.merge()}>
+          <button
+            type="button"
+            class="btn pri"
+            id="cf-merge"
+            disabled={!mergeable}
+            onClick={() => {
+              on.merge();
+            }}
+          >
             Merge
           </button>
         </div>
@@ -103,11 +115,20 @@ const Pane = (props: {
         title="Ignore"
         aria-label="Ignore"
         style={left ? undefined : { order: 1 }}
-        onClick={() => on.ignore(block.change, side)}
+        onClick={() => {
+          on.ignore(block.change, side);
+        }}
       >
         ✕
       </button>
-      <button class="ib mg-take" title="Accept" aria-label="Accept" onClick={() => on.take(block.change, side)}>
+      <button
+        class="ib mg-take"
+        title="Accept"
+        aria-label="Accept"
+        onClick={() => {
+          on.take(block.change, side);
+        }}
+      >
         {left ? '»' : '«'}
       </button>
     </span>
@@ -160,20 +181,57 @@ const Pane = (props: {
 export const Merge = ({ shown, on }: { shown: MergeShown; on: MergeActions }): VNode => (
   <div class="tool merge">
     <div class="diff-bar">
-      <button class="ib" id="mg-prev" title="Previous Change" disabled={!!shown.words} onClick={() => on.go(-1)}>
+      <button
+        class="ib"
+        id="mg-prev"
+        title="Previous Change"
+        disabled={!!shown.words}
+        onClick={() => {
+          on.go(-1);
+        }}
+      >
         {ico('up')}
       </button>
-      <button class="ib" id="mg-next" title="Next Change" disabled={!!shown.words} onClick={() => on.go(1)}>
+      <button
+        class="ib"
+        id="mg-next"
+        title="Next Change"
+        disabled={!!shown.words}
+        onClick={() => {
+          on.go(1);
+        }}
+      >
         {ico('down')}
       </button>
       <span class="mg-all">Apply non-conflicting changes:</span>
-      <button class="lnk" id="mg-all-left" disabled={!!shown.words} onClick={() => on.all('yours')}>
+      <button
+        class="lnk"
+        id="mg-all-left"
+        disabled={!!shown.words}
+        onClick={() => {
+          on.all('yours');
+        }}
+      >
         Left
       </button>
-      <button class="lnk" id="mg-all" disabled={!!shown.words} onClick={() => on.all('all')}>
+      <button
+        class="lnk"
+        id="mg-all"
+        disabled={!!shown.words}
+        onClick={() => {
+          on.all('all');
+        }}
+      >
         All
       </button>
-      <button class="lnk" id="mg-all-right" disabled={!!shown.words} onClick={() => on.all('theirs')}>
+      <button
+        class="lnk"
+        id="mg-all-right"
+        disabled={!!shown.words}
+        onClick={() => {
+          on.all('theirs');
+        }}
+      >
         Right
       </button>
       <span class="grow" />
@@ -198,7 +256,9 @@ export const Merge = ({ shown, on }: { shown: MergeShown; on: MergeActions }): V
               spellcheck={false}
               wrap="off"
               value={shown.result}
-              onInput={event => on.typed(event.currentTarget.value)}
+              onInput={event => {
+                on.typed(event.currentTarget.value);
+              }}
               onScroll={event => {
                 /* the numbers of the lines go along with the text */
                 const gutter = event.currentTarget.previousElementSibling;
@@ -213,10 +273,24 @@ export const Merge = ({ shown, on }: { shown: MergeShown; on: MergeActions }): V
       </div>
     )}
     <div class="mg-foot">
-      <button class="btn" id="mg-left" disabled={!!shown.words} onClick={() => on.accept('yours')}>
+      <button
+        class="btn"
+        id="mg-left"
+        disabled={!!shown.words}
+        onClick={() => {
+          on.accept('yours');
+        }}
+      >
         Accept Left
       </button>
-      <button class="btn" id="mg-right" disabled={!!shown.words} onClick={() => on.accept('theirs')}>
+      <button
+        class="btn"
+        id="mg-right"
+        disabled={!!shown.words}
+        onClick={() => {
+          on.accept('theirs');
+        }}
+      >
         Accept Right
       </button>
       <span class="grow" />

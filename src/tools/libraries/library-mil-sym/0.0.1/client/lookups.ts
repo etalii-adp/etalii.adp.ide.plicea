@@ -39,7 +39,7 @@ function letterGroup(scheme: string, dimension: string, fn: string): string {
   switch (scheme) {
     case 'S':
       if (dimension === 'G') {
-        return fn[0] === 'E' ? 'Land equipment' : fn[0] === 'I' ? 'Installations' : 'Land units';
+        return fn.startsWith('E') ? 'Land equipment' : fn.startsWith('I') ? 'Installations' : 'Land units';
       }
       return named(DIMENSIONS.S ?? [], dimension);
     case 'G':
@@ -81,7 +81,7 @@ const pathOf = (
 
 /* the letter code of a key of the table, a friend that is present; METOC has a category there instead, left open */
 const letterOfKey = (key: string): string =>
-  key[0] === 'W' ? `W-${key[2]}-${key.slice(4)}-----` : `${key[0]}F${key[2]}P${key.slice(4)}-----`;
+  key.startsWith('W') ? `W-${key[2]}-${key.slice(4)}-----` : `${key[0]}F${key[2]}P${key.slice(4)}-----`;
 
 const catalogues = new Map<string, Promise<readonly CatalogueSymbol[]>>();
 /** Every symbol of a scheme mil-sym-ts draws, in the order of the standard, each in its group: for a scheme of letter

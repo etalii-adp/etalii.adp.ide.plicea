@@ -155,7 +155,8 @@ export function intoView(element: HTMLElement): void {
   }
   const of = surface?.dataset.of;
   if (!surface || !of) {
-    return element.scrollIntoView({ block: 'center', inline: 'center' });
+    element.scrollIntoView({ block: 'center', inline: 'center' });
+    return;
   }
   /* The plane of a surface is moved, as a person drags it: where the surface was scrolled, as a diagram larger than it
      opens with its middle in the middle, that is made a move of the plane first, so that the plane goes as far as it
@@ -217,9 +218,13 @@ export function pan(event: PointerEvent, surface: HTMLElement, of: string): void
     }
     surface.classList.remove('panning');
     /* the click after a drag is not a click on what the pointer was let go over */
-    const swallow = (click: Event): void => click.stopPropagation();
+    const swallow = (click: Event): void => {
+      click.stopPropagation();
+    };
     window.addEventListener('click', swallow, { capture: true, once: true });
-    setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0);
+    setTimeout(() => {
+      window.removeEventListener('click', swallow, { capture: true });
+    }, 0);
   };
   surface.addEventListener('pointermove', move);
   surface.addEventListener('pointerup', up);

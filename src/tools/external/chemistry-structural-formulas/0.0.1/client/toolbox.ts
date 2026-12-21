@@ -25,7 +25,7 @@ export type WayOf =
   | { what: 'charge'; by: 1 | -1 };
 
 /* the elements the Toolbox offers, with the keys that choose them, or set them on an atom the pointer is over */
-export const ELEMENTS: readonly { symbol: string; name: string; key: string }[] = [
+export const ELEMENTS: ReadonlyArray<{ symbol: string; name: string; key: string }> = [
   { symbol: 'C', name: 'Carbon', key: 'c' },
   { symbol: 'H', name: 'Hydrogen', key: 'h' },
   { symbol: 'N', name: 'Nitrogen', key: 'n' },
@@ -44,7 +44,7 @@ export const ELEMENTS: readonly { symbol: string; name: string; key: string }[] 
   { symbol: 'Mg', name: 'Magnesium', key: '' },
 ];
 
-export const BONDS: readonly { id: string; label: string; order: BondOrder; stereo?: 'W' | 'H'; key: string }[] = [
+export const BONDS: ReadonlyArray<{ id: string; label: string; order: BondOrder; stereo?: 'W' | 'H'; key: string }> = [
   { id: 'bond:1', label: 'Single bond', order: 1, key: '1' },
   { id: 'bond:2', label: 'Double bond', order: 2, key: '2' },
   { id: 'bond:3', label: 'Triple bond', order: 3, key: '3' },
@@ -52,7 +52,7 @@ export const BONDS: readonly { id: string; label: string; order: BondOrder; ster
   { id: 'bond:H', label: 'Hash bond', order: 1, stereo: 'H', key: 'q' },
 ];
 
-export const RINGS: readonly { id: string; label: string; size: number; aromatic: boolean }[] = [
+export const RINGS: ReadonlyArray<{ id: string; label: string; size: number; aromatic: boolean }> = [
   { id: 'ring:benzene', label: 'Benzene', size: 6, aromatic: true },
   { id: 'ring:3', label: 'Cyclopropane', size: 3, aromatic: false },
   { id: 'ring:4', label: 'Cyclobutane', size: 4, aromatic: false },
@@ -63,7 +63,7 @@ export const RINGS: readonly { id: string; label: string; size: number; aromatic
 ];
 
 /* the groups, each from its SMILES, written from the atom it is bonded by */
-export const GROUPS: readonly { id: string; label: string; smiles: string }[] = [
+export const GROUPS: ReadonlyArray<{ id: string; label: string; smiles: string }> = [
   { id: 'group:methyl', label: 'Methyl (CH3)', smiles: 'C' },
   { id: 'group:ethyl', label: 'Ethyl (C2H5)', smiles: 'CC' },
   { id: 'group:isopropyl', label: 'Isopropyl', smiles: 'C(C)C' },
@@ -84,7 +84,7 @@ export const GROUPS: readonly { id: string; label: string; smiles: string }[] = 
 ];
 
 /* the molecules to start from: some every chemist knows, and the ones of the energy examples */
-export const MOLECULES: readonly { id: string; label: string; smiles: string }[] = [
+export const MOLECULES: ReadonlyArray<{ id: string; label: string; smiles: string }> = [
   { id: 'molecule:water', label: 'Water', smiles: 'O' },
   { id: 'molecule:methane', label: 'Methane', smiles: 'C' },
   { id: 'molecule:ethanol', label: 'Ethanol', smiles: 'CCO' },
@@ -104,7 +104,7 @@ export const MOLECULES: readonly { id: string; label: string; smiles: string }[]
   { id: 'molecule:ammonia', label: 'Ammonia', smiles: 'N' },
 ];
 
-export const CHARGES: readonly { id: string; label: string; by: 1 | -1; key: string }[] = [
+export const CHARGES: ReadonlyArray<{ id: string; label: string; by: 1 | -1; key: string }> = [
   { id: 'charge:+', label: 'Positive charge', by: 1, key: '+' },
   { id: 'charge:-', label: 'Negative charge', by: -1, key: '-' },
 ];
@@ -172,7 +172,7 @@ export type Look =
 /** The groups of the Toolbox, each entry with what its drawing shows. */
 export function entryGroups(
   colourOf: (symbol: string) => string,
-): readonly { title: string; folded?: boolean; entries: Entry[] }[] {
+): ReadonlyArray<{ title: string; folded?: boolean; entries: Entry[] }> {
   return [
     {
       title: 'Atoms',

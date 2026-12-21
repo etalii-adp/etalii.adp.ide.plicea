@@ -115,7 +115,9 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
               aria-label="Filter"
               aria-expanded={panel?.kind === 'filter'}
               title={narrows === '' ? 'Filter' : `Filter: ${narrows}`}
-              onClick={event => togglePanel('filter', event.currentTarget)}
+              onClick={event => {
+                togglePanel('filter', event.currentTarget);
+              }}
             >
               <span class="mdi mdi-filter-variant" aria-hidden="true" />
               {narrows !== '' && <span class="hs-header-value">{narrows}</span>}
@@ -127,7 +129,9 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
               aria-label="Sort"
               aria-expanded={panel?.kind === 'sort'}
               title={sort === '' ? 'Sort' : `Sorted by ${sortKeys.find(key => key.key === sort)?.label ?? sort}`}
-              onClick={event => togglePanel('sort', event.currentTarget)}
+              onClick={event => {
+                togglePanel('sort', event.currentTarget);
+              }}
             >
               <span class="mdi mdi-sort" aria-hidden="true" />
               {sort !== '' && (sortKeys.find(key => key.key === sort)?.label ?? sort)}
@@ -143,7 +147,14 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
             : `${shown} of ${entries.length} ${filters.entries}`}
         </StatusNote>
       )}
-      {conflict && field !== null && <ConflictBar onShowFile={closeField} onKeepText={() => setConflict(false)} />}
+      {conflict && field !== null && (
+        <ConflictBar
+          onShowFile={closeField}
+          onKeepText={() => {
+            setConflict(false);
+          }}
+        />
+      )}
       {field !== null && !index.byId.has(field.nodeId) && (
         // The file no longer has the node the field is open on, so its box is gone; the text is kept here instead,
         // and committing it is for the file to refuse (R10).
@@ -152,7 +163,9 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
             text={field.text}
             multiline={field.attribute === 'description'}
             label={field.label}
-            onChange={text => setField(current => (current === null ? null : { ...current, text }))}
+            onChange={text => {
+              setField(current => (current === null ? null : { ...current, text }));
+            }}
             onCommit={commitField}
             onCancel={closeField}
             references={field.attribute === 'description' ? candidates : undefined}
@@ -218,12 +231,20 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
               onSelect={select}
               onFocus={setFocus}
               onShowHidden={showHidden}
-              onDelete={readOnly ? undefined : target => remove(target, true)}
+              onDelete={
+                readOnly
+                  ? undefined
+                  : target => {
+                      remove(target, true);
+                    }
+              }
               editingOf={editingOf}
               onAdd={readOnly ? undefined : addTo}
               drag={readOnly ? undefined : drag}
               openNotes={openNotes}
-              onToggleNotes={id => setOpenNotes(current => (current === id ? '' : id))}
+              onToggleNotes={id => {
+                setOpenNotes(current => (current === id ? '' : id));
+              }}
               onGesture={onGesture}
               readOnly={readOnly}
               onReveal={reveal}
@@ -232,7 +253,13 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
           ),
         )}
         {!readOnly && focused === '' && (
-          <AddControl adds={[definition.operations.addTopLevel]} within="" onAdd={what => addTo('', what)} />
+          <AddControl
+            adds={[definition.operations.addTopLevel]}
+            within=""
+            onAdd={what => {
+              addTo('', what);
+            }}
+          />
         )}
       </div>
       <ConfirmDelete
@@ -243,7 +270,9 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
           }
           setDeleting(null);
         }}
-        onCancel={() => setDeleting(null)}
+        onCancel={() => {
+          setDeleting(null);
+        }}
       />
     </div>
   );
@@ -291,7 +320,9 @@ function NodeView(props: NodeViewProps) {
       selected={selected === node.id}
       notes={notes}
       notesOpen={notesOpen}
-      onToggleNotes={() => onToggleNotes(node.id)}
+      onToggleNotes={() => {
+        onToggleNotes(node.id);
+      }}
       noteList={
         notesOpen && (
           // The list shows what the mark counts, and the resolved notes beside them.
@@ -302,16 +333,40 @@ function NodeView(props: NodeViewProps) {
             canEdit={!readOnly}
             onGesture={onGesture}
             nodeId={node.id}
-            onClose={() => onToggleNotes(node.id)}
+            onClose={() => {
+              onToggleNotes(node.id);
+            }}
           />
         )
       }
       hiddenLevels={hiddenLevels}
-      onToggle={() => onToggle(node)}
-      onSelect={() => onSelect(node.id)}
-      onFocus={level ? () => onFocus(node.id) : undefined}
-      onShowHidden={level ? () => onShowHidden(node.id) : undefined}
-      onDelete={onDelete === undefined || isLineId(node.id) ? undefined : () => onDelete(node)}
+      onToggle={() => {
+        onToggle(node);
+      }}
+      onSelect={() => {
+        onSelect(node.id);
+      }}
+      onFocus={
+        level
+          ? () => {
+              onFocus(node.id);
+            }
+          : undefined
+      }
+      onShowHidden={
+        level
+          ? () => {
+              onShowHidden(node.id);
+            }
+          : undefined
+      }
+      onDelete={
+        onDelete === undefined || isLineId(node.id)
+          ? undefined
+          : () => {
+              onDelete(node);
+            }
+      }
       editing={editingOf(node)}
       grip={drag?.grip(node)}
       dropHint={drag?.hint?.nodeId === node.id ? drag.hint.kind : undefined}

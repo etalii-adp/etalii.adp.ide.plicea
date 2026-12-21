@@ -55,7 +55,7 @@ import {
 
 export type Snapshot = MessageInitShape<typeof GitSnapshotSchema>;
 /* where each linked repository is, and its remotes, by the id of its link */
-type LinkedRemotes = Map<string, { repository: string; remotes: { name: string; address: string }[] }>;
+type LinkedRemotes = Map<string, { repository: string; remotes: Array<{ name: string; address: string }> }>;
 export type FileInit = MessageInitShape<typeof ChangedFileSchema>;
 export type UpdateInfo = MessageInitShape<typeof UpdateInfoSchema>;
 export type CommitInit = MessageInitShape<typeof GitCommitSchema>;

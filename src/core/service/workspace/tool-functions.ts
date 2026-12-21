@@ -44,9 +44,9 @@ export async function namedFunctionTools(
   workspace: Workspace,
   account: Account,
   project: Opened,
-): Promise<(AgentTool & { readonly meta: AgentFunctionMeta })[]> {
+): Promise<Array<AgentTool & { readonly meta: AgentFunctionMeta }>> {
   const all = userTools().functions ?? [];
-  const tools: (AgentTool & { readonly meta: AgentFunctionMeta })[] = [];
+  const tools: Array<AgentTool & { readonly meta: AgentFunctionMeta }> = [];
   for (const one of all) {
     const levels = await toolLevelsFor(workspace, account, project, one.named.name);
     if (!levels.on) {

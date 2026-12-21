@@ -35,8 +35,12 @@ export const Tabs = ({
         key={tab.id}
         on={tab === open}
         data-id={tab.id}
-        choose={() => show(tab)}
-        close={() => close(tab)}
+        choose={() => {
+          show(tab);
+        }}
+        close={() => {
+          close(tab);
+        }}
         onContextMenu={event => {
           event.preventDefault();
           menu(tab, event.clientX, event.clientY);
@@ -71,7 +75,9 @@ export const Modes = ({
         data-dm={view}
         class={view === shows ? 'on' : ''}
         title={views.length > 1 ? 'Alt+C shows the next' : undefined}
-        onClick={() => choose(view)}
+        onClick={() => {
+          choose(view);
+        }}
       >
         {ico(VIEWS[view][1])}
         {VIEWS[view][0]}
@@ -93,7 +99,9 @@ export const WindowSide = ({ buttons }: { buttons: readonly WindowButton[] }): V
         data-wb={button.label}
         title={button.label}
         aria-label={button.label}
-        onClick={() => button.run()}
+        onClick={() => {
+          button.run();
+        }}
       >
         {ico(button.icon)}
       </button>
@@ -103,7 +111,14 @@ export const WindowSide = ({ buttons }: { buttons: readonly WindowButton[] }): V
 export const WindowButtons = ({ buttons }: { buttons: readonly WindowButton[] }): VNode => (
   <>
     {buttons.map(button => (
-      <button key={button.label} data-wb={button.label} class={button.on ? 'on' : ''} onClick={() => button.run()}>
+      <button
+        key={button.label}
+        data-wb={button.label}
+        class={button.on ? 'on' : ''}
+        onClick={() => {
+          button.run();
+        }}
+      >
         {ico(button.icon)}
         {button.label}
       </button>
@@ -138,7 +153,13 @@ export const Crumbs = ({ path, show }: { path: readonly Item[]; show: (item: Ite
     {path.map((crumb, i) => (
       <>
         {i ? ico('chev') : ''}
-        <button data-id={crumb.id} class={i === path.length - 1 ? 'cur' : ''} onClick={() => show(crumb)}>
+        <button
+          data-id={crumb.id}
+          class={i === path.length - 1 ? 'cur' : ''}
+          onClick={() => {
+            show(crumb);
+          }}
+        >
           {ico(tabIcon(crumb), tabColour(crumb))}
           {crumb.name}
         </button>

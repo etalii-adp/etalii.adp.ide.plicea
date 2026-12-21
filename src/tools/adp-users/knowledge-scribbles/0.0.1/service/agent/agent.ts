@@ -193,7 +193,7 @@ const changed = (before: Doc, drawing: ScribblesDocument, said: string, label: s
   label,
 });
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_shape',
     'Adds a shape of a primitive, with its middle at a place, over everything else; it can say a text inside it.',

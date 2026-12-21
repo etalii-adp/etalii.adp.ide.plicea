@@ -103,7 +103,7 @@ export const rowClass = (line: { list: CommitList; group?: CommitGroup; file?: C
   line.file ? 'cm-f' : line.group ? 'cm-g' : 'cm-l' + (line.list.active ? ' on' : '');
 
 /* how a count of files reads by what git says of them; one that got another name counts as modified */
-export const COUNTED: readonly (readonly [string, readonly Vcs[]])[] = [
+export const COUNTED: ReadonlyArray<readonly [string, readonly Vcs[]]> = [
   ['added', ['A']],
   ['modified', ['M', 'R', 'C']],
   ['deleted', ['D']],
@@ -119,7 +119,9 @@ export const useTicks = (
   const [ticked, setTicked] = useState(asked);
   return [
     ticked,
-    (keys, on) => setTicked(new Set([...[...ticked].filter(key => !keys.includes(key)), ...(on ? keys : [])])),
+    (keys, on) => {
+      setTicked(new Set([...[...ticked].filter(key => !keys.includes(key)), ...(on ? keys : [])]));
+    },
   ];
 };
 

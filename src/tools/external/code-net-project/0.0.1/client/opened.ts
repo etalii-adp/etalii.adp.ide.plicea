@@ -57,25 +57,25 @@ export const FRAMEWORKS = [
   'net48',
 ] as const;
 /** What a project is built as, in words. */
-export const OUTPUT_TYPES: readonly (readonly [string, string])[] = [
+export const OUTPUT_TYPES: ReadonlyArray<readonly [string, string]> = [
   ['Library', 'Class library'],
   ['Exe', 'Console application'],
   ['WinExe', 'Windows application'],
 ];
-export const NULLABLES: readonly (readonly [string, string])[] = [
+export const NULLABLES: ReadonlyArray<readonly [string, string]> = [
   ['', 'Not set (disabled)'],
   ['enable', 'Enabled'],
   ['warnings', 'Warnings only'],
   ['annotations', 'Annotations only'],
   ['disable', 'Disabled'],
 ];
-export const IMPLICIT_USINGS: readonly (readonly [string, string])[] = [
+export const IMPLICIT_USINGS: ReadonlyArray<readonly [string, string]> = [
   ['', 'Not set (disabled)'],
   ['enable', 'Enabled'],
   ['disable', 'Disabled'],
 ];
 /** The fields of the Package page: the property, and what it is called. */
-export const PACKAGE_FIELDS: readonly (readonly [string, string])[] = [
+export const PACKAGE_FIELDS: ReadonlyArray<readonly [string, string]> = [
   ['PackageId', 'Package id'],
   ['Version', 'Version'],
   ['Authors', 'Authors'],
@@ -164,7 +164,9 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
     }
     void change(box => {
       box.text = by(box.text);
-    }).catch((error: unknown) => host.problems.failed(item, error instanceof Error ? error.message : String(error)));
+    }).catch((error: unknown) => {
+      host.problems.failed(item, error instanceof Error ? error.message : String(error));
+    });
   };
   const unreadable =
     project && (!project.document.root || project.document.root.local !== 'Project')
@@ -192,7 +194,9 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
     project,
     unreadable,
     page,
-    choosePage: page => kept({ page }),
+    choosePage: page => {
+      kept({ page });
+    },
     locked,
     value,
     tick: name => value(name).toLowerCase() === 'true',
@@ -222,15 +226,21 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
         edit(was => addPackage(was, name.trim(), version.trim()));
       }
     },
-    setVersion: (name, version) => edit(was => setPackageVersion(was, name, version.trim())),
-    removePackage: name => edit(was => removePackage(was, name)),
+    setVersion: (name, version) => {
+      edit(was => setPackageVersion(was, name, version.trim()));
+    },
+    removePackage: name => {
+      edit(was => removePackage(was, name));
+    },
     referable,
     addReference: address => {
       if (address) {
         edit(was => addProjectReference(was, address));
       }
     },
-    removeReference: path => edit(was => removeProjectReference(was, path)),
+    removeReference: path => {
+      edit(was => removeProjectReference(was, path));
+    },
     openReference: path => {
       const found = host.hierarchy.byPath(item, path.replaceAll('\\', '/'));
       if (found) {
@@ -240,7 +250,9 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
     runs,
     configurations,
     configuration,
-    chooseConfiguration: configuration => kept({ configuration }),
+    chooseConfiguration: configuration => {
+      kept({ configuration });
+    },
     runnable: !!project && isRunnable(project),
     run: () => void runs.run(configuration),
     debug: () => void debugProject(host, item, TYPE),

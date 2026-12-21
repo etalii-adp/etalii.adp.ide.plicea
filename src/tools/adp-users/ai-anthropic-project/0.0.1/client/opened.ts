@@ -99,7 +99,12 @@ export function useShown({
   source: string;
 }) {
   const reading = readingOf(host, item, chosen.id);
-  useEffect(() => () => closeReading(host, item), [item.id]);
+  useEffect(
+    () => () => {
+      closeReading(host, item);
+    },
+    [item.id],
+  );
   const [width, setWidth] = useState(() => listWidth(host.shell.looked(WIDTH)));
   const grab = (event: PointerEvent): void => {
     if (event.button !== 0) {
@@ -109,8 +114,12 @@ export function useShown({
     const from = width;
     let now = from;
     follow(event, event.currentTarget as HTMLElement, {
-      move: dx => setWidth((now = listWidth(from + dx))),
-      up: () => host.shell.look(WIDTH, now),
+      move: dx => {
+        setWidth((now = listWidth(from + dx)));
+      },
+      up: () => {
+        host.shell.look(WIDTH, now);
+      },
     });
   };
   return { reading, width, grab, host, item, chosen, source };

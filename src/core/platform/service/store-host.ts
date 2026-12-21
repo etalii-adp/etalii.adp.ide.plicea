@@ -44,14 +44,14 @@ export interface StoreFollowed {
   tree: string;
   ref: string;
   tag: boolean;
-  heads: { name: string; tag: boolean; hash: string }[];
+  heads: Array<{ name: string; tag: boolean; hash: string }>;
 }
 /* a project's folders on disk, as the program reads them */
 export interface StoreDisk {
   readonly id: string;
   root: StoreNode;
   absolute(path: string): Promise<string>;
-  linkedRoots(): { link: StoreNode; followed: StoreFollowed }[];
+  linkedRoots(): Array<{ link: StoreNode; followed: StoreFollowed }>;
   updating<T>(run: () => Promise<T>): Promise<T>;
   update(node: StoreNode): Promise<{ before: string; after: string; ref: string; paths: string[] }>;
   levelsRead(): Promise<void>;

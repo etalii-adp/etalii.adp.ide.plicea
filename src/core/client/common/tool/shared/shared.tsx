@@ -93,7 +93,9 @@ export const Search = ({
       placeholder="Search"
       aria-label={label}
       value={value}
-      onInput={event => find(event.currentTarget.value)}
+      onInput={event => {
+        find(event.currentTarget.value);
+      }}
     />
   </label>
 );
@@ -272,7 +274,9 @@ export const Surface = (props: {
               event,
               surface,
               () => surface.querySelector('.dg'),
-              (found, adds) => band(found, adds),
+              (found, adds) => {
+                band(found, adds);
+              },
             );
           } else {
             pan(event, surface, of);
@@ -296,8 +300,20 @@ export const Surface = (props: {
       {clear ? (
         <ZoomBar
           id="dg"
-          out={zoom > ZOOM.least ? () => to(zoom / ZOOM.step) : undefined}
-          into={zoom < ZOOM.most ? () => to(zoom * ZOOM.step) : undefined}
+          out={
+            zoom > ZOOM.least
+              ? () => {
+                  to(zoom / ZOOM.step);
+                }
+              : undefined
+          }
+          into={
+            zoom < ZOOM.most
+              ? () => {
+                  to(zoom * ZOOM.step);
+                }
+              : undefined
+          }
           fit={fit}
           says={`${Math.round(zoom * 100)}%`}
           fits="Show the whole diagram"
@@ -335,7 +351,9 @@ export const Required = ({
     aria-label="Required"
     checked={on}
     disabled={locked}
-    onChange={event => change(at, event.currentTarget.checked)}
+    onChange={event => {
+      change(at, event.currentTarget.checked);
+    }}
   />
 );
 
@@ -354,7 +372,14 @@ export const Remove = ({
   locked ? (
     ''
   ) : (
-    <button class="ib" data-del={at} title={`Remove ${what}`} onClick={() => remove(at)}>
+    <button
+      class="ib"
+      data-del={at}
+      title={`Remove ${what}`}
+      onClick={() => {
+        remove(at);
+      }}
+    >
       {ico('x')}
     </button>
   );

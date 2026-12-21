@@ -137,8 +137,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(given.item),
             presence: () => host.collaboration.presence(given.item),
             watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => host.collaboration.report(given.item, what),
-            follow: id => host.collaboration.follow(given.item, id),
+            report: what => {
+              host.collaboration.report(given.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(given.item, id);
+            },
           },
         }) as VNode,
       empty: () => ({ text: newEmptyFile() }),
@@ -204,7 +208,9 @@ function swallowClick(): void {
     event.preventDefault();
   };
   addEventListener('click', swallow, { capture: true, once: true });
-  setTimeout(() => removeEventListener('click', swallow, true), 0);
+  setTimeout(() => {
+    removeEventListener('click', swallow, true);
+  }, 0);
 }
 
 /* a key press as the keys of a formula read it */
@@ -247,7 +253,13 @@ export function useMathSheet({
 }: MathShown) {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   const plane = useRef<HTMLDivElement>(null);
   const [typing, setTyping] = useState<Typing | null>(null);
@@ -263,17 +275,28 @@ export function useMathSheet({
   const read = doc ? readOf(doc.text) : null;
   /* what is wrong is listed in the Problems while it shows; picking one there selects what it is about */
   const findings = read?.findings ?? [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
       findings.map(finding => ({
         severity: finding.severity,
         message: `${finding.message} (line ${finding.line})`,
-        ...(finding.element ? { select: () => pick(finding.element!) } : {}),
+        ...(finding.element
+          ? {
+              select: () => {
+                pick(finding.element!);
+              },
+            }
+          : {}),
       })),
-    ),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   /* what this page selected, told to the others while the sheet is shared */
   useEffect(() => {
     if (shared) {
@@ -496,7 +519,9 @@ export function useMathSheet({
             host.problems.failed(item, saidOf(error));
           }
         },
-        () => host.problems.failed(item, 'The clipboard could not be read.'),
+        () => {
+          host.problems.failed(item, 'The clipboard could not be read.');
+        },
       );
       return true;
     }
@@ -595,7 +620,9 @@ export function useMathSheet({
           pick(id);
         }
       },
-      cancel: () => move(null),
+      cancel: () => {
+        move(null);
+      },
     });
   };
   /* a double click: on a fold it opens or closes it; on a card or a step it starts typing at its end */
@@ -767,11 +794,15 @@ export function useMathSheet({
   };
   const copy = (text: string, said: string): void =>
     void navigator.clipboard?.writeText(text).then(
-      () => host.shell.toast(`Copied ${said}`),
-      () => host.problems.failed(item, 'The formula could not be copied to the clipboard.'),
+      () => {
+        host.shell.toast(`Copied ${said}`);
+      },
+      () => {
+        host.problems.failed(item, 'The formula could not be copied to the clipboard.');
+      },
     );
   const viewOf = (card: string): 'notation' | 'linear' | 'tree' => views.get(card) ?? 'notation';
-  const showAs = (card: string, as: 'notation' | 'linear' | 'tree'): void =>
+  const showAs = (card: string, as: 'notation' | 'linear' | 'tree'): void => {
     setViews(now => {
       const next = new Map(now);
       if (as === 'notation') {
@@ -781,6 +812,7 @@ export function useMathSheet({
       }
       return next;
     });
+  };
   /* what can be done to what is selected, for its context menu */
   const actions = (ids: readonly string[]): MenuEntry[] => {
     const first = ids[0]!;
@@ -792,9 +824,30 @@ export function useMathSheet({
     const entries: MenuEntry[] = [];
     if (step) {
       entries.push(
-        { label: 'Edit Formula', icon: 'edit', disabled: no, action: () => begin(step.step.id) },
-        { label: 'Add Step Below', icon: 'plus', disabled: no, action: () => addAfter(step.step.id) },
-        { label: 'Branch From Here', icon: 'branch', disabled: no, action: () => branchFrom(step.step.id) },
+        {
+          label: 'Edit Formula',
+          icon: 'edit',
+          disabled: no,
+          action: () => {
+            begin(step.step.id);
+          },
+        },
+        {
+          label: 'Add Step Below',
+          icon: 'plus',
+          disabled: no,
+          action: () => {
+            addAfter(step.step.id);
+          },
+        },
+        {
+          label: 'Branch From Here',
+          icon: 'branch',
+          disabled: no,
+          action: () => {
+            branchFrom(step.step.id);
+          },
+        },
       );
       for (const fold of folds) {
         entries.push({
@@ -809,16 +862,19 @@ export function useMathSheet({
         {
           label: 'Copy as LaTeX',
           icon: 'copy',
-          action: () => copy(linearOf(step.step.formula), linearOf(step.step.formula)),
+          action: () => {
+            copy(linearOf(step.step.formula), linearOf(step.step.formula));
+          },
         },
         {
           label: 'Copy as MathML',
           icon: 'code',
-          action: () =>
+          action: () => {
             copy(
               `<math xmlns="http://www.w3.org/1998/Math/MathML">${step.step.formula.map(itemXml).join('')}</math>`,
               'the MathML',
-            ),
+            );
+          },
         },
       );
     }
@@ -845,17 +901,23 @@ export function useMathSheet({
             {
               label: 'Notation',
               icon: view === 'notation' ? 'check' : 'sigma',
-              action: () => showAs(card.id, 'notation'),
+              action: () => {
+                showAs(card.id, 'notation');
+              },
             },
             {
               label: 'Linear Text',
               icon: view === 'linear' ? 'check' : 'text-label',
-              action: () => showAs(card.id, 'linear'),
+              action: () => {
+                showAs(card.id, 'linear');
+              },
             },
             {
               label: 'Expression Tree',
               icon: view === 'tree' ? 'check' : 'graph',
-              action: () => showAs(card.id, 'tree'),
+              action: () => {
+                showAs(card.id, 'tree');
+              },
             },
           ],
         },
@@ -922,10 +984,30 @@ export function useMathSheet({
           });
         },
       },
-      { label: 'Add Step Below', icon: 'plus', disabled: no, action: () => newStep('step') },
-      { label: 'Branch From Here', icon: 'branch', disabled: no, action: () => newStep('branch') },
+      {
+        label: 'Add Step Below',
+        icon: 'plus',
+        disabled: no,
+        action: () => {
+          newStep('step');
+        },
+      },
+      {
+        label: 'Branch From Here',
+        icon: 'branch',
+        disabled: no,
+        action: () => {
+          newStep('branch');
+        },
+      },
       '-',
-      { label: 'Stop Typing', icon: 'check', action: () => end() },
+      {
+        label: 'Stop Typing',
+        icon: 'check',
+        action: () => {
+          end();
+        },
+      },
       ...offered(),
     ];
   };
@@ -947,12 +1029,25 @@ export function useMathSheet({
   };
   /* what can be done on the plane beside the cards */
   const everything = (at?: { x: number; y: number }): MenuEntry[] => [
-    ...(at ? [{ label: 'New Card Here', icon: 'plus', disabled: no, action: () => addCardAt(at) } as MenuEntry] : []),
+    ...(at
+      ? [
+          {
+            label: 'New Card Here',
+            icon: 'plus',
+            disabled: no,
+            action: () => {
+              addCardAt(at);
+            },
+          } as MenuEntry,
+        ]
+      : []),
     {
       label: 'Select All',
       icon: 'select-all',
       disabled: sheet.cards.length ? null : 'There is nothing to select.',
-      action: () => pick(pickedOf(sheet.cards.map(card => card.id))),
+      action: () => {
+        pick(pickedOf(sheet.cards.map(card => card.id)));
+      },
     },
     ...offered(),
   ];
@@ -1093,12 +1188,15 @@ export function useMathSheet({
       sizes.current = now;
     },
     follow: (id: string | null) => together?.follow(id),
-    followCard: (card: string) => pick(card),
-    band: (elements: readonly string[], adds: boolean) =>
+    followCard: (card: string) => {
+      pick(card);
+    },
+    band: (elements: readonly string[], adds: boolean) => {
       selecting.band(
         elements.filter(id => sheet.cards.some(card => card.id === id) || sheet.frames.some(frame => frame.id === id)),
         adds,
-      ),
+      );
+    },
     unpick: () => {
       if (typingNow.current) {
         end();

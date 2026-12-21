@@ -188,7 +188,7 @@ function cellOf(
   as: Property,
   reach: Reach,
   busy: ReadonlySet<string>,
-): DeepReadonly<TableCell>[] {
+): Array<DeepReadonly<TableCell>> {
   if (!('doc' in one)) {
     return rollup.shows === undefined ? [{ property: as.id, text: one.name }] : [];
   }
@@ -228,7 +228,7 @@ export function sourceTable(doc: Doc, rollup: Pick<Property, 'via'>, reach: Reac
 
 /* What a rollup can fetch from, each with what it is called: the relations of the table, and the rows
    it is linked with, and the row itself. */
-export const rollupSources = (doc: Doc): readonly (readonly [string, string])[] => [
+export const rollupSources = (doc: Doc): ReadonlyArray<readonly [string, string]> => [
   ...doc.properties.filter(one => one.type === 'relation').map(one => [one.id, one.name] as const),
   [LINKED_ROWS, 'The rows it is linked with'],
   [ITSELF, 'The row itself'],
@@ -240,7 +240,7 @@ export function rollupShows(
   doc: Doc,
   rollup: Pick<Property, 'via'>,
   reach: Reach,
-): readonly (readonly [string, string])[] | null {
+): ReadonlyArray<readonly [string, string]> | null {
   if (rollup.via === LINKED_ROWS) {
     return null;
   }
@@ -298,7 +298,7 @@ export function rollupNames(
   doc: Doc,
   rollup: Pick<Property, 'via'>,
   reach: Reach,
-): readonly (readonly [string, string])[] {
+): ReadonlyArray<readonly [string, string]> {
   const table = sourceTable(doc, rollup, reach);
   return [
     ['', 'Title'],

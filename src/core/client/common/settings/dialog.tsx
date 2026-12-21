@@ -32,7 +32,9 @@ export const SearchField = ({ sought, seek }: { sought: string; seek: (text: str
     placeholder="Search settings"
     aria-label="Search settings"
     value={sought}
-    onInput={event => seek(event.currentTarget.value)}
+    onInput={event => {
+      seek(event.currentTarget.value);
+    }}
   />
 );
 
@@ -54,7 +56,9 @@ export const PageTree = ({
         class={'st-page' + (page === chosen ? ' on' : '')}
         aria-selected={page === chosen}
         data-page={page}
-        onClick={() => choose(page)}
+        onClick={() => {
+          choose(page);
+        }}
       >
         {page}
       </button>
@@ -82,7 +86,9 @@ export const LevelPicker = (props: {
             data-level={one.id}
             disabled={!!one.locked}
             title={one.locked || `Kept in ${one.where}`}
-            onClick={() => choose(one.id)}
+            onClick={() => {
+              choose(one.id);
+            }}
           >
             {one.name}
           </button>
@@ -98,7 +104,15 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
     <EntriesAdd row={row} on={on} off={off} />
   ) : row.kind === 'button' ? (
     /* a button that does something now and keeps no value: it is named by what it does (the row's placeholder) */
-    <button type="button" class="btn" id={'st-' + row.key} disabled={off} onClick={() => on.act(row.key)}>
+    <button
+      type="button"
+      class="btn"
+      id={'st-' + row.key}
+      disabled={off}
+      onClick={() => {
+        on.act(row.key);
+      }}
+    >
       {row.placeholder ?? row.label}
     </button>
   ) : row.kind === 'secret' ? (
@@ -134,7 +148,7 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       title={row.locked || undefined}
       spellcheck={false}
       disabled={off || !!row.locked}
-      onChange={event =>
+      onChange={event => {
         on.change(
           row.key,
           event.currentTarget.value
@@ -142,8 +156,8 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
             .map(line => line.trim())
             .filter(Boolean)
             .join('\n'),
-        )
-      }
+        );
+      }}
     />
   ) : row.kind === 'prose' ? (
     <textarea
@@ -155,7 +169,9 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       aria-label={row.label}
       title={row.locked || undefined}
       disabled={off || !!row.locked}
-      onChange={event => on.change(row.key, event.currentTarget.value.replace(/\r\n?/g, '\n').trim())}
+      onChange={event => {
+        on.change(row.key, event.currentTarget.value.replace(/\r\n?/g, '\n').trim());
+      }}
     />
   ) : row.kind === 'toggle' ? (
     <input
@@ -164,7 +180,9 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       checked={row.value === true}
       title={row.locked || undefined}
       disabled={off || !!row.locked}
-      onChange={event => on.change(row.key, event.currentTarget.checked)}
+      onChange={event => {
+        on.change(row.key, event.currentTarget.checked);
+      }}
     />
   ) : row.kind === 'choice' ? (
     <select
@@ -174,7 +192,9 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       aria-label={row.label}
       title={row.locked || undefined}
       disabled={off || !!row.locked}
-      onChange={event => on.change(row.key, event.currentTarget.value)}
+      onChange={event => {
+        on.change(row.key, event.currentTarget.value);
+      }}
     >
       {(row.options ?? []).map(([value, label]) => (
         <option value={value}>{label}</option>
@@ -191,7 +211,9 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       disabled={off || !!row.locked}
       autocomplete="off"
       spellcheck={false}
-      onChange={event => on.change(row.key, event.currentTarget.value.trim())}
+      onChange={event => {
+        on.change(row.key, event.currentTarget.value.trim());
+      }}
     />
   ) : (
     <input
@@ -298,7 +320,11 @@ export const SettingRowShown = (props: {
           class="ib st-reset"
           title={`Take it away from ${levelName}`}
           aria-label={`Take ${row.label} away from ${levelName}`}
-          onClick={() => here.forEach(one => on.change(one.key, undefined))}
+          onClick={() => {
+            here.forEach(one => {
+              on.change(one.key, undefined);
+            });
+          }}
         >
           ✕
         </button>
@@ -367,7 +393,9 @@ export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsAction
                 levelName={level?.name ?? ''}
                 order={shown.levels.map(one => one.name)}
                 fold={foldOf(row)}
-                toggle={() => toggle(row.key)}
+                toggle={() => {
+                  toggle(row.key);
+                }}
                 sought={shown.sought}
               />
             ))

@@ -29,7 +29,7 @@ declare const PLICEA_RELAY: string | undefined;
 
 /* the other projects of the example workspace, right after the project that opens, as the online version in the page lists
    them, where a list of the projects has them not */
-function withOthers(snapshot: { projects: { id: string; name: string }[] }): void {
+function withOthers(snapshot: { projects: Array<{ id: string; name: string }> }): void {
   const named = new Set(snapshot.projects.map(project => project.name));
   const after = snapshot.projects.findIndex(project => project.name === listed.opens) + 1;
   snapshot.projects.splice(
@@ -167,7 +167,7 @@ export class CloneWire extends Wire {
     }
     /* the list of the projects, as it is read and as a change of it answers */
     if (this.others && method.output.typeName === ProjectsSnapshotSchema.typeName) {
-      withOthers(answer as unknown as { projects: { id: string; name: string }[] });
+      withOthers(answer as unknown as { projects: Array<{ id: string; name: string }> });
     }
     return answer;
   }
@@ -175,10 +175,11 @@ export class CloneWire extends Wire {
   override watch(listener: (event: Event) => void): () => void {
     return super.watch(event => {
       if (!this.others || event.store !== 'Projects') {
-        return listener(event);
+        listener(event);
+        return;
       }
       const told = fromBinary(ProjectsSnapshotSchema, event.changes);
-      withOthers(told as unknown as { projects: { id: string; name: string }[] });
+      withOthers(told as unknown as { projects: Array<{ id: string; name: string }> });
       listener({ ...event, changes: toBinary(ProjectsSnapshotSchema, told) });
     });
   }
@@ -198,7 +199,9 @@ export class CloneWire extends Wire {
     return '';
   }
   onNotice(listener: () => void): () => void {
-    return this.onClone(() => listener());
+    return this.onClone(() => {
+      listener();
+    });
   }
   onClone(listener: (state: CloneState) => void): () => void {
     this.cloneListeners.add(listener);
@@ -246,10 +249,16 @@ export function clone(portal: Portal = 'user', worker = '../worker/main.js'): Cl
 /** The files a page writes into a worker that started on nothing, and reads back from it, over its control port
     (src/core/client/worker/online.ts): what the guest of a shared view holds (etalii.adp spec 109, research R10). */
 export function filesOver(control: MessagePort): {
-  files(changes: readonly (readonly [path: string, text: string | null])[]): Promise<string>;
-  read(paths: readonly string[]): Promise<(string | null)[]>;
+  files(changes: ReadonlyArray<readonly [path: string, text: string | null]>): Promise<string>;
+  read(paths: readonly string[]): Promise<Array<string | null>>;
 } {
-  type Answer = { filed?: number; read?: number; folder?: string; texts?: (string | null)[]; error?: string };
+  interface Answer {
+    filed?: number;
+    read?: number;
+    folder?: string;
+    texts?: Array<string | null>;
+    error?: string;
+  }
   let last = 0;
   const waiting = new Map<number, { done: (answer: Answer) => void; failed: (error: Error) => void }>();
   control.addEventListener('message', (event: MessageEvent) => {
@@ -282,8 +291,8 @@ export function filesOver(control: MessagePort): {
     person is the guest. */
 export function guestServer(worker = '../worker/main.js'): {
   backend: CloneWire;
-  files(changes: readonly (readonly [path: string, text: string | null])[]): Promise<string>;
-  read(paths: readonly string[]): Promise<(string | null)[]>;
+  files(changes: ReadonlyArray<readonly [path: string, text: string | null]>): Promise<string>;
+  read(paths: readonly string[]): Promise<Array<string | null>>;
 } {
   const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
   url.searchParams.set('start', 'nothing');

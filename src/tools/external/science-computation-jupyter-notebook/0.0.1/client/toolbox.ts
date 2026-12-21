@@ -3,11 +3,12 @@
 import type { ToolboxGroup } from '../../../../../core/client/common/tool/kit';
 import type { CellType } from '../format/model';
 
-export const CELL_ENTRIES: readonly { id: string; type: CellType; label: string; icon: string; colour: string }[] = [
-  { id: 'cell:code', type: 'code', label: 'Code cell', icon: 'code', colour: 'blue' },
-  { id: 'cell:markdown', type: 'markdown', label: 'Markdown cell', icon: 'text', colour: 'green' },
-  { id: 'cell:raw', type: 'raw', label: 'Raw cell', icon: 'braces', colour: 'muted' },
-];
+export const CELL_ENTRIES: ReadonlyArray<{ id: string; type: CellType; label: string; icon: string; colour: string }> =
+  [
+    { id: 'cell:code', type: 'code', label: 'Code cell', icon: 'code', colour: 'blue' },
+    { id: 'cell:markdown', type: 'markdown', label: 'Markdown cell', icon: 'text', colour: 'green' },
+    { id: 'cell:raw', type: 'raw', label: 'Raw cell', icon: 'braces', colour: 'muted' },
+  ];
 
 /** The type of cell an entry of the Toolbox adds, by its id. */
 export const typeOfEntry = (entry: string): CellType | undefined => CELL_ENTRIES.find(one => one.id === entry)?.type;

@@ -52,7 +52,7 @@ function documents(): Set<Item> {
 }
 
 /* holds what is needed and is not held, lets go of the rest, and gives what is being read */
-function hold(holder: object, needed: Set<Item>): Promise<boolean>[] {
+function hold(holder: object, needed: Set<Item>): Array<Promise<boolean>> {
   for (const level of project.solution.heldBy(holder)) {
     if (!needed.has(level)) {
       project.solution.collapse(level, holder);
@@ -62,7 +62,7 @@ function hold(holder: object, needed: Set<Item>): Promise<boolean>[] {
     .filter(level => !project.solution.held(level, holder))
     .map(level => project.solution.expand(level, holder).catch(() => false));
 }
-const held = (): Promise<boolean>[] => [...hold(EXPLORER, rows()), ...hold(DOCUMENTS, documents())];
+const held = (): Array<Promise<boolean>> => [...hold(EXPLORER, rows()), ...hold(DOCUMENTS, documents())];
 /* after a part was drawn: what it shows now is held; the children that arrive are a change of the hierarchy, which
    draws the parts that read it again */
 export function holdLevels(): void {

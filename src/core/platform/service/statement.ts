@@ -44,7 +44,7 @@ export type FindingChecks = (file: {
   /* a file beside the document by its path from the folder its file is in, as text, or undefined where it is not
      there or is no text; the document is checked again when a file it read changes (etalii.adp spec 120) */
   readonly beside?: (path: string) => Promise<string | undefined>;
-}) => readonly (string | Finding)[] | Promise<readonly (string | Finding)[]>;
+}) => ReadonlyArray<string | Finding> | Promise<ReadonlyArray<string | Finding>>;
 
 /* What a check found, where a sentence alone says too little (etalii.adp spec 117, FR-011): how bad it is, an error
    where the file breaks its format and a warning otherwise, and where in the file it is, by its line and column from

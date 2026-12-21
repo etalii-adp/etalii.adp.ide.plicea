@@ -13,7 +13,7 @@ export const refsOf = async (repository: string): Promise<RefRead[]> => git().re
 
 /* the names of its remotes, and each with the addresses it is fetched from and pushed to */
 export const remoteNames = async (repository: string): Promise<string[]> => git().remotes(repository);
-export const remoteAddresses = async (repository: string): Promise<{ name: string; address: string }[]> =>
+export const remoteAddresses = async (repository: string): Promise<Array<{ name: string; address: string }>> =>
   (await git().remotesWithAddresses(repository)).map(({ name, address }) => ({ name, address }));
 
 /* whether git takes a name as that of a branch */

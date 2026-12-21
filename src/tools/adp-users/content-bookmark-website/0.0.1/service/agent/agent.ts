@@ -22,7 +22,7 @@ export function describe(doc: Doc): string {
     : `It names the website ${url}, which is not https: Plicea does not show it, a browser opens it.`;
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'set_url',
     'Sets the address of the website the bookmark shows: a web address that starts with https:// (or http://, which only a browser opens).',

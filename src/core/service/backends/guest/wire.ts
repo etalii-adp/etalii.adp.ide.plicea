@@ -120,20 +120,24 @@ export abstract class GuestWire implements Backend {
 
   watch(listener: (event: Event) => void): () => void {
     this.watchers.add(listener);
-    this.unwatch ??= this.server.backend.watch(event => this.heard(event));
+    this.unwatch ??= this.server.backend.watch(event => {
+      this.heard(event);
+    });
     return () => void this.watchers.delete(listener);
   }
   /* what the program tells: the history of the project is not the guest's, and a document a guest only looks at is
      told as not written */
   private heard(event: Event): void {
     if (event.projectId !== this.project.id || !this.project.id) {
-      return this.tell(event);
+      this.tell(event);
+      return;
     }
     if (event.store === 'History') {
       return;
     }
     if (event.store !== 'Content') {
-      return this.tell(event);
+      this.tell(event);
+      return;
     }
     const changes = fromBinary(ContentChangesSchema, event.changes);
     changes.written = changes.written.map(doc => this.marked(doc));
@@ -209,7 +213,9 @@ export abstract class GuestWire implements Backend {
   }
   /** Forgets what was shared: nothing of it stays in the page once the guest left (FR-013). */
   forget(): void {
-    void this.project.forget().finally(() => this.close());
+    void this.project.forget().finally(() => {
+      this.close();
+    });
   }
   close(): void {
     this.unwatch?.();

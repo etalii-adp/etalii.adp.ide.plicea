@@ -73,7 +73,7 @@ export function smoothPath(points: readonly number[]): string {
 }
 
 /* a side of an outline as a smooth curve that goes on from where the path is */
-function side(places: readonly [number, number][]): string {
+function side(places: ReadonlyArray<[number, number]>): string {
   let path = '';
   for (let i = 1; i < places.length - 1; i++) {
     const [[x, y], [nextX, nextY]] = [places[i], places[i + 1]];
@@ -115,7 +115,7 @@ export function kept(points: readonly number[], tolerance: number): number[] {
   }
   const keeps = new Uint8Array(places.length);
   keeps[0] = keeps[places.length - 1] = 1;
-  const left: [number, number][] = [[0, places.length - 1]];
+  const left: Array<[number, number]> = [[0, places.length - 1]];
   while (left.length) {
     const [from, to] = left.pop()!;
     const [a, b] = [places[from], places[to]];
@@ -254,8 +254,8 @@ export function brushOutline(points: readonly number[], widths: readonly number[
     const [x, y, r] = [points[0], points[1], half(0)];
     return `M${at(x - r, y)}A${said(r)} ${said(r)} 0 1 0 ${at(x + r, y)}A${said(r)} ${said(r)} 0 1 0 ${at(x - r, y)}Z`;
   }
-  const left: [number, number][] = [];
-  const right: [number, number][] = [];
+  const left: Array<[number, number]> = [];
+  const right: Array<[number, number]> = [];
   /* the direction the line goes in at a point: from the point before it to the one after it; where those are one
      place, the direction it had */
   let [alongX, alongY] = [1, 0];
@@ -303,7 +303,7 @@ const reach = (object: DeepReadonly<ScribblesObject>): number =>
 export interface Among {
   get(id: string): DeepReadonly<ScribblesObject> | undefined;
 }
-export const amongOf = (objects: readonly DeepReadonly<ScribblesObject>[]): Among =>
+export const amongOf = (objects: ReadonlyArray<DeepReadonly<ScribblesObject>>): Among =>
   new Map(objects.map(object => [object.id, object]));
 /* some objects as they are meanwhile, over the drawing they are of: an object is the one of them where it is one */
 export const overlaid = (meanwhile: Among, drawing: Among): Among => ({
@@ -401,7 +401,7 @@ export function boxOf(object: DeepReadonly<ScribblesObject>, among?: Among): Box
   return { x: box.x - beyond, y: box.y - beyond, width: box.width + 2 * beyond, height: box.height + 2 * beyond };
 }
 /* the box around everything a drawing holds; none for a drawing that holds nothing */
-export function boundsOf(objects: readonly DeepReadonly<ScribblesObject>[]): Box | undefined {
+export function boundsOf(objects: ReadonlyArray<DeepReadonly<ScribblesObject>>): Box | undefined {
   if (!objects.length) {
     return undefined;
   }
@@ -577,7 +577,7 @@ export function shapeAt<T extends DeepReadonly<ScribblesObject>>(
 /* The end a place of the surface makes: on the anchor point that is nearest to it of the shape that is there, saying
    where that anchor point is now, and loose at the place where no shape is. */
 export function endOn(
-  objects: readonly DeepReadonly<ScribblesObject>[],
+  objects: ReadonlyArray<DeepReadonly<ScribblesObject>>,
   x: number,
   y: number,
   slack: number,
@@ -636,7 +636,7 @@ function crosses(box: Box, fromX: number, fromY: number, toX: number, toY: numbe
   return true;
 }
 /* the four corners of the box of an object as it is turned, around it */
-function cornersOf(object: WithBox): [number, number][] {
+function cornersOf(object: WithBox): Array<[number, number]> {
   const [width, height] = sizeOf(object);
   const [midX, midY] = [object.x + width / 2, object.y + height / 2];
   return (
@@ -712,7 +712,7 @@ export interface Frame extends Box {
    box around them all as they are turned. It is the box and not the line that is drawn around it. A connection line
    has the box around its route where the drawing it is of is handed, with its ends where their anchor points are
    now, and around its two ends as they were last written otherwise. Nothing has no frame. */
-export function frameOf(objects: readonly DeepReadonly<ScribblesObject>[], among?: Among): Frame | undefined {
+export function frameOf(objects: ReadonlyArray<DeepReadonly<ScribblesObject>>, among?: Among): Frame | undefined {
   if (!objects.length) {
     return undefined;
   }
@@ -981,7 +981,11 @@ function near(
    the order of the line and none reaches the next. The path is taken to where the stroke lies before it is turned,
    and the line counts as wide as it is drawn: a brush as wide as at the wider end of a part of its line. A path of
    one place is a circle that stands still. */
-function stretches(stroke: DeepReadonly<ScribblesStroke>, path: readonly number[], radius: number): [number, number][] {
+function stretches(
+  stroke: DeepReadonly<ScribblesStroke>,
+  path: readonly number[],
+  radius: number,
+): Array<[number, number]> {
   const { points, widths } = stroke;
   if (path.length < 2 || points.length < 2) {
     return [];
@@ -990,8 +994,8 @@ function stretches(stroke: DeepReadonly<ScribblesStroke>, path: readonly number[
   const wide = (at: number): number => (widths ? (widths[at] ?? 1) : 1);
   const widest = radius + half * Math.max(1, ...(widths ?? []));
   /* the parts of the path that come near the box of the stroke at all */
-  const along: [number, number, number, number][] = [];
-  const places: [number, number][] = [];
+  const along: Array<[number, number, number, number]> = [];
+  const places: Array<[number, number]> = [];
   for (let i = 0; i + 1 < path.length; i += 2) {
     places.push(within(stroke, path[i], path[i + 1]));
   }
@@ -1009,7 +1013,7 @@ function stretches(stroke: DeepReadonly<ScribblesStroke>, path: readonly number[
   if (!along.length) {
     return [];
   }
-  const found: [number, number][] = [];
+  const found: Array<[number, number]> = [];
   const last = Math.max(1, points.length / 2 - 1);
   for (let i = 0; i < last; i++) {
     const to = Math.min(i + 1, points.length / 2 - 1);
@@ -1023,7 +1027,7 @@ function stretches(stroke: DeepReadonly<ScribblesStroke>, path: readonly number[
     }
   }
   found.sort((a, b) => a[0] - b[0]);
-  const joined: [number, number][] = [];
+  const joined: Array<[number, number]> = [];
   for (const stretch of found) {
     const before = joined[joined.length - 1];
     if (before && stretch[0] <= before[1] + 1e-9) {

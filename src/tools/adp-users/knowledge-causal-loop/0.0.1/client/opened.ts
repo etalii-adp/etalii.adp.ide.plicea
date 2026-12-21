@@ -110,7 +110,12 @@ function deltaRows(
     return [['Changes', 'None yet: this scenario is the diagram as it is']];
   }
   return deltas.map((delta): PropRow => {
-    const back = locked ? undefined : () => void change(doc => revertDelta(doc, id, delta));
+    const back = locked
+      ? undefined
+      : () =>
+          void change(doc => {
+            revertDelta(doc, id, delta);
+          });
     /* a change that is changed here says what of its variable or arrow it is; one that is only taken back says it as
        its value */
     const label = `${delta.of} · ${KIND_LABELS[delta.kind]}`;
@@ -123,7 +128,10 @@ function deltaRows(
             0,
             1,
             0.05,
-            value => void change(doc => setScenarioPressure(doc, id, delta.variable, value)),
+            value =>
+              void change(doc => {
+                setScenarioPressure(doc, id, delta.variable, value);
+              }),
             locked,
           ),
           false,
@@ -135,7 +143,10 @@ function deltaRows(
           stepped(
             String(delta.value),
             IMPACTS.map(String),
-            factor => void change(doc => setScenarioImpact(doc, id, delta.variable, Number(factor))),
+            factor =>
+              void change(doc => {
+                setScenarioImpact(doc, id, delta.variable, Number(factor));
+              }),
             locked,
             impactText(delta.value),
           ),
@@ -153,7 +164,9 @@ function deltaRows(
               ['-', 'Lowers it (-)'],
             ],
             sign =>
-              void change(doc => setScenarioLink(doc, id, delta.from, delta.to, { sign: sign === '-' ? '-' : '+' })),
+              void change(doc => {
+                setScenarioLink(doc, id, delta.from, delta.to, { sign: sign === '-' ? '-' : '+' });
+              }),
             locked,
           ),
           false,
@@ -166,7 +179,10 @@ function deltaRows(
             field: delta.value ? 'true' : '',
             tick: true,
             lock: locked,
-            set: on => void change(doc => setScenarioLink(doc, id, delta.from, delta.to, { delay: !!on })),
+            set: on =>
+              void change(doc => {
+                setScenarioLink(doc, id, delta.from, delta.to, { delay: !!on });
+              }),
           },
           false,
           back,
@@ -198,7 +214,10 @@ const selecting = (doc: DeepReadonly<CausalLoopDocument>, change: Change, locked
   choice(
     doc.scenario ?? '',
     [['', 'None'], ...(doc.scenarios ?? []).map((one): Choice => [one.id ?? '', one.name])],
-    id => void change(doc => selectScenario(doc, id)),
+    id =>
+      void change(doc => {
+        selectScenario(doc, id);
+      }),
     locked,
   ),
 ];
@@ -239,7 +258,10 @@ function canvasOf(
       0,
       1,
       0.05,
-      pressure => void scenarioChange(doc => setPressure(doc, at, pressure)),
+      pressure =>
+        void scenarioChange(doc => {
+          setPressure(doc, at, pressure);
+        }),
       locked,
     ),
   ]);
@@ -254,7 +276,17 @@ function canvasOf(
           selecting(raw, change, locked),
           ...(!locked
             ? ([
-                ['', { action: 'Add scenario', icon: 'plus', run: () => void change(doc => addScenario(doc)) }],
+                [
+                  '',
+                  {
+                    action: 'Add scenario',
+                    icon: 'plus',
+                    run: () =>
+                      void change(doc => {
+                        addScenario(doc);
+                      }),
+                  },
+                ],
               ] as PropRow[])
             : []),
         ],
@@ -262,7 +294,17 @@ function canvasOf(
       ...scenarios.map((one): PropGroup => [
         one.name,
         [
-          ['Name', typed(one.name, name => void change(doc => renameScenario(doc, one.id ?? '', name)), locked)],
+          [
+            'Name',
+            typed(
+              one.name,
+              name =>
+                void change(doc => {
+                  renameScenario(doc, one.id ?? '', name);
+                }),
+              locked,
+            ),
+          ],
           ...deltaRows(raw, one, change, locked),
           ...(!locked
             ? ([
@@ -271,7 +313,10 @@ function canvasOf(
                   {
                     action: 'Remove scenario',
                     icon: 'x',
-                    run: () => void change(doc => removeScenario(doc, one.id ?? '')),
+                    run: () =>
+                      void change(doc => {
+                        removeScenario(doc, one.id ?? '');
+                      }),
                   },
                 ],
               ] as PropRow[])
@@ -304,8 +349,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(shown.item),
             presence: () => host.collaboration.presence(shown.item),
             watch: changed => host.collaboration.watch(shown.item, changed),
-            report: what => host.collaboration.report(shown.item, what),
-            follow: id => host.collaboration.follow(shown.item, id),
+            report: what => {
+              host.collaboration.report(shown.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(shown.item, id);
+            },
           },
         }),
       empty: () => ({ variables: [], links: [], loops: [] }),
@@ -491,7 +540,17 @@ export const viewWith = ({
           ? [
               [
                 'External pressure',
-                slid(pressureOf(doc, at), 0, 1, 0.05, value => void change(doc => setPressure(doc, at, value)), locked),
+                slid(
+                  pressureOf(doc, at),
+                  0,
+                  1,
+                  0.05,
+                  value =>
+                    void change(doc => {
+                      setPressure(doc, at, value);
+                    }),
+                  locked,
+                ),
               ],
             ]
           : [];
@@ -502,7 +561,10 @@ export const viewWith = ({
                 stepped(
                   String(impactOf(doc, at)),
                   IMPACTS.map(String),
-                  factor => void change(doc => setImpact(doc, at, Number(factor))),
+                  factor =>
+                    void change(doc => {
+                      setImpact(doc, at, Number(factor));
+                    }),
                   locked,
                   impactText(impactOf(doc, at)),
                 ),
@@ -530,7 +592,10 @@ export const viewWith = ({
                   choice(
                     variable.inspect ?? 'neutral',
                     INSPECTS.map((one): Choice => [one, INSPECT_LABELS[one]]),
-                    inspect => void change(doc => setInspection(doc, at, inspect as Inspection)),
+                    inspect =>
+                      void change(doc => {
+                        setInspection(doc, at, inspect as Inspection);
+                      }),
                     locked,
                   ),
                 ],
@@ -625,7 +690,13 @@ export function useCausalLoops({
   const [doc, live] = useLive<CausalLoopDocument>(kept);
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   /* the variable or loop whose name is typed in place */
   const [renaming, rename] = useState<string | null>(null);
@@ -645,7 +716,9 @@ export function useCausalLoops({
     if (pulling === null) {
       return;
     }
-    const letGo = (): void => pull(null);
+    const letGo = (): void => {
+      pull(null);
+    };
     window.addEventListener('pointerup', letGo);
     window.addEventListener('pointercancel', letGo);
     return () => {
@@ -667,7 +740,11 @@ export function useCausalLoops({
     element =>
       element === CANVAS || element.startsWith('l.')
         ? undefined
-        : { by: (doc, dx, dy) => moveElement(doc, element, dx, dy) },
+        : {
+            by: (doc, dx, dy) => {
+              moveElement(doc, element, dx, dy);
+            },
+          },
     { nudge: true, held, live },
   );
   useLayoutEffect(() => {
@@ -749,9 +826,28 @@ export function useCausalLoops({
   };
   /* what can be added, at a place of the document */
   const adds = (place: Point): MenuEntry[] => [
-    { label: 'Add Variable', icon: 'plus', disabled: no, action: () => run(d => addVariable(d, place), true) },
-    { label: 'Add Reinforcing Loop', disabled: no, action: () => run(d => addLoop(d, 'R', place), true) },
-    { label: 'Add Balancing Loop', disabled: no, action: () => run(d => addLoop(d, 'B', place), true) },
+    {
+      label: 'Add Variable',
+      icon: 'plus',
+      disabled: no,
+      action: () => {
+        run(d => addVariable(d, place), true);
+      },
+    },
+    {
+      label: 'Add Reinforcing Loop',
+      disabled: no,
+      action: () => {
+        run(d => addLoop(d, 'R', place), true);
+      },
+    },
+    {
+      label: 'Add Balancing Loop',
+      disabled: no,
+      action: () => {
+        run(d => addLoop(d, 'B', place), true);
+      },
+    },
   ];
   /* what can be done to the whole diagram, for the context menu beside its variables */
   const everything = (place: Point): MenuEntry[] => [...adds(place), ...offered()];
@@ -779,19 +875,25 @@ export function useCausalLoops({
               label: 'Raises it (+)',
               checked: sign === '+',
               disabled: no,
-              action: () => run(d => (setCause(d, at, to, '+'), `v.${at}`)),
+              action: () => {
+                run(d => (setCause(d, at, to, '+'), `v.${at}`));
+              },
             },
             {
               label: 'Lowers it (−)',
               checked: sign === '-',
               disabled: no,
-              action: () => run(d => (setCause(d, at, to, '-'), `v.${at}`)),
+              action: () => {
+                run(d => (setCause(d, at, to, '-'), `v.${at}`));
+              },
             },
             {
               label: 'Nothing',
               checked: !sign,
               disabled: no,
-              action: () => run(d => (setCause(d, at, to, null), `v.${at}`)),
+              action: () => {
+                run(d => (setCause(d, at, to, null), `v.${at}`));
+              },
             },
           ],
         },
@@ -809,10 +911,19 @@ export function useCausalLoops({
         label: cycleName(doc, cycle),
         checked: !!now && cycleKey(idsOfCycle(doc, cycle) ?? []) === now,
         disabled: no,
-        action: () => run(d => setLoopCycle(d, at, cycle)),
+        action: () => {
+          run(d => setLoopCycle(d, at, cycle));
+        },
       })),
       '-',
-      { label: 'None', checked: !now, disabled: no, action: () => run(d => setLoopCycle(d, at, null)) },
+      {
+        label: 'None',
+        checked: !now,
+        disabled: no,
+        action: () => {
+          run(d => setLoopCycle(d, at, null));
+        },
+      },
     ];
   };
   /* what is wrong with the diagram, and what with each element of it */
@@ -824,17 +935,24 @@ export function useCausalLoops({
     }
   }
   /* they are listed in the Problems tool window while the diagram shows, and picking one there selects what it is about */
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
       findings.map(finding => ({
         severity: finding.severity,
         message: finding.message,
-        select: () => pick(finding.element),
+        select: () => {
+          pick(finding.element);
+        },
       })),
-    ),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   /* the dashed lines from the mark of the loop that is held down to the middle of each arrow it runs through */
   const pulled = pulling !== null && doc.loops[pulling] ? loopState(doc, pulling) : null;
   const pulledArrows = pulled ? [...(pulled.links ?? []), ...pulled.against] : [];
@@ -850,7 +968,9 @@ export function useCausalLoops({
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, all)),
+          action: () => {
+            run(d => removeElements(d, all));
+          },
         },
         ...offered(),
       ];
@@ -865,37 +985,49 @@ export function useCausalLoops({
           label: 'Raises it (+)',
           checked: link.sign === '+',
           disabled: no,
-          action: () => run(d => ((d.links[at].sign = '+'), element)),
+          action: () => {
+            run(d => ((d.links[at].sign = '+'), element));
+          },
         },
         {
           label: 'Lowers it (−)',
           checked: link.sign === '-',
           disabled: no,
-          action: () => run(d => ((d.links[at].sign = '-'), element)),
+          action: () => {
+            run(d => ((d.links[at].sign = '-'), element));
+          },
         },
         {
           label: 'Comes late',
           checked: !!link.delay,
           disabled: no,
-          action: () => run(d => ((d.links[at].delay = !d.links[at].delay || undefined), element)),
+          action: () => {
+            run(d => ((d.links[at].delay = !d.links[at].delay || undefined), element));
+          },
         },
         {
           label: 'Flip curve',
           icon: 'line-curve',
           checked: !!link.flipped,
           disabled: no,
-          action: () => run(d => flipCurve(d, at)),
+          action: () => {
+            run(d => flipCurve(d, at));
+          },
         },
         {
           label: 'Invert direction',
           icon: 'relation',
           disabled: no ?? unturnable(doc, at),
-          action: () => run(d => invertLink(d, at)),
+          action: () => {
+            run(d => invertLink(d, at));
+          },
         },
         {
           label: 'Invert polarity',
           disabled: no,
-          action: () => run(d => invertSign(d, at)),
+          action: () => {
+            run(d => invertSign(d, at));
+          },
         },
         '-',
         {
@@ -903,7 +1035,9 @@ export function useCausalLoops({
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, [element])),
+          action: () => {
+            run(d => removeElements(d, [element]));
+          },
         },
         ...offered(),
       ];
@@ -914,14 +1048,23 @@ export function useCausalLoops({
         return [];
       }
       return [
-        { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
+        {
+          label: 'Rename',
+          shortcut: KEYS.rename,
+          disabled: no,
+          action: () => {
+            rename(element);
+          },
+        },
         {
           label: 'Type',
           submenu: (['R', 'B'] as const).map(type => ({
             label: type === 'R' ? 'Reinforcing' : 'Balancing',
             checked: loop.type === type,
             disabled: no,
-            action: () => run(d => ((d.loops[at].type = type), element)),
+            action: () => {
+              run(d => ((d.loops[at].type = type), element));
+            },
           })),
         },
         { label: 'Runs through', submenu: runsThrough(at) },
@@ -933,7 +1076,9 @@ export function useCausalLoops({
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeLoop(d, at)),
+          action: () => {
+            run(d => removeLoop(d, at));
+          },
         },
         ...offered(),
       ];
@@ -942,7 +1087,14 @@ export function useCausalLoops({
       return [];
     }
     return [
-      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
+      {
+        label: 'Rename',
+        shortcut: KEYS.rename,
+        disabled: no,
+        action: () => {
+          rename(element);
+        },
+      },
       doc.variables.length > 1 && { label: 'Causes', submenu: causes(at) },
       host.links.entry(item, doc.variables[at].id ?? `@v.${at}`, no),
       '-',
@@ -951,7 +1103,9 @@ export function useCausalLoops({
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => run(d => removeVariable(d, at)),
+        action: () => {
+          run(d => removeVariable(d, at));
+        },
       },
       ...offered(),
     ];

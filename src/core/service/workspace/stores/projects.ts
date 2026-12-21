@@ -370,7 +370,7 @@ export function serveProjects(workspace: Workspace): void {
     const kept = await listOf(account);
     const started = workspace.started?.id ?? '';
     const place = await placeOf(account);
-    const workspaces: MessageInitShape<typeof WorkspaceSchema>[] = [];
+    const workspaces: Array<MessageInitShape<typeof WorkspaceSchema>> = [];
     if (workspace.examples) {
       workspaces.push({
         id: EXAMPLES,
@@ -387,7 +387,7 @@ export function serveProjects(workspace: Workspace): void {
         repositories: await place!.data.repositoryCount(place!.user, one),
       });
     }
-    const projects: MessageInitShape<typeof ProjectSchema>[] = await Promise.all(
+    const projects: Array<MessageInitShape<typeof ProjectSchema>> = await Promise.all(
       kept.projects.map(listed => projectOf(listed, place)),
     );
     /* the projects that are listed and do not open, right after the one they are listed after (shared.ts) */

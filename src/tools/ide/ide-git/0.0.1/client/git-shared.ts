@@ -49,8 +49,8 @@ export interface LogRow {
 
 /* the graph beside the log: a line from a commit to each of its parents, and a dot per commit */
 export interface Graph {
-  lines: readonly { d: string; colour: string }[];
-  dots: readonly { x: number; y: number; colour: string }[];
+  lines: ReadonlyArray<{ d: string; colour: string }>;
+  dots: ReadonlyArray<{ x: number; y: number; colour: string }>;
   width: number;
   height: number;
 }
@@ -67,12 +67,12 @@ export interface CommitShown {
   when: { words: string; inFull: string };
   branches: string;
   allBranches: string;
-  groups: readonly {
+  groups: ReadonlyArray<{
     item?: Item;
     vcs: Vcs;
     /* at is which of the files that were read it is */
-    files: readonly { at: number; name: string; folder: string; vcs: Vcs }[];
-  }[];
+    files: ReadonlyArray<{ at: number; name: string; folder: string; vcs: Vcs }>;
+  }>;
   /* how many files more the commit has than are listed, in words, where it has more */
   moreFiles: string;
 }
@@ -147,7 +147,7 @@ export interface OutgoingRow {
 /* a folder of the files a push sends, with the files of it by their names */
 export interface OutgoingFolder {
   folder: string;
-  files: readonly { name: string; vcs: Vcs }[];
+  files: ReadonlyArray<{ name: string; vcs: Vcs }>;
 }
 
 /* what PushForm shows and what its events do, worked out before it is drawn */

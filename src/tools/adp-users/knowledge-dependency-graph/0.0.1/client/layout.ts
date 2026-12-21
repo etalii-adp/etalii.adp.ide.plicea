@@ -58,7 +58,7 @@ export function dependencyCurve(from: Placed, to: Placed): Curve {
 /* every node and dependency of a graph as it is drawn, and how large and how far moved its plane is */
 export function laidOut(doc: DeepReadonly<DependencyDocument>): {
   boxes: Placed[];
-  curves: (Curve | null)[];
+  curves: Array<Curve | null>;
   moved: Point;
   width: number;
   height: number;

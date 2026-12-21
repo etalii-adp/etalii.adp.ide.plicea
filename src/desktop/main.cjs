@@ -16,9 +16,16 @@ const PROGRAM = app.isPackaged
   : existsSync(join(__dirname, 'program', 'adp-workspace.mjs'))
     ? join(__dirname, 'program', 'adp-workspace.mjs')
     : join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs');
-/* The tools an installed app can be taken out of, a folder each, beside the program (after-pack.cjs): the program takes
-   them from there, and a tool whose folder was removed does not run once it starts again (Peter, 2026-12-21). */
-const TOOLS = app.isPackaged ? join(process.resourcesPath, 'tools') : null;
+/* The tools that can be taken out of Plicea, a folder each, which the program takes from there (--tools), so that a
+   tool whose folder was removed does not run once it starts again (Peter, 2026-12-21): beside the program once the app
+   is installed (after-pack.cjs), and, started from a clone (npm run application), the packages the build made of the
+   clone's src/tools, which run.mjs builds again where src/tools changed. The npm package has them inside the program. */
+const BUILT_TOOLS = join(__dirname, '../..', 'dist', 'pages', 'tools', 'packages');
+const TOOLS = app.isPackaged
+  ? join(process.resourcesPath, 'tools')
+  : PROGRAM === join(__dirname, '../..', 'dist', 'workspace', 'adp-workspace.mjs')
+    ? BUILT_TOOLS
+    : null;
 /* Plicea's logo, for the window, the taskbar and the Dock where the app is not installed: run from a clone (npm run
    application) or from the npm package, Electron would show its own. An installed app has the logo from its installer. */
 const ICON = join(__dirname, 'build', 'icon.png');
@@ -91,6 +98,10 @@ function startProgram(folder) {
   output = '';
   return new Promise((resolve, reject) => {
     const tools = TOOLS && existsSync(TOOLS) ? ['--tools', TOOLS] : [];
+    /* started from a clone, Reload of Settings > Tools builds them again from its src/tools first */
+    if (tools.length && TOOLS === BUILT_TOOLS) {
+      tools.push('--tools-from', join(__dirname, '../..'));
+    }
     const child = spawn(process.execPath, [PROGRAM, folder, '--no-open', ...tools], {
       cwd: folder,
       env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
@@ -108,7 +119,7 @@ function startProgram(folder) {
       pending = lines.pop();
       for (const line of lines) {
         read(line);
-        if (!started && /Stop with Ctrl\+C/.test(line)) {
+        if (!started && line.includes('Stop with Ctrl+C')) {
           started = true;
           resolve();
         }
@@ -232,17 +243,27 @@ ipcMain.on('plicea:colours', (event, colours) => {
 const COMMANDS = {
   openFolder: () => chooseFolder(),
   restart: () => open(folderToOpen()),
-  adminPortal: () => go(said.Admin ?? said['Set up']),
+  adminPortal: () => {
+    go(said.Admin ?? said['Set up']);
+  },
   openInBrowser: () => window && shell.openExternal(window.webContents.getURL()),
-  startCode: () => showStartCode(),
-  output: () => showOutput(),
+  startCode: () => {
+    showStartCode();
+  },
+  output: () => {
+    showOutput();
+  },
   reload: () => window?.webContents.reload(),
   developerTools: () => window?.webContents.toggleDevTools(),
   source: () => shell.openExternal(SOURCE),
   quit: () => app.quit(),
   checkUpdates: () => updates.check(),
-  installUpdate: () => updates.install(),
-  whatsNew: () => updates.whatsNew(),
+  installUpdate: () => {
+    updates.install();
+  },
+  whatsNew: () => {
+    updates.whatsNew();
+  },
 };
 /* what is known of a newer version, for the page's settings button and menus (updates.cjs) */
 const sayUpdate = state => window?.webContents.send('plicea:update', state);
@@ -388,8 +409,18 @@ function buildMenu() {
           { label: 'Open Folder', accelerator: 'CmdOrCtrl+Shift+O', click: () => chooseFolder() },
           { label: 'Restart Program', click: () => open(folderToOpen()) },
           { type: 'separator' },
-          { label: 'User Portal', click: () => go(said.Open ?? said.Users) },
-          { label: 'Administration Portal', click: () => go(said.Admin ?? said['Set up']) },
+          {
+            label: 'User Portal',
+            click: () => {
+              go(said.Open ?? said.Users);
+            },
+          },
+          {
+            label: 'Administration Portal',
+            click: () => {
+              go(said.Admin ?? said['Set up']);
+            },
+          },
           { label: 'Open in Browser', click: () => window && shell.openExternal(window.webContents.getURL()) },
           { type: 'separator' },
           mac ? { role: 'close' } : { role: 'quit' },
@@ -401,8 +432,18 @@ function buildMenu() {
       {
         role: 'help',
         submenu: [
-          { label: 'Start Code and Addresses', click: () => showStartCode() },
-          { label: 'Program Output', click: () => showOutput() },
+          {
+            label: 'Start Code and Addresses',
+            click: () => {
+              showStartCode();
+            },
+          },
+          {
+            label: 'Program Output',
+            click: () => {
+              showOutput();
+            },
+          },
           { label: 'Check for Updates', click: () => updates.check() },
           { type: 'separator' },
           { label: 'Getting Started', click: () => shell.openExternal(GETTING_STARTED) },

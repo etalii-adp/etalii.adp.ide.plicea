@@ -105,7 +105,9 @@ export class OpenProjects implements OpenedProjects {
       path => disk.absolute(path),
       undefined,
       undefined,
-      path => disk.writable(path),
+      path => {
+        disk.writable(path);
+      },
     );
     /* a command an earlier run of the program stopped in the middle of is taken back before anything is read */
     for (const label of await changes.recover()) {
@@ -122,7 +124,9 @@ export class OpenProjects implements OpenedProjects {
       git: new WatchedRoot(
         disk.where.repository,
         disk.where.root,
-        () => this.gitChanged(opened),
+        () => {
+          this.gitChanged(opened);
+        },
         this.workspace.watching?.timing,
         this.workspace.watching?.watcher,
       ),
@@ -237,7 +241,11 @@ export class OpenProjects implements OpenedProjects {
   /* stops watching every folder, when the program stops */
   close(): void {
     for (const opened of this.open.values()) {
-      opened.then(one => one.stop()).catch(ignored('workspace/stores/opened'));
+      opened
+        .then(one => {
+          one.stop();
+        })
+        .catch(ignored('workspace/stores/opened'));
     }
     this.open.clear();
   }

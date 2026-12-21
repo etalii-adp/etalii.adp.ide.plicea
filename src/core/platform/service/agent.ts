@@ -61,7 +61,7 @@ export interface AgentFunctionMeta {
   readonly title: string;
   readonly effect: AgentEffect;
   readonly when?: string;
-  readonly examples?: readonly Readonly<Record<string, unknown>>[];
+  readonly examples?: ReadonlyArray<Readonly<Record<string, unknown>>>;
 }
 
 /** What a function answers: its words, and the document as it is afterwards where it changed it, with the name of
@@ -107,5 +107,5 @@ export interface AgentForm<D> {
   readonly write: (document: D) => string;
   /* the document as the agent reads it: what it holds, in words and lists a model reads well */
   readonly describe: (document: D) => string;
-  readonly functions: readonly AgentFunction<D>[];
+  readonly functions: ReadonlyArray<AgentFunction<D>>;
 }

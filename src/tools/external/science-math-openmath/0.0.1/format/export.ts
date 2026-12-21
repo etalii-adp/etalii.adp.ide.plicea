@@ -4,7 +4,7 @@
    library-math's meaning.ts. */
 import { escaped, type Om } from '../../../../libraries/library-math/0.0.1/public';
 
-type Json = { readonly [key: string]: unknown };
+type Json = Readonly<Record<string, unknown>>;
 
 /** An object in the JSON encoding of OpenMath. */
 export function omJson(om: Om): Json {

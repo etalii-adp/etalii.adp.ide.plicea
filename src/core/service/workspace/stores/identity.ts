@@ -149,7 +149,9 @@ export function serveIdentity(workspace: Workspace, creates = true): void {
       inBrowser: !!workspace.inBrowser,
     };
   });
-  workspace.signedOut = account => end(account, { id: '', user: '' });
+  workspace.signedOut = account => {
+    end(account, { id: '', user: '' });
+  };
   /* what the users' files say now is the accounts' before anybody is checked: who was locked out since is signed
      out in every window */
   const inLine = async (call: Call): Promise<void> => {

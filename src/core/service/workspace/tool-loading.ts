@@ -9,11 +9,12 @@
    workspace and the host instance alone (src/core/storage/rules.ts): a version found there is code the program runs,
    which a project's files never name. */
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, watch, type FSWatcher } from 'node:fs';
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join, resolve, sep } from 'node:path';
+import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { git } from '../../git/port';
 import { levelledValueRefused, locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES } from '../../storage/rules';
@@ -48,6 +49,7 @@ import { HOST_SETTINGS, levelIn, listFolderIn, PROJECT_SETTINGS, WORKSPACE_SETTI
 import type { Folders } from './system';
 import type { RunningVersion, ToolProblem, ToolsRun } from './stores/faces';
 import { textOrder } from '../../platform/order';
+import { VERSION } from '../version';
 
 export type { ToolProblem };
 
@@ -103,7 +105,7 @@ const valueOf = (level: Record<string, string>, key: string): unknown => {
 };
 /* a folder as a line names it: from the person's home folder where it starts with ~ */
 /* the places a key names, as the first of the levels that says them says them */
-const placesIn = (levels: readonly Record<string, string>[], key: string): string[] => {
+const placesIn = (levels: ReadonlyArray<Record<string, string>>, key: string): string[] => {
   for (const level of levels) {
     const value = valueOf(level, key);
     if (value !== undefined && !levelledValueRefused(key, value)) {
@@ -134,7 +136,7 @@ export class ProjectTools implements ToolsRun {
   /* the folders of the packages that were loaded, by tool@version, which the pages load their side of */
   private readonly packages = new Map<string, { folder: string; package: ToolPackage }>();
   /* the tools Plicea does not come with that the program added for every project when it started (start) */
-  private added: readonly { found: Found; loaded: LoadedTool }[] = [];
+  private added: ReadonlyArray<{ found: Found; loaded: LoadedTool }> = [];
   private addedProblems: readonly ToolProblem[] = [];
   /* what each loaded version registered, so that a version no project runs any more is unloaded (registry.ts) */
   private readonly registry = new LoadedRegistry();
@@ -151,7 +153,12 @@ export class ProjectTools implements ToolsRun {
   private readonly turned = new Map<string, Set<string>>();
   private closed = false;
   /* the packages the folder of Plicea's own tools held when the program started, by their folders (tool@version) */
-  private ownAtStart: ReadonlySet<string> = new Set();
+  private ownAtStart: ReadonlyMap<string, string> = new Map();
+  /* while Reload builds the folder of Plicea's own tools again from a clone's src/tools, what the watch sees of it is
+     not followed */
+  private rebuilding = false;
+  /* what went wrong when the folder of Plicea's own tools was built again last */
+  private built: readonly ToolProblem[] = [];
 
   constructor(
     private given: {
@@ -161,6 +168,8 @@ export class ProjectTools implements ToolsRun {
       /* the folder an installed Plicea keeps the tools in that can be taken out of it (src/service/adp-workspace.ts,
          --tools), which the program lists among the folders tools are found in */
       own?: string;
+      /* the clone that folder is built from (npm run application), whose src/tools Reload builds it from again */
+      from?: string;
     },
     /* told of a project whose versions changed, so that its pages are told */
     private readonly told: (projectId: string) => void = () => undefined,
@@ -233,8 +242,10 @@ export class ProjectTools implements ToolsRun {
   }
   /* The folder of Plicea's own tools is one of the folders tools are found in (Peter, 2026-12-21): the host instance
      lists it first wherever it does not list it yet, so that Settings > Tools says where the tools are. Of what it
-     holds, the tools Plicea runs as it comes with them are not found again as versions of their own (find); a package
-     put in it of a tool that does not run is added as any folder's is. */
+     holds, a package of a tool Plicea runs as it comes with it is not found again as a version of its own while it is
+     as it was when the program started (find); once it changed there, every project runs it in place of the one it
+     came with, and once its folder is taken out, the tool is off for every project (followed). A package put in it of a
+     tool that does not run is added as any folder's is. Each is followed without a restart, as any folder's is. */
   private async listOwn(): Promise<void> {
     const { own, folders } = this.given;
     if (!own) {
@@ -243,12 +254,65 @@ export class ProjectTools implements ToolsRun {
     this.ownAtStart = await this.packagesIn(own);
     await listFolderIn(join(folders.settings, HOST_SETTINGS), TOOL_FOLDERS, own);
   }
-  /* the tools whose packages a folder holds, by their folders (tool@version), one level deep */
-  private async packagesIn(folder: string): Promise<ReadonlySet<string>> {
+  /* the packages a folder holds, one level deep, by their folders (tool@version), each with the hash of what it holds */
+  private async packagesIn(folder: string): Promise<ReadonlyMap<string, string>> {
     const entries = await readdir(folder, { withFileTypes: true }).catch(() => []);
-    return new Set(
-      entries.filter(one => one.isDirectory() && existsSync(join(folder, one.name, PACKAGE_FILE))).map(one => one.name),
-    );
+    const packages = new Map<string, string>();
+    for (const one of entries) {
+      if (one.isDirectory() && existsSync(join(folder, one.name, PACKAGE_FILE))) {
+        packages.set(one.name, await hashOf(join(folder, one.name)));
+      }
+    }
+    return packages;
+  }
+  /* The tools of the folder of Plicea's own tools that were taken out of it since the program started: off for every
+     project, with the tools that cannot run without one of them (followed). */
+  private async takenOut(): Promise<string[]> {
+    const { own } = this.given;
+    if (!own) {
+      return [];
+    }
+    const now = await readdir(own).catch(() => [] as string[]);
+    return [...this.ownAtStart.keys()]
+      .filter(folder => !now.includes(folder) || !existsSync(join(own, folder, PACKAGE_FILE)))
+      .map(folder => folder.slice(0, folder.lastIndexOf('@')));
+  }
+  /* Builds the folder of Plicea's own tools again from the src/tools of the clone it is built from (npm run
+     application; Reload of Settings > Tools), as the build makes it (scripts/tool-index.mjs). */
+  private async rebuildOwn(): Promise<ToolProblem[]> {
+    const { own, from } = this.given;
+    if (!own || !from) {
+      return [];
+    }
+    this.rebuilding = true;
+    try {
+      const { code, words } = await new Promise<{ code: number | null; words: string }>(done => {
+        let said = '';
+        const child = spawn(
+          process.execPath,
+          [join(from, 'scripts', 'tool-index.mjs'), '--out', own, '--plicea', VERSION],
+          {
+            cwd: from,
+            stdio: ['ignore', 'pipe', 'pipe'],
+            windowsHide: true,
+          },
+        );
+        child.stdout.on('data', (chunk: Buffer) => (said += chunk.toString('utf8')));
+        child.stderr.on('data', (chunk: Buffer) => (said += chunk.toString('utf8')));
+        child.on('error', error => done({ code: 1, words: error.message }));
+        child.on('exit', exit => done({ code: exit, words: said }));
+      });
+      return code === 0
+        ? []
+        : [
+            {
+              message: `The tools of ${join(from, 'src', 'tools')} could not be built: ${words.trim().split('\n').slice(-5).join(' ')}`,
+              error: true,
+            },
+          ];
+    } finally {
+      this.rebuilding = false;
+    }
   }
   /* Stops watching the folders tools are found in: nothing is followed any more. */
   close(): void {
@@ -278,7 +342,9 @@ export class ProjectTools implements ToolsRun {
         continue;
       }
       try {
-        const watcher = watch(root, { recursive: true, persistent: false }, () => this.changedSoon());
+        const watcher = watch(root, { recursive: true, persistent: false }, () => {
+          this.changedSoon();
+        });
         watcher.on('error', () => {
           watcher.close();
           this.watchers.delete(root);
@@ -292,6 +358,9 @@ export class ProjectTools implements ToolsRun {
   /* follows a change in a watched folder once it has been quiet for a moment, so that a package that is being written
      is read when it is whole */
   private changedSoon(): void {
+    if (this.rebuilding) {
+      return;
+    }
     clearTimeout(this.due);
     this.due = setTimeout(() => void this.reload().catch(() => undefined), WATCH_QUIET);
     this.due.unref?.();
@@ -305,15 +374,7 @@ export class ProjectTools implements ToolsRun {
       placesIn([workspace, host], TOOL_FOLDERS),
       placesIn([workspace, host], TOOL_REPOSITORIES),
     );
-    const problems: ToolProblem[] = notFound.map(message => ({ message }));
-    if (this.given.own) {
-      const now = await this.packagesIn(this.given.own);
-      for (const folder of [...this.ownAtStart].filter(one => !now.has(one)).sort(textOrder)) {
-        problems.push({
-          message: `${folder.slice(0, folder.lastIndexOf('@'))} was taken out of ${this.given.own}: it runs until Plicea starts again (File, Restart Program).`,
-        });
-      }
-    }
+    const problems: ToolProblem[] = [...this.built, ...notFound.map(message => ({ message }))];
     const comes = new Set([
       ...this.kinds().map(kind => kind.called),
       ...Object.keys(this.given.statements.named ?? {}),
@@ -384,7 +445,7 @@ export class ProjectTools implements ToolsRun {
   }
 
   /* the loaded versions that are in memory now, with what each registered: what Settings and the tests read */
-  registered(): readonly Pick<Registered, 'tool' | 'version' | 'holds'>[] {
+  registered(): ReadonlyArray<Pick<Registered, 'tool' | 'version' | 'holds'>> {
     return [...this.registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
   }
   /* A project that is closed runs nothing any more: the versions it alone ran are unloaded. */
@@ -412,8 +473,12 @@ export class ProjectTools implements ToolsRun {
   /* Looks at the places tools are found in again, now, and gives every project its versions anew (Settings > Tools,
      Reload): a package that changed at the same version is loaded anew, the one that ran is unloaded, and the pages
      of each project whose versions changed are told. */
-  reload(): Promise<void> {
+  reload(asked = false): Promise<void> {
     const next = this.reloading.then(async () => {
+      if (asked && this.given.from) {
+        this.built = await this.rebuildOwn();
+        clearTimeout(this.due);
+      }
       this.looked.clear();
       const had = JSON.stringify(this.addedVersions());
       await this.addFound();
@@ -477,6 +542,10 @@ export class ProjectTools implements ToolsRun {
     const offWith: ToolProblem[] = [];
     /* a system tool is never off: the IDE's own and the base's, which Plicea cannot run without */
     const canBeOff = (tool: string): boolean => !named[tool]?.system && !named[tool]?.kind?.system;
+    for (const tool of (await this.takenOut()).filter(canBeOff).sort(textOrder)) {
+      off.add(tool);
+      offWith.push({ message: `${tool} was taken out of ${this.given.own}, so it is off for every project.` });
+    }
     for (let more = true; more;) {
       more = false;
       for (const [tool, needs] of Object.entries(this.bundledNeeds())) {
@@ -500,7 +569,13 @@ export class ProjectTools implements ToolsRun {
     const there: Found[] = [...this.bundled(), ...found.filter(one => !added.has(one.tool))];
     const chosen = new Map<string, Found>();
     for (const [tool, choice] of choices) {
-      const { version, missing } = chosenVersion(choice, there, tool);
+      const { version: picked, missing } = chosenVersion(choice, there, tool);
+      /* a package of the folder of Plicea's own tools that changed since the program started runs in place of the
+         one Plicea came with at its version (listOwn) */
+      const version =
+        (!picked.location &&
+          found.find(one => one.tool === tool && one.version === picked.version && this.isOwn(one))) ||
+        picked;
       if (missing) {
         problems.push({
           message: `No version ${choice} of ${tool} is found in the places tools are found in: ${tool} ${version.version} runs.`,
@@ -657,14 +732,18 @@ export class ProjectTools implements ToolsRun {
 
   /* whether a version found is a package of the folder of Plicea's own tools of a tool Plicea runs as it comes with it,
      which is not a version of its own (listOwn) */
-  private comesFromOwn(one: Pick<Found, 'tool' | 'folder'>): boolean {
-    const { own, statements } = this.given;
+  private comesFromOwn(one: Pick<Found, 'tool' | 'folder' | 'hash'>): boolean {
+    const { statements } = this.given;
     return (
-      !!own &&
-      !!one.folder &&
-      resolve(one.folder).startsWith(resolve(own) + sep) &&
-      (this.kinds().some(kind => kind.called === one.tool) || !!statements.named?.[one.tool])
+      this.isOwn(one) &&
+      (this.kinds().some(kind => kind.called === one.tool) || !!statements.named?.[one.tool]) &&
+      this.ownAtStart.get(basename(one.folder!)) === one.hash
     );
+  }
+  /* whether a package found is in the folder of Plicea's own tools */
+  private isOwn(one: Pick<Found, 'folder'>): boolean {
+    const { own } = this.given;
+    return !!own && !!one.folder && resolve(one.folder).startsWith(resolve(own) + sep);
   }
   /* what the places have, as they were last looked at where that is recent */
   private async find(folders: readonly string[], repositories: readonly string[]) {
@@ -707,16 +786,19 @@ export class ProjectTools implements ToolsRun {
         const read = await this.packageIn(folder);
         if (typeof read === 'string') {
           problems.push(`${join(folder, PACKAGE_FILE)} is no package of a tool: ${read}`);
-        } else if (!this.comesFromOwn({ tool: read.tool, folder })) {
-          found.push({
-            tool: read.tool,
-            version: read.version,
-            location: line,
-            preview: isPreview(read.version),
-            folder,
-            needs: needsGiven(read.needs),
-            hash: await hashOf(folder),
-          });
+        } else {
+          const hash = await hashOf(folder);
+          if (!this.comesFromOwn({ tool: read.tool, folder, hash })) {
+            found.push({
+              tool: read.tool,
+              version: read.version,
+              location: line,
+              preview: isPreview(read.version),
+              folder,
+              needs: needsGiven(read.needs),
+              hash,
+            });
+          }
         }
         return;
       }

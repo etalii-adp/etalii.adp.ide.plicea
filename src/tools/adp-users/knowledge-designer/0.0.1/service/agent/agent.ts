@@ -355,7 +355,7 @@ const change =
     return { document: doc, said, label };
   };
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_property',
     'Adds a property (a column) of a type; a selection can be given its options at once.',
@@ -610,7 +610,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
                     : [];
                   setCell(table, [made!], property, value, values);
                 } catch (error) {
-                  throw new Error(`${property.name}: ${error instanceof Error ? error.message : String(error)}`);
+                  throw new Error(`${property.name}: ${error instanceof Error ? error.message : String(error)}`, {
+                    cause: error,
+                  });
                 }
               }
             });

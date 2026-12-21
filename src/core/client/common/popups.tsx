@@ -80,7 +80,14 @@ export const Menu = (props: { items: readonly MenuEntry[]; choose: (item: MenuIt
         ) : 'heading' in item ? (
           <div class="mhead">{item.heading}</div>
         ) : (
-          <MenuLine item={item} open={open === i} toggle={() => setOpen(open === i ? -1 : i)} choose={choose} />
+          <MenuLine
+            item={item}
+            open={open === i}
+            toggle={() => {
+              setOpen(open === i ? -1 : i);
+            }}
+            choose={choose}
+          />
         ),
       )}
     </div>
@@ -105,7 +112,7 @@ export const Notice = ({
 }: {
   title: string;
   text: string;
-  actions: readonly { label: string; act: () => void }[];
+  actions: ReadonlyArray<{ label: string; act: () => void }>;
   close: () => void;
 }): VNode => (
   <div class="notice" role="alert">
@@ -141,7 +148,7 @@ export const Dialog = (props: {
   /* another way out of it, where it has one: a button apart from the two */
   other?: { label: string; act: () => void };
   /* what is under the arrow beside the button that confirms, where it has more than one way to */
-  more?: readonly { label: string; why?: string; act: () => void }[];
+  more?: ReadonlyArray<{ label: string; why?: string; act: () => void }>;
   /* there is nothing to confirm */
   disabled?: boolean;
   /* a dialog with two parts beside each other */
@@ -189,7 +196,9 @@ export const Dialog = (props: {
                 aria-label={`More ways to ${ok.toLowerCase()}`}
                 aria-expanded={open}
                 disabled={disabled}
-                onClick={() => setOpen(!open)}
+                onClick={() => {
+                  setOpen(!open);
+                }}
               >
                 {ico('chev')}
               </button>

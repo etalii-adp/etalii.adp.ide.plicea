@@ -5,7 +5,7 @@
    label, icon, what it accepts, its settings schema and where its package is. The program, the online version's worker
    and the shared view load the service side of every one of them, and a page the code for the pages of every one, as
    page.js says them with their set (src/core/client/common/page-tools-given.ts). node scripts/tool-index.mjs
-   [--out <folder>] */
+   [--out <folder>] [--plicea <version>] */
 import { build } from 'esbuild';
 import { existsSync, readFileSync } from 'node:fs';
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -164,11 +164,15 @@ if (process.argv[1]?.endsWith('tool-index.mjs')) {
   const given = process.argv.slice(2);
   const at = given.indexOf('--out');
   const out = resolve(at >= 0 ? given[at + 1] : 'dist/pages/tools/packages');
-  let plicea = 'dev';
+  /* --plicea <version>: the version of Plicea the packages say they were made with, as the program that takes them
+     says it (src/core/service/workspace/tool-loading.ts, rebuildOwn), so that a package that did not change is the same */
+  const named = given.indexOf('--plicea');
+  let plicea = named >= 0 ? given[named + 1] : undefined;
   try {
-    plicea = JSON.parse(await readFile('package.json', 'utf8')).version ?? 'dev';
+    plicea ??= JSON.parse(await readFile('package.json', 'utf8')).version ?? 'dev';
   } catch {
     /* a Plicea without a version of its own is dev */
+    plicea = 'dev';
   }
   const started = Date.now();
   const { tools } = await writeToolIndex(resolve('.'), out, { plicea });

@@ -38,7 +38,9 @@ const Text = ({
       value={p.value(name)}
       placeholder={placeholder}
       disabled={p.locked}
-      onChange={event => p.set(name, event.currentTarget.value.trim())}
+      onChange={event => {
+        p.set(name, event.currentTarget.value.trim());
+      }}
     />
   </label>
 );
@@ -52,7 +54,7 @@ const Choice = ({
   p: NetProjectView;
   name: string;
   label: string;
-  choices: readonly (readonly [string, string])[];
+  choices: ReadonlyArray<readonly [string, string]>;
 }): VNode => (
   <label class="fl">
     <span>{label}</span>
@@ -61,7 +63,9 @@ const Choice = ({
       name={name}
       value={p.value(name)}
       disabled={p.locked}
-      onChange={event => p.set(name, event.currentTarget.value)}
+      onChange={event => {
+        p.set(name, event.currentTarget.value);
+      }}
     >
       {choices.map(([value, said]) => (
         <option key={value} value={value}>
@@ -80,7 +84,9 @@ const Tick = ({ p, name, label }: { p: NetProjectView; name: string; label: stri
       name={name}
       checked={p.tick(name)}
       disabled={p.locked}
-      onChange={event => p.set(name, event.currentTarget.checked ? 'true' : '')}
+      onChange={event => {
+        p.set(name, event.currentTarget.checked ? 'true' : '');
+      }}
     />
   </label>
 );
@@ -97,9 +103,9 @@ const Application = ({ p }: { p: NetProjectView }): VNode => (
         name="OutputType"
         value={p.outputType}
         disabled={p.locked}
-        onChange={event =>
-          p.set('OutputType', event.currentTarget.value === 'Library' ? '' : event.currentTarget.value)
-        }
+        onChange={event => {
+          p.set('OutputType', event.currentTarget.value === 'Library' ? '' : event.currentTarget.value);
+        }}
       >
         {OUTPUT_TYPES.map(([value, said]) => (
           <option key={value} value={value}>
@@ -116,7 +122,9 @@ const Application = ({ p }: { p: NetProjectView }): VNode => (
           name="TargetFrameworks"
           value={p.frameworks.join(';')}
           disabled={p.locked}
-          onChange={event => p.setFrameworks(event.currentTarget.value)}
+          onChange={event => {
+            p.setFrameworks(event.currentTarget.value);
+          }}
         />
       </label>
     ) : (
@@ -127,7 +135,9 @@ const Application = ({ p }: { p: NetProjectView }): VNode => (
           name="TargetFramework"
           value={p.frameworks[0] ?? ''}
           disabled={p.locked}
-          onChange={event => p.setFrameworks(event.currentTarget.value)}
+          onChange={event => {
+            p.setFrameworks(event.currentTarget.value);
+          }}
         >
           {p.frameworks.length ? null : <option value="">Choose a framework</option>}
           {p.frameworkChoices.map(one => (
@@ -203,11 +213,20 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
                     value={one.version ?? ''}
                     placeholder="Set centrally"
                     disabled={p.locked}
-                    onChange={event => p.setVersion(one.name, event.currentTarget.value)}
+                    onChange={event => {
+                      p.setVersion(one.name, event.currentTarget.value);
+                    }}
                   />
                 </td>
                 <td>
-                  <button type="button" class="btn" disabled={p.locked} onClick={() => p.removePackage(one.name)}>
+                  <button
+                    type="button"
+                    class="btn"
+                    disabled={p.locked}
+                    onClick={() => {
+                      p.removePackage(one.name);
+                    }}
+                  >
                     Remove
                   </button>
                 </td>
@@ -233,7 +252,9 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
           placeholder="Package id, as Serilog"
           value={name}
           disabled={p.locked}
-          onInput={event => setName(event.currentTarget.value)}
+          onInput={event => {
+            setName(event.currentTarget.value);
+          }}
         />
         <input
           class="in"
@@ -241,7 +262,9 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
           placeholder="Version"
           value={version}
           disabled={p.locked}
-          onInput={event => setVersion(event.currentTarget.value)}
+          onInput={event => {
+            setVersion(event.currentTarget.value);
+          }}
         />
         <button type="submit" class="btn" disabled={p.locked || !name.trim()}>
           Add Package
@@ -254,12 +277,25 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
             {project.projects.map(one => (
               <tr key={one.path}>
                 <td>
-                  <button type="button" class="lnk" onClick={() => p.openReference(one.path)}>
+                  <button
+                    type="button"
+                    class="lnk"
+                    onClick={() => {
+                      p.openReference(one.path);
+                    }}
+                  >
                     {one.path}
                   </button>
                 </td>
                 <td>
-                  <button type="button" class="btn" disabled={p.locked} onClick={() => p.removeReference(one.path)}>
+                  <button
+                    type="button"
+                    class="btn"
+                    disabled={p.locked}
+                    onClick={() => {
+                      p.removeReference(one.path);
+                    }}
+                  >
                     Remove
                   </button>
                 </td>
@@ -283,7 +319,9 @@ const References = ({ p }: { p: NetProjectView }): VNode => {
           aria-label="Project to reference"
           value={chosen}
           disabled={p.locked || !p.referable.length}
-          onChange={event => choose(event.currentTarget.value)}
+          onChange={event => {
+            choose(event.currentTarget.value);
+          }}
         >
           <option value="">{p.referable.length ? 'Choose a project' : 'No other projects in the hierarchy'}</option>
           {p.referable.map(one => (
@@ -318,7 +356,13 @@ export const NetProject = (props: NetProjectShown): VNode => {
       />
       <TabStrip label="Project properties">
         {PAGES.map(page => (
-          <Tab key={page} on={p.page === page} choose={() => p.choosePage(page)}>
+          <Tab
+            key={page}
+            on={p.page === page}
+            choose={() => {
+              p.choosePage(page);
+            }}
+          >
             {page}
           </Tab>
         ))}

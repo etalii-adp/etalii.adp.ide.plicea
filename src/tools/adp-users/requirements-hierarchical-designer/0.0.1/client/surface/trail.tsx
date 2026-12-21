@@ -10,7 +10,14 @@ export function HierarchySurfaceTrail({ path, focused, onFocus }: HierarchySurfa
   return (
     <>
       {focused !== '' && focused !== null && (
-        <TrailStep text="All" title="Show the whole document" current={false} onFocus={() => onFocus('')} />
+        <TrailStep
+          text="All"
+          title="Show the whole document"
+          current={false}
+          onFocus={() => {
+            onFocus('');
+          }}
+        />
       )}
       {path.map(node => (
         <TrailStep
@@ -18,7 +25,9 @@ export function HierarchySurfaceTrail({ path, focused, onFocus }: HierarchySurfa
           text={`${node.number} ${node.title}`}
           title={`Focus on ${node.number} ${node.title}`}
           current={node.id === focused}
-          onFocus={() => onFocus(node.id)}
+          onFocus={() => {
+            onFocus(node.id);
+          }}
         />
       ))}
     </>

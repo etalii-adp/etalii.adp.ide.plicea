@@ -167,15 +167,18 @@ export async function listen(given: {
       response.writeHead(status, { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
     };
     if (!ownHost(request.headers.host, port, deployment)) {
-      return answer(403, 'This address is not served here.');
+      answer(403, 'This address is not served here.');
+      return;
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {
-      return answer(405, 'Only pages are read here.');
+      answer(405, 'Only pages are read here.');
+      return;
     }
     const file = fileOf(request.url ?? '/');
     const page = file === null ? undefined : pageOf(file);
     if (!page) {
-      return answer(404, 'There is no such page.');
+      answer(404, 'There is no such page.');
+      return;
     }
     response.writeHead(page.status ?? 200, {
       ...HEADERS,
@@ -194,12 +197,14 @@ export async function listen(given: {
     };
     const { host, origin } = request.headers;
     if (!ownOrigin(origin, host, port, deployment)) {
-      return refuse('403 Forbidden');
+      refuse('403 Forbidden');
+      return;
     }
     const asked = new URL(request.url ?? '/', 'http://x').pathname;
     const portal = portals.find(portal => portal.storage === asked);
     if (!portal) {
-      return refuse('404 Not Found');
+      refuse('404 Not Found');
+      return;
     }
     sockets.handleUpgrade(request, raw, head, ws => {
       const socket: Socket = {
@@ -208,7 +213,9 @@ export async function listen(given: {
             ws.send(data);
           }
         },
-        close: () => ws.close(),
+        close: () => {
+          ws.close();
+        },
         onopen: null,
         onmessage: null,
         onclose: null,
@@ -217,7 +224,9 @@ export async function listen(given: {
       ws.on('message', (data: Buffer) => socket.onmessage?.(new Uint8Array(data)));
       ws.on('close', () => socket.onclose?.());
       /* a connection that breaks is closed, and never takes the program down */
-      ws.on('error', () => ws.terminate());
+      ws.on('error', () => {
+        ws.terminate();
+      });
     });
   });
   if (given.port) {
@@ -245,7 +254,9 @@ export async function listen(given: {
         for (const ws of sockets.clients) {
           ws.terminate();
         }
-        server.close(() => done());
+        server.close(() => {
+          done();
+        });
         server.closeAllConnections();
       }),
   };

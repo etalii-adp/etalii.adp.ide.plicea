@@ -86,7 +86,9 @@ export class WorkbenchStore {
   /* keeps the window's state a moment from now; read is asked for it then, so a run of changes is read once */
   keepSoon(read: () => WindowState): void {
     this.next = read;
-    this.timer ??= setTimeout(() => this.keepNow(), KEEP_MS);
+    this.timer ??= setTimeout(() => {
+      this.keepNow();
+    }, KEEP_MS);
   }
   /* keeps it at once, as when the page is left */
   keepNow(): void {

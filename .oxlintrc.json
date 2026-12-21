@@ -53,17 +53,17 @@
     "typescript/no-inferrable-types": "error",
     "typescript/explicit-module-boundary-types": "warn",
     "typescript/consistent-type-definitions": [
-      "warn",
+      "error",
       "interface"
     ],
     "typescript/array-type": [
-      "warn",
+      "error",
       {
         "default": "array-simple"
       }
     ],
     "typescript/consistent-indexed-object-style": [
-      "warn",
+      "error",
       "record"
     ],
     "typescript/no-wrapper-object-types": "error",
@@ -86,7 +86,7 @@
         "accessibility": "no-public"
       }
     ],
-    "typescript/prefer-readonly": "warn",
+    "typescript/prefer-readonly": "error",
     "typescript/parameter-properties": "warn",
     "no-useless-constructor": "error",
     "typescript/class-literal-property-style": "error",
@@ -120,7 +120,7 @@
     "typescript/no-dynamic-delete": "warn",
     "typescript/no-array-delete": "error",
     "typescript/no-misused-spread": "warn",
-    "typescript/prefer-includes": "warn",
+    "typescript/prefer-includes": "error",
     "typescript/prefer-string-starts-ends-with": "warn",
     "typescript/prefer-reduce-type-parameter": "error",
     "typescript/require-await": "warn",
@@ -132,7 +132,7 @@
     "no-throw-literal": "error",
     "typescript/prefer-promise-reject-errors": "warn",
     "typescript/use-unknown-in-catch-callback-variable": "warn",
-    "preserve-caught-error": "warn",
+    "preserve-caught-error": "error",
     "no-eval": "error",
     "no-implied-eval": "error",
     "typescript/no-implied-eval": "warn",

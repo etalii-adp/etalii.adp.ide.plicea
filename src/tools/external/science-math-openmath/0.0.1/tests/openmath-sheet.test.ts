@@ -90,9 +90,9 @@ test('what is no XML is said, and nothing is shown', () => {
 test('every step is read back as the object it was written as', () => {
   const read = readSheet(newExampleFile(), notations);
   const again = readSheet(sheetText(read, moved(read.sheet, ['c1', 'c2'], 1, 1), notations), notations);
-  read.sheet.cards.forEach((card, c) =>
+  read.sheet.cards.forEach((card, c) => {
     card.steps.forEach((step, s) =>
       assert.ok(sameOm(stepMeaning(step, notations).om, stepMeaning(again.sheet.cards[c]!.steps[s]!, notations).om)),
-    ),
-  );
+    );
+  });
 });

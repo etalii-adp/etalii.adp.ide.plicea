@@ -276,7 +276,7 @@ test('the agent adds a band, each part in one call (Peter, 2026-12-18)', () => {
 });
 
 test('a short band song is written from a new score in seven calls, well within what one answer may call', () => {
-  const calls: [string, Record<string, unknown>][] = [
+  const calls: Array<[string, Record<string, unknown>]> = [
     ['set_header', { field: 'title', value: 'Harbour Lights' }],
     ['set_staff', { staff: 1, instrument: 'Vocals' }],
     ['write_music', { staff: 1, music: "e'4 g' a'2 | g'4 e' d'2 | e'4 g' a' c'' | b'1 |" }],

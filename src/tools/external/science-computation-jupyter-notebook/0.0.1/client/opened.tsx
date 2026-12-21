@@ -67,7 +67,7 @@ export const Notebook = (props: NotebookShown): VNode => {
           );
         }
       }
-      if (/^https:\/\//.test(address)) {
+      if (address.startsWith('https://')) {
         return <img class="jn-picture" alt={alt} src={address} />;
       }
       return alt;
@@ -125,9 +125,15 @@ export const Notebook = (props: NotebookShown): VNode => {
         data-cell={key}
         data-el={key}
         title={problem}
-        onClick={event => f.click(event, cell)}
-        onDblClick={() => (cell.type === 'markdown' || !typing ? f.enter(key) : undefined)}
-        onContextMenu={event => f.menu(event, cell)}
+        onClick={event => {
+          f.click(event, cell);
+        }}
+        onDblClick={() => {
+          cell.type === 'markdown' || !typing ? f.enter(key) : undefined;
+        }}
+        onContextMenu={event => {
+          f.menu(event, cell);
+        }}
       >
         <div class="jn-gutter">
           <span
@@ -138,7 +144,9 @@ export const Notebook = (props: NotebookShown): VNode => {
               const keys = chosen ? chosenKeys : [key];
               event.dataTransfer?.setData(DRAG, keys.join(' '));
             }}
-            onDragEnd={() => f.land(null)}
+            onDragEnd={() => {
+              f.land(null);
+            }}
           >
             {ico('grip')}
           </span>
@@ -183,8 +191,12 @@ export const Notebook = (props: NotebookShown): VNode => {
                       area.focus();
                     }
                   }}
-                  onInput={event => f.type(key, event.currentTarget.value)}
-                  onBlur={() => f.writeDraft()}
+                  onInput={event => {
+                    f.type(key, event.currentTarget.value);
+                  }}
+                  onBlur={() => {
+                    f.writeDraft();
+                  }}
                 />
               ) : null}
             </div>
@@ -194,7 +206,7 @@ export const Notebook = (props: NotebookShown): VNode => {
                 <Markdown
                   tree={treeOf(source, { math: true })}
                   follow={address =>
-                    /^https:\/\//.test(address) ? window.open(address, '_blank', 'noopener') : undefined
+                    address.startsWith('https://') ? window.open(address, '_blank', 'noopener') : undefined
                   }
                   formula={formula}
                   picture={pictureOf(cell)}
@@ -265,7 +277,9 @@ export const Notebook = (props: NotebookShown): VNode => {
                     key={heading.id + heading.cell.index}
                     type="button"
                     class={'jn-toc-entry d' + heading.depth}
-                    onClick={() => props.pick(cellKey(heading.cell))}
+                    onClick={() => {
+                      props.pick(cellKey(heading.cell));
+                    }}
                   >
                     {heading.text}
                   </button>
@@ -281,7 +295,9 @@ export const Notebook = (props: NotebookShown): VNode => {
                   f.unpick();
                 }
               }}
-              onContextMenu={event => f.menu(event)}
+              onContextMenu={event => {
+                f.menu(event);
+              }}
               onDragOver={over}
               onDrop={drop}
               onDragLeave={left}

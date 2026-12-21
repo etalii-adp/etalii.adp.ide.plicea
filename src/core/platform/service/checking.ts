@@ -69,7 +69,9 @@ export const listOf =
     if (!Array.isArray(value)) {
       return void found.push(`${where(path)} is not a list`);
     }
-    value.forEach((entry: unknown, at) => each(entry, `${path}[${at}]`, found));
+    value.forEach((entry: unknown, at) => {
+      each(entry, `${path}[${at}]`, found);
+    });
   };
 /* an object: the members it needs, and those it may have, each checked where it is there */
 export const objectOf =

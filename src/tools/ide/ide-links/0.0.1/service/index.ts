@@ -216,7 +216,7 @@ export class ItemIndex {
 
   /** Every element that can be linked, each with itself as its first item and the items of its document that can be
       linked, and how many documents hold the id of each. */
-  async linkables(): Promise<{ node: Node; items: (LinkableItem & { uses: number })[] }[]> {
+  async linkables(): Promise<Array<{ node: Node; items: Array<LinkableItem & { uses: number }> }>> {
     await this.fresh();
     const elements = [...this.elements.values()];
     const listed = new Set(elements.map(node => node.id));
@@ -235,9 +235,9 @@ export class ItemIndex {
     refs: readonly ItemRef[],
     documents: Map<string, Opened>,
     doing: string,
-  ): Promise<{ item: LinkableItem; node: Node; itself: boolean }[]> {
+  ): Promise<Array<{ item: LinkableItem; node: Node; itself: boolean }>> {
     const seen = new Set<string>();
-    const items: { item: LinkableItem; node: Node; itself: boolean }[] = [];
+    const items: Array<{ item: LinkableItem; node: Node; itself: boolean }> = [];
     for (const ref of refs) {
       const node = this.project.disk.node(ref.itemId);
       if (!node) {
@@ -469,7 +469,11 @@ export class ItemIndex {
   /* The id that linked items take: the one chosen, or, where the file of one of them does not allow it, a new
      ShortGuid, which the items and every
      item linked with them take instead; the id of a document is never replaced. */
-  private fitting(chosen: string, items: readonly { node: Node }[], documents: ReadonlyMap<string, Opened>): string {
+  private fitting(
+    chosen: string,
+    items: ReadonlyArray<{ node: Node }>,
+    documents: ReadonlyMap<string, Opened>,
+  ): string {
     const fits = (id: string): boolean => items.every(({ node }) => documents.get(node.id)!.form.accepts(id));
     if (fits(chosen)) {
       return chosen;
@@ -485,7 +489,7 @@ export class ItemIndex {
 
   /* An item is linked with at most one item of each document: refused where what is linked now, with every item that
      holds one of the ids that join, would put two items of one document under one id. */
-  private oneInEach(items: readonly { item: LinkableItem; node: Node }[], joining: ReadonlySet<string>): void {
+  private oneInEach(items: ReadonlyArray<{ item: LinkableItem; node: Node }>, joining: ReadonlySet<string>): void {
     const keys = new Map<string, Set<string>>();
     const add = (nodeId: string, key: string): void => void keys.set(nodeId, (keys.get(nodeId) ?? new Set()).add(key));
     for (const { item, node } of items) {

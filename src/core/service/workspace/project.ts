@@ -234,7 +234,7 @@ export class DiskProject {
   }
   /* The links that lead to a folder as it is checked out, each by where the link is and the folder it leads to: what
      changes in that folder shows under the link. A work tree the program keeps changes only when a link is updated. */
-  checkedOut(): { path: string; folder: string }[] {
+  checkedOut(): Array<{ path: string; folder: string }> {
     return [...this.mounts].flatMap(([path, link]) => {
       const followed = link.linked?.followed;
       return followed && !followed.commit ? [{ path, folder: followed.folder }] : [];
@@ -242,7 +242,7 @@ export class DiskProject {
   }
   /* The links that are read from a clone the program keeps, each a repository of its own beside the project's: the
      link, and where it leads. A link that reads the project's own folder as it is checked out is none. */
-  linkedRoots(): { link: Node; followed: Followed }[] {
+  linkedRoots(): Array<{ link: Node; followed: Followed }> {
     return [...this.mounts.values()]
       .flatMap(link => {
         const followed = link.linked?.followed;
@@ -635,12 +635,12 @@ export class DiskProject {
   /* Every file under a folder of the project at any depth, by its path from that folder, with its size: what Save As
      in a browser saves of the folder. Git's own, what the project is closed to and what leads out of it are left
      out, as they are of the File System view. */
-  async filesUnder(path: string): Promise<{ path: string; size: number }[]> {
-    const found: { path: string; size: number }[] = [];
+  async filesUnder(path: string): Promise<Array<{ path: string; size: number }>> {
+    const found: Array<{ path: string; size: number }> = [];
     await this.gather(path, '', found);
     return found;
   }
-  private async gather(folder: string, under: string, into: { path: string; size: number }[]): Promise<void> {
+  private async gather(folder: string, under: string, into: Array<{ path: string; size: number }>): Promise<void> {
     for (const entry of (await this.listed(folder)).sort((a, b) => textOrder(a.name, b.name))) {
       if (entry.name === '.git' || entry.leadsOut) {
         continue;
@@ -1002,7 +1002,7 @@ export class DiskProject {
   }
   /* What the root folder lacks for git: nothing is written for it, and nothing is disabled by it. Each is said of the
      file it is about. */
-  warnings(): { message: string; path: string; itemId?: string; error?: true; line?: number; column?: number }[] {
+  warnings(): Array<{ message: string; path: string; itemId?: string; error?: true; line?: number; column?: number }> {
     return [
       ...this.lacking.map(message => ({ message, path: message.split(' ')[0] })),
       ...[...this.found.entries()]

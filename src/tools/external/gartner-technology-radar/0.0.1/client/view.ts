@@ -24,7 +24,9 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
       /* several can be selected: every trend by Select All, and Delete takes what is selected away */
       selection: {
         all: doc => doc.trends.map((_, at) => String(at)),
-        remove: (doc, elements) => placesOf(elements).forEach(at => void doc.trends.splice(at, 1)),
+        remove: (doc, elements) => {
+          placesOf(elements).forEach(at => void doc.trends.splice(at, 1));
+        },
       },
       offers: [{ title: 'Trends', entries: [{ id: 'trend', label: 'Trend', icon: 'hypecycle', colour: 'orange' }] }],
       add: (doc, { at }) => {
@@ -107,7 +109,7 @@ export const shows = ['text', 'diagram'] as const;
 export const PLANE = { width: 740, height: 430, left: 56, right: 690, top: 34, bottom: 340 } as const;
 
 /* the phases, each with where along the curve it ends */
-export const PHASES: [name: string, to: number][] = [
+export const PHASES: Array<[name: string, to: number]> = [
   ['Innovation trigger', 12],
   ['Peak of inflated expectations', 32],
   ['Trough of disillusionment', 54],
@@ -118,7 +120,7 @@ export const PHASES: [name: string, to: number][] = [
 export const phaseOf = (at: number): string => (PHASES.find(phase => at <= phase[1]) ?? PHASES[4])[0];
 
 /* the colour of each time to the plateau */
-export const PLATEAUS: [plateau: Plateau, colour: string][] = [
+export const PLATEAUS: Array<[plateau: Plateau, colour: string]> = [
   ['under 2 years', 'green'],
   ['2 to 5 years', 'blue'],
   ['5 to 10 years', 'yellow'],

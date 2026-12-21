@@ -14,7 +14,7 @@ export const AcceptsPicker = ({
   on,
 }: {
   name: string;
-  groups: readonly (readonly [title: string, kinds: readonly KindInfo[]])[];
+  groups: ReadonlyArray<readonly [title: string, kinds: readonly KindInfo[]]>;
   accepted: ReadonlySet<string>;
   note: string;
   on: AcceptsActions;
@@ -39,7 +39,9 @@ export const AcceptsPicker = ({
         placeholder="Filter tools"
         aria-label="Filter tools"
         autocomplete="off"
-        onInput={event => on.filter(event.currentTarget.value)}
+        onInput={event => {
+          on.filter(event.currentTarget.value);
+        }}
       />
     </div>
     <div class="ap-list">
@@ -48,7 +50,13 @@ export const AcceptsPicker = ({
           <h6>{title}</h6>
           {kinds.map(kind => (
             <label class="ap-kind" key={kind.name} data-kind={kind.name}>
-              <input type="checkbox" checked={accepted.has(kind.name)} onChange={() => on.toggle(kind.name)} />
+              <input
+                type="checkbox"
+                checked={accepted.has(kind.name)}
+                onChange={() => {
+                  on.toggle(kind.name);
+                }}
+              />
               {ico(kind.icon, 'c-' + kind.colour)}
               {kind.label}
             </label>

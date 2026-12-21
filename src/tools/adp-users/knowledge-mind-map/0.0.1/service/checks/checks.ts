@@ -21,7 +21,7 @@ import { COLOURS, NOTE_COLOURS, NOTE_SIZE, TEXT_MODES } from '../../client/opera
 
 const MODE = oneOf(...TEXT_MODES);
 
-const node: Check = (value, path, found) =>
+const node: Check = (value, path, found) => {
   objectOf(
     {
       id: text,
@@ -35,6 +35,7 @@ const node: Check = (value, path, found) =>
     },
     ['text'],
   )(value, path, found);
+};
 
 const note: Check = objectOf(
   {

@@ -28,14 +28,21 @@ const Kept = ({
   keep,
 }: {
   all: string;
-  list: readonly { name: string; colour?: string }[];
+  list: ReadonlyArray<{ name: string; colour?: string }>;
   to: string;
   keep: (to: string) => void;
 }): VNode => (
   <div class="tb km-views kg-kinds">
     <TabStrip label={all} inline>
       {[{ name: '', colour: undefined }, ...list].map(one => (
-        <Tab key={one.name} on={one.name === to} data-keep={one.name} choose={() => keep(one.name)}>
+        <Tab
+          key={one.name}
+          on={one.name === to}
+          data-keep={one.name}
+          choose={() => {
+            keep(one.name);
+          }}
+        >
           {one.colour ? <span class={'sq c-' + one.colour}></span> : ''}
           {one.name || all}
         </Tab>
@@ -75,7 +82,14 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
         {tab === 'types' ? '' : <Search value={search} find={find} label="Search this knowledge graph" />}
         <TabStrip label="What the knowledge graph shows" id="kg-tabs" inline>
           {TABS.map(([name, label]) => (
-            <Tab key={name} on={tab === name} data-tab={name} choose={() => show(name)}>
+            <Tab
+              key={name}
+              on={tab === name}
+              data-tab={name}
+              choose={() => {
+                show(name);
+              }}
+            >
               {label}
             </Tab>
           ))}
@@ -121,7 +135,12 @@ export const Manage = (shown: Shown<KnowledgeGraphDocument>): VNode => {
                 <tfoot>
                   <tr class="km-new">
                     <td colSpan={3 + (typeOf ? typeOf.properties.length : 1)}>
-                      <button id="kg-node" onClick={() => add(typeOf?.name)}>
+                      <button
+                        id="kg-node"
+                        onClick={() => {
+                          add(typeOf?.name);
+                        }}
+                      >
                         {ico('plus')}
                         New
                       </button>

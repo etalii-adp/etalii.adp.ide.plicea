@@ -188,7 +188,9 @@ export class ManagedSource implements Source {
   }
 
   watch(project: string, chosen: string | undefined, changed: (topic: string) => void): () => void {
-    const timer = setInterval(() => changed('threads'), SESSIONS_EVERY_MS);
+    const timer = setInterval(() => {
+      changed('threads');
+    }, SESSIONS_EVERY_MS);
     const gone = new AbortController();
     if (chosen) {
       void this.#follow(chosen, changed, gone.signal);

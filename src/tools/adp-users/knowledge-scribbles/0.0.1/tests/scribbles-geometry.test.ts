@@ -321,11 +321,11 @@ test('what is under a point is the stroke whose line comes within half its width
 });
 
 /* the places along the smooth curve that is drawn through points, sixteen to each of its parts */
-function alongCurve(points: readonly number[]): [number, number][] {
+function alongCurve(points: readonly number[]): Array<[number, number]> {
   const said = smoothPath(points);
   const numbers = (text: string): number[] => text.trim().split(/[ ,]+/).map(Number);
   const parts = [...said.matchAll(/([MQL])([^MQL]+)/g)].map(([, letter, rest]) => [letter, numbers(rest)] as const);
-  const places: [number, number][] = [];
+  const places: Array<[number, number]> = [];
   let [x, y] = [0, 0];
   for (const [letter, n] of parts) {
     if (letter === 'Q') {
@@ -344,7 +344,7 @@ function alongCurve(points: readonly number[]): [number, number][] {
   return places;
 }
 /* how far a place lies from a line through places */
-function offLine(x: number, y: number, line: readonly [number, number][]): number {
+function offLine(x: number, y: number, line: ReadonlyArray<[number, number]>): number {
   let nearest = Infinity;
   for (let i = 0; i + 1 < line.length; i++) {
     const [[ax, ay], [bx, by]] = [line[i], line[i + 1]];

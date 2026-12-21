@@ -53,13 +53,19 @@ function installer() {
   updater.logger = logger();
   updater.autoDownload = false;
   updater.autoInstallOnAppQuit = true;
-  updater.on('download-progress', progress =>
-    set({ ...state, state: 'downloading', percent: Math.round(progress.percent ?? 0) }),
-  );
+  updater.on('download-progress', progress => {
+    set({ ...state, state: 'downloading', percent: Math.round(progress.percent ?? 0) });
+  });
   /* a release without the files for this app (older than the updater) is downloaded by hand */
-  updater.on('update-not-available', () => set({ ...state, state: 'available', installs: false }));
-  updater.on('update-available', info => log('info', `electron-updater found ${info?.version}`));
-  updater.on('update-downloaded', info => set({ ...state, state: 'ready', version: info.version ?? state.version }));
+  updater.on('update-not-available', () => {
+    set({ ...state, state: 'available', installs: false });
+  });
+  updater.on('update-available', info => {
+    log('info', `electron-updater found ${info?.version}`);
+  });
+  updater.on('update-downloaded', info => {
+    set({ ...state, state: 'ready', version: info.version ?? state.version });
+  });
   updater.on('error', error => {
     log('error', error);
     set({
@@ -82,9 +88,15 @@ function log(level, ...said) {
   }
 }
 const logger = () => ({
-  info: (...said) => log('info', ...said),
-  warn: (...said) => log('warn', ...said),
-  error: (...said) => log('error', ...said),
+  info: (...said) => {
+    log('info', ...said);
+  },
+  warn: (...said) => {
+    log('warn', ...said);
+  },
+  error: (...said) => {
+    log('error', ...said);
+  },
   debug: () => {},
 });
 
@@ -115,7 +127,8 @@ function check() {
     try {
       const found = newest(await releases(), app.getVersion());
       if (!found) {
-        return set({ state: 'none', checked: Date.now() });
+        set({ state: 'none', checked: Date.now() });
+        return;
       }
       const { version, url, preview } = found;
       const own = installs() && installer();
@@ -136,7 +149,8 @@ function check() {
       log('error', error);
       /* a look that failed leaves a newer version that was found before as it was said */
       if (before.version) {
-        return set(before);
+        set(before);
+        return;
       }
       set({ state: 'failed', reason: String(error?.message ?? error), checked: Date.now() });
     }

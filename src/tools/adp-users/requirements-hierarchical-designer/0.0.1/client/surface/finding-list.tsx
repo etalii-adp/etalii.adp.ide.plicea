@@ -15,7 +15,13 @@ export function FindingList({ findings, onSelect }: FindingListProps) {
         <li key={`${finding.code}:${finding.line}:${index}`} class={`hs-finding hs-finding-${finding.severity}`}>
           <span class={`mdi ${SEVERITY_ICONS[finding.severity]}`} aria-label={finding.severity} role="img" />
           {finding.nodeId !== '' && onSelect !== undefined ? (
-            <button type="button" class="hs-finding-link" onClick={() => onSelect(finding.nodeId)}>
+            <button
+              type="button"
+              class="hs-finding-link"
+              onClick={() => {
+                onSelect(finding.nodeId);
+              }}
+            >
               {finding.message}
             </button>
           ) : (

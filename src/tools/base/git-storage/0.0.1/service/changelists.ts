@@ -1,14 +1,7 @@
 /* Changelists: a person's own, so only what that person is told changes, as the program answers it: a part of the git store (context.ts). */
 import { ChangeState, Git } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
-import {
-  add,
-  move,
-  prune,
-  remove,
-  rename,
-  setActive,
-  type RootRead,
-} from '../../../../ide/ide-git/0.0.1/service/public';
+import type { prune } from '../../../../ide/ide-git/0.0.1/service/public';
+import { add, move, remove, rename, setActive, type RootRead } from '../../../../ide/ide-git/0.0.1/service/public';
 import type { GitContext } from './steps';
 import { accountOf, type Call, type DiskProject } from './host';
 
@@ -31,27 +24,33 @@ export function serveChangelists(context: GitContext): void {
     return {};
   });
   server.on(Git.method.renameChangelist, async (request, call) => {
-    await changeLists(request, call, kept => rename(kept, request.id, request.name));
+    await changeLists(request, call, kept => {
+      rename(kept, request.id, request.name);
+    });
     return {};
   });
   server.on(Git.method.removeChangelist, async (request, call) => {
-    await changeLists(request, call, kept => remove(kept, request.id));
+    await changeLists(request, call, kept => {
+      remove(kept, request.id);
+    });
     return {};
   });
   server.on(Git.method.setActiveChangelist, async (request, call) => {
-    await changeLists(request, call, (kept, state) => setActive(kept, request.id, tracked(state)));
+    await changeLists(request, call, (kept, state) => {
+      setActive(kept, request.id, tracked(state));
+    });
     return {};
   });
   server.on(Git.method.moveToChangelist, async (request, call) => {
-    await changeLists(request, call, (kept, state, disk) =>
+    await changeLists(request, call, (kept, state, disk) => {
       move(
         kept,
         named(disk, state, request.files)
           .filter(change => change.state !== ChangeState.UNVERSIONED)
           .map(change => change.path),
         request.changelist,
-      ),
-    );
+      );
+    });
     return {};
   });
 }

@@ -20,8 +20,8 @@ function pretend(
   shown: Record<string, string>,
   answers: Record<string, (init?: RequestInit) => { status?: number; body: unknown }> = {},
 ) {
-  const ran: { command: string; args: readonly string[]; root: string }[] = [];
-  const asked: { address: string; init?: RequestInit }[] = [];
+  const ran: Array<{ command: string; args: readonly string[]; root: string }> = [];
+  const asked: Array<{ address: string; init?: RequestInit }> = [];
   const changed = 1_000_000;
   const io: ToolCallIo = {
     home: '/home/me',

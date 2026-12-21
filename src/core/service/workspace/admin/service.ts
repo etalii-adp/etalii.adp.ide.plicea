@@ -394,10 +394,11 @@ export function makeAdmin(given: {
     at: size.at,
   });
   const sizes = new Sizes({
-    told: (id, size) =>
+    told: (id, size) => {
       server.emit('Admin', '', ++usersRevision, { id: '', user: '' }, AdminChangesSchema, connection =>
         accounts.byId(connection.account) ? { size: { size: sizeOf(id, size) } } : null,
-      ),
+      );
+    },
   });
   const nothing = (): Refused => new Refused('unknown', 'That is not in the data folder.');
   const dataFolder = (): DataFolder => {
@@ -534,7 +535,14 @@ export function makeAdmin(given: {
     given.says?.(`Git: ${message}\n`);
     return { message, git: await executable(git) };
   });
-  return { server, setUp, sizes, close: () => workspace.opened.close() };
+  return {
+    server,
+    setUp,
+    sizes,
+    close: () => {
+      workspace.opened.close();
+    },
+  };
 }
 
 /* serves a page of the administration portal over its connection */

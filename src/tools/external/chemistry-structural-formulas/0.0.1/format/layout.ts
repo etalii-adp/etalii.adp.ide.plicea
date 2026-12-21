@@ -115,7 +115,7 @@ export function ringAround(centre: Point, size: number, length: number): Point[]
 
 /* the ring systems of a molecule: rings that share an atom belong together */
 function ringSystemsOf(rings: readonly string[][]): string[][][] {
-  const systems: { atoms: Set<string>; rings: string[][] }[] = [];
+  const systems: Array<{ atoms: Set<string>; rings: string[][] }> = [];
   for (const ring of rings) {
     const touching = systems.filter(system => ring.some(id => system.atoms.has(id)));
     const merged = { atoms: new Set(ring), rings: [ring] };

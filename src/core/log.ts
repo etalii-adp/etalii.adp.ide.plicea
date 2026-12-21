@@ -60,10 +60,18 @@ function record(level: LogLevel, where: string, words: string, about?: unknown):
 }
 
 export const log = {
-  debug: (where: string, words: string, about?: unknown): void => record('debug', where, words, about),
-  info: (where: string, words: string, about?: unknown): void => record('info', where, words, about),
-  warn: (where: string, words: string, about?: unknown): void => record('warn', where, words, about),
-  error: (where: string, words: string, about?: unknown): void => record('error', where, words, about),
+  debug: (where: string, words: string, about?: unknown): void => {
+    record('debug', where, words, about);
+  },
+  info: (where: string, words: string, about?: unknown): void => {
+    record('info', where, words, about);
+  },
+  warn: (where: string, words: string, about?: unknown): void => {
+    record('warn', where, words, about);
+  },
+  error: (where: string, words: string, about?: unknown): void => {
+    record('error', where, words, about);
+  },
 };
 
 /* What takes an error that is meant to stop nothing, in place of `() => undefined`: the error is written down at

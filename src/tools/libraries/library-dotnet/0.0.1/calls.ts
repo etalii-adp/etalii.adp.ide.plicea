@@ -124,8 +124,8 @@ async function dotnet(io: ToolCallIo, root: string, cwd: string, words: readonly
     }
     return ran;
   } catch (error) {
-    if (error instanceof Error && /ENOENT/.test(error.message)) {
-      throw new Error(NO_SDK);
+    if (error instanceof Error && error.message.includes('ENOENT')) {
+      throw new Error(NO_SDK, { cause: error });
     }
     throw error;
   }
@@ -291,7 +291,9 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
           words,
           { root, cwd: folderOf(target) },
           {
-            out: (line, err) => host.push(OUTPUT, { run: id, line, err } satisfies RunOutput),
+            out: (line, err) => {
+              host.push(OUTPUT, { run: id, line, err } satisfies RunOutput);
+            },
             exit: code => {
               running.delete(id);
               host.push(EXITED, { run: id, code } satisfies RunExited);
@@ -299,8 +301,8 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
           },
         );
       } catch (error) {
-        if (error instanceof Error && /ENOENT/.test(error.message)) {
-          throw new Error(NO_SDK);
+        if (error instanceof Error && error.message.includes('ENOENT')) {
+          throw new Error(NO_SDK, { cause: error });
         }
         throw error;
       }

@@ -92,7 +92,9 @@ export class GuestCollaboration {
     private readonly formOf: FormOf,
     private readonly events: GuestEvents,
   ) {
-    wire.onMessage((message, from) => this.heard(message, from));
+    wire.onMessage((message, from) => {
+      this.heard(message, from);
+    });
     wire.onLeave(from => {
       if (from.peer === this.host?.peer) {
         this.events.roster?.([]);
@@ -102,7 +104,9 @@ export class GuestCollaboration {
 
   /* joins by a link's code, once the host's peer is there; answers when the host was asked */
   join(link: string, name: string): void {
-    const ask = (peer: string): void => this.wire.send({ v: 1, t: 'join', link, name }, peer);
+    const ask = (peer: string): void => {
+      this.wire.send({ v: 1, t: 'join', link, name }, peer);
+    };
     this.wire.onJoin(from => {
       if (from.user !== this.hostKey || this.over) {
         return;
@@ -117,8 +121,8 @@ export class GuestCollaboration {
     return this.items !== undefined;
   }
   /* the key a document is held by: its id in a shared hierarchy, '' where one document is shared */
-  private keyOf = (doc?: string): string => (this.scoped ? (doc ?? '') : '');
-  private ofDoc = (key: string): { doc?: string } => (key ? { doc: key } : {});
+  private readonly keyOf = (doc?: string): string => (this.scoped ? (doc ?? '') : '');
+  private readonly ofDoc = (key: string): { doc?: string } => (key ? { doc: key } : {});
 
   /* a document as this page shows it: the host's, with what was sent and not answered laid over it */
   shown(doc?: string): Shared | undefined {
@@ -176,7 +180,9 @@ export class GuestCollaboration {
     this.presenceWaiting = { ...this.presenceWaiting, ...doing };
     const wait = this.presenceAt + PRESENCE_MS - Date.now();
     if (wait > 0) {
-      setTimeout(() => this.flushPresence(), wait);
+      setTimeout(() => {
+        this.flushPresence();
+      }, wait);
       return;
     }
     this.flushPresence();

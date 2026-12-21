@@ -35,7 +35,7 @@ export interface PageSaid {
 }
 /* what the index says of each package that a page reads */
 export interface PagePackageIndex {
-  readonly tools: readonly {
+  readonly tools: ReadonlyArray<{
     readonly tool: string;
     /* the version of it the package holds */
     readonly version?: string;
@@ -45,7 +45,7 @@ export interface PagePackageIndex {
     readonly called?: string;
     readonly package: string;
     readonly page?: PageSaid;
-  }[];
+  }>;
 }
 /* what a package's code for the pages holds (scripts/tool-package.mjs) */
 interface PageSide {
@@ -75,8 +75,12 @@ function styled(href: string, tool: string): Promise<void> {
   link.href = href;
   link.dataset.toolPackage = tool;
   const came = new Promise<void>(done => {
-    link.onload = () => done();
-    link.onerror = () => done();
+    link.onload = () => {
+      done();
+    };
+    link.onerror = () => {
+      done();
+    };
   });
   const sheets = document.querySelectorAll('link[data-tool-package], link[href*="tools-views.css"]');
   const after = sheets[sheets.length - 1];

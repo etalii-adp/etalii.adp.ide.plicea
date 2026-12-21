@@ -321,7 +321,7 @@ export class Users {
       const [workspace] = (await data.workspaces(user)).filter(found => found.name === DEFAULT_WORKSPACE);
       const list = await readKept(join(this.folders.data, 'accounts', account.id, 'projects.yaml'));
       const projects =
-        ((list ? parse(list) : null) as { projects?: { repository?: unknown }[] } | null)?.projects ?? [];
+        ((list ? parse(list) : null) as { projects?: Array<{ repository?: unknown }> } | null)?.projects ?? [];
       const clones = new Set(
         projects.flatMap(project => (typeof project.repository === 'string' ? project.repository : [])),
       );

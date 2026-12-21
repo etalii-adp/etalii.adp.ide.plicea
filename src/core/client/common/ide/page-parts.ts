@@ -39,7 +39,9 @@ import { failed } from './failed';
 
 const reach: PageReach = {
   state: state satisfies PartState,
-  update: (member, change) => update(member, change as never),
+  update: (member, change) => {
+    update(member, change as never);
+  },
   own,
   storage: () => storage,
   project: () => project,

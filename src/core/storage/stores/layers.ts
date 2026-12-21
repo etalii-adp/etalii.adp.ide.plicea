@@ -35,19 +35,21 @@ export class LayersStore {
   };
   /* the versions there are of the tools of the project, and which it runs, where the program loads versions of tools
      (layers.proto, tool_versions); none where it loads none */
-  toolVersions: readonly (ToolVersionThere & {
-    readonly loaded: boolean;
-    readonly client: string;
-    readonly style: string;
-    /* the tools the version depends on (src/core/platform/kind.ts, ToolNeed) */
-    readonly needs: readonly ToolNeed[];
-    /* what its code for the pages takes of what Plicea lends, where its package says so */
-    readonly clientImports?: LentImports;
-    /* why the project does not run it though a level chose it, where that is so */
-    readonly refused?: string;
-    /* what its package holds, as a hash of its files, where the program read it */
-    readonly hash?: string;
-  })[] = [];
+  toolVersions: ReadonlyArray<
+    ToolVersionThere & {
+      readonly loaded: boolean;
+      readonly client: string;
+      readonly style: string;
+      /* the tools the version depends on (src/core/platform/kind.ts, ToolNeed) */
+      readonly needs: readonly ToolNeed[];
+      /* what its code for the pages takes of what Plicea lends, where its package says so */
+      readonly clientImports?: LentImports;
+      /* why the project does not run it though a level chose it, where that is so */
+      readonly refused?: string;
+      /* what its package holds, as a hash of its files, where the program read it */
+      readonly hash?: string;
+    }
+  > = [];
   private readonly call: ProjectCall;
   private readonly listeners = new Set<() => void>();
   /* reads it again */
@@ -60,7 +62,9 @@ export class LayersStore {
       projectId,
       LayersSnapshotSchema,
       () => link.of(projectId, true)(Layers.method.read),
-      snapshot => this.take(snapshot),
+      snapshot => {
+        this.take(snapshot);
+      },
     );
   }
 

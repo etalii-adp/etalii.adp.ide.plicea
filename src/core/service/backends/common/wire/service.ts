@@ -19,12 +19,15 @@ export interface Serving {
 
 /* serves what answers the calls over one connection, and gives that connection */
 export function serveOn(server: Server, socket: Socket, serving: Serving): Connection {
-  const send = (kind: MessageInitShape<typeof EnvelopeSchema>['kind']): void =>
+  const send = (kind: MessageInitShape<typeof EnvelopeSchema>['kind']): void => {
     socket.send(toBinary(EnvelopeSchema, create(EnvelopeSchema, { kind })));
+  };
   /* what changes is told to every connection, in the order it happened, and of the hierarchy what is in the levels the
      connection holds open; a command's own changes leave before its answer does */
   const connection = new Connection();
-  const stop = server.watch(event => send({ case: 'event', value: event }), connection);
+  const stop = server.watch(event => {
+    send({ case: 'event', value: event });
+  }, connection);
   socket.onclose = stop;
   socket.onmessage = data => {
     let envelope: Envelope;
@@ -46,7 +49,9 @@ export function serveOn(server: Server, socket: Socket, serving: Serving): Conne
         allowed(serving.allow?.(method, connection));
       }).then(() => server.handle(method, message, id, connection));
       answered.then(
-        result => send({ case: 'response', value: { id, outcome: { case: 'result', value: result } } }),
+        result => {
+          send({ case: 'response', value: { id, outcome: { case: 'result', value: result } } });
+        },
         (error: unknown) => {
           /* a call that failed with something no store refused it with is a fault of the service, and is written down */
           if (!(error instanceof Refused)) {

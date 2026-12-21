@@ -23,7 +23,9 @@ export async function packagedTools(module: PackageModule): Promise<{ tools: Giv
   const { sets, statements, readers, serves } = await packagedSet<StoreHost>(module, {
     serving: true,
     /* a tool that lacks a tool it cannot run without is written down before the code of any tool runs */
-    lacking: words => log.error('tools', words),
+    lacking: words => {
+      log.error('tools', words);
+    },
   });
   const tools: GivenTools = { ...sets, readers };
   provideTools(tools);

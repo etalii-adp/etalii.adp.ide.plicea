@@ -43,7 +43,7 @@ export function readSmiles(smiles: string): SmilesGraph {
     throw new Error('The SMILES is empty.');
   }
   const atoms: SmilesAtom[] = [];
-  const bonds: (SmilesBond & { said: boolean })[] = [];
+  const bonds: Array<SmilesBond & { said: boolean }> = [];
   const branches: number[] = [];
   const rings = new Map<number, { atom: number; order: BondOrder | undefined }>();
   let previous = -1;
@@ -194,7 +194,7 @@ function chargeOf(written: string | undefined): number {
   if (!written) {
     return 0;
   }
-  const sign = written[0] === '+' ? 1 : -1;
+  const sign = written.startsWith('+') ? 1 : -1;
   const digits = written.replace(/[+-]/g, '');
   return sign * (digits ? Number(digits) : written.length);
 }
@@ -228,7 +228,7 @@ function kekulized(graph: SmilesGraph): void {
     return valence - others - aromatic - (atom.hydrogens ?? 0) >= 1;
   };
   const wanting = new Set(graph.atoms.map((_, at) => at).filter(needs));
-  const edges = new Map<number, { other: number; bond: number }[]>();
+  const edges = new Map<number, Array<{ other: number; bond: number }>>();
   for (const { bond, at } of aromaticBonds) {
     if (!wanting.has(bond.from) || !wanting.has(bond.to)) {
       continue;
@@ -303,7 +303,7 @@ export function smilesOf(molecule: Molecule, only?: ReadonlySet<string>): string
   const usedBonds = new Set<Bond>();
   /* the ring closures: the bonds that close a ring as the walk meets them, numbered as it goes */
   const closures = new Map<Bond, number>();
-  const opened = new Map<string, { bond: Bond; number: number }[]>();
+  const opened = new Map<string, Array<{ bond: Bond; number: number }>>();
   const free: number[] = [];
   let next = 1;
   const take = (): number => (free.length ? free.sort((a, b) => a - b).shift()! : next++);

@@ -55,7 +55,9 @@ export function FilterBar(props: FilterBarProps) {
           onKeyUp={track}
           onClick={track}
           onFocus={track}
-          onBlur={() => setCaret(null)}
+          onBlur={() => {
+            setCaret(null);
+          }}
         />
         {offered.length > 0 && (
           <ul id="hs-filter-completions" class="hs-filter-completions" role="listbox" aria-label="Completions">
@@ -71,7 +73,9 @@ export function FilterBar(props: FilterBarProps) {
                   event.preventDefault();
                   complete(completion.word);
                 }}
-                onPointerEnter={() => setActive(at)}
+                onPointerEnter={() => {
+                  setActive(at);
+                }}
               >
                 <span class="hs-filter-completion-word">{completion.word}</span>
                 <span class="hs-filter-completion-hint">{completion.hint}</span>
@@ -89,7 +93,9 @@ export function FilterBar(props: FilterBarProps) {
           // The field opens on a press of its button, for typing at once.
           ref={focused}
           value={name}
-          onInput={event => setName(event.currentTarget.value)}
+          onInput={event => {
+            setName(event.currentTarget.value);
+          }}
           onKeyDown={onNameKey}
           onBlur={commitName}
         />
@@ -100,7 +106,9 @@ export function FilterBar(props: FilterBarProps) {
               <button
                 type="button"
                 class="hs-filter-button"
-                onClick={() => startNaming({ kind: 'store' })}
+                onClick={() => {
+                  startNaming({ kind: 'store' });
+                }}
                 title="Store this filter under a name"
               >
                 <span class="mdi mdi-bookmark-plus-outline" aria-hidden="true" /> Store
@@ -113,7 +121,9 @@ export function FilterBar(props: FilterBarProps) {
                   class="hs-filter-button"
                   aria-label={`Rename ${applied.name}`}
                   title="Rename"
-                  onClick={() => startNaming({ kind: 'rename', filter: applied })}
+                  onClick={() => {
+                    startNaming({ kind: 'rename', filter: applied });
+                  }}
                 >
                   <span class="mdi mdi-pencil-outline" aria-hidden="true" />
                 </button>
@@ -137,7 +147,9 @@ export function FilterBar(props: FilterBarProps) {
           class="hs-filter-button"
           aria-label="Clear the filter"
           title="Clear"
-          onClick={() => onChange('')}
+          onClick={() => {
+            onChange('');
+          }}
         >
           <span class="mdi mdi-close" aria-hidden="true" />
         </button>
@@ -146,7 +158,14 @@ export function FilterBar(props: FilterBarProps) {
         <ul class="hs-panel-list hs-stored-filters" role="listbox" aria-label="Stored filters">
           {stored.map(filter => (
             <li key={filter.id} role="option" aria-selected={filter.id === applied?.id}>
-              <button type="button" class="hs-panel-row" title={filter.query} onClick={() => onChange(filter.query)}>
+              <button
+                type="button"
+                class="hs-panel-row"
+                title={filter.query}
+                onClick={() => {
+                  onChange(filter.query);
+                }}
+              >
                 <span
                   class={`mdi ${filter.id === applied?.id ? 'mdi-check' : 'mdi-bookmark-outline'}`}
                   aria-hidden="true"

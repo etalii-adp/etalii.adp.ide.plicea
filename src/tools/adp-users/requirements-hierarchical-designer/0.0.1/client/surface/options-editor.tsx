@@ -55,7 +55,9 @@ export function OptionsEditor(props: OptionsEditorProps) {
             aria-label="New option"
             placeholder="Add an option…"
             value={adding}
-            onInput={event => setAdding(event.currentTarget.value)}
+            onInput={event => {
+              setAdding(event.currentTarget.value);
+            }}
             onKeyDown={event => {
               if (event.key === 'Enter') {
                 event.preventDefault();
@@ -98,7 +100,9 @@ function OptionLine(props: OptionLineProps) {
         type="text"
         aria-label={`Name of ${option.name}`}
         value={name}
-        onInput={event => setName(event.currentTarget.value)}
+        onInput={event => {
+          setName(event.currentTarget.value);
+        }}
         onBlur={rename}
         onKeyDown={event => {
           if (event.key === 'Enter') {
@@ -110,14 +114,14 @@ function OptionLine(props: OptionLineProps) {
       <select
         aria-label={`Colour of ${option.name}`}
         value={(OPTION_COLORS as readonly string[]).includes(option.color) ? option.color : 'default'}
-        onInput={event =>
+        onInput={event => {
           raise({
             kind: 'recolourOption',
             columnId: column.id,
             targetId: option.id,
             settings: { colour: event.currentTarget.value },
-          })
-        }
+          });
+        }}
       >
         {OPTION_COLORS.map(color => (
           <option key={color} value={color}>
@@ -130,7 +134,9 @@ function OptionLine(props: OptionLineProps) {
         class="table-options-button"
         aria-label={`Move ${option.name} up`}
         disabled={index === 0}
-        onClick={() => move(index - 1)}
+        onClick={() => {
+          move(index - 1);
+        }}
       >
         <span class="mdi mdi-chevron-up" aria-hidden="true" />
       </button>
@@ -139,7 +145,9 @@ function OptionLine(props: OptionLineProps) {
         class="table-options-button"
         aria-label={`Move ${option.name} down`}
         disabled={index === count - 1}
-        onClick={() => move(index + 1)}
+        onClick={() => {
+          move(index + 1);
+        }}
       >
         <span class="mdi mdi-chevron-down" aria-hidden="true" />
       </button>
@@ -147,7 +155,9 @@ function OptionLine(props: OptionLineProps) {
         type="button"
         class="table-options-button"
         aria-label={`Delete ${option.name}`}
-        onClick={() => (uses > 0 ? setAsking(true) : remove())}
+        onClick={() => {
+          uses > 0 ? setAsking(true) : remove();
+        }}
       >
         <span class="mdi mdi-trash-can-outline" aria-hidden="true" />
       </button>
@@ -161,7 +171,9 @@ function OptionLine(props: OptionLineProps) {
           <button
             type="button"
             class="dialog-button dialog-button-neutral table-options-add-button"
-            onClick={() => setAsking(false)}
+            onClick={() => {
+              setAsking(false);
+            }}
           >
             Keep
           </button>

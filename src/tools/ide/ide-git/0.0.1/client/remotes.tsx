@@ -2,10 +2,10 @@
    branches that follow it; and, one at a time, the set-up of a new remote, the change of one, and what removing one
    leaves. Enter does what the part that is open does, and never closes the dialog. */
 import type { VNode } from 'preact';
+import type { RemoteSetup } from '../../../../../core/client/common/tool/kit';
 import {
   type GitRemote,
   type HostingServiceInfo,
-  RemoteSetup,
   Tab,
   TabStrip,
   Repository,
@@ -17,7 +17,7 @@ export const ManageRemotes = (props: {
   /* the remotes of a repository of the project, by its root: empty for the project's own */
   remotes: (root: string) => readonly GitRemote[];
   /* the repositories of the project where it has linked ones, each marked where it goes nowhere (FR-010) */
-  repositories?: readonly { id: string; name: string; nowhere: boolean }[];
+  repositories?: ReadonlyArray<{ id: string; name: string; nowhere: boolean }>;
   /* the repository shown first */
   root?: string;
   /* why the remotes of a repository are not changed here: a linked one is read, and nothing of it is changed */
@@ -78,10 +78,18 @@ export const ManageRemotes = (props: {
             value={name}
             autocomplete="off"
             spellcheck={false}
-            onInput={event => setName(event.currentTarget.value)}
+            onInput={event => {
+              setName(event.currentTarget.value);
+            }}
           />
         </div>
-        <Repository setup={part.setup} notNow={false} changed={() => redraw(n => n + 1)} />
+        <Repository
+          setup={part.setup}
+          notNow={false}
+          changed={() => {
+            redraw(n => n + 1);
+          }}
+        />
         {buttons('Add')}
       </div>
     );
@@ -97,7 +105,9 @@ export const ManageRemotes = (props: {
             value={name}
             autocomplete="off"
             spellcheck={false}
-            onInput={event => setName(event.currentTarget.value)}
+            onInput={event => {
+              setName(event.currentTarget.value);
+            }}
           />
           <label for="rm-a">Address</label>
           <input
@@ -106,7 +116,9 @@ export const ManageRemotes = (props: {
             value={address}
             autocomplete="off"
             spellcheck={false}
-            onInput={event => setTyped(event.currentTarget.value)}
+            onInput={event => {
+              setTyped(event.currentTarget.value);
+            }}
           />
         </div>
         <p class="dlg-hint">Leave a password or a token out of the address: git asks for it when it pushes.</p>
@@ -138,7 +150,9 @@ export const ManageRemotes = (props: {
               on={one.id === root}
               data-root={one.id}
               title={one.nowhere ? `${one.name} has no remote` : one.name}
-              choose={() => setRoot(one.id)}
+              choose={() => {
+                setRoot(one.id);
+              }}
             >
               {one.nowhere ? ico('warning', 'c-yellow') : ''}
               {one.name}
@@ -175,7 +189,14 @@ export const ManageRemotes = (props: {
                   >
                     Edit
                   </button>
-                  <button type="button" class="btn" data-remove="" onClick={() => setPart({ is: 'remove', remote })}>
+                  <button
+                    type="button"
+                    class="btn"
+                    data-remove=""
+                    onClick={() => {
+                      setPart({ is: 'remove', remote });
+                    }}
+                  >
                     Remove
                   </button>
                 </td>
@@ -228,7 +249,13 @@ export const DefineRemote = (props: { setup: RemoteSetup; name: string }): VNode
         <label for="rm-n">Name</label>
         <input class="in mono" id="rm-n" value={name} autocomplete="off" spellcheck={false} />
       </div>
-      <Repository setup={setup} notNow={false} changed={() => redraw(n => n + 1)} />
+      <Repository
+        setup={setup}
+        notNow={false}
+        changed={() => {
+          redraw(n => n + 1);
+        }}
+      />
     </div>
   );
 };

@@ -15,8 +15,20 @@ export const sizeGroup = (item: Item, host: ToolHost): PropGroup => {
       [
         '',
         counting
-          ? { action: 'Stop', icon: 'x', run: () => stop(host, item) }
-          : { action: 'Calculate Size', icon: 'clock', run: () => calculate(host, item) },
+          ? {
+              action: 'Stop',
+              icon: 'x',
+              run: () => {
+                stop(host, item);
+              },
+            }
+          : {
+              action: 'Calculate Size',
+              icon: 'clock',
+              run: () => {
+                calculate(host, item);
+              },
+            },
       ],
     ],
   ];

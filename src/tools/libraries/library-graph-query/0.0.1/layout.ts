@@ -8,7 +8,7 @@ export interface Placed {
   width: number;
   height: number;
 }
-type Edges = readonly (readonly [from: string, to: string])[];
+type Edges = ReadonlyArray<readonly [from: string, to: string]>;
 
 /* how far the nodes of a row and the rows are apart, the rings, and what is kept free around the graph */
 const SPACE = { column: 128, row: 104, ring: 132, margin: 64 } as const;

@@ -74,9 +74,13 @@ export function scrypt(
       dkLen: length,
       maxmem: options.maxmem ?? 2 ** 32,
     });
-    setTimeout(() => done(null, Buffer.from(key)));
+    setTimeout(() => {
+      done(null, Buffer.from(key));
+    });
   } catch (error) {
-    setTimeout(() => done(error as Error, Buffer.alloc(0)));
+    setTimeout(() => {
+      done(error as Error, Buffer.alloc(0));
+    });
   }
 }
 

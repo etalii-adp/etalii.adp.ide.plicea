@@ -42,8 +42,12 @@ import { useState, useEffect } from 'preact/hooks';
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
   presence: () => host.collaboration.presence(item),
   watch: changed => host.collaboration.watch(item, changed),
-  report: what => host.collaboration.report(item, what),
-  follow: id => host.collaboration.follow(item, id),
+  report: what => {
+    host.collaboration.report(item, what);
+  },
+  follow: id => {
+    host.collaboration.follow(item, id);
+  },
 });
 
 /* The features a map view draws are changed in the GeoJSON data of their layers, each change one command of that data:
@@ -173,8 +177,12 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
           doc.base,
           id =>
             void host.shell
-              .edit<MapDocument>(item, { layers: [] }, doc => setBase(doc, id))
-              .then(() => host.shell.redraw({ view: true, sheet: true })),
+              .edit<MapDocument>(item, { layers: [] }, doc => {
+                setBase(doc, id);
+              })
+              .then(() => {
+                host.shell.redraw({ view: true, sheet: true });
+              }),
           locked,
         ),
       ],
@@ -215,11 +223,23 @@ const zooms = new Map<string, number>();
 export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): Tool =>
   toolBy(host => {
     /* a source that comes later, as the code of NATO Vector Graphics data, or that has more to show, draws the map again */
-    hearSources(() => host.shell.redraw());
+    hearSources(() => {
+      host.shell.redraw();
+    });
     return host.shell.editor<MapDocument>({
       View: (shown: Shown<MapDocument>): VNode => {
         const { item, doc } = shown;
-        const layers = doc ? readLayers(host, doc, shown.named, () => host.shell.redraw(), zooms.get(item.id)) : [];
+        const layers = doc
+          ? readLayers(
+              host,
+              doc,
+              shown.named,
+              () => {
+                host.shell.redraw();
+              },
+              zooms.get(item.id),
+            )
+          : [];
         if (!layers) {
           return h(Waiting, { key: item.id }) as VNode;
         }
@@ -243,7 +263,7 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
           /* the base layer is the map view's own, kept in it, where it chooses one; one it cannot show is a warning in the
            Problems, and the map shows what the Settings say */
           baseWrong: baseWrong(host, doc?.base),
-          chooseBase: (x: number, y: number) =>
+          chooseBase: (x: number, y: number) => {
             host.shell.menu(
               basesMenu(
                 host,
@@ -253,7 +273,8 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
               ),
               x,
               y,
-            ),
+            );
+          },
           where: left.has(item.id) ? (left.get(item.id) ?? null) : opens,
           remember: where => void left.set(item.id, where),
         }) as VNode;
@@ -286,7 +307,9 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
         if (!layer) {
           return null;
         }
-        const read = readLayers(host, doc, named, () => host.shell.redraw())?.[at];
+        const read = readLayers(host, doc, named, () => {
+          host.shell.redraw();
+        })?.[at];
         if (what === 'f') {
           return read?.data && read.item
             ? featureSheet(
@@ -302,7 +325,10 @@ export const viewWith = ({ MapView }: { MapView: (props: MapShown) => VNode }): 
           field: on ? 'true' : '',
           tick: true,
           lock: locked,
-          set: to => void change(doc => set(mine(doc), !!to)),
+          set: to =>
+            void change(doc => {
+              set(mine(doc), !!to);
+            }),
         });
         /* puts the layer one place higher or lower, and keeps it marked */
         const put = (by: number) => (): void =>
@@ -432,10 +458,28 @@ export function useMapView({
   const [at, take] = useState<MapAt | null>(where);
   const [search, find] = useState('');
   /* a base layer the map cannot show is listed in the Problems while it shows, and picking it there shows the Properties of the map, where another is chosen */
-  useEffect(() =>
-    host.problems.report(item, baseWrong ? [{ severity: 'warning', message: baseWrong, select: () => pick('') }] : []),
+  useEffect(() => {
+    host.problems.report(
+      item,
+      baseWrong
+        ? [
+            {
+              severity: 'warning',
+              message: baseWrong,
+              select: () => {
+                pick('');
+              },
+            },
+          ]
+        : [],
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   if (!doc || !layers.length) {
     return { stop: 0 as const, up };
   }

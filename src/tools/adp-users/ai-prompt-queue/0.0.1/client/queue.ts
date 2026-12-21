@@ -47,7 +47,7 @@ export interface Queue {
   readonly fields: readonly Field[];
   /* the line `## Prompts`, or -1 where there is none */
   readonly listAt: number;
-  readonly rows: readonly (Entry | Note)[];
+  readonly rows: ReadonlyArray<Entry | Note>;
   readonly entries: readonly Entry[];
 }
 
@@ -109,7 +109,7 @@ export function readQueue(text: string): Queue {
     i = to - 1;
   }
   /* the list: each entry with the lines under it, and every other line that is not empty a note */
-  const rows: (Entry | Note)[] = [];
+  const rows: Array<Entry | Note> = [];
   const entries: Entry[] = [];
   const seen = new Map<string, number>();
   if (listAt >= 0) {
@@ -172,7 +172,10 @@ const spliced = (queue: Queue, from: number, to: number, put: readonly string[])
   return lines.length ? lines.join('\n') + (closed ? '\n' : '') : '';
 };
 /* several splices at once, the last first, so that the places of the others stay where they were */
-const splicedAll = (queue: Queue, splices: readonly { from: number; to: number; put: readonly string[] }[]): string => {
+const splicedAll = (
+  queue: Queue,
+  splices: ReadonlyArray<{ from: number; to: number; put: readonly string[] }>,
+): string => {
   const lines = [...queue.lines];
   let closed = queue.closed;
   for (const one of [...splices].sort((a, b) => b.from - a.from)) {

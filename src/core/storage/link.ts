@@ -45,7 +45,9 @@ export class Link {
   private later = false;
 
   constructor(readonly backend: Backend) {
-    backend.watch(event => this.route(event));
+    backend.watch(event => {
+      this.route(event);
+    });
     /* what was missed while the storage could not be reached is read again when it is back */
     backend.onState(state => {
       if (state !== 'ready') {
@@ -58,7 +60,9 @@ export class Link {
       this.wasDown = false;
       void Promise.all([...this.resyncs].map(read => read().catch(ignored('storage/link'))))
         .then(() => this.idle())
-        .then(() => this.tell());
+        .then(() => {
+          this.tell();
+        });
     });
   }
 
@@ -152,10 +156,14 @@ export class Link {
           taken(fromBinary(schema, event.changes) as Snapshot, true);
         }
       },
-      async () => taken(await read(), true),
+      async () => {
+        taken(await read(), true);
+      },
       ownPart,
     );
-    return async () => taken(await read(), false);
+    return async () => {
+      taken(await read(), false);
+    };
   }
 
   /* a store takes the changes of one store of the contract, of one project or of none; a store that tells the one part

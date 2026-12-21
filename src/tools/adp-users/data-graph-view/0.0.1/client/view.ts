@@ -31,7 +31,7 @@ export const viewWith = ({ GraphView }: { GraphView: (props: ViewShown) => VNode
 export const shows = ['text', 'graph'] as const;
 
 /* what each way of laying a graph out is called */
-export const LAYOUTS: readonly (readonly [GraphLayout, string])[] = [
+export const LAYOUTS: ReadonlyArray<readonly [GraphLayout, string]> = [
   ['layers', 'Layers'],
   ['rings', 'Rings'],
   ['web', 'Web'],

@@ -14,5 +14,5 @@ export interface WardleyComponent {
 }
 export interface WardleyDocument {
   components: WardleyComponent[];
-  needs: [component: number, needs: number][];
+  needs: Array<[component: number, needs: number]>;
 }

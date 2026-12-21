@@ -53,9 +53,9 @@ test('a thread opens in Claude only where its source has a page of it, and no en
   const host = {} as Parameters<typeof threadMenu>[0];
   const item = {} as Parameters<typeof threadMenu>[1];
   const reading = {} as Parameters<typeof threadMenu>[2];
-  const [open] = threadMenu(host, item, reading, THREADS[0]) as { label: string; disabled?: unknown }[];
+  const [open] = threadMenu(host, item, reading, THREADS[0]) as Array<{ label: string; disabled?: unknown }>;
   assert.equal(typeof open.disabled, 'string');
-  const [linked] = threadMenu(host, item, reading, THREADS[1]) as { label: string; disabled?: unknown }[];
+  const [linked] = threadMenu(host, item, reading, THREADS[1]) as Array<{ label: string; disabled?: unknown }>;
   assert.equal(linked.disabled, false);
   for (const entry of threadMenu(host, item, reading, THREADS[1])) {
     if (entry && typeof entry === 'object' && 'label' in entry) {

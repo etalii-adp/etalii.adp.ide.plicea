@@ -117,9 +117,9 @@ export function cardLabelled(sheet: Sheet, label: string): Card | undefined {
 }
 
 /** The parts of a justification: words, and the labels in it that name a card. */
-export function whyParts(sheet: Sheet, why: string): ({ text: string } | { text: string; card: string })[] {
+export function whyParts(sheet: Sheet, why: string): Array<{ text: string } | { text: string; card: string }> {
   const labels = [...labelsOf(sheet)].sort((a, b) => b[1].length - a[1].length);
-  const parts: ({ text: string } | { text: string; card: string })[] = [];
+  const parts: Array<{ text: string } | { text: string; card: string }> = [];
   let rest = why;
   while (rest) {
     let found: { at: number; label: string; card: string } | undefined;
@@ -200,7 +200,7 @@ export function usesOf(sheet: Sheet, name: string): Place[] {
   const found: Place[] = [];
   for (const card of sheet.cards) {
     for (const step of card.steps) {
-      const visit = (row: Row, path: Path): void =>
+      const visit = (row: Row, path: Path): void => {
         row.forEach((item, at) => {
           if (defined.has(step.id) && !path.length && at === 0) {
             return;
@@ -210,9 +210,12 @@ export function usesOf(sheet: Sheet, name: string): Place[] {
             return;
           }
           if (item.kind === 'box') {
-            item.slots.forEach((slot, s) => visit(slot, [...path, [at, s]]));
+            item.slots.forEach((slot, s) => {
+              visit(slot, [...path, [at, s]]);
+            });
           }
         });
+      };
       visit(step.formula, []);
     }
   }
@@ -242,8 +245,8 @@ export function undefinedNames(sheet: Sheet): Map<string, Place[]> {
 }
 
 /** The folds of a step: the groups that carry a name, with where they are. */
-export function foldsOf(row: Row, path: Path = []): { name: string; box: Box; path: Path; at: number }[] {
-  const found: { name: string; box: Box; path: Path; at: number }[] = [];
+export function foldsOf(row: Row, path: Path = []): Array<{ name: string; box: Box; path: Path; at: number }> {
+  const found: Array<{ name: string; box: Box; path: Path; at: number }> = [];
   row.forEach((item, at) => {
     if (item.kind !== 'box') {
       return;

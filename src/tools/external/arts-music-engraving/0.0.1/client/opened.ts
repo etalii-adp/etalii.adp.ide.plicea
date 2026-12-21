@@ -95,7 +95,7 @@ export const viewWith = ({
 /* how the pages show: one at a time, two side by side, or all one under the other */
 export type PageMode = 'one' | 'side' | 'continuous';
 
-export const MODES: readonly (readonly [PageMode, string, string])[] = [
+export const MODES: ReadonlyArray<readonly [PageMode, string, string]> = [
   ['one', 'One page', 'doc'],
   ['side', 'Two pages side by side', 'canvas'],
   ['continuous', 'All pages one under the other', 'list'],
@@ -262,7 +262,9 @@ export function signAt(x: number, y: number): string | undefined {
 }
 
 /* marks the notes and chords that sound now, wherever they are drawn */
-export const markSounding = (within: Element, heard: ReadonlySet<string>): void => markAs(within, 'me-sounding', heard);
+export const markSounding = (within: Element, heard: ReadonlySet<string>): void => {
+  markAs(within, 'me-sounding', heard);
+};
 
 /* the page each note, chord and rest of an engraving is drawn on, by where it is written */
 const pagesOfFroms = new WeakMap<Engraved, Map<string, number>>();
@@ -288,7 +290,11 @@ export function pageOfFrom(engraved: Engraved, from: string): number | undefined
         }
       }
     };
-    engraved.pages.forEach((page, index) => page.systems.forEach(system => walk(system.sign, index)));
+    engraved.pages.forEach((page, index) => {
+      page.systems.forEach(system => {
+        walk(system.sign, index);
+      });
+    });
     pagesOfFroms.set(engraved, made);
     pages = made;
   }
@@ -296,16 +302,20 @@ export function pageOfFrom(engraved: Engraved, from: string): number | undefined
 }
 
 /* marks the notes, chords and rests that are selected, wherever they are drawn */
-export const mark = (within: Element, picked: string): void => markAs(within, 'me-picked', selectedFroms(picked));
+export const mark = (within: Element, picked: string): void => {
+  markAs(within, 'me-picked', selectedFroms(picked));
+};
 
 /* Gives the signs written at froms a class, and takes it from the others; a beam has it where every note it joins
    has it. */
 export function markAs(within: Element, name: string, froms: Iterable<string>): void {
-  within.querySelectorAll(`.${name}`).forEach(one => one.classList.remove(name));
+  within.querySelectorAll(`.${name}`).forEach(one => {
+    one.classList.remove(name);
+  });
   for (const from of froms) {
-    within
-      .querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`)
-      .forEach(one => one.classList.add(name));
+    within.querySelectorAll(`[data-from="${CSS.escape(from)}"]:not([data-sign^="staff-"])`).forEach(one => {
+      one.classList.add(name);
+    });
   }
   for (const beam of within.querySelectorAll('.vf-beam[data-signs]')) {
     const svg = beam.closest('svg');
@@ -377,8 +387,12 @@ export function usePages({
       },
       { root: element.parentElement, rootMargin: '100% 0px' },
     );
-    element.querySelectorAll('.me-sheet').forEach(page => observer.observe(page));
-    return () => observer.disconnect();
+    element.querySelectorAll('.me-sheet').forEach(page => {
+      observer.observe(page);
+    });
+    return () => {
+      observer.disconnect();
+    };
   }, [engraved, look.mode, look.mode === 'one' ? look.page : -1]);
   /* the page in sight, kept as the person scrolls */
   useEffect(() => {
@@ -399,7 +413,9 @@ export function usePages({
       }
     };
     scroller.addEventListener('scroll', scrolled, { passive: true });
-    return () => scroller.removeEventListener('scroll', scrolled);
+    return () => {
+      scroller.removeEventListener('scroll', scrolled);
+    };
   }, [look]);
   /* Ctrl (or Cmd) and the wheel, and so a pinch of a touchpad, zoom; the wheel alone turns the pages */
   useEffect(() => {
@@ -416,7 +432,9 @@ export function usePages({
       keep({ ...look, zoom: Math.max(LEAST, Math.min(MOST, zoom * by)) });
     };
     scroller.addEventListener('wheel', wheel, { passive: false });
-    return () => scroller.removeEventListener('wheel', wheel);
+    return () => {
+      scroller.removeEventListener('wheel', wheel);
+    };
   }, [look, zoom]);
   useEffect(() => {
     if (holder.current) {
@@ -553,7 +571,12 @@ export function useMusicPages({
   const [failed, setFailed] = useState('');
   /* whether the preview plays; it stops when the score is closed */
   const [sounding, setSounding] = useState(false);
-  useEffect(() => () => stop(), []);
+  useEffect(
+    () => () => {
+      stop();
+    },
+    [],
+  );
   useEffect(() => {
     if (engraver) {
       return;
@@ -570,9 +593,21 @@ export function useMusicPages({
     return () => void (current = false);
   }, []);
   /* a file the score includes that arrives draws the score again */
-  useEffect(() => host.hierarchy.onArrive(() => arrived(count => count + 1)), []);
+  useEffect(
+    () =>
+      host.hierarchy.onArrive(() => {
+        arrived(count => count + 1);
+      }),
+    [],
+  );
   /* an edit shows what it writes at once */
-  useEffect(() => onAhead(() => arrived(count => count + 1)), []);
+  useEffect(
+    () =>
+      onAhead(() => {
+        arrived(count => count + 1);
+      }),
+    [],
+  );
   /* what an edit of the Properties changed stays selected, where it is written now; a selection that is already so is
      left as it is, as selecting again draws the Properties again under the person typing in them */
   const selected = useRef(picked);
@@ -597,11 +632,15 @@ export function useMusicPages({
     if (!element) {
       return;
     }
-    const measure = (): void => setRoomSize({ width: element.clientWidth, height: element.clientHeight });
+    const measure = (): void => {
+      setRoomSize({ width: element.clientWidth, height: element.clientHeight });
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+    };
   }, [!!room.current]);
   if (!doc) {
     return { stop: 0 as const };
@@ -684,7 +723,9 @@ export function useMusicPages({
       label: command.label,
       shortcut: command.shortcut,
       disabled: locked || (!on.length && !command.always) || (command.needs === 'two' && on.length < 2),
-      action: () => act(command, on),
+      action: () => {
+        act(command, on);
+      },
     });
     return [
       entry(COMMANDS.up),

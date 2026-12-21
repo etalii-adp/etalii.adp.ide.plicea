@@ -53,7 +53,7 @@ export function readTasks(text: string): TaskFile {
       line,
       id,
       done: box !== ' ',
-      parallel: /\[P\]/.test(rest),
+      parallel: rest.includes('[P]'),
       ...(story ? { story } : {}),
       written: id + rest,
       text: rest.replace(/^\s*(\[(P|US\d+)\]\s*)*/, '').trim(),

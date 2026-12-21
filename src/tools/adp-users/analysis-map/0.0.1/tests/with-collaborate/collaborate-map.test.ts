@@ -180,7 +180,7 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
   assert.equal(mapNeedsIds(docs.get(map.id) as MapDocument), false);
   const parts = linkOf(new URL(link).hash);
   assert.ok(!('wrong' in parts));
-  const told = { items: [] as { id: string; name: string; open: boolean }[], docs: new Map<string, unknown>() };
+  const told = { items: [] as Array<{ id: string; name: string; open: boolean }>, docs: new Map<string, unknown>() };
   const ana = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
     items: items => void (told.items = [...items]),
     drawing: (shared, identity, form) => void told.docs.set(identity.id, form.docOf(shared)),
@@ -222,7 +222,9 @@ test('a map view is shared with the GeoJSON data of its layers: a guest draws in
   const more = structuredClone(docs.get(map.id)) as MapDocument;
   more.layers.unshift({ id: 'subs', name: 'Substations', data: other.id, colour: 'purple' });
   docs.set(map.id, more);
-  [...changed].forEach(one => one());
+  [...changed].forEach(one => {
+    one();
+  });
   await settle();
   assert.ok(told.items.some(one => one.id === other.id && one.open));
   assert.equal((told.docs.get(map.id) as MapDocument).layers[0].name, 'Substations');

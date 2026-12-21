@@ -13,7 +13,7 @@ const FOLDER = 'src/tools/libraries/library-soundfont/0.0.1';
 const BANK = join(FOLDER, 'bank', 'GeneralUser-GS.sf3');
 
 test('a name of a staff says its instrument, in the words scores are written in, the longer names first', () => {
-  const said: [string | undefined, number | undefined][] = [
+  const said: Array<[string | undefined, number | undefined]> = [
     ['Flute', 73],
     ['Flauti', 73],
     ['Oboi', 68],

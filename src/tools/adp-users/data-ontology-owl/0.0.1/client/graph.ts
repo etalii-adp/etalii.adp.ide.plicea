@@ -38,7 +38,9 @@ export function swallowClick(): void {
     event.preventDefault();
   };
   addEventListener('click', swallow, { capture: true, once: true });
-  setTimeout(() => removeEventListener('click', swallow, true), 0);
+  setTimeout(() => {
+    removeEventListener('click', swallow, true);
+  }, 0);
 }
 
 /* whether the Diagram shows the individuals too, as it was last chosen in this browser */
@@ -122,7 +124,9 @@ export function useOwlGraph({
   const related = (from: GraphNode, to: GraphNode, x: number, y: number): void => {
     if (from.sort === 'class' && to.sort === 'class') {
       edit(
-        editing => setLinked(editing, from.value, SUB_CLASS, to.value, true),
+        editing => {
+          setLinked(editing, from.value, SUB_CLASS, to.value, true);
+        },
         edgeOf(from.value, SUB_CLASS, to.value),
       );
       return;
@@ -130,7 +134,9 @@ export function useOwlGraph({
     if (from.sort !== to.sort) {
       const [individual, type] = from.sort === 'individual' ? [from, to] : [to, from];
       edit(
-        editing => setLinked(editing, individual.value, RDF_TYPE, type.value, true),
+        editing => {
+          setLinked(editing, individual.value, RDF_TYPE, type.value, true);
+        },
         edgeOf(individual.value, RDF_TYPE, type.value),
       );
       return;
@@ -139,11 +145,14 @@ export function useOwlGraph({
     const saying = (property: string): MenuEntry => ({
       label: shownName(ontology, property),
       icon: 'graph',
-      action: () =>
+      action: () => {
         edit(
-          editing => setLinked(editing, from.value, property, to.value, true),
+          editing => {
+            setLinked(editing, from.value, property, to.value, true);
+          },
           edgeOf(from.value, property, to.value),
-        ),
+        );
+      },
     });
     let made = '';
     host.shell.menu(
@@ -153,14 +162,15 @@ export function useOwlGraph({
         {
           label: 'New Object Property',
           icon: 'plus',
-          action: () =>
+          action: () => {
             edit(
               editing => {
                 made = addEntity(editing, 'objectProperty', 'newObjectProperty');
                 setLinked(editing, from.value, made, to.value, true);
               },
               () => (made ? elementOf('objectProperty', made) : ''),
-            ),
+            );
+          },
         },
       ],
       x,
@@ -207,7 +217,9 @@ export function useOwlGraph({
         refuse(null);
         related(node, other, now.clientX, now.clientY);
       },
-      cancel: () => drawBand(null),
+      cancel: () => {
+        drawBand(null);
+      },
     });
   };
   /* the name typed in place: the label where the entity has one, else what its IRI ends in */
@@ -220,12 +232,16 @@ export function useOwlGraph({
     }
     const subject = iri(node.value);
     if (objectsOf(ontology, subject, LABEL).length) {
-      edit(editing => setAnnotation(editing, subject, LABEL, name, 'en'), node.element);
+      edit(editing => {
+        setAnnotation(editing, subject, LABEL, name, 'en');
+      }, node.element);
       return;
     }
     let to = node.value;
     edit(
-      editing => renameEntity(editing, node.value, (to = renamedTo(node.value, name))),
+      editing => {
+        renameEntity(editing, node.value, (to = renamedTo(node.value, name)));
+      },
       () => elementOf(node.sort, to),
     );
   };
@@ -246,7 +262,9 @@ export function useOwlGraph({
             label: 'Rename',
             shortcut: KEYS.rename,
             disabled: frozen ? 'locked' : null,
-            action: () => rename(element),
+            action: () => {
+              rename(element);
+            },
           },
       ];
     },

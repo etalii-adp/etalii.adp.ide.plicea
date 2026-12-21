@@ -23,7 +23,7 @@ import { useState, useEffect } from 'preact/hooks';
 export const glyphs = new Map<string, string | null>();
 
 /* a unit at each echelon, by the letter of character 12 of APP-6B and the digits of the amplifier of APP-6D */
-export const FORMATIONS: readonly (readonly [letter: string, digits: string, label: string])[] = [
+export const FORMATIONS: ReadonlyArray<readonly [letter: string, digits: string, label: string]> = [
   ['A', '11', 'Team or crew'],
   ['B', '12', 'Squad'],
   ['C', '13', 'Section'],

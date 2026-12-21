@@ -98,7 +98,9 @@ function readOn(of: Shown, rows: HTMLElement): void {
     });
 }
 /* "Show Diff" of a commit of the history: what it did to the file */
-const diff = (of: Shown, commit: Commit): void => diffOfCommit(of.file, of.name, commit);
+const diff = (of: Shown, commit: Commit): void => {
+  diffOfCommit(of.file, of.name, commit);
+};
 
 /* the tab as it is drawn */
 export function history(now: Date): ComponentChild {
@@ -139,10 +141,25 @@ export function history(now: Date): ComponentChild {
       menu: (hash, x, y) => {
         const commit = pick(hash);
         if (commit) {
-          menu([{ label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diff(of, commit) }], x, y);
+          menu(
+            [
+              {
+                label: 'Show Diff',
+                shortcut: KEYS.diff,
+                icon: 'diff',
+                action: () => {
+                  diff(of, commit);
+                },
+              },
+            ],
+            x,
+            y,
+          );
         }
       },
-      scrolled: rows => readOn(of, rows),
+      scrolled: rows => {
+        readOn(of, rows);
+      },
     },
   });
 }

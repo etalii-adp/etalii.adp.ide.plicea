@@ -128,8 +128,12 @@ const togetherOf = (host: ToolHost, item: Item): NonNullable<TableShown['togethe
   offer: () => host.collaboration.offer(item),
   presence: () => host.collaboration.presence(item),
   watch: changed => host.collaboration.watch(item, changed),
-  report: what => host.collaboration.report(item, what),
-  follow: id => host.collaboration.follow(item, id),
+  report: what => {
+    host.collaboration.report(item, what);
+  },
+  follow: id => {
+    host.collaboration.follow(item, id);
+  },
 });
 
 /* the tables of the project: the items a relation can name rows of */
@@ -221,7 +225,8 @@ const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
   new Promise(done => {
     const now = host.hierarchy.doc<KnowledgeTableDocument>(item);
     if (now !== undefined) {
-      return done(now);
+      done(now);
+      return;
     }
     const end = (read: Doc | null): void => {
       stop();
@@ -234,7 +239,9 @@ const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
         end(host.hierarchy.doc<KnowledgeTableDocument>(item) ?? null);
       }
     });
-    const late = setTimeout(() => end(null), 3000);
+    const late = setTimeout(() => {
+      end(null);
+    }, 3000);
   });
 
 /* How many rows of the other knowledge tables of the project relate to some rows of a table: each row that names
@@ -264,7 +271,8 @@ async function relatingTo(host: ToolHost, item: Item, rows: readonly string[]): 
 function removing(host: ToolHost, item: Item, rows: readonly string[], run: () => void): void {
   void relatingTo(host, item, rows).then(relating => {
     if (!relating) {
-      return run();
+      run();
+      return;
     }
     const one = relating === 1;
     host.shell.dialog(
@@ -355,15 +363,30 @@ function rollupRows(
       choice(
         property.via ?? '',
         [['', 'Nothing'], ...rollupSources(doc)],
-        via => act(table => setRollup(table, id, { via })),
+        via => {
+          act(table => setRollup(table, id, { via }));
+        },
         locked,
       ),
     ],
     [
       'Shows',
       shows
-        ? choice(property.shows ?? '', shows, chosen => act(table => setRollup(table, id, { shows: chosen })), locked)
-        : typed(property.shows ?? '', name => act(table => setRollup(table, id, { shows: name })), locked),
+        ? choice(
+            property.shows ?? '',
+            shows,
+            chosen => {
+              act(table => setRollup(table, id, { shows: chosen }));
+            },
+            locked,
+          )
+        : typed(
+            property.shows ?? '',
+            name => {
+              act(table => setRollup(table, id, { shows: name }));
+            },
+            locked,
+          ),
     ],
     ...(property.shows === HIERARCHICAL_NAME
       ? [
@@ -372,7 +395,9 @@ function rollupRows(
             choice(
               property.nameFrom ?? '',
               rollupNames(doc, property, reach),
-              nameFrom => act(table => setRollup(table, id, { nameFrom })),
+              nameFrom => {
+                act(table => setRollup(table, id, { nameFrom }));
+              },
               locked,
             ),
           ] as PropRow,
@@ -386,7 +411,9 @@ function rollupRows(
           ['', 'Show each'],
           ...rollupCalculations(doc, property, reach).map((one): Choice => [one, calculationName(one)]),
         ],
-        calculate => act(table => setRollup(table, id, { calculate: calculate as TableCalculation | '' })),
+        calculate => {
+          act(table => setRollup(table, id, { calculate: calculate as TableCalculation | '' }));
+        },
         locked,
       ),
     ],
@@ -488,7 +515,14 @@ function valueControl(
 ): string | PropControl {
   switch (property.type) {
     case 'checkbox':
-      return { field: value ? 'true' : '', tick: true, lock: locked, set: on => set(!!on) };
+      return {
+        field: value ? 'true' : '',
+        tick: true,
+        lock: locked,
+        set: on => {
+          set(!!on);
+        },
+      };
     case 'selection':
       return choice(
         textOf(value),
@@ -505,8 +539,12 @@ function valueControl(
         options: (property.options ?? [])
           .filter(option => !has.includes(option.id))
           .map((option): Choice => [option.id, option.name]),
-        add: option => set([...has, option]),
-        remove: option => set(has.filter(other => other !== option)),
+        add: option => {
+          set([...has, option]);
+        },
+        remove: option => {
+          set(has.filter(other => other !== option));
+        },
         lock: locked,
       };
     }
@@ -537,8 +575,12 @@ function valueControl(
       return {
         many: has.map(named),
         options: offered.filter(([id]) => !has.includes(id)),
-        add: id => set([...has, id]),
-        remove: id => set(has.filter(one => one !== id)),
+        add: id => {
+          set([...has, id]);
+        },
+        remove: id => {
+          set(has.filter(one => one !== id));
+        },
         lock: locked,
       };
     }
@@ -691,7 +733,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
         };
         /* Rows are deleted; where rows of other tables of the project relate to them, that is said first, with how
        many do. Their cells are not changed: they show the rows as not found. */
-        const remove: TableShown['remove'] = (rows, then) =>
+        const remove: TableShown['remove'] = (rows, then) => {
           removing(host, shown.item, rows, () => {
             act(
               table => deleteRows(table, rows),
@@ -699,6 +741,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
             );
             then?.();
           });
+        };
         const table: TableShown = {
           ...shown,
           doc,
@@ -832,7 +875,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
               ],
               removes(
                 'row',
-                () => removing(host, item, [id], () => void change(doc => void deleteRows(doc, [id]), '')),
+                () => {
+                  removing(host, item, [id], () => void change(doc => void deleteRows(doc, [id]), ''));
+                },
                 locked,
               ),
             ],
@@ -863,8 +908,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
           const selects = property.type === 'selection' || property.type === 'multipleSelection';
           /* what the view that shows says of the property's column */
           const listed = shows?.columns?.find(one => one.property === id);
-          const column = (to: Parameters<typeof setColumn>[3]): void =>
+          const column = (to: Parameters<typeof setColumn>[3]): void => {
             act(table => (shows ? setColumn(table, shows.id, id, to) : {}));
+          };
           return {
             icon: signOf(property).icon,
             title: property.name,
@@ -873,7 +919,16 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
               [
                 'Property',
                 [
-                  ['Name', typed(property.name, name => act(table => renameProperty(table, id, name)), locked)],
+                  [
+                    'Name',
+                    typed(
+                      property.name,
+                      name => {
+                        act(table => renameProperty(table, id, name));
+                      },
+                      locked,
+                    ),
+                  ],
                   [
                     'Type',
                     /* the property that names the rows stays that */
@@ -882,10 +937,11 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                       : choice(
                           property.type,
                           [...new Set([...OFFERED, property.type])].map((type): Choice => [type, TYPES[type].label]),
-                          type =>
+                          type => {
                             act(table =>
                               changePropertyType(table, id, type as TablePropertyType, namesOf(host, item, doc)),
-                            ),
+                            );
+                          },
                           locked,
                         ),
                   ],
@@ -895,7 +951,7 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                           'Options',
                           typed(
                             (property.options ?? []).map(option => option.name).join(', '),
-                            text =>
+                            text => {
                               set(found => {
                                 const names = [
                                   ...new Set(
@@ -918,7 +974,8 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                                   ids.push(id);
                                   return { id, name, colour: COLOURS[i % COLOURS.length] };
                                 });
-                              }),
+                              });
+                            },
                             locked,
                           ),
                         ] as PropRow,
@@ -931,7 +988,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                           choice(
                             property.target ?? '',
                             targetsOf(host, item, property.target),
-                            target => act(table => setRelationTarget(table, id, target || undefined, item.id)),
+                            target => {
+                              act(table => setRelationTarget(table, id, target || undefined, item.id));
+                            },
                             locked,
                           ),
                         ] as PropRow,
@@ -943,7 +1002,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                               ['', 'Any number'],
                               ['one', 'One'],
                             ],
-                            limit => act(table => setRelationLimit(table, id, limit === 'one' ? 'one' : undefined)),
+                            limit => {
+                              act(table => setRelationLimit(table, id, limit === 'one' ? 'one' : undefined));
+                            },
                             locked,
                           ),
                         ] as PropRow,
@@ -952,7 +1013,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                           choice(
                             property.shows ?? '',
                             showsOf(relatedTo(host, item, doc, property)),
-                            shows => act(table => setRelationShows(table, id, shows || undefined)),
+                            shows => {
+                              act(table => setRelationShows(table, id, shows || undefined));
+                            },
                             locked,
                           ),
                         ] as PropRow,
@@ -971,7 +1034,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                       field: listed?.visible === false ? '' : 'true',
                       tick: true,
                       lock: locked || !!property.title,
-                      set: on => column({ visible: !!on }),
+                      set: on => {
+                        column({ visible: !!on });
+                      },
                     },
                   ],
                   [
@@ -988,7 +1053,14 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                   ],
                   [
                     'Wraps',
-                    { field: listed?.wrap ? 'true' : '', tick: true, lock: locked, set: on => column({ wrap: !!on }) },
+                    {
+                      field: listed?.wrap ? 'true' : '',
+                      tick: true,
+                      lock: locked,
+                      set: on => {
+                        column({ wrap: !!on });
+                      },
+                    },
                   ],
                   [
                     'Sorts',
@@ -1058,7 +1130,10 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                   choice(
                     filtered?.id ?? '',
                     [['', 'Every row'], ...doc.properties.map((property): Choice => [property.id, property.name])],
-                    property => void change(doc => filterBy(doc, doc.views[at], property, '')),
+                    property =>
+                      void change(doc => {
+                        filterBy(doc, doc.views[at], property, '');
+                      }),
                     locked,
                   ),
                 ],
@@ -1115,7 +1190,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                           tick: true,
                           lock: locked,
                           set: on =>
-                            void change(doc => sortBy(doc.views[at], { property: sorted.property, descending: !!on })),
+                            void change(doc => {
+                              sortBy(doc.views[at], { property: sorted.property, descending: !!on });
+                            }),
                         },
                       ] as PropRow,
                     ]
@@ -1262,7 +1339,7 @@ export function comparedOf(property: Property, value: DeepReadonly<TableValue> |
    sign */
 export type Editing = 'columns' | 'filter' | 'sort' | 'group';
 
-export const EDITORS: readonly (readonly [Editing, string, string])[] = [
+export const EDITORS: ReadonlyArray<readonly [Editing, string, string]> = [
   ['columns', 'Property visibility', 'eye'],
   ['filter', 'Filter', 'filter'],
   ['sort', 'Sort', 'up'],
@@ -1278,7 +1355,9 @@ export const propertiesAs = (properties: readonly Property[], choose: (property:
   properties.map(property => ({
     label: property.name,
     icon: signOf(property).icon,
-    action: () => choose(property),
+    action: () => {
+      choose(property);
+    },
   }));
 
 /* a line of the sheet: how tall it is taken to be while it is not drawn, the row it is of, and what draws it */
@@ -1352,7 +1431,9 @@ export const moveAmong = (
   }
   const after = down ? showing[at + 1].key : showing[at - 2]?.key;
   const keys = groups.map(one => one.key);
-  return () => shown.act(table => moveGroup(table, view.id, group.key, keys, after));
+  return () => {
+    shown.act(table => moveGroup(table, view.id, group.key, keys, after));
+  };
 };
 
 /* what EditorPopup shows and what its events do, worked out before it is drawn */
@@ -1377,7 +1458,9 @@ export function useEditorPopup({ from, close, children }: { from: string; close:
   };
   useLayoutEffect(placeIt);
   useEffect(() => {
-    const again = (): void => placeIt();
+    const again = (): void => {
+      placeIt();
+    };
     const pressed = (event: MouseEvent): void => {
       const target = event.target as Element | null;
       if (!target?.isConnected || box.current?.contains(target)) {
@@ -1437,28 +1520,44 @@ export function useTabs({
   const lines = (one: View, i: number): MenuEntry[] => {
     const [before, next] = [doc.views[i - 2]?.id, doc.views[i + 1]?.id];
     return [
-      { label: 'Rename', icon: 'edit', action: () => name(one.id) },
-      { label: 'Duplicate', action: () => act(table => duplicateView(table, one.id)) },
+      {
+        label: 'Rename',
+        icon: 'edit',
+        action: () => {
+          name(one.id);
+        },
+      },
+      {
+        label: 'Duplicate',
+        action: () => {
+          act(table => duplicateView(table, one.id));
+        },
+      },
       '-',
       {
         label: 'Move left',
         disabled: i === 0,
-        action: () => act(table => moveView(table, one.id, before), tabOf(one.id)),
+        action: () => {
+          act(table => moveView(table, one.id, before), tabOf(one.id));
+        },
       },
       {
         label: 'Move right',
         disabled: i === doc.views.length - 1,
-        action: () => act(table => moveView(table, one.id, next), tabOf(one.id)),
+        action: () => {
+          act(table => moveView(table, one.id, next), tabOf(one.id));
+        },
       },
       /* a table keeps one view at least */
       doc.views.length > 1 && '-',
       doc.views.length > 1 && {
         label: 'Delete',
-        action: () =>
+        action: () => {
           act(
             table => deleteView(table, one.id),
             () => '',
-          ),
+          );
+        },
       },
     ];
   };
@@ -1501,7 +1600,7 @@ export function useCondition({
   const first = listOf(value)[0] ?? '';
   /* what a condition compares with is set with the comparison the table has for it, and its comparison with the value
      the table has: what was drawn is a moment old when one follows the other fast */
-  const set = (to: TableValue): void =>
+  const set = (to: TableValue): void => {
     act(table =>
       setCondition(
         table,
@@ -1511,10 +1610,11 @@ export function useCondition({
         comparedOf(property, to),
       ),
     );
+  };
   const offered = comparisonsOf(property.type);
   /* the rows a relation chooses from */
   const related = property.type === 'relation' ? shown.related(property).doc : undefined;
-  const choices: readonly (readonly [string, string])[] | undefined =
+  const choices: ReadonlyArray<readonly [string, string]> | undefined =
     property.type === 'selection' || property.type === 'multipleSelection'
       ? (property.options ?? []).map(option => [option.id, option.name] as const)
       : related
@@ -1547,7 +1647,7 @@ export function useConditions({
   path,
   list,
   match,
-}: Of & { path: readonly number[]; list: readonly DeepReadonly<TableFilter>[]; match: 'all' | 'any' }) {
+}: Of & { path: readonly number[]; list: ReadonlyArray<DeepReadonly<TableFilter>>; match: 'all' | 'any' }) {
   const { act } = shown;
   const key = path.join('.');
   return { act, key, shown, doc, view, path, list, match };
@@ -1651,7 +1751,13 @@ export function useTable(shown: TableShown) {
      its person follows no one. */
   const { together } = shown;
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [shown.item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [shown.item.id],
+  );
   const shared = together?.presence() ?? null;
   useEffect(() => {
     if (shared) {
@@ -1735,8 +1841,9 @@ export function useTable(shown: TableShown) {
   const ticks = new Set(ticked);
   const selected = locked ? [] : rows.filter(row => ticks.has(row.id)).map(row => row.id);
   const chosen = new Set(selected);
-  const select = (ids: readonly string[], on: boolean): void =>
+  const select = (ids: readonly string[], on: boolean): void => {
     tick(on ? [...new Set([...selected, ...ids])] : selected.filter(id => !ids.includes(id)));
+  };
   /* a row that is added: the one the table did not have */
   const madeIn = (after: Doc): string => after.rows.find(row => !doc.rows.some(was => was.id === row.id))?.id ?? '';
   /* the context menu of a row, anywhere on it: the menu of its handle (rowLines), on the row picked; in a field that is
@@ -1761,7 +1868,15 @@ export function useTable(shown: TableShown) {
         return [];
       }
       if (selected.length) {
-        return [{ label: 'Delete', shortcut: SHORTCUTS.remove, action: () => shown.remove(selected) }];
+        return [
+          {
+            label: 'Delete',
+            shortcut: SHORTCUTS.remove,
+            action: () => {
+              shown.remove(selected);
+            },
+          },
+        ];
       }
       const row = !by && picked.startsWith('r.') ? rows.find(one => `r.${one.id}` === picked) : undefined;
       return row ? rowLines(of, row, rows) : [];
@@ -1770,7 +1885,7 @@ export function useTable(shown: TableShown) {
     keys: event =>
       !locked &&
       sheetKeys(event, {
-        addUnder: (row, column, group) =>
+        addUnder: (row, column, group) => {
           act(
             /* in a group the row gets the value that puts it there, and where a sort gives the order no place */
             table =>
@@ -1782,7 +1897,8 @@ export function useTable(shown: TableShown) {
               wanted.current = { row: madeIn(after), column };
               return `r.${madeIn(after)}`;
             },
-          ),
+          );
+        },
       }),
   };
   /* The lines of the sheet between its headers and what is under it: the rows, and in a view with groups the heading

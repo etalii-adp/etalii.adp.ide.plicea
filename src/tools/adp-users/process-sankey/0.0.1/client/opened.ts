@@ -94,8 +94,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(given.item),
             presence: () => host.collaboration.presence(given.item),
             watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => host.collaboration.report(given.item, what),
-            follow: id => host.collaboration.follow(given.item, id),
+            report: what => {
+              host.collaboration.report(given.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(given.item, id);
+            },
           },
         }),
       empty: () => ({ sankey: 1, nodes: [], flows: [] }),
@@ -143,8 +147,28 @@ export const viewWith = ({
               [
                 'Flow',
                 [
-                  ['From', choice(flow.from, nodes, id => end('from', id), locked)],
-                  ['To', choice(flow.to, nodes, id => end('to', id), locked)],
+                  [
+                    'From',
+                    choice(
+                      flow.from,
+                      nodes,
+                      id => {
+                        end('from', id);
+                      },
+                      locked,
+                    ),
+                  ],
+                  [
+                    'To',
+                    choice(
+                      flow.to,
+                      nodes,
+                      id => {
+                        end('to', id);
+                      },
+                      locked,
+                    ),
+                  ],
                   [
                     'Value',
                     numbered(
@@ -361,7 +385,7 @@ export function setColour(one: { color?: string }, colour: string): void {
   }
 }
 /* a text of a node or a flow: an empty one takes it away */
-export function setText<K extends string>(one: { [key in K]?: string }, key: K, text: string): void {
+export function setText<K extends string>(one: Partial<Record<K, string>>, key: K, text: string): void {
   if (text.trim()) {
     one[key] = text.trim() as (typeof one)[K];
   } else {
@@ -504,7 +528,13 @@ export function slotOf(column: readonly Bar[], dragged: Bar, middle: number): nu
 export function useSankey({ host, item, doc, picked, pick, locked, change, way, choose, together }: SankeyShown) {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   /* the node whose name is typed in place */
   const [renaming, rename] = useState<string | null>(null);
@@ -587,17 +617,26 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   /* what is wrong with the diagram is listed in the Problems window while it shows, and picking one there selects what
      it is about */
   const findings: Finding[] = doc ? findingsOf(doc) : [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
       findings.map(finding => ({
         severity: finding.severity,
         message: finding.message,
-        select: finding.element ? () => pick(finding.element) : undefined,
+        select: finding.element
+          ? () => {
+              pick(finding.element);
+            }
+          : undefined,
       })),
-    ),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   const findingOf = new Map<string, Finding>();
   for (const finding of findings) {
     if (!findingOf.has(finding.element)) {
@@ -628,35 +667,56 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
   };
   /* the colours a node or a flow can be, for a submenu */
   const coloursMenu = (now: string | undefined, set: (doc: SankeyDocument, colour: string) => void): MenuEntry[] => [
-    { label: 'Default', checked: !now, action: () => run(d => (set(d, ''), picked)) },
+    {
+      label: 'Default',
+      checked: !now,
+      action: () => {
+        run(d => (set(d, ''), picked));
+      },
+    },
     '-',
     ...COLOURS.map(word => ({
       label: word[0].toUpperCase() + word.slice(1),
       checked: now === word,
-      action: () => run(d => (set(d, word), picked)),
+      action: () => {
+        run(d => (set(d, word), picked));
+      },
     })),
   ];
   /* what can be done on the diagram beside its nodes and flows */
   const everything = (): MenuEntry[] => [
-    { label: 'Add Node', icon: 'plus', disabled: no, action: () => run(d => addNode(d), true) },
+    {
+      label: 'Add Node',
+      icon: 'plus',
+      disabled: no,
+      action: () => {
+        run(d => addNode(d), true);
+      },
+    },
     '-',
     {
       label: 'Arrange Diagram',
       icon: 'wand',
       disabled: no || (doc ? whyNotArrange(doc) : null),
-      action: () => run(d => arrange(d)),
+      action: () => {
+        run(d => arrange(d));
+      },
     },
     {
       label: 'Thicker',
       icon: 'plus',
       disabled: no || (doc ? whyNotThicker(doc, 1) : null),
-      action: () => run(d => (scaleThickness(d, 1), picked)),
+      action: () => {
+        run(d => (scaleThickness(d, 1), picked));
+      },
     },
     {
       label: 'Thinner',
       icon: 'minus',
       disabled: no || (doc ? whyNotThicker(doc, -1) : null),
-      action: () => run(d => (scaleThickness(d, -1), picked)),
+      action: () => {
+        run(d => (scaleThickness(d, -1), picked));
+      },
     },
     {
       label: 'Flows Take the Colour Of',
@@ -665,11 +725,11 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
         [
           ['target', 'The Node They Reach'],
           ['source', 'The Node They Leave'],
-        ] as [FlowColour, string][]
+        ] as Array<[FlowColour, string]>
       ).map(([one, label]) => ({
         label,
         checked: doc ? flowColourOf(doc) === one : false,
-        action: () =>
+        action: () => {
           run(d => {
             if (one === 'source') {
               d['flow-color'] = 'source';
@@ -677,7 +737,8 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
               delete d['flow-color'];
             }
             return picked;
-          }),
+          });
+        },
       })),
     },
     ...offered(),
@@ -697,7 +758,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, all)),
+          action: () => {
+            run(d => removeElements(d, all));
+          },
         },
         ...offered(),
       ];
@@ -713,32 +776,39 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
           shortcut: KEYS.increase,
           icon: 'plus',
           disabled: no,
-          action: () => run(d => stepValue(d, at, 1)),
+          action: () => {
+            run(d => stepValue(d, at, 1));
+          },
         },
         {
           label: 'Decrease Value',
           shortcut: KEYS.decrease,
           icon: 'minus',
           disabled: no || whyNotLess(doc, at),
-          action: () => run(d => stepValue(d, at, -1)),
+          action: () => {
+            run(d => stepValue(d, at, -1));
+          },
         },
         {
           label: 'Colour',
           icon: 'brush',
           disabled: no,
-          submenu: coloursMenu(flow.color, (d, colour) => setColour(d.flows[at], colour)),
+          submenu: coloursMenu(flow.color, (d, colour) => {
+            setColour(d.flows[at], colour);
+          }),
         },
         {
           label: 'Turn Round',
           icon: 'relation',
           disabled:
             no || whyNotFlow({ ...doc, flows: doc.flows.filter((_, place) => place !== at) }, flow.to, flow.from),
-          action: () =>
+          action: () => {
             run(d => {
               const one = d.flows[at];
               [one.from, one.to] = [one.to, one.from];
               return element;
-            }),
+            });
+          },
         },
         '-',
         {
@@ -746,7 +816,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, [element])),
+          action: () => {
+            run(d => removeElements(d, [element]));
+          },
         },
         ...offered(),
       ];
@@ -757,7 +829,14 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     }
     const columns = Math.max(1, ...laidOut(doc).bars.map(bar => bar.column + 1)) + 1;
     return [
-      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
+      {
+        label: 'Rename',
+        shortcut: KEYS.rename,
+        disabled: no,
+        action: () => {
+          rename(element);
+        },
+      },
       /* linked with an item of another document (ide-links), by its id */
       host.links.entry(item, node.id, no),
       '-',
@@ -772,7 +851,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
                 {
                   label: labelOf(other),
                   disabled: whyNotFlow(doc, node.id, other.id),
-                  action: () => run(d => addFlow(d, at, place)),
+                  action: () => {
+                    run(d => addFlow(d, at, place));
+                  },
                 },
               ],
         ),
@@ -782,13 +863,17 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
         icon: 'plus',
         shortcut: KEYS.addSibling,
         disabled: no,
-        action: () => run(d => addNode(d, undefined, d.nodes[at].column, at + 1), true),
+        action: () => {
+          run(d => addNode(d, undefined, d.nodes[at].column, at + 1), true);
+        },
       },
       {
         label: 'Colour',
         icon: 'brush',
         disabled: no,
-        submenu: coloursMenu(node.color, (d, colour) => setColour(d.nodes[at], colour)),
+        submenu: coloursMenu(node.color, (d, colour) => {
+          setColour(d.nodes[at], colour);
+        }),
       },
       {
         label: 'Column',
@@ -797,13 +882,17 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
           {
             label: 'Placed by Its Flows',
             checked: node.column === undefined,
-            action: () => run(d => (delete d.nodes[at].column, element)),
+            action: () => {
+              run(d => (delete d.nodes[at].column, element));
+            },
           },
           '-',
           ...Array.from({ length: columns }, (_, i) => ({
             label: `Column ${i + 1}`,
             checked: node.column === i + 1,
-            action: () => run(d => ((d.nodes[at].column = i + 1), element)),
+            action: () => {
+              run(d => ((d.nodes[at].column = i + 1), element));
+            },
           })),
         ],
       },
@@ -812,13 +901,17 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
         label: 'Move Up',
         shortcut: KEYS.moveUp,
         disabled: no || whyNotAmong(doc, at, -1),
-        action: () => run(d => moveAmong(d, at, -1)),
+        action: () => {
+          run(d => moveAmong(d, at, -1));
+        },
       },
       {
         label: 'Move Down',
         shortcut: KEYS.moveDown,
         disabled: no || whyNotAmong(doc, at, 1),
-        action: () => run(d => moveAmong(d, at, 1)),
+        action: () => {
+          run(d => moveAmong(d, at, 1));
+        },
       },
       '-',
       {
@@ -827,7 +920,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => run(d => removeElements(d, [element])),
+        action: () => {
+          run(d => removeElements(d, [element]));
+        },
       },
       ...offered(),
     ];
@@ -843,7 +938,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
     if (locked || was === undefined || !text.trim() || text.trim() === was) {
       return;
     }
-    void change(d => relabel(d, element, text));
+    void change(d => {
+      relabel(d, element, text);
+    });
   };
   const stopTyping = (): void => {
     renamingNow.current = null;
@@ -928,7 +1025,9 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
         refuse(null);
         run(d => addFlow(d, at, other) || picked);
       },
-      cancel: () => drawBand(null),
+      cancel: () => {
+        drawBand(null);
+      },
     });
   };
   /* A node pressed and dragged up or down takes another place in its column once it is let go: the nodes it passes
@@ -965,9 +1064,13 @@ export function useSankey({ host, item, doc, picked, pick, locked, change, way, 
         return;
       }
       /* the click that letting go gives is not one on the node */
-      const swallow = (click: Event): void => click.stopPropagation();
+      const swallow = (click: Event): void => {
+        click.stopPropagation();
+      };
       addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => removeEventListener('click', swallow, true), 0);
+      setTimeout(() => {
+        removeEventListener('click', swallow, true);
+      }, 0);
       run(d => placeInColumn(d, at, bar.y + bar.height / 2 + was.dy) || picked);
     };
     addEventListener('pointermove', move, true);

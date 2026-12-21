@@ -168,7 +168,10 @@ export function usePointerGesture<Target>(callbacks: PointerGestureCallbacks<Tar
     });
 
     return {
-      press: (target: Target) => wiring(event => begin(target, event)),
+      press: (target: Target) =>
+        wiring(event => {
+          begin(target, event);
+        }),
       background: (target: Target) =>
         wiring(event => {
           if (event.target === event.currentTarget) {

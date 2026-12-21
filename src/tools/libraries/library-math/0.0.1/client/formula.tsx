@@ -164,7 +164,7 @@ export const safeAttributes = (attributes: Readonly<Record<string, string>>): Re
   Object.fromEntries(Object.entries(attributes).filter(([name]) => ATTRIBUTES.test(name)));
 
 /** Markup kept as written, drawn as the elements of MathML it holds. */
-export function rawNodes(xml: string): (VNode | string)[] {
+export function rawNodes(xml: string): Array<VNode | string> {
   const read = readXml(`<mrow xmlns="http://www.w3.org/1998/Math/MathML">${xml}</mrow>`);
   if (!read.root) {
     return [el('mtext', { class: 'mm-bad' }, xml)];

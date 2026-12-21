@@ -42,7 +42,7 @@ export class Breakpoints {
   }
 
   /** Every file that holds a breakpoint, with its lines, by address. */
-  all(): readonly (readonly [address: string, lines: readonly number[]])[] {
+  all(): ReadonlyArray<readonly [address: string, lines: readonly number[]]> {
     return Object.entries(this.held).sort(([a], [b]) => a.localeCompare(b));
   }
 

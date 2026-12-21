@@ -35,7 +35,7 @@ export function viewsOf(tools: PageTools) {
     addedOf: (kind: string, way: string, item?: Item): Tool | undefined =>
       of(kind)?.shows?.includes(way as never) ? undefined : addedTo(kind, item).find(one => one.way === way)?.view,
     /* the tools a person can add to an item: those whose ways show only where they were added, to its kind */
-    addableTo: (item: Item): { tool: string; label: string }[] => [
+    addableTo: (item: Item): Array<{ tool: string; label: string }> => [
       ...new Map(
         addedToKind(item.kind).flatMap(added =>
           added.added && added.tool ? [[added.tool, { tool: added.tool, label: added.added }] as const] : [],
@@ -111,7 +111,8 @@ export const loadKindsOf =
     tools.shown.want(kinds);
 export const onToolArrivedOf =
   (tools: PageTools) =>
-  (listener: () => void): void =>
+  (listener: () => void): void => {
     tools.shown.onArrived(listener);
+  };
 /* the languages of a source are there once it said its tools; nothing is to be awaited for them */
 export const languagesReady = (): Promise<void> | undefined => undefined;

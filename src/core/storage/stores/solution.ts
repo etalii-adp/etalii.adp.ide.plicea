@@ -99,7 +99,9 @@ export class SolutionStore {
     link.listen(
       'Solution',
       projectId,
-      event => this.apply(event),
+      event => {
+        this.apply(event);
+      },
       () => this.load(),
     );
   }
@@ -418,7 +420,9 @@ export class SolutionStore {
     this.open.add(level.id);
     const read = this.ask(Solution.method.expand, { itemId: level.id })
       .then(
-        children => this.level(children),
+        children => {
+          this.level(children);
+        },
         (error: unknown) => {
           this.open.delete(level.id);
           throw error;

@@ -171,7 +171,7 @@ const ROW = {
   description: 'The row it is drawn on: a whole number; rows may be negative and have gaps, and mean nothing else.',
 } as const;
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_element',
     'Adds an element: a period from its begin to its end, or a moment where no end is given. It can be connected from an element that leads to it.',

@@ -169,7 +169,7 @@ const messages: ToolCall<
 
 const models: ToolCall<
   { project: string; thread?: string },
-  { models: { id: string; label: string }[]; sends: boolean }
+  { models: Array<{ id: string; label: string }>; sends: boolean }
 > = {
   title: 'Read the models a message is sent with',
   arguments: args({ project: PROJECT, thread: THREAD }, ['project']),
@@ -234,7 +234,9 @@ const watch: ToolCall<{ project: string; chosen?: string }, { until: number }> =
       return { until: known.until };
     }
     known?.stop();
-    const stop = source.watch(project, chosen, what => host.push('changed', { project, what }));
+    const stop = source.watch(project, chosen, what => {
+      host.push('changed', { project, what });
+    });
     watching.set(key, { chosen, stop, until: now + WATCH_LEASE_MS });
     sweeping ??= setInterval(sweep, WATCH_LEASE_MS / 3);
     (sweeping as { unref?: () => void }).unref?.();

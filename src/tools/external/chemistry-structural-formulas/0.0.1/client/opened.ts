@@ -102,8 +102,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(given.item),
             presence: () => host.collaboration.presence(given.item),
             watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => host.collaboration.report(given.item, what),
-            follow: id => host.collaboration.follow(given.item, id),
+            report: what => {
+              host.collaboration.report(given.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(given.item, id);
+            },
           },
         }) as VNode,
       empty: () => ({ text: newEmptyFile() }),
@@ -136,7 +140,9 @@ export const viewWith = ({
             molecule.atoms.map(atom => atomKey(molecule.id, atom.id)),
           ),
         remove: (box, elements) => {
-          box.text = edited(box.text, structure => removeParts(structure, elements)).text;
+          box.text = edited(box.text, structure => {
+            removeParts(structure, elements);
+          }).text;
         },
         several: severalOf,
       },
@@ -186,7 +192,9 @@ function swallowClick(): void {
     event.preventDefault();
   };
   addEventListener('click', swallow, { capture: true, once: true });
-  setTimeout(() => removeEventListener('click', swallow, true), 0);
+  setTimeout(() => {
+    removeEventListener('click', swallow, true);
+  }, 0);
 }
 
 /* what is being dragged: atoms moved by so far on the plane, or a bond drawn from an atom to a point */
@@ -216,7 +224,13 @@ export function useStructuralFormula({
 }: FormulaShown) {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   const plane = useRef<HTMLDivElement>(null);
   const [moving, move] = useState<Moving | null>(null);
@@ -233,17 +247,28 @@ export function useStructuralFormula({
   const read = doc ? readOf(doc.text) : null;
   /* what is wrong is listed in the Problems while it shows; picking one there selects what it is about */
   const findings = read?.findings ?? [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
       findings.map(finding => ({
         severity: finding.severity,
         message: `${finding.message} (line ${finding.line})`,
-        ...(finding.element ? { select: () => pick(finding.element!) } : {}),
+        ...(finding.element
+          ? {
+              select: () => {
+                pick(finding.element!);
+              },
+            }
+          : {}),
       })),
-    ),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   /* what this page selected, told to the others while the formula is shared */
   useEffect(() => {
     if (shared) {
@@ -294,7 +319,9 @@ export function useStructuralFormula({
         box.text = done.text;
       },
       () => (typeof made === 'string' ? made : (keep ?? picked)),
-    ).catch(error => host.problems.failed(item, saidOf(error)));
+    ).catch(error => {
+      host.problems.failed(item, saidOf(error));
+    });
   };
   const surfaceOf = (): HTMLElement | null => plane.current;
   const pointOf = (event: { clientX: number; clientY: number }): Point =>
@@ -354,7 +381,9 @@ export function useStructuralFormula({
             }
             run(structure => usedOn(structure, chosen, isAtom ? { atom: key } : { bond: key }));
           },
-          cancel: () => move(null),
+          cancel: () => {
+            move(null);
+          },
         });
         return;
       }
@@ -385,7 +414,9 @@ export function useStructuralFormula({
           }
           run(structure => usedOn(structure, chosen, { atom: key }));
         },
-        cancel: () => drawBand(null),
+        cancel: () => {
+          drawBand(null);
+        },
       });
     };
   /* a double click on an atom or a bond selects its molecule */
@@ -476,8 +507,12 @@ export function useStructuralFormula({
       })
       .join('.');
     void navigator.clipboard?.writeText(text).then(
-      () => host.shell.toast(`Copied ${text}`),
-      () => host.problems.failed(item, 'The SMILES could not be copied to the clipboard.'),
+      () => {
+        host.shell.toast(`Copied ${text}`);
+      },
+      () => {
+        host.problems.failed(item, 'The SMILES could not be copied to the clipboard.');
+      },
     );
   };
   /* what can be done to what is selected, for its context menu */
@@ -492,7 +527,9 @@ export function useStructuralFormula({
             {
               label: 'Select Molecule',
               icon: 'select-all',
-              action: () => pick(moleculeKey(single.molecule)),
+              action: () => {
+                pick(moleculeKey(single.molecule));
+              },
             } as MenuEntry,
           ]
         : []),
@@ -502,12 +539,13 @@ export function useStructuralFormula({
         label: 'Clean Up',
         icon: 'check',
         disabled: no,
-        action: () =>
+        action: () => {
           run(structure => {
             for (const id of molecules) {
               cleanUp(structure, id);
             }
-          }, pickedOf(keys)),
+          }, pickedOf(keys));
+        },
       },
       {
         label: 'Flip',
@@ -517,12 +555,16 @@ export function useStructuralFormula({
           {
             label: 'Left to Right',
             icon: 'right',
-            action: () => run(structure => void flipParts(structure, keys, true), pickedOf(keys)),
+            action: () => {
+              run(structure => void flipParts(structure, keys, true), pickedOf(keys));
+            },
           },
           {
             label: 'Top to Bottom',
             icon: 'down',
-            action: () => run(structure => void flipParts(structure, keys, false), pickedOf(keys)),
+            action: () => {
+              run(structure => void flipParts(structure, keys, false), pickedOf(keys));
+            },
           },
         ],
       },
@@ -532,30 +574,44 @@ export function useStructuralFormula({
         disabled: no,
         submenu: [15, 30, 60, 90, 180, -15, -30, -60, -90].map(degrees => ({
           label: degrees > 0 ? `${degrees}° Left` : `${-degrees}° Right`,
-          action: () => run(structure => void rotateParts(structure, keys, degrees), pickedOf(keys)),
+          action: () => {
+            run(structure => void rotateParts(structure, keys, degrees), pickedOf(keys));
+          },
         })),
       },
       {
         label: 'Draw Hydrogens',
         icon: 'unfold',
         disabled: no,
-        action: () => run(structure => void showHydrogens(structure, keys), pickedOf(keys)),
+        action: () => {
+          run(structure => void showHydrogens(structure, keys), pickedOf(keys));
+        },
       },
       {
         label: 'Fold In Hydrogens',
         icon: 'fold',
         disabled: no,
-        action: () => run(structure => void hideHydrogens(structure, keys), pickedOf(keys)),
+        action: () => {
+          run(structure => void hideHydrogens(structure, keys), pickedOf(keys));
+        },
       },
       '-',
-      { label: 'Copy as SMILES', icon: 'copy', action: () => copySmiles(keys) },
+      {
+        label: 'Copy as SMILES',
+        icon: 'copy',
+        action: () => {
+          copySmiles(keys);
+        },
+      },
       '-',
       {
         label: keys.length > 1 ? `Delete ${keys.length} Selected` : 'Delete',
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => run(structure => void removeParts(structure, keys), ''),
+        action: () => {
+          run(structure => void removeParts(structure, keys), '');
+        },
       },
       ...offered(),
     ];
@@ -566,17 +622,20 @@ export function useStructuralFormula({
       label: 'Clean Up All',
       icon: 'check',
       disabled: no || (read.structure.molecules.length ? null : 'There is nothing to clean up.'),
-      action: () =>
+      action: () => {
         run(structure => {
           for (const molecule of structure.molecules) {
             cleanUp(structure, molecule.id);
           }
-        }),
+        });
+      },
     },
     {
       label: 'Select All',
       disabled: read.structure.molecules.length ? null : 'There is nothing to select.',
-      action: () => pick(pickedOf(drawn.molecules.map(one => one.key))),
+      action: () => {
+        pick(pickedOf(drawn.molecules.map(one => one.key)));
+      },
     },
     ...(at
       ? [
@@ -585,13 +644,17 @@ export function useStructuralFormula({
             label: 'Add Carbon Here',
             icon: 'plus',
             disabled: no,
-            action: () => run(structure => usedOn(structure, { what: 'atom', element: 'C' }, { at })),
+            action: () => {
+              run(structure => usedOn(structure, { what: 'atom', element: 'C' }, { at }));
+            },
           },
           {
             label: 'Add Benzene Here',
             icon: 'plus',
             disabled: no,
-            action: () => run(structure => usedOn(structure, { what: 'ring', size: 6, aromatic: true }, { at })),
+            action: () => {
+              run(structure => usedOn(structure, { what: 'ring', size: 6, aromatic: true }, { at }));
+            },
           },
         ]
       : []),

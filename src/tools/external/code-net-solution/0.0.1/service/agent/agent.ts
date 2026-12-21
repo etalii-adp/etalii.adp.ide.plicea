@@ -91,7 +91,7 @@ const optionalFolder = (args: Readonly<Record<string, unknown>>): string => {
   return folderNameOf(textArg(args, 'folder'));
 };
 
-const functions: readonly AgentFunction<Doc>[] = [
+const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_project',
     'Adds a project to the solution, in a solution folder where one is named (made where it is not there yet).',

@@ -28,7 +28,9 @@ import { fromText } from './engrave/signs';
 import { edit } from './operations';
 import { repick, scoreOf, selectedFroms } from './shared';
 
-type Doc = { text: string };
+interface Doc {
+  text: string;
+}
 const KINDS: Partial<Record<MusicEvent['kind'], string>> = {
   note: 'Note',
   chord: 'Chord',
@@ -106,7 +108,7 @@ function timeOf(staff: Staff, event: MusicEvent): string {
 }
 const clefName = (clef: string): string => clef.replace(/_8$/, ' 8 below').replace(/^./, first => first.toUpperCase());
 /* the keys of the Properties, by their tonic in Dutch names and their mode, by fifths */
-const KEYS: readonly (readonly [string, 'major' | 'minor'])[] = [
+const KEYS: ReadonlyArray<readonly [string, 'major' | 'minor']> = [
   ...'ces ges des as es bes f c g d a e b fis cis'.split(' ').map(name => [name, 'major'] as const),
   ...'as es bes f c g d a e b fis cis gis dis ais'.split(' ').map(name => [name, 'minor'] as const),
 ];
@@ -145,7 +147,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
   }
   const language = read.score.language;
   const change = (label: string, by: (texts: Texts) => ReturnType<typeof setDuration>): void =>
-    void edit(host, item, doc.text, label, by, froms => repick(item, froms));
+    void edit(host, item, doc.text, label, by, froms => {
+      repick(item, froms);
+    });
   const pitched = event.kind === 'note' || event.kind === 'chord';
   const pitches = (event.notes ?? []).map(note => nameOf(note.pitch, language) + marksOf(note.pitch.octave));
   const written = event.marks
@@ -199,15 +203,25 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
         many: written.map(one => [one, markLabel(one)] as const),
         options: MARKS.filter(([one]) => !written.includes(one)).map(([one, label]) => [one, label] as const),
         lock: locked,
-        add: value => change('Add mark', texts => addMark(texts, [from], value)),
-        remove: value => change('Remove mark', texts => removeMarks(texts, [from], { written: value })),
+        add: value => {
+          change('Add mark', texts => addMark(texts, [from], value));
+        },
+        remove: value => {
+          change('Remove mark', texts => removeMarks(texts, [from], { written: value }));
+        },
       },
     ]);
   }
   if (pitched && !locked) {
     music.push([
       '',
-      { action: 'Make rest', icon: 'eraser', run: () => change('Make rest', texts => toRests(texts, [from])) },
+      {
+        action: 'Make rest',
+        icon: 'eraser',
+        run: () => {
+          change('Make rest', texts => toRests(texts, [from]));
+        },
+      },
     ]);
   }
   /* the staff it is on, and the verses sung to it, each typed as its words; an empty last one adds a verse */
@@ -219,7 +233,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
       field: verses[at] ? verseText(read.texts, verses[at]) : '',
       hint: verses[at] ? undefined : 'Words sung to the notes: syl -- la -- bles',
       lock: locked,
-      set: value => change('Set lyrics', texts => setLyrics(texts, from, at, value)),
+      set: value => {
+        change('Set lyrics', texts => setLyrics(texts, from, at, value));
+      },
     },
   ];
   const voice = staff?.voices.find(one => one.events.includes(event));
@@ -231,7 +247,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
             field: staff.instrument ?? '',
             hint: 'The name before the staff',
             lock: locked,
-            set: value => change('Set instrument', texts => setStaffName(texts, from, 'instrument', value)),
+            set: value => {
+              change('Set instrument', texts => setStaffName(texts, from, 'instrument', value));
+            },
           },
         ],
         [
@@ -240,7 +258,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
             field: staff.shortInstrument ?? '',
             hint: 'The name before the later systems',
             lock: locked,
-            set: value => change('Set short name', texts => setStaffName(texts, from, 'short', value)),
+            set: value => {
+              change('Set short name', texts => setStaffName(texts, from, 'short', value));
+            },
           },
         ],
         ...(voice
@@ -251,7 +271,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
                   field: lastOf(voice, event, 'clef')?.value ?? 'treble',
                   options: CLEFS.map(clef => [clef, clefName(clef)] as const),
                   lock: locked,
-                  set: (value: string) => change('Set clef', texts => setClef(texts, from, value)),
+                  set: (value: string) => {
+                    change('Set clef', texts => setClef(texts, from, value));
+                  },
                 },
               ] as PropRow,
             ]
@@ -314,10 +336,11 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
         field: mark.direction,
         options: DIRECTIONS,
         lock: locked,
-        set: value =>
+        set: value => {
           change('Set direction', texts =>
             setDirection(texts, from, fromText(mark), value as 'up' | 'down' | 'default'),
-          ),
+          );
+        },
       },
     ]);
   if (event.duration && event.duration.factor.n !== event.duration.factor.d) {
@@ -348,7 +371,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
 function severalSheet(doc: DeepReadonly<Doc>, froms: readonly string[], sheets: Sheets<Doc>): PropSheet {
   const { host, item, locked } = sheets;
   const change = (label: string, by: (texts: Texts) => ReturnType<typeof setDuration>): void =>
-    void edit(host, item, doc.text, label, by, froms => repick(item, froms));
+    void edit(host, item, doc.text, label, by, froms => {
+      repick(item, froms);
+    });
   return {
     icon: 'music',
     title: `${froms.length} selected`,
@@ -390,7 +415,9 @@ function severalSheet(doc: DeepReadonly<Doc>, froms: readonly string[], sheets: 
                   {
                     action: 'Make rests',
                     icon: 'eraser',
-                    run: () => change('Make rests', texts => toRests(texts, froms)),
+                    run: () => {
+                      change('Make rests', texts => toRests(texts, froms));
+                    },
                   },
                 ] as PropRow,
               ]),

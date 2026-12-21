@@ -23,12 +23,13 @@ export const checks: DocumentChecks = ({ document }) => {
       found.push(`${where} names the property "${id}", which the table does not have`);
     }
   };
-  doc.rows.forEach((row, at) =>
+  doc.rows.forEach((row, at) => {
     (row.cells ?? []).forEach((cell, c) => {
       const where = `rows[${at}].cells[${c}]`;
       const property = properties.get(cell.property);
       if (!property) {
-        return named(cell.property, where);
+        named(cell.property, where);
+        return;
       }
       const options = new Set((property.options ?? []).map(one => one.id));
       for (const option of [cell.option, ...(cell.options ?? []).map(one => one.option)]) {
@@ -43,18 +44,23 @@ export const checks: DocumentChecks = ({ document }) => {
           }
         }
       }
-    }),
-  );
-  const conditions = (filters: readonly TableFilter[] | undefined, where: string): void =>
-    (filters ?? []).forEach((one, at) =>
+    });
+  });
+  const conditions = (filters: readonly TableFilter[] | undefined, where: string): void => {
+    (filters ?? []).forEach((one, at) => {
       'match' in one
         ? conditions(one.conditions, `${where}[${at}].conditions`)
-        : named(one.property, `${where}[${at}]`),
-    );
+        : named(one.property, `${where}[${at}]`);
+    });
+  };
   doc.views.forEach((view, at) => {
     const where = `views[${at}]`;
-    (view.columns ?? []).forEach((one, c) => named(one.property, `${where}.columns[${c}]`));
-    (view.sorts ?? []).forEach((one, s) => named(one.property, `${where}.sorts[${s}]`));
+    (view.columns ?? []).forEach((one, c) => {
+      named(one.property, `${where}.columns[${c}]`);
+    });
+    (view.sorts ?? []).forEach((one, s) => {
+      named(one.property, `${where}.sorts[${s}]`);
+    });
     named(view.groupBy, `${where}.groupBy`);
     named(view.freeze, `${where}.freeze`);
     conditions(view.filter, `${where}.filter`);

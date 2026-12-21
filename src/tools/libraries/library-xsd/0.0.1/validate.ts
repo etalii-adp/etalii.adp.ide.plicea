@@ -27,7 +27,13 @@ export interface XmlFinding {
 }
 
 type Libxml = typeof libxml;
-type Detail = { message: string; level?: number; line?: number; col?: number; file?: string };
+interface Detail {
+  message: string;
+  level?: number;
+  line?: number;
+  col?: number;
+  file?: string;
+}
 let library: Promise<Libxml> | undefined;
 /* the files of every set that was loaded, by the name libxml2 asks for them: xsd/<id>/<file> */
 const buffers: Record<string, Uint8Array> = {};

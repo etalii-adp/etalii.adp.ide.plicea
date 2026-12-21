@@ -22,7 +22,7 @@ const monthNamed = (word: string): number | undefined => {
 };
 const CLOCK = String.raw`(?:[T ](\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,7}))?)?)?(Z|[+-]\d{2}:\d{2})?`;
 /* each form that is read, and how its parts give the year, the month (from 1) and the day */
-const FORMS: readonly [RegExp, (parts: readonly string[]) => [number, number | undefined, number]][] = [
+const FORMS: ReadonlyArray<[RegExp, (parts: readonly string[]) => [number, number | undefined, number]]> = [
   [new RegExp(`^(\\d{4})-(\\d{1,2})-(\\d{1,2})${CLOCK}$`, 'i'), ([y, m, d]) => [Number(y), Number(m), Number(d)]],
   [new RegExp(`^(\\d{4})/(\\d{1,2})/(\\d{1,2})${CLOCK}$`, 'i'), ([y, m, d]) => [Number(y), Number(m), Number(d)]],
   [new RegExp(`^(\\d{1,2})/(\\d{1,2})/(\\d{4})${CLOCK}$`, 'i'), ([m, d, y]) => [Number(y), Number(m), Number(d)]],

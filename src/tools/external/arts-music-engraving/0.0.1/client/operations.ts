@@ -90,7 +90,7 @@ export function edit(
 }
 
 /* the texts each item's last edits were made on, each with the text it wrote, oldest first */
-const lastWritten = new Map<string, { from: string; to: string }[]>();
+const lastWritten = new Map<string, Array<{ from: string; to: string }>>();
 /* how many of an item's last edits are kept: more than a store falls behind */
 const KEPT_EDITS = 16;
 /* the text the last edits made of a text a store holds: followed from edit to edit, from the first that was made on it;
@@ -226,7 +226,7 @@ export const COMMANDS = {
 } satisfies Record<string, Command>;
 /* the instruments Add Instrument offers, each with the clef it is written in; the name is changed in the Properties of
    any bar of its staff */
-export const INSTRUMENTS: readonly (readonly [name: string, clef: string])[] = [
+export const INSTRUMENTS: ReadonlyArray<readonly [name: string, clef: string]> = [
   ['Flute', 'treble'],
   ['Oboe', 'treble'],
   ['Clarinet', 'treble'],

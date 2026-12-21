@@ -93,8 +93,10 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     why: 'what a push did (confirmation), a remote typed in that is refused',
   },
 };
-/* where toast is made or handed on, which is no notice of its own */
-const NOT_CALLS = /export function toast|popups\.toast\(\.\.\.|toast\(message: string|=> host\.shell\.toast\(message\)/;
+/* where toast is made or handed on, which is no notice of its own: an arrow that hands it on has its body in braces
+   since the TypeScript guiding principles' ADP-FUNC-015 */
+const NOT_CALLS =
+  /export function toast|popups\.toast\(\.\.\.|toast\(message: string|=> host\.shell\.toast\(message\)|^\s*host\.shell\.toast\(message\);$/;
 const MADE = ['src/core/client/common/popups.ts', 'src/core/client/common/ide/failed.ts'];
 
 const files = (folder: string): string[] =>

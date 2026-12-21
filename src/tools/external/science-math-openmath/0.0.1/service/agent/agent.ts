@@ -214,7 +214,7 @@ function changed(
 }
 const shown = (om: Om): string => popcornOf(om) ?? 'the formula';
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'read_sheet',
     'Reads the sheet: every card with its id, place and marks, its steps as Popcorn with their relations and reasons, the frames, and what is wrong.',

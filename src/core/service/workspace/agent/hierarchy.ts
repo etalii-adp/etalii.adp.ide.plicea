@@ -92,7 +92,7 @@ export function hierarchyTools(
       .flatMap(type => disk.kindOfType(type) ?? [])
       .filter((kind, at, all) => all.findIndex(other => other.name === kind.name) === at);
   const settingsOf = (level: Node) => disk.levels().find(one => one.itemId === level.id);
-  const placesOf = (level: Node): { itemId: string; x: number; y: number }[] => {
+  const placesOf = (level: Node): Array<{ itemId: string; x: number; y: number }> => {
     const settings = settingsOf(level);
     const own = settings?.ownLayout ?? [];
     return (own.length ? own : (settings?.layout ?? [])).map(place => ({

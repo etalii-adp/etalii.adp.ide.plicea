@@ -262,7 +262,7 @@ const MIXED: ScribblesDocument = written({
 });
 const ALL = MIXED.objects.map(object => object.id);
 const byId = (doc: ScribblesDocument, id: string): ScribblesObject => doc.objects.find(object => object.id === id)!;
-const box = (doc: ScribblesDocument, id: string): (number | undefined)[] => {
+const box = (doc: ScribblesDocument, id: string): Array<number | undefined> => {
   const { x, y, width, height, rotation } = byId(doc, id) as ScribblesStroke;
   return [x, y, width, height, rotation];
 };
@@ -1263,7 +1263,7 @@ const texts = (doc: ScribblesDocument): ScribblesText[] =>
 /* what measures a text in these tests: every letter half as wide as the letters are high, a line a fifth higher than
    they are, and a text that wraps broken after as many letters as its width holds */
 /* where a text is and how large its box is */
-const boxed = (text: ScribblesText): (number | undefined)[] => [text.x, text.y, text.width, text.height];
+const boxed = (text: ScribblesText): Array<number | undefined> => [text.x, text.y, text.width, text.height];
 const MEASURE: Measure = (words, wrap) => {
   const size = words.textSize ?? 16;
   const most = wrap === undefined ? Infinity : Math.max(1, Math.floor(wrap / (size / 2)));

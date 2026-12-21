@@ -33,7 +33,7 @@ const minus = oms('arith1', 'minus');
 const times = oms('arith1', 'times');
 
 test('what is typed means what it says', () => {
-  const cases: [string, Om][] = [
+  const cases: Array<[string, Om]> = [
     ['$x + 1', oma(plus, omv('x'), omi(1))],
     ['$a + $b + $c', oma(plus, omv('a'), omv('b'), omv('c'))],
     ['($a + $b) + $c', oma(plus, oma(plus, omv('a'), omv('b')), omv('c'))],

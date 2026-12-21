@@ -29,7 +29,7 @@ function typing(text: string, state: Editing = editingOf([])): Editing {
       let name = text.slice(at + 1, end);
       const key: { -readonly [K in keyof Key]: Key[K] } = { key: '' };
       while (/^[\^+]/.test(name)) {
-        if (name[0] === '^') {
+        if (name.startsWith('^')) {
           key.control = true;
         } else {
           key.shift = true;

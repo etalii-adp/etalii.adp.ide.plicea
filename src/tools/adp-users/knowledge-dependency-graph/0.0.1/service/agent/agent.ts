@@ -226,7 +226,7 @@ function layOut(doc: Doc, ids: ReadonlySet<string>, firstRow: number): void {
   }
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
     'add_node',
     'Adds a node: something other nodes can depend on. Without a place it goes 240 to the right of the node named in right_of, and otherwise on a row under every node. It may depend on other nodes, and others on it, at once.',

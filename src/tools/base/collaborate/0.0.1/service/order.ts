@@ -8,7 +8,7 @@
 const ROOM = 1e-9;
 
 /* the places of the longest run of numbers that rise, of the numbers that are given */
-function rising(numbers: readonly (number | undefined)[]): Set<number> {
+function rising(numbers: ReadonlyArray<number | undefined>): Set<number> {
   /* ends[k] is the place of the smallest number that ends a rising run of k + 1 numbers; before[i] the place before i */
   const ends: number[] = [];
   const before = new Array<number>(numbers.length).fill(-1);

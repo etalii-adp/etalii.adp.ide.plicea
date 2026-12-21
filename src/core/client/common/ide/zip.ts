@@ -40,7 +40,7 @@ function dosOf(when: Date): { time: number; date: number } {
 /* A ZIP archive of files, each by its path in it, with / between its parts. Refused (thrown) where there are more
    files or more bytes than a ZIP without its 64-bit extension holds. */
 export function zipOf(
-  files: readonly { path: string; bytes: Uint8Array }[],
+  files: ReadonlyArray<{ path: string; bytes: Uint8Array }>,
   when = new Date(),
 ): Uint8Array<ArrayBuffer> {
   if (files.length > ZIP_MOST_FILES) {

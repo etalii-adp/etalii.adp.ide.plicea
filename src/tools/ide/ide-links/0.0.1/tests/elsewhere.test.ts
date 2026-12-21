@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import type { LinkableDocument } from '../../../../../core/client/common/tool/kit';
 import { elsewhere, LISTED, pathOf, whyNotWith } from '../client/elsewhere';
 
-const document = (itemId: string, path: string[], items: { key: string; id?: string; name: string }[]) =>
+const document = (itemId: string, path: string[], items: Array<{ key: string; id?: string; name: string }>) =>
   ({
     itemId,
     name: `Document ${itemId}`,

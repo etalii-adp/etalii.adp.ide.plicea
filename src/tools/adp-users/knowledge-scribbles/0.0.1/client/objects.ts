@@ -147,7 +147,9 @@ export function caretAt(element: HTMLElement, at?: { x: number; y: number }): vo
   selection.addRange(range);
 }
 
-export const untold = (event: Event): void => event.stopPropagation();
+export const untold = (event: Event): void => {
+  event.stopPropagation();
+};
 
 /* What the background of a memo is drawn as: nothing for none, a value as it was chosen, and a colour of the palette
    as a tint of it on the surface, so that what the memo says is read on it in both themes whatever colour it is
@@ -168,7 +170,7 @@ export interface ShapeLook {
   colour: string;
   width: number;
   dashes: string | undefined;
-  forms: { form: Stretched; fill: string }[];
+  forms: Array<{ form: Stretched; fill: string }>;
 }
 
 export const NONE = 'none';
@@ -208,7 +210,7 @@ export interface LineLook {
   dashes: string | undefined;
   d: string;
   middle: readonly [number, number];
-  marks: { at: 'begin' | 'end'; d: string; fill: string; placed: string }[];
+  marks: Array<{ at: 'begin' | 'end'; d: string; fill: string; placed: string }>;
 }
 
 export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineLook {
@@ -274,7 +276,9 @@ export function useTyping({
     }
     element.focus({ preventScroll: true });
     caretAt(element, typed.at);
-    return () => leave(false);
+    return () => {
+      leave(false);
+    };
   }, []);
   return { field, leave, written, wraps };
 }
@@ -325,7 +329,7 @@ export function useObjects({
   among,
   typed,
 }: {
-  objects: readonly DeepReadonly<ScribblesObject>[];
+  objects: ReadonlyArray<DeepReadonly<ScribblesObject>>;
   among?: Among;
   typed?: Typed;
 }) {

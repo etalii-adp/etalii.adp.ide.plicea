@@ -84,8 +84,12 @@ export const Page = ({
               sheet={safeSheet(css)}
               at={i}
               on={i === picked}
-              pick={() => pick(i)}
-              open={() => open(i)}
+              pick={() => {
+                pick(i);
+              }}
+              open={() => {
+                open(i);
+              }}
             />
           ))}
         </div>

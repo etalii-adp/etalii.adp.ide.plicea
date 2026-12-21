@@ -31,7 +31,11 @@ export const runs = (items: readonly Item[], host: ToolHost): RunConfiguration[]
         group: '.NET Projects',
         run: () => void runner().run(configurationOf(host, item)),
         debug: () => void debugProject(host, item, TYPE),
-        stop: stateOf(item).running ? () => runner().stop() : undefined,
+        stop: stateOf(item).running
+          ? () => {
+              runner().stop();
+            }
+          : undefined,
       },
     ];
   });

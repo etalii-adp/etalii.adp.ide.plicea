@@ -87,7 +87,7 @@ export interface Drawn extends Look {
 /* a new id of an object: a ShortGuid, as every id (src/core/platform/ids.ts) */
 export const newObjectId = newShortGuid;
 /* an id no object of a drawing has */
-export function objectId(objects: readonly { id: string }[], make: () => string = newObjectId): string {
+export function objectId(objects: ReadonlyArray<{ id: string }>, make: () => string = newObjectId): string {
   const taken = new Set(objects.map(object => object.id));
   let id = make();
   while (taken.has(id)) {
@@ -319,12 +319,12 @@ const LOOKS = {
   line: ['route', 'begin', 'end', 'dash', 'size', 'colour'],
   label: ['colour', ...WRITTEN],
   memo: ['colour', 'fill', ...WRITTEN],
-} as const satisfies Record<string, readonly (keyof Look)[]>;
+} as const satisfies Record<string, ReadonlyArray<keyof Look>>;
 /* What of a look an object has: a stroke all of a line, a shape and a connection line no pen type, a shape its fill
    beside it, and a label and a memo their colour and how they are written, a memo its background beside them. A
    shape and a line that carry a text have how it is written and its colour as well; without a text they have none
    of it, as a file holds none of it then. */
-function looksOf(object: DeepReadonly<ScribblesObject>): readonly (keyof Look)[] {
+function looksOf(object: DeepReadonly<ScribblesObject>): ReadonlyArray<keyof Look> {
   if (object.type === 'text') {
     return LOOKS[object.form ?? DEFAULTS.form];
   }
@@ -350,7 +350,7 @@ function defaultOf(key: keyof Look, object: DeepReadonly<ScribblesObject>): Look
 /* what the objects of a selection have of a look: the keys any of them has, and of each the value where all that
    have it have the same one, said or as its default. A key they differ in is named and has no value. */
 export interface SharedLook {
-  has: (keyof Look)[];
+  has: Array<keyof Look>;
   look: Look;
 }
 const LOOK_KEYS = ['pen', 'route', 'begin', 'end', 'dash', 'size', 'colour', 'fill', ...WRITTEN, 'textColour'] as const;

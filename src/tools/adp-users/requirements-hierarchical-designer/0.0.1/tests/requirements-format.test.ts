@@ -51,7 +51,7 @@ test('a new requirement takes the next number, numbers the placeholder, moves th
   const now = linesOf(added.body!);
   assert.equal(now[0], ENVELOPE);
   assert.equal(now[1], '<!-- last: ITEM-0007 REQ-0014 -->');
-  assert.ok(now.some(line => /REQ-0013 A guest is offered an account/.test(line)));
+  assert.ok(now.some(line => line.includes('REQ-0013 A guest is offered an account')));
   const before = new Set(linesOf(WEB_SHOP));
   const changed = now.filter(line => !before.has(line));
   assert.equal(changed.length, 3, changed.join('\n'));

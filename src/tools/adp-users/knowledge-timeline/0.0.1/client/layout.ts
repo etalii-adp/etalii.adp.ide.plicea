@@ -124,7 +124,7 @@ const HOUR = 60 * MINUTE;
 /* the least room a label of the ruler has */
 const ROOM = 80;
 /* the steps the ruler says times at, short ones by their length and long ones in months */
-const STEPS: readonly ({ ms: number } | { months: number })[] = [
+const STEPS: ReadonlyArray<{ ms: number } | { months: number }> = [
   { ms: SECOND },
   { ms: 15 * SECOND },
   { ms: MINUTE },

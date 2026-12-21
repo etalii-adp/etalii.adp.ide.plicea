@@ -34,7 +34,7 @@ const STATUS: Record<Vcs, string> = {
   C: 'In conflict',
 };
 
-const present = <T>(list: (T | Falsy)[]): T[] => list.filter(Boolean) as T[];
+const present = <T>(list: Array<T | Falsy>): T[] => list.filter(Boolean) as T[];
 
 /* the sheet of an item: what it is, what its tool says of its kind alone, how it is stored, where it comes from, and
    what git and validation say of it */

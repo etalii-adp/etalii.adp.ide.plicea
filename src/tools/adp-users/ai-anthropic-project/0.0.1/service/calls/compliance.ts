@@ -205,7 +205,9 @@ export class ComplianceSource implements Source {
         changed(`messages:${chosen}`);
       }
     }, this.checkEveryMs);
-    return () => clearInterval(timer);
+    return () => {
+      clearInterval(timer);
+    };
   }
 
   models(): Promise<Model[]> {

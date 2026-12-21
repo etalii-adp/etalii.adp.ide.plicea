@@ -86,8 +86,12 @@ export const RunsMenu = ({
               key={one.id}
               one={one}
               on={one.id === chosen}
-              choose={() => choose(one)}
-              start={debug => start(one, debug)}
+              choose={() => {
+                choose(one);
+              }}
+              start={debug => {
+                start(one, debug);
+              }}
             />
           ))}
           <div class="msep"></div>
@@ -118,8 +122,12 @@ export const RunsMenu = ({
                         key={'a' + one.id}
                         one={one}
                         on={one.id === chosen}
-                        choose={() => choose(one)}
-                        start={debug => start(one, debug)}
+                        choose={() => {
+                          choose(one);
+                        }}
+                        start={debug => {
+                          start(one, debug);
+                        }}
                       />
                     ))}
                 </>

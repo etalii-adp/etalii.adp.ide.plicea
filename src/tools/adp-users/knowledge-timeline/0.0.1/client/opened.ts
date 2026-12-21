@@ -131,8 +131,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(shown.item),
             presence: () => host.collaboration.presence(shown.item),
             watch: changed => host.collaboration.watch(shown.item, changed),
-            report: what => host.collaboration.report(shown.item, what),
-            follow: id => host.collaboration.follow(shown.item, id),
+            report: what => {
+              host.collaboration.report(shown.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(shown.item, id);
+            },
           },
         }),
       empty: () => ({ timeline: 1, elements: [], connections: [] }),
@@ -210,9 +214,29 @@ export const viewWith = ({
             [
               'Timing',
               [
-                ['Begin', typed(shown.begin, value => time('begin', value), locked)],
+                [
+                  'Begin',
+                  typed(
+                    shown.begin,
+                    value => {
+                      time('begin', value);
+                    },
+                    locked,
+                  ),
+                ],
                 ...(shown.end !== undefined
-                  ? [['End', typed(shown.end, value => time('end', value), locked)] as PropRow]
+                  ? [
+                      [
+                        'End',
+                        typed(
+                          shown.end,
+                          value => {
+                            time('end', value);
+                          },
+                          locked,
+                        ),
+                      ] as PropRow,
+                    ]
                   : []),
                 ['Lasts', lasting(shown.begin, shown.end)],
               ],
@@ -364,7 +388,13 @@ export function useTimeline(
   /* the document as it is drawn: while something is dragged or resized, with it where the pointer has it */
   const [doc, live] = useLive<TimelineDocument>(kept);
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   /* the element whose label is typed in place */
   const [renaming, rename] = useState<string | null>(null);
@@ -388,9 +418,10 @@ export function useTimeline(
     element =>
       element.startsWith('e.') && laid
         ? {
-            by: (doc, dx, dy) =>
+            by: (doc, dx, dy) => {
               doc.elements[Number(element.slice(2))] &&
-              moveBy(doc.elements[Number(element.slice(2))], dx / laid.per, Math.round(dy / GRID.row)),
+                moveBy(doc.elements[Number(element.slice(2))], dx / laid.per, Math.round(dy / GRID.row));
+            },
           }
         : undefined,
     { held, live },
@@ -448,17 +479,24 @@ export function useTimeline(
   useEffect(looked, [!!shared]);
   /* what is wrong, listed in the Problems while the timeline shows; picking one there selects what it is about */
   const findings = doc ? findingsOf(doc) : [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
       findings.map(finding => ({
         severity: finding.severity,
         message: finding.message,
-        select: () => pick(finding.element),
+        select: () => {
+          pick(finding.element);
+        },
       })),
-    ),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   const no = locked ? 'The timeline cannot be changed.' : null;
   /* changes the document and selects what the change answers; typing starts in what it added */
   const run = (operation: (doc: TimelineDocument) => string, typing = false): void => {
@@ -483,7 +521,9 @@ export function useTimeline(
     label: 'Arrange diagram',
     icon: 'layout',
     disabled: no ?? (doc?.elements.length ? null : NOTHING_TO_ARRANGE),
-    action: () => run(d => (arrange(d), picked)),
+    action: () => {
+      run(d => (arrange(d), picked));
+    },
   });
   /* what can be added where the menu was opened */
   const adds = (time: number, row: number): MenuEntry[] => [
@@ -491,9 +531,17 @@ export function useTimeline(
       label: 'Add element here',
       icon: 'plus',
       disabled: no,
-      action: () => run(d => addElement(d, { begin: time, end: time + 14 * DAY, row }), true),
+      action: () => {
+        run(d => addElement(d, { begin: time, end: time + 14 * DAY, row }), true);
+      },
     },
-    { label: 'Add moment here', disabled: no, action: () => run(d => addElement(d, { begin: time, row }), true) },
+    {
+      label: 'Add moment here',
+      disabled: no,
+      action: () => {
+        run(d => addElement(d, { begin: time, row }), true);
+      },
+    },
   ];
   if (!doc || !laid || !doc.elements.length) {
     return { stop: 0 as const, host, up, offered, arranging, adds };
@@ -567,7 +615,9 @@ export function useTimeline(
         const place = placeOf(now.clientX, now.clientY);
         run(d => addRelated(d, at, place.time, place.row, backwards), true);
       },
-      cancel: () => drawBand(null),
+      cancel: () => {
+        drawBand(null);
+      },
     });
   };
   /* A press on an element: with Relation it starts a connection from its end, and otherwise selects it and moves
@@ -615,7 +665,9 @@ export function useTimeline(
         const at2 = time;
         void change(d => void (d.elements[at] && resize(d.elements[at], edge, at2)), elementKey(at));
       },
-      cancel: () => live.show(null),
+      cancel: () => {
+        live.show(null);
+      },
     });
   };
   /* while something is dragged: the time its left edge would land on and its row, above it */
@@ -636,12 +688,12 @@ export function useTimeline(
   const others = shared?.others ?? [];
   /* asks for a text in a dialog, and gives it to done */
   const ask = (title: string, label: string, value: string, ok: string, done: (text: string) => void): void => {
-    host.shell.dialog(title, h(Asked, { label, value }), ok, form =>
-      done($<HTMLInputElement>('#tl-ask', form).value.trim()),
-    );
+    host.shell.dialog(title, h(Asked, { label, value }), ok, form => {
+      done($<HTMLInputElement>('#tl-ask', form).value.trim());
+    });
     requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.dlg #tl-ask')?.select());
   };
-  const giveEnd = (at: number): void =>
+  const giveEnd = (at: number): void => {
     ask('Give it an end', 'End', doc.elements[at].begin, 'Set', end => {
       const why = whyNotEnd(doc.elements[at], end);
       if (why) {
@@ -650,8 +702,9 @@ export function useTimeline(
         run(d => ((d.elements[at].end = end), elementKey(at)));
       }
     });
-  const relabel = (at: number): void =>
-    ask('Relabel', 'Label', connections[at]?.label ?? '', 'Set', label =>
+  };
+  const relabel = (at: number): void => {
+    ask('Relabel', 'Label', connections[at]?.label ?? '', 'Set', label => {
       run(d => {
         const one = d.connections?.[at];
         if (one) {
@@ -662,8 +715,9 @@ export function useTimeline(
           }
         }
         return connectionKey(at);
-      }),
-    );
+      });
+    });
+  };
   /* what can be done to an element, a connection, or several that are selected */
   const actions = (key: string): MenuEntry[] => {
     if (selecting.ids.length > 1 && selecting.on(key)) {
@@ -674,7 +728,9 @@ export function useTimeline(
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeAll(d, all)),
+          action: () => {
+            run(d => removeAll(d, all));
+          },
         },
         arranging(),
         ...offered(),
@@ -683,14 +739,23 @@ export function useTimeline(
     const connection = connectionAt(doc, key);
     if (connection >= 0) {
       return [
-        { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => relabel(connection) },
+        {
+          label: 'Relabel',
+          shortcut: KEYS.rename,
+          disabled: no,
+          action: () => {
+            relabel(connection);
+          },
+        },
         '-',
         {
           label: 'Remove relation',
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeAll(d, [key])),
+          action: () => {
+            run(d => removeAll(d, [key]));
+          },
         },
         arranging(),
         ...offered(),
@@ -703,10 +768,29 @@ export function useTimeline(
     const element = doc.elements[at];
     const count = connectionsOf(doc, at).length;
     return [
-      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(key) },
+      {
+        label: 'Rename',
+        shortcut: KEYS.rename,
+        disabled: no,
+        action: () => {
+          rename(key);
+        },
+      },
       element.end === undefined
-        ? { label: 'Give it an end', disabled: no, action: () => giveEnd(at) }
-        : { label: 'Remove its end', disabled: no, action: () => run(d => (delete d.elements[at].end, key)) },
+        ? {
+            label: 'Give it an end',
+            disabled: no,
+            action: () => {
+              giveEnd(at);
+            },
+          }
+        : {
+            label: 'Remove its end',
+            disabled: no,
+            action: () => {
+              run(d => (delete d.elements[at].end, key));
+            },
+          },
       /* linked with an item of another document (ide-links): by its id, or by its place where it has none yet */
       host.links.entry(item, element.id ?? `@e.${at}`, no),
       '-',
@@ -715,13 +799,17 @@ export function useTimeline(
         shortcut: KEYS.addChild,
         icon: 'plus',
         disabled: no,
-        action: () => run(d => addAfter(d, at), true),
+        action: () => {
+          run(d => addAfter(d, at), true);
+        },
       },
       {
         label: 'Add element below',
         shortcut: KEYS.addSibling,
         disabled: no,
-        action: () => run(d => addBelow(d, at), true),
+        action: () => {
+          run(d => addBelow(d, at), true);
+        },
       },
       '-',
       arranging(),
@@ -730,7 +818,9 @@ export function useTimeline(
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => run(d => removeAll(d, [key])),
+        action: () => {
+          run(d => removeAll(d, [key]));
+        },
       },
       ...offered(),
     ];

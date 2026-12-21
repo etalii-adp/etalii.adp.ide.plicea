@@ -252,7 +252,7 @@ export function removeParts(structure: Structure, keys: readonly string[]): void
 }
 
 /** The atoms of some keys: an atom by itself, a bond by its two atoms and a molecule by all of its own. */
-export function atomsOfKeys(structure: Structure, keys: readonly string[]): { molecule: Molecule; atom: Atom }[] {
+export function atomsOfKeys(structure: Structure, keys: readonly string[]): Array<{ molecule: Molecule; atom: Atom }> {
   const found = new Map<Atom, { molecule: Molecule; atom: Atom }>();
   for (const key of keys) {
     const parts = partsOf(key);
@@ -331,7 +331,7 @@ function ringOrders(
   molecule: Molecule,
   ids: readonly string[],
   aromatic: boolean,
-  existing: readonly (Bond | undefined)[],
+  existing: ReadonlyArray<Bond | undefined>,
 ): BondOrder[] {
   if (!aromatic) {
     return ids.map(() => 1);

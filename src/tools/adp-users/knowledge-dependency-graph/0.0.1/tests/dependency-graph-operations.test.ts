@@ -165,7 +165,7 @@ test('a graph from before is read as one of now: what it needs to its right, on 
     edges: [
       [1, 0],
       [2, 1],
-    ] as [number, number][],
+    ] as Array<[number, number]>,
   };
   const now = fromEarlier(earlier);
   assert.deepEqual(

@@ -141,7 +141,16 @@ function menuOf(
             shortcut: KEYS.remove,
             icon: 'trash',
             disabled: frozen,
-            action: () => void changed(host, item, change, editing => removeTriple(editing, triple), ''),
+            action: () =>
+              void changed(
+                host,
+                item,
+                change,
+                editing => {
+                  removeTriple(editing, triple);
+                },
+                '',
+              ),
           },
         ]
       : [];
@@ -159,7 +168,16 @@ function menuOf(
             shortcut: KEYS.remove,
             icon: 'trash',
             disabled: frozen,
-            action: () => void changed(host, item, change, editing => removeEntity(editing, entity.value), ''),
+            action: () =>
+              void changed(
+                host,
+                item,
+                change,
+                editing => {
+                  removeEntity(editing, entity.value);
+                },
+                '',
+              ),
           },
         ]
       : [...arrow, ...empty];
@@ -257,7 +275,7 @@ export function disjointGroupsOf(ontology: Ontology, value: string): string[] {
   return [...found];
 }
 
-export const TABS: readonly (readonly [OwlTab, string])[] = [
+export const TABS: ReadonlyArray<readonly [OwlTab, string]> = [
   [HEADER, 'Ontology'],
   ...SORTS.map(sort => [sort, SORT_NAMES[sort][1]] as const),
 ];
@@ -393,7 +411,9 @@ export function resized(event: PointerEvent, host: ToolHost): void {
       width = clamp(from + dx, 180, Math.max(180, box.offsetWidth - 240));
       box.style.setProperty('--owl-tree', `${width}px`);
     },
-    up: () => host.shell.look(TREE_WIDTH, width),
+    up: () => {
+      host.shell.look(TREE_WIDTH, width);
+    },
   });
 }
 
@@ -418,8 +438,9 @@ export function useAdder({
   );
   /* a list shows its first choice until one is chosen */
   const shown = values.map((value, index) => value || (listed[index]![0]?.[0] ?? ''));
-  const setAt = (index: number, value: string): void =>
+  const setAt = (index: number, value: string): void => {
     set(values.map((one, at) => (at === index ? value : at > index && 'options' in fields[at]! ? '' : one)));
+  };
   const done = (): void => {
     add(shown);
     close();
@@ -483,11 +504,11 @@ export function useClassDescription({ describing }: { describing: Describing }) 
   const adding =
     (predicate: string, equivalent: boolean) =>
     (values: readonly string[]): void =>
-      edit?.(editing =>
+      edit?.(editing => {
         values[0] === 'class'
           ? setLinked(editing, value, predicate, values[1]!, true)
-          : addRestrictionOf(editing, value, values.slice(1), equivalent),
-      );
+          : addRestrictionOf(editing, value, values.slice(1), equivalent);
+      });
   return { ontology, value, edit, go, subject, classes, classOrRestriction, adding, describing };
 }
 
@@ -505,7 +526,10 @@ export function usePropertyDescription({ describing }: { describing: Describing 
         ]
       : classes;
   const linking = (predicate: string) => (values: readonly string[]) =>
-    values[0] && edit?.(editing => setLinked(editing, value, predicate, values[0]!, true));
+    values[0] &&
+    edit?.(editing => {
+      setLinked(editing, value, predicate, values[0]!, true);
+    });
   const characteristics = CHARACTERISTICS.filter(([, , sorts]) => sorts.includes(sort));
   const has = new Set(characteristicsOf(ontology, value));
   return { value, sort, edit, subject, same, classes, ranges, linking, characteristics, has, describing };
@@ -582,7 +606,9 @@ export function useOwlDesigner(
       picking.current(element);
     };
     at.addEventListener(REVEAL, reveal);
-    return () => at.removeEventListener(REVEAL, reveal);
+    return () => {
+      at.removeEventListener(REVEAL, reveal);
+    };
   }, []);
   /* what was marked from elsewhere, as by the Toolbox or Link, shows on the tab it is on */
   useEffect(() => {

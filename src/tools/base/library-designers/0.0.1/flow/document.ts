@@ -5,6 +5,6 @@ export type StepType = 'Source' | 'Validate' | 'Transform' | 'Map' | 'Sink' | 'S
 export type StepFlag = 'new' | 'err';
 export interface FlowDocument {
   /* a step, with the id Link gives it where it is linked with an item of another document */
-  nodes: { id?: string; n: string; t: StepType; x: number; y: number; f?: StepFlag }[];
-  edges: [from: number, to: number][];
+  nodes: Array<{ id?: string; n: string; t: StepType; x: number; y: number; f?: StepFlag }>;
+  edges: Array<[from: number, to: number]>;
 }

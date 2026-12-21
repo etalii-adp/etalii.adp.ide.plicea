@@ -33,7 +33,9 @@ export const Wardley = (props: Shown<WardleyDocument>): VNode => {
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => pick('')}
+          unpick={() => {
+            pick('');
+          }}
           band={locked ? undefined : selecting.band}
           /* a right click on an item offers Link, with an item of another document (ide-links) */
           menu={event => {

@@ -171,7 +171,7 @@ export const headerOf = (text: string): string[] => {
 };
 
 /* the pairs of a map, in the order they are written; a key that is there twice is in it twice */
-export function pairsOf(node: unknown, what: string): [key: string, value: Node | null][] {
+export function pairsOf(node: unknown, what: string): Array<[key: string, value: Node | null]> {
   if (node == null) {
     return [];
   }
@@ -186,7 +186,11 @@ export function pairsOf(node: unknown, what: string): [key: string, value: Node 
   });
 }
 /* the keys of a map that may each be there once */
-export function once(pairs: [string, Node | null][], what: string, known: readonly string[]): Map<string, Node | null> {
+export function once(
+  pairs: Array<[string, Node | null]>,
+  what: string,
+  known: readonly string[],
+): Map<string, Node | null> {
   const found = new Map<string, Node | null>();
   for (const [key, value] of pairs) {
     if (!known.includes(key)) {
@@ -239,7 +243,7 @@ function toolsOf(node: Node | null | undefined, what: string): string[] {
   return [...new Set(tools)];
 }
 const ENTRY = ['id', 'folder', 'file', 'name', 'kind', 'icon', 'colour', 'tools'] as const;
-function entryOf(keys: [string, Node | null][], what: string): Entry {
+function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
   /* the keys of its kind are known by the kind it names, and only a file's entry names one */
   const kind = keys.find(([key]) => key === 'kind')?.[1];
   const named = isScalar(kind) && typeof kind.value === 'string' ? kind.value : undefined;
@@ -301,7 +305,7 @@ function entryOf(keys: [string, Node | null][], what: string): Entry {
   }
   return entry;
 }
-function placeOf(keys: [string, Node | null][], what: string): PlaceLine {
+function placeOf(keys: Array<[string, Node | null]>, what: string): PlaceLine {
   const found = once(keys, what, ['place', 'x', 'y']);
   return {
     place: text(found.get('place'), `${what}, place`),
@@ -309,11 +313,11 @@ function placeOf(keys: [string, Node | null][], what: string): PlaceLine {
     y: number(found.get('y'), `${what}, y`),
   };
 }
-function flowOf(keys: [string, Node | null][], what: string): FlowLine {
+function flowOf(keys: Array<[string, Node | null]>, what: string): FlowLine {
   const found = once(keys, what, ['from', 'to']);
   return { from: text(found.get('from'), `${what}, from`), to: text(found.get('to'), `${what}, to`) };
 }
-function noteOf(keys: [string, Node | null][], what: string): NoteLine {
+function noteOf(keys: Array<[string, Node | null]>, what: string): NoteLine {
   const found = once(keys, what, ['note', 'of', 'by', 'at', 'colour', 'box', 'text']);
   const box = once(pairsOf(found.get('box'), `${what}, box`), `${what}, box`, ['x', 'y', 'width', 'height']);
   const of = found.has('of') ? text(found.get('of'), `${what}, of`) : undefined;
@@ -336,7 +340,7 @@ function noteOf(keys: [string, Node | null][], what: string): NoteLine {
   };
 }
 const SECTION = ['id', 'name', 'type', 'component', 'binding', 'refresh', 'unbound'] as const;
-function sectionOf(keys: [string, Node | null][], what: string): SectionLine {
+function sectionOf(keys: Array<[string, Node | null]>, what: string): SectionLine {
   const found = once(keys, what, SECTION);
   const section: SectionLine = {
     id: text(found.get('id'), `${what}, id`),
@@ -369,7 +373,7 @@ const same = (a: object, b: object): boolean => JSON.stringify(a) === JSON.strin
    - two different entries of one element are an error: nothing here can tell which one is meant;
    - two different lines of one section of a web page are an error too, named by the lines of the file they are on. */
 function linesOf(
-  lists: [string, Node | null][],
+  lists: Array<[string, Node | null]>,
   user: boolean,
   lineOf: (node: Node) => number,
 ): { children: Entry[]; canvas: CanvasLine[]; sections: SectionLine[] } {
@@ -527,8 +531,8 @@ function quickValue(said: string, at: number): Scalar | undefined {
   return scalar;
 }
 /* the parts of a flow collection between commas, each with where it starts; a quoted part may hold a comma */
-function quickParts(inner: string, at: number): { said: string; at: number }[] | undefined {
-  const parts: { said: string; at: number }[] = [];
+function quickParts(inner: string, at: number): Array<{ said: string; at: number }> | undefined {
+  const parts: Array<{ said: string; at: number }> = [];
   let start = 0;
   let quote = '';
   for (let index = 0; index <= inner.length; index++) {
@@ -708,7 +712,7 @@ const SHARED = [
 /* the keys of a file's text, the lists it holds, and the line of the file something of it is on */
 const split = (
   source: string,
-): { keys: [string, Node | null][]; lists: [string, Node | null][]; lineOf: (node: Node) => number } => {
+): { keys: Array<[string, Node | null]>; lists: Array<[string, Node | null]>; lineOf: (node: Node) => number } => {
   const lines = new LineCounter();
   const lineOf = (node: Node | null): number => lines.linePos(node?.range?.[0] ?? 0).line;
   const first = new Map<string, Node | null>();

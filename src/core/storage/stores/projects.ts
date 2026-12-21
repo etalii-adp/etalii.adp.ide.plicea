@@ -98,7 +98,7 @@ export class ProjectsStore {
     name: string,
     path = '',
     workspaceId = '',
-  ): Promise<{ folder: string; remotes: { name: string; address: string }[] }> {
+  ): Promise<{ folder: string; remotes: Array<{ name: string; address: string }> }> {
     try {
       const at = await this.link.call(Projects.method.readRepositoryAt, { name, path, workspaceId });
       return { folder: at.folder, remotes: at.remotes.map(({ name, address }) => ({ name, address })) };
@@ -167,7 +167,7 @@ export class ProjectsStore {
   }
   /* what deleting a workspace loses for good, per project of it: lost is empty where all is on a remote (etalii.adp
      spec 105, FR-044) */
-  async workspaceLoss(id: string): Promise<{ name: string; lost: string }[]> {
+  async workspaceLoss(id: string): Promise<Array<{ name: string; lost: string }>> {
     return (await this.link.call(Projects.method.readWorkspaceLoss, { workspaceId: id })).projects.map(one => ({
       name: one.name,
       lost: one.lost,

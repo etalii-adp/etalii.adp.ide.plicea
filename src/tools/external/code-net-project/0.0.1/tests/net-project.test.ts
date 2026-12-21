@@ -66,12 +66,12 @@ test('the checks say what is wrong, where, and a reference to a project that is 
   assert.deepEqual(await checks({ text: newExampleFile() }), []);
   const broken = newEmptyFile().replace(/<TargetFramework>[^<]*<\/TargetFramework>/, '');
   const found = await checks({ text: broken });
-  assert.ok(found.some(one => one.severity === 'error' && /TargetFramework/.test(one.message)));
+  assert.ok(found.some(one => one.severity === 'error' && one.message.includes('TargetFramework')));
   const referencing = run(newEmptyFile(), 'add_project_reference', { project: '../Gone/Gone.csproj' }).document!;
   const missing = await checks({ text: referencing, beside: async () => undefined });
-  assert.ok(missing.some(one => /Gone\.csproj, which is not there/.test(one.message)));
+  assert.ok(missing.some(one => one.message.includes('Gone.csproj, which is not there')));
   const there = await checks({ text: referencing, beside: async () => '<Project />' });
-  assert.ok(!there.some(one => /not there/.test(one.message)));
+  assert.ok(!there.some(one => one.message.includes('not there')));
 });
 
 test('a new project of xUnit tests is a project of tests, and a WinForms one runs', () => {
