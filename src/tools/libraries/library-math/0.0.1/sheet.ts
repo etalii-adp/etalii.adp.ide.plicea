@@ -79,7 +79,7 @@ export function stepOf(sheet: Sheet, id: string): { card: Card; step: Step; at: 
   for (const card of sheet.cards) {
     const at = card.steps.findIndex(step => step.id === id);
     if (at >= 0) {
-      return { card, step: card.steps[at]!, at };
+      return { card, step: card.steps[at], at };
     }
   }
   return undefined;
@@ -156,7 +156,7 @@ function definedBy(step: Step, always: boolean, first = true): string | undefine
   if (!always && !assigns && !(first && relation.text === '=')) {
     return undefined;
   }
-  return nameOf(row[0]!);
+  return nameOf(row[0]);
 }
 /** The name an item is, as definitions and uses are matched: an identifier, with its subscript. */
 export function nameOf(item: Item): string | undefined {
@@ -164,10 +164,10 @@ export function nameOf(item: Item): string | undefined {
     return item.text;
   }
   if (item.kind === 'box' && item.shape === 'sub') {
-    const base = item.slots[0]!;
-    const script = item.slots[1]!;
-    if (base.length === 1 && base[0]!.kind === 'token' && base[0]!.tag === 'mi') {
-      return `${base[0]!.text}_${script.map(one => (one.kind === 'token' ? one.text : '…')).join('')}`;
+    const base = item.slots[0];
+    const script = item.slots[1];
+    if (base.length === 1 && base[0]?.kind === 'token' && base[0]?.tag === 'mi') {
+      return `${base[0].text}_${script.map(one => (one.kind === 'token' ? one.text : '…')).join('')}`;
     }
   }
   return undefined;
@@ -293,7 +293,7 @@ export function addCard(
     id: card,
     x: Math.round(at.x),
     y: Math.round(at.y),
-    steps: formulas.map((formula, n) => ({ id: steps[n]!, formula })),
+    steps: formulas.map((formula, n) => ({ id: steps[n], formula })),
     ...Object.fromEntries(
       Object.entries(more).filter(([, value]) => value !== undefined && value !== false && value !== ''),
     ),
@@ -411,7 +411,7 @@ export function addBranch(
     from,
     ...(where.card.frame ? { frame: where.card.frame } : {}),
   });
-  return { sheet: made.sheet, card: made.card, step: made.steps[0]! };
+  return { sheet: made.sheet, card: made.card, step: made.steps[0] };
 }
 
 /** Sets what a card is called and marked as. */
@@ -499,7 +499,7 @@ export function unfolded(sheet: Sheet, step: string, name: string): Sheet {
       ...one,
       formula: withRowAt(one.formula, found.path, row => [
         ...row.slice(0, found.at),
-        ...found.box.slots[0]!,
+        ...found.box.slots[0],
         ...row.slice(found.at + 1),
       ]),
     };

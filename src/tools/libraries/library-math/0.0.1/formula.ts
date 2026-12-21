@@ -7,6 +7,7 @@
    attributes is the row it holds, an mrow that opens and closes with a fence is a fence, an mi followed by the
    invisible function application (U+2061) is a function's name, and an empty mrow is an empty slot (a placeholder). */
 import { escaped, type XmlElement, type XmlNode, elementsOf, textOf } from './xml';
+import { present } from '../../../../core/platform/present';
 
 /* the namespace of MathML */
 export const MATHML = 'http://www.w3.org/1998/Math/MathML';
@@ -151,7 +152,7 @@ export const tableRows = (table: Box): Row[][] => {
   const columns = table.columns ?? 1;
   const rows: Row[][] = [];
   for (let at = 0; at < table.slots.length; at += columns) {
-    rows.push(table.slots.slice(at, at + columns) as Row[]);
+    rows.push(table.slots.slice(at, at + columns));
   }
   return rows;
 };
@@ -287,8 +288,8 @@ function fenceOf(element: XmlElement, text: string): Box | undefined {
   if (children.length < 2) {
     return undefined;
   }
-  const first = children[0]!;
-  const last = children.at(-1)!;
+  const first = children[0];
+  const last = present(children.at(-1), 'children.at(-1)');
   const opening = first.local === 'mo' && OPENS[textOf(first).trim()] !== undefined;
   const closing = last.local === 'mo' && CLOSES.has(textOf(last).trim());
   if (!opening || !closing) {
@@ -356,8 +357,8 @@ export function itemXml(item: Item): string {
 export const rowItemsXml = (row: Row): string => row.map(itemXml).join('');
 /** A row as one element of MathML, for a slot that takes one: the item where it is one, else an mrow. */
 export function slotXml(row: Row): string {
-  if (row.length === 1 && !(row[0]!.kind === 'token' && row[0]!.fn)) {
-    return itemXml(row[0]!);
+  if (row.length === 1 && !(row[0]?.kind === 'token' && row[0].fn)) {
+    return itemXml(row[0]);
   }
   return row.length ? `<mrow>${rowItemsXml(row)}</mrow>` : '<mrow/>';
 }
@@ -402,14 +403,14 @@ export function boxOf(root: Row, path: Path): { box: Box; step: PathStep; parent
     return undefined;
   }
   const parent = path.slice(0, -1);
-  const step = path.at(-1)!;
+  const step = present(path.at(-1), 'path.at(-1)');
   const item = rowAt(root, parent)?.[step[0]];
   return item?.kind === 'box' ? { box: item, step, parent } : undefined;
 }
 
 /** Whether two paths are one. */
 export const samePath = (one: Path, other: Path): boolean =>
-  one.length === other.length && one.every((step, at) => step[0] === other[at]![0] && step[1] === other[at]![1]);
+  one.length === other.length && one.every((step, at) => step[0] === other[at][0] && step[1] === other[at][1]);
 
 /** A path as text, as the drawing names a row by it. */
 export const pathKey = (path: Path): string => path.map(([item, slot]) => `${item}.${slot}`).join('/');
@@ -512,13 +513,13 @@ export const LARGE_SIGNS = new Set(['∑', '∏', '∐', '⋃', '⋂', '⋀', '�
 export const isLarge = (item: Item | undefined): boolean =>
   item?.kind === 'box' &&
   (item.shape === 'underover' || item.shape === 'subsup' || item.shape === 'under' || item.shape === 'sub') &&
-  item.slots[0]!.length === 1 &&
-  item.slots[0]![0]!.kind === 'token' &&
-  LARGE_SIGNS.has(item.slots[0]![0]!.text);
+  item.slots[0]?.length === 1 &&
+  item.slots[0][0].kind === 'token' &&
+  LARGE_SIGNS.has(item.slots[0][0].text);
 /** Whether an item is a limit, lim with what goes under it. */
 export const isLimit = (item: Item | undefined): boolean =>
   item?.kind === 'box' &&
   item.shape === 'under' &&
-  item.slots[0]!.length === 1 &&
-  item.slots[0]![0]!.kind === 'token' &&
-  item.slots[0]![0]!.text === 'lim';
+  item.slots[0]?.length === 1 &&
+  item.slots[0][0].kind === 'token' &&
+  item.slots[0][0].text === 'lim';

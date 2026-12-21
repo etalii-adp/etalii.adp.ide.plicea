@@ -19,6 +19,7 @@ import {
 import { linearOf, formulaOfLinear } from '../linear';
 import { emptySlots, slotXml, rowItemsXml, rowOf } from '../formula';
 import { readXml } from '../xml';
+import { present } from '../../../../../core/platform/present';
 
 /* types a text, sign by sign; {Name} presses a key, with + for Shift and ^ for Control (as {^+ArrowUp}) */
 function typing(text: string, state: Editing = editingOf([])): Editing {
@@ -44,7 +45,7 @@ function typing(text: string, state: Editing = editingOf([])): Editing {
       at = end;
       continue;
     }
-    now = typed(now, text[at]!).state;
+    now = typed(now, text[at]).state;
   }
   return now;
 }
@@ -103,24 +104,27 @@ test('fences wait for their closing sign, and | closes an absolute value', () =>
 test('Tab visits the empty slots in reading order and then leaves the formula', () => {
   const state = typing('\\frac ');
   assert.equal(emptySlots(state.row).length, 2);
-  const one = pressed(state, { key: 'Tab' })!;
+  const one = present(pressed(state, { key: 'Tab' }), "pressed(state, { key: 'Tab' })");
   assert.deepEqual(one.state.caret.path, [[0, 1]]);
-  const two = pressed(one.state, { key: 'Tab' })!;
+  const two = present(pressed(one.state, { key: 'Tab' }), "pressed(one.state, { key: 'Tab' })");
   assert.equal(two.out, 'next');
 });
 
 test('the arrows move by the layout: into and out of slots, up and down a fraction', () => {
   let state = typing('a/b');
   assert.deepEqual(state.caret.path, [[0, 1]]);
-  state = pressed(state, { key: 'ArrowUp' })!.state;
+  state = present(pressed(state, { key: 'ArrowUp' }), "pressed(state, { key: 'ArrowUp' })").state;
   assert.deepEqual(state.caret.path, [[0, 0]]);
-  state = pressed(state, { key: 'ArrowRight' })!.state;
+  state = present(pressed(state, { key: 'ArrowRight' }), "pressed(state, { key: 'ArrowRight' })").state;
   assert.deepEqual(state.caret, { path: [[0, 1]], at: 0 });
-  state = pressed(state, { key: 'ArrowRight' })!.state;
-  state = pressed(state, { key: 'ArrowRight' })!.state;
+  state = present(pressed(state, { key: 'ArrowRight' }), "pressed(state, { key: 'ArrowRight' })").state;
+  state = present(pressed(state, { key: 'ArrowRight' }), "pressed(state, { key: 'ArrowRight' })").state;
   assert.deepEqual(state.caret, { path: [], at: 1 });
-  assert.equal(pressed(state, { key: 'ArrowRight' })!.out, 'next');
-  assert.equal(pressed(editingOf([]), { key: 'ArrowUp' })!.out, 'up');
+  assert.equal(present(pressed(state, { key: 'ArrowRight' }), "pressed(state, { key: 'ArrowRight' })").out, 'next');
+  assert.equal(
+    present(pressed(editingOf([]), { key: 'ArrowUp' }), "pressed(editingOf([]), { key: 'ArrowUp' })").out,
+    'up',
+  );
 });
 
 test('Backspace takes digits one at a time, enters a box, and undoes a script it starts', () => {
@@ -135,9 +139,9 @@ test('Backspace takes digits one at a time, enters a box, and undoes a script it
 
 test('the selection grows by the structure and shrinks back', () => {
   let state = typing('a+bc=d');
-  state = pressed(state, { key: 'ArrowLeft' })!.state;
-  state = pressed(state, { key: 'ArrowLeft' })!.state;
-  state = pressed(state, { key: 'ArrowLeft' })!.state;
+  state = present(pressed(state, { key: 'ArrowLeft' }), "pressed(state, { key: 'ArrowLeft' })").state;
+  state = present(pressed(state, { key: 'ArrowLeft' }), "pressed(state, { key: 'ArrowLeft' })").state;
+  state = present(pressed(state, { key: 'ArrowLeft' }), "pressed(state, { key: 'ArrowLeft' })").state;
   state = grownSelection(state);
   assert.deepEqual(selectedRange(state), [2, 4]);
   state = grownSelection(state);
@@ -175,7 +179,7 @@ test('linear text reads back as the formula it was written from', () => {
   /* a script after a closing sign belongs to the whole fence */
   const squared = formulaOfLinear('(a+b)^2');
   assert.equal(squared.length, 1);
-  assert.equal(squared[0]!.kind === 'box' && squared[0]!.shape, 'sup');
+  assert.equal(squared[0]?.kind === 'box' && squared[0].shape, 'sup');
   assert.equal(linearOf(formulaOfLinear('\\left(x+\\frac{b}{2a}\\right)^2=0')), '(x+\\frac{b}{2a})^2=0');
   assert.equal(slotXml(formulaOfLinear('x^2')), '<msup><mi>x</mi><mn>2</mn></msup>');
   assert.equal(rowItemsXml(formulaOfLinear('\\sin x')), '<mi>sin</mi><mo>\u2061</mo><mi>x</mi>');
@@ -183,7 +187,7 @@ test('linear text reads back as the formula it was written from', () => {
 
 test('a square root of several children reads as one root of their row, not as markup kept as it was', () => {
   const text = '<msqrt><mo>−</mo><mi>Δ</mi></msqrt>';
-  const [item] = rowOf(readXml(text).root!, text);
+  const [item] = rowOf(present(readXml(text).root, 'readXml(text).root'), text);
   assert.equal(item?.kind, 'box');
-  assert.equal(linearOf([item!]), '\\sqrt{-\\Delta}');
+  assert.equal(linearOf([item]), '\\sqrt{-\\Delta}');
 });
