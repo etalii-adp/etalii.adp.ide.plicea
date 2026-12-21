@@ -93,6 +93,10 @@ const textOf = (host: ToolHost, item: Item): string | undefined => {
   const doc = host.hierarchy.doc<unknown>(item);
   return typeof doc === 'string' ? doc : doc && typeof doc === 'object' && 'text' in doc ? String(doc.text) : undefined;
 };
+/* the folder of a package.json: a Node.js project is the folder of its package.json and holds its files, a solution's
+   package.json is in the level that holds it */
+const folderOf = (file: Item): Item | null => (file.children ? file : file.parent);
+
 /* the tests of a package.json the hierarchy holds, in the files of tests at or below its folder but for those in the
    folders of the packages below it; null where it holds none, undefined while a file is on its way */
 function heldTests(
@@ -102,7 +106,7 @@ function heldTests(
   others: readonly Item[] = [],
 ): FoundPackage | null | undefined {
   const text = textOf(host, file);
-  const folder = file.parent;
+  const folder = folderOf(file);
   if (text === undefined || !folder) {
     return text === undefined ? undefined : null;
   }
@@ -156,13 +160,14 @@ export function testsHeld(host: ToolHost, level: Item): FoundPackage[] | undefin
           ),
       ];
     }
-    const folders = files.flatMap(one => one.parent ?? []);
+    const folders = files.flatMap(one => folderOf(one) ?? []);
     for (const file of files) {
+      const at = folderOf(file);
       const one = heldTests(
         host,
         owner,
         file,
-        folders.filter(other => !!file.parent && isUnder(other, file.parent)),
+        folders.filter(other => !!at && isUnder(other, at)),
       );
       if (one === undefined) {
         return undefined;

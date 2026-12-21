@@ -1,5 +1,5 @@
-/* A Node.js project: the package.json of a package, as npm and Node.js read it (a library, a service, a web interface,
-   a package of tests), shown wherever it is in the hierarchy as WebStorm's and Visual Studio Code's project views show
+/* A Node.js project: the package.json of a package and the folder it is in, as npm and Node.js read it (a library, a
+   service, a web interface, a package of tests), with the files of the folder under it, shown wherever it is in the hierarchy as WebStorm's and Visual Studio Code's project views show
    a package.json, and opened in a designer of its package, its scripts and its dependencies, or as its text. Every change
    is written into the JSON as npm writes it, so the file stays what npm and Node.js read. Its scripts are run from the
    run configurations of the title bar and the bar of its designer, with the Node.js of the computer the program runs on
@@ -12,13 +12,16 @@ export const kind = {
   label: 'Node.JS Project',
   icon: 'package',
   colour: 'green',
-  /* the one name its file has */
-  stored: 'package.json',
+  /* the folder of its package.json, as WebStorm's and Visual Studio Code's views show a package: the package.json is the
+     document, and the TypeScript files and folders it holds are under it */
+  stored: ['./package.json'],
+  takes: ['typescript'],
+  holdsFiles: true,
+  holdsGroups: true,
   tool: 'nodeproj',
   word: 'Designer',
   files: true,
   text: true,
-  adopts: true,
   everywhere: true,
   /* its items are run from the run widget of the title bar (client/runs.ts) */
   run: 'started',

@@ -2,23 +2,28 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/code-nodejs-project/settings-schema.json",
   "title": "Node.JS Project",
-  "description": "The settings of a Node.js package of the Node.JS Project tool, as the .adp file of its level keeps them: its file, package.json, holds only its package, so it has no folder of its own, and its id and name are its entry in the level.",
+  "description": "The settings of a Node.js package of the Node.JS Project tool, as its .adp file keeps them. It is kept as the folder of its package.json, and this file is the .adp in that folder: it holds the TypeScript files and folders of the package as its elements. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",
   "allOf": [
     {
       "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/level"
     }
   ],
   "properties": {
     "kind": {
       "const": "adp/code-nodejs-project@0.0.1"
-    },
-    "file": {
-      "description": "The name of its file, package.json.",
-      "type": "string",
-      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
-      "pattern": "^package\\.json$"
     }
   },
-  "unevaluatedProperties": false
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
 }
