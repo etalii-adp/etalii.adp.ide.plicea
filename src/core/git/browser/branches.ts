@@ -20,7 +20,7 @@ export function branches(r: Repository, w: Work): Answering {
       await git.writeRef({ ...at(dir), ref: `refs/heads/${name}`, value: oid });
     },
     switch: async (dir, [name]) => {
-      let oid = await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(letGo('git/browser'));
+      const oid = await git.resolveRef({ ...at(dir), ref: `refs/heads/${name}` }).catch(letGo('git/browser'));
       const branch = String(name);
       if (!oid) {
         /* a branch of a remote of the same name is followed by a new branch, as git does */

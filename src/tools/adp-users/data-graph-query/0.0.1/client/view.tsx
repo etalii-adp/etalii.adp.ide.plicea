@@ -28,7 +28,9 @@ export const GraphQuery = (props: QueryShown): VNode => {
           autocapitalize="off"
           readOnly={locked}
           value={text}
-          onInput={event => type(event.currentTarget.value)}
+          onInput={event => {
+            type(event.currentTarget.value);
+          }}
           onKeyDown={event => {
             if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
               event.preventDefault();
@@ -44,9 +46,22 @@ export const GraphQuery = (props: QueryShown): VNode => {
       ) : shows === 'graph' && graph && part ? (
         <div class="tbody kg-found">
           <LevelHead up={up} />
-          <Surface of={item.id} unpick={() => pick('')}>
+          <Surface
+            of={item.id}
+            unpick={() => {
+              pick('');
+            }}
+          >
             {part.nodes.length ? (
-              <Plane graph={part} types={graph.types} layout="web" picked={marked} pick={id => pick(`n.${id}`)} />
+              <Plane
+                graph={part}
+                types={graph.types}
+                layout="web"
+                picked={marked}
+                pick={id => {
+                  pick(`n.${id}`);
+                }}
+              />
             ) : (
               <div class="hint">The query finds nothing in the knowledge graph.</div>
             )}

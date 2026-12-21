@@ -52,7 +52,7 @@ export const DEFERRED_SAID =
 const OLDER_CLAUDE = /^claude-(?:3[-.]|(?:opus|sonnet|haiku)-[34](?:-[0-5])?(?:-\d{8}|@|$))/;
 /** The server tools that are switched on, as Anthropic Messages takes them, at the newest version the model takes:
     the web tools of 2026-03-18 filter what they read with code of their own, from Claude 4.6 on. */
-export function serverToolsOf(model: string, on: readonly ServerTool[]): Record<string, unknown>[] {
+export function serverToolsOf(model: string, on: readonly ServerTool[]): Array<Record<string, unknown>> {
   const older = OLDER_CLAUDE.test(model);
   const versions: Record<ServerTool, string> = {
     web_search: older ? 'web_search_20250305' : 'web_search_20260318',
@@ -266,10 +266,10 @@ export function requestOf(
 /* the text of what a model answered, in the form its API answers in */
 export function textOf(api: Dialect, answered: unknown): string {
   const kept = answered as {
-    output?: { type?: string; content?: { type?: string; text?: string }[] }[];
-    content?: { type?: string; text?: string }[];
-    choices?: { message?: { content?: string | null } }[];
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    output?: Array<{ type?: string; content?: Array<{ type?: string; text?: string }> }>;
+    content?: Array<{ type?: string; text?: string }>;
+    choices?: Array<{ message?: { content?: string | null } }>;
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
   };
   if (api === 'anthropic') {
     return (kept.content ?? [])
@@ -318,8 +318,8 @@ export function deltaOf(api: Dialect, event: unknown): string {
     error?: { message?: string };
     message?: string;
     response?: { error?: { message?: string } | null };
-    choices?: { delta?: { content?: string | null } }[];
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
+    choices?: Array<{ delta?: { content?: string | null } }>;
+    candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
   };
   if (kept.error) {
     throw new Error(kept.error.message ?? 'The model reported an error.');
@@ -481,11 +481,13 @@ class Gathered {
         container?: { id?: string } | null;
       };
       message?: { container?: { id?: string } | null };
-      choices?: {
+      choices?: Array<{
         finish_reason?: string | null;
-        delta?: { tool_calls?: { index?: number; id?: string; function?: { name?: string; arguments?: string } }[] };
-      }[];
-      candidates?: { finishReason?: string; content?: { parts?: unknown[] } }[];
+        delta?: {
+          tool_calls?: Array<{ index?: number; id?: string; function?: { name?: string; arguments?: string } }>;
+        };
+      }>;
+      candidates?: Array<{ finishReason?: string; content?: { parts?: unknown[] } }>;
     };
     if (this.api === 'anthropic') {
       const at = kept.index ?? 0;
@@ -613,14 +615,16 @@ class Gathered {
     const kept = response as {
       status?: string;
       incomplete_details?: { reason?: string } | null;
-      output?: Record<string, unknown>[];
+      output?: Array<Record<string, unknown>>;
     } | null;
     if (!kept) {
       return;
     }
     this.stopped = kept.incomplete_details?.reason ?? kept.status ?? this.stopped;
     if (!this.items.size) {
-      (kept.output ?? []).forEach((item, at) => this.item(at, item));
+      (kept.output ?? []).forEach((item, at) => {
+        this.item(at, item);
+      });
     }
   }
 
@@ -665,7 +669,7 @@ class Gathered {
     const kept = answered as {
       stop_reason?: string | null;
       container?: { id?: string } | null;
-      content?: {
+      content?: Array<{
         type?: string;
         id?: string;
         name?: string;
@@ -675,12 +679,12 @@ class Gathered {
         signature?: string;
         data?: string;
         citations?: unknown[];
-      }[];
-      choices?: {
+      }>;
+      choices?: Array<{
         finish_reason?: string | null;
-        message?: { tool_calls?: { id?: string; function?: { name?: string; arguments?: string } }[] };
-      }[];
-      candidates?: { finishReason?: string; content?: { parts?: unknown[] } }[];
+        message?: { tool_calls?: Array<{ id?: string; function?: { name?: string; arguments?: string } }> };
+      }>;
+      candidates?: Array<{ finishReason?: string; content?: { parts?: unknown[] } }>;
     };
     if (this.api === 'anthropic') {
       this.stopped = kept.stop_reason ?? '';
@@ -969,16 +973,22 @@ async function askOnce(
   const failed = (why: string): Asked => ({ failed: why, text: '' });
   /* the request ends where nothing came for a while: the time starts again with every part that comes */
   const quiet = new AbortController();
-  let timer = setTimeout(() => quiet.abort(), timeoutMs);
+  let timer = setTimeout(() => {
+    quiet.abort();
+  }, timeoutMs);
   /* the person stopped the answer: the request ends with it */
-  const stopped = (): void => quiet.abort();
+  const stopped = (): void => {
+    quiet.abort();
+  };
   if (asks.stop?.aborted) {
     quiet.abort();
   }
   asks.stop?.addEventListener('abort', stopped);
   const heard = (): void => {
     clearTimeout(timer);
-    timer = setTimeout(() => quiet.abort(), timeoutMs);
+    timer = setTimeout(() => {
+      quiet.abort();
+    }, timeoutMs);
   };
   try {
     let response: Response;
@@ -1119,7 +1129,9 @@ export async function askModel(
       asked,
       tools?.tools ?? [],
       exchanged,
-      text => partial(after(words, text), steps),
+      text => {
+        partial(after(words, text), steps);
+      },
       timeoutMs,
       container,
       asks,

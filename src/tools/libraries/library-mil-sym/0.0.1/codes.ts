@@ -381,7 +381,7 @@ export function withPart(code: string, part: CodePart, value: string, letters: b
 
 /** The function IDs a letter code can have in its scheme and dimension, as the table of legacy/ knows them, each by
     its six characters with the code it makes as a friend that is present. */
-export function functionsOf(scheme: string, dimension: string): readonly { fn: string; key: string }[] {
+export function functionsOf(scheme: string, dimension: string): ReadonlyArray<{ fn: string; key: string }> {
   const prefix = `${scheme.toUpperCase()}-${dimension.toUpperCase()}-`;
   return Object.keys(C_TO_D)
     .filter(key => key.startsWith(prefix))

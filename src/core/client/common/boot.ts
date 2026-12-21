@@ -32,7 +32,9 @@ function quiet(transition: ViewTransition | null): void {
     promised.catch(() => undefined);
   }
 }
-addEventListener('pageswap', event => quiet(event.viewTransition));
+addEventListener('pageswap', event => {
+  quiet(event.viewTransition);
+});
 /* a browser that runs a view transition between the two documents does the turn itself, so the page's own turn-in stays
    off; whether it did is remembered, so the next page knows if it has to turn out by itself */
 addEventListener('pagereveal', event => {

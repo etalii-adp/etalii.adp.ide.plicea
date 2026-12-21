@@ -205,7 +205,7 @@ export const needSaid = (need: ToolNeed): string => `${need.tool} ${need.range}`
    tools writes each down as an error before the code of any tool runs (src/core/loader/packaged.ts), so that a tool
    that then fails says why first. */
 export function needsMissing(
-  tools: readonly { readonly tool: string; readonly version: string; readonly needs?: readonly ToolNeed[] }[],
+  tools: ReadonlyArray<{ readonly tool: string; readonly version: string; readonly needs?: readonly ToolNeed[] }>,
 ): string[] {
   const versions = new Map(tools.map(one => [one.tool, one.version]));
   return tools.flatMap(one =>
@@ -346,7 +346,7 @@ export interface LoadedTool {
 /* what each tool of a set says of itself, as the set is made of them: to find what of a set is the tool's own */
 export interface Statements {
   readonly shared: readonly ToolShared[];
-  readonly served: readonly { name?: string; type?: string; tool: ToolService }[];
+  readonly served: ReadonlyArray<{ name?: string; type?: string; tool: ToolService }>;
   /* every tool Plicea comes with, of every set, by its folder, as a tool that depends on it names it; where it is not
      given, nothing is held to what the tools need of each other */
   readonly named?: Readonly<Record<string, ToolShared>>;
@@ -365,7 +365,7 @@ const withOwn = <V>(record: Readonly<Record<string, V>>, key: string, value: V |
 /* what of the statements a page has of the tools it came with: each tool's kind by its name and folder alone, which is
    what is needed to find the tool a loaded version takes the place of (PageTools.kindsOnly, src/core/loader/client/page-tools.ts) */
 export interface StatementsNamed {
-  readonly shared: readonly { readonly kind?: Pick<ToolKind, 'name' | 'called'> }[];
+  readonly shared: ReadonlyArray<{ readonly kind?: Pick<ToolKind, 'name' | 'called'> }>;
   readonly served: Statements['served'];
 }
 /* the statements of the tool a loaded version takes the place of, in a set */

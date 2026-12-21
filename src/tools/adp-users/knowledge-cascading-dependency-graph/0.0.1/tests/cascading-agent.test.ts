@@ -14,7 +14,10 @@ const IDENTITY = {
   name: 'Grid',
   kind: 'adp/knowledge-cascading-dependency-graph@0.0.1',
 };
-type Doc = { identity: typeof IDENTITY; graph: CascadingDocument };
+interface Doc {
+  identity: typeof IDENTITY;
+  graph: CascadingDocument;
+}
 const START = (): Doc => ({
   identity: IDENTITY,
   graph: {

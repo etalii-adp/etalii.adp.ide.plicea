@@ -76,7 +76,9 @@ export class ProjectStorage {
     catalogue: CatalogueStore,
   ) {
     const id = info.id;
-    this.solution = new SolutionStore(link, id, () => this.resync());
+    this.solution = new SolutionStore(link, id, () => {
+      this.resync();
+    });
     this.levels = new LevelsStore(link, id, this.solution);
     this.git = new GitStore(link, id, this.solution);
     this.status = new StatusStore(link, id, this.solution);

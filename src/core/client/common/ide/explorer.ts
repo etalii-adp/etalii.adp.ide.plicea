@@ -260,7 +260,9 @@ function paint(): void {
     const open = state.search ? true : expanded(item);
     lines.push({ item, depth, has: holdsShown(item), open });
     if (open) {
-      shown.forEach(child => rows(child, depth + 1));
+      shown.forEach(child => {
+        rows(child, depth + 1);
+      });
     }
   };
   rows(ROOT, 0);
@@ -645,7 +647,11 @@ const keptName = (item: Item): string | null =>
       : null;
 /* Open In, where the page runs in the desktop app: what is wrong is said in the Problems */
 const openInOf = (item: Item): MenuEntry[] =>
-  tabOf(item) ? [] : openIn(path(item), why => failed(why, undefined, item));
+  tabOf(item)
+    ? []
+    : openIn(path(item), why => {
+        failed(why, undefined, item);
+      });
 
 const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
 /* the changed files of an item and of everything under it that git tracks, as a rollback is told of them; or, of
@@ -678,11 +684,20 @@ function gitOfFile(item: Item): MenuEntry[] {
       .map(ref => ({
         label: ref.name,
         icon: tag ? 'tagi' : 'branch',
-        action: () => diffWithLocal(file, name, ref.name, ref.name),
+        action: () => {
+          diffWithLocal(file, name, ref.name, ref.name);
+        },
       }));
   const [branches, tags] = [beside(false), beside(true)];
   return [
-    one && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
+    one && {
+      label: 'Show Diff',
+      shortcut: KEYS.diff,
+      icon: 'diff',
+      action: () => {
+        diffLocal(file, name);
+      },
+    },
     { label: 'Show History', icon: 'clock', action: () => gitPart()?.history(file, name) },
     one && {
       label: 'Annotate with Git Blame',
@@ -736,7 +751,13 @@ function toolEntries(item: Item, why: string | null): MenuEntry[] {
       label: 'Add Tool',
       icon: 'plus',
       disabled: why,
-      submenu: adding.map(one => ({ label: one.label, icon: 'toolbox', action: () => set([...has, one.tool]) })),
+      submenu: adding.map(one => ({
+        label: one.label,
+        icon: 'toolbox',
+        action: () => {
+          set([...has, one.tool]);
+        },
+      })),
     });
   }
   if (added.length) {
@@ -747,7 +768,9 @@ function toolEntries(item: Item, why: string | null): MenuEntry[] {
       submenu: added.map(one => ({
         label: one.label,
         icon: 'toolbox',
-        action: () => set(has.filter(tool => tool !== one.tool)),
+        action: () => {
+          set(has.filter(tool => tool !== one.tool));
+        },
       })),
     });
   }
@@ -861,7 +884,15 @@ export const saveAsEntry = (item: Item): MenuEntry[] =>
 function rightSplitEntry(item: Item): MenuEntry[] {
   return portal.guest
     ? []
-    : [{ label: 'Open in Right Split', shortcut: KEYS.openInRightSplit, action: () => openInRightSplit(item) }];
+    : [
+        {
+          label: 'Open in Right Split',
+          shortcut: KEYS.openInRightSplit,
+          action: () => {
+            openInRightSplit(item);
+          },
+        },
+      ];
 }
 
 /* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
@@ -884,9 +915,23 @@ function shellMenu(item: Item): MenuEntry[] {
         label: 'New',
         icon: 'plus',
         disabled: locked,
-        submenu: [{ label: 'File', icon: 'file', action: () => newFile(at.owner, at.folder) }],
+        submenu: [
+          {
+            label: 'File',
+            icon: 'file',
+            action: () => {
+              newFile(at.owner, at.folder);
+            },
+          },
+        ],
       },
-      { label: 'Open', shortcut: KEYS.open, action: () => openDoc(item) },
+      {
+        label: 'Open',
+        shortcut: KEYS.open,
+        action: () => {
+          openDoc(item);
+        },
+      },
       ...rightSplitEntry(item),
       ...openInOf(item),
       ...convertEntries(item),
@@ -895,7 +940,9 @@ function shellMenu(item: Item): MenuEntry[] {
       !tabOf(item) && {
         label: 'Rename File',
         disabled: locked ?? keptName(item),
-        action: () => renameFile(item),
+        action: () => {
+          renameFile(item);
+        },
       },
       {
         label: 'Git',
@@ -911,7 +958,12 @@ function shellMenu(item: Item): MenuEntry[] {
           },
         ],
       },
-      { label: 'Copy Path', action: () => copy(path(item)) },
+      {
+        label: 'Copy Path',
+        action: () => {
+          copy(path(item));
+        },
+      },
       ...saveAsEntry(item),
     ];
   }
@@ -930,10 +982,27 @@ function shellMenu(item: Item): MenuEntry[] {
       /* in the File System view a level takes a plain file too, above the tools it takes */
       submenu:
         mode === 'files'
-          ? [{ label: 'File', icon: 'file', action: () => newFile(item) }, '-' as const, ...newEntries(item)]
+          ? [
+              {
+                label: 'File',
+                icon: 'file',
+                action: () => {
+                  newFile(item);
+                },
+              },
+              '-' as const,
+              ...newEntries(item),
+            ]
           : newEntries(item),
     },
-    { label: 'Open', shortcut: KEYS.open, icon: pure ? 'canvas' : 'edit', action: () => openDoc(item) },
+    {
+      label: 'Open',
+      shortcut: KEYS.open,
+      icon: pure ? 'canvas' : 'edit',
+      action: () => {
+        openDoc(item);
+      },
+    },
     ...rightSplitEntry(item),
     ...(asFiles ? openInOf(item) : []),
     /* a level opens as the table of what it holds; what shows as no canvas itself is shown in the canvas of its
@@ -943,10 +1012,12 @@ function shellMenu(item: Item): MenuEntry[] {
       icon: pure ? 'table' : 'canvas',
       action: () => {
         if (pure) {
-          return openDoc(item, 'table');
+          openDoc(item, 'table');
+          return;
         }
         if (viewsOf(item).includes('canvas')) {
-          return openDoc(item, 'canvas');
+          openDoc(item, 'canvas');
+          return;
         }
         openDoc(levelOf(item), 'canvas');
         pick(item);
@@ -962,7 +1033,14 @@ function shellMenu(item: Item): MenuEntry[] {
     /* the tools a person adds to this item, as .NET XUnit Tests to a folder, a solution or a project, and takes away */
     ...toolEntries(item, why),
     '-',
-    { label: 'Rename', shortcut: KEYS.rename, disabled: why, action: () => rename(item) },
+    {
+      label: 'Rename',
+      shortcut: KEYS.rename,
+      disabled: why,
+      action: () => {
+        rename(item);
+      },
+    },
     /* the document itself is linked with items of other documents, where the page offers linking (ide-links): they
        take its id, and its name and theirs stay the same */
     item !== ROOT && !link && linksPart()?.entry(item, '@', why),
@@ -975,7 +1053,9 @@ function shellMenu(item: Item): MenuEntry[] {
           : link
             ? 'The folder of a link is where its repository is'
             : why,
-      action: () => renameFile(item),
+      action: () => {
+        renameFile(item);
+      },
     },
     {
       label: 'Move',
@@ -1050,7 +1130,15 @@ function shellMenu(item: Item): MenuEntry[] {
     },
     link && { label: 'Update from Remote', icon: 'fetch', action: () => void act(project.solution.updateLink(item)) },
     link && { label: 'Unlink Repository', action: () => void remove(item) },
-    pure && !link && { label: 'Link Repository', icon: 'link', disabled: why, action: () => linkRepo(item) },
+    pure &&
+      !link && {
+        label: 'Link Repository',
+        icon: 'link',
+        disabled: why,
+        action: () => {
+          linkRepo(item);
+        },
+      },
     '-',
     {
       label: 'Git',
@@ -1086,9 +1174,24 @@ function shellMenu(item: Item): MenuEntry[] {
     {
       label: 'Copy',
       submenu: [
-        { label: 'Name', action: () => copy(item.name) },
-        { label: 'Path on Disk', action: () => copy(path(item)) },
-        { label: 'ID', action: () => copy(item.id) },
+        {
+          label: 'Name',
+          action: () => {
+            copy(item.name);
+          },
+        },
+        {
+          label: 'Path on Disk',
+          action: () => {
+            copy(path(item));
+          },
+        },
+        {
+          label: 'ID',
+          action: () => {
+            copy(item.id);
+          },
+        },
       ],
     },
     '-',

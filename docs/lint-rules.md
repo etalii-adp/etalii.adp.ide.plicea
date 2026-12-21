@@ -11,7 +11,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-ASYNC-004 | `typescript/await-thenable` | error |  |
 | ADP-ASYNC-004 | `typescript/require-await` | warn | 79 |
 | ADP-ASYNC-005 | `typescript/return-await` | warn | 3 |
-| ADP-CLASS-002 | `typescript/prefer-readonly` | warn | 6 |
+| ADP-CLASS-002 | `typescript/prefer-readonly` | error |  |
 | ADP-CLASS-003 | `typescript/explicit-member-accessibility` | error |  |
 | ADP-CLASS-005 | `typescript/parameter-properties` | warn | 134 |
 | ADP-CLASS-006 | `no-useless-constructor` | error |  |
@@ -22,8 +22,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-COLLECTION-004 | `typescript/no-array-delete` | error |  |
 | ADP-COLLECTION-004 | `typescript/no-dynamic-delete` | warn | 42 |
 | ADP-COLLECTION-006 | `typescript/no-misused-spread` | warn | 12 |
-| ADP-COLLECTION-007 | `typescript/prefer-includes` | warn | 48 |
-| ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | warn | 27 |
+| ADP-COLLECTION-007 | `typescript/prefer-includes` | error |  |
+| ADP-COLLECTION-007 | `typescript/prefer-string-starts-ends-with` | warn | 3 |
 | ADP-COLLECTION-008 | `typescript/prefer-reduce-type-parameter` | error |  |
 | ADP-ENUM-001 | `typescript/no-namespace` | error |  |
 | ADP-ENUM-003 | `typescript/no-duplicate-enum-values` | error |  |
@@ -35,7 +35,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-ERROR-002 | `typescript/prefer-promise-reject-errors` | warn | 4 |
 | ADP-ERROR-003 | `typescript/use-unknown-in-catch-callback-variable` | warn | 14 |
 | ADP-ERROR-004 | `no-empty` | error |  |
-| ADP-ERROR-005 | `preserve-caught-error` | warn | 3 |
+| ADP-ERROR-005 | `preserve-caught-error` | error |  |
 | ADP-FLOW-001 | `eqeqeq` | error |  |
 | ADP-FLOW-002 | `curly` | error |  |
 | ADP-FLOW-003 | `typescript/switch-exhaustiveness-check` | error |  |
@@ -51,7 +51,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-FUNC-008 | `typescript/unified-signatures` | error |  |
 | ADP-FUNC-009 | `typescript/adjacent-overload-signatures` | error |  |
 | ADP-FUNC-014 | `typescript/no-invalid-void-type` | warn | 44 |
-| ADP-FUNC-015 | `typescript/no-confusing-void-expression` | warn | 2109 |
+| ADP-FUNC-015 | `typescript/no-confusing-void-expression` | warn | 105 |
 | ADP-FUNC-016 | `no-empty-function` | warn | 25 |
 | ADP-GENERIC-001 | `typescript/no-unnecessary-type-constraint` | error |  |
 | ADP-GENERIC-002 | `typescript/no-unnecessary-type-parameters` | warn | 8 |
@@ -59,9 +59,9 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-MODULE-001 | `typescript/no-require-imports` | warn | 14 |
 | ADP-MODULE-001 | `typescript/triple-slash-reference` | warn | 1 |
 | ADP-MODULE-002 | `import/no-default-export` | warn | 10 |
-| ADP-MODULE-003 | `typescript/consistent-type-imports` | warn | 23 |
+| ADP-MODULE-003 | `typescript/consistent-type-imports` | warn | 20 |
 | ADP-MODULE-003 | `typescript/no-import-type-side-effects` | warn | 113 |
-| ADP-MODULE-004 | `import/no-mutable-exports` | warn | 7 |
+| ADP-MODULE-004 | `import/no-mutable-exports` | error |  |
 | ADP-MODULE-006 | `typescript/no-extraneous-class` | error |  |
 | ADP-MODULE-007 | `no-extend-native` | error |  |
 | ADP-MODULE-007 | `no-implicit-globals` | error |  |
@@ -72,8 +72,8 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-SAFETY-001 | `typescript/no-explicit-any` | warn | 18 |
 | ADP-SAFETY-006 | `typescript/no-extra-non-null-assertion` | error |  |
 | ADP-SAFETY-006 | `typescript/no-non-null-asserted-optional-chain` | warn | 1 |
-| ADP-SAFETY-006 | `typescript/no-non-null-assertion` | warn | 2969 |
-| ADP-SAFETY-007 | `typescript/no-unnecessary-type-assertion` | warn | 1368 |
+| ADP-SAFETY-006 | `typescript/no-non-null-assertion` | warn | 2971 |
+| ADP-SAFETY-007 | `typescript/no-unnecessary-type-assertion` | warn | 1369 |
 | ADP-SAFETY-008 | `typescript/ban-ts-comment` | error |  |
 | ADP-SAFETY-009 | `typescript/no-unsafe-argument` | warn | 47 |
 | ADP-SAFETY-009 | `typescript/no-unsafe-assignment` | warn | 105 |
@@ -87,15 +87,15 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-SECURITY-006 | `typescript/no-base-to-string` | warn | 28 |
 | ADP-TYPE-001 | `typescript/no-inferrable-types` | error |  |
 | ADP-TYPE-002 | `typescript/explicit-module-boundary-types` | warn | 274 |
-| ADP-TYPE-003 | `typescript/consistent-type-assertions` | warn | 70 |
-| ADP-TYPE-005 | `typescript/consistent-type-definitions` | warn | 16 |
-| ADP-TYPE-006 | `typescript/array-type` | warn | 664 |
-| ADP-TYPE-007 | `typescript/consistent-indexed-object-style` | warn | 6 |
+| ADP-TYPE-003 | `typescript/consistent-type-assertions` | warn | 69 |
+| ADP-TYPE-005 | `typescript/consistent-type-definitions` | error |  |
+| ADP-TYPE-006 | `typescript/array-type` | error |  |
+| ADP-TYPE-007 | `typescript/consistent-indexed-object-style` | error |  |
 | ADP-TYPE-008 | `typescript/no-empty-object-type` | error |  |
 | ADP-TYPE-008 | `typescript/no-unsafe-function-type` | error |  |
 | ADP-TYPE-008 | `typescript/no-wrapper-object-types` | error |  |
 | ADP-VAR-001 | `no-var` | error |  |
-| ADP-VAR-001 | `prefer-const` | warn | 4 |
+| ADP-VAR-001 | `prefer-const` | warn | 2 |
 | ADP-VAR-002 | `one-var` | error |  |
 | ADP-VAR-005 | `no-array-constructor` | error |  |
 | ADP-VAR-005 | `no-new-wrappers` | error |  |

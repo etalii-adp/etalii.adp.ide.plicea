@@ -134,8 +134,12 @@ export const Canvas = ({
       aria-label={`Canvas of ${level.name}`}
       style={{ backgroundSize: `${24 * view.k}px ${24 * view.k}px`, backgroundPosition: `${view.x}px ${view.y}px` }}
       onPointerDown={on.press}
-      onPointerEnter={() => on.hover(true)}
-      onPointerLeave={() => on.hover(false)}
+      onPointerEnter={() => {
+        on.hover(true);
+      }}
+      onPointerLeave={() => {
+        on.hover(false);
+      }}
       onWheel={on.wheel}
       onContextMenu={on.menu}
       ref={keyScope(on.keys)}
@@ -236,8 +240,12 @@ export const Canvas = ({
     </Steady>
     <ZoomBar
       id="cv"
-      out={() => on.zoom(1 / ZOOM_STEP)}
-      into={() => on.zoom(ZOOM_STEP)}
+      out={() => {
+        on.zoom(1 / ZOOM_STEP);
+      }}
+      into={() => {
+        on.zoom(ZOOM_STEP);
+      }}
       fit={on.fit}
       says={`${Math.round(view.k * 100)}%`}
     >

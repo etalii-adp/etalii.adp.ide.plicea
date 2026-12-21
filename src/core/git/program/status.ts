@@ -94,7 +94,7 @@ export async function foldersOf(folder: string): Promise<GitFolders | null> {
 }
 
 /* what git keeps in its own folder while it is in the middle of something, and what that is */
-const MIDDLE: [name: string, operation: Operation][] = [
+const MIDDLE: Array<[name: string, operation: Operation]> = [
   ['rebase-merge', Operation.REBASE],
   ['rebase-apply', Operation.REBASE],
   ['MERGE_HEAD', Operation.MERGE],
@@ -138,7 +138,7 @@ export interface Kept {
   ownMark?: string;
 }
 const forget = (kept: Kept): void => {
-  for (const name of Object.keys(kept) as (keyof Kept)[]) {
+  for (const name of Object.keys(kept) as Array<keyof Kept>) {
     delete kept[name];
   }
 };
@@ -352,7 +352,7 @@ export class WatchedRoot implements GitRoot {
   private watched = false;
   private stopped = false;
   private settle?: ReturnType<typeof setTimeout>;
-  private readonly stops: (() => void)[] = [];
+  private readonly stops: Array<() => void> = [];
   /* how many changes the program had made of the repository when a state began to be read */
   private readonly readAt = new WeakMap<RootRead, number>();
   /* how many things the program had had git do when the read that is going on began, where it was doing none */
@@ -492,7 +492,9 @@ export class WatchedRoot implements GitRoot {
         this.stops.push(
           this.watcher(
             folder,
-            () => this.hint(),
+            () => {
+              this.hint();
+            },
             () => undefined,
           ),
         );
@@ -516,7 +518,12 @@ export class WatchedRoot implements GitRoot {
     this.stops.push(
       gitHost().watch(
         join(folders.common, 'refs'),
-        { changed: () => this.hint(), held: () => ['.'] },
+        {
+          changed: () => {
+            this.hint();
+          },
+          held: () => ['.'],
+        },
         this.timing,
         this.watcher,
       ),

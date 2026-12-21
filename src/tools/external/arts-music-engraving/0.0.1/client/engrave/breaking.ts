@@ -135,7 +135,7 @@ export interface Line {
    line squeezed below what its signs need cannot be. */
 export function breaksOf(
   plan: Plan,
-  states: readonly (readonly State[])[],
+  states: ReadonlyArray<readonly State[]>,
   widthOf: (line: number) => number,
   raggedLast: boolean,
   bravura: Bravura,
@@ -146,7 +146,7 @@ export function breaksOf(
   const springs = bars.map(bar => bar.columns.reduce((sum, column) => sum + column.ideal, 0));
   const count = bars.length;
   /* best[i]: the least cost of breaking the bars before i, and the line count it takes */
-  const best: { cost: number; from: number; lines: number }[] = [{ cost: 0, from: -1, lines: 0 }];
+  const best: Array<{ cost: number; from: number; lines: number }> = [{ cost: 0, from: -1, lines: 0 }];
   for (let end = 1; end <= count; end++) {
     best[end] = { cost: Infinity, from: 0, lines: 0 };
     let width = 0;

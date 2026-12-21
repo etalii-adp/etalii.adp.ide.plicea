@@ -17,7 +17,7 @@ export function useReferenceText(props: {
   onReveal: (targetId: string) => void;
 }) {
   const { text, references } = props;
-  const parts: (string | { written: string; targetId: string; at: number })[] = [];
+  const parts: Array<string | { written: string; targetId: string; at: number }> = [];
   let at = 0;
   for (const reference of [...references].sort((a, b) => a.start - b.start)) {
     if (reference.start < at || reference.start + reference.length > text.length) {

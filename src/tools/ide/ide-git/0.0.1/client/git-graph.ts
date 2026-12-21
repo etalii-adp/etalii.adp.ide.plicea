@@ -61,7 +61,7 @@ function lineTo(
 export function graphOf(commits: readonly Commit[], whole: boolean, more: boolean): Graph {
   const rowOf = rowFinder(commits);
   const height = commits.length * ROW_HEIGHT;
-  const lines: { d: string; colour: string }[] = [];
+  const lines: Array<{ d: string; colour: string }> = [];
   let lanes = 1;
   if (whole) {
     commits.forEach((commit, row) => {
@@ -95,7 +95,7 @@ export function graphOf(commits: readonly Commit[], whole: boolean, more: boolea
 /* The branches and tags that are at a commit, by its repository and its hash (commitKey): of each repository its
    branches and tags, and the one that is checked out there, which is marked. */
 export function labelsOf(
-  repositories: readonly { root: string; refs: readonly GitRef[]; head: string }[],
+  repositories: ReadonlyArray<{ root: string; refs: readonly GitRef[]; head: string }>,
 ): Map<string, RefLabel[]> {
   const labels = new Map<string, RefLabel[]>();
   for (const { root, refs, head } of repositories) {

@@ -150,7 +150,9 @@ export const swallowClick = (): void => {
     event.preventDefault();
   };
   addEventListener('click', swallow, { capture: true, once: true });
-  setTimeout(() => removeEventListener('click', swallow, true), 0);
+  setTimeout(() => {
+    removeEventListener('click', swallow, true);
+  }, 0);
 };
 
 /* what MapPlane shows and what its events do, worked out before it is drawn */
@@ -226,16 +228,19 @@ export function useMapPlane({
     if (!element) {
       return;
     }
-    const read = (): void =>
+    const read = (): void => {
       measure(was =>
         was && was.width === element.clientWidth && was.height === element.clientHeight
           ? was
           : { width: element.clientWidth, height: element.clientHeight },
       );
+    };
     read();
     const watch = new ResizeObserver(read);
     watch.observe(element);
-    return () => watch.disconnect();
+    return () => {
+      watch.disconnect();
+    };
   }, []);
   /* where the map shows everything it has, beside what lies over its right side where there is room for both */
   const everything = (): MapAt => {
@@ -325,7 +330,7 @@ export function useMapPlane({
     const on = toPlane(place, shown?.zoom ?? 0);
     return { x: on.x - left, y: on.y - top };
   };
-  const path = (places: readonly Readonly<Position>[]): string =>
+  const path = (places: ReadonlyArray<Readonly<Position>>): string =>
     places
       .map(point)
       .map(({ x, y }, i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`)
@@ -404,14 +409,17 @@ export function useMapPlane({
       return;
     }
     if (way === AREA && sketch.length >= least && near(place, sketch[0])) {
-      return finish();
+      finish();
+      return;
     }
     if (sketch.length >= least && near(place, sketch[sketch.length - 1])) {
-      return finish();
+      finish();
+      return;
     }
     const next = [...sketch, place];
     if (edit.most && next.length >= edit.most) {
-      return finish(next);
+      finish(next);
+      return;
     }
     sketched(next);
   };
@@ -439,7 +447,9 @@ export function useMapPlane({
       event.stopPropagation();
     };
     window.addEventListener('keydown', key, true);
-    return () => window.removeEventListener('keydown', key, true);
+    return () => {
+      window.removeEventListener('keydown', key, true);
+    };
   });
   /* Dragging a feature that can be changed, or a corner of it: the feature is drawn where the pointer has it, and what
      it is once let go is what it becomes. A press that does not move is a click. */
@@ -474,7 +484,9 @@ export function useMapPlane({
         /* the feature is drawn as it was dragged until the document has it anew */
         edit.reshape(element, geometry);
       },
-      cancel: () => show(null),
+      cancel: () => {
+        show(null);
+      },
     });
   };
   /* how a feature is told apart: what it is called as an element, whether it is marked or not what is looked for,
@@ -509,10 +521,11 @@ export function useMapPlane({
         },
         ...(changes && way === SELECT
           ? {
-              onPointerDown: (event: PointerEvent) =>
+              onPointerDown: (event: PointerEvent) => {
                 dragging(event, element, feature, (dx, dy) =>
                   moved(feature.geometry as Geometry, dx, dy, shown?.zoom ?? 0),
-                ),
+                );
+              },
             }
           : {}),
       },
@@ -545,7 +558,13 @@ export function useMapPlane({
      goes where that one looks. */
   const [, again] = useState(0);
   const watched = !!together;
-  useEffect(() => together?.watch(() => again(times => times + 1)), [watched]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [watched],
+  );
   const shared = together?.presence() ?? null;
   const looks = shown ? `${shown.at[0]},${shown.at[1]},${shown.zoom}` : '';
   useEffect(() => {
@@ -627,7 +646,9 @@ export function useMapPlane({
       }
     };
     at.addEventListener(REVEAL, reveal);
-    return () => at.removeEventListener(REVEAL, reveal);
+    return () => {
+      at.removeEventListener(REVEAL, reveal);
+    };
   }, []);
   /* the first layer is drawn last, over the others */
   const drawn = [...layers].reverse();

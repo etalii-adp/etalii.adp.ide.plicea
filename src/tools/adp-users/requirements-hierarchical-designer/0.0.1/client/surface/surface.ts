@@ -52,7 +52,9 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
   const index = useMemo(() => indexOf(model), [model]);
   // The page's left edge, and whether it shows what is inside that level rather than the level itself.
   const [focus, setFocusAt] = useState({ id: '', inside: false });
-  const setFocus = useCallback((id: string) => setFocusAt({ id, inside: false }), []);
+  const setFocus = useCallback((id: string) => {
+    setFocusAt({ id, inside: false });
+  }, []);
   const [selected, setSelected] = useState(selectedNode ?? '');
   // Collapsing an entry with no number of its own is the page's alone: the document has nothing to keep it by.
   const [localCollapse, setLocalCollapse] = useState<ReadonlySet<string>>(new Set());
@@ -110,7 +112,9 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
   // What a reference can name: a node without a number of its own cannot be written as one.
   const candidates = useMemo(() => model.nodes.filter(node => !isLineId(node.id)), [model.nodes]);
 
-  useEffect(() => setSelected(selectedNode ?? ''), [selectedNode]);
+  useEffect(() => {
+    setSelected(selectedNode ?? '');
+  }, [selectedNode]);
 
   // A focus on a node the file no longer has falls back to the whole page.
   const focused = focus.id !== '' && index.byId.has(focus.id) ? focus.id : '';
@@ -124,9 +128,13 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
     if (typeof ResizeObserver === 'undefined') {
       return;
     }
-    const observer = new ResizeObserver(() => setWidth(page.clientWidth));
+    const observer = new ResizeObserver(() => {
+      setWidth(page.clientWidth);
+    });
     observer.observe(page);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+    };
   }, []);
 
   // The depth of the page's left column, 1 for the top levels: a column's width is kept by its depth.
@@ -138,7 +146,12 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
   const inside = focused !== '' && focus.inside;
 
   /** The mark of a level's hidden levels shows them: the level becomes the left edge, or its sub-levels do. */
-  const showHidden = useCallback((id: string) => setFocusAt({ id, inside: fit < 2 }), [fit]);
+  const showHidden = useCallback(
+    (id: string) => {
+      setFocusAt({ id, inside: fit < 2 });
+    },
+    [fit],
+  );
 
   // A change from outside while a field is open asks what to do with the text; the page itself is already the file's.
   useEffect(() => {
@@ -174,14 +187,17 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
         ? undefined
         : {
             field: field !== null && field.nodeId === node.id ? field : null,
-            open: (attribute: EntryTextAttribute) =>
+            open: (attribute: EntryTextAttribute) => {
               setField({
                 nodeId: node.id,
                 attribute,
                 text: node[attribute],
                 label: `${attribute === 'title' ? 'Title' : 'Description'} of ${node.number}`,
-              }),
-            change: (text: string) => setField(current => (current === null ? null : { ...current, text })),
+              });
+            },
+            change: (text: string) => {
+              setField(current => (current === null ? null : { ...current, text }));
+            },
             commit: commitField,
             cancel: closeField,
             references: candidates,
@@ -289,7 +305,9 @@ export function useHierarchySurface(props: HierarchySurfaceProps) {
   );
 
   const addTo = useCallback(
-    (levelId: string, what: HierarchySurfaceAdd) => add(() => onGesture(what.operation, levelId, {})),
+    (levelId: string, what: HierarchySurfaceAdd) => {
+      add(() => onGesture(what.operation, levelId, {}));
+    },
     [add, onGesture],
   );
 

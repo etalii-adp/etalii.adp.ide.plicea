@@ -90,7 +90,7 @@ export interface HierarchySurfaceFilters {
   operations: { store: string; rename: string; remove: string };
   params: { name: string; query: string };
   /** The keys of `sort:` that are not labels, with what the menu calls them: `number`, `title`. */
-  sortKeys: readonly { key: string; label: string }[];
+  sortKeys: ReadonlyArray<{ key: string; label: string }>;
   /** What the bar's count calls the entries: `requirements`. */
   entries: string;
 }

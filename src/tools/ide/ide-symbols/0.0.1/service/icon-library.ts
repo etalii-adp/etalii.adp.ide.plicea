@@ -206,7 +206,7 @@ export const libraryIcons: Record<string, string> = {
   trash: '<path d="M2.500 4h11M6 4V2.500h4V4M4 4l.7 10h6.600L12 4M6.500 6.500v5M9.500 6.500v5"/>',
 };
 
-const portfolio: [category: string, icons: string][] = [
+const portfolio: Array<[category: string, icons: string]> = [
   [
     'Structure',
     'cube:Solution;project product box|folder:Folder;group directory|folderopen:Open folder;directory group|package:Package;bundle module library|layers:Layers;stack tiers levels|grid:Grid;tiles modules matrix|tree:Hierarchy;tree structure outline|org:Organisation chart;org structure reporting|puzzle:Component;plugin extension part|tagi:Tag;label category|bookmark:Bookmark;saved marker|star:Star;favourite important|flag:Flag;milestone marker|pin:Pin;location place|home:Home;start landing',

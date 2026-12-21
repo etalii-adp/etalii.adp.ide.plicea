@@ -78,7 +78,9 @@ export class GuestPresence {
         ...(followed ? { following: { id: followed.id, ...(followed.view ? { view: followed.view } : {}) } } : {}),
       };
     },
-    report: (item, what: Doing) => this.guest.doing(this.of(item, reported(what))),
+    report: (item, what: Doing) => {
+      this.guest.doing(this.of(item, reported(what)));
+    },
     follow: (item, id) => {
       if (this.following === id) {
         return;

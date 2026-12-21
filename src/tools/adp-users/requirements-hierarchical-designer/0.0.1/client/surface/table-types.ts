@@ -33,6 +33,10 @@ export interface TableGesture {
 }
 
 /* where a dragged line lands: after every other line whose middle the pointer has passed */
-export function dropIndex(from: number, pointer: number, lines: readonly { left: number; right: number }[]): number {
+export function dropIndex(
+  from: number,
+  pointer: number,
+  lines: ReadonlyArray<{ left: number; right: number }>,
+): number {
   return lines.filter((line, index) => index !== from && (line.left + line.right) / 2 < pointer).length;
 }

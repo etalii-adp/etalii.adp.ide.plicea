@@ -208,7 +208,7 @@ test('an object that is handed over with its defaults said writes none of them, 
    for the ones marked: what a schema cannot say of a file, which only the reader holds. */
 const stroke = `  - { id: a000000001, type: stroke, order: 1, x: 0, y: 0, width: 10, height: 10, points: [0, 0, 10, 10] }`;
 const one = (line: string): string => HEAD + 'objects:\n' + line + '\n';
-const REFUSED: [name: string, source: string, says: RegExp, by?: 'the reader alone'][] = [
+const REFUSED: Array<[name: string, source: string, says: RegExp, by?: 'the reader alone']> = [
   ['not YAML', HEAD + 'objects:\n  - { id: [\n', /not YAML/, 'the reader alone'],
   ['an unknown key at the top', HEAD + 'zoom: 2\n', /key "zoom"/],
   ['an unknown key of an object', one(stroke.replace(' }', ', zoom: 2 }')), /Line 5 has the key "zoom"/],

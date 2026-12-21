@@ -91,7 +91,7 @@ test('a tactical graphic is lines on its places, and a picker lists the symbols 
 /* the colours of a tactical graphic are those of its affiliation, as symbol.army's table gives them (Peter,
    2026-12-15) */
 test('a tactical graphic is drawn in the colour of its affiliation, an obstacle as well', async () => {
-  const places: [number, number][] = [
+  const places: Array<[number, number]> = [
     [5.1, 52.05],
     [5.11, 52.06],
     [5.12, 52.05],

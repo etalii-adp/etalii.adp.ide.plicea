@@ -38,15 +38,17 @@ export type Watcher = (
 const recursive: Watcher = (folder, hint, failed) => {
   let watcher: FSWatcher;
   try {
-    watcher = watchFolder(folder, { recursive: true, persistent: false }, (_event, name) =>
-      hint(name === null ? null : String(name)),
-    );
+    watcher = watchFolder(folder, { recursive: true, persistent: false }, (_event, name) => {
+      hint(name === null ? null : String(name));
+    });
   } catch (error) {
     failed(error);
     return () => undefined;
   }
   watcher.on('error', failed);
-  return () => watcher.close();
+  return () => {
+    watcher.close();
+  };
 };
 
 /* true for git's own, which is no part of a project: what changes there is the git store's to read */
@@ -95,7 +97,8 @@ export const byFolder: Watcher = (root, hint, failed) => {
     try {
       watcher = watchFolder(folder, { persistent: false }, (event, name) => {
         if (name === null) {
-          return hint(null);
+          hint(null);
+          return;
         }
         const child = under(path, String(name));
         hint(child);
@@ -195,7 +198,9 @@ export function watch(
     to.says?.(
       `${folder} cannot be watched for changes (${error instanceof Error ? error.message : String(error)}). The levels that are open are read again every ${timing.againMs / 1000} seconds.\n`,
     );
-    again = setInterval(() => hint(null, to.held), timing.againMs);
+    again = setInterval(() => {
+      hint(null, to.held);
+    }, timing.againMs);
     again.unref?.();
   };
   stop = watcher(folder, hint, failed);

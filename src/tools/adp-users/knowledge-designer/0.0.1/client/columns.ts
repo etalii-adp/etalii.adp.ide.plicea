@@ -50,7 +50,7 @@ export const EVERY_TYPE: readonly TablePropertyType[] = [
 export const CHANGED_TO = EVERY_TYPE.filter(type => type !== 'relation' && type !== 'rollup');
 
 /* the colours an option is given, the plain one first, and what each is called */
-export const PALETTE: readonly (readonly [string, string])[] = [
+export const PALETTE: ReadonlyArray<readonly [string, string]> = [
   [PLAIN, 'Default'],
   ['orange', 'Orange'],
   ['yellow', 'Yellow'],
@@ -185,7 +185,7 @@ export function resize(event: PointerEvent, { shown, view }: Of, property: strin
   const was = cells.map(cell => cell.getAttribute('style'));
   const from = head.getBoundingClientRect().width;
   let width = Math.round(from);
-  const back = (): void =>
+  const back = (): void => {
     cells.forEach((cell, i) => {
       const style = was[i];
       if (style === null) {
@@ -195,6 +195,7 @@ export function resize(event: PointerEvent, { shown, view }: Of, property: strin
       }
       cell.classList.toggle('sized', cell.dataset.sized === '1');
     });
+  };
   follow(event, event.currentTarget as HTMLElement, {
     move(dx) {
       width = Math.max(NARROWEST, Math.round(from + dx));

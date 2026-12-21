@@ -16,7 +16,7 @@ export const checks: DocumentChecks = ({ document }) => {
       return;
     }
     const path = `features[${at}].geometry.coordinates`;
-    const places: { place: unknown; path: string }[] = [];
+    const places: Array<{ place: unknown; path: string }> = [];
     if (geometry.type === 'Point') {
       places.push({ place: geometry.coordinates, path });
     }

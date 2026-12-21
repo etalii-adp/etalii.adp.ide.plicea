@@ -48,10 +48,18 @@ export async function synthOf(rate: number): Promise<Synth> {
   await synth.ready;
   return {
     rate,
-    program: (channel, program) => synth.programChange(channel, program),
-    on: (channel, key, velocity) => synth.noteOn(channel, key, Math.max(1, Math.min(127, Math.round(velocity)))),
-    off: (channel, key) => synth.noteOff(channel, key),
-    silence: () => synth.stopAll(true),
+    program: (channel, program) => {
+      synth.programChange(channel, program);
+    },
+    on: (channel, key, velocity) => {
+      synth.noteOn(channel, key, Math.max(1, Math.min(127, Math.round(velocity))));
+    },
+    off: (channel, key) => {
+      synth.noteOff(channel, key);
+    },
+    silence: () => {
+      synth.stopAll(true);
+    },
     render: (left, right, start, count) => {
       for (let at = start; at < start + count; at += MOST) {
         synth.process(left, right, at, Math.min(MOST, start + count - at));

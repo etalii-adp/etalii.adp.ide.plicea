@@ -70,9 +70,9 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
               class="in me-book"
               title="The book of the score that shows"
               value={String(bookIndex)}
-              onChange={event =>
-                keep({ ...look, book: Number((event.currentTarget as HTMLSelectElement).value), page: 0 })
-              }
+              onChange={event => {
+                keep({ ...look, book: Number((event.currentTarget as HTMLSelectElement).value), page: 0 });
+              }}
             >
               {books.map((book, index) => (
                 <option key={book.id} value={String(index)}>
@@ -93,8 +93,12 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
                 play(
                   books[bookIndex],
                   froms,
-                  () => setSounding(false),
-                  heard => follow(heard),
+                  () => {
+                    setSounding(false);
+                  },
+                  heard => {
+                    follow(heard);
+                  },
                 );
                 setSounding(true);
               }
@@ -108,7 +112,9 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
               class={`ib${look.mode === mode ? ' on' : ''}`}
               data-mode={mode}
               title={title}
-              onClick={() => keep({ ...look, mode })}
+              onClick={() => {
+                keep({ ...look, mode });
+              }}
             >
               {ico(icon)}
             </button>
@@ -145,15 +151,21 @@ export const MusicPages = (props: Shown<{ text: string }> & { look: Look; keep: 
           says={`${Math.round(zoomOf(look, engraved, roomSize) * 100)}%`}
           out={
             zoomOf(look, engraved, roomSize) > LEAST
-              ? () => keep({ ...look, zoom: zoomed(look, engraved, roomSize, 1 / STEP) })
+              ? () => {
+                  keep({ ...look, zoom: zoomed(look, engraved, roomSize, 1 / STEP) });
+                }
               : undefined
           }
           into={
             zoomOf(look, engraved, roomSize) < MOST
-              ? () => keep({ ...look, zoom: zoomed(look, engraved, roomSize, STEP) })
+              ? () => {
+                  keep({ ...look, zoom: zoomed(look, engraved, roomSize, STEP) });
+                }
               : undefined
           }
-          fit={() => keep({ ...look, zoom: null })}
+          fit={() => {
+            keep({ ...look, zoom: null });
+          }}
           fits={look.mode === 'continuous' ? 'Fit the width of the pages' : 'Fit the page'}
         />
       ) : null}
@@ -176,13 +188,27 @@ const PageIndicator = (props: {
 
   return (
     <span class="me-pages">
-      <button class="ib" title="The page before" disabled={page <= 0} onClick={() => go(page - step)}>
+      <button
+        class="ib"
+        title="The page before"
+        disabled={page <= 0}
+        onClick={() => {
+          go(page - step);
+        }}
+      >
         {ico('left')}
       </button>
       <span class="me-page-is">
         Page {page + 1} of {count}
       </span>
-      <button class="ib" title="The page after" disabled={page + step > count - 1} onClick={() => go(page + step)}>
+      <button
+        class="ib"
+        title="The page after"
+        disabled={page + step > count - 1}
+        onClick={() => {
+          go(page + step);
+        }}
+      >
         {ico('right')}
       </button>
     </span>

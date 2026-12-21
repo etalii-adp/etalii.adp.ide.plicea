@@ -12,5 +12,5 @@ export function agentFormOf(type: string | undefined): AgentForm<unknown> | unde
 }
 
 /* every kind that offers the agent something, by its type */
-export const agentForms = (): readonly (readonly [string, AgentForm<unknown>])[] =>
+export const agentForms = (): ReadonlyArray<readonly [string, AgentForm<unknown>]> =>
   Object.entries(userTools().agents ?? {});

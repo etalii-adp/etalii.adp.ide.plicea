@@ -39,9 +39,9 @@ import {
 /* What a figure of a feature is drawn as (GeoFeature.figure): its lines and areas in their own colours, and its texts and
    pictures at their places, as large at every zoom. None of it is clicked: the feature's own places are. */
 function figureOf(
-  parts: readonly DeepReadonly<FigurePart>[],
+  parts: ReadonlyArray<DeepReadonly<FigurePart>>,
   point: (place: Readonly<Position>) => { x: number; y: number },
-  path: (places: readonly Readonly<Position>[]) => string,
+  path: (places: ReadonlyArray<Readonly<Position>>) => string,
 ): VNode {
   return (
     <g class="gm-fig">
@@ -188,8 +188,12 @@ export const MapPlane = (props: {
       style={`left:${tile.left}px;top:${tile.top}px;width:${tile.size}px;height:${tile.size}px;z-index:${ZOOM.tiles - Math.abs(tile.level - level)}`}
       alt=""
       draggable={false}
-      onLoad={event => come(tile.key, event.currentTarget)}
-      onError={() => come(tile.key, null)}
+      onLoad={event => {
+        come(tile.key, event.currentTarget);
+      }}
+      onError={() => {
+        come(tile.key, null);
+      }}
     />
   );
   /* The corners of the line or area that is selected, each dragged to put it somewhere else and double-clicked to take
@@ -206,7 +210,9 @@ export const MapPlane = (props: {
           data-corner={`${at.ring}.${at.at}`}
           title="Drag to move this place; double-click to take it away"
           style={`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`}
-          onPointerDown={event => dragging(event, element, feature, (_dx, _dy, to) => withCorner(geometry, at, to))}
+          onPointerDown={event => {
+            dragging(event, element, feature, (_dx, _dy, to) => withCorner(geometry, at, to));
+          }}
           onDblClick={event => {
             event.stopPropagation();
             const fewer = withoutCorner(geometry, at);
@@ -229,9 +235,9 @@ export const MapPlane = (props: {
               data-between={`${after.ring}.${after.at}`}
               title="Drag to add a place here"
               style={`left:${x.toFixed(1)}px;top:${y.toFixed(1)}px`}
-              onPointerDown={event =>
-                dragging(event, element, feature, (_dx, _dy, to) => withNewCorner(geometry, after, to))
-              }
+              onPointerDown={event => {
+                dragging(event, element, feature, (_dx, _dy, to) => withNewCorner(geometry, after, to));
+              }}
             />
           );
         })}
@@ -323,7 +329,9 @@ export const MapPlane = (props: {
             }
             drag(
               event,
-              (dx, dy) => move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom }),
+              (dx, dy) => {
+                move({ at: toPlace(middle.x - dx, middle.y - dy, shown.zoom), zoom: shown.zoom });
+              },
               undefined,
               true,
             );
@@ -470,9 +478,23 @@ export const MapPlane = (props: {
         {children}
         <ZoomBar
           id="gm"
-          out={shown?.zoom === ZOOM.least ? undefined : () => zoom(-1)}
-          into={shown && shown.zoom >= most ? undefined : () => zoom(1)}
-          fit={() => move(null)}
+          out={
+            shown?.zoom === ZOOM.least
+              ? undefined
+              : () => {
+                  zoom(-1);
+                }
+          }
+          into={
+            shown && shown.zoom >= most
+              ? undefined
+              : () => {
+                  zoom(1);
+                }
+          }
+          fit={() => {
+            move(null);
+          }}
           fits="Show everything on the map"
         >
           {chooseBase ? (

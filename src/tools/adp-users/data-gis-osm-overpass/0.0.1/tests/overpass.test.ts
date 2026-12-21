@@ -124,7 +124,7 @@ test('a query an endpoint refuses as wrong is told at once, as every endpoint wo
   });
   await assert.rejects(
     askOverpass({ query: 'nod(1);out;' }, host),
-    (error: unknown) => error instanceof QueryRefused && /parse error: unknown type "nod"/.test(error.message),
+    (error: unknown) => error instanceof QueryRefused && error.message.includes('parse error: unknown type "nod"'),
   );
   assert.equal(host.asked.length, 1);
 });
@@ -145,7 +145,9 @@ test('an endpoint that keeps it waiting is passed over once the wait is up', asy
   const host = hostWith({
     'overpass-api.de': ({ init }) =>
       new Promise<Response>((_, refuse) =>
-        init.signal?.addEventListener('abort', () => refuse(init.signal!.reason as Error)),
+        init.signal?.addEventListener('abort', () => {
+          refuse(init.signal!.reason as Error);
+        }),
       ),
     'overpass.private.coffee': () => json({ elements: [] }),
   });

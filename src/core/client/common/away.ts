@@ -14,7 +14,14 @@ export function startStored(start: () => Promise<void>): void {
     if (error instanceof Refused && error.code === 'signed-out') {
       return;
     }
-    const element = raise(h(Away, { why: reason(error), again: () => location.reload() }));
+    const element = raise(
+      h(Away, {
+        why: reason(error),
+        again: () => {
+          location.reload();
+        },
+      }),
+    );
     pageReady();
     element.querySelector('button')!.focus();
   });

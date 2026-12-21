@@ -92,7 +92,7 @@ const MEMBERS = [
   'conversationId',
   'showsConversations',
   'redrawn',
-] as const satisfies readonly (keyof State)[];
+] as const satisfies ReadonlyArray<keyof State>;
 /* a member State has and MEMBERS lacks is an error here */
 type Missing = Exclude<keyof State, (typeof MEMBERS)[number]>;
 const complete: Missing extends never ? true : Missing = true;

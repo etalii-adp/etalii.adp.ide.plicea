@@ -40,7 +40,9 @@ export type TokenKind = (typeof TOKENS)[number];
    a string or a word), b a block of music (\score). A command not listed takes none, as a markup held by a name does
    (`\markup \title`); inside braces the count does not matter, as the braces end the group. */
 const SIGNATURES: Record<string, string> = {};
-const sign = (args: string, ...names: string[]) => names.forEach(name => (SIGNATURES[name] = args));
+const sign = (args: string, ...names: string[]) => {
+  names.forEach(name => (SIGNATURES[name] = args));
+};
 sign(
   'm',
   'bold',

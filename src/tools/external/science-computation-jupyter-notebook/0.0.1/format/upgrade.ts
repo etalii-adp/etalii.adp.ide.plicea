@@ -84,10 +84,10 @@ const joined = (value: unknown): string =>
 
 /* a notebook of version 3 as one of 4.0, as nbformat.v4.convert.upgrade makes it */
 function fromThree(old: Record<string, unknown>, layout: ReturnType<typeof layoutOf>): string {
-  const worksheets = Array.isArray(old.worksheets) ? (old.worksheets as Record<string, unknown>[]) : [];
+  const worksheets = Array.isArray(old.worksheets) ? (old.worksheets as Array<Record<string, unknown>>) : [];
   const cells: unknown[] = [];
   for (const sheet of worksheets) {
-    for (const cell of (Array.isArray(sheet.cells) ? sheet.cells : []) as Record<string, unknown>[]) {
+    for (const cell of (Array.isArray(sheet.cells) ? sheet.cells : []) as Array<Record<string, unknown>>) {
       const metadata = (cell.metadata as Record<string, unknown> | undefined) ?? {};
       switch (cell.cell_type) {
         case 'heading':
@@ -102,7 +102,7 @@ function fromThree(old: Record<string, unknown>, layout: ReturnType<typeof layou
             cell_type: 'code',
             execution_count: typeof cell.prompt_number === 'number' ? cell.prompt_number : null,
             metadata: { ...metadata, ...(cell.collapsed !== undefined ? { collapsed: cell.collapsed } : {}) },
-            outputs: ((Array.isArray(cell.outputs) ? cell.outputs : []) as Record<string, unknown>[]).map(
+            outputs: ((Array.isArray(cell.outputs) ? cell.outputs : []) as Array<Record<string, unknown>>).map(
               outputFromThree,
             ),
             source: linesOf(joined(cell.input)),

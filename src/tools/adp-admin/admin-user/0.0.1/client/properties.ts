@@ -13,13 +13,24 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   return [
     'Account',
     [
-      ['Email', typed(facts.email, email => host.administration.setEmail(item, email), false)],
+      [
+        'Email',
+        typed(
+          facts.email,
+          email => {
+            host.administration.setEmail(item, email);
+          },
+          false,
+        ),
+      ],
       [
         'State',
         choice(
           facts.state === 'locked' ? LOCKED : ACTIVE,
           [ACTIVE, LOCKED],
-          to => (to === LOCKED ? host.administration.lockOut(item) : host.administration.unlock(item)),
+          to => {
+            to === LOCKED ? host.administration.lockOut(item) : host.administration.unlock(item);
+          },
           false,
         ),
       ],

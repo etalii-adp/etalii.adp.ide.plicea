@@ -37,7 +37,14 @@ export const DeleteUser = (props: { name: string; email: string; workspaces: num
         {many(repositories, 'repository', 'repositories')}. The user can no longer sign in.
       </p>
       <label class="check">
-        <input type="checkbox" id="du-data" checked={withData} onChange={event => tick(event.currentTarget.checked)} />
+        <input
+          type="checkbox"
+          id="du-data"
+          checked={withData}
+          onChange={event => {
+            tick(event.currentTarget.checked);
+          }}
+        />
         Also delete the user’s workspaces and repositories
       </label>
       {withData ? (

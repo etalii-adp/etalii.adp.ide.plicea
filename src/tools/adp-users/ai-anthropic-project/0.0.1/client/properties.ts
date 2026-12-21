@@ -22,11 +22,13 @@ const textOf = (host: ToolHost, item: Item): string | undefined => {
 export function choose(host: ToolHost, item: Item, id: string, name?: string): void {
   const text = textOf(host, item);
   if (text === undefined) {
-    return host.problems.failed(item, 'The file is not read yet. Try again in a moment.');
+    host.problems.failed(item, 'The file is not read yet. Try again in a moment.');
+    return;
   }
   const trimmed = id.trim();
   if (/[\r\n]/.test(trimmed)) {
-    return host.problems.failed(item, 'A project id is one line.');
+    host.problems.failed(item, 'A project id is one line.');
+    return;
   }
   const chosen = trimmed ? { id: trimmed, name: name?.trim() || trimmed } : null;
   const doc = withChosen(text, chosen);
@@ -54,7 +56,15 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
     [
       [
         'Project',
-        sought(chosen?.id ?? '', options, id => choose(host, item, id, nameOf(id)), locked, 'Search projects'),
+        sought(
+          chosen?.id ?? '',
+          options,
+          id => {
+            choose(host, item, id, nameOf(id));
+          },
+          locked,
+          'Search projects',
+        ),
       ],
       ...(chosen ? [['Id', chosen.id] as [string, string]] : []),
     ],

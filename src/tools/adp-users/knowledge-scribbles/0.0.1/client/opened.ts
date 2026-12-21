@@ -188,13 +188,13 @@ const kindOf = (object: DeepReadonly<ScribblesObject>): string =>
 const namedIn = (
   doc: DeepReadonly<ScribblesDocument> | null | undefined,
   ids: readonly string[],
-): DeepReadonly<ScribblesObject>[] => {
+): Array<DeepReadonly<ScribblesObject>> => {
   const has = new Set(ids);
   return (doc?.objects ?? []).filter(object => has.has(object.id));
 };
 
 /* what is selected as the history and the Properties call it: one object by what it is, several by how many */
-const called = (objects: readonly DeepReadonly<ScribblesObject>[]): string =>
+const called = (objects: ReadonlyArray<DeepReadonly<ScribblesObject>>): string =>
   objects.length === 1 ? kindOf(objects[0]) : `${objects.length} objects`;
 
 /* the selection as the document area keeps it, in the one text it has for what is marked, and back */
@@ -319,7 +319,9 @@ function lookRows(
           ...choice(
             look.pen ?? '',
             PENS.map(one => [one, wayName(one)] as const),
-            value => set({ pen: value as ScribblesPen }),
+            value => {
+              set({ pen: value as ScribblesPen });
+            },
             locked,
           ),
           differs: differs('pen'),
@@ -333,7 +335,9 @@ function lookRows(
           ...choice(
             look.route ?? '',
             ROUTES.map(route => [route, ROUTE_NAMES[route]] as const),
-            value => set({ route: value as ScribblesRoute }),
+            value => {
+              set({ route: value as ScribblesRoute });
+            },
             locked,
           ),
           differs: differs('route'),
@@ -347,7 +351,9 @@ function lookRows(
           ...choice(
             look.begin ?? '',
             LINE_ENDS.map(end => [end, END_NAMES[end]] as const),
-            value => set({ begin: value as ScribblesLineEnd }),
+            value => {
+              set({ begin: value as ScribblesLineEnd });
+            },
             locked,
           ),
           differs: differs('begin'),
@@ -361,7 +367,9 @@ function lookRows(
           ...choice(
             look.end ?? '',
             LINE_ENDS.map(end => [end, END_NAMES[end]] as const),
-            value => set({ end: value as ScribblesLineEnd }),
+            value => {
+              set({ end: value as ScribblesLineEnd });
+            },
             locked,
           ),
           differs: differs('end'),
@@ -375,7 +383,9 @@ function lookRows(
           ...choice(
             look.dash ?? '',
             DASHES.map(dash => [dash, DASH_NAMES[dash]] as const),
-            value => set({ dash: value as ScribblesDash }),
+            value => {
+              set({ dash: value as ScribblesDash });
+            },
             locked,
           ),
           differs: differs('dash'),
@@ -389,7 +399,9 @@ function lookRows(
           ...choice(
             look.size === undefined ? '' : String(look.size),
             sizes.map(size => String(size)),
-            value => set({ size: Number(value) }),
+            value => {
+              set({ size: Number(value) });
+            },
             locked,
           ),
           differs: differs('size'),
@@ -402,7 +414,9 @@ function lookRows(
         {
           swatch: look.colour ?? '',
           swatches: PALETTE.map(name => [name, named(name), colourOf(name)] as const),
-          set: value => set({ colour: value }),
+          set: value => {
+            set({ colour: value });
+          },
           lock: locked,
           differs: differs('colour'),
         },
@@ -412,7 +426,11 @@ function lookRows(
         {
           ...typed(
             look.colour !== undefined && COLOUR_VALUE.test(look.colour) ? look.colour : '',
-            value => valued(host, value, colour => set({ colour })),
+            value => {
+              valued(host, value, colour => {
+                set({ colour });
+              });
+            },
             locked,
           ),
           differs: differs('colour'),
@@ -428,7 +446,9 @@ function lookRows(
             [NO_FILL, `No ${fill.toLowerCase()}`, NO_FILL_SHOWN] as const,
             ...PALETTE.map(name => [name, named(name), colourOf(name)] as const),
           ],
-          set: value => set({ fill: value }),
+          set: value => {
+            set({ fill: value });
+          },
           lock: locked,
           differs: differs('fill'),
         },
@@ -438,7 +458,11 @@ function lookRows(
         {
           ...typed(
             look.fill !== undefined && COLOUR_VALUE.test(look.fill) ? look.fill : '',
-            value => valued(host, value, fill => set({ fill })),
+            value => {
+              valued(host, value, fill => {
+                set({ fill });
+              });
+            },
             locked,
           ),
           differs: differs('fill'),
@@ -452,7 +476,9 @@ function lookRows(
           ...choice(
             look.font ?? '',
             FONTS.map(font => [font, FONT_NAMES[font]] as const),
-            value => set({ font: value as ScribblesFont }),
+            value => {
+              set({ font: value as ScribblesFont });
+            },
             locked,
           ),
           differs: differs('font'),
@@ -466,7 +492,9 @@ function lookRows(
           ...choice(
             look.textSize === undefined ? '' : String(look.textSize),
             textSizes.map(size => String(size)),
-            value => set({ textSize: Number(value) }),
+            value => {
+              set({ textSize: Number(value) });
+            },
             locked,
           ),
           differs: differs('textSize'),
@@ -480,7 +508,9 @@ function lookRows(
           ...choice(
             look.weight ?? '',
             WEIGHTS.map(weight => [weight, WEIGHT_NAMES[weight]] as const),
-            value => set({ weight: value as ScribblesWeight }),
+            value => {
+              set({ weight: value as ScribblesWeight });
+            },
             locked,
           ),
           differs: differs('weight'),
@@ -492,7 +522,9 @@ function lookRows(
         'Italic',
         {
           field: look.italic ? 'italic' : '',
-          set: value => set({ italic: !!value }),
+          set: value => {
+            set({ italic: !!value });
+          },
           tick: true,
           lock: locked,
           differs: differs('italic'),
@@ -506,7 +538,9 @@ function lookRows(
           ...choice(
             look.align ?? '',
             ALIGNS.map(align => [align, ALIGN_NAMES[align]] as const),
-            value => set({ align: value as ScribblesAlign }),
+            value => {
+              set({ align: value as ScribblesAlign });
+            },
             locked,
           ),
           differs: differs('align'),
@@ -519,7 +553,9 @@ function lookRows(
         {
           swatch: look.textColour ?? '',
           swatches: PALETTE.map(name => [name, named(name), colourOf(name)] as const),
-          set: value => set({ textColour: value }),
+          set: value => {
+            set({ textColour: value });
+          },
           lock: locked,
           differs: differs('textColour'),
         },
@@ -529,7 +565,11 @@ function lookRows(
         {
           ...typed(
             look.textColour !== undefined && COLOUR_VALUE.test(look.textColour) ? look.textColour : '',
-            value => valued(host, value, textColour => set({ textColour })),
+            value => {
+              valued(host, value, textColour => {
+                set({ textColour });
+              });
+            },
             locked,
           ),
           differs: differs('textColour'),
@@ -577,7 +617,7 @@ const textSheet = (host: ToolHost, way: typeof LABEL | typeof MEMO): PropSheet =
     }
     host.shell.redraw({ view: false, sheet: true });
   };
-  const has: (keyof Look)[] = ['font', 'textSize', 'weight', 'italic', 'align', 'colour'];
+  const has: Array<keyof Look> = ['font', 'textSize', 'weight', 'italic', 'align', 'colour'];
   if (way === MEMO) {
     has.push('fill');
   }
@@ -797,17 +837,22 @@ function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
                   AS,
                   middle ? { about: [middle[0] + far, middle[1] + far] } : { step: before + 1 },
                 ),
-              () => host.shell.clipboard.set({ ...was, into: item.id, times: before + 1 }),
+              () => {
+                host.shell.clipboard.set({ ...was, into: item.id, times: before + 1 });
+              },
             );
           }),
-    duplicate: changes(() => copies(`Duplicate ${what}`, drawing => duplicate(drawing, ids, AS))),
+    duplicate: changes(() => {
+      copies(`Duplicate ${what}`, drawing => duplicate(drawing, ids, AS));
+    }),
     selectAll: doc?.objects.length
-      ? () =>
+      ? () => {
           select(
             host,
             shown,
             doc.objects.map(object => object.id),
-          )
+          );
+        }
       : 'The drawing holds nothing',
     toFront: ordered('Bring to front', toFront),
     forward: ordered('Bring forward', forward),
@@ -903,7 +948,9 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
           },
           /* what one drag of an eraser took is one command */
           erased: by => written(host, shown.item, ERASED, by),
-          choose: way => choose(host, way),
+          choose: way => {
+            choose(host, way);
+          },
           size: by => {
             if (sized(chosen, chosen.way, by)) {
               host.shell.redraw({ sheet: true });
@@ -911,14 +958,22 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
           },
           /* what is selected is what the document area has marked: the ids of its objects, in one text */
           selected: idsOf(shown.picked),
-          select: ids => shown.pick(pickedOf(ids)),
+          select: ids => {
+            shown.pick(pickedOf(ids));
+          },
           did: (what, ids, by) => written(host, shown.item, `${DEEDS[what]} ${called(namedIn(shown.doc, ids))}`, by),
-          asks: (x, y, on) => selectionMenu(host, shown.item, shown.doc, x, y, on),
+          asks: (x, y, on) => {
+            selectionMenu(host, shown.item, shown.doc, x, y, on);
+          },
           /* what the others are doing while the drawing is shared, and what this page is doing (spec 102) */
           presence: () => host.collaboration.presence(shown.item),
           watch: changed => host.collaboration.watch(shown.item, changed),
-          report: what => host.collaboration.report(shown.item, what),
-          followOne: id => host.collaboration.follow(shown.item, id),
+          report: what => {
+            host.collaboration.report(shown.item, what);
+          },
+          followOne: id => {
+            host.collaboration.follow(shown.item, id);
+          },
           writes: isText(chosen.way) ? textLookOf(chosen, chosen.way) : null,
           /* a label or a memo that was typed has the id it was shown under, and is selected once it is written, with
          Select chosen, as a shape that is added is */
@@ -1013,7 +1068,13 @@ export const viewWith = ({ Scribbles }: { Scribbles: ScribblesView }): Tool => {
       primitiveGroups(),
       (entry, at) => adding?.(entry, at),
       locked,
-      { groups: WAYS, chosen: chosen.way, choose: way => choose(host, way) },
+      {
+        groups: WAYS,
+        chosen: chosen.way,
+        choose: way => {
+          choose(host, way);
+        },
+      },
       'Search shapes',
     );
   };
@@ -1120,7 +1181,7 @@ export const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
 export interface Rubbing {
   pointer: number;
   at: { x: number; y: number };
-  runs: { path: number[]; radius: number }[];
+  runs: Array<{ path: number[]; radius: number }>;
   left: ScribblesObject[];
   marks: Set<string>;
   took: boolean;
@@ -1296,7 +1357,13 @@ export function useScribbles({
   const linked = useLinkedKeys(host, item);
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const together = presence();
   const sharing = useRef(false);
   sharing.current = !!together;
@@ -1364,7 +1431,9 @@ export function useScribbles({
     way,
     locked: !!locked || !!typing,
     busy: !!(pen.current || rub.current || acting.current),
-    choose: to => choose(to as Way),
+    choose: to => {
+      choose(to as Way);
+    },
   }));
   /* what is selected from here on; while Shift chose Select, whether that is something is remembered */
   const select = (ids: readonly string[]): void => {
@@ -1426,7 +1495,9 @@ export function useScribbles({
       zoom(turn.factor, event.clientX - box.left, event.clientY - box.top);
     };
     surface.addEventListener('wheel', wheel, { passive: false });
-    return () => surface.removeEventListener('wheel', wheel);
+    return () => {
+      surface.removeEventListener('wheel', wheel);
+    };
   }, []);
   /* an object that is to be brought into view (REVEAL, as Link opens the drawing for one): the drawing is moved so that
      its middle is in the middle of the room, where it is not in the middle half of it already */
@@ -1455,7 +1526,9 @@ export function useScribbles({
       });
     };
     surface.addEventListener(REVEAL, reveal);
-    return () => surface.removeEventListener(REVEAL, reveal);
+    return () => {
+      surface.removeEventListener(REVEAL, reveal);
+    };
   }, []);
   const now = view ?? { x: 0, y: 0, k: 1 };
   at.current = now;
@@ -1515,7 +1588,9 @@ export function useScribbles({
     if (made?.type !== 'stroke') {
       return;
     }
-    const gone = (): void => wait(list => list.filter(one => one !== made));
+    const gone = (): void => {
+      wait(list => list.filter(one => one !== made));
+    };
     wait(list => [...list, made]);
     drew(drawn, made.id).then(written => {
       if (!written) {
@@ -1713,8 +1788,9 @@ export function useScribbles({
     return true;
   };
   /* shows what the eraser that is dragged took so far */
-  const showRubbed = (doing: Rubbing): void =>
+  const showRubbed = (doing: Rubbing): void => {
     erase({ objects: doing.left, marks: doing.marks.size ? new Set(doing.marks) : undefined });
+  };
   /* the erasing that was being done is none: the drawing is as it was */
   const giveUpRub = (): void => {
     rub.current = null;
@@ -1735,7 +1811,9 @@ export function useScribbles({
     }
     const left = eraser.whole ? doing.left.filter(object => !doing.marks.has(object.id)) : doing.left;
     erase({ objects: left, until: objects });
-    const back = (): void => erase(null);
+    const back = (): void => {
+      erase(null);
+    };
     erased(erasedBy(eraser.whole, doing.runs)).then(written => {
       if (!written) {
         back();
@@ -1751,7 +1829,17 @@ export function useScribbles({
     if (!fresh && (selected.length !== 1 || selected[0] !== object.id)) {
       select([object.id]);
     }
-    type({ object, fresh, typed: { id: object.id, at, done: (text, nowhere) => leaving.current(text, nowhere) } });
+    type({
+      object,
+      fresh,
+      typed: {
+        id: object.id,
+        at,
+        done: (text, nowhere) => {
+          leaving.current(text, nowhere);
+        },
+      },
+    });
   };
   /* A label that is new, where the surface was clicked: the middle of its first line is there. A memo that is new, in
      the box that was drawn, or as large as one is on the screen where the surface was only clicked. Both say nothing
@@ -1822,7 +1910,9 @@ export function useScribbles({
       if (!added.ids.length || !made) {
         return;
       }
-      const gone = (): void => wait(list => list.filter(one => one !== made));
+      const gone = (): void => {
+        wait(list => list.filter(one => one !== made));
+      };
       wait(list => [...list, made]);
       wrote(memo, made.id, by).then(written => {
         if (!written) {
@@ -1839,7 +1929,9 @@ export function useScribbles({
     }
     const now = after.objects.find(one => one.id === id);
     retell({ id, object: now ? sizedBy([now], measure)[0] : null, until: objects });
-    const back = (): void => retell(null);
+    const back = (): void => {
+      retell(null);
+    };
     /* it says nothing now where it is gone, or is a shape or a line that carries no text any more */
     const emptied = !now || (now.type !== 'stroke' && !now.text);
     reworded(id, emptied, drawing => setText(drawing, id, text, measure)).then(written => {
@@ -2023,7 +2115,9 @@ export function useScribbles({
         if (!added.ids.length || made?.type !== 'line') {
           return;
         }
-        const gone = (): void => wait(list => list.filter(one => one !== made));
+        const gone = (): void => {
+          wait(list => list.filter(one => one !== made));
+        };
         wait(list => [...list, made]);
         joined(doing.from, to.line.to, line ?? {}, made.id).then(written => {
           if (!written) {
@@ -2036,7 +2130,9 @@ export function useScribbles({
       const { which } = doing.kind === 'end' ? doing : { which: 'to' as const };
       const [end, bend] = [to.line[which], to.line.bend];
       tie({ line: to.line, until: objects });
-      const undone = (): void => tie(null);
+      const undone = (): void => {
+        tie(null);
+      };
       did(doing.kind === 'end' ? 'reconnect' : 'bend', [id], drawing =>
         doing.kind === 'end' ? setEnd(drawing, id, which, end) : setBend(drawing, id, bend),
       ).then(written => {

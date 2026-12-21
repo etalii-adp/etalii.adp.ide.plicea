@@ -54,7 +54,8 @@ export const onAction = (method: string, ask: () => void): void => void asking.s
 export function refused(error: unknown): void {
   const ask = error instanceof Refused ? asking.get(error.actionMethod) : undefined;
   if (ask && error instanceof Refused) {
-    return failed(error.message, { label: error.actionLabel, run: ask });
+    failed(error.message, { label: error.actionLabel, run: ask });
+    return;
   }
   const again = error instanceof Refused && error.actionMethod ? project.action(error.actionMethod) : null;
   if (again && error instanceof Refused) {

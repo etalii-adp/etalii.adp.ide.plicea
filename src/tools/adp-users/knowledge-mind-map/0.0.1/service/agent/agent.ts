@@ -156,11 +156,13 @@ function noteNamed(doc: Doc, args: Args): string {
 }
 
 /* every node of a map with its path, in the order an outline reads them */
-function everyNode(doc: Doc): { path: string; node: MindNode }[] {
-  const all: { path: string; node: MindNode }[] = [];
+function everyNode(doc: Doc): Array<{ path: string; node: MindNode }> {
+  const all: Array<{ path: string; node: MindNode }> = [];
   const walk = (node: MindNode, path: string): void => {
     all.push({ path, node });
-    (node.children ?? []).forEach((child, place) => walk(child, `${path}.${place}`));
+    (node.children ?? []).forEach((child, place) => {
+      walk(child, `${path}.${place}`);
+    });
   };
   walk(doc.root, 'r');
   return all;
@@ -312,7 +314,7 @@ function setDetails(node: MindNode, args: Args): string[] {
   return said;
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_node',
     'Adds a node under another node: a branch of the central topic, or of any node under it. The node it goes under is unfolded to show it.',

@@ -17,7 +17,7 @@ import {
 /* the knowledge tables of the examples: three in the project that opens, five in the knowledge management example
    and four in the field service app, each a file of its level that reads as a table, and what a table names is there */
 test('the examples hold their twelve knowledge tables, each an element of its level that reads as a table; a relation names a table of its example and rows that table holds, or elements of its project', () => {
-  const tables: [string, string, string][] = [
+  const tables: Array<[string, string, string]> = [
     [OPENS, 'delivery/releases.adp', 'Releases'],
     [OPENS, 'delivery/release-work.adp', 'Release work'],
     [OPENS, 'documentation/team.adp', 'Team'],

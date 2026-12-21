@@ -125,17 +125,24 @@ export function shapeStructure(): Stroke[] {
 export function shapeHandshake(): Stroke[] {
   const strokes: Stroke[] = [];
   const oy = 0.5;
-  const put = (points: Point[], wt: number, place: (point: Point) => Point): void =>
+  const put = (points: Point[], wt: number, place: (point: Point) => Point): void => {
     line(
       strokes,
       points.map(place).map(([x, y]): Point => [x, y + oy]),
       wt,
     );
+  };
   /* the clasp is drawn larger than the lines that run into it */
-  const hand = (points: Point[], wt = 1.3): void => put(points, wt, ([x, y]) => [x * 1.45, y * 1.45]);
+  const hand = (points: Point[], wt = 1.3): void => {
+    put(points, wt, ([x, y]) => [x * 1.45, y * 1.45]);
+  };
   const out = (x: number): number => Math.sign(x) * (0.58 + (Math.abs(x) - 0.36) * 0.85);
-  const wire = (points: Point[]): void => put(points, 0.9, ([x, y]) => [out(x), y * 1.35]);
-  const dot = (x: number, y: number): void => arc(strokes, out(x), y * 1.35 + oy, 0.04, 0.04, 0, Math.PI * 2, 10, 1.3);
+  const wire = (points: Point[]): void => {
+    put(points, 0.9, ([x, y]) => [out(x), y * 1.35]);
+  };
+  const dot = (x: number, y: number): void => {
+    arc(strokes, out(x), y * 1.35 + oy, 0.04, 0.04, 0, Math.PI * 2, 10, 1.3);
+  };
   const bend = (p0: Point, p1: Point, p2: Point, n = 8): Point[] =>
     Array.from({ length: n + 1 }, (_, i): Point => {
       const t = i / n;

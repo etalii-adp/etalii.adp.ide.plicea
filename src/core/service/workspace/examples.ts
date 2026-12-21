@@ -78,7 +78,7 @@ const textOf = (bytes: Uint8Array): string => new TextDecoder().decode(bytes).re
 /* what examples/examples.yaml says */
 interface Listed {
   inRepository: string;
-  examples: {
+  examples: Array<{
     id: string;
     folder: string;
     about: string;
@@ -86,7 +86,7 @@ interface Listed {
     parts: string[];
     summary: string;
     branch: string;
-  }[];
+  }>;
 }
 const LIST = 'examples.yaml';
 async function listed(): Promise<{ files: Map<string, Uint8Array>; list: Listed }> {

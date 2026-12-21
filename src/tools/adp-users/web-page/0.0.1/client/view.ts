@@ -71,7 +71,9 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
         views(area).width = chosen;
         paint(host, area, item);
       },
-      pick: at => pick(host, area, item, at),
+      pick: at => {
+        pick(host, area, item, at);
+      },
       open: at => {
         const own = ownOf(host, doc?.sections[at]);
         if (own) {
@@ -83,7 +85,7 @@ function paint(host: ToolHost, area: HTMLElement, item: Item): void {
 }
 
 /* the sections a page shows */
-const sectionsOf = (doc: DeepReadonly<PageDocument> | null): readonly DeepReadonly<Section>[] =>
+const sectionsOf = (doc: DeepReadonly<PageDocument> | null): ReadonlyArray<DeepReadonly<Section>> =>
   doc?.sections.length ? doc.sections : [EMPTY];
 
 /* the item of the project a section is, where its component is one of the project's own */
@@ -198,11 +200,11 @@ function add(host: ToolHost, area: HTMLElement, item: Item, component: string, a
         refresh: 'On load',
       });
     })
-    .then(() =>
-      added(area, '.pg', made, host.hierarchy.doc<PageDocument>(item)?.sections[made]?.name === component, section =>
-        pick(host, area, item, section),
-      ),
-    );
+    .then(() => {
+      added(area, '.pg', made, host.hierarchy.doc<PageDocument>(item)?.sections[made]?.name === component, section => {
+        pick(host, area, item, section);
+      });
+    });
 }
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */

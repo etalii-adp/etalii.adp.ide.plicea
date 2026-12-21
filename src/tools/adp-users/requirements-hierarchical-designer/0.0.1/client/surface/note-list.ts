@@ -51,7 +51,9 @@ export function useNoteList(props: NoteListProps) {
   closeRef.current = onClose;
   // Escape drops a change being typed, and otherwise closes the list.
   const escapeRef = useRef(() => {});
-  escapeRef.current = () => (changing !== null ? setChanging(null) : onClose());
+  escapeRef.current = () => {
+    changing !== null ? setChanging(null) : onClose();
+  };
 
   useEffect(() => {
     const outside = (event: PointerEvent) => {

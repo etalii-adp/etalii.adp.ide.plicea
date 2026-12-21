@@ -64,7 +64,7 @@ test('a circle is round at its radius, an ellipse turned, an arc band between it
   const ring = (id: string) => {
     const geometry = features.find(feature => feature.id === id)!.geometry;
     assert.equal(geometry.type, 'Polygon');
-    return (geometry as { coordinates: [number, number][][] }).coordinates[0]!;
+    return (geometry as { coordinates: Array<Array<[number, number]>> }).coordinates[0]!;
   };
   const centre: [number, number] = [5, 52];
   for (const place of ring('@5')) {
@@ -80,7 +80,7 @@ test('a circle is round at its radius, an ellipse turned, an arc band between it
   near(Math.max(...band), 3, 0.01, 'the outer radius');
   near(Math.min(...band), 1, 0.01, 'the inner radius');
   const corridor = ring('@10');
-  const line: [number, number][] = [
+  const line: Array<[number, number]> = [
     [5, 52],
     [5.4, 52.2],
   ];

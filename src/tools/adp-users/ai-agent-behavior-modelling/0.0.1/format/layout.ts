@@ -15,9 +15,12 @@ export const GAP_Y = 56;
 /* the least gap a dragged row keeps below its parent */
 export const LEAST_GAP = 16;
 
-export type Corner = { x: number; y: number };
+export interface Corner {
+  x: number;
+  y: number;
+}
 
-type Outline = { left: number; right: number }[];
+type Outline = Array<{ left: number; right: number }>;
 
 /* places outlines left to right, each as far left as keeps the gap clear of everything before it at every depth they
    share: each one's offset, and the outline of them all */
@@ -79,7 +82,9 @@ export function computed(behavior: Behavior): Map<string, Corner> {
       place(child, left + offsets.get(child)!, depth + 1);
     }
   };
-  behavior.roots.forEach((root, i) => place(root.id, rootLefts[i], 0));
+  behavior.roots.forEach((root, i) => {
+    place(root.id, rootLefts[i], 0);
+  });
   const shift = corners.size ? Math.min(...[...corners.values()].map(corner => corner.x)) : 0;
   for (const corner of corners.values()) {
     corner.x -= shift;

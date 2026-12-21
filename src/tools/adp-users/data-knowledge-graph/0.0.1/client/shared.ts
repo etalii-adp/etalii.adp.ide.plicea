@@ -159,7 +159,9 @@ export function asked(
   const of = graphOf(host, item);
   if (of === undefined || !ready()) {
     if (!ready()) {
-      void loaded().then(() => host.shell.redraw());
+      void loaded().then(() => {
+        host.shell.redraw();
+      });
     }
     return { waits: h(Waiting, { key: item.id }) as VNode };
   }

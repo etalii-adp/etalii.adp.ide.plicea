@@ -31,15 +31,27 @@ export const StructuralFormula = (props: FormulaShown): VNode => {
     <div
       class="tool cml"
       ref={keyScope(f.keys)}
-      onPointerEnter={() => f.held.over(true)}
-      onPointerLeave={() => f.held.over(false)}
+      onPointerEnter={() => {
+        f.held.over(true);
+      }}
+      onPointerLeave={() => {
+        f.held.over(false);
+      }}
     >
       <div class="tbody" onPointerDown={f.unfollow} onPointerUp={f.looked} onWheel={f.looked}>
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => pick('')}
-          band={locked ? undefined : (elements, adds) => selecting.band(elements, adds)}
+          unpick={() => {
+            pick('');
+          }}
+          band={
+            locked
+              ? undefined
+              : (elements, adds) => {
+                  selecting.band(elements, adds);
+                }
+          }
           menu={f.menu}
         >
           <div
@@ -137,9 +149,15 @@ export const StructuralFormula = (props: FormulaShown): VNode => {
                   x2={bond.hit.x2}
                   y2={bond.hit.y2}
                   onPointerDown={f.press(bond.key)}
-                  onPointerEnter={() => f.over(bond.key)}
-                  onPointerLeave={() => f.over(null)}
-                  onDblClick={() => f.whole(bond.key)}
+                  onPointerEnter={() => {
+                    f.over(bond.key);
+                  }}
+                  onPointerLeave={() => {
+                    f.over(null);
+                  }}
+                  onDblClick={() => {
+                    f.whole(bond.key);
+                  }}
                 />
               ))}
               {drawn.atoms.map(atom => (
@@ -152,9 +170,15 @@ export const StructuralFormula = (props: FormulaShown): VNode => {
                   cy={atom.y}
                   r="10"
                   onPointerDown={f.press(atom.key)}
-                  onPointerEnter={() => f.over(atom.key)}
-                  onPointerLeave={() => f.over(null)}
-                  onDblClick={() => f.whole(atom.key)}
+                  onPointerEnter={() => {
+                    f.over(atom.key);
+                  }}
+                  onPointerLeave={() => {
+                    f.over(null);
+                  }}
+                  onDblClick={() => {
+                    f.whole(atom.key);
+                  }}
                 >
                   <title>{atom.problem ?? `${atom.atom.element} ${atom.atom.id}`}</title>
                 </circle>

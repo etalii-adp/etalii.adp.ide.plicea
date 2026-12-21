@@ -72,16 +72,25 @@ const whereTo = (id: PanelId, x: number, y: number): void => {
         label: PLACE_NAMES[place],
         icon: 'place-' + place,
         disabled: !asOne && state.docks[id] === place,
-        action: () => move(id, place),
+        action: () => {
+          move(id, place);
+        },
       })),
       !!asDocument?.offered(id) && {
         label: 'Document panel',
         icon: 'place-document',
         disabled: asOne,
-        action: () => asDocument!.enter(id),
+        action: () => {
+          asDocument!.enter(id);
+        },
       },
       '-',
-      { label: shown ? 'Hide' : 'Show', action: () => toggle(id) },
+      {
+        label: shown ? 'Hide' : 'Show',
+        action: () => {
+          toggle(id);
+        },
+      },
     ],
     x,
     y,
@@ -95,7 +104,18 @@ const under = (id: PanelId, button: HTMLElement): void => {
 export const panelElements = Object.fromEntries(
   everyPanel.map(id => [
     id,
-    elementOf(h(Panel, { id, title: PANELS[id][0], hide: () => toggle(id), more: button => under(id, button) })),
+    elementOf(
+      h(Panel, {
+        id,
+        title: PANELS[id][0],
+        hide: () => {
+          toggle(id);
+        },
+        more: button => {
+          under(id, button);
+        },
+      }),
+    ),
   ]),
 ) as Record<PanelId, HTMLElement>;
 /* where a tool window draws its content */
@@ -205,8 +225,12 @@ export function drawStripes(): void {
       toggle(id as PanelId);
     }
   };
-  const grabbed = (id: string, event: PointerEvent): void => grab(id as PanelId, event);
-  const asked = (id: string, event: MouseEvent): void => whereTo(id as PanelId, event.clientX, event.clientY);
+  const grabbed = (id: string, event: PointerEvent): void => {
+    grab(id as PanelId, event);
+  };
+  const asked = (id: string, event: MouseEvent): void => {
+    whereTo(id as PanelId, event.clientX, event.clientY);
+  };
   /* a stripe has the two groups of its side at its top, and at its bottom the group of the bottom that is on its side */
   draw(
     $('#stripe-l'),
@@ -234,7 +258,8 @@ export function drawStripes(): void {
 export function toggle(id: PanelId): void {
   /* one that shows as a document opens its tab, or closes it where it is the document that shows */
   if (inDocument(id)) {
-    return isShown(id) ? asDocument!.close(id) : asDocument!.open(id);
+    isShown(id) ? asDocument!.close(id) : asDocument!.open(id);
+    return;
   }
   const place = state.docks[id];
   update('active', all => void (all[place] = state.active[place] === id ? null : id));
@@ -242,7 +267,8 @@ export function toggle(id: PanelId): void {
 }
 export function show(id: PanelId): void {
   if (inDocument(id)) {
-    return asDocument!.open(id);
+    asDocument!.open(id);
+    return;
   }
   update('active', all => void (all[state.docks[id]] = id));
   layout();
@@ -253,7 +279,8 @@ export function move(id: PanelId, place: PlaceId): void {
   if (inDocument(id)) {
     asDocument!.leave(id);
     if (state.docks[id] === place) {
-      return show(id);
+      show(id);
+      return;
     }
   }
   if (state.docks[id] === place) {
@@ -284,7 +311,7 @@ export function mountDocks(): void {
   for (const id of panelIds()) {
     $('#place-' + state.docks[id]).append(panelElements[id]);
   }
-  $$('.split').forEach(split =>
+  $$('.split').forEach(split => {
     split.addEventListener('pointerdown', event => {
       const dock = split.dataset.split as DockId;
       const box = $('#dock-' + dock);
@@ -303,9 +330,9 @@ export function mountDocks(): void {
           }
         },
       });
-    }),
-  );
-  $$('.split-in').forEach(split =>
+    });
+  });
+  $$('.split-in').forEach(split => {
     split.addEventListener('pointerdown', event => {
       const dock = split.dataset.between as DockId;
       const across = dock === 'bottom';
@@ -317,6 +344,6 @@ export function mountDocks(): void {
           group.style.flex = `0 0 ${first[dock]}px`;
         },
       });
-    }),
-  );
+    });
+  });
 }

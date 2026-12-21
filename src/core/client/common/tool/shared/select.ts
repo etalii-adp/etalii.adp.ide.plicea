@@ -171,7 +171,9 @@ export class HeldSelect {
   /* a gesture ended: where Shift was let go meanwhile, the way that was chosen before comes back */
   ended(): void {
     if (this.shifted && !this.shifted.going) {
-      queueMicrotask(() => this.unshift());
+      queueMicrotask(() => {
+        this.unshift();
+      });
     }
   }
   private unshift(): void {
@@ -209,7 +211,15 @@ export interface Live<T> {
 export function useLive<T>(doc: DeepReadonly<T> | null): [DeepReadonly<T> | null, Live<T>] {
   const [draft, show] = useState<{ of: DeepReadonly<T> | null; doc: T } | null>(null);
   const drawn = draft && draft.of === doc ? (draft.doc as DeepReadonly<T>) : doc;
-  return [drawn, { doc, show: to => show(to ? { of: doc, doc: to } : null) }];
+  return [
+    drawn,
+    {
+      doc,
+      show: to => {
+        show(to ? { of: doc, doc: to } : null);
+      },
+    },
+  ];
 }
 
 /* How something that is selected moves with a drag: as far as within lets it go on the plane while it is dragged, and
@@ -425,7 +435,9 @@ export function swallowClick(): void {
     event.preventDefault();
   };
   addEventListener('click', swallow, { capture: true, once: true });
-  setTimeout(() => removeEventListener('click', swallow, true), 0);
+  setTimeout(() => {
+    removeEventListener('click', swallow, true);
+  }, 0);
 }
 
 /* Draws a frame from a press on a surface, in a room that is positioned, and answers the elements it touches once the
@@ -470,7 +482,9 @@ export function drawBand(
     room.removeEventListener('pointercancel', cancel);
     (frame as HTMLDivElement | null)?.remove();
   };
-  const cancel = (): void => stop();
+  const cancel = (): void => {
+    stop();
+  };
   const up = (): void => {
     stop();
     if (!box) {

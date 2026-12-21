@@ -9,7 +9,9 @@ export function webSocket(url: string): Socket {
         connection.send(data as Uint8Array<ArrayBuffer>);
       }
     },
-    close: () => connection.close(),
+    close: () => {
+      connection.close();
+    },
     onopen: null,
     onmessage: null,
     onclose: null,

@@ -86,7 +86,7 @@ export type RepositoryInfo =
   | {
       repository: true;
       outside: string;
-      remotes: { name: string; fetch: string; push: string }[];
+      remotes: Array<{ name: string; fetch: string; push: string }>;
       checkedOut: { kind: 'branch' | 'tag' | 'commit'; name: string };
       /* none in a repository that has no commit yet */
       lastCommit: { hash: string; author: string; date: string; subject: string } | undefined;

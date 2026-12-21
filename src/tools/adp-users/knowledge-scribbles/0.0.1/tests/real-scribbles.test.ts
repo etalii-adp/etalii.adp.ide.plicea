@@ -771,7 +771,7 @@ test('a drawing of five thousand objects in a real folder: one added stroke is i
     project.info.id,
   )!;
   const kept = [
-    ...(opened.commands as unknown as { byAccount: Map<string, { done: Done }[]> }).byAccount.values(),
+    ...(opened.commands as unknown as { byAccount: Map<string, Array<{ done: Done }>> }).byAccount.values(),
   ].flat();
   assert.equal(kept.length, STEPS);
   let [memory, disk] = [0, 0];

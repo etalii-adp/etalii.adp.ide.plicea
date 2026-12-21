@@ -47,13 +47,13 @@ export const RowLead = (props: {
         aria-label="The menu of this row"
         onPointerDown={event =>
           sorted ||
-          dragAmong(event, event.currentTarget.closest('tr'), false, after =>
+          dragAmong(event, event.currentTarget.closest('tr'), false, after => {
             act(
               /* dropped before the first row, it comes before that one in the table */
               table => moveRow(table, view.id, row.id, after ?? (among[0] && beforeOf(doc, among[0].id))),
               mine,
-            ),
-          )
+            );
+          })
         }
         onClick={event => {
           event.stopPropagation();
@@ -70,7 +70,9 @@ export const RowLead = (props: {
         aria-label="Select this row"
         checked={selected}
         onClick={event => event.stopPropagation()}
-        onChange={event => select(event.currentTarget.checked)}
+        onChange={event => {
+          select(event.currentTarget.checked);
+        }}
       />
     </span>
   );
@@ -92,7 +94,9 @@ const field = (type: TablePropertyType): VNode | undefined =>
    is asked. Each is one step, which one Undo takes back. A relation and a link are set in their cells. */
 function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
   const { act } = shown;
-  const set = (by: (table: KnowledgeTableDocument) => Outcome) => (): void => act(by);
+  const set = (by: (table: KnowledgeTableDocument) => Outcome) => (): void => {
+    act(by);
+  };
   return doc.properties.flatMap((property): MenuEntry[] => {
     const { id, name } = property;
     const sign = { label: name, icon: signOf(property).icon };
@@ -144,7 +148,7 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
           {
             ...sign,
             label: `${name}`,
-            action: () =>
+            action: () => {
               shown.host.shell.dialog(
                 `Set ${name}`,
                 <>
@@ -171,7 +175,8 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
                     }
                   });
                 },
-              ),
+              );
+            },
           },
         ];
       }
@@ -198,12 +203,20 @@ export const Selected = ({
     <button
       class="lnk"
       id="km-set"
-      onClick={event => menuUnder(of.shown.host, event.currentTarget, settersOf(of, rows))}
+      onClick={event => {
+        menuUnder(of.shown.host, event.currentTarget, settersOf(of, rows));
+      }}
     >
       {ico('edit')}
       Set a property
     </button>
-    <button class="lnk" id="km-delete" onClick={() => of.shown.remove(rows, clear)}>
+    <button
+      class="lnk"
+      id="km-delete"
+      onClick={() => {
+        of.shown.remove(rows, clear);
+      }}
+    >
       {ico('x')}
       Delete
     </button>
@@ -235,12 +248,20 @@ export const Sums = (props: {
         const kept = view.columns?.find(one => one.property === property.id)?.calculate;
         const value = kept && calculated(property, rows, kept);
         const lines = (): MenuEntry[] => [
-          { label: 'None', checked: !kept, action: () => act(table => removeCalculation(table, view.id, property.id)) },
+          {
+            label: 'None',
+            checked: !kept,
+            action: () => {
+              act(table => removeCalculation(table, view.id, property.id));
+            },
+          },
           '-',
           ...calculationsOf(property).map(calculation => ({
             label: calledOf(property, calculation)[0],
             checked: kept === calculation,
-            action: () => act(table => calculate(table, view.id, property.id, calculation)),
+            action: () => {
+              act(table => calculate(table, view.id, property.id, calculation));
+            },
           })),
         ];
         return (

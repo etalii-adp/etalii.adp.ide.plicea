@@ -124,7 +124,7 @@ function setOn(layer: MapLayer, args: Args): void {
   }
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_layer',
     'Adds a layer that shows GeoJSON data, over the others.',

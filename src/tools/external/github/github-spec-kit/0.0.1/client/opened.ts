@@ -82,8 +82,12 @@ const togetherOf = (host: ToolHost, item: Item): Together => ({
   offer: () => host.collaboration.offer(item),
   presence: () => host.collaboration.presence(item),
   watch: changed => host.collaboration.watch(item, changed),
-  report: what => host.collaboration.report(item, what),
-  follow: id => host.collaboration.follow(item, id),
+  report: what => {
+    host.collaboration.report(item, what);
+  },
+  follow: id => {
+    host.collaboration.follow(item, id);
+  },
 });
 
 /* A Spec Kit item as a guest's page holds it, where it is shared: its files are those the host sent, and a tick is a
@@ -144,12 +148,18 @@ export const viewWith =
               }),
           together: togetherOf(host, item),
           menu: host.shell.menu,
-          toast: message => host.shell.toast(message),
-          failed: message => host.problems.failed(item, message),
+          toast: message => {
+            host.shell.toast(message);
+          },
+          failed: message => {
+            host.problems.failed(item, message);
+          },
           clipboard: text => navigator.clipboard.writeText(text),
           highlight: text => highlight(text),
           kept: lookOf(host.shell.looked(LOOK(item.id))),
-          keep: look => host.shell.look(LOOK(item.id), look),
+          keep: look => {
+            host.shell.look(LOOK(item.id), look);
+          },
         },
       }),
     );
@@ -322,7 +332,13 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
   /* the others, where the item is shared: drawn again as they come and go */
   const { together } = page;
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [together],
+  );
   const shared = together?.presence() ?? null;
   /* the context menu of the designer outside what has one of its own: Collaborate, where the page offers it */
   const menuOfDesigner = (event: MouseEvent): void => {
@@ -366,7 +382,7 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
     };
   });
   const byFolder = new Map(known.map(one => [one.feature.folder, one]));
-  const open = (folder: string, tab?: Tab, extra: Partial<Look> = {}): void =>
+  const open = (folder: string, tab?: Tab, extra: Partial<Look> = {}): void => {
     setLook({
       view: 'features',
       feature: folder,
@@ -376,6 +392,7 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
       line: undefined,
       ...extra,
     });
+  };
   /* a link of a document: to a document of a feature its tab, to a feature its specification, to another file of the
      project its text; an address of the web opens in a window of its own */
   const follow = (path: string | undefined, address: string): void => {
@@ -404,9 +421,12 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
       return;
     }
     page.clipboard(promptOf(feature.folder, tasks)).then(
-      () =>
-        page.toast(tasks.length === 1 ? `Prompt for ${tasks[0].id} copied` : `Prompt for ${tasks.length} tasks copied`),
-      () => page.failed('The clipboard could not be written. Nothing was copied.'),
+      () => {
+        page.toast(tasks.length === 1 ? `Prompt for ${tasks[0].id} copied` : `Prompt for ${tasks.length} tasks copied`);
+      },
+      () => {
+        page.failed('The clipboard could not be written. Nothing was copied.');
+      },
     );
   };
   /* ---- the views ---- */
@@ -427,17 +447,20 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
         one?.tasks && {
           label: 'Copy',
           shortcut: KEYS.copy,
-          action: () =>
+          action: () => {
             copy(
               one.feature,
               one.tasks!.tasks.filter(t => selected.lines.includes(t.line)),
-            ),
+            );
+          },
         },
         current?.tasks &&
           look.tab === 'Tasks' && {
             label: 'Select All',
             shortcut: KEYS.selectAll,
-            action: () => setSelected({ path: current.feature.tasks!, lines: current.tasks!.tasks.map(t => t.line) }),
+            action: () => {
+              setSelected({ path: current.feature.tasks!, lines: current.tasks!.tasks.map(t => t.line) });
+            },
           },
       ];
     },

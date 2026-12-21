@@ -14,7 +14,13 @@ export const Menus = ({
 }): VNode => (
   <>
     {names.map(name => (
-      <button class="tbtn" data-m={name} onClick={event => open(name, event.currentTarget)}>
+      <button
+        class="tbtn"
+        data-m={name}
+        onClick={event => {
+          open(name, event.currentTarget);
+        }}
+      >
         {name}
       </button>
     ))}
@@ -98,7 +104,9 @@ export const Status = ({
       class={risen ? 'st risen' : 'st'}
       data-tw="problems"
       title="Open Problems"
-      onClick={() => toggle('problems')}
+      onClick={() => {
+        toggle('problems');
+      }}
     >
       {ico('error', 'c-red')}
       {errors}
@@ -121,7 +129,14 @@ export const Status = ({
       </span>
     ))}
     {git && (
-      <button class="st" data-tw="git" title="Open Git" onClick={() => toggle('git')}>
+      <button
+        class="st"
+        data-tw="git"
+        title="Open Git"
+        onClick={() => {
+          toggle('git');
+        }}
+      >
         {ico('branch')}
         {`${branch} ${behind ? '↓' + behind : ''} ${ahead ? '↑' + ahead : ''}`}
       </button>

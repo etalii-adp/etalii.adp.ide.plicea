@@ -64,7 +64,9 @@ const Prompt = (props: { host: ToolHost; item: Item; reading: Reading }): VNode 
         placeholder="Send a message into this thread"
         value={text}
         disabled={!reading.chosen || reading.sending}
-        onInput={event => setText(event.currentTarget.value)}
+        onInput={event => {
+          setText(event.currentTarget.value);
+        }}
         onKeyDown={event => {
           if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
             event.preventDefault();

@@ -107,10 +107,14 @@ export function storeHost(workspace: Workspace): StoreHost {
       changed: (projectId, paths, call, forGit) => workspace.opened.changed(projectId, paths, call, forGit),
       tellStatus: (opened, call) => workspace.opened.tellStatus(own(opened), call),
       set gitChanged(told: (opened: OpenedProject) => void) {
-        workspace.opened.gitChanged = opened => told(opened as unknown as OpenedProject);
+        workspace.opened.gitChanged = opened => {
+          told(opened as unknown as OpenedProject);
+        };
       },
       get gitChanged(): (opened: OpenedProject) => void {
-        return opened => workspace.opened.gitChanged(own(opened));
+        return opened => {
+          workspace.opened.gitChanged(own(opened));
+        };
       },
     },
     accounts: { byId: id => workspace.accounts.byId(id) },
@@ -129,8 +133,8 @@ export function storeHost(workspace: Workspace): StoreHost {
 
 /* the tools of the sets that answer a service of the storage contract (each tool's service/serve.ts): an entry
    point that runs the service gives them, beside its sets (tools-given.ts) */
-let given: readonly ((host: StoreHost) => void)[] = [];
-export function provideStores(serves: readonly ((host: StoreHost) => void)[]): void {
+let given: ReadonlyArray<(host: StoreHost) => void> = [];
+export function provideStores(serves: ReadonlyArray<(host: StoreHost) => void>): void {
   given = serves;
 }
 /* every tool that was given answers its service for this workspace; where none answers Git, git is not available

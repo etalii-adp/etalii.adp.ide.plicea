@@ -64,7 +64,9 @@ export function useEntries({ row, on, off }: { row: EntriesRow; on: EntriesActio
   const entries = entriesIn(row.value);
   const columns = row.columns ?? [];
   const locked = off || !!row.locked;
-  const keep = (next: readonly Entry[]) => on.change(row.key, JSON.stringify(next));
+  const keep = (next: readonly Entry[]) => {
+    on.change(row.key, JSON.stringify(next));
+  };
   const move = (at: number, by: number) => {
     const next = [...entries];
     const [one] = next.splice(at, 1);

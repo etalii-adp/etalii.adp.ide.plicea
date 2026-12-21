@@ -349,7 +349,7 @@ export interface Layout {
 const ONE_LINE: Layout = { indent: '', step: '', eol: '' };
 
 const idOf = (om: Om): string => (om.id !== undefined ? ` id="${escaped(om.id)}"` : '');
-const attributes = (pairs: readonly (readonly [string, string | undefined])[]): string =>
+const attributes = (pairs: ReadonlyArray<readonly [string, string | undefined]>): string =>
   pairs.flatMap(([name, value]) => (value === undefined ? [] : [` ${name}="${escaped(value)}"`])).join('');
 
 /** An object written as the XML encoding: leaves on one line, compound objects one child to a line, indented as the

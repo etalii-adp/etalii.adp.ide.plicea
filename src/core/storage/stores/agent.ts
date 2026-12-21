@@ -51,7 +51,9 @@ export class AgentStore {
     link.listen(
       'Agent',
       projectId,
-      event => this.apply(event),
+      event => {
+        this.apply(event);
+      },
       () => this.load(),
       true,
     );
@@ -94,7 +96,9 @@ export class AgentStore {
     this.asked.add(id);
     this.call(Agent.method.readConversation, { conversationId: id })
       .then(
-        conversation => this.keep(id, conversation.messages),
+        conversation => {
+          this.keep(id, conversation.messages);
+        },
         () => {
           /* gone, or the storage is away: it is asked for again when it is shown again */
         },
@@ -113,7 +117,7 @@ export class AgentStore {
     conversationId = '',
     about?: Item,
     part = '',
-    mentions: readonly { itemId: string; key: string; name: string; document: string }[] = [],
+    mentions: ReadonlyArray<{ itemId: string; key: string; name: string; document: string }> = [],
   ): Promise<string> {
     return (
       await this.call(Agent.method.ask, {

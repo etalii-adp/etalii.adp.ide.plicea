@@ -14,7 +14,7 @@ export interface ConfirmDeleteProps {
  * it names the node; the names are the model's references, so the page needs no syntax of a designer's own.
  */
 export function deleteCount(model: SurfaceModel, index: HierarchyIndex, nodeId: string): number {
-  const names = (references: readonly { targetId: string }[]) =>
+  const names = (references: ReadonlyArray<{ targetId: string }>) =>
     references.some(reference => reference.targetId === nodeId);
   const children = index.children.get(nodeId)?.length ?? 0;
   const notes = model.notes.filter(note => note.aboutId === nodeId || names(note.references)).length;

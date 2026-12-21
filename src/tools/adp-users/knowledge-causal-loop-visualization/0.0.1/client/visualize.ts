@@ -21,7 +21,9 @@ function documentOf(host: ToolHost, item: Item): Promise<DeepReadonly<CausalLoop
       stop();
       resolve(doc);
     };
-    const timer = setTimeout(() => done(null), WAIT);
+    const timer = setTimeout(() => {
+      done(null);
+    }, WAIT);
     const stop = host.hierarchy.onArrive(() => {
       const doc = host.hierarchy.doc<CausalLoopDocument>(item);
       if (doc !== undefined) {
@@ -61,7 +63,9 @@ export async function visualize(host: ToolHost, item: Item, shown?: DeepReadonly
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(address), 60_000);
+  setTimeout(() => {
+    URL.revokeObjectURL(address);
+  }, 60_000);
   host.shell.toast(
     `The visualization of ${item.name} is saved as ${file}. Open it in a browser to watch the loops run.`,
   );

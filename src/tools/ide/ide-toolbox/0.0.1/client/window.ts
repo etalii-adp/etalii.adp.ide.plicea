@@ -246,7 +246,9 @@ export function renderToolbox(): void {
       },
       dragged,
       press,
-      add: entry => add(entry),
+      add: entry => {
+        add(entry);
+      },
       choose,
       seek: text => {
         sought = text;

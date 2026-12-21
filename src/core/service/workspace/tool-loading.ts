@@ -105,7 +105,7 @@ const valueOf = (level: Record<string, string>, key: string): unknown => {
 };
 /* a folder as a line names it: from the person's home folder where it starts with ~ */
 /* the places a key names, as the first of the levels that says them says them */
-const placesIn = (levels: readonly Record<string, string>[], key: string): string[] => {
+const placesIn = (levels: ReadonlyArray<Record<string, string>>, key: string): string[] => {
   for (const level of levels) {
     const value = valueOf(level, key);
     if (value !== undefined && !levelledValueRefused(key, value)) {
@@ -136,7 +136,7 @@ export class ProjectTools implements ToolsRun {
   /* the folders of the packages that were loaded, by tool@version, which the pages load their side of */
   private readonly packages = new Map<string, { folder: string; package: ToolPackage }>();
   /* the tools Plicea does not come with that the program added for every project when it started (start) */
-  private added: readonly { found: Found; loaded: LoadedTool }[] = [];
+  private added: ReadonlyArray<{ found: Found; loaded: LoadedTool }> = [];
   private addedProblems: readonly ToolProblem[] = [];
   /* what each loaded version registered, so that a version no project runs any more is unloaded (registry.ts) */
   private readonly registry = new LoadedRegistry();
@@ -342,7 +342,9 @@ export class ProjectTools implements ToolsRun {
         continue;
       }
       try {
-        const watcher = watch(root, { recursive: true, persistent: false }, () => this.changedSoon());
+        const watcher = watch(root, { recursive: true, persistent: false }, () => {
+          this.changedSoon();
+        });
         watcher.on('error', () => {
           watcher.close();
           this.watchers.delete(root);
@@ -443,7 +445,7 @@ export class ProjectTools implements ToolsRun {
   }
 
   /* the loaded versions that are in memory now, with what each registered: what Settings and the tests read */
-  registered(): readonly Pick<Registered, 'tool' | 'version' | 'holds'>[] {
+  registered(): ReadonlyArray<Pick<Registered, 'tool' | 'version' | 'holds'>> {
     return [...this.registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
   }
   /* A project that is closed runs nothing any more: the versions it alone ran are unloaded. */

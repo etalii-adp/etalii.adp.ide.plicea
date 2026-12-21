@@ -57,19 +57,25 @@ export function basesMenu(
       label: 'As the Settings say',
       sub: settled(host).label,
       checked: !chose,
-      action: () => choose(undefined),
+      action: () => {
+        choose(undefined);
+      },
     },
     '-',
     ...BASES.map((base): MenuEntry => ({
       label: base.label,
       checked: !!chose && shows.id === base.id,
-      action: () => choose(base.id),
+      action: () => {
+        choose(base.id);
+      },
     })),
     {
       label: 'Your own tiles',
       checked: !!chose && shows.id === OWN_BASE,
       disabled: own ? false : 'Name the address of your own tiles in Settings, Maps',
-      action: () => choose(OWN_BASE),
+      action: () => {
+        choose(OWN_BASE);
+      },
     },
   ];
 }
@@ -82,7 +88,7 @@ export function baseChoice(
   choose: (id: string | undefined) => void,
   locked: boolean,
 ): PropField {
-  const options: [string, string][] = [
+  const options: Array<[string, string]> = [
     ['', `As the Settings say (${settled(host).label})`],
     ...BASES.map((base): [string, string] => [base.id, base.label]),
     [OWN_BASE, 'Your own tiles'],
@@ -90,5 +96,12 @@ export function baseChoice(
   if (chose && !options.some(([id]) => id === chose)) {
     options.push([chose, `${chose} (unknown)`]);
   }
-  return choice(chose ?? '', options, id => choose(id || undefined), locked);
+  return choice(
+    chose ?? '',
+    options,
+    id => {
+      choose(id || undefined);
+    },
+    locked,
+  );
 }

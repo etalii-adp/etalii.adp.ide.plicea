@@ -58,7 +58,9 @@ export interface StickyActions {
 }
 
 /* a button of the bar leaves the focus where it is, so the text stays selected for what the button does */
-export const keepFocus = (event: Event): void => event.preventDefault();
+export const keepFocus = (event: Event): void => {
+  event.preventDefault();
+};
 
 /* the text typed in a field, with what is selected in it */
 export const typedIn = (field: HTMLTextAreaElement): Typed => ({

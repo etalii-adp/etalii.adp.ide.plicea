@@ -21,7 +21,7 @@ const TreeRow = ({ depth, w }: { depth: number; w: number }): VNode => (
   </div>
 );
 
-const Tree = ({ rows = TREE }: { rows?: readonly [number, number][] }): VNode => (
+const Tree = ({ rows = TREE }: { rows?: ReadonlyArray<[number, number]> }): VNode => (
   <div class="skel-tree">
     {rows.map(([depth, w], i) => (
       <TreeRow key={i} depth={depth} w={w} />

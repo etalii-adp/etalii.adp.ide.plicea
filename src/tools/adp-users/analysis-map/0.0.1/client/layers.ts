@@ -54,8 +54,8 @@ export interface ReadLayer {
   /* the source of its features, and its data as a collection of them */
   source?: GeoSource;
   data?: DeepReadonly<GeoDocument>;
-  all: readonly DeepReadonly<GeoFeature>[];
-  kept: readonly DeepReadonly<GeoFeature>[];
+  all: ReadonlyArray<DeepReadonly<GeoFeature>>;
+  kept: ReadonlyArray<DeepReadonly<GeoFeature>>;
   wrong?: string;
 }
 /* The data of the layers as it was last read, by the id of its item. A change to anything of the project has the

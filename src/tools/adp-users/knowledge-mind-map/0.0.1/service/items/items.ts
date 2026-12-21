@@ -16,11 +16,13 @@ type Doc = MindMapDocument;
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /* every node with its path and the texts above it, in the order an outline reads them */
-function everyNode(doc: Doc): { path: string; node: MindNode; above: string[] }[] {
-  const all: { path: string; node: MindNode; above: string[] }[] = [];
+function everyNode(doc: Doc): Array<{ path: string; node: MindNode; above: string[] }> {
+  const all: Array<{ path: string; node: MindNode; above: string[] }> = [];
   const walk = (node: MindNode, path: string, above: string[]): void => {
     all.push({ path, node, above });
-    (node.children ?? []).forEach((child, place) => walk(child, `${path}.${place}`, [...above, node.text]));
+    (node.children ?? []).forEach((child, place) => {
+      walk(child, `${path}.${place}`, [...above, node.text]);
+    });
   };
   walk(doc.root, 'r', []);
   return all;

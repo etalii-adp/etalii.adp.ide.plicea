@@ -66,7 +66,9 @@ export async function startShell(): Promise<boolean> {
   mountTitlebar();
   addEventListener('resize', () => state.fitCanvas?.(true));
   /* the window's state is kept at once when the page is left */
-  addEventListener('pagehide', () => project.workbench.keepNow());
+  addEventListener('pagehide', () => {
+    project.workbench.keepNow();
+  });
   /* and a text that was typed in is saved */
   addEventListener('pagehide', () => void saveTyped());
   /* what somebody else changed shows as it is now: what is selected, open or in a tab and is gone gives way */

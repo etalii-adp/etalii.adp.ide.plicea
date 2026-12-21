@@ -72,14 +72,22 @@ export function placeReads(placed: ReadonlyMap<string, Reads | undefined>): void
 }
 /* what is to be done once forms came: give the sets again, so that what is made of them is made anew (tools-loaded.ts
    gives them with the versions a project runs) */
-let given = (): void => provideTools({ ...GIVEN_TO_PAGES });
+let given = (): void => {
+  provideTools({ ...GIVEN_TO_PAGES });
+};
 export const onFormsArrived = (provide: () => void): void => void (given = provide);
 const coming = new Map<string, Promise<void>>();
 /* once the tools of the user portal were said, the sets are given again with the type of the kind a file that names
    none is read as */
-PAGE_TOOLS.onSaid(() => given());
-ADMIN_TOOLS.onSaid(() => given());
-BASE_TOOLS.onSaid(() => given());
+PAGE_TOOLS.onSaid(() => {
+  given();
+});
+ADMIN_TOOLS.onSaid(() => {
+  given();
+});
+BASE_TOOLS.onSaid(() => {
+  given();
+});
 
 /* Brings the forms and readers of the kinds of these types that are not here yet (etalii.adp spec 116, part I): done
    once they are, nothing where each is here already. */
@@ -127,5 +135,7 @@ function formsOf(types: readonly string[]): Promise<void> | undefined {
 /* Brings how the documents of every kind the user portal's tools share are shared, where it is not here yet
    (etalii.adp spec 116, part I), and gives the sets again once it came: nothing where it is here already. */
 function sharingsOf(): Promise<void> | undefined {
-  return sharingsReady()?.then(() => given());
+  return sharingsReady()?.then(() => {
+    given();
+  });
 }

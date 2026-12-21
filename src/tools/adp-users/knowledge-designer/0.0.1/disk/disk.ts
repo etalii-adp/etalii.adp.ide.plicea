@@ -51,7 +51,7 @@ export const FILTER_DEPTH = 3;
 
 /* ---- reading ------------------------------------------------------------------------------------------------- */
 
-type Keys = [key: string, value: Node | null][];
+type Keys = Array<[key: string, value: Node | null]>;
 /* the entries of a list; a key with nothing after it, as `rows:` at the end of a file, holds none */
 const list = (node: Node | null | undefined, what: string): Node[] =>
   node != null && isScalar(node) && node.value === null ? [] : listed(node, what);
@@ -434,7 +434,7 @@ export function readTable(source: string): TableRead {
 /* ---- writing --------------------------------------------------------------------------------------------------- */
 
 /* the keys of an entry that are written, between braces on one line */
-const braces = (parts: (string | false | undefined)[]): string => `{ ${parts.filter(Boolean).join(', ')} }`;
+const braces = (parts: Array<string | false | undefined>): string => `{ ${parts.filter(Boolean).join(', ')} }`;
 const listOf = <T>(key: string, items: readonly T[] | undefined, one: (item: T) => string): string | false =>
   !!items?.length && `${key}: [${items.map(one).join(', ')}]`;
 

@@ -130,7 +130,7 @@ export interface Workspace {
 export interface OtherProjects {
   after: string;
   closed: string;
-  projects: readonly (MessageInitShape<typeof ProjectSchema> & { id: string; name: string })[];
+  projects: ReadonlyArray<MessageInitShape<typeof ProjectSchema> & { id: string; name: string }>;
 }
 
 /** A window by the names of the items it holds. */
@@ -150,9 +150,9 @@ export interface EnvironmentPart {
   /* the environments, what was started (newest first), what the run button starts and what the environment finds
      wrong with items (which the Problems show after what is wrong in the files), of one project */
   status(disk: DiskProject): Promise<{
-    problems?: MessageInitShape<typeof ProblemSchema>[];
-    environments: MessageInitShape<typeof EnvironmentSchema>[];
-    runs: MessageInitShape<typeof RunSchema>[];
+    problems?: Array<MessageInitShape<typeof ProblemSchema>>;
+    environments: Array<MessageInitShape<typeof EnvironmentSchema>>;
+    runs: Array<MessageInitShape<typeof RunSchema>>;
     defaultRunId: string;
   }>;
   /* starts an item, or every test suite; answers what the page says of it */

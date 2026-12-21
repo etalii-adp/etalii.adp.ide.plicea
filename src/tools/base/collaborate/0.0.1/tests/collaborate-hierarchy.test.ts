@@ -131,12 +131,21 @@ function page(at: Tree) {
       return () => changed.delete(listener);
     },
   };
-  return { room, hostings: new Hostings(ide), written, tell: () => [...changed].forEach(one => one()) };
+  return {
+    room,
+    hostings: new Hostings(ide),
+    written,
+    tell: () => {
+      [...changed].forEach(one => {
+        one();
+      });
+    },
+  };
 }
 function guest(room: Room, address: string) {
   const parts = linkOf(new URL(address).hash);
   assert.ok(!('wrong' in parts));
-  const told = { items: [] as { id: string; parent: string; open: boolean; name: string }[], docs: new Map() };
+  const told = { items: [] as Array<{ id: string; parent: string; open: boolean; name: string }>, docs: new Map() };
   const collaboration = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
     items: items => void (told.items = [...items]),
     drawing: (shared, identity, form) => void told.docs.set(identity.id, form.docOf(shared)),

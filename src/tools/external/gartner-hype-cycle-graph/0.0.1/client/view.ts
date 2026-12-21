@@ -217,14 +217,18 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
         if (!trend) {
           return null;
         }
-        const set = (by: (trend: Trend) => void): void => void change(doc => by(doc.trends[at]));
+        const set = (by: (trend: Trend) => void): void =>
+          void change(doc => {
+            by(doc.trends[at]);
+          });
         /* a month that is typed is taken when it is one */
-        const month = (value: string, by: (trend: Trend, month: string) => void): void =>
+        const month = (value: string, by: (trend: Trend, month: string) => void): void => {
           set(trend => {
             if (isMonth(value)) {
               by(trend, value);
             }
           });
+        };
         const shown = phasesOf(trend);
         return {
           icon: 'hypegraph',
@@ -234,12 +238,23 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
             [
               'Identity',
               [
-                ['Name', typed(trend.name, name => set(trend => void (trend.name = name || 'Trend')), locked)],
+                [
+                  'Name',
+                  typed(
+                    trend.name,
+                    name => {
+                      set(trend => void (trend.name = name || 'Trend'));
+                    },
+                    locked,
+                  ),
+                ],
                 [
                   'Description',
                   typed(
                     trend.description ?? '',
-                    text => set(trend => void (trend.description = text || undefined)),
+                    text => {
+                      set(trend => void (trend.description = text || undefined));
+                    },
                     locked,
                     true,
                   ),
@@ -248,7 +263,7 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                   'Tags',
                   typed(
                     (trend.tags ?? []).join(', '),
-                    text =>
+                    text => {
                       set(trend => {
                         const tags = [
                           ...new Set(
@@ -259,7 +274,8 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                           ),
                         ];
                         trend.tags = tags.length ? tags : undefined;
-                      }),
+                      });
+                    },
                     locked,
                   ),
                 ],
@@ -273,13 +289,14 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                   'Start',
                   typed(
                     trend.start,
-                    value =>
+                    value => {
                       month(value, (trend, start) => {
                         trend.start = start;
                         if (monthOf(trend.stop) < monthOf(start)) {
                           trend.stop = start;
                         }
-                      }),
+                      });
+                    },
                     locked,
                   ),
                 ],
@@ -287,11 +304,12 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                   'Stop',
                   typed(
                     trend.stop,
-                    value =>
+                    value => {
                       month(
                         value,
                         (trend, stop) => void (trend.stop = monthOf(stop) < monthOf(trend.start) ? trend.start : stop),
-                      ),
+                      );
+                    },
                     locked,
                   ),
                 ],
@@ -310,7 +328,9 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                         .map(([name]) => name)
                         .join(', '),
                     ]),
-                    count => set(trend => void (trend.phases = Number(count))),
+                    count => {
+                      set(trend => void (trend.phases = Number(count)));
+                    },
                     locked,
                   ),
                 ],
@@ -319,14 +339,15 @@ export const viewWith = ({ HypeGraph }: { HypeGraph: (props: Shown<HypeGraphDocu
                   `${phase.name} ends`,
                   typed(
                     trend[ENDS[i]] ?? '',
-                    value =>
+                    value => {
                       set(trend => {
                         if (!value) {
                           trend[ENDS[i]] = undefined;
                         } else if (isMonth(value)) {
                           trend[ENDS[i]] = value;
                         }
-                      }),
+                      });
+                    },
                     locked,
                   ),
                 ]),
@@ -493,8 +514,9 @@ export function useHypeGraph({
       ];
       return {
         within: (dx, dy) => [to(dx, dy)[0] * wide, to(dx, dy)[1] * GRID.row],
-        by: (doc, dx, dy) =>
-          what === 't' ? moveTrend(doc.trends[at], ...to(dx, dy)) : moveTrigger(doc.triggers[at], ...to(dx, dy)),
+        by: (doc, dx, dy) => {
+          what === 't' ? moveTrend(doc.trends[at], ...to(dx, dy)) : moveTrigger(doc.triggers[at], ...to(dx, dy));
+        },
       };
     },
     { live },

@@ -263,8 +263,12 @@ export function findingsOf(doc: DeepReadonly<CascadingDocument>): Finding[] {
       seen.add(id);
     }
   };
-  doc.elements.forEach((element, at) => ided(element.id, `e.${at}`));
-  doc.dependencies.forEach((one, at) => ided(one.id, `d.${at}`));
+  doc.elements.forEach((element, at) => {
+    ided(element.id, `e.${at}`);
+  });
+  doc.dependencies.forEach((one, at) => {
+    ided(one.id, `d.${at}`);
+  });
   const pairs = new Set<string>();
   doc.dependencies.forEach((one, at) => {
     for (const end of [one.from, one.to]) {

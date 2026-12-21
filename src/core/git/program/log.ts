@@ -195,7 +195,7 @@ export function placesOf(after: string, roots: number): Places | null {
 /* what one root has for a part */
 interface Had {
   /* its commits, each with how many commits of the root are before the one after it */
-  found: { commit: CommitRead; after: number }[];
+  found: Array<{ commit: CommitRead; after: number }>;
   /* how far it was read, and whether that is where it ends */
   reached: number;
   ended: boolean;
@@ -270,7 +270,7 @@ export async function partOfRoots(
         (Number.isNaN(since) || Date.parse(commit.at) >= since);
   const roots = await Promise.all(readers.map((read, root) => had(read, places.skips[root], limit, kept)));
   const at = roots.map(() => 0);
-  const taken: (CommitRead & { root: number })[] = [];
+  const taken: Array<CommitRead & { root: number }> = [];
   while (taken.length < limit) {
     let pick = -1;
     let newest = -Infinity;
@@ -313,7 +313,7 @@ export async function partOfRoots(
    one git cannot be asked of or one a file the log is kept to is not of, is asked as none: it keeps its place among
    the roots, and has no commit. */
 export function logOfRoots(
-  roots: readonly (RootAsk | null)[],
+  roots: ReadonlyArray<RootAsk | null>,
   ask: Pick<LogAsk, 'author' | 'text' | 'since' | 'after' | 'limit'>,
 ): Promise<LogOfRoots | null> {
   return partOfRoots(

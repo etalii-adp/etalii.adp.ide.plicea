@@ -333,7 +333,7 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
   const bottom = sheet.height - sheet.bottom - PAGE_FOOT;
   const heading = titlesOf(book.headers, sheet, sheet.top);
   /* every system of the book in order, with the titles of its score where it is the score's first */
-  const all: { system: EngravedSystem; headers?: Headers }[] = [];
+  const all: Array<{ system: EngravedSystem; headers?: Headers }> = [];
   book.scores.forEach((score, index) => {
     const titled = index > 0 || !book.headers.title;
     const own = titled && titlesOf(score.headers, sheet, 0).height > 0 ? score.headers : undefined;
@@ -346,7 +346,7 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
     const first = from === 0;
     let y = first ? sheet.top + heading.height : sheet.top + PAGE_HEAD;
     const lowest = first ? 0 : sheet.top + PAGE_TOP;
-    const places: { at: number; titles: Title[]; spring?: { natural: number; least: number } }[] = [];
+    const places: Array<{ at: number; titles: Title[]; spring?: { natural: number; least: number } }> = [];
     let least = 0;
     let natural = 0;
     let stretch = BOTTOM_STRETCH;
@@ -413,9 +413,9 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
   }
   const breakOn = (count: number): { cost: number; starts: number[] } => {
     /* best[n][to]: the least cost of n pages holding the systems before to */
-    const best: { cost: number; from: number }[][] = [[{ cost: 0, from: 0 }]];
+    const best: Array<Array<{ cost: number; from: number }>> = [[{ cost: 0, from: 0 }]];
     for (let n = 1; n <= count; n++) {
-      const row: { cost: number; from: number }[] = [{ cost: Infinity, from: 0 }];
+      const row: Array<{ cost: number; from: number }> = [{ cost: Infinity, from: 0 }];
       for (let to = 1; to <= all.length; to++) {
         let found = { cost: Infinity, from: 0 };
         for (let from = to - 1; from >= 0; from--) {

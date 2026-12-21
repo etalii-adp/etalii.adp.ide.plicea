@@ -268,7 +268,7 @@ function moleculeSaid(structure: Structure, key: string): string {
 }
 const idsOfKeys = (keys: readonly string[]): string => keys.map(key => partsOf(key)?.id ?? key).join(', ');
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'read_structure',
     'Reads the structural formula: every molecule with its formula, masses, SMILES, atoms and bonds by their ids, and what is wrong.',

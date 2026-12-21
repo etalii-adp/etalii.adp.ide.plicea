@@ -27,7 +27,9 @@ export const Repository = (props: {
             role="radio"
             aria-checked={one.id === choice ? 'true' : 'false'}
             data-host={one.id}
-            onClick={() => choose(one.id)}
+            onClick={() => {
+              choose(one.id);
+            }}
           >
             {'warn' in one ? (
               ico('warning', 'c-yellow')
@@ -58,7 +60,9 @@ export const Repository = (props: {
                 autocomplete="off"
                 spellcheck={false}
                 value={fields[name] ?? ''}
-                onInput={event => field(name, event.currentTarget.value)}
+                onInput={event => {
+                  field(name, event.currentTarget.value);
+                }}
               />
             </>
           ))}
@@ -72,7 +76,9 @@ export const Repository = (props: {
             placeholder="https://example.org/team/repository.git"
             aria-invalid={refused ? 'true' : undefined}
             aria-describedby={refused ? 'wz-rerr' : undefined}
-            onInput={event => typedAddress(event.currentTarget.value)}
+            onInput={event => {
+              typedAddress(event.currentTarget.value);
+            }}
           />
           <p class="rs-err" id="wz-rerr" role="alert" hidden={!refused}>
             {refused}
@@ -98,7 +104,7 @@ export const Repository = (props: {
    and the remote its commits go to; nothing is asked, and no second origin is added. */
 export const KeptRemotes = (props: {
   folder: string;
-  remotes: readonly { name: string; address: string }[];
+  remotes: ReadonlyArray<{ name: string; address: string }>;
 }): VNode => {
   const { used, folder, remotes } = useKeptRemotes(props);
 

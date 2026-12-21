@@ -186,10 +186,10 @@ interface Frame {
 /* which lines stand in a fenced block, and the headings outside them */
 function outline(lines: readonly Line[]): {
   fenced: boolean[];
-  headings: { line: number; level: number; text: string }[];
+  headings: Array<{ line: number; level: number; text: string }>;
 } {
   const fenced: boolean[] = [];
-  const headings: { line: number; level: number; text: string }[] = [];
+  const headings: Array<{ line: number; level: number; text: string }> = [];
   let open: string | null = null;
   lines.forEach((line, at) => {
     const fence = FENCE.exec(line.text)?.[1];
@@ -285,7 +285,9 @@ export function readBody(text: string): Body {
   /* the bullets under Requirements */
   const frames: Frame[] = [];
   const all: Frame[] = [];
-  const touch = (at: number): void => frames.forEach(frame => void (frame.last = at));
+  const touch = (at: number): void => {
+    frames.forEach(frame => void (frame.last = at));
+  };
   for (let at = body.requirementsAt + 1; at < body.requirementsEnd && body.requirementsAt >= 0; at++) {
     const line = lines[at].text;
     if (line.trim() === '') {

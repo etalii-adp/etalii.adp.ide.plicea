@@ -54,15 +54,17 @@ const TRIED = 1000;
 const wrong = (): Refused => new Refused('wrong', 'The email or the password is not right.');
 
 const made = (password: string, salt: Buffer, cost: number, blockSize: number, parallel: number): Promise<Buffer> =>
-  new Promise((done, failed) =>
+  new Promise((done, failed) => {
     scrypt(
       password.normalize('NFKC'),
       salt,
       LENGTH,
       { N: cost, r: blockSize, p: parallel, maxmem: 256 * cost * blockSize },
-      (error, key) => (error ? failed(error) : done(key)),
-    ),
-  );
+      (error, key) => {
+        error ? failed(error) : done(key);
+      },
+    );
+  });
 const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
 const same = (a: Buffer, b: Buffer): boolean => a.length === b.length && timingSafeEqual(a, b);
 const key = (email: string): string => email.trim().toLowerCase();
@@ -135,7 +137,7 @@ export class Accounts {
       return (text ? parse(text) : null) as T | null;
     };
     accounts.accounts = (await read<{ accounts?: Account[] }>(accounts.file))?.accounts ?? [];
-    accounts.signIns = ((await read<{ sessions?: Omit<SignIn, 'kept'>[] }>(accounts.sessions))?.sessions ?? [])
+    accounts.signIns = ((await read<{ sessions?: Array<Omit<SignIn, 'kept'>> }>(accounts.sessions))?.sessions ?? [])
       .filter(signIn => signIn.until > clock.now())
       .map(signIn => ({ ...signIn, kept: true }));
     return accounts;

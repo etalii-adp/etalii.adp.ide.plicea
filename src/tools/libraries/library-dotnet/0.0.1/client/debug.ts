@@ -161,20 +161,20 @@ export async function debugProject(host: ToolHost, item: Item, type: string): Pr
     },
     ready: () => ask('configurationDone'),
     threads: async () =>
-      ((await ask<{ threads?: { id: number; name: string }[] }>('threads')).threads ?? []).map(one => ({
+      ((await ask<{ threads?: Array<{ id: number; name: string }> }>('threads')).threads ?? []).map(one => ({
         id: one.id,
         name: one.name,
       })),
     frames: async thread =>
       ((await ask<{ stackFrames?: DapFrame[] }>('stackTrace', { thread })).stackFrames ?? []).map(frameOf),
     scopes: async frame =>
-      ((await ask<{ scopes?: { name: string; variablesReference: number }[] }>('scopes', { frame })).scopes ?? []).map(
-        one => ({ name: one.name, reference: one.variablesReference }),
-      ),
+      (
+        (await ask<{ scopes?: Array<{ name: string; variablesReference: number }> }>('scopes', { frame })).scopes ?? []
+      ).map(one => ({ name: one.name, reference: one.variablesReference })),
     variables: async reference =>
       (
         (
-          await ask<{ variables?: { name: string; value: string; type?: string; variablesReference?: number }[] }>(
+          await ask<{ variables?: Array<{ name: string; value: string; type?: string; variablesReference?: number }> }>(
             'variables',
             { reference },
           )

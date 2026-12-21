@@ -1562,7 +1562,7 @@ test('a relation\'s `backlinkName` in a file is "kept as written" through every 
   Object.assign(doc.properties[9], { backlinkName: 'Before' });
   Object.assign(doc.properties[10], { target: 'stak0000', backlinkName: 'Risks' });
   const named: Named = { row: () => undefined, item: () => undefined };
-  const steps: ((table: KnowledgeTableDocument) => on.Outcome)[] = [
+  const steps: Array<(table: KnowledgeTableDocument) => on.Outcome> = [
     table => on.renameProperty(table, 'one', 'Owner'),
     table => on.moveProperty(table, 'one', 'name'),
     table => on.setRelationLimit(table, 'one', undefined),

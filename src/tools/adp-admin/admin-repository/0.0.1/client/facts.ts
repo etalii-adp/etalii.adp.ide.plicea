@@ -26,15 +26,21 @@ export function readAgain(host: ToolHost, repository: Item): void {
 let sizes: Promise<void> | null = null;
 /* what a workspace or a repository takes on disk, as far as it was counted; nothing where it never was */
 export function sizeOf(host: ToolHost, item: Item) {
-  sizes ??= host.administration.loadSizes().then(() => host.shell.redraw({ sheet: true }));
+  sizes ??= host.administration.loadSizes().then(() => {
+    host.shell.redraw({ sheet: true });
+  });
   return host.administration.sizes.get(item.id);
 }
 /* counts it, or stops the count; how far it is arrives by itself */
 export const calculate = (host: ToolHost, item: Item): void => {
-  host.administration.calculateSize(item.id).then(() => host.shell.redraw({ sheet: true }), host.hierarchy.refused);
+  host.administration.calculateSize(item.id).then(() => {
+    host.shell.redraw({ sheet: true });
+  }, host.hierarchy.refused);
 };
 export const stop = (host: ToolHost, item: Item): void => {
-  host.administration.stopSize(item.id).then(() => host.shell.redraw({ sheet: true }), host.hierarchy.refused);
+  host.administration.stopSize(item.id).then(() => {
+    host.shell.redraw({ sheet: true });
+  }, host.hierarchy.refused);
 };
 
 const UNITS = ['bytes', 'KB', 'MB', 'GB', 'TB'];

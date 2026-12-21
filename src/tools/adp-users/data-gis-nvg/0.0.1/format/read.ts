@@ -74,7 +74,7 @@ export interface NvgElement {
   readonly modifiers: Readonly<Record<string, string>>;
   readonly style?: string;
   /* its places, longitude and latitude in degrees: its point, its centre, or the points of its line */
-  readonly places: readonly (readonly [number, number])[];
+  readonly places: ReadonlyArray<readonly [number, number]>;
   readonly measures: Readonly<Partial<Record<Measure, number>>>;
   readonly time?: { readonly stamp?: string; readonly begin?: string; readonly end?: string };
   /* the text of a text element */
@@ -135,7 +135,7 @@ const unescaped = (value: string): string =>
   );
 
 /* `x,y x,y`: longitude and latitude pairs; nothing of a pair that is not two numbers */
-export function placesOf(points: string): [number, number][] {
+export function placesOf(points: string): Array<[number, number]> {
   return points
     .trim()
     .split(/\s+/)
@@ -191,7 +191,7 @@ function elementOf(open: Open, end: number): NvgElement {
     const found = said === undefined ? NaN : Number(said);
     return Number.isFinite(found) ? found : undefined;
   };
-  const places: [number, number][] = [];
+  const places: Array<[number, number]> = [];
   const points = value('points');
   if (points !== undefined) {
     places.push(...placesOf(points));

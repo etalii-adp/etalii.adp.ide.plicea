@@ -524,10 +524,9 @@ export function loopsSharedOf(doc: LoopsDocument, before?: LoopsShared): LoopsSh
   const named = new Set(
     [...doc.variables, ...doc.loops, ...(doc.scenarios ?? [])].flatMap(one => (one.id ? [one.id] : [])),
   );
-  const unclaimed = (before?.objects ?? []).filter(object => object.t !== 'l' && !named.has(object.id)) as Exclude<
-    LoopsObject,
-    { t: 'l' }
-  >[];
+  const unclaimed = (before?.objects ?? []).filter(object => object.t !== 'l' && !named.has(object.id)) as Array<
+    Exclude<LoopsObject, { t: 'l' }>
+  >;
   const was = new Set((before?.objects ?? []).map(object => object.id));
   const idOf = (one: { id?: string; name: string }, t: 'v' | 'o' | 's'): string => {
     if (one.id && ID.test(one.id) && !taken.has(one.id)) {

@@ -216,7 +216,7 @@ function placeAmong(doc: Doc, at: number, place: number): number {
   return to;
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
     'add_unit',
     'Adds a unit under another, or at the top where under is not given: an organization, a part of it, a position, a person, or a logical unit.',

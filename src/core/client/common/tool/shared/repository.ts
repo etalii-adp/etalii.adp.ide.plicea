@@ -154,7 +154,7 @@ export function useKeptRemotes({
   remotes,
 }: {
   folder: string;
-  remotes: readonly { name: string; address: string }[];
+  remotes: ReadonlyArray<{ name: string; address: string }>;
 }) {
   const used = remotes.find(remote => remote.name === 'origin') ?? remotes[0];
   return { used, folder, remotes };

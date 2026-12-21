@@ -57,7 +57,7 @@ export function describe(doc: Doc): string {
   );
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'write_document',
     'Writes the whole document anew: what it says from now on, in Markdown.',

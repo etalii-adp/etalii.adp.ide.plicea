@@ -51,7 +51,8 @@ export function renderProblems(): void {
       act: at => {
         const problem = found[at];
         if (problem?.step) {
-          return problem.step.run();
+          problem.step.run();
+          return;
         }
         if (problem?.action) {
           void reach.openAsText(

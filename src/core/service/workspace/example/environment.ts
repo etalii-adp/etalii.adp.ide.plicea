@@ -12,11 +12,11 @@ import type { EnvironmentPart } from '../stores/shared';
 export interface EnvironmentWords {
   /* the environment things are started on */
   environment: string;
-  environments: { name: string; healthy: boolean; note: string }[];
+  environments: Array<{ name: string; healthy: boolean; note: string }>;
   /* the name of the item the run button starts */
   defaultRun: string;
   /* what the environment finds wrong, each with the name of the item it is about */
-  problems: { severity: 'error' | 'warning' | 'info'; message: string; item: string }[];
+  problems: Array<{ severity: 'error' | 'warning' | 'info'; message: string; item: string }>;
 }
 type Started = Awaited<ReturnType<EnvironmentPart['status']>>['runs'];
 const SEVERITY = { error: Severity.ERROR, warning: Severity.WARNING, info: Severity.INFO } as const;

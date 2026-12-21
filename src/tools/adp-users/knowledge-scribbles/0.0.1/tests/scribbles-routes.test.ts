@@ -15,8 +15,8 @@ const at = (x: number, y: number, leaves?: Vector): RouteEnd => ({ x, y, leaves 
 const numbers = (d: string): number[] => (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number);
 const commands = (d: string): string => d.replace(/[^A-Za-z]/g, '');
 /* the parts of a line of points, as [dx, dy] each */
-const steps = (points: readonly number[]): [number, number][] => {
-  const all: [number, number][] = [];
+const steps = (points: readonly number[]): Array<[number, number]> => {
+  const all: Array<[number, number]> = [];
   for (let i = 0; i + 3 < points.length; i += 2) {
     all.push([points[i + 2] - points[i], points[i + 3] - points[i + 1]]);
   }

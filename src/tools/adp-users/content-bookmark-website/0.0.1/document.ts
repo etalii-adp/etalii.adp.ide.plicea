@@ -35,7 +35,7 @@ export const urlOf = (text: string): string => urlLineOf(text)?.url ?? '';
 /** The text of a bookmark's file with another address, every other line kept as it was; '' names none. */
 export function withUrl(text: string, url: string): string {
   const value = url.trim();
-  const ending = /\r\n/.test(text) ? '\r\n' : '\n';
+  const ending = text.includes('\r\n') ? '\r\n' : '\n';
   const lines = text ? linesOf(text) : [];
   const found = urlLineOf(text);
   if (found) {

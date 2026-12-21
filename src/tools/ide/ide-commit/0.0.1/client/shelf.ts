@@ -48,7 +48,9 @@ export function askShelve(lists: readonly CommitList[], asked: readonly FileOf[]
   );
 }
 /* "Shelve Silently": the files that are named are set aside under a name, and nothing is asked */
-export const shelveSilently = (files: readonly FileOf[], name: string): void => then(project.git.shelve(files, name));
+export const shelveSilently = (files: readonly FileOf[], name: string): void => {
+  then(project.git.shelve(files, name));
+};
 
 /* the changelists as they are listed, and the one of a name */
 const lists = (): readonly Changelist[] =>
@@ -86,16 +88,18 @@ function askUnshelve(one: Shelved, paths: readonly string[]): void {
   );
 }
 /* "Unshelve Silently": into the active changelist, and off the shelf, without asking */
-const silently = (one: Shelved, paths: readonly string[]): void => then(project.git.unshelve(one.id, paths, '', true));
+const silently = (one: Shelved, paths: readonly string[]): void => {
+  then(project.git.unshelve(one.id, paths, '', true));
+};
 /* "Delete": a shelved change is listed as deleted from then on, and one that is listed so is deleted for good, which
    is asked first */
 function remove(one: Shelved): void {
   if (!one.deleted) {
     then(project.git.dropShelved(one.id));
   } else {
-    dialog('Delete Shelved Changes', h(DeleteShelved, { name: one.name }), 'Delete', () =>
-      then(project.git.dropShelved(one.id)),
-    );
+    dialog('Delete Shelved Changes', h(DeleteShelved, { name: one.name }), 'Delete', () => {
+      then(project.git.dropShelved(one.id));
+    });
   }
 }
 
@@ -139,11 +143,36 @@ function entriesOf(line: ShelfLine): MenuEntry[] {
     return [];
   }
   return [
-    { label: 'Unshelve', shortcut: KEYS.unshelve, icon: 'unshelve', action: () => askUnshelve(one, pathsOf(line)) },
-    { label: 'Unshelve Silently', shortcut: KEYS.unshelveSilently, action: () => silently(one, pathsOf(line)) },
-    !line.file && one.deleted && { label: 'Restore', action: () => then(project.git.restoreShelved(one.id)) },
+    {
+      label: 'Unshelve',
+      shortcut: KEYS.unshelve,
+      icon: 'unshelve',
+      action: () => {
+        askUnshelve(one, pathsOf(line));
+      },
+    },
+    {
+      label: 'Unshelve Silently',
+      shortcut: KEYS.unshelveSilently,
+      action: () => {
+        silently(one, pathsOf(line));
+      },
+    },
+    !line.file &&
+      one.deleted && {
+        label: 'Restore',
+        action: () => {
+          then(project.git.restoreShelved(one.id));
+        },
+      },
     !line.file && '-',
-    !line.file && { label: 'Delete', shortcut: KEYS.remove, action: () => remove(one) },
+    !line.file && {
+      label: 'Delete',
+      shortcut: KEYS.remove,
+      action: () => {
+        remove(one);
+      },
+    },
   ];
 }
 

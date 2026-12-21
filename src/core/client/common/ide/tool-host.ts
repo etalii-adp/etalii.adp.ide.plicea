@@ -62,7 +62,9 @@ export const toolHost: ToolHost = {
     },
     shownAs,
     looked: name => looks.get(name),
-    look: (name, look) => looks.set(name, look),
+    look: (name, look) => {
+      looks.set(name, look);
+    },
     animated: () => state.animated,
     animate: toggleAnimated,
     openDoc,
@@ -71,11 +73,15 @@ export const toolHost: ToolHost = {
     editor,
     edit,
     editSeveral,
-    text: (area, item, language, laid) => codeTool(language, laid)(area, item),
+    text: (area, item, language, laid) => {
+      codeTool(language, laid)(area, item);
+    },
     unread,
     waiting,
     unreadable,
-    undo: redo => undo(redo),
+    undo: redo => {
+      undo(redo);
+    },
     picture,
     merged: mergedText,
     menu,
@@ -114,12 +120,18 @@ export const toolHost: ToolHost = {
     kind: name => KINDS[name],
     selected: () => state.selected,
     pick,
-    expand: id => update('expanded', set => void set.add(id)),
+    expand: id => {
+      update('expanded', set => void set.add(id));
+    },
   },
   properties: { inspected: () => state.inspected, inspect, uninspect, leads },
   problems: {
-    report: (item, found) => problemsPart().report(item, found),
-    failed: (item, message) => failed(message, undefined, item),
+    report: (item, found) => {
+      problemsPart().report(item, found);
+    },
+    failed: (item, message) => {
+      failed(message, undefined, item);
+    },
   },
   /* the Toolbox's own part (ide-toolbox) */
   get toolbox() {

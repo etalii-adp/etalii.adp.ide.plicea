@@ -38,8 +38,12 @@ export const OpenMathSheet = (props: OpenMathShown): VNode => {
       class="tool omt"
       tabIndex={-1}
       ref={keyScope(f.keys)}
-      onPointerEnter={() => f.held.over(true)}
-      onPointerLeave={() => f.held.over(false)}
+      onPointerEnter={() => {
+        f.held.over(true);
+      }}
+      onPointerLeave={() => {
+        f.held.over(false);
+      }}
     >
       <div class="tbody" onPointerDown={f.unfollow} onPointerUp={f.looked} onWheel={f.looked}>
         <LevelHead up={up} />
@@ -73,8 +77,12 @@ export const OpenMathSheet = (props: OpenMathShown): VNode => {
                 data-el={card.id}
                 data-card={card.id}
                 style={`left:${card.x - origin.left}px;top:${card.y - origin.top}px`}
-                onPointerDown={event => f.press(card.id, event)}
-                onDblClick={event => f.doubled(card.id, event)}
+                onPointerDown={event => {
+                  f.press(card.id, event);
+                }}
+                onDblClick={event => {
+                  f.doubled(card.id, event);
+                }}
               >
                 {card.steps.map(step => (
                   <pre key={step.id} data-el={step.id} data-step={step.id}>

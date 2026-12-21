@@ -10,7 +10,7 @@ export type Domain = [name: string, words: string, icons: DomainIcon[]];
 interface Kept {
   name: string;
   words: string;
-  icons: { name: string; label: string; words: string; drawing?: string }[];
+  icons: Array<{ name: string; label: string; words: string; drawing?: string }>;
 }
 
 export const DOMAINS: Domain[] = (data as Kept[]).map(domain => [

@@ -107,7 +107,9 @@ const Tabs = (props: { shown: TableShown; doc: Doc; naming: string; name: (view:
                   event.stopPropagation();
                   named(one.id, event.currentTarget, event.key === 'Enter');
                 }}
-                onBlur={event => named(one.id, event.currentTarget, true)}
+                onBlur={event => {
+                  named(one.id, event.currentTarget, true);
+                }}
               />
             </span>
           ) : (
@@ -119,9 +121,9 @@ const Tabs = (props: { shown: TableShown; doc: Doc; naming: string; name: (view:
               data-key={one.id}
               onPointerDown={event =>
                 locked ||
-                dragAmong(event, event.currentTarget, true, after =>
-                  act(table => moveView(table, one.id, after), tabOf(one.id)),
-                )
+                dragAmong(event, event.currentTarget, true, after => {
+                  act(table => moveView(table, one.id, after), tabOf(one.id));
+                })
               }
               choose={event => {
                 if (wasDragged()) {
@@ -149,7 +151,14 @@ const Tabs = (props: { shown: TableShown; doc: Doc; naming: string; name: (view:
       {locked ? (
         ''
       ) : (
-        <button class="ib" id="km-view" title="Add a view" onClick={() => add('view')}>
+        <button
+          class="ib"
+          id="km-view"
+          title="Add a view"
+          onClick={() => {
+            add('view');
+          }}
+        >
           {ico('plus')}
         </button>
       )}
@@ -175,8 +184,12 @@ const Items = (props: Of & { edit: (editor: Editing, from: string) => void }): V
       icon={icon}
       words={words}
       locked={!!locked}
-      open={() => edit(says, `.chip[data-says="${says}"][data-at="${at}"]`)}
-      remove={() => act(remove)}
+      open={() => {
+        edit(says, `.chip[data-says="${says}"][data-at="${at}"]`);
+      }}
+      remove={() => {
+        act(remove);
+      }}
       openTitle={says === 'sort' ? 'Change the sorts' : 'Change the filter'}
       removeTitle={says === 'sort' ? 'Remove this sort' : 'Remove this condition'}
     />
@@ -212,7 +225,9 @@ const Columns = ({ shown, doc, view }: Of): VNode => (
             data-shows={property.id}
             checked={!hidden}
             disabled={!!property.title}
-            onChange={() => shown.act(table => setColumn(table, view.id, property.id, { visible: hidden }))}
+            onChange={() => {
+              shown.act(table => setColumn(table, view.id, property.id, { visible: hidden }));
+            }}
           />
           {ico(signOf(property).icon)}
           <span>{property.name}</span>
@@ -331,7 +346,9 @@ const Condition = (props: Of & { at: readonly number[]; condition: DeepReadonly<
           aria-label={label}
           data-value={key}
           value={first}
-          onChange={event => set(event.currentTarget.value.trim())}
+          onChange={event => {
+            set(event.currentTarget.value.trim());
+          }}
         />
       )}
     </ConditionLine>
@@ -341,7 +358,7 @@ const Condition = (props: Of & { at: readonly number[]; condition: DeepReadonly<
 /* The conditions of a view, or of a group of them: whether all have to match or any one is enough, each condition
    and each group in it, and what adds one. A group is in a group as deep as the table allows, and no deeper. */
 const Conditions = (
-  props: Of & { path: readonly number[]; list: readonly DeepReadonly<TableFilter>[]; match: 'all' | 'any' },
+  props: Of & { path: readonly number[]; list: ReadonlyArray<DeepReadonly<TableFilter>>; match: 'all' | 'any' },
 ): VNode => {
   const { act, key, shown, doc, view, path, list, match } = useConditions(props);
 
@@ -349,28 +366,36 @@ const Conditions = (
     <SharedConditions
       at={key}
       match={match}
-      setMatch={to => act(table => setMatch(table, view.id, path, to))}
-      remove={path.length ? () => act(table => removeCondition(table, view.id, path)) : undefined}
+      setMatch={to => {
+        act(table => setMatch(table, view.id, path, to));
+      }}
+      remove={
+        path.length
+          ? () => {
+              act(table => removeCondition(table, view.id, path));
+            }
+          : undefined
+      }
       adds={
         <>
           <button
             class="lnk"
             data-add="condition"
             data-into={key}
-            onClick={event =>
+            onClick={event => {
               menuUnder(
                 shown.host,
                 event.currentTarget,
-                propertiesAs(doc.properties, property =>
+                propertiesAs(doc.properties, property => {
                   act(table =>
                     addCondition(table, view.id, path, {
                       property: property.id,
                       operator: comparisonsOf(property.type)[0],
                     }),
-                  ),
-                ),
-              )
-            }
+                  );
+                }),
+              );
+            }}
           >
             {ico('plus')}
             Condition
@@ -380,7 +405,9 @@ const Conditions = (
               class="lnk"
               data-add="group"
               data-into={key}
-              onClick={() => act(table => addFilterGroup(table, view.id, path))}
+              onClick={() => {
+                act(table => addFilterGroup(table, view.id, path));
+              }}
             >
               {ico('plus')}
               Group
@@ -423,20 +450,31 @@ const Sorts = (props: Of): VNode => {
           <div key={i} class="fb-line km-sort" data-key={i} data-sort={i}>
             <Handle
               host={shown.host}
-              done={after => act(table => moveSort(table, view.id, i, after === undefined ? undefined : Number(after)))}
+              done={after => {
+                act(table => moveSort(table, view.id, i, after === undefined ? undefined : Number(after)));
+              }}
               lines={() => [
                 {
                   label: 'Move up',
                   disabled: i === 0,
-                  action: () => act(table => moveSort(table, view.id, i, i < 2 ? undefined : i - 2)),
+                  action: () => {
+                    act(table => moveSort(table, view.id, i, i < 2 ? undefined : i - 2));
+                  },
                 },
                 {
                   label: 'Move down',
                   disabled: i === sorts.length - 1,
-                  action: () => act(table => moveSort(table, view.id, i, i + 1)),
+                  action: () => {
+                    act(table => moveSort(table, view.id, i, i + 1));
+                  },
                 },
                 '-',
-                { label: 'Remove', action: () => act(table => removeSort(table, view.id, i)) },
+                {
+                  label: 'Remove',
+                  action: () => {
+                    act(table => removeSort(table, view.id, i));
+                  },
+                },
               ]}
             />
             {property ? (
@@ -465,7 +503,9 @@ const Sorts = (props: Of): VNode => {
               class="ib"
               title="Remove this sort"
               data-drop={i}
-              onClick={() => act(table => removeSort(table, view.id, i))}
+              onClick={() => {
+                act(table => removeSort(table, view.id, i));
+              }}
             >
               {ico('x')}
             </button>
@@ -477,13 +517,15 @@ const Sorts = (props: Of): VNode => {
           class="lnk"
           data-add="sort"
           disabled={!unsorted.length}
-          onClick={event =>
+          onClick={event => {
             menuUnder(
               shown.host,
               event.currentTarget,
-              propertiesAs(unsorted, property => act(table => addSort(table, view.id, property.id))),
-            )
-          }
+              propertiesAs(unsorted, property => {
+                act(table => addSort(table, view.id, property.id));
+              }),
+            );
+          }}
         >
           {ico('plus')}
           Sort
@@ -537,7 +579,9 @@ const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }): VNod
               type="checkbox"
               id="km-hide-empty"
               checked={!!view.hideEmptyGroups}
-              onChange={() => act(table => hideEmptyGroups(table, view.id, !view.hideEmptyGroups))}
+              onChange={() => {
+                act(table => hideEmptyGroups(table, view.id, !view.hideEmptyGroups));
+              }}
             />
             <span>Hide empty groups</span>
           </label>
@@ -547,7 +591,9 @@ const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }): VNod
               <div key={group.key} class="fb-line km-grp" data-key={group.key}>
                 <Handle
                   host={shown.host}
-                  done={after => act(table => moveGroup(table, view.id, group.key, keys, after))}
+                  done={after => {
+                    act(table => moveGroup(table, view.id, group.key, keys, after));
+                  }}
                   lines={() => [
                     { label: 'Move up', disabled: !up, action: up },
                     { label: 'Move down', disabled: !down, action: down },
@@ -558,9 +604,9 @@ const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }): VNod
                   aria-label="Show this group"
                   data-group-shows={group.key}
                   checked={!group.hidden}
-                  onChange={() =>
-                    act(table => (group.hidden ? unsetGroup : setGroup)(table, view.id, 'hiddenGroups', group.key))
-                  }
+                  onChange={() => {
+                    act(table => (group.hidden ? unsetGroup : setGroup)(table, view.id, 'hiddenGroups', group.key));
+                  }}
                 />
                 <GroupLabel group={group} by={by} />
                 <span class="km-count">{group.rows.length}</span>
@@ -573,15 +619,15 @@ const Groups = (props: Of & { groups: readonly TableGroup[] | undefined }): VNod
               id="km-show-all"
               disabled={!view.hiddenGroups?.length}
               title={view.hiddenGroups?.length ? undefined : 'No group is hidden.'}
-              onClick={() =>
+              onClick={() => {
                 act(table => {
                   let outcome: Outcome = {};
                   for (const key of view.hiddenGroups ?? []) {
                     outcome = unsetGroup(table, view.id, 'hiddenGroups', key);
                   }
                   return outcome;
-                })
-              }
+                });
+              }}
             >
               {ico('eye')}
               Show all groups
@@ -726,7 +772,9 @@ export const Table = (shown: TableShown): VNode => {
         aria-selected={chosen.has(row.id)}
         onClick={() => picked === `r.${row.id}` || pick(`r.${row.id}`)}
         onMouseDown={pressedIn}
-        onContextMenu={event => rowMenu(event, row, among)}
+        onContextMenu={event => {
+          rowMenu(event, row, among);
+        }}
       >
         {properties.map((property, at) => {
           const drawn = look(property);
@@ -767,7 +815,9 @@ export const Table = (shown: TableShown): VNode => {
                     row={row}
                     among={among}
                     selected={chosen.has(row.id)}
-                    select={on => select([row.id], on)}
+                    select={on => {
+                      select([row.id], on);
+                    }}
                   />
                   {cell}
                 </div>
@@ -786,7 +836,7 @@ export const Table = (shown: TableShown): VNode => {
         <button
           id={group ? undefined : 'km-row'}
           class={group ? 'km-row-in' : undefined}
-          onClick={() =>
+          onClick={() => {
             group && by
               ? act(
                   table => addRow(table, { group: { property: by.id, key: group.key } }),
@@ -797,8 +847,8 @@ export const Table = (shown: TableShown): VNode => {
                     return `r.${madeIn(after)}`;
                   },
                 )
-              : ((adding.current = true), add('row'))
-          }
+              : ((adding.current = true), add('row'));
+          }}
         >
           {ico('plus')}
           New
@@ -819,11 +869,11 @@ export const Table = (shown: TableShown): VNode => {
               class={'tw' + (folded ? '' : ' open')}
               title={folded ? 'Unfold this group' : 'Fold this group'}
               aria-expanded={!folded}
-              onClick={() =>
+              onClick={() => {
                 locked
                   ? fold(folded ? folds.filter(one => one !== mine) : [...folds, mine])
-                  : act(table => (folded ? unsetGroup : setGroup)(table, view.id, 'collapsed', group.key))
-              }
+                  : act(table => (folded ? unsetGroup : setGroup)(table, view.id, 'collapsed', group.key));
+              }}
             >
               {ico('chev')}
             </button>
@@ -843,7 +893,9 @@ export const Table = (shown: TableShown): VNode => {
                   class="ib"
                   title="Hide this group"
                   data-move="hide"
-                  onClick={() => act(table => setGroup(table, view.id, 'hiddenGroups', group.key))}
+                  onClick={() => {
+                    act(table => setGroup(table, view.id, 'hiddenGroups', group.key));
+                  }}
                 >
                   {ico('eye')}
                 </button>
@@ -918,7 +970,7 @@ export const Table = (shown: TableShown): VNode => {
             class={'ib' + (open ? ' on' : '')}
             id="km-settings"
             title="Settings of this view"
-            onClick={event =>
+            onClick={event => {
               menuUnder(
                 shown.host,
                 event.currentTarget,
@@ -926,17 +978,24 @@ export const Table = (shown: TableShown): VNode => {
                   label,
                   icon,
                   checked: open === editor,
-                  action: () => editWith(open === editor ? '' : editor),
+                  action: () => {
+                    editWith(open === editor ? '' : editor);
+                  },
                 })),
-              )
-            }
+              );
+            }}
           >
             {ico('gear')}
           </button>
         )}
       </div>
       {open ? (
-        <EditorPopup from={from} close={() => editWith('')}>
+        <EditorPopup
+          from={from}
+          close={() => {
+            editWith('');
+          }}
+        >
           <div
             class="km-editor fb-editor km-pop"
             data-editor={open}
@@ -946,7 +1005,14 @@ export const Table = (shown: TableShown): VNode => {
             <div class="fb-line km-editor-h">
               <b>{title(open, options?.name)}</b>
               <span class="sp"></span>
-              <button class="ib" id="km-editor-x" title="Close" onClick={() => editWith('')}>
+              <button
+                class="ib"
+                id="km-editor-x"
+                title="Close"
+                onClick={() => {
+                  editWith('');
+                }}
+              >
                 {ico('x')}
               </button>
             </div>
@@ -966,7 +1032,17 @@ export const Table = (shown: TableShown): VNode => {
       ) : (
         ''
       )}
-      {selected.length ? <Selected of={of} rows={selected} clear={() => tick([])} /> : ''}
+      {selected.length ? (
+        <Selected
+          of={of}
+          rows={selected}
+          clear={() => {
+            tick([]);
+          }}
+        />
+      ) : (
+        ''
+      )}
       <div
         class="scroll"
         onWheel={() => shared?.following && together?.follow(null)}
@@ -1004,18 +1080,21 @@ export const Table = (shown: TableShown): VNode => {
                   fromAt(header(property));
                   opt(property);
                 },
-                filter: property => editWith('filter', header(property)),
+                filter: property => {
+                  editWith('filter', header(property));
+                },
               }}
               all={
                 locked
                   ? undefined
                   : {
                       on: rows.length > 0 && selected.length === rows.length,
-                      select: on =>
+                      select: on => {
                         select(
                           rows.map(row => row.id),
                           on,
-                        ),
+                        );
+                      },
                     }
               }
             />

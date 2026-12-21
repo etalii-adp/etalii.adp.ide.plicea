@@ -108,12 +108,20 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
     return {
       many: now.map((one): Choice => [one, shownName(ontology, one)]),
       options: options.filter(([one]) => one !== value && !now.includes(one)),
-      add: one => edit(editing => setLinked(editing, value, predicate, one, true)),
-      remove: one => edit(editing => setLinked(editing, value, predicate, one, false)),
+      add: one => {
+        edit(editing => {
+          setLinked(editing, value, predicate, one, true);
+        });
+      },
+      remove: one => {
+        edit(editing => {
+          setLinked(editing, value, predicate, one, false);
+        });
+      },
       lock: frozen,
     };
   };
-  const groups: (PropGroup | ReturnType<typeof removes>)[] = [
+  const groups: Array<PropGroup | ReturnType<typeof removes>> = [
     [
       SORT_NAMES[sort][0].replace(/^./, first => first.toUpperCase()),
       [
@@ -124,7 +132,9 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
             name => {
               let to = value;
               edit(
-                editing => renameEntity(editing, value, (to = renamedTo(value, name))),
+                editing => {
+                  renameEntity(editing, value, (to = renamedTo(value, name)));
+                },
                 () => elementOf(sort, to),
               );
             },
@@ -136,7 +146,11 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
           'Label',
           typed(
             annotationOf(ontology, subject, LABEL),
-            text => edit(editing => setAnnotation(editing, subject, LABEL, text, 'en')),
+            text => {
+              edit(editing => {
+                setAnnotation(editing, subject, LABEL, text, 'en');
+              });
+            },
             frozen,
           ),
         ],
@@ -144,7 +158,11 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
           'Comment',
           typed(
             annotationOf(ontology, subject, COMMENT),
-            text => edit(editing => setAnnotation(editing, subject, COMMENT, text, 'en')),
+            text => {
+              edit(editing => {
+                setAnnotation(editing, subject, COMMENT, text, 'en');
+              });
+            },
             frozen,
             true,
           ),
@@ -152,7 +170,15 @@ export function owlSheet(box: OwlBox, element: string, sheets: Sheets<OwlBox>): 
       ],
     ],
     ...relationGroups(ontology, sort, value, frozen, many, edit),
-    removes(`this ${SORT_NAMES[sort][0]}`, () => edit(editing => removeEntity(editing, value), ''), frozen),
+    removes(
+      `this ${SORT_NAMES[sort][0]}`,
+      () => {
+        edit(editing => {
+          removeEntity(editing, value);
+        }, '');
+      },
+      frozen,
+    ),
   ];
   return {
     icon: 'graph',
@@ -197,7 +223,11 @@ function relationGroups(
           field: has.has(name) ? 'true' : '',
           tick: true,
           lock: frozen,
-          set: on => edit(editing => setCharacteristic(editing, value, name, !!on)),
+          set: on => {
+            edit(editing => {
+              setCharacteristic(editing, value, name, !!on);
+            });
+          },
         },
       ]);
       const same = choicesOf(ontology, [sort]);
@@ -231,8 +261,16 @@ function typesMany(
   return {
     many: now.map((one): Choice => [one, shownName(ontology, one)]),
     options: classes.filter(([one]) => !now.includes(one)),
-    add: one => edit(editing => setLinked(editing, value, RDF_TYPE, one, true)),
-    remove: one => edit(editing => setLinked(editing, value, RDF_TYPE, one, false)),
+    add: one => {
+      edit(editing => {
+        setLinked(editing, value, RDF_TYPE, one, true);
+      });
+    },
+    remove: one => {
+      edit(editing => {
+        setLinked(editing, value, RDF_TYPE, one, false);
+      });
+    },
     lock: frozen,
   };
 }
@@ -272,15 +310,26 @@ function arrowSheet(
           ['To', shownName(ontology, o)],
         ],
       ],
-      removes('this arrow', () => edit(editing => removeTriple(editing, key), ''), frozen),
+      removes(
+        'this arrow',
+        () => {
+          edit(editing => {
+            removeTriple(editing, key);
+          }, '');
+        },
+        frozen,
+      ),
     ],
   };
 }
 
 function headerSheet(ontology: Ontology, frozen: boolean, edit: (make: (editing: Editing) => void) => void): PropSheet {
   const { header } = ontology;
-  const annotate = (property: string) => (text: string) =>
-    edit(editing => setAnnotation(editing, headerSubject(editing), property, text, 'en'));
+  const annotate = (property: string) => (text: string) => {
+    edit(editing => {
+      setAnnotation(editing, headerSubject(editing), property, text, 'en');
+    });
+  };
   return {
     icon: 'graph',
     title: annotationOf(ontology, header.subject, LABEL) || header.iri || 'Ontology',
@@ -289,10 +338,29 @@ function headerSheet(ontology: Ontology, frozen: boolean, edit: (make: (editing:
       [
         'Ontology',
         [
-          ['Ontology IRI', typed(header.iri ?? '', text => edit(editing => setHeader(editing, { iri: text })), frozen)],
+          [
+            'Ontology IRI',
+            typed(
+              header.iri ?? '',
+              text => {
+                edit(editing => {
+                  setHeader(editing, { iri: text });
+                });
+              },
+              frozen,
+            ),
+          ],
           [
             'Version IRI',
-            typed(header.versionIri ?? '', text => edit(editing => setHeader(editing, { versionIri: text })), frozen),
+            typed(
+              header.versionIri ?? '',
+              text => {
+                edit(editing => {
+                  setHeader(editing, { versionIri: text });
+                });
+              },
+              frozen,
+            ),
           ],
           ['Label', typed(annotationOf(ontology, header.subject, LABEL), annotate(LABEL), frozen)],
           ['Comment', typed(annotationOf(ontology, header.subject, COMMENT), annotate(COMMENT), frozen, true)],

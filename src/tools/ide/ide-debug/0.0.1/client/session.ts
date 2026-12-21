@@ -271,7 +271,7 @@ export const debugged = (): Debugged | null => {
   return session?.shown ?? null;
 };
 /** Every breakpoint of the project, by file. */
-export const allBreakpoints = (): readonly (readonly [string, readonly number[]])[] => {
+export const allBreakpoints = (): ReadonlyArray<readonly [string, readonly number[]]> => {
   read();
   return breakpoints()?.all() ?? [];
 };

@@ -22,7 +22,10 @@ export interface Dumped {
 }
 export interface DumpedBook {
   readonly book: number;
-  readonly pages: { number: number; systems: { firstBar: number; staves: { number: number; name: string }[] }[] }[];
+  readonly pages: Array<{
+    number: number;
+    systems: Array<{ firstBar: number; staves: Array<{ number: number; name: string }> }>;
+  }>;
   readonly events: Dumped[];
 }
 export interface Reference {
@@ -197,7 +200,7 @@ export function readFile(path: string): ReturnType<typeof placeScore> {
 /* the bars in which LilyPond shows a staff: those of the systems it is in, each from the bar it starts with to the bar
    the next system starts with */
 function shownBars(books: readonly DumpedBook[], staff: number): (bar: number) => boolean {
-  const ranges: [number, number][] = [];
+  const ranges: Array<[number, number]> = [];
   for (const book of books) {
     const systems = book.pages.flatMap(page => page.systems);
     systems.forEach((system, index) => {

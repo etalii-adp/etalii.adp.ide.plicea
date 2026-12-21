@@ -66,7 +66,7 @@ export interface Setting {
   readonly tip?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
   readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
-  readonly options?: readonly (readonly [string, string])[];
+  readonly options?: ReadonlyArray<readonly [string, string]>;
   readonly placeholder?: string;
   readonly fallback: string | boolean;
   /* the columns of each entry of a list of entries (ToolSetting.columns), and the prefix of the secret each of its
@@ -460,7 +460,7 @@ function needsNote(type: string): { note?: string; tip?: string } {
 }
 /* the tools a tool needs, one to a line with the versions of it that fit, those it can do without after them: what the
    tooltip on its name on Tools says */
-export function needsTip(needs: readonly { tool: string; range: string; optional?: boolean }[]): string {
+export function needsTip(needs: ReadonlyArray<{ tool: string; range: string; optional?: boolean }>): string {
   const listed = (optional: boolean): string[] =>
     needs.filter(one => !!one.optional === optional).map(need => `${need.tool} ${need.range}`);
   const required = listed(false);
@@ -473,7 +473,7 @@ export function needsTip(needs: readonly { tool: string; range: string; optional
 /* What the version of the tool of a kind can be chosen at: Latest and Latest preview, each with the version it is now,
    and every version there is of the tool, newest first, with where it is. A version a level chose that is no longer
    found is listed as such. */
-function versionOptions(kindName: string, type: string): readonly (readonly [string, string])[] {
+function versionOptions(kindName: string, type: string): ReadonlyArray<readonly [string, string]> {
   const tool = type.replace(/^adp\//, '').replace(/@.*$/, '');
   const there = (project?.layers.toolVersions ?? []).filter(one => one.tool === tool);
   if (!there.length) {

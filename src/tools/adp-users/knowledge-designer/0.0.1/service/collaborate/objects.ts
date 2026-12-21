@@ -13,7 +13,7 @@ import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/p
 import { textOrder } from '../../../../../../core/platform/order';
 
 /* the members of an object besides its id, its type and its order: what it holds */
-type Members = { [key: string]: unknown };
+type Members = Record<string, unknown>;
 interface Base {
   id: string;
   /* what the object was before a change, as a change travels; never held */

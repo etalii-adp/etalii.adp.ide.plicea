@@ -29,12 +29,12 @@ export interface AgentWords {
   /* how long the agent takes to answer */
   answerMs: number;
   /* the conversations that are over, newest first; a message names the items it is about */
-  conversations: {
+  conversations: Array<{
     title: string;
     day: string;
     time: string;
-    messages: { author: string; time: string; text: string; items?: string[]; steps?: string[] }[];
-  }[];
+    messages: Array<{ author: string; time: string; text: string; items?: string[]; steps?: string[] }>;
+  }>;
 }
 
 type Item = MessageInitShape<typeof ItemSchema>;
@@ -134,7 +134,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
       const steps = [`Read the hierarchy of ${root.name}: ${plural(items.length, 'item')}`];
       const found = `${plural(count(Severity.ERROR), 'error')}, ${plural(count(Severity.WARNING), 'warning')} and ${plural(count(Severity.INFO), 'note')}`;
       /* the items that have files git says are changed, each with those files */
-      const changes = new Map<string, { path: string; state: ChangeState }[]>();
+      const changes = new Map<string, Array<{ path: string; state: ChangeState }>>();
       for (const change of state.changed) {
         const id = elementAt(disk, change.path);
         if (!byId.has(id)) {

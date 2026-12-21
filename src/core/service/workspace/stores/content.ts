@@ -415,7 +415,7 @@ async function saveFolder(
     throw new Refused('invalid', settings.error);
   }
   const kept: Settings = { ...settings.settings };
-  for (const [key, value] of Object.entries(form.settings(document)) as [keyof Settings, never][]) {
+  for (const [key, value] of Object.entries(form.settings(document)) as Array<[keyof Settings, never]>) {
     if (value === undefined) {
       delete kept[key];
     } else {
@@ -636,7 +636,7 @@ export function serveContent(workspace: Workspace): void {
       throw new Refused('invalid', 'A document is written once in a command.');
     }
     return inTurn(project, async () => {
-      const saved: Awaited<ReturnType<typeof saving>>[] = [];
+      const saved: Array<Awaited<ReturnType<typeof saving>>> = [];
       for (const [at, { path, byTool, beside }] of files.entries()) {
         const { baseVersion, text: now } = request.documents[at];
         saved.push(await saving(project, path, baseVersion, now, byTool, beside));

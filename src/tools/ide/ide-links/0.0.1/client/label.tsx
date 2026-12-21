@@ -60,7 +60,15 @@ export function ItemLabel(props: {
   return (
     <>
       {typeof name === 'string' ? <span>{name}</span> : name}
-      {linked && linkKey ? <LinkIcon go={from => host.links.go(item, linkKey, from)} /> : ''}
+      {linked && linkKey ? (
+        <LinkIcon
+          go={from => {
+            host.links.go(item, linkKey, from);
+          }}
+        />
+      ) : (
+        ''
+      )}
     </>
   );
 }

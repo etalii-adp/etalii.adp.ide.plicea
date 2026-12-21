@@ -47,7 +47,7 @@ export interface ToolClient {
   /* what opens an item of it in the document area */
   readonly view?: Tool;
   /* the ways it shows in, in the order of their buttons: the one it opens in is the last */
-  readonly shows?: readonly Exclude<DocMode, 'editor'>[];
+  readonly shows?: ReadonlyArray<Exclude<DocMode, 'editor'>>;
   /* where it keeps one of them in its document; the tool reads its own, and nobody else reads one through this */
   readonly kept?: KeptView<any>;
   /* whether it shows its text itself, as something else than what is kept of it */

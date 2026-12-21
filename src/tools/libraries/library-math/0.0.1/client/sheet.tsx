@@ -164,7 +164,9 @@ const CardView = ({ card, props }: { card: Card; props: SheetPlaneProps }): VNod
       'data-card': card.id,
       style: `left:${card.x - origin.left}px;top:${card.y - origin.top}px`,
       ...(title ? { title } : {}),
-      onPointerDown: (event: PointerEvent) => press(card.id, event),
+      onPointerDown: (event: PointerEvent) => {
+        press(card.id, event);
+      },
       onDblClick: (event: MouseEvent) => doubled?.(card.id, event),
     },
     [
@@ -246,7 +248,9 @@ const FrameView = ({ frame, props }: { frame: Frame; props: SheetPlaneProps }): 
       style:
         `left:${frame.x - props.origin.left}px;top:${frame.y - props.origin.top}px;` +
         (frame.collapsed ? '' : `width:${frame.width}px;height:${frame.height}px`),
-      onPointerDown: (event: PointerEvent) => props.press(frame.id, event),
+      onPointerDown: (event: PointerEvent) => {
+        props.press(frame.id, event);
+      },
       onDblClick: (event: MouseEvent) => props.doubled?.(frame.id, event),
     },
     el('div', { class: 'mm-frame-title' }, [frame.collapsed ? '▸ ' : '', frame.title]),

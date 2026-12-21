@@ -17,7 +17,7 @@ export const choosable = (): KindInfo[] =>
   Object.values(storage.catalogue.kinds).filter(kind => !SYSTEM_TYPES.has(toolOf(kind.type ?? '')));
 
 /* the kinds by what their tool is, the containers first */
-const grouped = (kinds: readonly KindInfo[]): [string, KindInfo[]][] => {
+const grouped = (kinds: readonly KindInfo[]): Array<[string, KindInfo[]]> => {
   const groups = new Map<string, KindInfo[]>();
   for (const kind of kinds) {
     const title = kind.tool ? `${WORD[kind.tool] || 'Other'}s` : 'Containers';
@@ -39,7 +39,7 @@ export const stays = (level: Item, accepted: ReadonlySet<string>): string =>
 export function acceptsPick(level: Item, atX: number, atY: number): void {
   let query = '';
   const accepted = (): Set<string> => new Set(acceptsOf(level));
-  const shown = (): [string, KindInfo[]][] => {
+  const shown = (): Array<[string, KindInfo[]]> => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
     return grouped(choosable().filter(kind => words.every(word => kind.label.toLowerCase().includes(word))));
   };

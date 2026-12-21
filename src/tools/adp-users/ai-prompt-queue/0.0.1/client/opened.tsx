@@ -82,15 +82,21 @@ const Typed = (props: {
         typeIn(event.currentTarget.value);
         grown(event.currentTarget);
       }}
-      onBlur={event => done(event.currentTarget.value)}
+      onBlur={event => {
+        done(event.currentTarget.value);
+      }}
       {...steps}
     />
   ) : (
     <input
       {...rest}
       value={draft ?? value}
-      onInput={event => typeIn(event.currentTarget.value)}
-      onBlur={event => done(event.currentTarget.value)}
+      onInput={event => {
+        typeIn(event.currentTarget.value);
+      }}
+      onBlur={event => {
+        done(event.currentTarget.value);
+      }}
       onBeforeInput={steps.onBeforeInput}
       onKeyDown={event => {
         if (event.key === 'Enter' && !event.ctrlKey && !event.metaKey) {
@@ -258,7 +264,9 @@ export const QueueView = (page: QueuePage): VNode => {
             click(entry, event);
           }
         }}
-        onContextMenu={event => menuOf(entry, event)}
+        onContextMenu={event => {
+          menuOf(entry, event);
+        }}
         onDragOver={event => {
           if (!dragged) {
             return;
@@ -310,7 +318,9 @@ export const QueueView = (page: QueuePage): VNode => {
               STATES.map(state => ({
                 label: STATE_NAMES[state],
                 icon: LOOKS[state].icon,
-                action: () => setState(on2, state),
+                action: () => {
+                  setState(on2, state);
+                },
               })),
             );
           }}
@@ -323,14 +333,18 @@ export const QueueView = (page: QueuePage): VNode => {
           placeholder="Type"
           readOnly={locked}
           value={entry.type}
-          commit={to => writeInPlace(changedEntry(now.current, entry.at, { type: to }), 'Change type')}
+          commit={to => {
+            writeInPlace(changedEntry(now.current, entry.at, { type: to }), 'Change type');
+          }}
           undo={undo}
         />
         <div class="pq-cell">
           <Prompt
             readOnly={locked}
             value={entry.prompt}
-            commit={to => writeInPlace(changedEntry(now.current, entry.at, { prompt: to }), 'Change prompt')}
+            commit={to => {
+              writeInPlace(changedEntry(now.current, entry.at, { prompt: to }), 'Change prompt');
+            }}
             undo={undo}
           />
           {entry.extra ? <span class="pq-extra">{entry.extra}</span> : ''}
@@ -372,7 +386,9 @@ export const QueueView = (page: QueuePage): VNode => {
               title={
                 unfolded ? 'Hide the description, target and preamble' : 'Show the description, target and preamble'
               }
-              onClick={() => unfold(!unfolded)}
+              onClick={() => {
+                unfold(!unfolded);
+              }}
             >
               {ico('chev')}
             </button>
@@ -382,7 +398,9 @@ export const QueueView = (page: QueuePage): VNode => {
               placeholder="Title"
               readOnly={locked}
               value={queue.title}
-              commit={to => write(changedTitle(now.current, to), 'Rename queue')}
+              commit={to => {
+                write(changedTitle(now.current, to), 'Rename queue');
+              }}
               undo={undo}
             />
           </div>
@@ -395,7 +413,9 @@ export const QueueView = (page: QueuePage): VNode => {
                 value={fieldOf(queue, name)}
                 many={name === 'Preamble'}
                 locked={locked}
-                set={to => write(changedField(now.current, name, to), `Change ${name.toLowerCase()}`)}
+                set={to => {
+                  write(changedField(now.current, name, to), `Change ${name.toLowerCase()}`);
+                }}
                 undo={undo}
               />
             ))}
@@ -420,7 +440,14 @@ export const QueueView = (page: QueuePage): VNode => {
         <div class="tb fb-bar pq-bar">
           <TabStrip label="Status" class="pq-states" inline>
             {TABS.map(tab => (
-              <Tab key={tab} data-tab={tab} on={filter.tab === tab} choose={() => setFilter({ ...filter, tab })}>
+              <Tab
+                key={tab}
+                data-tab={tab}
+                on={filter.tab === tab}
+                choose={() => {
+                  setFilter({ ...filter, tab });
+                }}
+              >
                 {tab === 'all' ? '' : ico(LOOKS[tab].icon, LOOKS[tab].colour)}
                 {TAB_NAMES[tab]}
                 <TabCount count={counts[tab]} />
@@ -436,7 +463,9 @@ export const QueueView = (page: QueuePage): VNode => {
             title="Search the prompts"
             search={filter.search}
             finding={finding}
-            find={search => setFilter({ ...filter, search })}
+            find={search => {
+              setFilter({ ...filter, search });
+            }}
             seek={seek}
           />
         </div>
@@ -458,7 +487,9 @@ export const QueueView = (page: QueuePage): VNode => {
                 data-sort={filter.sort}
                 aria-label={`Type, sorted ${filter.sort === 'none' ? 'as in the file' : filter.sort === 'asc' ? 'ascending' : 'descending'}`}
                 title="Sort by type: ascending, descending, and as in the file"
-                onClick={() => setFilter({ ...filter, sort: NEXT_SORT[filter.sort] })}
+                onClick={() => {
+                  setFilter({ ...filter, sort: NEXT_SORT[filter.sort] });
+                }}
               >
                 Type{SORTS[filter.sort]}
               </button>
@@ -508,7 +539,14 @@ export const QueueView = (page: QueuePage): VNode => {
                 overAt(null);
               }}
             >
-              <button class="lnk" id="pq-add" title={keysOf(KEYS.addEntry)} onClick={() => add()}>
+              <button
+                class="lnk"
+                id="pq-add"
+                title={keysOf(KEYS.addEntry)}
+                onClick={() => {
+                  add();
+                }}
+              >
                 {ico('plus')}
                 Add entry
               </button>

@@ -34,7 +34,9 @@ export const part: PagePart = {
     push: askPush,
     manageRemotes: root => void askManageRemotes(root),
     noRemote: noRemoteWarning,
-    newBranch: () => askNewBranch(),
+    newBranch: () => {
+      askNewBranch();
+    },
     branches: openBranches,
     history: showHistory,
     commitShown: showCommit,

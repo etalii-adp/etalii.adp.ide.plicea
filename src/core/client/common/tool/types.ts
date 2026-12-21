@@ -189,7 +189,7 @@ export interface PropSheet {
   colour?: string;
   title: string;
   subtitle: string;
-  groups: (PropGroup | Falsy)[];
+  groups: Array<PropGroup | Falsy>;
 }
 
 /* something that can be added, or a way to work: an icon in a colour, with square a small square of that colour, as
@@ -217,7 +217,7 @@ export interface ToolSetting {
   readonly own?: true;
   /* shown in the panel only while another of the tool's settings, by its key, has one of these values (FR-010) */
   readonly shownWhen?: { readonly key: string; readonly is: readonly string[] };
-  readonly options?: readonly (readonly [string, string])[];
+  readonly options?: ReadonlyArray<readonly [string, string]>;
   readonly placeholder?: string;
   readonly fallback: string | boolean;
   readonly page?: string;

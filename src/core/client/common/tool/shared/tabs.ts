@@ -71,7 +71,9 @@ const hiddenOf = (strip: HTMLElement, arrow: HTMLElement): HTMLElement[] => {
 /* a tab's name as the list says it: its text, without its count and its cross */
 const nameOf = (tab: HTMLElement): string => {
   const copy = tab.cloneNode(true) as HTMLElement;
-  copy.querySelectorAll('svg, .x, .tab-count').forEach(part => part.remove());
+  copy.querySelectorAll('svg, .x, .tab-count').forEach(part => {
+    part.remove();
+  });
   return (copy.textContent ?? '').trim();
 };
 
@@ -167,7 +169,13 @@ export const useOverflow = (
       }
     };
     document.addEventListener('pointerdown', outside, true);
-    open = { list, arrow, away: () => document.removeEventListener('pointerdown', outside, true) };
+    open = {
+      list,
+      arrow,
+      away: () => {
+        document.removeEventListener('pointerdown', outside, true);
+      },
+    };
     arrow.classList.add('open');
     list.querySelector<HTMLElement>('.mi.on, .mi')?.focus();
   };

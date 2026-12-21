@@ -35,20 +35,42 @@ function commitMenu(commit: Commit, x: number, y: number): void {
   const git = project.git;
   menu(
     [
-      { label: 'Copy Revision Number', action: () => copy(commit.full) },
+      {
+        label: 'Copy Revision Number',
+        action: () => {
+          copy(commit.full);
+        },
+      },
       '-',
-      { label: 'Cherry-Pick', action: () => done(git.cherryPick(commit.hash)) },
+      {
+        label: 'Cherry-Pick',
+        action: () => {
+          done(git.cherryPick(commit.hash));
+        },
+      },
       { label: `Checkout Revision '${commit.hash}'`, action: () => void checkout(commit.hash) },
       { label: 'Compare with Local', action: () => void compare(commit.hash) },
       '-',
       {
         label: 'Reset Current Branch to Here',
         disabled: git.detached ? 'No branch is checked out' : null,
-        action: () => askResetTo(commit),
+        action: () => {
+          askResetTo(commit);
+        },
       },
-      { label: 'Revert Commit', action: () => done(git.revert(commit.hash)) },
+      {
+        label: 'Revert Commit',
+        action: () => {
+          done(git.revert(commit.hash));
+        },
+      },
       '-',
-      { label: 'New Branch', action: () => askNewBranch(commit.hash) },
+      {
+        label: 'New Branch',
+        action: () => {
+          askNewBranch(commit.hash);
+        },
+      },
     ],
     x,
     y,
@@ -56,4 +78,6 @@ function commitMenu(commit: Commit, x: number, y: number): void {
 }
 
 /* has the log open this menu on a commit */
-export const mountCommits = (): void => offerOnCommit(commitMenu);
+export const mountCommits = (): void => {
+  offerOnCommit(commitMenu);
+};

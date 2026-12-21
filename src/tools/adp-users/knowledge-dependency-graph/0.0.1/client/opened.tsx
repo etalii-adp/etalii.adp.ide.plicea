@@ -138,8 +138,12 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
     <div
       class="tool"
       ref={keyScope(keys)}
-      onPointerEnter={() => held.over(true)}
-      onPointerLeave={() => held.over(false)}
+      onPointerEnter={() => {
+        held.over(true);
+      }}
+      onPointerLeave={() => {
+        held.over(false);
+      }}
     >
       <div
         class="tbody"
@@ -156,8 +160,16 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => pick('')}
-          band={locked ? undefined : (elements, adds) => selecting.band(elements, adds)}
+          unpick={() => {
+            pick('');
+          }}
+          band={
+            locked
+              ? undefined
+              : (elements, adds) => {
+                  selecting.band(elements, adds);
+                }
+          }
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
@@ -277,12 +289,16 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
                       <span
                         class="km-anchor l"
                         title="Drag to a node that depends on this one"
-                        onPointerDown={event => connect(event, i, false)}
+                        onPointerDown={event => {
+                          connect(event, i, false);
+                        }}
                       />
                       <span
                         class="km-anchor r"
                         title="Drag to a node this one depends on"
-                        onPointerDown={event => connect(event, i, true)}
+                        onPointerDown={event => {
+                          connect(event, i, true);
+                        }}
                       />
                     </>
                   )}

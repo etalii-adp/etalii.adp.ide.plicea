@@ -159,7 +159,7 @@ function added(
   return notes ? done(setNotes(made.text, made.id, notes)) : made;
 }
 
-const functions: readonly AgentFunction<Doc>[] = [
+const functions: ReadonlyArray<AgentFunction<Doc>> = [
   agentFunction<Doc>(
     'add_node',
     'Adds a node under another, or as a root where none is named. A composite takes any number of children, a decorator exactly one, a leaf none. A file without a Behavior section gets one with the first node.',

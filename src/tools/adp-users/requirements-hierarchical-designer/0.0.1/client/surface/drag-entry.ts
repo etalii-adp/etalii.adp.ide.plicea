@@ -143,7 +143,9 @@ export function useDragEntry(
         onDrop(dragged, drop);
       }
     },
-    onDragAbandon: () => setHint(null),
+    onDragAbandon: () => {
+      setHint(null);
+    },
   });
 
   const grip = (node: SurfaceNode): PointerPressWiring => {

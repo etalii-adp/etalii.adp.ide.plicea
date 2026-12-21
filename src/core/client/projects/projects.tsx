@@ -25,8 +25,15 @@ const ProjectRow = ({
   <button
     class="pj-row"
     data-p={project.id}
-    onClick={() => open(project.id)}
-    onContextMenu={asked && (event => asked(project, event))}
+    onClick={() => {
+      open(project.id);
+    }}
+    onContextMenu={
+      asked &&
+      (event => {
+        asked(project, event);
+      })
+    }
   >
     <span class="av" style={`background:var(--${project.colour})`}>
       {project.initials}
@@ -72,7 +79,13 @@ const WorkspaceHeader = ({
     <b>{name}</b>
     <small class="mono">{folder}</small>
     {menu && (
-      <button class="tbtn pj-ws-more" aria-label={`Workspace ${name}`} onClick={event => menu(event.currentTarget)}>
+      <button
+        class="tbtn pj-ws-more"
+        aria-label={`Workspace ${name}`}
+        onClick={event => {
+          menu(event.currentTarget);
+        }}
+      >
         {ico('more')}
       </button>
     )}
@@ -117,7 +130,9 @@ export const ProjectRows = ({
               id={workspace.id}
               name={workspace.name}
               folder={workspace.folder}
-              menu={button => menu(workspace, button)}
+              menu={button => {
+                menu(workspace, button);
+              }}
             />
             {held.length ? listed(held) : <div class="hint pj-ws-none">Nothing is in this workspace yet.</div>}
           </section>
@@ -150,7 +165,7 @@ export const WorkspaceGoes = ({
   losses,
 }: {
   workspace: WorkspaceInfo;
-  losses?: readonly { name: string; lost: string }[];
+  losses?: ReadonlyArray<{ name: string; lost: string }>;
 }): VNode => (
   <>
     <p id="ws-goes">
@@ -243,13 +258,22 @@ export const CloneRepository = ({
         autocomplete="off"
         spellcheck={false}
         disabled={busy}
-        onInput={event => typed(event.currentTarget.value)}
+        onInput={event => {
+          typed(event.currentTarget.value);
+        }}
       />
       <small class="dlg-hint">The address of the repository, as git takes one in a terminal.</small>
       {workspaces.length > 1 && (
         <>
           <label for="cl-ws">Workspace</label>
-          <select class="in" id="cl-ws" disabled={busy} onChange={event => choose(event.currentTarget.value)}>
+          <select
+            class="in"
+            id="cl-ws"
+            disabled={busy}
+            onChange={event => {
+              choose(event.currentTarget.value);
+            }}
+          >
             {workspaces.map(workspace => (
               <option key={workspace.id} value={workspace.id} selected={workspace.id === chosen}>
                 {workspace.name}

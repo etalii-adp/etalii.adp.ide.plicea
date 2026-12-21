@@ -113,7 +113,7 @@ function sheetOf(note: Note, level: Item): PropSheet {
           ['Lines', String(words.trim() ? words.trim().split('\n').length : 0)],
           ['Checkboxes', boxes.length ? `${done} of ${boxes.length} ticked` : 'None'],
           ['Stored as', item ? 'Markdown, in its own file' : 'Markdown, in .adp'],
-          ...(item ? ([['Colour and layout', 'In .adp']] as [string, string][]) : []),
+          ...(item ? ([['Colour and layout', 'In .adp']] as Array<[string, string]>) : []),
         ],
       ],
       [
@@ -389,7 +389,9 @@ export const noteActions: NoteActions = {
       put(id, field, to);
     }
   },
-  format: (id, what, field) => put(id, field, formatted(what, typedIn(field))),
+  format: (id, what, field) => {
+    put(id, field, formatted(what, typedIn(field)));
+  },
   done: id => {
     if (editing?.id === id) {
       commit();
@@ -532,7 +534,9 @@ function editWhenShown(id: string, until = performance.now() + 3000): void {
   if (noteOf(id)) {
     edit(id);
   } else if (performance.now() < until && selected === id) {
-    requestAnimationFrame(() => editWhenShown(id, until));
+    requestAnimationFrame(() => {
+      editWhenShown(id, until);
+    });
   }
 }
 

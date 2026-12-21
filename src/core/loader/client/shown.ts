@@ -23,7 +23,7 @@ export class ShownTools {
   private readonly coming = new Map<string, Promise<void>>();
   /* the versions a project runs in place of the tools Plicea comes with, by kind; undefined where it shows nothing */
   private placed = new Map<string, ToolClient | undefined>();
-  private readonly listeners: (() => void)[] = [];
+  private readonly listeners: Array<() => void> = [];
   /* the tools without a kind, which add ways to the kinds of others, as far as they came: filled in place */
   readonly adding: ToolClient[] = [];
   private addersComing: Promise<void> | undefined;
@@ -94,7 +94,9 @@ export class ShownTools {
               this.coming.delete(kind);
             },
           )
-          .finally(() => toolsComing(-1));
+          .finally(() => {
+            toolsComing(-1);
+          });
         this.coming.set(kind, going);
       }
       return [going];

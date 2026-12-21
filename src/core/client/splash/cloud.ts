@@ -30,7 +30,7 @@ function cloudPoints(strokes: Stroke[], n: number): Float32Array {
   const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const len = strokes.map(stroke => Math.hypot(stroke[2] - stroke[0], stroke[3] - stroke[1]) * stroke[4]);
   const total = len.reduce((a, b) => a + b, 0);
-  const pts: [x: number, y: number, order: number][] = [];
+  const pts: Array<[x: number, y: number, order: number]> = [];
   strokes.forEach((stroke, i) => {
     const k = Math.max(2, Math.round((n * len[i]) / total));
     for (let j = 0; j < k; j++) {
@@ -105,7 +105,7 @@ export function makeCloud(
   let pitchTo = 0;
   let held = 0;
   let last = 0;
-  let auto = !still;
+  const auto = !still;
   let col = colours();
   let styled = known(col);
   let asked = 0;

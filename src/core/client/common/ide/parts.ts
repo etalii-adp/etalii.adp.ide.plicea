@@ -90,15 +90,15 @@ export function readsStore(...names: string[]): void {
 const changedStores = new Set<string>();
 export function storeChanged(name: string): void {
   if (!changedStores.size) {
-    queueMicrotask(() =>
+    queueMicrotask(() => {
       batch(() => {
         for (const one of changedStores) {
           const changed = storeSignal(one);
           changed.value = untracked(() => changed.value) + 1;
         }
         changedStores.clear();
-      }),
-    );
+      });
+    });
   }
   changedStores.add(name);
 }

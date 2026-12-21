@@ -163,11 +163,15 @@ export const eachEvent = (music: Music, visit: (event: EventDraft) => void): voi
       return;
     case 'seq':
     case 'sim':
-      music.items.forEach(item => eachEvent(item, visit));
+      music.items.forEach(item => {
+        eachEvent(item, visit);
+      });
       return;
     case 'repeat':
       eachEvent(music.music, visit);
-      music.alternatives.forEach(item => eachEvent(item, visit));
+      music.alternatives.forEach(item => {
+        eachEvent(item, visit);
+      });
       return;
     case 'addlyrics':
     case 'context':
@@ -184,18 +188,24 @@ export const eachEvent = (music: Music, visit: (event: EventDraft) => void): voi
 const eachNote = (music: Music, visit: (note: Note, event: EventDraft, first: boolean) => void): void => {
   switch (music.t) {
     case 'event':
-      music.event.notes?.forEach((note, index) => visit(note, music.event, index === 0));
+      music.event.notes?.forEach((note, index) => {
+        visit(note, music.event, index === 0);
+      });
       return;
     case 'seq':
     case 'sim':
-      music.items.forEach(item => eachNote(item, visit));
+      music.items.forEach(item => {
+        eachNote(item, visit);
+      });
       return;
     case 'addlyrics':
       eachNote(music.music, visit);
       return;
     case 'repeat':
       eachNote(music.music, visit);
-      music.alternatives.forEach(item => eachNote(item, visit));
+      music.alternatives.forEach(item => {
+        eachNote(item, visit);
+      });
       return;
     case 'context':
     case 'times':

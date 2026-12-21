@@ -424,9 +424,9 @@ export class DataFolder {
     return join(this.path(user.former ? FORMER_FOLDER : USERS_FOLDER), user.folder);
   }
   /* the users that were deleted with their data kept, by the name of their folder */
-  async former(): Promise<(DataUser & { former: true })[]> {
+  async former(): Promise<Array<DataUser & { former: true }>> {
     const at = this.path(FORMER_FOLDER);
-    const found: (DataUser & { former: true })[] = [];
+    const found: Array<DataUser & { former: true }> = [];
     for (const entry of (await readdir(at, { withFileTypes: true }).catch(() => [])).sort((a, b) =>
       a.name < b.name ? -1 : 1,
     )) {
@@ -529,7 +529,7 @@ export class DataFolder {
   async repositories(
     user: Owner,
     workspace: Pick<DataWorkspace, 'folder'>,
-  ): Promise<{ id: string; name: string; file: string; repository: RepositoryDocument }[]> {
+  ): Promise<Array<{ id: string; name: string; file: string; repository: RepositoryDocument }>> {
     const at = join(this.home(user), workspace.folder);
     const settings = await settingsIn(at);
     if (!settings || 'error' in settings) {

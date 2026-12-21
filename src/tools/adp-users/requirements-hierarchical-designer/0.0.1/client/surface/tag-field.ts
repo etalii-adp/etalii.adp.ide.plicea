@@ -50,7 +50,9 @@ export function useTagField(props: TagFieldProps) {
       }
     };
     document.addEventListener('pointerdown', outside);
-    return () => document.removeEventListener('pointerdown', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+    };
   }, [open]);
 
   // Opened under the last box of the page, the list is brought into sight; its search has the focus, as the Knowledge
@@ -70,6 +72,8 @@ export function useTagField(props: TagFieldProps) {
   const raise = listRaise({ ...operations, add: undefined, params }, options, onGesture);
 
   // The list keeps its keys: Delete or Enter typed here is not the page's delete or add.
-  const onKeyDown = (event: KeyboardEvent) => event.stopPropagation();
+  const onKeyDown = (event: KeyboardEvent) => {
+    event.stopPropagation();
+  };
   return { words, values, listAt, setListAt, ref, optionOf, carries, add, remove, column, raise, onKeyDown };
 }

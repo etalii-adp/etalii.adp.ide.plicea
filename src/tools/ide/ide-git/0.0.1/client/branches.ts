@@ -44,15 +44,15 @@ export async function checkout(ref: string, how: CheckoutWay = ''): Promise<void
 }
 /* "New Branch": a branch at what is checked out, or at the branch, tag or commit that is named */
 export function askNewBranch(from = ''): void {
-  dialog(from ? `Create Branch from ${from}` : 'Create New Branch', h(NewBranchForm, { from }), 'Create', form =>
+  dialog(from ? `Create Branch from ${from}` : 'Create New Branch', h(NewBranchForm, { from }), 'Create', form => {
     run(
       project.git.createBranch(
         $<HTMLInputElement>('#nb-n', form).value,
         from,
         $<HTMLInputElement>('#nb-co', form).checked,
       ),
-    ),
-  );
+    );
+  });
 }
 /* "Checkout Tag or Revision": the tags and the branches of the remotes are offered, and a hash can be typed */
 function askRevision(): void {
@@ -80,7 +80,9 @@ function askRename(name: string): void {
 async function remove(ref: GitRef): Promise<void> {
   try {
     const done = await project.git.deleteBranch(ref.name);
-    toast(done.message, 'Restore', () => run(project.git.createBranch(ref.name, done.hash)));
+    toast(done.message, 'Restore', () => {
+      run(project.git.createBranch(ref.name, done.hash));
+    });
   } catch (error) {
     refused(error);
   }
@@ -108,25 +110,39 @@ function actionsOf(ref: GitRef): MenuEntry[] {
   }
   return [
     !current && { label: 'Checkout', action: () => void checkout(ref.name) },
-    { label: `New Branch from '${ref.name}'`, action: () => askNewBranch(ref.name) },
+    {
+      label: `New Branch from '${ref.name}'`,
+      action: () => {
+        askNewBranch(ref.name);
+      },
+    },
     !current && '-',
     !current && { label: `Compare with '${here}'`, action: () => void compare(ref.name) },
     !current && '-',
     !current && {
       label: `Rebase '${here}' onto '${ref.name}'`,
       disabled: noBranch,
-      action: () => run(git.rebase(ref.name)),
+      action: () => {
+        run(git.rebase(ref.name));
+      },
     },
     !current && {
       label: `Merge '${ref.name}' into '${here}'`,
       disabled: noBranch,
-      action: () => run(git.merge(ref.name)),
+      action: () => {
+        run(git.merge(ref.name));
+      },
     },
     local && '-',
     local && { label: 'Update', disabled: first, action: updateProject },
     local && { label: 'Push', disabled: first, action: askPush },
     local && '-',
-    local && { label: 'Rename', action: () => askRename(ref.name) },
+    local && {
+      label: 'Rename',
+      action: () => {
+        askRename(ref.name);
+      },
+    },
     local && !current && { label: 'Delete', action: () => void remove(ref) },
   ];
 }
@@ -176,7 +192,12 @@ function groupsOf(query: string): BranchGroup[] {
           hint: one.at,
           actions: [
             { label: 'Update', action: () => void updateLinked(one.id) },
-            { label: 'Show in Log', action: () => showLogOf(one.id) },
+            {
+              label: 'Show in Log',
+              action: () => {
+                showLogOf(one.id);
+              },
+            },
           ],
         })),
     },
@@ -184,7 +205,9 @@ function groupsOf(query: string): BranchGroup[] {
 }
 
 /* a branch or a tag of the Git tool window's branch tree offers what it offers in the Branches popup */
-export const mountBranches = (): void => offerOnBranch(actionsOf);
+export const mountBranches = (): void => {
+  offerOnBranch(actionsOf);
+};
 
 /* opens the Branches popup under the button that shows the branch, with the commands the title bar has above its own */
 export function openBranches(button: HTMLElement, commands: readonly MenuItem[]): void {
@@ -192,7 +215,13 @@ export function openBranches(button: HTMLElement, commands: readonly MenuItem[])
     h(Branches, {
       commands: [
         ...commands,
-        { label: 'New Branch', icon: 'plus', action: () => askNewBranch() },
+        {
+          label: 'New Branch',
+          icon: 'plus',
+          action: () => {
+            askNewBranch();
+          },
+        },
         { label: 'Checkout Tag or Revision', action: askRevision },
       ],
       groups: groupsOf,

@@ -11,13 +11,25 @@ export const part: PagePart = {
     entry: (item, key, disabled) => ({
       label: 'Link',
       disabled: disabled ?? null,
-      action: () => link(item, key),
+      action: () => {
+        link(item, key);
+      },
       later: () => linkedMenu(item, key),
     }),
     /* Edit › Link › Find Potential Duplicates */
     editEntries: () => [
       '-',
-      { label: 'Link', submenu: [{ label: 'Find Potential Duplicates', action: () => duplicates() }] },
+      {
+        label: 'Link',
+        submenu: [
+          {
+            label: 'Find Potential Duplicates',
+            action: () => {
+              duplicates();
+            },
+          },
+        ],
+      },
     ],
     documents,
     link: linkNow,

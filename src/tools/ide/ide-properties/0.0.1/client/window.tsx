@@ -136,7 +136,9 @@ const Field = ({ control, label }: { control: PropField; label: string }): VNode
         aria-label={label}
         checked={!!control.field}
         disabled={control.lock}
-        onChange={event => control.set(event.currentTarget.checked ? 'true' : '')}
+        onChange={event => {
+          control.set(event.currentTarget.checked ? 'true' : '');
+        }}
       />
     ) : control.options ? (
       <select
@@ -146,7 +148,9 @@ const Field = ({ control, label }: { control: PropField; label: string }): VNode
         value={control.differs ? '' : control.field}
         disabled={control.lock}
         data-differs={control.differs ? '' : undefined}
-        onChange={event => control.set(event.currentTarget.value)}
+        onChange={event => {
+          control.set(event.currentTarget.value);
+        }}
       >
         {control.differs ? (
           <option value="" disabled hidden>
@@ -165,7 +169,9 @@ const Field = ({ control, label }: { control: PropField; label: string }): VNode
         rows={3}
         value={control.field}
         disabled={control.lock}
-        onChange={event => control.set(event.currentTarget.value.trim())}
+        onChange={event => {
+          control.set(event.currentTarget.value.trim());
+        }}
       />
     ) : control.unit ? (
       /* a number counted in a unit says the unit at the end of its field */
@@ -193,7 +199,9 @@ const Input = ({ control, label }: { control: PropField; label: string }): VNode
     placeholder={control.differs ? DIFFERS : control.hint}
     data-differs={control.differs ? '' : undefined}
     disabled={control.lock}
-    onChange={event => control.set(event.currentTarget.value.trim())}
+    onChange={event => {
+      control.set(event.currentTarget.value.trim());
+    }}
   />
 );
 
@@ -206,7 +214,14 @@ const Many = ({ control, label }: { control: PropMany; label: string }): VNode =
         {control.lock ? (
           ''
         ) : (
-          <button class="ib" title={`Remove ${name}`} data-out={value} onClick={() => control.remove(value)}>
+          <button
+            class="ib"
+            title={`Remove ${name}`}
+            data-out={value}
+            onClick={() => {
+              control.remove(value);
+            }}
+          >
             {ico('x')}
           </button>
         )}
@@ -254,7 +269,9 @@ const Swatches = ({ control, label }: { control: PropSwatches; label: string }):
         aria-pressed={!control.differs && control.swatch === value}
         disabled={control.lock}
         style={`--sw:${css}`}
-        onClick={() => control.set(value)}
+        onClick={() => {
+          control.set(value);
+        }}
       />
     ))}
   </span>
@@ -274,7 +291,9 @@ const Slider = (props: { control: PropSlider; label: string }): VNode => {
         step={control.slider.step}
         value={shown}
         disabled={control.lock}
-        onInput={event => hold(Number(event.currentTarget.value))}
+        onInput={event => {
+          hold(Number(event.currentTarget.value));
+        }}
         onChange={event => {
           hold(null);
           control.slider.set(Number(event.currentTarget.value));
@@ -296,7 +315,9 @@ const Stepper = (props: { control: PropStepper; label: string }): VNode => {
         title="Less"
         aria-label={`Less ${label}`}
         disabled={control.lock || at <= 0}
-        onClick={() => go(-1)}
+        onClick={() => {
+          go(-1);
+        }}
       >
         −
       </button>
@@ -306,7 +327,9 @@ const Stepper = (props: { control: PropStepper; label: string }): VNode => {
         title="More"
         aria-label={`More ${label}`}
         disabled={control.lock || at >= control.among.length - 1}
-        onClick={() => go(1)}
+        onClick={() => {
+          go(1);
+        }}
       >
         +
       </button>
@@ -366,7 +389,9 @@ const Control = ({
           value={item.name}
           aria-label="Name"
           disabled={control.lock}
-          onChange={event => on.rename(event.currentTarget)}
+          onChange={event => {
+            on.rename(event.currentTarget);
+          }}
         />
       </span>
     );
@@ -379,7 +404,9 @@ const Control = ({
           id="p-icon"
           style="height:22px;margin-left:-8px"
           disabled={control.lock}
-          onClick={event => on.icon(event.currentTarget)}
+          onClick={event => {
+            on.icon(event.currentTarget);
+          }}
         >
           {ico(item.icon || page()!.kinds.of[item.kind].icon, 'c-' + page()!.kinds.colour(item))}
           {item.icon ? 'Custom' : 'Default'}
@@ -395,7 +422,9 @@ const Control = ({
           id="p-mode"
           aria-label="View as"
           value={page()!.properties.modeOf(item)}
-          onChange={event => on.mode(event.currentTarget.value as ViewMode)}
+          onChange={event => {
+            on.mode(event.currentTarget.value as ViewMode);
+          }}
         >
           <option value="logical">Logical Structure</option>
           <option value="files">File System</option>
@@ -412,7 +441,9 @@ const Control = ({
           aria-label="Show all files"
           checked={page()!.properties.showAll(item)}
           disabled={page()!.properties.modeOf(item) !== 'files'}
-          onChange={event => on.all(event.currentTarget.checked)}
+          onChange={event => {
+            on.all(event.currentTarget.checked);
+          }}
         />
       </span>
     );
@@ -424,7 +455,9 @@ const Control = ({
         id="p-ref"
         aria-label="Branch or tag"
         value={item.link?.ref}
-        onChange={event => on.ref(event.currentTarget.value)}
+        onChange={event => {
+          on.ref(event.currentTarget.value);
+        }}
       >
         {page()!
           .properties.refsOf(item)

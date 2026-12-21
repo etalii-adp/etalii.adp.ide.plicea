@@ -66,7 +66,9 @@ export const MapView = (props: MapShown): VNode => {
           id="gm-layer"
           aria-label="The layer the filter is of"
           value={String(of.at)}
-          onChange={event => pick(`l.${event.currentTarget.value}`)}
+          onChange={event => {
+            pick(`l.${event.currentTarget.value}`);
+          }}
         >
           {layers.map(one => (
             <option key={one.at} value={String(one.at)}>
@@ -142,7 +144,9 @@ export const MapView = (props: MapShown): VNode => {
                   class={'gm-layer' + (picked === `l.${one.at}` ? ' on' : '') + (one.layer.hidden ? ' off' : '')}
                   data-el={`l.${one.at}`}
                   data-item={one.layer.id}
-                  onClick={() => pick(`l.${one.at}`)}
+                  onClick={() => {
+                    pick(`l.${one.at}`);
+                  }}
                   onContextMenu={event => {
                     /* Link, with an item of another document (ide-links) */
                     const link = host.links.entry(
@@ -206,7 +210,9 @@ export const MapView = (props: MapShown): VNode => {
                     key={feature.id}
                     class={'clk' + (picked === `f.${of.at}.${feature.id}` ? ' on' : '')}
                     data-el={`f.${of.at}.${feature.id}`}
-                    onClick={() => pick(`f.${of.at}.${feature.id}`)}
+                    onClick={() => {
+                      pick(`f.${of.at}.${feature.id}`);
+                    }}
                   >
                     <td class="ttl">
                       <span class={'sq c-' + of.layer.colour}></span>

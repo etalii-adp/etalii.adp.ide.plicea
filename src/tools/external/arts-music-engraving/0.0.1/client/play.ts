@@ -35,7 +35,7 @@ interface Tone {
 }
 
 /* the words of a tempo and the quarter notes a minute they mean, where no number is written */
-const WORDS: readonly (readonly [RegExp, number])[] = [
+const WORDS: ReadonlyArray<readonly [RegExp, number]> = [
   [/grave/i, 40],
   [/largo|lento/i, 52],
   [/larghetto|adagio/i, 66],
@@ -170,11 +170,11 @@ interface Heard {
 export function tonesOf(
   book: Book,
   from: readonly string[],
-): { tones: Tone[]; tempi: { at: Rational; quarters: number }[]; heard: Heard[]; start: Rational } {
+): { tones: Tone[]; tempi: Array<{ at: Rational; quarters: number }>; heard: Heard[]; start: Rational } {
   type Made = { -readonly [K in keyof Tone]: Tone[K] };
   const tones: Made[] = [];
   const heard: Heard[] = [];
-  const tempi: { at: Rational; quarters: number }[] = [];
+  const tempi: Array<{ at: Rational; quarters: number }> = [];
   let start: Rational | undefined;
   let offset = ZERO;
   for (const music of book.scores) {
@@ -187,7 +187,7 @@ export function tonesOf(
     );
     const { stretches, length } = stretchesOf(music);
     /* the times a pedal is down, by the piano (or the staff) it holds, and the tones it may hold */
-    const pedals = new Map<object, { on: Rational; off: Rational }[]>();
+    const pedals = new Map<object, Array<{ on: Rational; off: Rational }>>();
     const pedalled = new Map<object, Made[]>();
     for (const played of staves) {
       const { staff } = played;
@@ -212,7 +212,7 @@ export function tonesOf(
           /* a note tied to the one before it lengthens that one */
           let tied = new Map<number, Made>();
           /* the notes and chords played, with their tones, and a hairpin that is open: from which of them */
-          const sounded: { tones: Made[]; velocity: number }[] = [];
+          const sounded: Array<{ tones: Made[]; velocity: number }> = [];
           let swelling: { index: number; up: boolean } | undefined;
           const swell = (to: number | undefined): void => {
             if (!swelling) {
@@ -376,7 +376,7 @@ const sounds = (event: MusicEvent): boolean =>
   value(event.length) > 0;
 
 /* the seconds from the start of the music to a moment, by the tempo marks before it */
-function secondsAt(at: Rational, tempi: readonly { at: Rational; quarters: number }[]): number {
+function secondsAt(at: Rational, tempi: ReadonlyArray<{ at: Rational; quarters: number }>): number {
   let seconds = 0;
   let from = ZERO;
   let quarters = QUARTERS;
@@ -467,7 +467,7 @@ export function play(
       .filter(one => compare(one.end, start) > 0)
       .map(one => ({ at: secondsAt(one.at, tempi) - zero, end: secondsAt(one.end, tempi) - zero, from: one.from }));
     let reached = 0;
-    let live: (typeof marks)[number][] = [];
+    let live: Array<(typeof marks)[number]> = [];
     const follow = (): void => {
       const now = audio.currentTime - begin;
       for (; reached < marks.length && marks[reached]!.at <= now; reached++) {

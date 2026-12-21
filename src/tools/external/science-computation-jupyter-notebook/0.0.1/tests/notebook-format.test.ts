@@ -26,7 +26,7 @@ import { givenIds, upgraded } from '../format/upgrade';
 import { findingsOf } from '../format/validate';
 
 const TESTS = join(process.cwd(), 'src/tools/external/science-computation-jupyter-notebook/0.0.1/tests');
-const corpus = (): { name: string; text: string }[] =>
+const corpus = (): Array<{ name: string; text: string }> =>
   readdirSync(join(TESTS, 'corpus'))
     .filter(source => !source.includes('.'))
     .flatMap(source =>

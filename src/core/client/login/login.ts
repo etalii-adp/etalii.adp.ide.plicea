@@ -75,11 +75,11 @@ async function start(): Promise<void> {
           }
         },
       )
-      .finally(() =>
+      .finally(() => {
         busy.forEach(button => {
           button.disabled = false;
-        }),
-      );
+        });
+      });
   }
 
   /* shows one step of the panel: the sign-in form, single sign-on, or the git providers */
@@ -88,7 +88,9 @@ async function start(): Promise<void> {
     $$('.lg-step').forEach(step => {
       step.hidden = step.id !== id;
     });
-    $$('.lg-msg').forEach(msg => say(msg, ''));
+    $$('.lg-msg').forEach(msg => {
+      say(msg, '');
+    });
     field('#lg-pw').classList.remove('bad');
     if (id === 'ssoForm') {
       field('#sso-ws').value = field('#lg-ws').value;
@@ -113,7 +115,9 @@ async function start(): Promise<void> {
     }
     identity
       .signIn(workspace(), field('#lg-email').value.trim(), password.value, field('#lg-keep').checked)
-      .then(onward, (error: unknown) => refuse(reason(error)));
+      .then(onward, (error: unknown) => {
+        refuse(reason(error));
+      });
   });
   password.addEventListener('input', () => {
     say(refused, '');
@@ -140,13 +144,14 @@ async function start(): Promise<void> {
     providers,
     h(Providers, {
       names: identity.providers,
-      choose: name =>
+      choose: name => {
         ask(
           $('#git-msg'),
           `Waiting for ${name} to confirm who you are…`,
           identity.providerSignIn(workspace(), name),
           $$<HTMLButtonElement>('button', providers),
-        ),
+        );
+      },
     }),
   );
 
@@ -205,7 +210,9 @@ async function start(): Promise<void> {
           inBrowser ? '' : field('#cr-code').value,
           field('#cr-keep').checked,
         )
-        .then(onward, (error: unknown) => say(target, reason(error), 'bad'));
+        .then(onward, (error: unknown) => {
+          say(target, reason(error), 'bad');
+        });
     });
     if (!inBrowser) {
       $('#resetForm').addEventListener('submit', event => {
@@ -219,7 +226,9 @@ async function start(): Promise<void> {
             say(refused, 'Your new password is set. Sign in with it.');
             password.focus();
           },
-          (error: unknown) => say($('#rs-msg'), reason(error), 'bad'),
+          (error: unknown) => {
+            say($('#rs-msg'), reason(error), 'bad');
+          },
         );
       });
     }

@@ -88,7 +88,9 @@ export function useSeek({ control, label }: { control: PropField; label: string 
         place(popAt(field));
       }
     };
-    const shut = (): void => setOpen(false);
+    const shut = (): void => {
+      setOpen(false);
+    };
     addEventListener('pointerdown', away, true);
     addEventListener('scroll', moved, true);
     addEventListener('resize', shut);

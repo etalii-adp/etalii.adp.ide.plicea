@@ -227,8 +227,8 @@ test('the graph of the example is whole, and each of its views and queries finds
   await loaded();
   /* the graph, its views and its queries as the files of the example hold them */
   type Graph = ReadGraph & {
-    types: { name: string; properties: string[] }[];
-    relations: { name: string; from: string; to: string }[];
+    types: Array<{ name: string; properties: string[] }>;
+    relations: Array<{ name: string; from: string; to: string }>;
   };
   const { project, close } = await exampleProject();
   const graphs = (await documentsOf<Graph>(project, 'kgraph')).byName;

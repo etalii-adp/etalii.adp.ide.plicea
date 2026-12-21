@@ -296,7 +296,7 @@ export function treeOf(document: MindShared): MindTree {
 
 /* The places of a row of siblings that keep the order they had: the longest run of them, from the first to the last,
    whose orders go up (a longest increasing subsequence). The others were added or moved. */
-function keeping(orders: readonly (number | undefined)[]): Set<number> {
+function keeping(orders: ReadonlyArray<number | undefined>): Set<number> {
   const tails: number[] = [];
   const before = new Map<number, number>();
   orders.forEach((order, place) => {
@@ -359,7 +359,7 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
     }
     return id;
   };
-  const objects: (MindObject | MindNoteObject | MindMapObject)[] = [];
+  const objects: Array<MindObject | MindNoteObject | MindMapObject> = [];
   const add = (node: MindTreeNode, id: string, parent: string, order: number): void => {
     taken.add(id);
     objects.push({
@@ -378,7 +378,9 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
     const orders = ids.map(child => (was.get(child)?.parent === id ? was.get(child)!.order : undefined));
     const kept = keeping(orders);
     const placed = ordersFor(orders, kept);
-    children.forEach((child, place) => add(child, ids[place], id, placed[place]));
+    children.forEach((child, place) => {
+      add(child, ids[place], id, placed[place]);
+    });
   };
   const rootId = idOf(tree.root, '');
   const root = was.get(rootId);
@@ -399,7 +401,7 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
 }
 
 /* the orders of a row of siblings: those kept as they were, and the others evenly between the kept ones around them */
-function ordersFor(orders: readonly (number | undefined)[], kept: ReadonlySet<number>): number[] {
+function ordersFor(orders: ReadonlyArray<number | undefined>, kept: ReadonlySet<number>): number[] {
   const placed: number[] = [];
   let place = 0;
   while (place < orders.length) {

@@ -206,7 +206,7 @@ export interface Unshelved {
   /* of the applied ones: the files that changed meanwhile where the patch changes them, which are in conflict now */
   conflicts: ShelvedFile[];
   /* the files git could not bring back at all, each with git's own words; they stay on the shelf */
-  failed: { file: ShelvedFile; words: string }[];
+  failed: Array<{ file: ShelvedFile; words: string }>;
 }
 /* Brings shelved files back: each patch is applied with what the file is now taken into account, so a file that
    changed meanwhile is merged, with a conflict where it must. A file whose patch does not apply at all stays as it

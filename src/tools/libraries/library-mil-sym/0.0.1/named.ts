@@ -22,8 +22,13 @@ export function namedSymbols(search: string, most = 30): readonly NamedSymbol[] 
     if (!words.every(word => lower.includes(word))) {
       continue;
     }
-    const app6b = key[0] === 'W' ? `W-${key[2]}-${key.slice(4)}-----` : `${key[0]}F${key[2]}P${key.slice(4)}-----`;
-    found.push({ name: name.replaceAll(' : ', ' / '), app6b, app6d: numericOf(app6b)?.code, graphic: key[0] === 'G' });
+    const app6b = key.startsWith('W') ? `W-${key[2]}-${key.slice(4)}-----` : `${key[0]}F${key[2]}P${key.slice(4)}-----`;
+    found.push({
+      name: name.replaceAll(' : ', ' / '),
+      app6b,
+      app6d: numericOf(app6b)?.code,
+      graphic: key.startsWith('G'),
+    });
     if (found.length >= most) {
       break;
     }

@@ -23,7 +23,9 @@ export function useCloud() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const cloud = pictureCloud(canvas.current!, HOLD, POINTS);
-    return () => cloud.stop();
+    return () => {
+      cloud.stop();
+    };
   }, []);
   return { canvas };
 }

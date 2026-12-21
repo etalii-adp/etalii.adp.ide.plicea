@@ -82,7 +82,7 @@ function changed(label: string, text: string, said: string): AgentDone<Doc> {
   };
 }
 
-const functions: readonly AgentFunction<Doc>[] = [
+const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'set_property',
     'Sets a property of the project, as TargetFramework, OutputType (Library, Exe or WinExe), AssemblyName, RootNamespace, Nullable, ImplicitUsings, LangVersion, TreatWarningsAsErrors, Version, Authors or Description; an empty value takes it away, so that what MSBuild takes by itself holds.',

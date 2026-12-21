@@ -19,7 +19,9 @@ export function memoryTokens(): TokenStore & { readonly kept: Map<string, string
     get: async address => kept.get(address),
     set: async (address, token) => void kept.set(address, token),
     delete: async address => void kept.delete(address),
-    clear: async () => kept.clear(),
+    clear: async () => {
+      kept.clear();
+    },
   };
 }
 
@@ -30,16 +32,24 @@ export function browserTokens(name = 'plicea-credentials'): TokenStore {
     new Promise((done, failed) => {
       const asked = indexedDB.open(name, 1);
       asked.onupgradeneeded = () => asked.result.createObjectStore(STORE);
-      asked.onsuccess = () => done(asked.result);
-      asked.onerror = () => failed(asked.error);
+      asked.onsuccess = () => {
+        done(asked.result);
+      };
+      asked.onerror = () => {
+        failed(asked.error);
+      };
     });
   const at = async <T>(mode: IDBTransactionMode, does: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> => {
     const db = await opened();
     try {
       return await new Promise<T>((done, failed) => {
         const request = does(db.transaction(STORE, mode).objectStore(STORE));
-        request.onsuccess = () => done(request.result);
-        request.onerror = () => failed(request.error);
+        request.onsuccess = () => {
+          done(request.result);
+        };
+        request.onerror = () => {
+          failed(request.error);
+        };
       });
     } finally {
       db.close();

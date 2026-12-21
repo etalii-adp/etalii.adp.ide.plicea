@@ -35,9 +35,9 @@ export interface GuestServer {
   readonly backend: Backend;
   /* writes files into the worker's folder, each by its path from it, and takes away the ones given as null; answers
      the folder, as the program in the worker names it */
-  files(changes: readonly (readonly [path: string, text: string | null])[]): Promise<string>;
+  files(changes: ReadonlyArray<readonly [path: string, text: string | null]>): Promise<string>;
   /* the text of files of the worker's folder; null for one that is not there */
-  read(paths: readonly string[]): Promise<(string | null)[]>;
+  read(paths: readonly string[]): Promise<Array<string | null>>;
 }
 
 /** An item as the host names it: what it is, and the item that holds it. */
@@ -193,7 +193,7 @@ export class GuestProject {
     };
     const part = partOf(given(root, FOLDER), '', KINDS);
     const files = new Map([...writeProject(part)].map(([path, text]) => [path ? `${FOLDER}/${path}` : FOLDER, text]));
-    const changes: [string, string | null][] = [];
+    const changes: Array<[string, string | null]> = [];
     /* what is gone: a folder with all it holds, and a file that is in no folder that went */
     const gone = [...this.folders].filter(folder => !folders.has(folder));
     for (const folder of gone) {

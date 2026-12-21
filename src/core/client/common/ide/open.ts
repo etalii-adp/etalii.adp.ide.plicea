@@ -24,7 +24,8 @@ export function reveal(item: Item): void {
    an item in the way that was chosen for it where that is no canvas. */
 export function openDoc(item: Item, mode?: DocMode): void {
   if (portal.opens && !portal.opens(item)) {
-    return pick(item);
+    pick(item);
+    return;
   }
   const before = state.document;
   /* one change of the window: the parts that show it are drawn once, with all of it */
@@ -66,7 +67,8 @@ export async function openAsText(path: string, at?: TextPlace): Promise<void> {
       if (at) {
         showTextAt(item.id, at);
       }
-      return openDoc(item, 'editor');
+      openDoc(item, 'editor');
+      return;
     }
     const cut = path.lastIndexOf('/');
     const owner = cut < 0 ? ROOT : await project.solution.revealPath(path.slice(0, cut));

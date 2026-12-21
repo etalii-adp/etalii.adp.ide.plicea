@@ -84,7 +84,9 @@ export function changeBy(
       },
       () => (typeof made === 'string' ? made : (pick ?? '')),
     )
-    .catch(error => sheets.host.problems.failed(sheets.item, saidOf(error)));
+    .catch(error => {
+      sheets.host.problems.failed(sheets.item, saidOf(error));
+    });
 }
 
 /* a number as the Properties show it */
@@ -106,7 +108,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
       return null;
     }
     const { molecule, atom } = found;
-    const onAtom = (does: (atom: NonNullable<ReturnType<typeof atomOfKey>>['atom'], structure: Structure) => void) =>
+    const onAtom = (does: (atom: NonNullable<ReturnType<typeof atomOfKey>>['atom'], structure: Structure) => void) => {
       run(now => {
         const there = atomOfKey(now, element);
         if (!there) {
@@ -114,6 +116,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
         }
         does(there.atom, now);
       });
+    };
     const hydrogens = implicitHydrogens(molecule, atom);
     return {
       icon: 'molecule',
@@ -129,24 +132,37 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
               sought(
                 atom.element,
                 ELEMENT_CHOICES,
-                value => onAtom(one => setElement(one, value)),
+                value => {
+                  onAtom(one => {
+                    setElement(one, value);
+                  });
+                },
                 locked,
                 'Search elements',
               ),
             ],
             [
               'Charge',
-              numbered(String(atom.charge ?? 0), value => onAtom(one => setCharge(one, Number(value) || 0)), locked, {
-                min: -8,
-                max: 8,
-                step: 1,
-              }),
+              numbered(
+                String(atom.charge ?? 0),
+                value => {
+                  onAtom(one => {
+                    setCharge(one, Number(value) || 0);
+                  });
+                },
+                locked,
+                {
+                  min: -8,
+                  max: 8,
+                  step: 1,
+                },
+              ),
             ],
             [
               'Isotope',
               numbered(
                 atom.isotope ? String(atom.isotope) : '',
-                value =>
+                value => {
                   onAtom(one => {
                     const mass = Number(value);
                     if (!value || !mass) {
@@ -156,7 +172,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                     } else {
                       one.isotope = mass;
                     }
-                  }),
+                  });
+                },
                 locked,
                 { min: 1, max: 300, step: 1, hint: 'Natural abundance' },
               ),
@@ -169,14 +186,15 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                   ['', `From its valence (${atom.hydrogens === undefined ? hydrogens : 'counted'})`],
                   ...[0, 1, 2, 3, 4].map((count): Choice => [String(count), String(count)]),
                 ],
-                value =>
+                value => {
                   onAtom(one => {
                     if (value === '') {
                       delete one.hydrogens;
                     } else {
                       one.hydrogens = Number(value);
                     }
-                  }),
+                  });
+                },
                 locked,
               ),
             ],
@@ -185,14 +203,15 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
               choice(
                 atom.radical ? String(atom.radical) : '',
                 RADICALS,
-                value =>
+                value => {
                   onAtom(one => {
                     if (value) {
                       one.radical = Number(value);
                     } else {
                       delete one.radical;
                     }
-                  }),
+                  });
+                },
                 locked,
               ),
             ],
@@ -205,15 +224,29 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
           [
             [
               'X (Å)',
-              numbered(fixed(atom.x, 3), value => onAtom(one => void (one.x = Number(value) || 0)), locked, {
-                step: 0.1,
-              }),
+              numbered(
+                fixed(atom.x, 3),
+                value => {
+                  onAtom(one => void (one.x = Number(value) || 0));
+                },
+                locked,
+                {
+                  step: 0.1,
+                },
+              ),
             ],
             [
               'Y (Å)',
-              numbered(fixed(atom.y, 3), value => onAtom(one => void (one.y = Number(value) || 0)), locked, {
-                step: 0.1,
-              }),
+              numbered(
+                fixed(atom.y, 3),
+                value => {
+                  onAtom(one => void (one.y = Number(value) || 0));
+                },
+                locked,
+                {
+                  step: 0.1,
+                },
+              ),
             ],
             ['Id', atom.id],
             ['In', sheets.item.name],
@@ -227,7 +260,9 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
               {
                 action: 'Draw its hydrogens',
                 icon: 'plus',
-                run: () => run(now => showHydrogens(now, [element]).join(' ') || element),
+                run: () => {
+                  run(now => showHydrogens(now, [element]).join(' ') || element);
+                },
               },
             ],
             [
@@ -235,10 +270,21 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
               {
                 action: 'Fold in its hydrogens',
                 icon: 'minus',
-                run: () => run(now => void hideHydrogens(now, [element])),
+                run: () => {
+                  run(now => void hideHydrogens(now, [element]));
+                },
               },
             ],
-            ['', { action: 'Remove atom', icon: 'x', run: () => run(now => void removeParts(now, [element]), '') }],
+            [
+              '',
+              {
+                action: 'Remove atom',
+                icon: 'x',
+                run: () => {
+                  run(now => void removeParts(now, [element]), '');
+                },
+              },
+            ],
           ],
         ],
       ],
@@ -250,7 +296,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
       return null;
     }
     const { molecule, bond } = found;
-    const onBond = (does: (bond: NonNullable<ReturnType<typeof bondOfKey>>['bond']) => void) =>
+    const onBond = (does: (bond: NonNullable<ReturnType<typeof bondOfKey>>['bond']) => void) => {
       run(now => {
         const there = bondOfKey(now, element);
         if (!there) {
@@ -258,6 +304,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
         }
         does(there.bond);
       });
+    };
     const from = molecule.atoms.find(atom => atom.id === bond.from);
     const to = molecule.atoms.find(atom => atom.id === bond.to);
     const length = from && to ? Math.hypot(from.x - to.x, from.y - to.y) : 0;
@@ -275,19 +322,29 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
               choice(
                 String(bond.order),
                 ORDERS,
-                value =>
+                value => {
                   onBond(one => {
                     one.order = (value === 'A' ? 'A' : Number(value)) as BondOrder;
                     if (one.order !== 1) {
                       delete one.stereo;
                     }
-                  }),
+                  });
+                },
                 locked,
               ),
             ],
             [
               'Stereo',
-              choice(bond.stereo ?? '', STEREOS, value => onBond(one => setStereo(one, value || undefined)), locked),
+              choice(
+                bond.stereo ?? '',
+                STEREOS,
+                value => {
+                  onBond(one => {
+                    setStereo(one, value || undefined);
+                  });
+                },
+                locked,
+              ),
             ],
             ['From', `${from?.element ?? '?'} ${bond.from}`],
             ['To', `${to?.element ?? '?'} ${bond.to}`],
@@ -304,10 +361,21 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
               {
                 action: 'Turn round',
                 icon: 'relation',
-                run: () => onBond(one => void ([one.from, one.to] = [one.to, one.from])),
+                run: () => {
+                  onBond(one => void ([one.from, one.to] = [one.to, one.from]));
+                },
               },
             ],
-            ['', { action: 'Remove bond', icon: 'x', run: () => run(now => void removeParts(now, [element]), '') }],
+            [
+              '',
+              {
+                action: 'Remove bond',
+                icon: 'x',
+                run: () => {
+                  run(now => void removeParts(now, [element]), '');
+                },
+              },
+            ],
           ],
         ],
       ],
@@ -330,7 +398,7 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
             'Title',
             typed(
               molecule.title ?? '',
-              value =>
+              value => {
                 run(now => {
                   const there = moleculeOfKey(now, element);
                   if (!there) {
@@ -341,7 +409,8 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
                   } else {
                     delete there.title;
                   }
-                }),
+                });
+              },
               locked,
             ),
           ],
@@ -358,7 +427,13 @@ export function sheetOf(doc: DeepReadonly<CmlBox>, element: string, sheets: Shee
         ],
       ],
       ...shapeGroups([element], run, locked),
-      removes('molecule', () => run(now => void removeParts(now, [element]), ''), locked),
+      removes(
+        'molecule',
+        () => {
+          run(now => void removeParts(now, [element]), '');
+        },
+        locked,
+      ),
     ],
   };
 }
@@ -368,7 +443,7 @@ function shapeGroups(
   keys: readonly string[],
   run: (operation: (structure: Structure) => string | null | void, pick?: string) => void,
   locked: boolean,
-): (PropGroup | Falsy)[] {
+): Array<PropGroup | Falsy> {
   const picked = keys.join(' ');
   return [
     !locked && [
@@ -379,12 +454,13 @@ function shapeGroups(
           {
             action: 'Clean up',
             icon: 'check',
-            run: () =>
+            run: () => {
               run(now => {
                 for (const id of new Set(keys.map(key => partsOf(key)?.molecule).filter(Boolean))) {
                   cleanUp(now, id!);
                 }
-              }, picked),
+              }, picked);
+            },
           },
         ],
         [
@@ -392,7 +468,9 @@ function shapeGroups(
           {
             action: 'Flip left to right',
             icon: 'relation',
-            run: () => run(now => void flipParts(now, keys, true), picked),
+            run: () => {
+              run(now => void flipParts(now, keys, true), picked);
+            },
           },
         ],
         [
@@ -400,21 +478,49 @@ function shapeGroups(
           {
             action: 'Flip top to bottom',
             icon: 'relation',
-            run: () => run(now => void flipParts(now, keys, false), picked),
+            run: () => {
+              run(now => void flipParts(now, keys, false), picked);
+            },
           },
         ],
-        ['', { action: 'Turn 30° left', icon: 'up', run: () => run(now => void rotateParts(now, keys, 30), picked) }],
-        ['', { action: 'Turn 30° right', icon: 'up', run: () => run(now => void rotateParts(now, keys, -30), picked) }],
         [
           '',
-          { action: 'Draw the hydrogens', icon: 'plus', run: () => run(now => void showHydrogens(now, keys), picked) },
+          {
+            action: 'Turn 30° left',
+            icon: 'up',
+            run: () => {
+              run(now => void rotateParts(now, keys, 30), picked);
+            },
+          },
+        ],
+        [
+          '',
+          {
+            action: 'Turn 30° right',
+            icon: 'up',
+            run: () => {
+              run(now => void rotateParts(now, keys, -30), picked);
+            },
+          },
+        ],
+        [
+          '',
+          {
+            action: 'Draw the hydrogens',
+            icon: 'plus',
+            run: () => {
+              run(now => void showHydrogens(now, keys), picked);
+            },
+          },
         ],
         [
           '',
           {
             action: 'Fold in the hydrogens',
             icon: 'minus',
-            run: () => run(now => void hideHydrogens(now, keys), picked),
+            run: () => {
+              run(now => void hideHydrogens(now, keys), picked);
+            },
           },
         ],
       ],
@@ -427,7 +533,7 @@ export function severalOf(
   doc: DeepReadonly<CmlBox>,
   elements: readonly string[],
   sheets: Sheets<CmlBox>,
-): readonly (PropGroup | Falsy)[] {
+): ReadonlyArray<PropGroup | Falsy> {
   const { structure } = readOf(doc.text);
   const atoms = atomsOfKeys(structure, elements);
   const byMolecule = new Map<string, typeof atoms>();

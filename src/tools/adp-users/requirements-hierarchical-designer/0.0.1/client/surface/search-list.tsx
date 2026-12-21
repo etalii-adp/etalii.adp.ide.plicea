@@ -43,7 +43,9 @@ export function SearchList(props: SearchListProps) {
                 role="option"
                 aria-selected="false"
                 onMouseDown={event => event.preventDefault()}
-                onClick={() => choose(row)}
+                onClick={() => {
+                  choose(row);
+                }}
               >
                 <span class="mdi mdi-plus" aria-hidden="true" />
                 <span>
@@ -62,7 +64,9 @@ export function SearchList(props: SearchListProps) {
               aria-selected={chosen}
               // The field keeps the focus: a click that took it would end whatever the list is part of.
               onMouseDown={event => event.preventDefault()}
-              onClick={() => choose(row)}
+              onClick={() => {
+                choose(row);
+              }}
             >
               <span class={`mdi ${chosen ? 'mdi-check' : 'mdi-blank'}`} aria-hidden="true" />
               <span>{row.item.label}</span>

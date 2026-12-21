@@ -62,7 +62,7 @@ function moduleOf(code: string, path: string): unknown {
     // oxlint-disable-next-line no-new-func -- the code is a package the build made, carried inside the program
     return new AsyncFunction(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
   }
-  if (DEFAULT_EXPORT.test(code))
+  if (code.startsWith('export default '))
   // oxlint-disable-next-line no-new-func -- the index of the packages the build made, carried inside the program
   {
     return {
@@ -95,8 +95,8 @@ if (toolsFolder) {
   /* the index of the packages, of what the pages read of them and of what the catalogue shows, without the tools that
      do not run */
   const kept = <T extends { tool: string }>(tools: readonly T[]) => tools.filter(one => runs.has(one.tool));
-  const page = (moduleOf(textOf(PAGE_INDEX), PAGE_INDEX) as { default: { tools: { tool: string }[] } }).default;
-  const json = JSON.parse(textOf('index.json')) as { tools: { tool: string }[] };
+  const page = (moduleOf(textOf(PAGE_INDEX), PAGE_INDEX) as { default: { tools: Array<{ tool: string }> } }).default;
+  const json = JSON.parse(textOf('index.json')) as { tools: Array<{ tool: string }> };
   const said = (path: string, text: string) =>
     built.set(`${PACKAGES}/${path}`, {
       ...built.get(`${PACKAGES}/${path}`)!,

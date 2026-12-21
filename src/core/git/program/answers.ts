@@ -67,7 +67,7 @@ export function parseStatus(out: string): StatusRead {
   return read;
 }
 
-const KINDS: [prefix: string, kind: RefKind][] = [
+const KINDS: Array<[prefix: string, kind: RefKind]> = [
   ['refs/heads/', RefKind.LOCAL],
   ['refs/remotes/', RefKind.REMOTE],
   ['refs/tags/', RefKind.TAG],

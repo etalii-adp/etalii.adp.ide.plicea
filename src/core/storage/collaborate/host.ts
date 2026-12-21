@@ -127,8 +127,12 @@ export class HostCollaboration {
     /* the room the pages meet in, which the wire was made for */
     readonly room: string = randomCode(),
   ) {
-    wire.onMessage((message, from) => this.heard(message, from));
-    wire.onLeave(from => this.left(from));
+    wire.onMessage((message, from) => {
+      this.heard(message, from);
+    });
+    wire.onLeave(from => {
+      this.left(from);
+    });
     this.ready = wire.self().then(self => {
       this.me = {
         id: self.peer,
@@ -147,8 +151,8 @@ export class HostCollaboration {
     });
   }
 
-  private now = (): number => this.side.now?.() ?? Date.now();
-  private wait = (ms: number): Promise<void> =>
+  private readonly now = (): number => this.side.now?.() ?? Date.now();
+  private readonly wait = (ms: number): Promise<void> =>
     this.side.wait ? this.side.wait(ms) : new Promise(done => setTimeout(done, ms));
 
   /* whether a hierarchy is shared, and not one document */
@@ -180,7 +184,7 @@ export class HostCollaboration {
     return this.stepsOf.get(key)?.labels(id) ?? { undo: '', redo: '' };
   }
   /* the doc a message is of, where a hierarchy is shared */
-  private ofDoc = (key: string): { doc?: string } => (key ? { doc: key } : {});
+  private readonly ofDoc = (key: string): { doc?: string } => (key ? { doc: key } : {});
 
   /* the host's key, which a link carries so that a guest takes the host's peer alone */
   get hostKey(): string {
@@ -717,7 +721,8 @@ export class HostCollaboration {
   /* tells a guest its own labels where nothing changed */
   private patchedLabels(one: Kept, key: string): void {
     if (!key) {
-      return this.welcome(one);
+      this.welcome(one);
+      return;
     }
     const found = this.docSide(key);
     const now = found?.side.drawing();

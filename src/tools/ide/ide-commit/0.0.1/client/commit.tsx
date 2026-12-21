@@ -48,7 +48,14 @@ export const CommitTabs = ({ tab, pick }: { tab: CommitTab; pick: (tab: CommitTa
         ['shelf', 'Shelf'],
       ] as const
     ).map(([id, label]) => (
-      <Tab key={id} id={'cm-tab-' + id} on={tab === id} choose={() => pick(id)}>
+      <Tab
+        key={id}
+        id={'cm-tab-' + id}
+        on={tab === id}
+        choose={() => {
+          pick(id);
+        }}
+      >
         {label}
       </Tab>
     ))}
@@ -76,7 +83,9 @@ const Tick = ({
     indeterminate={of.some(Boolean) && !of.every(Boolean)}
     disabled={!of.length}
     aria-label={label}
-    onChange={event => change(event.currentTarget.checked)}
+    onChange={event => {
+      change(event.currentTarget.checked);
+    }}
   />
 );
 
@@ -150,8 +159,24 @@ export const Commit = (props: {
           {tool('cm-rollback', 'rollback', `Rollback (${KEYS.rollback})`, on.rollback, !tracked)}
           {tool('cm-diff', 'diff', `Show Diff (${KEYS.diff})`, on.diff, !file)}
           {tool('cm-shelve', 'shelve', `Shelve Silently (${KEYS.shelveSilently})`, on.shelve, !lines.length)}
-          {tool('cm-expand', 'unfold', 'Expand All', () => on.unfold(true), !lines.length)}
-          {tool('cm-collapse', 'fold', 'Collapse All', () => on.unfold(false), !lines.length)}
+          {tool(
+            'cm-expand',
+            'unfold',
+            'Expand All',
+            () => {
+              on.unfold(true);
+            },
+            !lines.length,
+          )}
+          {tool(
+            'cm-collapse',
+            'fold',
+            'Collapse All',
+            () => {
+              on.unfold(false);
+            },
+            !lines.length,
+          )}
         </span>
         {operation && !unavailable ? <span class="cm-op">{operation}</span> : ''}
       </div>
@@ -194,14 +219,21 @@ export const Commit = (props: {
                 {line.file ? (
                   ''
                 ) : (
-                  <span class={'tw' + (line.open ? ' open' : '')} onClick={() => on.toggle(line.row)}>
+                  <span
+                    class={'tw' + (line.open ? ' open' : '')}
+                    onClick={() => {
+                      on.toggle(line.row);
+                    }}
+                  >
                     {ico('chev')}
                   </span>
                 )}
                 <Tick
                   of={line.ticks}
                   label={line.file?.file ?? line.group?.item.name ?? line.list.name}
-                  change={ticked => on.tick(line.row, ticked)}
+                  change={ticked => {
+                    on.tick(line.row, ticked);
+                  }}
                   at={line.row}
                 />
                 <Said list={line.list} group={line.group} file={line.file} />
@@ -220,7 +252,9 @@ export const Commit = (props: {
               id="cm-amend"
               checked={amend}
               disabled={!!unavailable}
-              onChange={event => on.amend(event.currentTarget.checked)}
+              onChange={event => {
+                on.amend(event.currentTarget.checked);
+              }}
             />
             Amend
           </label>
@@ -230,7 +264,9 @@ export const Commit = (props: {
             title="Commit Message History"
             aria-label="Commit Message History"
             disabled={!recent}
-            onClick={event => on.recent(event.currentTarget)}
+            onClick={event => {
+              on.recent(event.currentTarget);
+            }}
           >
             {ico('clock')}
           </button>
@@ -241,14 +277,30 @@ export const Commit = (props: {
           placeholder="Commit Message"
           aria-label="Commit Message"
           value={message}
-          onInput={event => on.message(event.currentTarget.value)}
+          onInput={event => {
+            on.message(event.currentTarget.value);
+          }}
         />
         <div class="acts">
           {/* an amended commit may take no file: the last commit then gets another message */}
-          <button class="btn pri" id="cm-go" disabled={!picked && !amend} onClick={() => on.commit(false)}>
+          <button
+            class="btn pri"
+            id="cm-go"
+            disabled={!picked && !amend}
+            onClick={() => {
+              on.commit(false);
+            }}
+          >
             {amend ? 'Amend Commit' : 'Commit'}
           </button>
-          <button class="btn" id="cm-push" disabled={!picked && !amend} onClick={() => on.commit(true)}>
+          <button
+            class="btn"
+            id="cm-push"
+            disabled={!picked && !amend}
+            onClick={() => {
+              on.commit(true);
+            }}
+          >
             {amend ? 'Amend Commit and Push' : 'Commit and Push'}
           </button>
         </div>
@@ -325,7 +377,9 @@ const TickedChanges = ({
           <Tick
             of={keysOf(list.groups).map(key => ticked.has(key))}
             label={list.name}
-            change={on => tick(keysOf(list.groups), on)}
+            change={on => {
+              tick(keysOf(list.groups), on);
+            }}
           />
           <Said list={list} />
         </label>
@@ -335,7 +389,9 @@ const TickedChanges = ({
               <Tick
                 of={keysOf([group]).map(key => ticked.has(key))}
                 label={group.item.name}
-                change={on => tick(keysOf([group]), on)}
+                change={on => {
+                  tick(keysOf([group]), on);
+                }}
               />
               <Said list={list} group={group} />
             </label>
@@ -345,7 +401,9 @@ const TickedChanges = ({
                   type="checkbox"
                   data-k={fileKey(group.item.id, file.file)}
                   checked={ticked.has(fileKey(group.item.id, file.file))}
-                  onChange={event => tick([fileKey(group.item.id, file.file)], event.currentTarget.checked)}
+                  onChange={event => {
+                    tick([fileKey(group.item.id, file.file)], event.currentTarget.checked);
+                  }}
                 />
                 <Said list={list} group={group} file={file} />
               </label>
@@ -394,7 +452,9 @@ export const RollbackForm = (props: { lists: readonly CommitList[]; asked: Reado
           id="rb-del"
           disabled={!added}
           checked={added && deletes}
-          onChange={event => setDeletes(event.currentTarget.checked)}
+          onChange={event => {
+            setDeletes(event.currentTarget.checked);
+          }}
         />
         Delete local copies of added files
       </label>

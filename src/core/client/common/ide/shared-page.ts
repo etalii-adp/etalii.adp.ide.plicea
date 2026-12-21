@@ -109,7 +109,9 @@ export const sharedPage: SharedPage = {
   now: item => byId(item.id),
   byId,
   onArrive: listener => project.content.onArrive(listener),
-  redraw: () => toolChanged({ view: true, sheet: true }),
+  redraw: () => {
+    toolChanged({ view: true, sheet: true });
+  },
   wire: async room => (await import('../../../storage/collaborate/channel')).wireOf(room, connectingNow()),
   /* the shared view, with the relays this page meets its guests at */
   sharedView: () =>
@@ -121,7 +123,9 @@ export const sharedPage: SharedPage = {
     }
     return item.children;
   },
-  release: holder => project.solution.release(holder),
+  release: holder => {
+    project.solution.release(holder);
+  },
   canvas: canvasOf,
   writeCanvas,
   file: (owner, path) => {

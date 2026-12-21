@@ -6,7 +6,7 @@
    storage/views.ts has it, which this module is below) */
 export type IconGroup = readonly [
   category: string,
-  icons: readonly { name: string; label: string; keywords: string }[],
+  icons: ReadonlyArray<{ name: string; label: string; keywords: string }>,
 ];
 
 /* the icon set the catalogue offers: the drawing of each icon by its name, how many there are, and its groups, the

@@ -53,7 +53,9 @@ let backend: GuestBackend | undefined;
 let scope: ScopeGuestBackend | undefined;
 let presence: GuestPresenceOf | undefined;
 
-const step = (what: ComponentChild): void => $('#co-step').replaceChildren(elementOf(h('div', null, what)));
+const step = (what: ComponentChild): void => {
+  $('#co-step').replaceChildren(elementOf(h('div', null, what)));
+};
 
 /* the drawing cannot be shown, or no longer: the page says why, and holds nothing of it (FR-013) */
 function cannot(words: string): void {
@@ -102,13 +104,18 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     docLabels: (doc, labels) => scope?.told(doc, labels),
     items: items => {
       if (scope) {
-        return scope.items(items);
+        scope.items(items);
+        return;
       }
       const made = new ScopeGuestBackend(
         items,
         {
-          changed: (after, label, doc, from) => guest.changed(after, label, doc, from),
-          undo: (redo, doc) => guest.undo(redo, doc),
+          changed: (after, label, doc, from) => {
+            guest.changed(after, label, doc, from);
+          },
+          undo: (redo, doc) => {
+            guest.undo(redo, doc);
+          },
         },
         guestServer(),
       );
@@ -136,17 +143,23 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     },
     drawing: (drawing, identity, form) => {
       if (scope) {
-        return scope.shown(drawing, identity, form);
+        scope.shown(drawing, identity, form);
+        return;
       }
       if (backend) {
-        return backend.shown(drawing);
+        backend.shown(drawing);
+        return;
       }
       const welcomed: Welcomed = { identity, drawing, trail, form };
       backend = new GuestBackend(
         welcomed,
         {
-          changed: (after, label, from) => guest.changed(after, label, undefined, from),
-          undo: redo => guest.undo(redo),
+          changed: (after, label, from) => {
+            guest.changed(after, label, undefined, from);
+          },
+          undo: redo => {
+            guest.undo(redo);
+          },
         },
         guestServer(),
       );
@@ -158,7 +171,8 @@ async function join(parts: { room: string; link: string; host: string }, name: s
   });
   presence = presenceOf()?.(guest);
   if (!presence) {
-    return cannot(WORDS.none);
+    cannot(WORDS.none);
+    return;
   }
   says(portalOf(presence));
   /* leaving the page leaves the collaboration */

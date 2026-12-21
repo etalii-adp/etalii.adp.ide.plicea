@@ -61,7 +61,7 @@ export const Debug = ({
 }: {
   debugged: Debugged | null;
   shown: Shown;
-  breakpoints: readonly (readonly [string, readonly number[]])[];
+  breakpoints: ReadonlyArray<readonly [string, readonly number[]]>;
   tab: (shown: Shown) => void;
   step: (step: Step) => void;
   stop: () => void;

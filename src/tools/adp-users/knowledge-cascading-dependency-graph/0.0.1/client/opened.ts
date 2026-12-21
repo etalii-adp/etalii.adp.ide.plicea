@@ -70,7 +70,9 @@ const ticked = (value: boolean, set: (on: boolean) => void, locked: boolean): Pr
   field: value ? 'true' : '',
   tick: true,
   lock: locked,
-  set: on => set(!!on),
+  set: on => {
+    set(!!on);
+  },
 });
 
 /* what each route of a dependency's line is called */
@@ -116,8 +118,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(given.item),
             presence: () => host.collaboration.presence(given.item),
             watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => host.collaboration.report(given.item, what),
-            follow: id => host.collaboration.follow(given.item, id),
+            report: what => {
+              host.collaboration.report(given.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(given.item, id);
+            },
           },
         }),
       empty: () => ({ elements: [], dependencies: [] }),
@@ -350,7 +356,13 @@ export function useCascading({
 }: Shown<CascadingDocument> & { together?: Together }) {
   const [doc, live] = useLive<CascadingDocument>(kept);
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   /* the element whose name is typed in place */
   const [renaming, rename] = useState<string | null>(null);
@@ -372,7 +384,11 @@ export function useCascading({
     { picked, pick, change, locked },
     element =>
       element.startsWith('e.')
-        ? { by: (doc, dx, dy) => moveElement(doc, Number(element.slice(2)), dx, dy) }
+        ? {
+            by: (doc, dx, dy) => {
+              moveElement(doc, Number(element.slice(2)), dx, dy);
+            },
+          }
         : undefined,
     { held, live },
   );
@@ -427,13 +443,24 @@ export function useCascading({
   useEffect(looked, [!!shared]);
   /* what is wrong with the graph is listed in the Problems window while it shows */
   const findings: Finding[] = doc ? findingsOf(doc) : [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
-      findings.map(finding => ({ severity: 'warning', message: finding.message, select: () => pick(finding.element) })),
-    ),
+      findings.map(finding => ({
+        severity: 'warning',
+        message: finding.message,
+        select: () => {
+          pick(finding.element);
+        },
+      })),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   const no = locked ? 'The cascading dependency graph cannot be changed.' : null;
   const run = (operation: (doc: CascadingDocument) => string, typing = false): void => {
     if (locked) {
@@ -454,7 +481,14 @@ export function useCascading({
     return entry ? ['-', entry] : [];
   };
   const everything = (place: Point): MenuEntry[] => [
-    { label: 'Add Element Here', icon: 'plus', disabled: no, action: () => run(d => addElementAt(d, place), true) },
+    {
+      label: 'Add Element Here',
+      icon: 'plus',
+      disabled: no,
+      action: () => {
+        run(d => addElementAt(d, place), true);
+      },
+    },
     ...offered(),
   ];
   if (!doc?.elements.length) {
@@ -484,7 +518,9 @@ export function useCascading({
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, all)),
+          action: () => {
+            run(d => removeElements(d, all));
+          },
         },
         ...offered(),
       ];
@@ -494,14 +530,23 @@ export function useCascading({
         return [];
       }
       return [
-        { label: 'Turn Round', icon: 'relation', disabled: no, action: () => run(d => turn(d, at)) },
+        {
+          label: 'Turn Round',
+          icon: 'relation',
+          disabled: no,
+          action: () => {
+            run(d => turn(d, at));
+          },
+        },
         '-',
         {
           label: 'Delete',
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, [element])),
+          action: () => {
+            run(d => removeElements(d, [element]));
+          },
         },
         ...offered(),
       ];
@@ -512,27 +557,40 @@ export function useCascading({
     }
     const going = attached(doc, at).length;
     return [
-      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
+      {
+        label: 'Rename',
+        shortcut: KEYS.rename,
+        disabled: no,
+        action: () => {
+          rename(element);
+        },
+      },
       /* linked with an item of another document (ide-links), by its id */
       host.links.entry(item, element_.id, no),
       {
         label: element_.critical ? 'Not Critical' : 'Critical',
         icon: 'flag',
         disabled: no,
-        action: () => run(d => toggleCritical(d, at)),
+        action: () => {
+          run(d => toggleCritical(d, at));
+        },
       },
       '-',
       {
         label: 'Add Element to the Right',
         shortcut: KEYS.addChild,
         disabled: no,
-        action: () => run(d => addRight(d, at), true),
+        action: () => {
+          run(d => addRight(d, at), true);
+        },
       },
       {
         label: 'Add Element Below',
         shortcut: KEYS.addSibling,
         disabled: no,
-        action: () => run(d => addBelow(d, at), true),
+        action: () => {
+          run(d => addBelow(d, at), true);
+        },
       },
       '-',
       {
@@ -541,7 +599,9 @@ export function useCascading({
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => run(d => removeElements(d, [element])),
+        action: () => {
+          run(d => removeElements(d, [element]));
+        },
       },
       ...offered(),
     ];
@@ -554,7 +614,9 @@ export function useCascading({
     if (locked || was === undefined || text.trim() === was) {
       return;
     }
-    void change(d => renameElement(d, at, text));
+    void change(d => {
+      renameElement(d, at, text);
+    });
   };
   /* the keys of the graph, as every canvas has them (keys.ts), and the arrows, which move the selected elements by ten
      points, by one with Shift */
@@ -627,7 +689,9 @@ export function useCascading({
         const [from, to] = out ? [at, other] : [other, at];
         run(d => addDependency(d, from, to) || picked);
       },
-      cancel: () => drawBand(null),
+      cancel: () => {
+        drawBand(null);
+      },
     });
   };
   const pressElement = (at: number) => {

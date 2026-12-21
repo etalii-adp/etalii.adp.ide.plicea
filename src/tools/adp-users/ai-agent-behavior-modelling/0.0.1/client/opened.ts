@@ -126,7 +126,7 @@ export interface Laid {
   boxes: Placed[];
   byId: Map<string, Placed>;
   /* the lines from each parent to its children, at right angles, by the child */
-  joints: { d: string; child: string }[];
+  joints: Array<{ d: string; child: string }>;
   width: number;
   height: number;
 }
@@ -257,8 +257,12 @@ export const viewWith = ({ AbmDiagram }: { AbmDiagram: (props: AbmShown) => VNod
             offer: () => host.collaboration.offer(given.item),
             presence: () => host.collaboration.presence(given.item),
             watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => host.collaboration.report(given.item, what),
-            follow: id => host.collaboration.follow(given.item, id),
+            report: what => {
+              host.collaboration.report(given.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(given.item, id);
+            },
           },
         }),
       empty: () => ({ text: newEmptyFile('Agent') }),
@@ -361,24 +365,47 @@ function sheetOf(box: DeepReadonly<AbmBox>, element: string, sheets: Sheets<AbmB
             choice(
               node.kind,
               kindsFor(node).map((one): Choice => [one, kindOf(one).menu]),
-              to => edit(text => setKind(text, node.id, to)),
+              to => {
+                edit(text => setKind(text, node.id, to));
+              },
               locked,
             ),
           ],
-          ['Label', typed(node.label, label => edit(text => setLabel(text, node.id, label)), locked)],
+          [
+            'Label',
+            typed(
+              node.label,
+              label => {
+                edit(text => setLabel(text, node.id, label));
+              },
+              locked,
+            ),
+          ],
           ...(node.kind === 'retry'
             ? [
-                <PropRow>[
+                [
                   'Attempts',
                   typed(
                     String(node.attempts),
-                    value => edit(text => setAttempts(text, node.id, Number(value.trim()))),
+                    value => {
+                      edit(text => setAttempts(text, node.id, Number(value.trim())));
+                    },
                     locked,
                   ),
-                ],
+                ] as PropRow,
               ]
             : []),
-          ['Notes', typed(node.notes, notes => edit(text => setNotes(text, node.id, notes)), locked, true)],
+          [
+            'Notes',
+            typed(
+              node.notes,
+              notes => {
+                edit(text => setNotes(text, node.id, notes));
+              },
+              locked,
+              true,
+            ),
+          ],
           ['Place', node.id],
           ['In', item.name],
         ],
@@ -460,7 +487,13 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
 
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   const [renaming, rename] = useState<string | null>(null);
   const renamingNow = useRef<string | null>(null);
@@ -470,7 +503,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   const [dragging, drag] = useState<Dragging | null>(null);
   /* a drop that was let go, drawn where it lands until the files say so */
   const [settled, settle] = useState<Dragging | null>(null);
-  useEffect(() => settle(null), [text, registration.text]);
+  useEffect(() => {
+    settle(null);
+  }, [text, registration.text]);
   const [refused, refuse] = useState<string | null>(null);
   const relating = way === RELATION && !locked;
   const held = useHeldSelect(() => ({
@@ -517,17 +552,24 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
 
   /* what an agent following the tree would trip over, in the Problems while it shows; picking one selects its node */
   const findings: Finding[] = doc ? findingsOf(behavior) : [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
       findings.map(finding => ({
         severity: finding.severity === 'info' ? 'info' : finding.severity,
         message: finding.message,
-        select: () => pick(finding.node ? elementOf(finding.node) : ''),
+        select: () => {
+          pick(finding.node ? elementOf(finding.node) : '');
+        },
       })),
-    ),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   const findingOf = new Map<string, Finding>();
   for (const finding of findings) {
     if (finding.node && !findingOf.has(finding.node)) {
@@ -619,7 +661,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
         label: one.menu,
         icon: one.icon,
         ...(shortcut && one.id === 'action' ? { shortcut } : {}),
-        action: () => run(made(one.id), true),
+        action: () => {
+          run(made(one.id), true);
+        },
       })),
     ]);
   /* what can be done on the diagram beside its nodes */
@@ -636,9 +680,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   ];
   /* asks for the notes of a node in a dialog */
   const editNotes = (node: AbmNode): void => {
-    host.shell.dialog('Notes', h(NotesField, { value: node.notes }), 'Save', form =>
-      run(now => setNotes(now, node.id, $<HTMLTextAreaElement>('#abm-notes', form).value)),
-    );
+    host.shell.dialog('Notes', h(NotesField, { value: node.notes }), 'Save', form => {
+      run(now => setNotes(now, node.id, $<HTMLTextAreaElement>('#abm-notes', form).value));
+    });
     requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>('.dlg #abm-notes')?.focus());
   };
   /* what can be done to a node, for its context menu; to several that are selected, Delete */
@@ -666,8 +710,22 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     const place = siblings.indexOf(node.id);
     const takes = takesAnotherChild(node);
     return [
-      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
-      { label: 'Edit Notes', icon: 'note', disabled: no, action: () => editNotes(node) },
+      {
+        label: 'Rename',
+        shortcut: KEYS.rename,
+        disabled: no,
+        action: () => {
+          rename(element);
+        },
+      },
+      {
+        label: 'Edit Notes',
+        icon: 'note',
+        disabled: no,
+        action: () => {
+          editNotes(node);
+        },
+      },
       /* linked with an item of another document (ide-links), by the id on the line of links, or by its place */
       host.links.entry(item, behavior.links.get(node.id) ?? `@${node.id}`, no),
       '-',
@@ -693,7 +751,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
           disabled: kindsFor(node).includes(one.id)
             ? null
             : `It cannot hold the ${counted(node.children.length, 'child', 'children')} it has.`,
-          action: () => run(now => setKind(now, node.id, one.id)),
+          action: () => {
+            run(now => setKind(now, node.id, one.id));
+          },
         })),
       },
       '-',
@@ -701,13 +761,17 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
         label: 'Move Earlier',
         shortcut: KEYS.moveLeft,
         disabled: no ?? (place === 0 ? 'It is already the first of its siblings.' : null),
-        action: () => run(now => moveAmong(now, node.id, -1)),
+        action: () => {
+          run(now => moveAmong(now, node.id, -1));
+        },
       },
       {
         label: 'Move Later',
         shortcut: KEYS.moveRight,
         disabled: no ?? (place === siblings.length - 1 ? 'It is already the last of its siblings.' : null),
-        action: () => run(now => moveAmong(now, node.id, 1)),
+        action: () => {
+          run(now => moveAmong(now, node.id, 1));
+        },
       },
       {
         label: 'Move Under',
@@ -717,7 +781,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
             label: 'Nothing: Make It a Root',
             icon: 'up',
             disabled: node.parent ? null : 'It is a root.',
-            action: () => run(now => moveNode(now, node.id, undefined)),
+            action: () => {
+              run(now => moveNode(now, node.id, undefined));
+            },
           },
           '-',
           ...behavior.nodes
@@ -727,7 +793,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
               depth: other.id.split('.').length - 1,
               checked: other.id === node.parent,
               disabled: other.id === node.parent ? 'It is under it.' : whyNotUnder(behavior, node, other),
-              action: () => run(now => moveNode(now, node.id, other.id)),
+              action: () => {
+                run(now => moveNode(now, node.id, other.id));
+              },
             })),
         ],
       },
@@ -842,7 +910,9 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
         refuse(null);
         run(text => moveNode(text, target, id));
       },
-      cancel: () => drawBand(null),
+      cancel: () => {
+        drawBand(null);
+      },
     });
   };
   /* A node pressed and dragged carries everything beneath it, its row follows it up and down, and the siblings it
@@ -887,9 +957,13 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
       if (!was) {
         return;
       }
-      const swallow = (click: Event): void => click.stopPropagation();
+      const swallow = (click: Event): void => {
+        click.stopPropagation();
+      };
       addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => removeEventListener('click', swallow, true), 0);
+      setTimeout(() => {
+        removeEventListener('click', swallow, true);
+      }, 0);
       const drop = dropOf(behavior, corners, id, { x: own.x + was.dx, y: own.y + was.dy });
       if (!drop || drop.nothing) {
         return;

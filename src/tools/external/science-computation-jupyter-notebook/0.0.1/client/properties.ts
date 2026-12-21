@@ -35,7 +35,7 @@ const KNOWN_NOTEBOOK_METADATA = new Set(['kernelspec', 'language_info', 'title',
 const otherRows = (
   metadata: Readonly<Record<string, unknown>>,
   known: ReadonlySet<string>,
-): [label: string, value: string][] =>
+): Array<[label: string, value: string]> =>
   Object.entries(metadata)
     .filter(([key]) => !known.has(key))
     .map(([key, value]) => [key, typeof value === 'string' ? value : JSON.stringify(value)]);
@@ -46,7 +46,9 @@ const changeBy = (sheets: Sheets<NotebookBox>, how: (text: string) => string, pi
     .change(box => {
       box.text = how(box.text);
     }, pick)
-    .catch(error => sheets.host.problems.failed(sheets.item, saidOf(error)));
+    .catch(error => {
+      sheets.host.problems.failed(sheets.item, saidOf(error));
+    });
 
 /** The sheet of what is chosen: one cell, several, or the notebook. */
 export function sheetOf(
@@ -71,7 +73,7 @@ export function sheetOf(
 
 function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): PropSheet {
   const { locked } = sheets;
-  const at = (how: (text: string, index: number) => string): void =>
+  const at = (how: (text: string, index: number) => string): void => {
     changeBy(
       sheets,
       text => {
@@ -83,8 +85,9 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
       },
       element,
     );
+  };
   const jupyter = (cell.metadata.jupyter ?? {}) as { source_hidden?: unknown; outputs_hidden?: unknown };
-  const groups: (PropGroup | Falsy)[] = [
+  const groups: Array<PropGroup | Falsy> = [
     [
       'Cell',
       [
@@ -93,7 +96,9 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
           choice(
             cell.type,
             CELL_TYPES.map(type => [type, TYPE_NAMES[type]] as const),
-            value => at((text, index) => setType(text, index, value as CellType)),
+            value => {
+              at((text, index) => setType(text, index, value as CellType));
+            },
             locked,
           ),
         ],
@@ -102,7 +107,7 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
           'Tags',
           typed(
             cell.tags.join(', '),
-            value =>
+            value => {
               at((text, index) =>
                 setTags(
                   text,
@@ -112,7 +117,8 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
                     .map(tag => tag.trim())
                     .filter(Boolean),
                 ),
-              ),
+              );
+            },
             locked,
           ),
         ],
@@ -124,7 +130,9 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
               ['shown', 'Shown'],
               ['hidden', 'Hidden'],
             ],
-            value => at((text, index) => setHidden(text, index, 'source', value === 'hidden')),
+            value => {
+              at((text, index) => setHidden(text, index, 'source', value === 'hidden'));
+            },
             locked,
           ),
         ],
@@ -138,7 +146,9 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
                     ['shown', 'Shown'],
                     ['hidden', 'Hidden'],
                   ],
-                  value => at((text, index) => setHidden(text, index, 'outputs', value === 'hidden')),
+                  value => {
+                    at((text, index) => setHidden(text, index, 'outputs', value === 'hidden'));
+                  },
                   locked,
                 ),
               ],
@@ -153,7 +163,16 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
         ['Outputs', String(cell.outputs.length)],
         ...(cell.outputs.length && !locked
           ? ([
-              ['', { action: 'Clear Outputs', icon: 'x', run: () => at((text, index) => clearOutputs(text, [index])) }],
+              [
+                '',
+                {
+                  action: 'Clear Outputs',
+                  icon: 'x',
+                  run: () => {
+                    at((text, index) => clearOutputs(text, [index]));
+                  },
+                },
+              ],
             ] as PropGroup[1])
           : []),
       ],
@@ -188,7 +207,9 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
     ],
     removes(
       'Cell',
-      () => changeBy(sheets, text => removeCells(text, [indexOfKey(readOf(text).notebook, element)!]), ''),
+      () => {
+        changeBy(sheets, text => removeCells(text, [indexOfKey(readOf(text).notebook, element)!]), '');
+      },
       locked,
     ),
   ];
@@ -207,12 +228,13 @@ function notebookSheet(doc: DeepReadonly<NotebookBox>, sheets: Sheets<NotebookBo
   const kernel = kernelOf(notebook);
   const title = typeof notebook.metadata.title === 'string' ? notebook.metadata.title : '';
   const authors = Array.isArray(notebook.metadata.authors)
-    ? (notebook.metadata.authors as { name?: unknown }[])
+    ? (notebook.metadata.authors as Array<{ name?: unknown }>)
         .map(one => (typeof one?.name === 'string' ? one.name : ''))
         .filter(Boolean)
     : [];
-  const set = (path: readonly string[], value: unknown): void =>
+  const set = (path: readonly string[], value: unknown): void => {
     changeBy(sheets, text => setNotebookMetadata(text, path, value), '');
+  };
   return {
     icon: 'notebook',
     colour: 'orange',
@@ -222,7 +244,16 @@ function notebookSheet(doc: DeepReadonly<NotebookBox>, sheets: Sheets<NotebookBo
       [
         'Notebook',
         [
-          ['Title', typed(title, value => set(['title'], value.trim() || undefined), locked)],
+          [
+            'Title',
+            typed(
+              title,
+              value => {
+                set(['title'], value.trim() || undefined);
+              },
+              locked,
+            ),
+          ],
           [
             'Authors',
             typed(

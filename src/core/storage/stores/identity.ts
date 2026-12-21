@@ -196,7 +196,8 @@ export class IdentityStore {
     }
     this.keepsSettings = true;
     if (first && this.signedIn && personal.unsent()) {
-      return this.send(personal.get());
+      this.send(personal.get());
+      return;
     }
     if (first) {
       personal.sending(false);

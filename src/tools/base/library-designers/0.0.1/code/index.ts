@@ -8,6 +8,7 @@ import type { Language } from '../../../../../core/platform/client/language';
    item's file ends as; with laid, what shows is the document of an item whose tool shows it in another way as well */
 export const code =
   ({ language, laid }: { language?: Language; laid?: boolean } = {}): Tool =>
-  (area, item, host) =>
+  (area, item, host) => {
     host.shell.text(area, item, language, laid);
+  };
 export { highlight } from './highlight';
