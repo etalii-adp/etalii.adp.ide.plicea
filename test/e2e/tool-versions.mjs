@@ -48,11 +48,11 @@ await test('a version of a tool in a folder the host instance names is listed, r
       ['Latest (0.2.0)', 'Latest preview (0.2.0)', `0.2.0 · ${places}`, '0.0.1 · comes with Plicea'],
       'the versions of the mind map',
     );
-    /* in a tooltip on the tool's name, what the version that runs needs and works with, one tool to a line
-       (src/core/platform/kind.ts, ToolNeed) */
+    /* in a tooltip on the tool's name, the tool's id (Peter, 2026-12-21), and what the version that runs needs and
+       works with, one tool to a line (src/core/platform/kind.ts, ToolNeed) */
     const needs = await page.locator('label[for="st-tools.mindmap"][title]').getAttribute('title');
     if (
-      !/^Needs:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(
+      !/^Tool id: knowledge-mind-map\n\nNeeds:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(
         needs ?? '',
       )
     )
@@ -129,6 +129,10 @@ await test("a tool taken out of the program's own folder of tools while it runs 
       ['Latest (0.0.1)', 'Latest preview (0.0.1)', '0.0.1 · comes with Plicea'],
       'the versions of the xUnit tests',
     );
+    /* a tool without a kind says its id too, its folder, where its row is keyed by the name it is called */
+    const overpass = await page.locator('label[for="st-tools.overpass"]').getAttribute('title');
+    if (!overpass?.startsWith('Tool id: data-gis-osm-overpass'))
+      throw new Error(`OSM Overpass's name says ${overpass}`);
     /* a tool another tool that is on cannot run without cannot be switched off, and says which in the tooltip of an
        info icon left of its switch, not under its row (Peter, 2026-12-21); once one of those is off in the dialog, it
        no longer names it */

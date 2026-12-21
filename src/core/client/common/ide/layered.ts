@@ -392,7 +392,7 @@ export const settings = (): readonly Setting[] => [
    A tool is named by its kind, or, where it has none, by the name it is called (OSM Overpass). */
 function toolRow(name: string, label: string, tool: string): Setting[] {
   return [
-    { key: TOOL_KEY + name, page: PAGES.tools, label, kind: 'toggle', fallback: true, ...needsNote(tool) },
+    { key: TOOL_KEY + name, page: PAGES.tools, label, kind: 'toggle', fallback: true, ...needsNote(tool || name) },
     {
       key: TOOL_VERSION_KEY + name,
       page: PAGES.tools,
@@ -484,19 +484,18 @@ const TOOL_PLACES: readonly Setting[] = [
     placeholder: 'Reload',
   },
 ];
-/* What the version of the tool of a kind that the project runs depends on, in a tooltip on its name on Tools
-   (src/core/platform/kind.ts, ToolNeed): the tools it cannot run without, and those it works with where they are there, each
-   with the versions of it that fit. Nothing where the program says nothing of the versions it runs. */
-function needsNote(tool: string): { note?: string; tip?: string } {
+/* What the tooltip on a tool's name on Tools says: the tool's id (its folder, as package.json and the needs of other
+   tools name it; Peter, 2026-12-21), and what the version the project runs depends on (src/core/platform/kind.ts,
+   ToolNeed): the tools it cannot run without, and those it works with where they are there, each with the versions of
+   it that fit, where the program says what it runs. */
+function needsNote(tool: string): { note?: string; tip: string } {
   const versions = project?.layers.toolVersions ?? [];
   /* a version a level chose that is not run says why below the row, as the project's Problems do */
   const refused = versions.find(one => one.tool === tool && one.refused);
   const note = refused ? { note: `Not run: ${refused.version} ${refused.refused}` } : {};
   const running = versions.find(one => one.tool === tool && one.loaded);
-  if (!running?.needs.length) {
-    return note;
-  }
-  return { ...note, tip: needsTip(running.needs) };
+  const id = `Tool id: ${tool}`;
+  return { ...note, tip: running?.needs.length ? `${id}\n\n${needsTip(running.needs)}` : id };
 }
 /* the tools a tool needs, one to a line with the versions of it that fit, those it can do without after them: what the
    tooltip on its name on Tools says */
