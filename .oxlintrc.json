@@ -24,6 +24,156 @@
     "eqeqeq": [
       "error",
       "smart"
+    ],
+    "typescript/no-explicit-any": "warn",
+    "typescript/no-unsafe-argument": "warn",
+    "typescript/no-unsafe-assignment": "warn",
+    "typescript/no-unsafe-call": "warn",
+    "typescript/no-unsafe-member-access": "warn",
+    "typescript/no-unsafe-return": "warn",
+    "typescript/no-non-null-assertion": "warn",
+    "typescript/no-extra-non-null-assertion": "error",
+    "typescript/no-non-null-asserted-optional-chain": "warn",
+    "typescript/no-unnecessary-type-assertion": "warn",
+    "typescript/ban-ts-comment": [
+      "error",
+      {
+        "ts-expect-error": "allow-with-description",
+        "ts-ignore": true,
+        "ts-nocheck": true
+      }
+    ],
+    "typescript/consistent-type-assertions": [
+      "warn",
+      {
+        "assertionStyle": "as",
+        "objectLiteralTypeAssertions": "never"
+      }
+    ],
+    "typescript/no-inferrable-types": "error",
+    "typescript/explicit-module-boundary-types": "warn",
+    "typescript/consistent-type-definitions": [
+      "warn",
+      "interface"
+    ],
+    "typescript/array-type": [
+      "warn",
+      {
+        "default": "array-simple"
+      }
+    ],
+    "typescript/consistent-indexed-object-style": [
+      "warn",
+      "record"
+    ],
+    "typescript/no-wrapper-object-types": "error",
+    "typescript/no-empty-object-type": "error",
+    "typescript/no-unsafe-function-type": "error",
+    "typescript/prefer-nullish-coalescing": "warn",
+    "typescript/prefer-optional-chain": "warn",
+    "typescript/no-unnecessary-type-parameters": "warn",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "typescript/unified-signatures": "error",
+    "typescript/adjacent-overload-signatures": "error",
+    "typescript/no-invalid-void-type": "warn",
+    "typescript/no-confusing-void-expression": "warn",
+    "typescript/no-this-alias": "error",
+    "no-empty-function": "warn",
+    "prefer-arrow-callback": "error",
+    "typescript/explicit-member-accessibility": [
+      "error",
+      {
+        "accessibility": "no-public"
+      }
+    ],
+    "typescript/prefer-readonly": "warn",
+    "typescript/parameter-properties": "warn",
+    "no-useless-constructor": "error",
+    "typescript/class-literal-property-style": "error",
+    "typescript/no-extraneous-class": "error",
+    "typescript/no-namespace": "error",
+    "typescript/no-mixed-enums": "error",
+    "typescript/prefer-literal-enum-member": "error",
+    "typescript/no-duplicate-enum-values": "error",
+    "typescript/no-unsafe-enum-comparison": "warn",
+    "curly": [
+      "warn",
+      "all"
+    ],
+    "no-fallthrough": "error",
+    "typescript/no-unnecessary-condition": "warn",
+    "no-sequences": "warn",
+    "no-labels": [
+      "error",
+      {
+        "allowLoop": true
+      }
+    ],
+    "no-with": "error",
+    "no-cond-assign": [
+      "warn",
+      "always"
+    ],
+    "guard-for-in": "error",
+    "typescript/no-for-in-array": "error",
+    "typescript/prefer-for-of": "warn",
+    "typescript/no-dynamic-delete": "warn",
+    "typescript/no-array-delete": "error",
+    "typescript/no-misused-spread": "warn",
+    "typescript/prefer-includes": "warn",
+    "typescript/prefer-string-starts-ends-with": "warn",
+    "typescript/prefer-reduce-type-parameter": "error",
+    "typescript/require-await": "warn",
+    "typescript/return-await": [
+      "warn",
+      "in-try-catch"
+    ],
+    "typescript/only-throw-error": "warn",
+    "no-throw-literal": "error",
+    "typescript/prefer-promise-reject-errors": "warn",
+    "typescript/use-unknown-in-catch-callback-variable": "warn",
+    "preserve-caught-error": "warn",
+    "no-eval": "error",
+    "no-implied-eval": "error",
+    "typescript/no-implied-eval": "warn",
+    "no-new-func": "warn",
+    "typescript/no-base-to-string": "warn",
+    "typescript/restrict-template-expressions": "warn",
+    "no-var": "error",
+    "prefer-const": "warn",
+    "one-var": [
+      "error",
+      "never"
+    ],
+    "no-array-constructor": "error",
+    "no-new-wrappers": "error",
+    "no-object-constructor": "error",
+    "typescript/prefer-as-const": "error",
+    "radix": "error",
+    "no-implicit-coercion": [
+      "warn",
+      {
+        "boolean": false
+      }
+    ],
+    "typescript/no-require-imports": "warn",
+    "typescript/triple-slash-reference": "warn",
+    "import/no-commonjs": "warn",
+    "import/no-default-export": "warn",
+    "typescript/consistent-type-imports": "warn",
+    "typescript/no-import-type-side-effects": "warn",
+    "import/no-mutable-exports": "warn",
+    "no-extend-native": "error",
+    "no-implicit-globals": "error",
+    "no-underscore-dangle": [
+      "warn",
+      {
+        "allowAfterThis": false
+      }
+    ],
+    "typescript/method-signature-style": [
+      "warn",
+      "property"
     ]
   },
   "ignorePatterns": [
@@ -50,7 +200,27 @@
       "rules": {
         "typescript/no-floating-promises": "off",
         "typescript/no-misused-promises": "off",
-        "no-console": "off"
+        "no-console": "off",
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.tsx",
+        "**/*.mjs",
+        "**/*.cjs",
+        "**/*.js"
+      ],
+      "rules": {
+        "typescript/no-unsafe-argument": "off",
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-call": "off",
+        "typescript/no-unsafe-member-access": "off",
+        "typescript/no-unsafe-return": "off"
       }
     }
   ]
