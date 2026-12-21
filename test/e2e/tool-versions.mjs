@@ -176,6 +176,8 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await reload.click();
     await page.waitForFunction(() => globalThis.reloadSaidBusy === true, null, { timeout: 15000 });
     await page.locator('[id="st-toolLocations.reload"]:not([aria-busy="true"])').waitFor({ timeout: 30000 });
+    /* the open dialog follows: its row goes without the dialog being opened again (Peter, 2026-12-21) */
+    await page.locator('[id="st-tools.code-net-tests-xunit"]').waitFor({ state: 'detached', timeout: 15000 });
     await ok(page);
     /* the solution that showed its Tests was closed first, and opens without them */
     await page.locator('#tabs .tab', { hasText: 'Atlas.Grid' }).waitFor({ state: 'detached', timeout: 15000 });
