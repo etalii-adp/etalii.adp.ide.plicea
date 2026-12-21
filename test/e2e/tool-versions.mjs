@@ -152,11 +152,11 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await page.locator('#tabs .tab.on', { hasText: 'Atlas.Grid' }).waitFor();
     await rm(join(own, 'code-net-tests-xunit@0.0.1'), { recursive: true });
     await settingsOpen(page);
-    /* Reload says that it works while it does: the infinity spark, and the wait cursor */
+    /* Reload says that it works while it does: the waiting splash over the window, and the wait cursor */
     const reload = page.locator('[id="st-toolLocations.reload"]');
     await reload.evaluate(button => {
       new MutationObserver(() => {
-        if (button.getAttribute('aria-busy') === 'true' && button.querySelector('.infinity-spark'))
+        if (button.getAttribute('aria-busy') === 'true' && document.querySelector('.waiting-splash'))
           globalThis.reloadSaidBusy = true;
       }).observe(button, { attributes: true, childList: true, subtree: true });
     });

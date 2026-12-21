@@ -419,3 +419,20 @@ textarea.in {
   display: block;
   flex: none;
 }
+
+/* the waiting splash of the tool kit (shared/waiting-splash.tsx): a veil over the whole window, dialogs included, as
+   dark as the veil of a dialog (popups.css), with the infinity spark large in the middle in the dark blue of the
+   waiting splash of a project that opens, and the wait cursor */
+.waiting-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  cursor: wait;
+}
+.waiting-splash-spark {
+  color: #1a6fc4;
+}
