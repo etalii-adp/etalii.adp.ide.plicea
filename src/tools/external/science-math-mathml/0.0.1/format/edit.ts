@@ -15,6 +15,7 @@ import {
 } from '../../../../libraries/library-math/0.0.1/public';
 import { readMml } from './read';
 import { written } from './write';
+import { present } from '../../../../../core/platform/present';
 
 /** A formula from what a person or the agent wrote: MathML where it starts with <, else linear text (a subset of
     LaTeX, as x^2 + \frac{1}{2}). */
@@ -54,7 +55,7 @@ export function pathOfNumbers(numbers: readonly number[]): Path {
   }
   const path: Array<[number, number]> = [];
   for (let at = 0; at < numbers.length; at += 2) {
-    path.push([numbers[at]!, numbers[at + 1]!]);
+    path.push([present(numbers[at], 'numbers[at]'), present(numbers[at + 1], 'numbers[at + 1]')]);
   }
   return path;
 }

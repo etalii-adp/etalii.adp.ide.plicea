@@ -5,6 +5,7 @@
 import type { Rational } from '../model/rational';
 import type { Duration, EventKind, From, Mark, Note, Pitch } from '../model/types';
 import { relativeTo, transposed } from './pitch';
+import { present } from '../../../../../core/platform/present';
 
 /* an event as it is written: its length comes from its duration, its moment from where it is placed */
 export interface EventDraft {
@@ -229,14 +230,18 @@ export function makeRelative(music: Music, start: Pitch): Music {
         const notes = part.event.notes;
         /* a key's pitch, a chord name and a figure are no notes: they leave the one before as it is */
         /* nor is a drum, which stands where it stands */
-        if (!notes?.length || ['chordName', 'figure', 'key'].includes(part.event.kind) || notes[0]!.drum) {
+        if (
+          !notes?.length ||
+          ['chordName', 'figure', 'key'].includes(part.event.kind) ||
+          present(notes[0], 'notes[0]').drum
+        ) {
           return;
         }
         /* q is the chord before as it sounds, which LilyPond repeats after \relative made its pitches */
         if (part.event.repeated) {
           notes.forEach((note, index) => {
             if (chord[index]) {
-              notes[index] = { ...note, pitch: chord[index]! };
+              notes[index] = { ...note, pitch: present(chord[index], 'chord[index]') };
             }
           });
           return;
@@ -248,7 +253,7 @@ export function makeRelative(music: Music, start: Pitch): Music {
           notes[index] = { ...note, pitch };
           inChord = pitch;
         });
-        before = notes[0]!.pitch;
+        before = present(notes[0], 'notes[0]').pitch;
         if (part.event.kind === 'chord') {
           chord = notes.map(note => note.pitch);
         }

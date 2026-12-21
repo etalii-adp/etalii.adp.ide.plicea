@@ -6,6 +6,7 @@ import type { VNode } from 'preact';
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { tookOf, useTests, viewWith, type TestRow } from './opened';
+import { present } from '../../../../../core/platform/present';
 
 /* the mark of what a test came to, and what it says */
 const MARKS: Record<string, readonly [icon: string, cls: string, said: string]> = {
@@ -16,7 +17,7 @@ const MARKS: Record<string, readonly [icon: string, cls: string, said: string]> 
   running: ['reload', 'c-blue', 'Running'],
 };
 const Mark = ({ came }: { came: string }): VNode => {
-  const [icon, cls, said] = MARKS[came] ?? MARKS['not run']!;
+  const [icon, cls, said] = MARKS[came] ?? present(MARKS['not run'], "MARKS['not run']");
   return (
     <span class="xt-mark" title={said} aria-label={said}>
       {ico(icon, cls)}
@@ -114,10 +115,11 @@ export const Tests = ({ item, host }: { item: Item; host: ToolHost }): VNode => 
           {t.chosen.came.results.length ? (
             t.chosen.came.results.map(result => (
               <div key={result.name} class="xt-result">
-                {t.chosen!.came.results.length > 1 ? (
+                {present(t.chosen, 't.chosen').came.results.length > 1 ? (
                   <div class="xt-case">
                     <Mark came={result.outcome} />
-                    {result.name.slice(t.chosen!.test.fullName.length) || result.name} {tookOf(result.ms)}
+                    {result.name.slice(present(t.chosen, 't.chosen').test.fullName.length) || result.name}{' '}
+                    {tookOf(result.ms)}
                   </div>
                 ) : null}
                 {result.message ? <pre class="xt-message">{result.message}</pre> : null}

@@ -96,7 +96,9 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
   for (const one of [...(found?.packages ?? [])].sort((a, b) => a.name.localeCompare(b.name))) {
     const files = new Map<string, FoundTest[]>();
     for (const test of one.tests) {
-      (files.get(test.file) ?? files.set(test.file, []).get(test.file)!).push(test);
+      const list = files.get(test.file) ?? [];
+      list.push(test);
+      files.set(test.file, list);
     }
     const packageRow = rows.length;
     const outcomes: Array<Came['outcome']> = [];

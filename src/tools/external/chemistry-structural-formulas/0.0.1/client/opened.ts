@@ -68,6 +68,7 @@ import { drawnFrom, keyedOn, usedOn, type Target } from './operations';
 import { edited, readOf, saidOf } from './shared';
 import { severalOf, sheetOf } from './properties';
 import { elementOfKey, ERASE, WAYS, wayOf, type WayOf } from './toolbox';
+import { present } from '../../../../../core/platform/present';
 
 /* what a structural formula asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
@@ -156,12 +157,12 @@ function targetOf(structure: Structure, picked: string, at: Point | undefined): 
     return { at: fromPlane(drawingOf(structure), at) };
   }
   const ids = idsOf(picked);
-  const one = ids.length === 1 ? partsOf(ids[0]!) : undefined;
+  const one = ids.length === 1 ? partsOf(present(ids[0], 'ids[0]')) : undefined;
   if (one?.what === 'atom') {
-    return { atom: ids[0]! };
+    return { atom: present(ids[0], 'ids[0]') };
   }
   if (one?.what === 'bond') {
-    return { bond: ids[0]! };
+    return { bond: present(ids[0], 'ids[0]') };
   }
   return besideAll(structure);
 }
@@ -171,7 +172,7 @@ function besideAll(structure: Structure): { at: Point } {
   if (!atoms.length) {
     return { at: { x: 0, y: 0 } };
   }
-  return { at: { x: Math.max(...atoms.map(atom => atom.x)) + 4, y: atoms[0]!.y } };
+  return { at: { x: Math.max(...atoms.map(atom => atom.x)) + 4, y: present(atoms[0], 'atoms[0]').y } };
 }
 
 /* a structure with some atoms moved by a distance of CML, drawn while they are dragged */
@@ -256,7 +257,7 @@ export function useStructuralFormula({
         ...(finding.element
           ? {
               select: () => {
-                pick(finding.element!);
+                pick(present(finding.element, 'finding.element'));
               },
             }
           : {}),
@@ -325,7 +326,7 @@ export function useStructuralFormula({
   };
   const surfaceOf = (): HTMLElement | null => plane.current;
   const pointOf = (event: { clientX: number; clientY: number }): Point =>
-    onPlane(surfaceOf()!, { x: event.clientX, y: event.clientY });
+    onPlane(present(surfaceOf(), 'surfaceOf()'), { x: event.clientX, y: event.clientY });
 
   /* A press on an atom or a bond: with Select (or nothing to change) it selects and drags what is selected; with
      Erase it takes it away; with any other way a click uses the way on it, and from an atom a drag draws a bond. */
@@ -397,7 +398,7 @@ export function useStructuralFormula({
           if (!target && still(dx, dy)) {
             return;
           }
-          const over = thingAt(surfaceOf()!, now.clientX, now.clientY, 'data-atom');
+          const over = thingAt(present(surfaceOf(), 'surfaceOf()'), now.clientX, now.clientY, 'data-atom');
           const other = over && over !== key ? drawn.atomAt.get(over) : undefined;
           const to = other ? { x: other.x, y: other.y } : snapped(from, pointOf(now));
           target = other ? { atom: other.key } : { at: fromPlane(drawn, to) };
@@ -517,7 +518,7 @@ export function useStructuralFormula({
   };
   /* what can be done to what is selected, for its context menu */
   const actions = (keys: readonly string[]): MenuEntry[] => {
-    const first = keys[0]!;
+    const first = present(keys[0], 'keys[0]');
     const molecules = [...new Set(keys.map(one => partsOf(one)?.molecule).filter((one): one is string => !!one))];
     const single = keys.length === 1 ? partsOf(first) : undefined;
     const linkKey = single?.what === 'molecule' ? single.molecule : single?.id;
@@ -744,7 +745,8 @@ export function useStructuralFormula({
     unfollow,
     boxOf,
     follow: (id: string | null) => together?.follow(id),
-    summary: drawn.molecules.length === 1 ? formulaOf(drawn.molecules[0]!.molecule) : undefined,
+    summary:
+      drawn.molecules.length === 1 ? formulaOf(present(drawn.molecules[0], 'drawn.molecules[0]').molecule) : undefined,
     atomOf: (key: string) => atomOfKey(read.structure, key),
     moleculeOf: (key: string) => moleculeOfKey(read.structure, key),
   };

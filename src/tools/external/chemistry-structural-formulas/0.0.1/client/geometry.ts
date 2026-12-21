@@ -22,6 +22,7 @@ import { colourOf, labelled } from '../format/elements';
 import { atomKey, bondKey, moleculeKey } from '../format/edit';
 import { centroidOf, type Point } from '../format/layout';
 import { bondLengthOf, bondsOf, type Atom, type Bond, type Molecule, type Structure } from '../format/model';
+import { present } from '../../../../../core/platform/present';
 
 /* how long a bond is drawn, in pixels of the plane */
 export const BOND_PX = 40;
@@ -280,7 +281,7 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
     const placed = new Map(molecule.atoms.map(atom => [atom.id, toPlane(frame, atom)]));
     const labelledAtoms = new Set<string>();
     for (const atom of molecule.atoms) {
-      const at = placed.get(atom.id)!;
+      const at = present(placed.get(atom.id), 'placed.get(atom.id)');
       const key = atomKey(molecule.id, atom.id);
       const around = (neighbours.get(atom.id) ?? []).map(id => placed.get(id)).filter((one): one is Point => !!one);
       const shows = hasLabel(molecule, atom);
@@ -297,7 +298,7 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
         parts: label.parts,
         x0: label.x0,
         colour: colourOf(atom.element),
-        ...(problems.has(key) ? { problem: problems.get(key)! } : {}),
+        ...(problems.has(key) ? { problem: present(problems.get(key), 'problems.get(key)') } : {}),
       };
       drawing.atoms.push(drawn);
       drawing.atomAt.set(key, drawn);
@@ -309,7 +310,9 @@ export function drawingOf(structure: Structure, problems: ReadonlyMap<string, st
         continue;
       }
       const ringIds = bond.order === 2 || bond.order === 'A' ? smallestRingOf(molecule, bond, neighbours) : undefined;
-      const ring = ringIds?.length ? centroidOf(ringIds.map(id => placed.get(id)!).filter(Boolean)) : undefined;
+      const ring = ringIds?.length
+        ? centroidOf(ringIds.map(id => present(placed.get(id), 'placed.get(id)')).filter(Boolean))
+        : undefined;
       const others = [
         ...(neighbours.get(bond.from) ?? []).filter(id => id !== bond.to),
         ...(neighbours.get(bond.to) ?? []).filter(id => id !== bond.from),

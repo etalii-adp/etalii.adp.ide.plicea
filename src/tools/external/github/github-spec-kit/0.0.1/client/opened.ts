@@ -26,6 +26,7 @@ import {
 } from './project';
 import { useMemo, useState, useEffect } from 'preact/hooks';
 import { treeOf, headingsOf } from '../../../../../base/library-markdown/0.0.1/client/public';
+import { present } from '../../../../../../core/platform/present';
 
 /* the last text of each file read, by its level and path, so that a view does not go blank while the page reads a
    file again after the project changed */
@@ -140,11 +141,11 @@ export const viewWith =
             ? sharedPage(host, item, shared, host.hierarchy.unwritable(item))
             : {
                 text: typeof doc === 'string' ? doc : '',
-                paths: owner!.files ?? [],
-                read: (path: string) => readOf(host, owner!, path),
-                locked: host.hierarchy.lockedWhy(owner!) ?? host.hierarchy.unwritable(item),
+                paths: present(owner, 'owner').files ?? [],
+                read: (path: string) => readOf(host, present(owner, 'owner'), path),
+                locked: host.hierarchy.lockedWhy(present(owner, 'owner')) ?? host.hierarchy.unwritable(item),
                 tick: (path: string, lines: readonly number[], done: boolean) =>
-                  void tick(host, owner!, path, lines, done),
+                  void tick(host, present(owner, 'owner'), path, lines, done),
               }),
           together: togetherOf(host, item),
           menu: host.shell.menu,
@@ -450,7 +451,7 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
           action: () => {
             copy(
               one.feature,
-              one.tasks!.tasks.filter(t => selected.lines.includes(t.line)),
+              present(one.tasks, 'one.tasks').tasks.filter(t => selected.lines.includes(t.line)),
             );
           },
         },
@@ -459,7 +460,10 @@ export function useSpecKitView(props: { page: SpecKitPage }) {
             label: 'Select All',
             shortcut: KEYS.selectAll,
             action: () => {
-              setSelected({ path: current.feature.tasks!, lines: current.tasks!.tasks.map(t => t.line) });
+              setSelected({
+                path: present(current.feature.tasks, 'current.feature.tasks'),
+                lines: present(current.tasks, 'current.tasks').tasks.map(t => t.line),
+              });
             },
           },
       ];

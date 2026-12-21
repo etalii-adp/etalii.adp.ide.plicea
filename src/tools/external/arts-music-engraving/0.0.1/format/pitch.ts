@@ -1,6 +1,7 @@
 /* The pitches of LilyPond (etalii.adp spec 120, FR-011): the names of notes in each language LilyPond 2.26 knows, their
    octave marks, and \relative, \fixed and \transpose. */
 import type { Pitch } from '../model/types';
+import { present } from '../../../../../core/platform/present';
 
 /* the step of each name, from c (0) to b (6), and the endings of the alterations, per language */
 interface Language {
@@ -156,7 +157,8 @@ export function pitchOf(name: string, marks: number, language: string): Pitch | 
 
 const SEMITONES = [0, 2, 4, 5, 7, 9, 11];
 /* the pitch in semitones from middle c, and in steps */
-export const semitones = (pitch: Pitch): number => pitch.octave * 12 + SEMITONES[pitch.step]! + pitch.alter * 2;
+export const semitones = (pitch: Pitch): number =>
+  pitch.octave * 12 + present(SEMITONES[pitch.step], 'SEMITONES[pitch.step]') + pitch.alter * 2;
 export const steps = (pitch: Pitch): number => pitch.octave * 7 + pitch.step;
 
 /* the pitch a note of \relative is: the one of its step nearest the one before (within a fourth), moved by its marks */
@@ -178,13 +180,13 @@ export function transposed(pitch: Pitch, from: Pitch, to: Pitch): Pitch {
   const octave = Math.floor(at / 7);
   const step = at - octave * 7;
   const want = semitones(pitch) + semitones(to) - semitones(from);
-  const alter = (want - (octave * 12 + SEMITONES[step]!)) / 2;
+  const alter = (want - (octave * 12 + present(SEMITONES[step], 'SEMITONES[step]'))) / 2;
   return { step, alter, octave };
 }
 
 /* the name of a pitch in a language, with its octave marks as absolute pitch writes them, for an edit (FR-011) */
 export function nameOf(pitch: Pitch, language: string): string {
-  const table = namesOf(language) ?? namesOf('nederlands')!;
+  const table = namesOf(language) ?? present(namesOf('nederlands'), "namesOf('nederlands')");
   let best = '';
   for (const [name, [step, alter]] of table) {
     if (step === pitch.step && alter === pitch.alter && (!best || name.length < best.length)) {

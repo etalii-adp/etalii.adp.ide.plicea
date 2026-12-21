@@ -13,6 +13,7 @@ import { fieldOf } from '../../format/json';
 import { editable, setSource } from '../../format/edit';
 import { readNotebook, type Cell } from '../../format/model';
 import { applied, layoutOf, memberSet, replaced } from '../../format/write';
+import { present } from '../../../../../../core/platform/present';
 
 const ID = /^[a-zA-Z0-9-_]{1,64}$/;
 const HEADING = /^(#{1,6})[ \t]+(.+?)[ \t#]*$/;
@@ -24,7 +25,7 @@ const headingOf = (cell: Cell): { level: number; text: string } | undefined => {
   }
   const first = cell.source.split('\n').find(line => line.trim());
   const found = first ? HEADING.exec(first.trim()) : null;
-  return found ? { level: found[1]!.length, text: found[2]! } : undefined;
+  return found ? { level: present(found[1], 'found[1]').length, text: present(found[2], 'found[2]') } : undefined;
 };
 const nameOf = (cell: Cell): string => {
   const heading = headingOf(cell);
@@ -61,7 +62,7 @@ export const items: ItemsForm<string> = {
     for (const cell of notebook.cells) {
       const heading = headingOf(cell);
       if (heading) {
-        while (under.length && under[under.length - 1]!.level >= heading.level) {
+        while (under.length && present(under[under.length - 1], 'under[under.length - 1]').level >= heading.level) {
           under.pop();
         }
       }
@@ -106,7 +107,11 @@ export const items: ItemsForm<string> = {
       const lines = cell.source.split('\n');
       const at = lines.findIndex(line => line.trim());
       lines[at] = `${'#'.repeat(heading.level)} ${update.name.trim()}`;
-      now = setSource(now, editable(now).cells[cell.index]!.index, lines.join('\n'));
+      now = setSource(
+        now,
+        present(editable(now).cells[cell.index], 'editable(now).cells[cell.index]').index,
+        lines.join('\n'),
+      );
     }
     return now;
   },

@@ -5,6 +5,7 @@
    as Jupyter would write it, and everything a change does not touch stays as it was. */
 import type { JArray, JObject, JValue, Span } from './json';
 import { textOrder } from '../../../../../core/platform/order';
+import { present } from '../../../../../core/platform/present';
 
 export interface Splice extends Span {
   readonly text: string;
@@ -77,7 +78,7 @@ const numberText = (value: number): string => String(value);
 /** The depth of indent of the line a place is on, in steps of the layout. */
 export function depthAt(text: string, at: number, layout: Layout): number {
   const lineStart = text.lastIndexOf('\n', at - 1) + 1;
-  const indent = /^[ \t]*/.exec(text.slice(lineStart, at))![0];
+  const indent = present(/^[ \t]*/.exec(text.slice(lineStart, at)), '/^[ \\t]*/.exec(text.slice(lineStart, at))')[0];
   return Math.round(indent.length / Math.max(1, layout.step.length));
 }
 
@@ -118,10 +119,10 @@ export function insertedInto(
     return { start: list.start, end: list.end, text: `[${layout.eol}${indent}${body}${layout.eol}${outer}]` };
   }
   if (index < list.items.length) {
-    const at = list.items[index]!.start;
+    const at = present(list.items[index], 'list.items[index]').start;
     return { start: at, end: at, text: `${body},${layout.eol}${indent}` };
   }
-  const at = list.items[list.items.length - 1]!.end;
+  const at = present(list.items[list.items.length - 1], 'list.items[list.items.length - 1]').end;
   return { start: at, end: at, text: `,${layout.eol}${indent}${body}` };
 }
 
@@ -132,9 +133,17 @@ export function removedFrom(list: JArray, index: number): Splice {
     return { start: list.start, end: list.end, text: '[]' };
   }
   if (index < items.length - 1) {
-    return { start: items[index]!.start, end: items[index + 1]!.start, text: '' };
+    return {
+      start: present(items[index], 'items[index]').start,
+      end: present(items[index + 1], 'items[index + 1]').start,
+      text: '',
+    };
   }
-  return { start: items[index - 1]!.end, end: items[index]!.end, text: '' };
+  return {
+    start: present(items[index - 1], 'items[index - 1]').end,
+    end: present(items[index], 'items[index]').end,
+    text: '',
+  };
 }
 
 /** A splice that sets a member of an object: its value replaced where it has the key, else the member put in among the
@@ -153,13 +162,13 @@ export function memberSet(text: string, object: JObject, key: string, next: unkn
     return { start: object.start, end: object.end, text: `{${layout.eol}${indent}${member}${layout.eol}${outer}}` };
   }
   const keys = members.map(one => one.key);
-  const sorted = keys.every((one, i) => i === 0 || keys[i - 1]! <= one);
+  const sorted = keys.every((one, i) => i === 0 || present(keys[i - 1], 'keys[i - 1]') <= one);
   const before = sorted ? members.findIndex(one => one.key > key) : -1;
   if (before >= 0) {
-    const at = members[before]!.keySpan.start;
+    const at = present(members[before], 'members[before]').keySpan.start;
     return { start: at, end: at, text: `${member},${layout.eol}${indent}` };
   }
-  const at = members[members.length - 1]!.value.end;
+  const at = present(members[members.length - 1], 'members[members.length - 1]').value.end;
   return { start: at, end: at, text: `,${layout.eol}${indent}${member}` };
 }
 
@@ -174,9 +183,17 @@ export function memberRemoved(object: JObject, key: string): Splice | undefined 
     return { start: object.start, end: object.end, text: '{}' };
   }
   if (index < members.length - 1) {
-    return { start: members[index]!.keySpan.start, end: members[index + 1]!.keySpan.start, text: '' };
+    return {
+      start: present(members[index], 'members[index]').keySpan.start,
+      end: present(members[index + 1], 'members[index + 1]').keySpan.start,
+      text: '',
+    };
   }
-  return { start: members[index - 1]!.value.end, end: members[index]!.value.end, text: '' };
+  return {
+    start: present(members[index - 1], 'members[index - 1]').value.end,
+    end: present(members[index], 'members[index]').value.end,
+    text: '',
+  };
 }
 
 /** A multi-line text as nbformat keeps it: a list of its lines, each with its line break but the last. */

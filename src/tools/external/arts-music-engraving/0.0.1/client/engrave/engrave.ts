@@ -10,6 +10,7 @@ import { planOf, type Plan } from './columns';
 import { positionOf } from './notation';
 import { sheetOf, type Sheet } from './paper';
 import { staffSign, startIds, syllablesOf } from './signs';
+import { present } from '../../../../../../core/platform/present';
 
 /* LilyPond's springs between the top lines of two staves of a system (staff-staff-spacing, and its
    staffgroup-staff-spacing between staves of different groups): the distance they keep where nothing presses them,
@@ -224,8 +225,8 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
     const bars = plan.bars.slice(line.from, line.to);
     const lineStates = states.slice(line.from, line.to);
     const indent = lineIndex === 0 ? firstIndent : laterIndent;
-    const opening: readonly State[] = lineStates[0]!;
-    const showTime = line.from === 0 || bars[0]!.starts.size > 0;
+    const opening: readonly State[] = present(lineStates[0], 'lineStates[0]');
+    const showTime = line.from === 0 || present(bars[0], 'bars[0]').starts.size > 0;
     const start = openingWidth(opening, showTime, bravura);
     const last = lineIndex === lines.length - 1;
     const available = lineWidth - indent - start;
@@ -235,9 +236,9 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
     }
     const barX: number[] = [indent + start];
     for (const bar of bars) {
-      barX.push(barX.at(-1)! + barWidth(bar, stretch, bravura));
+      barX.push(present(barX.at(-1), 'barX.at(-1)') + barWidth(bar, stretch, bravura));
     }
-    const width = Math.min(lineWidth, barX.at(-1)!);
+    const width = Math.min(lineWidth, present(barX.at(-1), 'barX.at(-1)'));
     const staves: StaffSign[] = [];
     let y = 0;
     let previous: Extent | undefined;
@@ -251,8 +252,8 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
         bars,
         barX,
         stretch,
-        opening[staffIndex]!,
-        lineStates.map(one => one[staffIndex]!),
+        present(opening[staffIndex], 'opening[staffIndex]'),
+        lineStates.map(one => present(one[staffIndex], 'one[staffIndex]')),
         showTime,
         sung,
         bravura,
@@ -265,14 +266,16 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
     const hiding = score.hideEmpty === 'all' || (score.hideEmpty === 'later' && lineIndex > 0);
     const sounding = (sign: StaffSign) =>
       !!sign.bare || sign.voices.some(voice => voice.some(note => !note.rest && note.pitches.length > 0));
-    let shown = signs.map((_, index) => index).filter(index => !hiding || sounding(signs[index]!));
+    let shown = signs
+      .map((_, index) => index)
+      .filter(index => !hiding || sounding(present(signs[index], 'signs[index]')));
     if (!shown.length) {
       shown = signs.map((_, index) => index);
     }
     const holds = (group: { from: number; to: number }, at: number) => group.from <= at && at <= group.to;
     let before = -1;
     for (const staffIndex of shown) {
-      const sign = signs[staffIndex]!;
+      const sign = present(signs[staffIndex], 'signs[staffIndex]');
       const extent = extentOf(sign);
       first ??= extent;
       if (previous) {
@@ -300,7 +303,7 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
     if (staves.length > 1 && !groups.some(group => group.from === 0 && group.to === staves.length - 1)) {
       groups.unshift({ kind: 'bracket', from: 0, to: staves.length - 1, name: undefined });
     }
-    const sign: SystemSign = { width, left: indent, staves, groups, firstBar: bars[0]!.number };
+    const sign: SystemSign = { width, left: indent, staves, groups, firstBar: present(bars[0], 'bars[0]').number };
     return {
       sign,
       x: sheet.left,
@@ -311,10 +314,10 @@ function systemsOf(score: ScoreMusic, index: number, sheet: Sheet, bravura: Brav
       top: first?.aboveAt ?? new Map(),
       bottom: previous?.belowAt ?? new Map(),
       stretch: springs,
-      firstBar: bars[0]!.number,
-      lastBar: bars.at(-1)!.number + bars.at(-1)!.numbers - 1,
+      firstBar: present(bars[0], 'bars[0]').number,
+      lastBar: present(bars.at(-1), 'bars.at(-1)').number + present(bars.at(-1), 'bars.at(-1)').numbers - 1,
       score: index,
-      pageBreak: bars.at(-1)!.breakAfter === 'pageBreak',
+      pageBreak: present(bars.at(-1), 'bars.at(-1)').breakAfter === 'pageBreak',
     };
   });
 }
@@ -352,7 +355,7 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
     let stretch = BOTTOM_STRETCH;
     let before: EngravedSystem | undefined;
     for (let index = from; index < to; index++) {
-      const { system, headers } = all[index]!;
+      const { system, headers } = present(all[index], 'all[index]');
       const titles = headers ? titlesOf(headers, sheet, y).titles : [];
       if (headers) {
         y += titlesOf(headers, sheet, y).height;
@@ -365,7 +368,7 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
            the distance they keep where nothing presses them */
         const rod = Math.max(SYSTEM_LEAST, before.below - before.lines + 1 + system.above);
         spring = { natural: Math.max(SYSTEM_LINES, rod), least: rod };
-        at = places.at(-1)!.at + before.lines + spring.natural;
+        at = present(places.at(-1), 'places.at(-1)').at + before.lines + spring.natural;
         least += spring.natural - spring.least;
         stretch += SYSTEM_STRETCH;
       } else {
@@ -392,7 +395,7 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
   };
   const pageForce = (from: number, to: number): number | undefined => {
     const { room, least, stretch } = layout(from, to);
-    const last = to === all.length || all[to - 1]!.system.pageBreak;
+    const last = to === all.length || present(all[to - 1], 'all[to - 1]').system.pageBreak;
     if (room >= 0) {
       return last || sheet.raggedBottom ? 0 : room / stretch;
     }
@@ -406,7 +409,11 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
   let fewest = 0;
   for (let from = 0; from < all.length; fewest++) {
     let to = from + 1;
-    while (to < all.length && !all[to - 1]!.system.pageBreak && forceOf(from, to + 1) !== undefined) {
+    while (
+      to < all.length &&
+      !present(all[to - 1], 'all[to - 1]').system.pageBreak &&
+      forceOf(from, to + 1) !== undefined
+    ) {
       to++;
     }
     from = to;
@@ -419,11 +426,11 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
       for (let to = 1; to <= all.length; to++) {
         let found = { cost: Infinity, from: 0 };
         for (let from = to - 1; from >= 0; from--) {
-          if (from < to - 1 && all[from]!.system.pageBreak) {
+          if (from < to - 1 && present(all[from], 'all[from]').system.pageBreak) {
             break;
           }
           const force = forceOf(from, to);
-          const before = best[n - 1]![from]?.cost ?? Infinity;
+          const before = present(best[n - 1], 'best[n - 1]')[from]?.cost ?? Infinity;
           if (force === undefined) {
             if (from === to - 1 && before + 100 < found.cost) {
               found = { cost: before + 100, from };
@@ -441,11 +448,15 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
     const starts: number[] = [];
     let to = all.length;
     for (let n = count; n > 0 && to > 0; n--) {
-      const from = best[n]![to]!.from;
+      const from = present(present(best[n], 'best[n]')[to], "present(best[n], 'best[n]')[to]").from;
       starts.unshift(from);
       to = from;
     }
-    return { cost: best[count]![all.length]!.cost, starts };
+    return {
+      cost: present(present(best[count], 'best[count]')[all.length], "present(best[count], 'best[count]')[all.length]")
+        .cost,
+      starts,
+    };
   };
   const fewer = breakOn(fewest);
   const more = breakOn(fewest + 1);
@@ -459,7 +470,7 @@ export function engrave(book: Book, bravura: Bravura, systemsFor: SystemsOf = (_
     const squeeze = room < 0 && least > 0 ? Math.min(1, -room / least) : 0;
     let shift = 0;
     places.forEach((place, at) => {
-      const { system } = all[from + at]!;
+      const { system } = present(all[from + at], 'all[from + at]');
       if (place.spring) {
         shift -= squeeze * (place.spring.natural - place.spring.least);
       }
@@ -485,7 +496,7 @@ function spread(page: EngravedPage, bottom: number): void {
   if (systems.length < 2) {
     return;
   }
-  const last = systems.at(-1)!;
+  const last = present(systems.at(-1), 'systems.at(-1)');
   const room = bottom - (last.y + last.below);
   if (room <= 0) {
     return;

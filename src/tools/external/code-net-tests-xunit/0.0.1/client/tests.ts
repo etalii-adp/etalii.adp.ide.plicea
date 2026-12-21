@@ -26,6 +26,7 @@ import {
 import { dotnetOf, stateOf, watchRuns } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind as solution } from '../../../code-net-solution/0.0.1/public';
 import { kind as project } from '../../../code-net-project/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 /** The build type tests run in. */
 const CONFIGURATION = 'Debug';
@@ -75,7 +76,7 @@ export function ownersOf(host: ToolHost, level: Item): Owner[] {
   const under = host.hierarchy.everyItem().filter(one => isUnder(one, level));
   const projects = under.filter(one => one.kind === project.name);
   const chosen = projects.length ? projects : under.filter(one => one.kind === solution.name);
-  return chosen.map(item => ({ item, type: TYPES[item.kind]! }));
+  return chosen.map(item => ({ item, type: present(TYPES[item.kind], 'TYPES[item.kind]') }));
 }
 
 const found = new Map<string, Found>();
@@ -111,7 +112,7 @@ function heldTests(host: ToolHost, owner: Owner, file: Item): FoundProject | nul
   for (const source of sources) {
     /* a C# file is a document of the code tool, which holds no form of it: its text is read as a file of the level
        that holds the project, by its address from the project's folder */
-    const read = host.hierarchy.file(folder!, host.hierarchy.addressOf(file, source));
+    const read = host.hierarchy.file(present(folder, 'folder'), host.hierarchy.addressOf(file, source));
     if (read === undefined) {
       return undefined;
     }
@@ -249,7 +250,7 @@ export function resultsAt(host: ToolHost, level: Item): ReadonlyMap<string, Came
     const state = stateOf(owner.item);
     for (const result of state.tested?.results ?? []) {
       const name = testNameOf(result);
-      (by.get(name) ?? by.set(name, []).get(name)!).push(result);
+      (by.get(name) ?? present(by.set(name, []).get(name), 'by.set(name, []).get(name)')).push(result);
     }
     if (state.doing === 'test') {
       if (state.testing?.length) {

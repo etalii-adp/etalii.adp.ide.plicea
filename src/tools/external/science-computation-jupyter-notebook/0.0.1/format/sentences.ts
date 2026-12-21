@@ -1,13 +1,14 @@
 /* What the schema refused, said as a person reads it (etalii.adp spec 123, FR-019): which cell, which output, which
    field, and what is expected there. The schema's own words stay in the finding's details. */
 import type { SchemaError } from './schema';
+import { present } from '../../../../../core/platform/present';
 
 /** The part of the notebook a JSON pointer names, in words: "cell 4, output 1, field "output_type"". */
 export function placeInWords(path: string): string {
   const steps = path.split('/').slice(1);
   const words: string[] = [];
   for (let i = 0; i < steps.length; i++) {
-    const step = steps[i]!.replace(/~1/g, '/').replace(/~0/g, '~');
+    const step = present(steps[i], 'steps[i]').replace(/~1/g, '/').replace(/~0/g, '~');
     const next = steps[i + 1];
     if ((step === 'cells' || step === 'outputs') && next !== undefined && /^\d+$/.test(next)) {
       words.push(`${step === 'cells' ? 'cell' : 'output'} ${Number(next) + 1}`);
@@ -42,7 +43,7 @@ const valueAt = (value: unknown, pointer: string): unknown => {
 /** A schema's error as a sentence. */
 export function sentenceOf(error: SchemaError, notebook: unknown): string {
   const where = placeInWords(error.path);
-  const Where = where[0]!.toUpperCase() + where.slice(1);
+  const Where = present(where[0], 'where[0]').toUpperCase() + where.slice(1);
   switch (error.keyword) {
     case 'required':
       return `${Where} needs the field "${error.member}".`;

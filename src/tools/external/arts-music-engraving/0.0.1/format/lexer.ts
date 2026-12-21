@@ -9,6 +9,7 @@
    is a string between double quotes, over lines too. Spaces and comments (`% ...`, `%{ ... %}`) are no tokens; a write
    keeps them, as it changes only the text of the tokens it changes. */
 import { Token } from '@etalii/lark';
+import { present } from '../../../../../core/platform/present';
 
 /* the kinds of token, as the grammar declares them */
 export const TOKENS = [
@@ -229,7 +230,9 @@ export function lexLily(text: string): Token[] {
   const scoreGroups: number[] = [];
 
   const mode = (): Mode =>
-    markups.length && markupDepth.at(-1)! >= groups.length ? 'markup' : (groups.at(-1)?.inside ?? 'music');
+    markups.length && present(markupDepth.at(-1), 'markupDepth.at(-1)') >= groups.length
+      ? 'markup'
+      : (groups.at(-1)?.inside ?? 'music');
   /* the number of groups open when each markup began: the markup is what is read while no more are open than then */
   const markupDepth: number[] = [];
 
@@ -277,7 +280,7 @@ export function lexLily(text: string): Token[] {
       return;
     }
     while (frames.length) {
-      const top = frames.at(-1)!;
+      const top = present(frames.at(-1), 'frames.at(-1)');
       if (top.group || top.needs.length) {
         return;
       }
@@ -289,7 +292,7 @@ export function lexLily(text: string): Token[] {
   };
   /* what a command of markup waits for, once it has taken its own place */
   const markupCommand = (name: string) => {
-    const frames = markups.at(-1)!;
+    const frames = present(markups.at(-1), 'markups.at(-1)');
     const top = frames.at(-1);
     if (top && !top.group) {
       top.needs.shift();
@@ -311,7 +314,7 @@ export function lexLily(text: string): Token[] {
     }
     if (/\s/.test(char)) {
       let end = at + 1;
-      while (end < text.length && /\s/.test(text[end]!)) {
+      while (end < text.length && /\s/.test(present(text[end], 'text[end]'))) {
         end++;
       }
       advance(end);
@@ -374,7 +377,11 @@ export function lexLily(text: string): Token[] {
       }
       if (next === '\\') {
         i += 3;
-        while (i < text.length && LETTER.test(text[i]!) && LETTER.test(text[i - 1]!)) {
+        while (
+          i < text.length &&
+          LETTER.test(present(text[i], 'text[i]')) &&
+          LETTER.test(present(text[i - 1], 'text[i - 1]'))
+        ) {
           i++;
         }
         return i;
@@ -384,7 +391,7 @@ export function lexLily(text: string): Token[] {
         return close < 0 ? text.length : datumEnd(close + 2);
       }
     }
-    while (i < text.length && !/[\s()"';{}]/.test(text[i]!)) {
+    while (i < text.length && !/[\s()"';{}]/.test(present(text[i], 'text[i]'))) {
       i++;
     }
     return i;
@@ -392,7 +399,7 @@ export function lexLily(text: string): Token[] {
   const listEnd = (from: number, closer: string): number => {
     let i = from;
     while (i < text.length) {
-      const char = text[i]!;
+      const char = present(text[i], 'text[i]');
       if (char === closer) {
         return i + 1;
       }
@@ -450,7 +457,7 @@ export function lexLily(text: string): Token[] {
       inside = pending;
     }
     if (current === 'markup' && !scoreNext && type === 'LBRACE') {
-      const frames = markups.at(-1)!;
+      const frames = present(markups.at(-1), 'markups.at(-1)');
       const top = frames.at(-1);
       if (top && !top.group) {
         top.needs.shift();
@@ -467,7 +474,7 @@ export function lexLily(text: string): Token[] {
     const inMarkup = mode() === 'markup';
     emit(type, at + length);
     if (inMarkup) {
-      const frames = markups.at(-1)!;
+      const frames = present(markups.at(-1), 'markups.at(-1)');
       if (frames.at(-1)?.group) {
         frames.pop();
       }
@@ -526,7 +533,7 @@ export function lexLily(text: string): Token[] {
     if (skipSpace()) {
       continue;
     }
-    const char = text[at]!;
+    const char = present(text[at], 'text[at]');
     const current = mode();
     if (char === '#' || char === '$') {
       /* #@ and $@ splice a list in */
@@ -564,7 +571,7 @@ export function lexLily(text: string): Token[] {
       continue;
     }
     if (current === 'markup') {
-      emit('MWORD', match(MWORD_AT)!);
+      emit('MWORD', present(match(MWORD_AT), 'match(MWORD_AT)'));
       filled();
       continue;
     }
@@ -585,10 +592,12 @@ export function lexLily(text: string): Token[] {
       } else if (value === '>>') {
         close('RSIM', 2);
       } else if (/\d/.test(char)) {
-        emit('NUMBER', match(INTEGER_AT)!);
+        emit('NUMBER', present(match(INTEGER_AT), 'match(INTEGER_AT)'));
       } else if (
         value === '=' ||
-        (SIGNS.includes(char) && tokens.at(-1)?.type === 'NUMBER' && tokens.at(-1)!.endPos === at)
+        (SIGNS.includes(char) &&
+          tokens.at(-1)?.type === 'NUMBER' &&
+          present(tokens.at(-1), 'tokens.at(-1)').endPos === at)
       ) {
         emit('SIGN', at + 1);
       } else {

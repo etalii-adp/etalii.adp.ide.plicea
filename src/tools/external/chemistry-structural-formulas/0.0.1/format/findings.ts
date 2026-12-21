@@ -9,6 +9,7 @@ import { atomKey, bondKey, moleculeKey } from './edit';
 import { structureOf } from './model';
 import { placeOf, type CmlDocument } from './read';
 import { textOrder } from '../../../../../core/platform/order';
+import { present } from '../../../../../core/platform/present';
 
 export interface CmlFinding {
   readonly message: string;
@@ -35,7 +36,7 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
     ];
   }
   const found: CmlFinding[] = [];
-  const root = document.root!;
+  const root = present(document.root, 'document.root');
   if (root.name !== 'cml' && root.name !== 'molecule') {
     found.push({
       message: `The root element is ${root.name}, and a file of CML has cml or molecule.`,
@@ -46,7 +47,7 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
   const structure = structureOf(document);
   const seenMolecules = new Set<string>();
   document.molecules.forEach((read, at) => {
-    const molecule = structure.molecules[at]!;
+    const molecule = present(structure.molecules[at], 'structure.molecules[at]');
     if (read.id && seenMolecules.has(read.id)) {
       found.push({
         message: `Two molecules have the id "${read.id}".`,
@@ -76,7 +77,7 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
       } else if (read.bonds.length) {
         found.push({ message: 'The atom has no id, so no bond can name it.', severity: 'warning', ...where, element });
       }
-      const problem = atomProblem(molecule, molecule.atoms[index]!);
+      const problem = atomProblem(molecule, present(molecule.atoms[index], 'molecule.atoms[index]'));
       if (problem) {
         found.push({
           message: problem,

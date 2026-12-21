@@ -19,6 +19,7 @@ import {
   type Splice,
 } from './write';
 import { textOrder } from '../../../../../core/platform/order';
+import { present } from '../../../../../core/platform/present';
 
 /** The text of a notebook that can be changed: read, and with its cells where a notebook keeps them. */
 export function editable(text: string): Notebook & { root: JObject } {
@@ -81,7 +82,7 @@ export function addCell(
   const at = Math.max(0, Math.min(index, notebook.cells.length));
   const splice = insertedInto(
     text,
-    notebook.cellList!,
+    present(notebook.cellList, 'notebook.cellList'),
     at,
     newCell(type, source, keepsIds(notebook) ? id : undefined, extra),
     layout,
@@ -155,7 +156,10 @@ function dumpedRaw(value: Record<string, unknown>, layout: ReturnType<typeof lay
 }
 const depthOfCell = (text: string, object: JObject): number => {
   const lineStart = text.lastIndexOf('\n', object.start - 1) + 1;
-  const indent = /^[ \t]*/.exec(text.slice(lineStart, object.start))![0];
+  const indent = present(
+    /^[ \t]*/.exec(text.slice(lineStart, object.start)),
+    '/^[ \\t]*/.exec(text.slice(lineStart, object.start))',
+  )[0];
   return Math.round(indent.length / Math.max(1, layoutOf(text).step.length));
 };
 
@@ -190,18 +194,22 @@ function metadataSplice(text: string, owner: JObject, path: readonly string[], v
   }
   let object: JObject = metadata;
   for (let i = 0; i < path.length - 1; i++) {
-    const next = fieldOf(object, path[i]!);
+    const next = fieldOf(object, present(path[i], 'path[i]'));
     if (next?.kind !== 'object') {
       if (value === undefined) {
         return undefined;
       }
-      return memberSet(text, object, path[i]!, nested(path.slice(i + 1), value), layout);
+      return memberSet(text, object, present(path[i], 'path[i]'), nested(path.slice(i + 1), value), layout);
     }
     object = next;
   }
-  const last = path[path.length - 1]!;
+  const last = present(path[path.length - 1], 'path[path.length - 1]');
   if (value === undefined) {
-    if (object.members.length === 1 && object.members[0]!.key === last && path.length > 1) {
+    if (
+      object.members.length === 1 &&
+      present(object.members[0], 'object.members[0]').key === last &&
+      path.length > 1
+    ) {
       /* the parent member would be left empty: it goes with it */
       const parent = path.slice(0, -1);
       return metadataSplice(text, owner, parent, undefined);
@@ -227,7 +235,7 @@ export function removeCells(text: string, indexes: readonly number[]): string {
   for (const index of [...new Set(indexes)].sort((a, b) => b - a)) {
     const notebook = editable(now);
     cellAt(notebook, index);
-    now = applied(now, [removedFrom(notebook.cellList!, index)]);
+    now = applied(now, [removedFrom(present(notebook.cellList, 'notebook.cellList'), index)]);
   }
   return now;
 }
@@ -246,7 +254,9 @@ export function moveCells(text: string, indexes: readonly number[], to: number):
   let at = Math.max(0, Math.min(to - before, notebook.cells.length - sorted.length));
   for (const one of written) {
     const next = editable(after);
-    after = applied(after, [insertedInto(after, next.cellList!, at, undefined, layoutOf(after), one)]);
+    after = applied(after, [
+      insertedInto(after, present(next.cellList, 'next.cellList'), at, undefined, layoutOf(after), one),
+    ]);
     at++;
   }
   return after;
@@ -278,14 +288,14 @@ export function mergeCells(text: string, indexes: readonly number[]): string {
   if (sorted.length < 2) {
     throw new Error('Merging needs two cells or more.');
   }
-  if (sorted.some((index, i) => i > 0 && index !== sorted[i - 1]! + 1)) {
+  if (sorted.some((index, i) => i > 0 && index !== present(sorted[i - 1], 'sorted[i - 1]') + 1)) {
     throw new Error('Only cells that stand one after another are merged.');
   }
   const notebook = editable(text);
   const source = sorted.map(index => cellAt(notebook, index).source.replace(/\n$/, '')).join('\n');
-  let next = setSource(text, sorted[0]!, source);
-  if (cellAt(notebook, sorted[0]!).type === 'code') {
-    next = clearOutputs(next, [sorted[0]!]);
+  let next = setSource(text, present(sorted[0], 'sorted[0]'), source);
+  if (cellAt(notebook, present(sorted[0], 'sorted[0]')).type === 'code') {
+    next = clearOutputs(next, [present(sorted[0], 'sorted[0]')]);
   }
   return removeCells(next, sorted.slice(1));
 }

@@ -17,6 +17,7 @@ import { allotments, BAR_START, changesWidth, type State } from './breaking';
 import type { BarPlan, Column, Entry, Plan, StaffPlan } from './columns';
 import { clefNamed, keyAlterations, positionOf, signOf } from './notation';
 import type { Bravura } from '../../../../../libraries/library-vexflow/0.0.1/client/public';
+import { present } from '../../../../../../core/platform/present';
 
 /* where the place of a sign's text is written on its drawing: file and offset */
 export const fromText = (event: { from: { file: string; start: number; end: number } }): string =>
@@ -145,11 +146,11 @@ export function staffSign(
   const top = plan.staves[0] === staff;
 
   bars.forEach((bar, index) => {
-    const start = barX[index]!;
+    const start = present(barX[index], 'barX[index]');
     const allot = allotments(bar, stretch);
-    const barState = states[index]!;
+    const barState = present(states[index], 'states[index]');
     if (index > 0 && bar.starts.has(staff.index)) {
-      const change = bar.starts.get(staff.index)!;
+      const change = present(bar.starts.get(staff.index), 'bar.starts.get(staff.index)');
       changes.push({ x: start, clef: change.clef, key: change.key, time: change.time });
     }
     clef = index === 0 ? opening : barState.clef;
@@ -179,7 +180,9 @@ export function staffSign(
             until += allot[later++] ?? 0;
           } while (
             later < bar.columns.length &&
-            !entriesOf(bar.columns[later]!, staff.index).some(one => one.voice === entry.voice)
+            !entriesOf(present(bar.columns[later], 'bar.columns[later]'), staff.index).some(
+              one => one.voice === entry.voice,
+            )
           );
           if (later >= bar.columns.length) {
             until = barX[index + 1] ?? until;
@@ -223,7 +226,7 @@ export function staffSign(
         if (event.kind === 'rest') {
           Object.assign(sign, { rest: true, pitches: [] });
         } else if (event.kind === 'fullBarRest') {
-          const width = barX[index + 1] !== undefined ? barX[index + 1]! - start : 8;
+          const width = barX[index + 1] !== undefined ? present(barX[index + 1], 'barX[index + 1]') - start : 8;
           Object.assign(sign, {
             rest: true,
             pitches: [],
@@ -233,7 +236,7 @@ export function staffSign(
             x: start + 1,
           });
         } else {
-          const voice = staff.voices[entry.voice]!;
+          const voice = present(staff.voices[entry.voice], 'staff.voices[entry.voice]');
           const previous = previousNote(voice, event);
           const tiedFrom =
             previous &&
@@ -250,7 +253,7 @@ export function staffSign(
                 };
               }
               const key = `${note.pitch.step}:${note.pitch.octave}`;
-              const holds = memory.get(key) ?? keyed[note.pitch.step]!;
+              const holds = memory.get(key) ?? present(keyed[note.pitch.step], 'keyed[note.pitch.step]');
               const shown = !tiedFrom && (note.pitch.alter !== holds || !!note.accidental);
               memory.set(key, note.pitch.alter);
               return {
@@ -284,10 +287,10 @@ export function staffSign(
           }
         }
         decorate(sign, event.marks);
-        voices[entry.voice]!.push(sign as NoteSign);
+        present(voices[entry.voice], 'voices[entry.voice]').push(sign as NoteSign);
         drawnOf.set(event, { id, event, bar, sign, voice: entry.voice });
       }
-      x += allot[columnIndex]!;
+      x += present(allot[columnIndex], 'allot[columnIndex]');
     });
     if (top) {
       for (const above of bar.above) {
@@ -302,18 +305,18 @@ export function staffSign(
     if (next?.repeatStart) {
       line = line === 'repeatEnd' ? 'repeatBoth' : 'repeatBegin';
     }
-    lines.push({ x: barX[index + 1] ?? barX[index]!, line, number: bar.number });
+    lines.push({ x: barX[index + 1] ?? present(barX[index], 'barX[index]'), line, number: bar.number });
   });
 
   /* the events of each voice drawn in this system, in the order the voice has them */
   const drawnIn = staff.voices.map((): MusicEvent[] => []);
   for (const [event, drawn] of drawnOf) {
-    drawnIn[drawn.voice]!.push(event);
+    present(drawnIn[drawn.voice], 'drawnIn[drawn.voice]').push(event);
   }
   staff.voices.forEach((voice, index) =>
     spans.push(
       ...spansOf(
-        drawnIn[index]!.sort((a, b) => placeIn(voice, a) - placeIn(voice, b)),
+        present(drawnIn[index], 'drawnIn[index]').sort((a, b) => placeIn(voice, a) - placeIn(voice, b)),
         drawnOf,
         bars,
       ),
@@ -352,7 +355,7 @@ const positionAt = (bar: BarPlan, at: Rational, start: number, allot: readonly n
     if (compare(column.at, at) >= 0) {
       return x;
     }
-    x += allot[index]!;
+    x += present(allot[index], 'allot[index]');
   }
   return x;
 };
@@ -390,7 +393,7 @@ function placeIn(voice: Voice, event: MusicEvent): number {
 function previousNote(voice: Voice, event: MusicEvent): MusicEvent | undefined {
   const index = placeIn(voice, event);
   for (let i = index - 1; i >= 0; i--) {
-    const one = voice.events[i]!;
+    const one = present(voice.events[i], 'voice.events[i]');
     if (one.kind === 'note' || one.kind === 'chord') {
       return one;
     }
@@ -440,13 +443,13 @@ function spansOf(
   const phrasing: string[] = [];
   let hairpin: { from: string; kind: 'crescendo' | 'decrescendo' } | undefined;
   events.forEach((event, index) => {
-    const { id } = drawnOf.get(event)!;
+    const { id } = present(drawnOf.get(event), 'drawnOf.get(event)');
     const next = events[index + 1];
     const tied =
       (event.notes ?? []).some(note => note.tie) ||
       event.marks.some(mark => mark.kind === 'tie' && mark.value === 'start');
     if (tied) {
-      spans.push({ kind: 'tie', from: id, to: next ? drawnOf.get(next)!.id : undefined });
+      spans.push({ kind: 'tie', from: id, to: next ? present(drawnOf.get(next), 'drawnOf.get(next)').id : undefined });
     }
     for (const mark of event.marks) {
       if (mark.kind === 'slur' || mark.kind === 'phrasingSlur') {
@@ -499,7 +502,7 @@ function beamsOf(
   const written = new Set<string>();
   let open: string[] | undefined;
   for (const event of events) {
-    const drawn = drawnOf.get(event)!;
+    const drawn = present(drawnOf.get(event), 'drawnOf.get(event)');
     if (event.marks.some(mark => mark.kind === 'beam' && mark.value === 'start')) {
       open = [];
     }
@@ -525,7 +528,7 @@ function beamsOf(
       group = [];
     };
     for (const event of events) {
-      const drawn = drawnOf.get(event)!;
+      const drawn = present(drawnOf.get(event), 'drawnOf.get(event)');
       if (drawn.bar !== bar) {
         continue;
       }
@@ -549,7 +552,13 @@ function beamsOf(
     if (span.kind !== 'beam') {
       continue;
     }
-    const signs = span.notes.map(id => [...drawnOf.values()].find(one => one.id === id)!.sign);
+    const signs = span.notes.map(
+      id =>
+        present(
+          [...drawnOf.values()].find(one => one.id === id),
+          '[...drawnOf.values()].find(one => one.id === id)',
+        ).sign,
+    );
     const up = signs.filter(sign => sign.stem === 'up').length;
     const direction = up * 2 >= signs.length ? 'up' : 'down';
     for (const sign of signs) {
@@ -573,10 +582,15 @@ function tupletsOf(events: readonly MusicEvent[], drawnOf: ReadonlyMap<MusicEven
       }
     }
     if (!group) {
-      const unit = rational(1, 2 ** Math.max(0, event.duration!.log));
-      group = { ids: [], factor: factor!, length: ZERO, target: rational(unit.n * factor!.n, unit.d) };
+      const unit = rational(1, 2 ** Math.max(0, present(event.duration, 'event.duration').log));
+      group = {
+        ids: [],
+        factor: present(factor, 'factor'),
+        length: ZERO,
+        target: rational(unit.n * present(factor, 'factor').n, unit.d),
+      };
     }
-    group.ids.push(drawnOf.get(event)!.id);
+    group.ids.push(present(drawnOf.get(event), 'drawnOf.get(event)').id);
     group.length = add(group.length, event.length);
     if (compare(group.length, group.target) >= 0) {
       spans.push({ kind: 'tuplet', notes: group.ids, actual: group.factor.d, normal: group.factor.n });

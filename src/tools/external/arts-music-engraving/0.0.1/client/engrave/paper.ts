@@ -2,6 +2,7 @@
    staff, from the file's \paper and #(set-global-staff-size) where they say them, else LilyPond's own defaults. Every
    length the engraver works with is in staff spaces; this turns millimetres into them. */
 import type { Paper } from '../../model/types';
+import { present } from '../../../../../../core/platform/present';
 
 /* the sizes LilyPond knows by name, in millimetres */
 const SIZES: Record<string, readonly [number, number]> = {
@@ -59,7 +60,7 @@ const yes = (value: string | undefined): boolean | undefined =>
   value === undefined ? undefined : /#t|##t/.test(value) ? true : /#f|##f/.test(value) ? false : undefined;
 
 export function sheetOf(paper: Paper): Sheet {
-  const size = SIZES[(paper.size ?? 'a4').toLowerCase().replace(/\s+/g, '')] ?? SIZES.a4!;
+  const size = SIZES[(paper.size ?? 'a4').toLowerCase().replace(/\s+/g, '')] ?? present(SIZES.a4, 'SIZES.a4');
   const [paperWidth, paperHeight] = paper.landscape ? [size[1], size[0]] : size;
   const staffSize = paper.staffSize ?? 20;
   /* a staff space is a quarter of the staff's height, which is the staff size in points */

@@ -5,6 +5,7 @@
 import type { BarPlan, Opening, Plan, Start } from './columns';
 import type { Bravura, Clef } from '../../../../../libraries/library-vexflow/0.0.1/client/public';
 import { clefNamed, timeShown } from './notation';
+import { present } from '../../../../../../core/platform/present';
 
 /* what a staff stands in at the start of a bar */
 export interface State {
@@ -36,14 +37,14 @@ export function statesOf(plan: Plan): State[][] {
   }));
   return plan.bars.map(bar => {
     for (const [staff, start] of bar.starts) {
-      Object.assign(now[staff]!, defined(start));
+      Object.assign(present(now[staff], 'now[staff]'), defined(start));
     }
     const states = now.map(state => ({ ...state }));
     /* a clef changed inside the bar holds from the next */
     for (const column of bar.columns) {
       for (const entry of column.entries) {
         if (entry.event.kind === 'clef' && now[entry.staff]) {
-          now[entry.staff]!.clef = clefNamed(entry.event.value);
+          present(now[entry.staff], 'now[entry.staff]').clef = clefNamed(entry.event.value);
         }
       }
     }
@@ -154,20 +155,28 @@ export function breaksOf(
     let stretches = 0;
     for (let start = end - 1; start >= 0; start--) {
       /* a line may not go across a forced break, nor end where a break is forbidden */
-      if (start < end - 1 && (bars[start]!.breakAfter === 'break' || bars[start]!.breakAfter === 'pageBreak')) {
+      if (
+        start < end - 1 &&
+        (present(bars[start], 'bars[start]').breakAfter === 'break' ||
+          present(bars[start], 'bars[start]').breakAfter === 'pageBreak')
+      ) {
         break;
       }
-      width += natural[start]!;
-      narrowest += least[start]!;
-      stretches += springs[start]!;
-      if (end < count && bars[end - 1]!.breakAfter === 'noBreak') {
+      width += present(natural[start], 'natural[start]');
+      narrowest += present(least[start], 'least[start]');
+      stretches += present(springs[start], 'springs[start]');
+      if (end < count && present(bars[end - 1], 'bars[end - 1]').breakAfter === 'noBreak') {
         continue;
       }
-      const before = best[start]!;
+      const before = present(best[start], 'best[start]');
       if (before.cost === Infinity) {
         continue;
       }
-      const opening = openingWidth(states[start]!, start === 0 || bars[start]!.starts.size > 0, bravura);
+      const opening = openingWidth(
+        present(states[start], 'states[start]'),
+        start === 0 || present(bars[start], 'bars[start]').starts.size > 0,
+        bravura,
+      );
       const available = widthOf(before.lines) - opening;
       /* too full even squeezed as far as it goes: a longer line is fuller still, unless it is the only bar */
       if (available < narrowest && end - start > 1) {
@@ -180,14 +189,14 @@ export function breaksOf(
       const last = end === count;
       const cost = last && (raggedLast || force > 0) ? 0 : force * force;
       const total = before.cost + cost + LINE_COST;
-      if (total < best[end]!.cost) {
+      if (total < present(best[end], 'best[end]').cost) {
         best[end] = { cost: total, from: start, lines: before.lines + 1 };
       }
     }
   }
   const lines: Line[] = [];
-  for (let end = count; end > 0; end = best[end]!.from) {
-    lines.unshift({ from: best[end]!.from, to: end });
+  for (let end = count; end > 0; end = present(best[end], 'best[end]').from) {
+    lines.unshift({ from: present(best[end], 'best[end]').from, to: end });
   }
   return lines;
 }

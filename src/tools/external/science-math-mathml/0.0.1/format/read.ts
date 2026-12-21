@@ -19,6 +19,7 @@ import {
   type Step,
   type XmlElement,
 } from '../../../../libraries/library-math/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 export const SHEET = 'data-adp-sheet';
 export const ID = /^[A-Za-z][\w-]{0,63}$/;
@@ -83,7 +84,7 @@ export function readMml(text: string): MmlRead {
         : [],
     };
   }
-  const root = read.root!;
+  const root = present(read.root, 'read.root');
   if (root.local !== 'math') {
     findings.push({
       severity: 'error',
@@ -274,11 +275,13 @@ function referencesOf(sheet: Sheet, table: XmlElement): MmlFinding[] {
 /* plain MathML: one card, its steps the rows of a table at its top */
 function plainOf(root: XmlElement, text: string, findings: MmlFinding[]): MmlRead {
   const children = elementsOf(root);
-  const top = children.length === 1 ? children[0]! : undefined;
+  const top = children.length === 1 ? present(children[0], 'children[0]') : undefined;
   const table =
     top?.local === 'mtable'
       ? top
-      : top?.local === 'mrow' && elementsOf(top).length === 1 && elementsOf(top)[0]!.local === 'mtable'
+      : top?.local === 'mrow' &&
+          elementsOf(top).length === 1 &&
+          present(elementsOf(top)[0], 'elementsOf(top)[0]').local === 'mtable'
         ? elementsOf(top)[0]
         : undefined;
   const steps: Step[] = table

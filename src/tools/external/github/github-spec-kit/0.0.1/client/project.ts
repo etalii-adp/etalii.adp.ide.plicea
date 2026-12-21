@@ -3,6 +3,7 @@
    it the paths and the texts it has. */
 import type { TaskFile } from './tasks';
 import { textOrder } from '../../../../../../core/platform/order';
+import { present } from '../../../../../../core/platform/present';
 
 /* the tabs of a feature, in their order */
 export const TABS = [
@@ -131,7 +132,10 @@ export function projectOf(paths: readonly string[], root: string): Project {
     files.set(folder, held);
   }
   const features = [...files].map(([folder, { group, names }]): Feature => {
-    const [, number, named] = FEATURE.exec(folder.slice(folder.lastIndexOf('/') + 1))!;
+    const [, number, named] = present(
+      FEATURE.exec(folder.slice(folder.lastIndexOf('/') + 1)),
+      "FEATURE.exec(folder.slice(folder.lastIndexOf('/') + 1))",
+    );
     const documents: Document[] = names
       .filter(name => name !== COMPANION)
       .map(name => ({ tab: tabOf(name), path: folder + '/' + name, name, markdown: name.endsWith('.md') }));
