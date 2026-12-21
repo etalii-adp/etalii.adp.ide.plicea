@@ -19,6 +19,7 @@ import { add, compare, sub, value, ZERO, type Rational } from '../model/rational
 import type { Book, MusicEvent, ScoreMusic, Staff, StaffGroup } from '../model/types';
 import { chordTones } from '../format/chords';
 import { fromKey } from '../format/edit';
+import { present } from '../../../../../core/platform/present';
 
 /* one note to sound: when it starts and how long it lasts in whole notes, its pitch in semitones from middle C, the
    program of General MIDI its staff plays and how hard it is played, from 1 to 127 */
@@ -54,7 +55,7 @@ const QUARTERS = 96;
 export function quartersOf(mark: string): number | undefined {
   const given = /\((\d+)(\.*)\s*=\s*(\d+)/.exec(mark);
   if (given) {
-    const beat = (4 / Number(given[1])) * (2 - 0.5 ** given[2]!.length);
+    const beat = (4 / Number(given[1])) * (2 - 0.5 ** present(given[2], 'given[2]').length);
     return Number(given[3]) * beat;
   }
   return WORDS.find(([words]) => words.test(mark))?.[1];
@@ -224,9 +225,10 @@ export function tonesOf(
             const steps = sounded.length - swelling.index;
             for (let index = swelling.index + 1; index < sounded.length; index++) {
               const velocity = Math.round(
-                begun!.velocity + ((target - begun!.velocity) * (index - swelling.index)) / steps,
+                present(begun, 'begun').velocity +
+                  ((target - present(begun, 'begun').velocity) * (index - swelling.index)) / steps,
               );
-              for (const tone of sounded[index]!.tones) {
+              for (const tone of present(sounded[index], 'sounded[index]').tones) {
                 tone.velocity = velocity;
               }
             }
@@ -268,7 +270,7 @@ export function tonesOf(
                 ends ??= said;
                 velocity = said;
                 if (THEN_SOFT.has(mark.value)) {
-                  level = velocityOf('p')!;
+                  level = present(velocityOf('p'), "velocityOf('p')");
                 } else if (!ACCENTED.has(mark.value)) {
                   level = said;
                 }
@@ -296,9 +298,11 @@ export function tonesOf(
             velocity = Math.min(127, velocity);
             const pitches =
               event.kind === 'chordName'
-                ? chordTones(event.notes![0]!.pitch, event.value ?? '', event.notes![1]?.pitch).map(
-                    (pitch): { pitch: number; tie: boolean; drum?: number } => ({ pitch, tie: false }),
-                  )
+                ? chordTones(
+                    present(present(event.notes, 'event.notes')[0], "present(event.notes, 'event.notes')[0]").pitch,
+                    event.value ?? '',
+                    present(event.notes, 'event.notes')[1]?.pitch,
+                  ).map((pitch): { pitch: number; tie: boolean; drum?: number } => ({ pitch, tie: false }))
                 : (event.notes ?? []).map((note): { pitch: number; tie: boolean; drum?: number } => ({
                     pitch: semitones(note.pitch) + (note.drum ? 0 : played.transpose),
                     tie: !!note.tie,
@@ -470,8 +474,8 @@ export function play(
     let live: Array<(typeof marks)[number]> = [];
     const follow = (): void => {
       const now = audio.currentTime - begin;
-      for (; reached < marks.length && marks[reached]!.at <= now; reached++) {
-        live.push(marks[reached]!);
+      for (; reached < marks.length && present(marks[reached], 'marks[reached]').at <= now; reached++) {
+        live.push(present(marks[reached], 'marks[reached]'));
       }
       live = live.filter(one => one.end > now);
       const froms = new Set(live.map(one => one.from));
@@ -513,7 +517,7 @@ function played(
   const changes = timed
     .flatMap((tone, index) => {
       /* a drum is played on the drums' channel of General MIDI, at its key */
-      const channel = tone.drum !== undefined ? 9 : channels.get(tone.program)!;
+      const channel = tone.drum !== undefined ? 9 : present(channels.get(tone.program), 'channels.get(tone.program)');
       const key = tone.drum ?? 60 + tone.pitch;
       return [
         { frame: Math.round(tone.at * rate), on: true, channel, key, velocity: tone.velocity, index },
@@ -536,8 +540,8 @@ function played(
       const right = piece.getChannelData(1);
       let at = 0;
       while (at < PIECE) {
-        for (; next < changes.length && changes[next]!.frame <= made + at; next++) {
-          const change = changes[next]!;
+        for (; next < changes.length && present(changes[next], 'changes[next]').frame <= made + at; next++) {
+          const change = present(changes[next], 'changes[next]');
           const which = `${change.channel}:${change.key}`;
           if (change.on) {
             if (latest.has(which)) {
@@ -550,7 +554,10 @@ function played(
             latest.delete(which);
           }
         }
-        const until = Math.min(PIECE, next < changes.length ? changes[next]!.frame - made : PIECE);
+        const until = Math.min(
+          PIECE,
+          next < changes.length ? present(changes[next], 'changes[next]').frame - made : PIECE,
+        );
         synth.render(left, right, at, Math.max(1, until - at));
         at += Math.max(1, until - at);
       }
@@ -570,8 +577,8 @@ function toned(audio: AudioContext, master: GainNode, timed: readonly Timed[], b
   let next = 0;
   return () => {
     const until = audio.currentTime - begin + 2;
-    for (; next < timed.length && timed[next]!.at < until; next++) {
-      const tone = timed[next]!;
+    for (; next < timed.length && present(timed[next], 'timed[next]').at < until; next++) {
+      const tone = present(timed[next], 'timed[next]');
       const oscillator = audio.createOscillator();
       oscillator.type = 'triangle';
       oscillator.frequency.value = 440 * 2 ** ((tone.pitch - 9) / 12);

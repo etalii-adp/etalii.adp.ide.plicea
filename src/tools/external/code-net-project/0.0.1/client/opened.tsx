@@ -17,6 +17,7 @@ import {
   type NetProjectShown,
   type NetProjectView,
 } from './opened';
+import { present } from '../../../../../core/platform/present';
 
 /* a field of text, set when it is left */
 const Text = ({
@@ -189,7 +190,7 @@ const Package = ({ p }: { p: NetProjectView }): VNode => (
 
 const References = ({ p }: { p: NetProjectView }): VNode => {
   const { name, setName, version, setVersion, chosen, choose } = useAdding();
-  const project = p.project!;
+  const project = present(p.project, 'p.project');
   return (
     <>
       <h3>NuGet packages</h3>

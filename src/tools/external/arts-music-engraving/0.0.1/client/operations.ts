@@ -24,6 +24,7 @@ import {
 } from '../format/edit';
 import { readLily } from '../format/syntax';
 import { ownerOf, scoreOf, showAhead } from './shared';
+import { present } from '../../../../../core/platform/present';
 
 /* a file beside the score that a change rewrites: the level whose folder it is in, its path from there, its new text
    and the version it was read as */
@@ -134,7 +135,9 @@ async function editNow(
   }
   const owner = ownerOf(item);
   const ownVersion = host.hierarchy.held(item)?.version ?? '';
-  const own = edited.changed.includes('') ? { text: edited.texts.get('')!, version: ownVersion } : undefined;
+  const own = edited.changed.includes('')
+    ? { text: present(edited.texts.get(''), "edited.texts.get('')"), version: ownVersion }
+    : undefined;
   const beside: BesideText[] = [];
   for (const path of edited.changed.filter(path => path !== '')) {
     const file = owner ? host.hierarchy.file(owner, path, true) : undefined;
@@ -146,7 +149,12 @@ async function editNow(
       host.problems.failed(item, `${label} was not made: ${path} is read only.`);
       return undefined;
     }
-    beside.push({ owner, path, text: edited.texts.get(path)!, version: file.version });
+    beside.push({
+      owner,
+      path,
+      text: present(edited.texts.get(path), 'edited.texts.get(path)'),
+      version: file.version,
+    });
   }
   showAhead(item, edited.texts);
   if (edited.picked?.length) {
@@ -257,7 +265,7 @@ export const instrumentCommand = (name: string, clef: string): Command => ({
 export const REMOVE_INSTRUMENT: Command = {
   label: 'Remove Instrument',
   needs: 'one',
-  by: (texts, froms) => removeStaff(texts, froms.at(-1)!),
+  by: (texts, froms) => removeStaff(texts, present(froms.at(-1), 'froms.at(-1)')),
 };
 /* a duration as a command: the keys 1, 2, 4, 8, 6 (a sixteenth) and 3 (a thirty-second), with Shift for a dotted one */
 export const durationCommand = (log: number, dots: number): Command => ({
@@ -281,7 +289,7 @@ export const typedCommand = (key: string): Command | undefined => {
     return {
       label: step >= 0 ? 'Type Note' : 'Type Rest',
       needs: 'one',
-      by: (texts, froms) => typedAfter(texts, froms.at(-1)!, step >= 0 ? step : null),
+      by: (texts, froms) => typedAfter(texts, present(froms.at(-1), 'froms.at(-1)'), step >= 0 ? step : null),
     };
   }
   if (key === '.') {

@@ -27,6 +27,7 @@ import type { Mark, MusicEvent, Pitch, Staff } from '../model/types';
 import { fromText } from './engrave/signs';
 import { edit } from './operations';
 import { repick, scoreOf, selectedFroms } from './shared';
+import { present } from '../../../../../core/platform/present';
 
 interface Doc {
   text: string;
@@ -63,15 +64,17 @@ export function durationOfText(text: string): { log: number; dots: number } | un
     return undefined;
   }
   const log = found[1] === '\\breve' ? -1 : Math.log2(Number(found[1]));
-  return Number.isInteger(log) ? { log, dots: found[2]!.length } : undefined;
+  return Number.isInteger(log) ? { log, dots: present(found[2], 'found[2]').length } : undefined;
 }
 /* pitches typed as LilyPond writes them outside \relative, in the score's language: fis'' or e'' g'' */
 export function pitchesOfText(text: string, language: string): Pitch[] | undefined {
   const pitches: Pitch[] = [];
   for (const word of text.trim().replace(/[<>]/g, ' ').split(/\s+/).filter(Boolean)) {
     const found = /^([a-z-]+?)([',]*)$/.exec(word);
-    const marks = found ? [...found[2]!].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0) : 0;
-    const pitch = found ? pitchOf(found[1]!, marks, language) : undefined;
+    const marks = found
+      ? [...present(found[2], 'found[2]')].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0)
+      : 0;
+    const pitch = found ? pitchOf(present(found[1], 'found[1]'), marks, language) : undefined;
     if (!pitch) {
       return undefined;
     }
@@ -88,7 +91,7 @@ function lastOf(
 ): MusicEvent | undefined {
   const at = voice.events.indexOf(event);
   for (let index = at; index >= 0; index--) {
-    if (voice.events[index]!.kind === kind) {
+    if (present(voice.events[index], 'voice.events[index]').kind === kind) {
       return voice.events[index];
     }
   }
@@ -288,7 +291,7 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
     ? `${nameOf(keyNow.notes[0].pitch, language)} ${keyNow.value === 'minor' ? 'minor' : 'major'}`
     : `${nameOf({ step: 0, alter: 0, octave: 0 }, language)} major`;
   const keys = KEYS.map(([name, mode]) => {
-    const pitch = pitchOf(name, 0, 'nederlands')!;
+    const pitch = present(pitchOf(name, 0, 'nederlands'), "pitchOf(name, 0, 'nederlands')");
     return [`${nameOf(pitch, language)} ${mode}`, `${nameOf(pitch, language)} ${mode}`] as const;
   });
   const timeNow = staff ? timeOf(staff, event) : '4/4';
@@ -331,7 +334,7 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
   const spanRows: PropRow[] = event.marks
     .filter(mark => PLACED[mark.kind] && !(mark.value === 'end' || mark.value === '!'))
     .map(mark => [
-      PLACED[mark.kind]!,
+      present(PLACED[mark.kind], 'PLACED[mark.kind]'),
       {
         field: mark.direction,
         options: DIRECTIONS,

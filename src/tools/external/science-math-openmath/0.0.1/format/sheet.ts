@@ -43,6 +43,7 @@ import {
   type Span,
   type Splice,
 } from '../../../../libraries/library-math/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 /* the dictionary of the canvas */
 export const SHEET_CD = 'plicea_sheet1';
@@ -80,7 +81,7 @@ export function readSheet(text: string, notations: Notations): SheetRead {
   if (!text.trim() || !read.objects.length) {
     return { ...empty, faults: text.trim() ? read.faults : [] };
   }
-  const only = read.objects.length === 1 ? read.objects[0]!.om : undefined;
+  const only = read.objects.length === 1 ? present(read.objects[0], 'read.objects[0]').om : undefined;
   if (only && isCanvas(only)) {
     return { ...readCanvas(only, text, notations), faults: read.faults };
   }

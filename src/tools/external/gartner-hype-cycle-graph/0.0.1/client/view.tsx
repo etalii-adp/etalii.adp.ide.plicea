@@ -18,6 +18,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { viewWith, GRID, PHASES, phasesOf, bent, useHypeGraph } from './view';
+import { present } from '../../../../../core/platform/present';
 
 export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
   const shown = useHypeGraph(props);
@@ -145,8 +146,8 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
                   return '';
                 }
                 /* it leaves the last phase of a trend, or the dot of a trigger, and arrives at the peak */
-                const last = from ? phasesOf(from).at(-1)! : undefined;
-                const row = from ? from.row : trigger!.row;
+                const last = from ? present(phasesOf(from).at(-1), 'phasesOf(from).at(-1)') : undefined;
+                const row = from ? from.row : present(trigger, 'trigger').row;
                 const down = to.row >= row;
                 const peak = phases[influence.to][0];
                 return (
@@ -154,7 +155,7 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
                     key={i}
                     marker-end="url(#ar)"
                     d={bent(
-                      last ? x((last.from + last.to) / 2) : x(monthOf(trigger!.at)),
+                      last ? x((last.from + last.to) / 2) : x(monthOf(present(trigger, 'trigger').at)),
                       last ? y(row) + (down ? GRID.banner + 1 : -1) : y(row) + GRID.banner / 2 + (down ? 8 : -8),
                       x((peak.from + peak.to) / 2),
                       y(to.row) + (down ? -4 : GRID.banner + 4),

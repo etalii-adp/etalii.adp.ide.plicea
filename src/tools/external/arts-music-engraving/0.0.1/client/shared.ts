@@ -8,6 +8,7 @@ import { readScore } from '../format/read';
 import { placeScore } from '../model/place';
 import type { Book, Score, ScoreMusic, StaffGroup } from '../model/types';
 import { engrave, type Engraved, type EngravedSystem } from './engrave/engrave';
+import { present } from '../../../../../core/platform/present';
 
 /* a note, chord or rest of the drawing, by where it is written: the file, and where it starts and ends there; a space
    of a file's name is written %20, since a space parts the ids of a selection */
@@ -185,7 +186,7 @@ export function engravedOf(item: Item, read: ScoreRead, index: number, bravura: 
     const systems = make();
     scoresKept.set(key, { paper, texts: new Map([...files].map(path => [path, read.texts.get(path) ?? ''])), systems });
     if (scoresKept.size > 64) {
-      scoresKept.delete(scoresKept.keys().next().value!);
+      scoresKept.delete(present(scoresKept.keys().next().value, 'scoresKept.keys().next().value'));
     }
     return systems;
   });
@@ -273,7 +274,7 @@ export function includersOf(host: ToolHost, item: Item): string[] {
     .filter(one => {
       const text = host.hierarchy.doc<{ text: string }>(one)?.text ?? '';
       return [...text.matchAll(/\\include\s+"([^"]+)"/g)].some(
-        ([, path]) => path === file || path!.endsWith(`/${file}`),
+        ([, path]) => path === file || present(path, 'path').endsWith(`/${file}`),
       );
     })
     .map(one => one.name);

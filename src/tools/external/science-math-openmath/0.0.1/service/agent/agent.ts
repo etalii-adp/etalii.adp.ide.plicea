@@ -54,6 +54,7 @@ import { notationsOf } from '../../format/notations';
 import { popcornOf, readPopcorn } from '../../format/popcorn';
 import { readSheet, sheetText, stepMeaning, type SheetRead } from '../../format/sheet';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -472,7 +473,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (doc, args) => {
       const step = textArg(args, 'step');
       const term = textArg(args, 'term');
-      const key = symbolArg(args, 'key')!;
+      const key = present(symbolArg(args, 'key'), "symbolArg(args, 'key')");
       const value = textArg(args, 'popcorn', true) ? formulaArg(args, 'popcorn') : undefined;
       return changed(doc, 'Set attribution', sheet => ({
         sheet: attributed(sheet, step, term, key, value, notations()),

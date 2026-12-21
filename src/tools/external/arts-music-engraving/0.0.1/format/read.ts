@@ -35,6 +35,7 @@ import {
 import { knownLanguage, pitchOf, semitones } from './pitch';
 import { DRUMS, pitchOfDrum } from './drums';
 import { readLily, unquote } from './syntax';
+import { present } from '../../../../../core/platform/present';
 
 type Node = Tree | Token;
 const isTree = (node: Node | undefined): node is Tree => !!node && 'data' in node;
@@ -473,7 +474,7 @@ class Reader {
     if (this.journal) {
       this.journal.impure = true;
     }
-    const command = cursor.next()!;
+    const command = present(cursor.next(), 'cursor.next()');
     const named = cursor.peek();
     const from = fromOf(command, cursor.file);
     /* \include "file.ily", or \include \name with a variable that holds the name */
@@ -535,7 +536,7 @@ class Reader {
       return undefined;
     }
     let text = '';
-    for (const part of form[1]!.match(/"(?:[^"\\]|\\.)*"|[A-Za-z][\w-]*/g) ?? []) {
+    for (const part of present(form[1], 'form[1]').match(/"(?:[^"\\]|\\.)*"|[A-Za-z][\w-]*/g) ?? []) {
       if (part.startsWith('"')) {
         text += unquote(part);
       } else {
@@ -554,7 +555,7 @@ class Reader {
   /* what the top of a file holds, or the inside of a \book */
   private topLevel(cursor: Cursor, book?: BookDraft): void {
     while (!cursor.done) {
-      const node = cursor.peek()!;
+      const node = present(cursor.peek(), 'cursor.peek()');
       const from = fromOf(node, cursor.file);
       if (isToken(node, 'COMMAND')) {
         const name = node.value.slice(1);
@@ -566,7 +567,7 @@ class Reader {
               this.read.version ??= unquote(value.value);
               const version = unquote(value.value);
               const [major, minor] = version.split('.').map(Number);
-              if (major !== 2 || !(minor! >= 0 && minor! <= 26)) {
+              if (major !== 2 || !(present(minor, 'minor') >= 0 && present(minor, 'minor') <= 26)) {
                 this.problem(
                   `LilyPond ${version} is a version the designer does not know: it reads the file as 2.26.`,
                   from,
@@ -909,7 +910,7 @@ class Reader {
     const headers: Headers = {};
     const cursor = new Cursor(kids(block).slice(1, -1), file);
     while (!cursor.done) {
-      const node = cursor.peek()!;
+      const node = present(cursor.peek(), 'cursor.peek()');
       if ((isToken(node, 'WORD') || isToken(node, 'STRING')) && isToken(cursor.peek(1), 'SIGN', '=')) {
         cursor.next();
         cursor.next();
@@ -930,7 +931,7 @@ class Reader {
   private paper(block: Tree, file: string, paper: Paper): void {
     const cursor = new Cursor(kids(block).slice(1, -1), file);
     while (!cursor.done) {
-      const node = cursor.peek()!;
+      const node = present(cursor.peek(), 'cursor.peek()');
       if (isToken(node, 'WORD') && isToken(cursor.peek(1), 'SIGN', '=')) {
         cursor.next();
         cursor.next();
@@ -952,7 +953,7 @@ class Reader {
     const given: ContextWith = {};
     const cursor = new Cursor(kids(block).slice(1, -1), file);
     while (!cursor.done) {
-      const node = cursor.next()!;
+      const node = present(cursor.next(), 'cursor.next()');
       if (isToken(node, 'WORD') && isToken(cursor.peek(), 'SIGN', '=')) {
         cursor.next();
         const value = this.value(cursor);
@@ -994,7 +995,7 @@ class Reader {
     let layout = false;
     let midi = false;
     while (!cursor.done) {
-      const node = cursor.peek()!;
+      const node = present(cursor.peek(), 'cursor.peek()');
       if (isToken(node, 'COMMAND', '\\header')) {
         cursor.next();
         const header = cursor.next();
@@ -1089,7 +1090,7 @@ class Reader {
       }
       log = Math.log2(number);
     } else if (isToken(node, 'COMMAND') && node.value.slice(1) in SPECIAL_DURATIONS) {
-      log = SPECIAL_DURATIONS[node.value.slice(1)]!;
+      log = present(SPECIAL_DURATIONS[node.value.slice(1)], 'SPECIAL_DURATIONS[node.value.slice(1)]');
     }
     if (log === undefined) {
       return undefined;
@@ -1134,7 +1135,7 @@ class Reader {
   music(cursor: Cursor): Music | undefined {
     let music = this.single(cursor);
     while (music && isToken(cursor.peek(), 'COMMAND', '\\addlyrics')) {
-      const from = fromOf(cursor.peek()!, cursor.file);
+      const from = fromOf(present(cursor.peek(), 'cursor.peek()'), cursor.file);
       cursor.next();
       const lyrics = this.lyricsMusic(cursor, from);
       if (!lyrics) {
@@ -1185,7 +1186,7 @@ class Reader {
   sequence(cursor: Cursor): Music[] {
     const items: Music[] = [];
     while (!cursor.done) {
-      const node = cursor.peek()!;
+      const node = present(cursor.peek(), 'cursor.peek()');
       const before = cursor.index;
       /* a bar check and a mark of a note's length written alone */
       if (isToken(node, 'SIGN', '|')) {
@@ -1207,7 +1208,9 @@ class Reader {
            the one kept before, is LilyPond's own 3/4 again */
         const fraction = /^#\(define\s+afterGraceFraction\s+(\S[\s\S]*)\)$/.exec(node.value.trim());
         if (fraction) {
-          const pair = /^\(cons\s+(\d+)\s+(\d+)\)$|^'\((\d+)\s*\.\s*(\d+)\)$/.exec(fraction[1]!.trim());
+          const pair = /^\(cons\s+(\d+)\s+(\d+)\)$|^'\((\d+)\s*\.\s*(\d+)\)$/.exec(
+            present(fraction[1], 'fraction[1]').trim(),
+          );
           this.afterGraceFraction = pair
             ? rational(Number(pair[1] ?? pair[3]), Number(pair[2] ?? pair[4]))
             : rational(3, 4);
@@ -1246,7 +1249,7 @@ class Reader {
         if (isToken(node, 'VOICESEP')) {
           parts.push([]);
         } else {
-          parts.at(-1)!.push(node);
+          present(parts.at(-1), 'parts.at(-1)').push(node);
         }
       }
       return {
@@ -1389,7 +1392,7 @@ class Reader {
     const notes: Note[] = [];
     const marks: Mark[] = [];
     while (!inside.done) {
-      const node = inside.peek()!;
+      const node = present(inside.peek(), 'inside.peek()');
       if (isToken(node, 'WORD')) {
         const note = this.pitched(inside);
         if (note) {
@@ -1473,7 +1476,7 @@ class Reader {
           : node.value.startsWith('_')
             ? 'down'
             : 'default';
-        mark('articulation', ARTICULATIONS[node.value[1]!] ?? node.value, direction);
+        mark('articulation', ARTICULATIONS[present(node.value[1], 'node.value[1]')] ?? node.value, direction);
         continue;
       }
       if (isToken(node, 'DIR')) {
@@ -1492,7 +1495,7 @@ class Reader {
         } else if (isToken(what, 'COMMAND') || isToken(what, 'CMDSYM')) {
           const kept = this.postEvents(cursor);
           if (kept.length) {
-            marks.push({ ...kept[0]!, direction }, ...kept.slice(1));
+            marks.push({ ...present(kept[0], 'kept[0]'), direction }, ...kept.slice(1));
           } else if (isToken(cursor.peek(), 'COMMAND')) {
             /* a variable or a function written after a direction: what it holds is written on the note */
             const name = (cursor.next() as Token).value.slice(1);
@@ -1506,7 +1509,7 @@ class Reader {
           /* ^( _) -~: a slur or a tie placed above or below */
           const kept = this.postEvents(cursor);
           if (kept.length) {
-            marks.push({ ...kept[0]!, direction }, ...kept.slice(1));
+            marks.push({ ...present(kept[0], 'kept[0]'), direction }, ...kept.slice(1));
           } else {
             cursor.next();
           }
@@ -1539,7 +1542,7 @@ class Reader {
         }
         if (name in POST_COMMANDS) {
           cursor.next();
-          mark(...POST_COMMANDS[name]!);
+          mark(...present(POST_COMMANDS[name], 'POST_COMMANDS[name]'));
           continue;
         }
         if (name === 'tweak') {
@@ -2222,7 +2225,7 @@ class Reader {
         }
         const path = words.join('').split('.');
         const property = path.at(-1) ?? '';
-        const context = path.length > 1 ? path[0]! : 'Voice';
+        const context = path.length > 1 ? present(path[0], 'path[0]') : 'Voice';
         if (isToken(cursor.peek(), 'SIGN', '=')) {
           cursor.next();
           const value = this.value(cursor);
@@ -2237,7 +2240,7 @@ class Reader {
       default: {
         if (name in VOICE_ROLES) {
           cursor.next();
-          return { t: 'voice', role: VOICE_ROLES[name]!, from };
+          return { t: 'voice', role: present(VOICE_ROLES[name], 'VOICE_ROLES[name]'), from };
         }
         if (this.skipCommand(name, cursor)) {
           return { t: 'seq', items: [], from };
@@ -2304,7 +2307,7 @@ class Reader {
     const cursor = new Cursor(kids(tree).slice(1, -1), file);
     let duration: Duration | undefined;
     while (!cursor.done) {
-      const node = cursor.next()!;
+      const node = present(cursor.next(), 'cursor.next()');
       const from = fromOf(node, file);
       if (isTree(node)) {
         if (node.data === 'brace' || node.data === 'simultaneous') {
@@ -2384,9 +2387,9 @@ class Reader {
     const items: Music[] = [];
     const cursor = new Cursor(kids(tree).slice(1, -1), file);
     while (!cursor.done) {
-      const node = cursor.peek()!;
+      const node = present(cursor.peek(), 'cursor.peek()');
       if (isToken(node, 'WORD') && (node.value === 'r' || node.value === 's' || node.value === 'R')) {
-        items.push(this.note(cursor)!);
+        items.push(present(this.note(cursor), 'this.note(cursor)'));
         continue;
       }
       if (isToken(node, 'WORD')) {
@@ -2429,7 +2432,7 @@ class Reader {
         }
         /* a bass after a slash is a note of its own, so that \transpose moves it with the root; the name keeps / or /+ */
         const slash = /\/(\+?)([a-z]+)$/.exec(suffix);
-        const bass = slash ? pitchOf(slash[2]!, 0, this.read.language) : undefined;
+        const bass = slash ? pitchOf(present(slash[2], 'slash[2]'), 0, this.read.language) : undefined;
         if (slash && bass) {
           suffix = suffix.slice(0, slash.index) + '/' + slash[1];
         }
@@ -2462,7 +2465,7 @@ class Reader {
     const items: Music[] = [];
     const cursor = new Cursor(kids(tree).slice(1, -1), file);
     while (!cursor.done) {
-      const node = cursor.peek()!;
+      const node = present(cursor.peek(), 'cursor.peek()');
       if (isTree(node) && node.data === 'chord') {
         cursor.next();
         const text = kids(node)

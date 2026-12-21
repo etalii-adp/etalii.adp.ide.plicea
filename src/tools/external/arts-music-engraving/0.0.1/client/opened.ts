@@ -39,6 +39,7 @@ import { useRef, useMemo, useEffect, useState, useLayoutEffect } from 'preact/ho
 import { sounding as soundingNow, stop } from './play';
 import { exportSvg, exportPdf } from './export';
 import { startOfEmpty, beside } from '../format/edit';
+import { present } from '../../../../../core/platform/present';
 
 /* where a person was in a score, kept as the page keeps the look of a document */
 const LOOK = (id: string): string => `music-engraving-look-${id}`;
@@ -81,7 +82,7 @@ export const viewWith = ({
         /* what changes the score's own text alone is the Toolbox's one change of it; what changes an included file too
          is saved with it as one command */
         if (edited.changed.length === 1 && edited.changed[0] === '') {
-          box.text = edited.texts.get('')!;
+          box.text = present(edited.texts.get(''), "edited.texts.get('')");
         } else if (edited.changed.length) {
           void edit(host, adding.item, box.text, 'Add', () => edited);
         }
@@ -255,7 +256,7 @@ export function signAt(x: number, y: number): string | undefined {
     }
     const area = box.width * box.height;
     if (!best || area < best.area) {
-      best = { from: sign.getAttribute('data-from')!, area };
+      best = { from: present(sign.getAttribute('data-from'), "sign.getAttribute('data-from')"), area };
     }
   }
   return best?.from;
@@ -319,8 +320,7 @@ export function markAs(within: Element, name: string, froms: Iterable<string>): 
   }
   for (const beam of within.querySelectorAll('.vf-beam[data-signs]')) {
     const svg = beam.closest('svg');
-    const all = beam
-      .getAttribute('data-signs')!
+    const all = present(beam.getAttribute('data-signs'), "beam .getAttribute('data-signs')")
       .split(' ')
       .every(id => svg?.querySelector(`[data-sign="${id}"]`)?.classList.contains(name));
     if (all) {
@@ -380,7 +380,12 @@ export function usePages({
             continue;
           }
           drawn.add(target);
-          drawPage(target.querySelector<HTMLDivElement>('.me-ink')!, engraved.pages[number]!, engraved, engraver);
+          drawPage(
+            present(target.querySelector<HTMLDivElement>('.me-ink'), "target.querySelector<HTMLDivElement>('.me-ink')"),
+            present(engraved.pages[number], 'engraved.pages[number]'),
+            engraved,
+            engraver,
+          );
           mark(target, pickedNow.current);
           markSounding(target, soundingNow());
         }
@@ -539,12 +544,14 @@ export function usePages({
       const right = Math.max(to.clientX, start.x);
       const top = Math.min(to.clientY, start.y);
       const bottom = Math.max(to.clientY, start.y);
-      const touched = [...holder.current!.querySelectorAll('[data-from]:not([data-sign^="staff-"])')]
+      const touched = [
+        ...present(holder.current, 'holder.current').querySelectorAll('[data-from]:not([data-sign^="staff-"])'),
+      ]
         .filter(sign => {
           const at = sign.getBoundingClientRect();
           return at.right >= left && at.left <= right && at.bottom >= top && at.top <= bottom;
         })
-        .map(sign => signOf(sign.getAttribute('data-from')!));
+        .map(sign => signOf(present(sign.getAttribute('data-from'), "sign.getAttribute('data-from')")));
       pick(pickedOf(adds ? [...new Set([...ids, ...touched])] : [...new Set(touched)]));
     };
     addEventListener('pointermove', move);
@@ -783,7 +790,7 @@ export function useMusicPages({
         shortcut: KEYS.selectAll,
         action: () => {
           const all = [...(room.current?.querySelectorAll('[data-from]:not([data-sign^="staff-"])') ?? [])].map(sign =>
-            signOf(sign.getAttribute('data-from')!),
+            signOf(present(sign.getAttribute('data-from'), "sign.getAttribute('data-from')")),
           );
           pick(pickedOf([...new Set(all)]));
         },
@@ -801,12 +808,12 @@ export function useMusicPages({
       /* on an empty score a note name or r typed with nothing selected fills its first bar */
       const empty = typed && !froms.length && /^[a-gr]$/.test(event.key) ? startOfEmpty(read.texts) : undefined;
       if (typed && (froms.length || empty)) {
-        act(typed, froms.length ? froms : [empty!]);
+        act(typed, froms.length ? froms : [present(empty, 'empty')]);
         return true;
       }
       /* Left and Right move the selection to the note before or after it in its voice */
       if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && froms.length && !control && !event.altKey) {
-        const next = beside(read.texts, froms.at(-1)!, event.key === 'ArrowRight' ? 1 : -1);
+        const next = beside(read.texts, present(froms.at(-1), 'froms.at(-1)'), event.key === 'ArrowRight' ? 1 : -1);
         if (next) {
           pick(signOf(next));
         }

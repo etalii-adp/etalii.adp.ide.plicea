@@ -47,6 +47,7 @@ import { readLily } from '../../format/syntax';
 import { add, rational, text as rationalText, sub, type Rational } from '../../model/rational';
 import type { Book, MusicEvent, Pitch, Score, ScoreMusic, Staff, StaffGroup } from '../../model/types';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -224,7 +225,7 @@ function lastMusicOf(staff: Staff): MusicEvent {
 
 /* a pitch as it is said: c#4, bb3 */
 const pitchSaid = (pitch: Pitch): string =>
-  STEPS[pitch.step]! +
+  present(STEPS[pitch.step], 'STEPS[pitch.step]') +
   (pitch.alter > 0 ? '#'.repeat(pitch.alter * 2) : 'b'.repeat(-pitch.alter * 2)) +
   (pitch.octave + 4);
 /* a pitch from what the agent gave */
@@ -491,7 +492,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const { score } = scoreOf(doc);
       const { music } = bookOf(score, args);
       const staff = staffArg(music, args);
-      const from = numberArg(args, 'from', true)!;
+      const from = present(numberArg(args, 'from', true), "numberArg(args, 'from', true)");
       const to = Math.max(from, numberArg(args, 'to', true) ?? from);
       if (to - from > 64) {
         throw new Error('Read at most 64 bars at once.');
@@ -736,14 +737,14 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       }>;
       for (const note of notes) {
         const pitches = note.drums !== undefined ? drumsOf(staff, note.drums) : (note.pitches ?? []).map(pitchOf);
-        const added = addAfter(now, from!, pitches[0] ?? null, logOf(note.duration), note.dots ?? 0);
+        const added = addAfter(now, present(from, 'from'), pitches[0] ?? null, logOf(note.duration), note.dots ?? 0);
         if (added.refused !== undefined) {
           throw new Error(added.refused);
         }
         now = added.texts;
         from = added.picked?.[0] ?? from;
         if (pitches.length > 1) {
-          const chord = setPitches(now, from!, pitches);
+          const chord = setPitches(now, present(from, 'from'), pitches);
           if (chord.refused !== undefined) {
             throw new Error(chord.refused);
           }
@@ -794,7 +795,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           args.drums !== undefined ? drumsOf(staff, args.drums) : (args.pitches as unknown[]).map(pitchOf);
         return done(
           doc,
-          pitches.length ? setPitches(texts, froms[0]!, pitches) : toRests(texts, froms),
+          pitches.length ? setPitches(texts, present(froms[0], 'froms[0]'), pitches) : toRests(texts, froms),
           pitches.length
             ? `Set it to ${args.drums !== undefined ? (args.drums as string[]).join(' + ') : pitches.map(pitchSaid).join(' + ')}.`
             : 'Made it a rest.',
@@ -872,7 +873,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           throw new Error('A hairpin is crescendo or decrescendo.');
         }
         const [start, end] = own([first, last]);
-        const opened = addMark(texts, [start!], value === 'crescendo' ? '\\<' : '\\>');
+        const opened = addMark(texts, [present(start, 'start')], value === 'crescendo' ? '\\<' : '\\>');
         if (opened.refused !== undefined) {
           throw new Error(opened.refused);
         }
@@ -882,7 +883,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         ];
         return done(
           doc,
-          addMark(opened.texts, [endEvent ? fromKey(endEvent) : end!], '\\!'),
+          addMark(opened.texts, [endEvent ? fromKey(endEvent) : present(end, 'end')], '\\!'),
           `Added a ${value}.`,
           'Add Hairpin',
         );
@@ -912,7 +913,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const { score, texts } = scoreOf(doc);
       const { music } = bookOf(score, args);
       const staves = args.staff === undefined ? stavesOf(music.music) : [staffArg(music, args)];
-      const from = numberArg(args, 'from', true)!;
+      const from = present(numberArg(args, 'from', true), "numberArg(args, 'from', true)");
       const to = Math.max(from, numberArg(args, 'to', true) ?? from);
       const steps = numberArg(args, 'steps', true) ?? 0;
       const octaves = numberArg(args, 'octaves', true) ?? 0;

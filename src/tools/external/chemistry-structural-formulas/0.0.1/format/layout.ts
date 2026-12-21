@@ -7,6 +7,7 @@
    does to a whole molecule. Nothing here reads a file or draws. */
 import { neighboursOf, ringsOf } from './chemistry';
 import { bondsOf, type Atom, type Molecule } from './model';
+import { present } from '../../../../../core/platform/present';
 
 export interface Point {
   x: number;
@@ -42,7 +43,7 @@ export function anglesFor(
     return Array.from({ length: count }, (_, i) => start + (i * TAU) / count);
   }
   if (occupied.length === 1) {
-    const back = angleOf(at, occupied[0]!);
+    const back = angleOf(at, present(occupied[0], 'occupied[0]'));
     if (count === 1) {
       if (options.linear) {
         return [back + Math.PI];
@@ -51,8 +52,8 @@ export function anglesFor(
       const other = back - TAU / 3;
       if (options.before) {
         /* the side of the bond the atom before the neighbour is on: the new atom goes to the other */
-        const before = sideOf(occupied[0]!, at, options.before);
-        const first = sideOf(occupied[0]!, at, along(at, one, 1));
+        const before = sideOf(present(occupied[0], 'occupied[0]'), at, options.before);
+        const first = sideOf(present(occupied[0], 'occupied[0]'), at, along(at, one, 1));
         return [Math.sign(before) === Math.sign(first) ? other : one];
       }
       /* with nothing to zigzag from, the side that points up or to the right */
@@ -67,8 +68,8 @@ export function anglesFor(
   let widest = 0;
   let from = 0;
   for (let i = 0; i < angles.length; i++) {
-    const start = angles[i]!;
-    const end = i + 1 < angles.length ? angles[i + 1]! : angles[0]! + TAU;
+    const start = present(angles[i], 'angles[i]');
+    const end = i + 1 < angles.length ? present(angles[i + 1], 'angles[i + 1]') : present(angles[0], 'angles[0]') + TAU;
     if (end - start > widest) {
       widest = end - start;
       from = start;
@@ -136,8 +137,10 @@ function ringSystemsOf(rings: readonly string[][]): string[][][] {
 function systemLayout(rings: readonly string[][], length: number): Map<string, Point> {
   const placed = new Map<string, Point>();
   const ordered = [...rings].sort((a, b) => (b.length === 6 ? 1 : 0) - (a.length === 6 ? 1 : 0));
-  const first = ordered[0]!;
-  ringAround({ x: 0, y: 0 }, first.length, length).forEach((point, at) => placed.set(first[at]!, point));
+  const first = present(ordered[0], 'ordered[0]');
+  ringAround({ x: 0, y: 0 }, first.length, length).forEach((point, at) =>
+    placed.set(present(first[at], 'first[at]'), point),
+  );
   const left = new Set(ordered.slice(1));
   while (left.size) {
     /* the ring that shares the most with what is laid out */
@@ -152,9 +155,11 @@ function systemLayout(rings: readonly string[][], length: number): Map<string, P
     }
     if (!best) {
       /* a ring that shares nothing goes beside the rest */
-      best = left.values().next().value!;
+      best = present(left.values().next().value, 'left.values().next().value');
       const right = Math.max(...[...placed.values()].map(point => point.x)) + length * 2;
-      ringAround({ x: right, y: 0 }, best.length, length).forEach((point, at) => placed.set(best![at]!, point));
+      ringAround({ x: right, y: 0 }, best.length, length).forEach((point, at) =>
+        placed.set(present(present(best, 'best')[at], "present(best, 'best')[at]"), point),
+      );
       left.delete(best);
       continue;
     }
@@ -164,20 +169,30 @@ function systemLayout(rings: readonly string[][], length: number): Map<string, P
     /* two atoms of it next to each other that are laid out: it is fused on their bond */
     let pair = -1;
     for (let i = 0; i < size; i++) {
-      if (placed.has(best[i]!) && placed.has(best[(i + 1) % size]!)) {
+      if (
+        placed.has(present(best[i], 'best[i]')) &&
+        placed.has(present(best[(i + 1) % size], 'best[(i + 1) % size]'))
+      ) {
         pair = i;
       }
     }
     if (pair >= 0) {
       const ring = [...best.slice(pair), ...best.slice(0, pair)];
-      const a = placed.get(ring[0]!)!;
-      const b = placed.get(ring[1]!)!;
+      const a = present(placed.get(present(ring[0], 'ring[0]')), "placed.get(present(ring[0], 'ring[0]'))");
+      const b = present(placed.get(present(ring[1], 'ring[1]')), "placed.get(present(ring[1], 'ring[1]'))");
       /* on the side of the bond away from the rest */
-      const side = -Math.sign(sideOf(a, b, nearestCentreOf(rings, ring[0]!, ring[1]!, placed) ?? centroid)) || 1;
+      const side =
+        -Math.sign(
+          sideOf(
+            a,
+            b,
+            nearestCentreOf(rings, present(ring[0], 'ring[0]'), present(ring[1], 'ring[1]'), placed) ?? centroid,
+          ),
+        ) || 1;
       const points = ringOnBond(a, b, size, side);
       ring.forEach((id, at) => {
         if (!placed.has(id)) {
-          placed.set(id, points[at]!);
+          placed.set(id, present(points[at], 'points[at]'));
         }
       });
       continue;
@@ -185,11 +200,11 @@ function systemLayout(rings: readonly string[][], length: number): Map<string, P
     /* one atom in common: a spiro ring, turned away from the rest */
     const common = best.findIndex(id => placed.has(id));
     const ring = [...best.slice(common), ...best.slice(0, common)];
-    const at = placed.get(ring[0]!)!;
+    const at = present(placed.get(present(ring[0], 'ring[0]')), "placed.get(present(ring[0], 'ring[0]'))");
     const points = ringFromAtom(at, angleOf(centroid, at), size, length);
     ring.forEach((id, index) => {
       if (!placed.has(id)) {
-        placed.set(id, points[index]!);
+        placed.set(id, present(points[index], 'points[index]'));
       }
     });
   }
@@ -203,7 +218,7 @@ function nearestCentreOf(
   placed: Map<string, Point>,
 ): Point | undefined {
   const ring = rings.find(one => one.includes(a) && one.includes(b) && one.every(id => placed.has(id)));
-  return ring ? centroidOf(ring.map(id => placed.get(id)!)) : undefined;
+  return ring ? centroidOf(ring.map(id => present(placed.get(id), 'placed.get(id)'))) : undefined;
 }
 export const centroidOf = (points: readonly Point[]): Point =>
   points.length
@@ -236,16 +251,16 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
     }
   }
   const put = (id: string, point: Point): void => {
-    const atom = byId.get(id)!;
+    const atom = present(byId.get(id), 'byId.get(id)');
     atom.x = point.x;
     atom.y = point.y;
     placed.add(id);
   };
   /* a ring system with no atom placed goes in as one piece, its atom id at a point and lying in a direction from it */
   const placeSystem = (id: string, at: Point, direction: number | undefined): string[] => {
-    const system = systemOf.get(id)!;
+    const system = present(systemOf.get(id), 'systemOf.get(id)');
     const local = systemLayout(system, length);
-    const atLocal = local.get(id)!;
+    const atLocal = present(local.get(id), 'local.get(id)');
     const centre = centroidOf([...local.values()]);
     const turn = direction === undefined ? 0 : direction - angleOf(atLocal, centre);
     const cos = Math.cos(turn);
@@ -255,7 +270,7 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
       if (placed.has(one)) {
         continue;
       }
-      const point = local.get(one)!;
+      const point = present(local.get(one), 'local.get(one)');
       const dx = point.x - atLocal.x;
       const dy = point.y - atLocal.y;
       put(one, { x: at.x + dx * cos - dy * sin, y: at.y + dx * sin + dy * cos });
@@ -274,7 +289,7 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
     const xs = molecule.atoms.filter(atom => placed.has(atom.id)).map(atom => atom.x);
     return xs.length ? { x: Math.max(...xs) + length * 2.5, y: 0 } : { x: 0, y: 0 };
   };
-  const pointOf = (id: string): Point => byId.get(id)!;
+  const pointOf = (id: string): Point => present(byId.get(id), 'byId.get(id)');
   for (const first of missing) {
     if (placed.has(first.id)) {
       continue;
@@ -290,12 +305,12 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
       if (ringAtom) {
         queue.push(...placeSystem(ringAtom, origin, undefined));
       } else {
-        put(fragment[0]!, origin);
-        queue.push(fragment[0]!);
+        put(present(fragment[0], 'fragment[0]'), origin);
+        queue.push(present(fragment[0], 'fragment[0]'));
       }
     }
     while (queue.length) {
-      const id = queue.shift()!;
+      const id = present(queue.shift(), 'queue.shift()');
       const around = neighbours.get(id) ?? [];
       const free = around.filter(one => !placed.has(one));
       if (!free.length) {
@@ -315,7 +330,7 @@ export function placeMissing(molecule: Molecule, length: number, start?: Point):
         if (placed.has(next)) {
           return;
         }
-        const angle = angles[i]!;
+        const angle = present(angles[i], 'angles[i]');
         const point = along(at, angle, length);
         if (wholeSystemMissing(next)) {
           queue.push(...placeSystem(next, point, angle));
@@ -333,7 +348,7 @@ function fragmentOf(id: string, neighbours: Map<string, string[]>): string[] {
   const seen = new Set([id]);
   const queue = [id];
   for (let at = 0; at < queue.length; at++) {
-    for (const next of neighbours.get(queue[at]!) ?? []) {
+    for (const next of neighbours.get(present(queue[at], 'queue[at]')) ?? []) {
       if (!seen.has(next)) {
         seen.add(next);
         queue.push(next);
@@ -366,12 +381,17 @@ export function laidOutAgain(molecule: Molecule, length: number): void {
 export function sproutAngle(molecule: Molecule, atom: Atom): number {
   const byId = new Map(molecule.atoms.map(one => [one.id, one]));
   const neighbours = neighboursOf(molecule);
-  const around = (neighbours.get(atom.id) ?? []).map(id => byId.get(id)!).filter(Boolean);
+  const around = (neighbours.get(atom.id) ?? []).map(id => present(byId.get(id), 'byId.get(id)')).filter(Boolean);
   const before =
     around.length === 1
-      ? (neighbours.get(around[0]!.id) ?? []).map(id => byId.get(id)!).find(one => one && one.id !== atom.id)
+      ? (neighbours.get(present(around[0], 'around[0]').id) ?? [])
+          .map(id => present(byId.get(id), 'byId.get(id)'))
+          .find(one => one && one.id !== atom.id)
       : undefined;
-  return anglesFor(atom, around, 1, { linear: isLinear(molecule, atom.id), ...(before ? { before } : {}) })[0]!;
+  return present(
+    anglesFor(atom, around, 1, { linear: isLinear(molecule, atom.id), ...(before ? { before } : {}) })[0],
+    'anglesFor(atom, around, 1, { linear: isLinear(molecule, a...',
+  );
 }
 
 /** A point at a length from another, in a direction. */

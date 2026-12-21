@@ -1,6 +1,7 @@
 /* Keys as LilyPond writes them (etalii.adp spec 120, FR-016): how many sharps or flats a key has, and the alteration it
    gives each step, which the engraver draws and an edit spells a moved note by. */
 import type { MusicEvent } from './types';
+import { present } from '../../../../../core/platform/present';
 
 const MODES: Record<string, number> = {
   major: 0,
@@ -20,7 +21,10 @@ export function fifthsOf(key: MusicEvent): number {
   if (!tonic) {
     return 0;
   }
-  const fifths = TONICS[tonic.step]! + Math.round(tonic.alter * 14) + (MODES[key.value ?? 'major'] ?? 0);
+  const fifths =
+    present(TONICS[tonic.step], 'TONICS[tonic.step]') +
+    Math.round(tonic.alter * 14) +
+    (MODES[key.value ?? 'major'] ?? 0);
   return Math.max(-7, Math.min(7, fifths));
 }
 const SHARPS = [3, 0, 4, 1, 5, 2, 6];
@@ -29,7 +33,8 @@ const FLATS = [6, 2, 5, 1, 4, 0, 3];
 export function keyAlterations(fifths: number): number[] {
   const alterations = [0, 0, 0, 0, 0, 0, 0];
   for (let i = 0; i < Math.abs(fifths); i++) {
-    alterations[(fifths > 0 ? SHARPS : FLATS)[i]!] = fifths > 0 ? 0.5 : -0.5;
+    alterations[present((fifths > 0 ? SHARPS : FLATS)[i], '(fifths > 0 ? SHARPS : FLATS)[i]')] =
+      fifths > 0 ? 0.5 : -0.5;
   }
   return alterations;
 }

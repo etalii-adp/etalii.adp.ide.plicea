@@ -7,6 +7,7 @@
    The parser is made the first time a text is read, and once. */
 import { Lark, Tree, type Node } from '@etalii/lark';
 import { lexLily, TOKENS } from './lexer';
+import { present } from '../../../../../core/platform/present';
 
 export const GRAMMAR = String.raw`
 start: items?
@@ -62,10 +63,10 @@ function itemsOf(items: Tree): Node[] {
   while (at instanceof Tree && at.data === 'items') {
     out.push(...at.children.slice(1).reverse());
     if (at.children.length === 1) {
-      out.push(at.children[0]!);
+      out.push(present(at.children[0], 'at.children[0]'));
       break;
     }
-    at = at.children[0]!;
+    at = present(at.children[0], 'at.children[0]');
   }
   return out.reverse();
 }

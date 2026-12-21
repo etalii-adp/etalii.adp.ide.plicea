@@ -8,6 +8,7 @@ import { formulaOf } from '../../format/chemistry';
 import { readCml, type Attribute } from '../../format/read';
 import { structureOf } from '../../format/model';
 import { applied, escaped, written, type Splice } from '../../format/write';
+import { present } from '../../../../../../core/platform/present';
 
 const ID = /^[A-Za-z][\w-]{0,63}$/;
 
@@ -68,7 +69,10 @@ export const items: ItemsForm<string> = {
       if (update.name !== undefined) {
         const read = readCml(now);
         const structure = structureOf(read);
-        const there = structure.molecules.find(one => one.id === (update.newId ?? update.key))!;
+        const there = present(
+          structure.molecules.find(one => one.id === (update.newId ?? update.key)),
+          'structure.molecules.find(one => one.id === (update.newId ...',
+        );
         if (update.name) {
           there.title = update.name;
         } else {
@@ -81,13 +85,16 @@ export const items: ItemsForm<string> = {
     if (!update.newId) {
       return undefined;
     }
-    const atom = owner!.atoms.find(one => one.key === update.key)!;
+    const atom = present(
+      present(owner, 'owner').atoms.find(one => one.key === update.key),
+      "present(owner, 'owner').atoms.find(one => one.key === upd...",
+    );
     const id = idOf(atom.attributes);
     if (!id) {
       return undefined;
     }
     splices.push({ ...id.valueSpan, text: escaped(update.newId) });
-    for (const bond of owner!.bonds) {
+    for (const bond of present(owner, 'owner').bonds) {
       if (bond.from !== atom.key && bond.to !== atom.key) {
         continue;
       }
@@ -97,7 +104,7 @@ export const items: ItemsForm<string> = {
       }
       const value = refs.value
         .split(/\s+/)
-        .map(ref => (ref === atom.key ? update.newId! : ref))
+        .map(ref => (ref === atom.key ? present(update.newId, 'update.newId') : ref))
         .join(' ');
       splices.push({ ...refs.valueSpan, text: escaped(value) });
     }

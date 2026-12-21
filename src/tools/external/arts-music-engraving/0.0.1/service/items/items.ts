@@ -11,6 +11,7 @@ import {
 import { scoreOfTexts } from '../../format/edit';
 import { readLily } from '../../format/syntax';
 import type { Score, Staff, StaffGroup } from '../../model/types';
+import { present } from '../../../../../../core/platform/present';
 
 const stavesOf = (group: StaffGroup): Staff[] =>
   group.children.flatMap(child => (child.type === 'group' ? stavesOf(child) : [child]));
@@ -46,8 +47,8 @@ export const items: ItemsForm<string> = {
   update(text, update) {
     const place = /^b\.(\d+)\.s\.(\d+)$/.exec(placeOfKey(update.key) ?? '');
     const score = place && update.name ? scoreOf(text) : undefined;
-    const book = score?.books[Number(place![1]) - 1];
-    const staff = book?.scores.flatMap(music => stavesOf(music.music))[Number(place![2]) - 1];
+    const book = score?.books[Number(present(place, 'place')[1]) - 1];
+    const staff = book?.scores.flatMap(music => stavesOf(music.music))[Number(present(place, 'place')[2]) - 1];
     if (!staff || staff.from.file !== '') {
       return undefined;
     }
@@ -61,9 +62,9 @@ export const items: ItemsForm<string> = {
     if (!name) {
       return undefined;
     }
-    const at = staff.from.start + name.index + name[0].length - name[1]!.length - 1;
-    const words = update.name!.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
-    return text.slice(0, at) + words + text.slice(at + name[1]!.length);
+    const at = staff.from.start + name.index + name[0].length - present(name[1], 'name[1]').length - 1;
+    const words = present(update.name, 'update.name').replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+    return text.slice(0, at) + words + text.slice(at + present(name[1], 'name[1]').length);
   },
   /* LilyPond keeps no ids */
   accepts: () => false,

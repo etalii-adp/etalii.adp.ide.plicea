@@ -21,6 +21,7 @@ import {
   type Came,
   type FoundProject,
 } from './tests';
+import { present } from '../../../../../core/platform/present';
 
 /** A row of the tree: a project, a class, or a test. */
 export type TestRow =
@@ -94,7 +95,7 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
     const classes = new Map<string, FoundTest[]>();
     for (const test of project.tests) {
       const key = `${test.namespace}.${test.className}`;
-      (classes.get(key) ?? classes.set(key, []).get(key)!).push(test);
+      (classes.get(key) ?? present(classes.set(key, []).get(key), 'classes.set(key, []).get(key)')).push(test);
     }
     const projectRow = rows.length;
     const outcomes: Array<Came['outcome']> = [];
@@ -123,8 +124,8 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
         rows.splice(classRow, 0, {
           kind: 'class',
           key: `${project.owner.item.id}:${project.path}:${key}`,
-          label: tests[0]!.className,
-          namespace: tests[0]!.namespace,
+          label: present(tests[0], 'tests[0]').className,
+          namespace: present(tests[0], 'tests[0]').namespace,
           came: worst(ofClass),
         });
       }

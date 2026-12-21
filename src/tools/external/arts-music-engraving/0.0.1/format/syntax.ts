@@ -4,6 +4,7 @@
 import type { Token, Tree } from '@etalii/lark';
 import { parseLily } from './grammar';
 import { lexLily } from './lexer';
+import { present } from '../../../../../core/platform/present';
 
 export interface Fault {
   readonly message: string;
@@ -40,7 +41,7 @@ function faultOf(text: string, error: unknown): Fault {
     }
     if (top.type !== closes) {
       return {
-        message: `This ${SIGN[token.type]} closes no ${SIGN[closes]}: the ${SIGN[top.type]} of line ${top.line}, column ${top.column} is still open, and needs a ${SIGN[OPENS[top.type]!]} first.`,
+        message: `This ${SIGN[token.type]} closes no ${SIGN[closes]}: the ${SIGN[top.type]} of line ${top.line}, column ${top.column} is still open, and needs a ${SIGN[present(OPENS[top.type], 'OPENS[top.type]')]} first.`,
         ...at(token),
       };
     }
@@ -49,7 +50,7 @@ function faultOf(text: string, error: unknown): Fault {
   const top = open.at(-1);
   if (top) {
     return {
-      message: `This ${SIGN[top.type]} is never closed: the text ends before its ${SIGN[OPENS[top.type]!]}.`,
+      message: `This ${SIGN[top.type]} is never closed: the text ends before its ${SIGN[present(OPENS[top.type], 'OPENS[top.type]')]}.`,
       ...at(top),
     };
   }
@@ -81,7 +82,7 @@ export function readLily(text: string): ReadLily {
   }
   readLast.set(text, read);
   if (readLast.size > READ_LAST) {
-    readLast.delete(readLast.keys().next().value!);
+    readLast.delete(present(readLast.keys().next().value, 'readLast.keys().next().value'));
   }
   return read;
 }

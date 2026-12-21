@@ -58,6 +58,7 @@ import { readCml, type BondOrder } from '../../format/read';
 import { smilesOf } from '../../format/smiles';
 import { edited } from '../../client/shared';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -69,7 +70,8 @@ const ORDER_OF: Readonly<Record<(typeof ORDERS)[number], BondOrder>> = {
   triple: 3,
   aromatic: 'A',
 };
-const ORDER_NAME = (order: BondOrder): string => (order === 'A' ? 'aromatic' : ORDERS[order - 1]!);
+const ORDER_NAME = (order: BondOrder): string =>
+  order === 'A' ? 'aromatic' : present(ORDERS[order - 1], 'ORDERS[order - 1]');
 const STEREOS = ['none', 'wedge', 'hash'] as const;
 const RADICALS = ['none', 'doublet', 'singlet', 'triplet'] as const;
 const RADICAL_OF: Readonly<Record<(typeof RADICALS)[number], number | undefined>> = {
@@ -128,7 +130,7 @@ function moleculeNamed(structure: Structure, named: string): Molecule {
     one => one.id,
     one => one.title ?? '',
   );
-  return structure.molecules[at]!;
+  return present(structure.molecules[at], 'structure.molecules[at]');
 }
 /* the key of an atom a parameter names */
 function atomNamed(structure: Structure, id: string): string {
@@ -316,14 +318,14 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const named = textArg(args, 'molecule', true);
       return changed(doc, 'Add atom', structure => {
         if (to) {
-          const from = partsOf(atomNamed(structure, to))!;
+          const from = present(partsOf(atomNamed(structure, to)), 'partsOf(atomNamed(structure, to))');
           const made = sprout(structure, from.molecule, from.id, element, order);
-          return `Added the atom ${partsOf(made)!.id} (${element}), bonded to ${to}.`;
+          return `Added the atom ${present(partsOf(made), 'partsOf(made)').id} (${element}), bonded to ${to}.`;
         }
         const molecule = named ? moleculeNamed(structure, named).id : undefined;
         const place = at ?? besideAll(structure);
         const made = addAtom(structure, element, place, molecule);
-        return `Added the atom ${partsOf(made)!.id} (${element}) in the molecule ${partsOf(made)!.molecule}.`;
+        return `Added the atom ${present(partsOf(made), 'partsOf(made)').id} (${element}) in the molecule ${present(partsOf(made), 'partsOf(made)').molecule}.`;
       });
     },
   ),
@@ -345,7 +347,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           order,
           stereo === undefined ? undefined : stereo === 'wedge' ? 'W' : stereo === 'hash' ? 'H' : '',
         );
-        return `The bond ${partsOf(key)!.id} joins ${from} and ${to} (${ORDER_NAME(order)}).`;
+        return `The bond ${present(partsOf(key), 'partsOf(key)').id} joins ${from} and ${to} (${ORDER_NAME(order)}).`;
       });
     },
   ),
@@ -441,9 +443,15 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const turn = booleanArg(args, 'turn_round');
       return changed(doc, 'Change bond', structure => {
         const key = bondNamed(structure, args);
-        const parts = partsOf(key)!;
-        const molecule = structure.molecules.find(one => one.id === parts.molecule)!;
-        const bond = molecule.bonds.find(one => one.id === parts.id)!;
+        const parts = present(partsOf(key), 'partsOf(key)');
+        const molecule = present(
+          structure.molecules.find(one => one.id === parts.molecule),
+          'structure.molecules.find(one => one.id === parts.molecule)',
+        );
+        const bond = present(
+          molecule.bonds.find(one => one.id === parts.id),
+          'molecule.bonds.find(one => one.id === parts.id)',
+        );
         if (order) {
           bond.order = ORDER_OF[order];
           if (bond.order !== 1) {
@@ -477,7 +485,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     },
     ['size'],
     (doc, args) => {
-      const size = wholeArg(args, 'size', 3, 12)!;
+      const size = present(wholeArg(args, 'size', 3, 12), "wholeArg(args, 'size', 3, 12)");
       const aromatic = booleanArg(args, 'aromatic') ?? false;
       const onBond = textArg(args, 'on_bond', true);
       const onAtom = textArg(args, 'on_atom', true);
@@ -566,7 +574,10 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['molecule', 'how'],
     (doc, args) => {
       const named = textArg(args, 'molecule');
-      const how = choiceArg(args, 'how', ['clean_up', 'flip_horizontal', 'flip_vertical', 'rotate', 'move'] as const)!;
+      const how = present(
+        choiceArg(args, 'how', ['clean_up', 'flip_horizontal', 'flip_vertical', 'rotate', 'move'] as const),
+        "choiceArg(args, 'how', ['clean_up', 'flip_horizontal', 'f...",
+      );
       const atoms = textsArg(args, 'atoms');
       const degrees = numberArg(args, 'degrees');
       const dx = numberArg(args, 'dx') ?? 0;
@@ -582,7 +593,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         } else if (how === 'flip_horizontal' || how === 'flip_vertical') {
           flipParts(structure, keys, how === 'flip_horizontal');
         } else if (how === 'rotate') {
-          rotateParts(structure, keys, degrees!);
+          rotateParts(structure, keys, present(degrees, 'degrees'));
         } else {
           moveParts(structure, keys, dx, dy);
         }
@@ -600,7 +611,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     },
     ['drawn', 'molecule'],
     (doc, args) => {
-      const drawn = booleanArg(args, 'drawn')!;
+      const drawn = present(booleanArg(args, 'drawn'), "booleanArg(args, 'drawn')");
       if (drawn === undefined) {
         throw new Error('drawn is true or false.');
       }
@@ -650,7 +661,7 @@ function besideAll(structure: Structure): { x: number; y: number } {
   if (!atoms.length) {
     return { x: 0, y: 0 };
   }
-  return { x: Math.max(...atoms.map(atom => atom.x)) + 4, y: atoms[0]!.y };
+  return { x: Math.max(...atoms.map(atom => atom.x)) + 4, y: present(atoms[0], 'atoms[0]').y };
 }
 
 export const agent: AgentForm<Doc> = {

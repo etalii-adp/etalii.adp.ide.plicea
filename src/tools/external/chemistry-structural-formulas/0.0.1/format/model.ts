@@ -5,6 +5,7 @@
 
    A place is in the units of CML's x2 and y2, which are ångströms by custom: y grows upwards, as on paper. */
 import type { BondOrder, CmlDocument } from './read';
+import { present } from '../../../../../core/platform/present';
 
 export interface Atom {
   /* its id: what the bonds name it by */
@@ -129,5 +130,5 @@ export function bondLengthOf(structure: Structure): number {
     return BOND_LENGTH;
   }
   lengths.sort((a, b) => a - b);
-  return lengths[Math.floor(lengths.length / 2)]!;
+  return present(lengths[Math.floor(lengths.length / 2)], 'lengths[Math.floor(lengths.length / 2)]');
 }

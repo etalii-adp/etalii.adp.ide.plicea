@@ -8,6 +8,7 @@
 import type { ToolboxEntry, ToolboxGroup } from '../../../../../core/client/common/tool/kit';
 import { SELECT } from '../../../../../core/client/common/tool/kit';
 import { COMMANDS, PALETTES, type Command } from '../../../../libraries/library-math/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 export const CARD_WAY = 'card';
 const COMMAND = 'cmd:';
@@ -43,7 +44,7 @@ export function entryGroups(
       .filter(command => command.group === title)
       .map(command => ({
         id: COMMAND + command.name,
-        label: `${command.title[0]!.toUpperCase()}${command.title.slice(1)} (\\${command.name})`,
+        label: `${present(command.title[0], 'command.title[0]').toUpperCase()}${command.title.slice(1)} (\\${command.name})`,
         hint: `Double-click or drag into a formula, or type \\${command.name}`,
         command,
       })),
