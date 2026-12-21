@@ -74,7 +74,9 @@ export function changeBy(
     .change(box => {
       box.text = edited(box.text, sheet => ({ sheet: operation(sheet) }), notationsNow()).text;
     }, pick)
-    .catch(error => sheets.host.problems.failed(sheets.item, saidOf(error)));
+    .catch(error => {
+      sheets.host.problems.failed(sheets.item, saidOf(error));
+    });
 }
 
 /* a formula of Popcorn typed in a field, or what is wrong with it */
@@ -115,7 +117,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
               'Label',
               typed(
                 card.label ?? '',
-                value => run(now => withCardMarks(now, card.id, { label: value.trim() || null })),
+                value => {
+                  run(now => withCardMarks(now, card.id, { label: value.trim() || null }));
+                },
                 locked,
               ),
             ],
@@ -124,7 +128,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
               choice(
                 card.numbered ? 'yes' : '',
                 YES_NO,
-                value => run(now => withCardMarks(now, card.id, { numbered: !!value })),
+                value => {
+                  run(now => withCardMarks(now, card.id, { numbered: !!value }));
+                },
                 locked,
               ),
             ],
@@ -133,7 +139,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
               choice(
                 card.definition ? 'yes' : '',
                 YES_NO,
-                value => run(now => withCardMarks(now, card.id, { definition: !!value })),
+                value => {
+                  run(now => withCardMarks(now, card.id, { definition: !!value }));
+                },
                 locked,
               ),
             ],
@@ -158,7 +166,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
               'X',
               numbered(
                 String(card.x),
-                value => run(now => moved(now, [card.id], (Number(value) || 0) - card.x, 0)),
+                value => {
+                  run(now => moved(now, [card.id], (Number(value) || 0) - card.x, 0));
+                },
                 locked,
                 { step: 8 },
               ),
@@ -167,7 +177,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
               'Y',
               numbered(
                 String(card.y),
-                value => run(now => moved(now, [card.id], 0, (Number(value) || 0) - card.y)),
+                value => {
+                  run(now => moved(now, [card.id], 0, (Number(value) || 0) - card.y));
+                },
                 locked,
                 { step: 8 },
               ),
@@ -198,7 +210,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
               'Popcorn',
               typed(
                 popcornOf(meaning.om) ?? '',
-                value => run(now => withMeaning(now, step.id, () => popcornTyped(value), notations)),
+                value => {
+                  run(now => withMeaning(now, step.id, () => popcornTyped(value), notations));
+                },
                 locked,
                 true,
               ),
@@ -217,7 +231,17 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
                 locked,
               ),
             ],
-            ['Why', typed(step.why ?? '', value => run(now => withWhy(now, step.id, value)), locked, true)],
+            [
+              'Why',
+              typed(
+                step.why ?? '',
+                value => {
+                  run(now => withWhy(now, step.id, value));
+                },
+                locked,
+                true,
+              ),
+            ],
             ['OpenMath', omXml(meaning.om)],
           ],
         ],
@@ -237,14 +261,22 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
           [
             [
               'Title',
-              typed(frame.title, value => run(now => withFrame(now, frame.id, { title: value.trim() })), locked),
+              typed(
+                frame.title,
+                value => {
+                  run(now => withFrame(now, frame.id, { title: value.trim() }));
+                },
+                locked,
+              ),
             ],
             [
               'Collapsed',
               choice(
                 frame.collapsed ? 'yes' : '',
                 YES_NO,
-                value => run(now => withFrame(now, frame.id, { collapsed: !!value })),
+                value => {
+                  run(now => withFrame(now, frame.id, { collapsed: !!value }));
+                },
                 locked,
               ),
             ],
@@ -252,7 +284,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
               'Width',
               numbered(
                 String(frame.width),
-                value => run(now => withFrame(now, frame.id, { width: Math.max(80, Number(value) || frame.width) })),
+                value => {
+                  run(now => withFrame(now, frame.id, { width: Math.max(80, Number(value) || frame.width) }));
+                },
                 locked,
                 { min: 80, step: 8 },
               ),
@@ -261,7 +295,9 @@ export function sheetOf(doc: DeepReadonly<OmtBox>, element: string, sheets: Shee
               'Height',
               numbered(
                 String(frame.height),
-                value => run(now => withFrame(now, frame.id, { height: Math.max(48, Number(value) || frame.height) })),
+                value => {
+                  run(now => withFrame(now, frame.id, { height: Math.max(48, Number(value) || frame.height) }));
+                },
                 locked,
                 { min: 48, step: 8 },
               ),
@@ -307,7 +343,7 @@ function itemSheet(
     return null;
   }
   const { locked } = sheets;
-  const groups: (PropGroup | Falsy)[] = [];
+  const groups: Array<PropGroup | Falsy> = [];
   const cd = item.kind === 'token' ? item.attributes[CD] : undefined;
   const name = item.kind === 'token' ? item.attributes[NAME] : undefined;
   const symbol = cd && name ? carriedIndex().symbol(cd, name) : undefined;
@@ -392,7 +428,7 @@ export function severalOf(
   doc: DeepReadonly<OmtBox>,
   elements: readonly string[],
   sheets: Sheets<OmtBox>,
-): readonly (PropGroup | Falsy)[] {
+): ReadonlyArray<PropGroup | Falsy> {
   const { read } = readOf(doc.text);
   const cards = elements.filter(id => cardOf(read.sheet, id));
   const steps = elements.filter(id => stepOf(read.sheet, id));

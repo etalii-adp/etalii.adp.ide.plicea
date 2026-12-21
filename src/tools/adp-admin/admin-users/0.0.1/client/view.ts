@@ -45,12 +45,15 @@ export const viewWith =
         selected: host.hierarchy.selected().id,
         /* the users that were deleted have no account, and so no state */
         states: !factsRead(host) || !rows.length || rows.some(row => row.state),
-        pick: id =>
+        pick: id => {
           of(id, user => {
             host.hierarchy.pick(user);
             host.shell.redraw();
-          }),
-        open: id => of(id, host.shell.openDoc),
+          });
+        },
+        open: id => {
+          of(id, host.shell.openDoc);
+        },
       }),
     );
   };

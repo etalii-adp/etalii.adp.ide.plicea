@@ -150,7 +150,9 @@ export function closeReading(host: ToolHost, item: Item): void {
 
 async function start(host: ToolHost, item: Item, reading: Reading): Promise<void> {
   const { project } = reading;
-  const redraw = (): void => host.shell.redraw();
+  const redraw = (): void => {
+    host.shell.redraw();
+  };
   const kept = await ask<Sourced & { kept: KeptProject; sends: boolean }>(host, item, reading, 'kept', 'kept', {
     project,
   });
@@ -213,7 +215,8 @@ export async function readThreads(host: ToolHost, item: Item, reading: Reading):
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (!MISSING.test(message)) {
-      return failed(host, item, reading, 'threads', error);
+      failed(host, item, reading, 'threads', error);
+      return;
     }
     /* a project the source does not know is one line in the viewer and one warning, not an error (FR-010d) */
     reading.missing = message;

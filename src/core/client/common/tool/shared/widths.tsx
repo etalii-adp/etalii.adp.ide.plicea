@@ -17,7 +17,13 @@ export const Widths = ({
   <Side>
     <div class="seg" id={id}>
       {WIDTHS.map(([shown, name]) => (
-        <button class={shown === (width ?? WIDTHS[0][0]) ? 'on' : ''} data-w={shown} onClick={() => setWidth(shown)}>
+        <button
+          class={shown === (width ?? WIDTHS[0][0]) ? 'on' : ''}
+          data-w={shown}
+          onClick={() => {
+            setWidth(shown);
+          }}
+        >
           {name}
         </button>
       ))}

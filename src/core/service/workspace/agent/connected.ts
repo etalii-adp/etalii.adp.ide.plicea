@@ -127,7 +127,7 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
 }
 
 /* the server tools a level switched on */
-const SERVER_TOOLS: readonly (readonly [string, ServerTool])[] = [
+const SERVER_TOOLS: ReadonlyArray<readonly [string, ServerTool]> = [
   [AGENT_WEB_SEARCH, 'web_search'],
   [AGENT_WEB_FETCH, 'web_fetch'],
   [AGENT_CODE_EXECUTION, 'code_execution'],

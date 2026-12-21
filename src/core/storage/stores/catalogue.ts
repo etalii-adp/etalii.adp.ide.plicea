@@ -21,8 +21,8 @@ import type {
 /* the wizard as it was read: its questions and recipes still say which answers they are for */
 interface Wizard {
   sizes: SolutionSizeInfo[];
-  questions: (WizardQuestionInfo & { sizes: readonly string[] })[];
-  recipes: (RecipeInfo & { sizes: readonly string[]; needs: readonly string[] })[];
+  questions: Array<WizardQuestionInfo & { sizes: readonly string[] }>;
+  recipes: Array<RecipeInfo & { sizes: readonly string[]; needs: readonly string[] }>;
   areas: RecipeAreaInfo[];
   brief: string;
   briefKind: string;

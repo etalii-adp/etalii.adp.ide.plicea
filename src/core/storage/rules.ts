@@ -143,12 +143,12 @@ export const fits = (
 ): boolean => (!recipe.sizes.length || recipe.sizes.includes(sizeId)) && recipe.needs.every(id => chosen.has(id));
 /* what the wizard was told: every question that has an answer, with the options that were chosen for it */
 export const answersOf = (
-  questions: readonly {
+  questions: ReadonlyArray<{
     readonly title: string;
-    readonly options: readonly { readonly id: string; readonly label: string }[];
-  }[],
+    readonly options: ReadonlyArray<{ readonly id: string; readonly label: string }>;
+  }>,
   chosen: ReadonlySet<string>,
-): (readonly [title: string, labels: string[]])[] =>
+): Array<readonly [title: string, labels: string[]]> =>
   questions
     .map(
       question =>

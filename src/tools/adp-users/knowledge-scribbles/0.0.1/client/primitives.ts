@@ -32,7 +32,7 @@ export const primitives = (): readonly Primitive[] => [...all.values()];
 /* the primitive a shape names, or none where the tool has no such one */
 export const primitiveOf = (name: string): Primitive | undefined => all.get(name);
 /* the primitives group by group, as the Toolbox shows them: a group that has none is left out */
-export const primitivesBy = (): { group: PrimitiveGroup; title: string; primitives: Primitive[] }[] =>
+export const primitivesBy = (): Array<{ group: PrimitiveGroup; title: string; primitives: Primitive[] }> =>
   PRIMITIVE_GROUPS.map(group => ({
     group,
     title: GROUP_NAMES[group],

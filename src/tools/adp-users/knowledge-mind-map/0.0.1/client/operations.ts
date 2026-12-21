@@ -180,8 +180,8 @@ export function moveOut(doc: MindMapDocument, path: string): string {
 export function placesFor(
   doc: DeepReadonly<MindMapDocument>,
   path: string,
-): { path: string; text: string; depth: number }[] {
-  const places: { path: string; text: string; depth: number }[] = [];
+): Array<{ path: string; text: string; depth: number }> {
+  const places: Array<{ path: string; text: string; depth: number }> = [];
   const walk = (node: DeepReadonly<MindNode>, at: string, depth: number): void => {
     if (at === path) {
       return;
@@ -189,7 +189,9 @@ export function placesFor(
     if (at !== parentOf(path)) {
       places.push({ path: at, text: node.text, depth });
     }
-    (node.children ?? []).forEach((child, place) => walk(child, `${at}.${place}`, depth + 1));
+    (node.children ?? []).forEach((child, place) => {
+      walk(child, `${at}.${place}`, depth + 1);
+    });
   };
   walk(doc.root, 'r', 0);
   return places;

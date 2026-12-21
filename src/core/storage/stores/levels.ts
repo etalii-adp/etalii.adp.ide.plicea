@@ -54,7 +54,9 @@ export class LevelsStore {
       projectId,
       LevelsSnapshotSchema,
       () => link.of(projectId, true)(Levels.method.read),
-      snapshot => this.take(snapshot),
+      snapshot => {
+        this.take(snapshot);
+      },
     );
     /* what a level keeps is put on the levels that arrive later as well */
     solution.onArrived(() => this.last && this.take(this.last));

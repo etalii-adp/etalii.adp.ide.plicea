@@ -22,7 +22,7 @@ const ITSELF = '@';
 export function linesOf(
   documents: readonly LinkableDocument[],
   offered: (document: LinkableDocument, item: LinkableItem) => boolean,
-): { picked: Picked; said: string; under: string }[] {
+): Array<{ picked: Picked; said: string; under: string }> {
   return documents.flatMap(document =>
     document.items
       .filter(item => offered(document, item))

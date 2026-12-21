@@ -68,7 +68,7 @@ export class ScopeGuestBackend extends GuestWire {
   private readonly changedWhile = new Map<string, string[]>();
   private readonly undoneWhile = new Map<string, string[]>();
   /* who waits for a document that has not arrived yet */
-  private readonly waiting = new Map<string, (() => void)[]>();
+  private readonly waiting = new Map<string, Array<() => void>>();
 
   constructor(
     items: readonly SharedItem[],
@@ -104,7 +104,7 @@ export class ScopeGuestBackend extends GuestWire {
       text?: string;
       label?: string;
       baseVersion?: string;
-      documents?: { itemId?: string; text?: string; baseVersion?: string }[];
+      documents?: Array<{ itemId?: string; text?: string; baseVersion?: string }>;
       workbench?: { documentId?: string };
     };
     const label = CANVAS_WRITES[name];
@@ -205,7 +205,9 @@ export class ScopeGuestBackend extends GuestWire {
       return;
     }
     this.looking = looking;
-    void this.ready.then(() => this.stale('all'));
+    void this.ready.then(() => {
+      this.stale('all');
+    });
   }
 
   /* a document as the host has it now, with what this guest changed and the host did not carry out yet */
@@ -231,7 +233,8 @@ export class ScopeGuestBackend extends GuestWire {
     }
     const text = form.pageText(identity, drawing);
     if (this.project.text(id) === text) {
-      return arrived();
+      arrived();
+      return;
     }
     this.project.write(id, text).catch(ignored('backends/guest/scope')).finally(arrived);
   }
@@ -254,7 +257,9 @@ export class ScopeGuestBackend extends GuestWire {
   /* the labels of this guest's own Undo and Redo of a document, as the host says them */
   told(doc: string, labels: { undo: string; redo: string }): void {
     this.said.set(doc, labels);
-    void this.ready.then(() => this.tellHistory());
+    void this.ready.then(() => {
+      this.tellHistory();
+    });
   }
 
   private listOf(of: Map<string, string[]>): string[] {

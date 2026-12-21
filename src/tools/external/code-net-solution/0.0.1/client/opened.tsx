@@ -24,7 +24,9 @@ const FolderChoice = ({
     aria-label={label}
     value={value}
     disabled={s.locked}
-    onChange={event => set(event.currentTarget.value)}
+    onChange={event => {
+      set(event.currentTarget.value);
+    }}
   >
     <option value="">{s.folderLabel('')}</option>
     {s.folders.map(one => (
@@ -59,7 +61,9 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
                     class="lnk"
                     title={row.project.path}
                     disabled={!row.item}
-                    onClick={() => s.open(row)}
+                    onClick={() => {
+                      s.open(row);
+                    }}
                   >
                     {row.name}
                   </button>
@@ -69,7 +73,9 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
                     s={s}
                     value={row.project.folder}
                     label={`Solution folder of ${row.name}`}
-                    set={folder => s.moveProject(row.project.path, folder)}
+                    set={folder => {
+                      s.moveProject(row.project.path, folder);
+                    }}
                   />
                 </td>
                 <td>
@@ -79,7 +85,9 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
                     value={row.project.displayName ?? ''}
                     placeholder="Its file name"
                     disabled={s.locked}
-                    onChange={event => s.setDisplayName(row.project.path, event.currentTarget.value)}
+                    onChange={event => {
+                      s.setDisplayName(row.project.path, event.currentTarget.value);
+                    }}
                   />
                 </td>
                 <td>
@@ -87,7 +95,9 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
                     type="button"
                     class="btn"
                     disabled={s.locked}
-                    onClick={() => s.removeProject(row.project.path)}
+                    onClick={() => {
+                      s.removeProject(row.project.path);
+                    }}
                   >
                     Remove
                   </button>
@@ -112,7 +122,9 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
           aria-label="Project to add"
           value={typed.chosen}
           disabled={s.locked || !s.addable.length}
-          onChange={event => typed.choose(event.currentTarget.value)}
+          onChange={event => {
+            typed.choose(event.currentTarget.value);
+          }}
         >
           <option value="">{s.addable.length ? 'Choose a project' : 'Every project of the hierarchy is in it'}</option>
           {s.addable.map(one => (
@@ -133,7 +145,9 @@ const Projects = ({ s }: { s: NetSolutionView }): VNode => {
           class="in"
           value={s.startup}
           disabled={!s.startable.length}
-          onChange={event => s.chooseStartup(event.currentTarget.value)}
+          onChange={event => {
+            s.chooseStartup(event.currentTarget.value);
+          }}
         >
           {s.startable.length ? null : <option value="">No project starts a program</option>}
           {s.startable.map(row => (
@@ -163,7 +177,9 @@ const Folders = ({ s }: { s: NetSolutionView }): VNode => {
                     aria-label={`Name of ${folder}`}
                     value={folder}
                     disabled={s.locked}
-                    onChange={event => s.renameFolder(folder, event.currentTarget.value)}
+                    onChange={event => {
+                      s.renameFolder(folder, event.currentTarget.value);
+                    }}
                   />
                 </td>
                 <td>
@@ -171,7 +187,14 @@ const Folders = ({ s }: { s: NetSolutionView }): VNode => {
                   {s.rows.filter(row => row.project.folder === folder).length === 1 ? '' : 's'}
                 </td>
                 <td>
-                  <button type="button" class="btn" disabled={s.locked} onClick={() => s.removeFolder(folder)}>
+                  <button
+                    type="button"
+                    class="btn"
+                    disabled={s.locked}
+                    onClick={() => {
+                      s.removeFolder(folder);
+                    }}
+                  >
                     Remove
                   </button>
                 </td>
@@ -196,7 +219,9 @@ const Folders = ({ s }: { s: NetSolutionView }): VNode => {
           placeholder="As /src/ or /tests/unit/"
           value={typed.folder}
           disabled={s.locked}
-          onInput={event => typed.setFolder(event.currentTarget.value)}
+          onInput={event => {
+            typed.setFolder(event.currentTarget.value);
+          }}
         />
         <button type="submit" class="btn" disabled={s.locked || !typed.folder.trim()}>
           Add Folder
@@ -236,7 +261,9 @@ const Names = ({
             title={`Remove ${name}`}
             aria-label={`Remove ${name}`}
             disabled={s.locked || names.length < 2}
-            onClick={() => set(names.filter(one => one !== name))}
+            onClick={() => {
+              set(names.filter(one => one !== name));
+            }}
           >
             ×
           </button>
@@ -259,7 +286,9 @@ const Names = ({
         placeholder={placeholder}
         value={typed}
         disabled={s.locked}
-        onInput={event => type(event.currentTarget.value)}
+        onInput={event => {
+          type(event.currentTarget.value);
+        }}
       />
       <button type="submit" class="btn" disabled={s.locked || !typed.trim()}>
         Add
@@ -315,7 +344,13 @@ export const NetSolution = (props: NetSolutionShown): VNode => {
       />
       <TabStrip label="Solution properties">
         {PAGES.map(page => (
-          <Tab key={page} on={s.page === page} choose={() => s.choosePage(page)}>
+          <Tab
+            key={page}
+            on={s.page === page}
+            choose={() => {
+              s.choosePage(page);
+            }}
+          >
             {page}
           </Tab>
         ))}

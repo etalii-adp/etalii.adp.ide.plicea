@@ -93,18 +93,18 @@ export function documentFunctionFaults(parameters: AgentParameters): string[] {
   return schemaFaults(parameters);
 }
 
-const faultsOfSet = new WeakMap<object, readonly { readonly name: string; readonly faults: readonly string[] }[]>();
+const faultsOfSet = new WeakMap<object, ReadonlyArray<{ readonly name: string; readonly faults: readonly string[] }>>();
 
 /** Every function a tool offers the agent whose parameters a model's API would refuse, by the name it is offered under,
     with what is wrong with it: a tool's functions of its documents, and those of the tools without a kind. */
-export function agentFunctionFaults(): readonly { readonly name: string; readonly faults: readonly string[] }[] {
+export function agentFunctionFaults(): ReadonlyArray<{ readonly name: string; readonly faults: readonly string[] }> {
   /* found once for a set of tools, which changes only when tools are added: Status asks for it at every read */
   const set = userTools();
   const known = faultsOfSet.get(set);
   if (known) {
     return known;
   }
-  const found: { name: string; faults: string[] }[] = [];
+  const found: Array<{ name: string; faults: string[] }> = [];
   for (const [, form] of agentForms()) {
     for (const one of form.functions) {
       const faults = documentFunctionFaults(one.parameters);

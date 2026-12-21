@@ -12,7 +12,9 @@ let openPopup: HTMLElement | null = null;
 export function closePopup(): void {
   drop(openPopup);
   openPopup = null;
-  $$('.tbtn.open').forEach(button => button.classList.remove('open'));
+  $$('.tbtn.open').forEach(button => {
+    button.classList.remove('open');
+  });
 }
 
 /* places a popup that is on the page at a point, kept inside the window; it is the popup a click outside it closes */
@@ -74,10 +76,14 @@ export function popup(what: (choose: (item: MenuItem) => void) => ComponentChild
     }),
   );
   /* a menu inside it shows when the pointer is over its line, and when its line is chosen */
-  raised.addEventListener('pointerover', event => fit(hit(event, '.mi')));
+  raised.addEventListener('pointerover', event => {
+    fit(hit(event, '.mi'));
+  });
   raised.addEventListener('click', event => {
     const line = hit(event, '.mi');
-    requestAnimationFrame(() => fit(line));
+    requestAnimationFrame(() => {
+      fit(line);
+    });
   });
   place(raised, x, y);
   return raised;
@@ -122,7 +128,12 @@ export function toast(message: string, actionLabel?: string, action?: () => void
     }),
   );
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => drop(element), actionLabel ? 7000 : 3600);
+  toastTimer = setTimeout(
+    () => {
+      drop(element);
+    },
+    actionLabel ? 7000 : 3600,
+  );
 }
 
 /* A notice that stays until it is closed or one of its actions is chosen, at the top right under the title bar. One
@@ -132,14 +143,16 @@ export function notice(
   id: string,
   title: string,
   text: string,
-  actions: readonly { label: string; action: () => void }[] = [],
+  actions: ReadonlyArray<{ label: string; action: () => void }> = [],
 ): void {
   closeNotice(id);
   const element: HTMLElement = raise(
     h(Notice, {
       title,
       text,
-      close: () => closeNotice(id),
+      close: () => {
+        closeNotice(id);
+      },
       actions: actions.map(({ label, action }) => ({
         label,
         act: () => {
@@ -160,7 +173,7 @@ export function closeNotice(id: string): void {
 /* what a dialog has beside its two buttons: more ways to confirm it, under an arrow beside the button that does, each
    with why it is not offered where it is not; that there is nothing to confirm; and that it is a wide one */
 export interface DialogExtras {
-  more?: readonly { label: string; why?: string; action: (dialogElement: HTMLElement) => void }[];
+  more?: ReadonlyArray<{ label: string; why?: string; action: (dialogElement: HTMLElement) => void }>;
   disabled?: boolean;
   wide?: boolean;
   /* can be resized, the size it opens at as the least; the size chosen is kept under this name */
@@ -183,7 +196,9 @@ export function dialog(
       body,
       ok: okLabel,
       leave: leaveLabel,
-      cancel: () => drop(element),
+      cancel: () => {
+        drop(element);
+      },
       confirm: () => {
         accept(element);
         drop(element);
@@ -212,7 +227,9 @@ export function dialog(
 }
 
 export function copy(text: string): void {
-  const done = () => toast('Copied ' + text);
+  const done = () => {
+    toast('Copied ' + text);
+  };
   try {
     navigator.clipboard.writeText(text).then(done, done);
   } catch {

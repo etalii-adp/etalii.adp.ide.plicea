@@ -20,7 +20,9 @@ export const properties = (item: Item, host: ToolHost): PropGroup => [
       baseChoice(
         host,
         item.entryKeys?.base || undefined,
-        id => chooseBase(host, item, id),
+        id => {
+          chooseBase(host, item, id);
+        },
         !!host.hierarchy.lockedWhy(item),
       ),
     ],

@@ -74,9 +74,16 @@ export const Plane = (props: {
             data-el={`n.${node.id}`}
             title={`${node.type}: ${node.name}`}
             style={`left:${point.x}px;top:${point.y}px`}
-            onClick={() => pick(node.id)}
+            onClick={() => {
+              pick(node.id);
+            }}
             onPointerDown={
-              move && (event => drag(event, (dx, dy) => move(node.id, { x: point.x + dx, y: point.y + dy })))
+              move &&
+              (event => {
+                drag(event, (dx, dy) => {
+                  move(node.id, { x: point.x + dx, y: point.y + dy });
+                });
+              })
             }
           >
             <span class="kg-dot"></span>

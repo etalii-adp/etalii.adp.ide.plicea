@@ -32,8 +32,12 @@ export const Shelf = ({
           on.silently,
           !lines.some(line => line.key === selected && line.shelved),
         )}
-        {tool('sf-expand', 'unfold', 'Expand All', () => on.unfold(true))}
-        {tool('sf-collapse', 'fold', 'Collapse All', () => on.unfold(false))}
+        {tool('sf-expand', 'unfold', 'Expand All', () => {
+          on.unfold(true);
+        })}
+        {tool('sf-collapse', 'fold', 'Collapse All', () => {
+          on.unfold(false);
+        })}
       </span>
     </div>
     <div class="cm-list" role="tree" aria-label="Shelf" tabindex={0} ref={keyScope(on.keys)}>
@@ -70,7 +74,12 @@ export const Shelf = ({
             </>
           ) : (
             <>
-              <span class={'tw' + (line.open ? ' open' : '')} onClick={() => on.toggle(line)}>
+              <span
+                class={'tw' + (line.open ? ' open' : '')}
+                onClick={() => {
+                  on.toggle(line);
+                }}
+              >
                 {ico('chev')}
               </span>
               {line.shelved ? (

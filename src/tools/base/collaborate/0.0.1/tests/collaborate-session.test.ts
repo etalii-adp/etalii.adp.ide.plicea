@@ -69,7 +69,7 @@ function guest(room: Room, host: HostCollaboration, link: string, name = 'Ana', 
   const told = {
     drawing: undefined as TestNoteDocument | undefined,
     roster: [] as readonly Participant[],
-    refused: [] as { code: RefusedCode; message: string }[],
+    refused: [] as Array<{ code: RefusedCode; message: string }>,
     ended: [] as string[],
     labels: { undo: '', redo: '' },
     trail: [] as string[],
@@ -355,7 +355,7 @@ async function hostingVersion(version: string) {
 }
 /* a guest whose page has a version of the note's tool */
 function guestWith(room: Room, host: HostCollaboration, link: string, own: string | undefined) {
-  const told = { drawing: undefined as unknown, refused: [] as { code: RefusedCode; message: string }[] };
+  const told = { drawing: undefined as unknown, refused: [] as Array<{ code: RefusedCode; message: string }> };
   const collaboration = new GuestCollaboration(room.join(), host.hostKey, sharedFormOf, {
     drawing: drawing => void (told.drawing = drawing),
     refused: (code, message) => void told.refused.push({ code, message }),

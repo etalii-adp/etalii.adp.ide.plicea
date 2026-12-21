@@ -142,7 +142,12 @@ function Reading(props: {
       ) : (
         ''
       )}
-      <Markdown tree={tree} follow={address => props.follow(resolved(props.path, address), address)} />
+      <Markdown
+        tree={tree}
+        follow={address => {
+          props.follow(resolved(props.path, address), address);
+        }}
+      />
     </div>
   );
 }
@@ -271,7 +276,13 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
               .sort((a, b) => Number(b.feature.number) - Number(a.feature.number))
               .slice(0, 6)
               .map(one => (
-                <Card key={one.feature.folder} known={one} open={() => open(one.feature.folder)} />
+                <Card
+                  key={one.feature.folder}
+                  known={one}
+                  open={() => {
+                    open(one.feature.folder);
+                  }}
+                />
               ))}
           </div>
         </>
@@ -304,7 +315,13 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
           {group ? <h4 class="sk-group-name">{group}</h4> : ''}
           <div class="sk-cards">
             {ones.map(one => (
-              <Card key={one.feature.folder} known={one} open={() => open(one.feature.folder)} />
+              <Card
+                key={one.feature.folder}
+                known={one}
+                open={() => {
+                  open(one.feature.folder);
+                }}
+              />
             ))}
           </div>
         </div>
@@ -319,13 +336,17 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             placeholder="Search features"
             aria-label="Search features"
             value={look.search}
-            onInput={event => setLook({ search: (event.currentTarget as HTMLInputElement).value })}
+            onInput={event => {
+              setLook({ search: (event.currentTarget as HTMLInputElement).value });
+            }}
           />
           <select
             class="in"
             aria-label="Stage"
             value={look.stage}
-            onChange={event => setLook({ stage: (event.currentTarget as HTMLSelectElement).value as Stage | '' })}
+            onChange={event => {
+              setLook({ stage: (event.currentTarget as HTMLSelectElement).value as Stage | '' });
+            }}
           >
             <option value="">Every stage</option>
             {(Object.keys(STAGES) as Stage[]).map(stage => (
@@ -338,7 +359,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             <input
               type="checkbox"
               checked={look.hideDone}
-              onChange={event => setLook({ hideDone: (event.currentTarget as HTMLInputElement).checked })}
+              onChange={event => {
+                setLook({ hideDone: (event.currentTarget as HTMLInputElement).checked });
+              }}
             />
             Hide done
           </label>
@@ -409,7 +432,13 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
       const acted = tasks.tasks.filter(t => on.includes(t.line));
       page.menu(
         [
-          { label: 'Copy prompt', icon: 'copy', action: () => copy(one.feature, acted) },
+          {
+            label: 'Copy prompt',
+            icon: 'copy',
+            action: () => {
+              copy(one.feature, acted);
+            },
+          },
           {
             label: acted.length === 1 ? 'Copy id' : 'Copy ids',
             action: () => void page.clipboard(acted.map(t => t.id).join(', ')),
@@ -419,30 +448,34 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             label: 'Mark done',
             icon: 'check',
             disabled: locked ?? acted.every(t => t.done),
-            action: () =>
+            action: () => {
               page.tick(
                 path,
                 acted.filter(t => !t.done).map(t => t.line),
                 true,
-              ),
+              );
+            },
           },
           {
             label: 'Mark open',
             disabled: locked ?? acted.every(t => !t.done),
-            action: () =>
+            action: () => {
               page.tick(
                 path,
                 acted.filter(t => t.done).map(t => t.line),
                 false,
-              ),
+              );
+            },
           },
           '-',
           {
             label: 'Open in tasks.md',
             icon: 'file',
-            action: () => open(one.feature.folder, 'Tasks', { source: true, line: task.line }),
+            action: () => {
+              open(one.feature.folder, 'Tasks', { source: true, line: task.line });
+            },
           },
-          ...((entry: MenuEntry | null | undefined): ('-' | MenuEntry)[] => (entry ? ['-', entry] : []))(
+          ...((entry: MenuEntry | null | undefined): Array<'-' | MenuEntry> => (entry ? ['-', entry] : []))(
             together?.offer(),
           ),
         ],
@@ -456,9 +489,15 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
         task={task}
         selected={lines.includes(task.line)}
         locked={locked}
-        select={event => select(task, event)}
-        tick={done => page.tick(path, [task.line], done)}
-        menu={event => menu(task, event)}
+        select={event => {
+          select(task, event);
+        }}
+        tick={done => {
+          page.tick(path, [task.line], done);
+        }}
+        menu={event => {
+          menu(task, event);
+        }}
       />
     );
     const note = locked && !page.locked ? <p class="sk-empty sk-kept">{locked}</p> : '';
@@ -507,13 +546,17 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
           placeholder="Search tasks"
           aria-label="Search tasks"
           value={look.find}
-          onInput={event => setLook({ find: (event.currentTarget as HTMLInputElement).value })}
+          onInput={event => {
+            setLook({ find: (event.currentTarget as HTMLInputElement).value });
+          }}
         />
         <select
           class="in"
           aria-label="Status"
           value={look.status}
-          onChange={event => setLook({ status: (event.currentTarget as HTMLSelectElement).value as Look['status'] })}
+          onChange={event => {
+            setLook({ status: (event.currentTarget as HTMLSelectElement).value as Look['status'] });
+          }}
         >
           <option value="">Open and done</option>
           <option value="open">Open</option>
@@ -524,7 +567,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             class="in"
             aria-label="Phase"
             value={look.phase}
-            onChange={event => setLook({ phase: (event.currentTarget as HTMLSelectElement).value })}
+            onChange={event => {
+              setLook({ phase: (event.currentTarget as HTMLSelectElement).value });
+            }}
           >
             <option value="">Every phase</option>
             {tasks.phases
@@ -543,7 +588,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             class="in"
             aria-label="User story"
             value={look.story}
-            onChange={event => setLook({ story: (event.currentTarget as HTMLSelectElement).value })}
+            onChange={event => {
+              setLook({ story: (event.currentTarget as HTMLSelectElement).value });
+            }}
           >
             <option value="">Every story</option>
             {stories.map(s => (
@@ -601,7 +648,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
             class="ib"
             title="All features"
             aria-label="All features"
-            onClick={() => setLook({ feature: undefined })}
+            onClick={() => {
+              setLook({ feature: undefined });
+            }}
           >
             {ico('left')}
           </button>
@@ -642,7 +691,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
               <TabButton
                 key={name}
                 on={name === tab}
-                choose={() => setLook({ tab: name, file: undefined, source: false, line: undefined })}
+                choose={() => {
+                  setLook({ tab: name, file: undefined, source: false, line: undefined });
+                }}
               >
                 {name}
                 {name === 'Tasks' && one.all ? (
@@ -662,7 +713,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
               class={'ib' + (look.source ? ' on' : '')}
               title={look.source ? 'Show it as it reads' : 'Show its text'}
               aria-pressed={!!look.source}
-              onClick={() => setLook({ source: !look.source, line: undefined })}
+              onClick={() => {
+                setLook({ source: !look.source, line: undefined });
+              }}
             >
               {ico('code')}
             </button>
@@ -673,7 +726,13 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
         {files.length > 1 ? (
           <TabStrip label="Files" class="sk-files">
             {files.map(d => (
-              <TabButton key={d.path} on={d === file} choose={() => setLook({ file: d.path, line: undefined })}>
+              <TabButton
+                key={d.path}
+                on={d === file}
+                choose={() => {
+                  setLook({ file: d.path, line: undefined });
+                }}
+              >
                 {d.name}
               </TabButton>
             ))}
@@ -698,7 +757,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
               <h4 class="sk-phase-head">
                 <button
                   class="sk-link"
-                  onClick={() => setLook({ view: 'features', feature: one.feature.folder, tab: 'Tasks' })}
+                  onClick={() => {
+                    setLook({ view: 'features', feature: one.feature.folder, tab: 'Tasks' });
+                  }}
                 >
                   #{one.feature.number} {one.title}
                 </button>
@@ -730,7 +791,13 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
         {docs.length > 1 ? (
           <TabStrip label="Documents" class="sk-files">
             {docs.map(one => (
-              <TabButton key={one} on={one === path} choose={() => setLook({ file: one })}>
+              <TabButton
+                key={one}
+                on={one === path}
+                choose={() => {
+                  setLook({ file: one });
+                }}
+              >
                 {one === project.constitution ? 'Constitution' : one.slice(under.length).replace(/\.md$/, '')}
               </TabButton>
             ))}
@@ -774,9 +841,9 @@ export function SpecKitView(props: { page: SpecKitPage }): VNode {
                   key={view}
                   data-view={view}
                   on={look.view === view}
-                  choose={() =>
-                    setLook({ view, feature: view === 'features' ? undefined : look.feature, file: undefined })
-                  }
+                  choose={() => {
+                    setLook({ view, feature: view === 'features' ? undefined : look.feature, file: undefined });
+                  }}
                 >
                   {ico(icon)}
                   {label}

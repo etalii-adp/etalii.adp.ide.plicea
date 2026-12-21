@@ -17,9 +17,9 @@ export const agentFunction = <D>(
     parameters, by its name. A function that has none, or a name no function has, is refused while the module loads,
     so that a function added to a tool cannot reach the agent without it. */
 export function withMeta<D>(
-  functions: readonly AgentFunction<D>[],
+  functions: ReadonlyArray<AgentFunction<D>>,
   metas: Readonly<Record<string, AgentFunctionMeta>>,
-): readonly AgentFunction<D>[] {
+): ReadonlyArray<AgentFunction<D>> {
   const names = new Set(functions.map(one => one.name));
   const stray = Object.keys(metas).filter(name => !names.has(name));
   const missing = [...names].filter(name => !Object.hasOwn(metas, name));

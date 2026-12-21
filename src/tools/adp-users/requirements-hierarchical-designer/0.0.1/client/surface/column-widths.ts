@@ -32,11 +32,12 @@ export function useColumnWidths(
   // The widths shown before the document has them, by depth.
   const [changing, setChanging] = useState<ReadonlyMap<number, number>>(new Map());
   // The model that answers a gesture holds the width it kept; what the drag showed is then the document's.
-  useEffect(() => setChanging(new Map()), [kept]);
-  const show = useCallback(
-    (level: number, width: number | null) => setChanging(current => withWidth(current, level, width)),
-    [],
-  );
+  useEffect(() => {
+    setChanging(new Map());
+  }, [kept]);
+  const show = useCallback((level: number, width: number | null) => {
+    setChanging(current => withWidth(current, level, width));
+  }, []);
   const min = widths?.min ?? LEVEL_WIDTH;
   const max = widths?.max ?? LEVEL_WIDTH;
 
@@ -44,7 +45,12 @@ export function useColumnWidths(
     (level: number) => changing.get(level) ?? kept.find(column => column.level === level)?.width ?? LEVEL_WIDTH,
     [changing, kept],
   );
-  const preview = useCallback((level: number, width: number) => show(level, clamp(width, min, max)), [show, min, max]);
+  const preview = useCallback(
+    (level: number, width: number) => {
+      show(level, clamp(width, min, max));
+    },
+    [show, min, max],
+  );
   const send = useCallback(
     (level: number, operation: string, targetId: string, params: Readonly<Record<string, string>>) => {
       // A refusal leaves the document as it was, so the column goes back to the width it keeps.

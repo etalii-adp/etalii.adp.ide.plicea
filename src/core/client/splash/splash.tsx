@@ -13,7 +13,14 @@ export const Ways = ({
 }): VNode => (
   <>
     {names.map((name, i) => (
-      <button data-i={i} aria-pressed={i === shown} class={i === shown ? 'on' : ''} onClick={() => choose(i)}>
+      <button
+        data-i={i}
+        aria-pressed={i === shown}
+        class={i === shown ? 'on' : ''}
+        onClick={() => {
+          choose(i);
+        }}
+      >
         {name}
       </button>
     ))}

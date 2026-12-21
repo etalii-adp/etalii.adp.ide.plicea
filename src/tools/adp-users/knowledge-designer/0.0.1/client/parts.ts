@@ -155,7 +155,7 @@ export function dragAmong(
   let after: string | undefined;
   let moving = false;
   /* where each stood when the drag began, along the way they stand, and how far the others move aside */
-  let boxes: { start: number; end: number }[] = [];
+  let boxes: Array<{ start: number; end: number }> = [];
   let room = 0;
   let from = 0;
   const startOf = (box: DOMRect): number => (across ? box.left : box.top);
@@ -163,11 +163,12 @@ export function dragAmong(
   const move = (one: HTMLElement, by: number): void => {
     one.style.transform = by ? (across ? `translateX(${by}px)` : `translateY(${by}px)`) : '';
   };
-  const clear = (): void =>
+  const clear = (): void => {
     all.forEach(one => {
       one.classList.remove('to', 'tof', 'drag', 'km-lifted', 'km-aside');
       one.style.transform = '';
     });
+  };
   /* the place of the one it comes after, among all, or -1 for the first place */
   const placeOfAfter = (): number => (after === undefined ? -1 : all.findIndex(one => one.dataset.key === after));
   /* how far mine is from the gap it lands in */
@@ -209,7 +210,9 @@ export function dragAmong(
         .pop();
       after = last?.dataset.key;
       if (!lifts) {
-        all.forEach(one => one.classList.remove('to', 'tof', 'drag'));
+        all.forEach(one => {
+          one.classList.remove('to', 'tof', 'drag');
+        });
         mine.classList.add('drag');
         (last ?? others[0]).classList.add(last ? 'to' : 'tof');
         return;
@@ -229,14 +232,16 @@ export function dragAmong(
     },
     up() {
       if (!moving) {
-        return clear();
+        clear();
+        return;
       }
       dragged = true;
       setTimeout(() => (dragged = false));
       const chosen = after;
       if (!lifts || calm()) {
         clear();
-        return done(chosen);
+        done(chosen);
+        return;
       }
       /* it slides into its gap, and then the order changes */
       mine.classList.remove('km-lifted');

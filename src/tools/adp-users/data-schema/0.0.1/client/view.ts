@@ -157,7 +157,9 @@ export const viewWith =
           remove: at => {
             void change(schema => {
               schema.fields.splice(at, 1);
-            }).then(() => host.shell.redraw());
+            }).then(() => {
+              host.shell.redraw();
+            });
           },
           add: () => void add('string'),
           open: host.shell.openNow,

@@ -23,8 +23,8 @@ export const fromText = (event: { from: { file: string; start: number; end: numb
   `${event.from.file}:${event.from.start}:${event.from.end}`;
 
 /* the syllables each note of a score sings, by verse, from every staff's lyrics */
-export function syllablesOf(plan: Plan): Map<MusicEvent, { text: string; hyphen: boolean; extender: boolean }[]> {
-  const sung = new Map<MusicEvent, { text: string; hyphen: boolean; extender: boolean }[]>();
+export function syllablesOf(plan: Plan): Map<MusicEvent, Array<{ text: string; hyphen: boolean; extender: boolean }>> {
+  const sung = new Map<MusicEvent, Array<{ text: string; hyphen: boolean; extender: boolean }>>();
   const voices = plan.staves.flatMap(staff => staff.staff.voices);
   for (const staff of plan.staves) {
     staff.lyrics.forEach((lyrics: Lyrics, verse: number) => {
@@ -128,7 +128,7 @@ export function staffSign(
   state: State,
   states: readonly State[],
   showTime: boolean,
-  sung: ReadonlyMap<MusicEvent, readonly { text: string; hyphen: boolean; extender: boolean }[]>,
+  sung: ReadonlyMap<MusicEvent, ReadonlyArray<{ text: string; hyphen: boolean; extender: boolean }>>,
   bravura: Bravura,
   y: number,
   name: string | undefined,
@@ -136,7 +136,7 @@ export function staffSign(
   const voices: NoteSign[][] = staff.voices.map(() => []);
   const spans: SpanSign[] = [];
   const changes: ChangeSign[] = [];
-  const lines: StaffSign['bars'][number][] = [];
+  const lines: Array<StaffSign['bars'][number]> = [];
   const drawnOf = new Map<MusicEvent, Drawn>();
   let clef = state.clef;
   /* a clef before the first note of a system is the clef the system starts with */
@@ -406,8 +406,8 @@ const HAIRPIN_ENDS = new Set(['end']);
 /* articulations, dynamics and words of a note */
 function decorate(sign: Drawn['sign'], marks: readonly Mark[]): void {
   const stemUp = sign.stem !== 'down';
-  const articulations: { glyph: string; above: boolean }[] = [];
-  const texts: { text: string; above: boolean; italic?: boolean }[] = [];
+  const articulations: Array<{ glyph: string; above: boolean }> = [];
+  const texts: Array<{ text: string; above: boolean; italic?: boolean }> = [];
   for (const mark of marks) {
     if (mark.kind === 'articulation' || mark.kind === 'ornament' || mark.kind === 'fermata') {
       const placed = signOf(mark.value, mark.direction, stemUp);

@@ -2,7 +2,7 @@
    right icon), by the words of its label: one rule for a kind of command, wherever it is offered, so that Delete has
    the same icon in the Explorer, the Commit part and a knowledge table. A choice of a menu (an item that is ticked or
    not) shows its tick and no icon. The first rule that matches is the icon. */
-const RULES: readonly (readonly [RegExp, string])[] = [
+const RULES: ReadonlyArray<readonly [RegExp, string]> = [
   [/^(Delete|Remove)\b/, 'trash'],
   [/^(Rename|Relabel|Edit)\b/, 'edit'],
   /* the document area split into groups of tabs (splits.ts), before Move and Open below */

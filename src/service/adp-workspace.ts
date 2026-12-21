@@ -40,7 +40,7 @@ function moduleOf(code: string, path: string): unknown {
     // oxlint-disable-next-line no-new-func -- the code is a package the build made, carried inside the program
     return new AsyncFunction(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
   }
-  if (DEFAULT_EXPORT.test(code))
+  if (code.startsWith('export default '))
   // oxlint-disable-next-line no-new-func -- the index of the packages the build made, carried inside the program
   {
     return {

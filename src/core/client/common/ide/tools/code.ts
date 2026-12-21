@@ -90,7 +90,8 @@ function save(item: Item, typed: Typed): Promise<void> {
       },
       async (error: unknown) => {
         if (!(error instanceof Refused) || error.code !== 'conflict') {
-          return refused(error);
+          refused(error);
+          return;
         }
         /* the file is another by now: it is read as it is, and both are kept */
         const now = await project.content.again(item, fileAt(item));
@@ -175,7 +176,7 @@ interface Annotations {
   lines?: readonly LineBy[];
   head?: string;
   /* the annotations beside the text they were last put beside */
-  beside?: { text: string; lines: (BlameLine | null)[] };
+  beside?: { text: string; lines: Array<BlameLine | null> };
 }
 const annotations = new Map<string, Annotations>();
 export const annotated = (item: Item): boolean => annotations.has(item.id);
@@ -224,7 +225,7 @@ function blameOf(item: Item, text: string | undefined): Blame | null {
     return { lines: [], show };
   }
   if (notes.beside?.text !== text) {
-    const lines: (BlameLine | null)[] = [];
+    const lines: Array<BlameLine | null> = [];
     let at = 0;
     for (const line of compared(linesOf(notes.head), linesOf(text))) {
       if (line.mark === '-') {
@@ -260,9 +261,21 @@ function beside(item: Item, event: MouseEvent): void {
   const [file, name] = [gitFile(item), fileName(item)];
   menu(
     [
-      { label: on ? 'Close Annotations' : 'Annotate with Git Blame', action: () => annotate(item, !on) },
+      {
+        label: on ? 'Close Annotations' : 'Annotate with Git Blame',
+        action: () => {
+          annotate(item, !on);
+        },
+      },
       '-',
-      { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => diffLocal(file, name) },
+      {
+        label: 'Show Diff',
+        shortcut: KEYS.diff,
+        icon: 'diff',
+        action: () => {
+          diffLocal(file, name);
+        },
+      },
       { label: 'Show History', icon: 'clock', action: () => gitPart()?.history(file, name) },
     ],
     event.clientX,
@@ -288,11 +301,14 @@ function laidOut(text: string): string {
    laid, what shows is the document of an item whose tool shows it in another way as well. */
 export const codeTool =
   (of?: Language, laid = false): PageTool =>
-  (area, item) =>
+  (area, item) => {
     show(area, item, item, of, laid);
+  };
 /* A file an item has, shown as that item in the way that is its text: the .adp of a level. It is the file the File
    System view shows, typed in and saved as there. */
-export const fileTool = (area: HTMLElement, file: Item, as: Item): void => show(area, file, as, undefined, false);
+export const fileTool = (area: HTMLElement, file: Item, as: Item): void => {
+  show(area, file, as, undefined, false);
+};
 
 /* whether an area shows a text that is typed in, or what is asked of one that changed on disk */
 const typedShows = (area: HTMLElement): boolean => !!area.querySelector('textarea.typed, .on-disk');
@@ -334,7 +350,9 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
         text: typed.text,
         lines: highlight(typed.text || ' ', language),
         blame: blameOf(item, typed.text),
-        menu: (event: MouseEvent) => beside(item, event),
+        menu: (event: MouseEvent) => {
+          beside(item, event);
+        },
         onDisk: onDisk
           ? {
               name: item.pseudo ? item.name : disk(item),
@@ -398,7 +416,9 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
           : null,
       lines: isBinary || why || text === undefined ? undefined : highlight(text || ' ', language),
       blame: isBinary || why ? null : blameOf(item, text),
-      menu: (event: MouseEvent) => beside(item, event),
+      menu: (event: MouseEvent) => {
+        beside(item, event);
+      },
     }),
   );
   if (text !== undefined && !isBinary && !why) {

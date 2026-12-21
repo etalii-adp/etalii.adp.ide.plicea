@@ -49,7 +49,9 @@ const search = (): void => {
 const git = (command: Promise<{ message: string }>): void => {
   void act(command);
 };
-const fetched = (): void => git(project.git.fetch());
+const fetched = (): void => {
+  git(project.git.fetch());
+};
 const signOut = (): void => {
   sharing().stopAll();
   /* a page with a sign-in of its own shows that one; the others go to the login page */
@@ -60,20 +62,25 @@ const signOut = (): void => {
   void storage.identity
     .signOut()
     .catch(ignored('client/common/ide/titlebar'))
-    .finally(() => go('login'));
+    .finally(() => {
+      go('login');
+    });
 };
 /* "Start Over" of the online version on a clone (etalii.adp spec 105, FR-021): asks first, since what the visitor did is gone
    after it, then opens the published version afresh */
-const startOver = (): void =>
+const startOver = (): void => {
   dialog(
     'Start Over',
     'Everything you changed in the online version, your commits and branches included, is removed from this browser, and the newest published version is taken again.',
     'Start Over',
     () => {
       toast('Taking the published version again…');
-      void storage.startOver().then(() => location.reload());
+      void storage.startOver().then(() => {
+        location.reload();
+      });
     },
   );
+};
 /* the online version's administration portal is signed in by the online version itself, and has nothing to sign out of (spec 105,
    FR-023); every other page of it signs out as the program's do (amendment 1, FR-036) */
 const signsOut = (): boolean => !(visitsClone() && portal.single);
@@ -114,7 +121,9 @@ const settings = (label: string): MenuEntry => ({
   get shortcut() {
     return KEYS.settings;
   },
-  action: () => openSettings(),
+  action: () => {
+    openSettings();
+  },
 });
 
 /* the commands for what is selected in the document that shows, where it takes them: under a line of their own, and
@@ -131,15 +140,31 @@ const linking = (): MenuEntry[] => linksPart()?.editEntries() ?? [];
 /* the menus of the title bar, made when one is opened, so each shows what is true then */
 const menus = (): Record<string, MenuEntry[]> => ({
   File: [
-    { label: 'New Item', shortcut: KEYS.newItem, action: () => menu(newItemMenu(), 220, 60) },
+    {
+      label: 'New Item',
+      shortcut: KEYS.newItem,
+      action: () => {
+        menu(newItemMenu(), 220, 60);
+      },
+    },
     { label: 'Open Project' },
-    { label: 'Link Repository', action: () => linkRepo(project.solution.suggestedLink.parent ?? ROOT) },
+    {
+      label: 'Link Repository',
+      action: () => {
+        linkRepo(project.solution.suggestedLink.parent ?? ROOT);
+      },
+    },
     /* what is selected in the Explorer, saved to the computer, where the page runs in a browser */
     ...saveAsEntry(state.selected),
     '-',
     settings('Settings'),
     '-',
-    { label: 'Close Project', action: () => go('projects') },
+    {
+      label: 'Close Project',
+      action: () => {
+        go('projects');
+      },
+    },
     ...leaving(),
   ],
   Edit: [
@@ -147,13 +172,17 @@ const menus = (): Record<string, MenuEntry[]> => ({
       label: 'Undo',
       shortcut: KEYS.undo,
       disabled: undoLabels().undo || turnsWaiting() ? null : 'Nothing to undo',
-      action: () => undo(),
+      action: () => {
+        undo();
+      },
     },
     {
       label: 'Redo',
       shortcut: KEYS.redo,
       disabled: undoLabels().redo ? null : 'Nothing to redo',
-      action: () => undo(true),
+      action: () => {
+        undo(true);
+      },
     },
     ...selectionEdits(),
     '-',
@@ -185,7 +214,9 @@ const menus = (): Record<string, MenuEntry[]> => ({
       get checked() {
         return isShown(id);
       },
-      action: () => toggle(id),
+      action: () => {
+        toggle(id);
+      },
     })),
     '-',
     { label: 'Next View of the Document', shortcut: KEYS.flip, action: next },
@@ -210,7 +241,12 @@ const menus = (): Record<string, MenuEntry[]> => ({
   Navigate: [
     { label: 'Search Everywhere', shortcut: KEYS.search, action: search },
     { label: 'Go to Item by ID' },
-    { label: 'Select Open Document in Explorer', action: () => pick(state.document) },
+    {
+      label: 'Select Open Document in Explorer',
+      action: () => {
+        pick(state.document);
+      },
+    },
     {
       label: 'Up One Level',
       action: () => {
@@ -245,13 +281,23 @@ const menus = (): Record<string, MenuEntry[]> => ({
         {
           label: 'Ask Every Time',
           checked: !personal.get().update,
-          action: () => personal.set({ update: undefined }),
+          action: () => {
+            personal.set({ update: undefined });
+          },
         },
-        { label: 'Merge', checked: personal.get().update === 'merge', action: () => personal.set({ update: 'merge' }) },
+        {
+          label: 'Merge',
+          checked: personal.get().update === 'merge',
+          action: () => {
+            personal.set({ update: 'merge' });
+          },
+        },
         {
           label: 'Rebase',
           checked: personal.get().update === 'rebase',
-          action: () => personal.set({ update: 'rebase' }),
+          action: () => {
+            personal.set({ update: 'rebase' });
+          },
         },
         '-',
         { label: 'Update Project With', action: () => gitPart()?.askUpdate() },
@@ -263,24 +309,40 @@ const menus = (): Record<string, MenuEntry[]> => ({
         {
           label: 'Ask Every Time',
           checked: !personal.get().pushRejected,
-          action: () => personal.set({ pushRejected: undefined }),
+          action: () => {
+            personal.set({ pushRejected: undefined });
+          },
         },
         {
           label: 'Merge and Push Again',
           checked: personal.get().pushRejected === 'merge',
-          action: () => personal.set({ pushRejected: 'merge' }),
+          action: () => {
+            personal.set({ pushRejected: 'merge' });
+          },
         },
         {
           label: 'Rebase and Push Again',
           checked: personal.get().pushRejected === 'rebase',
-          action: () => personal.set({ pushRejected: 'rebase' }),
+          action: () => {
+            personal.set({ pushRejected: 'rebase' });
+          },
         },
       ],
     },
     '-',
-    { label: 'Branches', action: () => $('#w-branch').click() },
+    {
+      label: 'Branches',
+      action: () => {
+        $('#w-branch').click();
+      },
+    },
     { label: 'New Branch', action: () => gitPart()?.newBranch() },
-    { label: 'Show Git Log', action: () => show('git') },
+    {
+      label: 'Show Git Log',
+      action: () => {
+        show('git');
+      },
+    },
   ],
   Window: [
     { label: 'Restore Default Layout', action: resetLayout },
@@ -300,7 +362,12 @@ const menus = (): Record<string, MenuEntry[]> => ({
       label: 'Getting Started',
       action: () => window.open('https://plicea.net/docs/getting-started/', '_blank', 'noopener'),
     },
-    { label: 'Keyboard Shortcuts', action: () => openSettings(PAGES.keymap) },
+    {
+      label: 'Keyboard Shortcuts',
+      action: () => {
+        openSettings(PAGES.keymap);
+      },
+    },
     { label: 'About Plicea', action: openAbout },
   ],
 });
@@ -403,10 +470,17 @@ export function mountTitlebar(): void {
   document.title = `${info.name} · Plicea`;
   draw(
     $('#menus'),
-    h(Menus, { names: Object.keys(shownMenus()), open: (name, button) => menuAt(button, shownMenus()[name]) }),
+    h(Menus, {
+      names: Object.keys(shownMenus()),
+      open: (name, button) => {
+        menuAt(button, shownMenus()[name]);
+      },
+    }),
   );
   draw($('#burger'), ico('menu'));
-  followUpdates(() => openSettings(PAGES.updates));
+  followUpdates(() => {
+    openSettings(PAGES.updates);
+  });
   $('#burger').onclick = event => {
     const all = shownMenus();
     menuAt(at(event), [
@@ -417,9 +491,24 @@ export function mountTitlebar(): void {
         : ([
             '-',
             { heading: 'Go to' },
-            { label: 'Start', action: () => go('start') },
-            { label: 'Login', action: () => go('login') },
-            { label: 'Projects', action: () => go('projects') },
+            {
+              label: 'Start',
+              action: () => {
+                go('start');
+              },
+            },
+            {
+              label: 'Login',
+              action: () => {
+                go('login');
+              },
+            },
+            {
+              label: 'Projects',
+              action: () => {
+                go('projects');
+              },
+            },
           ] satisfies MenuEntry[])),
     ]);
   };
@@ -441,10 +530,26 @@ export function mountTitlebar(): void {
       ...storage.projects.list
         .filter(project => project.id !== info.id && !project.asset)
         .slice(0, 2)
-        .map(project => ({ label: project.name, icon: 'folder', action: () => open(project.id) })),
+        .map(project => ({
+          label: project.name,
+          icon: 'folder',
+          action: () => {
+            open(project.id);
+          },
+        })),
       '-',
-      { label: 'All Projects', action: () => go('projects') },
-      { label: 'Close Project', action: () => go('projects') },
+      {
+        label: 'All Projects',
+        action: () => {
+          go('projects');
+        },
+      },
+      {
+        label: 'Close Project',
+        action: () => {
+          go('projects');
+        },
+      },
     ]);
   /* the branch, Update Project, Push and Fetch are git's: without a tool that holds git's window they are not there */
   for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch']) {
@@ -486,38 +591,79 @@ export function mountTitlebar(): void {
     const style = getComputedStyle(root);
     const fontSize = style.getPropertyValue('--fs').trim();
     const row = style.getPropertyValue('--row').trim();
-    const sizes: [string, string][] = [
+    const sizes: Array<[string, string]> = [
       ['12px', 'Small'],
       ['13px', 'Default'],
       ['14px', 'Large'],
     ];
-    const densities: [string, string][] = [
+    const densities: Array<[string, string]> = [
       ['22px', 'Compact'],
       ['24px', 'Default'],
       ['28px', 'Comfortable'],
     ];
     const themes: MenuEntry[] = [
       { heading: 'Theme' },
-      { label: 'Dark', checked: theme === 'dark', action: () => setTheme('dark') },
-      { label: 'Light', checked: theme === 'light', action: () => setTheme('light') },
-      { label: 'Follow the system', checked: !theme, action: () => setTheme(null) },
+      {
+        label: 'Dark',
+        checked: theme === 'dark',
+        action: () => {
+          setTheme('dark');
+        },
+      },
+      {
+        label: 'Light',
+        checked: theme === 'light',
+        action: () => {
+          setTheme('light');
+        },
+      },
+      {
+        label: 'Follow the system',
+        checked: !theme,
+        action: () => {
+          setTheme(null);
+        },
+      },
     ];
     /* the shared view of a collaboration offers the theme alone (spec 102, FR-008) */
     if (portal.guest) {
-      return menu(themes, rect.right - 210, rect.bottom + 3);
+      menu(themes, rect.right - 210, rect.bottom + 3);
+      return;
     }
     menu(
       [
         ...themes,
         { heading: 'Font size' },
-        ...sizes.map(([value, label]) => ({ label, checked: fontSize === value, action: () => setVar('--fs', value) })),
+        ...sizes.map(([value, label]) => ({
+          label,
+          checked: fontSize === value,
+          action: () => {
+            setVar('--fs', value);
+          },
+        })),
         { heading: 'Density' },
-        ...densities.map(([value, label]) => ({ label, checked: row === value, action: () => setVar('--row', value) })),
+        ...densities.map(([value, label]) => ({
+          label,
+          checked: row === value,
+          action: () => {
+            setVar('--row', value);
+          },
+        })),
         '-',
         { label: 'Restore Default Layout', action: resetLayout },
         '-',
-        { label: 'Appearance', action: () => openSettings(PAGES.appearance) },
-        { label: 'Keymap', action: () => openSettings(PAGES.keymap) },
+        {
+          label: 'Appearance',
+          action: () => {
+            openSettings(PAGES.appearance);
+          },
+        },
+        {
+          label: 'Keymap',
+          action: () => {
+            openSettings(PAGES.keymap);
+          },
+        },
         settings('All Settings'),
       ],
       rect.right - 210,
@@ -532,7 +678,16 @@ export function mountTitlebar(): void {
       [
         { heading: `${user.name} · ${user.email}` },
         { label: 'Account Settings', icon: 'user' },
-        ...(portal.single ? [] : [{ label: 'Switch Project', action: () => go('projects') }]),
+        ...(portal.single
+          ? []
+          : [
+              {
+                label: 'Switch Project',
+                action: () => {
+                  go('projects');
+                },
+              },
+            ]),
         ...(signsOut() ? ['-' as const, { label: 'Sign Out', action: signOut }] : []),
       ],
       rect.right - 230,
@@ -556,14 +711,28 @@ export function mountTitlebar(): void {
   listenKeys({
     global: () => [
       /* Undo and Redo ask the history itself, which the Edit menu may not have heard of yet, as right after a change */
-      { label: 'Undo', shortcut: KEYS.undo, action: () => undo() },
-      { label: 'Redo', shortcut: KEYS.redo, action: () => undo(true) },
+      {
+        label: 'Undo',
+        shortcut: KEYS.undo,
+        action: () => {
+          undo();
+        },
+      },
+      {
+        label: 'Redo',
+        shortcut: KEYS.redo,
+        action: () => {
+          undo(true);
+        },
+      },
       ...Object.values(shownMenus())
         .flat()
         .filter(entry => !(entry && entry !== '-' && 'label' in entry && ['Rename', 'Move'].includes(entry.label))),
       { label: 'Rollback', shortcut: KEYS.rollback, action: () => gitPart()?.rollbackSelected() },
     ],
-    open: (entries, x, y) => menu(entries as MenuEntry[], x, y),
+    open: (entries, x, y) => {
+      menu(entries as MenuEntry[], x, y);
+    },
     blocked: () => !!$maybe('.veil'),
     popup: () => !!$maybe('body > .menu'),
   });

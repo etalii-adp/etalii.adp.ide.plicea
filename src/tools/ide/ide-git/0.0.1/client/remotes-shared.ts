@@ -33,7 +33,7 @@ export function useManageRemotes({
   /* the remotes of a repository of the project, by its root: empty for the project's own */
   remotes: (root: string) => readonly GitRemote[];
   /* the repositories of the project where it has linked ones, each marked where it goes nowhere (FR-010) */
-  repositories?: readonly { id: string; name: string; nowhere: boolean }[];
+  repositories?: ReadonlyArray<{ id: string; name: string; nowhere: boolean }>;
   /* the repository shown first */
   root?: string;
   /* why the remotes of a repository are not changed here: a linked one is read, and nothing of it is changed */
@@ -59,7 +59,9 @@ export function useManageRemotes({
   const [address, setTyped] = useState('');
   const [busy, setBusy] = useState(false);
   const list = remotes(root);
-  const toList = (): void => setPart({ is: 'list' });
+  const toList = (): void => {
+    setPart({ is: 'list' });
+  };
   /* carries out what the open part asks, and goes back to the list once it was done */
   const run = async (what: () => Promise<boolean>): Promise<void> => {
     if (busy) {

@@ -39,7 +39,11 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
       /* several can be selected: every component by Select All, and Delete takes what is selected away */
       selection: {
         all: doc => doc.components.map((_, at) => String(at)),
-        remove: (doc, elements) => placesOf(elements).forEach(at => removeComponent(doc, at)),
+        remove: (doc, elements) => {
+          placesOf(elements).forEach(at => {
+            removeComponent(doc, at);
+          });
+        },
       },
       offers: [
         {
@@ -154,7 +158,14 @@ export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>)
               ],
             ],
             host.properties.leads(component.link, sheets, (doc, link) => void (doc.components[at].link = link)),
-            removes('component', () => void change(doc => removeComponent(doc, at), ''), locked),
+            removes(
+              'component',
+              () =>
+                void change(doc => {
+                  removeComponent(doc, at);
+                }, ''),
+              locked,
+            ),
           ],
         };
       },

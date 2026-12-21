@@ -308,8 +308,15 @@ test('a filter keeps the features it holds for, by their properties and by where
 test('the maps of the example are whole: every layer has its data, and every filter keeps some of it', async () => {
   await loaded();
   /* the GeoJSON data and the map views as the files of the example hold them; a layer names its data by its id */
-  type Layer = { name: string; data?: string; filter?: string };
-  type Graph = { nodes: { id: string; name: string }[]; edges: [string, string, string][] };
+  interface Layer {
+    name: string;
+    data?: string;
+    filter?: string;
+  }
+  interface Graph {
+    nodes: Array<{ id: string; name: string }>;
+    edges: Array<[string, string, string]>;
+  }
   const { project, close } = await exampleProject();
   const held = await documentsOf<{ type: string; features: GeoFeature[] }>(project, 'geodata');
   const sets = held.byName;

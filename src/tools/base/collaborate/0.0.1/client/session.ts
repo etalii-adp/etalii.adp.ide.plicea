@@ -129,8 +129,12 @@ export class Hosting {
         void side.write(shared);
       }
     }
-    this.unarrive = this.page.onArrive(() => this.arrived());
-    this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
+    this.unarrive = this.page.onArrive(() => {
+      this.arrived();
+    });
+    this.ticking = setInterval(() => {
+      this.collaboration.tick();
+    }, TICK_MS);
     /* the look at who is away keeps no program running by itself */
     (this.ticking as { unref?: () => void }).unref?.();
   }
@@ -289,9 +293,16 @@ export class ScopeHosting {
         this.sharedOf(id, doc);
       }
     }
-    this.unarrive = this.page.onArrive(() => this.look());
-    this.unchanged = this.page.onChanged?.(() => this.look()) ?? (() => undefined);
-    this.ticking = setInterval(() => this.collaboration.tick(), TICK_MS);
+    this.unarrive = this.page.onArrive(() => {
+      this.look();
+    });
+    this.unchanged =
+      this.page.onChanged?.(() => {
+        this.look();
+      }) ?? (() => undefined);
+    this.ticking = setInterval(() => {
+      this.collaboration.tick();
+    }, TICK_MS);
     (this.ticking as { unref?: () => void }).unref?.();
   }
 
@@ -582,7 +593,9 @@ export class Hostings {
         : new Hosting(item, choice.name, this.page, wire, room);
     this.running.set(item.id, hosting);
     if (hosting instanceof ScopeHosting) {
-      hosting.onItems = () => this.tell(item.id);
+      hosting.onItems = () => {
+        this.tell(item.id);
+      };
     }
     const told = hosting.collaboration.watch(() => {
       if (!hosting.collaboration.running) {

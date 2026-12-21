@@ -323,12 +323,13 @@ function opened(shown: Shown, title: string): void {
       },
     }),
     PRESSED[shown.mode],
-    () =>
+    () => {
       shown.mode === 'open'
         ? void openDocument(shown.chosen[0], shown.shows)
         : shown.mode === 'unlink'
           ? unlinked(shown)
-          : linked(shown),
+          : linked(shown);
+    },
   );
   if (shown.documents) {
     return;
@@ -458,11 +459,17 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
     { heading: 'Linked in' },
     ...listedIn(page, found),
     '-',
-    { label: 'Link With Another Item', icon: 'link', action: () => link(item, key) },
+    {
+      label: 'Link With Another Item',
+      icon: 'link',
+      action: () => {
+        link(item, key);
+      },
+    },
     {
       label: 'Unlink',
       icon: 'unlink',
-      action: () =>
+      action: () => {
         opened(
           {
             mode: 'unlink',
@@ -475,7 +482,8 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
             shows: found.item?.id,
           },
           'Unlink',
-        ),
+        );
+      },
     },
   ];
 }
@@ -484,7 +492,15 @@ export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> 
    than seven do, the entry that lists them with a filter. */
 function listedIn(page: PageReach, found: ReturnType<typeof elsewhere>): MenuEntry[] {
   return found.documents.length > LISTED
-    ? [{ label: `Show ${found.documents.length} Documents`, icon: 'search', action: () => openList(found) }]
+    ? [
+        {
+          label: `Show ${found.documents.length} Documents`,
+          icon: 'search',
+          action: () => {
+            openList(found);
+          },
+        },
+      ]
     : found.documents.map(document => ({
         label: document.name,
         sub: placeIn(document) || undefined,

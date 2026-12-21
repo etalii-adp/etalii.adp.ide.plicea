@@ -75,7 +75,9 @@ export const Flow = (props: {
                   data-el={i}
                   data-item={node.id}
                   style={`left:${placeX(node)}px;top:${placeY(node)}px;width:${stepWidth}px;height:${stepHeight}px`}
-                  onClick={() => pick(i)}
+                  onClick={() => {
+                    pick(i);
+                  }}
                 >
                   <small>
                     <span class={'sq c-' + TYPE_COLOURS[node.t]}></span>

@@ -74,14 +74,14 @@ export interface TableCell {
   time?: string;
   /* the id of an option */
   option?: string;
-  options?: { option: string }[];
+  options?: Array<{ option: string }>;
   /* of a relation, the ids of the rows or items it names; a key of Link (@ and a place) where an item of another
      document had no id when it was named */
-  rows?: { row: string }[];
+  rows?: Array<{ row: string }>;
   /* of a link of before, which a file still holds until it is written again: one item, or any number (disk.ts reads
      them as rows) */
   item?: string;
-  items?: { item: string }[];
+  items?: Array<{ item: string }>;
 }
 /* the keys a cell holds its value under */
 export type TableCellKey = Exclude<keyof TableCell, 'property'>;

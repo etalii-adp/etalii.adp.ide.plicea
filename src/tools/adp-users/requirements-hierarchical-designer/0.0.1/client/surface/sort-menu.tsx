@@ -13,7 +13,13 @@ export function SortMenu(props: SortMenuProps) {
     <ul class="hs-panel-list" role="listbox" aria-label="Sort">
       {rows.map(row => (
         <li key={row.key} role="option" aria-selected={row.key === value}>
-          <button type="button" class="hs-panel-row" onClick={() => onChange(row.key)}>
+          <button
+            type="button"
+            class="hs-panel-row"
+            onClick={() => {
+              onChange(row.key);
+            }}
+          >
             <span class={`mdi ${row.key === value ? 'mdi-check' : 'mdi-blank'}`} aria-hidden="true" />
             {row.label}
           </button>

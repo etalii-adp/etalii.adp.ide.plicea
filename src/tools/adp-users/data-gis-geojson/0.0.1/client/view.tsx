@@ -96,7 +96,9 @@ export const GeoData = (
                   class={'clk' + (picked === `f.${feature.id}` ? ' on' : '')}
                   data-el={`f.${feature.id}`}
                   data-item={feature.id}
-                  onClick={() => pick(`f.${feature.id}`)}
+                  onClick={() => {
+                    pick(`f.${feature.id}`);
+                  }}
                   onContextMenu={event => {
                     if (!menu(event.clientX, event.clientY, `f.${feature.id}`)) {
                       return;
@@ -180,9 +182,17 @@ export const GeoData = (
                         () => made,
                       );
                     },
-                    reshape: (element, geometry) => void change(doc => reshape(doc, element.slice(2), geometry)),
+                    reshape: (element, geometry) =>
+                      void change(doc => {
+                        reshape(doc, element.slice(2), geometry);
+                      }),
                     erase: element =>
-                      void change(doc => erase(doc, [element.slice(2)]), picked === element ? '' : undefined),
+                      void change(
+                        doc => {
+                          erase(doc, [element.slice(2)]);
+                        },
+                        picked === element ? '' : undefined,
+                      ),
                   }
             }
           >

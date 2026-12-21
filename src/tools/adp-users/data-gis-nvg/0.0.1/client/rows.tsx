@@ -59,7 +59,9 @@ export const Elements = (props: {
                 class={'clk' + (picked === `${ELEMENT}${element.key}` ? ' on' : '')}
                 data-el={`${ELEMENT}${element.key}`}
                 data-item={element.uri}
-                onClick={() => pick(`${ELEMENT}${element.key}`)}
+                onClick={() => {
+                  pick(`${ELEMENT}${element.key}`);
+                }}
                 onContextMenu={event => {
                   if (!menu(element.key, event.clientX, event.clientY)) {
                     return;

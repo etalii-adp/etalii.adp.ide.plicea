@@ -243,8 +243,8 @@ export function whyNotAmong(doc: Read, at: number, step: -1 | 1): string | null 
   return siblings[place + step] === undefined ? (step < 0 ? 'It is the first.' : 'It is the last.') : null;
 }
 /* the units a unit can go under, each with how deep it is, in the order they are drawn; the top first */
-export function placesFor(doc: Read, at: number): { at: number; depth: number }[] {
-  const places: { at: number; depth: number }[] = [];
+export function placesFor(doc: Read, at: number): Array<{ at: number; depth: number }> {
+  const places: Array<{ at: number; depth: number }> = [];
   const walk = (from: number, depth: number): void => {
     places.push({ at: from, depth });
     for (const child of childrenOf(doc, from)) {
@@ -423,10 +423,12 @@ export function findingsOf(doc: Read): Finding[] {
       seen.add(id);
     }
   };
-  doc.units.forEach((unit, at) =>
-    ided(unit.id, `u.${at}`, `'${unit.name}' has no id, so nothing can belong to it, select or link it.`),
-  );
-  doc.lines.forEach((line, at) => ided(line.id, `l.${at}`, 'A line has no id, so nothing can select or change it.'));
+  doc.units.forEach((unit, at) => {
+    ided(unit.id, `u.${at}`, `'${unit.name}' has no id, so nothing can belong to it, select or link it.`);
+  });
+  doc.lines.forEach((line, at) => {
+    ided(line.id, `l.${at}`, 'A line has no id, so nothing can select or change it.');
+  });
   doc.units.forEach((unit, at) => {
     if (unit.parent === undefined) {
       return;

@@ -129,9 +129,9 @@ test('the service lists what is wrong in a graph it reads, and a file it cannot 
     'elements:\n  - { id: a, name: "A", x: 0, y: 0, knockout: 50, warning: 40 }\n  - { id: a, name: "B", x: 0, y: 0, knockout: 25 }\ndependencies:\n  - { id: d1, from: a, to: gone }\n  - { id: d2, from: a, to: a }\n';
   const found = await checks({ text });
   assert.equal(found.length, 4, found.join('\n'));
-  assert.ok(found.some(one => /declared more than once/.test(one)));
-  assert.ok(found.some(one => /no element with that id/.test(one)));
-  assert.ok(found.some(one => /depend on itself/.test(one)));
-  assert.ok(found.some(one => /never yellow/.test(one)));
+  assert.ok(found.some(one => one.includes('declared more than once')));
+  assert.ok(found.some(one => one.includes('no element with that id')));
+  assert.ok(found.some(one => one.includes('depend on itself')));
+  assert.ok(found.some(one => one.includes('never yellow')));
   assert.deepEqual(await checks({ text: HEAD + 'elements:\n  - nope\n' }), [errorOf(HEAD + 'elements:\n  - nope\n')]);
 });

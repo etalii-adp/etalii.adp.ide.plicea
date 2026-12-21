@@ -455,7 +455,7 @@ function paint(): void {
       canvas.places[note.place] = { x: note.box.x, y: note.box.y };
     }
   }
-  const show = (): void =>
+  const show = (): void => {
     draw(
       canvas.area,
       h(Canvas, {
@@ -476,6 +476,7 @@ function paint(): void {
         on,
       }),
     );
+  };
   show();
   const now = edges(canvas);
   const drawn = (list: Edge[]): string => list.map(edge => edge.key + edge.d).join('|');
@@ -725,7 +726,9 @@ const clicks = new Clicks();
 /* moving between levels animated or not: the button at the bottom right of the canvas and the View menu say the same,
    and the canvas shows it as it is now (animated.ts) */
 export { toggleAnimated };
-onAnimated(() => paint());
+onAnimated(() => {
+  paint();
+});
 
 /* The keys of the canvas that are no command of a card's menu: those of a note that is selected, Delete and Escape of
    an arrow that is picked, the key of a way, Escape that selects nothing, the arrows that move the selected cards by
@@ -743,7 +746,9 @@ function key(event: KeyboardEvent): boolean {
   if (picked && pressed(event, KEYS.remove)) {
     canvas.picked = null;
     const was = [canvas.items[picked.from].id, canvas.items[picked.to].id] as const;
-    void act(project.levels.setFlow(level, was, null)).then(() => paint());
+    void act(project.levels.setFlow(level, was, null)).then(() => {
+      paint();
+    });
     return true;
   }
   if (picked && event.key === 'Escape') {
@@ -804,7 +809,9 @@ const on: CanvasActions = {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
     zoom(canvas, turn.factor, event.clientX - rect.left, event.clientY - rect.top);
   },
-  hover: inside => held.over(inside),
+  hover: inside => {
+    held.over(inside);
+  },
   press: event => {
     const canvas = live;
     /* the button that moves the canvas (gestures.ts) moves the plane from anywhere; a right click that did not move
@@ -885,7 +892,9 @@ const on: CanvasActions = {
         frame(event, canvas, surface);
       } else {
         /* a click there lets go of what is selected as a frame's click does (besideEverything) */
-        besideEverything(event, () => letGo(canvas));
+        besideEverything(event, () => {
+          letGo(canvas);
+        });
         panFrom(event, canvas);
       }
       return;
@@ -988,7 +997,9 @@ const on: CanvasActions = {
       openDoc(level.parent, 'canvas');
     }
   },
-  animate: () => toggleAnimated(),
+  animate: () => {
+    toggleAnimated();
+  },
   zoom: by => {
     if (live) {
       zoom(live, by);
@@ -1014,7 +1025,9 @@ const on: CanvasActions = {
   share: () => {
     const level = live?.level;
     if (level) {
-      void act(project.levels.shareLayout(level)).then(() => toolChanged());
+      void act(project.levels.shareLayout(level)).then(() => {
+        toolChanged();
+      });
     }
   },
 };

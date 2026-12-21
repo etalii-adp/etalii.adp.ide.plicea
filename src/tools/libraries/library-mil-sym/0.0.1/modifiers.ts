@@ -20,7 +20,7 @@ export type ModifierInput =
   | { readonly kind: 'time' }
   /* a country by its three letters, found by its name */
   | { readonly kind: 'country' }
-  | { readonly kind: 'choice'; readonly options: readonly (readonly [value: string, label: string])[] };
+  | { readonly kind: 'choice'; readonly options: ReadonlyArray<readonly [value: string, label: string]> };
 
 export interface ModifierField {
   /* its letters, as NVG writes it in modifiers="T:1-1;W:141200ZDEC2026" */

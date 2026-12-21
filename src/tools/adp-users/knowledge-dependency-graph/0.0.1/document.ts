@@ -33,6 +33,6 @@ export interface DependencyDocument {
 /* What a dependency graph of Plicea was before it was ADP's: its nodes stacked by what they need, and what each needs by
    the places of both in the list. A graph that still is is read as one of now (client/operations.ts, current). */
 export interface EarlierDependencyDocument {
-  nodes: { name: string; state?: DependencyState; owner?: string; link?: string }[];
-  edges: [node: number, needs: number][];
+  nodes: Array<{ name: string; state?: DependencyState; owner?: string; link?: string }>;
+  edges: Array<[node: number, needs: number]>;
 }

@@ -68,7 +68,9 @@ export const NvgMap = (props: {
           data-nvg-labels=""
           aria-pressed={labels}
           title={labels ? 'Hide the labels of the symbols' : 'Show the labels of the symbols'}
-          onClick={() => showLabels(!labels)}
+          onClick={() => {
+            showLabels(!labels);
+          }}
         >
           {ico('text-label')}
         </button>

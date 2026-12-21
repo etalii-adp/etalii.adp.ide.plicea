@@ -18,7 +18,9 @@ export interface HtmlSection {
   line: number;
 }
 /* the sections of a page, for what only reads them */
-type Sections = { readonly sections: readonly Readonly<PageSection>[] };
+interface Sections {
+  readonly sections: ReadonlyArray<Readonly<PageSection>>;
+}
 export const PAGE_HTML = 'page.html';
 export const PAGE_CSS = 'page.css';
 

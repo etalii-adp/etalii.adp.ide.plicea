@@ -13,7 +13,7 @@ export type GeoEdit =
 /* what of a feature says how it is linked: its id and its properties */
 export interface LinkedFeature {
   readonly id: string;
-  readonly properties: { readonly [name: string]: unknown };
+  readonly properties: Readonly<Record<string, unknown>>;
 }
 
 export interface GeoSource {

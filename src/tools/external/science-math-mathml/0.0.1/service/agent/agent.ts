@@ -198,7 +198,7 @@ export function describe(doc: Doc): string {
   return lines.join('\n');
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'read_sheet',
     'Reads the sheet: every card in reading order with its place, label and steps as linear text, the frames, the folds and what is wrong.',

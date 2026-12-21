@@ -45,11 +45,11 @@ test('a drawing lists the shapes and texts that say something', () => {
 
 test('a shape that takes a new id takes it at the ends of its lines too', () => {
   const updated = items.update(DOC, { key: 'a000000001', newId: 'b000000001', name: 'API gateway' })!;
-  const [shape, , , line] = updated.drawing.objects as unknown as {
+  const [shape, , , line] = updated.drawing.objects as unknown as Array<{
     id: string;
     text?: string;
     from?: { object?: string };
-  }[];
+  }>;
   assert.deepEqual([shape!.id, shape!.text], ['b000000001', 'API gateway']);
   assert.equal(line!.from!.object, 'b000000001');
   assert.equal((objects[0] as { id: string }).id, 'a000000001');

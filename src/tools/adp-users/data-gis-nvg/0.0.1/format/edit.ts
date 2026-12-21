@@ -26,7 +26,7 @@ export interface Said {
   readonly modifiers?: string;
 }
 function attributes(said: Said): string {
-  const all: [string, string | undefined][] = [
+  const all: Array<[string, string | undefined]> = [
     ['uri', said.uri || newUri()],
     ['label', said.label],
     ['symbol', said.symbol],

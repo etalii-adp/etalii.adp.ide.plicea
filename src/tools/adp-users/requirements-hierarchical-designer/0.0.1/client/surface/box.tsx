@@ -217,7 +217,16 @@ export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps) {
           <CollapseToggle collapsed={collapsed} title={`${node.number} ${node.title}`} onToggle={onToggle} />
           <span class="hs-number">{node.number}</span>
           {fieldOf('title') ?? (
-            <span class="hs-title" onDblClick={editing === undefined ? undefined : () => editing.open('title')}>
+            <span
+              class="hs-title"
+              onDblClick={
+                editing === undefined
+                  ? undefined
+                  : () => {
+                      editing.open('title');
+                    }
+              }
+            >
               {node.title}
             </span>
           )}
@@ -236,8 +245,12 @@ export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps) {
                   options={optionLists.find(list => list.label === field.label)?.options ?? []}
                   nodes={nodes}
                   open={fieldOpen && onLabelGesture !== undefined}
-                  onOpen={() => setFieldOpen(true)}
-                  onClose={() => setFieldOpen(false)}
+                  onOpen={() => {
+                    setFieldOpen(true);
+                  }}
+                  onClose={() => {
+                    setFieldOpen(false);
+                  }}
                   canEdit={onLabelGesture !== undefined}
                   onGesture={onLabelGesture ?? (() => '')}
                 />
@@ -270,7 +283,13 @@ export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps) {
             node.description !== '' && (
               <p
                 class="hs-description"
-                onDblClick={editing === undefined ? undefined : () => editing.open('description')}
+                onDblClick={
+                  editing === undefined
+                    ? undefined
+                    : () => {
+                        editing.open('description');
+                      }
+                }
               >
                 <ReferenceText
                   text={node.description}

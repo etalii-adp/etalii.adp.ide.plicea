@@ -467,7 +467,7 @@ function writeOver(
       };
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'read_score',
     'Reads the score: its books, staves (name, clef, key, time), bars, files, what it keeps undrawn and its problems.',
@@ -728,7 +728,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const staff = staffArg(music, args);
       let [from] = own([args.after === undefined ? lastMusicOf(staff) : eventAt(staff, args.after, 'after')]);
       let now: Texts = texts;
-      const notes = args.notes as readonly { pitches?: unknown[]; drums?: unknown; duration: number; dots?: number }[];
+      const notes = args.notes as ReadonlyArray<{
+        pitches?: unknown[];
+        drums?: unknown;
+        duration: number;
+        dots?: number;
+      }>;
       for (const note of notes) {
         const pitches = note.drums !== undefined ? drumsOf(staff, note.drums) : (note.pitches ?? []).map(pitchOf);
         const added = addAfter(now, from!, pitches[0] ?? null, logOf(note.duration), note.dots ?? 0);
@@ -1212,7 +1217,7 @@ function closingBrace(text: string, start: number): number {
     } else if (letter === '"') {
       quoted = true;
     } else if (letter === '%') {
-      at = text.indexOf('\n', at) < 0 ? text.length : text.indexOf('\n', at);
+      at = !text.includes('\n', at) ? text.length : text.indexOf('\n', at);
     } else if (letter === '{') {
       depth++;
     } else if (letter === '}' && --depth === 0) {

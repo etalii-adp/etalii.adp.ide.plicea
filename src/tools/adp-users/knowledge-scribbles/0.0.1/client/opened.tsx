@@ -357,8 +357,12 @@ export const Scribbles = (
               typeInto(on, { x: event.clientX, y: event.clientY });
             }
           }}
-          onBlur={() => hold(false)}
-          onPointerEnter={() => shift.over(true)}
+          onBlur={() => {
+            hold(false);
+          }}
+          onPointerEnter={() => {
+            shift.over(true);
+          }}
           onPointerLeave={() => {
             shift.over(false);
             if (together) {
@@ -393,7 +397,11 @@ export const Scribbles = (
                   transform={`translate(${said(object.x + (object.width ?? 0))} ${said(object.y)}) scale(${1 / now.k})`}
                 >
                   <foreignObject x="2" y="-18" width="16" height="16">
-                    <LinkIcon go={from => host.links.go(item, object.id, from)} />
+                    <LinkIcon
+                      go={from => {
+                        host.links.go(item, object.id, from);
+                      }}
+                    />
                   </foreignObject>
                 </g>
               ) : null,
@@ -448,9 +456,23 @@ export const Scribbles = (
         {together ? <PresenceRow presence={together} follow={followOne} /> : null}
         <ZoomBar
           id="sc"
-          out={now.k > LIMITS.least ? () => zoom(1 / ZOOM_STEP) : undefined}
-          into={now.k < LIMITS.most ? () => zoom(ZOOM_STEP) : undefined}
-          fit={() => leave(whole())}
+          out={
+            now.k > LIMITS.least
+              ? () => {
+                  zoom(1 / ZOOM_STEP);
+                }
+              : undefined
+          }
+          into={
+            now.k < LIMITS.most
+              ? () => {
+                  zoom(ZOOM_STEP);
+                }
+              : undefined
+          }
+          fit={() => {
+            leave(whole());
+          }}
           says={`${Math.round(now.k * 100)}%`}
           fits="Show the whole drawing"
         />

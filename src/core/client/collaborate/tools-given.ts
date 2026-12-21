@@ -25,7 +25,9 @@ export const READS: Record<string, (document: unknown) => string | undefined> = 
    tools of the page */
 export const toolsGiven: Promise<void> = Promise.all([
   packagedSet(path => import(/* @vite-ignore */ new URL(`../${PACKAGES}/${path}`, location.href).href), {
-    lacking: words => log.error('tools', words),
+    lacking: words => {
+      log.error('tools', words);
+    },
   }),
   givePageTools(),
 ]).then(([{ sets, readers }]) => {

@@ -262,7 +262,7 @@ export const labelled = (symbol: string): boolean => symbol !== 'C';
 export const COMMON = ['C', 'H', 'N', 'O', 'S', 'P', 'F', 'Cl', 'Br', 'I'] as const;
 
 /* the rows of the periodic table as the dialog that picks an element draws them: each place a symbol or empty */
-export const TABLE_ROWS: readonly (readonly (string | '')[])[] = [
+export const TABLE_ROWS: ReadonlyArray<ReadonlyArray<string | ''>> = [
   ['H', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '', 'He'],
   ['Li', 'Be', '', '', '', '', '', '', '', '', '', '', 'B', 'C', 'N', 'O', 'F', 'Ne'],
   ['Na', 'Mg', '', '', '', '', '', '', '', '', '', '', 'Al', 'Si', 'P', 'S', 'Cl', 'Ar'],

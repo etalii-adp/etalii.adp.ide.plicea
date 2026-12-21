@@ -25,8 +25,9 @@ import './page-tools-given';
 
 /* the versions taken in last, which the sets are given with again whenever forms of the tools Plicea comes with came */
 let given: readonly LoadedTool[] = [];
-const provide = (): void =>
+const provide = (): void => {
   provideTools({ ...GIVEN_TO_PAGES, user: sharedWithLoaded(GIVEN_TO_PAGES.user, statementsOf(), given) });
+};
 onFormsArrived(provide);
 
 /* the tools as this page came with them, which a version that is no longer run gives back */
@@ -74,7 +75,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     return false;
   }
   taken = now;
-  const loaded: (LoadedTool & { client?: ToolClient })[] = [];
+  const loaded: Array<LoadedTool & { client?: ToolClient }> = [];
   /* the code of each version, loaded once: the public faces a version offers other tools are lent from it, also to the
      versions loaded with it, and no longer those of the version that ran before (src/core/loader/loaded.ts, lendFaces) */
   const importing = new Map<string, () => Promise<ClientSide>>();

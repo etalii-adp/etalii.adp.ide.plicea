@@ -43,8 +43,16 @@ export function wireOf(room: string, connecting: Connecting): Wire {
         handler(message, { peer: context.peerId, user: context.userId });
       }),
     onJoin: handler =>
-      void joined.onPeerJoin(context => handler({ peer: context.peerId, user: context.userId }), { replay: true }),
-    onLeave: handler => void joined.onPeerLeave(context => handler({ peer: context.peerId, user: context.userId })),
+      void joined.onPeerJoin(
+        context => {
+          handler({ peer: context.peerId, user: context.userId });
+        },
+        { replay: true },
+      ),
+    onLeave: handler =>
+      void joined.onPeerLeave(context => {
+        handler({ peer: context.peerId, user: context.userId });
+      }),
     onTrouble: handler =>
       void joined.onError(error => {
         if (error.code === 'relay-failed') {

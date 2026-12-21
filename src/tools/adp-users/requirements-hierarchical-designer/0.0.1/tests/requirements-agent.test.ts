@@ -110,7 +110,7 @@ test('what is wrong with the file is found at its lines, and a file beside it th
     ...beside(WEB_SHOP_REGISTRATION),
     text: WEB_SHOP.replace('- ITEM-0001 ', '- REQ-0099 '),
   } as never);
-  assert.ok(faulty.some(finding => /stands in no item/.test((finding as { message: string }).message)));
+  assert.ok(faulty.some(finding => (finding as { message: string }).message.includes('stands in no item')));
   const other = await checks(beside('nonsense\n\tx') as never);
   assert.equal(other.length, 1);
   assert.match((other[0] as { message: string }).message, /web-shop\.adp is not the registration of this document/);

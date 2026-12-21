@@ -46,7 +46,7 @@ export interface Laid {
   /* the box of each unit that shows, by its place */
   byUnit: Map<number, Placed>;
   joints: Joint[];
-  curves: (Curve | null)[];
+  curves: Array<Curve | null>;
   width: number;
   height: number;
 }

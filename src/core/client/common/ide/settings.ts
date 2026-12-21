@@ -142,7 +142,7 @@ function rowsOf(
   level: LevelName,
   levels: readonly LevelName[],
   pages: readonly string[],
-): (SettingRow & { page: string })[] {
+): Array<SettingRow & { page: string }> {
   stagedNow = staged;
   const holds = (key: string): { value: string | boolean; from: string } => {
     for (const one of [...levels].reverse()) {
@@ -318,7 +318,9 @@ const Body = ({
         }
       },
       seek,
-      level: one => setLevel(one as LevelName),
+      level: one => {
+        setLevel(one as LevelName);
+      },
       change: (key, value) => {
         /* "Not set", or a field left empty, takes an agent's setting away at the level: none has an empty value */
         if (value === '' && levelledSettingOf(key)) {
@@ -330,8 +332,12 @@ const Body = ({
       record: keyOf,
       act: key =>
         void actOn(key).then(
-          () => toast('The places tools are found in were read again.'),
-          error => failed(`That could not be done: ${(error as Error).message}`),
+          () => {
+            toast('The places tools are found in were read again.');
+          },
+          error => {
+            failed(`That could not be done: ${(error as Error).message}`);
+          },
         ),
     },
   });
@@ -422,7 +428,9 @@ export function openSettings(page: string = PAGES.appearance): void {
             ? { width: kept.width, height: kept.height }
             : null;
         },
-        set: size => looks.set(SIZE_KEPT, size),
+        set: size => {
+          looks.set(SIZE_KEPT, size);
+        },
       },
     },
   );

@@ -57,7 +57,9 @@ export function pair(faults: Faults, isAnswer: (data: Uint8Array) => boolean): [
   const far = new End(data => faults.loseAnswers > 0 && isAnswer(data) && faults.loseAnswers-- > 0);
   near.other = far;
   far.other = near;
-  faults.cut = () => near.close();
+  faults.cut = () => {
+    near.close();
+  };
   queueMicrotask(() => {
     near.onopen?.();
     far.onopen?.();
@@ -102,6 +104,8 @@ export function faulty(inner: Socket, faults: Faults, isAnswer: (data: Uint8Arra
     open = false;
     near.onclose?.();
   };
-  faults.cut = () => near.close();
+  faults.cut = () => {
+    near.close();
+  };
   return near;
 }

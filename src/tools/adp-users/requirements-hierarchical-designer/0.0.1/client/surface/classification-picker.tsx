@@ -78,7 +78,9 @@ export function ClassificationPicker(props: ClassificationPickerProps) {
                 set(option.name);
               }
             }}
-            onClose={() => setOpen(false)}
+            onClose={() => {
+              setOpen(false);
+            }}
           />
           {value !== undefined && (
             <button
@@ -113,7 +115,9 @@ export function ClassificationPicker(props: ClassificationPickerProps) {
           column={listColumn(label, words.list, options, nodes)}
           position={editorAt}
           raise={listRaise({ ...operations, params }, options, onGesture)}
-          onClose={() => setEditorAt(null)}
+          onClose={() => {
+            setEditorAt(null);
+          }}
           deleteQuestion={(option, uses) => pick.deletion.message(option.name, uses)}
         />
       )}

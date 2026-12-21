@@ -67,13 +67,19 @@ const without = (entries: MenuEntry[]): MenuEntry[] =>
     .filter((entry, at, left) => entry !== '-' || (at > 0 && at < left.length - 1 && left[at - 1] !== '-'));
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);
-const refuse = (error: unknown): void => say($('#su-msg'), reason(error), 'bad');
+const refuse = (error: unknown): void => {
+  say($('#su-msg'), reason(error), 'bad');
+};
 
 async function start(): Promise<void> {
   /* a sign-in that ended, here or in another window, shows the administrator's sign-in on this page: the login page
      is the user portal's, and on a port of its own this portal has none */
   let signedOut = (): void => undefined;
-  startPage({ signedOut: () => signedOut() });
+  startPage({
+    signedOut: () => {
+      signedOut();
+    },
+  });
   /* the shell is in the page beside the steps, and out of sight until it is mounted: hidden before the storage is
      connected, which loads its backend first, so that the IDE's header never shows over the set-up */
   $('#v-ide').hidden = true;
@@ -88,12 +94,15 @@ async function start(): Promise<void> {
 
   const step = $('#ad-step');
   /* every step is drawn as new elements, so that what one step listened to is gone with it */
-  const show = (what: ComponentChild): void => step.replaceChildren(elementOf(h('div', null, what)));
-  const submitted = (form: string, run: () => void): void =>
+  const show = (what: ComponentChild): void => {
+    step.replaceChildren(elementOf(h('div', null, what)));
+  };
+  const submitted = (form: string, run: () => void): void => {
     $(form).addEventListener('submit', event => {
       event.preventDefault();
       run();
     });
+  };
 
   /* shows what the state of the program asks for */
   let showing = false;
@@ -173,8 +182,12 @@ async function start(): Promise<void> {
     });
     submitted('#resetForm', () => {
       identity.resetPassword(field('#rs-email').value.trim(), field('#rs-code').value, field('#rs-pw').value).then(
-        () => signIn('Your new password is set. Sign in with it.'),
-        (error: unknown) => say($('#rs-msg'), reason(error), 'bad'),
+        () => {
+          signIn('Your new password is set. Sign in with it.');
+        },
+        (error: unknown) => {
+          say($('#rs-msg'), reason(error), 'bad');
+        },
       );
     });
     /* the sign-in and the new password are steps of one panel, as on the login page */
@@ -232,7 +245,9 @@ async function start(): Promise<void> {
         /* the user portal asks for the start code where an account is made: it goes along as it came */
         const userPortal: MenuEntry = {
           label: 'Open User Portal',
-          action: () => location.assign(admin.userPortal + 'login/' + (code ? `#code=${code}` : '')),
+          action: () => {
+            location.assign(admin.userPortal + 'login/' + (code ? `#code=${code}` : ''));
+          },
         };
         const kept = Object.entries(menus)
           .filter(([name]) => !NO_MENU.has(name))
@@ -255,11 +270,22 @@ async function start(): Promise<void> {
             : item.kind === USERS
               ? [{ label: 'New User', icon: 'plus', action: newUser }]
               : item.kind === WORKSPACE || item.kind === REPOSITORY
-                ? [...menuOf(item.kind)(item, toolHost), '-', { label: 'Delete', action: () => deleteData(item) }]
+                ? [
+                    ...menuOf(item.kind)(item, toolHost),
+                    '-',
+                    {
+                      label: 'Delete',
+                      action: () => {
+                        deleteData(item);
+                      },
+                    },
+                  ]
                 : [];
         return [...own, own.length ? '-' : null, ...without(menu)];
       },
-      signedOut: () => location.reload(),
+      signedOut: () => {
+        location.reload();
+      },
       /* the host instance alone, which the administrator sets for every person of the user portal; the tools, the
          workspace, the project and a person's own are the people's of the user portal; and the git the program runs
          for all of them */
@@ -276,7 +302,9 @@ async function start(): Promise<void> {
         sections: () => [gitSettings()],
       },
       /* where git cannot be run, the administrator is offered what sets it right */
-      gitMissing: why => noticeAdmin(why),
+      gitMissing: why => {
+        noticeAdmin(why);
+      },
     });
     ownTheBrowser();
     /* the tools, as their packages say there are, with the views of this portal's own */

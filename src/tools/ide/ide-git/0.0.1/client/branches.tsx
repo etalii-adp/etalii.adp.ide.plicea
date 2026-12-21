@@ -17,7 +17,14 @@ export const Branches = (props: {
   const { choose, query, setQuery, open, setOpen, folded, setFolded, found, offered } = useBranches(props);
 
   const line = (key: string, item: MenuItem): VNode => (
-    <MenuLine item={item} open={open === key} toggle={() => setOpen(open === key ? '' : key)} choose={choose} />
+    <MenuLine
+      item={item}
+      open={open === key}
+      toggle={() => {
+        setOpen(open === key ? '' : key);
+      }}
+      choose={choose}
+    />
   );
   return (
     <div class="menu branches" role="menu" aria-label="Git Branches">
@@ -29,7 +36,9 @@ export const Branches = (props: {
           aria-label="Search for branches and actions"
           autocomplete="off"
           value={query}
-          onInput={event => setQuery(event.currentTarget.value)}
+          onInput={event => {
+            setQuery(event.currentTarget.value);
+          }}
         />
       </div>
       {offered.map((command, at) => line('c:' + at, command))}

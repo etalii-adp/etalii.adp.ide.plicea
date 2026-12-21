@@ -92,11 +92,11 @@ test('what is wrong is found on its line: markup, children, names defined twice 
   }).text;
   const messages = findingsOfText(twice).map(finding => finding.message);
   assert.ok(
-    messages.some(message => /v is defined twice/.test(message)),
+    messages.some(message => message.includes('v is defined twice')),
     messages.join(' | '),
   );
   assert.ok(
-    messages.some(message => /placeholder/.test(message)),
+    messages.some(message => message.includes('placeholder')),
     messages.join(' | '),
   );
 });

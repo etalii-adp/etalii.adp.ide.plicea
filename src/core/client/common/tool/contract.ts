@@ -223,7 +223,7 @@ export interface HostShell {
         doc: DeepReadonly<T>,
         elements: readonly string[],
         sheets: Sheets<T>,
-      ) => readonly (PropGroup | Falsy)[];
+      ) => ReadonlyArray<PropGroup | Falsy>;
     };
   }): Tool;
   /* changes the document of an item (held by holder where that is another), one command */
@@ -232,7 +232,7 @@ export interface HostShell {
      the document the tool made it from: what reached the document since, as another's change where it is shared, is
      kept beside it, by the kind where it is shared and by merged where it is a text */
   editSeveral(
-    made: () => readonly { item: Item; doc: unknown; from?: unknown }[] | undefined,
+    made: () => ReadonlyArray<{ item: Item; doc: unknown; from?: unknown }> | undefined,
     label: string,
   ): Promise<boolean>;
   /* whether the tool of an item cannot read its file */

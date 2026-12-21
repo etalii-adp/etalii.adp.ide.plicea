@@ -36,7 +36,9 @@ const Steps = (props: {
             data-step={i}
             aria-current={i === step ? 'step' : undefined}
             disabled={i > reached || (i > 0 && !sized) || asksNothing(i)}
-            onClick={() => go(i)}
+            onClick={() => {
+              go(i);
+            }}
           >
             <span class="wz-n">{i < step && !asksNothing(i) ? ico('check') : i + 1}</span>
             {label}
@@ -140,7 +142,9 @@ export const Sizes = ({
         role="radio"
         aria-checked={size.id === sizeId}
         data-size={size.id}
-        onClick={event => choose(size.id, event.detail > 1)}
+        onClick={event => {
+          choose(size.id, event.detail > 1);
+        }}
         onKeyDown={event => {
           if (press(size.id, event.key)) {
             event.preventDefault();
@@ -195,7 +199,9 @@ export const Examples = ({
             aria-checked={example.id === exampleId}
             data-example={example.id}
             title={example.about}
-            onClick={event => choose(example.id, event.detail > 1)}
+            onClick={event => {
+              choose(example.id, event.detail > 1);
+            }}
             onKeyDown={event => {
               if (press(example.id, event.key)) {
                 event.preventDefault();
@@ -238,7 +244,9 @@ export const Questions = ({
               role="checkbox"
               aria-checked={chosen.has(option.id)}
               data-opt={option.id}
-              onClick={() => toggle(option.id)}
+              onClick={() => {
+                toggle(option.id);
+              }}
             >
               <Box on={chosen.has(option.id)} />
               <span>
@@ -305,10 +313,22 @@ export const Recipes = ({
         <span>
           {plural(kept, 'recipe')} of {offered.length}
         </span>
-        <button type="button" data-all="1" onClick={() => all(true)}>
+        <button
+          type="button"
+          data-all="1"
+          onClick={() => {
+            all(true);
+          }}
+        >
           Select all
         </button>
-        <button type="button" data-all="" onClick={() => all(false)}>
+        <button
+          type="button"
+          data-all=""
+          onClick={() => {
+            all(false);
+          }}
+        >
           Select none
         </button>
       </div>
@@ -329,7 +349,9 @@ export const Recipes = ({
                   role="checkbox"
                   aria-checked={on}
                   data-rec={recipe.id}
-                  onClick={() => toggle(recipe.id)}
+                  onClick={() => {
+                    toggle(recipe.id);
+                  }}
                 >
                   <Box on={on} />
                   <span>
@@ -392,7 +414,7 @@ export const Naming = ({
   refused: string;
   icon: string;
   summary: string;
-  asked: readonly (readonly [title: string, labels: readonly string[]])[];
+  asked: ReadonlyArray<readonly [title: string, labels: readonly string[]]>;
   typed: (field: 'name' | 'path' | 'branch', value: string) => void;
 }): VNode => (
   <>
@@ -407,7 +429,9 @@ export const Naming = ({
         value={name}
         aria-invalid={refused ? 'true' : undefined}
         aria-describedby={refused ? 'wz-err' : undefined}
-        onInput={event => typed('name', event.currentTarget.value)}
+        onInput={event => {
+          typed('name', event.currentTarget.value);
+        }}
       />
       <p class="wz-err" id="wz-err" role="alert" hidden={!refused}>
         {refused}
@@ -415,7 +439,13 @@ export const Naming = ({
       {workspaces.length > 1 && (
         <>
           <label for="wz-ws">Workspace</label>
-          <select class="in" id="wz-ws" onChange={event => choose(event.currentTarget.value)}>
+          <select
+            class="in"
+            id="wz-ws"
+            onChange={event => {
+              choose(event.currentTarget.value);
+            }}
+          >
             {workspaces.map(workspace => (
               <option key={workspace.id} value={workspace.id} selected={workspace.id === chosen}>
                 {workspace.name}
@@ -432,7 +462,9 @@ export const Naming = ({
         spellcheck={false}
         value={path}
         placeholder={folder}
-        onInput={event => typed('path', event.currentTarget.value)}
+        onInput={event => {
+          typed('path', event.currentTarget.value);
+        }}
       />
       <label for="wz-branch">Branch</label>
       <input
@@ -444,7 +476,9 @@ export const Naming = ({
         placeholder="main"
         disabled={fixed}
         title={fixed ? 'A copy of an example is on the branch the example is on' : undefined}
-        onInput={event => typed('branch', event.currentTarget.value)}
+        onInput={event => {
+          typed('branch', event.currentTarget.value);
+        }}
       />
     </div>
     <div class="wz-sum">

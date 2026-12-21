@@ -150,7 +150,7 @@ const FEATURES = {
   description: 'The ids of the features.',
 } as const;
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_feature',
     'Adds a feature: a point, a line or an area, with its name.',

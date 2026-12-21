@@ -322,7 +322,7 @@ test('every form of every primitive is stretched to the size it is dropped at, a
 });
 
 /* the corners of a line of an outline, each a place */
-const cornersOf = (points: readonly number[]): [number, number][] =>
+const cornersOf = (points: readonly number[]): Array<[number, number]> =>
   Array.from({ length: points.length / 2 }, (_, at) => [points[2 * at], points[2 * at + 1]]);
 const near = (actual: number, expected: number, by = 0.02): boolean => Math.abs(actual - expected) <= by;
 

@@ -92,7 +92,9 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => pick('')}
+          unpick={() => {
+            pick('');
+          }}
           opens={centred}
           menu={event => {
             if ((event.target as Element).closest('.kx,.km-fold,.km-note')) {
@@ -195,9 +197,13 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                     data-mode={mode}
                     /* what a compact node cuts short shows where the pointer rests on it */
                     title={one.note ?? (mode === 'compact' && cutShort(one, side, linked) ? one.text : undefined)}
-                    onClick={() => pick(path)}
+                    onClick={() => {
+                      pick(path);
+                    }}
                     onDblClick={() => !locked && rename(path)}
-                    onPointerDown={event => press(event, path)}
+                    onPointerDown={event => {
+                      press(event, path);
+                    }}
                     onContextMenu={event => {
                       event.preventDefault();
                       pick(path);
@@ -220,7 +226,9 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                   aria-label={hidden ? 'Expand' : 'Collapse'}
                   disabled={locked}
                   style={`left:${side > 0 ? x + nodeWidth + 3 : x - 19}px;top:${y + height / 2 - 8}px;color:${colourCss(colour)}`}
-                  onClick={() => run(d => toggleFold(d, path))}
+                  onClick={() => {
+                    run(d => toggleFold(d, path));
+                  }}
                 >
                   {hidden ? String(hidden) : '−'}
                 </button>

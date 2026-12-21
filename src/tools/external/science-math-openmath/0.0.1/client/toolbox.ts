@@ -77,7 +77,7 @@ const brief = (symbol: SymbolEntry): string => {
 };
 
 /** The groups of the Toolbox, one for each subject, the less used ones folded. */
-export function entryGroups(): readonly { title: string; folded?: boolean; entries: Entry[] }[] {
+export function entryGroups(): ReadonlyArray<{ title: string; folded?: boolean; entries: Entry[] }> {
   const index = carriedIndex();
   const bySubject = new Map<string, Entry[]>();
   for (const symbol of offered()) {

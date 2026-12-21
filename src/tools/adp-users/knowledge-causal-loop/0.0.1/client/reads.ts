@@ -135,7 +135,7 @@ export const reads = document(doc => {
   }
   /* a link to a variable that is not there could not be drawn */
   const count = (doc.variables as unknown[]).length;
-  const links = doc.links as { from: number; to: number }[];
+  const links = doc.links as Array<{ from: number; to: number }>;
   const there = (place: number): boolean => Number.isInteger(place) && place >= 0 && place < count;
   const wrong = links.findIndex(link => !there(link.from) || !there(link.to));
   return wrong < 0 ? undefined : `links[${wrong}] names a variable that is not there`;

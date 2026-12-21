@@ -226,7 +226,7 @@ export function readBehavior(text: string): Behavior {
   }
 
   const base = columnOf(lines[listStart]);
-  const raws: { line: number; match: RegExpExecArray; notes: number[] }[] = [];
+  const raws: Array<{ line: number; match: RegExpExecArray; notes: number[] }> = [];
   for (let at = listStart; at <= sectionEnd; at++) {
     const line = lines[at];
     /* a blank line inside a list is a loose list, not its end */

@@ -16,9 +16,15 @@ export const DrawnNotes = ({ notes, of }: { notes: readonly DrawnNote[]; of: Not
         <div
           key={drawn.note.id}
           class="km-note"
-          onPointerDown={event => of.press(event, drawn.note.id)}
-          onContextMenu={event => of.menuOf(drawn.note.id, event)}
-          onDblClick={event => of.typeIn(drawn.note.id, event)}
+          onPointerDown={event => {
+            of.press(event, drawn.note.id);
+          }}
+          onContextMenu={event => {
+            of.menuOf(drawn.note.id, event);
+          }}
+          onDblClick={event => {
+            of.typeIn(drawn.note.id, event);
+          }}
         >
           <StickyNote view={of.shownOf(drawn, now)} colours={NOTE_COLOURS} on={of.on} />
         </div>

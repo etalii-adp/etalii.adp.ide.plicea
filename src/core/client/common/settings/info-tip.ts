@@ -35,6 +35,8 @@ export function useInfoTip({ text, label, warn = false }: { text: string; label:
       setPlace(placeOf(at));
     }
   };
-  const hide = (): void => setPlace(undefined);
+  const hide = (): void => {
+    setPlace(undefined);
+  };
   return { id, icon, place, show, hide, text, label, warn };
 }

@@ -30,13 +30,13 @@ export const PAGE_INDEX = 'page.js';
 
 /* what index.js holds (scripts/tool-index.mjs) */
 export interface PackageIndex {
-  readonly tools: readonly {
+  readonly tools: ReadonlyArray<{
     readonly tool: string;
     readonly package: string;
     /* its set, as its folder below src/tools/ */
     readonly set: string;
     readonly settingsSchema?: string;
-  }[];
+  }>;
   readonly commonSchemas?: readonly string[];
   /* what the tool.json of each package says, by the folder of its package */
   readonly said: Readonly<Record<string, ToolPackage>>;
@@ -173,18 +173,18 @@ interface Placed<Host> {
   readonly serve?: Serve<Host>;
   readonly settingsSchema?: object;
 }
-type Composed<Host> = {
+interface Composed<Host> {
   sets: Required<Omit<GivenTools, 'readers'>>;
   statements: Statements;
   readers: Readonly<Record<string, FolderReader<unknown>>>;
-  serves: readonly Serve<Host>[];
-};
+  serves: ReadonlyArray<Serve<Host>>;
+}
 
 /* Makes each set of the tools loaded, as setOfPackages makes one, with the schemas the settings schemas of the user
    portal's tools are made of: the sets, what each tool says of itself, the readers of folders and the services of the
    storage contract the tools answer. `as` puts every tool in one set, whatever its folder. */
 function composed<Host>(
-  loaded: readonly Placed<Host>[],
+  loaded: ReadonlyArray<Placed<Host>>,
   common: readonly object[],
   as?: 'user' | 'admin' | 'base',
 ): Composed<Host> {
@@ -234,7 +234,7 @@ export interface SourceTool<Host = never> {
 /* Makes the sets of the tools taken from their folders as packagedSet makes them of their packages, at the version
    Plicea comes with, and lends the public faces their service sides offer to a version of a tool that is loaded. */
 export function sourcedSet<Host = never>(
-  tools: readonly SourceTool<Host>[],
+  tools: ReadonlyArray<SourceTool<Host>>,
   common: readonly object[],
   { as, lacking }: { readonly as?: 'user' | 'admin' | 'base'; readonly lacking?: Lacking } = {},
 ): Composed<Host> {

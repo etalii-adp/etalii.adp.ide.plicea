@@ -72,7 +72,9 @@ test('a text whose triples are unchanged is written back as it was, and a change
 });
 
 test('a renamed entity keeps its place in the file', () => {
-  const text = edited(GRID, editing => renameEntity(editing, `${NS}Asset`, `${NS}Equipment`));
+  const text = edited(GRID, editing => {
+    renameEntity(editing, `${NS}Asset`, `${NS}Equipment`);
+  });
   assert.ok(text.indexOf(':Equipment a owl:Class') < text.indexOf(':Line a owl:Class'));
   assert.ok(text.includes('rdfs:subClassOf :Equipment'));
 });
@@ -109,8 +111,8 @@ test('a new ontology reads without findings, and the checks say what does not ho
   const broken = await found('@prefix : <x#> .\n:a :b');
   assert.equal(broken[0]?.severity, 'error');
   const wrong = await found(`${newExampleFile('Grid')}\n:ada :worksFor "Acme" .\n:x a :Undeclared .\n`);
-  assert.ok(wrong.some(one => /worksFor/.test(one.message) && one.severity === 'warning' && one.line! > 1));
-  assert.ok(wrong.some(one => /Undeclared/.test(one.message) && one.severity === 'warning'));
+  assert.ok(wrong.some(one => one.message.includes('worksFor') && one.severity === 'warning' && one.line! > 1));
+  assert.ok(wrong.some(one => one.message.includes('Undeclared') && one.severity === 'warning'));
 });
 
 test('the agent adds, relates, restricts, renames and removes entities, with its arguments checked', () => {
@@ -169,7 +171,9 @@ test('Link lists each entity once, and an update gives it the id and name as ann
   assert.ok(entity);
   assert.equal(shownName(ontology, entity.iri), 'Human');
   assert.equal(
-    edited(updated, editing => setItemId(editing, entity.iri, 'abc123defg')),
+    edited(updated, editing => {
+      setItemId(editing, entity.iri, 'abc123defg');
+    }),
     updated,
     'the same id is no change',
   );
@@ -215,9 +219,13 @@ test('an arrow of the Diagram is a triple: drawn, it is added, and deleted, it i
   assert.ok(!element.includes(' '), 'a selection of several elements is said with spaces between them');
   assert.deepEqual(partsOfEdge(element), [`${NS}Line`, SUB_CLASS, `${NS}Asset`]);
   assert.equal(partsOfEdge('c.x'), undefined);
-  const drawn = edited(GRID, editing => setLinked(editing, `${NS}Line`, SUB_CLASS, `${NS}Asset`, true));
+  const drawn = edited(GRID, editing => {
+    setLinked(editing, `${NS}Line`, SUB_CLASS, `${NS}Asset`, true);
+  });
   assert.deepEqual(parentsOf(ontologyOfText(drawn), `${NS}Line`, 'class'), [`${NS}Asset`]);
   assert.ok(graphOf(ontologyOfText(drawn), true).edges.some(one => one.element === element));
-  const deleted = edited(drawn, editing => removeTriple(editing, tripleOfEdge(element)!));
+  const deleted = edited(drawn, editing => {
+    removeTriple(editing, tripleOfEdge(element)!);
+  });
   assert.equal(deleted, GRID);
 });

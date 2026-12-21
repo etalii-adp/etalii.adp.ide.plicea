@@ -20,7 +20,15 @@ const Where = ({ path }: { path: readonly string[] }): VNode =>
   );
 
 const Chip = ({ item, open }: { item: Item; open: (itemId: string) => void }): VNode => (
-  <button type="button" class="ag-item" data-i={item.id} title={`Open ${item.name}`} onClick={() => open(item.id)}>
+  <button
+    type="button"
+    class="ag-item"
+    data-i={item.id}
+    title={`Open ${item.name}`}
+    onClick={() => {
+      open(item.id);
+    }}
+  >
     {ico(item.icon || page()!.kinds.of[item.kind].icon, 'c-' + page()!.kinds.colour(item))}
     <span>{item.name}</span>
   </button>
@@ -33,7 +41,14 @@ const Log = ({ talk, on }: { talk: Talk; on: AgentActions }): VNode =>
       <b>{`Ask the agent about ${talk.hello.project}`}</b>
       <p>It reads the hierarchy, what validation found and what git says, and answers from that.</p>
       {talk.hello.starters.map(starter => (
-        <button type="button" class="ag-start" data-say="" onClick={() => on.say(starter)}>
+        <button
+          type="button"
+          class="ag-start"
+          data-say=""
+          onClick={() => {
+            on.say(starter);
+          }}
+        >
           {starter}
         </button>
       ))}
@@ -122,7 +137,9 @@ const Conversations = ({ listing: { found, open, none }, on }: { listing: Listin
                 on.show(conversation.id);
               }
             }}
-            onContextMenu={event => on.menu(conversation.id, event.clientX, event.clientY)}
+            onContextMenu={event => {
+              on.menu(conversation.id, event.clientX, event.clientY);
+            }}
           >
             <button type="button" class="ag-open">
               <b>{conversation.title}</b>
@@ -134,7 +151,9 @@ const Conversations = ({ listing: { found, open, none }, on }: { listing: Listin
               class="ib"
               data-cm=""
               title="Rename or delete"
-              onClick={event => on.more(conversation.id, event.currentTarget)}
+              onClick={event => {
+                on.more(conversation.id, event.currentTarget);
+              }}
             >
               {ico('more')}
             </button>
@@ -229,7 +248,9 @@ export const Agent = ({
               type="button"
               class="ib"
               title={`Take ${one.name} out of the question`}
-              onClick={() => on.unmention(at)}
+              onClick={() => {
+                on.unmention(at);
+              }}
             >
               {ico('x')}
             </button>

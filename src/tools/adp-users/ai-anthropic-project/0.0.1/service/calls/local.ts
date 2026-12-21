@@ -423,8 +423,8 @@ export class LocalSource implements Source {
 
   /* the coordinator's notes in the sessions of a claude.ai project, each once, in the order they were sent; a file is
      read on from where it was read last */
-  async #coordinator(of: Session[]): Promise<(Relay & { thread: string })[]> {
-    const all: (Relay & { thread: string })[] = [];
+  async #coordinator(of: Session[]): Promise<Array<Relay & { thread: string }>> {
+    const all: Array<Relay & { thread: string }> = [];
     for (const session of of) {
       let kept = this.#relays.get(session.path);
       if (!kept || kept.used > session.size) {
@@ -521,7 +521,9 @@ export class LocalSource implements Source {
     }
     void follow();
     const root = this.io.files.watch(this.#root(), () => {
-      void follow().then(() => changed('threads'));
+      void follow().then(() => {
+        changed('threads');
+      });
     });
     return () => {
       root();

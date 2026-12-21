@@ -12,7 +12,7 @@ import git from 'isomorphic-git';
 interface Pending {
   lines: string[];
   /* for each line of this commit's text, the line of the text asked for it is, where it is one still to be given */
-  to: (number | undefined)[];
+  to: Array<number | undefined>;
 }
 
 export function blame(r: Repository): Answering {
@@ -34,7 +34,7 @@ export function blame(r: Repository): Answering {
         return refuse(`fatal: no such path '${path}' in ${String(rev)}`);
       }
       const lines = linesOf(text);
-      const given: (LineRead | undefined)[] = new Array<LineRead | undefined>(lines.length).fill(undefined);
+      const given: Array<LineRead | undefined> = new Array<LineRead | undefined>(lines.length).fill(undefined);
       const shallow = await shallowOf(dir);
       const said = new Map<string, LineRead>();
       const readOf = (commit: Commit): LineRead => {

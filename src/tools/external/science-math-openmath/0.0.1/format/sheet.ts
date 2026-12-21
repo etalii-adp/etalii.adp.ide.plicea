@@ -256,7 +256,12 @@ export function stepMeaning(step: Step, notations: Notations): { om: Om; relatio
 /* a card's facts and steps as objects, as cardOm and the starters write them */
 export interface CardObjects {
   readonly card: Omit<Card, 'steps'>;
-  readonly steps: readonly { readonly id: string; readonly om: Om; readonly relation?: OMS; readonly why?: string }[];
+  readonly steps: ReadonlyArray<{
+    readonly id: string;
+    readonly om: Om;
+    readonly relation?: OMS;
+    readonly why?: string;
+  }>;
 }
 /** A card, given as objects, as the object that keeps it. */
 export function cardObject({ card, steps }: CardObjects): Om {

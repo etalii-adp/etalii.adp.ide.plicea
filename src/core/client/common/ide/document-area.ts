@@ -100,9 +100,25 @@ function tabMenu(tab: Item, x: number, y: number): void {
   }
   menu(
     [
-      { label: 'Close', action: () => close(item) },
-      { label: 'Close Other Tabs', disabled: state.tabs.length < 2, action: () => closeOthers(item) },
-      { label: 'Close All Tabs', action: () => closeOthers(null) },
+      {
+        label: 'Close',
+        action: () => {
+          close(item);
+        },
+      },
+      {
+        label: 'Close Other Tabs',
+        disabled: state.tabs.length < 2,
+        action: () => {
+          closeOthers(item);
+        },
+      },
+      {
+        label: 'Close All Tabs',
+        action: () => {
+          closeOthers(null);
+        },
+      },
       '-',
       ...splitEntries(item),
     ],
@@ -125,7 +141,9 @@ const told = new Set<string>();
    no mousedown or mouseup after a pointerdown that was answered, so the step is taken when the pointer lets go. */
 export function mountDocumentArea(): void {
   /* leaving the page, by closing the tab or the window or going elsewhere, ends every collaboration of it (FR-034) */
-  addEventListener('pagehide', () => sharing().stopAll());
+  addEventListener('pagehide', () => {
+    sharing().stopAll();
+  });
   /* the tabs are drawn again when a document starts or stops being shared, or another joins or leaves it */
   sharing().watch(() => {
     /* the Explorer marks the items that are shared, so it is drawn again when they change */
@@ -242,7 +260,9 @@ const leftBy = (group: string, now: Item): boolean => {
   return !!was && was !== now && !!windowOf(was);
 };
 const drawIn = (group: string, item: Item, decided: Shows): void => {
-  withIds(group, () => drawEditor(item, decided, false));
+  withIds(group, () => {
+    drawEditor(item, decided, false);
+  });
   drewIn.set(group, item);
 };
 /* what an item shows as, and what draws it */

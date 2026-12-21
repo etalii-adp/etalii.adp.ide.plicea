@@ -118,7 +118,7 @@ export const across = (from: Point, to: Point): Line => ({
 /* every element and dependency of a graph as it is drawn, and how large and how far moved its plane is */
 export function laidOut(doc: DeepReadonly<CascadingDocument>): {
   boxes: Placed[];
-  lines: (Line | null)[];
+  lines: Array<Line | null>;
   moved: Point;
   width: number;
   height: number;

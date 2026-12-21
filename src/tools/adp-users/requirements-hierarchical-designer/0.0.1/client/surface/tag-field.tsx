@@ -103,7 +103,9 @@ export function TagField(props: TagFieldProps) {
           column={column}
           position={listAt}
           raise={raise}
-          onClose={() => setListAt(null)}
+          onClose={() => {
+            setListAt(null);
+          }}
           addable={false}
           deleteQuestion={(option, uses) => edit.deletion.message(option.name, uses)}
         />

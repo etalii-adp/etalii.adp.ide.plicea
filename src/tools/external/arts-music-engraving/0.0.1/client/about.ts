@@ -4,7 +4,7 @@ import type { Item, PropGroup, PropRow } from '../../../../../core/client/common
 import { lastScore } from './shared';
 
 /* the fields of a header, as LilyPond and the Mutopia Project name them, and what they are called here */
-const FIELDS: readonly (readonly [string, string])[] = [
+const FIELDS: ReadonlyArray<readonly [string, string]> = [
   ['title', 'Title'],
   ['subtitle', 'Subtitle'],
   ['composer', 'Composer'],

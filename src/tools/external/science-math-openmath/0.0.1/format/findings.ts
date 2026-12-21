@@ -48,7 +48,7 @@ export function findingsOf(text: string, index: DictionaryIndex): OmFinding[] {
   };
 
   /* every object, with the id of the nearest object around it that has one */
-  const all: { om: Om; owner?: string }[] = [];
+  const all: Array<{ om: Om; owner?: string }> = [];
   const visit = (om: Om, owner?: string): void => {
     const here = om.id ?? owner;
     all.push({ om, ...(here ? { owner: here } : {}) });

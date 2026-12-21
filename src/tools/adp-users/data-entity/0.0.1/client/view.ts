@@ -9,7 +9,10 @@ const splitAttr = (attribute: string): [name: string, type: string] => {
   return i < 0 ? [attribute, 'text'] : [attribute.slice(0, i), attribute.slice(i + 2)];
 };
 
-type Held = { attrs: string[]; req: boolean[] };
+interface Held {
+  attrs: string[];
+  req: boolean[];
+}
 
 /* changes what an entity type holds, in its model's document */
 const change = (host: ToolHost, item: Item, by: (held: Held) => void): Promise<unknown> =>
@@ -112,7 +115,9 @@ export const viewWith =
             void change(host, entity, held => {
               held.attrs.splice(at, 1);
               held.req.splice(at, 1);
-            }).then(() => host.shell.redraw());
+            }).then(() => {
+              host.shell.redraw();
+            });
           },
           add: () => void add('text'),
           open: host.shell.openNow,

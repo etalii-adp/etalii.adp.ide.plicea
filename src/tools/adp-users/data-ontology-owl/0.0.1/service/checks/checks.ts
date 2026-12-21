@@ -25,8 +25,8 @@ function lineOfTriple(text: string, ontology: Ontology, triple: Triple): number 
 }
 
 /* what is wrong in the triples of an ontology, each with the triple it is found at */
-function faultsOf(ontology: Ontology): { message: string; severity: 'error' | 'warning'; at?: Triple }[] {
-  const found: { message: string; severity: 'error' | 'warning'; at?: Triple }[] = [];
+function faultsOf(ontology: Ontology): Array<{ message: string; severity: 'error' | 'warning'; at?: Triple }> {
+  const found: Array<{ message: string; severity: 'error' | 'warning'; at?: Triple }> = [];
   const named = (value: string): string => shortName(ontology, value);
   const headers = ontology.triples.filter(one => one.p === RDF_TYPE && one.o.t === 'iri' && one.o.v === ONTOLOGY);
   if (!headers.length && ontology.triples.length) {

@@ -125,8 +125,12 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     <div
       class="tool"
       ref={keyScope(keys)}
-      onPointerEnter={() => held.over(true)}
-      onPointerLeave={() => held.over(false)}
+      onPointerEnter={() => {
+        held.over(true);
+      }}
+      onPointerLeave={() => {
+        held.over(false);
+      }}
     >
       <div
         class="tbody"
@@ -143,7 +147,9 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
         <LevelHead up={up} />
         <Surface
           of={item.id}
-          unpick={() => pick('')}
+          unpick={() => {
+            pick('');
+          }}
           band={
             locked
               ? undefined

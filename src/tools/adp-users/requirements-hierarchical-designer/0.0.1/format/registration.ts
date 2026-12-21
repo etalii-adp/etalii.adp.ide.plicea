@@ -23,7 +23,7 @@ export const BLOCKS = ['tags', 'categories', 'states', 'collapsed', 'filters', '
 export type BlockName = (typeof BLOCKS)[number];
 
 /* what a list holds while its block is absent */
-export const INITIAL: Readonly<Record<string, readonly (readonly [string, string])[]>> = {
+export const INITIAL: Readonly<Record<string, ReadonlyArray<readonly [string, string]>>> = {
   tags: [],
   categories: [
     ['functional', 'blue'],
@@ -41,7 +41,7 @@ export const INITIAL: Readonly<Record<string, readonly (readonly [string, string
 export interface Block {
   name: string;
   /* its entries, each a key and a value; a line that is none is kept as it is (raw) */
-  entries: { key: string; value: string; raw?: string }[];
+  entries: Array<{ key: string; value: string; raw?: string }>;
 }
 
 export interface Registration {

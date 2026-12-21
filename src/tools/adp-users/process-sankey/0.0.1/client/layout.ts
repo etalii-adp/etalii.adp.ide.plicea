@@ -111,7 +111,7 @@ function columnsOf(doc: Read, nodes: readonly number[], flows: readonly number[]
   }
   /* the flows that close no loop: a walk in the order of the document, leaving out each that reaches the walk */
   const state = new Map<string, number>();
-  const forward: [string, string][] = [];
+  const forward: Array<[string, string]> = [];
   const walk = (id: string): void => {
     state.set(id, 1);
     for (const to of outgoing.get(id)!) {
@@ -341,11 +341,15 @@ export function laidOut(doc: Read): Laid {
 /* ---- Arrange diagram: the order of each column whose bands cross least ------------------------------------------ */
 
 const SWEEPS = 24;
-type Between = { left: string; right: string; value: number };
+interface Between {
+  left: string;
+  right: string;
+  value: number;
+}
 
 /* where each node's middle sits in its column, as a share of what the column carries */
 function positionsOf(
-  columns: readonly (readonly string[])[],
+  columns: ReadonlyArray<readonly string[]>,
   values: ReadonlyMap<string, number>,
 ): Map<string, number> {
   const positions = new Map<string, number>();
@@ -362,7 +366,7 @@ function positionsOf(
 }
 /* how much the bands cross: for every two that cross, the product of their values */
 function costOf(
-  columns: readonly (readonly string[])[],
+  columns: ReadonlyArray<readonly string[]>,
   between: readonly Between[],
   columnOf: ReadonlyMap<string, number>,
   values: ReadonlyMap<string, number>,

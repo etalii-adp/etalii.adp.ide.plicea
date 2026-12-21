@@ -13,7 +13,7 @@ export interface BlameLine {
 
 /* the annotations of a text, a line of them to a line of the text; show is asked for the commit of a line */
 export interface Blame {
-  lines: readonly (BlameLine | null)[];
+  lines: ReadonlyArray<BlameLine | null>;
   show: (hash: string) => void;
 }
 

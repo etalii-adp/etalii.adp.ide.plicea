@@ -30,7 +30,14 @@ export const Contents = ({
         </thead>
         <tbody>
           {rows.map(row => (
-            <tr key={row.id} class={'clk' + (row === selected ? ' on' : '')} data-id={row.id} onClick={() => open(row)}>
+            <tr
+              key={row.id}
+              class={'clk' + (row === selected ? ' on' : '')}
+              data-id={row.id}
+              onClick={() => {
+                open(row);
+              }}
+            >
               <td>
                 {ico(icon(row), 'c-' + iconColour(row))}
                 {row.name}

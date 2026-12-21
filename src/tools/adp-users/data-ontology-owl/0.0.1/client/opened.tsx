@@ -98,7 +98,9 @@ const Adder = (props: {
             aria-label={field.label}
             ref={index === 0 ? element => void (first.current = element) : undefined}
             value={shown[index]}
-            onChange={event => setAt(index, (event.target as HTMLSelectElement).value)}
+            onChange={event => {
+              setAt(index, (event.target as HTMLSelectElement).value);
+            }}
           >
             {listed[index]!.map(([value, label]) => (
               <option key={value} value={value}>
@@ -116,7 +118,9 @@ const Adder = (props: {
             placeholder={field.text}
             ref={index === 0 ? element => void (first.current = element) : undefined}
             value={values[index]}
-            onInput={event => setAt(index, (event.target as HTMLInputElement).value)}
+            onInput={event => {
+              setAt(index, (event.target as HTMLInputElement).value);
+            }}
           />
         ),
       )}
@@ -144,14 +148,31 @@ const Section = (props: {
       <h4>
         <span>{title}</span>
         {add && fields ? (
-          <button class="ib" title={`Add to ${title}`} aria-label={`Add to ${title}`} onClick={() => setAdding(true)}>
+          <button
+            class="ib"
+            title={`Add to ${title}`}
+            aria-label={`Add to ${title}`}
+            onClick={() => {
+              setAdding(true);
+            }}
+          >
             {ico('plus')}
           </button>
         ) : (
           ''
         )}
       </h4>
-      {adding && add && fields ? <Adder fields={fields} add={add} close={() => setAdding(false)} /> : ''}
+      {adding && add && fields ? (
+        <Adder
+          fields={fields}
+          add={add}
+          close={() => {
+            setAdding(false);
+          }}
+        />
+      ) : (
+        ''
+      )}
       {empty ? <p class="owl-empty">None</p> : <ul>{children}</ul>}
     </section>
   );
@@ -193,8 +214,22 @@ function linesOf(describing: Describing, subject: Term, predicate: string, keep?
     .map(one => (
       <Line
         key={tripleKey(one)}
-        go={one.o.t === 'iri' && ontology.entities.has(one.o.v) ? () => go((one.o as { v: string }).v) : undefined}
-        remove={edit ? () => edit(editing => removeTriple(editing, tripleKey(one))) : undefined}
+        go={
+          one.o.t === 'iri' && ontology.entities.has(one.o.v)
+            ? () => {
+                go((one.o as { v: string }).v);
+              }
+            : undefined
+        }
+        remove={
+          edit
+            ? () => {
+                edit(editing => {
+                  removeTriple(editing, tripleKey(one));
+                });
+              }
+            : undefined
+        }
       >
         {said(ontology, one.o)}
       </Line>
@@ -211,14 +246,25 @@ const Annotations = (props: { describing: Describing; subject: Term }): VNode =>
       fields={ANNOTATION_FIELDS(ontology)}
       add={
         edit &&
-        (([property, value, language]) =>
-          edit(editing => addAnnotation(editing, subject, property!, value ?? '', language)))
+        (([property, value, language]) => {
+          edit(editing => {
+            addAnnotation(editing, subject, property!, value ?? '', language);
+          });
+        })
       }
     >
       {own.map(one => (
         <Line
           key={tripleKey(one)}
-          remove={edit ? () => edit(editing => removeTriple(editing, tripleKey(one))) : undefined}
+          remove={
+            edit
+              ? () => {
+                  edit(editing => {
+                    removeTriple(editing, tripleKey(one));
+                  });
+                }
+              : undefined
+          }
         >
           <span class="owl-key">{shortName(ontology, one.p)}</span> {said(ontology, one.o)}
         </Line>
@@ -244,11 +290,23 @@ const ClassDescription = (props: { describing: Describing }): VNode => {
       <Section
         title="Disjoint With"
         fields={[{ options: classes, label: 'Class' }]}
-        add={edit && (([other]) => other && edit(editing => setLinked(editing, value, DISJOINT_WITH, other, true)))}
+        add={
+          edit &&
+          (([other]) =>
+            other &&
+            edit(editing => {
+              setLinked(editing, value, DISJOINT_WITH, other, true);
+            }))
+        }
       >
         {linesOf(describing, subject, DISJOINT_WITH)}
         {disjointGroupsOf(ontology, value).map(one => (
-          <Line key={`all.${one}`} go={() => go(one)}>
+          <Line
+            key={`all.${one}`}
+            go={() => {
+              go(one);
+            }}
+          >
             {shownName(ontology, one)}
           </Line>
         ))}
@@ -256,13 +314,30 @@ const ClassDescription = (props: { describing: Describing }): VNode => {
       <Section
         title="Instances"
         fields={[{ options: optionsOf(ontology, 'individual'), label: 'Individual' }]}
-        add={edit && (([one]) => one && edit(editing => setLinked(editing, one, RDF_TYPE, value, true)))}
+        add={
+          edit &&
+          (([one]) =>
+            one &&
+            edit(editing => {
+              setLinked(editing, one, RDF_TYPE, value, true);
+            }))
+        }
       >
         {instancesOf(ontology, value).map(one => (
           <Line
             key={one}
-            go={() => go(one)}
-            remove={edit ? () => edit(editing => setLinked(editing, one, RDF_TYPE, value, false)) : undefined}
+            go={() => {
+              go(one);
+            }}
+            remove={
+              edit
+                ? () => {
+                    edit(editing => {
+                      setLinked(editing, one, RDF_TYPE, value, false);
+                    });
+                  }
+                : undefined
+            }
           >
             {shownName(ontology, one)}
           </Line>
@@ -293,9 +368,9 @@ const PropertyDescription = (props: { describing: Describing }): VNode => {
                   checked={has.has(name)}
                   disabled={!edit}
                   onChange={event =>
-                    edit?.(editing =>
-                      setCharacteristic(editing, value, name, (event.target as HTMLInputElement).checked),
-                    )
+                    edit?.(editing => {
+                      setCharacteristic(editing, value, name, (event.target as HTMLInputElement).checked);
+                    })
                   }
                 />
                 {name}
@@ -371,10 +446,26 @@ const IndividualDescription = (props: { describing: Describing }): VNode => {
   const { describing, ontology, value, edit, go, subject, others, object, data } = useIndividualDescription(props);
 
   const assertionLine = (one: Triple): VNode => (
-    <Line key={tripleKey(one)} remove={edit ? () => edit(editing => removeTriple(editing, tripleKey(one))) : undefined}>
+    <Line
+      key={tripleKey(one)}
+      remove={
+        edit
+          ? () => {
+              edit(editing => {
+                removeTriple(editing, tripleKey(one));
+              });
+            }
+          : undefined
+      }
+    >
       <span class="owl-key">{shownName(ontology, one.p)}</span>{' '}
       {one.o.t === 'iri' && ontology.entities.has(one.o.v) ? (
-        <button class="owl-go" onClick={() => go((one.o as { v: string }).v)}>
+        <button
+          class="owl-go"
+          onClick={() => {
+            go((one.o as { v: string }).v);
+          }}
+        >
           {said(ontology, one.o)}
         </button>
       ) : (
@@ -388,13 +479,30 @@ const IndividualDescription = (props: { describing: Describing }): VNode => {
       <Section
         title="Types"
         fields={[{ options: optionsOf(ontology, 'class'), label: 'Class' }]}
-        add={edit && (([one]) => one && edit(editing => setLinked(editing, value, RDF_TYPE, one, true)))}
+        add={
+          edit &&
+          (([one]) =>
+            one &&
+            edit(editing => {
+              setLinked(editing, value, RDF_TYPE, one, true);
+            }))
+        }
       >
         {typesOf(ontology, value).map(one => (
           <Line
             key={one}
-            go={() => go(one)}
-            remove={edit ? () => edit(editing => setLinked(editing, value, RDF_TYPE, one, false)) : undefined}
+            go={() => {
+              go(one);
+            }}
+            remove={
+              edit
+                ? () => {
+                    edit(editing => {
+                      setLinked(editing, value, RDF_TYPE, one, false);
+                    });
+                  }
+                : undefined
+            }
           >
             {shownName(ontology, one)}
           </Line>
@@ -403,14 +511,28 @@ const IndividualDescription = (props: { describing: Describing }): VNode => {
       <Section
         title="Same Individual As"
         fields={[{ options: others, label: 'Individual' }]}
-        add={edit && (([one]) => one && edit(editing => setLinked(editing, value, SAME_AS, one, true)))}
+        add={
+          edit &&
+          (([one]) =>
+            one &&
+            edit(editing => {
+              setLinked(editing, value, SAME_AS, one, true);
+            }))
+        }
       >
         {linesOf(describing, subject, SAME_AS)}
       </Section>
       <Section
         title="Different Individuals"
         fields={[{ options: others, label: 'Individual' }]}
-        add={edit && (([one]) => one && edit(editing => setLinked(editing, value, DIFFERENT_FROM, one, true)))}
+        add={
+          edit &&
+          (([one]) =>
+            one &&
+            edit(editing => {
+              setLinked(editing, value, DIFFERENT_FROM, one, true);
+            }))
+        }
       >
         {linesOf(describing, subject, DIFFERENT_FROM)}
       </Section>
@@ -422,7 +544,12 @@ const IndividualDescription = (props: { describing: Describing }): VNode => {
         ]}
         add={
           edit &&
-          (([property, other]) => property && other && edit(editing => addAssertion(editing, value, property, other)))
+          (([property, other]) =>
+            property &&
+            other &&
+            edit(editing => {
+              addAssertion(editing, value, property, other);
+            }))
         }
       >
         {object.map(assertionLine)}
@@ -435,7 +562,11 @@ const IndividualDescription = (props: { describing: Describing }): VNode => {
         ]}
         add={
           edit &&
-          (([property, typed]) => property && edit(editing => addAssertion(editing, value, property, typed ?? '')))
+          (([property, typed]) =>
+            property &&
+            edit(editing => {
+              addAssertion(editing, value, property, typed ?? '');
+            }))
         }
       >
         {data.map(assertionLine)}
@@ -465,7 +596,11 @@ const OntologyDescription = (props: {
         fields={[{ text: 'https://example.org/other-ontology', label: 'IRI of the ontology it imports' }]}
         add={
           edit &&
-          (([one]) => one?.trim() && edit(editing => setHeader(editing, { imports: [...header.imports, one.trim()] })))
+          (([one]) =>
+            one?.trim() &&
+            edit(editing => {
+              setHeader(editing, { imports: [...header.imports, one.trim()] });
+            }))
         }
       >
         {header.imports.map(one => (
@@ -473,7 +608,11 @@ const OntologyDescription = (props: {
             key={one}
             remove={
               edit
-                ? () => edit(editing => setHeader(editing, { imports: header.imports.filter(other => other !== one) }))
+                ? () => {
+                    edit(editing => {
+                      setHeader(editing, { imports: header.imports.filter(other => other !== one) });
+                    });
+                  }
                 : undefined
             }
           >
@@ -489,8 +628,11 @@ const OntologyDescription = (props: {
           fields={ANNOTATION_FIELDS(ontology)}
           add={
             edit &&
-            (([property, value, language]) =>
-              edit(editing => addAnnotation(editing, headerSubject(editing), property!, value ?? '', language)))
+            (([property, value, language]) => {
+              edit(editing => {
+                addAnnotation(editing, headerSubject(editing), property!, value ?? '', language);
+              });
+            })
           }
         />
       )}
@@ -668,7 +810,12 @@ export const OwlDesigner = (
               menu={menu}
             />
           </div>
-          <Sash id="owl-sash" grab={event => resized(event, host)} />
+          <Sash
+            id="owl-sash"
+            grab={event => {
+              resized(event, host);
+            }}
+          />
           <Description describing={describing} item={item} />
         </div>
       )}

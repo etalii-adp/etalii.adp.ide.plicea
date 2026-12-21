@@ -215,8 +215,10 @@ export function processesOf(tool: Declaring) {
         };
         child.stdout.on('data', lines(false));
         child.stderr.on('data', lines(true));
-        child.once('error', error => refuse(new Error(`${command} cannot be started: ${error.message}`)));
-        child.once('spawn', () =>
+        child.once('error', error => {
+          refuse(new Error(`${command} cannot be started: ${error.message}`));
+        });
+        child.once('spawn', () => {
           done({
             pid: child.pid ?? 0,
             stop: () => {
@@ -224,9 +226,11 @@ export function processesOf(tool: Declaring) {
                 child.kill();
               }
             },
-          }),
-        );
-        child.once('close', code => told.exit(typeof code === 'number' ? code : 1));
+          });
+        });
+        child.once('close', code => {
+          told.exit(typeof code === 'number' ? code : 1);
+        });
       });
     },
     async run(command: string, args: readonly string[], within: RunIn): Promise<Ran> {

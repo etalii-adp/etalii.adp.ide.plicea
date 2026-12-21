@@ -31,7 +31,9 @@ const Buttons = ({ url, reload, hint }: { url: string; reload?: () => void; hint
       data-open=""
       title={`Open in Browser: ${url}`}
       aria-label="Open in Browser"
-      onClick={() => openInBrowser(url)}
+      onClick={() => {
+        openInBrowser(url);
+      }}
     >
       {ico('external')}
     </button>
@@ -67,7 +69,13 @@ export const BookmarkView = (props: { text: string }): VNode => {
   }
   return (
     <div class="bm" data-shown="">
-      <Buttons url={url} reload={() => setLoads(loads + 1)} hint={framesAnyWebsite() ? '' : REFUSED} />
+      <Buttons
+        url={url}
+        reload={() => {
+          setLoads(loads + 1);
+        }}
+        hint={framesAnyWebsite() ? '' : REFUSED}
+      />
       <iframe
         key={`${url}#${loads}`}
         class="bm-frame"

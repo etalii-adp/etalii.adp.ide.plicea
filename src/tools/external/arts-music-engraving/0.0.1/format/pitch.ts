@@ -5,7 +5,7 @@ import type { Pitch } from '../model/types';
 /* the step of each name, from c (0) to b (6), and the endings of the alterations, per language */
 interface Language {
   readonly steps: Readonly<Record<string, number>>;
-  readonly endings: readonly (readonly [string, number])[];
+  readonly endings: ReadonlyArray<readonly [string, number]>;
   /* names that do not follow the rule, as as and es in Dutch */
   readonly more?: Readonly<Record<string, readonly [number, number]>>;
 }

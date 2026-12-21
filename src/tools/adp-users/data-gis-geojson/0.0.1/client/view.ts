@@ -29,8 +29,12 @@ function addPoint(doc: GeoDocument): string {
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
   presence: () => host.collaboration.presence(item),
   watch: changed => host.collaboration.watch(item, changed),
-  report: what => host.collaboration.report(item, what),
-  follow: id => host.collaboration.follow(item, id),
+  report: what => {
+    host.collaboration.report(item, what);
+  },
+  follow: id => {
+    host.collaboration.follow(item, id);
+  },
 });
 /* the context menu of a feature (Link, with an item of another document) and of the map (Collaborate, where the page
    offers it); element is the feature's ('f.' and its id), or '' for the map. False where there is nothing to offer. */
@@ -58,7 +62,9 @@ export const view: Tool = toolBy(host =>
         colour: host.hierarchy.kind(shown.item.kind).colour,
         together: togetherOf(host, shown.item),
         menu: menuOf(host, shown.item),
-        showMap: () => host.shell.openDoc(shown.item, 'map'),
+        showMap: () => {
+          host.shell.openDoc(shown.item, 'map');
+        },
         /* the base layer GeoJSON data shows is chosen in this browser alone: the data is GeoJSON and keeps nothing else */
         base: baseFor(host, host.shell.looked(baseLook(shown.item.id)) as string | undefined),
         chooseBase: (x: number, y: number) => {
@@ -89,11 +95,12 @@ export const view: Tool = toolBy(host =>
     /* several can be selected: every feature by Select All, and Delete takes what is selected away */
     selection: {
       all: doc => doc.features.map(feature => `f.${feature.id}`),
-      remove: (doc, elements) =>
+      remove: (doc, elements) => {
         erase(
           doc,
           elements.filter(element => element.startsWith('f.')).map(element => element.slice(2)),
-        ),
+        );
+      },
     },
     sheet: (doc, element, sheets) => (element.startsWith('f.') ? featureSheet(doc, element.slice(2), sheets) : null),
   }),

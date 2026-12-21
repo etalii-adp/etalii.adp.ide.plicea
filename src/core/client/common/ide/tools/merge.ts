@@ -148,8 +148,12 @@ export function askConflicts(): void {
           }
           again();
         },
-        yours: () => accept('yours'),
-        theirs: () => accept('theirs'),
+        yours: () => {
+          accept('yours');
+        },
+        theirs: () => {
+          accept('theirs');
+        },
         merge: key => {
           if (key) {
             picked.clear();
@@ -158,7 +162,8 @@ export function askConflicts(): void {
           const file = one();
           const found = file && read.get(keyOf(file));
           if (!file || !found || found.yours === null || found.theirs === null || found.notText) {
-            return again();
+            again();
+            return;
           }
           close();
           openMerge(file);
@@ -223,7 +228,8 @@ export function askConflicts(): void {
     }
     void act(side === 'yours' ? git.acceptYours(files) : git.acceptTheirs(files)).then(() => {
       if (git.conflicts.length) {
-        return again();
+        again();
+        return;
       }
       close();
       settled();
@@ -325,7 +331,8 @@ const countOf = (merge: three.Merging): string => {
 export const mergeTool: PageTool = (area, item) => {
   const shown = open.get(item);
   if (!shown) {
-    return draw(area, null);
+    draw(area, null);
+    return;
   }
   const again = (): void => {
     if (area.isConnected && open.get(item) === shown && state.document === item) {
@@ -403,21 +410,42 @@ export const mergeTool: PageTool = (area, item) => {
             text.scrollTop = gutter.scrollTop;
           }
         },
-        take: (at, side) => change(() => three.take(merge!, at, side)),
-        ignore: (at, side) => change(() => three.ignore(merge!, at, side)),
-        all: which => change(() => three.applyAll(merge!, which)),
-        typed: text => change(() => three.typed(merge!, text)),
-        accept: side => resolved(side === 'yours' ? project.git.acceptYours([file]) : project.git.acceptTheirs([file])),
+        take: (at, side) => {
+          change(() => {
+            three.take(merge!, at, side);
+          });
+        },
+        ignore: (at, side) => {
+          change(() => {
+            three.ignore(merge!, at, side);
+          });
+        },
+        all: which => {
+          change(() => {
+            three.applyAll(merge!, which);
+          });
+        },
+        typed: text => {
+          change(() => {
+            three.typed(merge!, text);
+          });
+        },
+        accept: side => {
+          resolved(side === 'yours' ? project.git.acceptYours([file]) : project.git.acceptTheirs([file]));
+        },
         /* nothing is written; what was taken and typed is given up, which is asked first */
         cancel: () => {
           if (!shown.touched) {
-            return close(item);
+            close(item);
+            return;
           }
           dialog(
             'Cancel Merge',
             h('p', { class: 'dlg-hint' }, 'The result is not written: what was taken and typed here is given up.'),
             'Exit Without Applying',
-            () => close(item),
+            () => {
+              close(item);
+            },
             'Keep Merging',
           );
         },
@@ -426,9 +454,12 @@ export const mergeTool: PageTool = (area, item) => {
             return;
           }
           const { changes, conflicts } = three.waiting(merge);
-          const write = (): void => resolved(project.git.resolve(file, result()));
+          const write = (): void => {
+            resolved(project.git.resolve(file, result()));
+          };
           if (!changes && !conflicts) {
-            return write();
+            write();
+            return;
           }
           dialog(
             'Apply Changes',

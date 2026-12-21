@@ -50,8 +50,8 @@ import {
   type Ontology,
 } from '../../model/owl';
 import { said } from '../../model/manchester';
+import type { Editing } from '../../model/edit';
 import {
-  Editing,
   QUANTIFIERS,
   addAnnotation,
   addAssertion,
@@ -296,7 +296,7 @@ const ENTITY_PROPERTIES: Readonly<Record<string, AgentParameter>> = {
   comment: { type: 'string', maxLength: 5000, description: 'What it is, as its comment (rdfs:comment) in English.' },
 };
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_entity',
     'Adds a class, an object property, a data property, an annotation property, an individual or a datatype to the ontology.',
@@ -322,7 +322,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
     },
     ['entities'],
     (before, args) => {
-      const list = args.entities as readonly Readonly<Record<string, unknown>>[];
+      const list = args.entities as ReadonlyArray<Readonly<Record<string, unknown>>>;
       const refused: string[] = [];
       let added = 0;
       const document = edited(before, editing => {
@@ -394,15 +394,15 @@ export const functions: readonly AgentFunction<Doc>[] = [
     },
     ['entity', 'property', 'value'],
     (before, args) => {
-      const document = edited(before, editing =>
+      const document = edited(before, editing => {
         setAnnotation(
           editing,
           subjectOf(editing, textArg(args, 'entity')),
           annotationOf(editing.ontology, textArg(args, 'property')),
           typeof args.value === 'string' ? args.value : '',
           textArg(args, 'language', true) || undefined,
-        ),
-      );
+        );
+      });
       return { document, said: 'The annotation is set.', label: 'Set annotation' };
     },
   ),
@@ -422,15 +422,15 @@ export const functions: readonly AgentFunction<Doc>[] = [
     },
     ['entity', 'property', 'value'],
     (before, args) => {
-      const document = edited(before, editing =>
+      const document = edited(before, editing => {
         addAnnotation(
           editing,
           subjectOf(editing, textArg(args, 'entity')),
           annotationOf(editing.ontology, textArg(args, 'property')),
           textArg(args, 'value'),
           textArg(args, 'language', true) || undefined,
-        ),
-      );
+        );
+      });
       return { document, said: 'The annotation is added.', label: 'Add annotation' };
     },
   ),
@@ -496,16 +496,12 @@ export const functions: readonly AgentFunction<Doc>[] = [
           if (sort !== 'individual') {
             throw new Error('types is a relation of an individual.');
           }
-          return setNamed(
-            editing,
-            value,
-            RDF_TYPE,
-            among('class'),
-            one => !ontology.entities.get(one)?.sorts.has('class'),
-          );
+          setNamed(editing, value, RDF_TYPE, among('class'), one => !ontology.entities.get(one)?.sorts.has('class'));
+          return;
         }
         if (relation === 'same_as' || relation === 'different_from') {
-          return setNamed(editing, value, relation === 'same_as' ? SAME_AS : DIFFERENT_FROM, among('individual'));
+          setNamed(editing, value, relation === 'same_as' ? SAME_AS : DIFFERENT_FROM, among('individual'));
+          return;
         }
         if (relation === 'domain' || relation === 'range') {
           if (!property) {
@@ -515,13 +511,15 @@ export const functions: readonly AgentFunction<Doc>[] = [
             relation === 'range' && sort === 'dataProperty'
               ? values.map(one => rangeOf(ontology, one))
               : among('class');
-          return setNamed(editing, value, relation === 'domain' ? DOMAIN : RANGE, targets);
+          setNamed(editing, value, relation === 'domain' ? DOMAIN : RANGE, targets);
+          return;
         }
         if (relation === 'inverse_of') {
           if (sort !== 'objectProperty') {
             throw new Error('inverse_of is a relation of an object property.');
           }
-          return setNamed(editing, value, INVERSE_OF, among('objectProperty'));
+          setNamed(editing, value, INVERSE_OF, among('objectProperty'));
+          return;
         }
         const predicate =
           relation === 'equivalent_to'
@@ -531,7 +529,7 @@ export const functions: readonly AgentFunction<Doc>[] = [
             : property
               ? `${OWL}propertyDisjointWith`
               : DISJOINT_WITH;
-        return setNamed(editing, value, predicate, among(sort));
+        setNamed(editing, value, predicate, among(sort));
       });
       return { document, said: 'The relation is set.', label: 'Set relation' };
     },
@@ -664,14 +662,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
     },
     ['individual', 'property', 'value'],
     (before, args) => {
-      const document = edited(before, editing =>
+      const document = edited(before, editing => {
         addAssertion(
           editing,
           named(editing.ontology, textArg(args, 'individual'), 'individual'),
           named(editing.ontology, textArg(args, 'property')),
           textArg(args, 'value'),
-        ),
-      );
+        );
+      });
       return { document, said: 'The assertion is added.', label: 'Add assertion' };
     },
   ),
@@ -721,13 +719,13 @@ export const functions: readonly AgentFunction<Doc>[] = [
     },
     [],
     (before, args) => {
-      const document = edited(before, editing =>
+      const document = edited(before, editing => {
         setHeader(editing, {
           ...(textArg(args, 'iri', true) ? { iri: textArg(args, 'iri') } : {}),
           ...(typeof args.version_iri === 'string' ? { versionIri: args.version_iri } : {}),
           ...(Array.isArray(args.imports) ? { imports: textsArg(args, 'imports') } : {}),
-        }),
-      );
+        });
+      });
       return { document, said: 'The ontology is set.', label: 'Set ontology' };
     },
   ),

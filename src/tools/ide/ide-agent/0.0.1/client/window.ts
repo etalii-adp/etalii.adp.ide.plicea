@@ -19,13 +19,17 @@ import { ProjectPicker, type Picked } from '../../../ide-links/0.0.1/client/publ
 const reach = () => page()!;
 const project = () => reach().project();
 const act: ReturnType<typeof reach>['act'] = command => reach().act(command);
-const refused = (error: unknown): void => reach().refused(error);
+const refused = (error: unknown): void => {
+  reach().refused(error);
+};
 const alive = (item: Item): boolean => reach().model.alive(item);
 const ownerOf = (item: Item): Item => reach().model.ownerOf(item);
 const crumbsOf = (item: Item): Item[] => reach().model.crumbsOf(item);
 const root = (): Item => reach().model.root();
 const itemAt = (id: string): Item | undefined => reach().model.byId(id);
-const openDoc = (item: Item): void => reach().open(item);
+const openDoc = (item: Item): void => {
+  reach().open(item);
+};
 const pickedPart = (): PropSheet | null => reach().properties.picked();
 const element = (): HTMLElement => reach().windows.element('agent');
 const body = (): HTMLElement => reach().windows.body('agent');
@@ -102,8 +106,12 @@ const showConversation = (id: string): void => {
 };
 
 const on: AgentActions = {
-  search: () => mine().changed(),
-  say: text => say(text),
+  search: () => {
+    mine().changed();
+  },
+  say: text => {
+    say(text);
+  },
   /* stops the agent answering in the conversation that is open, or as soon as the question on its way is asked */
   stop: () => {
     const id = reach().state.conversationId;
@@ -230,10 +238,15 @@ function conversationMenu(id: string, x: number, y: number): void {
   }
   reach().popups.menu(
     [
-      { label: 'Open', action: () => showConversation(id) },
+      {
+        label: 'Open',
+        action: () => {
+          showConversation(id);
+        },
+      },
       {
         label: 'Rename',
-        action: () =>
+        action: () => {
           reach().popups.dialog(
             'Rename Conversation',
             h(RenameConversation, { title: conversation.title }),
@@ -241,7 +254,8 @@ function conversationMenu(id: string, x: number, y: number): void {
             dlg => {
               void act(project().agent.rename(id, $<HTMLInputElement>('input', dlg).value));
             },
-          ),
+          );
+        },
       },
       '-',
       {

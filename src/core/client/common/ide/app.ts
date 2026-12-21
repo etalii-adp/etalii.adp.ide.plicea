@@ -84,15 +84,27 @@ export function openIn(path: string, failed: (why: string) => void): MenuEntry[]
   const said = (answer: Promise<string>): void =>
     void answer.then(
       why => why && failed(why),
-      (error: unknown) => failed(error instanceof Error ? error.message : String(error)),
+      (error: unknown) => {
+        failed(error instanceof Error ? error.message : String(error));
+      },
     );
   return [
     {
       label: 'Open In',
       icon: 'folder',
       submenu: [
-        { label: fileManager(own.platform), action: () => said(own.reveal(path)) },
-        { label: 'Open in Associated Application', action: () => said(own.openPath(path)) },
+        {
+          label: fileManager(own.platform),
+          action: () => {
+            said(own.reveal(path));
+          },
+        },
+        {
+          label: 'Open in Associated Application',
+          action: () => {
+            said(own.openPath(path));
+          },
+        },
       ],
     },
   ];
@@ -110,7 +122,7 @@ export function withApp(menus: Record<string, MenuEntry[]>): Record<string, Menu
      administration portal has Open User Portal of its own */
   const file = at('File');
   const project = file.findIndex(
-    entry => !!entry && typeof entry === 'object' && 'label' in entry && /^Open Project/.test(entry.label),
+    entry => !!entry && typeof entry === 'object' && 'label' in entry && entry.label.startsWith('Open Project'),
   );
   file.splice(
     project < 0 ? 0 : project + 1,
@@ -130,7 +142,7 @@ export function withApp(menus: Record<string, MenuEntry[]>): Record<string, Menu
   /* Help: Check for Updates right above About, as an IDE has it; what the program said when it started at the top */
   const help = at('Help');
   const about = help.findIndex(
-    entry => !!entry && typeof entry === 'object' && 'label' in entry && /^About /.test(entry.label),
+    entry => !!entry && typeof entry === 'object' && 'label' in entry && entry.label.startsWith('About '),
   );
   help.splice(about < 0 ? help.length : about, 0, {
     label: 'Check for Updates',

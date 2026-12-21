@@ -66,8 +66,26 @@ export function featureSheet(
   const where: PropRow[] =
     geometry.type === 'Point'
       ? [
-          ['Longitude', typed(degrees(geometry.coordinates[0]), text => put(0, text), locked)],
-          ['Latitude', typed(degrees(geometry.coordinates[1]), text => put(1, text), locked)],
+          [
+            'Longitude',
+            typed(
+              degrees(geometry.coordinates[0]),
+              text => {
+                put(0, text);
+              },
+              locked,
+            ),
+          ],
+          [
+            'Latitude',
+            typed(
+              degrees(geometry.coordinates[1]),
+              text => {
+                put(1, text);
+              },
+              locked,
+            ),
+          ],
         ]
       : [['Drawn through', `${placesOf(geometry).length} places`]];
   return {
@@ -78,7 +96,16 @@ export function featureSheet(
       [
         'Feature',
         [
-          ['Name', typed(String(feature.properties.name ?? ''), text => set('name', text), locked)],
+          [
+            'Name',
+            typed(
+              String(feature.properties.name ?? ''),
+              text => {
+                set('name', text);
+              },
+              locked,
+            ),
+          ],
           ['Geometry', GEOMETRY[geometry.type]],
           ['Id', feature.id],
         ],
@@ -90,7 +117,13 @@ export function featureSheet(
           .filter(property => property !== 'name')
           .map((property): PropRow => [
             property,
-            typed(String(feature.properties[property] ?? ''), text => set(property, text), locked),
+            typed(
+              String(feature.properties[property] ?? ''),
+              text => {
+                set(property, text);
+              },
+              locked,
+            ),
           ]),
       ],
       removes(

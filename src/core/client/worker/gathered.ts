@@ -100,8 +100,12 @@ export function idbBackend(name: string, store: string): ManyAtOnce {
   const database = (): Promise<IDBDatabase> =>
     (opened ??= new Promise((resolve, reject) => {
       const asked = indexedDB.open(name);
-      asked.onerror = () => reject(asked.error ?? new Error('The database cannot be opened.'));
-      asked.onsuccess = () => resolve(asked.result);
+      asked.onerror = () => {
+        reject(asked.error ?? new Error('The database cannot be opened.'));
+      };
+      asked.onsuccess = () => {
+        resolve(asked.result);
+      };
       /* the first time: its one store */
       asked.onupgradeneeded = () => {
         asked.result.createObjectStore(store);
@@ -115,9 +119,12 @@ export function idbBackend(name: string, store: string): ManyAtOnce {
     return new Promise((resolve, reject) => {
       const transaction = db.transaction(store, mode);
       let asked: IDBRequest<T> | undefined;
-      transaction.oncomplete = () => resolve(asked?.result);
-      transaction.onabort = transaction.onerror = () =>
+      transaction.oncomplete = () => {
+        resolve(asked?.result);
+      };
+      transaction.onabort = transaction.onerror = () => {
         reject(transaction.error ?? new Error('The database refused it.'));
+      };
       asked = run(transaction.objectStore(store));
     });
   };

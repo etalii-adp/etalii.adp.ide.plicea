@@ -367,7 +367,7 @@ test('the first sort sorts first, and a sort that names a property that is gone 
 });
 
 /* the groups of a view as their keys with the ids of their rows */
-const groups = (settings: Partial<TableView>, doc = risks()): [string, string[]][] | undefined => {
+const groups = (settings: Partial<TableView>, doc = risks()): Array<[string, string[]]> | undefined => {
   const view: TableView = { id: 'v', name: 'V', ...settings };
   return groupsIn(doc, view, rowsIn(doc, view, '', named), named)
     ?.filter(group => group.shows)

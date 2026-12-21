@@ -3,8 +3,8 @@
 import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
 
 /* the headings of a text, by their level and their words, outside its fenced code */
-export function headingsOf(text: string): { level: number; words: string }[] {
-  const found: { level: number; words: string }[] = [];
+export function headingsOf(text: string): Array<{ level: number; words: string }> {
+  const found: Array<{ level: number; words: string }> = [];
   let fence = '';
   for (const line of text.split(/\r?\n/)) {
     const fenced = /^ {0,3}(`{3,}|~{3,})/.exec(line);
@@ -44,7 +44,7 @@ const shown = (index: number): void => {
 /* the outline shows this many headings at most; a longer one says how many more there are */
 const OUTLINE = 100;
 /* what was counted of the last text, so that a large document is not counted again at every redraw */
-let counted: { text: string; words: number; headings: { level: number; words: string }[] } | null = null;
+let counted: { text: string; words: number; headings: Array<{ level: number; words: string }> } | null = null;
 
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   const text = host.hierarchy.doc<string>(item);
@@ -59,12 +59,16 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
     'Markdown',
     [
       ['Words', String(words)],
-      ...headings
-        .slice(0, OUTLINE)
-        .map((heading, index): PropRow => [
-          '\u2003'.repeat(heading.level - 1) + (heading.words || '(empty heading)'),
-          { action: 'Show', icon: 'down', run: () => shown(index) },
-        ]),
+      ...headings.slice(0, OUTLINE).map((heading, index): PropRow => [
+        '\u2003'.repeat(heading.level - 1) + (heading.words || '(empty heading)'),
+        {
+          action: 'Show',
+          icon: 'down',
+          run: () => {
+            shown(index);
+          },
+        },
+      ]),
       ...(headings.length > OUTLINE ? [[`and ${headings.length - OUTLINE} more headings`, ''] as PropRow] : []),
     ],
   ];

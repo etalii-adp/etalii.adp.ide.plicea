@@ -32,7 +32,7 @@ function claudeCopy(): string {
 /* a host as a call is handed one, keeping what it is told to keep in memory and telling what it pushes */
 function hostOf(io: ToolCallIo, settings: Record<string, string | boolean>, secrets: Record<string, string> = {}) {
   const kept = new Map<string, string>();
-  const pushed: { topic: string; body: unknown }[] = [];
+  const pushed: Array<{ topic: string; body: unknown }> = [];
   const host: ToolServiceHost = {
     item: 'item-1',
     project: 'p1',
@@ -98,7 +98,9 @@ test('a session file that grew is read on from where it was read last, and kept 
     files: { ...io.files, readFrom: (path, at) => (from.push(at), io.files.readFrom(path, at)) },
   };
   const { host } = hostOf(told, { source: 'local', claudeFolder: folder });
-  const first = (await calls.messages.run({ project: PROJECT, thread: SESSION }, host)) as { items: { id: string }[] };
+  const first = (await calls.messages.run({ project: PROJECT, thread: SESSION }, host)) as {
+    items: Array<{ id: string }>;
+  };
   assert.equal(first.items.length, 4);
   const file = `${folder}/projects/${PROJECT}/${SESSION}.jsonl`;
   const size = readFileSync(file).length;
@@ -107,7 +109,7 @@ test('a session file that grew is read on from where it was read last, and kept 
     JSON.stringify({ type: 'user', uuid: 'a5', message: { role: 'user', content: 'Thanks, add a test too' } }) + '\n',
   );
   const again = (await calls.messages.run({ project: PROJECT, thread: SESSION }, host)) as {
-    items: { id: string }[];
+    items: Array<{ id: string }>;
   };
   assert.deepEqual(from, [0, size]);
   assert.deepEqual(
@@ -118,7 +120,7 @@ test('a session file that grew is read on from where it was read last, and kept 
   assert.equal(kept.messages[SESSION]?.read, String(readFileSync(file).length));
   /* a page that read on from its own place gets only what is new */
   const fresh = (await calls.messages.run({ project: PROJECT, thread: SESSION, after: String(size) }, host)) as {
-    items: { id: string }[];
+    items: Array<{ id: string }>;
     fresh: boolean;
   };
   assert.deepEqual(

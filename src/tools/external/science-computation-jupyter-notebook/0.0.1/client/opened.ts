@@ -154,7 +154,8 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     const move = (event: PointerEvent): void => {
       const own = column.current;
       if (!own || !own.closest('.tx-over')) {
-        return land(null);
+        land(null);
+        return;
       }
       const box = own.getBoundingClientRect();
       const inside =
@@ -164,7 +165,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         event.clientY <= box.bottom;
       land(inside ? landingIn(own, event.clientY) : null);
     };
-    const done = (): void => land(null);
+    const done = (): void => {
+      land(null);
+    };
     addEventListener('pointermove', move, true);
     addEventListener('pointerup', done, true);
     addEventListener('pointercancel', done, true);
@@ -178,7 +181,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
 
   /* what is wrong is listed in the Problems while the notebook shows; picking one there chooses its cell */
   const findings = read?.findings ?? [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
       findings.map(finding => {
@@ -186,12 +189,23 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         return {
           severity: finding.severity,
           message: `${finding.message} (line ${finding.line})`,
-          ...(cell ? { select: () => pick(cellKey(cell)) } : {}),
+          ...(cell
+            ? {
+                select: () => {
+                  pick(cellKey(cell));
+                },
+              }
+            : {}),
         };
       }),
-    ),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   /* a cell that is chosen is scrolled into view, as a link that opens the notebook at it asks */
   const chosenKeys = idsOf(picked);
   const first = chosenKeys[0];
@@ -202,7 +216,12 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     const element = column.current?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(first)}"]`);
     element?.scrollIntoView({ block: 'nearest' });
   }, [first]);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+    },
+    [],
+  );
 
   if (!doc || !read) {
     return { stop: 0 as const };
@@ -224,7 +243,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         box.text = done.text;
       },
       () => made ?? keep ?? picked,
-    ).catch(error => host.problems.failed(item, saidOf(error)));
+    ).catch(error => {
+      host.problems.failed(item, saidOf(error));
+    });
   };
 
   /* what is typed in a cell is written once the typing stops for a moment, or when the cell is left */
@@ -287,7 +308,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
       return { text: done.text, pick: keyAt(done.text, at) };
     });
   };
-  const retype = (cellType: CellType): void =>
+  const retype = (cellType: CellType): void => {
     run(text => {
       let now = text;
       for (const index of targets()) {
@@ -295,6 +316,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
       }
       return { text: now };
     });
+  };
   const remove = (): void => {
     const indexes = targets();
     if (!indexes.length) {
@@ -397,9 +419,11 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
     const key = cellKey(notebook.cells[to]!);
     pick(extend ? pickedOf([...new Set([...chosenKeys, key])]) : key);
   };
-  const clearAll = (indexes?: readonly number[]): void => run(text => ({ text: clearOutputs(text, indexes) }));
+  const clearAll = (indexes?: readonly number[]): void => {
+    run(text => ({ text: clearOutputs(text, indexes) }));
+  };
   /* collapses or expands a cell's input or outputs, in the notebook's own fields (FR-026) */
-  const hide = (cell: Cell, what: 'source' | 'outputs', hidden: boolean): void =>
+  const hide = (cell: Cell, what: 'source' | 'outputs', hidden: boolean): void => {
     run(text => {
       const at = indexOfKey(readNotebook(text), cellKey(cell));
       if (at === undefined) {
@@ -407,6 +431,7 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
       }
       return { text: setHidden(text, at, what, hidden) };
     });
+  };
 
   /* what can be done to the chosen cells, for their context menu and their keys */
   const cellActions = (): MenuEntry[] => {
@@ -419,14 +444,18 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         icon: 'plus',
         shortcut: KEYS.cellAbove,
         disabled: no,
-        action: () => insert('above'),
+        action: () => {
+          insert('above');
+        },
       },
       {
         label: 'Insert Cell Below',
         icon: 'plus',
         shortcut: KEYS.cellBelow,
         disabled: no,
-        action: () => insert('below'),
+        action: () => {
+          insert('below');
+        },
       },
       '-',
       {
@@ -434,9 +463,30 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         icon: 'code',
         disabled: no,
         submenu: [
-          { label: 'Code', icon: 'code', shortcut: KEYS.toCode, action: () => retype('code') },
-          { label: 'Markdown', icon: 'text', shortcut: KEYS.toMarkdown, action: () => retype('markdown') },
-          { label: 'Raw', icon: 'braces', shortcut: KEYS.toRaw, action: () => retype('raw') },
+          {
+            label: 'Code',
+            icon: 'code',
+            shortcut: KEYS.toCode,
+            action: () => {
+              retype('code');
+            },
+          },
+          {
+            label: 'Markdown',
+            icon: 'text',
+            shortcut: KEYS.toMarkdown,
+            action: () => {
+              retype('markdown');
+            },
+          },
+          {
+            label: 'Raw',
+            icon: 'braces',
+            shortcut: KEYS.toRaw,
+            action: () => {
+              retype('raw');
+            },
+          },
         ],
       },
       {
@@ -454,11 +504,27 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         label: 'Clear Outputs',
         icon: 'x',
         disabled: no ?? (codes ? null : 'Only code cells have outputs'),
-        action: () => clearAll(chosen),
+        action: () => {
+          clearAll(chosen);
+        },
       },
       '-',
-      { label: 'Cut Cells', shortcut: KEYS.cutCells, disabled: no, action: () => copy(true) },
-      { label: 'Copy Cells', icon: 'copy', shortcut: KEYS.copyCells, action: () => copy(false) },
+      {
+        label: 'Cut Cells',
+        shortcut: KEYS.cutCells,
+        disabled: no,
+        action: () => {
+          copy(true);
+        },
+      },
+      {
+        label: 'Copy Cells',
+        icon: 'copy',
+        shortcut: KEYS.copyCells,
+        action: () => {
+          copy(false);
+        },
+      },
       {
         label: 'Paste Cells Below',
         icon: 'copy',
@@ -472,13 +538,17 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         label: 'Move Up',
         shortcut: KEYS.moveUp,
         disabled: no ?? (chosen[0] ? null : 'At the top'),
-        action: () => move(-1),
+        action: () => {
+          move(-1);
+        },
       },
       {
         label: 'Move Down',
         shortcut: KEYS.moveDown,
         disabled: no ?? (chosen[chosen.length - 1]! < notebook.cells.length - 1 ? null : 'At the bottom'),
-        action: () => move(1),
+        action: () => {
+          move(1);
+        },
       },
       '-',
       { label: 'Delete Cells', icon: 'trash', shortcut: KEYS.deleteCells, disabled: no, action: remove },
@@ -501,7 +571,9 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         icon: 'plus',
         shortcut: KEYS.cellBelow,
         disabled: no,
-        action: () => insert('below'),
+        action: () => {
+          insert('below');
+        },
       },
       {
         label: 'Paste Cells Below',
@@ -517,19 +589,25 @@ export function useNotebook({ host, item, doc, picked, pick, locked, change, up 
         disabled:
           no ??
           (notebook.cells.some(cell => cell.outputs.length || cell.count !== null) ? null : 'No cell has outputs'),
-        action: () => clearAll(),
+        action: () => {
+          clearAll();
+        },
       },
       {
         label: 'Upgrade Notebook',
         icon: 'check',
         disabled: no ?? (older ? null : 'The notebook is of nbformat 4.5'),
-        action: () => run(text => ({ text: upgraded(text) })),
+        action: () => {
+          run(text => ({ text: upgraded(text) }));
+        },
       },
       {
         label: 'Give Every Cell Its Own Id',
         icon: 'check',
         disabled: no ?? (idless ? null : 'Every cell has an id of its own'),
-        action: () => run(text => ({ text: givenIds(text) })),
+        action: () => {
+          run(text => ({ text: givenIds(text) }));
+        },
       },
       {
         label: 'Undo Cell Deletion',

@@ -89,7 +89,9 @@ export function useNotes({
     }
     edit(null);
     if (!locked && draft.current !== was.from) {
-      void change(d => changeNote(d, was.id, { text: draft.current }));
+      void change(d => {
+        changeNote(d, was.id, { text: draft.current });
+      });
     }
   };
   const startEditing = (id: string): void => {
@@ -119,7 +121,9 @@ export function useNotes({
     if (editing?.id === id) {
       edit(null);
     }
-    void change(d => removeNote(d, id), '');
+    void change(d => {
+      removeNote(d, id);
+    }, '');
   };
   const put = (id: string, field: HTMLTextAreaElement, to: ReturnType<typeof typedIn> | undefined): void => {
     if (!to || editing?.id !== id) {
@@ -133,13 +137,17 @@ export function useNotes({
     remove,
     colour: (id, colour) => {
       if (!locked && noteOf(doc, id)?.colour !== colour) {
-        void change(d => changeNote(d, id, { colour }));
+        void change(d => {
+          changeNote(d, id, { colour });
+        });
       }
     },
     tick: (id, box, checked) => {
       const note = noteOf(doc, id);
       if (note && !locked) {
-        void change(d => changeNote(d, id, { text: tickMarkdown(note.text, box, checked) }));
+        void change(d => {
+          changeNote(d, id, { text: tickMarkdown(note.text, box, checked) });
+        });
       }
     },
     input: (id, text) => {
@@ -163,7 +171,9 @@ export function useNotes({
         put(id, field, to);
       }
     },
-    format: (id, what, field) => put(id, field, formatted(what, typedIn(field))),
+    format: (id, what, field) => {
+      put(id, field, formatted(what, typedIn(field)));
+    },
     done: id => {
       if (editing?.id === id) {
         commit();
@@ -213,18 +223,22 @@ export function useNotes({
         return;
       }
       /* the click that letting go gives is not one on the map */
-      const swallow = (click: Event): void => click.stopPropagation();
+      const swallow = (click: Event): void => {
+        click.stopPropagation();
+      };
       addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => removeEventListener('click', swallow, true), 0);
-      void change(
-        d =>
-          changeNote(
-            d,
-            id,
-            resizing ? { width: went.width, height: went.height } : { x: note.x + went.dx, y: note.y + went.dy },
-          ),
-        noteMark(id),
-      ).finally(() => shift(null));
+      setTimeout(() => {
+        removeEventListener('click', swallow, true);
+      }, 0);
+      void change(d => {
+        changeNote(
+          d,
+          id,
+          resizing ? { width: went.width, height: went.height } : { x: note.x + went.dx, y: note.y + went.dy },
+        );
+      }, noteMark(id)).finally(() => {
+        shift(null);
+      });
     };
     addEventListener('pointermove', move, true);
     addEventListener('pointerup', end, true);
@@ -261,9 +275,25 @@ export function useNotes({
   const entriesOf = (id: string): MenuEntry[] => {
     const no = locked ? 'The mind map cannot be changed.' : null;
     return [
-      { label: 'Edit', shortcut: KEYS.open, icon: 'edit', disabled: no, action: () => startEditing(id) },
+      {
+        label: 'Edit',
+        shortcut: KEYS.open,
+        icon: 'edit',
+        disabled: no,
+        action: () => {
+          startEditing(id);
+        },
+      },
       '-',
-      { label: 'Delete', shortcut: KEYS.remove, icon: 'trash', disabled: no, action: () => remove(id) },
+      {
+        label: 'Delete',
+        shortcut: KEYS.remove,
+        icon: 'trash',
+        disabled: no,
+        action: () => {
+          remove(id);
+        },
+      },
     ];
   };
   const menuOf = (id: string, event: MouseEvent): void => {
@@ -291,7 +321,9 @@ export function useNotes({
             label: 'Edit',
             shortcut: KEYS.rename,
             disabled: locked ? 'locked' : null,
-            action: () => startEditing(selected),
+            action: () => {
+              startEditing(selected);
+            },
           },
         ]
       : [];

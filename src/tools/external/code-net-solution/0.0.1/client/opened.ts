@@ -126,7 +126,9 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     }
     void change(box => {
       box.text = by(box.text);
-    }).catch((error: unknown) => host.problems.failed(item, error instanceof Error ? error.message : String(error)));
+    }).catch((error: unknown) => {
+      host.problems.failed(item, error instanceof Error ? error.message : String(error));
+    });
   };
   const unreadable =
     solution && (!solution.document.root || solution.document.root.local !== 'Solution')
@@ -163,7 +165,9 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     solution,
     unreadable,
     page: look.page && PAGES.includes(look.page) ? look.page : 'Projects',
-    choosePage: page => kept({ page }),
+    choosePage: page => {
+      kept({ page });
+    },
     locked,
     rows,
     folders: solution?.folders.map(one => one.name) ?? [],
@@ -174,9 +178,15 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
         edit(was => addProject(was, address, folder));
       }
     },
-    removeProject: path => edit(was => removeProject(was, path)),
-    moveProject: (path, folder) => edit(was => moveProject(was, path, folder)),
-    setDisplayName: (path, name) => edit(was => setProjectAttribute(was, path, 'DisplayName', name.trim())),
+    removeProject: path => {
+      edit(was => removeProject(was, path));
+    },
+    moveProject: (path, folder) => {
+      edit(was => moveProject(was, path, folder));
+    },
+    setDisplayName: (path, name) => {
+      edit(was => setProjectAttribute(was, path, 'DisplayName', name.trim()));
+    },
     open: row => {
       if (row.item) {
         host.shell.openDoc(row.item);
@@ -192,7 +202,9 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
         edit(was => renameFolder(was, folder, folderNameOf(to)));
       }
     },
-    removeFolder: folder => edit(was => removeFolder(was, folder)),
+    removeFolder: folder => {
+      edit(was => removeFolder(was, folder));
+    },
     buildTypes,
     platforms,
     written: !!solution && (solution.buildTypes.length > 0 || solution.platforms.length > 0),
@@ -208,9 +220,13 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     },
     runs,
     configuration,
-    chooseConfiguration: configuration => kept({ configuration }),
+    chooseConfiguration: configuration => {
+      kept({ configuration });
+    },
     startup,
-    chooseStartup: path => kept({ startup: path }),
+    chooseStartup: path => {
+      kept({ startup: path });
+    },
     startable,
     run: () => {
       if (startup) {

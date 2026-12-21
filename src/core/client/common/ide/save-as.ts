@@ -56,7 +56,9 @@ function download(bytes: Uint8Array<ArrayBuffer>, name: string, type = 'applicat
   document.body.append(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  setTimeout(() => {
+    URL.revokeObjectURL(url);
+  }, 60_000);
 }
 
 const plural = (count: number, one: string): string => `${count} ${one}${count === 1 ? '' : 's'}`;
@@ -108,7 +110,7 @@ async function saveFolder(
   owner: Item,
   under: string,
   name: string,
-  files: readonly { path: string; size: number }[],
+  files: ReadonlyArray<{ path: string; size: number }>,
 ): Promise<void> {
   const prefix = under ? under + '/' : '';
   const { showDirectoryPicker } = pickers();
@@ -145,7 +147,7 @@ async function saveFolder(
     return;
   }
   toast(`Packing ${plural(files.length, 'file')} of ${name} into ${name}.zip…`);
-  const read: { path: string; bytes: Uint8Array }[] = [];
+  const read: Array<{ path: string; bytes: Uint8Array }> = [];
   for (const file of files) {
     read.push({ path: `${name}/${file.path}`, bytes: await project.content.bytes(owner, prefix + file.path) });
   }

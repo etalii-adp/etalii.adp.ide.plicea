@@ -51,7 +51,9 @@ export const EntityList = (props: {
             data-el={element}
             data-item={row.entity.id}
             aria-expanded={row.children ? !row.shut : undefined}
-            onClick={() => pick(element)}
+            onClick={() => {
+              pick(element);
+            }}
             onContextMenu={event => {
               pick(element);
               if (menu(element, event.clientX, event.clientY)) {

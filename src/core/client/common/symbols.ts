@@ -54,7 +54,9 @@ const handed = (): GivenIcons => {
 };
 /* an icon by its name, with the classes that colour it */
 export const ico = (name: string, cls = ''): VNode => handed().ico(name, cls);
-export const addIcons = (more: Record<string, string>): void => handed().addIcons(more);
+export const addIcons = (more: Record<string, string>): void => {
+  handed().addIcons(more);
+};
 export const menuIcon = (label: string, choice: boolean): string | undefined => handed().menuIcon(label, choice);
 export const IconPicker = (props: IconPickerProps): VNode => handed().IconPicker(props);
 /* the colours an icon is drawn in, by their names */

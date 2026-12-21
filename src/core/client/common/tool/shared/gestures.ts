@@ -64,7 +64,7 @@ const CHOICES: Readonly<Record<keyof Gestures, readonly string[]>> = {
 };
 /* puts what the levels set in the place of the defaults; a value that is no choice of its setting is passed over */
 export function applyGestures(set: Partial<Record<keyof Gestures, unknown>>): void {
-  for (const name of Object.keys(DEFAULT_GESTURES) as (keyof Gestures)[]) {
+  for (const name of Object.keys(DEFAULT_GESTURES) as Array<keyof Gestures>) {
     const value = set[name];
     (GESTURES as unknown as Record<string, string>)[name] =
       typeof value === 'string' && CHOICES[name].includes(value) ? value : DEFAULT_GESTURES[name];
@@ -116,7 +116,9 @@ export function menuAfterPress(event: PointerEvent): (moved: boolean) => void {
     menu.stopImmediatePropagation();
   };
   window.addEventListener('contextmenu', hold, true);
-  const stop = (): void => window.removeEventListener('contextmenu', hold, true);
+  const stop = (): void => {
+    window.removeEventListener('contextmenu', hold, true);
+  };
   return moved => {
     if (moved) {
       setTimeout(stop, AFTER);

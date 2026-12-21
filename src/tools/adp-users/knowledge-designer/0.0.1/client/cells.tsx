@@ -100,7 +100,9 @@ const Picker = (props: {
           role="option"
           aria-selected={one.kind === 'line' && ticked.includes(one.line.id)}
           data-pick={one.kind === 'line' ? one.line.id : one.kind}
-          onPointerEnter={() => mark(place)}
+          onPointerEnter={() => {
+            mark(place);
+          }}
           /* a press on a line leaves the focus in the search, which is typed in again after it */
           onMouseDown={event => event.preventDefault()}
           onClick={event => {
@@ -265,7 +267,12 @@ const Elements = (props: { shown: TableShown; property: Property; keys: readonly
           return (
             <span class="km-rel" data-linked={key}>
               <span>{found.name}</span>
-              <LinkIcon title={`Open ${item.name}`} go={() => shown.open(item)} />
+              <LinkIcon
+                title={`Open ${item.name}`}
+                go={() => {
+                  shown.open(item);
+                }}
+              />
             </span>
           );
         }
@@ -352,7 +359,7 @@ export const Cell = (props: {
   row: Row;
   /* the view wraps the column: a text goes on in a next line where it is longer than the column is wide */
   wraps?: boolean;
-}): VNode | string | readonly (VNode | string)[] => {
+}): VNode | string | ReadonlyArray<VNode | string> => {
   const { shown, property, row, wraps, locked, named, open, act, value, on, mark, typed } = useCell(props);
 
   switch (property.type) {
@@ -362,7 +369,13 @@ export const Cell = (props: {
         <Field
           class={'in cell' + (property.title ? ' ttl' : '') + (wraps ? ' km-wrapped' : '')}
           rows={wraps ? 1 : undefined}
-          ref={wraps ? (field: HTMLTextAreaElement | HTMLInputElement | null) => fitHeight(field) : undefined}
+          ref={
+            wraps
+              ? (field: HTMLTextAreaElement | HTMLInputElement | null) => {
+                  fitHeight(field);
+                }
+              : undefined
+          }
           {...mark}
           {...typed(textOf(value), text => act(table => setText(table, on, property.id, text)))}
           onInput={
@@ -378,7 +391,9 @@ export const Cell = (props: {
                   pickExisting(shown, row, field, query);
                 }
               : wraps
-                ? event => fitHeight(event.currentTarget)
+                ? event => {
+                    fitHeight(event.currentTarget);
+                  }
                 : undefined
           }
         />
@@ -451,7 +466,9 @@ export const Cell = (props: {
           class={'km-pick' + (chosen ? ' c-' + colourOf(property, chosen) : ' none')}
           {...mark}
           value={chosen}
-          ref={opens(from => pickOption(shown, property, row, from))}
+          ref={opens(from => {
+            pickOption(shown, property, row, from);
+          })}
           onMouseDown={event => {
             event.preventDefault();
             /* a press of the right button opens the menu of the row */
@@ -487,7 +504,13 @@ export const Cell = (props: {
           data-c={property.id}
           aria-label={property.name}
           aria-disabled={locked}
-          ref={locked ? undefined : opens(from => pickOption(shown, property, row, from))}
+          ref={
+            locked
+              ? undefined
+              : opens(from => {
+                  pickOption(shown, property, row, from);
+                })
+          }
           onClick={event => locked || pickOption(shown, property, row, event.currentTarget)}
         >
           {listOf(value).map(option => (
@@ -497,7 +520,9 @@ export const Cell = (props: {
       );
     case 'relation': {
       const related = shown.related(property);
-      const pick = (from: HTMLElement): void => pickRelated(shown, property, row, from);
+      const pick = (from: HTMLElement): void => {
+        pickRelated(shown, property, row, from);
+      };
       return (
         <div
           class="km-many"

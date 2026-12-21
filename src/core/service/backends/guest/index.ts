@@ -109,7 +109,7 @@ export class GuestBackend extends GuestWire {
         text?: string;
         label?: string;
         baseVersion?: string;
-        documents?: { itemId?: string; text?: string; baseVersion?: string }[];
+        documents?: Array<{ itemId?: string; text?: string; baseVersion?: string }>;
       };
       if (this.looking) {
         throw new Refused('read-only', ONLY_LOOKED_AT);
@@ -147,7 +147,9 @@ export class GuestBackend extends GuestWire {
       return;
     }
     this.looking = looking;
-    void this.ready.then(() => this.stale([this.documentId]));
+    void this.ready.then(() => {
+      this.stale([this.documentId]);
+    });
   }
 
   /* the drawing as the host has it now, with what this guest changed and the host did not carry out yet */
@@ -162,6 +164,8 @@ export class GuestBackend extends GuestWire {
   /* the labels of this guest's own Undo and Redo, as the host says them */
   told(labels: { undo: string; redo: string }): void {
     this.said = labels;
-    void this.ready.then(() => this.tellHistory());
+    void this.ready.then(() => {
+      this.tellHistory();
+    });
   }
 }

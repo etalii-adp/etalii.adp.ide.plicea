@@ -239,7 +239,7 @@ export function attributed(
 }
 
 /** The terms of an object with their paths, as the agent reads them: the positions from 0, by dots. */
-export const termsOf = (om: Om): { path: string; om: Om }[] =>
+export const termsOf = (om: Om): Array<{ path: string; om: Om }> =>
   [...walked(om)].filter(({ path }) => path.length).map(({ path, om: one }) => ({ path: path.join('.'), om: one }));
 
 /* the variables of an object, to say what a step uses */
@@ -267,7 +267,7 @@ export function edited<R>(
 export function formulaFrom(text: string, notations: Notations): Item[] {
   const source = text.trim();
   if (source.startsWith('<')) {
-    const wrapped = /^<OMOBJ/.test(source)
+    const wrapped = source.startsWith('<OMOBJ')
       ? source
       : `<OMOBJ xmlns="http://www.openmath.org/OpenMath">${source}</OMOBJ>`;
     const read = readOpenMath(

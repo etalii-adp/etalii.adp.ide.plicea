@@ -46,7 +46,9 @@ export function NoteList(props: NoteListProps) {
               const icon = definition.noteIcons[note.kind] ?? definition.severalNotesIcon;
               if (changing?.noteId === note.id) {
                 const { draft } = changing;
-                const set = (next: Partial<Draft>) => setChanging({ noteId: note.id, draft: { ...draft, ...next } });
+                const set = (next: Partial<Draft>) => {
+                  setChanging({ noteId: note.id, draft: { ...draft, ...next } });
+                };
                 return (
                   <li key={note.id} class="hs-note hs-note-changing">
                     <KindChoice
@@ -55,7 +57,9 @@ export function NoteList(props: NoteListProps) {
                       fallback={definition.severalNotesIcon}
                       value={draft.kind}
                       label={`Kind of ${note.about}`}
-                      onChange={kind => set({ kind })}
+                      onChange={kind => {
+                        set({ kind });
+                      }}
                     />
                     <textarea
                       ref={focused}
@@ -63,7 +67,9 @@ export function NoteList(props: NoteListProps) {
                       aria-label={`Text about ${note.about}`}
                       rows={3}
                       value={draft.text}
-                      onInput={event => set({ text: event.currentTarget.value.replace(/\r?\n/g, ' ') })}
+                      onInput={event => {
+                        set({ text: event.currentTarget.value.replace(/\r?\n/g, ' ') });
+                      }}
                       onKeyDown={event => {
                         if (event.key === 'Enter') {
                           event.preventDefault();
@@ -76,13 +82,17 @@ export function NoteList(props: NoteListProps) {
                       aria-label={`Detail about ${note.about}`}
                       rows={2}
                       value={draft.detail}
-                      onInput={event => set({ detail: event.currentTarget.value })}
+                      onInput={event => {
+                        set({ detail: event.currentTarget.value });
+                      }}
                     />
                     <div class="hs-note-buttons">
                       <button
                         type="button"
                         class="dialog-button dialog-button-neutral hs-note-button"
-                        onClick={() => setChanging(null)}
+                        onClick={() => {
+                          setChanging(null);
+                        }}
                       >
                         Cancel
                       </button>
@@ -113,12 +123,12 @@ export function NoteList(props: NoteListProps) {
                         <NoteAction
                           icon={CHANGE_ICON}
                           label={words.change}
-                          onClick={() =>
+                          onClick={() => {
                             setChanging({
                               noteId: note.id,
                               draft: { kind: note.kind, text: note.text, detail: note.detail },
-                            })
-                          }
+                            });
+                          }}
                         />
                         <NoteAction
                           icon={REMOVE_ICON}
@@ -147,7 +157,9 @@ export function NoteList(props: NoteListProps) {
                 fallback={definition.severalNotesIcon}
                 value={adding.kind}
                 label={`Kind of the new one about ${number}`}
-                onChange={kind => setAdding({ ...adding, kind })}
+                onChange={kind => {
+                  setAdding({ ...adding, kind });
+                }}
               />
               <textarea
                 class="hs-field hs-note-text-field"
@@ -155,7 +167,9 @@ export function NoteList(props: NoteListProps) {
                 placeholder={words.add}
                 rows={3}
                 value={adding.text}
-                onInput={event => setAdding({ ...adding, text: event.currentTarget.value.replace(/\r?\n/g, ' ') })}
+                onInput={event => {
+                  setAdding({ ...adding, text: event.currentTarget.value.replace(/\r?\n/g, ' ') });
+                }}
                 onKeyDown={event => {
                   if (event.key === 'Enter') {
                     event.preventDefault();
@@ -235,8 +249,12 @@ function KindChoice(props: KindChoiceProps) {
               role="option"
               aria-selected={kind === value}
               class={`hs-kind-option${at === active ? ' hs-kind-active' : ''}`}
-              onPointerEnter={() => setActive(at)}
-              onClick={() => choose(kind)}
+              onPointerEnter={() => {
+                setActive(at);
+              }}
+              onClick={() => {
+                choose(kind);
+              }}
             >
               <span class={`mdi ${iconOf(kind)}`} aria-hidden="true" />
               <span>{kind}</span>

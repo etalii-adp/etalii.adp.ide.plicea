@@ -193,7 +193,7 @@ function changed(
   return { said, document: done.text, label };
 }
 
-export const functions: readonly AgentFunction<Doc>[] = [
+export const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'read_notebook',
     'Reads the notebook: its kernel, language and nbformat version, its metadata fields, and every cell by its number and id with its type, tags, outputs and first line, and what is wrong.',

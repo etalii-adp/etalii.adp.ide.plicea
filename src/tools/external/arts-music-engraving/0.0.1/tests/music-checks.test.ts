@@ -58,11 +58,11 @@ test('what the reader finds is said where it is written in this file, and what i
     'every one on the line of the score, none of the included file',
   );
   assert.ok(
-    said.some(one => /melody/.test(one)),
+    said.some(one => one.includes('melody')),
     'a variable used and never defined',
   );
   assert.ok(
-    said.some(one => /does not add up/.test(one)),
+    said.some(one => one.includes('does not add up')),
     'a bar that does not add up',
   );
 });

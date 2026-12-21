@@ -221,7 +221,9 @@ function deleteNew(files: readonly Rolled[]): void {
     files.length === 1 ? 'Delete File' : 'Delete Files',
     h(DeleteNew, { files: files.map(one => one.file) }),
     'Delete',
-    () => then(project.git.rollback(files, true)),
+    () => {
+      then(project.git.rollback(files, true));
+    },
   );
 }
 
@@ -230,17 +232,17 @@ const named = (name: string): CommitList | undefined =>
   listed().find(list => !list.unversioned && list.name.toLowerCase() === name.trim().toLowerCase());
 
 function newChangelist(): void {
-  dialog('New Changelist', h(ChangelistForm, { name: '', asksActive: true }), 'OK', form =>
+  dialog('New Changelist', h(ChangelistForm, { name: '', asksActive: true }), 'OK', form => {
     then(
       project.git.addChangelist($<HTMLInputElement>('#cl-n', form).value, $<HTMLInputElement>('#cl-a', form).checked),
-    ),
-  );
+    );
+  });
 }
 
 function editChangelist(list: CommitList): void {
-  dialog('Edit Changelist', h(ChangelistForm, { name: list.name, asksActive: false }), 'OK', form =>
-    then(project.git.renameChangelist(list.id, $<HTMLInputElement>('#cl-n', form).value)),
-  );
+  dialog('Edit Changelist', h(ChangelistForm, { name: list.name, asksActive: false }), 'OK', form => {
+    then(project.git.renameChangelist(list.id, $<HTMLInputElement>('#cl-n', form).value));
+  });
 }
 
 /* "Move to Another Changelist": to one that is there, or to a new one of the name that is typed */
@@ -342,42 +344,70 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
       shortcut: KEYS.addToVcs,
       icon: 'plus',
       disabled: none,
-      action: () => then(git.add(files)),
+      action: () => {
+        then(git.add(files));
+      },
     },
-    line.file && { label: 'Commit File', icon: 'commit', action: () => askCommit(files) },
+    line.file && {
+      label: 'Commit File',
+      icon: 'commit',
+      action: () => {
+        askCommit(files);
+      },
+    },
     !list.unversioned && {
       label: 'Rollback',
       shortcut: KEYS.rollback,
       icon: 'rollback',
       disabled: none,
-      action: () => rollback(files),
+      action: () => {
+        rollback(files);
+      },
     },
     !list.unversioned && {
       label: 'Move to Another Changelist',
       shortcut: KEYS.moveToChangelist,
       disabled: none,
-      action: () => moveToAnother(list, files),
+      action: () => {
+        moveToAnother(list, files);
+      },
     },
     {
       label: 'Shelve Changes',
       icon: 'shelve',
       disabled: none,
-      action: () =>
+      action: () => {
         askShelve(
           lists.filter(one => one.groups.length),
           files,
           list.unversioned ? (lists.find(one => one.active)?.name ?? '') : list.name,
-        ),
+        );
+      },
     },
-    line.file && { label: 'Show Diff', shortcut: KEYS.diff, icon: 'diff', action: () => showDiff(line) },
-    line.group && { label: 'Jump to Source', shortcut: KEYS.source, action: () => jump(line) },
+    line.file && {
+      label: 'Show Diff',
+      shortcut: KEYS.diff,
+      icon: 'diff',
+      action: () => {
+        showDiff(line);
+      },
+    },
+    line.group && {
+      label: 'Jump to Source',
+      shortcut: KEYS.source,
+      action: () => {
+        jump(line);
+      },
+    },
     /* a new file, or the new files of an item, are deleted from disk: an item or changelist of other changes is not */
     line.group &&
       allNew(list, files) && {
         label: 'Delete',
         shortcut: KEYS.remove,
         icon: 'trash',
-        action: () => deleteNew(files),
+        action: () => {
+          deleteNew(files);
+        },
       },
   ];
   const of = fileIn(line);
@@ -388,11 +418,20 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
       label: 'Git',
       icon: 'branch',
       submenu: [
-        { label: 'Show History', icon: 'clock', disabled: fresh, action: () => showHistory(of.file, of.name) },
+        {
+          label: 'Show History',
+          icon: 'clock',
+          disabled: fresh,
+          action: () => {
+            showHistory(of.file, of.name);
+          },
+        },
         {
           label: 'Annotate with Git Blame',
           disabled: fresh ?? (textOf(line) ? null : 'This file does not open as text'),
-          action: () => annotateFile(line),
+          action: () => {
+            annotateFile(line);
+          },
         },
       ],
     });
@@ -401,7 +440,13 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
     entries.push(
       '-',
       { label: 'New Changelist', icon: 'plus', action: newChangelist },
-      { label: 'Edit Changelist', shortcut: KEYS.rename, action: () => editChangelist(list) },
+      {
+        label: 'Edit Changelist',
+        shortcut: KEYS.rename,
+        action: () => {
+          editChangelist(list);
+        },
+      },
     );
   }
   if (!list.unversioned && !line.group) {
@@ -409,12 +454,16 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
       {
         label: 'Set Active Changelist',
         disabled: list.active ? 'This is the active changelist' : null,
-        action: () => then(git.setActiveChangelist(list.id)),
+        action: () => {
+          then(git.setActiveChangelist(list.id));
+        },
       },
       {
         label: 'Delete Changelist',
         disabled: list.active ? 'The active changelist stays: set another one active first' : null,
-        action: () => then(git.removeChangelist(list.id)),
+        action: () => {
+          then(git.removeChangelist(list.id));
+        },
       },
     );
   }
@@ -550,8 +599,12 @@ export function renderCommit(): void {
         recent: git.recentMessages.length,
         box: messageHeight,
         on: {
-          select: row => select(lineOf(row)),
-          toggle: row => toggle(lineOf(row)),
+          select: row => {
+            select(lineOf(row));
+          },
+          toggle: row => {
+            toggle(lineOf(row));
+          },
           tick,
           menu: (row, x, y) => {
             select(lineOf(row));
@@ -559,12 +612,13 @@ export function renderCommit(): void {
           },
           /* a double click opens or closes a changelist, jumps to the source of an item, and shows the difference of
              a file */
-          act: row =>
+          act: row => {
             row.group === undefined
               ? toggle(lineOf(row))
               : row.file === undefined
                 ? jump(lineOf(row))
-                : showDiff(lineOf(row)),
+                : showDiff(lineOf(row));
+          },
           /* The keys of a row's menu do what the menu does, and Shelve Silently what the button does; the arrows go
              from row to row and open and close one, and the space bar ticks the selected row. A key that is pressed in
              a tick box is that box's own. */
@@ -625,7 +679,12 @@ export function renderCommit(): void {
           recent: button => {
             const rect = button.getBoundingClientRect();
             menu(
-              git.recentMessages.map(recent => ({ label: firstLine(recent), action: () => says(recent) })),
+              git.recentMessages.map(recent => ({
+                label: firstLine(recent),
+                action: () => {
+                  says(recent);
+                },
+              })),
               rect.left,
               rect.bottom + 3,
             );
@@ -641,7 +700,9 @@ export function renderCommit(): void {
           },
           commit: push => void commit(push),
           rollback: rollbackSelected,
-          diff: () => showDiff(lines.find(line => line.key === selected)),
+          diff: () => {
+            showDiff(lines.find(line => line.key === selected));
+          },
           resolve: askConflicts,
           shelve,
           refresh,

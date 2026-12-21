@@ -117,7 +117,9 @@ export class Wire implements Backend {
         this.socket?.send(bytes);
       }
     })
-      .finally(() => waitingFor(-1))
+      .finally(() => {
+        waitingFor(-1);
+      })
       .then(answer => fromBinary(method.output, answer));
   }
   watch(listener: (event: Event) => void): () => void {
@@ -159,16 +161,19 @@ export class Wire implements Backend {
     }
     this.socket = socket;
     this.greeted = false;
-    socket.onopen = () =>
+    socket.onopen = () => {
       socket.send(
         this.envelope({ case: 'hello', value: { protocol: PROTOCOL, peer: 'page', session: this.options.session() } }),
       );
+    };
     socket.onmessage = data => {
       if (socket === this.socket) {
         this.receive(data);
       }
     };
-    socket.onclose = () => this.lost(socket);
+    socket.onclose = () => {
+      this.lost(socket);
+    };
   }
 
   private lost(socket: Socket | null): void {
@@ -193,7 +198,9 @@ export class Wire implements Backend {
       }
       this.waiting.clear();
     }
-    this.retry = setTimeout(() => this.open(), wait);
+    this.retry = setTimeout(() => {
+      this.open();
+    }, wait);
   }
 
   private receive(data: Uint8Array): void {
@@ -259,7 +266,9 @@ export class Wire implements Backend {
       }
       socket.send(this.envelope({ case: 'ping', value: { nonce: ++nonce } }));
       clearTimeout(this.pong);
-      this.pong = setTimeout(() => socket.close(), this.options.pongMs);
+      this.pong = setTimeout(() => {
+        socket.close();
+      }, this.options.pongMs);
     }, this.options.pingMs);
   }
 }

@@ -7,10 +7,10 @@ import type { TimelineConnection, TimelineDocument, TimelineElement } from '../d
 import { DAY, dateText, dayOf, hasClock, readTime, textLike, today } from './times';
 import { newShortGuid } from '../../../../../core/platform/ids';
 
-type ReadonlyDoc = {
-  readonly elements: readonly Readonly<TimelineElement>[];
-  readonly connections?: readonly Readonly<TimelineConnection>[];
-};
+interface ReadonlyDoc {
+  readonly elements: ReadonlyArray<Readonly<TimelineElement>>;
+  readonly connections?: ReadonlyArray<Readonly<TimelineConnection>>;
+}
 
 /* how long an element that is added lasts, and how far after another one an element added after it begins */
 export const LASTS = 14;
@@ -313,8 +313,8 @@ interface RowItem {
    rows, then swaps neighbouring rows while that shortens the relations, as the row packing of every host does. */
 function packed(
   items: readonly RowItem[],
-  links: readonly (readonly [string, string])[],
-  apart: readonly (readonly [string, string])[],
+  links: ReadonlyArray<readonly [string, string]>,
+  apart: ReadonlyArray<readonly [string, string]>,
 ): Map<string, number> {
   const ordered = items
     .map((item, index) => ({ item, index }))
@@ -372,7 +372,7 @@ function packed(
     rows.set(item.id, row);
   }
   const at = freeFrom.map((_, index) => index);
-  const pairs: [string, string][] = [];
+  const pairs: Array<[string, string]> = [];
   for (const item of ordered) {
     for (const other of linked.get(item.id)!) {
       if (item.id < other) {

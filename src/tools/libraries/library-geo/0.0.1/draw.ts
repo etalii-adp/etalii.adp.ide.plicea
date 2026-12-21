@@ -151,8 +151,8 @@ export function withoutCorner(geometry: Readonly<Geometry>, corner: Corner): Geo
   return ofRings(geometry, rings);
 }
 /* the dots between two corners of a ring: after which corner each is, and where; a line has none after its end */
-export function betweenOf(geometry: Readonly<Geometry>): { after: Corner; at: Position }[] {
-  const dots: { after: Corner; at: Position }[] = [];
+export function betweenOf(geometry: Readonly<Geometry>): Array<{ after: Corner; at: Position }> {
+  const dots: Array<{ after: Corner; at: Position }> = [];
   ringsOf(geometry).forEach((ring, index) => {
     const closed = geometry.type === 'Polygon';
     const count = closed ? ring.length : ring.length - 1;

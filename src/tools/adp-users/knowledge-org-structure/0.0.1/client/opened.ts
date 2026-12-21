@@ -89,8 +89,12 @@ export const viewWith = ({
             offer: () => host.collaboration.offer(given.item),
             presence: () => host.collaboration.presence(given.item),
             watch: changed => host.collaboration.watch(given.item, changed),
-            report: what => host.collaboration.report(given.item, what),
-            follow: id => host.collaboration.follow(given.item, id),
+            report: what => {
+              host.collaboration.report(given.item, what);
+            },
+            follow: id => {
+              host.collaboration.follow(given.item, id);
+            },
           },
         }),
       empty: () => ({ units: [], lines: [] }),
@@ -266,9 +270,37 @@ export const viewWith = ({
                   ),
                 ],
                 person
-                  ? ['Role', typed(unit.role ?? '', role => text('role', role), locked)]
-                  : [leadWord(type), typed(unit.lead ?? '', lead => text('lead', lead), locked)],
-                ['About', typed(unit.about ?? '', about => text('about', about), locked, true)],
+                  ? [
+                      'Role',
+                      typed(
+                        unit.role ?? '',
+                        role => {
+                          text('role', role);
+                        },
+                        locked,
+                      ),
+                    ]
+                  : [
+                      leadWord(type),
+                      typed(
+                        unit.lead ?? '',
+                        lead => {
+                          text('lead', lead);
+                        },
+                        locked,
+                      ),
+                    ],
+                [
+                  'About',
+                  typed(
+                    unit.about ?? '',
+                    about => {
+                      text('about', about);
+                    },
+                    locked,
+                    true,
+                  ),
+                ],
                 ['In', sheets.item.name],
               ],
             ],
@@ -333,7 +365,7 @@ export interface Together {
 }
 
 /* the Toolbox: each type of unit, by its sort */
-export const OFFERS: readonly ToolboxGroup[] = (Object.keys(SORTS) as (keyof typeof SORTS)[]).map(sort => ({
+export const OFFERS: readonly ToolboxGroup[] = (Object.keys(SORTS) as Array<keyof typeof SORTS>).map(sort => ({
   title: SORTS[sort].label,
   entries: UNIT_TYPES.filter(type => TYPES[type].sort === sort).map(type => ({
     id: type,
@@ -370,7 +402,9 @@ export function lineEntries(
             {
               label: other.name,
               disabled: whyNotLine(doc, unit.id, other.id, type),
-              action: () => run(d => addLine(d, at, place, type)),
+              action: () => {
+                run(d => addLine(d, at, place, type));
+              },
             },
           ],
     ),
@@ -397,7 +431,13 @@ export interface Dragging {
 export function useOrgChart({ host, item, doc, picked, pick, locked, change, way, choose, together }: OrgShown) {
   /* drawn again whenever what the others are doing changed */
   const [, again] = useState(0);
-  useEffect(() => together?.watch(() => again(times => times + 1)), [item.id]);
+  useEffect(
+    () =>
+      together?.watch(() => {
+        again(times => times + 1);
+      }),
+    [item.id],
+  );
   const shared = together?.presence() ?? null;
   /* the unit or line whose name is typed in place */
   const [renaming, rename] = useState<string | null>(null);
@@ -480,13 +520,24 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   /* what is wrong with the chart is listed in the Problems window while it shows, and picking one there selects what
      it is about */
   const findings: Finding[] = doc ? findingsOf(doc) : [];
-  useEffect(() =>
+  useEffect(() => {
     host.problems.report(
       item,
-      findings.map(finding => ({ severity: 'warning', message: finding.message, select: () => pick(finding.element) })),
-    ),
+      findings.map(finding => ({
+        severity: 'warning',
+        message: finding.message,
+        select: () => {
+          pick(finding.element);
+        },
+      })),
+    );
+  });
+  useEffect(
+    () => () => {
+      host.problems.report(item, []);
+    },
+    [item.id],
   );
-  useEffect(() => () => host.problems.report(item, []), [item.id]);
   const findingOf = new Map<string, Finding>();
   for (const finding of findings) {
     if (!findingOf.has(finding.element)) {
@@ -517,20 +568,34 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
   };
   /* a submenu of every type of unit, each adding one as made says */
   const typesMenu = (made: (type: UnitType) => (doc: OrgDocument) => string): MenuEntry[] =>
-    (Object.keys(SORTS) as (keyof typeof SORTS)[]).flatMap((sort, i) => [
+    (Object.keys(SORTS) as Array<keyof typeof SORTS>).flatMap((sort, i) => [
       ...(i ? ['-' as const] : []),
       ...UNIT_TYPES.filter(type => TYPES[type].sort === sort).map(type => ({
         label: TYPES[type].label,
         icon: TYPES[type].icon,
-        action: () => run(made(type), true),
+        action: () => {
+          run(made(type), true);
+        },
       })),
     ]);
   /* what can be done on the chart beside its units */
   const everything = (): MenuEntry[] => [
     { label: 'Add at the Top', icon: 'plus', disabled: no, submenu: typesMenu(type => d => addUnit(d, type)) },
     '-',
-    { label: 'Expand All', disabled: no, action: () => run(d => (foldAll(d, false), picked)) },
-    { label: 'Collapse All', disabled: no, action: () => run(d => (foldAll(d, true), '')) },
+    {
+      label: 'Expand All',
+      disabled: no,
+      action: () => {
+        run(d => (foldAll(d, false), picked));
+      },
+    },
+    {
+      label: 'Collapse All',
+      disabled: no,
+      action: () => {
+        run(d => (foldAll(d, true), ''));
+      },
+    },
     ...offered(),
   ];
   /* what can be done to a unit or a line, for its context menu; to several that are selected, Delete */
@@ -548,7 +613,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, all)),
+          action: () => {
+            run(d => removeElements(d, all));
+          },
         },
         ...offered(),
       ];
@@ -559,24 +626,42 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
         return [];
       }
       return [
-        { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
+        {
+          label: 'Relabel',
+          shortcut: KEYS.rename,
+          disabled: no,
+          action: () => {
+            rename(element);
+          },
+        },
         {
           label: 'Type',
           disabled: no,
           submenu: LINE_TYPE_NAMES.map(type => ({
             label: LINE_TYPES[type].label,
             checked: line.type === type,
-            action: () => run(d => ((d.lines[at].type = type), element)),
+            action: () => {
+              run(d => ((d.lines[at].type = type), element));
+            },
           })),
         },
-        { label: 'Turn Round', icon: 'relation', disabled: no, action: () => run(d => turnLine(d, at)) },
+        {
+          label: 'Turn Round',
+          icon: 'relation',
+          disabled: no,
+          action: () => {
+            run(d => turnLine(d, at));
+          },
+        },
         '-',
         {
           label: 'Delete',
           shortcut: KEYS.remove,
           icon: 'trash',
           disabled: no,
-          action: () => run(d => removeElements(d, [element])),
+          action: () => {
+            run(d => removeElements(d, [element]));
+          },
         },
         ...offered(),
       ];
@@ -590,7 +675,14 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     const kids = childrenOf(doc, at).length;
     const parent = parentOf(doc, at);
     return [
-      { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
+      {
+        label: 'Rename',
+        shortcut: KEYS.rename,
+        disabled: no,
+        action: () => {
+          rename(element);
+        },
+      },
       /* linked with an item of another document (ide-links), by its id */
       host.links.entry(item, unit.id, no),
       '-',
@@ -599,14 +691,18 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
         shortcut: KEYS.addChild,
         icon: 'plus',
         disabled: no,
-        action: () => run(d => addBelow(d, at), true),
+        action: () => {
+          run(d => addBelow(d, at), true);
+        },
       },
       { label: 'Add Under It', disabled: no, submenu: typesMenu(to => d => addBelow(d, at, to)) },
       {
         label: `Add ${TYPES[type].label} Beside It`,
         shortcut: KEYS.addSibling,
         disabled: no,
-        action: () => run(d => addBeside(d, at), true),
+        action: () => {
+          run(d => addBeside(d, at), true);
+        },
       },
       {
         label: 'Type',
@@ -615,27 +711,35 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
           label: TYPES[one].label,
           icon: TYPES[one].icon,
           checked: type === one,
-          action: () => run(d => ((d.units[at].type = one), element)),
+          action: () => {
+            run(d => ((d.units[at].type = one), element));
+          },
         })),
       },
       !!kids && {
         label: unit.folded ? 'Expand' : 'Collapse',
         shortcut: KEYS.fold,
         disabled: no,
-        action: () => run(d => toggleFold(d, at)),
+        action: () => {
+          run(d => toggleFold(d, at));
+        },
       },
       '-',
       {
         label: 'Move Left',
         shortcut: KEYS.moveLeft,
         disabled: no || whyNotAmong(doc, at, -1),
-        action: () => run(d => moveAmong(d, at, -1)),
+        action: () => {
+          run(d => moveAmong(d, at, -1));
+        },
       },
       {
         label: 'Move Right',
         shortcut: KEYS.moveRight,
         disabled: no || whyNotAmong(doc, at, 1),
-        action: () => run(d => moveAmong(d, at, 1)),
+        action: () => {
+          run(d => moveAmong(d, at, 1));
+        },
       },
       {
         label: 'Move Under',
@@ -645,7 +749,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
             label: 'Nothing: to the Top',
             icon: 'up',
             disabled: parent < 0 ? 'It is at the top.' : null,
-            action: () => run(d => moveUnder(d, at, undefined)),
+            action: () => {
+              run(d => moveUnder(d, at, undefined));
+            },
           },
           '-',
           ...placesFor(doc, at).map(one => ({
@@ -653,7 +759,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
             depth: one.depth,
             checked: one.at === parent,
             disabled: whyNotUnder(doc, at, one.at),
-            action: () => run(d => moveUnder(d, at, one.at)),
+            action: () => {
+              run(d => moveUnder(d, at, one.at));
+            },
           })),
         ],
       },
@@ -665,17 +773,20 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
         shortcut: KEYS.remove,
         icon: 'trash',
         disabled: no,
-        action: () => run(d => removeElements(d, [element])),
+        action: () => {
+          run(d => removeElements(d, [element]));
+        },
       },
       !!kids && {
         label: 'Delete Only This Unit',
         sub: 'What is under it goes to the unit above it',
         disabled: no,
-        action: () =>
+        action: () => {
           run(d => {
             removeUnit(d, at, true);
             return '';
-          }),
+          });
+        },
       },
       ...offered(),
     ];
@@ -692,7 +803,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     if (locked || (what === 'u' && was === undefined) || text.trim() === (was ?? '')) {
       return;
     }
-    void change(d => relabel(d, element, text));
+    void change(d => {
+      relabel(d, element, text);
+    });
   };
   const stopTyping = (): void => {
     renamingNow.current = null;
@@ -772,7 +885,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
         refuse(null);
         run(d => addLine(d, at, other, 'dotted') || picked);
       },
-      cancel: () => drawBand(null),
+      cancel: () => {
+        drawBand(null);
+      },
     });
   };
   /* A unit pressed and dragged onto another goes under it, with everything under it, once it is let go there. */
@@ -807,9 +922,13 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
         return;
       }
       /* the click that letting go gives is not one on the unit */
-      const swallow = (click: Event): void => click.stopPropagation();
+      const swallow = (click: Event): void => {
+        click.stopPropagation();
+      };
       addEventListener('click', swallow, { capture: true, once: true });
-      setTimeout(() => removeEventListener('click', swallow, true), 0);
+      setTimeout(() => {
+        removeEventListener('click', swallow, true);
+      }, 0);
       if (was.onto >= 0) {
         run(d => moveUnder(d, at, was.onto));
       }
@@ -908,7 +1027,9 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
     pointed,
     away,
     unfollow,
-    fold: (at: number) => run(d => toggleFold(d, at)),
+    fold: (at: number) => {
+      run(d => toggleFold(d, at));
+    },
     follow: (id: string | null) => together?.follow(id),
   };
 }

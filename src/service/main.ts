@@ -307,7 +307,9 @@ export async function start(
     clock,
     userPortal: () => shown(),
     users: () => workspace,
-    onReady: () => says(`The administration portal is set up. The user portal is open at ${shown()}\n`),
+    onReady: () => {
+      says(`The administration portal is set up. The user portal is open at ${shown()}\n`);
+    },
     says,
   });
   /* the files of the versions of tools the program loaded, which a page of a project that runs one loads */
@@ -324,8 +326,12 @@ export async function start(
     return body && { type, body };
   };
   const portals = portalsOf(served, () => setUp.ready, {
-    user: socket => attach(workspace, socket),
-    admin: socket => attachAdmin(admin, socket),
+    user: socket => {
+      attach(workspace, socket);
+    },
+    admin: socket => {
+      attachAdmin(admin, socket);
+    },
   });
   try {
     /* the two portals are of two origins unless asked otherwise: a script of a page of the user portal can then read
@@ -375,7 +381,9 @@ export async function start(
       const { command, args } = opener(process.platform, address);
       /* a computer without a browser to open says so, and the address above is opened by hand */
       spawn(command, args, { stdio: 'ignore', detached: true })
-        .on('error', () => says('The browser could not be opened. Open the address above yourself.\n'))
+        .on('error', () => {
+          says('The browser could not be opened. Open the address above yourself.\n');
+        })
         .unref();
     }
   }

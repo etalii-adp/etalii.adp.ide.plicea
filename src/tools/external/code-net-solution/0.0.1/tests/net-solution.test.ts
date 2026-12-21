@@ -65,10 +65,10 @@ test('the checks say what is wrong, where, and a project that is not there', asy
   const twice = run(run(newEmptyFile(), 'add_project', { project: 'a/A.csproj' }).document!, 'add_project', {
     project: 'b/B.csproj',
   }).document!.replace('b/B.csproj', 'a/A.csproj');
-  assert.ok((await checks({ text: twice })).some(one => one.severity === 'error' && /twice/.test(one.message)));
+  assert.ok((await checks({ text: twice })).some(one => one.severity === 'error' && one.message.includes('twice')));
   const named = run(newEmptyFile(), 'add_project', { project: 'gone/Gone.csproj' }).document!;
   const missing = await checks({ text: named, beside: async () => undefined });
-  assert.ok(missing.some(one => /gone\/Gone\.csproj, which is not there/.test(one.message)));
+  assert.ok(missing.some(one => one.message.includes('gone/Gone.csproj, which is not there')));
   const there = await checks({ text: named, beside: async () => '<Project />' });
-  assert.ok(!there.some(one => /not there/.test(one.message)));
+  assert.ok(!there.some(one => one.message.includes('not there')));
 });

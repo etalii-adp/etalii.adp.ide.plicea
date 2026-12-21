@@ -5,11 +5,11 @@
    browser with its version, and the system */
 export function runtimeOf(agent: string, app: boolean): string {
   const version = (name: string) => new RegExp(`${name}/([\\d.]+)`).exec(agent)?.[1];
-  const system = /Windows/.test(agent)
+  const system = agent.includes('Windows')
     ? 'Windows'
     : /Mac OS X|Macintosh/.test(agent)
       ? 'macOS'
-      : /Android/.test(agent)
+      : agent.includes('Android')
         ? 'Android'
         : /iPhone|iPad/.test(agent)
           ? 'iOS'

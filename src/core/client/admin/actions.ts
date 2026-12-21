@@ -134,17 +134,51 @@ export function deleteData(item: Item): void {
 /* the actions for one user, as a menu has them: a user that is locked out is unlocked, any other is locked out */
 export function userEntries(user: Item): MenuEntry[] {
   if (isFormer(user)) {
-    return [{ label: 'Delete', action: () => deleteData(user) }];
+    return [
+      {
+        label: 'Delete',
+        action: () => {
+          deleteData(user);
+        },
+      },
+    ];
   }
   const locked = storage.admin.users.get(user.id)?.state === 'locked';
   return [
     locked
-      ? { label: 'Unlock', icon: 'user', action: () => unlock(user) }
-      : { label: 'Lock Out', icon: 'lock', action: () => lockOut(user) },
-    { label: 'Set Password', action: () => setPassword(user) },
-    { label: 'End Sign-ins', action: () => endSignIns(user) },
+      ? {
+          label: 'Unlock',
+          icon: 'user',
+          action: () => {
+            unlock(user);
+          },
+        }
+      : {
+          label: 'Lock Out',
+          icon: 'lock',
+          action: () => {
+            lockOut(user);
+          },
+        },
+    {
+      label: 'Set Password',
+      action: () => {
+        setPassword(user);
+      },
+    },
+    {
+      label: 'End Sign-ins',
+      action: () => {
+        endSignIns(user);
+      },
+    },
     '-',
-    { label: 'Delete', action: () => deleteUser(user) },
+    {
+      label: 'Delete',
+      action: () => {
+        deleteUser(user);
+      },
+    },
   ];
 }
 const NO_USER = 'Select a user first';

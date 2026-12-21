@@ -14,7 +14,14 @@ const BlameColumn = ({ blame }: { blame: Blame }): VNode => (
   <section class="blame" aria-label="Annotations">
     {blame.lines.map(line =>
       line ? (
-        <button type="button" data-h={line.hash} title={line.message} onClick={() => blame.show(line.hash)}>
+        <button
+          type="button"
+          data-h={line.hash}
+          title={line.message}
+          onClick={() => {
+            blame.show(line.hash);
+          }}
+        >
           <time>{line.date}</time>
           <span>{line.author}</span>
         </button>
@@ -86,7 +93,9 @@ export const CodeEditor = ({
             autocomplete="off"
             wrap="off"
             value={text}
-            onInput={event => type(event.currentTarget.value)}
+            onInput={event => {
+              type(event.currentTarget.value);
+            }}
             onKeyDown={press}
             onBlur={leave}
           />

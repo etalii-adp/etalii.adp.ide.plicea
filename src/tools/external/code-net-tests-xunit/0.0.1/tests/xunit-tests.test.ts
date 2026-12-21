@@ -24,7 +24,7 @@ const found = (name: string, method: string) => ({
   file: `${name}Tests.cs`,
 });
 
-const asked: { item: string; name: string; args: unknown }[] = [];
+const asked: Array<{ item: string; name: string; args: unknown }> = [];
 const host = {
   hierarchy: { everyItem: () => [folder, grid, app, elsewhere], byPath: () => undefined, byId: () => undefined },
   problems: { report: () => {}, failed: () => {} },

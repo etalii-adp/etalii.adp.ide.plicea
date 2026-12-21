@@ -60,8 +60,12 @@ export const Ontology = (props: {
                   class={'en' + (entity.definedIn ? ' ext' : '') + (marked === entity.id ? ' on' : '')}
                   data-id={entity.id}
                   style={`left:${margin + at(entity).x}px;top:${margin + at(entity).y}px;height:${heightOf(entity)}px`}
-                  onClick={() => pick(entity)}
-                  onDblClick={() => open(entity)}
+                  onClick={() => {
+                    pick(entity);
+                  }}
+                  onDblClick={() => {
+                    open(entity);
+                  }}
                 >
                   <b>
                     {ico(entity.icon || 'shapes', 'c-purple')}

@@ -71,7 +71,7 @@ export const SORT_NAMES: Readonly<Record<EntitySort, readonly [string, string]>>
   datatype: ['Datatype', 'Datatypes'],
 };
 /* the characteristics of a property, by the type that says it, and which sorts of property have it */
-export const CHARACTERISTICS: readonly (readonly [string, string, readonly EntitySort[]])[] = [
+export const CHARACTERISTICS: ReadonlyArray<readonly [string, string, readonly EntitySort[]]> = [
   ['Functional', `${OWL}FunctionalProperty`, ['objectProperty', 'dataProperty']],
   ['Inverse functional', `${OWL}InverseFunctionalProperty`, ['objectProperty']],
   ['Transitive', `${OWL}TransitiveProperty`, ['objectProperty']],

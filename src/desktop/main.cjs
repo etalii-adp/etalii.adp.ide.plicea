@@ -104,7 +104,7 @@ function startProgram(folder) {
       pending = lines.pop();
       for (const line of lines) {
         read(line);
-        if (!started && /Stop with Ctrl\+C/.test(line)) {
+        if (!started && line.includes('Stop with Ctrl+C')) {
           started = true;
           resolve();
         }
@@ -228,17 +228,27 @@ ipcMain.on('plicea:colours', (event, colours) => {
 const COMMANDS = {
   openFolder: () => chooseFolder(),
   restart: () => open(folderToOpen()),
-  adminPortal: () => go(said.Admin ?? said['Set up']),
+  adminPortal: () => {
+    go(said.Admin ?? said['Set up']);
+  },
   openInBrowser: () => window && shell.openExternal(window.webContents.getURL()),
-  startCode: () => showStartCode(),
-  output: () => showOutput(),
+  startCode: () => {
+    showStartCode();
+  },
+  output: () => {
+    showOutput();
+  },
   reload: () => window?.webContents.reload(),
   developerTools: () => window?.webContents.toggleDevTools(),
   source: () => shell.openExternal(SOURCE),
   quit: () => app.quit(),
   checkUpdates: () => updates.check(),
-  installUpdate: () => updates.install(),
-  whatsNew: () => updates.whatsNew(),
+  installUpdate: () => {
+    updates.install();
+  },
+  whatsNew: () => {
+    updates.whatsNew();
+  },
 };
 /* what is known of a newer version, for the page's settings button and menus (updates.cjs) */
 const sayUpdate = state => window?.webContents.send('plicea:update', state);
@@ -384,8 +394,18 @@ function buildMenu() {
           { label: 'Open Folder', accelerator: 'CmdOrCtrl+Shift+O', click: () => chooseFolder() },
           { label: 'Restart Program', click: () => open(folderToOpen()) },
           { type: 'separator' },
-          { label: 'User Portal', click: () => go(said.Open ?? said.Users) },
-          { label: 'Administration Portal', click: () => go(said.Admin ?? said['Set up']) },
+          {
+            label: 'User Portal',
+            click: () => {
+              go(said.Open ?? said.Users);
+            },
+          },
+          {
+            label: 'Administration Portal',
+            click: () => {
+              go(said.Admin ?? said['Set up']);
+            },
+          },
           { label: 'Open in Browser', click: () => window && shell.openExternal(window.webContents.getURL()) },
           { type: 'separator' },
           mac ? { role: 'close' } : { role: 'quit' },
@@ -397,8 +417,18 @@ function buildMenu() {
       {
         role: 'help',
         submenu: [
-          { label: 'Start Code and Addresses', click: () => showStartCode() },
-          { label: 'Program Output', click: () => showOutput() },
+          {
+            label: 'Start Code and Addresses',
+            click: () => {
+              showStartCode();
+            },
+          },
+          {
+            label: 'Program Output',
+            click: () => {
+              showOutput();
+            },
+          },
           { label: 'Check for Updates', click: () => updates.check() },
           { type: 'separator' },
           { label: 'Getting Started', click: () => shell.openExternal(GETTING_STARTED) },

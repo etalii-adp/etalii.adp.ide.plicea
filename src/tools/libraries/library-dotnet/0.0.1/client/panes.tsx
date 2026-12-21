@@ -34,7 +34,9 @@ export const RunBar = ({
         title="Build type"
         aria-label="Build type"
         value={configuration}
-        onChange={event => choose(event.currentTarget.value)}
+        onChange={event => {
+          choose(event.currentTarget.value);
+        }}
       >
         {configurations.map(one => (
           <option key={one} value={one}>

@@ -146,8 +146,8 @@ export const steps = (a: readonly string[], b: readonly string[]): Step[] =>
 /* For each line of the new text, the line of the old text it is: the same line where it was not edited, and the line
    it stands in the place of where it was; nothing where a line is new. Where the texts differ by more than `farthest`
    lines, each line between what they start and end with is taken for the one at its place. */
-export function linesWere(old: readonly string[], now: readonly string[], farthest: number): (number | undefined)[] {
-  const was: (number | undefined)[] = new Array<number | undefined>(now.length).fill(undefined);
+export function linesWere(old: readonly string[], now: readonly string[], farthest: number): Array<number | undefined> {
+  const was: Array<number | undefined> = new Array<number | undefined>(now.length).fill(undefined);
   const found = stepsWithin(old, now, farthest);
   if (!found) {
     let start = 0;

@@ -61,9 +61,13 @@ export {
 export type PageTool = (area: HTMLElement, item: Item) => void;
 
 /* what a tool shows while the document of its item is on its way */
-export const waiting = (area: HTMLElement, item: Item): void => draw(area, h(Waiting, { key: item.id }));
+export const waiting = (area: HTMLElement, item: Item): void => {
+  draw(area, h(Waiting, { key: item.id }));
+};
 /* draws that the file of an item cannot be read by its tool, in the place of the tool */
-export const unreadable = (area: HTMLElement, item: Item): void => draw(area, h(Unread, { key: item.id }));
+export const unreadable = (area: HTMLElement, item: Item): void => {
+  draw(area, h(Unread, { key: item.id }));
+};
 
 /* What leads a level higher from the tool of an item: the canvas of the level the item is in, as it is by then. The
    root has nothing higher. */
@@ -104,7 +108,8 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
     change(doc);
     /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
     if (holder === item && (await sharing().changed(item, doc, 'Change'))) {
-      return toolChanged({ view: false, sheet: true });
+      toolChanged({ view: false, sheet: true });
+      return;
     }
     await act(project.content.write(holder, doc, holder === item ? undefined : item));
     toolChanged({ view: false, sheet: true });
@@ -116,7 +121,7 @@ export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: 
    it are done, or nothing where there is nothing to write by then. label is what the history calls the command.
    Answers whether it was written. */
 export function editSeveral(
-  made: () => readonly { item: Item; doc: unknown; from?: unknown }[] | undefined,
+  made: () => ReadonlyArray<{ item: Item; doc: unknown; from?: unknown }> | undefined,
   label: string,
 ): Promise<boolean> {
   return inTurn(async () => {
@@ -224,7 +229,11 @@ export function editor<T>(tool: {
     all: (doc: DeepReadonly<T>) => string[];
     remove: (doc: T, elements: readonly string[]) => void;
     /* the groups the Properties show for several selected at once beside their removal, as what they have in common */
-    several?: (doc: DeepReadonly<T>, elements: readonly string[], sheets: Sheets<T>) => readonly (PropGroup | Falsy)[];
+    several?: (
+      doc: DeepReadonly<T>,
+      elements: readonly string[],
+      sheets: Sheets<T>,
+    ) => ReadonlyArray<PropGroup | Falsy>;
   };
 }): Tool {
   /* What each view of the tool remembers (etalii.adp spec 110, FR-033): the item it shows, the element of it that was
@@ -418,7 +427,12 @@ export function editor<T>(tool: {
       paint(area, item);
     };
     return {
-      selectAll: now && tool.selection?.all(now).length ? () => select(tool.selection!.all(now)) : 'Nothing to select',
+      selectAll:
+        now && tool.selection?.all(now).length
+          ? () => {
+              select(tool.selection!.all(now));
+            }
+          : 'Nothing to select',
       remove:
         why ||
         (elements.length
@@ -493,7 +507,10 @@ export function leads<T>(
         choice(
           sheets.named(link)?.id ?? '',
           [['', 'Nothing'], ...items.map((other): Choice => [other.id, other.name])],
-          value => void sheets.change(doc => set(doc, value || undefined)),
+          value =>
+            void sheets.change(doc => {
+              set(doc, value || undefined);
+            }),
           sheets.locked,
         ),
       ],

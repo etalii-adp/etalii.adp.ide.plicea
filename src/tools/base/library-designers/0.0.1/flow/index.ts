@@ -39,7 +39,9 @@ function paint(area: HTMLElement, item: Item, host: ToolHost): void {
       doc,
       picked: views(area).picked,
       run: () => void host.hierarchy.run(item),
-      pick: step => pick(area, item, host, step),
+      pick: step => {
+        pick(area, item, host, step);
+      },
       unpick: () => {
         if (views(area).picked < 0) {
           return;
@@ -123,11 +125,11 @@ function add(area: HTMLElement, item: Item, host: ToolHost, type: StepType, at?:
         doc.edges.push([last, made]);
       }
     })
-    .then(() =>
-      added(area, '.dg,.surf', made, host.hierarchy.doc<FlowDocument>(item)?.nodes[made]?.t === type, step =>
-        pick(area, item, host, step),
-      ),
-    );
+    .then(() => {
+      added(area, '.dg,.surf', made, host.hierarchy.doc<FlowDocument>(item)?.nodes[made]?.t === type, step => {
+        pick(area, item, host, step);
+      });
+    });
 }
 
 /* the diagram of steps, as a tool's view whose steps are of these types */

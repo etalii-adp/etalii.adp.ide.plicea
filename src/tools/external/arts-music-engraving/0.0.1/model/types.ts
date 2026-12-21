@@ -162,7 +162,7 @@ export interface StaffGroup {
   shortInstrument?: string;
   midi?: string;
   transpose?: number;
-  readonly children: (StaffGroup | Staff)[];
+  readonly children: Array<StaffGroup | Staff>;
   readonly from: From;
 }
 
@@ -193,11 +193,11 @@ export interface ScoreMusic {
   readonly hideEmpty?: 'later' | 'all';
   readonly music: StaffGroup;
   /* where each bar starts, the first at 0 (an upbeat's bar shorter), and the time signature it is in */
-  readonly bars: readonly {
+  readonly bars: ReadonlyArray<{
     readonly at: import('./rational').Rational;
     readonly time: string;
     readonly number: number;
-  }[];
+  }>;
   readonly length: import('./rational').Rational;
   /* the repeats written once and played more often (\repeat volta and segno), the outermost ones, in their order */
   readonly repeats?: readonly Repeat[];
@@ -208,10 +208,10 @@ export interface Repeat {
   readonly at: import('./rational').Rational;
   readonly end: import('./rational').Rational;
   readonly count: number;
-  readonly alternatives: readonly {
+  readonly alternatives: ReadonlyArray<{
     readonly at: import('./rational').Rational;
     readonly end: import('./rational').Rational;
-  }[];
+  }>;
 }
 
 /* a construct the designer keeps in the file but does not draw (FR-017) */

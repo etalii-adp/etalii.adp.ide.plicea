@@ -115,7 +115,9 @@ export class ContentStore {
     link.listen(
       'Content',
       projectId,
-      event => this.apply(event),
+      event => {
+        this.apply(event);
+      },
       () => this.reload(),
     );
     /* a model that arrives is held like the others, and its entity types are shown what its document says of them */
@@ -169,7 +171,7 @@ export class ContentStore {
      is done when no document is on its way. */
   async settled(item?: Item): Promise<void> {
     /* a file beside the items is asked by its owner and its path, a document by its item */
-    const reading = (): Promise<void>[] =>
+    const reading = (): Array<Promise<void>> =>
       item
         ? [this.onItsWay.get(item.id)].filter(one => one !== undefined)
         : [...this.onItsWay].filter(([key]) => !key.includes('/')).map(([, one]) => one);
@@ -272,7 +274,7 @@ export class ContentStore {
   /* Writes the documents of several items as one command (spec 098, research R9): each on what is held of it, all of
      them or none, under the words the history shows for it, and taken back by one Undo. When somebody else wrote one
      of them in between, the whole is refused, nothing is written, and the documents are read again. */
-  async writeSeveral(writes: readonly { item: Item; doc: unknown }[], label = ''): Promise<Done> {
+  async writeSeveral(writes: ReadonlyArray<{ item: Item; doc: unknown }>, label = ''): Promise<Done> {
     const made = writes.map(({ item, doc }) => ({ item, ...this.written(item, doc) }));
     try {
       const written = await this.call(Content.method.writeSeveral, {
@@ -306,9 +308,9 @@ export class ContentStore {
      shows, taken back by one Undo. Where somebody else wrote one of them in between, the whole is refused, nothing is
      written, and what is held is read again. Answers the versions, in the order asked. */
   async writeTexts(
-    writes: readonly (
+    writes: ReadonlyArray<
       { item: Item; text: string; version: string } | { owner: Item; path: string; text: string; version: string }
-    )[],
+    >,
     label = '',
   ): Promise<readonly string[]> {
     try {
@@ -452,7 +454,7 @@ export class ContentStore {
 
   /* What Save As in a browser saves of an item, or of a file under it by its path from it: the files under it where it
      is a folder, by their paths from it */
-  filesUnder(owner: Item, path: string): Promise<{ folder: boolean; files: { path: string; size: number }[] }> {
+  filesUnder(owner: Item, path: string): Promise<{ folder: boolean; files: Array<{ path: string; size: number }> }> {
     return this.ask(Content.method.listFiles, { ownerId: owner.id, path }).then(list => ({
       folder: list.folder,
       files: list.files.map(file => ({ path: file.path, size: Number(file.size) })),
@@ -659,7 +661,7 @@ export class ContentStore {
   /* puts what the documents of the models say onto the items, as the form of their kind says (an ontology model: its
      relations, and on each entity type its attributes and its place) */
   private show(): void {
-    for (const model of this.models() as Writable<Item>[]) {
+    for (const model of this.models() as Array<Writable<Item>>) {
       const doc = this.docs.get(model.id)?.parsed;
       if (doc === undefined) {
         continue;
