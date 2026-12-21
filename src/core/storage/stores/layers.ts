@@ -50,6 +50,9 @@ export class LayersStore {
       readonly hash?: string;
     }
   > = [];
+  /* the tools the project runs none of, by their folders, where the program says so (layers.proto, tools_off): switched
+     off, off with a tool they cannot run without, or taken out of the folder of Plicea's own tools */
+  toolsOff: ReadonlyArray<{ readonly tool: string; readonly takenOut: boolean }> = [];
   private readonly call: ProjectCall;
   private readonly listeners = new Set<() => void>();
   /* reads it again */
@@ -149,6 +152,7 @@ export class LayersStore {
         ...(refused ? { refused } : {}),
       }),
     );
+    this.toolsOff = snapshot.toolsOff.map(({ tool, takenOut }) => ({ tool, takenOut }));
     for (const listener of this.listeners) {
       listener();
     }

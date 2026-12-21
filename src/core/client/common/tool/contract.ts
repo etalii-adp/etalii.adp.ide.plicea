@@ -957,6 +957,8 @@ export interface ToolViews {
   /* what draws a way another tool adds to a kind (ToolClient.adds), where it is one; a page whose tools add none says
      nothing */
   addedOf?: (kind: string, way: ShownWay, item?: Item) => Tool | undefined;
+  /* the folder of the tool that adds a way to a kind, where another tool adds it */
+  addedByOf?: (kind: string, way: ShownWay, item?: Item) => string | undefined;
   /* the tools a person can add to an item (AddedWay.added), each by its type and the name they add it by; a page whose
      tools add none says nothing */
   addableTo?: (item: Item) => readonly AddableTool[];
@@ -988,6 +990,8 @@ export interface NamedSettings {
   readonly name: string;
   readonly label: string;
   readonly settings: readonly ToolSetting[];
+  /* its folder (data-gis-osm-overpass), where the page knows it */
+  readonly tool?: string;
 }
 /* what the Properties say of an item of a kind beside what they say of every item (src/core/loader/client/page-views.ts) */
 export interface ToolProperties {

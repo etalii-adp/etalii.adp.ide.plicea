@@ -92,8 +92,24 @@ export interface SettingsActions {
   change: (key: string, value: string | boolean | undefined) => void;
   /* a key that was pressed in the field of a command's key, as the Keymap writes it */
   record: (event: KeyboardEvent) => string;
-  /* does what the button of an action does, by its key */
-  act: (key: string) => void;
+  /* does what the button of an action does, by its key: answers once it is done */
+  act: (key: string) => Promise<void> | void;
+}
+
+/* A button of an action, as Reload of the Tools page: while what it does runs, which may take a while (Reload builds
+   the tools of a clone again), it says so with the infinity spark and the wait cursor, and cannot be pressed again. */
+export function useActionButton({ row, on }: { row: SettingRow; on: SettingsActions }) {
+  const [busy, setBusy] = useState(false);
+  const press = (): void => {
+    if (busy) {
+      return;
+    }
+    setBusy(true);
+    void Promise.resolve(on.act(row.key)).finally(() => {
+      setBusy(false);
+    });
+  };
+  return { busy, press };
 }
 
 /* Puts each row that goes under another in that row's panel, in the order the rows come in; a row whose row is not

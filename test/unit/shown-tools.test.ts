@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import '../support/page-tools';
-import { ShownTools } from '../../src/core/loader/client/shown';
+import { ShownTools, switchToolsOff } from '../../src/core/loader/client/shown';
 import type { ToolClient } from '../../src/core/platform/client/statement';
 import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
 import { loadKindsOf } from '../../src/core/loader/client/page-views';
@@ -119,4 +119,40 @@ test('a way a tool adds only where a person added it shows, offers its menu and 
   assert.deepEqual(views.showsOf('group', item('group', ['adp/code-net-tests-xunit'])), ['tests']);
   assert.deepEqual(views.showsOf('group', item('group')), []);
   assert.deepEqual([...views.runsAddedTo()].sort(), ['group', 'netproj']);
+});
+
+test('a tool without a kind that the project runs none of adds nothing: no way, no tool to add, no run configurations', async () => {
+  const { viewsOf } = await import('../../src/core/loader/client/page-views');
+  const tests = {
+    adds: [
+      {
+        kind: 'netproj',
+        way: 'tests',
+        view: () => {},
+        added: 'Tests',
+        tool: 'adp/code-net-tests-xunit',
+        runs: () => [],
+      },
+    ],
+  } as unknown as ToolClient;
+  const shown = new ShownTools(
+    [['netproj', tool(['designer'])]],
+    new Map([['netproj', () => Promise.resolve(tool(['designer']))]]),
+    () => Promise.resolve([tests]),
+  );
+  shown.adderOf.set(tests, 'code-net-tests-xunit');
+  await shown.want(['netproj']);
+  const views = viewsOf({ shown } as never);
+  const on = { id: 'on', name: 'on', kind: 'netproj', tools: ['adp/code-net-tests-xunit'] } as never;
+  assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
+  assert.equal(views.addedByOf('netproj', 'tests', on), 'code-net-tests-xunit');
+  try {
+    assert.equal(switchToolsOff(new Set(['code-net-tests-xunit'])), true);
+    assert.deepEqual(views.showsOf('netproj', on), ['designer']);
+    assert.deepEqual(views.addableTo(on), []);
+    assert.deepEqual(views.runsAddedTo(), []);
+  } finally {
+    switchToolsOff(new Set());
+  }
+  assert.deepEqual(views.showsOf('netproj', on), ['designer', 'tests']);
 });

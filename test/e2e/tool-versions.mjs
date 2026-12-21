@@ -3,7 +3,7 @@
    project runs it, its page takes its code in, and choosing the one Plicea comes with gives that back, while the page
    stays open. */
 import '../git-settings.mjs';
-import { appendFile, mkdir, writeFile } from 'node:fs/promises';
+import { appendFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { packageTool } from '../../scripts/tool-package.mjs';
@@ -84,6 +84,10 @@ await test('a version of a tool in a folder the host instance names is listed, r
       'the styles of the version the project runs after Reload',
     );
     await ok(page);
+    /* the mind map was closed before the version it was drawn by was let go of (Peter, 2026-12-21), and opens in the
+       changed one */
+    await page.locator('#tabs .tab', { hasText: 'Platform map' }).waitFor({ state: 'detached' });
+    await row(page, 'Platform map').click();
     await page.locator('#doc .km-mind').waitFor();
 
     /* the one Plicea comes with, chosen again, is the one that runs */
@@ -91,7 +95,60 @@ await test('a version of a tool in a folder the host instance names is listed, r
     await version.selectOption('0.0.1');
     await ok(page);
     await page.waitForFunction(() => !document.querySelector('link[data-tool-version]'), null, { timeout: 15000 });
+    await page.locator('#tabs .tab', { hasText: 'Platform map' }).waitFor({ state: 'detached' });
+    await row(page, 'Platform map').click();
     await page.locator('#doc .km-mind').waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
+await test("a tool taken out of the program's own folder of tools while it runs is let go of at Reload: its documents close first, and its ways and its row go", async ({
+  another,
+  errors,
+}) => {
+  /* the program's own folder, as the installed app has it in resources/tools (src/desktop/after-pack.cjs) */
+  const home = await newHome();
+  const own = join(home, 'tools');
+  await cp(join('dist', 'pages', 'tools', 'packages'), own, { recursive: true });
+  const program = await startProgram({ home, args: ['--tools', own] });
+  try {
+    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const page = await newPage(await another(), errors);
+    await inIde(page, program, clone.folder);
+    /* a tool without a kind that is called by a name of its own has a version, as every tool of a kind has */
+    await settingsOpen(page);
+    equal(
+      await page.locator('[id="st-toolVersions.overpass"] option').allInnerTexts(),
+      ['Latest (0.0.1)', 'Latest preview (0.0.1)', '0.0.1 · comes with Plicea'],
+      'the versions of OSM Overpass',
+    );
+    await ok(page);
+    /* the solution shows the Tests the xUnit tool adds to it */
+    await expand(page, '.NET code');
+    await row(page, 'Atlas.Grid').click();
+    await page.locator('#dm button[data-dm="tests"]').click();
+    await page.locator('#tabs .tab.on', { hasText: 'Atlas.Grid' }).waitFor();
+    await rm(join(own, 'code-net-tests-xunit@0.0.1'), { recursive: true });
+    await settingsOpen(page);
+    /* Reload says that it works while it does: the infinity spark, and the wait cursor */
+    const reload = page.locator('[id="st-toolLocations.reload"]');
+    await reload.evaluate(button => {
+      new MutationObserver(() => {
+        if (button.getAttribute('aria-busy') === 'true' && button.querySelector('.infinity-spark'))
+          globalThis.reloadSaidBusy = true;
+      }).observe(button, { attributes: true, childList: true, subtree: true });
+    });
+    await reload.click();
+    await page.waitForFunction(() => globalThis.reloadSaidBusy === true, null, { timeout: 15000 });
+    await page.locator('[id="st-toolLocations.reload"]:not([aria-busy="true"])').waitFor({ timeout: 30000 });
+    await ok(page);
+    /* the solution that showed its Tests was closed first, and opens without them */
+    await page.locator('#tabs .tab', { hasText: 'Atlas.Grid' }).waitFor({ state: 'detached', timeout: 15000 });
+    await row(page, 'Atlas.Grid').click();
+    await page.locator('#tabs .tab.on', { hasText: 'Atlas.Grid' }).waitFor();
+    if (await page.locator('#dm button[data-dm="tests"]').count())
+      throw new Error('the solution still shows the Tests of the tool that was taken out');
   } finally {
     await program.stop();
   }

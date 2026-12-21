@@ -15,7 +15,10 @@ export function viewsOf(tools: PageTools) {
      itself (a group, an area), as far as they came */
   const addedToKind = (kind: string) =>
     shown.shown.has(kind) || shown.ownless(kind)
-      ? shown.adding.flatMap(tool => tool.adds ?? []).filter(added => added.kind === kind)
+      ? shown
+          .addingNow()
+          .flatMap(tool => tool.adds ?? [])
+          .filter(added => added.kind === kind)
       : [];
   /* of those, the ones an item shows: a way that shows only where its tool was added, where it was added to the item */
   const addedTo = (kind: string, item?: Item) =>
@@ -34,6 +37,13 @@ export function viewsOf(tools: PageTools) {
     /* what draws a way another tool adds to a kind, where it is one */
     addedOf: (kind: string, way: string, item?: Item): Tool | undefined =>
       of(kind)?.shows?.includes(way as never) ? undefined : addedTo(kind, item).find(one => one.way === way)?.view,
+    /* the folder of the tool that adds a way to a kind, where another tool adds it */
+    addedByOf: (kind: string, way: string, item?: Item): string | undefined =>
+      of(kind)?.shows?.includes(way as never)
+        ? undefined
+        : addedTo(kind, item)
+            .find(one => one.way === way)
+            ?.tool?.replace(/^adp\//, ''),
     /* the tools a person can add to an item: those whose ways show only where they were added, to its kind */
     addableTo: (item: Item): Array<{ tool: string; label: string }> => [
       ...new Map(
@@ -56,7 +66,14 @@ export function viewsOf(tools: PageTools) {
     namedTools: () =>
       shown.adding.flatMap(tool =>
         tool.named && tool.settings?.length
-          ? [{ name: tool.named.name, label: tool.named.label, settings: tool.settings }]
+          ? [
+              {
+                name: tool.named.name,
+                label: tool.named.label,
+                settings: tool.settings,
+                ...(shown.adderOf.has(tool) ? { tool: shown.adderOf.get(tool)! } : {}),
+              },
+            ]
           : [],
       ),
     /* the run configurations the items of a kind offer the title bar, where its tool offers any */
@@ -78,7 +95,7 @@ export function viewsOf(tools: PageTools) {
     },
     /* the kinds the tools without a kind offer run configurations for */
     runsAddedTo: (): readonly string[] => [
-      ...new Set(shown.adding.flatMap(tool => (tool.adds ?? []).filter(one => one.runs).map(one => one.kind))),
+      ...new Set(shown.addingNow().flatMap(tool => (tool.adds ?? []).filter(one => one.runs).map(one => one.kind))),
     ],
     /* what the context menu of an item of a kind offers beside what every item has */
     menuOf: (kind: string): NonNullable<ToolClient['menu']> => {

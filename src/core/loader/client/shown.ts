@@ -15,6 +15,16 @@ function toolsComing(by: number): void {
   }
 }
 
+/* The tools the project that is open runs none of, by their folders (layers.proto, tools_off): what a tool without a
+   kind of them adds to the kinds of others is not shown. */
+let toolsOff: ReadonlySet<string> = new Set();
+/* takes in the tools that are off now; answers whether that changed anything */
+export function switchToolsOff(tools: ReadonlySet<string>): boolean {
+  const same = tools.size === toolsOff.size && [...tools].every(tool => toolsOff.has(tool));
+  toolsOff = tools;
+  return !same;
+}
+
 export class ShownTools {
   /* what the page reads: by the name of a kind, the tool it is shown with now */
   readonly shown = new Map<string, ToolClient>();
@@ -26,6 +36,8 @@ export class ShownTools {
   private readonly listeners: Array<() => void> = [];
   /* the tools without a kind, which add ways to the kinds of others, as far as they came: filled in place */
   readonly adding: ToolClient[] = [];
+  /* the folder of each tool without a kind, as it came */
+  readonly adderOf = new WeakMap<ToolClient, string>();
   private addersComing: Promise<void> | undefined;
 
   constructor(
@@ -57,6 +69,10 @@ export class ShownTools {
   /* whether a kind is drawn by the page itself, with no tool of its own to bring, as a group or an area is */
   ownless(kind: string): boolean {
     return !this.shown.has(kind) && !this.bundled.has(kind) && !this.placed.has(kind) && !this.loads.has(kind);
+  }
+  /* the tools without a kind that came, but those the project runs none of */
+  addingNow(): ToolClient[] {
+    return this.adding.filter(tool => !toolsOff.has(this.adderOf.get(tool) ?? ''));
   }
   /* the tools that are here */
   here(): IterableIterator<ToolClient> {

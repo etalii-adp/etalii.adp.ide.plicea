@@ -86,6 +86,8 @@ interface Running {
   readonly folder?: string;
   /* the tools it switched off, by their folders */
   readonly off?: readonly string[];
+  /* of those, the ones taken out of the folder of Plicea's own tools */
+  readonly takenOut?: readonly string[];
   readonly given?: GivenTools;
   readonly versions: readonly RunningVersion[];
   readonly problems: readonly ToolProblem[];
@@ -206,6 +208,10 @@ export class ProjectTools implements ToolsRun {
   /* the tools a project switched off, by their folders, with those that cannot run without one of them */
   offOf(projectId: string): readonly string[] {
     return this.running.get(projectId)?.off ?? [];
+  }
+  /* of the tools a project runs none of, the ones taken out of the folder of Plicea's own tools */
+  takenOutOf(projectId: string): readonly string[] {
+    return this.running.get(projectId)?.takenOut ?? [];
   }
   /* what went wrong in finding and loading the versions a project chose, in words */
   problemsOf(projectId: string): readonly ToolProblem[] {
@@ -521,9 +527,11 @@ export class ProjectTools implements ToolsRun {
     const workspace = await levelIn(join(folders.data, WORKSPACE_SETTINGS));
     const project = await levelIn(join(projectFolder, PROJECT_SETTINGS));
     const choices = new Map<string, string>();
-    for (const kind of this.kinds()) {
-      const value = [project, workspace, host].map(level => valueOf(level, VERSION_KEY + kind.name)).find(one => one);
-      choices.set(kind.called, typeof value === 'string' ? value : LATEST);
+    /* the version each tool is chosen at, as a level says it: by the name of its kind, or of a tool without a kind
+       by the name it is called (OSM Overpass) */
+    for (const { tool, name } of this.chosenBy()) {
+      const value = [project, workspace, host].map(level => valueOf(level, VERSION_KEY + name)).find(one => one);
+      choices.set(tool, typeof value === 'string' ? value : LATEST);
     }
     /* the tools the project switched off, by their folders: as its project, workspace and host instance levels say,
        the first that says anything, never a person's own, so that the program does the same for everyone in it. A
@@ -542,7 +550,8 @@ export class ProjectTools implements ToolsRun {
     const offWith: ToolProblem[] = [];
     /* a system tool is never off: the IDE's own and the base's, which Plicea cannot run without */
     const canBeOff = (tool: string): boolean => !named[tool]?.system && !named[tool]?.kind?.system;
-    for (const tool of (await this.takenOut()).filter(canBeOff).sort(textOrder)) {
+    const takenOut = (await this.takenOut()).filter(canBeOff).sort(textOrder);
+    for (const tool of takenOut) {
       off.add(tool);
       offWith.push({ message: `${tool} was taken out of ${this.given.own}, so it is off for every project.` });
     }
@@ -646,6 +655,7 @@ export class ProjectTools implements ToolsRun {
       folder: projectFolder,
       given: loaded.length || off.size ? this.withLoaded(loaded, off) : undefined,
       off: [...off].sort(textOrder),
+      takenOut,
       versions: [
         ...this.addedVersions(),
         ...there.map(({ tool, version, location, preview, needs, hash }) => {
@@ -704,15 +714,27 @@ export class ProjectTools implements ToolsRun {
   private kinds(): ToolKind[] {
     return this.given.statements.shared.flatMap(one => (one.kind?.tool ? [one.kind] : []));
   }
-  /* the versions Plicea comes with, one for each tool of a kind, with what each needs */
+  /* the tools a version is chosen for, each by its folder and the name a level chooses it by: the tools of kinds by
+     the names of their kinds, and the tools without a kind that are called by a name of their own (ToolNamed) by that */
+  private chosenBy(): Array<{ tool: string; name: string }> {
+    const kinds = this.kinds();
+    const called = new Set(kinds.map(kind => kind.called));
+    return [
+      ...kinds.map(kind => ({ tool: kind.called, name: kind.name })),
+      ...Object.entries(this.given.statements.named ?? {}).flatMap(([tool, said]) =>
+        !called.has(tool) && !said.kind && said.named && !said.system ? [{ tool, name: said.named.name }] : [],
+      ),
+    ];
+  }
+  /* the versions Plicea comes with, one for each tool a version is chosen for, with what each needs */
   private bundled(): Found[] {
     const named = this.given.statements.named ?? {};
-    return this.kinds().map(kind => ({
-      tool: kind.called,
+    return this.chosenBy().map(({ tool }) => ({
+      tool,
       version: COMES_WITH,
       location: '',
       preview: false,
-      needs: needsGiven(named[kind.called]?.needs),
+      needs: needsGiven(named[tool]?.needs),
     }));
   }
   /* what every tool Plicea comes with needs, by its folder; nothing where the program was not told */
@@ -895,7 +917,8 @@ export class ProjectTools implements ToolsRun {
     > & {
       tool?: LoadedTool['shared'];
     };
-    if (!made.tool || made.tool.kind?.called !== one.tool) {
+    /* a tool of a kind says so; a tool without one is called by a name of its own (ToolNamed) */
+    if (!made.tool || (made.tool.kind ? made.tool.kind.called !== one.tool : !made.tool.named)) {
       throw new Error(`its code is no tool ${one.tool}.`);
     }
     const held = { folder, package: read };
