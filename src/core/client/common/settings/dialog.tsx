@@ -185,16 +185,20 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       }}
     />
   ) : row.kind === 'toggle' ? (
-    <input
-      type="checkbox"
-      id={'st-' + row.key}
-      checked={row.value === true}
-      title={row.locked || undefined}
-      disabled={off || !!row.locked}
-      onChange={event => {
-        on.change(row.key, event.currentTarget.checked);
-      }}
-    />
+    <span class="st-toggle">
+      {/* why a switch cannot be changed is an info icon to its left, as a tool that others cannot run without
+          (Peter, 2026-12-21); it stands outside the switch's place, so that the switches of all rows stay in a line */}
+      {row.locked ? <InfoTip label={row.label} text={row.locked} why /> : ''}
+      <input
+        type="checkbox"
+        id={'st-' + row.key}
+        checked={row.value === true}
+        disabled={off || !!row.locked}
+        onChange={event => {
+          on.change(row.key, event.currentTarget.checked);
+        }}
+      />
+    </span>
   ) : row.kind === 'choice' ? (
     <select
       class="in"
@@ -344,7 +348,7 @@ export const SettingRowShown = (props: {
       )}
       {row.kind === 'entries' ? <Entries row={row} on={on} off={off} /> : ''}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
-      {row.locked && !quiet ? <small class="st-note st-locked">{row.locked}</small> : ''}
+      {row.locked && !quiet && row.kind !== 'toggle' ? <small class="st-note st-locked">{row.locked}</small> : ''}
       {row.note ? <small class="st-note">{row.note}</small> : ''}
     </div>
   );

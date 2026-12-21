@@ -6,9 +6,10 @@ import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { styleOf, useInfoTip } from './info-tip';
 
-/* warn draws a warning sign in place of the info icon, for what cannot be done rather than what something is for */
-export const InfoTip = (props: { text: string; label: string; warn?: boolean }): VNode => {
-  const { id, icon, place, show, hide, text, label, warn } = useInfoTip(props);
+/* warn draws a warning sign in place of the info icon, for what cannot be done rather than what something is for; why
+   keeps the info icon but says why the setting it stands by cannot be changed */
+export const InfoTip = (props: { text: string; label: string; warn?: boolean; why?: boolean }): VNode => {
+  const { id, icon, place, show, hide, text, warn, named } = useInfoTip(props);
 
   return (
     <span class="st-info-at">
@@ -16,7 +17,7 @@ export const InfoTip = (props: { text: string; label: string; warn?: boolean }):
         type="button"
         class={'st-info' + (warn ? ' st-warn' : '')}
         ref={icon}
-        aria-label={warn ? `Why settings of ${label} cannot be set here` : `About ${label}`}
+        aria-label={named}
         data-warn={warn ? '' : undefined}
         aria-describedby={id}
         onMouseEnter={show}

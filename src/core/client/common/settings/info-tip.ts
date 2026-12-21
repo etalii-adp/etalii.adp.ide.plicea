@@ -36,7 +36,17 @@ export function styleOf(place: Place | undefined): { left?: string; top?: string
 }
 
 /* what InfoTip shows and what its events do, worked out before it is drawn */
-export function useInfoTip({ text, label, warn = false }: { text: string; label: string; warn?: boolean }) {
+export function useInfoTip({
+  text,
+  label,
+  warn = false,
+  why = false,
+}: {
+  text: string;
+  label: string;
+  warn?: boolean;
+  why?: boolean;
+}) {
   const id = useId();
   const icon = useRef<HTMLButtonElement>(null);
   const [place, setPlace] = useState<Place | undefined>(undefined);
@@ -49,5 +59,11 @@ export function useInfoTip({ text, label, warn = false }: { text: string; label:
   const hide = (): void => {
     setPlace(undefined);
   };
-  return { id, icon, place, show, hide, text, label, warn };
+  /* what the icon is called for a screen reader */
+  const named = warn
+    ? `Why settings of ${label} cannot be set here`
+    : why
+      ? `Why ${label} cannot be changed`
+      : `About ${label}`;
+  return { id, icon, place, show, hide, text, warn, named };
 }
