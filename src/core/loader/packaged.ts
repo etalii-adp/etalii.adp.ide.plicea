@@ -36,12 +36,49 @@ export interface PackageIndex {
     /* its set, as its folder below src/tools/ */
     readonly set: string;
     readonly settingsSchema?: string;
+    /* a tool of the user portal that is no system tool, which an installed Plicea takes from a folder of its own and
+       which is taken out of it by removing its package's folder (takenFrom) */
+    readonly removable?: boolean;
   }[];
   readonly commonSchemas?: readonly string[];
   /* what the tool.json of each package says, by the folder of its package */
   readonly said: Readonly<Record<string, ToolPackage>>;
   /* the settings schemas, by their path */
   readonly schemas: Readonly<Record<string, object>>;
+}
+
+/* Which tools an installed Plicea runs, where it takes the tools that can be taken out of it from a folder of its own
+   (Peter, 2026-12-21; src/desktop/after-pack.cjs, src/service/adp-workspace.ts): every tool that cannot be taken out,
+   and of those that can, each whose package's folder is there (`there`, by its folder below PACKAGES, as `tool@0.0.1/`).
+   A tool that cannot run without a tool that was taken out is left out with it. Answers the tools that run, by their
+   folders, and what was left out, in words. */
+export function takenFrom(
+  index: Pick<PackageIndex, 'tools' | 'said'>,
+  there: (packageFolder: string) => boolean,
+): { runs: ReadonlySet<string>; left: readonly string[] } {
+  const left: string[] = [];
+  const runs = new Set(index.tools.filter(one => !one.removable || there(one.package)).map(one => one.tool));
+  for (const one of index.tools) {
+    if (!runs.has(one.tool)) {
+      left.push(`${one.tool} was taken out of the folder of Plicea's tools, so it does not run.`);
+    }
+  }
+  for (let more = true; more;) {
+    more = false;
+    for (const one of index.tools) {
+      const lacks = runs.has(one.tool)
+        ? (index.said[one.package]?.needs ?? []).find(need => !need.optional && !runs.has(need.tool))
+        : undefined;
+      if (lacks) {
+        runs.delete(one.tool);
+        left.push(
+          `${one.tool} does not run without ${lacks.tool}, which was taken out of the folder of Plicea's tools.`,
+        );
+        more = true;
+      }
+    }
+  }
+  return { runs, left };
 }
 
 /* what the service side of a package holds (scripts/tool-package.mjs) */
