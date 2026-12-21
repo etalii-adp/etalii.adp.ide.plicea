@@ -6,6 +6,7 @@
 import type { VNode } from 'preact';
 import { ico } from '../symbols';
 import { type EntriesRow, type EntriesActions, entriesIn, newId, secretKey, useEntries } from './entries';
+import { present } from '../../../platform/present';
 
 /** Adds an entry at the end of the list: the field of its row. */
 export const EntriesAdd = ({ row, on, off }: { row: EntriesRow; on: EntriesActions; off: boolean }): VNode => (
@@ -39,7 +40,10 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
       {entries.map((entry, at) => {
         const refused = columns
           .flatMap(column => {
-            const said = column.kind === 'text' && entry[column.key] ? column.refused?.(entry[column.key]!) : undefined;
+            const said =
+              column.kind === 'text' && entry[column.key]
+                ? column.refused?.(present(entry[column.key], 'entry[column.key]'))
+                : undefined;
             return said ? [said] : [];
           })
           .join(' ');

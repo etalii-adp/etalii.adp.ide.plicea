@@ -10,6 +10,7 @@ import { History, HistorySnapshotSchema } from '../../../storage/gen/adp/storage
 import type { Done, Step } from '../write';
 import type { CommandHistory, Opened } from './faces';
 import { accountOf, type Workspace } from './shared';
+import { present } from '../../../platform/present';
 
 type SnapshotInit = MessageInitShape<typeof HistorySnapshotSchema>;
 
@@ -53,7 +54,7 @@ export class Commands implements CommandHistory {
     }
     entries.push({ id, done, undone: false });
     while (entries.length > KEPT) {
-      await opened.changes.forget(entries.shift()!.done);
+      await opened.changes.forget(present(entries.shift(), 'entries.shift()').done);
     }
   }
 
@@ -109,8 +110,13 @@ export class Commands implements CommandHistory {
 export function tellHistory(workspace: Workspace, opened: Opened, call: Call): void {
   const account = accountOf(workspace, call);
   const told = opened.commands.snapshot(++opened.revisions.history, account.id, account.name);
-  workspace.server.emit('History', opened.disk.id, told.revision!, call, HistorySnapshotSchema, connection =>
-    connection.account === account.id ? told : null,
+  workspace.server.emit(
+    'History',
+    opened.disk.id,
+    present(told.revision, 'told.revision'),
+    call,
+    HistorySnapshotSchema,
+    connection => (connection.account === account.id ? told : null),
   );
 }
 

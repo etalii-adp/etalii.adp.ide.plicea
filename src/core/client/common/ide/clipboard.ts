@@ -5,6 +5,7 @@
    All. A document is left to its tool, which has its own commands for what is selected in it (edits.ts). */
 import { KEYS } from '../keys';
 import { menu, type MenuEntry } from '../popups';
+import { present } from '../../../platform/present';
 
 /* inputs that take no text */
 const NO_TEXT = new Set(['button', 'checkbox', 'color', 'file', 'image', 'radio', 'range', 'reset', 'submit']);
@@ -67,7 +68,7 @@ function fieldEntries(field: TextField): MenuEntry[] {
       disabled: !(selected && writable),
       action: () => {
         write(text);
-        replace(field, '', start!, end!);
+        replace(field, '', present(start, 'start'), present(end, 'end'));
       },
     },
     {
@@ -86,7 +87,7 @@ function fieldEntries(field: TextField): MenuEntry[] {
         navigator.clipboard
           .readText()
           .then(pasted => {
-            replace(field, pasted, start!, end!);
+            replace(field, pasted, present(start, 'start'), present(end, 'end'));
           })
           .catch(() => undefined);
       },

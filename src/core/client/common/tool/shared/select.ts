@@ -13,6 +13,7 @@ import { take } from '../../drag';
 import { addsToSelection } from './gestures';
 import type { KeyScope } from '../../keys';
 import type { MenuEntry } from '../../menus';
+import { present } from '../../../../platform/present';
 
 /* the way in which what is clicked is selected and what is dragged is moved */
 export const SELECT = 'select';
@@ -195,7 +196,7 @@ export function useHeldSelect(now: () => HeldState): HeldSelect {
   latest.current = now;
   const held = useRef<HeldSelect | null>(null);
   held.current ??= new HeldSelect(() => latest.current());
-  useEffect(() => held.current!.attach(), []);
+  useEffect(() => present(held.current, 'held.current').attach(), []);
   return held.current;
 }
 
@@ -498,7 +499,7 @@ export function drawBand(
         const rect = element.getBoundingClientRect();
         return touches(hit, { x: rect.left, y: rect.top, width: rect.width, height: rect.height });
       })
-      .map(element => element.dataset.el!);
+      .map(element => present(element.dataset.el, 'element.dataset.el'));
     done([...new Set(found)], adds, true);
   };
   room.addEventListener('pointermove', move);

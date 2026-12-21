@@ -39,6 +39,7 @@ import {
 } from './split-layout';
 import { changes, state, toolChanged } from './state';
 import type { Item } from './types';
+import { present } from '../../../platform/present';
 
 /* the elements of a group: all of them, in the order of the shell's first group, what holds its tabs and its document */
 interface Elements {
@@ -67,7 +68,7 @@ function elementsOf(id: string): Elements {
   if (found) {
     return found;
   }
-  const root = template!.cloneNode(true) as HTMLElement;
+  const root = present(template, 'template').cloneNode(true) as HTMLElement;
   const now = elementsIn(root);
   hearPresses(id, root);
   elements.set(id, now);
@@ -335,7 +336,8 @@ export function moveTab(item: Item, from: string, to: Destination, keep = false)
       layout = without(layout, source);
     } else {
       const was = source.tabs.indexOf(item);
-      const document = source.document === item ? (left[Math.max(0, was - 1)] ?? left[0]!) : source.document;
+      const document =
+        source.document === item ? (left[Math.max(0, was - 1)] ?? present(left[0], 'left[0]')) : source.document;
       layout = replaced(layout, source, { ...source, tabs: left, document });
     }
   }
@@ -534,10 +536,10 @@ function dropAt(x: number, y: number, from: string, item: Item): Drop | null {
   if (!under || !id) {
     return null;
   }
-  const own = elements.get(id)!;
+  const own = present(elements.get(id), 'elements.get(id)');
   const whole = { left: 0, top: 0, width: 1, height: 1 };
   /* over the row of tabs of another group, the tab joins it */
-  if (own.holder.parentElement!.contains(document.elementFromPoint(x, y))) {
+  if (present(own.holder.parentElement, 'own.holder.parentElement').contains(document.elementFromPoint(x, y))) {
     return id === from ? null : { to: id, mark: whole, group: id };
   }
   const box = own.doc.getBoundingClientRect();

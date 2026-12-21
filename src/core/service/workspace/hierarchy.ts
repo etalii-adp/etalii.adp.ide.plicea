@@ -54,6 +54,7 @@ import * as text from './text';
 import type { Step } from './write';
 import { toolOf as typeOf } from '../../platform/kind';
 import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../loader/system';
+import { present } from '../../platform/present';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {
@@ -513,7 +514,7 @@ export async function rename(
   }
   if (parent) {
     const sheet = await sheetOf(disk, parent);
-    const entry = entryOf(sheet, node)!;
+    const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
     if (found.folder) {
       entry.folder = disked;
     } else if (found.adp) {
@@ -602,7 +603,7 @@ export async function renameFile(
   }
   const path = join(parent.path, name);
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   if (found.folder) {
     entry.folder = name;
   } else {
@@ -780,7 +781,7 @@ export async function move(
     }
     /* the order of a level is the order of its entries, and every element of it has one by now */
     const sheet = await sheetOf(disk, to);
-    const entry = entryOf(sheet, node)!;
+    const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
     sheet.settings.children = sheet.settings.children.filter(other => other !== entry);
     placed(sheet, entry);
     return { label, steps: written(sheet), answer: { message: '' } };
@@ -839,7 +840,7 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
     };
   }
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   if (icon) {
     entry.icon = icon;
   } else {
@@ -875,7 +876,7 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
     };
   }
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   if (colour) {
     entry.colour = colour;
   } else {
@@ -913,7 +914,7 @@ export async function setTools(
     throw invalid(`${found.name} keeps itself in an .adp of its own, which takes no tools.`);
   }
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   if (named.length) {
     entry.tools = named;
   } else {
@@ -946,7 +947,7 @@ export async function setEntryKey(
   }
   untouched(disk, ...filesOf(node));
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   const keys = { ...entry.keys };
   if (value) {
     keys[key] = value;

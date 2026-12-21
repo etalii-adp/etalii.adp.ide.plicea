@@ -24,6 +24,7 @@ import { cut, LAST, type Answer, type Answerer } from '../agent/conversations';
 import type { Opened } from '../stores/opened';
 import type { AgentPart, Workspace } from '../stores/shared';
 import { elementAt, statusOf } from '../stores/status';
+import { present } from '../../../platform/present';
 
 export interface AgentWords {
   /* how long the agent takes to answer */
@@ -103,7 +104,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
                 day: conversation.day,
                 time: conversation.time,
                 messages: messages.length,
-                last: cut(conversation.messages.at(-1)!.text, LAST),
+                last: cut(present(conversation.messages.at(-1), 'conversation.messages.at(-1)').text, LAST),
               }),
               messages,
             });
@@ -118,7 +119,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
       const all = await itemsOf(project);
       const byId = new Map(all.map(item => [item.id ?? '', item]));
       const kindOf = (item: Item) => workspace.catalogue.kinds.find(kind => kind.name === item.kind);
-      const root = byId.get(disk.root.id)!;
+      const root = present(byId.get(disk.root.id), 'byId.get(disk.root.id)');
       const about = byId.get(aboutId);
       const items = all.filter(item => item.parentId && !kindOf(item)?.storedInside);
       const name = (id: string): string => byId.get(id)?.name ?? '';
@@ -148,7 +149,7 @@ export function exampleAgent(words: AgentWords): AgentPart {
         const under = about && about !== root ? new Set(subtree(about).map(item => item.id)) : null;
         const here = under ? problems.filter(problem => under.has(problem.itemId)) : [];
         const shown = here.length ? here : problems;
-        const where = here.length ? `under ${about!.name}` : `in ${root.name}`;
+        const where = here.length ? `under ${present(about, 'about').name}` : `in ${root.name}`;
         if (!shown.length) {
           return { text: `Validation finds no problems in ${root.name}.`, itemIds: [], steps };
         }

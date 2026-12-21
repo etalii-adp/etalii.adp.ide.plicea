@@ -21,6 +21,7 @@ import {
 import { EventSchema, type Event } from '../../../storage/gen/adp/storage/v1/envelope_pb';
 import { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import type { GuestProject, GuestServer } from './project';
+import { present } from '../../../platform/present';
 
 /* what refuses everything a guest's page may not do */
 export const ONLY_DRAWN = 'A shared drawing can only be drawn on.';
@@ -58,7 +59,7 @@ const HOST = 'host';
 
 /** The service and the method of a call, as Content.Write. */
 export const nameOf = (method: { parent: { typeName: string }; name: string }): string =>
-  methodName(method).split('.').at(-1)!.replace('/', '.');
+  present(methodName(method).split('.').at(-1), "methodName(method).split('.').at(-1)").replace('/', '.');
 
 export abstract class GuestWire implements Backend {
   readonly name = 'guest';

@@ -28,6 +28,7 @@ import {
 } from '../../../disk/settings';
 import { asFolder, partOf, type Given } from '../../common/given';
 import { catalogue } from '../../common/catalogue';
+import { present } from '../../../platform/present';
 
 /** The worker a guest's page has: the program's service in it, and the files the page writes into it. */
 export interface GuestServer {
@@ -161,7 +162,9 @@ export class GuestProject {
   private async sync(): Promise<string> {
     const KINDS = kindsNow();
     /* an item of a kind the files cannot keep by itself, and what such an item holds, is left out */
-    const kept = this.held.filter(one => KINDS.has(one.kind) && !KINDS.get(one.kind)!.storedInside);
+    const kept = this.held.filter(
+      one => KINDS.has(one.kind) && !present(KINDS.get(one.kind), 'KINDS.get(one.kind)').storedInside,
+    );
     const ids = new Set(kept.map(one => one.id));
     const root = kept.find(one => !one.parent || !ids.has(one.parent));
     if (!root) {
@@ -170,7 +173,7 @@ export class GuestProject {
     const paths = new Map<string, string>();
     const folders = new Set<string>();
     const given = (one: Held, path: string): Given => {
-      const kind = KINDS.get(one.kind)!;
+      const kind = present(KINDS.get(one.kind), 'KINDS.get(one.kind)');
       paths.set(one.id, path);
       if (asFolder(kind)) {
         folders.add(path);
@@ -185,7 +188,7 @@ export class GuestProject {
         document: starterOf(one.kind, one.name) ?? '',
         canvas: this.canvases.get(one.id) ?? [],
         children: children.map(child => {
-          const of = KINDS.get(child.kind)!;
+          const of = present(KINDS.get(child.kind), 'KINDS.get(child.kind)');
           const disk = asFolder(of) ? child.id : child.id + of.storedSuffix;
           return { ...given(child, `${path}/${disk}`), disk };
         }),
@@ -224,7 +227,7 @@ export class GuestProject {
         changes.push([path, text]);
       } else if (was !== says && one) {
         const [now] = await this.server.read([path]);
-        const kind = KINDS.get(one.kind)!.type;
+        const kind = present(KINDS.get(one.kind), 'KINDS.get(one.kind)').type;
         changes.push([
           path,
           stampDocument(now ?? text, { id: one.id, name: one.name, kind, icon: one.icon, colour: one.colour }),
@@ -268,7 +271,7 @@ export class GuestProject {
       }
       at.set(answer.version, text);
       while (at.size > KEPT_VERSIONS) {
-        at.delete(at.keys().next().value!);
+        at.delete(present(at.keys().next().value, 'at.keys().next().value'));
       }
       return answer;
     });

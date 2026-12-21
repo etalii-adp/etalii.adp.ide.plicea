@@ -9,6 +9,7 @@ export type { Adding, Change, KeptView, Sheets, Shown, Tool };
 import { still, take } from '../drag';
 import { menuAfterPress, moveButton } from './shared/gestures';
 import type { Choice, Falsy, Point, PropField, PropGroup, PropSlider, PropStepper } from './types';
+import { present } from '../../../platform/present';
 
 /* What a tool remembers while it shows an item, kept per view (etalii.adp spec 110, FR-033): a tool's module declares
    it once, with what a view starts with, and reads it by the area it draws in, so that two views of one tool in a page
@@ -19,7 +20,7 @@ export function perView<S>(make: () => S): (area: HTMLElement) => S {
     if (!kept.has(area)) {
       kept.set(area, make());
     }
-    return kept.get(area)!;
+    return present(kept.get(area), 'kept.get(area)');
   };
 }
 

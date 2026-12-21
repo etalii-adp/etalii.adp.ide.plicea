@@ -12,12 +12,13 @@ export {
   sameId,
 } from '../platform/ids';
 import { newShortGuid } from '../platform/ids';
+import { present } from '../platform/present';
 
 /* a commit hash as git abbreviates it, seven hex digits: one made from a text, and a new one */
 export const gitHashOf = (text: string): string => {
   let hash = 2166136261;
   for (const character of text) {
-    hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619);
+    hash = Math.imul(hash ^ present(character.codePointAt(0), 'character.codePointAt(0)'), 16777619);
   }
   return (hash >>> 0).toString(16).padStart(8, '0').slice(0, 7);
 };

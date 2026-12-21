@@ -81,6 +81,7 @@ import type { Finding } from '../../platform/service/statement';
 import '../common/catalogue/entry-keys';
 import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
 import { textOrder } from '../../platform/order';
+import { present } from '../../platform/present';
 
 /* what a check of a tool found in a file: a sentence, or a finding with how bad it is and where (DocumentChecks) */
 type CheckFound = string | Finding;
@@ -482,7 +483,7 @@ export class DiskProject {
      ones they were where they are still there */
   private async read(node: Node, was?: Held): Promise<Held> {
     /* a link holds what the folder it leads to holds, as the .adp of that folder says */
-    const settings = node.linked?.settings ?? node.found.own!;
+    const settings = node.linked?.settings ?? present(node.found.own, 'node.found.own');
     const errors: DiskError[] = [];
     const entries = await this.listed(node.path);
     const out = new Set(entries.filter(entry => entry.leadsOut).map(entry => entry.name));
@@ -1060,7 +1061,14 @@ export class DiskProject {
         name: path.split('/').pop() ?? path,
         ...(document !== undefined ? { document } : {}),
         ...(file.keys ? { keys: file.keys } : {}),
-        ...(this.toolSettings.has(kind!) ? { settings: this.toolSettings.get(kind!)! } : {}),
+        ...(this.toolSettings.has(present(kind, 'kind'))
+          ? {
+              settings: present(
+                this.toolSettings.get(present(kind, 'kind')),
+                "this.toolSettings.get(present(kind, 'kind'))",
+              ),
+            }
+          : {}),
         ...(file.beside ? { beside: file.beside } : {}),
       });
     } catch (error) {
@@ -1104,7 +1112,7 @@ export class DiskProject {
       if (!this.readers.has(path)) {
         this.readers.set(path, new Set());
       }
-      this.readers.get(path)!.add(itemPath);
+      present(this.readers.get(path), 'this.readers.get(path)').add(itemPath);
       try {
         const bytes = await readFile(await this.absolute(path));
         if (text.tooLarge(bytes.length)) {

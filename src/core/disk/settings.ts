@@ -12,6 +12,7 @@ import { isAdpDocument } from '../storage/rules';
 import { iconColours } from '../symbols';
 import { typeNow } from '../platform/formerly';
 import { entryKeysOf, entryValueFault, kindKnown } from './entry-keys';
+import { present } from '../platform/present';
 
 export interface Place {
   x: number;
@@ -911,7 +912,12 @@ function keysOf(entry: Entry): string {
   const keys = Object.keys(entry.keys).sort(
     (a, b) => (order.indexOf(a) + 1 || order.length + 1) - (order.indexOf(b) + 1 || order.length + 1),
   );
-  return keys.map(key => `, ${word(key)}: ${word(entry.keys![key]!)}`).join('');
+  return keys
+    .map(
+      key =>
+        `, ${word(key)}: ${word(present(present(entry.keys, 'entry.keys')[key], "present(entry.keys, 'entry.keys')[key]"))}`,
+    )
+    .join('');
 }
 /* one thing on the canvas, on one line */
 const canvasLine = (line: CanvasLine): string =>

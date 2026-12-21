@@ -1,6 +1,7 @@
 /* What the buttons and keys of a note do to its Markdown while it is typed: each takes the text with what is selected
    in it, and gives both as they are afterwards. Nothing here knows of a page. */
 import { MARKER, STEP } from './markdown.ts';
+import { present } from '../../../../platform/present';
 
 /* a text, and the part of it that is selected: from a place up to another, the same place twice for a caret */
 export interface Typed {
@@ -86,7 +87,7 @@ export function list(typed: Typed, kind: keyof typeof MARKERS): Typed {
       return line;
     }
     const match = MARKER.exec(line);
-    const lead = /^[ \t]*/.exec(line)![0];
+    const lead = present(/^[ \t]*/.exec(line), '/^[ \\t]*/.exec(line)')[0];
     const rest = match ? line.slice(match[0].length) : line.slice(lead.length);
     return lead + (all ? '' : MARKERS[kind]) + rest;
   });

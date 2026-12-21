@@ -10,6 +10,7 @@ import { embedded, fileOf, ownerOf, path } from './model';
 import { project, refused } from './storage';
 import type { Item } from './types';
 import { ZIP_MOST_BYTES, ZIP_MOST_FILES, zipOf } from './zip';
+import { present } from '../../../platform/present';
 
 /* what the browser offers a page to save with, where it does: Chrome and Edge, and no other yet */
 interface Writable {
@@ -132,7 +133,7 @@ async function saveFolder(
         for (const part of parts.slice(0, -1)) {
           folder = await folder.getDirectoryHandle(part, { create: true });
         }
-        const handle = await folder.getFileHandle(parts.at(-1)!, { create: true });
+        const handle = await folder.getFileHandle(present(parts.at(-1), 'parts.at(-1)'), { create: true });
         const writable = await handle.createWritable();
         await writable.write((await project.content.bytes(owner, prefix + file.path)) as BlobPart);
         await writable.close();

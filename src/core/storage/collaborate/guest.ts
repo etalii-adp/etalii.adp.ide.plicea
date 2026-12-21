@@ -28,6 +28,7 @@ import {
   type RefusedCode,
   type SharedItem,
 } from './protocol';
+import { present } from '../../platform/present';
 
 /* how often this page's presence is sent, at most (research R6) */
 const PRESENCE_MS = 1000 / 30;
@@ -370,7 +371,7 @@ export class GuestCollaboration {
         this.forget();
         this.events.refused?.(
           'version',
-          `The host runs version ${other.version} of the ${called} tool, and this page has version ${this.events.runs!(other.kind)}. Open the link again once both have the same version.`,
+          `The host runs version ${other.version} of the ${called} tool, and this page has version ${present(this.events.runs, 'this.events.runs')(other.kind)}. Open the link again once both have the same version.`,
         );
         return;
       }

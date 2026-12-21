@@ -10,6 +10,7 @@ import { MODULES, MODULES_LATER } from 'plicea:lent/client';
 import { faceOwner, lendFaces, lendLater, lendModules } from '../../loader/loaded';
 import { PAGE_INDEX, PACKAGES } from '../../loader/packaged';
 import { failed } from './ide/failed';
+import { present } from '../../platform/present';
 
 lendModules(MODULES);
 lendLater(MODULES_LATER);
@@ -43,7 +44,7 @@ async function pageToolsAt(at: string): Promise<Map<PageTools, PageTool[]>> {
   const bySet = new Map<PageTools, PageTool[]>(ALL.map(tools => [tools, []]));
   const ofTool = new Map(index.default.tools.map(one => [one.tool, OF_SET[one.set ?? 'adp-users'] ?? PAGE_TOOLS]));
   for (const one of packagedPageTools(at, index.default, failed)) {
-    bySet.get(ofTool.get(one.tool) ?? PAGE_TOOLS)!.push(one);
+    present(bySet.get(ofTool.get(one.tool) ?? PAGE_TOOLS), 'bySet.get(ofTool.get(one.tool) ?? PAGE_TOOLS)').push(one);
   }
   return bySet;
 }

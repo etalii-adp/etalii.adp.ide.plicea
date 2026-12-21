@@ -17,6 +17,7 @@ import { settle, state } from './state';
 import { inTurn, project, refused, storage } from './storage';
 import type { Item, Note, NoteBox, NoteChange, Point, PropSheet, View } from './types';
 import { capital, inFull, whenOf } from '../../../storage/text';
+import { present } from '../../../platform/present';
 
 /* The canvas the notes are on, as its module hands it over: its level, how far its plane is moved and zoomed, the
    element of the plane's surroundings, where its cards are and how large, and how it is drawn again. */
@@ -364,7 +365,7 @@ export const noteActions: NoteActions = {
     const note = noteOf(id);
     const item = itemOf(note);
     const text = note && textOf(note);
-    if (item && text !== undefined && !fileLocked(note!)) {
+    if (item && text !== undefined && !fileLocked(present(note, 'note'))) {
       void editSeveral(() => [{ item, doc: tick(text, box, checked), from: text }], `Edit ${item.name}`).then(changed);
       return;
     }

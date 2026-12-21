@@ -14,6 +14,7 @@ import { connect } from '../common/connect';
 import { AccountLinks, CreateAccount, Providers, ResetPassword } from '../common/sign-in/forms.tsx';
 import { IN_BROWSER } from '../common/sign-in/forms';
 import { say } from '../common/sign-in/say';
+import { present } from '../../platform/present';
 
 const field = (selector: string): HTMLInputElement => $<HTMLInputElement>(selector);
 
@@ -158,7 +159,7 @@ async function start(): Promise<void> {
   document.addEventListener('click', event => {
     const to = hit(event, '[data-step]');
     if (to) {
-      show(to.dataset.step!);
+      show(present(to.dataset.step, 'to.dataset.step'));
     }
   });
 

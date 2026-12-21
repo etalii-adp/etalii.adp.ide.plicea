@@ -118,7 +118,7 @@ export function sheetOf(item: Item): PropSheet {
       box && ['Show all files', { all: 1 }],
       ['Settings from', item.mode || item.own ? '.adp, overridden by .user.adp' : '.adp'],
       /* a file that is read-only on disk says so where what a link brings says where it is from */
-      !!unwritable(item) && ['Access', unwritable(item)!],
+      !!unwritable(item) && ['Access', unwritable(item) ?? ''],
     ]),
   ];
   /* a link says it of itself, and what is under one says where it comes from */

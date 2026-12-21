@@ -20,6 +20,7 @@ import { failed } from './ide/failed';
 import type { LoadedFiles } from './ide/portal';
 import { GIVEN_TO_PAGES, onFormsArrived, placeReads } from './tools-given';
 import { textOrder } from '../../platform/order';
+import { present } from '../../platform/present';
 /* what a version's code for the pages takes of the page is lent as it is to the packages Plicea comes with */
 import './page-tools-given';
 
@@ -114,7 +115,11 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     );
   }
   const facesOf = (tools: Iterable<string>) =>
-    new Map([...tools].map(tool => [tool, () => importing.get(tool)!().then(made => made.faces)] as const));
+    new Map(
+      [...tools].map(
+        tool => [tool, () => present(importing.get(tool), 'importing.get(tool)')().then(made => made.faces)] as const,
+      ),
+    );
   unlendFacesOf(new Set([...facedBefore, ...importing.keys()]));
   PAGE_TOOLS.placeFaces(facesOf(importing.keys()));
   for (const { tool, version, client, style, clientImports } of versions) {
@@ -135,7 +140,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
       continue;
     }
     try {
-      const made = await importing.get(tool)!();
+      const made = await present(importing.get(tool), 'importing.get(tool)')();
       if (made.tool?.kind?.called !== tool) {
         continue;
       }
@@ -159,7 +164,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     failed(message);
   }
   for (const one of loaded) {
-    const kind = one.shared.kind!.name;
+    const kind = present(one.shared.kind, 'one.shared.kind').name;
     placed.set(kind, one.client);
     readsOf.set(kind, one.reads);
     if (registry.has(keyOf(one))) {

@@ -40,6 +40,7 @@ import {
 } from './published';
 import { adminFolders, administration } from './administration';
 import { examplesStart } from './examples-start';
+import { present } from '../../platform/present';
 
 /** Where the clone stands, as a page is told it. */
 export type CloneState =
@@ -173,12 +174,14 @@ export function online(settings: OnlineSettings): Online {
     data = await DataFolder.make(
       `${settings.settings}/data-folder`,
       { administrator: VISITOR.name, scratch: `${settings.settings}/scratch`, newId: newShortGuid },
-      made => workspace.users!.takeIn(made),
+      made => present(workspace.users, 'workspace.users').takeIn(made),
     );
-    await workspace.users!.sync();
+    await present(workspace.users, 'workspace.users').sync();
     const { person } = settings;
     if (person && !workspace.accounts.all.some(account => account.email === person.email)) {
-      await workspace.users!.created(await workspace.accounts.create(person.name, person.email, person.password));
+      await present(workspace.users, 'workspace.users').created(
+        await workspace.accounts.create(person.name, person.email, person.password),
+      );
     }
     return workspace;
   };
@@ -215,7 +218,7 @@ export function online(settings: OnlineSettings): Online {
           return workspace;
         }
         if (settings.start === 'examples') {
-          await examplesStart(settings.fs, settings.dir, settings.archive!);
+          await examplesStart(settings.fs, settings.dir, present(settings.archive, 'settings.archive'));
           await opens();
           tell({ state: 'ready', outcome: 'examples', record: {} });
           return workspace;

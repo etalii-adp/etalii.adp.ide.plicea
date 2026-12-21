@@ -4,6 +4,7 @@ import type { ComponentChild } from 'preact';
 import { type RichTogether, placeOf, caretLine } from './carets';
 import type { MenuEntry } from '../../popups';
 import { useState, useEffect, useMemo, useRef, useLayoutEffect } from 'preact/hooks';
+import { present } from '../../../../platform/present';
 
 /* A node as a rich view shows it: an element of the tool's closed list by its tag, a text ('#text'), or a part the
    view shows and never changes ('#keep'). attrs holds the data-* the tool reads back, and alt of a picture. */
@@ -487,7 +488,12 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
       settle();
     }
     pending.current = { element: place.element, timer: 0 };
-    settle(BAR.find(button => button.mark === which)!.label);
+    settle(
+      present(
+        BAR.find(button => button.mark === which),
+        'BAR.find(button => button.mark === which)',
+      ).label,
+    );
   };
 
   const form = (which: Form): void => {
@@ -502,7 +508,14 @@ export function useRichText<B extends RichBlock>(props: RichProps<B>) {
     }
     const next = now.current.format.form(written, block, which);
     if (next !== undefined && next !== written) {
-      writeOwn(next, BAR.find(button => button.form === which)!.label, written);
+      writeOwn(
+        next,
+        present(
+          BAR.find(button => button.form === which),
+          'BAR.find(button => button.form === which)',
+        ).label,
+        written,
+      );
     }
   };
 

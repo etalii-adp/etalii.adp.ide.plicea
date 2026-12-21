@@ -50,6 +50,7 @@ import type { Folders } from './system';
 import type { RunningVersion, ToolProblem, ToolsRun } from './stores/faces';
 import { textOrder } from '../../platform/order';
 import { VERSION } from '../version';
+import { present } from '../../platform/present';
 
 export type { ToolProblem };
 
@@ -214,7 +215,7 @@ export class ProjectTools implements ToolsRun {
   /* a file of a package the program loaded, by the path a page asks for it at: plicea-tools/<tool>@<version>/<file> */
   fileOf(path: string): Buffer | undefined {
     const parts = /^plicea-tools\/([^/]+)\/([\w.-]+)$/.exec(path);
-    const loaded = parts && this.packages.get(decodeURIComponent(parts[1]!));
+    const loaded = parts && this.packages.get(decodeURIComponent(present(parts[1], 'parts[1]')));
     const file = parts?.[2];
     if (
       !loaded ||
@@ -583,7 +584,11 @@ export class ProjectTools implements ToolsRun {
       }
       chosen.set(tool, version as Found);
     }
-    const bundledOf = (tool: string): Found => there.find(other => other.tool === tool && !other.location)!;
+    const bundledOf = (tool: string): Found =>
+      present(
+        there.find(other => other.tool === tool && !other.location),
+        'there.find(other => other.tool === tool && !other.location)',
+      );
     const loadedOf = new Map<string, LoadedTool>();
     /* why a chosen version is not run, by tool@version@location, said under its row of Settings › Tools */
     const refusedWhy = new Map<string, string>();
@@ -615,7 +620,7 @@ export class ProjectTools implements ToolsRun {
       ),
     );
     for (const tool of settled.refused) {
-      const was = chosen.get(tool)!;
+      const was = present(chosen.get(tool), 'chosen.get(tool)');
       const said = settled.errors.find(message => message.startsWith(`${tool} ${was.version}`));
       refusedWhy.set(keyOf(was), said ?? `what ${tool} ${was.version} needs does not fit what runs.`);
       loadedOf.delete(tool);
@@ -737,7 +742,7 @@ export class ProjectTools implements ToolsRun {
     return (
       this.isOwn(one) &&
       (this.kinds().some(kind => kind.called === one.tool) || !!statements.named?.[one.tool]) &&
-      this.ownAtStart.get(basename(one.folder!)) === one.hash
+      this.ownAtStart.get(basename(present(one.folder, 'one.folder'))) === one.hash
     );
   }
   /* whether a package found is in the folder of Plicea's own tools */
@@ -935,7 +940,7 @@ export class ProjectTools implements ToolsRun {
     const into = join(this.given.folders.data, 'tools', place, `${one.tool}@${one.version}`);
     if (!existsSync(join(into, '.git'))) {
       await mkdir(join(this.given.folders.data, 'tools', place), { recursive: true });
-      await git().clone(this.given.folders.data, one.location, into, one.tag!);
+      await git().clone(this.given.folders.data, one.location, into, present(one.tag, 'one.tag'));
     }
     return existsSync(join(into, one.tool, PACKAGE_FILE)) ? join(into, one.tool) : into;
   }

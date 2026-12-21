@@ -9,6 +9,7 @@ import { ResetMode } from '../../storage/gen/adp/storage/v1/git_pb';
 import { changing } from './run';
 import { filesBetween, type CommitRead, type FileRead } from './update';
 import { git } from './answers';
+import { present } from '../../platform/present';
 
 /* how many commits a part has where none is asked for, and at most */
 export const PART = 100;
@@ -374,7 +375,7 @@ export async function readCommit(repository: string, hash: string, root: string)
   /* a commit that is named by its whole hash is the same commit with the same files whenever it is asked for */
   if (hash === commit.hash && !commitsRead.has(key)) {
     if (commitsRead.size >= COMMITS_KEPT) {
-      commitsRead.delete(commitsRead.keys().next().value!);
+      commitsRead.delete(present(commitsRead.keys().next().value, 'commitsRead.keys().next().value'));
     }
     commitsRead.set(key, read);
   }

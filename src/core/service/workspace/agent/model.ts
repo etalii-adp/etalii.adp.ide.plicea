@@ -9,6 +9,7 @@ import type { Answer } from './conversations';
 import type { AgentParameters } from '../../../platform/service/agent';
 import type { AgentToolAnswer } from './tools';
 import { DOWNLOAD_CHECK, downloadsOf, logUnchecked, uncheckedOf, uncheckedSaid } from './downloads';
+import { present } from '../../../platform/present';
 
 export type ModelApi = 'anthropic' | 'openai' | 'gemini' | 'openai-compatible';
 /* the tools Anthropic runs on its own servers that a model may use where the API is Anthropic Messages */
@@ -274,7 +275,7 @@ export function textOf(api: Dialect, answered: unknown): string {
   if (api === 'anthropic') {
     return (kept.content ?? [])
       .filter(part => part.type === 'text' && typeof part.text === 'string')
-      .map(part => part.text!)
+      .map(part => present(part.text, 'part.text'))
       .join('');
   }
   if (api === 'gemini') {
@@ -287,7 +288,7 @@ export function textOf(api: Dialect, answered: unknown): string {
       .filter(item => item.type === 'message')
       .flatMap(item => item.content ?? [])
       .filter(part => part.type === 'output_text' && typeof part.text === 'string')
-      .map(part => part.text!)
+      .map(part => present(part.text, 'part.text'))
       .join('');
   }
   const content = kept.choices?.[0]?.message?.content;
@@ -500,7 +501,10 @@ class Gathered {
           this.cite(citation);
         }
         if (isServerBlock(block.type ?? '')) {
-          this.blocks.set(at, blockOf(block.type!, { raw: { ...(block as Record<string, unknown>) } }));
+          this.blocks.set(
+            at,
+            blockOf(present(block.type, 'block.type'), { raw: { ...(block as Record<string, unknown>) } }),
+          );
         } else {
           this.blocks.set(
             at,
@@ -516,7 +520,9 @@ class Gathered {
       }
       if (kept.type === 'content_block_delta' && kept.delta) {
         /* a server that leaves out the start of a block of words still has its words kept */
-        const block = this.blocks.get(at) ?? (this.blocks.set(at, blockOf('text')), this.blocks.get(at)!);
+        const block =
+          this.blocks.get(at) ??
+          (this.blocks.set(at, blockOf('text')), present(this.blocks.get(at), 'this.blocks.get(at)'));
         if (kept.delta.type === 'input_json_delta') {
           block.json += kept.delta.partial_json ?? '';
         }
@@ -696,7 +702,7 @@ class Gathered {
         this.blocks.set(
           at,
           isServerBlock(part.type ?? '')
-            ? blockOf(part.type!, { raw: { ...(part as Record<string, unknown>) } })
+            ? blockOf(present(part.type, 'part.type'), { raw: { ...(part as Record<string, unknown>) } })
             : blockOf(part.type ?? 'text', {
                 id: part.id ?? (part.type === 'tool_use' ? `call${at}` : ''),
                 name: part.name ?? '',
@@ -821,7 +827,7 @@ class Gathered {
           : [...this.calls.values()].map((one, at) => called(one.id || `call${at}`, one.name, argsOf(one.json)));
     /* an answer cut off at the length allowed ends in the middle of its last call, whatever its JSON reads as */
     if (this.cut && calls.length) {
-      calls[calls.length - 1] = { ...calls[calls.length - 1]!, broken: true };
+      calls[calls.length - 1] = { ...present(calls[calls.length - 1], 'calls[calls.length - 1]'), broken: true };
     }
     return calls;
   }
@@ -1195,7 +1201,9 @@ export async function askModel(
     }
     const answers: AgentToolAnswer[] = [];
     for (const call of calls) {
-      const answer = call.broken ? { said: BROKEN, failed: true } : await tools!.run(call.name, call.args);
+      const answer = call.broken
+        ? { said: BROKEN, failed: true }
+        : await present(tools, 'tools').run(call.name, call.args);
       answers.push(answer);
       if (call.name === DOWNLOAD_CHECK && !answer.failed) {
         checked.push(...downloadsOf(call.args));

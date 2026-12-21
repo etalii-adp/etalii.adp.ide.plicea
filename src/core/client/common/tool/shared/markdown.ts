@@ -1,6 +1,7 @@
 /* The Markdown of a note, read line by line: what a note needs of it, and no more. A line is plain text, a bullet, a
    numbered item, a checkbox or a heading, at an indentation; within a line, text can be bold, italic, underlined,
    struck through or code. Reading it changes nothing: markdown.tsx draws what is read here. */
+import { present } from '../../../../platform/present';
 
 export interface Span {
   readonly text: string;
@@ -124,7 +125,7 @@ export function read(markdown: string): Line[] {
           ? { kind: 'bullet', indent, spans }
           : { kind: 'number', indent, number: match[5] + match[6], spans };
       }
-      const lead = /^[ \t]*/.exec(line)![0];
+      const lead = present(/^[ \t]*/.exec(line), '/^[ \\t]*/.exec(line)')[0];
       const rest = line.slice(lead.length);
       const heading = /^(#{1,3}) +(.*)$/.exec(rest);
       return heading
