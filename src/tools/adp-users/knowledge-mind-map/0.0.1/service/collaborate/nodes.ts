@@ -9,6 +9,7 @@
    the map's own text mode is one object, by the id _map. Nothing here draws. */
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { newShortGuid } from '../../../../../../core/platform/ids';
+import { present } from '../../../../../../core/platform/present';
 
 /* a node of a mind map as its file holds it, as the mind map's own tool has it */
 export interface MindTreeNode {
@@ -215,7 +216,7 @@ export function settledNodes(document: MindShared): MindShared {
   const keep = (from: MindObject): void => {
     const walk = [from];
     while (walk.length) {
-      const node = walk.pop()!;
+      const node = present(walk.pop(), 'walk.pop()');
       if (kept.has(node.id)) {
         continue;
       }
@@ -306,7 +307,7 @@ function keeping(orders: ReadonlyArray<number | undefined>): Set<number> {
     let [low, high] = [0, tails.length];
     while (low < high) {
       const mid = (low + high) >> 1;
-      if (orders[tails[mid]]! < order) {
+      if (present(orders[tails[mid]], 'orders[tails[mid]]') < order) {
         low = mid + 1;
       } else {
         high = mid;
@@ -375,7 +376,9 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
     });
     const children = node.children ?? [];
     const ids = children.map(child => idOf(child, id));
-    const orders = ids.map(child => (was.get(child)?.parent === id ? was.get(child)!.order : undefined));
+    const orders = ids.map(child =>
+      was.get(child)?.parent === id ? present(was.get(child), 'was.get(child)').order : undefined,
+    );
     const kept = keeping(orders);
     const placed = ordersFor(orders, kept);
     children.forEach((child, place) => {
@@ -406,7 +409,7 @@ function ordersFor(orders: ReadonlyArray<number | undefined>, kept: ReadonlySet<
   let place = 0;
   while (place < orders.length) {
     if (kept.has(place)) {
-      placed.push(orders[place]!);
+      placed.push(present(orders[place], 'orders[place]'));
       place++;
       continue;
     }

@@ -23,6 +23,7 @@ import {
   type Thread,
 } from '../../format/read';
 import { PROJECT_IN, titleFrom, unwrap, type Relay } from './envelopes';
+import { present } from '../../../../../../core/platform/present';
 
 /* a session whose file changed this recently is taken to be at work */
 export const RUNNING_MS = 60_000;
@@ -387,7 +388,7 @@ export class LocalSource implements Source {
           of
             .map(one => one.told.cwd)
             .filter(Boolean)
-            .map(one => cwdOutOfWorktree(one!)),
+            .map(one => cwdOutOfWorktree(present(one, 'one'))),
         ),
       ];
       projects.push({
@@ -415,7 +416,7 @@ export class LocalSource implements Source {
         id: COORDINATOR,
         title: 'Coordinator',
         state: 'unknown',
-        ...(relays.at(-1)?.at ? { updated: relays.at(-1)!.at } : {}),
+        ...(relays.at(-1)?.at ? { updated: present(relays.at(-1), 'relays.at(-1)').at } : {}),
       });
     }
     return threads.sort((one, other) => (other.updated ?? '').localeCompare(one.updated ?? ''));

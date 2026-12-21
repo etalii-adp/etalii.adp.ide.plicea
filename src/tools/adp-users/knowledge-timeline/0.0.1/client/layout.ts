@@ -7,6 +7,7 @@ import type { TimelineDocument } from '../document';
 import { beginOf, finishOf, spanOf } from './operations';
 import { DAY, monthShort, today } from './times';
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
+import { present } from '../../../../../core/platform/present';
 
 /* how high a row is, how high a period's box and a moment's diamond, the margin around the plane, and the width the
    first fit spreads a timeline over */
@@ -113,7 +114,12 @@ export function placed(laid: Laid, element: DeepReadonly<TimelineDocument>['elem
   if (element.end === undefined) {
     return { left, right: left + GRID.diamond, middle, moment: true };
   }
-  return { left, right: Math.max(left + 2, laid.x(finishOf(element)!)), middle, moment: false };
+  return {
+    left,
+    right: Math.max(left + 2, laid.x(present(finishOf(element), 'finishOf(element)'))),
+    middle,
+    moment: false,
+  };
 }
 
 /* ---- the ruler --------------------------------------------------------------------------------------------------- */
@@ -176,7 +182,8 @@ function said(time: number, step: (typeof STEPS)[number]): string {
 /* The times the ruler says between two times, for how many points a millisecond is drawn as on the page. */
 export function ticks(from: number, to: number, perOnPage: number): Tick[] {
   const step =
-    STEPS.find(one => ('ms' in one ? one.ms : one.months * AVERAGE_MONTH) * perOnPage >= ROOM) ?? STEPS.at(-1)!;
+    STEPS.find(one => ('ms' in one ? one.ms : one.months * AVERAGE_MONTH) * perOnPage >= ROOM) ??
+    present(STEPS.at(-1), 'STEPS.at(-1)');
   const found: Tick[] = [];
   if ('ms' in step) {
     /* a week starts on a Monday; 1 January 1970 was a Thursday */

@@ -31,6 +31,7 @@ import {
   type Registration,
   writeRegistration,
 } from './registration';
+import { present } from '../../../../../core/platform/present';
 
 export interface Texts {
   body: string;
@@ -272,13 +273,16 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
   if ((params.item && !item) || (params.after && !after)) {
     return refused(DRIFTED);
   }
-  if (['addItem', 'addItemBelow', 'addRequirement', 'moveItem'].includes(operation) && !target!.item) {
+  if (
+    ['addItem', 'addItemBelow', 'addRequirement', 'moveItem'].includes(operation) &&
+    !present(target, 'target').item
+  ) {
     return refused(`'${operation}' is for an item.`);
   }
-  if (['addRequirementBelow', 'moveRequirement'].includes(operation) && target!.item) {
+  if (['addRequirementBelow', 'moveRequirement'].includes(operation) && present(target, 'target').item) {
     return refused(`'${operation}' is for a requirement.`);
   }
-  if (operation === 'addRequirementBelow' && !target!.parent) {
+  if (operation === 'addRequirementBelow' && !present(target, 'target').parent) {
     return refused('This requirement stands in no item. Indent it under one first.');
   }
   if (item && !item.item) {
@@ -287,14 +291,17 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
   if (operation === 'moveRequirement' && !item) {
     return refused('A requirement is moved into an item.');
   }
-  if (after && (after.item !== target!.item || after.parent !== item)) {
+  if (after && (after.item !== present(target, 'target').item || after.parent !== item)) {
     return refused(DRIFTED);
   }
-  if (operation === 'moveItem' && within(item, target!)) {
-    return refused(`${target!.number} cannot be moved into itself or into anything it holds.`);
+  if (operation === 'moveItem' && within(item, present(target, 'target'))) {
+    return refused(`${present(target, 'target').number} cannot be moved into itself or into anything it holds.`);
   }
-  if (operation === 'renumberDuplicate' && (target!.placeholder || target!.id === target!.number)) {
-    return refused(`${target!.number} is the only entry with its number, which it keeps.`);
+  if (
+    operation === 'renumberDuplicate' &&
+    (present(target, 'target').placeholder || present(target, 'target').id === present(target, 'target').number)
+  ) {
+    return refused(`${present(target, 'target').number} is the only entry with its number, which it keeps.`);
   }
 
   const adds = operation.startsWith('add');
@@ -304,7 +311,7 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
       ? 'item'
       : 'requirement'
     : operation === 'renumberDuplicate'
-      ? target!.item
+      ? present(target, 'target').item
         ? 'item'
         : 'requirement'
       : null;
@@ -316,7 +323,9 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
 
   switch (operation) {
     case 'renumberDuplicate':
-      lines = lines.map((line, at) => (at === self!.line ? { ...line, text: headOf(self!, given) } : line));
+      lines = lines.map((line, at) =>
+        at === present(self, 'self').line ? { ...line, text: headOf(present(self, 'self'), given) } : line,
+      );
       return { body: textOf(lines), label: `Number ${given}`, history: true };
     case 'addTopItem': {
       const { at, texts: added } = atTop(body, given, ITEM_TITLE);
@@ -326,7 +335,7 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
       const children = childrenOf(body, self);
       const text = bulletOf(children[children.length - 1], self, given, ITEM_TITLE);
       return {
-        body: textOf(inserted(lines, self!.end, [text], body.eol)),
+        body: textOf(inserted(lines, present(self, 'self').end, [text], body.eol)),
         label: 'Add item',
         history: true,
         added: given,
@@ -337,7 +346,7 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
       const requirements = children.filter(child => !child.item);
       const items = children.filter(child => child.item);
       const lastRequirement = requirements[requirements.length - 1];
-      const at = lastRequirement ? lastRequirement.end : items.length ? items[0].line : self!.end;
+      const at = lastRequirement ? lastRequirement.end : items.length ? items[0].line : present(self, 'self').end;
       const text = bulletOf(lastRequirement ?? items[0], self, given, REQUIREMENT_TITLE);
       return {
         body: textOf(inserted(lines, at, [text], body.eol)),
@@ -348,60 +357,71 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
     }
     case 'addItemBelow':
     case 'addRequirementBelow': {
-      const text = bulletOf(self!, self!.parent, given, addsItem ? ITEM_TITLE : REQUIREMENT_TITLE);
+      const text = bulletOf(
+        present(self, 'self'),
+        present(self, 'self').parent,
+        given,
+        addsItem ? ITEM_TITLE : REQUIREMENT_TITLE,
+      );
       return {
-        body: textOf(inserted(lines, self!.end, [text], body.eol)),
+        body: textOf(inserted(lines, present(self, 'self').end, [text], body.eol)),
         label: addsItem ? 'Add item' : 'Add requirement',
         history: true,
         added: given,
       };
     }
     case 'deleteEntry': {
-      lines = [...lines.slice(0, self!.line), ...lines.slice(self!.end)];
-      return { body: textOf(lines), label: `Delete ${self!.number}`, history: true };
+      lines = [...lines.slice(0, present(self, 'self').line), ...lines.slice(present(self, 'self').end)];
+      return { body: textOf(lines), label: `Delete ${present(self, 'self').number}`, history: true };
     }
     default: {
       /* a move: after a sibling, or without one to the front of its kind in its own item, and after the last of its
          kind in another */
-      const siblings = childrenOf(body, into).filter(child => into !== null || child.item === self!.item);
-      const ofItsKind = siblings.filter(child => child !== self && child.item === self!.item);
+      const siblings = childrenOf(body, into).filter(
+        child => into !== null || child.item === present(self, 'self').item,
+      );
+      const ofItsKind = siblings.filter(child => child !== self && child.item === present(self, 'self').item);
       let at: number;
       let beside: Entry | undefined;
       if (behind) {
         [at, beside] = [behind.end, behind];
-      } else if (self!.parent === into) {
+      } else if (present(self, 'self').parent === into) {
         if (!ofItsKind.length) {
           return { label: '', history: true };
         }
         [at, beside] = [ofItsKind[0].line, ofItsKind[0]];
-      } else if (self!.item) {
+      } else if (present(self, 'self').item) {
         const last = siblings[siblings.length - 1];
         [at, beside] = [into ? into.end : last ? last.end : atTop(body, '', '').at, last];
       } else if (ofItsKind.length) {
         [at, beside] = [ofItsKind[ofItsKind.length - 1].end, ofItsKind[ofItsKind.length - 1]];
       } else {
         const first = siblings.find(child => child.item);
-        [at, beside] = [first ? first.line : into!.end, first];
+        [at, beside] = [first ? first.line : present(into, 'into').end, first];
       }
-      if (at > self!.line && at < self!.end) {
+      if (at > present(self, 'self').line && at < present(self, 'self').end) {
         return refused(DRIFTED);
       }
       const column = beside ? beside.column : into ? into.textColumn : 0;
-      const block = reindented(lines.slice(self!.line, self!.end), self!.column, column).map(line => ({
+      const block = reindented(
+        lines.slice(present(self, 'self').line, present(self, 'self').end),
+        present(self, 'self').column,
+        column,
+      ).map(line => ({
         ...line,
         eol: line.eol || body.eol,
       }));
-      if (at === self!.line || at === self!.end) {
-        if (column === self!.column) {
+      if (at === present(self, 'self').line || at === present(self, 'self').end) {
+        if (column === present(self, 'self').column) {
           return { label: '', history: true };
         }
-        lines = [...lines.slice(0, self!.line), ...block, ...lines.slice(self!.end)];
+        lines = [...lines.slice(0, present(self, 'self').line), ...block, ...lines.slice(present(self, 'self').end)];
       } else {
-        const without = [...lines.slice(0, self!.line), ...lines.slice(self!.end)];
-        const to = at > self!.line ? at - (self!.end - self!.line) : at;
+        const without = [...lines.slice(0, present(self, 'self').line), ...lines.slice(present(self, 'self').end)];
+        const to = at > present(self, 'self').line ? at - (present(self, 'self').end - present(self, 'self').line) : at;
         lines = [...without.slice(0, to), ...block, ...without.slice(to)];
       }
-      return { body: textOf(settled(lines, body.eol)), label: `Move ${self!.number}`, history: true };
+      return { body: textOf(settled(lines, body.eol)), label: `Move ${present(self, 'self').number}`, history: true };
     }
   }
 }
@@ -420,7 +440,7 @@ function entryEdit(
     return refused(DRIFTED);
   }
   const { body } = start(texts.body);
-  const self = same(before, body, target)!;
+  const self = present(same(before, body, target), 'same(before, body, target)');
   const changed = change(self, body);
   if (typeof changed === 'string') {
     return refused(changed);

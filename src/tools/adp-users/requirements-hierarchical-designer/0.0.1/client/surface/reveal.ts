@@ -1,5 +1,6 @@
 import { type SurfaceNode } from '../../format/model';
 import { ancestorsOf, type HierarchyIndex } from './layout';
+import { present } from '../../../../../../core/platform/present';
 
 /** What the page changes to show a node: the focus it takes, and the levels it expands, from the top down. */
 export interface RevealPlan {
@@ -43,5 +44,8 @@ export function revealOf(
   while (levels.length - 1 - Math.max(edge, 0) >= fit) {
     edge += 1;
   }
-  return { focus: edge < 0 ? '' : levels[edge]!.id, expand: above.filter(level => isCollapsed(level)) };
+  return {
+    focus: edge < 0 ? '' : present(levels[edge], 'levels[edge]').id,
+    expand: above.filter(level => isCollapsed(level)),
+  };
 }

@@ -38,6 +38,7 @@ import {
 import { baseChoice, baseFor, basesMenu, baseWrong } from '../../../data-gis-geojson/0.0.1/client/public';
 import { type ReadLayer, geoItems, readLayers } from './layers';
 import { useState, useEffect } from 'preact/hooks';
+import { present } from '../../../../../core/platform/present';
 
 const togetherOf = (host: ToolHost, item: Item): MapTogether => ({
   presence: () => host.collaboration.presence(item),
@@ -79,12 +80,12 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
      said in the Problems, and nothing is written. */
   const data = (read: ReadLayer, edit: GeoEdit): Promise<string> => {
     const { source } = read;
-    const item = read.item!;
+    const item = present(read.item, 'read.item');
     const shared = !!host.collaboration.presence(shown.item);
     let made = '';
     const apply = (doc: unknown): boolean => {
       try {
-        made = source!.apply(doc, edit, shared);
+        made = present(source, 'source').apply(doc, edit, shared);
         return true;
       } catch (error) {
         host.problems.failed(item, (error as Error).message);
@@ -98,7 +99,7 @@ const editOf = (host: ToolHost, shown: Shown<MapDocument>, layers: readonly Read
           const box = { text: before };
           return apply(box) && box.text !== before ? [{ item, doc: box.text, from: before }] : undefined;
         }, 'Change')
-      : host.shell.edit<unknown>(item, source!.empty(), doc => void apply(doc));
+      : host.shell.edit<unknown>(item, present(source, 'source').empty(), doc => void apply(doc));
     return done.then(() => {
       host.shell.redraw();
       return made;

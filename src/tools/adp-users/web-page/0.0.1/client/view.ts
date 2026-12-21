@@ -21,6 +21,7 @@ import { useMemo } from 'preact/hooks';
 import { safeHtml } from '../../../../../core/client/common/tool/kit';
 import { useLayoutEffect } from 'preact/hooks';
 import { render } from 'preact';
+import { present } from '../../../../../core/platform/present';
 
 type Section = PageDocument['sections'][number];
 
@@ -96,7 +97,7 @@ const ownOf = (host: ToolHost, section: DeepReadonly<Section> | undefined): Item
    version it follows, or else the level it is in */
 const fromOf = (own: Item): string =>
   own.link
-    ? `${(own.link.root || own.link.repo).split('/').pop()!.replace('.git', '')} @ ${own.link.ref}`
+    ? `${present((own.link.root || own.link.repo).split('/').pop(), "(own.link.root || own.link.repo).split('/').pop()").replace('.git', '')} @ ${own.link.ref}`
     : own.parent
       ? own.parent.name + ', in this project'
       : 'This project';

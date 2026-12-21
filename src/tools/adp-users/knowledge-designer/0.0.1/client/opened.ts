@@ -97,6 +97,7 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import { placeFrozen, looksOf } from './columns';
 import { rowLines } from './rows';
+import { present } from '../../../../../core/platform/present';
 
 export type Doc = DeepReadonly<KnowledgeTableDocument>;
 
@@ -565,7 +566,7 @@ function valueControl(
                 .map((one): Choice => [one.id ?? one.key, one.name])
             : (table?.rows ?? []).map((row): Choice => [
                 row.id,
-                related.item ? rowShown(host, related.item, table!, property.shows, row) : row.id,
+                related.item ? rowShown(host, related.item, present(table, 'table'), property.shows, row) : row.id,
               ]);
       const has = listOf(value);
       if (!holdsMany(property)) {
@@ -1447,7 +1448,10 @@ export function useEditorPopup({ from, close, children }: { from: string; close:
     if (!popup || !table) {
       return;
     }
-    const under = (table.querySelector(from) ?? table.querySelector(SETTINGS) ?? table.querySelector('.km-views'))!;
+    const under = present(
+      table.querySelector(from) ?? table.querySelector(SETTINGS) ?? table.querySelector('.km-views'),
+      '(table.querySelector(from) ?? table.querySelector(SETTING...',
+    );
     const at = under.getBoundingClientRect();
     const size = popup.getBoundingClientRect();
     /* it starts where what opened it starts, or, where it would run past the table, ends where that ends */

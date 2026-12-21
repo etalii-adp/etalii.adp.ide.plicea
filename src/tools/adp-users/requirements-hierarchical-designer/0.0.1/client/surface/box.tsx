@@ -11,6 +11,7 @@ import { BOX_SPACING, headerWidth, ICON_SIZE, iconsLayoutOf, useBoxWidth } from 
 import { ReferenceText } from './reference-box.tsx';
 import { useExtras } from './extras';
 import { type HierarchySurfaceBoxProps, lookOf, colourOf, useHierarchySurfaceBox } from './box';
+import { present } from '../../../../../../core/platform/present';
 
 /**
  * One node's own box: the collapse control, the number beside the title, the tags below the title and the description
@@ -265,7 +266,7 @@ export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps) {
               <span key={label.label} class={lookOf(label)}>
                 <ClassificationPicker
                   label={label.label}
-                  pick={label.pick!}
+                  pick={present(label.pick, 'label.pick')}
                   node={node}
                   options={optionLists.find(list => list.label === label.label)?.options ?? []}
                   nodes={nodes}

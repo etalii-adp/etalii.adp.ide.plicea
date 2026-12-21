@@ -3,6 +3,7 @@
 import type { SchemaSet } from '../../../../libraries/library-xsd/0.0.1/public';
 import { FILES } from './schemas/2.0.2/files';
 import { VERSION_NAMES } from './version-names';
+import { present } from '../../../../../core/platform/present';
 
 export interface NvgVersion {
   readonly version: string;
@@ -17,7 +18,7 @@ export const VERSIONS: readonly NvgVersion[] = [
   },
 ];
 /* the newest version held */
-export const NEWEST = VERSIONS[VERSIONS.length - 1]!;
+export const NEWEST = present(VERSIONS[VERSIONS.length - 1], 'VERSIONS[VERSIONS.length - 1]');
 export const versionOf = (version: string | undefined): NvgVersion | undefined =>
   VERSIONS.find(one => one.version === version);
 /* The version a document is checked against (FR-018): the one its entry says, which overrides the tool's setting

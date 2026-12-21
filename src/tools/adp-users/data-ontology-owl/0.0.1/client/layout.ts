@@ -20,6 +20,7 @@ import {
   type Ontology,
 } from '../model/owl';
 import { elementOf } from './shared';
+import { present } from '../../../../../core/platform/present';
 
 /* the size of a node, and the room between the columns and the rows of the tree */
 export const NODE = { width: 180, height: 30 } as const;
@@ -144,7 +145,9 @@ export function graphOf(ontology: Ontology, individuals: boolean, properties = t
   const place = (value: string, depth: number): number => {
     const below = children.get(value) ?? [];
     const ys = below.map(one => place(one, depth + 1));
-    const y = ys.length ? (ys[0]! + ys[ys.length - 1]!) / 2 : MARGIN + row++ * (NODE.height + GAP.y);
+    const y = ys.length
+      ? (present(ys[0], 'ys[0]') + present(ys[ys.length - 1], 'ys[ys.length - 1]')) / 2
+      : MARGIN + row++ * (NODE.height + GAP.y);
     const sort = known.has(value) ? 'class' : 'individual';
     placed.set(value, {
       element: elementOf(sort, value),

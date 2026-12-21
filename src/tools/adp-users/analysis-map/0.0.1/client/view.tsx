@@ -17,6 +17,7 @@ import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { GEOMETRY, linkOf, nameOf, says } from '../../../../libraries/library-geo/0.0.1/public';
 import { MapPlane, DRAW_WAYS } from '../../../../libraries/library-geo/0.0.1/client/public';
 import { viewWith, LAYERS_WIDE, type MapShown, useMapView } from './view';
+import { present } from '../../../../../core/platform/present';
 
 export const MapView = (props: MapShown): VNode => {
   const shown = useMapView(props);
@@ -119,7 +120,7 @@ export const MapView = (props: MapShown): VNode => {
                 labels: !!one.layer.labels,
                 features: one.kept,
                 /* a feature is an item of the data of its layer, which other documents name by its id (ide-links) */
-                item: one.source ? feature => linkOf(one.source!, feature).id : undefined,
+                item: one.source ? feature => linkOf(present(one.source, 'one.source'), feature).id : undefined,
                 faded: looked
                   ? new Set(one.kept.filter(feature => !says(feature, looked)).map(feature => feature.id))
                   : undefined,

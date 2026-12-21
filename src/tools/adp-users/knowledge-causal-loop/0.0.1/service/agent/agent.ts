@@ -28,6 +28,7 @@ import {
 } from '../../client/scenarios';
 import { withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = CausalLoopDocument;
 
@@ -280,7 +281,7 @@ const inScenario = (one: AgentFunction<Doc>): AgentFunction<Doc> => ({
       shown.links = changed.links;
       shown.loops = changed.loops;
     });
-    return { ...told!, document: doc };
+    return { ...present(told, 'told'), document: doc };
   },
 });
 
@@ -494,7 +495,7 @@ const changing: ReadonlyArray<AgentFunction<Doc>> = [
         throw new Error('x and y go together, as numbers.');
       }
       if (moved) {
-        [loop.x, loop.y] = [x!, y!];
+        [loop.x, loop.y] = [present(x, 'x'), present(y, 'y')];
       }
       return {
         document: doc,
@@ -614,7 +615,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const doc = copyOf(before);
       const name = text(args, 'name', true) || 'New scenario';
       addScenario(doc, name);
-      const added = doc.scenarios?.at(-1)!;
+      const added = present(doc.scenarios?.at(-1), 'doc.scenarios?.at(-1)');
       return {
         document: doc,
         said: `Added scenario "${added.name}". Select it to change what its overwrites say.`,
@@ -632,7 +633,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     ['scenario', 'name'],
     (before, args) => {
       const doc = copyOf(before);
-      const scenario = doc.scenarios![scenarioAt(doc, text(args, 'scenario'))];
+      const at = scenarioAt(doc, text(args, 'scenario'));
+      const scenario = present(doc.scenarios, 'doc.scenarios')[at];
       const id = (scenario.id ??= newId());
       const was = scenario.name;
       renameScenario(doc, id, text(args, 'name'));
@@ -651,7 +653,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = scenarioAt(doc, text(args, 'scenario'));
-      const scenario = doc.scenarios![at];
+      const scenario = present(doc.scenarios, 'doc.scenarios')[at];
       const id = (scenario.id ??= newId());
       removeScenario(doc, id);
       return {
@@ -682,7 +684,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           label: 'Select None',
         };
       }
-      const scenario = doc.scenarios![scenarioAt(doc, named)];
+      const at = scenarioAt(doc, named);
+      const scenario = present(doc.scenarios, 'doc.scenarios')[at];
       selectScenario(doc, (scenario.id ??= newId()));
       return {
         document: doc,

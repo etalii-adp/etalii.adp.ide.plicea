@@ -12,6 +12,7 @@ import { gfm } from 'micromark-extension-gfm';
 import type { Nodes, Root, RootContent } from 'mdast';
 
 import type { Form, ShownNode } from '../../../../../core/client/common/tool/kit';
+import { present } from '../../../../../core/platform/present';
 
 /* A node as the rich view shows it (the kit's ShownNode). attrs holds what the view writes on the element to read it
    back: data-r the stretch of the block's text it was read from, counted from the start of the block, so that it
@@ -123,7 +124,7 @@ function cutsOf(text: string): number[] {
       } else if (/^ {0,3}<!--/.test(line) && !line.includes('-->')) {
         raw = /-->/;
       } else if (/^ {0,3}<(pre|script|style|textarea)\b/i.test(line)) {
-        const tag = /^ {0,3}<(\w+)/.exec(line)![1];
+        const tag = present(/^ {0,3}<(\w+)/.exec(line), '/^ {0,3}<(\\w+)/.exec(line)')[1];
         if (!new RegExp(`</${tag}>`, 'i').test(line)) {
           raw = new RegExp(`</${tag}>`, 'i');
         }

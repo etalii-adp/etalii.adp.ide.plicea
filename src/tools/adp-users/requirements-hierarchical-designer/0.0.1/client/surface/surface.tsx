@@ -21,6 +21,7 @@ import {
   SLOT_ID,
   withSlot,
 } from './surface';
+import { present } from '../../../../../../core/platform/present';
 
 /**
  * A designer document of the hierarchy kind as one page that scrolls from top to bottom, with no tree beside it
@@ -212,7 +213,7 @@ export function HierarchySurface(props: HierarchySurfaceProps) {
       <div class="hs-page" ref={pageRef} role="tree" aria-label={model.title} tabIndex={0}>
         {withSlot(roots, focused === '' ? drag.hint : null, '').map(node =>
           node.id === SLOT_ID ? (
-            <DropSlot key={SLOT_ID} hint={drag.hint!} />
+            <DropSlot key={SLOT_ID} hint={present(drag.hint, 'drag.hint')} />
           ) : (
             <NodeView
               key={node.id}
@@ -404,7 +405,7 @@ function NodeView(props: NodeViewProps) {
         <div class="hs-level-content" role="group">
           {content.map(child =>
             child.id === SLOT_ID ? (
-              <DropSlot key={SLOT_ID} hint={drag!.hint!} />
+              <DropSlot key={SLOT_ID} hint={present(present(drag, 'drag').hint, "present(drag, 'drag').hint")} />
             ) : (
               <NodeView key={child.id} {...props} node={child} depth={child.role === 'level' ? depth + 1 : depth} />
             ),

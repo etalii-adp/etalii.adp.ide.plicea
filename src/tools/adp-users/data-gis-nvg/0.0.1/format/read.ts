@@ -4,6 +4,7 @@
    line and column, and the tool keeps showing the last document it could read. What NVG does not know of, as
    comments, metadata, foreign attributes, extension and ExtendedData, is kept in the text and never read. */
 import { SaxesParser, type SaxesTagNS } from 'saxes';
+import { present } from '../../../../../core/platform/present';
 
 /* the namespace of NVG 2.0 */
 export const NVG_NAMESPACE = 'https://tide.act.nato.int/schemas/2012/10/nvg';
@@ -113,10 +114,10 @@ export function attributesOf(text: string, tag: Span): Attribute[] {
   ATTRIBUTE.lastIndex = 0;
   for (let match = ATTRIBUTE.exec(inside); match; match = ATTRIBUTE.exec(inside)) {
     const start = tag.start + match.index;
-    const quoted = match[2]!;
+    const quoted = present(match[2], 'match[2]');
     const valueStart = start + match[0].length - quoted.length + 1;
     found.push({
-      name: match[1]!,
+      name: present(match[1], 'match[1]'),
       value: unescaped(match[3] ?? match[4] ?? ''),
       span: { start, end: start + match[0].length },
       valueSpan: { start: valueStart, end: valueStart + quoted.length - 2 },
@@ -131,7 +132,7 @@ const unescaped = (value: string): string =>
       ? String.fromCodePoint(parseInt(name.slice(2), 16))
       : name.startsWith('#')
         ? String.fromCodePoint(parseInt(name.slice(1), 10))
-        : ENTITIES[name]!,
+        : present(ENTITIES[name], 'ENTITIES[name]'),
   );
 
 /* `x,y x,y`: longitude and latitude pairs; nothing of a pair that is not two numbers */
@@ -143,7 +144,7 @@ export function placesOf(points: string): Array<[number, number]> {
     .flatMap(pair => {
       const [x, y] = pair.split(',').map(Number);
       return pair.split(',').length === 2 && Number.isFinite(x) && Number.isFinite(y)
-        ? [[x!, y!] as [number, number]]
+        ? [[present(x, 'x'), present(y, 'y')] as [number, number]]
         : [];
     });
 }
@@ -164,7 +165,7 @@ export function symbolOf(said: string | undefined): SymbolCode | undefined {
   if (!found || (found[1] === 'unknown' && found[2] === 'unknown')) {
     return undefined;
   }
-  return { scheme: found[1]!.toLowerCase(), code: found[2]! };
+  return { scheme: present(found[1], 'found[1]').toLowerCase(), code: present(found[2], 'found[2]') };
 }
 
 /* what is being read of an element until its end tag */
@@ -310,7 +311,8 @@ export function readNvg(text: string): NvgDocument {
       return;
     }
     const at = placeOf(text, span.start);
-    const count = ++counts[counts.length - 1]!;
+    const count = (counts.at(-1) ?? 0) + 1;
+    counts[counts.length - 1] = count;
     const open: Open = {
       type: local as NvgType,
       key: `${parent ? parent.key + '.' : '@'}${count}`,

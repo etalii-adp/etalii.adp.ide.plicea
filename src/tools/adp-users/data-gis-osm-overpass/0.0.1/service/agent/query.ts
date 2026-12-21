@@ -13,6 +13,7 @@ import {
   tokenKey,
   type Endpoint,
 } from '../../endpoints';
+import { present } from '../../../../../../core/platform/present';
 
 /* how long one endpoint is waited for, in seconds, where the agent says nothing, and at most */
 export const WAIT_SECONDS = 180;
@@ -58,7 +59,7 @@ export function runtimeErrorIn(text: string): string | undefined {
   }
   const xml = /<remark>\s*([^<]*runtime error[^<]*)<\/remark>/i.exec(head);
   if (xml) {
-    return xml[1]!.trim();
+    return present(xml[1], 'xml[1]').trim();
   }
   return undefined;
 }

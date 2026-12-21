@@ -62,6 +62,7 @@ import { $ } from '../../../../../core/client/common/tool/kit';
 import { addAfter } from './operations';
 import { addBelow } from './operations';
 import { KEYS, canvasKeys } from '../../../../../core/client/common/tool/kit';
+import { present } from '../../../../../core/platform/present';
 
 /* every element and connection, as Select All selects them */
 const everything = (doc: DeepReadonly<TimelineDocument>): string[] => [
@@ -75,7 +76,7 @@ function connectionSheet(
   at: number,
   { change, locked }: Sheets<TimelineDocument>,
 ): PropSheet {
-  const one = doc.connections![at];
+  const one = present(doc.connections, 'doc.connections')[at];
   const named = (id: string): string => {
     const place = placeOfId(doc, id);
     return place < 0 ? `${id} (no element)` : shownLabel(doc.elements[place]);

@@ -3,6 +3,7 @@
    the keyword the Markdown carries in bold before a node's label, what a node of the kind may hold beneath it, and
    what it does, in the words the file tells the agent. The keywords are plain English on purpose: the file is read by a
    model that may never have heard of a behavior tree. Nothing here knows a page, a disk or Plicea. */
+import { present } from '../../../../../core/platform/present';
 
 /* what a node may hold beneath it: one or more children (composite), exactly one (decorator, drawn as a wrapper), or
    none (leaf) */
@@ -148,7 +149,8 @@ const BY_ID = new Map(KINDS.map(kind => [kind.id, kind]));
 export const DEFAULT_ATTEMPTS = 3;
 
 export const isKind = (id: string): id is KindId => BY_ID.has(id as KindId);
-export const kindOf = (id: string): NodeKind => BY_ID.get(id as KindId) ?? BY_ID.get('action')!;
+export const kindOf = (id: string): NodeKind =>
+  BY_ID.get(id as KindId) ?? present(BY_ID.get('action'), "BY_ID.get('action')");
 export const familyOf = (id: string): Family => kindOf(id).family;
 
 /* the keyword a node of a kind is written with: a Retry's says its count, with the singular for one attempt */

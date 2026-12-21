@@ -68,6 +68,7 @@ import {
   useDescription,
   useOwlDesigner,
 } from './opened';
+import { present } from '../../../../../core/platform/present';
 
 /* The row that adds to a section, under its title once its + is pressed: its fields, and Add, which hands their values
    over and closes it; Escape closes it too. */
@@ -102,7 +103,7 @@ const Adder = (props: {
               setAt(index, (event.target as HTMLSelectElement).value);
             }}
           >
-            {listed[index]!.map(([value, label]) => (
+            {present(listed[index], 'listed[index]').map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -248,7 +249,7 @@ const Annotations = (props: { describing: Describing; subject: Term }): VNode =>
         edit &&
         (([property, value, language]) => {
           edit(editing => {
-            addAnnotation(editing, subject, property!, value ?? '', language);
+            addAnnotation(editing, subject, present(property, 'property'), value ?? '', language);
           });
         })
       }
@@ -404,9 +405,9 @@ const PropertyDescription = (props: { describing: Describing }): VNode => {
       <Section
         title={sort === 'annotationProperty' ? 'SubProperty Of' : 'SubProperty Of'}
         fields={[{ options: same, label: 'Property' }]}
-        add={edit && linking(PARENT_OF[sort]!)}
+        add={edit && linking(present(PARENT_OF[sort], 'PARENT_OF[sort]'))}
       >
-        {linesOf(describing, subject, PARENT_OF[sort]!)}
+        {linesOf(describing, subject, present(PARENT_OF[sort], 'PARENT_OF[sort]'))}
       </Section>
       {sort !== 'annotationProperty' ? (
         <Section
@@ -630,7 +631,7 @@ const OntologyDescription = (props: {
             edit &&
             (([property, value, language]) => {
               edit(editing => {
-                addAnnotation(editing, headerSubject(editing), property!, value ?? '', language);
+                addAnnotation(editing, headerSubject(editing), present(property, 'property'), value ?? '', language);
               });
             })
           }

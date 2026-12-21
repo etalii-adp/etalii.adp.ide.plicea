@@ -1,6 +1,7 @@
 /* A website bookmark, as its tool reads it: the text of its .url file, as it is. The file is an Internet Shortcut, as
    Windows and the browsers write one: a section [InternetShortcut] whose URL is the address of the website, so that the
    same file opens the website from the person's own file manager. Every other line is kept as it is. */
+import { present } from '../../../../core/platform/present';
 export type BookmarkDocument = string;
 
 const SECTION = '[InternetShortcut]';
@@ -16,14 +17,14 @@ export function urlLineOf(text: string): { line: number; url: string } | null {
   let inShortcut = false;
   const lines = linesOf(text);
   for (let at = 0; at < lines.length; at++) {
-    const section = SECTION_LINE.exec(lines[at]!);
+    const section = SECTION_LINE.exec(present(lines[at], 'lines[at]'));
     if (section) {
-      inShortcut = section[1]!.trim().toLowerCase() === 'internetshortcut';
+      inShortcut = present(section[1], 'section[1]').trim().toLowerCase() === 'internetshortcut';
       continue;
     }
-    const url = inShortcut ? URL_LINE.exec(lines[at]!) : null;
+    const url = inShortcut ? URL_LINE.exec(present(lines[at], 'lines[at]')) : null;
     if (url) {
-      return { line: at, url: url[1]!.trim() };
+      return { line: at, url: present(url[1], 'url[1]').trim() };
     }
   }
   return null;

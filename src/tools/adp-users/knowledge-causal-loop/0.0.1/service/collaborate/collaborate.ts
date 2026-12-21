@@ -4,6 +4,7 @@ import type { DocumentIdentity } from '../../../../../ide/ide-hierarchy/0.0.1/se
 import type { SharedForm } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsSharedOf, type LoopsDocument, type LoopsShared } from './objects';
+import { present } from '../../../../../../core/platform/present';
 
 const isDocument = (value: unknown): value is LoopsDocument =>
   typeof value === 'object' &&
@@ -48,7 +49,10 @@ export const form: SharedForm = {
         }
         objects.push(object);
       }
-      return { identity: { header: [], id, name, kind }, shared: LOOPS_LINES.settled!({ objects }) };
+      return {
+        identity: { header: [], id, name, kind },
+        shared: present(LOOPS_LINES.settled, 'LOOPS_LINES.settled')({ objects }),
+      };
     } catch {
       return { error: 'The causal loop diagram cannot be read.' };
     }

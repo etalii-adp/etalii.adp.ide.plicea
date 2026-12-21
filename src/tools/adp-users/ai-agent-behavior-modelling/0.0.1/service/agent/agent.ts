@@ -29,6 +29,7 @@ import {
   type Edited,
 } from '../../format/edit';
 import { counted, isKind, KIND_IDS, KINDS, kindOf } from '../../format/kinds';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = string;
 type Args = Readonly<Record<string, unknown>>;
@@ -144,7 +145,7 @@ function added(
   position: number | undefined,
   args: Args,
 ): { text: Doc; id: string } {
-  const kind = kindArg(args)!;
+  const kind = present(kindArg(args), 'kindArg(args)');
   const made = done(
     addNode(
       text,
@@ -182,8 +183,8 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const node = readBehavior(made.text).byId.get(made.id);
       return {
         document: made.text,
-        said: `Added ${made.id} "${keywordOfNode(node!)}: ${node!.label}".`,
-        label: `Add ${kindOf(node!.kind).menu}`,
+        said: `Added ${made.id} "${keywordOfNode(present(node, 'node'))}: ${present(node, 'node').label}".`,
+        label: `Add ${kindOf(present(node, 'node').kind).menu}`,
       };
     },
   ),

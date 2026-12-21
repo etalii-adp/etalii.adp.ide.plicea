@@ -57,6 +57,7 @@ import { owlSheet } from './properties';
 import { RDF_TYPE, termKey, type Triple, type Term, iri } from '../format/turtle';
 import { listOf } from '../model/manchester';
 import { useState, useRef, useEffect } from 'preact/hooks';
+import { present } from '../../../../../core/platform/present';
 
 /* what the Toolbox offers: one entry for each sort of entity */
 const OFFERS: readonly ToolboxGroup[] = [
@@ -403,7 +404,7 @@ export const treeWidth = (host: ToolHost): number => {
 /* the sash between the list and the description is followed until it is let go, and the width it leaves is kept */
 export function resized(event: PointerEvent, host: ToolHost): void {
   const bar = event.currentTarget as HTMLElement;
-  const box = bar.parentElement!;
+  const box = present(bar.parentElement, 'bar.parentElement');
   const from = (bar.previousElementSibling as HTMLElement).offsetWidth;
   let width = from;
   follow(event, bar, {
@@ -437,9 +438,13 @@ export function useAdder({
     'options' in field ? (typeof field.options === 'function' ? field.options(values) : field.options) : [],
   );
   /* a list shows its first choice until one is chosen */
-  const shown = values.map((value, index) => value || (listed[index]![0]?.[0] ?? ''));
+  const shown = values.map((value, index) => value || (present(listed[index], 'listed[index]')[0]?.[0] ?? ''));
   const setAt = (index: number, value: string): void => {
-    set(values.map((one, at) => (at === index ? value : at > index && 'options' in fields[at]! ? '' : one)));
+    set(
+      values.map((one, at) =>
+        at === index ? value : at > index && 'options' in present(fields[at], 'fields[at]') ? '' : one,
+      ),
+    );
   };
   const done = (): void => {
     add(shown);
@@ -506,7 +511,7 @@ export function useClassDescription({ describing }: { describing: Describing }) 
     (values: readonly string[]): void =>
       edit?.(editing => {
         values[0] === 'class'
-          ? setLinked(editing, value, predicate, values[1]!, true)
+          ? setLinked(editing, value, predicate, present(values[1], 'values[1]'), true)
           : addRestrictionOf(editing, value, values.slice(1), equivalent);
       });
   return { ontology, value, edit, go, subject, classes, classOrRestriction, adding, describing };
@@ -528,7 +533,7 @@ export function usePropertyDescription({ describing }: { describing: Describing 
   const linking = (predicate: string) => (values: readonly string[]) =>
     values[0] &&
     edit?.(editing => {
-      setLinked(editing, value, predicate, values[0]!, true);
+      setLinked(editing, value, predicate, present(values[0], 'values[0]'), true);
     });
   const characteristics = CHARACTERISTICS.filter(([, , sorts]) => sorts.includes(sort));
   const has = new Set(characteristicsOf(ontology, value));

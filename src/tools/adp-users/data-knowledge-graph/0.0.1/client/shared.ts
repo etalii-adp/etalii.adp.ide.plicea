@@ -18,6 +18,7 @@ import {
 import type { GraphValue, KnowledgeGraphDocument } from '../document';
 import { kind } from '../tool';
 import { ask, loaded, ready, type Found } from '../../../../libraries/library-graph-query/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 type Graph = DeepReadonly<KnowledgeGraphDocument>;
 type Doc = Graph;
@@ -39,7 +40,11 @@ export function nodeSheet(
   }
   const { change, locked } = sheets;
   const type = doc.types.find(one => one.name === node.type);
-  const mine = (doc: KnowledgeGraphDocument) => doc.nodes.find(one => one.id === id)!;
+  const mine = (doc: KnowledgeGraphDocument) =>
+    present(
+      doc.nodes.find(one => one.id === id),
+      'doc.nodes.find(one => one.id === id)',
+    );
   const nameOf = (other: string): string => doc.nodes.find(one => one.id === other)?.name ?? other;
   const out = doc.edges.filter(edge => edge[0] === id);
   /* what the node can lead to: every node a relation of its type leads to, that it does not lead to yet */

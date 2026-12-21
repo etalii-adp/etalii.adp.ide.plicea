@@ -59,6 +59,7 @@ import {
 } from '../../client/operations';
 import { holdsMany, listOf, saidOf, titleIn, titleOf, UNNAMED, valueOf } from '../../client/query';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 interface Doc {
   identity: TableIdentity;
@@ -71,36 +72,45 @@ type Args = Readonly<Record<string, unknown>>;
 const MOST_ROWS = 500;
 
 const propertyAt = (table: Table, named: string): TableProperty =>
-  table.properties[
-    namedIn(
-      table.properties,
-      named,
-      'property',
-      one => one.id,
-      one => one.name,
-      'properties',
-    )
-  ]!;
+  present(
+    table.properties[
+      namedIn(
+        table.properties,
+        named,
+        'property',
+        one => one.id,
+        one => one.name,
+        'properties',
+      )
+    ],
+    "table.properties[ namedIn( table.properties, named, 'prop...",
+  );
 const rowAt = (table: Table, named: string): TableRow =>
-  table.rows[
-    namedIn(
-      table.rows,
-      named,
-      'row',
-      one => one.id,
-      one => titleOf(table, one),
-    )
-  ]!;
+  present(
+    table.rows[
+      namedIn(
+        table.rows,
+        named,
+        'row',
+        one => one.id,
+        one => titleOf(table, one),
+      )
+    ],
+    "table.rows[ namedIn( table.rows, named, 'row', one => one...",
+  );
 const optionOf = (property: TableProperty, named: string): string =>
-  property.options![
-    namedIn(
-      property.options ?? [],
-      named,
-      `option of ${property.name}`,
-      one => one.id,
-      one => one.name,
-    )
-  ]!.id;
+  present(
+    present(property.options, 'property.options')[
+      namedIn(
+        property.options ?? [],
+        named,
+        `option of ${property.name}`,
+        one => one.id,
+        one => one.name,
+      )
+    ],
+    "present(property.options, 'property.options')[ namedIn( p...",
+  ).id;
 /* an operation's outcome: its refusal thrown, in its own words */
 function done(outcome: Outcome): Outcome {
   if (outcome.refused) {
@@ -388,16 +398,16 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           : addProperty(table, name, type),
       );
       for (const option of textsArg(args, 'options')) {
-        done(addOption(table, made!, option));
+        done(addOption(table, present(made, 'made'), option));
       }
       const rollup = type === 'relation' ? {} : rollupArgs(table, args);
       if (Object.keys(rollup).length && type !== 'rollup') {
         throw new Error('Only a rollup fetches and shows.');
       }
       if (type === 'rollup') {
-        done(setRollup(table, made!, rollup));
+        done(setRollup(table, present(made, 'made'), rollup));
       }
-      const property = propertyAt(table, made!);
+      const property = propertyAt(table, present(made, 'made'));
       return { said: `Added the ${type} property "${property.name}" (id ${made}).`, label: `Add ${property.name}` };
     }),
   ),
@@ -512,7 +522,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         throw new Error('The table has no property that names its rows: add a text property first.');
       }
       const { made } = done(addRow(table));
-      done(setText(table, [made!], names.id, title));
+      done(setText(table, [present(made, 'made')], names.id, title));
       return { said: `Added the row "${title}" (id ${made}).`, label: `Add row ${title}` };
     }),
   ),
@@ -563,7 +573,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           }
           const { made } = done(addProperty(table, name, 'text'));
           added.push(name);
-          return propertyAt(table, made!);
+          return propertyAt(table, present(made, 'made'));
         }
       });
       if (new Set(columns.map(one => one.id)).size < columns.length) {
@@ -593,12 +603,12 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           const { made } = done(addRow(table));
           try {
             texts.forEach((value, at) => {
-              const property = columns[at]!;
+              const property = present(columns[at], 'columns[at]');
               if (!value) {
                 return;
               }
               if (property.title) {
-                done(setText(table, [made!], property.id, value));
+                done(setText(table, [present(made, 'made')], property.id, value));
               } else {
                 try {
                   const several = property.type === 'multipleSelection' || property.type === 'relation';
@@ -608,7 +618,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
                         .map(one => one.trim())
                         .filter(Boolean)
                     : [];
-                  setCell(table, [made!], property, value, values);
+                  setCell(table, [present(made, 'made')], property, value, values);
                 } catch (error) {
                   throw new Error(`${property.name}: ${error instanceof Error ? error.message : String(error)}`, {
                     cause: error,
@@ -671,8 +681,8 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           textsArg(args, 'values'),
         );
       }
-      const one = rows.length === 1 ? `"${titleOf(table, rows[0]!)}"` : `${rows.length} rows`;
-      const now = cellText(table, rows[0]!, property);
+      const one = rows.length === 1 ? `"${titleOf(table, present(rows[0], 'rows[0]'))}"` : `${rows.length} rows`;
+      const now = cellText(table, present(rows[0], 'rows[0]'), property);
       return {
         said: `${property.name} of ${one} ${now === undefined ? 'is empty' : `is ${now}`}.`,
         label: `Set ${property.name}`,
@@ -694,7 +704,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       );
       return {
         said: `Took ${rows.map(row => `"${titleOf(table, row)}"`).join(', ')} away.`,
-        label: `Remove ${rows.length === 1 ? titleOf(table, rows[0]!) : `${rows.length} rows`}`,
+        label: `Remove ${rows.length === 1 ? titleOf(table, present(rows[0], 'rows[0]')) : `${rows.length} rows`}`,
       };
     }),
   ),
@@ -710,7 +720,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       const name = textArg(args, 'name');
       const named = textArg(args, 'view', true);
       if (named) {
-        const view =
+        const view = present(
           table.views[
             namedIn(
               table.views,
@@ -719,7 +729,9 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
               one => one.id,
               one => one.name,
             )
-          ]!;
+          ],
+          "table.views[ namedIn( table.views, named, 'view', one => ...",
+        );
         done(renameView(table, view.id, name));
         return { said: `Renamed the view "${named}" to "${name}".`, label: `Rename view ${named}` };
       }

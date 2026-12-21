@@ -2,6 +2,7 @@ import type { Relation } from '../../../../../core/client/common/tool/kit';
 import { type VNode, h } from 'preact';
 import { $$, draw, type Item, type Tool, type ToolHost } from '../../../../../core/client/common/tool/kit';
 import type { OntologyDocument } from '../../../data-ontology/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 /* an attribute is kept as "name: type" */
 const splitAttr = (attribute: string): [name: string, type: string] => {
@@ -26,7 +27,7 @@ const change = (host: ToolHost, item: Item, by: (held: Held) => void): Promise<u
       content.attrs = held.attrs;
       content.req = held.req;
     },
-    item.parent!,
+    present(item.parent, 'item.parent'),
   );
 
 /* An edit of a field writes the document and leaves the designer as it is, with what is being typed; taking an
@@ -47,7 +48,7 @@ export const viewWith =
     }) => VNode;
   }): Tool =>
   (area, entity, host) => {
-    const model = entity.parent!;
+    const model = present(entity.parent, 'entity.parent');
     const siblings = model.children || [];
     const attributes = entity.attributes ?? [];
     const required = entity.required ?? attributes.map((_, i) => i < 2);

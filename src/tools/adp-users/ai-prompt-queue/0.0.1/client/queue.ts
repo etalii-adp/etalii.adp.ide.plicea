@@ -3,6 +3,7 @@
    line `## Prompts`, with its title and its fields, and the list after it, with its entries and its notes. A change
    writes only the lines of what changed, and every other byte of the file stays as it was (FR-009). What Copy puts on
    the clipboard is here too (section 5), so that all of it is worked out without a page. */
+import { present } from '../../../../../core/platform/present';
 
 export type EntryState = 'prepared' | 'processing' | 'processed';
 export const STATES: readonly EntryState[] = ['prepared', 'processing', 'processed'];
@@ -126,7 +127,7 @@ export function readQueue(text: string): Queue {
         while (end > i + 1 && blank(lines[end - 1])) {
           end--;
         }
-        const rest = REST.exec(item[2])!;
+        const rest = present(REST.exec(item[2]), 'REST.exec(item[2])');
         const done = item[1] !== ' ';
         const processing = !done && !!rest[2];
         const extra = ((done && rest[2] ? rest[2] + ' ' : '') + rest[3]).trim();

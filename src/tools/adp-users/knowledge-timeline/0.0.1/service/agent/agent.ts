@@ -26,6 +26,7 @@ import {
 import { hasClock, readTime } from '../../client/times';
 import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../../../core/platform/service/agent-kit';
 import { meta } from './meta';
+import { present } from '../../../../../../core/platform/present';
 
 type Doc = TimelineDocument;
 type Args = Readonly<Record<string, unknown>>;
@@ -283,7 +284,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
           connected++;
         }
         if (key) {
-          keys.set(key, doc.elements[made].id!);
+          keys.set(key, present(doc.elements[made].id, 'doc.elements[made].id'));
         }
       });
       const arranged = args.arrange === true ? arrange(doc) : 0;
@@ -432,7 +433,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       }
       const label = text(args, 'label', true);
       const made = relate(doc, from, to, label || undefined);
-      const one = doc.connections![Number(made.slice(2))];
+      const one = present(doc.connections, 'doc.connections')[Number(made.slice(2))];
       return {
         document: doc,
         said: `Connected ${quoted(doc.elements[from])} to ${quoted(doc.elements[to])} (id ${one.id})${label ? `, saying "${label}"` : ''}.`,
@@ -456,7 +457,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       if (typeof args.label !== 'string') {
         throw new Error('label is a text; "" takes it away.');
       }
-      const one = doc.connections![at];
+      const one = present(doc.connections, 'doc.connections')[at];
       if (args.label.trim()) {
         one.label = args.label.trim();
       } else {
@@ -483,7 +484,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const doc = copyOf(before);
       const at = connectionNamed(doc, args);
-      const id = doc.connections![at].id;
+      const id = present(doc.connections, 'doc.connections')[at].id;
       removeAll(doc, [connectionKey(at)]);
       return { document: doc, said: `Took the connection ${id} away.`, label: 'Remove a connection' };
     },

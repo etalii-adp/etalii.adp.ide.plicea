@@ -11,6 +11,7 @@ import { readBehavior } from './body';
 import { moveNode } from './edit';
 import { arranged, dropOf, siblingsOf, type Corner } from './layout';
 import { readRegistration, writeRegistration } from './registration';
+import { present } from '../../../../../core/platform/present';
 
 /* what an edit of the registration made: the texts it changed, and the node it is about; or why it was refused */
 export type Arranged = { body?: string; registration: string; id: string; refused?: undefined } | { refused: string };
@@ -68,10 +69,12 @@ export function dropNode(body: string, registration: string | undefined, id: str
   }
   /* every node of the row and beneath it, where it is drawn now and moved with the row */
   const now = arranged(model, stored);
-  const row = node.parent ? model.byId.get(node.parent)!.children : model.roots.map(root => root.id);
+  const row = node.parent
+    ? present(model.byId.get(node.parent), 'model.byId.get(node.parent)').children
+    : model.roots.map(root => root.id);
   for (const one of model.nodes) {
     if (row.some(member => within(one.id, member))) {
-      const at = now.get(one.id)!;
+      const at = present(now.get(one.id), 'now.get(one.id)');
       stored.set(one.id, { x: at.x, y: at.y + drop.dy });
     }
   }

@@ -7,6 +7,7 @@
 import type { Finding, FindingChecks } from '../../../../../../core/platform/service/statement';
 import { findingsOf, readBehavior } from '../../format/body';
 import { readRegistration, registrationPath } from '../../format/registration';
+import { present } from '../../../../../../core/platform/present';
 
 export const checks: FindingChecks = async ({ text, name, beside }) => {
   const found: Finding[] = findingsOf(readBehavior(text))
@@ -19,7 +20,7 @@ export const checks: FindingChecks = async ({ text, name, beside }) => {
   const registration = name && beside ? await beside(registrationPath(name)) : undefined;
   if (registration !== undefined && readRegistration(registration).unreadable) {
     found.push({
-      message: `${registrationPath(name!)} is not the registration of this behavior model: its first line names another tool. The places it would hold are not read.`,
+      message: `${registrationPath(present(name, 'name'))} is not the registration of this behavior model: its first line names another tool. The places it would hold are not read.`,
       severity: 'warning',
     });
   }

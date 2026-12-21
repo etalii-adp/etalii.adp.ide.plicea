@@ -5,6 +5,7 @@
    the four kinds of string with their escapes, language tags and datatypes, numbers, booleans, labelled and anonymous
    blank nodes, blank node property lists and collections. A text that breaks Turtle reads as its fault, with its line
    and column, and no triples. Nothing here knows OWL. */
+import { present } from '../../../../../core/platform/present';
 
 export type Term =
   | { readonly t: 'iri'; readonly v: string }
@@ -199,7 +200,7 @@ class Reader {
   private skip(): void {
     const text = this.text;
     while (this.at < text.length) {
-      const char = text[this.at]!;
+      const char = present(text[this.at], 'text[this.at]');
       if (char === ' ' || char === '\t' || char === '\n' || char === '\r') {
         this.at++;
       } else if (char === '#') {
@@ -481,10 +482,10 @@ class Reader {
     }
     const nodes = items.map(() => this.madeBlank());
     nodes.forEach((node, index) => {
-      this.add(node, RDF_FIRST, items[index]!);
+      this.add(node, RDF_FIRST, present(items[index], 'items[index]'));
       this.add(node, RDF_REST, nodes[index + 1] ?? iri(RDF_NIL));
     });
-    return nodes[0]!;
+    return present(nodes[0], 'nodes[0]');
   }
 
   private readLiteral(): Literal {
