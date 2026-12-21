@@ -15,6 +15,7 @@ import type { SharedItem } from '../../../../ide/ide-collaboration/0.0.1/client/
 import type { TestNote, TestNoteDocument } from '../../../../../../test/support/tools/test-note/0.0.1/document';
 import { guestServer } from '../../../../../../test/support/for-tools';
 import { soon } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 const [ROOT, AREA, SKETCH, NOTES, PAGE, LATER] = ['root', 'area', 'sket', 'note', 'page', 'late'].map(
   name => name + '0'.repeat(21),
@@ -28,7 +29,11 @@ const ITEMS: SharedItem[] = [
 ];
 const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
 const identityOf = (id: string, name: string, kind: string) => ({ header: [], id, name, kind });
-const [scribbles, text, area] = [sharedFormOf('testnote')!, sharedFormOf('testnote')!, sharedFormOf('area')!];
+const [scribbles, text, area] = [
+  present(sharedFormOf('testnote'), "sharedFormOf('testnote')"),
+  present(sharedFormOf('testnote'), "sharedFormOf('testnote')"),
+  present(sharedFormOf('area'), "sharedFormOf('area')"),
+];
 const CANVAS: CanvasDocument = {
   places: [
     { item: SKETCH, x: 40, y: 60 },
@@ -153,8 +158,11 @@ test('the canvas of a level is the host’s; a card the guest moves, an arrow an
   /* the card is where the host will have it, on whole numbers, at the guest as well */
   await until(() => level.own?.get(SKETCH)?.x === 120, 'the card is not on whole numbers at the guest');
   assert.deepEqual(level.own?.get(SKETCH), { x: 120, y: 200 });
-  const last = (): CanvasDocument => changes.at(-1)!.after as CanvasDocument;
-  assert.deepEqual([changes.at(-1)!.doc, changes.at(-1)!.label], [AREA, 'Move']);
+  const last = (): CanvasDocument => present(changes.at(-1), 'changes.at(-1)').after as CanvasDocument;
+  assert.deepEqual(
+    [present(changes.at(-1), 'changes.at(-1)').doc, present(changes.at(-1), 'changes.at(-1)').label],
+    [AREA, 'Move'],
+  );
   assert.deepEqual(last().places, [
     { item: SKETCH, x: 120, y: 200 },
     { item: NOTES, x: 300, y: 60 },
@@ -164,7 +172,7 @@ test('the canvas of a level is the host’s; a card the guest moves, an arrow an
   backend.shown(area.sharedOf(last()), identityOf(AREA, 'Ingestion', area.fileKind), area);
   await until(() => level.shared?.get(SKETCH)?.x === 120 && !level.own?.size, 'the card is not where the host put it');
   const added = await project.levels.addNote(level, { x: 10, y: 10, width: 160, height: 90 }, 'yellow', 'Check this');
-  assert.equal(changes.at(-1)!.label, 'Add a note');
+  assert.equal(present(changes.at(-1), 'changes.at(-1)').label, 'Add a note');
   assert.deepEqual(
     last().notes.map(note => [note.id, note.text, note.colour]),
     [[added.note.id, 'Check this', 'yellow']],

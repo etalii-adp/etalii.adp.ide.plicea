@@ -8,22 +8,30 @@ import { pitchOf, nameOf, marksOf, semitones } from '../format/pitch';
 import { placeScore, voicesOf, eventsOf } from '../model/place';
 import { text } from '../model/rational';
 import type { Score } from '../model/types';
+import { present } from '../../../../../core/platform/present';
 
 const scoreOf = (source: string, files: Record<string, string> = {}): Score =>
   placeScore(readScore(source, path => files[path]));
-const first = (score: Score) => score.books[0]!.scores[0]!;
+const first = (score: Score) =>
+  present(present(score.books[0], 'score.books[0]').scores[0], "present(score.books[0], 'score.books[0]').scores[0]");
 const pitches = (score: Score, voice = 0) =>
-  voicesOf(first(score).music)
-    [voice]!.events.filter(e => e.kind === 'note' || e.kind === 'chord')
-    .flatMap(e => e.notes!.map(n => nameOf(n.pitch, 'nederlands') + marksOf(n.pitch.octave)));
+  present(voicesOf(first(score).music)[voice], 'voicesOf(first(score).music) [voice]')
+    .events.filter(e => e.kind === 'note' || e.kind === 'chord')
+    .flatMap(e => present(e.notes, 'e.notes').map(n => nameOf(n.pitch, 'nederlands') + marksOf(n.pitch.octave)));
 
 test('note names of every language mean the same pitch', () => {
-  const cis = semitones(pitchOf('cis', 1, 'nederlands')!);
-  assert.equal(semitones(pitchOf('cs', 1, 'english')!), cis);
-  assert.equal(semitones(pitchOf('c-sharp', 1, 'english')!), cis);
-  assert.equal(semitones(pitchOf('csharp', 1, 'english')!), cis);
-  assert.equal(semitones(pitchOf('dob', 1, 'italiano')!) + 1, semitones(pitchOf('do', 1, 'italiano')!));
-  assert.equal(semitones(pitchOf('h', 1, 'deutsch')!), semitones(pitchOf('b', 1, 'nederlands')!));
+  const cis = semitones(present(pitchOf('cis', 1, 'nederlands'), "pitchOf('cis', 1, 'nederlands')"));
+  assert.equal(semitones(present(pitchOf('cs', 1, 'english'), "pitchOf('cs', 1, 'english')")), cis);
+  assert.equal(semitones(present(pitchOf('c-sharp', 1, 'english'), "pitchOf('c-sharp', 1, 'english')")), cis);
+  assert.equal(semitones(present(pitchOf('csharp', 1, 'english'), "pitchOf('csharp', 1, 'english')")), cis);
+  assert.equal(
+    semitones(present(pitchOf('dob', 1, 'italiano'), "pitchOf('dob', 1, 'italiano')")) + 1,
+    semitones(present(pitchOf('do', 1, 'italiano'), "pitchOf('do', 1, 'italiano')")),
+  );
+  assert.equal(
+    semitones(present(pitchOf('h', 1, 'deutsch'), "pitchOf('h', 1, 'deutsch')")),
+    semitones(present(pitchOf('b', 1, 'nederlands'), "pitchOf('b', 1, 'nederlands')")),
+  );
   assert.equal(pitchOf('cis', 1, 'nowhere'), undefined);
 });
 
@@ -43,7 +51,10 @@ test('durations carry over, take dots and scale, and fill bars', () => {
     events.filter(e => e.kind === 'note').map(e => text(e.length)),
     ['3/8', '1/8', '1/4', '3/4', '1/12', '1/12', '1/12', '1/2'],
   );
-  const rest = events.find(e => e.kind === 'fullBarRest')!;
+  const rest = present(
+    events.find(e => e.kind === 'fullBarRest'),
+    "events.find(e => e.kind === 'fullBarRest')",
+  );
   assert.equal(rest.bars, 2);
   assert.equal(rest.bar, 4);
   assert.equal(first(score).bars.length, 5);
@@ -53,7 +64,7 @@ test('durations carry over, take dots and scale, and fill bars', () => {
 test('a bar check that falls inside a bar is a warning, and a cadenza stands between bars', () => {
   const wrong = scoreOf("{ c'4 d e | f g a b }");
   assert.equal(wrong.problems.length, 1);
-  assert.match(wrong.problems[0]!.message, /falls 3\/4 of a whole note into bar 1/);
+  assert.match(present(wrong.problems[0], 'wrong.problems[0]').message, /falls 3\/4 of a whole note into bar 1/);
   const cadenza = scoreOf("{ c'1 | \\cadenzaOn c8 d e f g a b c d e \\cadenzaOff | c1 | }");
   assert.deepEqual(cadenza.problems, []);
 });
@@ -70,10 +81,10 @@ test('included files are read beside the score, and variables carry music betwee
   assert.deepEqual(score.files, ['', 'parts/notes.ily', 'parts/words.ily']);
   assert.deepEqual(pitches(score), ["c''", "b'", "a'", "g'"]);
   assert.deepEqual(score.problems, []);
-  const staff = first(score).music.children[0]!;
+  const staff = present(first(score).music.children[0], 'first(score).music.children[0]');
   assert.ok('lyrics' in staff);
   assert.deepEqual(
-    staff.lyrics[0]!.syllables.map(s => s.text),
+    present(staff.lyrics[0], 'staff.lyrics[0]').syllables.map(s => s.text),
     ['la', 'la', 'la', 'la'],
   );
 });
@@ -104,14 +115,20 @@ test('books, book parts and several scores keep their order and titles', () => {
     score.books.map(b => b.title),
     ['One', 'Two'],
   );
-  assert.equal(score.books[0]!.scores.length, 2);
+  assert.equal(present(score.books[0], 'score.books[0]').scores.length, 2);
   /* scores outside any book are one book, as LilyPond engraves them one after the other on the same pages */
   const loose = scoreOf('\\score { { c1 } \\header { piece = "I" } }\n\\score { { d1 } \\header { piece = "II" } }');
   assert.equal(loose.books.length, 1);
-  assert.equal(loose.books[0]!.scores.length, 2);
+  assert.equal(present(loose.books[0], 'loose.books[0]').scores.length, 2);
   /* what a \layout says of empty staves is kept with the score */
   const hiding = scoreOf('\\score { { c1 } \\layout { \\context { \\Staff \\RemoveEmptyStaves } } }');
-  assert.equal(hiding.books[0]!.scores[0]!.hideEmpty, 'later');
+  assert.equal(
+    present(
+      present(hiding.books[0], 'hiding.books[0]').scores[0],
+      "present(hiding.books[0], 'hiding.books[0]').scores[0]",
+    ).hideEmpty,
+    'later',
+  );
 });
 
 test('a file of parts with no score of its own shows the music of each of its variables as a staff named by it', () => {
@@ -120,14 +137,34 @@ test('a file of parts with no score of its own shows the music of each of its va
     { 'global.ily': 'global = { \\time 4/4 }\nother = { g1 }' },
   );
   assert.equal(score.books.length, 1);
-  const staves = score.books[0]!.scores[0]!.music.children;
+  const staves = present(
+    present(score.books[0], 'score.books[0]').scores[0],
+    "present(score.books[0], 'score.books[0]').scores[0]",
+  ).music.children;
   assert.deepEqual(
     staves.map(staff => (staff.type === 'staff' ? staff.instrument : 'group')),
     ['violin', 'viola'],
     'the variables of this file, not of the file it includes, and no lyrics',
   );
-  assert.equal(eventsOf(score.books[0]!.scores[0]!.music).filter(event => event.kind === 'note').length, 5);
-  assert.equal(scoreOf('violin = { c1 }\n\\score { \\violin }').books[0]!.scores[0]!.music.children.length, 1);
+  assert.equal(
+    eventsOf(
+      present(
+        present(score.books[0], 'score.books[0]').scores[0],
+        "present(score.books[0], 'score.books[0]').scores[0]",
+      ).music,
+    ).filter(event => event.kind === 'note').length,
+    5,
+  );
+  assert.equal(
+    present(
+      present(
+        scoreOf('violin = { c1 }\n\\score { \\violin }').books[0],
+        "scoreOf('violin = { c1 }\\n\\\\score { \\\\violin }').books[0]",
+      ).scores[0],
+      "present(scoreOf('violin = { c1 }\\n\\\\score { \\\\violin }')....",
+    ).music.children.length,
+    1,
+  );
 });
 
 test('a variable whose text did not change is read as it was, and again where what it reads changed', () => {
@@ -152,10 +189,16 @@ test('a variable whose text did not change is read as it was, and again where wh
 test('a clef with an octave mark is read written in quotes or not, as LilyPond reads both', () => {
   const score = scoreOf(String.raw`\new Staff { \clef treble_8 c4 \clef "bass_8" d \clef tenor^15 e }`);
   assert.deepEqual(score.problems, []);
-  const staff = score.books[0]!.scores[0]!.music.children[0]!;
+  const staff = present(
+    present(present(score.books[0], 'score.books[0]').scores[0], "present(score.books[0], 'score.books[0]').scores[0]")
+      .music.children[0],
+    "present(present(score.books[0], 'score.books[0]').scores[...",
+  );
   assert.ok(staff.type === 'staff');
   assert.deepEqual(
-    staff.voices[0]!.events.filter(event => event.kind === 'clef').map(event => event.value),
+    present(staff.voices[0], 'staff.voices[0]')
+      .events.filter(event => event.kind === 'clef')
+      .map(event => event.value),
     ['treble_8', 'bass_8', 'tenor^15'],
   );
 });
@@ -166,11 +209,21 @@ test('drums of \\drummode are read by their names, short and long, a chord of th
   );
   assert.deepEqual(score.problems, []);
   assert.deepEqual(score.gaps, []);
-  const staff = score.books[0]!.scores[0]!.music.children[0]!;
+  const staff = present(
+    present(present(score.books[0], 'score.books[0]').scores[0], "present(score.books[0], 'score.books[0]').scores[0]")
+      .music.children[0],
+    "present(present(score.books[0], 'score.books[0]').scores[...",
+  );
   assert.ok(staff.type === 'staff' && staff.kind === 'DrumStaff');
   assert.deepEqual(
     staff.voices.map(voice =>
-      voice.events.filter(event => event.notes).map(event => event.notes!.map(note => note.drum).join('+')),
+      voice.events
+        .filter(event => event.notes)
+        .map(event =>
+          present(event.notes, 'event.notes')
+            .map(note => note.drum)
+            .join('+'),
+        ),
     ),
     [
       ['cymc+hh', 'hihat', 'sn'],
@@ -185,10 +238,17 @@ test('chord names are read one by one, each with what follows its colon and a ba
     String.raw`\new ChordNames { \chordmode { c1 g:7 a2:m7.5- e/gis } \transpose c d \chordmode { c1:sus4/+g } }`,
   );
   assert.deepEqual(score.problems, []);
-  const staff = score.books[0]!.scores[0]!.music.children[0]!;
+  const staff = present(
+    present(present(score.books[0], 'score.books[0]').scores[0], "present(score.books[0], 'score.books[0]').scores[0]")
+      .music.children[0],
+    "present(present(score.books[0], 'score.books[0]').scores[...",
+  );
   assert.ok(staff.type === 'staff' && staff.kind === 'ChordNames');
   assert.deepEqual(
-    staff.voices[0]!.events.map(event => [event.value, event.notes!.map(note => nameOf(note.pitch, 'nederlands'))]),
+    present(staff.voices[0], 'staff.voices[0]').events.map(event => [
+      event.value,
+      present(event.notes, 'event.notes').map(note => nameOf(note.pitch, 'nederlands')),
+    ]),
     [
       ['', ['c']],
       [':7', ['g']],

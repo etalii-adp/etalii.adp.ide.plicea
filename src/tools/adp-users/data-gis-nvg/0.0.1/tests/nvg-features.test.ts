@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { kmBetween } from '../../../../libraries/library-geo/0.0.1/public';
 import { bearingOf, destination, featuresOf } from '../client/geo';
 import { readNvg } from '../format/read';
+import { present } from '../../../../../core/platform/present';
 
 const EVERY = readFileSync('src/tools/adp-users/data-gis-nvg/0.0.1/tests/fixtures/every-element.nvg', 'utf8');
 const near = (a: number, b: number, within: number, what: string): void =>
@@ -46,7 +47,7 @@ test('every element that can be drawn is a feature, a group its parts and a mult
       '@14.2.2 Point',
     ],
   );
-  const unit = features[0]!;
+  const unit = present(features[0], 'features[0]');
   assert.deepEqual(unit.properties, {
     type: 'point',
     uri: 'urn:unit:1',
@@ -62,9 +63,15 @@ test('every element that can be drawn is a feature, a group its parts and a mult
 test('a circle is round at its radius, an ellipse turned, an arc band between its radii, and a corridor as wide as it says', () => {
   const features = featuresOf(readNvg(EVERY).elements);
   const ring = (id: string) => {
-    const geometry = features.find(feature => feature.id === id)!.geometry;
+    const geometry = present(
+      features.find(feature => feature.id === id),
+      'features.find(feature => feature.id === id)',
+    ).geometry;
     assert.equal(geometry.type, 'Polygon');
-    return (geometry as { coordinates: Array<Array<[number, number]>> }).coordinates[0]!;
+    return present(
+      (geometry as { coordinates: Array<Array<[number, number]>> }).coordinates[0],
+      '(geometry as { coordinates: Array<Array<[number, number]>...',
+    );
   };
   const centre: [number, number] = [5, 52];
   for (const place of ring('@5')) {
@@ -84,6 +91,16 @@ test('a circle is round at its radius, an ellipse turned, an arc band between it
     [5, 52],
     [5.4, 52.2],
   ];
-  near(kmBetween(corridor[0]!, corridor.at(-2)!), 0.8, 0.01, 'the width at its start');
-  near(kmBetween(line[0]!, corridor[0]!), 0.4, 0.01, 'half the width each side');
+  near(
+    kmBetween(present(corridor[0], 'corridor[0]'), present(corridor.at(-2), 'corridor.at(-2)')),
+    0.8,
+    0.01,
+    'the width at its start',
+  );
+  near(
+    kmBetween(present(line[0], 'line[0]'), present(corridor[0], 'corridor[0]')),
+    0.4,
+    0.01,
+    'half the width each side',
+  );
 });

@@ -28,6 +28,7 @@ import {
   stretched,
 } from '../client/primitives';
 import { userTools } from '../../../../../core/loader/set';
+import { present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -103,8 +104,8 @@ test('a shape names its primitive as <group>/<id>, and the tool finds it by that
   for (const primitive of primitives()) {
     assert.equal(primitiveOf(said(primitive)), primitive);
   }
-  assert.equal(spelled(primitiveOf('basic/rectangle')!), 'basic/rectangle');
-  assert.equal(primitiveOf('basic/rectangle')!.name, 'Rectangle');
+  assert.equal(spelled(present(primitiveOf('basic/rectangle'), "primitiveOf('basic/rectangle')")), 'basic/rectangle');
+  assert.equal(present(primitiveOf('basic/rectangle'), "primitiveOf('basic/rectangle')").name, 'Rectangle');
   for (const name of ['basic/no-such', 'none/rectangle', 'rectangle', '', 'basic/rectangle/x', 'toString']) {
     assert.equal(primitiveOf(name), undefined, `"${name}" finds a primitive`);
   }
@@ -204,7 +205,11 @@ test('a primitive has an anchor point on each of its four sides, named for the s
       assert.equal(anchor.leaves, side, `${said(primitive)}: a line leaves "${side}" towards ${anchor.leaves}`);
     }
     /* the four lie where their names say: the top one over the bottom one, the left one left of the right one */
-    const at = (side: string) => primitive.anchors.find(one => one.id === side)!;
+    const at = (side: string) =>
+      present(
+        primitive.anchors.find(one => one.id === side),
+        'primitive.anchors.find(one => one.id === side)',
+      );
     assert.ok(at('top').y < at('bottom').y, `${said(primitive)}: "top" is not over "bottom"`);
     assert.ok(at('left').x < at('right').x, `${said(primitive)}: "left" is not left of "right"`);
   }
@@ -502,13 +507,16 @@ test('a primitive that no file of the tool names, described here and handed to t
     assert.deepEqual(shapeLook(shape(looked)), {
       colour: 'var(--purple)',
       width: 4,
-      dashes: shapeLook({ ...shape(looked), primitive: 'basic/rectangle' })!.dashes,
+      dashes: present(
+        shapeLook({ ...shape(looked), primitive: 'basic/rectangle' }),
+        "shapeLook({ ...shape(looked), primitive: 'basic/rectangle...",
+      ).dashes,
       forms: [
         { form: { is: 'polygon', points: '40,0 80,42 40,120 0,42' }, fill: 'var(--teal)' },
         { form: { is: 'line', x1: 40, y1: 0, x2: 40, y2: 120 }, fill: 'none' },
       ],
     });
-    assert.ok(shapeLook(shape(looked))!.dashes);
+    assert.ok(present(shapeLook(shape(looked)), 'shapeLook(shape(looked))').dashes);
     /* clicked: with no fill on its outline and on its stick, and not beside them; with a fill anywhere in its box */
     assert.equal(under(doc.objects, 160, 182, 0)?.id, 'a000000001');
     assert.equal(under(doc.objects, 200, 200, 0)?.id, 'a000000001');

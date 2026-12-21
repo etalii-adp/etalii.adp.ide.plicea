@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { dtgOf, localOf, modifierField, modifierFieldsOf, modifierRefused, MODIFIERS_ALWAYS } from '../public';
+import { present } from '../../../../../core/platform/present';
 
 test('the fields of a symbol are the modifiers it takes and the ones it has, in one order', () => {
   const fields = modifierFieldsOf(['Z', 'T', 'A', 'W', 'S'], ['G']).map(one => one.letter);
@@ -24,20 +25,29 @@ test('every modifier Peter named is a field of its own, typed as what it holds',
     ['Additional information', 'text'],
   ]);
   assert.equal(modifierField('AS')?.input.kind, 'country');
-  assert.equal(modifierRefused(modifierField('AS')!, 'NLD'), undefined);
-  assert.match(modifierRefused(modifierField('AS')!, 'Netherlands') ?? '', /three capital letters/);
-  assert.match(modifierRefused(modifierField('X')!, 'FL300') ?? '', /a number/);
+  assert.equal(modifierRefused(present(modifierField('AS'), "modifierField('AS')"), 'NLD'), undefined);
+  assert.match(
+    modifierRefused(present(modifierField('AS'), "modifierField('AS')"), 'Netherlands') ?? '',
+    /three capital letters/,
+  );
+  assert.match(modifierRefused(present(modifierField('X'), "modifierField('X')"), 'FL300') ?? '', /a number/);
 });
 
 test('a value is refused where it is not what the field holds', () => {
-  const course = modifierField('Q')!;
+  const course = present(modifierField('Q'), "modifierField('Q')");
   assert.equal(modifierRefused(course, '90'), undefined);
   assert.match(modifierRefused(course, '361') ?? '', /from 0 to 360/);
   assert.match(modifierRefused(course, '9.5') ?? '', /whole number/);
-  assert.match(modifierRefused(modifierField('T')!, 'a;b') ?? '', /separates the modifiers/);
-  assert.match(modifierRefused(modifierField('F')!, '*') ?? '', /one of \+, -, ±/);
-  assert.equal(modifierRefused(modifierField('W')!, '151200ZDEC2026'), undefined);
-  assert.match(modifierRefused(modifierField('W')!, '2026-12-15') ?? '', /date-time group/);
+  assert.match(
+    modifierRefused(present(modifierField('T'), "modifierField('T')"), 'a;b') ?? '',
+    /separates the modifiers/,
+  );
+  assert.match(modifierRefused(present(modifierField('F'), "modifierField('F')"), '*') ?? '', /one of \+, -, ±/);
+  assert.equal(modifierRefused(present(modifierField('W'), "modifierField('W')"), '151200ZDEC2026'), undefined);
+  assert.match(
+    modifierRefused(present(modifierField('W'), "modifierField('W')"), '2026-12-15') ?? '',
+    /date-time group/,
+  );
 });
 
 test('a date-time group goes to and from the date and time a browser picks', () => {

@@ -12,8 +12,13 @@ import {
   symbolKnown,
 } from '../client/public';
 import { namedSymbols } from '../public';
+import { present } from '../../../../../core/platform/present';
 
-const part = (parts: ReturnType<typeof letterParts>, id: string) => parts.find(one => one.id === id)!;
+const part = (parts: ReturnType<typeof letterParts>, id: string) =>
+  present(
+    parts.find(one => one.id === id),
+    'parts.find(one => one.id === id)',
+  );
 
 test('each part of a letter code is read and written in its place', () => {
   const code = 'SFGPUCI---AENL-';
@@ -43,13 +48,21 @@ test('each part of a letter code is read and written in its place', () => {
     letterParts('GFGPGLB--------').some(one => one.id === 'modifier'),
     false,
   );
-  assert.ok(part(parts, 'country').options!.some(([value, name]) => value === 'NL' && name.includes('Netherlands')));
+  assert.ok(
+    present(part(parts, 'country').options, "part(parts, 'country').options").some(
+      ([value, name]) => value === 'NL' && name.includes('Netherlands'),
+    ),
+  );
 });
 
 test('each part of a numeric code is read and written in its place, the country lengthening it', () => {
   const code = '10031000141211000000';
   const parts = numericParts();
-  const of = (id: string) => parts.find(one => one.id === id)!;
+  const of = (id: string) =>
+    present(
+      parts.find(one => one.id === id),
+      'parts.find(one => one.id === id)',
+    );
   assert.equal(partOf(code, of('amplifier')), '14');
   assert.equal(partOf(code, of('entity')), '121100');
   assert.equal(withPart(code, of('identity'), '6', false), '10061000141211000000');

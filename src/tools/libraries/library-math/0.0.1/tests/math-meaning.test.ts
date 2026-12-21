@@ -20,6 +20,7 @@ import {
   boundName,
   type Om,
 } from '../meaning';
+import { present } from '../../../../../core/platform/present';
 
 const SAMPLE = `<?xml version="1.0" encoding="UTF-8"?>
 <OMOBJ xmlns="http://www.openmath.org/OpenMath" version="2.0">
@@ -50,28 +51,28 @@ test('every kind of object is read, with its span', () => {
   const read = readOpenMath(SAMPLE);
   assert.deepEqual(read.faults, []);
   assert.equal(read.objects.length, 1);
-  const om = read.objects[0]!.om;
+  const om = present(read.objects[0], 'read.objects[0]').om;
   assert.equal(om.kind, 'OMATTR');
   assert.equal(om.id, 'a1');
-  assert.equal(SAMPLE.slice(om.span!.start, om.span!.start + 7), '<OMATTR');
+  assert.equal(SAMPLE.slice(present(om.span, 'om.span').start, present(om.span, 'om.span').start + 7), '<OMATTR');
   assert.deepEqual(attributionOf(om, 'sts', 'type'), {
     kind: 'OMS',
     cd: 'setname1',
     name: 'R',
     span: (attributionOf(om, 'sts', 'type') as Om).span,
   });
-  const body = omAt(om, [2])!;
+  const body = present(omAt(om, [2]), 'omAt(om, [2])');
   assert.equal(body.kind, 'OMBIND');
-  assert.equal(boundName(omAt(om, [2, 1])!), 'x');
-  const plus = omAt(om, [2, 2])!;
+  assert.equal(boundName(present(omAt(om, [2, 1]), 'omAt(om, [2, 1])')), 'x');
+  const plus = present(omAt(om, [2, 2]), 'omAt(om, [2, 2])');
   assert.equal(plus.kind, 'OMA');
   assert.deepEqual(
     (plus.kind === 'OMA' ? plus.args : []).map(one => one.kind),
     ['OMA', 'OMF', 'OMSTR', 'OMB', 'OMR', 'OME', 'OMFOREIGN'],
   );
-  const text = omAt(om, [2, 2, 3])!;
+  const text = present(omAt(om, [2, 2, 3]), 'omAt(om, [2, 2, 3])');
   assert.equal(text.kind === 'OMSTR' && text.text, 'a & b');
-  const foreign = omAt(om, [2, 2, 7])!;
+  const foreign = present(omAt(om, [2, 2, 7]), 'omAt(om, [2, 2, 7])');
   assert.equal(foreign.kind === 'OMFOREIGN' && foreign.xml, '\\alpha');
   assert.deepEqual(pathOfId(om, 't'), [2, 2]);
   assert.deepEqual(
@@ -84,9 +85,12 @@ test('every kind of object is read, with its span', () => {
 });
 
 test('an object written and read again is the same object', () => {
-  const om = readOpenMath(SAMPLE).objects[0]!.om;
+  const om = present(readOpenMath(SAMPLE).objects[0], 'readOpenMath(SAMPLE).objects[0]').om;
   for (const layout of [undefined, { indent: '', step: '  ', eol: '\n' }]) {
-    const again = readOpenMath(omDocument(om, layout)).objects[0]!.om;
+    const again = present(
+      readOpenMath(omDocument(om, layout)).objects[0],
+      'readOpenMath(omDocument(om, layout)).objects[0]',
+    ).om;
     assert.ok(sameOm(om, again), omXml(om, layout));
   }
   assert.ok(sameOm(unwritten(om), om));
@@ -110,7 +114,10 @@ test('a stream of objects and an element of objects are both read', () => {
     ['OMV', 'OMI'],
   );
   assert.equal(
-    `${one}\n${two}\n`.slice(stream.objects[1]!.element.span.start, stream.objects[1]!.element.span.end),
+    `${one}\n${two}\n`.slice(
+      present(stream.objects[1], 'stream.objects[1]').element.span.start,
+      present(stream.objects[1], 'stream.objects[1]').element.span.end,
+    ),
     two,
   );
   const held = readOpenMath(`<list>${one}${two}</list>`);

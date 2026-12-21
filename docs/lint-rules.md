@@ -72,7 +72,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-SAFETY-001 | `typescript/no-explicit-any` | warn | 18 |
 | ADP-SAFETY-006 | `typescript/no-extra-non-null-assertion` | error |  |
 | ADP-SAFETY-006 | `typescript/no-non-null-asserted-optional-chain` | warn | 1 |
-| ADP-SAFETY-006 | `typescript/no-non-null-assertion` | warn | 2971 |
+| ADP-SAFETY-006 | `typescript/no-non-null-assertion` | error |  |
 | ADP-SAFETY-007 | `typescript/no-unnecessary-type-assertion` | warn | 1369 |
 | ADP-SAFETY-008 | `typescript/ban-ts-comment` | error |  |
 | ADP-SAFETY-009 | `typescript/no-unsafe-argument` | warn | 47 |

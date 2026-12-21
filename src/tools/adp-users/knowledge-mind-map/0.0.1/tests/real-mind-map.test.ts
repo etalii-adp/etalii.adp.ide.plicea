@@ -9,6 +9,7 @@ import type { Writable } from '../../../../../core/storage';
 import type { MindMapDocument, MindNode } from '../document';
 import { userTools } from '../../../../../core/loader/set';
 import { realOpened as opened, realUntil as until, refused } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 /* what a new item of each kind of the user portal starts with */
 const STARTERS = userTools().starters;
@@ -27,10 +28,13 @@ test('a mind map is served with its own tool on a real file, read as that reads 
   );
   assert.equal(project.content.text(mind), await onDisk(MIND));
   /* a branch that is renamed is one line of the file, and a branch that is added is its own lines */
-  shown.root.children![0]!.text = 'Move the load';
+  present(
+    present(shown.root.children, 'shown.root.children')[0],
+    "present(shown.root.children, 'shown.root.children')[0]",
+  ).text = 'Move the load';
   await project.content.write(mind, structuredClone(shown));
   assert.deepEqual(changed(MIND), ['-        "text": "Shift the load",', '+        "text": "Move the load",']);
-  shown.root.children!.push({ text: 'Ask the drivers' });
+  present(shown.root.children, 'shown.root.children').push({ text: 'Ask the drivers' });
   await project.content.write(mind, structuredClone(shown));
   const lines = changed(MIND);
   assert.ok(lines.includes('+        "text": "Ask the drivers"'), lines.join('\n'));
@@ -61,9 +65,12 @@ test('a file that is empty, that is not JSON, and that is JSON its tool does not
       const told = `${path} cannot be read by its tool. ${says}`;
       await until(
         `The error "${says}" of ${path}`,
-        () => errors().length === 1 && errors()[0]!.message.startsWith(told),
+        () => errors().length === 1 && present(errors()[0], 'errors()[0]').message.startsWith(told),
       );
-      assert.deepEqual([errors()[0]!.disables, errors()[0]!.action], [true, { label: 'Open as Text', path }]);
+      assert.deepEqual(
+        [present(errors()[0], 'errors()[0]').disables, present(errors()[0], 'errors()[0]').action],
+        [true, { label: 'Open as Text', path }],
+      );
       /* its tool does not write over it, whatever it holds */
       await until(`The text of ${path}`, () => project.content.text(of) === text);
       assert.equal((await refused(project.content.write(of, shown))).code, 'disabled', `${path}: ${says}`);
@@ -92,22 +99,32 @@ test('a new mind map gets a file with what the online version gives a new one, w
       .filter(line => line.startsWith('?? '))
       .map(line => line.slice(3));
     assert.equal(file.length, 1, `${kind}: ${file.join()}`);
-    assert.ok(file[0]!.startsWith(`${level}/`) && file[0]!.endsWith(ending), file[0]);
+    assert.ok(
+      present(file[0], 'file[0]').startsWith(`${level}/`) && present(file[0], 'file[0]').endsWith(ending),
+      file[0],
+    );
     /* the file holds the starter of its kind, laid out as a tool writes it, and the level names it in one line */
-    assert.equal(idless(await onDisk(file[0]!)), idless(laidOut(STARTERS[kind]!.newExampleFile(added.name))));
+    assert.equal(
+      idless(await onDisk(present(file[0], 'file[0]'))),
+      idless(laidOut(present(STARTERS[kind], 'STARTERS[kind]').newExampleFile(added.name))),
+    );
     const entry = (await onDisk(`${level}/.adp`)).split('\n').filter(line => line.includes(`id: ${added.id},`));
     assert.equal(entry.length, 1);
     assert.match(
-      entry[0]!,
-      new RegExp(`file: ${file[0]!.slice(level.length + 1).replace('.', '\\.')}, name: "${added.name}"`),
+      present(entry[0], 'entry[0]'),
+      new RegExp(
+        `file: ${present(file[0], 'file[0]')
+          .slice(level.length + 1)
+          .replace('.', '\\.')}, name: "${added.name}"`,
+      ),
     );
     /* its tool reads it, and it is no error */
     assert.deepEqual(
       JSON.parse(idless(JSON.stringify(await doc<object>(added), null, 2))),
-      JSON.parse(idless(JSON.stringify(STARTERS[kind]!.newExampleFile(added.name), null, 2))),
+      JSON.parse(idless(JSON.stringify(present(STARTERS[kind], 'STARTERS[kind]').newExampleFile(added.name), null, 2))),
     );
     assert.deepEqual(
-      project.status.problems.filter(problem => problem.paths.includes(file[0]!)),
+      project.status.problems.filter(problem => problem.paths.includes(present(file[0], 'file[0]'))),
       [],
     );
   }
@@ -166,7 +183,22 @@ test('a mind map of three thousand branches in a real folder is written, read an
   let before = whole.split('\n');
   for (let at = 0; at < STEPS; at++) {
     const now = structuredClone(project.content.doc<MindMapDocument>(mind)) as Writable<MindMapDocument>;
-    now.root.children![at]!.children![at % 9]!.children![at % 10]!.text = `Renamed ${at + 1}`;
+    present(
+      present(
+        present(
+          present(
+            present(
+              present(now.root.children, 'now.root.children')[at],
+              "present(now.root.children, 'now.root.children')[at]",
+            ).children,
+            "present(present(now.root.children, 'now.root.children')[a...",
+          )[at % 9],
+          "present(present(present(now.root.children, 'now.root.chil...",
+        ).children,
+        "present(present(present(present(now.root.children, 'now.r...",
+      )[at % 10],
+      'present(present(present(present(present(now.root.children...',
+    ).text = `Renamed ${at + 1}`;
     if (at) {
       took.push((await timed(project.content.write(mind, now)))[1]);
     } else {
@@ -180,12 +212,17 @@ test('a mind map of three thousand branches in a real folder is written, read an
     const after = (await onDisk(MIND)).split('\n');
     assert.equal(after.length, before.length);
     const other = after.filter((line, row) => line !== before[row]);
-    assert.deepEqual(other, [`${/^ */.exec(other[0] ?? '')![0]}"text": "Renamed ${at + 1}"`]);
+    assert.deepEqual(other, [
+      `${present(/^ */.exec(other[0] ?? ''), "/^ */.exec(other[0] ?? '')")[0]}"text": "Renamed ${at + 1}"`,
+    ]);
     before = after;
   }
   assert.equal(clone.git('status', '--porcelain'), ` M ${MIND}\n`);
   const sorted = [...took].sort((a, b) => a - b);
-  const [median, slowest] = [sorted[STEPS / 2]!, sorted[STEPS - 1]!];
+  const [median, slowest] = [
+    present(sorted[STEPS / 2], 'sorted[STEPS / 2]'),
+    present(sorted[STEPS - 1], 'sorted[STEPS - 1]'),
+  ];
   const asked = Math.max(first, next, last);
   t.diagnostic(
     `a mind map of 3000 branches, ${Math.round(whole.length / 1024)} kB, in a real folder: written whole in ${written.toFixed(0)} ms; read by a second window in ${read.toFixed(0)} ms; one renamed branch written in ${median.toFixed(0)} ms (the slowest of ${STEPS}: ${slowest.toFixed(0)} ms); a call that reads the hierarchy meanwhile answered in ${asked.toFixed(0)} ms at the most`,

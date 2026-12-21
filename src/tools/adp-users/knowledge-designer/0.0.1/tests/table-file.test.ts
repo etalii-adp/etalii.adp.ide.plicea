@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import type { KnowledgeTableDocument } from '../document';
 import { stampDocument as stampTable } from '../../../../../core/disk/document';
 import { readTable, writeTable, type TableIdentity } from '../disk/disk';
+import { present } from '../../../../../core/platform/present';
 
 const ID = 'cj8pkwig2c0z648oyjl1ljawa';
 const KIND = 'adp/knowledge-designer@0.0.1';
@@ -397,7 +398,7 @@ test('a change is the lines of what changed: a changed entry is its line, an add
   const before = linesOf(EXAMPLE);
   /* a cell of a row */
   const changed = structuredClone(table);
-  changed.rows[0].cells![2].number = 3;
+  present(changed.rows[0].cells, 'changed.rows[0].cells')[2].number = 3;
   const after = linesOf(writeTable(identity, changed));
   assert.equal(after.length, before.length);
   assert.deepEqual(

@@ -10,6 +10,7 @@ import { agent } from '../service/agent/agent';
 import { setRoute } from '../client/operations';
 import { laidOut, routedLine } from '../client/layout';
 import type { CascadingDocument } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const IDENTITY = { header: [], id: 'g1', name: 'Grid', kind: 'adp/knowledge-cascading-dependency-graph@0.0.1' };
 const graph = (): CascadingDocument => ({
@@ -45,7 +46,12 @@ test('a route is kept in the file, straight as none, and one that is no route is
 test('a route is shared with its dependency, and a line with no route of the graph is refused', () => {
   const shared = cascadingSharedOf(ordersOf, graph());
   assert.deepEqual(cascadingDocOf(shared), graph());
-  const line = lineOfCascading(shared.objects.find(one => one.id === 'd.d1')!);
+  const line = lineOfCascading(
+    present(
+      shared.objects.find(one => one.id === 'd.d1'),
+      "shared.objects.find(one => one.id === 'd.d1')",
+    ),
+  );
   assert.ok(cascadingOfLine(line));
   assert.equal(cascadingOfLine(line.replace('"curve"', '"wavy"')), undefined);
   assert.equal(cascadingOfLine(line.replace('"curve"', '"straight"')), undefined, 'straight is shared as none');
@@ -65,15 +71,18 @@ test('the route of several dependencies changes at once, straight taking it away
 test('the agent draws dependencies along a route, all or by id, and refuses a route it does not know', () => {
   const doc = { identity: IDENTITY, graph: graph() };
   const run = (name: string, args: Record<string, unknown>) =>
-    agent.functions.find(fn => fn.name === name)!.run(doc, args);
+    present(
+      agent.functions.find(fn => fn.name === name),
+      'agent.functions.find(fn => fn.name === name)',
+    ).run(doc, args);
   const all = run('route_dependencies', { route: 'rounded', all: true });
   assert.deepEqual(
-    all.document!.graph.dependencies.map(one => one.route),
+    present(all.document, 'all.document').graph.dependencies.map(one => one.route),
     ['rounded', 'rounded'],
   );
   assert.match(all.said, /lines of 2 dependencies are drawn rounded/);
   const one = run('route_dependencies', { route: 'straight', dependencies: ['d1'] });
-  assert.equal(one.document!.graph.dependencies[0].route, undefined);
+  assert.equal(present(one.document, 'one.document').graph.dependencies[0].route, undefined);
   assert.throws(
     () => run('route_dependencies', { route: 'wavy', all: true }),
     /one of straight, curve, angled, rounded/,
@@ -82,8 +91,17 @@ test('the agent draws dependencies along a route, all or by id, and refuses a ro
   assert.throws(() => run('route_dependencies', { route: 'curve', all: 'yes' }), /true or false/);
   const bare = { identity: IDENTITY, graph: { ...graph(), dependencies: [] } };
   const adds = (args: Record<string, unknown>) =>
-    agent.functions.find(fn => fn.name === 'add_dependency')!.run(bare, args);
-  assert.equal(adds({ from: 'a', to: 'b', route: 'angled' }).document!.graph.dependencies[0].route, 'angled');
+    present(
+      agent.functions.find(fn => fn.name === 'add_dependency'),
+      "agent.functions.find(fn => fn.name === 'add_dependency')",
+    ).run(bare, args);
+  assert.equal(
+    present(
+      adds({ from: 'a', to: 'b', route: 'angled' }).document,
+      "adds({ from: 'a', to: 'b', route: 'angled' }).document",
+    ).graph.dependencies[0].route,
+    'angled',
+  );
   assert.throws(() => adds({ from: 'b', to: 'a', route: 3 }), /route is a text/);
 });
 
@@ -107,7 +125,7 @@ test('a routed line leaves the side of its box that faces the other box, and com
     ...graph(),
     dependencies: graph().dependencies.map(one => ({ ...one, route: 'curve' as const })),
   });
-  assert.notDeepEqual(lines[0]!.start, lines[1]!.end);
+  assert.notDeepEqual(present(lines[0], 'lines[0]').start, present(lines[1], 'lines[1]').end);
   /* straight keeps the line it always was */
   assert.match(routedLine(from, to, 0).d, /^M[\d. ]+Q/);
 });

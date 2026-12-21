@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { TimelineDocument } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const run = (doc: TimelineDocument, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -35,13 +36,16 @@ test('the agent reads a timeline in the order of time, and adds an element conne
     after: 'Pilot',
   });
   assert.deepEqual(before, START, 'the document it was given stays as it was');
-  const doc = added.document!;
+  const doc = present(added.document, 'added.document');
   const training = doc.elements[2];
   assert.deepEqual(
     [training.label, training.begin, training.end, training.row],
     ['Training', '2027-02-01', '2027-03-15', 2],
   );
-  assert.deepEqual([doc.connections![1].from, doc.connections![1].to], ['pilot', training.id]);
+  assert.deepEqual(
+    [present(doc.connections, 'doc.connections')[1].from, present(doc.connections, 'doc.connections')[1].to],
+    ['pilot', training.id],
+  );
   assert.match(added.said, /connected from "Pilot"/);
 });
 
@@ -56,19 +60,28 @@ test('the agent refuses what a timeline cannot hold, in words it can act on', ()
 });
 
 test('the agent changes, moves, relabels and takes away, and arranges the rows', () => {
-  const moment = run(START, 'change_element', { element: 'pilot', end: '' }).document!;
+  const moment = present(
+    run(START, 'change_element', { element: 'pilot', end: '' }).document,
+    "run(START, 'change_element', { element: 'pilot', end: '' ...",
+  );
   assert.equal(moment.elements[0].end, undefined);
-  const moved = run(START, 'move_element', { element: 'Pilot', days: 7, row: 3 }).document!;
+  const moved = present(
+    run(START, 'move_element', { element: 'Pilot', days: 7, row: 3 }).document,
+    "run(START, 'move_element', { element: 'Pilot', days: 7, r...",
+  );
   assert.deepEqual(
     [moved.elements[0].begin, moved.elements[0].end, moved.elements[0].row],
     ['2027-01-11', '2027-03-08', 3],
   );
-  const said = run(START, 'change_connection', { from: 'pilot', to: 'live', label: 'decides' }).document!;
-  assert.equal(said.connections![0].label, 'decides');
+  const said = present(
+    run(START, 'change_connection', { from: 'pilot', to: 'live', label: 'decides' }).document,
+    "run(START, 'change_connection', { from: 'pilot', to: 'liv...",
+  );
+  assert.equal(present(said.connections, 'said.connections')[0].label, 'decides');
   const gone = run(START, 'remove_element', { element: 'live' });
-  assert.deepEqual(gone.document!.connections, []);
+  assert.deepEqual(present(gone.document, 'gone.document').connections, []);
   assert.match(gone.said, /with its 1 connection/);
-  const arranged = run(moved, 'arrange', {}).document!;
+  const arranged = present(run(moved, 'arrange', {}).document, "run(moved, 'arrange', {}).document");
   assert.deepEqual(
     arranged.elements.map(one => one.row),
     [0, 0],
@@ -87,14 +100,20 @@ test('the agent imports many elements as one change, following each other by the
     arrange: true,
   });
   assert.deepEqual(before, START, 'the document it was given stays as it was');
-  const doc = done.document!;
+  const doc = present(done.document, 'done.document');
   assert.deepEqual(
     doc.elements.map(one => one.label),
     ['Pilot', 'Go live', 'Design', 'Build', 'Ship'],
   );
-  const id = (label: string) => doc.elements.find(one => one.label === label)!.id;
+  const id = (label: string) =>
+    present(
+      doc.elements.find(one => one.label === label),
+      'doc.elements.find(one => one.label === label)',
+    ).id;
   assert.deepEqual(
-    doc.connections!.slice(1).map(one => [one.from, one.to]),
+    present(doc.connections, 'doc.connections')
+      .slice(1)
+      .map(one => [one.from, one.to]),
     [
       ['pilot', id('Design')],
       [id('Design'), id('Build')],

@@ -22,6 +22,7 @@ import {
   whyNotUnder,
 } from '../client/operations';
 import { userTools } from '../../../../../core/loader/set';
+import { present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -36,7 +37,11 @@ const map = (): MindMapDocument => ({
     ],
   },
 });
-const texts = (doc: MindMapDocument, path: string): string[] => nodeAt(doc, path)!.children!.map(node => node.text);
+const texts = (doc: MindMapDocument, path: string): string[] =>
+  present(
+    present(nodeAt(doc, path), 'nodeAt(doc, path)').children,
+    "present(nodeAt(doc, path), 'nodeAt(doc, path)').children",
+  ).map(node => node.text);
 
 test('a branch goes under a node, or right after it, and is the node that is marked', () => {
   const doc = map();
@@ -47,9 +52,9 @@ test('a branch goes under a node, or right after it, and is the node that is mar
   /* the central topic has no siblings: it gets a branch */
   assert.equal(addSibling(doc, 'r', 'D'), 'r.3');
   /* a folded node is unfolded to show what was added under it */
-  doc.root.children![1].folded = true;
+  present(doc.root.children, 'doc.root.children')[1].folded = true;
   addChild(doc, 'r.1', 'B2');
-  assert.equal(doc.root.children![1].folded, undefined);
+  assert.equal(present(doc.root.children, 'doc.root.children')[1].folded, undefined);
 });
 
 test('a node moves among its siblings with what is under it, no further than the first or the last', () => {
@@ -71,29 +76,29 @@ test('a node moves among its siblings with what is under it, no further than the
 
 test('a node goes under another node with everything under it, and the node it goes under unfolds', () => {
   const doc = map();
-  const a2 = nodeAt(doc, 'r.0.1')!;
+  const a2 = present(nodeAt(doc, 'r.0.1'), "nodeAt(doc, 'r.0.1')");
   /* A goes under C, after its last branch (it has none), and takes A1, A2 and A3 with it */
   assert.equal(moveUnder(doc, 'r.0', 'r.2'), 'r.1.0');
   assert.deepEqual(texts(doc, 'r'), ['B', 'C']);
   assert.deepEqual(texts(doc, 'r.1.0'), ['A1', 'A2', 'A3']);
   assert.equal(nodeAt(doc, 'r.1.0.1'), a2, 'the node itself moved, not a copy of it');
   /* at a place among the branches of the node it goes under; one beyond the last is the last */
-  doc.root.children![0].folded = true;
+  present(doc.root.children, 'doc.root.children')[0].folded = true;
   assert.equal(moveUnder(doc, 'r.1.0.2', 'r.0', 0), 'r.0.0');
   assert.deepEqual(texts(doc, 'r.0'), ['A3', 'B1']);
-  assert.equal(nodeAt(doc, 'r.0')!.folded, undefined);
+  assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded, undefined);
   assert.equal(moveUnder(doc, 'r.1.0.0', 'r', 99), 'r.2');
   assert.deepEqual(texts(doc, 'r'), ['B', 'C', 'A1']);
   /* a node whose last branch went is left without branches */
   assert.equal(moveUnder(doc, 'r.1.0.0', 'r.0'), 'r.0.2');
-  assert.equal(nodeAt(doc, 'r.1.0')!.children, undefined);
+  assert.equal(present(nodeAt(doc, 'r.1.0'), "nodeAt(doc, 'r.1.0')").children, undefined);
 });
 
 test('a node goes under none of its own, nor under itself, and the central topic under none', () => {
   const doc = map();
-  assert.match(whyNotUnder(doc, 'r.0', 'r.0.1')!, /its own branches/);
-  assert.match(whyNotUnder(doc, 'r.0', 'r.0')!, /itself/);
-  assert.match(whyNotUnder(doc, 'r', 'r.1')!, /central topic/);
+  assert.match(present(whyNotUnder(doc, 'r.0', 'r.0.1'), "whyNotUnder(doc, 'r.0', 'r.0.1')"), /its own branches/);
+  assert.match(present(whyNotUnder(doc, 'r.0', 'r.0'), "whyNotUnder(doc, 'r.0', 'r.0')"), /itself/);
+  assert.match(present(whyNotUnder(doc, 'r', 'r.1'), "whyNotUnder(doc, 'r', 'r.1')"), /central topic/);
   assert.equal(whyNotUnder(doc, 'r.0.1', 'r.1'), null);
   /* where it cannot go, nothing changes */
   assert.equal(moveUnder(doc, 'r.0', 'r.0.1'), 'r.0');
@@ -107,7 +112,7 @@ test('a node goes under none of its own, nor under itself, and the central topic
 
 test('a node goes in under the branch before it, and out next to the node it is under', () => {
   const doc = map();
-  assert.match(whyNotIn(doc, 'r.0.0')!, /No branch comes before it/);
+  assert.match(present(whyNotIn(doc, 'r.0.0'), "whyNotIn(doc, 'r.0.0')"), /No branch comes before it/);
   assert.equal(moveIn(doc, 'r.0.0'), 'r.0.0');
   assert.equal(moveIn(doc, 'r.0.1'), 'r.0.0.0');
   assert.deepEqual(texts(doc, 'r.0'), ['A1', 'A3']);
@@ -115,11 +120,11 @@ test('a node goes in under the branch before it, and out next to the node it is 
   /* out: right after the node it was under */
   assert.equal(moveOut(doc, 'r.0.0.0'), 'r.0.1');
   assert.deepEqual(texts(doc, 'r.0'), ['A1', 'A2', 'A3']);
-  assert.equal(nodeAt(doc, 'r.0.0')!.children, undefined);
+  assert.equal(present(nodeAt(doc, 'r.0.0'), "nodeAt(doc, 'r.0.0')").children, undefined);
   assert.equal(moveOut(doc, 'r.0.2'), 'r.1');
   assert.deepEqual(texts(doc, 'r'), ['A', 'A3', 'B', 'C']);
   /* a main branch is under the central topic already */
-  assert.match(whyNotOut(doc, 'r.1')!, /main branch/);
+  assert.match(present(whyNotOut(doc, 'r.1'), "whyNotOut(doc, 'r.1')"), /main branch/);
   assert.equal(moveOut(doc, 'r.1'), 'r.1');
 });
 
@@ -129,7 +134,7 @@ test('a node is taken away, and the one after it is marked, or the one before it
   assert.deepEqual(texts(doc, 'r.0'), ['A1', 'A3']);
   assert.equal(remove(doc, 'r.0.1'), 'r.0.0');
   assert.equal(remove(doc, 'r.0.0'), 'r.0');
-  assert.equal(nodeAt(doc, 'r.0')!.children, undefined);
+  assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").children, undefined);
   assert.equal(remove(doc, 'r'), 'r');
   assert.equal(doc.root.text, 'Topic');
 });
@@ -137,16 +142,20 @@ test('a node is taken away, and the one after it is marked, or the one before it
 test('a node with branches folds and unfolds, one at a time or all at once, and its file says so', () => {
   const doc = map();
   toggleFold(doc, 'r.0');
-  assert.equal(nodeAt(doc, 'r.0')!.folded, true);
+  assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded, true);
   assert.equal(READS.mindmap(doc), undefined);
   toggleFold(doc, 'r.0');
-  assert.equal(nodeAt(doc, 'r.0')!.folded, undefined);
+  assert.equal(present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded, undefined);
   /* a node with no branches has nothing to fold */
   toggleFold(doc, 'r.2');
-  assert.equal(nodeAt(doc, 'r.2')!.folded, undefined);
+  assert.equal(present(nodeAt(doc, 'r.2'), "nodeAt(doc, 'r.2')").folded, undefined);
   foldAll(doc, true);
   assert.deepEqual(
-    [nodeAt(doc, 'r.0')!.folded, nodeAt(doc, 'r.1')!.folded, nodeAt(doc, 'r.2')!.folded],
+    [
+      present(nodeAt(doc, 'r.0'), "nodeAt(doc, 'r.0')").folded,
+      present(nodeAt(doc, 'r.1'), "nodeAt(doc, 'r.1')").folded,
+      present(nodeAt(doc, 'r.2'), "nodeAt(doc, 'r.2')").folded,
+    ],
     [true, true, undefined],
   );
   foldAll(doc, false);
@@ -160,6 +169,6 @@ test('a node without a colour of its own has the colour of its branch, which a c
   assert.equal(inherited(doc, 'r.0.1'), 'blue');
   assert.equal(inherited(doc, 'r.1'), 'green');
   assert.equal(inherited(doc, 'r.1.0'), 'red');
-  doc.root.children![0].colour = '#123abc';
+  present(doc.root.children, 'doc.root.children')[0].colour = '#123abc';
   assert.equal(inherited(doc, 'r.0.2'), '#123abc');
 });

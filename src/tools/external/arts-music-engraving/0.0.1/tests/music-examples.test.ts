@@ -8,6 +8,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { test } from 'node:test';
 import { checks } from '../service/checks/checks';
+import { present } from '../../../../../core/platform/present';
 
 const FOLDERS = ['examples/atlas-platform/arts', 'examples/orchestral-scores/scores'];
 const FREE = /^(CC0-1\.0|Public Domain|Creative Commons Public Domain|CC BY( \d\.\d)?|CC-BY-\d\.\d)$/i;
@@ -29,7 +30,9 @@ test('every score of the examples is free to use, says so in its own header, and
     const folder = score;
     const music = filesIn(folder).filter(path => /\.i?ly$/.test(path));
     const licences = new Set(
-      music.flatMap(path => [...readFileSync(path, 'utf8').matchAll(/^\s*license\s*=\s*"([^"]*)"/gm)].map(m => m[1]!)),
+      music.flatMap(path =>
+        [...readFileSync(path, 'utf8').matchAll(/^\s*license\s*=\s*"([^"]*)"/gm)].map(m => present(m[1], 'm[1]')),
+      ),
     );
     assert.ok(licences.size, `${score}: a header says its licence`);
     for (const licence of licences) {
@@ -62,7 +65,7 @@ test('every score of the examples opens with no error', async () => {
       for (const [, file] of readFileSync(adp, 'utf8').matchAll(
         /file: ([^,]+), name: "[^"]*", kind: adp\/arts-music-engraving/g,
       )) {
-        const path = join(dirname(adp), file!);
+        const path = join(dirname(adp), present(file, 'file'));
         const found = await checks({
           text: readFileSync(path, 'utf8'),
           beside: async named => {

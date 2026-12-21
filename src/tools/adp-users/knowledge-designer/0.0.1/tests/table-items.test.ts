@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { KnowledgeTableDocument } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const table = (): KnowledgeTableDocument => ({
   properties: [
@@ -43,12 +44,15 @@ test('a knowledge table lists its rows by title: by their ShortGuid, or the id L
 });
 
 test('a row that takes a new id takes it in the relations of its table and the groups of its view', () => {
-  const updated = items.update(DOC, { key: '@grid', newId: 'net0000001', name: 'Net' })!.table;
+  const updated = present(
+    items.update(DOC, { key: '@grid', newId: 'net0000001', name: 'Net' }),
+    "items.update(DOC, { key: '@grid', newId: 'net0000001', na...",
+  ).table;
   assert.equal(updated.rows[0].id, 'net0000001');
   assert.deepEqual(updated.rows[0].cells, [{ property: 'name', text: 'Net' }]);
-  assert.deepEqual(updated.rows[1].cells![1].rows, [{ row: 'net0000001' }]);
+  assert.deepEqual(present(updated.rows[1].cells, 'updated.rows[1].cells')[1].rows, [{ row: 'net0000001' }]);
   /* a relation that names rows of another table is not about this row */
-  assert.deepEqual(updated.rows[1].cells![2].rows, [{ row: 'grid' }]);
+  assert.deepEqual(present(updated.rows[1].cells, 'updated.rows[1].cells')[2].rows, [{ row: 'grid' }]);
   assert.deepEqual(updated.views[0].collapsed, ['net0000001']);
   assert.deepEqual(updated.views[0].groupOrder, ['net0000001', 'none']);
   /* the document given is not changed */
@@ -56,12 +60,24 @@ test('a row that takes a new id takes it in the relations of its table and the g
 });
 
 test('a row without a title cell gets one, and an unknown row is not updated', () => {
-  const updated = items.update(DOC, { key: '@blank', name: 'Blank' })!.table;
+  const updated = present(
+    items.update(DOC, { key: '@blank', name: 'Blank' }),
+    "items.update(DOC, { key: '@blank', name: 'Blank' })",
+  ).table;
   assert.deepEqual(updated.rows[2].cells, [{ property: 'name', text: 'Blank' }]);
   assert.equal(items.update(DOC, { key: '@gone', name: 'X' }), undefined);
   /* a row Link gave an id is known by it, and not by its place */
   assert.equal(items.update(DOC, { key: '@abc0123xyz', name: 'X' }), undefined);
-  assert.equal(items.update(DOC, { key: 'abc0123xyz', name: 'Again' })!.table.rows[3].cells![0].text, 'Again');
+  assert.equal(
+    present(
+      present(
+        items.update(DOC, { key: 'abc0123xyz', name: 'Again' }),
+        "items.update(DOC, { key: 'abc0123xyz', name: 'Again' })",
+      ).table.rows[3].cells,
+      "present(items.update(DOC, { key: 'abc0123xyz', name: 'Aga...",
+    )[0].text,
+    'Again',
+  );
   assert.equal(items.accepts('two words'), false);
   /* a row takes a ShortGuid, never an id of an older shape (Link gives the padded one, src/core/platform/ids.ts) */
   assert.equal(items.accepts('abc0123xyz'), false);

@@ -8,6 +8,7 @@ import { cycleKey, cyclesOf, findingsOf, idsOfCycle, loopState } from '../client
 import { flipCurve, invertLink, invertSign, removeVariable, setLoopCycle, unturnable } from '../client/operations';
 import { laidOut } from '../client/layout';
 import { loopsDocOf, loopsSharedOf } from '../service/collaborate/objects';
+import { present } from '../../../../../core/platform/present';
 
 /* the starter's shape: a reinforcing loop of four and a balancing loop of three, sharing Demand and Quality */
 const diagram = (): CausalLoopDocument => ({
@@ -58,7 +59,10 @@ test('a loop said to be a cycle keeps its variables by their ids, and one withou
   setLoopCycle(doc, 1, [0, 4, 3]);
   assert.equal(doc.loops[1].members?.length, 3);
   assert.ok(doc.variables[4].id);
-  assert.equal(cycleKey(doc.loops[1].members!), cycleKey(idsOfCycle(doc, [4, 3, 0])!));
+  assert.equal(
+    cycleKey(present(doc.loops[1].members, 'doc.loops[1].members')),
+    cycleKey(present(idsOfCycle(doc, [4, 3, 0]), 'idsOfCycle(doc, [4, 3, 0])')),
+  );
   setLoopCycle(doc, 1, null);
   assert.equal(doc.loops[1].members, undefined);
   assert.deepEqual(findingsOf(assigned()), []);
@@ -118,10 +122,10 @@ test('a variable connected to nothing is warned of', () => {
 
 test('Flip curve bends an arrow to the other side, and back', () => {
   const doc = diagram();
-  const before = laidOut(doc).arrows[0]!;
+  const before = present(laidOut(doc).arrows[0], 'laidOut(doc).arrows[0]');
   flipCurve(doc, 0);
   assert.equal(doc.links[0].flipped, true);
-  const after = laidOut(doc).arrows[0]!;
+  const after = present(laidOut(doc).arrows[0], 'laidOut(doc).arrows[0]');
   assert.equal(after.side, -before.side);
   assert.notEqual(after.d, before.d);
   flipCurve(doc, 0);

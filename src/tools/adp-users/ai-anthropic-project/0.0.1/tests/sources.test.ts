@@ -11,6 +11,7 @@ import { ManagedSource, managedMessageOf } from '../service/calls/managed';
 import { claudeFolderOf, sourceFor } from '../service/calls/source';
 import { eventsIn } from '../service/calls/sse';
 import { usageFor, windowOf } from '../service/calls/usage';
+import { present } from '../../../../../core/platform/present';
 
 const encoder = new TextEncoder();
 const line = (value: object): string => JSON.stringify(value) + '\n';
@@ -208,7 +209,7 @@ test('the Compliance API: projects, their chats with the creator, and the messag
   assert.equal((asked[0].init?.headers as Record<string, string>).authorization, 'Bearer sk-ant-admin-x');
   const [chat] = await source.threads('proj_1');
   assert.deepEqual([chat.id, chat.title, chat.state], ['chat_1', 'Roadmap', 'ended']);
-  assert.match(asked.at(-1)!.address, /user_ids\[\]=user_9/);
+  assert.match(present(asked.at(-1), 'asked.at(-1)').address, /user_ids\[\]=user_9/);
   const read = await source.messages('proj_1', 'chat_1');
   assert.deepEqual(
     read.items.map(one => one.role),
@@ -295,7 +296,7 @@ test('Managed Agents: agents are projects, their sessions threads, events messag
   );
   assert.deepEqual(await source.models('agent_1'), [{ id: 'claude-sonnet-5-5', label: 'claude-sonnet-5-5' }]);
   await source.send('agent_1', 'sesn_1', 'Go on');
-  const sent = asked.at(-1)!;
+  const sent = present(asked.at(-1), 'asked.at(-1)');
   assert.equal(sent.init?.method, 'POST');
   assert.deepEqual(JSON.parse(String(sent.init?.body)), {
     events: [{ type: 'user.message', content: [{ type: 'text', text: 'Go on' }] }],

@@ -6,6 +6,7 @@ import type { Item, ProjectStorage } from '../../../../../core/storage';
 import type { PageDocument } from '../document';
 import { sectionIdOf } from '../document';
 import { named, soon, storesPage, storesUntil } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 test('a component of the project is made of TypeScript files that each have their text, and a page says which of its sections is that component', async () => {
   const { storage, project } = await storesPage();
@@ -13,14 +14,15 @@ test('a component of the project is made of TypeScript files that each have thei
   assert.equal(storage.catalogue.kind(component.kind).label, 'TypeScript component');
   /* it is a project of its own in a folder of the repository the project is in, linked in at a branch */
   assert.ok(
-    component.link!.repo === '.' &&
-      component.link!.root === 'examples/components/outage-map' &&
-      component.link!.ref === 'develop' &&
-      component.link!.refs.includes('develop') &&
-      component.link!.refs.includes('v0.8.0'),
+    present(component.link, 'component.link').repo === '.' &&
+      present(component.link, 'component.link').root === 'examples/components/outage-map' &&
+      present(component.link, 'component.link').ref === 'develop' &&
+      present(component.link, 'component.link').refs.includes('develop') &&
+      present(component.link, 'component.link').refs.includes('v0.8.0'),
   );
   assert.ok(
-    named(project, 'Components').accepts!.includes(component.kind) && component.accepts!.includes('typescript'),
+    present(named(project, 'Components').accepts, "named(project, 'Components').accepts").includes(component.kind) &&
+      present(component.accepts, 'component.accepts').includes('typescript'),
     'a TypeScript component cannot be added where this one is, or takes no TypeScript files',
   );
   /* what it is made of: items for its source files, with the files beside them that a package has */
@@ -28,14 +30,15 @@ test('a component of the project is made of TypeScript files that each have thei
   const parts = below(component);
   const sources = parts.filter(x => x.kind === 'typescript');
   assert.ok(
-    sources.some(x => x.file!.endsWith('.ts')) &&
-      sources.some(x => x.file!.endsWith('.tsx')) &&
-      sources.some(x => x.file!.endsWith('.test.tsx')),
+    sources.some(x => present(x.file, 'x.file').endsWith('.ts')) &&
+      sources.some(x => present(x.file, 'x.file').endsWith('.tsx')) &&
+      sources.some(x => present(x.file, 'x.file').endsWith('.test.tsx')),
     'the component has no .ts, .tsx or test file',
   );
   assert.ok(
-    ['package.json', 'tsconfig.json', 'README.md'].every(f => component.files!.includes(f)) &&
-      parts.some(x => x.files?.some(f => f.endsWith('.css'))),
+    ['package.json', 'tsconfig.json', 'README.md'].every(f =>
+      present(component.files, 'component.files').includes(f),
+    ) && parts.some(x => x.files?.some(f => f.endsWith('.css'))),
     'the component has no package, TypeScript settings, readme or style sheet',
   );
   for (const x of sources) {
@@ -48,12 +51,19 @@ test('a component of the project is made of TypeScript files that each have thei
   await soon(400);
   for (const x of sources) {
     assert.ok(
-      project.content.text(x)!.length > 100 && /\b(import|export)\b/.test(project.content.text(x)!),
+      present(project.content.text(x), 'project.content.text(x)').length > 100 &&
+        /\b(import|export)\b/.test(present(project.content.text(x), 'project.content.text(x)')),
       `${x.file} has no TypeScript in it`,
     );
   }
   for (const [x, f] of files) {
-    assert.ok(!project.content.file(x, f)!.text!.includes('Stored form of'), `${f} has no text of its own`);
+    assert.ok(
+      !present(
+        present(project.content.file(x, f), 'project.content.file(x, f)').text,
+        "present(project.content.file(x, f), 'project.content.file...",
+      ).includes('Stored form of'),
+      `${f} has no text of its own`,
+    );
   }
   /* the page that shows it: its section is the component, by its id, and the components a page can use have it */
   const shows = named(project, 'Outage map');
@@ -61,7 +71,7 @@ test('a component of the project is made of TypeScript files that each have thei
   project.content.doc(shows);
   project.content.doc(home);
   await soon(400);
-  const doc = project.content.doc<PageDocument>(shows)!;
+  const doc = present(project.content.doc<PageDocument>(shows), 'project.content.doc<PageDocument>(shows)');
   const own = doc.sections.filter(s => s.component);
   assert.deepEqual(
     own.map(s => [s.name, s.component, s.type]),
@@ -69,7 +79,9 @@ test('a component of the project is made of TypeScript files that each have thei
   );
   assert.ok(doc.components.includes('Live outage map') && doc.components.includes('Header'));
   assert.ok(
-    project.content.doc<PageDocument>(home)!.sections.every(s => !s.component),
+    present(project.content.doc<PageDocument>(home), 'project.content.doc<PageDocument>(home)').sections.every(
+      s => !s.component,
+    ),
     'a page that does not show the component says it does',
   );
 });
@@ -83,7 +95,12 @@ async function filesOfPage(project: ProjectStorage, item: Item): Promise<Record<
   );
   /* the settings of a folder are given with their line end, and any other file without */
   const whole = (text: string): string => (text.endsWith('\n') ? text : text + '\n');
-  return Object.fromEntries(PAGE_FILES.map(file => [file, whole(project.content.file(item, file)!.text ?? '')]));
+  return Object.fromEntries(
+    PAGE_FILES.map(file => [
+      file,
+      whole(present(project.content.file(item, file), 'project.content.file(item, file)').text ?? ''),
+    ]),
+  );
 }
 const changedOf = (project: ProjectStorage, item: Item): string[] =>
   project.git.changes.filter(change => change.item === item).flatMap(change => change.files.map(file => file.file));
@@ -101,7 +118,9 @@ test('a web page shows as its three files, written from its document, and a chan
   /* a section is added, as the Toolbox adds one: second, with an id of its own */
   project.content.doc(home);
   await soon(400);
-  const doc = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  const doc = structuredClone(
+    present(project.content.doc<PageDocument>(home), 'project.content.doc<PageDocument>(home)'),
+  ) as PageDocument;
   const id = sectionIdOf(doc);
   assert.match(id, /^[0-9a-z]{25}$/);
   const element = `<section id="${id}"><div>Card grid</div></section>`;
@@ -141,7 +160,9 @@ test('a web page shows as its three files, written from its document, and a chan
 
   /* a second section has another id, and a change of what a section is bound to is a change of the .adp
      alone */
-  const again = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  const again = structuredClone(
+    present(project.content.doc<PageDocument>(home), 'project.content.doc<PageDocument>(home)'),
+  ) as PageDocument;
   assert.notEqual(sectionIdOf(again), id);
   await project.history.undo();
   await storesUntil(() => changedOf(project, home).length === 0, 'the page still shows as changed');
@@ -150,7 +171,9 @@ test('a web page shows as its three files, written from its document, and a chan
     () => project.content.doc<PageDocument>(home)?.sections.length === doc.sections.length - 1,
     'the document of the page was not read again',
   );
-  const bound = structuredClone(project.content.doc<PageDocument>(home)!) as PageDocument;
+  const bound = structuredClone(
+    present(project.content.doc<PageDocument>(home), 'project.content.doc<PageDocument>(home)'),
+  ) as PageDocument;
   bound.sections[0].refresh = 'Every 60 s';
   await project.content.write(home, bound);
   await storesUntil(() => changedOf(project, home).length === 1, 'one file of the page does not show as changed');

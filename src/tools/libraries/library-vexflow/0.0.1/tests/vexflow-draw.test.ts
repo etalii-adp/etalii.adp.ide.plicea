@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { engraving, type SystemSign } from '../client/public';
+import { present } from '../../../../../core/platform/present';
 
 class Node {
   readonly children: Node[] = [];
@@ -139,7 +140,10 @@ test("Bravura's signs are measured by its own metadata", async () => {
   assert.deepEqual(bravura.box('gClef'), { x: 0, y: -2.632, width: 2.684, height: 4.392 + 2.632 });
   assert.deepEqual(bravura.anchor('noteheadBlack', 'stemUpSE'), [1.18, 0.168]);
   assert.equal(bravura.defaults.staffLineThickness, 0.13);
-  assert.equal(bravura.nameOf(bravura.charOf('accidentalSharp')!), 'accidentalSharp');
+  assert.equal(
+    bravura.nameOf(present(bravura.charOf('accidentalSharp'), "bravura.charOf('accidentalSharp')")),
+    'accidentalSharp',
+  );
 });
 
 test('a system is drawn with its notes at the places given, each in a group naming its id and its text', async () => {
@@ -154,12 +158,18 @@ test('a system is drawn with its notes at the places given, each in a group nami
   assert.equal(signs.get('n3'), '3:10');
   assert.equal(signs.get('r1'), '6:3');
   for (const id of ['n1', 'n5', 'n9']) {
-    const sign = piano.staves[0]!.voices[0]!.find(note => note.id === id)!;
-    const box = drawn.boxes.get(id)!;
+    const sign = present(
+      present(
+        present(piano.staves[0], 'piano.staves[0]').voices[0],
+        "present(piano.staves[0], 'piano.staves[0]').voices[0]",
+      ).find(note => note.id === id),
+      "present(present(piano.staves[0], 'piano.staves[0]').voice...",
+    );
+    const box = present(drawn.boxes.get(id), 'drawn.boxes.get(id)');
     assert.ok(Math.abs(box.x - sign.x) < 1.5, `${id} is drawn at ${box.x}, given ${sign.x}`);
   }
   /* a note's box stands on its staff: c'' on a treble staff is a space below the top line */
-  const c = drawn.boxes.get('n1')!;
+  const c = present(drawn.boxes.get('n1'), "drawn.boxes.get('n1')");
   assert.ok(c.y < 2 && c.y + c.height > 1, `c'' stands from ${c.y} to ${c.y + c.height}`);
   assert.equal(drawn.top, 8);
 });

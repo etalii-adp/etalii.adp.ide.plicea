@@ -11,6 +11,7 @@ import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';
 import { userTools } from '../../../../../core/loader/set';
 import { WEB_SHOP, WEB_SHOP_REGISTRATION } from './requirements-example';
+import { present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -49,7 +50,7 @@ test('every function says what it does, and the agent reads a document as its hi
 test('the agent adds, changes, moves and takes away entries, and the text it was given stays', () => {
   const item = run(WEB_SHOP, 'add_item', { title: 'Returns' });
   assert.equal(item.said, 'Added the item ITEM-0008 "Returns".');
-  assert.equal(entry(item.document!, 'ITEM-0008')?.parent, null);
+  assert.equal(entry(present(item.document, 'item.document'), 'ITEM-0008')?.parent, null);
   const added = run(WEB_SHOP, 'add_requirement', {
     into: 'ITEM-0002',
     title: 'Refunds in 5 days',
@@ -57,22 +58,40 @@ test('the agent adds, changes, moves and takes away entries, and the text it was
     state: 'proposed',
     tags: ['money'],
   });
-  const refunds = entry(added.document!, 'REQ-0014')!;
+  const refunds = present(
+    entry(present(added.document, 'added.document'), 'REQ-0014'),
+    "entry(present(added.document, 'added.document'), 'REQ-0014')",
+  );
   assert.deepEqual(
     [refunds.parent?.number, refunds.title, refunds.category, refunds.state, refunds.tags],
     ['ITEM-0002', 'Refunds in 5 days', 'functional', 'proposed', ['money']],
   );
   const changed = run(WEB_SHOP, 'change_entry', { entry: 'REQ-0001', title: 'Find', state: 'done' });
   assert.deepEqual(
-    [entry(changed.document!, 'REQ-0001')!.title, entry(changed.document!, 'REQ-0001')!.state],
+    [
+      present(
+        entry(present(changed.document, 'changed.document'), 'REQ-0001'),
+        "entry(present(changed.document, 'changed.document'), 'REQ...",
+      ).title,
+      present(
+        entry(present(changed.document, 'changed.document'), 'REQ-0001'),
+        "entry(present(changed.document, 'changed.document'), 'REQ...",
+      ).state,
+    ],
     ['Find', 'done'],
   );
   const moved = run(WEB_SHOP, 'move_entry', { entry: 'REQ-0001', into: 'ITEM-0002' });
-  assert.equal(entry(moved.document!, 'REQ-0001')!.parent?.number, 'ITEM-0002');
+  assert.equal(
+    present(
+      entry(present(moved.document, 'moved.document'), 'REQ-0001'),
+      "entry(present(moved.document, 'moved.document'), 'REQ-0001')",
+    ).parent?.number,
+    'ITEM-0002',
+  );
   const removed = run(WEB_SHOP, 'remove_entry', { entry: 'ITEM-0006' });
-  assert.equal(entry(removed.document!, 'ITEM-0006'), undefined);
+  assert.equal(entry(present(removed.document, 'removed.document'), 'ITEM-0006'), undefined);
   const asked = run(WEB_SHOP, 'add_assessment', { entry: 'REQ-0001', kind: 'Question', text: 'Why?' });
-  assert.equal(readBody(asked.document!).assessments.length, 5);
+  assert.equal(readBody(present(asked.document, 'asked.document')).assessments.length, 5);
   assert.equal(readBody(WEB_SHOP).entries.length, 17);
 });
 
@@ -88,16 +107,22 @@ test('Link lists the numbered entries with the items above each, and a linked en
   const listed = items.items(WEB_SHOP);
   assert.equal(listed.length, 16);
   assert.deepEqual(listed[3], { key: '@ITEM-0002', name: 'Checkout', path: ['Storefront'], what: 'Item' });
-  const linked = items.update(WEB_SHOP, { key: '@REQ-0003', newId: 'abc123def4', name: 'Pay by card' })!;
+  const linked = present(
+    items.update(WEB_SHOP, { key: '@REQ-0003', newId: 'abc123def4', name: 'Pay by card' }),
+    "items.update(WEB_SHOP, { key: '@REQ-0003', newId: 'abc123...",
+  );
   assert.equal(linked.split('\n')[2], '<!-- links: REQ-0003=abc123def4 -->');
   assert.deepEqual(
     items.items(linked).find(one => one.id),
     { key: 'abc123def4', id: 'abc123def4', name: 'Pay by card', path: ['Storefront', 'Checkout'], what: 'Requirement' },
   );
-  assert.equal(entry(linked, 'REQ-0003')!.title, 'Pay by card');
+  assert.equal(present(entry(linked, 'REQ-0003'), "entry(linked, 'REQ-0003')").title, 'Pay by card');
   /* a name that changed in another document arrives by the id */
-  const renamed = items.update(linked, { key: 'abc123def4', name: 'Pay' })!;
-  assert.equal(entry(renamed, 'REQ-0003')!.title, 'Pay');
+  const renamed = present(
+    items.update(linked, { key: 'abc123def4', name: 'Pay' }),
+    "items.update(linked, { key: 'abc123def4', name: 'Pay' })",
+  );
+  assert.equal(present(entry(renamed, 'REQ-0003'), "entry(renamed, 'REQ-0003')").title, 'Pay');
   assert.equal(items.update(WEB_SHOP, { key: '@REQ-7777', name: 'x' }), undefined);
   assert.ok(!items.accepts('has space'));
 });

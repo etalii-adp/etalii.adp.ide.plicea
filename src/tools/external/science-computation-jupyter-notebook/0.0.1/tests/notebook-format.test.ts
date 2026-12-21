@@ -24,6 +24,7 @@ import {
 } from '../format/edit';
 import { givenIds, upgraded } from '../format/upgrade';
 import { findingsOf } from '../format/validate';
+import { present } from '../../../../../core/platform/present';
 
 const TESTS = join(process.cwd(), 'src/tools/external/science-computation-jupyter-notebook/0.0.1/tests');
 const corpus = (): Array<{ name: string; text: string }> =>
@@ -44,7 +45,7 @@ test('the reader agrees with JSON.parse on every notebook of the corpus, and wri
   for (const { name, text } of all) {
     const parsed = parseJson(text);
     assert.equal(parsed.fault, undefined, name);
-    assert.deepEqual(plainOf(parsed.root!), JSON.parse(text), name);
+    assert.deepEqual(plainOf(present(parsed.root, 'parsed.root')), JSON.parse(text), name);
     assert.equal(applied(text, []), text, name);
   }
 });
@@ -70,7 +71,7 @@ const changed = (change: (nb: any) => void): string => {
 test('a cell is added, its source, type, tags and hidden flags set, as nbformat would write them', () => {
   const added = addCell(VALID, 1, 'code', 'x = 1\ny = 2');
   const cells = readNotebook(added.text).cells;
-  assert.equal(cells[1]!.id, added.id);
+  assert.equal(present(cells[1], 'cells[1]').id, added.id);
   assert.equal(
     added.text,
     changed(nb =>
@@ -203,7 +204,13 @@ test('every notebook of the corpus can be changed, and stays as nbformat reads i
 test('ids are given and renewed, and an older notebook upgraded to 4.5', () => {
   const without = changed(nb => delete nb.cells[0].id);
   const given = givenIds(without);
-  assert.match(readNotebook(given).cells[0]!.id!, /^[0-9a-z]{25}$/);
+  assert.match(
+    present(
+      present(readNotebook(given).cells[0], 'readNotebook(given).cells[0]').id,
+      "present(readNotebook(given).cells[0], 'readNotebook(given...",
+    ),
+    /^[0-9a-z]{25}$/,
+  );
   assert.deepEqual(findingsOf(given), []);
   const four = changed(nb => {
     nb.nbformat_minor = 4;

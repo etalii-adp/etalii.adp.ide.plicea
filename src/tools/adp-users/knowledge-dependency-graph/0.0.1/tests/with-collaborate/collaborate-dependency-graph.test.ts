@@ -20,6 +20,7 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
+import { present } from '../../../../../../core/platform/present';
 
 const graph = (): DependencyDocument => ({
   elements: [
@@ -166,16 +167,16 @@ test('a dependency graph from before is shared: it is written once as one of now
   await settle();
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames the goal while Bo adds a node the design depends on and the host moves the design a row down */
-  const renamed = structuredClone(ana.told.doc!);
+  const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
   renamed.elements[0].label = 'Agree on the goal';
   ana.collaboration.changed(renamed, 'Change');
-  const grown = structuredClone(bo.told.doc!);
+  const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.elements.push({ id: 'research', label: 'Research', x: 480, row: 1 });
   grown.relations.push({ id: 'r9', from: grown.elements[1].id, to: 'research' });
   bo.collaboration.changed(grown, 'Change');
   const moved = structuredClone(host.doc());
   moved.elements[1].row = 1;
-  await host.hostings.of(GRAPH)!.collaboration.hostChanged(moved, 'Change');
+  await present(host.hostings.of(GRAPH), 'host.hostings.of(GRAPH)').collaboration.hostChanged(moved, 'Change');
   await settle();
   assert.deepEqual(
     host.doc().elements.map(node => [node.label, node.row]),

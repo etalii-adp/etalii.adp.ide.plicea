@@ -13,6 +13,7 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { applied, changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
+import { present } from '../../../../../../core/platform/present';
 
 const chart = (): OrgDocument => ({
   units: [
@@ -112,16 +113,16 @@ test('an organization structure is shared: two guests and the host change it at 
   await settle();
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames Engineering while Bo adds a team under Operations and the host makes Ana a member of a new committee */
-  const renamed = structuredClone(ana.told.doc!);
+  const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
   renamed.units[1].name = 'R&D';
   ana.collaboration.changed(renamed, 'Change');
-  const grown = structuredClone(bo.told.doc!);
+  const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.units.push({ id: 'support', name: 'Support', type: 'team', parent: 'ops' });
   bo.collaboration.changed(grown, 'Change');
   const joined = structuredClone(host.doc());
   joined.units.push({ id: 'board', name: 'Board', type: 'committee' });
   joined.lines.push({ id: 'm1', from: 'ana', to: 'board', type: 'member' });
-  await host.hostings.of(CHART)!.collaboration.hostChanged(joined, 'Change');
+  await present(host.hostings.of(CHART), 'host.hostings.of(CHART)').collaboration.hostChanged(joined, 'Change');
   await settle();
   assert.deepEqual(
     host

@@ -8,6 +8,7 @@ import { newExampleFile } from '../disk/starter';
 import { checks } from '../service/checks/checks';
 import { functions } from '../service/agent/agent';
 import { isSecretKey, levelledSettingOf } from '../../../../../core/storage/rules';
+import { present } from '../../../../../core/platform/present';
 
 const NEW = newExampleFile('A viewer');
 const found = (text: string): readonly string[] =>
@@ -31,17 +32,34 @@ test('choosing a project writes its id and name, keeps the comment, and choosing
 
 test('the checks list a file that is no mapping, a project that is no text and keys the viewer does not read', () => {
   assert.equal(found('- a\n- b\n').length, 1);
-  assert.match(found('project: 12\n')[0]!, /project is not a text/);
-  assert.match(found('project: a\nmodel: b\n')[0]!, /model is not read/);
-  assert.match(found('name: lonely\n')[0]!, /no project is/);
+  assert.match(present(found('project: 12\n')[0], "found('project: 12\\n')[0]"), /project is not a text/);
+  assert.match(
+    present(found('project: a\nmodel: b\n')[0], "found('project: a\\nmodel: b\\n')[0]"),
+    /model is not read/,
+  );
+  assert.match(present(found('name: lonely\n')[0], "found('name: lonely\\n')[0]"), /no project is/);
 });
 
 test('the agent chooses a project and clears it again', () => {
-  const choose = functions.find(one => one.name === 'choose_project')!;
-  const clear = functions.find(one => one.name === 'clear_project')!;
+  const choose = present(
+    functions.find(one => one.name === 'choose_project'),
+    "functions.find(one => one.name === 'choose_project')",
+  );
+  const clear = present(
+    functions.find(one => one.name === 'clear_project'),
+    "functions.find(one => one.name === 'clear_project')",
+  );
   const done = choose.run(NEW, { project: 'chan_9', name: 'Ops' });
-  assert.deepEqual(chosenOf(done.document!), { id: 'chan_9', name: 'Ops' });
-  assert.equal(chosenOf(clear.run(done.document!, {}).document!), null);
+  assert.deepEqual(chosenOf(present(done.document, 'done.document')), { id: 'chan_9', name: 'Ops' });
+  assert.equal(
+    chosenOf(
+      present(
+        clear.run(present(done.document, 'done.document'), {}).document,
+        "clear.run(present(done.document, 'done.document'), {}).do...",
+      ),
+    ),
+    null,
+  );
   assert.throws(() => choose.run(NEW, {}), /project is a text/);
 });
 
@@ -53,8 +71,14 @@ test('a tool secret is kept for a person or the host instance, and no other key 
 });
 
 test('the agent lists the threads and reads a thread as they were last kept, from the source that read them last', () => {
-  const list = functions.find(one => one.name === 'list_threads')!;
-  const read = functions.find(one => one.name === 'read_thread')!;
+  const list = present(
+    functions.find(one => one.name === 'list_threads'),
+    "functions.find(one => one.name === 'list_threads')",
+  );
+  const read = present(
+    functions.find(one => one.name === 'read_thread'),
+    "functions.find(one => one.name === 'read_thread')",
+  );
   const doc = withChosen(NEW, { id: 'proj_1', name: 'Planning' });
   assert.deepEqual(list.keeps?.(doc, {}), ['local/proj_1.json', 'compliance/proj_1.json', 'managed/proj_1.json']);
   assert.deepEqual(list.keeps?.(NEW, {}), []);
@@ -110,6 +134,6 @@ test('the agent lists the threads and reads a thread as they were last kept, fro
 
 test('a source in the file is a warning: each person reads with the source their own settings choose', () => {
   const [said] = found('project: proj_1\nsource: compliance\n');
-  assert.match(said!, /^source is not read: the source is chosen in the tool’s settings/);
+  assert.match(present(said, 'said'), /^source is not read: the source is chosen in the tool’s settings/);
   assert.equal(typeof said, 'string');
 });

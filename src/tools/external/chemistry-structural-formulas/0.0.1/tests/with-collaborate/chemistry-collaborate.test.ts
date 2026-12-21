@@ -16,9 +16,16 @@ import { newEmptyFile } from '../../disk/starter';
 import { readCml } from '../../format/read';
 import { structureOf } from '../../format/model';
 import { formulaOf } from '../../format/chemistry';
+import { present } from '../../../../../../core/platform/present';
 
 const run = (text: string, name: string, args: Record<string, unknown>): string =>
-  agent.functions.find(one => one.name === name)!.run(text, args).document!;
+  present(
+    present(
+      agent.functions.find(one => one.name === name),
+      'agent.functions.find(one => one.name === name)',
+    ).run(text, args).document,
+    "present(agent.functions.find(one => one.name === name), '...",
+  );
 
 test('two people changing different molecules at once both keep what they changed', () => {
   const chemistry = formOfSharing(form);
@@ -30,8 +37,14 @@ test('two people changing different molecules at once both keep what they change
   const start = chemistry.sharedOf(two);
   assert.equal(chemistry.docOf(start), two, 'the text is shared to the character');
   const [ethanol, water] = structureOf(readCml(two)).molecules;
-  const hostText = run(two, 'change_atom', { atom: ethanol!.atoms[2]!.id, element: 'S' });
-  const guestText = run(two, 'change_atom', { atom: water!.atoms[0]!.id, charge: 1 });
+  const hostText = run(two, 'change_atom', {
+    atom: present(present(ethanol, 'ethanol').atoms[2], "present(ethanol, 'ethanol').atoms[2]").id,
+    element: 'S',
+  });
+  const guestText = run(two, 'change_atom', {
+    atom: present(present(water, 'water').atoms[0], "present(water, 'water').atoms[0]").id,
+    charge: 1,
+  });
   const host = chemistry.sharedOf(hostText, start);
   let held: Shared = applied(
     start,

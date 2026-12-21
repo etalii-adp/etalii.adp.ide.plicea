@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import type { DependencyDocument } from '../document';
 import { userTools } from '../../../../../core/loader/set';
+import { present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -47,7 +48,7 @@ test('the agent adds a node beside another, depending on what it names, and the 
     owner: 'Ana',
   });
   assert.deepEqual(before, START);
-  const doc = done.document!;
+  const doc = present(done.document, 'done.document');
   const node = doc.elements[2];
   assert.deepEqual([node.label, node.x, node.row, node.state, node.owner], ['Database', 480, 0, 'todo', 'Ana']);
   assert.deepEqual([doc.relations[1].from, doc.relations[1].to], ['auth', node.id]);
@@ -56,7 +57,10 @@ test('the agent adds a node beside another, depending on what it names, and the 
 });
 
 test('the agent adds several nodes in a chain, changes and takes them away', () => {
-  const chained = run(START, 'add_nodes', { labels: ['Design', 'Build', 'Test'], chain: true, row: 2 }).document!;
+  const chained = present(
+    run(START, 'add_nodes', { labels: ['Design', 'Build', 'Test'], chain: true, row: 2 }).document,
+    "run(START, 'add_nodes', { labels: ['Design', 'Build', 'Te...",
+  );
   assert.deepEqual(
     chained.elements.slice(2).map(node => [node.label, node.x, node.row]),
     [
@@ -66,32 +70,41 @@ test('the agent adds several nodes in a chain, changes and takes them away', () 
     ],
   );
   assert.equal(chained.relations.length, 3);
-  const moved = run(chained, 'change_node', {
-    node: 'Build',
-    row: 3,
-    x: 250,
-    state: 'blocked',
-    label: 'Build it',
-  }).document!;
+  const moved = present(
+    run(chained, 'change_node', {
+      node: 'Build',
+      row: 3,
+      x: 250,
+      state: 'blocked',
+      label: 'Build it',
+    }).document,
+    "run(chained, 'change_node', { node: 'Build', row: 3, x: 2...",
+  );
   assert.deepEqual(
     [moved.elements[3].label, moved.elements[3].x, moved.elements[3].row, moved.elements[3].state],
     ['Build it', 250, 3, 'blocked'],
   );
   const removed = run(moved, 'remove_node', { node: 'Build it' });
   assert.match(removed.said, /with the 2 dependencies attached to it/);
-  assert.equal(removed.document!.relations.length, 1);
+  assert.equal(present(removed.document, 'removed.document').relations.length, 1);
 });
 
 test('the agent makes, changes and takes away dependencies, by their id or their nodes', () => {
   const made = run(START, 'add_dependency', { from: 'auth', to: 'api', label: 'reports to' });
   assert.match(made.said, /"Identity service" depends on "API gateway" now/);
-  const doc = made.document!;
-  const turned = run(doc, 'change_dependency', { dependency: 'r1', turned: true, label: '' }).document!;
+  const doc = present(made.document, 'made.document');
+  const turned = present(
+    run(doc, 'change_dependency', { dependency: 'r1', turned: true, label: '' }).document,
+    "run(doc, 'change_dependency', { dependency: 'r1', turned:...",
+  );
   assert.deepEqual(
     [turned.relations[0].from, turned.relations[0].to, turned.relations[0].label],
     ['auth', 'api', undefined],
   );
-  const gone = run(doc, 'remove_dependency', { from: 'API gateway', to: 'Identity service' }).document!;
+  const gone = present(
+    run(doc, 'remove_dependency', { from: 'API gateway', to: 'Identity service' }).document,
+    "run(doc, 'remove_dependency', { from: 'API gateway', to: ...",
+  );
   assert.deepEqual(
     gone.relations.map(relation => relation.label),
     ['reports to'],
@@ -122,8 +135,12 @@ test('the agent imports nodes with what they depend on as one change, laid out w
     ],
   });
   assert.deepEqual(before, START, 'the document it was given stays as it was');
-  const doc = done.document!;
-  const node = (label: string) => doc.elements.find(one => one.label === label)!;
+  const doc = present(done.document, 'done.document');
+  const node = (label: string) =>
+    present(
+      doc.elements.find(one => one.label === label),
+      'doc.elements.find(one => one.label === label)',
+    );
   assert.equal(doc.elements.length, 7);
   assert.deepEqual(
     ['Launch', 'Tests', 'Docs', 'Build'].map(label => [node(label).x, node(label).row]),
@@ -135,7 +152,15 @@ test('the agent imports nodes with what they depend on as one change, laid out w
     ],
   );
   const on = (from: string) =>
-    doc.relations.filter(one => one.from === node(from).id).map(one => doc.elements.find(e => e.id === one.to)!.label);
+    doc.relations
+      .filter(one => one.from === node(from).id)
+      .map(
+        one =>
+          present(
+            doc.elements.find(e => e.id === one.to),
+            'doc.elements.find(e => e.id === one.to)',
+          ).label,
+      );
   assert.deepEqual(on('Launch'), ['Tests', 'Docs', 'API gateway']);
   assert.deepEqual(on('Tests'), ['Build']);
   assert.equal(node('Docs').owner, 'Ada');

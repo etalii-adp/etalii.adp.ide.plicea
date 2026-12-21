@@ -13,6 +13,7 @@ import { HostCollaboration, MOST_GUESTS } from '../../../../ide/ide-collaboratio
 import type { Participant, RefusedCode } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { Room, settle, type MemoryWire } from '../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../service/forms';
+import { present } from '../../../../../core/platform/present';
 
 const IDENTITY: DocumentIdentity = {
   header: [],
@@ -110,7 +111,10 @@ test("a guest's change is carried out at the host, written, and sent to everyone
   const ana = guest(room, host, link.code);
   const bo = guest(room, host, link.code, 'Bo');
   await settle();
-  ana.collaboration.changed({ objects: [...ana.collaboration.shown()!.objects, shape('bbbbbbbbbb', 50)] }, 'Shape');
+  ana.collaboration.changed(
+    { objects: [...present(ana.collaboration.shown(), 'ana.collaboration.shown()').objects, shape('bbbbbbbbbb', 50)] },
+    'Shape',
+  );
   /* it shows at once at the guest that drew it */
   assert.deepEqual(ids(ana.told.drawing), ['aaaaaaaaaa', 'bbbbbbbbbb']);
   await settle();
@@ -145,7 +149,10 @@ test("each participant undoes its own steps, at the host, and the others' work s
   const link = host.addLink();
   const ana = guest(room, host, link.code);
   await settle();
-  ana.collaboration.changed({ objects: [...ana.collaboration.shown()!.objects, shape('ssssssssss', 5)] }, 'Stroke');
+  ana.collaboration.changed(
+    { objects: [...present(ana.collaboration.shown(), 'ana.collaboration.shown()').objects, shape('ssssssssss', 5)] },
+    'Stroke',
+  );
   await settle();
   await host.hostChanged(
     { objects: drawing().objects.map(o => (o.id === 'aaaaaaaaaa' ? shape('aaaaaaaaaa', 80) : o)) },
@@ -284,7 +291,7 @@ test('ten guests join, the eleventh is told the collaboration is full', async ()
   await settle();
   assert.equal(host.roster().length, MOST_GUESTS + 1);
   assert.deepEqual(
-    guests.at(-1)!.told.refused.map(one => one.code),
+    present(guests.at(-1), 'guests.at(-1)').told.refused.map(one => one.code),
     ['full'],
   );
 });

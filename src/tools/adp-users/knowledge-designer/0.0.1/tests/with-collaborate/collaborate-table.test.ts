@@ -15,6 +15,7 @@ import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public
 import { ordersOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { applied, changeOf, mergedChange, sentChange, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
+import { present } from '../../../../../../core/platform/present';
 
 const table = (): KnowledgeTableDocument => ({
   activeView: 'board',
@@ -70,7 +71,7 @@ const plain = (doc: unknown): unknown => {
 };
 
 test('a knowledge table is its objects and back, and a line it cannot hold is refused', () => {
-  const form = sharedFormOf('knowledgetable')!;
+  const form = present(sharedFormOf('knowledgetable'), "sharedFormOf('knowledgetable')");
   assert.equal(form.fileKind, 'adp/knowledge-designer@0.0.1');
   const shared = tableSharedOf(ordersOf, table());
   assert.deepEqual(plain(tableDocOf(shared)), plain(table()));
@@ -123,12 +124,14 @@ test('two people who change two cells of one row both keep their change, and Und
   const named = table();
   named.rows[1].cells = [{ property: 'name', text: 'Meters' }];
   const sized = table();
-  sized.rows[1].cells!.push({ property: 'size', number: 3 });
+  present(sized.rows[1].cells, 'sized.rows[1].cells').push({ property: 'size', number: 3 });
   const one = sentChange(changeOf(before, tableSharedOf(ordersOf, named, before), TABLE_LINES), before, TABLE_LINES);
   const two = sentChange(changeOf(before, tableSharedOf(ordersOf, sized, before), TABLE_LINES), before, TABLE_LINES);
   /* each travels as its lines and is read back at the host */
   const read = (change: typeof one) => ({
-    set: change.set.map(object => tableOfLine(TABLE_LINES.lineOf(object))!),
+    set: change.set.map(object =>
+      present(tableOfLine(TABLE_LINES.lineOf(object)), 'tableOfLine(TABLE_LINES.lineOf(object))'),
+    ),
     remove: change.remove,
   });
   const steps = new Steps(() => 'Ana', TABLE_LINES as never);
@@ -200,18 +203,18 @@ test('a knowledge table is shared: Collaborate is offered on it, and every page 
   const ana = guest(host.room, link, 'Ana');
   const bo = guest(host.room, link, 'Bo');
   await settle();
-  assert.equal(ana.told.kind, sharedFormOf('knowledgetable')!.fileKind);
+  assert.equal(ana.told.kind, present(sharedFormOf('knowledgetable'), "sharedFormOf('knowledgetable')").fileKind);
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames Hydrogen while Bo adds a row and the host moves Smart meters to the top */
-  const renamed = structuredClone(ana.told.doc!);
-  renamed.rows[0].cells![0].text = 'Green hydrogen';
+  const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
+  present(renamed.rows[0].cells, 'renamed.rows[0].cells')[0].text = 'Green hydrogen';
   ana.collaboration.changed(renamed, 'Change');
-  const grown = structuredClone(bo.told.doc!);
+  const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.rows.push({ id: 'd', cells: [{ property: 'name', text: 'Heat pumps' }] });
   bo.collaboration.changed(grown, 'Change');
   const moved = structuredClone(host.doc());
   moved.rows = [moved.rows[1], moved.rows[0], moved.rows[2]];
-  await host.hostings.of(TABLE)!.collaboration.hostChanged(moved, 'Change');
+  await present(host.hostings.of(TABLE), 'host.hostings.of(TABLE)').collaboration.hostChanged(moved, 'Change');
   await settle();
   assert.deepEqual(
     host.doc().rows.map(row => row.cells?.[0]?.text ?? ''),
@@ -226,7 +229,7 @@ test('a knowledge table is shared: Collaborate is offered on it, and every page 
     host.doc().rows.map(row => row.id),
     ['b', 'a', 'c'],
   );
-  assert.equal(host.doc().rows[1].cells![0].text, 'Green hydrogen');
+  assert.equal(present(host.doc().rows[1].cells, 'host.doc().rows[1].cells')[0].text, 'Green hydrogen');
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   await host.hostings.stopAll();
 });

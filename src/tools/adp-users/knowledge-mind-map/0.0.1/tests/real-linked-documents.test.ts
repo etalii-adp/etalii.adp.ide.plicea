@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { MindMapDocument } from '../document';
 import { realOpened as opened, refused } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 const MIND = 'documentation/platform-map.mm';
 const PIPELINE = 'ingestion/pipelines/telemetry-stream';
@@ -17,15 +18,37 @@ test('a node is linked with a document, and the two keep one name', async () => 
   const map = await item(MIND);
   const pipeline = await item(PIPELINE);
   const node = async (id: string) =>
-    (JSON.parse(await onDisk(MIND)) as MindMapDocument).root.children![0]!.children!.find(one => one.id === id);
+    present(
+      present(
+        present(
+          (JSON.parse(await onDisk(MIND)) as MindMapDocument).root.children,
+          '(JSON.parse(await onDisk(MIND)) as MindMapDocument).root....',
+        )[0],
+        'present((JSON.parse(await onDisk(MIND)) as MindMapDocumen...',
+      ).children,
+      'present(present((JSON.parse(await onDisk(MIND)) as MindMa...',
+    ).find(one => one.id === id);
 
   const listed = await project.content.linkables();
-  const ofPipeline = listed.find(one => one.itemId === pipeline.id)!;
+  const ofPipeline = present(
+    listed.find(one => one.itemId === pipeline.id),
+    'listed.find(one => one.itemId === pipeline.id)',
+  );
   assert.deepEqual(
-    [ofPipeline.items[0]!.key, ofPipeline.items[0]!.id, ofPipeline.items[0]!.what],
+    [
+      present(ofPipeline.items[0], 'ofPipeline.items[0]').key,
+      present(ofPipeline.items[0], 'ofPipeline.items[0]').id,
+      present(ofPipeline.items[0], 'ofPipeline.items[0]').what,
+    ],
     [ITSELF, pipeline.id, 'Document'],
   );
-  const scada = listed.find(one => one.itemId === map.id)!.items.find(one => one.name === 'SCADA telemetry')!;
+  const scada = present(
+    present(
+      listed.find(one => one.itemId === map.id),
+      'listed.find(one => one.itemId === map.id)',
+    ).items.find(one => one.name === 'SCADA telemetry'),
+    "present(listed.find(one => one.itemId === map.id), 'liste...",
+  );
 
   /* linked: the node takes the document's id, and both the name chosen */
   const linked = await project.content.linkItems(
@@ -38,17 +61,31 @@ test('a node is linked with a document, and the two keep one name', async () => 
   );
   assert.equal(linked.id, pipeline.id);
   assert.equal((await node(pipeline.id))?.text, 'SCADA telemetry stream');
-  const nameOf = async (id: string) => (await project.content.linkables()).find(one => one.itemId === id)!.name;
+  const nameOf = async (id: string) =>
+    present(
+      (await project.content.linkables()).find(one => one.itemId === id),
+      '(await project.content.linkables()).find(one => one.itemI...',
+    ).name;
   assert.equal(await nameOf(pipeline.id), 'SCADA telemetry stream');
 
   /* renaming the document renames the node, in the same command */
-  await project.solution.rename(project.solution.byId(pipeline.id)!, 'Telemetry from SCADA');
+  await project.solution.rename(
+    present(project.solution.byId(pipeline.id), 'project.solution.byId(pipeline.id)'),
+    'Telemetry from SCADA',
+  );
   assert.equal((await node(pipeline.id))?.text, 'Telemetry from SCADA');
 
   /* renaming the node renames the document */
   const text = await project.content.again(map);
   const doc = JSON.parse(text.text) as MindMapDocument;
-  doc.root.children![0]!.children!.find(one => one.id === pipeline.id)!.text = 'SCADA events';
+  present(
+    present(
+      present(present(doc.root.children, 'doc.root.children')[0], "present(doc.root.children, 'doc.root.children')[0]")
+        .children,
+      "present(present(doc.root.children, 'doc.root.children')[0...",
+    ).find(one => one.id === pipeline.id),
+    "present(present(present(doc.root.children, 'doc.root.chil...",
+  ).text = 'SCADA events';
   await project.content.save(map, JSON.stringify(doc, null, 2) + '\n', text.version);
   assert.equal(await nameOf(pipeline.id), 'SCADA events');
   const after = await project.content.linkables();
@@ -70,9 +107,21 @@ test('a node is linked with a document, and the two keep one name', async () => 
     ).code,
     'invalid',
   );
-  const telemetry = after.find(one => one.itemId === map.id)!.items.find(one => one.name === 'Telemetry stream')!;
-  const cascade = after.find(one => one.items.some(other => other.id === telemetry.id && one.itemId !== map.id))!;
-  const other = cascade.items.find(one => one.id && one.id !== telemetry.id && one.key !== ITSELF)!;
+  const telemetry = present(
+    present(
+      after.find(one => one.itemId === map.id),
+      'after.find(one => one.itemId === map.id)',
+    ).items.find(one => one.name === 'Telemetry stream'),
+    "present(after.find(one => one.itemId === map.id), 'after....",
+  );
+  const cascade = present(
+    after.find(one => one.items.some(other => other.id === telemetry.id && one.itemId !== map.id)),
+    'after.find(one => one.items.some(other => other.id === te...',
+  );
+  const other = present(
+    cascade.items.find(one => one.id && one.id !== telemetry.id && one.key !== ITSELF),
+    'cascade.items.find(one => one.id && one.id !== telemetry....',
+  );
   assert.equal(
     (
       await refused(

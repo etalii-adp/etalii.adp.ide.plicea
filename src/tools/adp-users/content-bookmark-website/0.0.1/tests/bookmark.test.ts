@@ -8,6 +8,7 @@ import type { Finding } from '../../../../../core/platform/service/statement';
 import { agent } from '../service/agent/agent';
 import { newExampleFile } from '../disk/starter';
 import { typedUrl } from '../client/properties';
+import { present } from '../../../../../core/platform/present';
 
 const found = async (text: string) => (await checks({ text })) as readonly Finding[];
 
@@ -29,9 +30,9 @@ test('an address is shown where it is https, opened in a browser where it is htt
   assert.equal(useOf('https://en.wikipedia.org/wiki/Smart_grid'), 'shown');
   assert.equal(useOf('http://example.org'), 'browser');
   assert.equal(useOf(''), undefined);
-  assert.match(urlFault('example.org')!, /is not a web address/);
-  assert.match(urlFault('ftp://example.org')!, /is no website/);
-  assert.match(urlFault('https://exa mple.org')!, /holds a space/);
+  assert.match(present(urlFault('example.org'), "urlFault('example.org')"), /is not a web address/);
+  assert.match(present(urlFault('ftp://example.org'), "urlFault('ftp://example.org')"), /is no website/);
+  assert.match(present(urlFault('https://exa mple.org'), "urlFault('https://exa mple.org')"), /holds a space/);
   assert.equal(urlFault('https://example.org/a?b=c#d'), undefined);
 });
 
@@ -46,27 +47,38 @@ test('the service finds a wrong address as an error at its line, and a file that
   assert.deepEqual(await found(newExampleFile('Grid')), []);
   assert.deepEqual(await found('[InternetShortcut]\nURL=https://plicea.net\n'), []);
   const [wrong] = await found('[InternetShortcut]\nURL=plicea.net\n');
-  assert.equal(wrong!.severity, 'error');
-  assert.equal(wrong!.line, 2);
-  assert.match(wrong!.message, /^The URL "plicea.net" is not a web address/);
+  assert.equal(present(wrong, 'wrong').severity, 'error');
+  assert.equal(present(wrong, 'wrong').line, 2);
+  assert.match(present(wrong, 'wrong').message, /^The URL "plicea.net" is not a web address/);
   const [plain] = await found('[InternetShortcut]\nURL=http://example.org\n');
-  assert.equal(plain!.severity, 'warning');
-  assert.match(plain!.message, /not https/);
+  assert.equal(present(plain, 'plain').severity, 'warning');
+  assert.match(present(plain, 'plain').message, /not https/);
   const [none] = await found('just some text\n');
-  assert.match(none!.message, /no Internet Shortcut/);
+  assert.match(present(none, 'none').message, /no Internet Shortcut/);
   const twice = await found('[InternetShortcut]\nURL=https://a.org\nURL=https://b.org\n');
   assert.equal(twice.length, 1);
-  assert.equal(twice[0]!.line, 3);
+  assert.equal(present(twice[0], 'twice[0]').line, 3);
 });
 
 test('the agent sets and clears the address, and refuses one that is not a web address', () => {
   const run = (doc: string, name: string, args: Record<string, unknown>) =>
-    agent.functions.find(fn => fn.name === name)!.run(doc, args);
+    present(
+      agent.functions.find(fn => fn.name === name),
+      'agent.functions.find(fn => fn.name === name)',
+    ).run(doc, args);
   const set = run(newExampleFile('Grid'), 'set_url', { url: 'https://en.wikipedia.org/wiki/Smart_grid' });
-  assert.equal(urlOf(set.document!), 'https://en.wikipedia.org/wiki/Smart_grid');
-  assert.match(agent.describe(set.document!), /shows the website https:\/\/en\.wikipedia\.org/);
+  assert.equal(urlOf(present(set.document, 'set.document')), 'https://en.wikipedia.org/wiki/Smart_grid');
+  assert.match(agent.describe(present(set.document, 'set.document')), /shows the website https:\/\/en\.wikipedia\.org/);
   assert.throws(() => run(newExampleFile('Grid'), 'set_url', { url: 'not a url' }), /The URL/);
-  assert.equal(urlOf(run(set.document!, 'clear_url', {}).document!), '');
+  assert.equal(
+    urlOf(
+      present(
+        run(present(set.document, 'set.document'), 'clear_url', {}).document,
+        "run(present(set.document, 'set.document'), 'clear_url', {...",
+      ),
+    ),
+    '',
+  );
   for (const fn of agent.functions) {
     assert.ok(fn.meta?.title && fn.meta.effect, fn.name);
   }

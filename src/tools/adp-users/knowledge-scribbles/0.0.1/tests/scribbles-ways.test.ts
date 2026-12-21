@@ -33,6 +33,7 @@ import {
   WAY_KEYS,
   WAYS,
 } from '../client/ways';
+import { present } from '../../../../../core/platform/present';
 
 test('the ways are Select, the five pens and the two erasers in one group, a connection line of each route in another and a label and a memo in a third, each with a name and an icon', () => {
   assert.deepEqual(
@@ -214,7 +215,7 @@ test('the two erasers are ways: the stroke eraser has a circle of one size, and 
   setEraserOf(window, 8);
   assert.equal(sized(window, AREA_ERASER, -1), false);
   do {
-    walked.push(eraserOf(window, AREA_ERASER)!.size);
+    walked.push(present(eraserOf(window, AREA_ERASER), 'eraserOf(window, AREA_ERASER)').size);
   } while (sized(window, AREA_ERASER, 1));
   assert.deepEqual(walked, [...ERASER_SIZES]);
   assert.equal(sized(window, AREA_ERASER, 1), false);
@@ -267,7 +268,7 @@ test('a label and a memo are ways: both are written with a font, a size of the l
   setTextLookOf(window, { textSize: 10 });
   assert.equal(sized(window, LABEL, -1), false);
   do {
-    walked.push(textLookOf(window, MEMO).textSize!);
+    walked.push(present(textLookOf(window, MEMO).textSize, 'textLookOf(window, MEMO).textSize'));
   } while (sized(window, LABEL, 1));
   assert.deepEqual(walked, [...TEXT_SIZES]);
   assert.equal(sized(window, MEMO, 1), false);

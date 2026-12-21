@@ -20,6 +20,7 @@ import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/clie
 import { HostCollaboration } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { Shared } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 /* ---- Collaborate on a text document (spec 107, FR-036, research R6) ------------------------------------------- */
 
@@ -163,14 +164,14 @@ test("a guest's page that writes on a text from before the host's typing reached
   ana.join(link.code, 'Ana');
   await settle();
   /* what Ana's page shows, before the host types */
-  const seen = form.docOf(ana.shown()!) as string;
+  const seen = form.docOf(present(ana.shown(), 'ana.shown()')) as string;
   await host.hostChanged('<p>Typed by Ana. Host types.</p>\n<p>Q4 numbers.</p>\n', 'Typing');
   await settle();
-  assert.match(form.docOf(ana.shown()!) as string, /Host types\./);
+  assert.match(form.docOf(present(ana.shown(), 'ana.shown()')) as string, /Host types\./);
   /* Ana types on the text her page showed, which the host's words had not reached yet */
   ana.changed(seen.replace('Ana.</p>', 'Ana. Ana types.</p>'), 'Typing', undefined, seen);
   await settle();
   const text = textOfShared(drawing as TextShared);
   assert.equal(text, '<p>Typed by Ana. Host types. Ana types.</p>\n<p>Q4 numbers.</p>\n');
-  assert.equal(form.docOf(ana.shown()!), text);
+  assert.equal(form.docOf(present(ana.shown(), 'ana.shown()')), text);
 });

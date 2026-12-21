@@ -14,6 +14,7 @@ import { GuestCollaboration } from '../../../../ide/ide-collaboration/0.0.1/clie
 import { linkOf } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { changeOf } from '../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 const canvas = (): CanvasDocument => ({
   places: [
@@ -157,7 +158,7 @@ function guest(room: Room, address: string) {
 test('an area is shared with what is under it: its items, its canvas and its documents reach a guest, and so does an item added or taken away', async () => {
   const at = tree();
   const host = page(at);
-  const area = find(at.root, 'area000000')!;
+  const area = present(find(at.root, 'area000000'), "find(at.root, 'area000000')");
   const { link, hosting } = await host.hostings.start(area, { name: 'Peter', access: 'edit' });
   await settle();
   const ana = guest(host.room, link);
@@ -176,8 +177,15 @@ test('an area is shared with what is under it: its items, its canvas and its doc
   );
   assert.deepEqual(ana.told.docs.get('area000000'), canvas());
   assert.deepEqual(ana.told.docs.get('loop000000'), at.docs.get('loop000000'));
-  assert.ok(host.hostings.of(find(at.root, 'map0000000')!), 'a shared item under the area is shared by it');
-  assert.equal(host.hostings.of(find(at.root, 'text000000')!), undefined, 'the text is not shared');
+  assert.ok(
+    host.hostings.of(present(find(at.root, 'map0000000'), "find(at.root, 'map0000000')")),
+    'a shared item under the area is shared by it',
+  );
+  assert.equal(
+    host.hostings.of(present(find(at.root, 'text000000'), "find(at.root, 'text000000')")),
+    undefined,
+    'the text is not shared',
+  );
   assert.ok(hosting.collaboration.running);
 
   /* Ana moves a card on the area's canvas: the host writes it, as the place of that card */

@@ -27,6 +27,7 @@ import {
   until,
   write,
 } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 /* what a new item of each kind of the user portal starts with */
 const STARTERS = userTools().starters;
@@ -144,7 +145,10 @@ test('what the table tool writes is the lines that changed in the file of the ta
   const risks = await item(PATH);
   const table = await doc(risks);
   /* a cell that is changed is the line of its row */
-  table.rows![0]!.cells![0] = { property: 'name', text: 'First' };
+  present(
+    present(present(table.rows, 'table.rows')[0], "present(table.rows, 'table.rows')[0]").cells,
+    "present(present(table.rows, 'table.rows')[0], 'present(ta...",
+  )[0] = { property: 'name', text: 'First' };
   await project.content.write(risks, structuredClone(table));
   const cell = [
     '-  - { id: r1, cells: [{ property: name, text: "One" }] }',
@@ -155,12 +159,12 @@ test('what the table tool writes is the lines that changed in the file of the ta
   assert.deepEqual(project.content.doc(risks), table);
   assert.equal(project.content.text(risks), await onDisk(PATH));
   /* a row that is added is one line, after the rows that are there */
-  table.rows!.push({ id: 'r3', cells: [{ property: 'name', text: 'Three' }] });
+  present(table.rows, 'table.rows').push({ id: 'r3', cells: [{ property: 'name', text: 'Three' }] });
   await project.content.write(risks, structuredClone(table));
   const row = '+  - { id: r3, cells: [{ property: name, text: "Three" }] }';
   assert.deepEqual(lines(PATH).sort(), [...cell, row].sort());
   /* a property that is renamed and a view that is added are a line each */
-  table.properties[1]!.name = 'Handled';
+  present(table.properties[1], 'table.properties[1]').name = 'Handled';
   table.views.push({ id: 'open', name: 'Open' });
   await project.content.write(risks, structuredClone(table));
   assert.deepEqual(
@@ -219,7 +223,10 @@ test('a table of two thousand rows is read, a cell of it is changed and it is wr
   const read = Date.now() - started;
   assert.equal(table.rows?.length, ROWS);
   /* a cell of a row far down is changed: the file is written whole, and differs in the line of that row */
-  table.rows![1499]!.cells![0] = { property: 'name', text: 'Changed' };
+  present(
+    present(present(table.rows, 'table.rows')[1499], "present(table.rows, 'table.rows')[1499]").cells,
+    "present(present(table.rows, 'table.rows')[1499], 'present...",
+  )[0] = { property: 'name', text: 'Changed' };
   started = Date.now();
   await project.content.write(large, structuredClone(table));
   const wrote = Date.now() - started;
@@ -229,7 +236,7 @@ test('a table of two thousand rows is read, a cell of it is changed and it is wr
   assert.equal(await onDisk(PATH), LARGE.replace('"Row 1500"', '"Changed"'));
   assert.equal(git('status', '--porcelain'), ` M ${PATH}\n`);
   /* and a row that is added at its end is one line more */
-  table.rows!.push({ id: 'r2001', cells: [{ property: 'name', text: 'One more' }] });
+  present(table.rows, 'table.rows').push({ id: 'r2001', cells: [{ property: 'name', text: 'One more' }] });
   await project.content.write(large, structuredClone(table));
   assert.equal(lines(PATH).length, 3);
   t.diagnostic(`a table of ${ROWS} rows was read in ${read} ms, and written with one cell changed in ${wrote} ms`);
@@ -249,7 +256,10 @@ test('a table that changed on disk shows the change, a write on the table as it 
      before, so it is refused, nothing is written, and the table is read again */
   const four = three + '  - { id: r4, cells: [{ property: name, text: "Four" }] }\n';
   await writeFile(join(folder, PATH), four);
-  table.rows![0]!.cells![0] = { property: 'name', text: 'First' };
+  present(
+    present(present(table.rows, 'table.rows')[0], "present(table.rows, 'table.rows')[0]").cells,
+    "present(present(table.rows, 'table.rows')[0], 'present(ta...",
+  )[0] = { property: 'name', text: 'First' };
   const no = await refused(project.content.write(risks, structuredClone(table)));
   assert.deepEqual(
     [no.code, no.message],
@@ -262,18 +272,18 @@ test('a table that changed on disk shows the change, a write on the table as it 
   const theirs = await other.item(PATH);
   const seen = await other.doc(theirs);
   assert.equal(seen.rows?.length, 4);
-  seen.rows!.push({ id: 'r5', cells: [{ property: 'name', text: 'Five' }] });
+  present(seen.rows, 'seen.rows').push({ id: 'r5', cells: [{ property: 'name', text: 'Five' }] });
   await other.project.content.write(theirs, structuredClone(seen));
   await until('The row of the second window', () => rows() === 5);
   const mine = await doc(risks);
-  mine.rows = mine.rows!.filter(row => row.id !== 'r1');
+  mine.rows = present(mine.rows, 'mine.rows').filter(row => row.id !== 'r1');
   await project.content.write(risks, structuredClone(mine));
   await until(
     'The row that the first window took out',
     () => other.project.content.doc<KnowledgeTableDocument>(theirs)?.rows?.length === 4,
   );
   assert.deepEqual(
-    (await other.doc(theirs)).rows!.map(row => row.id),
+    present((await other.doc(theirs)).rows, '(await other.doc(theirs)).rows').map(row => row.id),
     ['r2', 'r3', 'r4', 'r5'],
   );
 });
@@ -286,8 +296,11 @@ test('two tables written as one are a line each in their own file and one comman
     project.content.doc<KnowledgeTableDocument>(of)?.rows?.map(row => row.id);
   /* a row is made in the one table and a cell of the other names it, as a row made from a relation cell is */
   const [risk, mile] = [await doc(risks), await doc(milestones)];
-  mile.rows!.push({ id: 'r9', cells: [{ property: 'name', text: 'Launch' }] });
-  risk.rows![0]!.cells![0] = { property: 'name', text: 'One, before Launch' };
+  present(mile.rows, 'mile.rows').push({ id: 'r9', cells: [{ property: 'name', text: 'Launch' }] });
+  present(
+    present(present(risk.rows, 'risk.rows')[0], "present(risk.rows, 'risk.rows')[0]").cells,
+    "present(present(risk.rows, 'risk.rows')[0], 'present(risk...",
+  )[0] = { property: 'name', text: 'One, before Launch' };
   const other = await second();
   const theirs = [await other.item(RISK), await other.item(MILE)];
   await Promise.all(theirs.map(one => other.doc(one)));
@@ -378,7 +391,7 @@ test('a table whose file is read-only on disk, and a table that a link brought, 
     project.status.problems.filter(problem => problem.paths.includes(PATH)),
     [],
   );
-  table.rows!.pop();
+  present(table.rows, 'table.rows').pop();
   const no = await refused(project.content.write(milestones, structuredClone(table)));
   assert.deepEqual([no.code, no.message], ['read-only', `${PATH} is read-only on disk. Nothing was written.`]);
   assert.equal(await onDisk(PATH), table0('mile0000', 'Milestones', 'flag'));
@@ -413,7 +426,7 @@ test('a table whose file is read-only on disk, and a table that a link brought, 
   const glossary = await linked.item('shared/glossary.adp');
   const brought = await linked.doc(glossary);
   assert.equal(brought.rows?.length, 2);
-  brought.rows!.pop();
+  present(brought.rows, 'brought.rows').pop();
   const refusal = await refused(linked.project.content.write(glossary, structuredClone(brought)));
   assert.equal(refusal.code, 'read-only');
   assert.equal(await readFile(join(root, 'parts/glossary.adp'), 'utf8'), table0('glos0000', 'Glossary'));
@@ -438,11 +451,14 @@ test('Add makes one new file that says what the table is and one new line of its
     return JSON.parse(
       JSON.stringify(table).replace(
         /"[0-9a-z]{25}"/g,
-        id => seen.get(id) ?? (seen.set(id, `"#${seen.size}"`), seen.get(id)!),
+        id => seen.get(id) ?? (seen.set(id, `"#${seen.size}"`), present(seen.get(id), 'seen.get(id)')),
       ),
     );
   };
-  assert.deepEqual(shaped(read.table), shaped(STARTERS.knowledgetable!.newExampleFile('New knowledge table')));
+  assert.deepEqual(
+    shaped(read.table),
+    shaped(present(STARTERS.knowledgetable, 'STARTERS.knowledgetable').newExampleFile('New knowledge table')),
+  );
   assert.equal(writeTable(read.identity, read.table), file);
   assert.deepEqual(lines('side/.adp'), [`+children:`, `+  - { id: ${added.id}, file: new-knowledge-table.adp }`]);
   assert.deepEqual(staged(), ['A  side/new-knowledge-table.adp', 'M  side/.adp']);
@@ -519,7 +535,7 @@ test('a table that was renamed, given an icon or moved while it is open takes th
       async () => project.content.text(at) === (await onDisk(path)),
     );
     const table = await doc(at);
-    table.rows!.push({ id, cells: [{ property: 'name', text: id }] });
+    present(table.rows, 'table.rows').push({ id, cells: [{ property: 'name', text: id }] });
     await project.content.write(at, structuredClone(table));
     assert.ok(
       (await onDisk(path)).endsWith(`  - { id: ${id}, cells: [{ property: name, text: "${id}" }] }\n`),
@@ -540,7 +556,7 @@ test('a table that was renamed, given an icon or moved while it is open takes th
     async () => other.project.content.text(theirs) === (await onDisk('side/open-risks.adp')),
   );
   const table = await other.doc(theirs);
-  table.rows!.push({ id: 'r10', cells: [{ property: 'name', text: 'Ten' }] });
+  present(table.rows, 'table.rows').push({ id: 'r10', cells: [{ property: 'name', text: 'Ten' }] });
   await other.project.content.write(theirs, structuredClone(table));
   assert.ok(
     (await onDisk('side/open-risks.adp')).endsWith('  - { id: r10, cells: [{ property: name, text: "Ten" }] }\n'),
@@ -625,10 +641,13 @@ test('a file that cannot be read as a table is an error in the words of the form
     await typed(PATH, text);
     await until(`The error of a file that is ${what}`, () => errors().length === 1);
     const [error] = errors();
-    assert.ok(text === null ? error!.message === says : error!.message.startsWith(says), `${what}: ${error!.message}`);
-    assert.equal(error!.disables, true, what);
-    assert.equal(error!.action?.label, 'Open as Text', what);
-    assert.ok(error!.paths.includes(text === null ? 'knowledge/.adp' : PATH), what);
+    assert.ok(
+      text === null ? present(error, 'error').message === says : present(error, 'error').message.startsWith(says),
+      `${what}: ${present(error, 'error').message}`,
+    );
+    assert.equal(present(error, 'error').disables, true, what);
+    assert.equal(present(error, 'error').action?.label, 'Open as Text', what);
+    assert.ok(present(error, 'error').paths.includes(text === null ? 'knowledge/.adp' : PATH), what);
     if (text !== null) {
       /* what is wrong stays visible, and no command writes the file or its level */
       const shown = project.solution.byId('risk0000');
@@ -684,7 +703,7 @@ test('a file that cannot be read as a table is an error in the words of the form
   /* a table nobody entered that cannot be read is an error of its file, and a file beside the elements */
   await typed('knowledge/loose.adp', 'id: [\n');
   await until('The error of a table nobody entered', () => errors().length === 1);
-  assert.ok(errors()[0]!.message.startsWith('knowledge/loose.adp cannot be read. '));
+  assert.ok(present(errors()[0], 'errors()[0]').message.startsWith('knowledge/loose.adp cannot be read. '));
   assert.equal((await level('knowledge')).length, 2);
 });
 
@@ -748,7 +767,7 @@ test('a project that holds a table and whose .gitattributes lacks the line of a 
   /* a project without a table is as it was, until it gets one */
   const none = await shop({
     '.adp': adp('root0000', 'Shop', 'structure-solution', ['id: side0000, folder: side']),
-    '.gitignore': FILES['.gitignore']!,
+    '.gitignore': present(FILES['.gitignore'], "FILES['.gitignore']"),
     '.gitattributes': OLD,
     'side/.adp': SIDE,
   });
@@ -757,6 +776,6 @@ test('a project that holds a table and whose .gitattributes lacks the line of a 
   assert.deepEqual(none.warnings(), []);
   await none.project.solution.add(await none.item('side'), 'knowledgetable');
   await until('The warning once a table is there', () => none.warnings().length === 1);
-  assert.equal(none.warnings()[0]!.message, says);
+  assert.equal(present(none.warnings()[0], 'none.warnings()[0]').message, says);
   void [project, item, level];
 });

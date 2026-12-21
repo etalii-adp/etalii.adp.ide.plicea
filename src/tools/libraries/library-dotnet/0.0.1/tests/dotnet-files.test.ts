@@ -25,6 +25,7 @@ import {
   setProperty,
   testsInSource,
 } from '../public';
+import { present } from '../../../../../core/platform/present';
 
 const SOLUTION = `<Solution>
   <!-- the grid of Atlas -->
@@ -52,7 +53,7 @@ test('a solution file is read: its folders, its projects with / in their paths, 
       ['tests/Atlas.Grid.Tests/Atlas.Grid.Tests.csproj', '/tests/'],
     ],
   );
-  assert.equal(solution.projects[1]!.type, 'Classic C#');
+  assert.equal(present(solution.projects[1], 'solution.projects[1]').type, 'Classic C#');
   assert.deepEqual(solution.findings, []);
 });
 
@@ -78,7 +79,10 @@ test('adding and removing a project changes its line alone', () => {
 
 test('a project moves between folders with what its element said, and a removed folder leaves its projects', () => {
   const moved = readSlnx(moveProject(SOLUTION, 'src/Atlas.Grid.App/Atlas.Grid.App.csproj', ''));
-  const app = moved.projects.find(one => one.path.endsWith('App.csproj'))!;
+  const app = present(
+    moved.projects.find(one => one.path.endsWith('App.csproj')),
+    "moved.projects.find(one => one.path.endsWith('App.csproj'))",
+  );
   assert.equal(app.folder, '');
   assert.equal(app.type, 'Classic C#');
   const without = readSlnx(removeFolder(SOLUTION, '/tests/'));
@@ -109,10 +113,16 @@ test('the configurations are written before what else the solution holds, and ta
 
 test('what is wrong in a solution file is said where it is written', () => {
   const twice = readSlnx('<Solution>\n  <Project Path="a/a.csproj" />\n  <Project Path="a\\a.csproj" />\n</Solution>');
-  assert.match(twice.findings[0]!.message, /twice, also on line 2/);
-  assert.equal(twice.findings[0]!.line, 3);
-  assert.match(readSlnx('<Project />').findings[0]!.message, /root is <Project>/);
-  assert.match(readSlnx('<Solution>').findings[0]!.message, /no well-formed XML/);
+  assert.match(present(twice.findings[0], 'twice.findings[0]').message, /twice, also on line 2/);
+  assert.equal(present(twice.findings[0], 'twice.findings[0]').line, 3);
+  assert.match(
+    present(readSlnx('<Project />').findings[0], "readSlnx('<Project />').findings[0]").message,
+    /root is <Project>/,
+  );
+  assert.match(
+    present(readSlnx('<Solution>').findings[0], "readSlnx('<Solution>').findings[0]").message,
+    /no well-formed XML/,
+  );
 });
 
 const PROJECT = `<Project Sdk="Microsoft.NET.Sdk">
@@ -137,7 +147,7 @@ test('a project file is read: its Sdk, the properties that hold, those under a c
   const project = readCsproj(PROJECT);
   assert.equal(project.sdk, 'Microsoft.NET.Sdk');
   assert.equal(project.properties.get('TargetFramework')?.value, 'net10.0');
-  assert.equal(project.conditional[0]!.name, 'Optimize');
+  assert.equal(present(project.conditional[0], 'project.conditional[0]').name, 'Optimize');
   assert.deepEqual(
     project.packages.map(one => [one.name, one.version]),
     [['Serilog', '4.2.0']],
@@ -163,11 +173,20 @@ test('packages and project references are added to their groups and taken away w
       '    <PackageReference Include="Serilog" Version="4.2.0" />\n    <PackageReference Include="Polly" Version="8.5.0" />',
     ),
   );
-  assert.equal(readCsproj(setPackageVersion(added, 'polly', '8.6.0')).packages[1]!.version, '8.6.0');
+  assert.equal(
+    present(
+      readCsproj(setPackageVersion(added, 'polly', '8.6.0')).packages[1],
+      "readCsproj(setPackageVersion(added, 'polly', '8.6.0')).pa...",
+    ).version,
+    '8.6.0',
+  );
   assert.equal(removePackage(added, 'Polly'), PROJECT);
   const referenced = addProjectReference(PROJECT, '../Atlas.Grid/Atlas.Grid.csproj');
   assert.ok(referenced.includes('<ProjectReference Include="..\\Atlas.Grid\\Atlas.Grid.csproj" />'));
-  assert.equal(readCsproj(referenced).projects[0]!.path, '../Atlas.Grid/Atlas.Grid.csproj');
+  assert.equal(
+    present(readCsproj(referenced).projects[0], 'readCsproj(referenced).projects[0]').path,
+    '../Atlas.Grid/Atlas.Grid.csproj',
+  );
   assert.equal(removeProjectReference(referenced, '../Atlas.Grid/Atlas.Grid.csproj'), PROJECT);
   assert.throws(() => addPackage(PROJECT, 'serilog'), /already/);
 });
@@ -243,6 +262,6 @@ MSBUILD : error MSB1009: Project file does not exist.`);
   </Results>
 </TestRun>`);
   assert.deepEqual([run.passed, run.failed, run.skipped], [1, 1, 1]);
-  assert.equal(run.results[1]!.ms, 1500);
-  assert.equal(run.results[1]!.message, 'Assert.Equal() Failure');
+  assert.equal(present(run.results[1], 'run.results[1]').ms, 1500);
+  assert.equal(present(run.results[1], 'run.results[1]').message, 'Assert.Equal() Failure');
 });
