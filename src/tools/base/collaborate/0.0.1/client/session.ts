@@ -27,6 +27,8 @@ export type Page = SharedPage;
    area or a group with what is under it */
 export const isShared = (kind: string): boolean => sharedKinds().includes(kind);
 /* whether an item is shared with what is under it: one that holds items, as an area or a group */
+/* whether the document of an item is its canvas: a level that holds items, not a file of a kind that holds some too */
+const drawsCanvas = (item: Item): boolean => !!item.children && !!sharedFormOf(item.kind)?.canvas;
 export const sharesHierarchy = (item: Item): boolean => isShared(item.kind) && !!item.children;
 /* whether an item is shared with the items its document shows besides, as a map view with the GeoJSON data of its
    layers */
@@ -419,7 +421,7 @@ export class ScopeHosting {
         this.seen.set(id, { doc, shared: drawing });
         this.writing++;
         try {
-          if (now.children && this.page.writeCanvas) {
+          if (drawsCanvas(now) && this.page.writeCanvas) {
             await this.page.writeCanvas(now, before ?? { places: [], flows: [], notes: [] }, doc as CanvasDocument);
           } else {
             await this.page.write(now, doc);
@@ -434,7 +436,7 @@ export class ScopeHosting {
   }
   /* the document of an item as the page holds it: its canvas, with the cards a guest sees, or its content */
   private docOf(item: Item): unknown {
-    if (!item.children) {
+    if (!item.children || !drawsCanvas(item)) {
       return this.page.doc(item);
     }
     const shown = new Set((this.page.children?.(item, this) ?? item.children).map(child => child.id));

@@ -173,6 +173,16 @@ test('the canvas of a level is the host’s; a card the guest moves, an arrow an
   assert.deepEqual(last().flows, []);
 });
 
+test('a document of a kind that holds items too, as a project that wraps its folder, is its file and never a canvas', async () => {
+  const { backend, project, found } = await opened();
+  backend.items([...ITEMS, { id: LATER, parent: SKETCH, name: 'Later', kind: 'testnote', open: true }]);
+  const sketch = await found(SKETCH);
+  const ids = (): string[] =>
+    ((project.content.doc(sketch) as TestNoteDocument | null)?.objects ?? []).map(object => object.id);
+  backend.shown({ objects: [shape('aaaaaaaaaa')] }, identityOf(SKETCH, 'Sketch', scribbles.fileKind), scribbles);
+  await until(() => ids().join() === 'aaaaaaaaaa', 'the document of the item that holds an item did not arrive');
+});
+
 test('items the host renames, adds and takes away show, with what they hold', async () => {
   const { backend, project, found } = await opened();
   const level = await found(AREA);

@@ -18,6 +18,9 @@ export interface SharedForm {
   /* what the document is called in what a person reads */
   readonly called: string;
   readonly lines: Lines;
+  /* true where the document is the canvas of a level, its cards, arrows and notes; an item of another kind that holds
+     items, as a project that wraps its folder, shares its own file and never a canvas */
+  readonly canvas?: boolean;
   /* a page's document as objects, keeping what the objects were before where it can; null is an empty document */
   sharedOf(doc: unknown, before?: Shared): Shared;
   /* the document a page holds, made of its objects */
