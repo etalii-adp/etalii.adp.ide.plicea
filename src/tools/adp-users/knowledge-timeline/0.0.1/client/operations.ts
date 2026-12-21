@@ -44,12 +44,16 @@ export const placeOfId = (doc: ReadonlyDoc, id: string | undefined): number =>
 /* the id of what a name on the canvas stands for, and back */
 export function idOfKey(doc: ReadonlyDoc, key: string): string | undefined {
   const found = keyed(key);
-  if (!found) return undefined;
+  if (!found) {
+    return undefined;
+  }
   return found.what === 'e' ? doc.elements[found.at]?.id : doc.connections?.[found.at]?.id;
 }
 export function keyOfId(doc: ReadonlyDoc, id: string): string | undefined {
   const element = placeOfId(doc, id);
-  if (element >= 0) return elementKey(element);
+  if (element >= 0) {
+    return elementKey(element);
+  }
   const connection = doc.connections?.findIndex(one => one.id === id) ?? -1;
   return connection >= 0 ? connectionKey(connection) : undefined;
 }
@@ -63,7 +67,9 @@ const idsOf = (doc: ReadonlyDoc): Set<string> =>
 export function freshId(doc: ReadonlyDoc): string {
   const taken = idsOf(doc);
   let id = newId();
-  while (taken.has(id)) id = newId();
+  while (taken.has(id)) {
+    id = newId();
+  }
   return id;
 }
 /* Gives an id to every element and connection that has none, or one an earlier one has, as a timeline is changed or
@@ -73,7 +79,9 @@ export function giveIds(doc: TimelineDocument): void {
   for (const one of [...doc.elements, ...(doc.connections ?? [])]) {
     if (!isId(one.id) || seen.has(one.id)) {
       let id = newId();
-      while (seen.has(id) || idsOf(doc).has(id)) id = newId();
+      while (seen.has(id) || idsOf(doc).has(id)) {
+        id = newId();
+      }
       one.id = id;
     }
     seen.add(one.id);
@@ -83,7 +91,9 @@ export function giveIds(doc: TimelineDocument): void {
 export function needsIds(doc: ReadonlyDoc): boolean {
   const seen = new Set<string>();
   return [...doc.elements, ...(doc.connections ?? [])].some(one => {
-    if (!isId(one.id) || seen.has(one.id)) return true;
+    if (!isId(one.id) || seen.has(one.id)) {
+      return true;
+    }
     seen.add(one.id);
     return false;
   });
@@ -95,14 +105,18 @@ export const beginOf = (element: Readonly<TimelineElement>): number | undefined 
 /* where an element finishes: its end, its begin for a moment, and never before its begin */
 export function finishOf(element: Readonly<TimelineElement>): number | undefined {
   const begin = beginOf(element);
-  if (begin === undefined) return undefined;
+  if (begin === undefined) {
+    return undefined;
+  }
   const end = element.end === undefined ? undefined : readTime(element.end);
   return Math.max(begin, end ?? begin);
 }
 /* the first and the last time of a timeline, of the elements whose begin reads; none where none reads */
 export function spanOf(doc: ReadonlyDoc): { first: number; last: number } | undefined {
   const begins = doc.elements.flatMap(element => beginOf(element) ?? []);
-  if (!begins.length) return undefined;
+  if (!begins.length) {
+    return undefined;
+  }
   const ends = doc.elements.flatMap(element => finishOf(element) ?? []);
   return { first: Math.min(...begins), last: Math.max(...ends) };
 }
@@ -140,10 +154,14 @@ export const SELF = 'An element cannot be connected to itself.';
 /* Relates one element to another, by their places, and answers the connection's name on the canvas; two between the
    same pair are allowed, as each says its own. */
 export function relate(doc: TimelineDocument, from: number, to: number, label?: string): string {
-  if (from === to) throw new Error(SELF);
+  if (from === to) {
+    throw new Error(SELF);
+  }
   giveIds(doc);
   const [source, target] = [doc.elements[from], doc.elements[to]];
-  if (!source || !target) throw new Error('A connection is between two elements of the timeline.');
+  if (!source || !target) {
+    throw new Error('A connection is between two elements of the timeline.');
+  }
   doc.connections ??= [];
   const made = doc.connections.push({
     id: freshId(doc),
@@ -160,8 +178,11 @@ export function addRelated(doc: TimelineDocument, from: number, time: number, ro
   const begin = dayOf(time);
   const made = addElement(doc, { begin, end: begin + LASTS * DAY, row });
   const at = elementAt(doc, made);
-  if (backwards) relate(doc, at, from);
-  else relate(doc, from, at);
+  if (backwards) {
+    relate(doc, at, from);
+  } else {
+    relate(doc, from, at);
+  }
   return made;
 }
 
@@ -198,32 +219,47 @@ export function removeAll(doc: TimelineDocument, keys: readonly string[]): strin
   const gone = new Set([...elements].flatMap(at => doc.elements[at].id ?? []));
   const kept = doc.elements.filter((_, at) => !elements.has(at));
   /* an id that another element still holds keeps its connections */
-  for (const element of kept) if (element.id) gone.delete(element.id);
+  for (const element of kept) {
+    if (element.id) {
+      gone.delete(element.id);
+    }
+  }
   doc.elements = kept;
-  if (doc.connections)
+  if (doc.connections) {
     doc.connections = doc.connections.filter(
       (one, at) => !connections.has(at) && !gone.has(one.from) && !gone.has(one.to),
     );
+  }
   return '';
 }
 
 /* gives a moment an end: a text that reads, not before its begin, in the form of its begin */
 export function whyNotEnd(element: Readonly<TimelineElement>, end: string): string | undefined {
   const time = readTime(end);
-  if (time === undefined) return `'${end}' is not a time this timeline can read.`;
-  if (hasClock(end) !== hasClock(element.begin))
+  if (time === undefined) {
+    return `'${end}' is not a time this timeline can read.`;
+  }
+  if (hasClock(end) !== hasClock(element.begin)) {
     return 'This element uses the other time form; begin and end must both be dates, or both carry a time.';
+  }
   const begin = beginOf(element);
-  if (begin !== undefined && time < begin) return 'An element cannot end before it begins.';
+  if (begin !== undefined && time < begin) {
+    return 'An element cannot end before it begins.';
+  }
   return undefined;
 }
 export function whyNotBegin(element: Readonly<TimelineElement>, begin: string): string | undefined {
   const time = readTime(begin);
-  if (time === undefined) return `'${begin}' is not a time this timeline can read.`;
-  if (element.end !== undefined && hasClock(begin) !== hasClock(element.end))
+  if (time === undefined) {
+    return `'${begin}' is not a time this timeline can read.`;
+  }
+  if (element.end !== undefined && hasClock(begin) !== hasClock(element.end)) {
     return 'This element uses the other time form; begin and end must both be dates, or both carry a time.';
+  }
   const end = element.end === undefined ? undefined : readTime(element.end);
-  if (end !== undefined && end < time) return 'An element cannot end before it begins.';
+  if (end !== undefined && end < time) {
+    return 'An element cannot end before it begins.';
+  }
   return undefined;
 }
 /* the end a moment that is given one starts with: its begin as written */
@@ -239,9 +275,13 @@ export const snapped = (by: number, text: string | undefined): number =>
 export function moveBy(element: TimelineElement, by: number, rows: number): void {
   const shift = snapped(by, element.begin);
   const begin = readTime(element.begin);
-  if (begin !== undefined && shift) element.begin = textLike(begin + shift, element.begin);
+  if (begin !== undefined && shift) {
+    element.begin = textLike(begin + shift, element.begin);
+  }
   const end = element.end === undefined ? undefined : readTime(element.end);
-  if (end !== undefined && shift) element.end = textLike(end + shift, element.end);
+  if (end !== undefined && shift) {
+    element.end = textLike(end + shift, element.end);
+  }
   element.row = Math.round(element.row + rows);
 }
 /* Moves one edge of a period to a time, which stops at the other edge rather than crossing it; a date to the start of
@@ -281,17 +321,19 @@ function packed(
     .sort((a, b) => a.item.from - b.item.from || a.item.to - b.item.to || a.index - b.index)
     .map(entry => entry.item);
   const linked = new Map<string, string[]>(ordered.map(item => [item.id, []]));
-  for (const [from, to] of links)
+  for (const [from, to] of links) {
     if (from !== to && linked.has(from) && linked.has(to)) {
       linked.get(from)!.push(to);
       linked.get(to)!.push(from);
     }
+  }
   const avoided = new Map<string, string[]>(ordered.map(item => [item.id, []]));
-  for (const [one, other] of apart)
+  for (const [one, other] of apart) {
     if (one !== other && avoided.has(one) && avoided.has(other)) {
       avoided.get(one)!.push(other);
       avoided.get(other)!.push(one);
     }
+  }
   const freeFrom: number[] = [];
   const rows = new Map<string, number>();
   for (const item of ordered) {
@@ -307,22 +349,37 @@ function packed(
       .filter(id => rows.has(id))
       .map(id => rows.get(id)!);
     const free: number[] = [];
-    for (let row = 0; row < freeFrom.length; row++) if (fits(row)) free.push(row);
+    for (let row = 0; row < freeFrom.length; row++) {
+      if (fits(row)) {
+        free.push(row);
+      }
+    }
     let row = 0;
-    if (!free.length) while (!fits(row)) row++;
-    else if (!placed.length) row = free[0];
-    else {
+    if (!free.length) {
+      while (!fits(row)) {
+        row++;
+      }
+    } else if (!placed.length) {
+      row = free[0];
+    } else {
       const wanted = placed.reduce((sum, value) => sum + value, 0) / placed.length;
       row = [...free].sort((a, b) => Math.abs(a - wanted) - Math.abs(b - wanted) || a - b)[0];
     }
-    while (freeFrom.length <= row) freeFrom.push(-Infinity);
+    while (freeFrom.length <= row) {
+      freeFrom.push(-Infinity);
+    }
     freeFrom[row] = item.to + CLEAR;
     rows.set(item.id, row);
   }
   const at = freeFrom.map((_, index) => index);
   const pairs: [string, string][] = [];
-  for (const item of ordered)
-    for (const other of linked.get(item.id)!) if (item.id < other) pairs.push([item.id, other]);
+  for (const item of ordered) {
+    for (const other of linked.get(item.id)!) {
+      if (item.id < other) {
+        pairs.push([item.id, other]);
+      }
+    }
+  }
   const length = (): number =>
     pairs.reduce((sum, [from, to]) => sum + Math.abs(at[rows.get(from)!] - at[rows.get(to)!]), 0);
   let best = length();
@@ -336,9 +393,13 @@ function packed(
       if (swapped < best - 1e-9) {
         best = swapped;
         kept = true;
-      } else [at[upper], at[lower]] = [at[lower], at[upper]];
+      } else {
+        [at[upper], at[lower]] = [at[lower], at[upper]];
+      }
     }
-    if (!kept) break;
+    if (!kept) {
+      break;
+    }
   }
   return new Map([...rows].map(([id, row]) => [id, at[row]]));
 }
@@ -353,7 +414,9 @@ export function arrange(doc: TimelineDocument): number {
   const elements = doc.elements.filter(
     element => !!element.id && beginOf(element) !== undefined && !taken.has(element.id) && !!taken.add(element.id),
   );
-  if (!elements.length) return 0;
+  if (!elements.length) {
+    return 0;
+  }
   const first = Math.min(...elements.map(element => beginOf(element)!));
   const span = Math.max(Math.max(...elements.map(element => finishOf(element)!)) - first, DAY);
   const per = FIT / span;
@@ -365,8 +428,9 @@ export function arrange(doc: TimelineDocument): number {
   const apart = links.filter(([from, to]) => (isMoment(from) && later(to, from)) || (isMoment(to) && later(from, to)));
   const items = elements.map((element): RowItem => {
     const left = (beginOf(element)! - first) * per;
-    if (element.end !== undefined)
+    if (element.end !== undefined) {
       return { id: element.id!, from: left, to: Math.max(left + 2, (finishOf(element)! - first) * per) };
+    }
     return {
       id: element.id!,
       from: left - MOMENT.radius,
@@ -402,62 +466,74 @@ export function findingsOf(doc: ReadonlyDoc): Finding[] {
   const seen = new Set<string>();
   const connections = doc.connections ?? [];
   doc.elements.forEach((element, at) => {
-    if (!element.id)
+    if (!element.id) {
       found.push({
         severity: 'warning',
         message: `${named(element)} has no id, so nothing can connect to it.`,
         element: elementKey(at),
       });
-    else if (seen.has(element.id))
+    } else if (seen.has(element.id)) {
       found.push({
         severity: 'warning',
         message: `The id '${element.id}' is declared more than once, which makes every reference to it ambiguous.`,
         element: elementKey(at),
       });
-    if (element.id) seen.add(element.id);
+    }
+    if (element.id) {
+      seen.add(element.id);
+    }
   });
   connections.forEach((one, at) => {
-    if (one.id && seen.has(one.id))
+    if (one.id && seen.has(one.id)) {
       found.push({
         severity: 'warning',
         message: `The id '${one.id}' is declared more than once, which makes every reference to it ambiguous.`,
         element: connectionKey(at),
       });
-    if (one.id) seen.add(one.id);
+    }
+    if (one.id) {
+      seen.add(one.id);
+    }
   });
   doc.elements.forEach((element, at) => {
     const key = elementKey(at);
     const begin = readTime(element.begin);
     const end = element.end === undefined ? undefined : readTime(element.end);
-    if (begin === undefined)
+    if (begin === undefined) {
       found.push({
         severity: 'warning',
         message: `${named(element)} begins at '${element.begin}', which is not a time this timeline can read.`,
         element: key,
       });
-    if (element.end !== undefined && end === undefined)
+    }
+    if (element.end !== undefined && end === undefined) {
       found.push({
         severity: 'warning',
         message: `${named(element)} ends at '${element.end}', which is not a time this timeline can read.`,
         element: key,
       });
-    if (begin !== undefined && end !== undefined && end < begin)
+    }
+    if (begin !== undefined && end !== undefined && end < begin) {
       found.push({ severity: 'warning', message: `${named(element)} ends before it begins.`, element: key });
-    if (element.end !== undefined && hasClock(element.begin) !== hasClock(element.end))
+    }
+    if (element.end !== undefined && hasClock(element.begin) !== hasClock(element.end)) {
       found.push({
         severity: 'warning',
         message: `${named(element)} mixes a date and a date with a time of day; begin and end must both be dates, or both carry a time.`,
         element: key,
       });
+    }
   });
   connections.forEach((one, at) => {
-    for (const end of [one.from, one.to])
-      if (end && placeOfId(doc, end) < 0)
+    for (const end of [one.from, one.to]) {
+      if (end && placeOfId(doc, end) < 0) {
         found.push({
           severity: 'warning',
           message: `A connection names '${end}', and no element with that id is on this timeline.`,
           element: connectionKey(at),
         });
+      }
+    }
   });
   return found;
 }

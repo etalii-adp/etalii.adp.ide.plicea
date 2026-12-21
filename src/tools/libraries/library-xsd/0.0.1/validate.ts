@@ -68,7 +68,9 @@ const findingsOf = (details: readonly Detail[], kind: XmlFinding['kind']): XmlFi
   }));
 const detailsOf = (error: unknown): Detail[] => {
   const details = (error as { details?: Detail[] } | undefined)?.details;
-  if (details?.length) return details;
+  if (details?.length) {
+    return details;
+  }
   return [{ message: error instanceof Error ? error.message : String(error), level: 2, line: 0, col: 0 }];
 };
 
@@ -87,9 +89,13 @@ export async function wellFormed(text: string): Promise<readonly XmlFinding[]> {
 async function validatorOf(set: SchemaSet): Promise<InstanceType<Libxml['XsdValidator']> | XmlFinding> {
   const xml = await loaded();
   const known = validators.get(set.id);
-  if (known && known.files === set.files) return known.made as InstanceType<Libxml['XsdValidator']>;
+  if (known && known.files === set.files) {
+    return known.made as InstanceType<Libxml['XsdValidator']>;
+  }
   const encoder = new TextEncoder();
-  for (const [file, text] of Object.entries(set.files)) buffers[nameOf(addressOf(set, file))] = encoder.encode(text);
+  for (const [file, text] of Object.entries(set.files)) {
+    buffers[nameOf(addressOf(set, file))] = encoder.encode(text);
+  }
   let schema: InstanceType<Libxml['XmlDocument']> | undefined;
   try {
     schema = xml.XmlDocument.fromString(set.files[set.entry] ?? '', { url: addressOf(set, set.entry) });
@@ -122,7 +128,9 @@ export async function checkXml(text: string, set: SchemaSet): Promise<readonly X
   }
   try {
     const validator = await validatorOf(set);
-    if (!('validate' in validator)) return [validator];
+    if (!('validate' in validator)) {
+      return [validator];
+    }
     try {
       validator.validate(document);
       return [];

@@ -75,7 +75,9 @@ export class StatusStore {
     this.revision = snapshot.revision;
     this.problems = snapshot.problems.flatMap(problem => {
       const item = this.solution.seek(problem.itemId);
-      if (!item) return [];
+      if (!item) {
+        return [];
+      }
       const action = problem.action?.path ? { label: problem.action.label, path: problem.action.path } : undefined;
       return [
         {

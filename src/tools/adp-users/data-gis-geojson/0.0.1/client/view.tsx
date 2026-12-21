@@ -98,7 +98,9 @@ export const GeoData = (
                   data-item={feature.id}
                   onClick={() => pick(`f.${feature.id}`)}
                   onContextMenu={event => {
-                    if (!menu(event.clientX, event.clientY, `f.${feature.id}`)) return;
+                    if (!menu(event.clientX, event.clientY, `f.${feature.id}`)) {
+                      return;
+                    }
                     event.preventDefault();
                     pick(`f.${feature.id}`);
                   }}
@@ -138,7 +140,9 @@ export const GeoData = (
           ref={keyScope({
             keys: event => {
               const to = locked ? undefined : wayOfKey(event, DRAW_WAYS);
-              if (to) choose?.(to);
+              if (to) {
+                choose?.(to);
+              }
               return !!to;
             },
           })}

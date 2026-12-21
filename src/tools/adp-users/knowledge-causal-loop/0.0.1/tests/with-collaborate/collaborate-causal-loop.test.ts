@@ -38,7 +38,9 @@ test('a causal loop diagram is its objects and back, and a variable or loop with
     shared.objects.map(object => object.id),
     ['a', 'b', 'c', 'a.b', 'b.c', 'g'],
   );
-  for (const object of shared.objects) assert.deepEqual(loopsOfLine(LOOPS_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(loopsOfLine(LOOPS_LINES.lineOf(object)), object);
+  }
   assert.equal(loopsNeedIds(diagram()), false);
   const bare = diagram();
   delete bare.variables[1].id;
@@ -135,7 +137,9 @@ const plain = (doc: CausalLoopDocument | undefined): unknown => JSON.parse(JSON.
 
 test('a causal loop diagram is shared: Collaborate is offered on it, its variables get ids once, and every page ends alike', async () => {
   const bare = diagram();
-  for (const one of [...bare.variables, ...bare.loops]) delete one.id;
+  for (const one of [...bare.variables, ...bare.loops]) {
+    delete one.id;
+  }
   const host = page(bare);
   const offered = host.collaborate.offer(LOOPS);
   assert.ok(offered && typeof offered === 'object' && 'label' in offered);
@@ -204,7 +208,9 @@ test("a scenario's changes of the diagram are shared with it, and a value of a v
     scenario: 's',
   };
   const shared = loopsSharedOf(doc);
-  for (const object of shared.objects) assert.deepEqual(loopsOfLine(LOOPS_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(loopsOfLine(LOOPS_LINES.lineOf(object)), object);
+  }
   const back = loopsDocOf(shared);
   assert.deepEqual(back.scenarios?.[0].values, [{ variable: 'n', pressure: 0.2 }]);
   assert.deepEqual(back.scenarios?.[0].variables, doc.scenarios![0].variables);

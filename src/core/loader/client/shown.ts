@@ -10,7 +10,9 @@ import type { ToolClient } from '../../platform/client/statement';
 let comingNow = 0;
 function toolsComing(by: number): void {
   comingNow += by;
-  if (typeof document !== 'undefined') document.documentElement.toggleAttribute('data-tools-coming', comingNow > 0);
+  if (typeof document !== 'undefined') {
+    document.documentElement.toggleAttribute('data-tools-coming', comingNow > 0);
+  }
 }
 
 export class ShownTools {
@@ -43,7 +45,9 @@ export class ShownTools {
   /* the tool a kind is shown with, where it is here; asking for one that is not brings it */
   of(kind: string): ToolClient | undefined {
     const tool = this.shown.get(kind);
-    if (!tool && !this.placed.has(kind)) void this.want([kind]);
+    if (!tool && !this.placed.has(kind)) {
+      void this.want([kind]);
+    }
     return tool;
   }
   /* whether a kind has a tool here, or will have one once it is asked for */
@@ -64,9 +68,13 @@ export class ShownTools {
     const asked = [...new Set(kinds)];
     const adding = asked.some(kind => this.loads.has(kind)) ? this.addersHere() : undefined;
     const waiting = asked.flatMap(kind => {
-      if (this.bundled.has(kind)) return [];
+      if (this.bundled.has(kind)) {
+        return [];
+      }
       const load = this.loads.get(kind);
-      if (!load) return [];
+      if (!load) {
+        return [];
+      }
       let going = this.coming.get(kind);
       if (!going) {
         toolsComing(1);
@@ -76,7 +84,9 @@ export class ShownTools {
               this.bundled.set(kind, tool);
               if (!this.placed.has(kind)) {
                 this.shown.set(kind, tool);
-                for (const listener of this.listeners) listener();
+                for (const listener of this.listeners) {
+                  listener();
+                }
               }
             },
             () => {
@@ -89,14 +99,20 @@ export class ShownTools {
       }
       return [going];
     });
-    if (adding) waiting.push(adding);
-    if (!waiting.length) return false;
+    if (adding) {
+      waiting.push(adding);
+    }
+    if (!waiting.length) {
+      return false;
+    }
     await Promise.all(waiting);
     return true;
   }
   /* Brings the tools without a kind, once: done once they are here, nothing where they are or there are none. */
   private addersHere(): Promise<void> | undefined {
-    if (!this.adders || this.adding.length) return undefined;
+    if (!this.adders || this.adding.length) {
+      return undefined;
+    }
     const adders = this.adders;
     this.addersComing ??= this.brought(async () => void this.adding.push(...(await adders()))).catch(
       () => void (this.addersComing = undefined),
@@ -109,7 +125,9 @@ export class ShownTools {
     toolsComing(1);
     try {
       const came = await load();
-      for (const listener of this.listeners) listener();
+      for (const listener of this.listeners) {
+        listener();
+      }
       return came;
     } finally {
       toolsComing(-1);
@@ -125,7 +143,15 @@ export class ShownTools {
   place(versions: ReadonlyMap<string, ToolClient | undefined>): void {
     this.placed = new Map(versions);
     this.shown.clear();
-    for (const [kind, tool] of this.bundled) if (!this.placed.has(kind)) this.shown.set(kind, tool);
-    for (const [kind, tool] of this.placed) if (tool) this.shown.set(kind, tool);
+    for (const [kind, tool] of this.bundled) {
+      if (!this.placed.has(kind)) {
+        this.shown.set(kind, tool);
+      }
+    }
+    for (const [kind, tool] of this.placed) {
+      if (tool) {
+        this.shown.set(kind, tool);
+      }
+    }
   }
 }

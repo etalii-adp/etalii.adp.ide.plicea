@@ -24,7 +24,9 @@ export const items: ItemsForm<string> = {
   write: text => text,
   items(text) {
     const score = scoreOf(text);
-    if (!score) return [];
+    if (!score) {
+      return [];
+    }
     const found: LinkableItem[] = [];
     score.books.forEach((book, at) => {
       const title = book.headers.title || book.title || `Book ${at + 1}`;
@@ -46,7 +48,9 @@ export const items: ItemsForm<string> = {
     const score = place && update.name ? scoreOf(text) : undefined;
     const book = score?.books[Number(place![1]) - 1];
     const staff = book?.scores.flatMap(music => stavesOf(music.music))[Number(place![2]) - 1];
-    if (!staff || staff.from.file !== '') return undefined;
+    if (!staff || staff.from.file !== '') {
+      return undefined;
+    }
     /* its name in the \with block of its \new, or set in its music */
     const withBlock =
       /^\\new\s+\w+(?:\s*=\s*"[^"]*")?\s*\\with\s*\{[^}]*?instrumentName\s*=\s*"((?:[^"\\]|\\.)*)"/.exec(
@@ -54,7 +58,9 @@ export const items: ItemsForm<string> = {
       );
     const set = /instrumentName\s*=\s*"((?:[^"\\]|\\.)*)"/.exec(text.slice(staff.from.start, staff.from.end));
     const name = withBlock ?? set;
-    if (!name) return undefined;
+    if (!name) {
+      return undefined;
+    }
     const at = staff.from.start + name.index + name[0].length - name[1]!.length - 1;
     const words = update.name!.replaceAll('\\', '\\\\').replaceAll('"', '\\"');
     return text.slice(0, at) + words + text.slice(at + name[1]!.length);

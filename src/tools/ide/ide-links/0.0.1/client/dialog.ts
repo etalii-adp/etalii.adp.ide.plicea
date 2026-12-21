@@ -80,7 +80,9 @@ const placeOf = (document: LinkableDocument): string => [...document.path, docum
 /* whether what is typed is in what an item is called and where it is */
 const matches = (shown: Shown, document: LinkableDocument, item: LinkableItem): boolean => {
   const words = shown.filtered.toLowerCase().split(/\s+/).filter(Boolean);
-  if (!words.length) return true;
+  if (!words.length) {
+    return true;
+  }
   const said = [item.name, item.what ?? '', ...item.path, document.name, ...document.path].join(' ').toLowerCase();
   return words.every(word => said.includes(word));
 };
@@ -93,7 +95,9 @@ const iconOf = (document: LinkableDocument) => {
 function documentGroups(shown: Shown): LinkGroup[] {
   const source = sourceOf(shown);
   return (shown.documents ?? []).flatMap(document => {
-    if (document.itemId === shown.source?.itemId) return [];
+    if (document.itemId === shown.source?.itemId) {
+      return [];
+    }
     const rows: LinkRow[] = document.items
       .filter(item => matches(shown, document, item))
       .map(item => {
@@ -123,12 +127,14 @@ function documentGroups(shown: Shown): LinkGroup[] {
    hold a name */
 function nameGroups(shown: Shown): LinkGroup[] {
   const byName = new Map<string, Found[]>();
-  for (const document of shown.documents ?? [])
-    for (const item of document.items)
+  for (const document of shown.documents ?? []) {
+    for (const item of document.items) {
       if (item.uses <= 1 && item.name.trim()) {
         const name = comparable(item.name);
         byName.set(name, [...(byName.get(name) ?? []), { document, item }]);
       }
+    }
+  }
   return [...byName.entries()]
     .filter(([, all]) => new Set(all.map(one => one.document.itemId)).size > 1)
     .sort(([one], [other]) => one.localeCompare(other))
@@ -173,15 +179,24 @@ const linkedOf = (shown: Shown): Found[] => [
 const namesOf = (shown: Shown): string[] => [...new Set(linkedOf(shown).map(one => one.item.name))];
 /* why what is chosen cannot be linked now; nothing where it can */
 function whyNot(shown: Shown): string {
-  if (!shown.documents || shown.mode === 'open') return '';
-  if (shown.mode === 'unlink') return shown.chosen.length ? '' : 'Tick the documents to unlink it from.';
-  if (shown.mode === 'link' && !sourceOf(shown))
+  if (!shown.documents || shown.mode === 'open') {
+    return '';
+  }
+  if (shown.mode === 'unlink') {
+    return shown.chosen.length ? '' : 'Tick the documents to unlink it from.';
+  }
+  if (shown.mode === 'link' && !sourceOf(shown)) {
     return 'The item is not in what the project holds now. Save its document and open Link again.';
+  }
   const all = linkedOf(shown);
   const documents = all.map(one => one.document.itemId);
   const twice = all.find((one, at) => documents.indexOf(one.document.itemId) !== at);
-  if (twice) return `Two items of ${twice.document.name} cannot be linked: they are in one document.`;
-  if (all.filter(one => one.item.key === '@').length > 1) return 'Two documents cannot be linked with each other.';
+  if (twice) {
+    return `Two items of ${twice.document.name} cannot be linked: they are in one document.`;
+  }
+  if (all.filter(one => one.item.key === '@').length > 1) {
+    return 'Two documents cannot be linked with each other.';
+  }
   return '';
 }
 const ready = (shown: Shown): boolean =>
@@ -195,9 +210,13 @@ const listsDocuments = (shown: Shown): boolean => shown.mode === 'open' || shown
 
 function drawn(shown: Shown): void {
   const element = shown.element;
-  if (!element) return;
+  if (!element) {
+    return;
+  }
   const names = listsDocuments(shown) ? [] : namesOf(shown);
-  if (!names.includes(shown.name)) shown.name = names[0] ?? '';
+  if (!names.includes(shown.name)) {
+    shown.name = names[0] ?? '';
+  }
   const source = sourceOf(shown);
   draw(
     element,
@@ -230,9 +249,11 @@ function drawn(shown: Shown): void {
           drawn(shown);
         },
         choose: id => {
-          if (shown.mode === 'link' || shown.mode === 'open') shown.chosen = [id];
-          else
+          if (shown.mode === 'link' || shown.mode === 'open') {
+            shown.chosen = [id];
+          } else {
             shown.chosen = shown.chosen.includes(id) ? shown.chosen.filter(one => one !== id) : [...shown.chosen, id];
+          }
           drawn(shown);
         },
         name: name => {
@@ -244,12 +265,16 @@ function drawn(shown: Shown): void {
   );
   /* Link (or Open, or Unlink) is there to press only where there is something to do */
   const link = element.closest('form')?.querySelector<HTMLButtonElement>('.acts .btn.pri');
-  if (link) link.disabled = !ready(shown);
+  if (link) {
+    link.disabled = !ready(shown);
+  }
 }
 
 /* links what is chosen, as one command */
 function linked(shown: Shown): void {
-  if (!reach || !ready(shown)) return;
+  if (!reach || !ready(shown)) {
+    return;
+  }
   const all = linkedOf(shown);
   /* the item picked in Link is the target; of the duplicates, the first that was ticked */
   const target = shown.mode === 'link' ? 1 : 0;
@@ -267,7 +292,9 @@ function linked(shown: Shown): void {
 
 /* unlinks the item from the documents that are ticked: it takes a new id with those that are not, as one command */
 function unlinked(shown: Shown): void {
-  if (!reach || !ready(shown) || !shown.source) return;
+  if (!reach || !ready(shown) || !shown.source) {
+    return;
+  }
   const staying = (shown.documents ?? [])
     .filter(document => !shown.chosen.includes(document.itemId))
     .flatMap(document => {
@@ -281,12 +308,16 @@ function unlinked(shown: Shown): void {
 const PRESSED = { link: 'Link', duplicates: 'Link', open: 'Open', unlink: 'Unlink' } as const;
 function opened(shown: Shown, title: string): void {
   const page = reach;
-  if (!page) return;
+  if (!page) {
+    return;
+  }
   page.popups.dialog(
     title,
     h(Mount, {
       found: element => {
-        if (shown.element === element) return;
+        if (shown.element === element) {
+          return;
+        }
         shown.element = element;
         drawn(shown);
       },
@@ -299,7 +330,9 @@ function opened(shown: Shown, title: string): void {
           ? unlinked(shown)
           : linked(shown),
   );
-  if (shown.documents) return;
+  if (shown.documents) {
+    return;
+  }
   page
     .project()
     .content.linkables()
@@ -337,7 +370,9 @@ const changed = (): void => {
 /* links items as one command, as Link does: whether it was done. What was read of the items before is forgotten once
    it is done, so that a menu opened after it reads the link (and not, kept, what it read while the link was made). */
 export async function linkNow(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean> {
-  if (!reach) return false;
+  if (!reach) {
+    return false;
+  }
   forget();
   try {
     return !!(await reach.act(reach.project().content.linkItems(items, name, target)));
@@ -370,7 +405,9 @@ const SHOWS_WITHIN_MS = 4000;
    it. The tool is told first (REVEAL), and one that moves its own plane shows it itself. */
 async function openDocument(itemId: string | undefined, id?: string): Promise<void> {
   const item = itemId ? reach?.model.byId(itemId) : undefined;
-  if (!item || !reach) return;
+  if (!item || !reach) {
+    return;
+  }
   /* the element is marked with the item's key in that document, which is its id as the file holds it: an id of an
      older shape there, where Link compares it padded (asShortGuid) */
   const key = id
@@ -380,19 +417,24 @@ async function openDocument(itemId: string | undefined, id?: string): Promise<vo
   const selector = marked ? `#doc [data-item="${CSS.escape(marked)}"]` : '';
   const before = new Set(selector ? document.querySelectorAll(selector) : []);
   reach.open(item);
-  if (!selector) return;
+  if (!selector) {
+    return;
+  }
   const started = Date.now();
   const look = (): void => {
     const shown = [...document.querySelectorAll<HTMLElement>(selector)].find(element => !before.has(element));
     if (!shown) {
-      if (Date.now() - started < SHOWS_WITHIN_MS) setTimeout(look, 50);
+      if (Date.now() - started < SHOWS_WITHIN_MS) {
+        setTimeout(look, 50);
+      }
       return;
     }
     /* after the frame the document is first placed in */
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
-        if (shown.isConnected && shown.dispatchEvent(new CustomEvent(REVEAL, { bubbles: true, cancelable: true })))
+        if (shown.isConnected && shown.dispatchEvent(new CustomEvent(REVEAL, { bubbles: true, cancelable: true }))) {
           intoView(shown);
+        }
       }),
     );
   };
@@ -404,9 +446,13 @@ async function openDocument(itemId: string | undefined, id?: string): Promise<vo
     Nothing where it is not linked, so that Link opens the dialog. */
 export async function linkedMenu(item: Item, key: string): Promise<MenuEntry[]> {
   const page = reach;
-  if (!page) return [];
+  if (!page) {
+    return [];
+  }
   const found = elsewhere(await linkables(page), item.id, key);
-  if (!found.documents.length) return [];
+  if (!found.documents.length) {
+    return [];
+  }
   const name = found.item?.name ?? '';
   return [
     { heading: 'Linked in' },
@@ -467,10 +513,15 @@ function openList(found: ReturnType<typeof elsewhere>): void {
     pick one from; where more do, the dialog that lists them with a filter. Nothing where no other document holds it. */
 export async function go(item: Item, key: string, from: HTMLElement): Promise<void> {
   const page = reach;
-  if (!page) return;
+  if (!page) {
+    return;
+  }
   const found = elsewhere(await linkables(page), item.id, key);
-  if (found.documents.length === 1) void openDocument(found.documents[0].itemId, found.item?.id);
-  else if (found.documents.length > LISTED) openList(found);
-  else if (found.documents.length && from.isConnected)
+  if (found.documents.length === 1) {
+    void openDocument(found.documents[0].itemId, found.item?.id);
+  } else if (found.documents.length > LISTED) {
+    openList(found);
+  } else if (found.documents.length && from.isConnected) {
     page.popups.menuAt(from, [{ heading: 'Linked in' }, ...listedIn(page, found)]);
+  }
 }

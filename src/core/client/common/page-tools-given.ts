@@ -29,7 +29,9 @@ lendFaces(name => {
   const owner = faceOwner(name) ?? '';
   for (const tools of ALL) {
     const face = tools.faceOf(owner, name);
-    if (face) return face;
+    if (face) {
+      return face;
+    }
   }
   return undefined;
 });
@@ -40,8 +42,9 @@ async function pageToolsAt(at: string): Promise<Map<PageTools, PageTool[]>> {
   const index = (await import(/* @vite-ignore */ new URL(PAGE_INDEX, at).href)) as { default: PagePackageIndex };
   const bySet = new Map<PageTools, PageTool[]>(ALL.map(tools => [tools, []]));
   const ofTool = new Map(index.default.tools.map(one => [one.tool, OF_SET[one.set ?? 'adp-users'] ?? PAGE_TOOLS]));
-  for (const one of packagedPageTools(at, index.default, failed))
+  for (const one of packagedPageTools(at, index.default, failed)) {
     bySet.get(ofTool.get(one.tool) ?? PAGE_TOOLS)!.push(one);
+  }
   return bySet;
 }
 
@@ -49,15 +52,23 @@ async function pageToolsAt(at: string): Promise<Map<PageTools, PageTool[]>> {
    version but their views: done once it did. Where the index cannot be read, the page has none of them, and says so
    in the Problems. */
 export async function givePageTools(): Promise<void> {
-  if (PAGE_TOOLS.ready) return;
+  if (PAGE_TOOLS.ready) {
+    return;
+  }
   try {
     const bySet = await pageToolsAt(new URL(`../${PACKAGES}/`, location.href).href);
-    for (const [tools, said] of bySet) tools.say(said);
+    for (const [tools, said] of bySet) {
+      tools.say(said);
+    }
     /* the items the documents of a kind hold are part of the hierarchy the page reads, and the base adds to the page
        what every page starts with */
     await Promise.all([PAGE_TOOLS.insidesReady(), ADMIN_TOOLS.allReady(), BASE_TOOLS.allReady()]);
   } catch (error) {
-    for (const tools of ALL) if (!tools.ready) tools.say([]);
+    for (const tools of ALL) {
+      if (!tools.ready) {
+        tools.say([]);
+      }
+    }
     failed(`The tools could not be loaded: ${error instanceof Error ? error.message : String(error)}`);
   }
 }

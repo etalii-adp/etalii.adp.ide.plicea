@@ -83,10 +83,14 @@ const STILL = 'translate(0px,0px) scale(1)';
    in the page. Only an arrowhead keeps its id, which the arrows of the copy point at. */
 function picture(area: HTMLElement): HTMLElement | null {
   const shown = area.firstElementChild;
-  if (!(shown instanceof HTMLElement)) return null;
+  if (!(shown instanceof HTMLElement)) {
+    return null;
+  }
   const frame = elementOf(h(Picture, null));
   const copy = shown.cloneNode(true) as HTMLElement;
-  for (const element of [copy, ...$$('[id]:not(marker)', copy)]) element.removeAttribute('id');
+  for (const element of [copy, ...$$('[id]:not(marker)', copy)]) {
+    element.removeAttribute('id');
+  }
   frame.append(copy);
   return frame;
 }
@@ -138,7 +142,9 @@ export function tween(from: Item, to: Item, area: HTMLElement, level = true): Tw
   const fromPath = crumbsOf(from);
   const toPath = crumbsOf(to);
   let i = 0;
-  while (fromPath[i] && fromPath[i] === toPath[i]) i++;
+  while (fromPath[i] && fromPath[i] === toPath[i]) {
+    i++;
+  }
   const fromBranch = fromPath[i];
   const toBranch = toPath[i];
   const sharedLevel = fromPath[i - 1];
@@ -146,7 +152,9 @@ export function tween(from: Item, to: Item, area: HTMLElement, level = true): Tw
     /* deeper: into the card of the item, or of the item on the way to it */
     const card = toBranch ? cardOf(toBranch.id, area) : null;
     const was = card && picture(area);
-    if (!card || !was) return null;
+    if (!card || !was) {
+      return null;
+    }
     const cardRect = card.getBoundingClientRect();
     const areaRect = area.getBoundingClientRect();
     return {
@@ -163,7 +171,9 @@ export function tween(from: Item, to: Item, area: HTMLElement, level = true): Tw
   }
   /* higher: out of the card of what showed, or of the item on the way to it; an item in its tool has no cards to zoom
      out to */
-  if (!toBranch) return level ? { kind: 'out', id: fromBranch.id, was: picture(area), scroll: scrolled(area) } : null;
+  if (!toBranch) {
+    return level ? { kind: 'out', id: fromBranch.id, was: picture(area), scroll: scrolled(area) } : null;
+  }
   /* beside each other: a level that shows as a canvas, or an item in its tool, either way */
   const levels = sharedLevel.children || [];
   const places = layoutOf(sharedLevel);
@@ -171,7 +181,9 @@ export function tween(from: Item, to: Item, area: HTMLElement, level = true): Tw
   const toPlace = places[levels.indexOf(toBranch)];
   /* a tab that is no item, as the difference of a file, has no place on the canvas of a level: there is no way to go
      from it or to it, and what is shown next shows at once */
-  if (!fromPlace || !toPlace) return null;
+  if (!fromPlace || !toPlace) {
+    return null;
+  }
   const dx = toPlace.x - fromPlace.x;
   const dy = toPlace.y - fromPlace.y;
   const distance = Math.hypot(dx, dy) || 1;
@@ -192,7 +204,9 @@ export function tween(from: Item, to: Item, area: HTMLElement, level = true): Tw
 function zoomIn(motion: Tween & { kind: 'in' }, area: HTMLElement): void {
   const shown = area.firstElementChild;
   const copy = motion.was.firstElementChild;
-  if (!(shown instanceof HTMLElement) || !(copy instanceof HTMLElement)) return;
+  if (!(shown instanceof HTMLElement) || !(copy instanceof HTMLElement)) {
+    return;
+  }
   const areaRect = area.getBoundingClientRect();
   const width = areaRect.width;
   const height = areaRect.height;
@@ -220,7 +234,9 @@ function zoomOut(motion: Tween & { kind: 'out' }, area: HTMLElement): boolean {
   const shown = area.firstElementChild;
   const copy = motion.was?.firstElementChild;
   const at = cardOf(motion.id, area);
-  if (!motion.was || !at || !(shown instanceof HTMLElement) || !(copy instanceof HTMLElement)) return false;
+  if (!motion.was || !at || !(shown instanceof HTMLElement) || !(copy instanceof HTMLElement)) {
+    return false;
+  }
   const areaRect = area.getBoundingClientRect();
   const cardRect = at.getBoundingClientRect();
   const width = areaRect.width;
@@ -252,7 +268,9 @@ function zoomOut(motion: Tween & { kind: 'out' }, area: HTMLElement): boolean {
 function pan(motion: Tween & { kind: 'move' }, area: HTMLElement): boolean {
   const shown = area.firstElementChild;
   const copy = motion.was?.firstElementChild;
-  if (!motion.was || !(shown instanceof HTMLElement) || !(copy instanceof HTMLElement)) return false;
+  if (!motion.was || !(shown instanceof HTMLElement) || !(copy instanceof HTMLElement)) {
+    return false;
+  }
   const areaRect = area.getBoundingClientRect();
   const far = { x: motion.dx * areaRect.width, y: motion.dy * areaRect.height };
   layOver(motion.was, motion.scroll, areaRect);
@@ -280,10 +298,16 @@ export function play(motion: Tween, area: HTMLElement): void {
     zoomIn(motion, area);
     return;
   }
-  if (motion.kind === 'out' && zoomOut(motion, area)) return;
-  if (motion.kind === 'move' && pan(motion, area)) return;
+  if (motion.kind === 'out' && zoomOut(motion, area)) {
+    return;
+  }
+  if (motion.kind === 'move' && pan(motion, area)) {
+    return;
+  }
   const surface = $maybe('.cv', area) || $maybe('.surf', area);
-  if (!surface) return;
+  if (!surface) {
+    return;
+  }
   const surfaceRect = surface.getBoundingClientRect();
   let start: Keyframe;
   if (motion.kind === 'out') {
@@ -334,12 +358,17 @@ const chosenNow = (): string[] =>
    level itself */
 function choose(ids: readonly string[]): void {
   const canvas = live;
-  if (!canvas) return;
+  if (!canvas) {
+    return;
+  }
   held.picked(ids.length > 0);
   chosen = [...ids];
   const last = ids.length ? byId(ids[ids.length - 1]) : null;
-  if (last) pick(last);
-  else if (state.selected !== canvas.level && inside(state.selected, canvas.level)) pick(canvas.level);
+  if (last) {
+    pick(last);
+  } else if (state.selected !== canvas.level && inside(state.selected, canvas.level)) {
+    pick(canvas.level);
+  }
   paint();
 }
 /* Shift held over the canvas chooses Select for as long as it is, where Relation is chosen */
@@ -416,12 +445,16 @@ const editable = (level: Item): boolean => !level.relations && !toolboxPart().lo
    ones that were drawn, it is drawn once more with them. */
 function paint(): void {
   const canvas = live;
-  if (!canvas) return;
+  if (!canvas) {
+    return;
+  }
   /* an item shown as a note is where its note is: arrows end there, and the canvas fits it there */
   const notes = noteViews();
-  for (const note of notes)
-    if (note.item && note.place !== undefined && note.place >= 0)
+  for (const note of notes) {
+    if (note.item && note.place !== undefined && note.place >= 0) {
       canvas.places[note.place] = { x: note.box.x, y: note.box.y };
+    }
+  }
   const show = (): void =>
     draw(
       canvas.area,
@@ -448,9 +481,12 @@ function paint(): void {
   const drawn = (list: Edge[]): string => list.map(edge => edge.key + edge.d).join('|');
   if (drawn(now) !== drawn(canvas.edges)) {
     canvas.edges = now;
-    if (canvas.coming && now.some(edge => edge.key === canvas.coming)) canvas.coming = null;
-    if (canvas.picked && canvas.picked !== canvas.coming && !now.some(edge => edge.key === canvas.picked))
+    if (canvas.coming && now.some(edge => edge.key === canvas.coming)) {
+      canvas.coming = null;
+    }
+    if (canvas.picked && canvas.picked !== canvas.coming && !now.some(edge => edge.key === canvas.picked)) {
       canvas.picked = null;
+    }
     show();
   }
 }
@@ -474,7 +510,9 @@ function apply(canvas: Live): void {
 function fit(canvas: Live): void {
   /* a level whose items are on their way, or the items a card of it lists, is fitted when they are here: a view that
      fits what is drawn without them would be kept as the view of the level */
-  if (unread(canvas.level) || canvas.items.some(unread)) return;
+  if (unread(canvas.level) || canvas.items.some(unread)) {
+    return;
+  }
   const cards = $$('.card', canvas.area);
   const notes = noteBoxes(canvas.level);
   if (!cards.length && !notes.length) {
@@ -535,8 +573,9 @@ function relate(
     shows: () => live === canvas,
     targetAt: (x, y) => thingAt(canvas.area, x, y, 'data-i'),
     draw: to => {
-      if (!to) canvas.band = null;
-      else {
+      if (!to) {
+        canvas.band = null;
+      } else {
         const rect = surface.getBoundingClientRect();
         const point = {
           x: (to.x - rect.left - canvas.view.x) / canvas.view.k,
@@ -555,8 +594,11 @@ function relate(
     click: () => {
       const item = canvas.items[anchor];
       if (!was && item) {
-        if (clicks.second(item.id)) openDoc(item, item.children ? 'canvas' : 'editor');
-        else choose([item.id]);
+        if (clicks.second(item.id)) {
+          openDoc(item, item.children ? 'canvas' : 'editor');
+        } else {
+          choose([item.id]);
+        }
       }
     },
     done: target => {
@@ -569,16 +611,22 @@ function relate(
       const key = keyOf(pair[0], pair[1]);
       shown().picked = shown().coming = key;
       shown().band = null;
-      if (live === shown()) paint();
+      if (live === shown()) {
+        paint();
+      }
       const before = was ? ([was[0].id, was[1].id] as const) : null;
       void act(project.levels.setFlow(canvas.level, before, [pair[0].id, pair[1].id])).then(done => {
         const now = shown();
         /* refused: it does not come */
         if (!done && now.coming === key) {
-          if (now.picked === key) now.picked = null;
+          if (now.picked === key) {
+            now.picked = null;
+          }
           now.coming = null;
         }
-        if (live === now) paint();
+        if (live === now) {
+          paint();
+        }
       });
     },
   });
@@ -586,9 +634,14 @@ function relate(
 /* A click beside everything (besideEverything): lets go of the note that is selected, where one is, and else of the
    cards, so that the Properties show the level again. */
 function letGo(canvas: Live): void {
-  if (live !== canvas) return;
-  if (noteSelected()) selectNote(null);
-  else if (chosenNow().some(id => canvas.items.some(item => item.id === id))) choose([]);
+  if (live !== canvas) {
+    return;
+  }
+  if (noteSelected()) {
+    selectNote(null);
+  } else if (chosenNow().some(id => canvas.items.some(item => item.id === id))) {
+    choose([]);
+  }
 }
 /* Draws a frame from a press on the empty plane, and selects the cards it touches, beside what is selected with Shift
    or Ctrl held (gestures.ts); a click there lets go of the note that is selected, or else selects no card. */
@@ -599,15 +652,21 @@ function frame(event: PointerEvent, canvas: Live, surface: HTMLElement): void {
     () => $maybe('.plane', canvas.area),
     (found, adds, moved) => {
       held.ended();
-      if (live !== canvas) return;
+      if (live !== canvas) {
+        return;
+      }
       /* a click beside everything lets go of the note that is selected, where one is, and else of the cards */
       if (!moved && !adds) {
         letGo(canvas);
         return;
       }
       if (adds) {
-        if (found.length) choose(joined(chosenNow(), found));
-      } else if (found.length || chosenNow().some(id => canvas.items.some(item => item.id === id))) choose(found);
+        if (found.length) {
+          choose(joined(chosenNow(), found));
+        }
+      } else if (found.length || chosenNow().some(id => canvas.items.some(item => item.id === id))) {
+        choose(found);
+      }
     },
   );
 }
@@ -630,8 +689,12 @@ function panFrom(event: PointerEvent, canvas: Live): void {
   follow(event, surface, {
     move: (dx, dy) => {
       const now = goingOn(canvas);
-      if (!now) return false;
-      if (!moved && still(dx, dy)) return;
+      if (!now) {
+        return false;
+      }
+      if (!moved && still(dx, dy)) {
+        return;
+      }
       moved = true;
       now.panning = true;
       holding = { level: now.level.id, panning: true, places: new Map() };
@@ -643,7 +706,9 @@ function panFrom(event: PointerEvent, canvas: Live): void {
       menu(moved);
       holding = null;
       const now = goingOn(canvas);
-      if (!now?.panning) return;
+      if (!now?.panning) {
+        return;
+      }
       now.panning = false;
       paint();
     },
@@ -667,8 +732,12 @@ onAnimated(() => paint());
    one, by ten with Shift, and Backspace that goes up a level. Answers whether it took the press. */
 function key(event: KeyboardEvent): boolean {
   const level = live?.level;
-  if (!level) return false;
-  if (noteKey(event)) return true;
+  if (!level) {
+    return false;
+  }
+  if (noteKey(event)) {
+    return true;
+  }
   const canvas = live!;
   const picked = canvas.edges.find(edge => edge.key === canvas.picked);
   if (picked && pressed(event, KEYS.remove)) {
@@ -701,7 +770,9 @@ function key(event: KeyboardEvent): boolean {
     }
     paint();
     project.levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]]))).then(() => {
-      if (live === canvas) paint();
+      if (live === canvas) {
+        paint();
+      }
     }, refused);
     return true;
   }
@@ -715,9 +786,13 @@ function key(event: KeyboardEvent): boolean {
 const on: CanvasActions = {
   wheel: event => {
     const canvas = live;
-    if (!canvas) return;
+    if (!canvas) {
+      return;
+    }
     /* the text of a note that is typed in scrolls by itself */
-    if (hit(event, 'textarea')) return;
+    if (hit(event, 'textarea')) {
+      return;
+    }
     event.preventDefault();
     const turn = wheelTurn(event);
     if (turn.does === 'move') {
@@ -734,16 +809,22 @@ const on: CanvasActions = {
     const canvas = live;
     /* the button that moves the canvas (gestures.ts) moves the plane from anywhere; a right click that did not move
        opens the menu still */
-    if (!canvas) return;
+    if (!canvas) {
+      return;
+    }
     if (event.button && movesFromAnywhere(event, false)) {
       event.preventDefault();
       panFrom(event, canvas);
       return;
     }
-    if (event.button) return;
+    if (event.button) {
+      return;
+    }
     /* the bar of a note, the text that is typed in one and its checkboxes take the pointer themselves; the rest of a
        note is moved, resized and selected by it */
-    if (hit(event, '.nbar,.nt,.md-check input')) return;
+    if (hit(event, '.nbar,.nt,.md-check input')) {
+      return;
+    }
     const note = hit(event, '.note');
     /* with the relation tool chosen, an arrow is drawn from an item that shows as a note as from its card */
     if (note?.dataset.i && relating && editable(canvas.level) && !addsToSelection(event)) {
@@ -760,14 +841,19 @@ const on: CanvasActions = {
     const picked = canvas.edges.find(edge => edge.key === canvas.picked);
     if (end && picked) {
       const was = [canvas.items[picked.from], canvas.items[picked.to]] as const;
-      if (end.dataset.end === 'to') relate(event, canvas, surface, picked.from, 'to', was);
-      else relate(event, canvas, surface, picked.to, 'from', was);
+      if (end.dataset.end === 'to') {
+        relate(event, canvas, surface, picked.from, 'to', was);
+      } else {
+        relate(event, canvas, surface, picked.to, 'from', was);
+      }
       return;
     }
     const arrow = hit(event, '.hit');
     if (arrow) {
       canvas.picked = arrow.dataset.arrow ?? null;
-      if (noteSelected()) selectNote(null);
+      if (noteSelected()) {
+        selectNote(null);
+      }
       paint();
       surface.focus();
       return;
@@ -786,15 +872,18 @@ const on: CanvasActions = {
     }
     /* with Shift or Ctrl held a card is added to what is selected, or taken out */
     if (card && adding) {
-      if (noteSelected()) selectNote(null);
+      if (noteSelected()) {
+        selectNote(null);
+      }
       choose(toggled(chosenNow(), card.dataset.id!));
       return;
     }
     /* the empty plane draws a frame that selects, or moves the plane as the Canvas settings say; with Space held it
        moves the plane */
     if (!card) {
-      if (framesOnEmpty(event, spaceHeld())) frame(event, canvas, surface);
-      else {
+      if (framesOnEmpty(event, spaceHeld())) {
+        frame(event, canvas, surface);
+      } else {
         /* a click there lets go of what is selected as a frame's click does (besideEverything) */
         besideEverything(event, () => letGo(canvas));
         panFrom(event, canvas);
@@ -816,9 +905,15 @@ const on: CanvasActions = {
     const move = (dx: number, dy: number): void | false => {
       /* the document area shows something else: what was being moved no longer shows */
       const now = goingOn(canvas);
-      if (!now) return false;
-      if (!moved && still(dx, dy)) return;
-      if (!moved && !among) choose([id]);
+      if (!now) {
+        return false;
+      }
+      if (!moved && still(dx, dy)) {
+        return;
+      }
+      if (!moved && !among) {
+        choose([id]);
+      }
       moved = true;
       const places = new Map(
         [...moving].map(([one, start]) => [one, { x: start.x + dx / now.view.k, y: start.y + dy / now.view.k }]),
@@ -826,43 +921,60 @@ const on: CanvasActions = {
       holding = { level: now.level.id, panning: false, places };
       now.items.forEach((item, j) => {
         const place = places.get(item.id);
-        if (place) now.places[j] = place;
+        if (place) {
+          now.places[j] = place;
+        }
       });
       paint();
     };
     const up = (): void => {
       holding = null;
       const now = goingOn(canvas);
-      if (!now) return;
+      if (!now) {
+        return;
+      }
       if (moved) {
         project.levels.setLayout(now.level, new Map(now.items.map((item, j) => [item.id, now.places[j]]))).then(() => {
-          if (live === now) paint();
+          if (live === now) {
+            paint();
+          }
         }, refused);
         return;
       }
       /* a second click on the same card within a moment goes into it */
       const child = byId(id);
-      if (!child) return;
-      if (clicks.second(child.id)) openDoc(child, child.children ? 'canvas' : 'editor');
-      else choose([child.id]);
+      if (!child) {
+        return;
+      }
+      if (clicks.second(child.id)) {
+        openDoc(child, child.children ? 'canvas' : 'editor');
+      } else {
+        choose([child.id]);
+      }
     };
     follow(event, surface, { move, up, cancel: () => void (holding = null) });
   },
   menu: event => {
     const canvas = live;
-    if (!canvas) return;
+    if (!canvas) {
+      return;
+    }
     /* an item that shows as a note has the menu of the item, as its card has */
     const card = hit(event, '.card') ?? hit(event, '.note[data-of]');
     event.preventDefault();
     const item = (card && byId(card.dataset.id ?? card.dataset.of!)) || canvas.level;
-    if (card && !chosenNow().includes(item.id)) choose([item.id]);
+    if (card && !chosenNow().includes(item.id)) {
+      choose([item.id]);
+    }
     menu(contextMenu(item), event.clientX, event.clientY);
   },
   keys: {
     /* the commands of the one card that is selected, as its menu has them, unless an arrow is picked */
     commands: () => {
       /* a note that is selected has the keys, as Enter types in it (notes.ts, noteKey) */
-      if (noteSelected()) return [];
+      if (noteSelected()) {
+        return [];
+      }
       const canvas = live;
       const chosen = chosenNow().filter(id => canvas?.items.some(item => item.id === id));
       const item = chosen.length === 1 && !canvas?.edges.some(edge => edge.key === canvas.picked) && byId(chosen[0]);
@@ -872,11 +984,15 @@ const on: CanvasActions = {
   },
   up: () => {
     const level = live?.level;
-    if (level?.parent) openDoc(level.parent, 'canvas');
+    if (level?.parent) {
+      openDoc(level.parent, 'canvas');
+    }
   },
   animate: () => toggleAnimated(),
   zoom: by => {
-    if (live) zoom(live, by);
+    if (live) {
+      zoom(live, by);
+    }
   },
   fit: () => {
     const shown = live;
@@ -887,16 +1003,19 @@ const on: CanvasActions = {
   },
   shared: () => {
     const level = live?.level;
-    if (level)
+    if (level) {
       project.levels.resetLayout(level).then(() => {
         update('views', all => void delete all[level.id]);
         /* the Properties say where the settings are from, which is its .adp alone from now on */
         toolChanged({ view: true, sheet: true });
       }, refused);
+    }
   },
   share: () => {
     const level = live?.level;
-    if (level) void act(project.levels.shareLayout(level)).then(() => toolChanged());
+    if (level) {
+      void act(project.levels.shareLayout(level)).then(() => toolChanged());
+    }
   },
 };
 
@@ -907,7 +1026,9 @@ const CANVAS_WAYS: readonly ToolboxGroup[] = relationWays(
   'Drag from one item to another to draw an arrow between them; drag an end of a selected arrow to another item to change it',
 );
 function chooseWay(way: string): void {
-  if ((way === RELATION) === relating) return;
+  if ((way === RELATION) === relating) {
+    return;
+  }
   relating = way === RELATION;
   toolChanged();
 }
@@ -945,13 +1066,17 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
         height: card.offsetHeight,
       })),
     paint: () => {
-      if (live === canvas) paint();
+      if (live === canvas) {
+        paint();
+      }
     },
   });
   unheld ??= held.attach();
   /* who takes part in it is drawn again whenever that changes, where it is shared */
   canvas.unwatch = toolHost.collaboration.watch(level, () => {
-    if (live === canvas) paint();
+    if (live === canvas) {
+      paint();
+    }
   });
   /* the Toolbox offers what a canvas takes: a note, and the kinds of item its level takes */
   toolboxPart().show(
@@ -970,10 +1095,13 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
   );
   /* a view the user set by hand is left alone when only the window changed */
   state.fitCanvas = auto => {
-    if (live === canvas && (!auto || !state.ownViews.has(level.id))) fit(canvas);
+    if (live === canvas && (!auto || !state.ownViews.has(level.id))) {
+      fit(canvas);
+    }
   };
-  if (kept) apply(canvas);
-  else {
+  if (kept) {
+    apply(canvas);
+  } else {
     paint();
     fit(canvas);
   }
@@ -997,12 +1125,16 @@ export const canvasLevel = (): Item | null => live?.level ?? null;
    of it again. */
 export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
   const level = live?.level;
-  if (!level) return;
+  if (!level) {
+    return;
+  }
   /* where the keys went when it was asked for: the canvas takes them at the end only where nothing else took them
      while the item was made, such as another entry of the Toolbox */
   const keysWere = document.activeElement;
   const made = await act(project.solution.add(level, kind));
-  if (!made) return;
+  if (!made) {
+    return;
+  }
   update('expanded', set => void set.add(level.id));
   /* the canvas is drawn afresh, with the card of the new item on it */
   toolChanged({ view: true, sheet: true });
@@ -1025,8 +1157,9 @@ export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
     update('ownViews', set => void set.delete(level.id));
     fit(canvas);
   }
-  if (document.activeElement === keysWere || document.activeElement === document.body)
+  if (document.activeElement === keysWere || document.activeElement === document.body) {
     $maybe('.cv', canvas?.area)?.focus();
+  }
 }
 /* shows the selected item as the marked card, on the canvas that shows */
 export function markCanvas(): void {

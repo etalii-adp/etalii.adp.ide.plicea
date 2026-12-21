@@ -56,10 +56,16 @@ export function sheetOf(
 ): PropSheet | null {
   const { notebook } = readOf(doc.text);
   const keys = idsOf(element);
-  if (keys.length > 1) return null;
-  if (!keys.length) return notebookSheet(doc, sheets);
+  if (keys.length > 1) {
+    return null;
+  }
+  if (!keys.length) {
+    return notebookSheet(doc, sheets);
+  }
   const index = indexOfKey(notebook, keys[0]!);
-  if (index === undefined) return notebookSheet(doc, sheets);
+  if (index === undefined) {
+    return notebookSheet(doc, sheets);
+  }
   return cellSheet(notebook.cells[index]!, element, sheets);
 }
 
@@ -70,7 +76,9 @@ function cellSheet(cell: Cell, element: string, sheets: Sheets<NotebookBox>): Pr
       sheets,
       text => {
         const index = indexOfKey(readOf(text).notebook, element);
-        if (index === undefined) throw new Error('The cell is no longer there.');
+        if (index === undefined) {
+          throw new Error('The cell is no longer there.');
+        }
         return how(text, index);
       },
       element,

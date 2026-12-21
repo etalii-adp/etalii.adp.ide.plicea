@@ -67,7 +67,9 @@ export const languageOf = ({ comment, ...said }: LanguageSaid): Language => ({
 /* Loads the styles of a package beside the sheet of the tools Plicea comes with, so that they come where that sheet
    is among the page's sheets: done once they are there, or could not be loaded. */
 function styled(href: string, tool: string): Promise<void> {
-  if (typeof document === 'undefined') return Promise.resolve();
+  if (typeof document === 'undefined') {
+    return Promise.resolve();
+  }
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = href;
@@ -78,8 +80,11 @@ function styled(href: string, tool: string): Promise<void> {
   });
   const sheets = document.querySelectorAll('link[data-tool-package], link[href*="tools-views.css"]');
   const after = sheets[sheets.length - 1];
-  if (after) after.after(link);
-  else document.head.append(link);
+  if (after) {
+    after.after(link);
+  } else {
+    document.head.append(link);
+  }
   return came;
 }
 
@@ -94,7 +99,9 @@ export function packagedPageTools(
 ): PageTool[] {
   return index.tools.flatMap(entry => {
     const page = entry.page;
-    if (!page) return [];
+    if (!page) {
+      return [];
+    }
     const base = new URL(entry.package, at).href;
     let coming: Promise<PageSide> | undefined;
     const side = (): Promise<PageSide> =>
@@ -122,7 +129,9 @@ export function packagedPageTools(
         side().then(of);
     const client = async (): Promise<ToolClient> => {
       const made = await side();
-      if (!made.client) throw new Error(`${entry.tool} has no code for the pages`);
+      if (!made.client) {
+        throw new Error(`${entry.tool} has no code for the pages`);
+      }
       return made.client;
     };
     const kind = entry.name && entry.called ? { name: entry.name, called: entry.called } : undefined;

@@ -114,22 +114,34 @@ export class PageTools {
 
   /* Takes in the tools a source says there are, once; what reads them is told (onSaid). */
   say(tools: readonly PageTool[]): void {
-    if (this.said) throw new Error('The tools of the page were said already');
+    if (this.said) {
+      throw new Error('The tools of the page were said already');
+    }
     this.said = true;
-    if (tools.filter(one => one.linked).length > 1) throw new Error('more than one tool says what a link is');
+    if (tools.filter(one => one.linked).length > 1) {
+      throw new Error('more than one tool says what a link is');
+    }
     for (const one of tools) {
-      if (one.faces) this.faces.set(one.tool, one.faces);
-      if (one.language) this.languages.push(one.language);
+      if (one.faces) {
+        this.faces.set(one.tool, one.faces);
+      }
+      if (one.language) {
+        this.languages.push(one.language);
+      }
       if (one.linked) {
         const linked = one.linked;
         void this.shown
           .brought(async () => {
             const came = await linked();
-            if (came) this.linked.push(came);
+            if (came) {
+              this.linked.push(came);
+            }
           })
           .catch(() => undefined);
       }
-      if (one.part) this.partsLater.push(one.part);
+      if (one.part) {
+        this.partsLater.push(one.part);
+      }
       if (!one.kind) {
         if (one.client) {
           const client = one.client;
@@ -141,7 +153,9 @@ export class PageTools {
           });
         }
         /* a tool without a kind may share what is no document of a kind, as collaborate shares the hierarchy */
-        if (one.collaborate) this.sharingLater.set(`#${one.tool}`, one.collaborate);
+        if (one.collaborate) {
+          this.sharingLater.set(`#${one.tool}`, one.collaborate);
+        }
         continue;
       }
       const { name, called } = one.kind;
@@ -149,10 +163,14 @@ export class PageTools {
       const type = typeOf(called);
       this.kindsOnly.push({ kind: { name, called } });
       if (one.unnamed) {
-        if (this.unnamed) throw new Error(`${this.unnamed} and ${type} both read unnamed files`);
+        if (this.unnamed) {
+          throw new Error(`${this.unnamed} and ${type} both read unnamed files`);
+        }
         this.unnamed = type;
       }
-      if (one.client) this.loads.set(name, one.client);
+      if (one.client) {
+        this.loads.set(name, one.client);
+      }
       const { form, reads, inside } = one;
       this.later.set(type, [
         name,
@@ -169,9 +187,13 @@ export class PageTools {
         this.sharingKinds.push(name);
         this.sharingLater.set(type, one.collaborate);
       }
-      if (one.inside) this.holding.set(type, one.inside);
+      if (one.inside) {
+        this.holding.set(type, one.inside);
+      }
     }
-    for (const listener of this.listeners) listener();
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
   /* whether a source said which tools there are */
   get ready(): boolean {
@@ -199,10 +221,18 @@ export class PageTools {
      are here. */
   async insidesReady(): Promise<void> {
     const missing = [...this.holding].filter(([type]) => !(type in this.insides));
-    if (!missing.length) return;
+    if (!missing.length) {
+      return;
+    }
     const came = await Promise.all(missing.map(async ([type, load]) => [type, await load()] as const));
-    for (const [type, inside] of came) if (inside) this.insides[type] = inside;
-    for (const listener of this.listeners) listener();
+    for (const [type, inside] of came) {
+      if (inside) {
+        this.insides[type] = inside;
+      }
+    }
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
 
   /* Brings every part of every tool but its views, which come when a kind is first asked for (shown.ts): the forms,
@@ -218,12 +248,24 @@ export class PageTools {
       this.insidesReady(),
     ]);
     for (const [type, name, { form, reads, inside }] of came) {
-      if (form) this.forms[type] = form;
-      if (inside) this.insides[type] = inside;
-      if (reads) this.reads[name] = reads;
+      if (form) {
+        this.forms[type] = form;
+      }
+      if (inside) {
+        this.insides[type] = inside;
+      }
+      if (reads) {
+        this.reads[name] = reads;
+      }
     }
-    for (const part of parts) if (part) this.parts.push(part);
-    for (const listener of this.listeners) listener();
+    for (const part of parts) {
+      if (part) {
+        this.parts.push(part);
+      }
+    }
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
 
   /* Brings the views of every kind, as a page that shows the tools of its own portal alone does when it starts */
@@ -235,11 +277,15 @@ export class PageTools {
      sharingOf and shared are filled in place, so that the set made of them has it at once. */
   sharingsReady(): Promise<void> | undefined {
     const missing = [...this.sharingLater].filter(([type]) => !(type in this.sharingOf));
-    if (!missing.length) return undefined;
+    if (!missing.length) {
+      return undefined;
+    }
     this.sharing ??= Promise.all(
       missing.map(async ([type, load]) => {
         const form = await load();
-        if (!form || type in this.sharingOf) return;
+        if (!form || type in this.sharingOf) {
+          return;
+        }
         this.sharingOf[type] = form;
         this.shared.push(...[form].flat());
       }),

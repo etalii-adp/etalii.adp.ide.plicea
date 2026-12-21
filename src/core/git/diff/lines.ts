@@ -5,7 +5,9 @@
 
 /** The lines of a text, and whether its last line ends in a line break. */
 export function linesOf(text: string): { lines: string[]; ended: boolean } {
-  if (text === '') return { lines: [], ended: true };
+  if (text === '') {
+    return { lines: [], ended: true };
+  }
   const ended = text.endsWith('\n');
   const lines = (ended ? text.slice(0, -1) : text).split('\n');
   return { lines, ended };
@@ -49,7 +51,9 @@ function kindsOf(a: readonly string[], b: readonly string[], farthest: number): 
       }
     }
   }
-  if (found < 0) return undefined;
+  if (found < 0) {
+    return undefined;
+  }
   /* back from the end, step by step */
   const backwards: StepKind[] = [];
   let x = n;
@@ -87,7 +91,9 @@ function kindsOf(a: readonly string[], b: readonly string[], farthest: number): 
       continue;
     }
     let j = i;
-    while (j < kinds.length && kinds[j] !== ' ') j++;
+    while (j < kinds.length && kinds[j] !== ' ') {
+      j++;
+    }
     const run = kinds.slice(i, j);
     ordered.push(...run.filter(kind => kind === '-'), ...run.filter(kind => kind === '+'));
     i = j;
@@ -99,25 +105,37 @@ function kindsOf(a: readonly string[], b: readonly string[], farthest: number): 
    nothing. The lines both start with and both end with are no part of the search. */
 export function stepsWithin(a: readonly string[], b: readonly string[], farthest: number): Step[] | undefined {
   let start = 0;
-  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  while (start < a.length && start < b.length && a[start] === b[start]) {
+    start++;
+  }
   let [endA, endB] = [a.length, b.length];
   while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) {
     endA--;
     endB--;
   }
   const kinds = kindsOf(a.slice(start, endA), b.slice(start, endB), farthest);
-  if (!kinds) return undefined;
+  if (!kinds) {
+    return undefined;
+  }
   const out: Step[] = [];
   let i = 0;
   let j = 0;
   const same = (): void => void out.push({ kind: ' ', line: a[i], before: i++, after: j++ });
-  while (i < start) same();
-  for (const kind of kinds) {
-    if (kind === ' ') same();
-    else if (kind === '-') out.push({ kind, line: a[i], before: i++, after: j });
-    else out.push({ kind, line: b[j], before: i, after: j++ });
+  while (i < start) {
+    same();
   }
-  while (i < a.length) same();
+  for (const kind of kinds) {
+    if (kind === ' ') {
+      same();
+    } else if (kind === '-') {
+      out.push({ kind, line: a[i], before: i++, after: j });
+    } else {
+      out.push({ kind, line: b[j], before: i, after: j++ });
+    }
+  }
+  while (i < a.length) {
+    same();
+  }
   return out;
 }
 
@@ -133,10 +151,16 @@ export function linesWere(old: readonly string[], now: readonly string[], farthe
   const found = stepsWithin(old, now, farthest);
   if (!found) {
     let start = 0;
-    while (start < old.length && start < now.length && old[start] === now[start]) was[start] = start++;
+    while (start < old.length && start < now.length && old[start] === now[start]) {
+      was[start] = start++;
+    }
     let [endOld, endNow] = [old.length, now.length];
-    while (endOld > start && endNow > start && old[endOld - 1] === now[endNow - 1]) was[--endNow] = --endOld;
-    for (let at = 0; start + at < endOld && start + at < endNow; at++) was[start + at] = start + at;
+    while (endOld > start && endNow > start && old[endOld - 1] === now[endNow - 1]) {
+      was[--endNow] = --endOld;
+    }
+    for (let at = 0; start + at < endOld && start + at < endNow; at++) {
+      was[start + at] = start + at;
+    }
     return was;
   }
   /* in a run of changes a line that was added stands in the place of the line that was removed at its place */
@@ -147,9 +171,12 @@ export function linesWere(old: readonly string[], now: readonly string[], farthe
       was[step.after] = step.before;
       removed = [];
       added = 0;
-    } else if (step.kind === '-') removed.push(step.before);
-    else {
-      if (added < removed.length) was[step.after] = removed[added];
+    } else if (step.kind === '-') {
+      removed.push(step.before);
+    } else {
+      if (added < removed.length) {
+        was[step.after] = removed[added];
+      }
       added++;
     }
   }

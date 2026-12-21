@@ -8,19 +8,30 @@ export const isAbsolute = (path: string): boolean => path.startsWith('/');
 
 /* the path with . and .. taken out and every / once; '.' for nothing */
 export function normalize(path: string): string {
-  if (path === '') return '.';
+  if (path === '') {
+    return '.';
+  }
   const absolute = isAbsolute(path);
   const trailing = path.endsWith('/');
   const names: string[] = [];
   for (const name of path.split('/')) {
-    if (name === '' || name === '.') continue;
+    if (name === '' || name === '.') {
+      continue;
+    }
     if (name === '..') {
-      if (names.length && names[names.length - 1] !== '..') names.pop();
-      else if (!absolute) names.push('..');
-    } else names.push(name);
+      if (names.length && names[names.length - 1] !== '..') {
+        names.pop();
+      } else if (!absolute) {
+        names.push('..');
+      }
+    } else {
+      names.push(name);
+    }
   }
   const joined = names.join('/');
-  if (absolute) return '/' + joined + (trailing && joined ? '/' : '');
+  if (absolute) {
+    return '/' + joined + (trailing && joined ? '/' : '');
+  }
   return (joined || '.') + (trailing && joined ? '/' : '');
 }
 
@@ -28,18 +39,27 @@ export const join = (...paths: string[]): string => normalize(paths.filter(path 
 
 export function resolve(...paths: string[]): string {
   let resolved = '';
-  for (let i = paths.length - 1; i >= 0 && !isAbsolute(resolved); i--)
-    if (paths[i]) resolved = resolved ? `${paths[i]}/${resolved}` : paths[i];
+  for (let i = paths.length - 1; i >= 0 && !isAbsolute(resolved); i--) {
+    if (paths[i]) {
+      resolved = resolved ? `${paths[i]}/${resolved}` : paths[i];
+    }
+  }
   const normal = normalize('/' + resolved);
   return normal.length > 1 && normal.endsWith('/') ? normal.slice(0, -1) : normal;
 }
 
 export function dirname(path: string): string {
-  if (path === '') return '.';
+  if (path === '') {
+    return '.';
+  }
   const trimmed = path.length > 1 ? path.replace(/\/+$/, '') : path;
   const at = trimmed.lastIndexOf('/');
-  if (at < 0) return '.';
-  if (at === 0) return '/';
+  if (at < 0) {
+    return '.';
+  }
+  if (at === 0) {
+    return '/';
+  }
   return trimmed.slice(0, at);
 }
 
@@ -59,7 +79,9 @@ export function relative(from: string, to: string): string {
   const a = resolve(from).split('/').filter(Boolean);
   const b = resolve(to).split('/').filter(Boolean);
   let same = 0;
-  while (same < a.length && same < b.length && a[same] === b[same]) same++;
+  while (same < a.length && same < b.length && a[same] === b[same]) {
+    same++;
+  }
   return [...a.slice(same).map(() => '..'), ...b.slice(same)].join('/');
 }
 

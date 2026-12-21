@@ -26,26 +26,37 @@ const isName = (folder: string): boolean => !!folder && !/[\\/]/.test(folder) &&
 export function readRepository(source: string): RepositoryRead {
   try {
     const document = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
-    if (document.errors.length) fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+    if (document.errors.length) {
+      fail(`It is not YAML: ${document.errors[0].message.split('\n')[0]}`);
+    }
     const root = document.contents as Node | null;
-    if (root == null) fail('It is empty.');
+    if (root == null) {
+      fail('It is empty.');
+    }
     const keys = once(pairsOf(root, 'The file'), 'The file', [...IDENTITY, 'folder', 'outside', 'added']);
     const identity = identityOf(keys, source);
-    if (keys.has('folder') === keys.has('outside'))
+    if (keys.has('folder') === keys.has('outside')) {
       fail('A repository is in a folder of its workspace, or outside the data folder.');
+    }
     const repository: RepositoryDocument = { added: text(keys.get('added'), 'added') };
     if (keys.has('folder')) {
       const folder = text(keys.get('folder'), 'folder');
-      if (!isName(folder)) fail(`folder is "${folder}": the name of a folder, never a path.`);
+      if (!isName(folder)) {
+        fail(`folder is "${folder}": the name of a folder, never a path.`);
+      }
       repository.folder = folder;
     } else {
       const outside = text(keys.get('outside'), 'outside');
-      if (!WHOLE.test(outside)) fail(`outside is "${outside}", and is the whole path of a folder.`);
+      if (!WHOLE.test(outside)) {
+        fail(`outside is "${outside}", and is the whole path of a folder.`);
+      }
       repository.outside = outside;
     }
     return { identity, repository };
   } catch (error) {
-    if (error instanceof Unreadable) return { error: error.message };
+    if (error instanceof Unreadable) {
+      return { error: error.message };
+    }
     throw error;
   }
 }
@@ -53,8 +64,11 @@ export function readRepository(source: string): RepositoryRead {
 /* the text of a repository's file */
 export function writeRepository(identity: DocumentIdentity, repository: RepositoryDocument): string {
   const lines = identityLines(identity);
-  if (repository.outside !== undefined) lines.push(`outside: ${quoted(repository.outside)}`);
-  else lines.push(`folder: ${word(repository.folder ?? '')}`);
+  if (repository.outside !== undefined) {
+    lines.push(`outside: ${quoted(repository.outside)}`);
+  } else {
+    lines.push(`folder: ${word(repository.folder ?? '')}`);
+  }
   lines.push(`added: ${quoted(repository.added)}`);
   return lines.join('\n') + '\n';
 }

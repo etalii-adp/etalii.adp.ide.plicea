@@ -111,15 +111,20 @@ export function fileOf(url: string): string | null {
   } catch {
     return null;
   }
-  if (path.endsWith('/')) path += 'index.html';
+  if (path.endsWith('/')) {
+    path += 'index.html';
+  }
   return path.slice(1);
 }
 
 function bind(server: HttpServer, port: number, address: string): Promise<boolean> {
   return new Promise((done, failed) => {
     const refused = (error: NodeJS.ErrnoException): void => {
-      if (error.code === 'EADDRINUSE') done(false);
-      else failed(error);
+      if (error.code === 'EADDRINUSE') {
+        done(false);
+      } else {
+        failed(error);
+      }
     };
     server.once('error', refused);
     server.listen(port, address, () => {
@@ -148,7 +153,9 @@ export async function listen(given: {
   const pageOf = (file: string): Page | undefined => {
     for (const portal of portals) {
       const page = portal.pages(file);
-      if (page) return page;
+      if (page) {
+        return page;
+      }
     }
     return undefined;
   };
@@ -159,11 +166,17 @@ export async function listen(given: {
     const answer = (status: number, text: string): void => {
       response.writeHead(status, { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' }).end(text);
     };
-    if (!ownHost(request.headers.host, port, deployment)) return answer(403, 'This address is not served here.');
-    if (request.method !== 'GET' && request.method !== 'HEAD') return answer(405, 'Only pages are read here.');
+    if (!ownHost(request.headers.host, port, deployment)) {
+      return answer(403, 'This address is not served here.');
+    }
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return answer(405, 'Only pages are read here.');
+    }
     const file = fileOf(request.url ?? '/');
     const page = file === null ? undefined : pageOf(file);
-    if (!page) return answer(404, 'There is no such page.');
+    if (!page) {
+      return answer(404, 'There is no such page.');
+    }
     response.writeHead(page.status ?? 200, {
       ...HEADERS,
       ...(file!.startsWith(FRAMED)
@@ -180,14 +193,20 @@ export async function listen(given: {
       raw.end(`HTTP/1.1 ${status}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
     };
     const { host, origin } = request.headers;
-    if (!ownOrigin(origin, host, port, deployment)) return refuse('403 Forbidden');
+    if (!ownOrigin(origin, host, port, deployment)) {
+      return refuse('403 Forbidden');
+    }
     const asked = new URL(request.url ?? '/', 'http://x').pathname;
     const portal = portals.find(portal => portal.storage === asked);
-    if (!portal) return refuse('404 Not Found');
+    if (!portal) {
+      return refuse('404 Not Found');
+    }
     sockets.handleUpgrade(request, raw, head, ws => {
       const socket: Socket = {
         send: data => {
-          if (ws.readyState === WebSocket.OPEN) ws.send(data);
+          if (ws.readyState === WebSocket.OPEN) {
+            ws.send(data);
+          }
         },
         close: () => ws.close(),
         onopen: null,
@@ -202,13 +221,16 @@ export async function listen(given: {
     });
   });
   if (given.port) {
-    if (!(await bind(server, given.port, deployment.address)))
+    if (!(await bind(server, given.port, deployment.address))) {
       throw new Error(`Port ${given.port} is in use on this computer.`);
+    }
   } else {
     const first = given.from ?? DEFAULT_PORT;
     let at = first;
     while (!(await bind(server, at, deployment.address))) {
-      if (++at > first + TRIED) throw new Error(`No port from ${first} to ${first + TRIED} is free on this computer.`);
+      if (++at > first + TRIED) {
+        throw new Error(`No port from ${first} to ${first + TRIED} is free on this computer.`);
+      }
     }
   }
   port = (server.address() as { port: number }).port;
@@ -220,7 +242,9 @@ export async function listen(given: {
         : `http://${deployment.address.includes(':') ? `[${deployment.address}]` : deployment.address}:${port}/`,
     close: () =>
       new Promise(done => {
-        for (const ws of sockets.clients) ws.terminate();
+        for (const ws of sockets.clients) {
+          ws.terminate();
+        }
         server.close(() => done());
         server.closeAllConnections();
       }),

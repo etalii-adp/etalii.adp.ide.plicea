@@ -51,17 +51,23 @@ export function shelfOf(kept: string | null): Shelf {
   }
   const shelved: Shelved[] = [];
   for (const one of read && typeof read === 'object' && Array.isArray(read.shelved) ? read.shelved : []) {
-    if (!one || !text(one.id) || !/^[a-z0-9]+$/i.test(one.id) || !text(one.name)) continue;
-    if (shelved.some(other => other.id === one.id)) continue;
+    if (!one || !text(one.id) || !/^[a-z0-9]+$/i.test(one.id) || !text(one.name)) {
+      continue;
+    }
+    if (shelved.some(other => other.id === one.id)) {
+      continue;
+    }
     const files: ShelvedFile[] = [];
-    for (const file of Array.isArray(one.files) ? one.files : [])
-      if (file && text(file.path) && text(file.patch) && PATCH.test(file.patch) && ChangeState[file.state])
+    for (const file of Array.isArray(one.files) ? one.files : []) {
+      if (file && text(file.path) && text(file.patch) && PATCH.test(file.patch) && ChangeState[file.state]) {
         files.push({
           path: file.path,
           ...(text(file.previous) ? { previous: file.previous } : {}),
           state: file.state,
           patch: file.patch,
         });
+      }
+    }
     shelved.push({
       id: one.id,
       name: one.name.trim(),
@@ -76,7 +82,9 @@ export function shelfOf(kept: string | null): Shelf {
 /* the shelved change of an id, or a refusal that says it is not there */
 export function shelvedOf(shelf: Shelf, id: string): Shelved {
   const found = shelf.shelved.find(one => one.id === id);
-  if (!found) throw new Refused('unknown', 'That shelved change is not on the shelf any more.');
+  if (!found) {
+    throw new Refused('unknown', 'That shelved change is not on the shelf any more.');
+  }
   return found;
 }
 
@@ -96,13 +104,14 @@ export class KeptShelf {
   }
   of(accountId: string): Promise<Shelf> {
     let shelf = this.read.get(accountId);
-    if (!shelf)
+    if (!shelf) {
       this.read.set(
         accountId,
         (shelf = gitHost()
           .read(join(this.folder(accountId), 'shelf.yaml'))
           .then(shelfOf)),
       );
+    }
     return shelf;
   }
   /* Changes an account's shelf and keeps it. Where the change is refused, it is as it was. */
@@ -121,8 +130,15 @@ export class KeptShelf {
   /* deletes the patches of a shelved change, or the ones that are named */
   async forget(accountId: string, id: string, patches?: readonly string[]): Promise<void> {
     const folder = this.patches(accountId, id);
-    if (!patches) await rm(folder, { recursive: true, force: true });
-    else for (const patch of patches) if (PATCH.test(patch)) await rm(join(folder, patch), { force: true });
+    if (!patches) {
+      await rm(folder, { recursive: true, force: true });
+    } else {
+      for (const patch of patches) {
+        if (PATCH.test(patch)) {
+          await rm(join(folder, patch), { force: true });
+        }
+      }
+    }
   }
 }
 
@@ -148,12 +164,16 @@ export async function shelve(
   await mkdir(folder, { recursive: true, mode: 0o700 });
   return changing(repository, async () => {
     const unversioned = untracked(files).map(named);
-    if (unversioned.length) await git().add(repository, unversioned);
+    if (unversioned.length) {
+      await git().add(repository, unversioned);
+    }
     const shelved: ShelvedFile[] = [];
     for (const file of files) {
       const paths = [file.path, ...(file.previous ? [file.previous] : [])].map(named);
       const bytes = await git().patch(repository, paths);
-      if (!bytes.length) continue;
+      if (!bytes.length) {
+        continue;
+      }
       const patch = `${shelved.length + 1}.patch`;
       await writeFile(join(folder, patch), bytes, { mode: 0o600 });
       shelved.push({
@@ -169,7 +189,9 @@ export async function shelve(
       .filter(file => file.state !== ChangeState.ADDED)
       .flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])])
       .map(named);
-    if (others.length) await git().restore(repository, others);
+    if (others.length) {
+      await git().restore(repository, others);
+    }
     if (added.length) {
       await git().forget(repository, added);
       await git().clean(repository, added);
@@ -197,12 +219,16 @@ export async function unshelve(repository: string, folder: string, files: readon
         await git().apply(repository, join(folder, file.patch));
         done.applied.push(file);
       } catch (error) {
-        if (!(error instanceof GitRefused) || error.missing) throw error;
+        if (!(error instanceof GitRefused) || error.missing) {
+          throw error;
+        }
         /* git says so where it applied a patch and left a conflict in the file */
         if (/with conflicts/i.test(error.words)) {
           done.applied.push(file);
           done.conflicts.push(file);
-        } else done.failed.push({ file, words: error.words });
+        } else {
+          done.failed.push({ file, words: error.words });
+        }
       }
     }
   });

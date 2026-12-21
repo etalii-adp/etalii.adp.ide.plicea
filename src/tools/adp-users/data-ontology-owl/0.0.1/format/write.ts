@@ -45,11 +45,17 @@ const PLAIN_LOCAL =
 export function iriText(value: string, prefixes: Readonly<Record<string, string>>): string {
   let best = '';
   for (const [name, space] of Object.entries(prefixes)) {
-    if (!space || !value.startsWith(space)) continue;
+    if (!space || !value.startsWith(space)) {
+      continue;
+    }
     const local = value.slice(space.length);
-    if (local !== '' && !PLAIN_LOCAL.test(local)) continue;
+    if (local !== '' && !PLAIN_LOCAL.test(local)) {
+      continue;
+    }
     const said = `${name}:${local}`;
-    if (!best || said.length < best.length) best = said;
+    if (!best || said.length < best.length) {
+      best = said;
+    }
   }
   return (
     best ||
@@ -59,18 +65,29 @@ export function iriText(value: string, prefixes: Readonly<Record<string, string>
 
 /* a string between quotes, with what has to be escaped escaped; three quotes where it is several lines */
 function quoted(value: string): string {
-  if (/[\n\r]/.test(value) && !value.includes('"""') && !value.endsWith('"'))
+  if (/[\n\r]/.test(value) && !value.includes('"""') && !value.endsWith('"')) {
     return `"""${value.replace(/\\/g, '\\\\')}"""`;
+  }
   return `"${value.replace(/[\\"\n\r\t]/g, char => ({ '\\': '\\\\', '"': '\\"', '\n': '\\n', '\r': '\\r', '\t': '\\t' })[char]!)}"`;
 }
 
 /** A literal as Turtle writes it: a number or a boolean bare where it reads back as the same, else quoted. */
 export function literalText(term: Extract<Term, { t: 'literal' }>, prefixes: Readonly<Record<string, string>>): string {
-  if (term.lang) return `${quoted(term.v)}@${term.lang}`;
-  if (term.dt === `${XSD}integer` && /^[+-]?[0-9]+$/.test(term.v)) return term.v;
-  if (term.dt === `${XSD}decimal` && /^[+-]?[0-9]*\.[0-9]+$/.test(term.v)) return term.v;
-  if (term.dt === `${XSD}boolean` && /^(true|false)$/.test(term.v)) return term.v;
-  if (term.dt === `${XSD}double` && /^[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)[eE][+-]?[0-9]+$/.test(term.v)) return term.v;
+  if (term.lang) {
+    return `${quoted(term.v)}@${term.lang}`;
+  }
+  if (term.dt === `${XSD}integer` && /^[+-]?[0-9]+$/.test(term.v)) {
+    return term.v;
+  }
+  if (term.dt === `${XSD}decimal` && /^[+-]?[0-9]*\.[0-9]+$/.test(term.v)) {
+    return term.v;
+  }
+  if (term.dt === `${XSD}boolean` && /^(true|false)$/.test(term.v)) {
+    return term.v;
+  }
+  if (term.dt === `${XSD}double` && /^[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)[eE][+-]?[0-9]+$/.test(term.v)) {
+    return term.v;
+  }
   return term.dt ? `${quoted(term.v)}^^${iriText(term.dt, prefixes)}` : quoted(term.v);
 }
 
@@ -87,7 +104,9 @@ function writingOf(triples: readonly Triple[], prefixes: Readonly<Record<string,
   for (const triple of triples) {
     const key = termKey(triple.s);
     of.set(key, [...(of.get(key) ?? []), triple]);
-    if (triple.o.t === 'blank') named.set(triple.o.v, (named.get(triple.o.v) ?? 0) + 1);
+    if (triple.o.t === 'blank') {
+      named.set(triple.o.v, (named.get(triple.o.v) ?? 0) + 1);
+    }
   }
   return { prefixes, of, named };
 }
@@ -101,12 +120,16 @@ function membersOf(writing: Writing, start: Term, seen = new Set<string>()): Ter
   const members: Term[] = [];
   let node = start;
   while (!(node.t === 'iri' && node.v === RDF_NIL)) {
-    if (node.t !== 'blank' || seen.has(node.v) || writing.named.get(node.v) !== 1) return undefined;
+    if (node.t !== 'blank' || seen.has(node.v) || writing.named.get(node.v) !== 1) {
+      return undefined;
+    }
     seen.add(node.v);
     const own = writing.of.get(termKey(node)) ?? [];
     const first = own.filter(one => one.p === RDF_FIRST);
     const rest = own.filter(one => one.p === RDF_REST);
-    if (own.length !== 2 || first.length !== 1 || rest.length !== 1) return undefined;
+    if (own.length !== 2 || first.length !== 1 || rest.length !== 1) {
+      return undefined;
+    }
     members.push(first[0]!.o);
     node = rest[0]!.o;
   }
@@ -116,14 +139,22 @@ function membersOf(writing: Writing, start: Term, seen = new Set<string>()): Ter
 /* an object as it is written, on a line indented by level: a blank node one triple names inside it, its predicates two
    levels deeper and its ] one level deeper, and a collection as ( ... ) */
 function objectText(writing: Writing, term: Term, level: number, seen: ReadonlySet<string>): string {
-  if (term.t === 'iri') return term.v === RDF_NIL ? '()' : iriText(term.v, writing.prefixes);
-  if (term.t === 'literal') return literalText(term, writing.prefixes);
+  if (term.t === 'iri') {
+    return term.v === RDF_NIL ? '()' : iriText(term.v, writing.prefixes);
+  }
+  if (term.t === 'literal') {
+    return literalText(term, writing.prefixes);
+  }
   if (inside(writing, term) && !seen.has(term.v)) {
     const deeper = new Set([...seen, term.v]);
     const members = membersOf(writing, term);
-    if (members) return `( ${members.map(one => objectText(writing, one, level, deeper)).join(' ')} )`;
+    if (members) {
+      return `( ${members.map(one => objectText(writing, one, level, deeper)).join(' ')} )`;
+    }
     const own = writing.of.get(termKey(term)) ?? [];
-    if (!own.length) return '[]';
+    if (!own.length) {
+      return '[]';
+    }
     return `[ ${predicatesText(writing, own, level + 2, deeper)}\n${INDENT.repeat(level + 1)}]`;
   }
   return `_:${term.v.replace(/[^A-Za-z0-9_]/g, '_')}`;
@@ -140,7 +171,9 @@ function predicatesText(
   const order: string[] = [];
   const objects = new Map<string, Term[]>();
   for (const triple of triples) {
-    if (!objects.has(triple.p)) order.push(triple.p);
+    if (!objects.has(triple.p)) {
+      order.push(triple.p);
+    }
     objects.set(triple.p, [...(objects.get(triple.p) ?? []), triple.o]);
   }
   order.sort((one, other) => Number(other === RDF_TYPE) - Number(one === RDF_TYPE));
@@ -161,8 +194,9 @@ function predicatesText(
 function statementText(subject: Term, triples: readonly Triple[], writing: Writing): string {
   const name =
     subject.t === 'iri' ? iriText(subject.v, writing.prefixes) : `_:${subject.v.replace(/[^A-Za-z0-9_]/g, '_')}`;
-  if (subject.t === 'blank' && !writing.named.get(subject.v))
+  if (subject.t === 'blank' && !writing.named.get(subject.v)) {
     return `[] ${predicatesText(writing, triples, 1, new Set([subject.v]))} .`;
+  }
   return `${name} ${predicatesText(writing, triples, 1, new Set())} .`;
 }
 
@@ -172,8 +206,12 @@ function topOf(writing: Writing, triples: readonly Triple[]): Term[] {
   const top = new Map<string, Term>();
   for (const triple of triples) {
     const key = termKey(triple.s);
-    if (top.has(key)) continue;
-    if (triple.s.t === 'blank' && writing.named.get(triple.s.v) === 1) continue;
+    if (top.has(key)) {
+      continue;
+    }
+    if (triple.s.t === 'blank' && writing.named.get(triple.s.v) === 1) {
+      continue;
+    }
     top.set(key, triple.s);
   }
   return [...top.values()];
@@ -182,11 +220,15 @@ function topOf(writing: Writing, triples: readonly Triple[]): Term[] {
 /* every triple a statement of a subject writes: its own, and those of the blank nodes written inside it */
 function ownedBy(writing: Writing, subject: Term, into: Triple[] = [], seen = new Set<string>()): Triple[] {
   const key = termKey(subject);
-  if (seen.has(key)) return into;
+  if (seen.has(key)) {
+    return into;
+  }
   seen.add(key);
   for (const triple of writing.of.get(key) ?? []) {
     into.push(triple);
-    if (inside(writing, triple.o)) ownedBy(writing, triple.o, into, seen);
+    if (inside(writing, triple.o)) {
+      ownedBy(writing, triple.o, into, seen);
+    }
   }
   return into;
 }
@@ -218,9 +260,15 @@ interface Splice {
 /* where a statement taken away ends: the spaces and the one line break after it too */
 function endOfLine(text: string, at: number): number {
   let end = at;
-  while (text[end] === ' ' || text[end] === '\t') end++;
-  if (text[end] === '\r') end++;
-  if (text[end] === '\n') end++;
+  while (text[end] === ' ' || text[end] === '\t') {
+    end++;
+  }
+  if (text[end] === '\r') {
+    end++;
+  }
+  if (text[end] === '\n') {
+    end++;
+  }
   return end;
 }
 
@@ -235,8 +283,9 @@ export function rewritten(
   /* the subjects that were renamed, each new key (termKey) with the old one, so that one is written where it was */
   renamed: ReadonlyMap<string, string> = new Map(),
 ): string {
-  if (document.fault)
+  if (document.fault) {
     throw new Error(`The Turtle cannot be read at line ${document.fault.line}: ${document.fault.message}`);
+  }
   const plain = writingOf(triples, document.prefixes);
   const newTop = topOf(plain, triples);
   const byStatement = new Map<number, Triple[]>();
@@ -247,7 +296,9 @@ export function rewritten(
   /* the statements of each subject as the text has them */
   const statementsOf = new Map<string, number[]>();
   document.statements.forEach((statement, index) => {
-    if (!statement.subject) return;
+    if (!statement.subject) {
+      return;
+    }
     const key = termKey(statement.subject);
     statementsOf.set(key, [...(statementsOf.get(key) ?? []), index]);
   });
@@ -255,7 +306,9 @@ export function rewritten(
   const newKeys = new Set(newTop.map(termKey));
   for (const [to, from] of renamed) {
     const had = statementsOf.get(from);
-    if (!had || statementsOf.has(to) || !newKeys.has(to) || newKeys.has(from)) continue;
+    if (!had || statementsOf.has(to) || !newKeys.has(to) || newKeys.has(from)) {
+      continue;
+    }
     statementsOf.set(to, had);
     statementsOf.delete(from);
   }
@@ -291,7 +344,9 @@ export function rewritten(
   }
   const kept = new Set(newTop.map(termKey));
   for (const [key, indexes] of statementsOf) {
-    if (kept.has(key)) continue;
+    if (kept.has(key)) {
+      continue;
+    }
     for (const index of indexes) {
       const statement = document.statements[index]!;
       splices.push({ from: statement.start, to: endOfLine(text, statement.end), put: '' });
@@ -307,8 +362,12 @@ export function rewritten(
   }
   splices.sort((one, other) => other.from - one.from || other.to - one.to);
   let result = text;
-  for (const splice of splices) result = result.slice(0, splice.from) + splice.put + result.slice(splice.to);
-  if (!splices.length && !appended.length) return text;
+  for (const splice of splices) {
+    result = result.slice(0, splice.from) + splice.put + result.slice(splice.to);
+  }
+  if (!splices.length && !appended.length) {
+    return text;
+  }
   if (appended.length) {
     const body = result.replace(/\s*$/, '');
     result = (body ? body + '\n\n' : '') + appended.join('\n\n') + '\n';

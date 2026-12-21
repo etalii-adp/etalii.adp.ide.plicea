@@ -55,8 +55,9 @@ test('the list gives each entry with its state, type and prompt', () => {
 
 test('an entry written again as it was read gives the same lines', () => {
   const queue = readQueue(EXAMPLE);
-  for (const entry of queue.entries)
+  for (const entry of queue.entries) {
     assert.deepEqual(entryLines(entry), queue.lines.slice(entry.from, entry.end), `entry ${entry.at}`);
+  }
 });
 
 test('a change of an entry writes only its lines', () => {

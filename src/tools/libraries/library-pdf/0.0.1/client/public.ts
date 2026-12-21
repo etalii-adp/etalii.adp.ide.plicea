@@ -21,14 +21,18 @@ export async function pdfOf(pages: readonly PdfPage[], title?: string): Promise<
     format: first ? [first.width, first.height] : 'a4',
     orientation: first && first.width > first.height ? 'landscape' : 'portrait',
   });
-  if (title) pdf.setProperties({ title });
+  if (title) {
+    pdf.setProperties({ title });
+  }
   /* svg2pdf reads the styles of a drawing as a page has them, so each is in the page while it is written */
   const holder = document.createElement('div');
   holder.style.cssText = 'position:fixed;left:-100000px;top:0;visibility:hidden';
   document.body.append(holder);
   try {
     for (const [index, page] of pages.entries()) {
-      if (index > 0) pdf.addPage([page.width, page.height], page.width > page.height ? 'landscape' : 'portrait');
+      if (index > 0) {
+        pdf.addPage([page.width, page.height], page.width > page.height ? 'landscape' : 'portrait');
+      }
       holder.replaceChildren(page.drawing);
       await svg2pdf(page.drawing, pdf, { x: 0, y: 0, width: page.width, height: page.height });
     }

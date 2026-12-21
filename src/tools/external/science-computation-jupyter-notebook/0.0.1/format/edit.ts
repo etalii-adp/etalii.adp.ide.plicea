@@ -23,11 +23,14 @@ import { textOrder } from '../../../../../core/platform/order';
 /** The text of a notebook that can be changed: read, and with its cells where a notebook keeps them. */
 export function editable(text: string): Notebook & { root: JObject } {
   const notebook = readNotebook(text);
-  if (notebook.fault || !notebook.root)
+  if (notebook.fault || !notebook.root) {
     throw new Error(
       `The notebook is no JSON (${notebook.fault?.message ?? 'it is empty'}), so it is changed in its text only.`,
     );
-  if (!notebook.cellList) throw new Error('The notebook has no list of cells, so it is changed in its text only.');
+  }
+  if (!notebook.cellList) {
+    throw new Error('The notebook has no list of cells, so it is changed in its text only.');
+  }
   return notebook as Notebook & { root: JObject };
 }
 
@@ -52,11 +55,15 @@ const keepsIds = (notebook: Notebook): boolean =>
 
 const cellAt = (notebook: Notebook, index: number): Cell => {
   const cell = notebook.cells[index];
-  if (!cell) throw new Error(`The notebook has no cell ${index + 1}.`);
+  if (!cell) {
+    throw new Error(`The notebook has no cell ${index + 1}.`);
+  }
   return cell;
 };
 const objectOf = (cell: Cell): JObject => {
-  if (cell.node.kind !== 'object') throw new Error(`Cell ${cell.index + 1} is no JSON object.`);
+  if (cell.node.kind !== 'object') {
+    throw new Error(`Cell ${cell.index + 1} is no JSON object.`);
+  }
   return cell.node;
 };
 
@@ -102,7 +109,9 @@ export function setSource(text: string, index: number, source: string): string {
 export function setType(text: string, index: number, type: CellType): string {
   const notebook = editable(text);
   const cell = cellAt(notebook, index);
-  if (cell.type === type && !cell.unknown) return text;
+  if (cell.type === type && !cell.unknown) {
+    return text;
+  }
   const object = objectOf(cell);
   const layout = layoutOf(text);
   /* written again whole, as the members it has change, keeping its id, source and metadata */
@@ -113,9 +122,15 @@ export function setType(text: string, index: number, type: CellType): string {
   const attachments = fieldOf(object, 'attachments');
   const written = (value: JValue | undefined): RawJson | undefined =>
     value ? new RawJson(text.slice(value.start, value.end)) : undefined;
-  if (metadata) kept.metadata = written(metadata);
-  if (source) kept.source = written(source);
-  if (type !== 'code' && attachments) kept.attachments = written(attachments);
+  if (metadata) {
+    kept.metadata = written(metadata);
+  }
+  if (source) {
+    kept.source = written(source);
+  }
+  if (type !== 'code' && attachments) {
+    kept.attachments = written(attachments);
+  }
   return applied(text, [
     { start: object.start, end: object.end, text: dumpedRaw(kept, layout, depthOfCell(text, object)) },
   ]);
@@ -168,14 +183,18 @@ function metadataSplice(text: string, owner: JObject, path: readonly string[], v
   const layout = layoutOf(text);
   const metadata = fieldOf(owner, 'metadata');
   if (metadata?.kind !== 'object') {
-    if (value === undefined) return undefined;
+    if (value === undefined) {
+      return undefined;
+    }
     return memberSet(text, owner, 'metadata', nested(path, value), layout);
   }
   let object: JObject = metadata;
   for (let i = 0; i < path.length - 1; i++) {
     const next = fieldOf(object, path[i]!);
     if (next?.kind !== 'object') {
-      if (value === undefined) return undefined;
+      if (value === undefined) {
+        return undefined;
+      }
       return memberSet(text, object, path[i]!, nested(path.slice(i + 1), value), layout);
     }
     object = next;
@@ -240,7 +259,9 @@ export function splitCell(text: string, index: number, line: number): { text: st
   const notebook = editable(text);
   const cell = cellAt(notebook, index);
   const lines = cell.source.split(/(?<=\n)/);
-  if (line < 2 || line > lines.length) throw new Error(`Cell ${index + 1} has no line ${line} to split it at.`);
+  if (line < 2 || line > lines.length) {
+    throw new Error(`Cell ${index + 1} has no line ${line} to split it at.`);
+  }
   const first = lines
     .slice(0, line - 1)
     .join('')
@@ -254,13 +275,18 @@ export function splitCell(text: string, index: number, line: number): { text: st
     go, as JupyterLab does. */
 export function mergeCells(text: string, indexes: readonly number[]): string {
   const sorted = [...new Set(indexes)].sort((a, b) => a - b);
-  if (sorted.length < 2) throw new Error('Merging needs two cells or more.');
-  if (sorted.some((index, i) => i > 0 && index !== sorted[i - 1]! + 1))
+  if (sorted.length < 2) {
+    throw new Error('Merging needs two cells or more.');
+  }
+  if (sorted.some((index, i) => i > 0 && index !== sorted[i - 1]! + 1)) {
     throw new Error('Only cells that stand one after another are merged.');
+  }
   const notebook = editable(text);
   const source = sorted.map(index => cellAt(notebook, index).source.replace(/\n$/, '')).join('\n');
   let next = setSource(text, sorted[0]!, source);
-  if (cellAt(notebook, sorted[0]!).type === 'code') next = clearOutputs(next, [sorted[0]!]);
+  if (cellAt(notebook, sorted[0]!).type === 'code') {
+    next = clearOutputs(next, [sorted[0]!]);
+  }
   return removeCells(next, sorted.slice(1));
 }
 
@@ -270,13 +296,20 @@ export function clearOutputs(text: string, indexes?: readonly number[]): string 
   const layout = layoutOf(text);
   const splices: Splice[] = [];
   for (const cell of notebook.cells) {
-    if (indexes && !indexes.includes(cell.index)) continue;
-    if (cell.type !== 'code' || cell.node.kind !== 'object') continue;
+    if (indexes && !indexes.includes(cell.index)) {
+      continue;
+    }
+    if (cell.type !== 'code' || cell.node.kind !== 'object') {
+      continue;
+    }
     const outputs = fieldOf(cell.node, 'outputs');
-    if (outputs && !(outputs.kind === 'array' && !outputs.items.length))
+    if (outputs && !(outputs.kind === 'array' && !outputs.items.length)) {
       splices.push(replaced(text, outputs, [], layout));
+    }
     const count = fieldOf(cell.node, 'execution_count');
-    if (count && !(count.kind === 'literal' && count.value === null)) splices.push(replaced(text, count, null, layout));
+    if (count && !(count.kind === 'literal' && count.value === null)) {
+      splices.push(replaced(text, count, null, layout));
+    }
   }
   return applied(text, splices);
 }
@@ -285,7 +318,9 @@ export function clearOutputs(text: string, indexes?: readonly number[]): string 
 export function setRun(text: string, index: number, outputs: readonly unknown[], count: number | null): string {
   const notebook = editable(text);
   const cell = cellAt(notebook, index);
-  if (cell.type !== 'code') throw new Error(`Cell ${index + 1} is no code cell.`);
+  if (cell.type !== 'code') {
+    throw new Error(`Cell ${index + 1} is no code cell.`);
+  }
   const withOutputs = applied(text, [memberSet(text, objectOf(cell), 'outputs', outputs, layoutOf(text))]);
   /* the count is set on the text the outputs made, so that two members put in never meet */
   const again = objectOf(cellAt(editable(withOutputs), index));

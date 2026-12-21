@@ -26,7 +26,9 @@ const OWN_ADP = once(
    example otherwise. A kind that is kept as an .adp of its own starts with the text of that file, in the form of its
    kind and with the name it is given; its id is put in it where the item is kept, because only there it has one. */
 export const starterOf = (kind: string, name: string, empty = false): string | undefined => {
-  if (!Object.hasOwn(STARTERS(), kind)) return undefined;
+  if (!Object.hasOwn(STARTERS(), kind)) {
+    return undefined;
+  }
   const starter = STARTERS()[kind];
   const started = empty ? starter.newEmptyFile(name) : starter.newExampleFile(name);
   return OWN_ADP().has(kind)

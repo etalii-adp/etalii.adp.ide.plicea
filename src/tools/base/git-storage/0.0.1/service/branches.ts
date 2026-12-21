@@ -27,7 +27,11 @@ export function serveBranches(context: GitContext): void {
   /* a branch that was checked out is among the person's recent ones */
   const recent = (opened: Opened, account: Account, ...branches: string[]): Promise<void> =>
     listsOf(opened.disk.id).change(account.id, kept => {
-      for (const branch of branches) if (branch) checkedOut(kept, branch);
+      for (const branch of branches) {
+        if (branch) {
+          checkedOut(kept, branch);
+        }
+      }
     });
   /* Tells every window what is another after the commit that is checked out became another: the files between the
      two commits, with those somebody names beside them, and what git says now. */
@@ -40,10 +44,16 @@ export function serveBranches(context: GitContext): void {
     const { disk, git } = opened;
     const state = await git.settled();
     const touched = new Set(beside);
-    if (from && state.head && from !== state.head)
-      for (const file of await filesBetween(git.repository, from, state.head, git.root).catch(() => []))
-        for (const path of pathsOf(file)) touched.add(path);
-    if (touched.size) await workspace.opened.changed(disk.id, touched, call);
+    if (from && state.head && from !== state.head) {
+      for (const file of await filesBetween(git.repository, from, state.head, git.root).catch(() => [])) {
+        for (const path of pathsOf(file)) {
+          touched.add(path);
+        }
+      }
+    }
+    if (touched.size) {
+      await workspace.opened.changed(disk.id, touched, call);
+    }
     await tell(opened, call);
     return state;
   };
@@ -52,20 +62,28 @@ export function serveBranches(context: GitContext): void {
     const opened = await project(request, call);
     await own(opened, request.root);
     const name = request.name.trim();
-    if (!name) throw new Refused('invalid', 'A branch needs a name.');
+    if (!name) {
+      throw new Refused('invalid', 'A branch needs a name.');
+    }
     return inTurn(opened, async () => {
       const { git } = opened;
       const before = await now(opened);
-      if (request.checkout) notInTheMiddle(before, 'another branch is checked out');
+      if (request.checkout) {
+        notInTheMiddle(before, 'another branch is checked out');
+      }
       const refusal = await byGit(() => createBranch(git.repository, name, request.at.trim(), request.checkout)).then(
         () => null,
         (error: unknown) => error,
       );
       /* a branch that was made and could not be checked out is there all the same */
       const after = await git.settled();
-      if (request.checkout && after.branch === name) await recent(opened, account, before.branch, name);
+      if (request.checkout && after.branch === name) {
+        await recent(opened, account, before.branch, name);
+      }
       await movedFrom(opened, call, before.head);
-      if (refusal) throw refusal;
+      if (refusal) {
+        throw refusal;
+      }
       return { message: `Branch ${name} was created` };
     });
   });
@@ -78,15 +96,19 @@ export function serveBranches(context: GitContext): void {
     const opened = await project(request, call);
     await own(opened, request.root);
     const asked = request.ref.trim();
-    if (!asked) throw new Refused('invalid', 'Say which branch, tag or commit to check out.');
+    if (!asked) {
+      throw new Refused('invalid', 'Say which branch, tag or commit to check out.');
+    }
     return inTurn(opened, async () => {
       const { git } = opened;
       const before = await now(opened);
       notInTheMiddle(before, 'another branch is checked out');
       const to = destinationOf(before, asked);
-      if (to.branch && to.branch === before.branch) return { message: `${to.label} is checked out already` };
+      if (to.branch && to.branch === before.branch) {
+        return { message: `${to.label} is checked out already` };
+      }
       const way = await byGit(() => inTheWay(git.repository, before, to.at, git.root));
-      if (way.length && !request.smart && !request.force)
+      if (way.length && !request.smart && !request.force) {
         throw new Refused(
           IN_THE_WAY,
           `Your local changes to the following ${way.length === 1 ? 'file' : 'files'} would be overwritten by checkout:\n${way
@@ -94,11 +116,12 @@ export function serveBranches(context: GitContext): void {
             .sort(textOrder)
             .join('\n')}`,
         );
+      }
       let back = (): Promise<string> => Promise.resolve('');
       let touched = new Set<string>();
-      if (way.length && request.smart)
+      if (way.length && request.smart) {
         ({ back, touched } = await changesAside(opened, account, call, before, 'Checkout'));
-      else if (way.length) {
+      } else if (way.length) {
         /* as a forced checkout of git: every change to a file git tracks, and the files it does not track that are in
            the way */
         const given = [
@@ -106,7 +129,11 @@ export function serveBranches(context: GitContext): void {
           ...way.filter(change => change.state === ChangeState.UNVERSIONED),
         ];
         await byGit(() => giveUp(git.repository, git.root, given));
-        for (const change of given) for (const path of pathsOf(change)) touched.add(path);
+        for (const change of given) {
+          for (const path of pathsOf(change)) {
+            touched.add(path);
+          }
+        }
       }
       try {
         await byGit(() => checkout(git.repository, to));
@@ -128,7 +155,9 @@ export function serveBranches(context: GitContext): void {
     const opened = await project(request, call);
     await own(opened, request.root);
     const [name, to] = [request.name.trim(), request.to.trim()];
-    if (!to) throw new Refused('invalid', 'A branch needs a name.');
+    if (!to) {
+      throw new Refused('invalid', 'A branch needs a name.');
+    }
     return inTurn(opened, async () => {
       await now(opened);
       await byGit(() => renameBranch(opened.git.repository, name, to));
@@ -149,10 +178,13 @@ export function serveBranches(context: GitContext): void {
     return inTurn(opened, async () => {
       const { git } = opened;
       const before = await now(opened);
-      if (name === before.branch)
+      if (name === before.branch) {
         throw new Refused('invalid', `${name} is checked out: check out another branch before it is deleted.`);
+      }
       const branch = before.refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === name);
-      if (!branch) throw new Refused('unknown', `There is no branch ${name} here.`);
+      if (!branch) {
+        throw new Refused('unknown', `There is no branch ${name} here.`);
+      }
       const lost = await byGit(() => notMerged(git.repository, before, name));
       await byGit(() => deleteBranch(git.repository, name, request.unmerged));
       await git.settled();
@@ -179,19 +211,27 @@ export function serveBranches(context: GitContext): void {
         const before = await now(opened);
         notInTheMiddle(before, how === 'merge' ? 'a branch is merged' : 'the branch is rebased');
         const { branch } = before;
-        if (!branch)
+        if (!branch) {
           throw new Refused(
             'invalid',
             `No branch is checked out: there is nothing to ${how === 'merge' ? 'merge into' : 'rebase'}.`,
           );
+        }
         const theirs = before.refs.find(ref => ref.name === other);
-        if (!theirs) throw new Refused('unknown', `There is no branch or tag ${other} here.`);
-        if (other === branch) throw new Refused('invalid', `${branch} is the branch that is checked out.`);
+        if (!theirs) {
+          throw new Refused('unknown', `There is no branch or tag ${other} here.`);
+        }
+        if (other === branch) {
+          throw new Refused('invalid', `${branch} is the branch that is checked out.`);
+        }
         const coming = await byGit(() => commitsOf(git.repository, branch, other));
-        if (!coming.length)
+        if (!coming.length) {
           return { message: how === 'merge' ? 'Already up to date' : `${branch} is up to date with ${other}` };
+        }
         const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
-        if (conflicted) throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it first.`);
+        if (conflicted) {
+          throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it first.`);
+        }
         const { names, touched, back, told } = await changesAside(
           opened,
           account,
@@ -202,9 +242,14 @@ export function serveBranches(context: GitContext): void {
         try {
           await byGit(() => take(git.repository, how, other, theirs.full));
         } catch (error) {
-          if (!(error instanceof Refused)) throw error;
-          for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => []))
-            for (const path of pathsOf(file)) touched.add(path);
+          if (!(error instanceof Refused)) {
+            throw error;
+          }
+          for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => [])) {
+            for (const path of pathsOf(file)) {
+              touched.add(path);
+            }
+          }
           const state = await git.settled();
           if (!MIDDLE[state.operation]) {
             /* git refused: everything is as it was, and its own words say why */
@@ -216,8 +261,11 @@ export function serveBranches(context: GitContext): void {
           return { message: stoppedAt(how, branch, other, state, names) };
         }
         const after = await git.settled();
-        for (const file of await filesBetween(git.repository, before.head, after.head, git.root).catch(() => []))
-          for (const path of pathsOf(file)) touched.add(path);
+        for (const file of await filesBetween(git.repository, before.head, after.head, git.root).catch(() => [])) {
+          for (const path of pathsOf(file)) {
+            touched.add(path);
+          }
+        }
         const cameBackAs = await back();
         await told();
         return {

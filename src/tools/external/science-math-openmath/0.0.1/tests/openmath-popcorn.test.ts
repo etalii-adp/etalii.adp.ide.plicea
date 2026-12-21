@@ -67,7 +67,9 @@ test('what is typed means what it says', () => {
     ['0x1F', omi('x1F')],
     ['"a\\"b"', { kind: 'OMSTR', text: 'a"b' }],
   ];
-  for (const [text, expected] of cases) assert.ok(sameOm(read(text), expected), `${text} read as ${omXml(read(text))}`);
+  for (const [text, expected] of cases) {
+    assert.ok(sameOm(read(text), expected), `${text} read as ${omXml(read(text))}`);
+  }
 });
 
 test('what is wrong is said with where', () => {
@@ -86,17 +88,22 @@ const valued = (om: Om): Om =>
 test('every object of the carried dictionaries that Popcorn writes is read back as it was', () => {
   let count = 0;
   const wrong: string[] = [];
-  for (const dictionary of carriedDictionaries())
-    for (const xml of dictionary.objects)
+  for (const dictionary of carriedDictionaries()) {
+    for (const xml of dictionary.objects) {
       for (const { om } of readOpenMath(xml).objects) {
         const plain = unwritten(om);
         const text = popcornOf(plain);
-        if (text === undefined) continue;
+        if (text === undefined) {
+          continue;
+        }
         count++;
         const again = readPopcorn(text);
-        if (!again.om || !sameOm(valued(plain), valued(again.om)))
+        if (!again.om || !sameOm(valued(plain), valued(again.om))) {
           wrong.push(`${dictionary.name}: ${text}\n  ${again.fault?.message ?? omXml(again.om!)}`);
+        }
       }
+    }
+  }
   assert.ok(count > 300, `only ${count} objects`);
   assert.deepEqual(wrong.slice(0, 10), []);
 });

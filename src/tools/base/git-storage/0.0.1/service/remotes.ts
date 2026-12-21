@@ -14,12 +14,16 @@ import { inTurn, type Call, type Opened } from './host';
 
 export const named = (name: string): string => {
   const trimmed = name.trim();
-  if (!trimmed) throw new Refused('invalid', 'A remote needs a name.');
+  if (!trimmed) {
+    throw new Refused('invalid', 'A remote needs a name.');
+  }
   return trimmed;
 };
 export const addressed = (address: string): string => {
   const trimmed = address.trim();
-  if (!trimmed) throw new Refused('invalid', 'A remote needs an address.');
+  if (!trimmed) {
+    throw new Refused('invalid', 'A remote needs an address.');
+  }
   return trimmed;
 };
 
@@ -67,7 +71,9 @@ export function serveRemotes(context: GitContext): void {
   server.on(Git.method.forgetCredentials, async () => {
     /* the online version forgets the tokens this browser remembers; the program keeps none of its own */
     const kept = pushCredentials();
-    if (!kept) return { message: 'This computer keeps no credentials of its own.' };
+    if (!kept) {
+      return { message: 'This computer keeps no credentials of its own.' };
+    }
     await kept.forgetAll();
     return { message: 'This browser forgot the tokens it remembered.' };
   });

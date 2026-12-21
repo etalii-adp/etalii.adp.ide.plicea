@@ -80,10 +80,11 @@ async function start(): Promise<void> {
   /* In the online version a deleted workspace is gone for good: what is lost is named, and the name is typed before Delete
      can be pressed (FR-044); elsewhere the dialog asks as it did. */
   const deleting = async (workspace: WorkspaceInfo): Promise<void> => {
-    if (!servedInPage())
+    if (!servedInPage()) {
       return dialog('Delete Workspace', h(WorkspaceGoes, { workspace }), 'Delete', () => {
         projects.deleteWorkspace(workspace.id, workspace.repositories > 0).then(renderProjects, said);
       });
+    }
     const losses = await projects.workspaceLoss(workspace.id);
     let typed = '';
     dialog(
@@ -99,10 +100,14 @@ async function start(): Promise<void> {
     );
     const box = $<HTMLInputElement>('#ws-confirm');
     const ok = box.closest('form')?.querySelector<HTMLButtonElement>('.btn.pri');
-    if (ok) ok.disabled = true;
+    if (ok) {
+      ok.disabled = true;
+    }
     box.addEventListener('input', () => {
       typed = box.value;
-      if (ok) ok.disabled = typed !== workspace.name;
+      if (ok) {
+        ok.disabled = typed !== workspace.name;
+      }
     });
   };
   function workspaceMenu(workspace: WorkspaceInfo, button: HTMLElement): void {
@@ -191,10 +196,14 @@ async function start(): Promise<void> {
                 if (asked.isConnected) {
                   drop(asked);
                   open(project.id);
-                } else toast(`${project.name} is cloned.`, 'Open', () => open(project.id));
+                } else {
+                  toast(`${project.name} is cloned.`, 'Open', () => open(project.id));
+                }
               },
               (error: unknown) => {
-                if (!asked.isConnected) return toast(reason(error));
+                if (!asked.isConnected) {
+                  return toast(reason(error));
+                }
                 [busy, refused] = [false, reason(error)];
                 again();
               },
@@ -204,7 +213,9 @@ async function start(): Promise<void> {
         });
       const asked: HTMLElement = raise(view());
       const again = (): void => {
-        if (asked.isConnected) redraw(asked, view());
+        if (asked.isConnected) {
+          redraw(asked, view());
+        }
       };
       $<HTMLInputElement>('#cl-url', asked).focus();
     };

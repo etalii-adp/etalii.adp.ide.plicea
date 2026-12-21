@@ -18,10 +18,14 @@ const FIELDS: readonly (readonly [string, string])[] = [
 
 export const properties = (item: Item): PropGroup | false => {
   const score = lastScore(item);
-  if (!score) return false;
+  if (!score) {
+    return false;
+  }
   const headers = { ...score.books[0]?.headers, ...score.headers };
   const rows: PropRow[] = FIELDS.filter(([field]) => headers[field]).map(([field, label]) => [label, headers[field]!]);
   rows.push(['Books', String(score.books.length)]);
-  if (score.version) rows.push(['LilyPond', score.version]);
+  if (score.version) {
+    rows.push(['LilyPond', score.version]);
+  }
   return ['Score', rows];
 };

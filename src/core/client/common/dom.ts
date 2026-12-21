@@ -5,7 +5,9 @@ import { Component, Fragment, h, render, type ComponentChild, type ComponentChil
 /* the one element a selector names; a page that lacks it is a mistake in the page, and the error says which selector */
 export const $ = <T extends Element = HTMLElement>(selector: string, within: ParentNode = document): T => {
   const found = within.querySelector<T>(selector);
-  if (!found) throw new Error(`No element matches ${selector}`);
+  if (!found) {
+    throw new Error(`No element matches ${selector}`);
+  }
   return found;
 };
 /* the same, for an element that is not always there */
@@ -35,7 +37,7 @@ if (typeof document !== 'undefined') {
     },
     true,
   );
-  for (const over of ['change', 'focusout'])
+  for (const over of ['change', 'focusout']) {
     document.addEventListener(
       over,
       () => {
@@ -43,6 +45,7 @@ if (typeof document !== 'undefined') {
       },
       true,
     );
+  }
 }
 
 /* What is told that something on the page failed while it was drawn: the page lists it in the Problems (failed.ts).
@@ -70,7 +73,9 @@ class Guarded extends Component<{ children?: ComponentChildren }, { round: numbe
   }
   override componentDidUpdate(previous: { children?: ComponentChildren }): void {
     /* drawn again from outside, what was left empty is tried again */
-    if (this.state.failing && previous.children !== this.props.children) this.setState({ failing: false });
+    if (this.state.failing && previous.children !== this.props.children) {
+      this.setState({ failing: false });
+    }
   }
   override render(): ComponentChild {
     return this.state.failing ? null : h(Fragment, { key: this.state.round }, this.props.children);
@@ -91,9 +96,13 @@ export const draw = (target: Element, what: ComponentChild): void => {
   };
   /* nothing to draw takes what was drawn away entirely, the guard with it */
   render(what === null || what === undefined ? null : h(Guarded, null, what), target);
-  if (!field || !held || document.activeElement !== field || field.value === held.value) return;
+  if (!field || !held || document.activeElement !== field || field.value === held.value) {
+    return;
+  }
   field.value = held.value;
-  if (held.from !== null) field.setSelectionRange(held.from, held.to, held.way ?? undefined);
+  if (held.from !== null) {
+    field.setSelectionRange(held.from, held.to, held.way ?? undefined);
+  }
 };
 
 /* The element a component stands for, made but not yet on the page. It is drawn once: the page puts it where it
@@ -136,11 +145,15 @@ export const raise = <T extends Element = HTMLElement>(what: ComponentChild): T 
 /* draws a popup again, in place */
 export const redraw = (popup: Element, what: ComponentChild): void => {
   const into = layers.get(popup);
-  if (into) render(what, into as unknown as Element);
+  if (into) {
+    render(what, into as unknown as Element);
+  }
 };
 /* takes a popup, or any element, off the page */
 export const drop = (popup: Element | null | undefined): void => {
-  if (!popup) return;
+  if (!popup) {
+    return;
+  }
   const into = layers.get(popup);
   if (into) {
     layers.delete(popup);

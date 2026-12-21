@@ -19,26 +19,39 @@ function applyHunks(base: string, part: string): string {
   const body = part.split('\n');
   for (let n = 0; n < body.length; n++) {
     const header = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/.exec(body[n]);
-    if (!header) continue;
+    if (!header) {
+      continue;
+    }
     const start = Number(header[1]) - (header[2] === '0' ? 0 : 1);
-    while (at2 < start) out.push(lines[at2++]);
+    while (at2 < start) {
+      out.push(lines[at2++]);
+    }
     for (n++; n < body.length && !body[n].startsWith('@@') && !body[n].startsWith('diff --git '); n++) {
       const line = body[n];
       if (line.startsWith(' ')) {
         out.push(line.slice(1));
         at2++;
-      } else if (line.startsWith('-')) at2++;
-      else if (line.startsWith('+')) out.push(line.slice(1));
-      else if (line.startsWith('\\')) {
+      } else if (line.startsWith('-')) {
+        at2++;
+      } else if (line.startsWith('+')) {
+        out.push(line.slice(1));
+      } else if (line.startsWith('\\')) {
         /* which side lost its line break is the line before */
-        if (body[n - 1].startsWith('-')) ended = true;
-        else ended = false;
+        if (body[n - 1].startsWith('-')) {
+          ended = true;
+        } else {
+          ended = false;
+        }
       }
     }
     n--;
   }
-  while (at2 < lines.length) out.push(lines[at2++]);
-  if (!out.length) return '';
+  while (at2 < lines.length) {
+    out.push(lines[at2++]);
+  }
+  if (!out.length) {
+    return '';
+  }
   return out.join('\n') + (ended ? '\n' : '');
 }
 
@@ -62,9 +75,12 @@ export function shelf(r: Repository, w: Work): Answering {
       const entry = staged.get(path);
       const there = await exists(dir, path);
       const created = /^new file mode/m.test(part);
-      if (!entry && !created) return refuse(`error: ${path}: does not exist in index`, 1);
-      if (entry ? !there || (await hashOf(dir, path)) !== entry.oid : there)
+      if (!entry && !created) {
+        return refuse(`error: ${path}: does not exist in index`, 1);
+      }
+      if (entry ? !there || (await hashOf(dir, path)) !== entry.oid : there) {
         return refuse(`error: ${path}: ${entry ? 'does not match index' : 'already exists in working directory'}`, 1);
+      }
     }
     for (const part of parts) {
       const path = /^diff --git a\/(.*) b\//.exec(part)?.[1] as string;
@@ -79,10 +95,13 @@ export function shelf(r: Repository, w: Work): Answering {
       const there = await exists(dir, path);
       const now2 = there ? decoder.decode(await contentOf(dir, path)) : '';
       if (/^0+$/.test(to)) {
-        if (there && now2 !== base) conflicts.push(path);
-        else {
+        if (there && now2 !== base) {
+          conflicts.push(path);
+        } else {
           await removeFile(dir, path);
-          if ((await indexTree(dir)).has(path)) await git.remove({ ...at(dir), filepath: path });
+          if ((await indexTree(dir)).has(path)) {
+            await git.remove({ ...at(dir), filepath: path });
+          }
         }
         continue;
       }
@@ -95,9 +114,12 @@ export function shelf(r: Repository, w: Work): Answering {
       }
       await fs.promises.mkdir(`${dir}/${path}`.slice(0, `${dir}/${path}`.lastIndexOf('/')), { recursive: true });
       await fs.promises.writeFile(`${dir}/${path}`, result);
-      if (newMode === '100755') await fs.promises.chmod?.(`${dir}/${path}`, 0o755);
-      if (!conflicted) await git.add({ ...at(dir), filepath: path });
-      else {
+      if (newMode === '100755') {
+        await fs.promises.chmod?.(`${dir}/${path}`, 0o755);
+      }
+      if (!conflicted) {
+        await git.add({ ...at(dir), filepath: path });
+      } else {
         conflicts.push(path);
         const entry = staged.get(path) as Entry;
         const theirs = await git.writeBlob({ ...at(dir), blob: encoder.encode(wanted) });
@@ -109,8 +131,9 @@ export function shelf(r: Repository, w: Work): Answering {
         ]);
       }
     }
-    if (conflicts.length)
+    if (conflicts.length) {
       return refuse(conflicts.map(path => `Applied patch to '${path}' with conflicts.\nU ${path}`).join('\n'), 1);
+    }
   };
 
   return {
@@ -128,22 +151,31 @@ export function shelf(r: Repository, w: Work): Answering {
           () => true,
           () => false,
         );
-        if (!before && !exists) continue;
+        if (!before && !exists) {
+          continue;
+        }
         const old = before ? decoder.decode((await git.readBlob({ ...at(dir), oid: before.oid })).blob) : '';
         const now = exists ? decoder.decode(await contentOf(dir, path)) : '';
         const oldOid = before?.oid ?? ZERO;
         const newOid = exists ? await hashOf(dir, path) : ZERO;
-        if (oldOid === newOid) continue;
+        if (oldOid === newOid) {
+          continue;
+        }
         const fileMode = exists ? worktreeMode(await fs.promises.lstat(`${dir}/${path}`)) : 0;
         out += `diff --git a/${path} b/${path}\n`;
-        if (!before) out += `new file mode ${mode(fileMode)}\nindex 0000000..${short(newOid)}\n`;
-        else if (!exists) out += `deleted file mode ${mode(before.mode)}\nindex ${short(oldOid)}..0000000\n`;
-        else if (before.mode !== fileMode)
+        if (!before) {
+          out += `new file mode ${mode(fileMode)}\nindex 0000000..${short(newOid)}\n`;
+        } else if (!exists) {
+          out += `deleted file mode ${mode(before.mode)}\nindex ${short(oldOid)}..0000000\n`;
+        } else if (before.mode !== fileMode) {
           out += `old mode ${mode(before.mode)}\nnew mode ${mode(fileMode)}\nindex ${short(oldOid)}..${short(newOid)}\n`;
-        else out += `index ${short(oldOid)}..${short(newOid)} ${mode(fileMode)}\n`;
+        } else {
+          out += `index ${short(oldOid)}..${short(newOid)} ${mode(fileMode)}\n`;
+        }
         const body = hunks(old, now);
-        if (body)
+        if (body) {
           out += `--- ${before ? `a/${path}` : '/dev/null'}\n+++ ${exists ? `b/${path}` : '/dev/null'}\n${body}`;
+        }
       }
       return asBuffer(encoder.encode(out));
     },

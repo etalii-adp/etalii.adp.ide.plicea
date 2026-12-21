@@ -43,7 +43,9 @@ function copyOf(doc: Doc): Doc {
   const copy = structuredClone(doc);
   const named = (node: MindNode): void => {
     node.id ??= newNodeId();
-    for (const child of node.children ?? []) named(child);
+    for (const child of node.children ?? []) {
+      named(child);
+    }
   };
   named(copy.root);
   return copy;
@@ -51,67 +53,102 @@ function copyOf(doc: Doc): Doc {
 
 const text = (args: Args, name: string, optional = false): string => {
   const value = args[name];
-  if (typeof value === 'string' && value.trim()) return value.trim();
-  if (optional && (value === undefined || value === null || value === '')) return '';
+  if (typeof value === 'string' && value.trim()) {
+    return value.trim();
+  }
+  if (optional && (value === undefined || value === null || value === '')) {
+    return '';
+  }
   throw new Error(`${name} is a text that is not empty.`);
 };
 /* a place among siblings, counted from 0; undefined where none was given */
 const position = (args: Args): number | undefined => {
   const value = args.position;
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0) {
+    return value;
+  }
   throw new Error('position is a whole number from 0: the place among the siblings, 0 for the first.');
 };
 /* a colour a node can have: one of the palette, or a value as #rrggbb; '' takes the node's own colour away */
 const colourOf = (args: Args): string | undefined => {
   const value = args.colour;
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'string' && (value === '' || (COLOURS as readonly string[]).includes(value))) return value;
-  if (typeof value === 'string' && COLOUR_VALUE.test(value)) return value.toLowerCase();
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'string' && (value === '' || (COLOURS as readonly string[]).includes(value))) {
+    return value;
+  }
+  if (typeof value === 'string' && COLOUR_VALUE.test(value)) {
+    return value.toLowerCase();
+  }
   throw new Error(`colour is one of ${COLOURS.join(', ')}, a value as #rrggbb, or "" to take it away.`);
 };
 
 /* a text mode, where one was given: one of the three, or "" for none of its own (a node shows in the map's) */
 const modeOf = (args: Args): string | undefined => {
   const value = args.mode;
-  if (value === undefined || value === null) return undefined;
-  if (value === '' || isTextMode(value)) return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (value === '' || isTextMode(value)) {
+    return value;
+  }
   throw new Error(`mode is one of ${TEXT_MODES.join(', ')}, or "" to show it in the map's mode.`);
 };
 /* a number of pixels, where one was given */
 const pixels = (args: Args, name: string): number | undefined => {
   const value = args[name];
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'number' && Number.isFinite(value)) return Math.round(value);
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'number' && Number.isFinite(value)) {
+    return Math.round(value);
+  }
   throw new Error(`${name} is a number of pixels.`);
 };
 /* a size of a note, where one was given, within what a note can be */
 const noteSize = (args: Args, name: 'width' | 'height'): number | undefined => {
   const value = pixels(args, name);
   const least = NOTE_SIZE.least[name];
-  if (value !== undefined && (value < least || value > NOTE_SIZE.most))
+  if (value !== undefined && (value < least || value > NOTE_SIZE.most)) {
     throw new Error(`${name} is from ${least} to ${NOTE_SIZE.most} pixels.`);
+  }
   return value;
 };
 /* the colour of a note, where one was given */
 const noteColour = (args: Args): string | undefined => {
   const value = args.colour;
-  if (value === undefined || value === null) return undefined;
-  if (typeof value === 'string' && (NOTE_COLOURS as readonly string[]).includes(value)) return value;
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value === 'string' && (NOTE_COLOURS as readonly string[]).includes(value)) {
+    return value;
+  }
   throw new Error(`colour is one of ${NOTE_COLOURS.join(', ')}.`);
 };
 /* the text of a note, where one was given */
 const noteText = (args: Args): string | undefined => {
   const value = args.text;
-  if (value === undefined || value === null) return undefined;
-  if (typeof value !== 'string') throw new Error('text is the text of the note, in Markdown.');
-  if (value.length > NOTE_LONGEST) throw new Error(`text is ${NOTE_LONGEST} characters at most.`);
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== 'string') {
+    throw new Error('text is the text of the note, in Markdown.');
+  }
+  if (value.length > NOTE_LONGEST) {
+    throw new Error(`text is ${NOTE_LONGEST} characters at most.`);
+  }
   return value;
 };
 /* the id of a note of the map */
 function noteNamed(doc: Doc, args: Args): string {
   const id = text(args, 'note');
-  if (noteOf(doc, id)) return id;
+  if (noteOf(doc, id)) {
+    return id;
+  }
   const ids = (doc.notes ?? []).map(note => note.id);
   throw new Error(
     ids.length ? `No note has the id "${id}". The notes are: ${ids.join(', ')}.` : 'The map has no notes.',
@@ -132,11 +169,17 @@ function everyNode(doc: Doc): { path: string; node: MindNode }[] {
 function nodeNamed(doc: Doc, named: string): string {
   const all = everyNode(doc);
   const byId = all.find(one => one.node.id === named);
-  if (byId) return byId.path;
+  if (byId) {
+    return byId.path;
+  }
   const lower = named.toLowerCase();
   const found = all.filter(one => one.node.text.toLowerCase() === lower);
-  if (found.length === 1) return found[0].path;
-  if (found.length > 1) throw new Error(`${found.length} nodes say "${named}": name one by its id.`);
+  if (found.length === 1) {
+    return found[0].path;
+  }
+  if (found.length > 1) {
+    throw new Error(`${found.length} nodes say "${named}": name one by its id.`);
+  }
   const texts = all.map(one => `"${one.node.text}"`);
   const listed =
     texts.length > 40 ? `${texts.slice(0, 40).join(', ')} and ${texts.length - 40} more` : texts.join(', ');
@@ -154,7 +197,9 @@ export function describe(doc: Doc): string {
     '',
     `Nodes (${all.length - 1}), each indented under the node it is under, in their order among their siblings (position 0 first); a node has the colour of the branch it is in unless it says its own:`,
   );
-  if (all.length === 1) lines.push('- none yet');
+  if (all.length === 1) {
+    lines.push('- none yet');
+  }
   for (const { path, node } of all.slice(1)) {
     const depth = path.split('.').length - 2;
     const bits = [
@@ -169,7 +214,7 @@ export function describe(doc: Doc): string {
   }
   /* the notes, where it has any: a map without says nothing of them, as add_note tells how one is added */
   const notes = doc.notes ?? [];
-  if (notes.length)
+  if (notes.length) {
     lines.push(
       '',
       `Notes on the map (${notes.length}), each placed by its top left corner, in pixels from the middle of the central topic (x to the right, y down):`,
@@ -178,6 +223,7 @@ export function describe(doc: Doc): string {
           `- id ${note.id}, ${note.colour}, at ${note.x}, ${note.y}, ${note.width} × ${note.height}${note.author ? `, added by ${note.author}` : ''}: ${JSON.stringify(note.text)}`,
       ),
     );
+  }
   return lines.join('\n');
 }
 
@@ -232,22 +278,35 @@ function setDetails(node: MindNode, args: Args): string[] {
   const said: string[] = [];
   for (const key of ['note', 'link'] as const) {
     const value = args[key];
-    if (value === undefined || value === null) continue;
-    if (typeof value !== 'string') throw new Error(`${key} is a text; "" takes it away.`);
-    if (value.trim()) node[key] = value.trim();
-    else delete node[key];
+    if (value === undefined || value === null) {
+      continue;
+    }
+    if (typeof value !== 'string') {
+      throw new Error(`${key} is a text; "" takes it away.`);
+    }
+    if (value.trim()) {
+      node[key] = value.trim();
+    } else {
+      delete node[key];
+    }
     said.push(value.trim() ? `its ${key} set` : `its ${key} taken away`);
   }
   const colour = colourOf(args);
   if (colour !== undefined) {
-    if (colour) node.colour = colour;
-    else delete node.colour;
+    if (colour) {
+      node.colour = colour;
+    } else {
+      delete node.colour;
+    }
     said.push(colour ? `coloured ${colour}` : 'its own colour taken away');
   }
   const mode = modeOf(args);
   if (mode !== undefined) {
-    if (isTextMode(mode)) node.mode = mode;
-    else delete node.mode;
+    if (isTextMode(mode)) {
+      node.mode = mode;
+    } else {
+      delete node.mode;
+    }
     said.push(mode ? `text mode ${mode}` : "shown in the map's text mode");
   }
   return said;
@@ -295,8 +354,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const doc = copyOf(before);
       const parent = nodeNamed(doc, text(args, 'parent'));
       const texts = Array.isArray(args.texts) ? args.texts : [];
-      if (!texts.length || texts.some(one => typeof one !== 'string' || !one.trim()))
+      if (!texts.length || texts.some(one => typeof one !== 'string' || !one.trim())) {
         throw new Error('texts is a list of texts that are not empty, one at least.');
+      }
       const ids = (texts as string[]).map(one => nodeAt(doc, addChild(doc, parent, one.trim()))!.id);
       return {
         document: doc,
@@ -351,14 +411,18 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const { taken, refused } = importEach(args, 'nodes', entry => {
         const said = text(entry, 'text');
         const key = text(entry, 'key', true);
-        if (key && keys.has(key)) throw new Error(`the key "${key}" is an earlier node's already.`);
+        if (key && keys.has(key)) {
+          throw new Error(`the key "${key}" is an earlier node's already.`);
+        }
         const own = text(entry, 'parent', true);
         const parent = !own ? pathOf(doc, first)! : keys.has(own) ? pathOf(doc, keys.get(own)!)! : nodeNamed(doc, own);
         /* what it says besides its text is checked before anything is added */
         setDetails({ text: said }, entry);
         const node = nodeAt(doc, addChild(doc, parent, said))!;
         setDetails(node, entry);
-        if (key) keys.set(key, node.id!);
+        if (key) {
+          keys.set(key, node.id!);
+        }
       });
       return {
         document: doc,
@@ -393,14 +457,25 @@ export const functions: readonly AgentFunction<Doc>[] = [
       }
       said.push(...setDetails(node, args));
       if (args.folded !== undefined && args.folded !== null) {
-        if (typeof args.folded !== 'boolean') throw new Error('folded is true or false.');
-        if (args.folded && !node.children?.length) throw new Error(`"${was}" has no branches to fold.`);
-        if (path === 'r' && args.folded) throw new Error('The central topic does not fold.');
-        if (args.folded) node.folded = true;
-        else delete node.folded;
+        if (typeof args.folded !== 'boolean') {
+          throw new Error('folded is true or false.');
+        }
+        if (args.folded && !node.children?.length) {
+          throw new Error(`"${was}" has no branches to fold.`);
+        }
+        if (path === 'r' && args.folded) {
+          throw new Error('The central topic does not fold.');
+        }
+        if (args.folded) {
+          node.folded = true;
+        } else {
+          delete node.folded;
+        }
         said.push(args.folded ? 'folded' : 'unfolded');
       }
-      if (!said.length) throw new Error('Say what to change: text, note, link, colour, mode or folded.');
+      if (!said.length) {
+        throw new Error('Say what to change: text, note, link, colour, mode or folded.');
+      }
       return { document: doc, said: `Changed "${was}": ${said.join(', ')}.`, label: `Change ${was}` };
     },
   ),
@@ -419,14 +494,20 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (before, args) => {
       const doc = copyOf(before);
       const path = nodeNamed(doc, text(args, 'node'));
-      if (path === 'r') throw new Error('The central topic does not move: it is under no node.');
+      if (path === 'r') {
+        throw new Error('The central topic does not move: it is under no node.');
+      }
       const node = nodeAt(doc, path)!;
       const named = text(args, 'parent', true);
       const place = position(args);
-      if (!named && place === undefined) throw new Error('Say where it goes: a parent, a position, or both.');
+      if (!named && place === undefined) {
+        throw new Error('Say where it goes: a parent, a position, or both.');
+      }
       const under = named ? nodeNamed(doc, named) : parentOf(path);
       const why = whyNotUnder(doc, path, under);
-      if (why) throw new Error(why.replace('A node', `"${node.text}"`));
+      if (why) {
+        throw new Error(why.replace('A node', `"${node.text}"`));
+      }
       const wasUnder = nodeAt(doc, parentOf(path))!;
       const moved =
         under === parentOf(path) ? moveTo(doc, path, place ?? Infinity) : moveUnder(doc, path, under, place);
@@ -449,7 +530,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (before, args) => {
       const doc = copyOf(before);
       const path = nodeNamed(doc, text(args, 'node'));
-      if (path === 'r') throw new Error('The central topic stays: change what it says instead.');
+      if (path === 'r') {
+        throw new Error('The central topic stays: change what it says instead.');
+      }
       const node = nodeAt(doc, path)!;
       const count = everyNode({ root: node }).length - 1;
       remove(doc, path);
@@ -467,7 +550,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['mode'],
     (before, args) => {
       const mode = modeOf(args);
-      if (!mode || !isTextMode(mode)) throw new Error(`mode is one of ${TEXT_MODES.join(', ')}.`);
+      if (!mode || !isTextMode(mode)) {
+        throw new Error(`mode is one of ${TEXT_MODES.join(', ')}.`);
+      }
       const doc = copyOf(before);
       setMapMode(doc, mode);
       return {
@@ -540,7 +625,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
         height: noteSize(args, 'height'),
       };
       const given = Object.entries(what).filter(([, value]) => value !== undefined);
-      if (!given.length) throw new Error('Say what to change: text, colour, x, y, width or height.');
+      if (!given.length) {
+        throw new Error('Say what to change: text, colour, x, y, width or height.');
+      }
       changeNote(doc, id, Object.fromEntries(given));
       return {
         document: doc,
@@ -570,7 +657,9 @@ export const agent: AgentForm<Doc> = {
     "A mind map collects ideas around one central topic: every other node is under one node, the central topic or another, as a tree; a node says a few words, and may have a note, a link and a colour of its own (otherwise it has the colour of its branch). A node shows its text in a text mode, its own or the map's: compact, expanded or multiline. Beside its nodes a map has notes, as a canvas has: texts in Markdown in boxes of their own, placed from the middle of the central topic. The branches of the central topic are drawn half to its right and half to its left; a node may be folded, its branches hidden. Read a map before you change it. Name a node by its id where you can. Moving a node takes everything under it along.",
   read: source => {
     const doc: unknown = source.trim() ? JSON.parse(source) : { root: { text: 'Central topic' } };
-    if (!isDocument(doc)) throw new Error('A mind map has a central topic.');
+    if (!isDocument(doc)) {
+      throw new Error('A mind map has a central topic.');
+    }
     return doc;
   },
   write: doc => JSON.stringify(doc, null, 2) + '\n',

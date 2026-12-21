@@ -65,14 +65,20 @@ const watchers = new Set<() => void>();
 
 const keptOf = (id: string): Kept => {
   let one = kept.get(id);
-  if (!one) kept.set(id, (one = { state: EMPTY, told: new Set() }));
+  if (!one) {
+    kept.set(id, (one = { state: EMPTY, told: new Set() }));
+  }
   return one;
 };
 const set = (id: string, change: Partial<DotnetState>): void => {
   const one = keptOf(id);
   one.state = { ...one.state, ...change };
-  for (const tell of one.told) tell();
-  for (const tell of watchers) tell();
+  for (const tell of one.told) {
+    tell();
+  }
+  for (const tell of watchers) {
+    tell();
+  }
 };
 const written = (id: string, lines: readonly Written[]): void => {
   const output = [...keptOf(id).state.output, ...lines];
@@ -114,17 +120,23 @@ const failuresOf = (host: ToolHost, item: Item, results: readonly TestResult[]):
 
 /* hears what the service of a kind tells of the programs it runs, once for each kind */
 const hear = (host: ToolHost, type: string): void => {
-  if (heard.has(type)) return;
+  if (heard.has(type)) {
+    return;
+  }
   heard.add(type);
   host.service.on(type, OUTPUT, body => {
     const told = body as RunOutput;
     const id = runOf.get(told.run);
-    if (id) written(id, [{ line: told.line, err: told.err }]);
+    if (id) {
+      written(id, [{ line: told.line, err: told.err }]);
+    }
   });
   host.service.on(type, EXITED, body => {
     const told = body as RunExited;
     const id = runOf.get(told.run);
-    if (!id) return;
+    if (!id) {
+      return;
+    }
     runOf.delete(told.run);
     written(id, [{ line: `Process finished with exit code ${told.code}.`, err: told.code !== 0 }]);
     set(id, { doing: null, running: null });
@@ -192,7 +204,9 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
     options: { readonly project?: string; readonly debug?: boolean } = {},
   ): Promise<void> => {
     const now = keptOf(id).state;
-    if (now.running) return;
+    if (now.running) {
+      return;
+    }
     set(id, { doing: 'run', output: [] });
     try {
       const started = await host.service.call<StartedRun>(item, 'run', { configuration, ...options });
@@ -207,7 +221,9 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
   };
   const stop = (): void => {
     const running = keptOf(id).state.running;
-    if (!running) return;
+    if (!running) {
+      return;
+    }
     void host.service.call(item, 'stop', { run: running }).catch(refused);
   };
   const clear = (): void => set(id, { output: [] });

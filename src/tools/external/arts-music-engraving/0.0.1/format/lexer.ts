@@ -232,11 +232,12 @@ export function lexLily(text: string): Token[] {
   const markupDepth: number[] = [];
 
   const advance = (to: number) => {
-    for (let i = at; i < to; i++)
+    for (let i = at; i < to; i++) {
       if (text.charCodeAt(i) === 10) {
         line++;
         lineStart = i + 1;
       }
+    }
     at = to;
   };
   const emit = (type: TokenKind, end: number) => {
@@ -259,17 +260,25 @@ export function lexLily(text: string): Token[] {
   /* A markup waits for one argument less; when it waits for nothing more, it ends, and so does the one it is in. */
   const filled = () => {
     const frames = markups.at(-1);
-    if (!frames) return;
+    if (!frames) {
+      return;
+    }
     const top = frames.at(-1);
-    if (top && !top.group) top.needs.shift();
+    if (top && !top.group) {
+      top.needs.shift();
+    }
     settle();
   };
   const settle = () => {
     const frames = markups.at(-1);
-    if (!frames) return;
+    if (!frames) {
+      return;
+    }
     while (frames.length) {
       const top = frames.at(-1)!;
-      if (top.group || top.needs.length) return;
+      if (top.group || top.needs.length) {
+        return;
+      }
       frames.pop();
     }
     markups.pop();
@@ -280,19 +289,29 @@ export function lexLily(text: string): Token[] {
   const markupCommand = (name: string) => {
     const frames = markups.at(-1)!;
     const top = frames.at(-1);
-    if (top && !top.group) top.needs.shift();
+    if (top && !top.group) {
+      top.needs.shift();
+    }
     const args = SIGNATURES[name] ?? '';
-    if (args === 'b') scoreNext = true;
-    if (args) frames.push({ group: false, needs: [...args] });
+    if (args === 'b') {
+      scoreNext = true;
+    }
+    if (args) {
+      frames.push({ group: false, needs: [...args] });
+    }
     settle();
   };
 
   const skipSpace = (): boolean => {
     const char = text[at];
-    if (char === undefined) return false;
+    if (char === undefined) {
+      return false;
+    }
     if (/\s/.test(char)) {
       let end = at + 1;
-      while (end < text.length && /\s/.test(text[end]!)) end++;
+      while (end < text.length && /\s/.test(text[end]!)) {
+        end++;
+      }
       advance(end);
       return true;
     }
@@ -313,9 +332,13 @@ export function lexLily(text: string): Token[] {
     let i = from + 1;
     while (i < text.length) {
       const char = text[i];
-      if (char === '\\') i += 2;
-      else if (char === '"') return i + 1;
-      else i++;
+      if (char === '\\') {
+        i += 2;
+      } else if (char === '"') {
+        return i + 1;
+      } else {
+        i++;
+      }
     }
     return text.length;
   };
@@ -324,18 +347,34 @@ export function lexLily(text: string): Token[] {
   const datumEnd = (from: number): number => {
     let i = from;
     const char = text[i];
-    if (char === undefined) return i;
-    if (char === '(') return listEnd(i + 1, ')');
-    if (char === "'" || char === '`') return datumEnd(i + 1);
-    if (char === ',') return datumEnd(text[i + 1] === '@' ? i + 2 : i + 1);
-    if (char === '"') return stringEnd(i);
+    if (char === undefined) {
+      return i;
+    }
+    if (char === '(') {
+      return listEnd(i + 1, ')');
+    }
+    if (char === "'" || char === '`') {
+      return datumEnd(i + 1);
+    }
+    if (char === ',') {
+      return datumEnd(text[i + 1] === '@' ? i + 2 : i + 1);
+    }
+    if (char === '"') {
+      return stringEnd(i);
+    }
     if (char === '#') {
       const next = text[i + 1];
-      if (next === '(') return listEnd(i + 2, ')');
-      if (next === '{') return embeddedEnd(i + 2);
+      if (next === '(') {
+        return listEnd(i + 2, ')');
+      }
+      if (next === '{') {
+        return embeddedEnd(i + 2);
+      }
       if (next === '\\') {
         i += 3;
-        while (i < text.length && LETTER.test(text[i]!) && LETTER.test(text[i - 1]!)) i++;
+        while (i < text.length && LETTER.test(text[i]!) && LETTER.test(text[i - 1]!)) {
+          i++;
+        }
         return i;
       }
       if (next === '|') {
@@ -343,23 +382,29 @@ export function lexLily(text: string): Token[] {
         return close < 0 ? text.length : datumEnd(close + 2);
       }
     }
-    while (i < text.length && !/[\s()"';{}]/.test(text[i]!)) i++;
+    while (i < text.length && !/[\s()"';{}]/.test(text[i]!)) {
+      i++;
+    }
     return i;
   };
   const listEnd = (from: number, closer: string): number => {
     let i = from;
     while (i < text.length) {
       const char = text[i]!;
-      if (char === closer) return i + 1;
-      if (/\s/.test(char)) i++;
-      else if (char === ';') {
+      if (char === closer) {
+        return i + 1;
+      }
+      if (/\s/.test(char)) {
+        i++;
+      } else if (char === ';') {
         const close = text.indexOf('\n', i);
         i = close < 0 ? text.length : close;
       } else if (char === '#' && text[i + 1] === '|') {
         const close = text.indexOf('|#', i + 2);
         i = close < 0 ? text.length : close + 2;
-      } else if (char === ')' || char === '}') return i + 1;
-      else {
+      } else if (char === ')' || char === '}') {
+        return i + 1;
+      } else {
         const end = datumEnd(i);
         i = end > i ? end : i + 1;
       }
@@ -372,8 +417,9 @@ export function lexLily(text: string): Token[] {
     let depth = 1;
     while (i < text.length) {
       const char = text[i];
-      if (char === '"') i = stringEnd(i);
-      else if (char === '%' && text[i + 1] !== '}') {
+      if (char === '"') {
+        i = stringEnd(i);
+      } else if (char === '%' && text[i + 1] !== '}') {
         const close = text.indexOf('\n', i);
         i = close < 0 ? text.length : close;
       } else if (char === '#' && text[i + 1] === '{') {
@@ -382,8 +428,12 @@ export function lexLily(text: string): Token[] {
       } else if (char === '#' && text[i + 1] === '}') {
         depth--;
         i += 2;
-        if (!depth) return i;
-      } else i++;
+        if (!depth) {
+          return i;
+        }
+      } else {
+        i++;
+      }
     }
     return text.length;
   };
@@ -394,11 +444,15 @@ export function lexLily(text: string): Token[] {
     if (current === 'markup' && scoreNext) {
       inside = 'music';
       scoreGroups.push(groups.length);
-    } else if (pending) inside = pending;
+    } else if (pending) {
+      inside = pending;
+    }
     if (current === 'markup' && !scoreNext && type === 'LBRACE') {
       const frames = markups.at(-1)!;
       const top = frames.at(-1);
-      if (top && !top.group) top.needs.shift();
+      if (top && !top.group) {
+        top.needs.shift();
+      }
       frames.push({ group: true });
     }
     scoreNext = false;
@@ -412,13 +466,19 @@ export function lexLily(text: string): Token[] {
     emit(type, at + length);
     if (inMarkup) {
       const frames = markups.at(-1)!;
-      if (frames.at(-1)?.group) frames.pop();
-      if (groups.at(-1)?.closer === type) groups.pop();
+      if (frames.at(-1)?.group) {
+        frames.pop();
+      }
+      if (groups.at(-1)?.closer === type) {
+        groups.pop();
+      }
       /* the group took its place in the markup when it opened */
       settle();
       return;
     }
-    if (groups.at(-1)?.closer === type) groups.pop();
+    if (groups.at(-1)?.closer === type) {
+      groups.pop();
+    }
     /* the group of music of a \score in a markup has closed: that argument of the markup is there */
     if (scoreGroups.at(-1) === groups.length) {
       scoreGroups.pop();
@@ -450,35 +510,47 @@ export function lexLily(text: string): Token[] {
     if (LYRIC_COMMANDS.has(name)) {
       pending = 'lyrics';
       lyricsTo = name === 'lyricsto';
-    } else if (MUSIC_COMMANDS.has(name)) pending = 'music';
-    else if (FIGURE_COMMANDS.has(name)) pending = 'figures';
-    else if (name !== 'with' && name !== 'new' && name !== 'context') {
+    } else if (MUSIC_COMMANDS.has(name)) {
+      pending = 'music';
+    } else if (FIGURE_COMMANDS.has(name)) {
+      pending = 'figures';
+    } else if (name !== 'with' && name !== 'new' && name !== 'context') {
       pending = undefined;
       lyricsTo = false;
     }
   };
 
   while (at < text.length) {
-    if (skipSpace()) continue;
+    if (skipSpace()) {
+      continue;
+    }
     const char = text[at]!;
     const current = mode();
     if (char === '#' || char === '$') {
       /* #@ and $@ splice a list in */
       const end = datumEnd(text[at + 1] === '@' ? at + 2 : at + 1);
       emit('SCHEME', Math.max(end, at + 1));
-      if (current === 'markup') filled();
+      if (current === 'markup') {
+        filled();
+      }
       continue;
     }
     if (char === '"') {
       emit('STRING', stringEnd(at));
-      if (current === 'markup') filled();
+      if (current === 'markup') {
+        filled();
+      }
       continue;
     }
     if (char === '\\') {
       const end = match(COMMAND_AT);
-      if (end !== undefined) command(end);
-      else if (text[at + 1] === '\\') emit('VOICESEP', at + 2);
-      else emit('CMDSYM', Math.min(at + 2, text.length));
+      if (end !== undefined) {
+        command(end);
+      } else if (text[at + 1] === '\\') {
+        emit('VOICESEP', at + 2);
+      } else {
+        emit('CMDSYM', Math.min(at + 2, text.length));
+      }
       continue;
     }
     if (char === '{') {
@@ -506,15 +578,20 @@ export function lexLily(text: string): Token[] {
       const word = match(LYRIC_AT);
       const end = word ?? at + 1;
       const value = text.slice(at, end);
-      if (value === '<<') open('LSIM', 2);
-      else if (value === '>>') close('RSIM', 2);
-      else if (/\d/.test(char)) emit('NUMBER', match(INTEGER_AT)!);
-      else if (
+      if (value === '<<') {
+        open('LSIM', 2);
+      } else if (value === '>>') {
+        close('RSIM', 2);
+      } else if (/\d/.test(char)) {
+        emit('NUMBER', match(INTEGER_AT)!);
+      } else if (
         value === '=' ||
         (SIGNS.includes(char) && tokens.at(-1)?.type === 'NUMBER' && tokens.at(-1)!.endPos === at)
-      )
+      ) {
         emit('SIGN', at + 1);
-      else emit('LYRIC', end);
+      } else {
+        emit('LYRIC', end);
+      }
       continue;
     }
     /* music, and figures */
@@ -529,7 +606,9 @@ export function lexLily(text: string): Token[] {
     const word = match(WORD_AT);
     if (word !== undefined) {
       emit('WORD', word);
-      if (!lyricsTo) pending = pending === 'lyrics' ? undefined : pending;
+      if (!lyricsTo) {
+        pending = pending === 'lyrics' ? undefined : pending;
+      }
       lyricsTo = false;
       continue;
     }

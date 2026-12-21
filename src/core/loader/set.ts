@@ -105,19 +105,28 @@ export function useToolScope(scope: () => GivenTools | undefined): void {
    them before it asks anything of the storage or the service, in whatever order its modules are loaded. */
 export function provideTools(tools: GivenTools | GivenToPages): void {
   given = tools;
-  for (const set of [tools.user, tools.admin, tools.base]) if (set && whole(set)) knowFormerly(set.kinds);
+  for (const set of [tools.user, tools.admin, tools.base]) {
+    if (set && whole(set)) {
+      knowFormerly(set.kinds);
+    }
+  }
 }
 const shared = (): GivenTools | GivenToPages => {
   const own = scoped();
-  if (own) return own;
-  if (!given) throw new Error('No tool set was given: the entry point gives its sets first (provideTools)');
+  if (own) {
+    return own;
+  }
+  if (!given) {
+    throw new Error('No tool set was given: the entry point gives its sets first (provideTools)');
+  }
   return given;
 };
 const whole = (set: SharedTools): set is ToolSet => 'kinds' in set;
 const sets = (): GivenTools => {
   const all = shared();
-  if (!whole(all.user))
+  if (!whole(all.user)) {
     throw new Error('This entry point gave only what the pages read of its tools: the service is not run here');
+  }
   return all as GivenTools;
 };
 /* what the pages read of the set of the user portal, and of every set given, where the entry point is a page or not */
@@ -155,9 +164,13 @@ export const readersGiven = (): Readonly<Record<string, FolderReader<unknown>>> 
 export function merged(...all: readonly ToolSet[]): ToolSet {
   const names = all.flatMap(set => set.kinds.map(kind => kind.name));
   const twice = names.find((name, at) => names.indexOf(name) !== at);
-  if (twice) throw new Error(`The kind ${twice} is in two tool sets`);
+  if (twice) {
+    throw new Error(`The kind ${twice} is in two tool sets`);
+  }
   const unnamed = all.flatMap(set => (set.unnamed ? [set.unnamed] : []));
-  if (unnamed.length > 1) throw new Error(`${unnamed.join(' and ')} both read unnamed files`);
+  if (unnamed.length > 1) {
+    throw new Error(`${unnamed.join(' and ')} both read unnamed files`);
+  }
   return {
     kinds: all.flatMap(set => set.kinds),
     offered: all.flatMap(set => set.offered),
@@ -185,7 +198,9 @@ export function once<T>(make: () => T): () => T {
   return () => {
     const of = shared();
     let one = made.get(of);
-    if (!one) made.set(of, (one = { value: make() }));
+    if (!one) {
+      made.set(of, (one = { value: make() }));
+    }
     return one.value;
   };
 }

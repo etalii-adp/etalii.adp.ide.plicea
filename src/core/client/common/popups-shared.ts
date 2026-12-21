@@ -35,11 +35,15 @@ export function useMenuLine({
   /* the submenu that is read once the menu shows (MenuItem.later) */
   const [came, setCame] = useState<MenuEntry[] | null>(null);
   useEffect(() => {
-    if (!item.later || disabled) return;
+    if (!item.later || disabled) {
+      return;
+    }
     let shown = true;
     item.later().then(
       entries => {
-        if (shown && entries.some(Boolean)) setCame(entries);
+        if (shown && entries.some(Boolean)) {
+          setCame(entries);
+        }
       },
       () => undefined,
     );
@@ -93,7 +97,9 @@ export function useDialog({
   const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     const element = form.current;
-    if (!sizeKept || !element) return;
+    if (!sizeKept || !element) {
+      return;
+    }
     /* the size it opens at is the least; from then on the content fills what the person drags it to */
     const least = element.getBoundingClientRect();
     element.style.minWidth = `${least.width}px`;
@@ -107,9 +113,13 @@ export function useDialog({
     }
     const watch = new ResizeObserver(() => {
       /* a dialog taken out of the page is not resized */
-      if (!element.isConnected) return;
+      if (!element.isConnected) {
+        return;
+      }
       const now = element.getBoundingClientRect();
-      if (!now.width || !now.height) return;
+      if (!now.width || !now.height) {
+        return;
+      }
       sizeKept.set({ width: Math.round(now.width), height: Math.round(now.height) });
     });
     /* the opening size is not a choice: observe once the first layout is done */

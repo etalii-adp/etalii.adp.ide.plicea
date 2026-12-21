@@ -9,9 +9,15 @@ import { entryGroups } from './toolbox';
 /* the item a command makes, as it is drawn on its entry */
 const shownOf = (command: Command) => {
   const made = command.made;
-  if (made.kind === 'structure') return made.item();
-  if (made.kind === 'sign') return token(made.tag, made.text);
-  if (made.kind === 'function') return token('mi', made.text);
+  if (made.kind === 'structure') {
+    return made.item();
+  }
+  if (made.kind === 'sign') {
+    return token(made.tag, made.text);
+  }
+  if (made.kind === 'function') {
+    return token('mi', made.text);
+  }
   return token('mtext', command.shows ?? 'abc');
 };
 

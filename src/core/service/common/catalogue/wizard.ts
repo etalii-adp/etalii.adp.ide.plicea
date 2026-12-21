@@ -329,11 +329,16 @@ const made = once(() => {
           },
         ];
       });
-    if (recipe.needs.some(need => !OFFERED_IDS.has(need))) return undefined;
+    if (recipe.needs.some(need => !OFFERED_IDS.has(need))) {
+      return undefined;
+    }
     const elements = keep(recipe.elements);
-    if (left.length)
+    if (left.length) {
       log.info('wizard', `The recipe ${recipe.id} leaves out ${[...new Set(left)].join(', ')}: no tool here is of it`);
-    if (!elements.length) return undefined;
+    }
+    if (!elements.length) {
+      return undefined;
+    }
     const { at: _at, ...rest } = recipe;
     return { ...rest, elements };
   }

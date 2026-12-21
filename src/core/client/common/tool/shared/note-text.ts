@@ -13,10 +13,13 @@ export interface Typed {
    one or two of however many stand there: one asterisk is there when their number is odd, as in *italic* and
    ***both***, and two are there in a run of two or three. */
 function ends(text: string, at: number, way: 1 | -1, mark: string): boolean {
-  if (!/^\*+$/.test(mark))
+  if (!/^\*+$/.test(mark)) {
     return way > 0 ? text.startsWith(mark, at) : text.slice(Math.max(0, at - mark.length), at) === mark;
+  }
   let run = 0;
-  while (text[way > 0 ? at + run : at - 1 - run] === '*') run++;
+  while (text[way > 0 ? at + run : at - 1 - run] === '*') {
+    run++;
+  }
   return mark.length === 1 ? run % 2 === 1 : run === 2 || run === 3;
 }
 
@@ -29,12 +32,13 @@ export function wrap({ text, from, to }: Typed, open: string, close = open): Typ
     const bare = inner.slice(open.length, inner.length - close.length);
     return { text: text.slice(0, from) + bare + text.slice(to), from, to: from + bare.length };
   }
-  if (ends(text, from, -1, open) && ends(text, to, 1, close))
+  if (ends(text, from, -1, open) && ends(text, to, 1, close)) {
     return {
       text: text.slice(0, from - open.length) + inner + text.slice(to + close.length),
       from: from - open.length,
       to: to - open.length,
     };
+  }
   return {
     text: text.slice(0, from) + open + inner + close + text.slice(to),
     from: from + open.length,
@@ -56,7 +60,9 @@ function lines(typed: Typed, change: (line: string) => string): Typed {
   const before = typed.text.slice(start, end);
   const after = before.split('\n').map(change).join('\n');
   const text = typed.text.slice(0, start) + after + typed.text.slice(end);
-  if (typed.from !== typed.to) return { text, from: start, to: start + after.length };
+  if (typed.from !== typed.to) {
+    return { text, from: start, to: start + after.length };
+  }
   const caret = Math.max(start, typed.from + after.length - before.length);
   return { text, from: caret, to: caret };
 }
@@ -76,7 +82,9 @@ export function list(typed: Typed, kind: keyof typeof MARKERS): Typed {
   };
   const all = touched.length > 0 && touched.every(is);
   return lines(typed, line => {
-    if (!line.trim() && touched.length) return line;
+    if (!line.trim() && touched.length) {
+      return line;
+    }
     const match = MARKER.exec(line);
     const lead = /^[ \t]*/.exec(line)![0];
     const rest = match ? line.slice(match[0].length) : line.slice(lead.length);
@@ -95,16 +103,21 @@ export function indent(typed: Typed, by: 1 | -1): Typed {
    next number, as far in. On an item with nothing in it, Enter ends the list: the marker goes. Null where Enter is just
    a new line. */
 export function enter(typed: Typed): Typed | null {
-  if (typed.from !== typed.to) return null;
+  if (typed.from !== typed.to) {
+    return null;
+  }
   const { text, from } = typed;
   const start = text.lastIndexOf('\n', from - 1) + 1;
   const upTo = text.slice(start, from);
   const match = MARKER.exec(upTo);
-  if (!match) return null;
+  if (!match) {
+    return null;
+  }
   const end = text.indexOf('\n', from);
   const line = text.slice(start, end < 0 ? text.length : end);
-  if (!line.slice(match[0].length).trim())
+  if (!line.slice(match[0].length).trim()) {
     return { text: text.slice(0, start) + text.slice(start + line.length), from: start, to: start };
+  }
   const next =
     '\n' +
     match[1] +

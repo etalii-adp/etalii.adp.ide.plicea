@@ -35,11 +35,12 @@ export function highlight(source: string, language?: Language): string {
                   ? `<span class="nu">${numeral}</span>`
                   : `${lead}<span class="ky">${key}</span>${colon}`,
           );
-      if (keywords)
+      if (keywords) {
         code = code.replace(
           keywords,
           (_all, span?: string, word?: string) => span || `<span class="kw">${word}</span>`,
         );
+      }
       return `<div>${code}${comment ? `<span class="cm">${escapeHtml(comment)}</span>` : ''}</div>`;
     })
     .join('');

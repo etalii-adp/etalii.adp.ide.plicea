@@ -61,9 +61,16 @@ export class Avatars {
     const pairs = new Set(taken.map(avatar => `${avatar.figure}/${avatar.colour}`));
     const figure = this.figures.find(one => !figures.has(one));
     const colour = this.colours.find(one => !colours.has(one));
-    if (figure && colour) return { figure, colour };
-    for (const f of this.figures)
-      for (const c of this.colours) if (!pairs.has(`${f}/${c}`)) return { figure: f, colour: c };
+    if (figure && colour) {
+      return { figure, colour };
+    }
+    for (const f of this.figures) {
+      for (const c of this.colours) {
+        if (!pairs.has(`${f}/${c}`)) {
+          return { figure: f, colour: c };
+        }
+      }
+    }
     return { figure: this.figures[0], colour: this.colours[0] };
   }
 }

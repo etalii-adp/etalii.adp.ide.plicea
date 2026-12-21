@@ -32,11 +32,12 @@ export function foldersOf({ platform, home, env }: System): Folders {
     };
     return { data: at('LOCALAPPDATA', 'Local'), settings: at('APPDATA', 'Roaming') };
   }
-  if (platform === 'darwin')
+  if (platform === 'darwin') {
     return {
       data: posix.join(home, 'Library', 'Application Support', VENDOR, PRODUCT),
       settings: posix.join(home, 'Library', 'Preferences', VENDOR, PRODUCT),
     };
+  }
   const at = (name: string, ...below: string[]): string => {
     const set = env[name];
     return posix.join(set && posix.isAbsolute(set) ? set : posix.join(home, ...below), NAME);
@@ -49,7 +50,9 @@ export async function readKept(file: string): Promise<string | null> {
   try {
     return await readFile(file, 'utf8');
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return null;
+    }
     throw error;
   }
 }

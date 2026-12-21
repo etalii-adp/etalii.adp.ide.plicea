@@ -65,8 +65,11 @@ export async function administration(
     passwordCost: 1024,
   });
   setUp.fill = data => users.users!.takeIn(data);
-  if (setUp.state === 'set-up') await setUp.setUp(ADMINISTRATOR, crypto.randomUUID(), folders.data);
-  else if (setUp.state === 'folder') await setUp.chooseFolder(folders.data);
+  if (setUp.state === 'set-up') {
+    await setUp.setUp(ADMINISTRATOR, crypto.randomUUID(), folders.data);
+  } else if (setUp.state === 'folder') {
+    await setUp.chooseFolder(folders.data);
+  }
   const portal = makeAdmin({
     setUp,
     folders: folders.program,
@@ -93,7 +96,9 @@ async function signedIn(setUp: SetUp, file: string): Promise<string> {
   const kept = await readFile(file, 'utf8')
     .then(text => JSON.parse(String(text)) as { session?: string })
     .catch(() => ({}) as { session?: string });
-  if (kept.session && setUp.accounts.who(kept.session)) return kept.session;
+  if (kept.session && setUp.accounts.who(kept.session)) {
+    return kept.session;
+  }
   const session = await setUp.accounts.signIn(setUp.accounts.all[0]!, true);
   await writeFile(file, JSON.stringify({ session }) + '\n');
   return session;

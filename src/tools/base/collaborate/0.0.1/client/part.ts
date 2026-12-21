@@ -27,7 +27,9 @@ const sharing: PageSharing = {
   shares: item => !!hostings().of(item),
   closed: item => {
     const own = hostings().started(item);
-    if (own && !(own instanceof ScopeHosting)) void hostings().stop(item);
+    if (own && !(own instanceof ScopeHosting)) {
+      void hostings().stop(item);
+    }
   },
   stopAll: () => void hostings().stopAll(),
   watch: changed => void hostings().watchAll(changed),

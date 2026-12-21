@@ -16,7 +16,9 @@ export function linesOf(text: string): Lines {
   let size = 0;
   const lines = text.split('\n');
   /* a text that ends its last line has no line after it */
-  if (lines.at(-1) === '') lines.pop();
+  if (lines.at(-1) === '') {
+    lines.pop();
+  }
   for (const line of lines) {
     const same = line.endsWith('\r') ? line.slice(0, -1) : line;
     counts.set(same, (counts.get(same) ?? 0) + 1);
@@ -29,12 +31,18 @@ export function linesOf(text: string): Lines {
    the larger of the two. Two texts that differ in size by more than half are not compared line by line. */
 export function similarity(first: Lines, second: Lines): number {
   const largest = Math.max(first.size, second.size);
-  if (!largest) return 1;
-  if (Math.min(first.size, second.size) / largest < SIMILAR_ENOUGH) return 0;
+  if (!largest) {
+    return 1;
+  }
+  if (Math.min(first.size, second.size) / largest < SIMILAR_ENOUGH) {
+    return 0;
+  }
   let common = 0;
   for (const [line, count] of second.counts) {
     const there = first.counts.get(line) ?? 0;
-    if (there) common += Math.min(there, count) * (line.length + 1);
+    if (there) {
+      common += Math.min(there, count) * (line.length + 1);
+    }
   }
   return common / largest;
 }

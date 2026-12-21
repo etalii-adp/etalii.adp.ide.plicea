@@ -19,7 +19,9 @@ export function rowFinder(commits: readonly Commit[]): (root: string, parent: st
   const at = new Map(commits.map((commit, i) => [commitKey(commit.root, commit.hash), i]));
   return (root, parent) => {
     const exact = at.get(commitKey(root, parent));
-    if (exact !== undefined) return exact;
+    if (exact !== undefined) {
+      return exact;
+    }
     const found = commits.findIndex(
       commit => commit.root === root && (commit.hash.startsWith(parent) || parent.startsWith(commit.hash)),
     );
@@ -37,11 +39,17 @@ function lineTo(
 ): string {
   const [x, y, viaX] = [laneX(lane), rowY(row), laneX(via)];
   const out = via === lane ? '' : `C${x} ${y + 13} ${viaX} ${y + 13} ${viaX} ${y + ROW_HEIGHT}`;
-  if (!parent) return `M${x} ${y}${out}L${viaX} ${height}`;
+  if (!parent) {
+    return `M${x} ${y}${out}L${viaX} ${height}`;
+  }
   const [toX, toY] = [laneX(parent[1]), rowY(parent[0])];
-  if (via === parent[1]) return `M${x} ${y}${out}L${viaX} ${toY}`;
+  if (via === parent[1]) {
+    return `M${x} ${y}${out}L${viaX} ${toY}`;
+  }
   /* no row between them for the lane it runs in: straight from the one into the other */
-  if (via !== lane && parent[0] === row + 1) return `M${x} ${y}C${x} ${y + 13} ${toX} ${y + 13} ${toX} ${toY}`;
+  if (via !== lane && parent[0] === row + 1) {
+    return `M${x} ${y}C${x} ${y + 13} ${toX} ${y + 13} ${toX} ${toY}`;
+  }
   return `M${x} ${y}${out}L${viaX} ${toY - ROW_HEIGHT}C${viaX} ${toY - 13} ${toX} ${toY - 13} ${toX} ${toY}`;
 }
 
@@ -55,13 +63,15 @@ export function graphOf(commits: readonly Commit[], whole: boolean, more: boolea
   const height = commits.length * ROW_HEIGHT;
   const lines: { d: string; colour: string }[] = [];
   let lanes = 1;
-  if (whole)
+  if (whole) {
     commits.forEach((commit, row) => {
       const lane = commit.lane;
       lanes = Math.max(lanes, lane + 1);
       commit.parents.forEach((parent, nth) => {
         const parentRow = rowOf(commit.root, parent);
-        if (parentRow === undefined && !more) return;
+        if (parentRow === undefined && !more) {
+          return;
+        }
         const parentLane = parentRow === undefined ? lane : commits[parentRow].lane;
         const via = commit.parentLanes[nth] ?? Math.max(lane, parentLane);
         lanes = Math.max(lanes, via + 1);
@@ -69,6 +79,7 @@ export function graphOf(commits: readonly Commit[], whole: boolean, more: boolea
         lines.push({ colour: colourOf(via), d: lineTo([row, lane], via, to, height) });
       });
     });
+  }
   return {
     lines,
     dots: commits.map((commit, row) => ({
@@ -87,7 +98,7 @@ export function labelsOf(
   repositories: readonly { root: string; refs: readonly GitRef[]; head: string }[],
 ): Map<string, RefLabel[]> {
   const labels = new Map<string, RefLabel[]>();
-  for (const { root, refs, head } of repositories)
+  for (const { root, refs, head } of repositories) {
     for (const ref of refs) {
       const key = commitKey(root, ref.hash);
       labels.set(key, [
@@ -100,5 +111,6 @@ export function labelsOf(
         },
       ]);
     }
+  }
   return labels;
 }

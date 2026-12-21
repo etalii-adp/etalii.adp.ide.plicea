@@ -157,7 +157,9 @@ function kept(om: Om, label: string): Drawn {
 }
 
 function withIdOn(drawn_: Drawn, id: string | undefined): Drawn {
-  if (id === undefined) return drawn_;
+  if (id === undefined) {
+    return drawn_;
+  }
   return {
     items: [box('group', [drawn_.items], { tag: 'mrow', attributes: { [OM_ID]: id } })],
     precedence: drawn_.precedence,
@@ -165,7 +167,9 @@ function withIdOn(drawn_: Drawn, id: string | undefined): Drawn {
 }
 
 function drawn(om: Om, notations: Notations): Drawn {
-  if (om.id !== undefined) return withIdOn(drawn({ ...om, id: undefined } as Om, notations), om.id);
+  if (om.id !== undefined) {
+    return withIdOn(drawn({ ...om, id: undefined } as Om, notations), om.id);
+  }
   switch (om.kind) {
     case 'OMV':
       return { items: [token('mi', om.name, { [OM]: 'v' })], precedence: NO_PRECEDENCE };
@@ -190,8 +194,9 @@ function drawn(om: Om, notations: Notations): Drawn {
     }
     case 'OMS': {
       const form = notations.form(om);
-      if (form?.kind === 'constant')
+      if (form?.kind === 'constant') {
         return { items: [token(form.tag ?? 'mi', form.text, symbolAttributes(om))], precedence: NO_PRECEDENCE };
+      }
       return {
         items: [
           token('mi', form?.kind === 'function' ? form.text : om.name, {
@@ -207,7 +212,9 @@ function drawn(om: Om, notations: Notations): Drawn {
     case 'OMFOREIGN':
       return kept(om, om.encoding ? `foreign (${om.encoding})` : 'foreign');
     case 'OME':
-      if (isEmptyPlace(om)) return { items: [], precedence: NO_PRECEDENCE };
+      if (isEmptyPlace(om)) {
+        return { items: [], precedence: NO_PRECEDENCE };
+      }
       return kept(om, `error ${om.symbol.cd}.${om.symbol.name}`);
     case 'OMATTR': {
       const inner = drawn(om.object, notations);
@@ -244,7 +251,9 @@ const part = (drawn_: Drawn, needs: number): Item[] =>
   drawn_.precedence < needs ? [group(drawn_.items)] : drawn_.items;
 
 function boundDrawn(binder: Om, vars: readonly Om[], body: Om, notations: Notations): Drawn | undefined {
-  if (binder.kind !== 'OMS') return undefined;
+  if (binder.kind !== 'OMS') {
+    return undefined;
+  }
   const form = notations.form(binder);
   const sign = form?.kind === 'binder' ? form.sign : binder.name;
   const names = vars.map(one => {
@@ -255,10 +264,14 @@ function boundDrawn(binder: Om, vars: readonly Om[], body: Om, notations: Notati
         ? token('mi', name, { [OM]: 'v' })
         : drawn(one, notations).items;
   });
-  if (names.some(one => one === undefined)) return undefined;
+  if (names.some(one => one === undefined)) {
+    return undefined;
+  }
   const items: Item[] = [token('mo', sign, symbolAttributes(binder))];
   names.forEach((one, at) => {
-    if (at) items.push(comma());
+    if (at) {
+      items.push(comma());
+    }
     items.push(...(Array.isArray(one) ? one : [one as Token]));
   });
   items.push(token('mo', '.'), ...drawn(body, notations).items);
@@ -268,9 +281,12 @@ function boundDrawn(binder: Om, vars: readonly Om[], body: Om, notations: Notati
 
 /* the variable and body of a lambda, where an object is one */
 function lambdaOf(om: Om): { name: string; body: Om } | undefined {
-  if (om.kind !== 'OMBIND' || om.binder.kind !== 'OMS' || !sameSymbol(om.binder, LAMBDA) || om.vars.length !== 1)
+  if (om.kind !== 'OMBIND' || om.binder.kind !== 'OMS' || !sameSymbol(om.binder, LAMBDA) || om.vars.length !== 1) {
     return undefined;
-  if (om.vars[0]!.kind !== 'OMV') return undefined;
+  }
+  if (om.vars[0]!.kind !== 'OMV') {
+    return undefined;
+  }
   return { name: om.vars[0]!.name, body: om.body };
 }
 
@@ -279,7 +295,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
     const name = head.kind === 'OMS' ? drawn(head, notations).items : part(drawn(head, notations), NO_PRECEDENCE);
     const inside: Item[] = [];
     args.forEach((arg, at) => {
-      if (at) inside.push(comma());
+      if (at) {
+        inside.push(comma());
+      }
       inside.push(...drawn(arg, notations).items);
     });
     const named = name.length === 1 && name[0]!.kind === 'token' ? [{ ...name[0]!, fn: true }] : name;
@@ -287,14 +305,22 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
     const brackets = head.kind === 'OMS' ? {} : { attributes: { [OM]: 'apply' } };
     return { items: [...named, box('fence', [inside], { open: '(', close: ')', ...brackets })], precedence: 70 };
   };
-  if (head.kind !== 'OMS') return fallback();
+  if (head.kind !== 'OMS') {
+    return fallback();
+  }
   const form = notations.form(head);
-  if (!form) return fallback();
+  if (!form) {
+    return fallback();
+  }
   const at = symbolAttributes(head);
   switch (form.kind) {
     case 'infix': {
-      if (args.length < 2 && form.assoc !== 'none') return fallback();
-      if (form.assoc === 'none' && args.length !== 2) return fallback();
+      if (args.length < 2 && form.assoc !== 'none') {
+        return fallback();
+      }
+      if (form.assoc === 'none' && args.length !== 2) {
+        return fallback();
+      }
       const items: Item[] = [];
       args.forEach((arg, index) => {
         const needs =
@@ -305,19 +331,25 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
             : index === 0
               ? form.precedence
               : form.precedence + 1;
-        if (index) items.push(token('mo', form.sign, at));
+        if (index) {
+          items.push(token('mo', form.sign, at));
+        }
         items.push(...part(drawn(arg, notations), form.assoc === 'none' ? form.precedence + 1 : needs));
       });
       return { items, precedence: form.precedence };
     }
     case 'prefix':
-      if (args.length !== 1) return fallback();
+      if (args.length !== 1) {
+        return fallback();
+      }
       return {
         items: [token('mo', form.sign, at), ...part(drawn(args[0]!, notations), form.precedence)],
         precedence: form.precedence,
       };
     case 'postfix':
-      if (args.length !== 1) return fallback();
+      if (args.length !== 1) {
+        return fallback();
+      }
       return {
         items: [...part(drawn(args[0]!, notations), form.precedence + 1), token('mo', form.sign, at)],
         precedence: form.precedence,
@@ -325,7 +357,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
     case 'function': {
       const inside: Item[] = [];
       args.forEach((arg, index) => {
-        if (index) inside.push(comma());
+        if (index) {
+          inside.push(comma());
+        }
         inside.push(...drawn(arg, notations).items);
       });
       return {
@@ -337,7 +371,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
       };
     }
     case 'fraction':
-      if (args.length !== 2) return fallback();
+      if (args.length !== 2) {
+        return fallback();
+      }
       return {
         items: [
           box(
@@ -349,7 +385,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
         precedence: NO_PRECEDENCE,
       };
     case 'power':
-      if (args.length !== 2) return fallback();
+      if (args.length !== 2) {
+        return fallback();
+      }
       return {
         items: [
           box('sup', [part(drawn(args[0]!, notations), NO_PRECEDENCE), drawn(args[1]!, notations).items], {
@@ -359,20 +397,25 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
         precedence: NO_PRECEDENCE,
       };
     case 'root': {
-      if (args.length !== 2) return fallback();
+      if (args.length !== 2) {
+        return fallback();
+      }
       const degree = args[1]!;
-      if (degree.kind === 'OMI' && degree.text === '2')
+      if (degree.kind === 'OMI' && degree.text === '2') {
         return {
           items: [box('sqrt', [drawn(args[0]!, notations).items], { attributes: at })],
           precedence: NO_PRECEDENCE,
         };
+      }
       return {
         items: [box('root', [drawn(args[0]!, notations).items, drawn(degree, notations).items], { attributes: at })],
         precedence: NO_PRECEDENCE,
       };
     }
     case 'fence':
-      if (args.length !== 1) return fallback();
+      if (args.length !== 1) {
+        return fallback();
+      }
       return {
         items: [
           box('fence', [drawn(args[0]!, notations).items], { open: form.open, close: form.close, attributes: at }),
@@ -382,7 +425,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
     case 'enclosed': {
       const inside: Item[] = [];
       args.forEach((arg, index) => {
-        if (index) inside.push(comma());
+        if (index) {
+          inside.push(comma());
+        }
         inside.push(...drawn(arg, notations).items);
       });
       return {
@@ -400,8 +445,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
         range!.head.kind !== 'OMS' ||
         !sameSymbol(range!.head, INTEGER_INTERVAL) ||
         range!.args.length !== 2
-      )
+      ) {
         return fallback();
+      }
       const under: Item[] = [
         token('mi', lambda.name, { [OM]: 'v' }),
         token('mo', '='),
@@ -417,7 +463,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
     }
     case 'integral': {
       const lambda = args.length === 1 ? lambdaOf(args[0]!) : undefined;
-      if (!lambda) return fallback();
+      if (!lambda) {
+        return fallback();
+      }
       return {
         items: [
           token('mo', '∫', at),
@@ -437,9 +485,12 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
         range!.kind !== 'OMA' ||
         range!.head.kind !== 'OMS' ||
         range!.args.length !== 2
-      )
+      ) {
         return fallback();
-      if (!sameSymbol(range!.head, INTERVAL) && range!.head.name !== 'interval_cc') return fallback();
+      }
+      if (!sameSymbol(range!.head, INTERVAL) && range!.head.name !== 'interval_cc') {
+        return fallback();
+      }
       return {
         items: [
           box('subsup', [
@@ -462,7 +513,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
     case 'limit': {
       const [to, side, fn] = args;
       const lambda = fn && lambdaOf(fn);
-      if (args.length !== 3 || !lambda || side!.kind !== 'OMS' || !sameSymbol(side!, BOTH_SIDES)) return fallback();
+      if (args.length !== 3 || !lambda || side!.kind !== 'OMS' || !sameSymbol(side!, BOTH_SIDES)) {
+        return fallback();
+      }
       return {
         items: [
           box('under', [
@@ -480,7 +533,9 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
       const rows = args.map(row =>
         row.kind === 'OMA' && row.head.kind === 'OMS' && sameSymbol(row.head, form.row) ? row.args : undefined,
       );
-      if (!rows.length || rows.some(row => !row) || new Set(rows.map(row => row!.length)).size !== 1) return fallback();
+      if (!rows.length || rows.some(row => !row) || new Set(rows.map(row => row!.length)).size !== 1) {
+        return fallback();
+      }
       const columns = rows[0]!.length;
       return {
         items: [
@@ -504,15 +559,19 @@ function appliedDrawn(head: Om, args: readonly Om[], notations: Notations): Draw
     case 'piecewise': {
       const cells: Item[][] = [];
       for (const piece of args) {
-        if (piece.kind !== 'OMA' || piece.head.kind !== 'OMS') return fallback();
-        if (sameSymbol(piece.head, form.piece) && piece.args.length === 2)
+        if (piece.kind !== 'OMA' || piece.head.kind !== 'OMS') {
+          return fallback();
+        }
+        if (sameSymbol(piece.head, form.piece) && piece.args.length === 2) {
           cells.push(drawn(piece.args[0]!, notations).items, [
             token('mtext', 'if '),
             ...drawn(piece.args[1]!, notations).items,
           ]);
-        else if (sameSymbol(piece.head, form.otherwise) && piece.args.length === 1)
+        } else if (sameSymbol(piece.head, form.otherwise) && piece.args.length === 1) {
           cells.push(drawn(piece.args[0]!, notations).items, [token('mtext', 'otherwise')]);
-        else return fallback();
+        } else {
+          return fallback();
+        }
       }
       return {
         items: [
@@ -567,7 +626,9 @@ class Reader {
 
   row(row: Row): Om {
     const pieces = this.pieces(row);
-    if (!pieces.length) return emptyPlace();
+    if (!pieces.length) {
+      return emptyPlace();
+    }
     const state = { pieces, at: 0 };
     const read = this.expression(state, 0);
     /* what is left over after a whole expression: read on, as a product of what follows */
@@ -575,7 +636,9 @@ class Reader {
     while (state.at < state.pieces.length) {
       const before = state.at;
       const more = this.expression(state, 0);
-      if (state.at === before) state.at++;
+      if (state.at === before) {
+        state.at++;
+      }
       om = oma(TIMES, om, more);
     }
     return om;
@@ -608,7 +671,9 @@ class Reader {
         continue;
       }
       const piece = this.token(item, row[at + 1]);
-      if (piece) pieces.push(piece);
+      if (piece) {
+        pieces.push(piece);
+      }
     }
     return pieces;
   }
@@ -616,9 +681,15 @@ class Reader {
   private token(item: Token, next: Item | undefined): Piece | undefined {
     const symbol = symbolOfToken(item);
     const kind = item.attributes[OM];
-    if (item.tag === 'mspace') return undefined;
-    if (kind === 'v') return { kind: 'operand', om: omv(item.text), item };
-    if (kind === 'i') return { kind: 'operand', om: omi(item.attributes[OM_TEXT] ?? unsigned(item.text)), item };
+    if (item.tag === 'mspace') {
+      return undefined;
+    }
+    if (kind === 'v') {
+      return { kind: 'operand', om: omv(item.text), item };
+    }
+    if (kind === 'i') {
+      return { kind: 'operand', om: omi(item.attributes[OM_TEXT] ?? unsigned(item.text)), item };
+    }
     if (kind === 'f') {
       const text = item.attributes[OM_TEXT];
       return {
@@ -627,59 +698,87 @@ class Reader {
         item,
       };
     }
-    if (kind === 's') return { kind: 'operand', om: omstr(item.text), item };
-    if (kind === 'ref') return { kind: 'operand', om: { kind: 'OMR', href: item.attributes[OM_HREF] ?? '' }, item };
+    if (kind === 's') {
+      return { kind: 'operand', om: omstr(item.text), item };
+    }
+    if (kind === 'ref') {
+      return { kind: 'operand', om: { kind: 'OMR', href: item.attributes[OM_HREF] ?? '' }, item };
+    }
     if (symbol) {
-      if (this.notations.binds(symbol)) return { kind: 'binder', symbol, item };
+      if (this.notations.binds(symbol)) {
+        return { kind: 'binder', symbol, item };
+      }
       const form = this.notations.form(symbol);
-      if (item.tag === 'mo' && form && (form.kind === 'infix' || form.kind === 'prefix' || form.kind === 'postfix'))
+      if (item.tag === 'mo' && form && (form.kind === 'infix' || form.kind === 'prefix' || form.kind === 'postfix')) {
         return { kind: 'operator', sign: item.text, symbol, item };
+      }
       if (
         (form?.kind === 'integral' || form?.kind === 'definite-integral' || form?.kind === 'sum') &&
         item.tag === 'mo'
-      )
+      ) {
         return { kind: 'large', item };
-      if (item.fn || (next?.kind === 'box' && next.shape === 'fence' && next.open === '(' && form?.kind !== 'constant'))
+      }
+      if (
+        item.fn ||
+        (next?.kind === 'box' && next.shape === 'fence' && next.open === '(' && form?.kind !== 'constant')
+      ) {
         return { kind: 'function', symbol, item };
+      }
       return { kind: 'operand', om: symbol, item };
     }
     if (item.tag === 'mn') {
       const text = item.text.replace(/\s/g, '');
       return { kind: 'operand', om: /^\d+$/.test(text) ? omi(text) : omf(text), item };
     }
-    if (item.tag === 'mtext') return { kind: 'operand', om: omstr(item.text), item };
+    if (item.tag === 'mtext') {
+      return { kind: 'operand', om: omstr(item.text), item };
+    }
     if (item.tag === 'mo') {
-      if (item.text === '∫' || item.text === '∑' || item.text === '∏') return { kind: 'large', item };
+      if (item.text === '∫' || item.text === '∑' || item.text === '∏') {
+        return { kind: 'large', item };
+      }
       return { kind: 'operator', sign: item.text, item };
     }
     /* an identifier typed */
     const word = this.notations.word(item.text);
     if (word) {
       const form = this.notations.form(word.symbol);
-      if (word.ambiguous)
+      if (word.ambiguous) {
         this.readings.push({ text: item.text, taken: `${word.symbol.cd}.${word.symbol.name}`, other: 'v' });
-      if (this.notations.binds(word.symbol)) return { kind: 'binder', symbol: word.symbol, item };
-      if (form?.kind === 'constant' || (!item.fn && !(next?.kind === 'box' && next.shape === 'fence')))
+      }
+      if (this.notations.binds(word.symbol)) {
+        return { kind: 'binder', symbol: word.symbol, item };
+      }
+      if (form?.kind === 'constant' || (!item.fn && !(next?.kind === 'box' && next.shape === 'fence'))) {
         return form?.kind === 'function' || item.fn
           ? { kind: 'function', symbol: word.symbol, item }
           : { kind: 'operand', om: word.symbol, item };
+      }
       return { kind: 'function', symbol: word.symbol, item };
     }
-    if (item.fn) return { kind: 'function', symbol: omv(item.text), item };
+    if (item.fn) {
+      return { kind: 'function', symbol: omv(item.text), item };
+    }
     return { kind: 'operand', om: omv(item.text), item };
   }
 
   /* a box is one operand: what it means as a whole */
   private box(item: Box): Om {
     const id = item.attributes[OM_ID];
-    if (id !== undefined) return { ...this.row(item.slots[0]!), id };
+    if (id !== undefined) {
+      return { ...this.row(item.slots[0]!), id };
+    }
     const symbol =
       item.attributes[CD] !== undefined ? oms(item.attributes[CD]!, item.attributes[NAME] ?? '') : undefined;
     const slot = (index: number): Om => this.row(item.slots[index] ?? []);
     switch (item.shape) {
       case 'group': {
-        if (item.attributes[OM] === 'kept') return keptOm(item.attributes[OM_XML] ?? '');
-        if (item.attributes[OM] === 'attr') return omattr(pairsOf(item.attributes[OM_XML] ?? ''), slot(0));
+        if (item.attributes[OM] === 'kept') {
+          return keptOm(item.attributes[OM_XML] ?? '');
+        }
+        if (item.attributes[OM] === 'attr') {
+          return omattr(pairsOf(item.attributes[OM_XML] ?? ''), slot(0));
+        }
         return slot(0);
       }
       case 'frac':
@@ -690,8 +789,9 @@ class Reader {
         /* x_i: a variable named with its index, where both are plain */
         const base = item.slots[0]!;
         const index = item.slots[1]!;
-        if (base.length === 1 && base[0]!.kind === 'token' && index.every(one => one.kind === 'token'))
+        if (base.length === 1 && base[0]!.kind === 'token' && index.every(one => one.kind === 'token')) {
           return omv(`${base[0]!.text}_${index.map(one => (one as Token).text).join('')}`);
+        }
         return oma(oms('linalg1', 'vector_selector'), slot(1), slot(0));
       }
       case 'subsup':
@@ -721,8 +821,9 @@ class Reader {
       const tableSymbol =
         table.attributes[CD] !== undefined ? oms(table.attributes[CD]!, table.attributes[NAME] ?? '') : undefined;
       const tableForm = tableSymbol ? this.notations.form(tableSymbol) : undefined;
-      if (tableForm?.kind === 'piecewise' || item.open === '{')
+      if (tableForm?.kind === 'piecewise' || item.open === '{') {
         return this.piecewise(table, tableSymbol ?? oms('piece1', 'piecewise'), tableForm);
+      }
       const rowSymbol = tableForm?.kind === 'matrix' ? tableForm.row : oms('linalg2', 'matrixrow');
       return oma(
         tableSymbol ?? oms('linalg2', 'matrix'),
@@ -730,18 +831,26 @@ class Reader {
       );
     }
     const parts = splitOn(inside, ',');
-    if (symbol && form && (form.kind === 'enclosed' || form.kind === 'fence'))
+    if (symbol && form && (form.kind === 'enclosed' || form.kind === 'fence')) {
       return oma(symbol, ...parts.map(one => this.row(one)));
-    if (item.open === '|' && item.close === '|') return oma(ABS, this.row(inside));
-    if (item.open === '{' && item.close === '}')
+    }
+    if (item.open === '|' && item.close === '|') {
+      return oma(ABS, this.row(inside));
+    }
+    if (item.open === '{' && item.close === '}') {
       return oma(oms('set1', 'set'), ...parts.filter(one => one.length).map(one => this.row(one)));
+    }
     if (parts.length > 1) {
-      if (item.open === '[' && item.close === ']') return oma(oms('list1', 'list'), ...parts.map(one => this.row(one)));
+      if (item.open === '[' && item.close === ']') {
+        return oma(oms('list1', 'list'), ...parts.map(one => this.row(one)));
+      }
       /* a pair in round brackets that is no argument list: an open interval is not guessed, a list is */
       return oma(oms('list1', 'list'), ...parts.map(one => this.row(one)));
     }
     const word = this.notations.word(`${item.open}${item.close}`);
-    if (word && item.open !== '(') return oma(word.symbol, this.row(inside));
+    if (word && item.open !== '(') {
+      return oma(word.symbol, this.row(inside));
+    }
     return this.row(inside);
   }
 
@@ -762,10 +871,14 @@ class Reader {
   /* --------------------------------------------------------------------------------------------- expressions */
 
   private infixOf(piece: Piece | undefined): { symbol: OMS; form: Extract<Form, { kind: 'infix' }> } | undefined {
-    if (piece?.kind !== 'operator') return undefined;
+    if (piece?.kind !== 'operator') {
+      return undefined;
+    }
     const symbol = piece.symbol ?? this.notations.operator(piece.sign, 'infix');
     const form = symbol && this.notations.form(symbol);
-    if (!symbol || form?.kind !== 'infix') return undefined;
+    if (!symbol || form?.kind !== 'infix') {
+      return undefined;
+    }
     return { symbol, form };
   }
 
@@ -773,7 +886,9 @@ class Reader {
     let left = this.prefixed(state);
     for (;;) {
       const piece = state.pieces[state.at];
-      if (!piece) return left;
+      if (!piece) {
+        return left;
+      }
       const postfix =
         piece.kind === 'operator'
           ? piece.symbol && this.notations.form(piece.symbol)?.kind === 'postfix'
@@ -787,7 +902,9 @@ class Reader {
       }
       const infix = this.infixOf(piece);
       if (infix) {
-        if (infix.form.precedence < least) return left;
+        if (infix.form.precedence < least) {
+          return left;
+        }
         state.at++;
         const next = infix.form.assoc === 'right' ? infix.form.precedence : infix.form.precedence + 1;
         const right = this.expression(state, next);
@@ -800,14 +917,18 @@ class Reader {
           sameSymbol(left.head, infix.symbol) &&
           !left.id &&
           !(left as { grouped?: boolean }).grouped
-        )
+        ) {
           left = oma(infix.symbol, ...left.args, right);
-        else left = oma(infix.symbol, left, right);
+        } else {
+          left = oma(infix.symbol, left, right);
+        }
         continue;
       }
       if (piece.kind === 'operator') {
         /* a sign that is no operator here: a separator or a sign of no meaning, kept as an empty place */
-        if (least > 0) return left;
+        if (least > 0) {
+          return left;
+        }
         state.at++;
         left = oma(TIMES, left, emptyPlace());
         continue;
@@ -815,7 +936,9 @@ class Reader {
       /* two operands side by side: a product, binding as tightly as times */
       const times = this.notations.form(TIMES);
       const precedence = times?.kind === 'infix' ? times.precedence : 40;
-      if (precedence < least) return left;
+      if (precedence < least) {
+        return left;
+      }
       const right = this.expression(state, precedence + 1);
       left =
         left.kind === 'OMA' && left.head.kind === 'OMS' && sameSymbol(left.head, TIMES)
@@ -826,7 +949,9 @@ class Reader {
 
   private prefixed(state: { pieces: Piece[]; at: number }): Om {
     const piece = state.pieces[state.at];
-    if (!piece) return emptyPlace();
+    if (!piece) {
+      return emptyPlace();
+    }
     state.at++;
     switch (piece.kind) {
       case 'operand': {
@@ -836,8 +961,9 @@ class Reader {
           piece.item.shape === 'fence' &&
           piece.item.attributes[CD] === undefined &&
           om.kind === 'OMA'
-        )
+        ) {
           om = { ...om, grouped: true } as Om;
+        }
         /* an application of what is no symbol: f(x), D(f)(x) */
         for (
           let next = state.pieces[state.at];
@@ -855,7 +981,9 @@ class Reader {
           (piece.symbol && this.notations.form(piece.symbol)?.kind === 'prefix' ? piece.symbol : undefined) ??
           this.notations.operator(piece.sign, 'prefix');
         const form = symbol && this.notations.form(symbol);
-        if (symbol && form?.kind === 'prefix') return oma(symbol, this.expression(state, form.precedence));
+        if (symbol && form?.kind === 'prefix') {
+          return oma(symbol, this.expression(state, form.precedence));
+        }
         /* an infix operator with nothing before it: an empty place on its left */
         state.at--;
         return emptyPlace();
@@ -888,9 +1016,11 @@ class Reader {
             break;
           }
           state.at++;
-          if (next.kind === 'operand' && next.om.kind === 'OMV') vars.push(next.om);
-          else if (next.kind === 'operand' && next.om.kind === 'OMATTR' && bare(next.om).kind === 'OMV')
+          if (next.kind === 'operand' && next.om.kind === 'OMV') {
             vars.push(next.om);
+          } else if (next.kind === 'operand' && next.om.kind === 'OMATTR' && bare(next.om).kind === 'OMV') {
+            vars.push(next.om);
+          }
         }
         const body = this.expression(state, 0);
         return ombind(piece.symbol, vars.length ? vars : [omv('x')], body);
@@ -943,7 +1073,9 @@ class Reader {
       while (inner.at < bodyPieces.length) {
         const before = inner.at;
         const more = this.expression(inner, 0);
-        if (inner.at === before) inner.at++;
+        if (inner.at === before) {
+          inner.at++;
+        }
         body = oma(TIMES, body, more);
       }
       const lambda = ombind(LAMBDA, [omv(variable ?? 'x')], body);
@@ -973,8 +1105,11 @@ class Reader {
 function splitOn(row: Row, sign: string): Row[] {
   const parts: Item[][] = [[]];
   for (const item of row) {
-    if (item.kind === 'token' && item.tag === 'mo' && item.text === sign) parts.push([]);
-    else parts.at(-1)!.push(item);
+    if (item.kind === 'token' && item.tag === 'mo' && item.text === sign) {
+      parts.push([]);
+    } else {
+      parts.at(-1)!.push(item);
+    }
   }
   return parts;
 }
@@ -987,7 +1122,9 @@ function splitOnFirst(row: Row, signs: readonly string[]): [Row, Row | undefined
 function rowsOfTable(table: Box): Row[][] {
   const columns = table.columns ?? 1;
   const rows: Row[][] = [];
-  for (let at = 0; at < table.slots.length; at += columns) rows.push(table.slots.slice(at, at + columns));
+  for (let at = 0; at < table.slots.length; at += columns) {
+    rows.push(table.slots.slice(at, at + columns));
+  }
   return rows;
 }
 

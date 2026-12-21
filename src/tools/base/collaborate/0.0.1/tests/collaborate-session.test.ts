@@ -208,8 +208,9 @@ test('what is not a message of the protocol, or names what is not the drawing, i
     { v: 1, t: 'patch', id: 2, patch: { set: [], remove: [], label: 'X' }, item: 'other0000' },
     'undo',
     null,
-  ])
+  ]) {
     ana.wire.raw(message, wire.me.peer);
+  }
   await settle();
   assert.deepEqual(ids(drawing()), ['aaaaaaaaaa']);
   assert.equal(writes.length, 0);

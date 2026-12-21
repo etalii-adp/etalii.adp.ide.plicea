@@ -42,7 +42,9 @@ export function lineOfMap(object: MapObject): string {
   const line: Record<string, unknown> = {};
   for (const key of KEYS[object.t]) {
     const value = (object as Record<string, unknown>)[key];
-    if (value !== undefined) line[key] = value;
+    if (value !== undefined) {
+      line[key] = value;
+    }
   }
   return JSON.stringify(line);
 }
@@ -54,27 +56,51 @@ export function mapOfLine(line: string): MapObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'm' && t !== 'l') return undefined;
-  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) return undefined;
+  if (t !== 'm' && t !== 'l') {
+    return undefined;
+  }
+  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) {
+    return undefined;
+  }
   if (t === 'm') {
-    if (object.id !== MAP_ID) return undefined;
-    if (object.at !== undefined && !(Array.isArray(object.at) && object.at.length === 2 && object.at.every(isNumber)))
+    if (object.id !== MAP_ID) {
       return undefined;
-    if (object.zoom !== undefined && !isNumber(object.zoom)) return undefined;
-    if (object.shows !== undefined && object.shows !== 'map' && object.shows !== 'table') return undefined;
-    if (object.base !== undefined && !isText(object.base)) return undefined;
+    }
+    if (object.at !== undefined && !(Array.isArray(object.at) && object.at.length === 2 && object.at.every(isNumber))) {
+      return undefined;
+    }
+    if (object.zoom !== undefined && !isNumber(object.zoom)) {
+      return undefined;
+    }
+    if (object.shows !== undefined && object.shows !== 'map' && object.shows !== 'table') {
+      return undefined;
+    }
+    if (object.base !== undefined && !isText(object.base)) {
+      return undefined;
+    }
     return object as MapObject;
   }
-  if (typeof object.id !== 'string' || !object.id.startsWith(LAYER) || !LAYER_ID.test(object.id.slice(LAYER.length)))
+  if (typeof object.id !== 'string' || !object.id.startsWith(LAYER) || !LAYER_ID.test(object.id.slice(LAYER.length))) {
     return undefined;
-  if (!isNumber(object.order) || !isText(object.name) || !isText(object.colour)) return undefined;
-  for (const key of ['data', 'filter'] as const)
-    if (object[key] !== undefined && !isText(object[key])) return undefined;
-  for (const key of ['hidden', 'labels'] as const)
-    if (object[key] !== undefined && object[key] !== true) return undefined;
+  }
+  if (!isNumber(object.order) || !isText(object.name) || !isText(object.colour)) {
+    return undefined;
+  }
+  for (const key of ['data', 'filter'] as const) {
+    if (object[key] !== undefined && !isText(object[key])) {
+      return undefined;
+    }
+  }
+  for (const key of ['hidden', 'labels'] as const) {
+    if (object[key] !== undefined && object[key] !== true) {
+      return undefined;
+    }
+  }
   return object as MapObject;
 }
 
@@ -111,7 +137,9 @@ export function mapSharedOf(ordersOf: SharingKit['ordersOf'], doc: MapDocument, 
   const taken = new Set<string>();
   const ids = doc.layers.map(layer => {
     let id = layer.id && LAYER_ID.test(layer.id) && !taken.has(layer.id) ? layer.id : newLayerId();
-    while (taken.has(id)) id = newLayerId();
+    while (taken.has(id)) {
+      id = newLayerId();
+    }
     taken.add(id);
     return LAYER + id;
   });
@@ -149,7 +177,9 @@ export function mapSharedOf(ordersOf: SharingKit['ordersOf'], doc: MapDocument, 
 export function mapNeedsIds(doc: MapDocument): boolean {
   const seen = new Set<string>();
   return doc.layers.some(layer => {
-    if (!layer.id || !LAYER_ID.test(layer.id) || seen.has(layer.id)) return true;
+    if (!layer.id || !LAYER_ID.test(layer.id) || seen.has(layer.id)) {
+      return true;
+    }
     seen.add(layer.id);
     return false;
   });

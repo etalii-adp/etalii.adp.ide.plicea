@@ -44,7 +44,9 @@ test('the ways are Select, the five pens and the two erasers in one group, a con
     ],
   );
   const entries = WAYS.flatMap(group => group.entries);
-  for (const entry of entries) assert.ok(entry.label && entry.icon, `${entry.id} has no name or no icon`);
+  for (const entry of entries) {
+    assert.ok(entry.label && entry.icon, `${entry.id} has no name or no icon`);
+  }
   assert.deepEqual(
     entries.map(entry => entry.label),
     [
@@ -82,7 +84,9 @@ test('the ways are Select, the five pens and the two erasers in one group, a con
     ROUTES.map(route => lineWay(route)),
     WAYS[1].entries.map(entry => entry.id),
   );
-  for (const route of ROUTES) assert.equal(routeOfWay(lineWay(route)), route);
+  for (const route of ROUTES) {
+    assert.equal(routeOfWay(lineWay(route)), route);
+  }
   assert.ok(ROUTES.every(route => isLine(lineWay(route)) && !isPen(lineWay(route))));
   assert.ok(![SELECT, 'pen', 'line', 'line:', 'line:wavy'].some(isLine));
 });
@@ -105,7 +109,9 @@ test('a connection line is drawn with what is at its begin and at its end, a str
     true,
   );
   const drawn = { begin: 'dot', end: 'triangle', dash: 'dotted', size: 4, colour: '#00aaff' };
-  for (const route of ROUTES) assert.deepEqual(lineLookOf(window, lineWay(route)), { route, ...drawn });
+  for (const route of ROUTES) {
+    assert.deepEqual(lineLookOf(window, lineWay(route)), { route, ...drawn });
+  }
   /* the pens are as they were */
   assert.deepEqual(lookOf(window, 'pen'), { pen: 'pen', dash: 'solid', size: 2, colour: 'ink' });
   /* what the file may not hold is not taken, and what is there already changes nothing */
@@ -164,8 +170,9 @@ test('a size goes a step up and a step down through the sizes that are offered, 
   const walked: number[] = [];
   setLookOf(window, 'pen', { size: 1 });
   assert.equal(sized(window, 'pen', -1), false);
-  do walked.push(lookOf(window, 'pen').size);
-  while (sized(window, 'pen', 1));
+  do {
+    walked.push(lookOf(window, 'pen').size);
+  } while (sized(window, 'pen', 1));
   assert.deepEqual(walked, [...SIZES]);
   assert.equal(sized(window, 'pen', 1), false);
   assert.equal(sized(window, 'pen', -1), true);
@@ -206,8 +213,9 @@ test('the two erasers are ways: the stroke eraser has a circle of one size, and 
   const walked: number[] = [];
   setEraserOf(window, 8);
   assert.equal(sized(window, AREA_ERASER, -1), false);
-  do walked.push(eraserOf(window, AREA_ERASER)!.size);
-  while (sized(window, AREA_ERASER, 1));
+  do {
+    walked.push(eraserOf(window, AREA_ERASER)!.size);
+  } while (sized(window, AREA_ERASER, 1));
   assert.deepEqual(walked, [...ERASER_SIZES]);
   assert.equal(sized(window, AREA_ERASER, 1), false);
   assert.equal(sized(window, AREA_ERASER, -1), true);
@@ -258,8 +266,9 @@ test('a label and a memo are ways: both are written with a font, a size of the l
   const walked: number[] = [];
   setTextLookOf(window, { textSize: 10 });
   assert.equal(sized(window, LABEL, -1), false);
-  do walked.push(textLookOf(window, MEMO).textSize!);
-  while (sized(window, LABEL, 1));
+  do {
+    walked.push(textLookOf(window, MEMO).textSize!);
+  } while (sized(window, LABEL, 1));
   assert.deepEqual(walked, [...TEXT_SIZES]);
   assert.equal(sized(window, MEMO, 1), false);
   assert.equal(sized(window, MEMO, -1), true);

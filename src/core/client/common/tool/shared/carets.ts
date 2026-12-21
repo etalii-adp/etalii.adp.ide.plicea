@@ -25,7 +25,9 @@ export const caretLine = (at: CaretAt | null): string | null => (at ? JSON.strin
 
 /* the caret a line says, where it is one */
 export function caretOf(line: string | undefined): CaretAt | null {
-  if (!line) return null;
+  if (!line) {
+    return null;
+  }
   try {
     const at = JSON.parse(line) as Partial<CaretAt>;
     const whole = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 0;
@@ -42,7 +44,9 @@ export function placeOf(root: Node, at: number): { node: Node; offset: number } 
   let last: Node | null = null;
   for (let node = walker.nextNode(); node; node = walker.nextNode()) {
     const length = node.textContent?.length ?? 0;
-    if (left <= length) return { node, offset: left };
+    if (left <= length) {
+      return { node, offset: left };
+    }
     left -= length;
     last = node;
   }
@@ -59,7 +63,9 @@ export function useCarets({ index, others }: { index: number; others: readonly C
     const at = host.current;
     const row = at?.parentElement;
     const block = row?.querySelector<HTMLElement>(':scope > .rich-block');
-    if (!at || !row || !block) return;
+    if (!at || !row || !block) {
+      return;
+    }
     at.textContent = '';
     const box = row.getBoundingClientRect();
     for (const { one, at: caret } of here) {

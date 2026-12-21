@@ -24,7 +24,9 @@ import { useMathSheet, viewWith, type MathShown } from './opened';
 export const MathSheet = (props: MathShown): VNode => {
   const { item, locked, up } = props;
   const f = useMathSheet(props);
-  if (f.stop === 0) return <div class="tool mml"></div>;
+  if (f.stop === 0) {
+    return <div class="tool mml"></div>;
+  }
   const { sheet, origin, shared, others } = f;
   const { width, height } = origin;
   /* the cards shown as linear text or as their tree are drawn as such: their steps as code */

@@ -47,8 +47,11 @@ export function wireOf(room: string, connecting: Connecting): Wire {
     onLeave: handler => void joined.onPeerLeave(context => handler({ peer: context.peerId, user: context.userId })),
     onTrouble: handler =>
       void joined.onError(error => {
-        if (error.code === 'relay-failed') handler('relays', RELAYS_WORDS);
-        else if (error.code === 'peer-connect-failed') handler('direct', DIRECT_WORDS);
+        if (error.code === 'relay-failed') {
+          handler('relays', RELAYS_WORDS);
+        } else if (error.code === 'peer-connect-failed') {
+          handler('direct', DIRECT_WORDS);
+        }
       }),
     close: () => joined.leave(),
   };

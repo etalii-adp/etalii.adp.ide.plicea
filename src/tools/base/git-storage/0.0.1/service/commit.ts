@@ -14,14 +14,20 @@ export function serveCommit(context: GitContext): void {
     const opened = await project(request, call);
     await own(opened, request.root);
     const message = request.message.trim();
-    if (!message) throw new Refused('invalid', 'Write a commit message first.');
+    if (!message) {
+      throw new Refused('invalid', 'Write a commit message first.');
+    }
     const by = await workspace.commitsAs?.(account);
     return inTurn(opened, async () => {
       const { disk, git } = opened;
       const state = await now(opened);
       const files = named(disk, state, request.files);
-      if (request.amend && !state.head) throw new Refused('invalid', 'There is no commit to amend yet.');
-      if (!files.length && !request.amend) throw new Refused('invalid', 'Select at least one file to commit.');
+      if (request.amend && !state.head) {
+        throw new Refused('invalid', 'There is no commit to amend yet.');
+      }
+      if (!files.length && !request.amend) {
+        throw new Refused('invalid', 'Select at least one file to commit.');
+      }
       await byGit(() =>
         commit(git.repository, git.root, files, message, request.amend, join(workspace.folders.data, 'scratch'), by),
       );
@@ -32,13 +38,16 @@ export function serveCommit(context: GitContext): void {
       const committed = request.amend
         ? `Amended the last commit${where}`
         : `Committed ${plural(files.length, 'file')}${where}`;
-      if (!request.push) return { message: committed };
+      if (!request.push) {
+        return { message: committed };
+      }
       /* "Commit and Push": the commit is made whatever the remote says, and the words say both */
       try {
         return { message: `${committed} and pushed to ${(await send(opened, call, false)).tracking}` };
       } catch (error) {
-        if (error instanceof Refused)
+        if (error instanceof Refused) {
           throw new Refused(error.code, `${committed}. ${error.message}`, error.actionLabel, error.actionMethod);
+        }
         throw error;
       }
     });
@@ -51,8 +60,12 @@ export function serveCommit(context: GitContext): void {
       const { disk, git } = opened;
       const files = named(disk, await now(opened), request.files);
       const known = files.find(file => file.state !== ChangeState.UNVERSIONED);
-      if (known) throw new Refused('invalid', `${known.path} is tracked by git already.`);
-      if (!files.length) throw new Refused('invalid', 'Select at least one file that git does not track.');
+      if (known) {
+        throw new Refused('invalid', `${known.path} is tracked by git already.`);
+      }
+      if (!files.length) {
+        throw new Refused('invalid', 'Select at least one file that git does not track.');
+      }
       await byGit(() => addToGit(git.repository, git.root, files));
       await git.settled();
       await tell(opened, call);
@@ -66,11 +79,14 @@ export function serveCommit(context: GitContext): void {
       const { disk, git } = opened;
       const state = await now(opened);
       const files = named(disk, state, request.files);
-      if (!files.length) throw new Refused('invalid', 'Select at least one file to roll back.');
+      if (!files.length) {
+        throw new Refused('invalid', 'Select at least one file to roll back.');
+      }
       /* a file git does not track has nothing to roll back; it is named only to be deleted, as a new file is */
       const untracked = files.find(file => file.state === ChangeState.UNVERSIONED);
-      if (untracked && !request.deleteAdded)
+      if (untracked && !request.deleteAdded) {
         throw new Refused('invalid', `${untracked.path} is not tracked by git: there is nothing to roll back.`);
+      }
       const owners = new Set(files.map(file => ownerOf(disk, file.path)));
       await byGit(() => rollback(git.repository, git.root, files, request.deleteAdded));
       /* the files are as the last commit has them: every window is told what that changed in the project */
@@ -86,13 +102,14 @@ export function serveCommit(context: GitContext): void {
       const deleted =
         request.deleteAdded &&
         files.every(file => file.state === ChangeState.ADDED || file.state === ChangeState.UNVERSIONED);
-      if (deleted)
+      if (deleted) {
         return {
           message:
             files.length === 1
               ? `Deleted ${files[0].path.slice(files[0].path.lastIndexOf('/') + 1)}`
               : `Deleted ${plural(files.length, 'file')}`,
         };
+      }
       return {
         message:
           owners.size === 1

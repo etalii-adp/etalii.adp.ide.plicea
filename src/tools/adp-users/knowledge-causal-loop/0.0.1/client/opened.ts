@@ -106,7 +106,9 @@ function deltaRows(
 ): PropRow[] {
   const id = scenario.id ?? '';
   const deltas = deltasOf(doc, scenario);
-  if (!deltas.length) return [['Changes', 'None yet: this scenario is the diagram as it is']];
+  if (!deltas.length) {
+    return [['Changes', 'None yet: this scenario is the diagram as it is']];
+  }
   return deltas.map((delta): PropRow => {
     const back = locked ? undefined : () => void change(doc => revertDelta(doc, id, delta));
     /* a change that is changed here says what of its variable or arrow it is; one that is only taken back says it as
@@ -339,7 +341,9 @@ export const viewWith = ({
         const { change, locked } = sheets;
         const scenario = scenarioGroup(raw, rawSheets.change, locked);
         /* the diagram itself, marked by a click on its empty surface */
-        if (what === CANVAS) return canvasOf(raw, doc, rawSheets);
+        if (what === CANVAS) {
+          return canvasOf(raw, doc, rawSheets);
+        }
         if (what === 'l') {
           const link = doc.links[at];
           const [from, to] = link ? [doc.variables[link.from], doc.variables[link.to]] : [];
@@ -438,7 +442,9 @@ export const viewWith = ({
                             ...cycles.map((cycle, i): Choice => [String(i), cycleName(doc, cycle)]),
                           ],
                           picked => {
-                            if (picked === 'kept') return;
+                            if (picked === 'kept') {
+                              return;
+                            }
                             const cycle = picked === '' ? null : cycles[Number(picked)];
                             void change(doc => void setLoopCycle(doc, at, cycle ?? null));
                           },
@@ -455,7 +461,9 @@ export const viewWith = ({
             : null;
         }
         const variable = doc.variables[at];
-        if (!variable) return null;
+        if (!variable) {
+          return null;
+        }
         /* what this variable changes, in one direction: more of it makes more of those (+), or less (-) */
         const makes = (sign: Link['sign']): Choice[] =>
           doc.links
@@ -553,7 +561,9 @@ export const viewWith = ({
                     set: on =>
                       void change(doc => {
                         const found = doc.links.find(other => other.from === at && other.to === link.to);
-                        if (found) found.delay = !!on || undefined;
+                        if (found) {
+                          found.delay = !!on || undefined;
+                        }
                       }),
                   },
                 ]),
@@ -632,7 +642,9 @@ export function useCausalLoops({
   /* the loop whose mark is held down, which shows the arrows it runs through while it is */
   const [pulling, pull] = useState<number | null>(null);
   useEffect(() => {
-    if (pulling === null) return;
+    if (pulling === null) {
+      return;
+    }
     const letGo = (): void => pull(null);
     window.addEventListener('pointerup', letGo);
     window.addEventListener('pointercancel', letGo);
@@ -669,14 +681,20 @@ export function useCausalLoops({
   const markedNow = doc && selecting.ids.length === 1 ? idOfElement(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(element => idOfElement(doc, element) ?? []) : [];
   useEffect(() => {
-    if (shared) together?.report({ selection: markedAll });
+    if (shared) {
+      together?.report({ selection: markedAll });
+    }
   }, [!!shared, markedAll.join(' ')]);
   /* what is marked stays marked where another's change gave it another place, as a variable taken away before it */
   useLayoutEffect(() => {
-    if (!shared || !doc) return;
+    if (!shared || !doc) {
+      return;
+    }
     const kept = marked.current;
     marked.current = { id: markedNow, doc };
-    if (!kept.id || kept.doc === doc || markedNow === kept.id) return;
+    if (!kept.id || kept.doc === doc || markedNow === kept.id) {
+      return;
+    }
     const element = elementOfId(doc, kept.id);
     if (element && element !== picked) {
       marked.current = { id: kept.id, doc };
@@ -687,28 +705,38 @@ export function useCausalLoops({
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   /* where this page looks, told to the others once the surface was moved or zoomed */
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   useEffect(looked, [!!shared]);
   const no = locked ? 'The causal loop diagram cannot be changed.' : null;
   /* changes the document and marks what the change answers; typing starts in what it added */
   const run = (operation: (doc: CausalLoopDocument) => string, typing = false): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let next = '';
     void change(
       doc => void (next = operation(doc)),
       () => next,
     ).then(() => {
-      if (typing && next) rename(next);
+      if (typing && next) {
+        rename(next);
+      }
     });
   };
   /* the variables and loops that are linked with items of other documents, whose names the link icon follows
@@ -727,7 +755,9 @@ export function useCausalLoops({
   ];
   /* what can be done to the whole diagram, for the context menu beside its variables */
   const everything = (place: Point): MenuEntry[] => [...adds(place), ...offered()];
-  if (!doc || !(doc.variables.length + doc.loops.length)) return { stop: 0 as const, host, up, doc, everything };
+  if (!doc || !(doc.variables.length + doc.loops.length)) {
+    return { stop: 0 as const, host, up, doc, everything };
+  }
   const { boxes, arrows, moved, width, height } = laidOut(doc, linked);
   /* where the document places a point of the page */
   const placeOf = (event: MouseEvent): Point => {
@@ -737,7 +767,9 @@ export function useCausalLoops({
   /* what one variable does to each other one, as a submenu that sets it */
   const causes = (at: number): MenuEntry[] =>
     doc.variables.flatMap((other, to) => {
-      if (to === at) return [];
+      if (to === at) {
+        return [];
+      }
       const sign = doc.links.find(link => link.from === at && link.to === to)?.sign ?? null;
       return [
         {
@@ -769,7 +801,9 @@ export function useCausalLoops({
   const cycles = cyclesOf(doc);
   const runsThrough = (at: number): MenuEntry[] => {
     const now = cycleKey(doc.loops[at]?.members ?? []);
-    if (!cycles.length) return [{ label: 'The arrows make no loop yet', disabled: true }];
+    if (!cycles.length) {
+      return [{ label: 'The arrows make no loop yet', disabled: true }];
+    }
     return [
       ...cycles.map(cycle => ({
         label: cycleName(doc, cycle),
@@ -784,7 +818,11 @@ export function useCausalLoops({
   /* what is wrong with the diagram, and what with each element of it */
   const findings = findingsOf(doc);
   const findingOf = new Map<string, Finding>();
-  for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  for (const finding of findings) {
+    if (!findingOf.has(finding.element)) {
+      findingOf.set(finding.element, finding);
+    }
+  }
   /* they are listed in the Problems tool window while the diagram shows, and picking one there selects what it is about */
   useEffect(() =>
     host.problems.report(
@@ -819,7 +857,9 @@ export function useCausalLoops({
     }
     if (what === 'l') {
       const link = doc.links[at];
-      if (!link) return [];
+      if (!link) {
+        return [];
+      }
       return [
         {
           label: 'Raises it (+)',
@@ -870,7 +910,9 @@ export function useCausalLoops({
     }
     if (what === 'o') {
       const loop = doc.loops[at];
-      if (!loop) return [];
+      if (!loop) {
+        return [];
+      }
       return [
         { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
         {
@@ -896,7 +938,9 @@ export function useCausalLoops({
         ...offered(),
       ];
     }
-    if (!doc.variables[at]) return [];
+    if (!doc.variables[at]) {
+      return [];
+    }
     return [
       { label: 'Rename', shortcut: KEYS.rename, disabled: no, action: () => rename(element) },
       doc.variables.length > 1 && { label: 'Causes', submenu: causes(at) },
@@ -921,7 +965,9 @@ export function useCausalLoops({
     const list = what === 'o' ? doc.loops : doc.variables;
     const was = list[at]?.name;
     const name = text.trim() || (what === 'o' ? 'Loop' : 'Variable');
-    if (locked || was === undefined || name === was) return;
+    if (locked || was === undefined || name === was) {
+      return;
+    }
     void change(d => void ((what === 'o' ? d.loops : d.variables)[at].name = name));
   };
   /* the keys of the diagram, as every canvas has them (keys.ts) */
@@ -935,7 +981,9 @@ export function useCausalLoops({
      over another variable makes it: a new arrow, or the one that was (was) led there instead. */
   const relateFrom = (event: PointerEvent, anchor: number, towards: boolean, was?: number): void => {
     const surface = plane.current;
-    if (!surface || locked) return;
+    if (!surface || locked) {
+      return;
+    }
     event.stopPropagation();
     event.preventDefault();
     /* the keys of the diagram are heard from here on, Delete for the arrow that is drawn among them */
@@ -952,7 +1000,9 @@ export function useCausalLoops({
         drawBand((towards ? arrow(pointer, boxes[anchor], [], false) : arrow(boxes[anchor], pointer, [], false)).d);
       },
       click: () => {
-        if (was === undefined) pick(`v.${anchor}`);
+        if (was === undefined) {
+          pick(`v.${anchor}`);
+        }
       },
       done: target => {
         const other = Number(target);
@@ -969,9 +1019,14 @@ export function useCausalLoops({
   const pressVariable = (at: number) => {
     const press = selecting.press(`v.${at}`);
     return (event: PointerEvent): void => {
-      if (renaming === `v.${at}`) return;
-      if (relating && !addsToSelection(event)) relateFrom(event, at, false);
-      else press(event);
+      if (renaming === `v.${at}`) {
+        return;
+      }
+      if (relating && !addsToSelection(event)) {
+        relateFrom(event, at, false);
+      } else {
+        press(event);
+      }
     };
   };
   /* the arrow that is selected alone, which has its ends as handles */

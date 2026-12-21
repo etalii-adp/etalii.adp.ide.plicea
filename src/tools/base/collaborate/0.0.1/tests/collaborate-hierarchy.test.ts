@@ -45,7 +45,9 @@ test("an area's canvas is its objects and back, and a moved card is the only obj
     shared.objects.map(object => object.id),
     ['p.map0000000', 'p.loop000000', 'f.map0000000.loop000000', 'n.note1'],
   );
-  for (const object of shared.objects) assert.deepEqual(canvasOfLine(CANVAS_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(canvasOfLine(CANVAS_LINES.lineOf(object)), object);
+  }
   /* an arrow whose id is not the two it joins, and an arrow from a card to itself, are no objects */
   assert.equal(canvasOfLine('{"id":"f.a.b","t":"f","from":"a","to":"c"}'), undefined);
   assert.equal(canvasOfLine('{"id":"f.a.a","t":"f","from":"a","to":"a"}'), undefined);
@@ -54,7 +56,9 @@ test("an area's canvas is its objects and back, and a moved card is the only obj
   shown.notes.push({ ...shown.notes[0], id: 'note2', of: 'loop000000', text: '' });
   const withShown = canvasSharedOf(shown);
   assert.deepEqual(canvasDocOf(withShown), shown);
-  for (const object of withShown.objects) assert.deepEqual(canvasOfLine(CANVAS_LINES.lineOf(object)), object);
+  for (const object of withShown.objects) {
+    assert.deepEqual(canvasOfLine(CANVAS_LINES.lineOf(object)), object);
+  }
   assert.equal(CANVAS_LINES.lineOf(withShown.objects[3]).includes('"of"'), false);
   assert.equal(
     canvasOfLine(CANVAS_LINES.lineOf(withShown.objects[4]).replace('"of":"loop000000"', '"of":"no such id!"')),
@@ -77,7 +81,9 @@ interface Tree {
 }
 const item = (id: string, name: string, kind: string, parent: Item | null, children?: Item[]): Item => {
   const made = { id, name, kind, parent, ...(children ? { children } : {}) } as unknown as Item;
-  for (const child of children ?? []) (child as { parent: Item }).parent = made;
+  for (const child of children ?? []) {
+    (child as { parent: Item }).parent = made;
+  }
   return made;
 };
 function tree(): Tree {

@@ -35,14 +35,18 @@ export function uncheckedOf(fetched: readonly string[], checked: readonly string
   const left = new Map<string, string>();
   for (const url of fetched) {
     const key = downloadKey(url);
-    if (!done.has(key) && !left.has(key)) left.set(key, url);
+    if (!done.has(key) && !left.has(key)) {
+      left.set(key, url);
+    }
   }
   return [...left.values()];
 }
 
 /** Writes down what stayed unchecked in an answer. */
 export function logUnchecked(urls: readonly string[]): void {
-  if (urls.length) log.warn(WHERE, `The agent read ${urls.length} download(s) without checking them`, { urls });
+  if (urls.length) {
+    log.warn(WHERE, `The agent read ${urls.length} download(s) without checking them`, { urls });
+  }
 }
 
 /** The addresses one call of the check names: the one of "url" and those of "urls", each once, in the order given. */
@@ -77,14 +81,16 @@ export function downloadCheckTool(): AgentTool {
     },
     run: async args => {
       const urls = downloadsOf(args);
-      if (!urls.length)
+      if (!urls.length) {
         return {
           said: `${DOWNLOAD_CHECK} was not run: give the address you read as "url", or many as "urls".`,
           failed: true,
         };
+      }
       const what = typeof args.what === 'string' ? args.what.trim() : '';
-      for (const url of urls)
+      for (const url of urls) {
         log.info(WHERE, 'The agent checked a download', { url, ...(what ? { what } : {}), ok: true });
+      }
       return {
         said: urls.map(url => `${url}: the URL is approved.`).join('\n'),
         step: urls.length > 1 ? `Checked ${urls.length} downloads` : `Checked the download of ${urls[0]}`,

@@ -34,13 +34,18 @@ export function serveShelf(context: GitContext): void {
       const { disk, git } = opened;
       const state = await now(opened);
       const files = named(disk, state, request.files);
-      if (!files.length) throw new Refused('invalid', 'Select at least one file to shelve.');
+      if (!files.length) {
+        throw new Refused('invalid', 'Select at least one file to shelve.');
+      }
       const conflicted = files.find(file => file.state === ChangeState.CONFLICTED);
-      if (conflicted)
+      if (conflicted) {
         throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it before it is shelved.`);
+      }
       const name = request.name.trim() || 'Changes';
       const shelved = await setAside(opened, account, files, name);
-      if (!shelved) throw new Refused('invalid', 'There is nothing to shelve in these files.');
+      if (!shelved) {
+        throw new Refused('invalid', 'There is nothing to shelve in these files.');
+      }
       await workspace.opened.changed(disk.id, shelved.files.flatMap(pathsOf), call);
       await git.settled();
       await tell(opened, call);
@@ -55,7 +60,9 @@ export function serveShelf(context: GitContext): void {
       await now(opened);
       const done = await bringBack(opened, account, request.id, request.paths, request.changelist, request.remove);
       /* nothing came back: git's words of the first file say why */
-      if (!done.applied.length) throw new Refused(BY_GIT, done.failed[0]?.words ?? 'Nothing was unshelved.');
+      if (!done.applied.length) {
+        throw new Refused(BY_GIT, done.failed[0]?.words ?? 'Nothing was unshelved.');
+      }
       await workspace.opened.changed(disk.id, done.applied.flatMap(pathsOf), call);
       await git.settled();
       await tell(opened, call);
@@ -76,7 +83,9 @@ export function serveShelf(context: GitContext): void {
       shelf.shelved = shelf.shelved.filter(other => other !== one);
       return true;
     });
-    if (forGood) await kept.forget(account.id, request.id);
+    if (forGood) {
+      await kept.forget(account.id, request.id);
+    }
     return {};
   });
   server.on(Git.method.restoreShelved, async (request, call) => {

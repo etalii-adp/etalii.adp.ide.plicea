@@ -120,7 +120,9 @@ export class AdminStore {
       'Admin',
       '',
       event => {
-        if (!(this.usersRead || this.sizesRead) || event.revision <= this.usersRevision) return;
+        if (!(this.usersRead || this.sizesRead) || event.revision <= this.usersRevision) {
+          return;
+        }
         if (event.revision > this.usersRevision + 1) {
           link.busy(this.reread());
           return;
@@ -128,10 +130,16 @@ export class AdminStore {
         this.usersRevision = event.revision;
         const told = fromBinary(AdminChangesSchema, event.changes);
         if (this.usersRead) {
-          for (const { userId, ...facts } of told.users?.users ?? []) this.users.set(userId, facts);
-          for (const id of told.users?.gone ?? []) this.users.delete(id);
+          for (const { userId, ...facts } of told.users?.users ?? []) {
+            this.users.set(userId, facts);
+          }
+          for (const id of told.users?.gone ?? []) {
+            this.users.delete(id);
+          }
         }
-        if (this.sizesRead && told.size?.size) this.took(told.size.size);
+        if (this.sizesRead && told.size?.size) {
+          this.took(told.size.size);
+        }
       },
       () => this.reread(),
     );
@@ -149,7 +157,9 @@ export class AdminStore {
      the administrator in; refused with the reason */
   async setUp(name: string, password: string, startCode: string, folder: string, keep: boolean): Promise<void> {
     const signed = await this.link.call(Admin.method.setUp, { name, password, startCode, folder, keep });
-    if (signed.session) session.set(signed.session, keep);
+    if (signed.session) {
+      session.set(signed.session, keep);
+    }
     await this.load();
   }
   /* names another data folder where the chosen one cannot be used */
@@ -168,20 +178,28 @@ export class AdminStore {
   }
   /* what was read is read again, after a gap in what was told */
   private async reread(): Promise<void> {
-    if (this.usersRead) await this.loadUsers();
-    if (this.sizesRead) await this.loadSizes();
+    if (this.usersRead) {
+      await this.loadUsers();
+    }
+    if (this.sizesRead) {
+      await this.loadSizes();
+    }
   }
   /* reads every size that is known */
   async loadSizes(): Promise<void> {
     const read = await this.link.call(Admin.method.readSizes, {});
     this.sizes.clear();
-    for (const size of read.sizes) this.took(size);
+    for (const size of read.sizes) {
+      this.took(size);
+    }
     this.usersRevision = read.revision;
     this.sizesRead = true;
   }
   /* counts what the folder of a repository or a workspace takes on disk; how far it is arrives in sizes */
   async calculateSize(id: string): Promise<void> {
-    if (!this.sizesRead) await this.loadSizes();
+    if (!this.sizesRead) {
+      await this.loadSizes();
+    }
     await this.link.call(Admin.method.calculateSize, { id });
   }
   async stopSize(id: string): Promise<void> {
@@ -190,7 +208,9 @@ export class AdminStore {
   /* the details of git of a repository, by the id of its item */
   async repository(repositoryId: string): Promise<RepositoryInfo> {
     const read = await this.link.call(Admin.method.readRepository, { repositoryId });
-    if (!read.repository) return { repository: false, outside: read.outside };
+    if (!read.repository) {
+      return { repository: false, outside: read.outside };
+    }
     return {
       repository: true,
       outside: read.outside,
@@ -234,7 +254,9 @@ export class AdminStore {
   async loadUsers(): Promise<void> {
     const read = await this.link.call(Admin.method.readUsers, {});
     this.users.clear();
-    for (const { userId, ...facts } of read.users) this.users.set(userId, facts);
+    for (const { userId, ...facts } of read.users) {
+      this.users.set(userId, facts);
+    }
     this.usersRevision = read.revision;
     this.usersRead = true;
   }

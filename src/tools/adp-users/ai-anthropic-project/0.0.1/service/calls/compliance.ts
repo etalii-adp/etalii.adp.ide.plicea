@@ -35,11 +35,11 @@ function partsOf(content: unknown): Part[] {
   const parts: Part[] = [];
   for (const entry of listOf(content)) {
     const block = readOf(entry);
-    if (block.type === 'text' && typeof block.text === 'string' && block.text.trim())
+    if (block.type === 'text' && typeof block.text === 'string' && block.text.trim()) {
       parts.push({ kind: 'text', text: block.text });
-    else if (block.type === 'tool_use')
+    } else if (block.type === 'tool_use') {
       parts.push({ kind: 'tool', name: textOf(block.name) ?? 'tool', input: shownOf(block.input) });
-    else if (block.type === 'tool_result')
+    } else if (block.type === 'tool_result') {
       parts.push({
         kind: 'tool',
         name: 'result',
@@ -47,6 +47,7 @@ function partsOf(content: unknown): Part[] {
         result: shownOf(block.content),
         ...(block.is_error === true ? { failed: true } : {}),
       });
+    }
   }
   return parts;
 }
@@ -54,7 +55,9 @@ function partsOf(content: unknown): Part[] {
 /** A message of a chat, as the viewer shows it; null where it shows nothing. */
 export function complianceMessageOf(said: Read): Message | null {
   const parts = partsOf(said.content);
-  if (!parts.length) return null;
+  if (!parts.length) {
+    return null;
+  }
   const tools = parts.every(part => part.kind === 'tool' && part.name === 'result');
   return {
     id: textOf(said.id) ?? '',
@@ -95,7 +98,9 @@ export class ComplianceSource implements Source {
       for (const entry of listOf(said.data)) {
         const one = readOf(entry);
         const id = textOf(one.id);
-        if (!id || one.deleted_at) continue;
+        if (!id || one.deleted_at) {
+          continue;
+        }
         const project: Project = {
           id,
           name: textOf(one.name) ?? id,
@@ -107,15 +112,21 @@ export class ComplianceSource implements Source {
         projects.push(project);
       }
       page = textOf(said.next_page);
-      if (!page) break;
+      if (!page) {
+        break;
+      }
     }
     return projects;
   }
 
   async #creator(project: string): Promise<string | undefined> {
-    if (!this.#known.has(project)) await this.projects();
+    if (!this.#known.has(project)) {
+      await this.projects();
+    }
     const known = this.#known.get(project);
-    if (!known) throw new Error(`${WHAT} knows no project ${project}.`);
+    if (!known) {
+      throw new Error(`${WHAT} knows no project ${project}.`);
+    }
     return known.creator;
   }
 
@@ -135,7 +146,9 @@ export class ComplianceSource implements Source {
       for (const entry of listOf(said.data)) {
         const one = readOf(entry);
         const id = textOf(one.id);
-        if (!id || one.deleted_at) continue;
+        if (!id || one.deleted_at) {
+          continue;
+        }
         threads.push({
           id,
           title: textOf(one.name) || 'Untitled chat',
@@ -146,13 +159,17 @@ export class ComplianceSource implements Source {
         });
       }
       after = said.has_more === true ? textOf(said.last_id) : undefined;
-      if (!after) break;
+      if (!after) {
+        break;
+      }
     }
     return threads.sort((one, other) => (other.updated ?? '').localeCompare(one.updated ?? ''));
   }
 
   async messages(_project: string, thread: string, after?: string): Promise<Messages> {
-    if (!/^[A-Za-z0-9_-]+$/.test(thread)) throw new Error(`${thread} is no chat of the Compliance API.`);
+    if (!/^[A-Za-z0-9_-]+$/.test(thread)) {
+      throw new Error(`${thread} is no chat of the Compliance API.`);
+    }
     const items: Message[] = [];
     let from = after || undefined;
     let cursor = after ?? '';
@@ -169,10 +186,14 @@ export class ComplianceSource implements Source {
         const one = readOf(entry);
         cursor = textOf(one.id) ?? cursor;
         const message = complianceMessageOf(one);
-        if (message) items.push(message);
+        if (message) {
+          items.push(message);
+        }
       }
       from = said.has_more === true ? textOf(said.last_id) : undefined;
-      if (!from) break;
+      if (!from) {
+        break;
+      }
     }
     return { items, cursor };
   }
@@ -180,7 +201,9 @@ export class ComplianceSource implements Source {
   watch(_project: string, chosen: string | undefined, changed: (topic: string) => void): () => void {
     const timer = setInterval(() => {
       changed('threads');
-      if (chosen) changed(`messages:${chosen}`);
+      if (chosen) {
+        changed(`messages:${chosen}`);
+      }
     }, this.checkEveryMs);
     return () => clearInterval(timer);
   }

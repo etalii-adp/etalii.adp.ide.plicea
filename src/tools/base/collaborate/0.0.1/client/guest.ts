@@ -26,8 +26,14 @@ export class GuestPresence {
   /* the host said who takes part, or what one of them does */
   roster(participants: readonly Participant[]): void {
     this.participants = participants;
-    for (const id of this.doings.keys()) if (!participants.some(one => one.id === id)) this.doings.delete(id);
-    if (this.following && !participants.some(one => one.id === this.following)) this.following = null;
+    for (const id of this.doings.keys()) {
+      if (!participants.some(one => one.id === id)) {
+        this.doings.delete(id);
+      }
+    }
+    if (this.following && !participants.some(one => one.id === this.following)) {
+      this.following = null;
+    }
     this.tell();
   }
   presence(by: string, doing: Reported): void {
@@ -39,7 +45,9 @@ export class GuestPresence {
     this.tell();
   }
   private tell(): void {
-    for (const listener of this.listeners) listener();
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
 
   /* everybody, with what they do in a document: where a hierarchy is shared, only what they do in that one */
@@ -59,7 +67,9 @@ export class GuestPresence {
     presence: (item): Presence | null => {
       const all = this.all(item);
       const me = all.find(one => one.me);
-      if (!me) return null;
+      if (!me) {
+        return null;
+      }
       const followed = this.following ? all.find(one => one.id === this.following && !one.me) : undefined;
       return {
         me,
@@ -70,7 +80,9 @@ export class GuestPresence {
     },
     report: (item, what: Doing) => this.guest.doing(this.of(item, reported(what))),
     follow: (item, id) => {
-      if (this.following === id) return;
+      if (this.following === id) {
+        return;
+      }
       this.following = id;
       this.guest.doing(this.of(item, { follows: id }));
       this.tell();
@@ -85,17 +97,22 @@ export class GuestPresence {
   readonly whereabouts: PageFollowing = {
     places: () => {
       const by = new Map<string, Collaborator[]>();
-      if (this.guest.scoped)
+      if (this.guest.scoped) {
         for (const one of this.participants) {
           const doing = this.doings.get(one.id);
-          if (one.id === this.guest.you || !doing?.doc) continue;
+          if (one.id === this.guest.you || !doing?.doc) {
+            continue;
+          }
           by.set(doing.doc, [...(by.get(doing.doc) ?? []), collaborator(one, doing, this.guest.you)]);
         }
+      }
       this.kept = keptPlaces(this.kept, by);
       return this.kept.places;
     },
     leads: item => {
-      if (!this.guest.scoped || !this.following) return undefined;
+      if (!this.guest.scoped || !this.following) {
+        return undefined;
+      }
       const doc = this.doings.get(this.following)?.doc;
       return doc && doc !== item.id ? doc : undefined;
     },

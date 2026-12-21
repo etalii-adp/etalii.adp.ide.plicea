@@ -67,15 +67,21 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
     },
     prepare: async (project: Opened, call: Call): Promise<Answering> => {
       /* the online version keeps its example agent: a browser reaches no model of a person's and starts no program */
-      if (workspace.inBrowser) return given ? given.prepare(project, call) : notConnected();
+      if (workspace.inBrowser) {
+        return given ? given.prepare(project, call) : notConnected();
+      }
       const account = accountOf(workspace, call);
       const held = await agentSettingsOf(workspace, account, project);
       const value = (key: string): string => valueOf(held[key]);
       const connection = value(AGENT_CONNECTION);
-      if (!connection) return given ? given.prepare(project, call) : notConnected();
+      if (!connection) {
+        return given ? given.prepare(project, call) : notConnected();
+      }
       const lacks = (keys: string[]): void => {
         const missing = keys.filter(key => !value(key)).map(key => NEEDED[key]!);
-        if (missing.length) throw new Refused('not-set', `Set ${listed(missing)} in ${WHERE} to talk with the agent.`);
+        if (missing.length) {
+          throw new Refused('not-set', `Set ${listed(missing)} in ${WHERE} to talk with the agent.`);
+        }
       };
       if (connection === 'api') {
         const api = value(AGENT_API) as ModelApi;

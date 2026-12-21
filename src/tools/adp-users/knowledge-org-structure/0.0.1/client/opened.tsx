@@ -37,7 +37,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
   const { host, item, doc, named, open, locked, up } = props;
   const chart = useOrgChart(props);
   const { laid, selecting, findingOf, renaming, dragging, others, shared } = chart;
-  if (!doc?.units.length || !laid)
+  if (!doc?.units.length || !laid) {
     return (
       <div
         class="org-empty"
@@ -52,6 +52,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
         </Nothing>
       </div>
     );
+  }
   /* the field a name is typed in, in place of a unit's or over a line's middle */
   const field = (element: string, label: string): VNode => (
     <input
@@ -70,10 +71,14 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
           event.preventDefault();
           event.stopPropagation();
           chart.stopTyping();
-        } else event.stopPropagation();
+        } else {
+          event.stopPropagation();
+        }
       }}
       onBlur={event => {
-        if (chart.renamingNow.current === element) chart.typedIn(element, event.currentTarget.value);
+        if (chart.renamingNow.current === element) {
+          chart.typedIn(element, event.currentTarget.value);
+        }
       }}
     />
   );
@@ -113,7 +118,9 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
               ))}
               {doc.lines.map((line, i) => {
                 const curve = laid.curves[i];
-                if (!curve) return '';
+                if (!curve) {
+                  return '';
+                }
                 const on = selecting.on(`l.${i}`);
                 return (
                   <path

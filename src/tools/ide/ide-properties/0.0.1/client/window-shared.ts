@@ -28,7 +28,9 @@ const POP_ROOM = 320;
 /* where a searched list stands: under its button, or over it where there is no room under it, as wide as the button
    but never less than the list's least width */
 export const popAt = (button: Element | null): string => {
-  if (!button) return '';
+  if (!button) {
+    return '';
+  }
   const r = button.getBoundingClientRect();
   const width = Math.max(r.width, 220);
   const left = Math.max(4, Math.min(r.left, innerWidth - width - 4));
@@ -56,9 +58,13 @@ export function useSeek({ control, label }: { control: PropField; label: string 
     : options;
   const shown = found.slice(0, SHOWN);
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const away = (event: PointerEvent): void => {
-      if (!box.current?.contains(event.target as Node)) setOpen(false);
+      if (!box.current?.contains(event.target as Node)) {
+        setOpen(false);
+      }
     };
     /* the list is fixed on the page, so it follows its field when a box that holds the field is scrolled (as the
        Properties, also by the browser when the field is focused), and closes once the field is out of sight; a scroll
@@ -66,7 +72,9 @@ export function useSeek({ control, label }: { control: PropField; label: string 
     const moved = (event: Event): void => {
       const scrolled = event.target instanceof Document ? event.target.documentElement : event.target;
       const field = box.current;
-      if (!(scrolled instanceof Node) || !field || scrolled === field || !scrolled.contains(field)) return;
+      if (!(scrolled instanceof Node) || !field || scrolled === field || !scrolled.contains(field)) {
+        return;
+      }
       const r = field.getBoundingClientRect();
       const seen = scrolled instanceof Element ? scrolled.getBoundingClientRect() : null;
       const out =
@@ -74,8 +82,11 @@ export function useSeek({ control, label }: { control: PropField; label: string 
         r.bottom < 0 ||
         r.top > innerHeight ||
         (!!seen && (r.bottom < seen.top || r.top > seen.bottom));
-      if (out) setOpen(false);
-      else place(popAt(field));
+      if (out) {
+        setOpen(false);
+      } else {
+        place(popAt(field));
+      }
     };
     const shut = (): void => setOpen(false);
     addEventListener('pointerdown', away, true);
@@ -89,7 +100,9 @@ export function useSeek({ control, label }: { control: PropField; label: string 
   }, [open]);
   const choose = (value: string): void => {
     setOpen(false);
-    if (value !== control.field) control.set(value);
+    if (value !== control.field) {
+      control.set(value);
+    }
   };
   return {
     open,
@@ -128,7 +141,9 @@ export function useStepper({ control, label }: { control: PropStepper; label: st
   const go = (by: number): void => {
     const to =
       at < 0 ? (by > 0 ? 0 : control.among.length - 1) : Math.min(control.among.length - 1, Math.max(0, at + by));
-    if (to !== at && control.among[to] !== undefined) control.set(control.among[to]);
+    if (to !== at && control.among[to] !== undefined) {
+      control.set(control.among[to]);
+    }
   };
   return { at, go, control, label };
 }

@@ -34,5 +34,7 @@ writeFileSync(
   JSON.stringify({ main: program, mainFormat: 'module', output, disableExperimentalSEAWarning: true }, null, 2),
 );
 const built = spawnSync(process.execPath, ['--build-sea', config], { stdio: 'inherit' });
-if (built.status !== 0) process.exit(built.status ?? 1);
+if (built.status !== 0) {
+  process.exit(built.status ?? 1);
+}
 console.log(`Wrote ${output}`);

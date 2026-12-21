@@ -38,7 +38,9 @@ const named = (options: readonly Option[], value: string): string =>
 function letterGroup(scheme: string, dimension: string, fn: string): string {
   switch (scheme) {
     case 'S':
-      if (dimension === 'G') return fn[0] === 'E' ? 'Land equipment' : fn[0] === 'I' ? 'Installations' : 'Land units';
+      if (dimension === 'G') {
+        return fn[0] === 'E' ? 'Land equipment' : fn[0] === 'I' ? 'Installations' : 'Land units';
+      }
       return named(DIMENSIONS.S ?? [], dimension);
     case 'G':
       return `Tactical graphics: ${named(DIMENSIONS.G ?? [], dimension).toLowerCase()}`;
@@ -63,7 +65,9 @@ const pathOf = (
   id: string,
 ): { name: string; path: string; geometry: Geometry; min: number; max: number; shape?: GraphicShape } | undefined => {
   const info = lib.MSLookup.getInstance().getMSLInfo(id);
-  if (!info) return undefined;
+  if (!info) {
+    return undefined;
+  }
   const shape = shapeOfRule(lib, info.getDrawRule());
   return {
     name: info.getName(),
@@ -85,7 +89,9 @@ const catalogues = new Map<string, Promise<readonly CatalogueSymbol[]>>();
     leaves the tactical graphics out. */
 export function symbolCatalogue(scheme: string): Promise<readonly CatalogueSymbol[]> {
   const known = schemeOf(scheme);
-  if (!known?.drawn) return Promise.resolve([]);
+  if (!known?.drawn) {
+    return Promise.resolve([]);
+  }
   let made = catalogues.get(known.id);
   if (!made) {
     made = loaded().then(lib =>
@@ -102,7 +108,9 @@ function letterCatalogue(lib: Library): readonly CatalogueSymbol[] {
     const numeric = numericOf(code);
     const id = numeric && knownCode(lib, numeric.code);
     const info = id ? pathOf(lib, id) : undefined;
-    if (!info) continue;
+    if (!info) {
+      continue;
+    }
     /* named as Esri's table names it, which says what the letter code itself is where mil-sym-ts knows only the
        symbol it is a kind of */
     const parts = (C_NAMES[key] ?? '').split(' : ').filter(Boolean);
@@ -120,9 +128,13 @@ function numericCatalogue(lib: Library, version: number, icons: boolean): readon
     const set = basic.slice(0, 2);
     const code = `${prefix}03${set}0000${basic.slice(2)}0000`;
     const info = pathOf(lib, code);
-    if (!info || (icons && (info.geometry !== 'point' || info.max > 1))) continue;
+    if (!info || (icons && (info.geometry !== 'point' || info.max > 1))) {
+      continue;
+    }
     /* the heading of a symbol set (its entity all zeros) names the set, and is no symbol */
-    if (/^0{6}$/.test(basic.slice(2))) continue;
+    if (/^0{6}$/.test(basic.slice(2))) {
+      continue;
+    }
     found.push({ code, ...info, group: numericGroup(set) });
   }
   return found;
@@ -156,7 +168,9 @@ export async function entityChoices(scheme: string, set: string): Promise<readon
 /** The sector modifiers (1 or 2) of a symbol set of a numeric scheme, each as its two digits and its name. */
 export async function modifierChoices(scheme: string, set: string, sector: 1 | 2): Promise<readonly Option[]> {
   const version = schemeOf(scheme)?.version;
-  if (!version) return [];
+  if (!version) {
+    return [];
+  }
   const lib = await loaded();
   let list: string[][] = [];
   try {
@@ -183,7 +197,9 @@ export function countryChoices(): Promise<readonly Option[]> {
       } catch {
         letters = '';
       }
-      if (letters) found.push([digits, `${letters} (${digits})`]);
+      if (letters) {
+        found.push([digits, `${letters} (${digits})`]);
+      }
     }
     return found;
   }));
@@ -203,7 +219,9 @@ export function countryLetterChoices(): Promise<readonly Option[]> {
     const found: Option[] = [['', 'Not said']];
     for (const [digits, label] of numeric) {
       const letters = label.slice(0, 3);
-      if (digits === '000' || !/^[A-Z]{3}$/.test(letters)) continue;
+      if (digits === '000' || !/^[A-Z]{3}$/.test(letters)) {
+        continue;
+      }
       let name: string | undefined;
       try {
         name = names?.of(digits);
@@ -220,10 +238,14 @@ export function countryLetterChoices(): Promise<readonly Option[]> {
     symbol set and entity it knows. */
 export async function symbolKnown(scheme: string, code: string): Promise<boolean> {
   const known = schemeOf(scheme);
-  if (!known?.drawn) return false;
+  if (!known?.drawn) {
+    return false;
+  }
   if (known.letters) {
     const converted = numericOf(code);
-    if (!converted?.exact) return false;
+    if (!converted?.exact) {
+      return false;
+    }
     const lib = await loaded();
     return !!knownCode(lib, converted.code);
   }

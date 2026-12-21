@@ -90,7 +90,9 @@ export const newObjectId = newShortGuid;
 export function objectId(objects: readonly { id: string }[], make: () => string = newObjectId): string {
   const taken = new Set(objects.map(object => object.id));
   let id = make();
-  while (taken.has(id)) id = make();
+  while (taken.has(id)) {
+    id = make();
+  }
   return id;
 }
 
@@ -100,26 +102,54 @@ const isColour = (colour: string): boolean =>
 /* what of a look a file may hold; a key that holds anything else is as if it was not said */
 export function allowed(look: Look): Look {
   const said: Look = {};
-  if (look.pen !== undefined && PENS.includes(look.pen)) said.pen = look.pen;
-  if (look.dash !== undefined && DASHES.includes(look.dash)) said.dash = look.dash;
+  if (look.pen !== undefined && PENS.includes(look.pen)) {
+    said.pen = look.pen;
+  }
+  if (look.dash !== undefined && DASHES.includes(look.dash)) {
+    said.dash = look.dash;
+  }
   if (look.size !== undefined && Number.isFinite(look.size)) {
     const size = tenth(look.size);
-    if (size >= SIZE_RANGE[0] && size <= SIZE_RANGE[1]) said.size = size;
+    if (size >= SIZE_RANGE[0] && size <= SIZE_RANGE[1]) {
+      said.size = size;
+    }
   }
-  if (look.colour !== undefined && isColour(look.colour)) said.colour = look.colour;
-  if (look.fill !== undefined && (look.fill === NO_FILL || isColour(look.fill))) said.fill = look.fill;
-  if (look.route !== undefined && ROUTES.includes(look.route)) said.route = look.route;
-  if (look.begin !== undefined && LINE_ENDS.includes(look.begin)) said.begin = look.begin;
-  if (look.end !== undefined && LINE_ENDS.includes(look.end)) said.end = look.end;
-  if (look.font !== undefined && FONTS.includes(look.font)) said.font = look.font;
+  if (look.colour !== undefined && isColour(look.colour)) {
+    said.colour = look.colour;
+  }
+  if (look.fill !== undefined && (look.fill === NO_FILL || isColour(look.fill))) {
+    said.fill = look.fill;
+  }
+  if (look.route !== undefined && ROUTES.includes(look.route)) {
+    said.route = look.route;
+  }
+  if (look.begin !== undefined && LINE_ENDS.includes(look.begin)) {
+    said.begin = look.begin;
+  }
+  if (look.end !== undefined && LINE_ENDS.includes(look.end)) {
+    said.end = look.end;
+  }
+  if (look.font !== undefined && FONTS.includes(look.font)) {
+    said.font = look.font;
+  }
   if (look.textSize !== undefined && Number.isFinite(look.textSize)) {
     const size = tenth(look.textSize);
-    if (size >= TEXT_SIZE_RANGE[0] && size <= TEXT_SIZE_RANGE[1]) said.textSize = size;
+    if (size >= TEXT_SIZE_RANGE[0] && size <= TEXT_SIZE_RANGE[1]) {
+      said.textSize = size;
+    }
   }
-  if (look.weight !== undefined && WEIGHTS.includes(look.weight)) said.weight = look.weight;
-  if (look.italic !== undefined && typeof look.italic === 'boolean') said.italic = look.italic;
-  if (look.align !== undefined && ALIGNS.includes(look.align)) said.align = look.align;
-  if (look.textColour !== undefined && isColour(look.textColour)) said.textColour = look.textColour;
+  if (look.weight !== undefined && WEIGHTS.includes(look.weight)) {
+    said.weight = look.weight;
+  }
+  if (look.italic !== undefined && typeof look.italic === 'boolean') {
+    said.italic = look.italic;
+  }
+  if (look.align !== undefined && ALIGNS.includes(look.align)) {
+    said.align = look.align;
+  }
+  if (look.textColour !== undefined && isColour(look.textColour)) {
+    said.textColour = look.textColour;
+  }
   return said;
 }
 /* a stroke as its file holds it, in the order of its keys: what has its default is not said, and a brush alone has
@@ -139,12 +169,24 @@ function strokeOf(
     height: of.height,
     points: of.points,
   };
-  if (of.rotation) stroke.rotation = of.rotation;
-  if (look.pen && look.pen !== DEFAULTS.pen) stroke.pen = look.pen;
-  if (look.dash && look.dash !== DEFAULTS.dash) stroke.dash = look.dash;
-  if (look.size !== undefined && look.size !== DEFAULTS.size) stroke.size = look.size;
-  if (look.colour && look.colour !== DEFAULTS.colour) stroke.colour = look.colour;
-  if (widths && stroke.pen === 'brush') stroke.widths = widths;
+  if (of.rotation) {
+    stroke.rotation = of.rotation;
+  }
+  if (look.pen && look.pen !== DEFAULTS.pen) {
+    stroke.pen = look.pen;
+  }
+  if (look.dash && look.dash !== DEFAULTS.dash) {
+    stroke.dash = look.dash;
+  }
+  if (look.size !== undefined && look.size !== DEFAULTS.size) {
+    stroke.size = look.size;
+  }
+  if (look.colour && look.colour !== DEFAULTS.colour) {
+    stroke.colour = look.colour;
+  }
+  if (widths && stroke.pen === 'brush') {
+    stroke.widths = widths;
+  }
   /* the streams are the last of a stroke's line */
   const { points, widths: wide, ...first } = stroke;
   return wide ? { ...first, points, widths: wide } : { ...first, points };
@@ -153,11 +195,17 @@ function strokeOf(
 /* The highest place in the order there is and one, or the lowest and one less: a drawing without objects has
    neither, and what is first in it lies at 1, or at -1. */
 function orderOf(doc: ScribblesDocument, under: boolean): number {
-  if (!doc.objects.length) return under ? -1 : 1;
+  if (!doc.objects.length) {
+    return under ? -1 : 1;
+  }
   let [lowest, highest] = [Infinity, -Infinity];
   for (const { order } of doc.objects) {
-    if (order < lowest) lowest = order;
-    if (order > highest) highest = order;
+    if (order < lowest) {
+      lowest = order;
+    }
+    if (order > highest) {
+      highest = order;
+    }
   }
   return under ? lowest - 1 : highest + 1;
 }
@@ -167,7 +215,9 @@ function orderOf(doc: ScribblesDocument, under: boolean): number {
    still. One place is a dot. Places that are no numbers are no stroke. */
 export function addStroke(doc: ScribblesDocument, drawn: Drawn, make?: () => string): ScribblesDocument {
   const { points } = drawn;
-  if (points.length < 2 || points.length % 2 || !points.every(value => Number.isFinite(value))) return doc;
+  if (points.length < 2 || points.length % 2 || !points.every(value => Number.isFinite(value))) {
+    return doc;
+  }
   const look = allowed(drawn);
   const box = boxed(points);
   const brushed = look.pen === 'brush' && drawn.widths?.length === points.length / 2 ? drawn.widths : undefined;
@@ -175,9 +225,13 @@ export function addStroke(doc: ScribblesDocument, drawn: Drawn, make?: () => str
   const widths: number[] = [];
   for (let i = 0; i < box.points.length; i += 2) {
     const last = places.length - 2;
-    if (i && box.points[i] === places[last] && box.points[i + 1] === places[last + 1]) continue;
+    if (i && box.points[i] === places[last] && box.points[i + 1] === places[last + 1]) {
+      continue;
+    }
     places.push(box.points[i], box.points[i + 1]);
-    if (!brushed) continue;
+    if (!brushed) {
+      continue;
+    }
     const width = Number.isFinite(brushed[i / 2]) ? brushed[i / 2] : 1;
     widths.push(tenth(Math.min(WIDTH_RANGE[1], Math.max(WIDTH_RANGE[0], width))));
   }
@@ -214,7 +268,9 @@ export function addShape(
   make?: () => string,
 ): Added {
   const of = primitiveOf(primitive);
-  if (!of || !Number.isFinite(x) || !Number.isFinite(y)) return { doc, ids: [] };
+  if (!of || !Number.isFinite(x) || !Number.isFinite(y)) {
+    return { doc, ids: [] };
+  }
   const shown = Number.isFinite(zoom) && zoom > 0 ? zoom : 1;
   const [width, height] = [tenth(of.width / shown), tenth(of.height / shown)];
   const shape: ScribblesShape = {
@@ -237,13 +293,19 @@ function changed(
   ids: readonly string[],
   by: (object: ScribblesObject) => ScribblesObject,
 ): ScribblesDocument {
-  if (!ids.length) return doc;
+  if (!ids.length) {
+    return doc;
+  }
   const named = new Set(ids);
   let any = false;
   const objects = doc.objects.map(object => {
-    if (!named.has(object.id)) return object;
+    if (!named.has(object.id)) {
+      return object;
+    }
     const next = by(object);
-    if (next !== object) any = true;
+    if (next !== object) {
+      any = true;
+    }
     return next;
   });
   return any ? { ...doc, objects } : doc;
@@ -263,16 +325,26 @@ const LOOKS = {
    shape and a line that carry a text have how it is written and its colour as well; without a text they have none
    of it, as a file holds none of it then. */
 function looksOf(object: DeepReadonly<ScribblesObject>): readonly (keyof Look)[] {
-  if (object.type === 'text') return LOOKS[object.form ?? DEFAULTS.form];
-  if (object.type === 'stroke' || !object.text) return LOOKS[object.type];
+  if (object.type === 'text') {
+    return LOOKS[object.form ?? DEFAULTS.form];
+  }
+  if (object.type === 'stroke' || !object.text) {
+    return LOOKS[object.type];
+  }
   return [...LOOKS[object.type], ...WRITTEN, 'textColour'];
 }
 /* What a key of a look holds where the file does not say: a line begins as it ends, with nothing; a text is upright
    and written from the left, and the one a shape or a line carries from its middle, in the colour of ink. */
 function defaultOf(key: keyof Look, object: DeepReadonly<ScribblesObject>): Look[keyof Look] {
-  if (key === 'italic') return false;
-  if (key === 'align') return object.type === 'text' ? 'left' : 'centre';
-  if (key === 'textColour') return DEFAULTS.colour;
+  if (key === 'italic') {
+    return false;
+  }
+  if (key === 'align') {
+    return object.type === 'text' ? 'left' : 'centre';
+  }
+  if (key === 'textColour') {
+    return DEFAULTS.colour;
+  }
   return DEFAULTS[key === 'begin' ? 'end' : key];
 }
 /* what the objects of a selection have of a look: the keys any of them has, and of each the value where all that
@@ -293,7 +365,9 @@ export function sharedLook(doc: DeepReadonly<ScribblesDocument>, ids: readonly s
         .filter(each => each.has.includes(key))
         .map(({ object }) => (object as Look)[key] ?? defaultOf(key, object)),
     );
-    if (values.size === 1) [look[key]] = values;
+    if (values.size === 1) {
+      [look[key]] = values;
+    }
   }
   return { has, look: look as Look };
 }
@@ -309,12 +383,16 @@ export function setLook(
   measure?: Measure,
 ): ScribblesDocument {
   const to = allowed(look);
-  if (!Object.keys(to).length) return doc;
+  if (!Object.keys(to).length) {
+    return doc;
+  }
   let among: Among | undefined;
   return changed(doc, ids, object => {
     const has = looksOf(object).filter(key => to[key] !== undefined);
     const was = object as Look;
-    if (has.every(key => (was[key] ?? defaultOf(key, object)) === to[key])) return object;
+    if (has.every(key => (was[key] ?? defaultOf(key, object)) === to[key])) {
+      return object;
+    }
     if (object.type === 'stroke') {
       const is: Look = {
         pen: object.pen ?? DEFAULTS.pen,
@@ -326,13 +404,23 @@ export function setLook(
       return strokeOf(object, is, object.widths);
     }
     const next: Record<string, unknown> = { ...object };
-    for (const key of has)
-      if (to[key] === defaultOf(key, object)) delete next[key];
-      else next[key] = to[key];
-    if (object.type === 'text') return rewritten(object, next as unknown as ScribblesText, measure);
-    if (object.type !== 'line') return next as unknown as ScribblesObject;
+    for (const key of has) {
+      if (to[key] === defaultOf(key, object)) {
+        delete next[key];
+      } else {
+        next[key] = to[key];
+      }
+    }
+    if (object.type === 'text') {
+      return rewritten(object, next as unknown as ScribblesText, measure);
+    }
+    if (object.type !== 'line') {
+      return next as unknown as ScribblesObject;
+    }
     /* a line that is no curve any more has no bend, and a line that is written says where its ends are now */
-    if ((next.route ?? DEFAULTS.route) !== 'curve') delete next.bend;
+    if ((next.route ?? DEFAULTS.route) !== 'curve') {
+      delete next.bend;
+    }
     return lineOf(settled(next as unknown as ScribblesLine, (among ??= amongOf(doc.objects))));
   });
 }
@@ -389,9 +477,13 @@ export function addLine(
   make?: () => string,
 ): Added {
   const among = amongOf(doc.objects);
-  if (!somewhere(from, among) || !somewhere(to, among)) return { doc, ids: [] };
+  if (!somewhere(from, among) || !somewhere(to, among)) {
+    return { doc, ids: [] };
+  }
   const ends = [endOf(from, among), endOf(to, among)];
-  if (ends[0].x === ends[1].x && ends[0].y === ends[1].y) return { doc, ids: [] };
+  if (ends[0].x === ends[1].x && ends[0].y === ends[1].y) {
+    return { doc, ids: [] };
+  }
   const { route, begin, end, dash, size, colour } = allowed(look);
   const line = lineOf({
     id: objectId(doc.objects, make),
@@ -419,9 +511,13 @@ export function setEnd(
 ): ScribblesDocument {
   const among = amongOf(doc.objects);
   return changed(doc, [id], object => {
-    if (object.type !== 'line' || !somewhere(end, among)) return object;
+    if (object.type !== 'line' || !somewhere(end, among)) {
+      return object;
+    }
     const now = settled({ ...object, [which]: endOf(end, among) }, among);
-    if (now.from.x === now.to.x && now.from.y === now.to.y) return object;
+    if (now.from.x === now.to.x && now.from.y === now.to.y) {
+      return object;
+    }
     return sameEnd(now.from, object.from) && sameEnd(now.to, object.to) ? object : now;
   });
 }
@@ -430,10 +526,14 @@ export function setEnd(
 export function setBend(doc: ScribblesDocument, id: string, bend?: readonly [number, number]): ScribblesDocument {
   const among = amongOf(doc.objects);
   return changed(doc, [id], object => {
-    if (object.type !== 'line' || (object.route ?? DEFAULTS.route) !== 'curve') return object;
+    if (object.type !== 'line' || (object.route ?? DEFAULTS.route) !== 'curve') {
+      return object;
+    }
     const to =
       bend && Number.isFinite(bend[0]) && Number.isFinite(bend[1]) ? [tenth(bend[0]), tenth(bend[1])] : undefined;
-    if (to?.[0] === object.bend?.[0] && to?.[1] === object.bend?.[1]) return object;
+    if (to?.[0] === object.bend?.[0] && to?.[1] === object.bend?.[1]) {
+      return object;
+    }
     const { bend: _was, ...rest } = object;
     return lineOf(settled({ ...rest, ...(to ? { bend: [to[0], to[1]] as [number, number] } : {}) }, among));
   });
@@ -453,7 +553,9 @@ export const setEnds = (
 function held(line: ScribblesLine, next: ScribblesLine, named: ReadonlySet<string>): ScribblesLine {
   const stays = (end: ScribblesEnd): boolean => end.object !== undefined && !named.has(end.object);
   const [from, to] = [stays(line.from), stays(line.to)];
-  if (from && to) return line;
+  if (from && to) {
+    return line;
+  }
   return from || to ? { ...next, from: from ? line.from : next.from, to: to ? line.to : next.to } : next;
 }
 const together = (
@@ -464,10 +566,14 @@ const together = (
 ): ScribblesDocument => {
   const named = new Set(ids);
   return changed(doc, ids, object => {
-    if (measure && isLabel(object)) return relabelled(object, by(sized(object, measure)) as ScribblesText, measure);
+    if (measure && isLabel(object)) {
+      return relabelled(object, by(sized(object, measure)) as ScribblesText, measure);
+    }
     const next = by(object);
     /* a memo whose box is another one is as high as its text needs in it */
-    if (measure && next.type === 'text' && next !== object) return holding(next, measure);
+    if (measure && next.type === 'text' && next !== object) {
+      return holding(next, measure);
+    }
     return object.type === 'line' && next.type === 'line' && next !== object ? held(object, next, named) : next;
   });
 };
@@ -524,7 +630,9 @@ export function turn(
 
 /* an end of a line as it is once the shape it was attached to is gone: loose, where its anchor point was then */
 function loosened(end: ScribblesEnd, gone: ReadonlySet<string>, among: Among): ScribblesEnd {
-  if (end.object === undefined || !gone.has(end.object)) return end;
+  if (end.object === undefined || !gone.has(end.object)) {
+    return end;
+  }
   const { x, y } = anchorUnder(end, among) ?? end;
   return { x, y };
 }
@@ -533,12 +641,16 @@ function loosened(end: ScribblesEnd, gone: ReadonlySet<string>, among: Among): S
    document does not hold. */
 export function remove(doc: ScribblesDocument, ids: readonly string[]): ScribblesDocument {
   const gone = new Set(ids);
-  if (!doc.objects.some(object => gone.has(object.id))) return doc;
+  if (!doc.objects.some(object => gone.has(object.id))) {
+    return doc;
+  }
   const among = amongOf(doc.objects);
   const objects = doc.objects
     .filter(object => !gone.has(object.id))
     .map(object => {
-      if (object.type !== 'line') return object;
+      if (object.type !== 'line') {
+        return object;
+      }
       const from = loosened(object.from, gone, among);
       const to = loosened(object.to, gone, among);
       return from === object.from && to === object.to ? object : { ...object, from, to };
@@ -555,7 +667,9 @@ const dragged = (path: readonly number[], radius: number): boolean =>
    out as a whole. A shape, a connection line and a text stay (FR-027), and the others are the objects they were. A
    drag that came over no stroke gives the drawing it was given. */
 export function eraseStrokes(doc: ScribblesDocument, path: readonly number[], radius: number): ScribblesDocument {
-  if (!dragged(path, radius)) return doc;
+  if (!dragged(path, radius)) {
+    return doc;
+  }
   const objects = doc.objects.filter(object => object.type !== 'stroke' || !rubbed(object, path, radius));
   return objects.length === doc.objects.length ? doc : { ...doc, objects };
 }
@@ -570,13 +684,19 @@ export function eraseArea(
   radius: number,
   make?: () => string,
 ): ScribblesDocument {
-  if (!dragged(path, radius)) return doc;
+  if (!dragged(path, radius)) {
+    return doc;
+  }
   const added: ScribblesStroke[] = [];
   let cut = false;
   const objects = doc.objects.flatMap((object): ScribblesObject[] => {
-    if (object.type !== 'stroke') return [object];
+    if (object.type !== 'stroke') {
+      return [object];
+    }
     const parts = left(object, path, radius);
-    if (!parts) return [object];
+    if (!parts) {
+      return [object];
+    }
     cut = true;
     const strokes = parts.map((part, i) =>
       strokeOf(
@@ -628,9 +748,15 @@ function holding(memo: ScribblesText, measure?: Measure): ScribblesText {
    high as its text needs, and a label that is turned has the corner its first line starts at where it was drawn, so
    that it begins where it began. Without a measure nobody knows how large it is, and it is as it says. */
 function rewritten(was: ScribblesText, next: ScribblesText, measure?: Measure): ScribblesText {
-  if (!measure) return next;
-  if (!isLabel(next)) return holding(next, measure);
-  if (!next.rotation) return next;
+  if (!measure) {
+    return next;
+  }
+  if (!isLabel(next)) {
+    return holding(next, measure);
+  }
+  if (!next.rotation) {
+    return next;
+  }
   const [wide, high] = measure(was);
   const [width, height] = measure(next);
   const turned = { x: next.x, y: next.y, width: tenth(wide), height: tenth(high), rotation: next.rotation };
@@ -648,7 +774,9 @@ export function addLabel(
   make?: () => string,
 ): Added {
   const says = typed(text);
-  if (!says || !Number.isFinite(x) || !Number.isFinite(y)) return { doc, ids: [] };
+  if (!says || !Number.isFinite(x) || !Number.isFinite(y)) {
+    return { doc, ids: [] };
+  }
   const label: ScribblesText = {
     id: objectId(doc.objects, make),
     type: 'text',
@@ -673,7 +801,9 @@ export function addMemo(
 ): Added {
   const says = typed(text);
   const numbers = [box.x, box.y, box.width, box.height].every(value => Number.isFinite(value));
-  if (!says || !numbers || !(box.width > 0) || !(box.height > 0)) return { doc, ids: [] };
+  if (!says || !numbers || !(box.width > 0) || !(box.height > 0)) {
+    return { doc, ids: [] };
+  }
   const memo: ScribblesText = holding(
     {
       id: objectId(doc.objects, make),
@@ -698,9 +828,12 @@ export function addMemo(
 export function setText(doc: ScribblesDocument, id: string, text: string, measure?: Measure): ScribblesDocument {
   const says = typed(text);
   const object = doc.objects.find(each => each.id === id);
-  if (!object || object.type === 'stroke' || (object.text ?? '') === says) return doc;
-  if (object.type === 'text')
+  if (!object || object.type === 'stroke' || (object.text ?? '') === says) {
+    return doc;
+  }
+  if (object.type === 'text') {
     return says ? changed(doc, [id], () => rewritten(object, { ...object, text: says }, measure)) : remove(doc, [id]);
+  }
   const { text: _was, font, textSize, weight, italic, align, textColour, ...bare } = object;
   const next = says ? { ...object, text: says } : bare;
   const among = next.type === 'line' ? amongOf(doc.objects) : undefined;
@@ -750,12 +883,16 @@ export function paste(
 ): Pasted {
   const read = as.objects(lines);
   const frame = read && frameOf(read);
-  if (!read || !frame) return { doc, ids: [] };
+  if (!read || !frame) {
+    return { doc, ids: [] };
+  }
   const taken = new Set(doc.objects.map(object => object.id));
   const ids = new Map<string, string>();
   for (const { id } of read) {
     let now = make();
-    while (taken.has(now)) now = make();
+    while (taken.has(now)) {
+      now = make();
+    }
     taken.add(now);
     ids.set(id, now);
   }
@@ -804,10 +941,14 @@ const numbered = (doc: ScribblesDocument, to: ReadonlyMap<string, number>): Scri
 function toEnd(doc: ScribblesDocument, ids: readonly string[], front: boolean): ScribblesDocument {
   const { stack, named } = lying(doc, ids);
   const rest = stack.filter(object => !named.has(object.id));
-  if (!named.size || !rest.length) return doc;
+  if (!named.size || !rest.length) {
+    return doc;
+  }
   /* it is there where none of the others lies beyond the nearest of it */
   const beyond = front ? stack.slice(-named.size) : stack.slice(0, named.size);
-  if (beyond.every(object => named.has(object.id))) return doc;
+  if (beyond.every(object => named.has(object.id))) {
+    return doc;
+  }
   const edge = front ? rest[rest.length - 1].order + 1 : rest[0].order - named.size;
   return numbered(
     doc,
@@ -823,15 +964,28 @@ export const toBack = (doc: ScribblesDocument, ids: readonly string[]): Scribble
    next number, and so do those over it that this reaches. What has nothing to pass is left. */
 function step(doc: ScribblesDocument, ids: readonly string[], up: boolean): ScribblesDocument {
   const { stack, named } = lying(doc, ids);
-  if (!named.size || named.size === stack.length) return doc;
+  if (!named.size || named.size === stack.length) {
+    return doc;
+  }
   const numbers = stack.map(object => object.order);
   const to = [...stack];
   const pass = (at: number, by: number): void => {
-    if (named.has(to[at].id) && !named.has(to[at + by].id)) [to[at], to[at + by]] = [to[at + by], to[at]];
+    if (named.has(to[at].id) && !named.has(to[at + by].id)) {
+      [to[at], to[at + by]] = [to[at + by], to[at]];
+    }
   };
-  if (up) for (let at = to.length - 2; at >= 0; at--) pass(at, 1);
-  else for (let at = 1; at < to.length; at++) pass(at, -1);
-  if (to.every((object, at) => object === stack[at])) return doc;
+  if (up) {
+    for (let at = to.length - 2; at >= 0; at--) {
+      pass(at, 1);
+    }
+  } else {
+    for (let at = 1; at < to.length; at++) {
+      pass(at, -1);
+    }
+  }
+  if (to.every((object, at) => object === stack[at])) {
+    return doc;
+  }
   const orders = new Map<string, number>();
   let under: { order: number; id: string } | undefined;
   to.forEach((object, at) => {

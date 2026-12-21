@@ -50,7 +50,9 @@ export function openDiff(of: DiffOf): void {
     'Diff: ' + of.name,
     'Difference',
   );
-  if (!open.has(item)) open.set(item, { ...of, asked: '', unified: false, at: -1 });
+  if (!open.has(item)) {
+    open.set(item, { ...of, asked: '', unified: false, at: -1 });
+  }
   openDoc(item);
 }
 
@@ -94,7 +96,9 @@ export function diffWithLocal(file: FileNamed, name: string, at: string, called 
 export function rowsOf(before: string, after: string, unified: boolean): { rows: DiffRow[]; count: number } {
   const lines = (text: string): string[] => {
     const all = text.split('\n').map(line => line.replace(/\r$/, ''));
-    if (all.at(-1) === '') all.pop();
+    if (all.at(-1) === '') {
+      all.pop();
+    }
     return all;
   };
   const marked = compared(lines(before), lines(after));
@@ -113,8 +117,9 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
     }
     const gone: string[] = [];
     const come: string[] = [];
-    for (; at < marked.length && marked[at].mark !== ' '; at++)
+    for (; at < marked.length && marked[at].mark !== ' '; at++) {
       (marked[at].mark === '-' ? gone : come).push(marked[at].text);
+    }
     const kind = gone.length && come.length ? 'changed' : gone.length ? 'deleted' : 'added';
     /* what changed within the lines of the difference, word by word */
     const within = changedWithin(gone, come);
@@ -127,14 +132,16 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
       come.forEach((text, line) =>
         rows.push({ kind: 'added', at: count, after: lineOf(++right, text, within.come[line]) }),
       );
-    } else
-      for (let line = 0; line < Math.max(gone.length, come.length); line++)
+    } else {
+      for (let line = 0; line < Math.max(gone.length, come.length); line++) {
         rows.push({
           kind: line < gone.length && line < come.length ? kind : line < gone.length ? 'deleted' : 'added',
           at: count,
           ...(line < gone.length ? { before: lineOf(++left, gone[line], within.gone[line]) } : {}),
           ...(line < come.length ? { after: lineOf(++right, come[line], within.come[line]) } : {}),
         });
+      }
+    }
     count++;
   }
   return { rows, count };
@@ -143,11 +150,15 @@ export function rowsOf(before: string, after: string, unified: boolean): { rows:
 /* draws the difference a tab is of; what is compared with the disk is read again when the repository's state moved */
 export const diffTool: PageTool = (area, item) => {
   const shown = open.get(item);
-  if (!shown) return draw(area, null);
+  if (!shown) {
+    return draw(area, null);
+  }
   /* the document area is one for every tab: an answer that comes after another tab was shown is kept for when this
      one shows again, and is drawn over nothing */
   const again = (): void => {
-    if (area.isConnected && open.get(item) === shown && state.document.id === item.id) diffTool(area, item);
+    if (area.isConnected && open.get(item) === shown && state.document.id === item.id) {
+      diffTool(area, item);
+    }
   };
   /* what two commits have stays; what is on disk is another once git or a file says so */
   const asked = shown.between.to ? 'kept' : `${project.git.revision}/${project.content.revision}`;
@@ -155,12 +166,16 @@ export const diffTool: PageTool = (area, item) => {
     shown.asked = asked;
     project.git.diff(shown.file, shown.between).then(
       found => {
-        if (shown.asked !== asked) return;
+        if (shown.asked !== asked) {
+          return;
+        }
         [shown.found, shown.refused] = [found, undefined];
         again();
       },
       (error: unknown) => {
-        if (shown.asked !== asked) return;
+        if (shown.asked !== asked) {
+          return;
+        }
         shown.refused = error instanceof Refused ? error.message : 'The difference could not be read.';
         again();
       },
@@ -191,7 +206,9 @@ export const diffTool: PageTool = (area, item) => {
           again();
         },
         go: by => {
-          if (!count) return;
+          if (!count) {
+            return;
+          }
           shown.at = shown.at < 0 || shown.at >= count ? (by > 0 ? 0 : count - 1) : (shown.at + by + count) % count;
           again();
           $maybe(`.diff [data-d="${shown.at}"]`, area)?.scrollIntoView({ block: 'center' });

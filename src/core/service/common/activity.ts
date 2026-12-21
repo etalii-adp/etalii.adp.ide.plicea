@@ -21,7 +21,9 @@ export function asked(): () => void {
   lastMs = clock();
   let ended = false;
   return () => {
-    if (ended) return;
+    if (ended) {
+      return;
+    }
     ended = true;
     underWay--;
     lastMs = clock();
@@ -38,7 +40,9 @@ export async function quiet(task: GivingWay): Promise<void> {
   for (;;) {
     const now = clock();
     const still = underWay ? QUIET_MS : QUIET_MS - (now - lastMs);
-    if (still <= 0 || task.spentMs >= GIVES_WAY_MS) return;
+    if (still <= 0 || task.spentMs >= GIVES_WAY_MS) {
+      return;
+    }
     const step = Math.min(still, GIVES_WAY_MS - task.spentMs);
     await wait(step);
     task.spentMs += step;

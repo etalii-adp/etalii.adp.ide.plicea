@@ -23,7 +23,9 @@ export function offsetOf(text: string, at: TextPlace): number {
   let offset = 0;
   for (let line = 1; line < at.line; line++) {
     const next = text.indexOf('\n', offset);
-    if (next < 0) return text.length;
+    if (next < 0) {
+      return text.length;
+    }
     offset = next + 1;
   }
   const end = text.indexOf('\n', offset);

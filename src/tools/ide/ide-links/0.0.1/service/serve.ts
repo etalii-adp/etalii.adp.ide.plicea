@@ -12,7 +12,9 @@ export function serve(host: StoreHost): void {
   const indexes = new WeakMap<OpenedProject, ItemIndex>();
   const indexOf = (project: OpenedProject): ItemIndex => {
     let index = indexes.get(project);
-    if (!index) indexes.set(project, (index = new ItemIndex(links, project, itemsCacheOf(project.disk.id))));
+    if (!index) {
+      indexes.set(project, (index = new ItemIndex(links, project, itemsCacheOf(project.disk.id))));
+    }
     return index;
   };
 

@@ -16,7 +16,9 @@ const DOT_RING = 2;
    under itself (a military symbol's modifiers, the staff of a headquarters), and centred across the mark's body (the
    symbol without its modifiers) */
 export function namePlace(mark?: FeatureMark): { x: number; y: number } {
-  if (!mark) return { x: POINT_SIZE / 2, y: POINT_SIZE - POINT_INSET + DOT_RING + NAME_GAP };
+  if (!mark) {
+    return { x: POINT_SIZE / 2, y: POINT_SIZE - POINT_INSET + DOT_RING + NAME_GAP };
+  }
   const body = mark.body ?? { x: 0, y: 0, width: mark.width, height: mark.height };
   return { x: body.x + body.width / 2 - mark.anchor.x, y: mark.height - mark.anchor.y + NAME_GAP };
 }

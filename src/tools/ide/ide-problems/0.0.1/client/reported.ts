@@ -22,10 +22,15 @@ export function report(item: Item, found: readonly ToolProblem[]): void {
     disables: false,
     ...(one.select ? { select: one.select } : {}),
   }));
-  if (problems.length) byItem.set(item.id, { said, problems });
-  else byItem.delete(item.id);
+  if (problems.length) {
+    byItem.set(item.id, { said, problems });
+  } else {
+    byItem.delete(item.id);
+  }
   /* the same problems again keep what picking them selects up to date, and draw nothing again */
-  if ((was?.said ?? '[]') !== said) mine()?.changed();
+  if ((was?.said ?? '[]') !== said) {
+    mine()?.changed();
+  }
 }
 
 /* what failed of what was done, the newest first; each stays until it is dismissed or taken again, and the same words
@@ -36,11 +41,15 @@ const MOST_FAILURES = 20;
 
 export function failed(message: string, item?: Item, step?: FailedStep): boolean {
   const reach = page();
-  if (!reach?.windows.offered('problems')) return false;
+  if (!reach?.windows.offered('problems')) {
+    return false;
+  }
   const of = item ?? reach.model.root();
   const gone = (): void => {
     const at = failures.indexOf(problem);
-    if (at >= 0) failures.splice(at, 1);
+    if (at >= 0) {
+      failures.splice(at, 1);
+    }
     mine()?.changed();
   };
   const problem: ShownProblem = {
@@ -60,7 +69,9 @@ export function failed(message: string, item?: Item, step?: FailedStep): boolean
       : { label: 'Dismiss', run: gone },
   };
   const same = failures.findIndex(one => one.item.id === of.id && one.message === message);
-  if (same >= 0) failures.splice(same, 1);
+  if (same >= 0) {
+    failures.splice(same, 1);
+  }
   failures.unshift(problem);
   failures.splice(MOST_FAILURES);
   /* the status bar's count of the errors draws the eye to it (titlebar.ts); the tool windows stay where they are */
@@ -71,13 +82,17 @@ export function failed(message: string, item?: Item, step?: FailedStep): boolean
 /** Every problem there is now: what is wrong with the project's files, then what the tools found. */
 export function problemsNow(): readonly ShownProblem[] {
   const reach = page();
-  if (!reach) return [];
+  if (!reach) {
+    return [];
+  }
   mine()?.read();
   /* a failure of an item that is gone is of no use any more; the failures are listed first, the newest at the top */
   const failing = failures.filter(one => reach.model.alive(one.item));
   const reported = [...byItem.values()].flatMap(one => one.problems);
   const stored = reach.project().status.problems;
-  if (!reported.length) return failing.length ? [...failing, ...stored] : stored;
+  if (!reported.length) {
+    return failing.length ? [...failing, ...stored] : stored;
+  }
   /* what the service's check of a file found and the tool that shows it reports too is listed once, as the tool
      reports it: picking it there selects what it is about */
   const told = new Set(reported.map(one => `${one.item.id}\n${one.message}`));

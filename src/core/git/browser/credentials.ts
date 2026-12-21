@@ -62,7 +62,9 @@ export class Credentials {
   /** the token of the next push, remembered where that was asked */
   async lend(address: string, token: string, remember: boolean): Promise<void> {
     this.lent = token ? { token } : null;
-    if (token && remember) await this.store.set(address, token);
+    if (token && remember) {
+      await this.store.set(address, token);
+    }
   }
   /** the token to push to an address with: the one given for this push, or the one remembered for it */
   async forPush(address: string): Promise<string | undefined> {

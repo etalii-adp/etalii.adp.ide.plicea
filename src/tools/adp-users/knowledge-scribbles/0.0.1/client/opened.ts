@@ -259,7 +259,9 @@ const written = (
   host.shell
     .editSeveral(() => {
       const held = host.hierarchy.doc<ScribblesDocument>(item);
-      if (held === undefined) return undefined;
+      if (held === undefined) {
+        return undefined;
+      }
       const doc = (held ?? { objects: [] }) as ScribblesDocument;
       const next = by(doc);
       return next === doc ? undefined : [{ item, doc: next }];
@@ -272,9 +274,12 @@ const written = (
 /* a colour that is typed as its value: told where it is one, and said how one is written where it is not */
 const valued = (host: ToolHost, value: string, set: (colour: string) => void): void => {
   const colour = value.toLowerCase();
-  if (COLOUR_VALUE.test(colour)) set(colour);
-  else {
-    if (value) host.shell.toast('A colour value is written as #rrggbb, as #1a7f5c.');
+  if (COLOUR_VALUE.test(colour)) {
+    set(colour);
+  } else {
+    if (value) {
+      host.shell.toast('A colour value is written as #rrggbb, as #1a7f5c.');
+    }
     host.shell.redraw({ view: false, sheet: true });
   }
 };
@@ -551,7 +556,9 @@ const eraserSheet = (host: ToolHost): PropSheet => ({
             String(chosen.eraser),
             ERASER_SIZES.map(size => [String(size), `${size} px`] as const),
             value => {
-              if (setEraserOf(chosen, Number(value))) host.shell.redraw();
+              if (setEraserOf(chosen, Number(value))) {
+                host.shell.redraw();
+              }
               host.shell.redraw({ view: false, sheet: true });
             },
             false,
@@ -565,11 +572,15 @@ const eraserSheet = (host: ToolHost): PropSheet => ({
 /* the sheet of the label or of the memo that is chosen: how a text is written next, a memo on its background */
 const textSheet = (host: ToolHost, way: typeof LABEL | typeof MEMO): PropSheet => {
   const writesOtherwise = (to: Look): void => {
-    if (setTextLookOf(chosen, to)) host.shell.redraw();
+    if (setTextLookOf(chosen, to)) {
+      host.shell.redraw();
+    }
     host.shell.redraw({ view: false, sheet: true });
   };
   const has: (keyof Look)[] = ['font', 'textSize', 'weight', 'italic', 'align', 'colour'];
-  if (way === MEMO) has.push('fill');
+  if (way === MEMO) {
+    has.push('fill');
+  }
   return {
     icon: wayIcon(way),
     colour: 'green',
@@ -587,11 +598,19 @@ let penShown: PropSheet | null = null;
 
 const penSheet = (host: ToolHost): PropSheet | null => {
   const { way } = chosen;
-  if (way === AREA_ERASER) return eraserSheet(host);
-  if (isText(way)) return textSheet(host, way);
-  if (!isPen(way) && !isLine(way)) return null;
+  if (way === AREA_ERASER) {
+    return eraserSheet(host);
+  }
+  if (isText(way)) {
+    return textSheet(host, way);
+  }
+  if (!isPen(way) && !isLine(way)) {
+    return null;
+  }
   const drawsOtherwise = (to: Look): void => {
-    if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) host.shell.redraw();
+    if (isPen(way) ? setLookOf(chosen, way, to) : setLineLookOf(chosen, to)) {
+      host.shell.redraw();
+    }
     host.shell.redraw({ view: false, sheet: true });
   };
   const draws: SharedLook = isPen(way)
@@ -622,7 +641,9 @@ function showPen(host: ToolHost, item: Item, locked: boolean): void {
 
 /* another way is chosen: the document area shows it, and with it the Toolbox and the Properties */
 function choose(host: ToolHost, way: string): void {
-  if (chooseWay(chosen, way)) host.shell.redraw({ sheet: true });
+  if (chooseWay(chosen, way)) {
+    host.shell.redraw({ sheet: true });
+  }
 }
 
 /* ---- the commands of the Edit menu and of the menu of a selection (FR-042, FR-043) ----------------------------- */
@@ -642,7 +663,9 @@ function onSurface(at?: Point): { place: [number, number]; zoom: number } | unde
   const placed = /^translate\((-?[\d.]+) (-?[\d.]+)\) scale\((-?[\d.e-]+)\)$/.exec(
     $maybe('#doc #sc-plane')?.getAttribute('transform') ?? '',
   );
-  if (!room || !placed) return undefined;
+  if (!room || !placed) {
+    return undefined;
+  }
   const { left, top, width, height } = room.getBoundingClientRect();
   const [x, y, k] = placed.slice(1).map(Number);
   const [px, py] = at ? [at.x - left, at.y - top] : [width / 2, height / 2];
@@ -673,7 +696,9 @@ function adds(
     made = added.ids;
     return added.doc;
   }).then(done => {
-    if (!done) return false;
+    if (!done) {
+      return false;
+    }
     then?.();
     select(host, shown, made);
     return true;
@@ -711,7 +736,9 @@ function addsOf(host: ToolHost, shown: Shown<ScribblesDocument>): (entry: string
   return (entry, at) => {
     const primitive = entry.startsWith(SHAPE) ? entry.slice(SHAPE.length) : '';
     const sight = onSurface(at);
-    if (!primitiveOf(primitive) || !sight) return;
+    if (!primitiveOf(primitive) || !sight) {
+      return;
+    }
     void adds(host, shown, SHAPED, drawing => addShape(drawing, primitive, sight.place, sight.zoom));
   };
 }
@@ -732,8 +759,9 @@ function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
   const ordered = (label: string, by: (doc: ScribblesDocument, ids: readonly string[]) => ScribblesDocument) =>
     changes(() => void written(host, item, label, drawing => by(drawing, ids)));
   const copy = (): void => {
-    if (doc)
+    if (doc) {
       host.shell.clipboard.set({ of: COPIED_OF, from: item.id, lines: copied(doc as ScribblesDocument, ids, AS) });
+    }
   };
   /* writes what makes copies, and selects the copies once they are written */
   const copies = (label: string, make: (doc: ScribblesDocument) => Added, then?: () => void): void =>
@@ -745,7 +773,9 @@ function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
     cut: changes(() => {
       copy();
       void written(host, item, `Cut ${what}`, drawing => remove(drawing, ids)).then(done => {
-        if (done) shown.pick('');
+        if (done) {
+          shown.pick('');
+        }
       });
     }),
     copy: ids.length ? copy : NOTHING_SELECTED,
@@ -786,7 +816,9 @@ function editsOf(host: ToolHost, shown: Shown<ScribblesDocument>): Edits {
     remove: changes(() => {
       void written(host, item, `Delete ${what}`, drawing => remove(drawing, ids)).then(done => {
         /* what was deleted is selected no more */
-        if (done) shown.pick('');
+        if (done) {
+          shown.pick('');
+        }
       });
     }),
   };
@@ -873,7 +905,9 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
           erased: by => written(host, shown.item, ERASED, by),
           choose: way => choose(host, way),
           size: by => {
-            if (sized(chosen, chosen.way, by)) host.shell.redraw({ sheet: true });
+            if (sized(chosen, chosen.way, by)) {
+              host.shell.redraw({ sheet: true });
+            }
           },
           /* what is selected is what the document area has marked: the ids of its objects, in one text */
           selected: idsOf(shown.picked),
@@ -898,8 +932,9 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
             const [object] = namedIn(shown.doc, [id]);
             const what = !object ? 'text' : object.type === 'text' ? kindOf(object) : `text of ${kindOf(object)}`;
             return written(host, shown.item, `${emptied ? 'Delete' : 'Edit'} ${what}`, by).then(done => {
-              if (done && emptied && object?.type === 'text')
+              if (done && emptied && object?.type === 'text') {
                 shown.pick(pickedOf(idsOf(shown.picked).filter(one => one !== id)));
+              }
               return done;
             });
           },
@@ -912,7 +947,9 @@ const toolWith = (Scribbles: ScribblesView): Tool =>
       sheet: (doc, element, { item, locked }) => {
         const ids = idsOf(element);
         const objects = namedIn(doc, ids);
-        if (!objects.length) return null;
+        if (!objects.length) {
+          return null;
+        }
         const shared = sharedLook(doc, ids);
         const [one] = objects;
         const stroke = objects.length === 1 && one.type === 'stroke' ? (one.pen ?? DEFAULTS.pen) : undefined;
@@ -1102,7 +1139,9 @@ export type Pointers = Map<number, { x: number; y: number }>;
 export function moved(from: PlaneView, began: Pointers, now: Pointers): PlaneView {
   const [first, second] = [...began.keys()];
   const [a, b] = [began.get(first)!, now.get(first)!];
-  if (second === undefined || !now.has(second)) return { k: from.k, x: from.x + b.x - a.x, y: from.y + b.y - a.y };
+  if (second === undefined || !now.has(second)) {
+    return { k: from.k, x: from.x + b.x - a.x, y: from.y + b.y - a.y };
+  }
   const [c, d] = [began.get(second)!, now.get(second)!];
   const [wasX, wasY, isX, isY] = [(a.x + c.x) / 2, (a.y + c.y) / 2, (b.x + d.x) / 2, (b.y + d.y) / 2];
   const apart = Math.hypot(a.x - c.x, a.y - c.y) || 1;
@@ -1354,7 +1393,9 @@ export function useScribbles({
   const whole = (): PlaneView => fitted(boundsOf(objects), size(), LIMITS);
   /* shows the surface as a person zoomed or moved it, and keeps that for the document */
   const leave = (to: PlaneView): void => {
-    if (together?.following) followOne(null);
+    if (together?.following) {
+      followOne(null);
+    }
     left_(to);
     show(to);
   };
@@ -1363,12 +1404,16 @@ export function useScribbles({
     leave(zoomedAround(at.current, factor, x ?? width / 2, y ?? height / 2, LIMITS));
   };
   useLayoutEffect(() => {
-    if (!view) show(whole());
+    if (!view) {
+      show(whole());
+    }
   }, []);
   /* the wheel is listened to by hand: a page may only keep the wheel from scrolling in a listener that says so */
   useEffect(() => {
     const surface = room.current;
-    if (!surface) return;
+    if (!surface) {
+      return;
+    }
     const wheel = (event: WheelEvent): void => {
       event.preventDefault();
       const turn = wheelTurn(event);
@@ -1387,7 +1432,9 @@ export function useScribbles({
      its middle is in the middle of the room, where it is not in the middle half of it already */
   useEffect(() => {
     const surface = room.current;
-    if (!surface) return;
+    if (!surface) {
+      return;
+    }
     const reveal = (event: Event): void => {
       event.preventDefault();
       const box = surface.getBoundingClientRect();
@@ -1397,7 +1444,9 @@ export function useScribbles({
         on.right <= box.right - box.width / 4 &&
         on.top >= box.top + box.height / 4 &&
         on.bottom <= box.bottom - box.height / 4;
-      if (inMiddle) return;
+      if (inMiddle) {
+        return;
+      }
       const was = at.current;
       leave({
         ...was,
@@ -1413,24 +1462,30 @@ export function useScribbles({
   /* following another: its view is taken, its middle in the middle and at its zoom (FR-027) */
   const followed = together?.following?.view;
   useLayoutEffect(() => {
-    if (!followed) return;
+    if (!followed) {
+      return;
+    }
     const { width, height } = size();
     show({ x: width / 2 - followed.x * followed.zoom, y: height / 2 - followed.y * followed.zoom, k: followed.zoom });
   }, [followed?.x, followed?.y, followed?.zoom]);
   /* where this page's view is, and what it has selected, while the drawing is shared */
   useEffect(() => {
-    if (!together) return;
+    if (!together) {
+      return;
+    }
     const { width, height } = size();
     report({ view: { x: (width / 2 - now.x) / now.k, y: (height / 2 - now.y) / now.k, zoom: now.k } });
   }, [!!together, now.x, now.y, now.k]);
   useEffect(() => {
-    if (together) report({ selection: selected });
+    if (together) {
+      report({ selection: selected });
+    }
   }, [!!together, selected.join(' ')]);
   /* shows the stroke that is being drawn as far as it is, without drawing anything else again */
   const follow = (): void => {
     live.current?.setAttribute('d', pen.current ? smoothPath(pen.current.points) : '');
     /* the others see the stroke grow while it is drawn (FR-015) */
-    if (sharing.current)
+    if (sharing.current) {
       report({
         live: liveLine(
           pen.current && look
@@ -1438,6 +1493,7 @@ export function useScribbles({
             : undefined,
         ),
       });
+    }
   };
   /* the stroke that was being drawn is not one */
   const giveUp = (): void => {
@@ -1449,16 +1505,22 @@ export function useScribbles({
   const end = (): void => {
     const drawing = pen.current;
     giveUp();
-    if (!drawing || !look) return;
+    if (!drawing || !look) {
+      return;
+    }
     const { points, times } = drawing;
     const wide = look.pen === 'brush' ? widthsOf(points, times, at.current.k) : undefined;
     const drawn: Drawn = { ...look, ...traced(points, toleranceAt(at.current.k), wide) };
     const made = addStroke({ objects: [...objects, ...waiting] }, drawn).objects[objects.length + waiting.length];
-    if (made?.type !== 'stroke') return;
+    if (made?.type !== 'stroke') {
+      return;
+    }
     const gone = (): void => wait(list => list.filter(one => one !== made));
     wait(list => [...list, made]);
     drew(drawn, made.id).then(written => {
-      if (!written) gone();
+      if (!written) {
+        gone();
+      }
     }, gone);
   };
   /* what ends a stroke is the stroke as it is drawn now, whenever it is asked for, and so is what ends an erasing */
@@ -1468,38 +1530,56 @@ export function useScribbles({
   /* a stroke and an erasing end where they are when the window loses the focus, and when the document is left */
   useEffect(() => {
     const lost = (): void => {
-      if (pen.current) ending.current();
-      if (rub.current) wiping.current();
+      if (pen.current) {
+        ending.current();
+      }
+      if (rub.current) {
+        wiping.current();
+      }
       hold(false);
     };
     addEventListener('blur', lost);
     return () => {
       removeEventListener('blur', lost);
-      if (pen.current) ending.current();
-      if (rub.current) wiping.current();
+      if (pen.current) {
+        ending.current();
+      }
+      if (rub.current) {
+        wiping.current();
+      }
     };
   }, []);
   /* a stroke or a line the document holds by now is shown from the document */
   useEffect(() => {
-    if (!waiting.length) return;
+    if (!waiting.length) {
+      return;
+    }
     const held = new Set(objects.map(object => object.id));
-    if (waiting.some(one => held.has(one.id))) wait(list => list.filter(one => !held.has(one.id)));
+    if (waiting.some(one => held.has(one.id))) {
+      wait(list => list.filter(one => !held.has(one.id)));
+    }
   }, [objects]);
   /* what an object says since it was typed anew, until the document says it */
   const saying = retold && retold.until === objects ? retold : null;
   useEffect(() => {
-    if (retold && retold.until !== objects) retell(null);
+    if (retold && retold.until !== objects) {
+      retell(null);
+    }
   }, [objects, retold]);
   /* the objects as they are now: the one that was typed anew as it says since */
   const current = useMemo(() => {
-    if (!saying) return objects;
+    if (!saying) {
+      return objects;
+    }
     const { id, object } = saying;
     return object ? objects.map(one => (one.id === id ? object : one)) : objects.filter(one => one.id !== id);
   }, [objects, saying]);
   /* what is selected, as the objects of it the document holds, in the document's order, and their frame */
   const chosen = selected.join(' ');
   const marked = useMemo(() => {
-    if (!selected.length) return NOTHING;
+    if (!selected.length) {
+      return NOTHING;
+    }
     const has = new Set(selected);
     return current.filter(object => has.has(object.id));
   }, [current, chosen]);
@@ -1509,7 +1589,9 @@ export function useScribbles({
   /* the layer there is now: none once the document is another than the one its change was made of */
   const up = lift && (!lift.until || lift.until === objects) ? lift : null;
   useEffect(() => {
-    if (lift?.until && lift.until !== objects) lifting(null);
+    if (lift?.until && lift.until !== objects) {
+      lifting(null);
+    }
   }, [objects, lift]);
   /* a layer that is drawn for the first time is placed as far as the gesture is */
   useLayoutEffect(() => {
@@ -1523,9 +1605,13 @@ export function useScribbles({
   /* shows the frame that is drawn to select with, between two places of the surface, or none */
   const stretch = (to?: readonly [number, number, number, number]): void => {
     const drawn = band.current;
-    if (!drawn) return;
+    if (!drawn) {
+      return;
+    }
     const [x, y, width, height] = to ?? [0, 0, 0, 0];
-    for (const [name, value] of Object.entries({ x, y, width, height })) drawn.setAttribute(name, said(value));
+    for (const [name, value] of Object.entries({ x, y, width, height })) {
+      drawn.setAttribute(name, said(value));
+    }
   };
   /* the gesture on what is selected is given up: the selection is where it was, and a line that was drawn is none */
   const letGo = (): void => {
@@ -1539,7 +1625,9 @@ export function useScribbles({
      that it holds by now is drawn from the document alone from that moment, and not once more until the list of
      those that wait is brought up to date */
   const shown = useMemo(() => {
-    if (!waiting.length) return current;
+    if (!waiting.length) {
+      return current;
+    }
     const has = new Set(current.map(object => object.id));
     const still = waiting.filter(one => !has.has(one.id));
     return still.length ? [...current, ...sizedBy(still, measure)] : current;
@@ -1551,12 +1639,16 @@ export function useScribbles({
   /* the line that shows as it would be now: none once the document is another than the one its change was made of */
   const tying = tied && (!tied.until || tied.until === objects) ? tied : null;
   useEffect(() => {
-    if (tied?.until && tied.until !== objects) tie(null);
+    if (tied?.until && tied.until !== objects) {
+      tie(null);
+    }
   }, [objects, tied]);
   /* what shows of an erasing now: nothing once the document is another than the one its change was made of */
   const wiped = erasing && (!erasing.until || erasing.until === objects) ? erasing : null;
   useEffect(() => {
-    if (erasing?.until && erasing.until !== objects) erase(null);
+    if (erasing?.until && erasing.until !== objects) {
+      erase(null);
+    }
   }, [objects, erasing]);
   /* a place of the page's surface as a place of the drawing */
   const onPlane = (x: number, y: number): [number, number] => [
@@ -1568,7 +1660,9 @@ export function useScribbles({
   const ringAt = (where: { x: number; y: number } | null): void => {
     spot.current = where;
     const circle = ring.current;
-    if (!circle) return;
+    if (!circle) {
+      return;
+    }
     if (!where) {
       circle.setAttribute('display', 'none');
       return;
@@ -1582,25 +1676,37 @@ export function useScribbles({
      was, as large as it is now, and takes what it comes over on the way of what was left. A press takes what is under
      the circle where it stands. Only what changes is drawn again. */
   const rubTo = (doing: Rubbing, where: { x: number; y: number }, first = false): boolean => {
-    if (!eraser) return false;
+    if (!eraser) {
+      return false;
+    }
     const radius = eraser.size / 2 / at.current.k;
     const to = onPlane(where.x, where.y);
     const run = doing.runs[doing.runs.length - 1];
     const from = first ? to : (run.path.slice(-2) as [number, number]);
     doing.at = where;
-    if (first) run.path.push(...to);
-    else if (run.radius === radius) run.path.push(...to);
-    else doing.runs.push({ path: [...from, ...to], radius });
+    if (first) {
+      run.path.push(...to);
+    } else if (run.radius === radius) {
+      run.path.push(...to);
+    } else {
+      doing.runs.push({ path: [...from, ...to], radius });
+    }
     const stretch = first ? to : [...from, ...to];
     if (eraser.whole) {
       const before = doing.marks.size;
-      for (const object of doing.left)
-        if (object.type === 'stroke' && !doing.marks.has(object.id) && rubbed(object, stretch, radius))
+      for (const object of doing.left) {
+        if (object.type === 'stroke' && !doing.marks.has(object.id) && rubbed(object, stretch, radius)) {
           doing.marks.add(object.id);
-      if (doing.marks.size === before) return false;
+        }
+      }
+      if (doing.marks.size === before) {
+        return false;
+      }
     } else {
       const left = eraseArea({ objects: doing.left }, stretch, radius).objects;
-      if (left === doing.left) return false;
+      if (left === doing.left) {
+        return false;
+      }
       doing.left = left;
     }
     doing.took = true;
@@ -1631,7 +1737,9 @@ export function useScribbles({
     erase({ objects: left, until: objects });
     const back = (): void => erase(null);
     erased(erasedBy(eraser.whole, doing.runs)).then(written => {
-      if (!written) back();
+      if (!written) {
+        back();
+      }
     }, back);
   };
   wiping.current = endRub;
@@ -1640,18 +1748,23 @@ export function useScribbles({
      of the document is selected alone meanwhile, so the Properties show how what it says is written. */
   const leaving = useRef<(text: string, nowhere: boolean) => void>(() => undefined);
   const typeInto = (object: ScribblesObject, at?: { x: number; y: number }, fresh?: TextLook): void => {
-    if (!fresh && (selected.length !== 1 || selected[0] !== object.id)) select([object.id]);
+    if (!fresh && (selected.length !== 1 || selected[0] !== object.id)) {
+      select([object.id]);
+    }
     type({ object, fresh, typed: { id: object.id, at, done: (text, nowhere) => leaving.current(text, nowhere) } });
   };
   /* A label that is new, where the surface was clicked: the middle of its first line is there. A memo that is new, in
      the box that was drawn, or as large as one is on the screen where the surface was only clicked. Both say nothing
      yet, are written as the way writes, and have an id no object that shows has. */
   const begin = (doing: Writing, x: number, y: number): void => {
-    if (!writes) return;
+    if (!writes) {
+      return;
+    }
     const among = { objects: shown };
     let added: Added;
-    if (doing.kind === 'label') added = addLabel(among, [x, y], '-', writes);
-    else {
+    if (doing.kind === 'label') {
+      added = addLabel(among, [x, y], '-', writes);
+    } else {
       const k = at.current.k;
       const drawn = Math.abs(x - doing.x) >= MEMO_LEAST / k && Math.abs(y - doing.y) >= MEMO_LEAST / k;
       const box = drawn
@@ -1665,9 +1778,13 @@ export function useScribbles({
       added = addMemo(among, box, '-', writes);
     }
     const made = added.doc.objects[added.doc.objects.length - 1];
-    if (!added.ids.length || made?.type !== 'text') return;
+    if (!added.ids.length || made?.type !== 'text') {
+      return;
+    }
     const empty: ScribblesText = { ...made, text: '' };
-    if (doing.kind === 'label') empty.y = tenth(empty.y - measure(empty)[1] / 2);
+    if (doing.kind === 'label') {
+      empty.y = tenth(empty.y - measure(empty)[1] / 2);
+    }
     typeInto(empty, undefined, writes);
   };
   /* The text that was typed is left (FR-034): what it says then is one command, and nothing where it says what it
@@ -1676,12 +1793,18 @@ export function useScribbles({
      nothing is gone. The surface has the focus again where it went nowhere, so the keys are its own. */
   leaving.current = (text, nowhere) => {
     const was = typing;
-    if (!was) return;
+    if (!was) {
+      return;
+    }
     type(null);
-    if (nowhere) room.current?.focus({ preventScroll: true });
+    if (nowhere) {
+      room.current?.focus({ preventScroll: true });
+    }
     const { object, fresh } = was;
     if (fresh) {
-      if (object.type !== 'text') return;
+      if (object.type !== 'text') {
+        return;
+      }
       const memo = object.form === 'memo';
       const by = (drawing: ScribblesDocument, make: () => string): Added =>
         memo
@@ -1696,25 +1819,33 @@ export function useScribbles({
           : addLabel(drawing, [object.x, object.y], text, fresh, make);
       const added = by({ objects: shown }, () => object.id);
       const made = added.doc.objects[added.doc.objects.length - 1];
-      if (!added.ids.length || !made) return;
+      if (!added.ids.length || !made) {
+        return;
+      }
       const gone = (): void => wait(list => list.filter(one => one !== made));
       wait(list => [...list, made]);
       wrote(memo, made.id, by).then(written => {
-        if (!written) gone();
+        if (!written) {
+          gone();
+        }
       }, gone);
       return;
     }
     const { id } = object;
     const before = { objects: held };
     const after = setText(before, id, text, measure);
-    if (after === before) return;
+    if (after === before) {
+      return;
+    }
     const now = after.objects.find(one => one.id === id);
     retell({ id, object: now ? sizedBy([now], measure)[0] : null, until: objects });
     const back = (): void => retell(null);
     /* it says nothing now where it is gone, or is a shape or a line that carries no text any more */
     const emptied = !now || (now.type !== 'stroke' && !now.text);
     reworded(id, emptied, drawing => setText(drawing, id, text, measure)).then(written => {
-      if (!written) back();
+      if (!written) {
+        back();
+      }
     }, back);
   };
   /* A press with Select chosen takes what is selected, where it is on it (FR-028, FR-029): a handle of the frame
@@ -1746,19 +1877,25 @@ export function useScribbles({
       acting.current = { ...began, kind: 'band', adds: addsToSelection(event) };
       return true;
     }
-    if (locked || ((event.ctrlKey || event.metaKey) && addsToSelection(event))) return false;
+    if (locked || ((event.ctrlKey || event.metaKey) && addsToSelection(event))) {
+      return false;
+    }
     const slack = CLICK / at.current.k;
     const on = under(current, x, y, slack);
     const within = !!frame && inFrame(frame, x, y, slack);
     if (!on && !within) {
       /* where a left drag moves the canvas, a drag from the empty surface moves it and a click there selects nothing */
-      if (GESTURES.leftDrag === 'move') return false;
+      if (GESTURES.leftDrag === 'move') {
+        return false;
+      }
       acting.current = { ...began, kind: 'band', adds: false };
       return true;
     }
     if (on) {
       const among = selected.includes(on.id);
-      if (!among) select([on.id]);
+      if (!among) {
+        select([on.id]);
+      }
       acting.current = { ...began, kind: 'move', ids: among ? ids : [on.id], on: on.id };
       return true;
     }
@@ -1771,7 +1908,9 @@ export function useScribbles({
   /* the object under a place is added to what is selected, or taken out of it */
   const toggle = (x: number, y: number): void => {
     const on = under(current, x, y, CLICK / at.current.k);
-    if (on) select(toggled(selected, on.id));
+    if (on) {
+      select(toggled(selected, on.id));
+    }
   };
   /* The line a gesture makes with the pointer at a place of the surface (FR-021, FR-022): the end that is dragged is
      on the nearest anchor point of the shape that is there, or a little beside it, and loose where no shape is; the
@@ -1783,13 +1922,17 @@ export function useScribbles({
     }
     const end = endOn(shown, x, y, SNAP / at.current.k);
     const on = { on: end.object, anchor: end.anchor };
-    if (doing.kind === 'end') return { line: { ...doing.line, [doing.which]: end }, ...on };
+    if (doing.kind === 'end') {
+      return { line: { ...doing.line, [doing.which]: end }, ...on };
+    }
     return line ? { line: { id: '', type: 'line', order: 0, ...line, from: doing.from, to: end }, ...on } : null;
   };
   /* the gesture on what is selected goes on to where the pointer is: the layer of the selection is placed there, the
      frame that is drawn reaches there, or the line shows as it would be */
   const goOn = (doing: Acting, event: PointerEvent, where: { x: number; y: number }): void => {
-    if (!doing.far && Math.hypot(where.x - doing.at.x, where.y - doing.at.y) < CLICK) return;
+    if (!doing.far && Math.hypot(where.x - doing.at.x, where.y - doing.at.y) < CLICK) {
+      return;
+    }
     const [x, y] = onPlane(where.x, where.y);
     if (doing.kind === 'band' || doing.kind === 'memo') {
       doing.far = true;
@@ -1815,7 +1958,9 @@ export function useScribbles({
     const change = changeOf(doing, x, y, event.shiftKey);
     place(change.placed);
     const along = trailing.current;
-    if (along) trailed(change.by({ objects: [...along.with, ...along.lines] }).objects);
+    if (along) {
+      trailed(change.by({ objects: [...along.with, ...along.lines] }).objects);
+    }
   };
   /* The gesture on what is selected ends where the pointer is let go: a click selects, a frame selects what it
      touches beside what is selected, and a move, a scaling or a turn is one command, during which the layer stays as
@@ -1832,15 +1977,21 @@ export function useScribbles({
          in the box that was drawn. A label that was dragged from is none. */
       stretch();
       const on = doing.far ? undefined : under(current, x, y, CLICK / at.current.k);
-      if (on?.type === 'text') typeInto(on, { x: event.clientX, y: event.clientY });
-      else if (doing.kind === 'memo' || !doing.far) begin(doing, x, y);
+      if (on?.type === 'text') {
+        typeInto(on, { x: event.clientX, y: event.clientY });
+      } else if (doing.kind === 'memo' || !doing.far) {
+        begin(doing, x, y);
+      }
       return;
     }
     if (doing.kind === 'band') {
       stretch();
       if (!doing.far) {
-        if (doing.adds) toggle(x, y);
-        else if (selected.length) select([]);
+        if (doing.adds) {
+          toggle(x, y);
+        } else if (selected.length) {
+          select([]);
+        }
       } else {
         const within = touched(current, {
           x: Math.min(x, doing.x),
@@ -1848,8 +1999,11 @@ export function useScribbles({
           width: Math.abs(x - doing.x),
           height: Math.abs(y - doing.y),
         }).map(object => object.id);
-        if (!doing.adds) select(within);
-        else if (within.length) select(besides(selected, within));
+        if (!doing.adds) {
+          select(within);
+        } else if (within.length) {
+          select(besides(selected, within));
+        }
       }
       return;
     }
@@ -1866,11 +2020,15 @@ export function useScribbles({
         hover(to.on);
         const added = addLine({ objects: shown }, doing.from, to.line.to, line ?? {});
         const made = added.doc.objects[added.doc.objects.length - 1];
-        if (!added.ids.length || made?.type !== 'line') return;
+        if (!added.ids.length || made?.type !== 'line') {
+          return;
+        }
         const gone = (): void => wait(list => list.filter(one => one !== made));
         wait(list => [...list, made]);
         joined(doing.from, to.line.to, line ?? {}, made.id).then(written => {
-          if (!written) gone();
+          if (!written) {
+            gone();
+          }
         }, gone);
         return;
       }
@@ -1882,12 +2040,16 @@ export function useScribbles({
       did(doing.kind === 'end' ? 'reconnect' : 'bend', [id], drawing =>
         doing.kind === 'end' ? setEnd(drawing, id, which, end) : setBend(drawing, id, bend),
       ).then(written => {
-        if (!written) undone();
+        if (!written) {
+          undone();
+        }
       }, undone);
       return;
     }
     if (!doing.far) {
-      if (doing.kind === 'move') select(doing.on ? [doing.on] : []);
+      if (doing.kind === 'move') {
+        select(doing.on ? [doing.on] : []);
+      }
       return;
     }
     const { what, by } = changeOf(doing, x, y, event.shiftKey);
@@ -1897,7 +2059,9 @@ export function useScribbles({
       lifting(null);
     };
     did(what, doing.ids, by).then(written => {
-      if (!written) back();
+      if (!written) {
+        back();
+      }
     }, back);
   };
   /* the pointers that are down start anew from where the surface is whenever one comes or goes */
@@ -1908,18 +2072,26 @@ export function useScribbles({
   const press = (event: PointerEvent): void => {
     /* the left button of a mouse and the one that moves the canvas, a finger and the tip of a pen */
     const moves = event.button !== 0 && event.button === moveButton();
-    if (event.button !== 0 && !moves) return;
+    if (event.button !== 0 && !moves) {
+      return;
+    }
     event.preventDefault();
     if (moves) {
       const done = menuAfterPress(event);
       const from = { x: event.clientX, y: event.clientY };
       let far = false;
       const went = (moved: PointerEvent): void => {
-        if (moved.pointerId === event.pointerId && Math.hypot(moved.clientX - from.x, moved.clientY - from.y) >= CLICK)
+        if (
+          moved.pointerId === event.pointerId &&
+          Math.hypot(moved.clientX - from.x, moved.clientY - from.y) >= CLICK
+        ) {
           far = true;
+        }
       };
       const ended = (gone: PointerEvent): void => {
-        if (gone.pointerId !== event.pointerId) return;
+        if (gone.pointerId !== event.pointerId) {
+          return;
+        }
         removeEventListener('pointermove', went, true);
         removeEventListener('pointerup', ended, true);
         removeEventListener('pointercancel', ended, true);
@@ -1939,7 +2111,9 @@ export function useScribbles({
     const box = surface.getBoundingClientRect();
     const where = { x: event.clientX - box.left, y: event.clientY - box.top };
     /* a press beside the text that is typed leaves it, as the surface has the focus now, and is nothing more */
-    if (typing) return;
+    if (typing) {
+      return;
+    }
     /* a second pointer while a stroke is drawn, or while what is selected is moved: that is given up, and the two
        zoom and move the surface */
     const drawing = pen.current;
@@ -1947,9 +2121,13 @@ export function useScribbles({
     const rubbing = rub.current;
     const busy = drawing ?? doing ?? rubbing;
     if (busy) {
-      if (drawing) giveUp();
-      else if (doing) letGo();
-      else giveUpRub();
+      if (drawing) {
+        giveUp();
+      } else if (doing) {
+        letGo();
+      } else {
+        giveUpRub();
+      }
       restart(
         new Map([
           [busy.pointer, busy.at],
@@ -1970,7 +2148,9 @@ export function useScribbles({
       };
       rub.current = began;
       ringAt(where);
-      if (rubTo(began, where, true)) showRubbed(began);
+      if (rubTo(began, where, true)) {
+        showRubbed(began);
+      }
       return;
     }
     if (alone && draws) {
@@ -1995,7 +2175,9 @@ export function useScribbles({
       return;
     }
     const selects = alone && way === SELECT && !space;
-    if (selects && take(event, where)) return;
+    if (selects && take(event, where)) {
+      return;
+    }
     clicked.current = selects ? { pointer: event.pointerId, ...where, adds: !locked && addsToSelection(event) } : null;
     const pointers: Pointers = new Map(gesture.current?.now);
     pointers.set(event.pointerId, where);
@@ -2003,16 +2185,22 @@ export function useScribbles({
   };
   const move = (event: PointerEvent): void => {
     const box = (event.currentTarget as SVGSVGElement).getBoundingClientRect();
-    if (erases) ringAt({ x: event.clientX - box.left, y: event.clientY - box.top });
-    else spot.current = { x: event.clientX - box.left, y: event.clientY - box.top };
+    if (erases) {
+      ringAt({ x: event.clientX - box.left, y: event.clientY - box.top });
+    } else {
+      spot.current = { x: event.clientX - box.left, y: event.clientY - box.top };
+    }
     const rubbing = rub.current;
     if (rubbing?.pointer === event.pointerId) {
       /* every place the browser has for the pointer since the last one it told, as a pen has them */
       const between = event.getCoalescedEvents?.() ?? [];
       let took = false;
-      for (const one of between.length ? between : [event])
+      for (const one of between.length ? between : [event]) {
         took = rubTo(rubbing, { x: one.clientX - box.left, y: one.clientY - box.top }) || took;
-      if (took) showRubbed(rubbing);
+      }
+      if (took) {
+        showRubbed(rubbing);
+      }
       return;
     }
     const drawing = pen.current;
@@ -2037,7 +2225,9 @@ export function useScribbles({
       /* with a line as the way, the shape under a pointer that is not down shows where a line would start */
       if (joins && !going && !event.buttons) {
         const on = shapeAt(shown, ...onPlane(event.clientX - box.left, event.clientY - box.top), SNAP / at.current.k);
-        if (on?.id !== over) hover(on?.id);
+        if (on?.id !== over) {
+          hover(on?.id);
+        }
       }
       return;
     }
@@ -2061,7 +2251,9 @@ export function useScribbles({
       return;
     }
     const going = gesture.current;
-    if (!going?.now.has(event.pointerId)) return;
+    if (!going?.now.has(event.pointerId)) {
+      return;
+    }
     /* a press and a release at one place with Select chosen select the object under it alone, or nothing; with Ctrl
        held the object is added or taken out */
     const click = clicked.current;
@@ -2073,10 +2265,13 @@ export function useScribbles({
       Math.hypot(is.x - click.x, is.y - click.y) < CLICK
     ) {
       const [x, y] = onPlane(is.x, is.y);
-      if (click.adds) toggle(x, y);
-      else {
+      if (click.adds) {
+        toggle(x, y);
+      } else {
         const on = under(current, x, y, CLICK / at.current.k)?.id;
-        if (on || selected.length) select(on ? [on] : []);
+        if (on || selected.length) {
+          select(on ? [on] : []);
+        }
       }
     }
     const pointers: Pointers = new Map(going.now);
@@ -2089,27 +2284,43 @@ export function useScribbles({
      among them, are answered where the menu's are (common/ide/edits.ts); all of them where the focus is (keys.ts) */
   const keys: KeyScope = {
     keys: event => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return false;
+      if (event.ctrlKey || event.metaKey || event.altKey) {
+        return false;
+      }
       const to = WAY_KEYS[event.key.toLowerCase()];
       const arrow = ARROWS[event.key];
       if (event.key === ' ') {
-        if (!event.repeat && !pen.current) hold(true);
+        if (!event.repeat && !pen.current) {
+          hold(true);
+        }
       } else if (event.key === 'Escape') {
-        if (pen.current) giveUp();
-        else if (rub.current) giveUpRub();
-        else if (acting.current) letGo();
-        else if (selected.length) select([]);
-        else return false;
-      } else if (locked) return false;
-      else if (event.key === 'Enter' && way === SELECT && marked.length === 1 && marked[0].type !== 'stroke')
-        /* what is selected alone and can say something is typed into, with the caret at the end of what it says */
+        if (pen.current) {
+          giveUp();
+        } else if (rub.current) {
+          giveUpRub();
+        } else if (acting.current) {
+          letGo();
+        } else if (selected.length) {
+          select([]);
+        } else {
+          return false;
+        }
+      } else if (locked) {
+        return false;
+      } else if (event.key === 'Enter' && way === SELECT && marked.length === 1 && marked[0].type !== 'stroke')
+      /* what is selected alone and can say something is typed into, with the caret at the end of what it says */
+      {
         typeInto(marked[0]);
-      else if (arrow && ids.length && way === SELECT) {
+      } else if (arrow && ids.length && way === SELECT) {
         const far = event.shiftKey ? NUDGE_FAR : NUDGE;
         void did('move', ids, doc => moveBy(doc, ids, arrow[0] * far, arrow[1] * far));
-      } else if (to) choose(to);
-      else if (event.key === '[' || event.key === ']') sized(event.key === ']' ? 1 : -1);
-      else return false;
+      } else if (to) {
+        choose(to);
+      } else if (event.key === '[' || event.key === ']') {
+        sized(event.key === ']' ? 1 : -1);
+      } else {
+        return false;
+      }
       return true;
     },
   };
@@ -2124,7 +2335,9 @@ export function useScribbles({
         shown.filter(object => up.ids.has(object.id) && !apart(object)),
       ];
     }
-    if (wiped) return [wiped.objects, NOTHING];
+    if (wiped) {
+      return [wiped.objects, NOTHING];
+    }
     return [changing ? shown.filter(object => object.id !== changing) : shown, NOTHING];
   }, [shown, up, changing, wiped]);
   /* the object that is typed into is drawn as the element the browser edits; one that is new is drawn over all */

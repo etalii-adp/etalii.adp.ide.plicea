@@ -118,7 +118,9 @@ const Conversations = ({ listing: { found, open, none }, on }: { listing: Listin
             class={'ag-row' + (conversation.id === open ? ' on' : '')}
             data-c={conversation.id}
             onClick={event => {
-              if (!hit(event, '[data-cm]')) on.show(conversation.id);
+              if (!hit(event, '[data-cm]')) {
+                on.show(conversation.id);
+              }
             }}
             onContextMenu={event => on.menu(conversation.id, event.clientX, event.clientY)}
           >
@@ -243,7 +245,9 @@ export const Agent = ({
           aria-label="Ask the agent"
           onInput={event => {
             on.typed(event.currentTarget.value);
-            if ((event as InputEvent).data === '@') on.mention(event.currentTarget);
+            if ((event as InputEvent).data === '@') {
+              on.mention(event.currentTarget);
+            }
           }}
           onKeyDown={event => {
             if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {

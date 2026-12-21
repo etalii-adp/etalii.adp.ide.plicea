@@ -109,17 +109,23 @@ const relativeIn = (folder: string, found: readonly BuildDiagnostic[]): BuildDia
 /* where the item's file is and what may be run there; refused where the program runs none */
 function placeOf(host: ToolServiceHost, programs = true): { root: string; file: string } {
   const { where, offered } = host;
-  if (!where || (programs && !offered.processes)) throw new Error(programs ? NO_PROGRAMS : NO_FILES);
+  if (!where || (programs && !offered.processes)) {
+    throw new Error(programs ? NO_PROGRAMS : NO_FILES);
+  }
   return where;
 }
 /* a command's answer, refused in words where dotnet is not there */
 async function dotnet(io: ToolCallIo, root: string, cwd: string, words: readonly string[]) {
   try {
     const ran = await io.run('dotnet', words, { root, cwd, timeoutMs: BUILD_MS });
-    if (ran.code !== 0 && /ENOENT|not recognized|not found/i.test(ran.err) && !ran.out) throw new Error(NO_SDK);
+    if (ran.code !== 0 && /ENOENT|not recognized|not found/i.test(ran.err) && !ran.out) {
+      throw new Error(NO_SDK);
+    }
     return ran;
   } catch (error) {
-    if (error instanceof Error && /ENOENT/.test(error.message)) throw new Error(NO_SDK);
+    if (error instanceof Error && /ENOENT/.test(error.message)) {
+      throw new Error(NO_SDK);
+    }
     throw error;
   }
 }
@@ -132,27 +138,36 @@ const decoded = (bytes: Uint8Array): string => new TextDecoder().decode(bytes);
 
 /* the C# files under a folder, by their whole paths */
 async function sourcesIn(io: ToolCallIo, folder: string, found: string[] = []): Promise<string[]> {
-  if (found.length >= MOST_FILES) return found;
+  if (found.length >= MOST_FILES) {
+    return found;
+  }
   const listed = await io.files.list(folder).catch(() => []);
   for (const one of listed) {
     if (one.folder) {
-      if (!LEFT_OUT.has(one.name)) await sourcesIn(io, joined(folder, one.name), found);
-    } else if (one.name.endsWith('.cs') && found.length < MOST_FILES) found.push(joined(folder, one.name));
+      if (!LEFT_OUT.has(one.name)) {
+        await sourcesIn(io, joined(folder, one.name), found);
+      }
+    } else if (one.name.endsWith('.cs') && found.length < MOST_FILES) {
+      found.push(joined(folder, one.name));
+    }
   }
   return found;
 }
 /* the tests of a project file, where it is a project of tests: none where it is not, or cannot be read */
 async function testsOf(io: ToolCallIo, file: string, from: string): Promise<TestProject | null> {
   const text = await io.files.read(file).then(decoded, () => null);
-  if (text === null || !isTestProject(readCsproj(text))) return null;
+  if (text === null || !isTestProject(readCsproj(text))) {
+    return null;
+  }
   const tests: FoundTest[] = [];
-  for (const source of await sourcesIn(io, folderOf(file)))
+  for (const source of await sourcesIn(io, folderOf(file))) {
     tests.push(
       ...testsInSource(await io.files.read(source).then(decoded, () => '')).map(one => ({
         ...one,
         file: fromFolder(from, source),
       })),
     );
+  }
   return { path: fromFolder(from, file), name: projectNameOf(file), tests };
 }
 
@@ -210,7 +225,9 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         '--results-directory',
         results,
       ];
-      if (tests.length) words.push('--filter', tests.map(name => `FullyQualifiedName=${name}`).join('|'));
+      if (tests.length) {
+        words.push('--filter', tests.map(name => `FullyQualifiedName=${name}`).join('|'));
+      }
       const ran = await dotnet(io, root, folderOf(file), words);
       const output = `${ran.out}\n${ran.err}`;
       /* each project of tests writes a file of its own, its name starting with the prefix */
@@ -281,7 +298,9 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
           },
         );
       } catch (error) {
-        if (error instanceof Error && /ENOENT/.test(error.message)) throw new Error(NO_SDK);
+        if (error instanceof Error && /ENOENT/.test(error.message)) {
+          throw new Error(NO_SDK);
+        }
         throw error;
       }
       running.set(id, started);
@@ -316,7 +335,9 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       const projects: TestProject[] = [];
       for (const project of solution.projects) {
         const one = await testsOf(io, joined(folder, ...project.path.split('/')), folder);
-        if (one) projects.push(one);
+        if (one) {
+          projects.push(one);
+        }
       }
       return { projects };
     },

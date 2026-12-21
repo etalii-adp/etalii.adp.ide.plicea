@@ -138,11 +138,12 @@ test('a dragged node is stored at its new height, and moves among its siblings p
 });
 
 test('a new model starts from the example or empty, and both read without a finding', () => {
-  for (const made of [newExampleFile('Support agent'), newEmptyFile('Support agent')])
+  for (const made of [newExampleFile('Support agent'), newEmptyFile('Support agent')]) {
     assert.deepEqual(
       findingsOf(readBehavior(made)).filter(finding => finding.severity !== 'info'),
       [],
     );
+  }
   assert.ok(readBehavior(newExampleFile('Support agent')).nodes.length > 2);
   assert.equal(readBehavior(newEmptyFile('Support agent')).nodes.length, 0);
 });

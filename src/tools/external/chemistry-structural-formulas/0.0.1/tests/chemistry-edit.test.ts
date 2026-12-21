@@ -123,7 +123,9 @@ test('a flip turns a wedge into a hash, Clean Up lays a molecule out anew, and a
   molecule.bonds[1]!.stereo = 'W';
   flipParts(structure, [moleculeKey(molecule.id)], true);
   assert.equal(molecule.bonds[1]!.stereo, 'H');
-  for (const atom of molecule.atoms) atom.x *= 3;
+  for (const atom of molecule.atoms) {
+    atom.x *= 3;
+  }
   cleanUp(structure, molecule.id);
   const lengths = molecule.bonds.map(bond => {
     const a = molecule.atoms.find(atom => atom.id === bond.from)!;

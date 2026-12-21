@@ -39,7 +39,9 @@ export const Plane = (props: {
         {graph.edges.map(([from, relation, to], i) => {
           const a = at.get(from);
           const b = at.get(to);
-          if (!a || !b || from === to) return '';
+          if (!a || !b || from === to) {
+            return '';
+          }
           const far = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
           const [ux, uy] = [(b.x - a.x) / far, (b.y - a.y) / far];
           const of = picked === from || picked === to;

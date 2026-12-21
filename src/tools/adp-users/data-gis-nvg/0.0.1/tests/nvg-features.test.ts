@@ -67,7 +67,9 @@ test('a circle is round at its radius, an ellipse turned, an arc band between it
     return (geometry as { coordinates: [number, number][][] }).coordinates[0]!;
   };
   const centre: [number, number] = [5, 52];
-  for (const place of ring('@5')) near(kmBetween(centre, place), 1.5, 0.01, 'the circle');
+  for (const place of ring('@5')) {
+    near(kmBetween(centre, place), 1.5, 0.01, 'the circle');
+  }
   const ellipse = ring('@6').map(place => kmBetween(centre, place));
   near(Math.max(...ellipse), 2, 0.01, 'the long axis');
   near(Math.min(...ellipse), 1, 0.01, 'the short axis');

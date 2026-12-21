@@ -17,8 +17,12 @@ export const textOf = async (file: string): Promise<string | null> => {
 /* the folder of the clone a folder is in: the nearest folder above it, or itself, that holds git's own */
 export async function repositoryOf(folder: string): Promise<string | null> {
   for (let at = folder; ; at = dirname(at)) {
-    if (await stat(onDisk(at, '.git')).catch(() => null)) return at;
-    if (dirname(at) === at) return null;
+    if (await stat(onDisk(at, '.git')).catch(() => null)) {
+      return at;
+    }
+    if (dirname(at) === at) {
+      return null;
+    }
   }
 }
 /* where git keeps its own of a clone; a worktree has a file that says where that is */
@@ -50,16 +54,21 @@ async function tagsOf(git: string): Promise<Map<string, string>> {
     }
     /* the line after a tag with a message says the commit it names */
     const commit = /^\^([0-9a-f]{40,64})$/.exec(line);
-    if (commit && last) byCommit.set(commit[1], last);
+    if (commit && last) {
+      byCommit.set(commit[1], last);
+    }
     last = '';
   }
   const roots = await Roots.of(onDisk(git, 'refs', 'tags'));
   const loose = async (folder: string, prefix: string): Promise<void> => {
     for (const entry of await roots.list(folder).catch(() => [])) {
-      if (entry.folder) await loose(onDisk(folder, entry.name), prefix + entry.name + '/');
-      else {
+      if (entry.folder) {
+        await loose(onDisk(folder, entry.name), prefix + entry.name + '/');
+      } else {
         const hash = (await textOf(onDisk(folder, entry.name)))?.trim() ?? '';
-        if (!/^[0-9a-f]{40,64}$/.test(hash)) continue;
+        if (!/^[0-9a-f]{40,64}$/.test(hash)) {
+          continue;
+        }
         byCommit.set((await peeled(git, hash)) ?? hash, prefix + entry.name);
       }
     }
@@ -72,7 +81,9 @@ async function tagsOf(git: string): Promise<Map<string, string>> {
 export async function refOf(repository: string): Promise<string> {
   const git = await gitFolderOf(repository);
   const head = (await textOf(onDisk(git, 'HEAD')))?.trim() ?? '';
-  if (head.startsWith('ref: ')) return head.slice(5).replace(/^refs\/heads\//, '');
+  if (head.startsWith('ref: ')) {
+    return head.slice(5).replace(/^refs\/heads\//, '');
+  }
   /* a worktree's tags are those of the clone it is of */
   const common = (await textOf(onDisk(git, 'commondir')))?.trim();
   const tags = await tagsOf(common ? resolve(git, common) : git);
@@ -98,11 +109,17 @@ export async function whereOf(folder: string): Promise<Where> {
 export async function localPathOf(address: string, base: string): Promise<string | null> {
   const given = address.trim();
   let path: string;
-  if (/^file:\/\//i.test(given)) path = decodeURIComponent(new URL(given).pathname).replace(/^\/([a-zA-Z]:)/, '$1');
-  else if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(given)) return null;
-  else if (/^[a-zA-Z]:[\\/]/.test(given)) path = given;
-  else if (/^[^/\\]+:/.test(given)) return null;
-  else path = resolve(base, given);
+  if (/^file:\/\//i.test(given)) {
+    path = decodeURIComponent(new URL(given).pathname).replace(/^\/([a-zA-Z]:)/, '$1');
+  } else if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(given)) {
+    return null;
+  } else if (/^[a-zA-Z]:[\\/]/.test(given)) {
+    path = given;
+  } else if (/^[^/\\]+:/.test(given)) {
+    return null;
+  } else {
+    path = resolve(base, given);
+  }
   return realpath(path).catch(() => resolve(path));
 }
 /* whether a path is a folder or in it */

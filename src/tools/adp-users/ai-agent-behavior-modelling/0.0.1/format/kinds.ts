@@ -160,7 +160,9 @@ export const keywordOf = (id: string, attempts: number): string =>
 export function fromKeyword(keyword: string): { kind: KindId; attempts: number } | undefined {
   const normal = keyword.split(' ').filter(Boolean).join(' ');
   const retry = /^retry up to (\d{1,6}) times?$/i.exec(normal);
-  if (retry) return { kind: 'retry', attempts: Number(retry[1]) };
+  if (retry) {
+    return { kind: 'retry', attempts: Number(retry[1]) };
+  }
   const found = KINDS.find(kind => kind.id !== 'retry' && kind.keyword.toLowerCase() === normal.toLowerCase());
   return found ? { kind: found.id, attempts: 0 } : undefined;
 }

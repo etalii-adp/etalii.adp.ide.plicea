@@ -20,7 +20,9 @@ interface Context2D {
 /* the size in pixels a CSS font names: '30pt Bravura,Academico' is 40 */
 export function fontSizeOf(font: string): number {
   const found = /(\d+(?:\.\d+)?)(pt|px|em|rem)\b/.exec(font);
-  if (!found) return 16;
+  if (!found) {
+    return 16;
+  }
   const size = Number(found[1]);
   return found[2] === 'pt' ? (size * 4) / 3 : found[2] === 'px' ? size : size * 16;
 }
@@ -32,7 +34,9 @@ const isSign = (char: string): boolean => {
 
 /* a measure of words of the page itself, where it has a canvas */
 const pageContext = (): Context2D | undefined => {
-  if (typeof document === 'undefined' || typeof document.createElement !== 'function') return undefined;
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return undefined;
+  }
   const canvas = document.createElement('canvas') as { getContext?: (kind: string) => unknown };
   const context = typeof canvas.getContext === 'function' ? canvas.getContext('2d') : undefined;
   return context && typeof (context as Context2D).measureText === 'function' ? (context as Context2D) : undefined;
@@ -57,7 +61,9 @@ export function measuringCanvas(bravura: Bravura): { getContext(kind: string): C
           if (box) {
             top = Math.max(top, box.y + box.height);
             bottom = Math.min(bottom, box.y);
-            if (width === 0) left = Math.min(left, box.x);
+            if (width === 0) {
+              left = Math.min(left, box.x);
+            }
           }
           width += name ? bravura.width(name) : 1;
         }
@@ -71,7 +77,9 @@ export function measuringCanvas(bravura: Bravura): { getContext(kind: string): C
           fontBoundingBoxDescent: 2 * size,
         };
       }
-      if (page === null) page = pageContext();
+      if (page === null) {
+        page = pageContext();
+      }
       if (page) {
         page.font = context.font;
         return page.measureText(text);

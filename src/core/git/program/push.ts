@@ -72,8 +72,9 @@ export interface Going {
    no branch at all. */
 export async function outgoing(repository: string, state: RootRead, target: Target, root: string): Promise<Going[]> {
   let commits: CommitRead[];
-  if (target.exists) commits = await commitsOf(repository, target.tracking, state.branch);
-  else {
+  if (target.exists) {
+    commits = await commitsOf(repository, target.tracking, state.branch);
+  } else {
     const first = ['main', 'master', 'develop'].map(name => `${target.remote}/${name}`);
     const others = branchesOf(state, target.remote)
       .sort((a, b) => Number(first.includes(b)) - Number(first.includes(a)) || a.localeCompare(b))
@@ -81,10 +82,12 @@ export async function outgoing(repository: string, state: RootRead, target: Targ
     if (others.length) {
       const left = await Promise.all(others.map(other => commitsOf(repository, other, state.branch)));
       commits = left.reduce((fewest, one) => (one.length < fewest.length ? one : fewest));
-    } else commits = await git().log(repository, MOST, 0, state.branch, '');
+    } else {
+      commits = await git().log(repository, MOST, 0, state.branch, '');
+    }
   }
   const going: Going[] = [];
-  for (let at = 0; at < commits.length; at += AT_ONCE)
+  for (let at = 0; at < commits.length; at += AT_ONCE) {
     going.push(
       ...(await Promise.all(
         commits.slice(at, at + AT_ONCE).map(async commit => ({
@@ -93,6 +96,7 @@ export async function outgoing(repository: string, state: RootRead, target: Targ
         })),
       )),
     );
+  }
   return going;
 }
 /* the commits a branch of the remote has and the branch that is checked out has not */
@@ -104,7 +108,10 @@ export const missing = async (repository: string, state: RootRead, target: Targe
    remote is not as the last fetch left it. */
 export function push(repository: string, state: RootRead, target: Target, force: boolean): Promise<void> {
   return changing(repository, async () => {
-    if (!state.upstream) await git().pushNew(repository, target.remote, state.branch);
-    else await git().push(repository, target.remote, state.branch, target.branch, force);
+    if (!state.upstream) {
+      await git().pushNew(repository, target.remote, state.branch);
+    } else {
+      await git().push(repository, target.remote, state.branch, target.branch, force);
+    }
   });
 }

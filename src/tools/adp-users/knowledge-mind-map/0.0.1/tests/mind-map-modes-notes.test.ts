@@ -198,7 +198,9 @@ test('a map is shared with its modes and notes, each note an object of its own, 
   const shared = nodesOf(doc);
   const lines = shared.objects.map(lineOfNode);
   assert.equal(lines.length, 4 + 2 + 1);
-  for (const line of lines) assert.deepEqual(nodeOfLine(line), JSON.parse(line), line);
+  for (const line of lines) {
+    assert.deepEqual(nodeOfLine(line), JSON.parse(line), line);
+  }
   assert.deepEqual(treeOf(MIND_LINES.settled!(shared) as typeof shared), doc);
   /* a note that another moved at the same time is its own object, which the nodes do not disturb */
   const moved = shared.objects.map(object =>

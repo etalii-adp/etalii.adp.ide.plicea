@@ -27,7 +27,9 @@ export interface Destination {
    follow it where there is none yet, and anything else, a tag or a commit, with no branch. */
 export function destinationOf(state: RootRead, ref: string): Destination {
   const named = state.refs.find(one => one.name === ref);
-  if (named?.kind === RefKind.LOCAL) return { branch: ref, detached: '', at: named.full, label: ref };
+  if (named?.kind === RefKind.LOCAL) {
+    return { branch: ref, detached: '', at: named.full, label: ref };
+  }
   if (named?.kind === RefKind.REMOTE) {
     const branch = named.label;
     const here = state.refs.find(one => one.kind === RefKind.LOCAL && one.name === branch);
@@ -39,19 +41,26 @@ export function destinationOf(state: RootRead, ref: string): Destination {
 /* The changes that are not committed and that a checkout would write over: the changed files of the project's root
    folder, and the files git does not track there, that are another at the commit it goes to. */
 export async function inTheWay(repository: string, state: RootRead, at: string, root: string): Promise<Changed[]> {
-  if (!state.head) return [];
+  if (!state.head) {
+    return [];
+  }
   const moving = new Set<string>();
   for (const file of await filesBetween(repository, state.head, at, root)) {
     moving.add(file.path);
-    if (file.previous) moving.add(file.previous);
+    if (file.previous) {
+      moving.add(file.previous);
+    }
   }
   return state.changed.filter(change => moving.has(change.path) || (!!change.previous && moving.has(change.previous)));
 }
 
 export function checkout(repository: string, to: Destination): Promise<void> {
   return changing(repository, async () => {
-    if (to.branch) await git().switch(repository, to.branch);
-    else await git().switchDetached(repository, to.detached);
+    if (to.branch) {
+      await git().switch(repository, to.branch);
+    } else {
+      await git().switchDetached(repository, to.detached);
+    }
   });
 }
 
@@ -67,10 +76,11 @@ export async function giveUp(repository: string, root: string, way: readonly Cha
   const loose = way
     .filter(change => change.state === ChangeState.UNVERSIONED)
     .map(change => (root ? root + '/' : '') + change.path);
-  if (loose.length)
+  if (loose.length) {
     await changing(repository, async () => {
       await git().clean(repository, loose);
     });
+  }
 }
 
 /* makes a branch at a branch, a tag or a commit, or at what is checked out, and checks it out where that is asked */
@@ -78,7 +88,9 @@ export function createBranch(repository: string, name: string, at: string, check
   return changing(repository, async () => {
     await git().checkName(repository, name);
     await git().branch(repository, name, at);
-    if (checkedOut) await git().switch(repository, name);
+    if (checkedOut) {
+      await git().switch(repository, name);
+    }
   });
 }
 
@@ -101,8 +113,9 @@ export function deleteBranch(repository: string, name: string, unmerged: boolean
 export async function notMerged(repository: string, state: RootRead, name: string): Promise<number> {
   const branch = state.refs.find(one => one.kind === RefKind.LOCAL && one.name === name);
   const beside = [state.branch || state.head];
-  if (branch?.upstream && state.refs.some(one => one.kind === RefKind.REMOTE && one.name === branch.upstream))
+  if (branch?.upstream && state.refs.some(one => one.kind === RefKind.REMOTE && one.name === branch.upstream)) {
     beside.push(branch.upstream);
+  }
   const counts = await Promise.all(
     beside.filter(Boolean).map(async other => (await commitsOf(repository, other, name)).length),
   );

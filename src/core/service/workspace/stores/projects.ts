@@ -64,18 +64,24 @@ function rootAsked(given: string, within: string): string {
     .trim()
     .replace(/\\/g, '/')
     .replace(/^\/+|\/+$/g, '');
-  if (asked.split('/').includes('..') || isAbsolute(asked))
+  if (asked.split('/').includes('..') || isAbsolute(asked)) {
     throw new Refused('outside', `${given} is not a folder in ${within}.`);
+  }
   return asked;
 }
 /* Where the project of a folder is: the folder as the computer names it, and its root folder below it where that is
    not the folder itself. Refused in words where it is no folder, or holds no project. */
 async function placed(given: string, givenRoot: string): Promise<Placed> {
   const named = given.trim();
-  if (!named) throw new Refused('incomplete', 'Enter the folder of the project.');
-  if (!isAbsolute(named))
+  if (!named) {
+    throw new Refused('incomplete', 'Enter the folder of the project.');
+  }
+  if (!isAbsolute(named)) {
     throw new Refused('not-a-folder', `${named} is not a whole path. Enter the folder as your computer names it.`);
-  if (!(await isFolder(named))) throw new Refused('not-a-folder', `${named} is not a folder on this computer.`);
+  }
+  if (!(await isFolder(named))) {
+    throw new Refused('not-a-folder', `${named} is not a folder on this computer.`);
+  }
   const folder = await realpath(named);
   const repository = (await repositoryOf(folder)) ?? folder;
   /* the root folder: the one that was named, from the root of the repository, or the one that is asked for below it */
@@ -84,11 +90,12 @@ async function placed(given: string, givenRoot: string): Promise<Placed> {
   const root = relative(repository, dir).split(sep).join('/');
   const settings = await text(join(dir, SETTINGS_FILE));
   const read = settings === null ? null : readSettings(settings);
-  if (!read || 'error' in read || read.settings.kind.split('@')[0] !== SOLUTION)
+  if (!read || 'error' in read || read.settings.kind.split('@')[0] !== SOLUTION) {
     throw new Refused(
       'no-project',
       `${dir} holds no project: ${settings === null ? `it has no ${SETTINGS_FILE} file` : `its ${SETTINGS_FILE} file is not that of a solution`}.`,
     );
+  }
   return { id: shortGuidOf(repository + '\n' + root), name: read.settings.name, repository, root };
 }
 /* The project the program is started on (contracts/workspace-service.md, "Starting it"): the root folder that was
@@ -98,16 +105,24 @@ async function placed(given: string, givenRoot: string): Promise<Placed> {
 export async function startedOn(folder: string, root: string): Promise<Placed | { said: string } | undefined> {
   const at = (dir: string, below: string): Promise<Placed | { said: string }> =>
     placed(dir, below).catch((error: unknown) => {
-      if (error instanceof Refused) return { said: error.message };
+      if (error instanceof Refused) {
+        return { said: error.message };
+      }
       throw error;
     });
   const itself = await at(root ? ((await repositoryOf(folder)) ?? folder) : folder, root);
-  if (root || !('said' in itself)) return itself;
+  if (root || !('said' in itself)) {
+    return itself;
+  }
   const below: Placed[] = [];
   for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
-    if (!entry.isDirectory() || entry.name.startsWith('.')) continue;
+    if (!entry.isDirectory() || entry.name.startsWith('.')) {
+      continue;
+    }
     const found = await at(join(folder, entry.name), '');
-    if (!('said' in found)) below.push(found);
+    if (!('said' in found)) {
+      below.push(found);
+    }
   }
   return below.length === 1 ? below[0] : undefined;
 }
@@ -155,7 +170,9 @@ export function serveProjects(workspace: Workspace): void {
   };
   /* the project the program was started on is in the list as soon as anything asks for one of it */
   workspace.listed = async (account, projectId) => {
-    if (projectId === workspace.started?.id) await withStarted(account);
+    if (projectId === workspace.started?.id) {
+      await withStarted(account);
+    }
     return (await listOf(account)).projects.find(project => project.id === projectId);
   };
   /* ---- the workspaces of who is signed in (spec 101, user story 3): folders of that person's own in the data
@@ -168,7 +185,9 @@ export function serveProjects(workspace: Workspace): void {
   }
   const placeOf = async (account: Account): Promise<Place | undefined> => {
     const place = await workspace.users?.placeOf(account);
-    if (!place) return undefined;
+    if (!place) {
+      return undefined;
+    }
     const workspaces = (await place.data.workspaces(place.user)).map(one => ({
       ...one,
       path: place.data.folderOf(place.user, one),
@@ -182,7 +201,9 @@ export function serveProjects(workspace: Workspace): void {
      folder that is still to be made. */
   const realOf = async (path: string): Promise<string> => {
     const real = await realpath(path).catch(() => null);
-    if (real) return real;
+    if (real) {
+      return real;
+    }
     const parent = dirname(path);
     return parent === path ? path : join(await realOf(parent), basename(path));
   };
@@ -192,51 +213,74 @@ export function serveProjects(workspace: Workspace): void {
      project the program was started on, which is in everybody's list. */
   const confined = async (account: Account, path: string, what: string): Promise<void> => {
     const place = await placeOf(account);
-    if (!place) return;
+    if (!place) {
+      return;
+    }
     const real = await realOf(path);
-    if (!isWithin(await realOf(place.data.root), real)) return;
+    if (!isWithin(await realOf(place.data.root), real)) {
+      return;
+    }
     const started = workspace.started?.repository;
-    if (started && isWithin(await realOf(started), real)) return;
-    for (const one of place.workspaces) if (isWithin(await realOf(one.path), real)) return;
+    if (started && isWithin(await realOf(started), real)) {
+      return;
+    }
+    for (const one of place.workspaces) {
+      if (isWithin(await realOf(one.path), real)) {
+        return;
+      }
+    }
     throw new Refused('outside', `${path} is in the data folder, and not in one of your workspaces. ${what}`.trim());
   };
   const NO_WORKSPACES = (): Refused =>
     new Refused('not-here', 'This program has no data folder, and so no workspaces.');
   /* the workspace a call names, of the person's own alone; the first where it names none */
   const chosen = (place: Place, id: string): Held => {
-    if (id === EXAMPLES)
+    if (id === EXAMPLES) {
       throw new Refused(
         'examples',
         `${EXAMPLES_NAME} holds the examples of the published version: it is not renamed or deleted, and nothing new is made in it. Start Over takes the examples afresh.`,
       );
+    }
     const found = id ? place.workspaces.find(one => one.id === id) : place.workspaces[0];
-    if (!found) throw new Refused('unknown', 'That workspace is not one of yours.');
+    if (!found) {
+      throw new Refused('unknown', 'That workspace is not one of yours.');
+    }
     return found;
   };
   const workspaceName = (place: Place, given: string, but?: Held): string => {
     const name = given.trim().replace(/\s+/g, ' ');
-    if (!name) throw new Refused('incomplete', 'Enter a name for the workspace.');
-    if (place.workspaces.some(one => one !== but && one.name.toLowerCase() === name.toLowerCase()))
+    if (!name) {
+      throw new Refused('incomplete', 'Enter a name for the workspace.');
+    }
+    if (place.workspaces.some(one => one !== but && one.name.toLowerCase() === name.toLowerCase())) {
       throw new Refused('taken', `You have a workspace called "${name}" already.`);
+    }
     return name;
   };
   /* a clone or a new project whose folder is right in a workspace gets its repository file there, once */
   const entered = async (account: Account, folder: string): Promise<void> => {
     const place = await placeOf(account);
     const held = place?.workspaces.find(one => one.path === dirname(folder));
-    if (!place || !held) return;
+    if (!place || !held) {
+      return;
+    }
     const named = await place.data.repositories(place.user, held);
-    if (!named.some(one => one.repository.folder === basename(folder)))
+    if (!named.some(one => one.repository.folder === basename(folder))) {
       await place.data.addRepository(place.user, held, basename(folder), { folder: basename(folder) });
+    }
   };
   /* The workspace a listed project is shown in: the one of the data folder that holds its repository; in the
      online version, Examples for the clone's, and the person's Default for one outside the data folder, as the projects
      made before workspaces were (etalii.adp spec 105, amendment 2, research R16) */
   const workspaceIdOf = (listed: Pick<Listed, 'repository'>, place?: Place): string => {
     const { examples } = workspace;
-    if (examples && isWithin(examples.folder, listed.repository)) return EXAMPLES;
+    if (examples && isWithin(examples.folder, listed.repository)) {
+      return EXAMPLES;
+    }
     const held = holding(place, listed.repository)?.id;
-    if (held || !examples) return held ?? '';
+    if (held || !examples) {
+      return held ?? '';
+    }
     return (place?.workspaces.find(one => one.name === DEFAULT_WORKSPACE) ?? place?.workspaces[0])?.id ?? '';
   };
   const projectOf = async (listed: Listed, place?: Place) => ({
@@ -263,7 +307,9 @@ export function serveProjects(workspace: Workspace): void {
     };
     listed.name = at.name;
     kept.projects = [listed, ...kept.projects.filter(project => project.id !== at.id)];
-    if (opens || !kept.projects.some(project => project.id === kept.lastOpenedId)) kept.lastOpenedId = at.id;
+    if (opens || !kept.projects.some(project => project.id === kept.lastOpenedId)) {
+      kept.lastOpenedId = at.id;
+    }
     await keep(account, kept);
     return listed;
   };
@@ -272,15 +318,17 @@ export function serveProjects(workspace: Workspace): void {
   const examplesFor = new Map<string, Promise<unknown>>();
   const withExamples = (account: Account): Promise<unknown> => {
     const also = workspace.examples?.also ?? [];
-    if (!also.length) return Promise.resolve();
+    if (!also.length) {
+      return Promise.resolve();
+    }
     let once = examplesFor.get(account.id);
-    if (!once)
+    if (!once) {
       examplesFor.set(
         account.id,
         (once = (async () => {
           const kept = await listOf(account);
           let added = false;
-          for (const at of also)
+          for (const at of also) {
             if (!kept.projects.some(project => project.id === at.id)) {
               kept.projects.push({
                 id: at.id,
@@ -291,9 +339,13 @@ export function serveProjects(workspace: Workspace): void {
               });
               added = true;
             }
-          if (added) await keep(account, kept);
+          }
+          if (added) {
+            await keep(account, kept);
+          }
         })()),
       );
+    }
     return once;
   };
   /* The project the program was started on is in the list of whoever signs in, first: entered once for an account in
@@ -303,9 +355,13 @@ export function serveProjects(workspace: Workspace): void {
   const startedFor = new Map<string, Promise<unknown>>();
   const withStarted = (account: Account): Promise<unknown> => {
     const { started } = workspace;
-    if (!started) return Promise.resolve();
+    if (!started) {
+      return Promise.resolve();
+    }
     let once = startedFor.get(account.id);
-    if (!once) startedFor.set(account.id, (once = list(account, started, false)));
+    if (!once) {
+      startedFor.set(account.id, (once = list(account, started, false)));
+    }
     return once;
   };
   const snapshot = async (account: Account) => {
@@ -315,20 +371,22 @@ export function serveProjects(workspace: Workspace): void {
     const started = workspace.started?.id ?? '';
     const place = await placeOf(account);
     const workspaces: MessageInitShape<typeof WorkspaceSchema>[] = [];
-    if (workspace.examples)
+    if (workspace.examples) {
       workspaces.push({
         id: EXAMPLES,
         name: EXAMPLES_NAME,
         folder: workspace.examples.folder,
         repositories: 1,
       });
-    for (const one of place?.workspaces ?? [])
+    }
+    for (const one of place?.workspaces ?? []) {
       workspaces.push({
         id: one.id,
         name: one.name,
         folder: one.path,
         repositories: await place!.data.repositoryCount(place!.user, one),
       });
+    }
     const projects: MessageInitShape<typeof ProjectSchema>[] = await Promise.all(
       kept.projects.map(listed => projectOf(listed, place)),
     );
@@ -365,11 +423,15 @@ export function serveProjects(workspace: Workspace): void {
   /* enters a folder that holds a project in an account's list, as the first of it, and tells its windows */
   const enter = async (account: Account, given: string, givenRoot: string, call: Call) => {
     /* a folder of another person's is answered nothing of, not even whether it holds a project */
-    if (isAbsolute(given.trim())) await confined(account, given.trim(), 'A project is opened from one of them.');
+    if (isAbsolute(given.trim())) {
+      await confined(account, given.trim(), 'A project is opened from one of them.');
+    }
     const at = await placed(given, givenRoot);
-    if (at.id !== workspace.started?.id)
-      for (const folder of [at.repository, join(at.repository, ...at.root.split('/').filter(Boolean))])
+    if (at.id !== workspace.started?.id) {
+      for (const folder of [at.repository, join(at.repository, ...at.root.split('/').filter(Boolean))]) {
         await confined(account, folder, 'A project is opened from one of them.');
+      }
+    }
     /* the project the program was started on is in the list before anything else is entered before it */
     await withStarted(account);
     /* the project that was opened last is the first of the list */
@@ -385,7 +447,9 @@ export function serveProjects(workspace: Workspace): void {
     const account = accountOf(workspace, call);
     const kept = await listOf(account);
     kept.projects = kept.projects.filter(project => project.id !== request.projectId);
-    if (kept.lastOpenedId === request.projectId) kept.lastOpenedId = kept.projects[0]?.id ?? '';
+    if (kept.lastOpenedId === request.projectId) {
+      kept.lastOpenedId = kept.projects[0]?.id ?? '';
+    }
     await keep(account, kept);
     await tell(account, call);
     return snapshot(account);
@@ -394,12 +458,15 @@ export function serveProjects(workspace: Workspace): void {
      folder that holds no project any more is refused in words, and stays in the list. */
   server.on(Projects.method.open, async (request, call) => {
     const others = workspace.parts?.others;
-    if (others?.projects.some(other => other.id === request.projectId))
+    if (others?.projects.some(other => other.id === request.projectId)) {
       throw new Refused('unavailable', others.closed.replace('{{name}}', others.after));
+    }
     const account = accountOf(workspace, call);
     const kept = await listOf(account);
     const listed = kept.projects.find(project => project.id === request.projectId);
-    if (!listed) throw new Refused('unknown', 'That project is not in your list.');
+    if (!listed) {
+      throw new Refused('unknown', 'That project is not in your list.');
+    }
     const opened = await workspace.opened.of(call, listed.id);
     if (kept.lastOpenedId !== listed.id) {
       kept.lastOpenedId = listed.id;
@@ -435,12 +502,16 @@ export function serveProjects(workspace: Workspace): void {
   ): Promise<string> => {
     const asked = given.trim();
     const path = asked ? fromHome(asked) : join(base, name);
-    if (!isAbsolute(path))
+    if (!isAbsolute(path)) {
       throw new Refused('not-a-folder', `${asked} is not a whole path. Enter the folder as your computer names it.`);
+    }
     const entry = await stat(path).catch(() => null);
-    if (entry && !entry.isDirectory()) throw new Refused('not-a-folder', `${path} is a file. ${made.into}`);
-    if (entry && (await readdir(path)).some(held => made.gitCounts || held !== '.git'))
+    if (entry && !entry.isDirectory()) {
+      throw new Refused('not-a-folder', `${path} is a file. ${made.into}`);
+    }
+    if (entry && (await readdir(path)).some(held => made.gitCounts || held !== '.git')) {
       throw new Refused('not-empty', `${path} is not empty. ${made.empty}`);
+    }
     return path;
   };
   /* Makes a project of what the wizard was told (FR-017, FR-023): its hierarchy as folders and files in an empty
@@ -449,8 +520,9 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.create, async (request, call) => {
     const account = accountOf(workspace, call);
     const name = projectName(request.name);
-    if ((await listOf(account)).projects.some(project => project.name.toLowerCase() === name.toLowerCase()))
+    if ((await listOf(account)).projects.some(project => project.name.toLowerCase() === name.toLowerCase())) {
       throw new Refused('taken', `There is already a project called "${name}".`);
+    }
     /* where no folder is named it is one in the workspace that was chosen, or the person's first */
     const place = await placeOf(account);
     const into = place ? chosen(place, request.workspaceId) : undefined;
@@ -465,12 +537,15 @@ export function serveProjects(workspace: Workspace): void {
       : null;
     const files = copy?.files ?? newProject(wizard, workspace.catalogue, name, request).files;
     const branch = request.branch.trim() || copy?.branch || 'main';
-    if (!repository && !(await branchNamed(branch)))
+    if (!repository && !(await branchNamed(branch))) {
       throw new Refused('invalid', `"${branch}" is not a name a branch can have.`);
+    }
     /* where its repository goes, checked before anything is written (spec 106, FR-006) */
     const remote = request.remote.trim();
     const refusal = remote ? addressRefusal(remote) : '';
-    if (refusal) throw new Refused('invalid', refusal);
+    if (refusal) {
+      throw new Refused('invalid', refusal);
+    }
     await writeNew(folder, files);
     const made =
       !repository &&
@@ -478,10 +553,13 @@ export function serveProjects(workspace: Workspace): void {
         () => true,
         () => false,
       ));
-    if (!repository && !made) workspace.says(`git made no repository in ${folder}: the new project is in none.`);
+    if (!repository && !made) {
+      workspace.says(`git made no repository in ${folder}: the new project is in none.`);
+    }
     /* the repository it was made in goes to origin; one that was there keeps the remotes it has (FR-007) */
-    if (remote && (made || (repository && !(await remoteNames(repository)).length)))
+    if (remote && (made || (repository && !(await remoteNames(repository)).length))) {
       await addRemoteTo(repository ?? folder, 'origin', remote);
+    }
     return enter(account, folder, copy?.root ?? '', call);
   });
 
@@ -494,18 +572,25 @@ export function serveProjects(workspace: Workspace): void {
     const place = await placeOf(account);
     const into = place ? chosen(place, request.workspaceId) : undefined;
     const name = request.name.trim();
-    if (!asked && !name) return {};
+    if (!asked && !name) {
+      return {};
+    }
     const folder = asked ? fromHome(asked) : join(into?.path ?? join(homedir(), 'git'), slug(name));
-    if (!isAbsolute(folder)) return {};
+    if (!isAbsolute(folder)) {
+      return {};
+    }
     if (
       await confined(account, folder, '').then(
         () => false,
         () => true,
       )
-    )
+    ) {
       return {};
+    }
     const repository = holding(place, folder) ? null : await repositoryOf(folder);
-    if (!repository) return {};
+    if (!repository) {
+      return {};
+    }
     const remotes = await remoteAddresses(repository).catch(() => []);
     return { folder: repository, remotes };
   });
@@ -519,7 +604,9 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.clone, async (request, call) => {
     const account = accountOf(workspace, call);
     const from = fromHome(request.address.trim());
-    if (!from) throw new Refused('incomplete', 'Enter the address of the repository.');
+    if (!from) {
+      throw new Refused('incomplete', 'Enter the address of the repository.');
+    }
     const at = request.ref.trim();
     rootAsked(request.root, 'the repository');
     const place = await placeOf(account);
@@ -528,21 +615,26 @@ export function serveProjects(workspace: Workspace): void {
     await confined(account, folder, 'A repository is cloned into one of them.');
     /* a repository of this computer is cloned from one of the person's own workspaces alone */
     const local = await localPathOf(from, homedir());
-    if (local) await confined(account, local, 'A repository on this computer is cloned from one of them.');
+    if (local) {
+      await confined(account, local, 'A repository on this computer is cloned from one of them.');
+    }
     try {
       await clone(homedir(), from, folder, at);
     } catch (error) {
-      if (error instanceof GitRefused) throw new Refused(error.missing ? 'unavailable' : 'git', error.words);
+      if (error instanceof GitRefused) {
+        throw new Refused(error.missing ? 'unavailable' : 'git', error.words);
+      }
       throw error;
     }
     try {
       return await enter(account, folder, request.root, call);
     } catch (error) {
-      if (error instanceof Refused && error.code === 'no-project')
+      if (error instanceof Refused && error.code === 'no-project') {
         throw new Refused(
           'no-project',
           `The repository is cloned into ${folder}, and ${error.message} "Open" enters a project of that folder by its root folder.`,
         );
+      }
       throw error;
     }
   });
@@ -551,12 +643,15 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.readWorkspaceLoss, async (request, call) => {
     const account = accountOf(workspace, call);
     const place = await placeOf(account);
-    if (!place) throw NO_WORKSPACES();
+    if (!place) {
+      throw NO_WORKSPACES();
+    }
     const held = chosen(place, request.workspaceId || '-');
     const kept = await listOf(account);
     const projects = [];
-    for (const project of kept.projects.filter(one => workspaceIdOf(one, place) === held.id))
+    for (const project of kept.projects.filter(one => workspaceIdOf(one, place) === held.id)) {
       projects.push({ name: project.name, lost: lossOf(await readRoot(project.repository, project.root)) });
+    }
     return { projects };
   });
 
@@ -564,7 +659,9 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.createWorkspace, async (request, call) => {
     const account = accountOf(workspace, call);
     const place = await placeOf(account);
-    if (!place) throw NO_WORKSPACES();
+    if (!place) {
+      throw NO_WORKSPACES();
+    }
     await place.data.addWorkspace(place.user, workspaceName(place, request.name));
     await tell(account, call);
     return snapshot(account);
@@ -572,7 +669,9 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.renameWorkspace, async (request, call) => {
     const account = accountOf(workspace, call);
     const place = await placeOf(account);
-    if (!place) throw NO_WORKSPACES();
+    if (!place) {
+      throw NO_WORKSPACES();
+    }
     const held = chosen(place, request.workspaceId || '-');
     await place.data.renameWorkspace(place.user, held, workspaceName(place, request.name, held));
     await tell(account, call);
@@ -581,24 +680,32 @@ export function serveProjects(workspace: Workspace): void {
   server.on(Projects.method.deleteWorkspace, async (request, call) => {
     const account = accountOf(workspace, call);
     const place = await placeOf(account);
-    if (!place) throw NO_WORKSPACES();
+    if (!place) {
+      throw NO_WORKSPACES();
+    }
     const held = chosen(place, request.workspaceId || '-');
     /* in the online version a delete is lost for good: the name is typed to confirm it, and checked here (FR-044) */
-    if (workspace.inBrowser && request.confirmName !== held.name)
+    if (workspace.inBrowser && request.confirmName !== held.name) {
       throw new Refused('confirm', `Type ${held.name} to delete it.`);
-    if (place.workspaces.length === 1) throw new Refused('last', `${held.name} is your only workspace, and stays.`);
+    }
+    if (place.workspaces.length === 1) {
+      throw new Refused('last', `${held.name} is your only workspace, and stays.`);
+    }
     const holds = await place.data.repositoryCount(place.user, held);
-    if (holds && !request.withRepositories)
+    if (holds && !request.withRepositories) {
       throw new Refused(
         'not-empty',
         `${held.name} holds ${holds} ${holds === 1 ? 'repository. It is' : 'repositories. They are'} deleted with it.`,
       );
+    }
     /* its projects leave the list before their folders go */
     const kept = await listOf(account);
     const gone = kept.projects.filter(project => workspaceIdOf(project, place) === held.id);
     if (gone.length) {
       kept.projects = kept.projects.filter(project => !gone.includes(project));
-      if (gone.some(project => project.id === kept.lastOpenedId)) kept.lastOpenedId = kept.projects[0]?.id ?? '';
+      if (gone.some(project => project.id === kept.lastOpenedId)) {
+        kept.lastOpenedId = kept.projects[0]?.id ?? '';
+      }
       await keep(account, kept);
     }
     await place.data.deleteWorkspace(place.user, held);
@@ -614,12 +721,19 @@ export const EXAMPLES_NAME = 'Examples';
 /* Why the work of a repository is lost for good where its folder goes, in words; empty where all of it is on a remote
    (spec 105, FR-044). */
 export function lossOf(read: RootRead): string {
-  if (read.unavailable) return 'It is no repository git can read: everything in it is lost.';
+  if (read.unavailable) {
+    return 'It is no repository git can read: everything in it is lost.';
+  }
   const lost: string[] = [];
-  if (!read.remotes.length) lost.push('it has no remote, so all of its work is lost');
-  else if (read.head && !read.upstream) lost.push(`its branch ${read.branch || read.detached} was never pushed`);
-  else if (read.ahead) lost.push(`${read.ahead} ${read.ahead === 1 ? 'commit is' : 'commits are'} not pushed`);
-  if (read.changed.length)
+  if (!read.remotes.length) {
+    lost.push('it has no remote, so all of its work is lost');
+  } else if (read.head && !read.upstream) {
+    lost.push(`its branch ${read.branch || read.detached} was never pushed`);
+  } else if (read.ahead) {
+    lost.push(`${read.ahead} ${read.ahead === 1 ? 'commit is' : 'commits are'} not pushed`);
+  }
+  if (read.changed.length) {
     lost.push(`${read.changed.length} ${read.changed.length === 1 ? 'change is' : 'changes are'} not committed`);
+  }
   return lost.length ? lost.join('; ').replace(/^./, first => first.toUpperCase()) + '.' : '';
 }

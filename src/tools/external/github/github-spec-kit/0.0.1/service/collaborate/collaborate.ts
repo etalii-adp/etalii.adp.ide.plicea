@@ -43,14 +43,28 @@ function objectOf(line: string): Part | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const part = value as Record<string, unknown>;
-  if (Object.keys(part).some(key => !KEYS.has(key))) return undefined;
-  if (typeof part.path !== 'string' || part.path.length > MOST_PATH || part.path.includes('\0')) return undefined;
-  if (part.id !== (part.path ? idOf(part.path) : ITEM)) return undefined;
-  if (part.text !== null && (typeof part.text !== 'string' || part.text.length > MOST_TEXT)) return undefined;
-  if (part.path && part.path.split('/').some(step => step === '..' || step === '')) return undefined;
-  if (part.was !== undefined && (typeof part.was !== 'string' || part.was.length > MOST_TEXT)) return undefined;
+  if (Object.keys(part).some(key => !KEYS.has(key))) {
+    return undefined;
+  }
+  if (typeof part.path !== 'string' || part.path.length > MOST_PATH || part.path.includes('\0')) {
+    return undefined;
+  }
+  if (part.id !== (part.path ? idOf(part.path) : ITEM)) {
+    return undefined;
+  }
+  if (part.text !== null && (typeof part.text !== 'string' || part.text.length > MOST_TEXT)) {
+    return undefined;
+  }
+  if (part.path && part.path.split('/').some(step => step === '..' || step === '')) {
+    return undefined;
+  }
+  if (part.was !== undefined && (typeof part.was !== 'string' || part.was.length > MOST_TEXT)) {
+    return undefined;
+  }
   const unwritable = part.unwritable;
   if (
     unwritable !== undefined &&
@@ -58,8 +72,9 @@ function objectOf(line: string): Part | undefined {
       !Array.isArray(unwritable) ||
       unwritable.length > 100_000 ||
       unwritable.some(one => typeof one !== 'string' || one.length > MOST_PATH))
-  )
+  ) {
     return undefined;
+  }
   return {
     id: part.id,
     path: part.path,
@@ -80,7 +95,9 @@ const LINES: Lines<Part> = {
     before && typeof before.text === 'string' && before.text !== part.text ? { ...part, was: before.text } : part,
   merged: (held, incoming) => {
     const { was, ...part } = incoming;
-    if (was === undefined || was === held.text || held.text === null || part.text === null) return part;
+    if (was === undefined || was === held.text || held.text === null || part.text === null) {
+      return part;
+    }
     return { ...part, text: mergedText(was, held.text, part.text) };
   },
 };
@@ -93,11 +110,14 @@ const sharedOf = (doc: SharedSpecKit): Shared<Part> => ({
 });
 function docOf(shared: Shared<Part>): SharedSpecKit {
   const doc: SharedSpecKit = { text: '', files: {}, unwritable: [] };
-  for (const part of shared.objects)
+  for (const part of shared.objects) {
     if (!part.path) {
       doc.text = part.text ?? '';
       doc.unwritable = [...(part.unwritable ?? [])];
-    } else doc.files[part.path] = part.text;
+    } else {
+      doc.files[part.path] = part.text;
+    }
+  }
   return doc;
 }
 

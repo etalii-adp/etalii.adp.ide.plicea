@@ -91,12 +91,16 @@ const PICTURE = /^data:image\/(?:png|jpeg|gif|webp)[;,]/i;
 /* the declarations of a style that are of the list and name nothing to load, as the browser read them */
 function styleOf(element: Element): string {
   const style = (element as Element & { style?: CSSStyleDeclaration }).style;
-  if (!style) return '';
+  if (!style) {
+    return '';
+  }
   const kept: string[] = [];
   for (let at = 0; at < style.length; at++) {
     const name = style[at];
     const value = style.getPropertyValue(name);
-    if (!STYLED.test(name) || !value || LOADS.test(value) || value.includes('\\')) continue;
+    if (!STYLED.test(name) || !value || LOADS.test(value) || value.includes('\\')) {
+      continue;
+    }
     kept.push(`${name}: ${value}${style.getPropertyPriority(name) ? ' !important' : ''}`);
   }
   return kept.join('; ');
@@ -108,10 +112,14 @@ function attributesOf(element: Element, drawn: boolean): Record<string, string |
   for (const { name, value } of Array.from(element.attributes)) {
     if (name === 'style') {
       const style = styleOf(element);
-      if (style) made.style = style;
+      if (style) {
+        made.style = style;
+      }
     } else if (drawn ? DRAWN.has(name) : ATTRIBUTES.has(name) || /^aria-[a-z]+$/.test(name)) {
       /* what paints a shape is read as CSS, in which a letter can be written as an escape */
-      if (LOADS.test(value) || (drawn && value.includes('\\'))) continue;
+      if (LOADS.test(value) || (drawn && value.includes('\\'))) {
+        continue;
+      }
       made[name] = SWITCHES.has(name) ? true : value;
     }
   }
@@ -124,26 +132,42 @@ const within = (element: Element, drawn: boolean): ComponentChild[] =>
 
 /* what is shown of a node: its text, the element the list knows, what is in an element it does not know, or nothing */
 function shown(node: Node, drawn: boolean): ComponentChild {
-  if (node.nodeType === Node.TEXT_NODE) return node.nodeValue;
-  if (node.nodeType !== Node.ELEMENT_NODE) return null;
+  if (node.nodeType === Node.TEXT_NODE) {
+    return node.nodeValue;
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE) {
+    return null;
+  }
   const element = node as Element;
   const name = element.localName;
   if (element.namespaceURI === SVG) {
-    if (NEVER_DRAWN.has(name)) return null;
+    if (NEVER_DRAWN.has(name)) {
+      return null;
+    }
     /* a shape is one inside a drawing, and a drawing starts with svg */
-    if (!SHAPES.has(name) || drawn !== (name !== 'svg')) return within(element, drawn);
+    if (!SHAPES.has(name) || drawn !== (name !== 'svg')) {
+      return within(element, drawn);
+    }
     return h(name, attributesOf(element, true), ...within(element, true));
   }
-  if (element.namespaceURI !== HTML || NEVER.has(name)) return null;
+  if (element.namespaceURI !== HTML || NEVER.has(name)) {
+    return null;
+  }
   /* nothing of a page is in a drawing but its shapes */
-  if (drawn) return within(element, true);
+  if (drawn) {
+    return within(element, true);
+  }
   if (name === 'img') {
     const source = (element.getAttribute('src') ?? '').trim();
-    if (!PICTURE.test(source)) return element.getAttribute('alt') ?? '';
+    if (!PICTURE.test(source)) {
+      return element.getAttribute('alt') ?? '';
+    }
     return h('img', { ...attributesOf(element, false), src: source });
   }
   /* a link is its text, a form is what is in it, and so is every element nobody thought of */
-  if (!SHOWN.has(name)) return within(element, false);
+  if (!SHOWN.has(name)) {
+    return within(element, false);
+  }
   return h(name, attributesOf(element, false), ...within(element, false));
 }
 
@@ -157,9 +181,17 @@ export function safeHtml(html: string): ComponentChildren {
    value waits for a custom property does, is left empty */
 function cleaned(style: CSSStyleDeclaration): void {
   const names: string[] = [];
-  for (let at = 0; at < style.length; at++) names.push(style[at]);
-  for (const name of names) if (LOADS.test(style.getPropertyValue(name))) style.removeProperty(name);
-  if (LOADS.test(style.cssText)) style.cssText = '';
+  for (let at = 0; at < style.length; at++) {
+    names.push(style[at]);
+  }
+  for (const name of names) {
+    if (LOADS.test(style.getPropertyValue(name))) {
+      style.removeProperty(name);
+    }
+  }
+  if (LOADS.test(style.cssText)) {
+    style.cssText = '';
+  }
 }
 
 /* the selectors of a rule that name the root or the body of a page, where nothing of a section's tree is */
@@ -173,8 +205,9 @@ function inherited(style: CSSStyleDeclaration): string {
   for (let at = 0; at < style.length; at++) {
     const name = style[at];
     const value = style.getPropertyValue(name);
-    if (INHERITED.test(name) && value && !LOADS.test(value))
+    if (INHERITED.test(name) && value && !LOADS.test(value)) {
       kept.push(`${name}: ${value}${style.getPropertyPriority(name) ? ' !important' : ''}`);
+    }
   }
   return kept.join('; ');
 }
@@ -197,13 +230,19 @@ function safe(rules: Rules): void {
         continue;
       }
       cleaned(rule.style);
-      if (rule.cssRules?.length) safe(rule);
+      if (rule.cssRules?.length) {
+        safe(rule);
+      }
       if (namesRoot(rule.selectorText)) {
         const given = inherited(rule.style);
-        if (given) rules.insertRule(`:host { ${given} }`, at);
+        if (given) {
+          rules.insertRule(`:host { ${given} }`, at);
+        }
       }
     } else if (rule instanceof CSSKeyframesRule) {
-      for (const frame of Array.from(rule.cssRules)) cleaned((frame as CSSKeyframeRule).style);
+      for (const frame of Array.from(rule.cssRules)) {
+        cleaned((frame as CSSKeyframeRule).style);
+      }
     } else if (rule instanceof CSSMediaRule || rule instanceof CSSSupportsRule || rule instanceof CSSLayerBlockRule) {
       safe(rule);
     } else if (!(rule instanceof CSSLayerStatementRule)) {
@@ -219,7 +258,9 @@ let last: { css: string; sheet: CSSStyleSheet } | undefined;
 /* The style sheet of a page, for the trees of its sections. Nothing of it is in use while it is made safe, so nothing
    it names is asked for. */
 export function safeSheet(css: string): CSSStyleSheet {
-  if (last?.css === css) return last.sheet;
+  if (last?.css === css) {
+    return last.sheet;
+  }
   const sheet = new CSSStyleSheet();
   try {
     sheet.replaceSync(css);

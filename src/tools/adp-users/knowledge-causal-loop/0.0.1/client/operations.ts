@@ -34,16 +34,22 @@ export function removeLoop(doc: CausalLoopDocument, at: number): string {
 /* what one variable does to another: raises it (+), lowers it (-), or nothing (null), which takes the link away */
 export function setCause(doc: CausalLoopDocument, from: number, to: number, sign: CausalLink['sign'] | null): void {
   const found = doc.links.find(link => link.from === from && link.to === to);
-  if (!sign) doc.links = doc.links.filter(link => link !== found);
-  else if (found) found.sign = sign;
-  else doc.links.push({ from, to, sign });
+  if (!sign) {
+    doc.links = doc.links.filter(link => link !== found);
+  } else if (found) {
+    found.sign = sign;
+  } else {
+    doc.links.push({ from, to, sign });
+  }
 }
 
 /* moves a variable or the mark of a loop by as far as it was dragged */
 export function moveElement(doc: CausalLoopDocument, element: string, dx: number, dy: number): void {
   const [what, place] = element.split('.');
   const found = what === 'v' ? doc.variables[Number(place)] : what === 'o' ? doc.loops[Number(place)] : undefined;
-  if (!found) return;
+  if (!found) {
+    return;
+  }
   found.x += Math.round(dx);
   found.y += Math.round(dy);
 }
@@ -55,17 +61,27 @@ export function removeElements(doc: CausalLoopDocument, elements: readonly strin
       .filter(element => element.startsWith(what + '.'))
       .map(element => Number(element.slice(2)))
       .sort((a, b) => b - a);
-  for (const at of places('l')) doc.links.splice(at, 1);
-  for (const at of places('o')) removeLoop(doc, at);
-  for (const at of places('v')) removeVariable(doc, at);
+  for (const at of places('l')) {
+    doc.links.splice(at, 1);
+  }
+  for (const at of places('o')) {
+    removeLoop(doc, at);
+  }
+  for (const at of places('v')) {
+    removeVariable(doc, at);
+  }
   return '';
 }
 /* Makes the arrow from one variable to another, or leads the one at a place (was) there instead; a variable leads to
    itself by no arrow, and to another by one at most. Answers the place of the arrow, or -1 where there is none. */
 export function setEnd(doc: CausalLoopDocument, was: number | undefined, from: number, to: number): number {
-  if (from === to || !doc.variables[from] || !doc.variables[to]) return was ?? -1;
+  if (from === to || !doc.variables[from] || !doc.variables[to]) {
+    return was ?? -1;
+  }
   const found = doc.links.findIndex(link => link.from === from && link.to === to);
-  if (found >= 0) return found;
+  if (found >= 0) {
+    return found;
+  }
   if (was !== undefined && doc.links[was]) {
     doc.links[was].from = from;
     doc.links[was].to = to;
@@ -101,9 +117,13 @@ export function idOfElement(doc: DeepReadonly<CausalLoopDocument>, element: stri
 /* the element of the variable, loop or arrow of an id */
 export function elementOfId(doc: DeepReadonly<CausalLoopDocument>, id: string): string | undefined {
   const variable = doc.variables.findIndex(one => one.id === id);
-  if (variable >= 0) return `v.${variable}`;
+  if (variable >= 0) {
+    return `v.${variable}`;
+  }
   const loop = doc.loops.findIndex(one => one.id === id);
-  if (loop >= 0) return `o.${loop}`;
+  if (loop >= 0) {
+    return `o.${loop}`;
+  }
   const [from, to] = id.split('.');
   const link = doc.links.findIndex(one => doc.variables[one.from]?.id === from && doc.variables[one.to]?.id === to);
   return link >= 0 ? `l.${link}` : undefined;
@@ -113,19 +133,25 @@ export function elementOfId(doc: DeepReadonly<CausalLoopDocument>, id: string): 
    run; none says nothing. A variable of it without an id gets one, by which the loop keeps it. */
 export function setLoopCycle(doc: CausalLoopDocument, at: number, cycle: readonly number[] | null): string {
   const loop = doc.loops[at];
-  if (!loop) return '';
-  if (!cycle?.length) delete loop.members;
-  else
+  if (!loop) {
+    return '';
+  }
+  if (!cycle?.length) {
+    delete loop.members;
+  } else {
     loop.members = cycle.map(place => {
       const variable = doc.variables[place];
       return (variable.id ??= newLoopsId());
     });
+  }
   return `o.${at}`;
 }
 /* bends an arrow to the other side than the tool bends it by itself, or back */
 export function flipCurve(doc: CausalLoopDocument, at: number): string {
   const link = doc.links[at];
-  if (!link) return '';
+  if (!link) {
+    return '';
+  }
   link.flipped = !link.flipped || undefined;
   return `l.${at}`;
 }
@@ -139,13 +165,17 @@ export const unturnable = (doc: DeepReadonly<CausalLoopDocument>, at: number): s
 /* turns an arrow round: what it led from, it now leads to, with the same effect */
 export function invertLink(doc: CausalLoopDocument, at: number): string {
   const link = doc.links[at];
-  if (!link || unturnable(doc, at)) return `l.${at}`;
+  if (!link || unturnable(doc, at)) {
+    return `l.${at}`;
+  }
   [link.from, link.to] = [link.to, link.from];
   return `l.${at}`;
 }
 /* turns what an arrow does round: one that raises what it leads to lowers it, and the other way */
 export function invertSign(doc: CausalLoopDocument, at: number): string {
   const link = doc.links[at];
-  if (link) link.sign = link.sign === '+' ? '-' : '+';
+  if (link) {
+    link.sign = link.sign === '+' ? '-' : '+';
+  }
   return `l.${at}`;
 }

@@ -17,18 +17,26 @@ export function nodeAt<T extends MindMapDocument | DeepReadonly<MindMapDocument>
   path: string,
 ): (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined {
   /* a note is marked as n: and its id (notes.tsx), and is no node */
-  if (path.startsWith('n:')) return undefined;
+  if (path.startsWith('n:')) {
+    return undefined;
+  }
   let node: DeepReadonly<MindNode> | undefined = doc.root;
-  for (const place of path.split('.').slice(1)) node = node?.children?.[Number(place)];
+  for (const place of path.split('.').slice(1)) {
+    node = node?.children?.[Number(place)];
+  }
   return node as (T extends MindMapDocument ? MindNode : DeepReadonly<MindNode>) | undefined;
 }
 /* the path of the node of an id, where the mind map has one */
 export function pathOf(doc: DeepReadonly<MindMapDocument>, id: string): string | undefined {
   const find = (node: DeepReadonly<MindNode>, path: string): string | undefined => {
-    if (node.id === id) return path;
+    if (node.id === id) {
+      return path;
+    }
     for (const [place, child] of (node.children ?? []).entries()) {
       const found = find(child, `${path}.${place}`);
-      if (found) return found;
+      if (found) {
+        return found;
+      }
     }
     return undefined;
   };
@@ -49,7 +57,9 @@ export function addChild(doc: MindMapDocument, path: string, text = 'New branch'
 /* a branch right after a node, under the same node; the central topic has no siblings, and gets a branch instead */
 export function addSibling(doc: MindMapDocument, path: string, text = 'New branch'): string {
   const parent = nodeAt(doc, parentOf(path));
-  if (path === 'r' || !parent?.children) return addChild(doc, 'r', text);
+  if (path === 'r' || !parent?.children) {
+    return addChild(doc, 'r', text);
+  }
   const at = placeOf(path) + 1;
   parent.children.splice(at, 0, { id: newNodeId(), text });
   return `${parentOf(path)}.${at}`;
@@ -58,7 +68,9 @@ export function addSibling(doc: MindMapDocument, path: string, text = 'New branc
    where it was the last, and the node it was under where it was the only one. The central topic stays. */
 export function remove(doc: MindMapDocument, path: string): string {
   const parent = nodeAt(doc, parentOf(path));
-  if (path === 'r' || !parent?.children) return path;
+  if (path === 'r' || !parent?.children) {
+    return path;
+  }
   const at = placeOf(path);
   parent.children.splice(at, 1);
   if (!parent.children.length) {
@@ -71,7 +83,9 @@ export function remove(doc: MindMapDocument, path: string): string {
    beyond the first or the last is the first or the last. */
 export function moveTo(doc: MindMapDocument, path: string, to: number): string {
   const parent = nodeAt(doc, parentOf(path));
-  if (path === 'r' || !parent?.children) return path;
+  if (path === 'r' || !parent?.children) {
+    return path;
+  }
   const from = placeOf(path);
   const place = Math.max(0, Math.min(parent.children.length - 1, to));
   const [node] = parent.children.splice(from, 1);
@@ -81,19 +95,31 @@ export function moveTo(doc: MindMapDocument, path: string, to: number): string {
 /* Why a node cannot go under another, or nothing where it can: the central topic goes under none, and a node goes
    under none of its own branches, nor under itself. Under the node it is under already it can go: it then comes last. */
 export function whyNotUnder(doc: DeepReadonly<MindMapDocument>, path: string, under: string): string | null {
-  if (path === 'r') return 'The central topic is under no node.';
-  if (!nodeAt(doc, path) || !nodeAt(doc, under)) return 'There is no such node.';
-  if (under === path) return 'A node cannot go under itself.';
-  if (under.startsWith(`${path}.`)) return 'A node cannot go under one of its own branches.';
+  if (path === 'r') {
+    return 'The central topic is under no node.';
+  }
+  if (!nodeAt(doc, path) || !nodeAt(doc, under)) {
+    return 'There is no such node.';
+  }
+  if (under === path) {
+    return 'A node cannot go under itself.';
+  }
+  if (under.startsWith(`${path}.`)) {
+    return 'A node cannot go under one of its own branches.';
+  }
   return null;
 }
 /* the path of a node of a document, found as itself */
 function pathOfNode(doc: MindMapDocument, wanted: MindNode): string | undefined {
   const find = (node: MindNode, path: string): string | undefined => {
-    if (node === wanted) return path;
+    if (node === wanted) {
+      return path;
+    }
     for (const [place, child] of (node.children ?? []).entries()) {
       const found = find(child, `${path}.${place}`);
-      if (found) return found;
+      if (found) {
+        return found;
+      }
     }
     return undefined;
   };
@@ -104,11 +130,15 @@ function pathOfNode(doc: MindMapDocument, wanted: MindNode): string | undefined 
    unfolded to show it. Answers its path there; where it cannot go there (whyNotUnder), nothing changes and its path is
    answered as it was. The node keeps its id, so that a mind map that is shared moves that one node to another parent. */
 export function moveUnder(doc: MindMapDocument, path: string, under: string, place?: number): string {
-  if (whyNotUnder(doc, path, under)) return path;
+  if (whyNotUnder(doc, path, under)) {
+    return path;
+  }
   const target = nodeAt(doc, under)!;
   const parent = nodeAt(doc, parentOf(path))!;
   const [node] = parent.children!.splice(placeOf(path), 1);
-  if (!parent.children!.length) delete parent.children;
+  if (!parent.children!.length) {
+    delete parent.children;
+  }
   target.children ??= [];
   delete target.folded;
   const at = Math.max(0, Math.min(target.children.length, place ?? target.children.length));
@@ -119,21 +149,29 @@ export function moveUnder(doc: MindMapDocument, path: string, under: string, pla
    one's last branch; out is under the node its own node is under, right after its own. Why not, or nothing where it
    can. */
 export function whyNotIn(_doc: DeepReadonly<MindMapDocument>, path: string): string | null {
-  if (path === 'r') return 'The central topic is under no node.';
+  if (path === 'r') {
+    return 'The central topic is under no node.';
+  }
   return placeOf(path) === 0 ? 'No branch comes before it to go under.' : null;
 }
 export function whyNotOut(_doc: DeepReadonly<MindMapDocument>, path: string): string | null {
-  if (path === 'r') return 'The central topic is under no node.';
+  if (path === 'r') {
+    return 'The central topic is under no node.';
+  }
   return parentOf(path) === 'r' ? 'It is a main branch: it is under the central topic already.' : null;
 }
 /* a node moved under the sibling before it, as its last branch; answers its path there */
 export function moveIn(doc: MindMapDocument, path: string): string {
-  if (whyNotIn(doc, path)) return path;
+  if (whyNotIn(doc, path)) {
+    return path;
+  }
   return moveUnder(doc, path, `${parentOf(path)}.${placeOf(path) - 1}`);
 }
 /* a node moved out, under the node its own node is under, right after its own; answers its path there */
 export function moveOut(doc: MindMapDocument, path: string): string {
-  if (whyNotOut(doc, path)) return path;
+  if (whyNotOut(doc, path)) {
+    return path;
+  }
   const parent = parentOf(path);
   return moveUnder(doc, path, parentOf(parent), placeOf(parent) + 1);
 }
@@ -145,8 +183,12 @@ export function placesFor(
 ): { path: string; text: string; depth: number }[] {
   const places: { path: string; text: string; depth: number }[] = [];
   const walk = (node: DeepReadonly<MindNode>, at: string, depth: number): void => {
-    if (at === path) return;
-    if (at !== parentOf(path)) places.push({ path: at, text: node.text, depth });
+    if (at === path) {
+      return;
+    }
+    if (at !== parentOf(path)) {
+      places.push({ path: at, text: node.text, depth });
+    }
     (node.children ?? []).forEach((child, place) => walk(child, `${at}.${place}`, depth + 1));
   };
   walk(doc.root, 'r', 0);
@@ -155,9 +197,14 @@ export function placesFor(
 /* folds a node that has branches, or unfolds it */
 export function toggleFold(doc: MindMapDocument, path: string): string {
   const node = nodeAt(doc, path);
-  if (!node?.children?.length) return path;
-  if (node.folded) delete node.folded;
-  else node.folded = true;
+  if (!node?.children?.length) {
+    return path;
+  }
+  if (node.folded) {
+    delete node.folded;
+  } else {
+    node.folded = true;
+  }
   return path;
 }
 /* folds or unfolds every node that has branches, but the central topic */
@@ -165,8 +212,11 @@ export function foldAll(doc: MindMapDocument, folded: boolean): void {
   const each = (node: MindNode): void => {
     for (const child of node.children ?? []) {
       if (child.children?.length) {
-        if (folded) child.folded = true;
-        else delete child.folded;
+        if (folded) {
+          child.folded = true;
+        } else {
+          delete child.folded;
+        }
       }
       each(child);
     }
@@ -190,12 +240,16 @@ export const colourCss = (colour: string): string => (COLOUR_VALUE.test(colour) 
    node it is under. The central topic has none. */
 export function inherited(doc: DeepReadonly<MindMapDocument>, path: string): string {
   const places = path.split('.').slice(1).map(Number);
-  if (!places.length) return '';
+  if (!places.length) {
+    return '';
+  }
   let colour: string = COLOURS[places[0] % COLOURS.length];
   let node: DeepReadonly<MindNode> | undefined = doc.root;
   for (const [depth, place] of places.entries()) {
     node = node?.children?.[place];
-    if (depth < places.length - 1 && node?.colour) colour = node.colour;
+    if (depth < places.length - 1 && node?.colour) {
+      colour = node.colour;
+    }
   }
   return colour;
 }
@@ -219,15 +273,23 @@ export const modeOf = (doc: DeepReadonly<MindMapDocument>, path: string): TextMo
 /* gives a node a mode of its own, or none, so that it shows in the map's; answers its path */
 export function setMode(doc: MindMapDocument, path: string, mode: TextMode | undefined): string {
   const node = nodeAt(doc, path);
-  if (!node) return path;
-  if (mode) node.mode = mode;
-  else delete node.mode;
+  if (!node) {
+    return path;
+  }
+  if (mode) {
+    node.mode = mode;
+  } else {
+    delete node.mode;
+  }
   return path;
 }
 /* gives the map a mode, which its nodes without one of their own show in; compact is kept as none */
 export function setMapMode(doc: MindMapDocument, mode: TextMode): void {
-  if (mode === 'compact') delete doc.mode;
-  else doc.mode = mode;
+  if (mode === 'compact') {
+    delete doc.mode;
+  } else {
+    doc.mode = mode;
+  }
 }
 
 /* ---- notes --------------------------------------------------------------------------------------------------------- */
@@ -276,17 +338,32 @@ export function changeNote(
   what: { text?: string; colour?: string; x?: number; y?: number; width?: number; height?: number },
 ): void {
   const note = noteOf(doc, id);
-  if (!note) return;
-  if (what.text !== undefined) note.text = what.text.replace(/\r\n?/g, '\n');
-  if (what.colour !== undefined) note.colour = what.colour;
-  if (what.x !== undefined) note.x = Math.round(what.x);
-  if (what.y !== undefined) note.y = Math.round(what.y);
-  if (what.width !== undefined || what.height !== undefined)
+  if (!note) {
+    return;
+  }
+  if (what.text !== undefined) {
+    note.text = what.text.replace(/\r\n?/g, '\n');
+  }
+  if (what.colour !== undefined) {
+    note.colour = what.colour;
+  }
+  if (what.x !== undefined) {
+    note.x = Math.round(what.x);
+  }
+  if (what.y !== undefined) {
+    note.y = Math.round(what.y);
+  }
+  if (what.width !== undefined || what.height !== undefined) {
     Object.assign(note, noteSized(what.width ?? note.width, what.height ?? note.height));
+  }
 }
 /* takes a note away */
 export function removeNote(doc: MindMapDocument, id: string): void {
-  if (!doc.notes) return;
+  if (!doc.notes) {
+    return;
+  }
   doc.notes = doc.notes.filter(note => note.id !== id);
-  if (!doc.notes.length) delete doc.notes;
+  if (!doc.notes.length) {
+    delete doc.notes;
+  }
 }

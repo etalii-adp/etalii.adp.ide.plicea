@@ -307,7 +307,9 @@ test('a short band song is written from a new score in seven calls, well within 
     ],
   ];
   let doc = newExampleFile();
-  for (const [name, args] of calls) doc = run(doc, name, args).document ?? doc;
+  for (const [name, args] of calls) {
+    doc = run(doc, name, args).document ?? doc;
+  }
   const read = run(doc, 'read_score', {}).said;
   assert.match(read, /4 bars/);
   assert.match(read, /Staff 1: Vocals[^]*Staff 2: Electric Guitar[^]*Staff 3: Bass Guitar[^]*Staff 4: Drums/);

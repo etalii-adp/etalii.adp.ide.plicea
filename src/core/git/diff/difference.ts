@@ -22,7 +22,9 @@ function withWords(lines: readonly DifferenceLine[]): DifferenceLine[] {
       continue;
     }
     let end = at;
-    while (end < out.length && out[end].mark !== ' ') end++;
+    while (end < out.length && out[end].mark !== ' ') {
+      end++;
+    }
     const run = out.slice(at, end);
     const [gone, come] = [run.filter(line => line.mark === '-'), run.filter(line => line.mark === '+')];
     const within = changedWithin(
@@ -32,7 +34,9 @@ function withWords(lines: readonly DifferenceLine[]): DifferenceLine[] {
     let [g, c] = [0, 0];
     for (let line = at; line < end; line++) {
       const pieces = out[line].mark === '-' ? within.gone[g++] : within.come[c++];
-      if (pieces) out[line] = { ...out[line], pieces };
+      if (pieces) {
+        out[line] = { ...out[line], pieces };
+      }
     }
     at = end;
   }
@@ -48,9 +52,13 @@ const FARTHEST = 2000;
    everything between the ends that are the same is shown as it is in each */
 export function compared(first: readonly string[], second: readonly string[]): DifferenceLine[] {
   const found = stepsWithin(first, second, FARTHEST);
-  if (found) return found.map(step => ({ mark: step.kind, text: step.line }));
+  if (found) {
+    return found.map(step => ({ mark: step.kind, text: step.line }));
+  }
   let start = 0;
-  while (start < first.length && start < second.length && first[start] === second[start]) start++;
+  while (start < first.length && start < second.length && first[start] === second[start]) {
+    start++;
+  }
   let [endFirst, endSecond] = [first.length, second.length];
   while (endFirst > start && endSecond > start && first[endFirst - 1] === second[endSecond - 1]) {
     endFirst--;
@@ -71,14 +79,20 @@ export function difference(first: string, second: string): DifferenceLine[] {
   const lines = withWords(compared(first.split('\n'), second.split('\n')));
   const shown = lines.map(() => false);
   lines.forEach((line, at) => {
-    if (line.mark === ' ') return;
-    for (let near = Math.max(0, at - AROUND); near <= Math.min(lines.length - 1, at + AROUND); near++)
+    if (line.mark === ' ') {
+      return;
+    }
+    for (let near = Math.max(0, at - AROUND); near <= Math.min(lines.length - 1, at + AROUND); near++) {
       shown[near] = true;
+    }
   });
   const out: DifferenceLine[] = [];
   lines.forEach((line, at) => {
-    if (shown[at]) out.push(line);
-    else if (shown.includes(true) && out.at(-1)?.mark !== '…') out.push({ mark: '…', text: '' });
+    if (shown[at]) {
+      out.push(line);
+    } else if (shown.includes(true) && out.at(-1)?.mark !== '…') {
+      out.push({ mark: '…', text: '' });
+    }
   });
   return out;
 }

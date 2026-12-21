@@ -22,7 +22,9 @@ export function work(r: Repository) {
       given?.email ??
       ((await git.getConfig({ ...at(dir), path: 'user.email' })) as string | undefined) ??
       settings.identity?.email;
-    if (!name || !email) return refuse('Author identity unknown\n\n*** Please tell me who you are.');
+    if (!name || !email) {
+      return refuse('Author identity unknown\n\n*** Please tell me who you are.');
+    }
     return { name, email, timestamp: Math.floor(when.getTime() / 1000), timezoneOffset: when.getTimezoneOffset() };
   };
   /* a message as `commit -F` keeps it: no blank lines around it, no space at the ends of its lines, one blank line at
@@ -33,8 +35,14 @@ export function work(r: Repository) {
       .split('\n')
       .map(line => line.replace(/\s+$/, ''));
     const kept: string[] = [];
-    for (const line of lines) if (line || (kept.length && kept[kept.length - 1])) kept.push(line);
-    while (kept.length && !kept[kept.length - 1]) kept.pop();
+    for (const line of lines) {
+      if (line || (kept.length && kept[kept.length - 1])) {
+        kept.push(line);
+      }
+    }
+    while (kept.length && !kept[kept.length - 1]) {
+      kept.pop();
+    }
     return kept.length ? kept.join('\n') + '\n' : '';
   };
   /* a tree written from every file of it by its path */
@@ -43,20 +51,25 @@ export function work(r: Repository) {
       const entries = new Map<string, { mode: string; path: string; oid: string; type: 'blob' | 'tree' | 'commit' }>();
       const folders = new Set<string>();
       for (const [path, leaf] of files) {
-        if (!path.startsWith(prefix)) continue;
+        if (!path.startsWith(prefix)) {
+          continue;
+        }
         const rest = path.slice(prefix.length);
         const slash = rest.indexOf('/');
-        if (slash >= 0) folders.add(rest.slice(0, slash));
-        else
+        if (slash >= 0) {
+          folders.add(rest.slice(0, slash));
+        } else {
           entries.set(rest, {
             mode: mode(leaf.mode),
             path: rest,
             oid: leaf.oid,
             type: leaf.mode === 0o160000 ? 'commit' : 'blob',
           });
+        }
       }
-      for (const folder of folders)
+      for (const folder of folders) {
         entries.set(folder, { mode: '040000', path: folder, oid: await write(prefix + folder + '/'), type: 'tree' });
+      }
       return git.writeTree({ ...at(dir), tree: [...entries.values()] });
     };
     return write('');
@@ -78,20 +91,29 @@ export function work(r: Repository) {
     const at2 = `${dir}/${path}`;
     await fs.promises.mkdir(at2.slice(0, at2.lastIndexOf('/')), { recursive: true });
     const { blob } = await git.readBlob({ ...at(dir), oid: leaf.oid });
-    if (await exists(dir, path)) await fs.promises.unlink(at2);
-    if (leaf.mode === 0o120000 && fs.promises.symlink) await fs.promises.symlink(decoder.decode(blob), at2);
-    else {
+    if (await exists(dir, path)) {
+      await fs.promises.unlink(at2);
+    }
+    if (leaf.mode === 0o120000 && fs.promises.symlink) {
+      await fs.promises.symlink(decoder.decode(blob), at2);
+    } else {
       await fs.promises.writeFile(at2, blob);
-      if (leaf.mode === 0o100755) await fs.promises.chmod?.(at2, 0o755);
+      if (leaf.mode === 0o100755) {
+        await fs.promises.chmod?.(at2, 0o755);
+      }
     }
   };
   /* a file is gone, and so is every folder it leaves empty */
   const removeFile = async (dir: string, path: string): Promise<void> => {
-    if (!(await exists(dir, path))) return;
+    if (!(await exists(dir, path))) {
+      return;
+    }
     await fs.promises.unlink(`${dir}/${path}`);
     const above = (of: string): string => of.slice(0, Math.max(0, of.lastIndexOf('/')));
     for (let folder = above(path); folder; folder = above(folder)) {
-      if ((await fs.promises.readdir(`${dir}/${folder}`)).length) break;
+      if ((await fs.promises.readdir(`${dir}/${folder}`)).length) {
+        break;
+      }
       await fs.promises.rmdir(`${dir}/${folder}`);
     }
   };
@@ -100,7 +122,9 @@ export function work(r: Repository) {
     if (branch) {
       await git.writeRef({ ...at(dir), ref: `refs/heads/${branch}`, value: oid, force: true });
       await git.writeRef({ ...at(dir), ref: 'HEAD', value: `refs/heads/${branch}`, symbolic: true, force: true });
-    } else await git.writeRef({ ...at(dir), ref: 'HEAD', value: oid, force: true });
+    } else {
+      await git.writeRef({ ...at(dir), ref: 'HEAD', value: oid, force: true });
+    }
   };
   /* The files and the index go from one commit to another, as `switch` and a merge do: a file that is the same in both
      is left as it is, changed or not; a file that differs is refused where it has changes of its own, unless `force`. */
@@ -125,14 +149,16 @@ export function work(r: Repository) {
         if (
           changed &&
           !(after.get(path)?.oid === staged?.oid && there && staged && (await hashOf(dir, path)) === staged.oid)
-        )
+        ) {
           blocked.push(path);
+        }
       }
-      if (blocked.length)
+      if (blocked.length) {
         refuse(
           `error: Your local changes to the following files would be overwritten by checkout:\n${blocked.map(path => `\t${path}`).join('\n')}\nPlease commit your changes or stash them before you switch branches.\nAborting`,
           1,
         );
+      }
     }
     for (const path of touched) {
       const leaf = after.get(path);
@@ -160,15 +186,18 @@ export function work(r: Repository) {
           (await hashOf(dir, path)) !== leaf.oid
         ) {
           await writeFile(dir, path, leaf);
-          if (entries.length > 1) await git.remove({ ...at(dir), filepath: path });
+          if (entries.length > 1) {
+            await git.remove({ ...at(dir), filepath: path });
+          }
           await git.add({ ...at(dir), filepath: path });
         }
       }
-      for (const [path, leaf] of after)
+      for (const [path, leaf] of after) {
         if (!(await exists(dir, path))) {
           await writeFile(dir, path, leaf);
           await git.add({ ...at(dir), filepath: path });
         }
+      }
     }
   };
   const makeCommit = async (
@@ -186,16 +215,24 @@ export function work(r: Repository) {
   const readOwn = async (dir: string, name: string): Promise<string | undefined> =>
     ((await fs.promises.readFile(own(dir, name), 'utf8').catch(letGo('git/browser'))) as string | undefined)?.trim();
   const removeOwn = async (dir: string, ...names: string[]): Promise<void> => {
-    for (const name of names) await fs.promises.unlink(own(dir, name)).catch(letGo('git/browser'));
+    for (const name of names) {
+      await fs.promises.unlink(own(dir, name)).catch(letGo('git/browser'));
+    }
   };
   /* git marks the side that is checked out HEAD in a conflict, isomorphic-git by its branch */
   const markedAsGit = async (dir: string, ours: string | undefined, theirs?: [string, string]): Promise<void> => {
     const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     for (const path of await unmerged(dir)) {
-      if (!(await exists(dir, path))) continue;
+      if (!(await exists(dir, path))) {
+        continue;
+      }
       let text = (await fs.promises.readFile(`${dir}/${path}`, 'utf8')) as string;
-      if (ours) text = text.replace(new RegExp(`^<<<<<<< ${literal(ours)}$`, 'gm'), '<<<<<<< HEAD');
-      if (theirs) text = text.replace(new RegExp(`^>>>>>>> ${literal(theirs[0])}$`, 'gm'), `>>>>>>> ${theirs[1]}`);
+      if (ours) {
+        text = text.replace(new RegExp(`^<<<<<<< ${literal(ours)}$`, 'gm'), '<<<<<<< HEAD');
+      }
+      if (theirs) {
+        text = text.replace(new RegExp(`^>>>>>>> ${literal(theirs[0])}$`, 'gm'), `>>>>>>> ${theirs[1]}`);
+      }
       await fs.promises.writeFile(`${dir}/${path}`, text);
     }
   };

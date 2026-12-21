@@ -23,7 +23,9 @@ export type LogSink = (record: LogRecord) => void;
 
 /* an error as what can be written: what it is called, what it says and where it was thrown */
 export function aboutOf(value: unknown): unknown {
-  if (!(value instanceof Error)) return value;
+  if (!(value instanceof Error)) {
+    return value;
+  }
   const code = (value as { code?: unknown }).code;
   return { name: value.name, message: value.message, ...(code === undefined ? {} : { code }), stack: value.stack };
 }
@@ -47,7 +49,9 @@ export const logLevelOf = (word: string | undefined): LogLevel | undefined =>
   LOG_LEVELS.find(level => level === word?.toLowerCase());
 
 function record(level: LogLevel, where: string, words: string, about?: unknown): void {
-  if (LOG_LEVELS.indexOf(level) < least) return;
+  if (LOG_LEVELS.indexOf(level) < least) {
+    return;
+  }
   try {
     sink({ at: Date.now(), level, where, words, ...(about === undefined ? {} : { about: aboutOf(about) }) });
   } catch {

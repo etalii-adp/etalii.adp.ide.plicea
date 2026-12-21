@@ -19,7 +19,9 @@ export const richLinks = (of: LinkHost, item: Item) => ({
       'Link',
       dialog => {
         const address = (dialog.querySelector<HTMLInputElement>('input[name=address]')?.value ?? '').trim();
-        if (address) then(address);
+        if (address) {
+          then(address);
+        }
       },
     );
   },

@@ -10,8 +10,12 @@ import { COMMANDS, FUNCTIONS } from './symbols';
 const NAME_OF = new Map<string, string>();
 const SIGN_NAMED = new Map<string, { tag: 'mi' | 'mo' | 'mn'; text: string }>();
 for (const command of COMMANDS) {
-  if (command.made.kind !== 'sign') continue;
-  if (!NAME_OF.has(command.made.text)) NAME_OF.set(command.made.text, command.name);
+  if (command.made.kind !== 'sign') {
+    continue;
+  }
+  if (!NAME_OF.has(command.made.text)) {
+    NAME_OF.set(command.made.text, command.name);
+  }
   SIGN_NAMED.set(command.name, { tag: command.made.tag, text: command.made.text });
 }
 const ACCENTS: Readonly<Record<string, string>> = {
@@ -53,24 +57,39 @@ export function linearOf(row: Row): string {
   for (const item of row) {
     const next = itemLinear(item);
     /* a command's name ends where a letter would go on: \alpha x, not \alphax */
-    if (/\\[A-Za-z]+$/.test(text) && /^[A-Za-z]/.test(next)) text += ' ';
+    if (/\\[A-Za-z]+$/.test(text) && /^[A-Za-z]/.test(next)) {
+      text += ' ';
+    }
     /* a script of one sign before a letter or a digit: x^n i, not x^ni */
-    else if (/[\^_][A-Za-z0-9]$/.test(text) && /^[A-Za-z0-9]/.test(next)) text += ' ';
+    else if (/[\^_][A-Za-z0-9]$/.test(text) && /^[A-Za-z0-9]/.test(next)) {
+      text += ' ';
+    }
     text += next;
   }
   return text;
 }
 
 function itemLinear(item: Item): string {
-  if (item.kind === 'raw') return `\\text{${item.name}}`;
+  if (item.kind === 'raw') {
+    return `\\text{${item.name}}`;
+  }
   if (item.kind === 'token') {
-    if (item.tag === 'mtext') return `\\text{${item.text}}`;
-    if (item.tag === 'mspace') return '\\,';
-    if (item.tag === 'mi' && item.attributes.mathcolor === 'red' && item.text.startsWith('\\')) return item.text;
-    if (item.tag === 'mi' && item.text.length > 1 && !NAME_OF.has(item.text))
+    if (item.tag === 'mtext') {
+      return `\\text{${item.text}}`;
+    }
+    if (item.tag === 'mspace') {
+      return '\\,';
+    }
+    if (item.tag === 'mi' && item.attributes.mathcolor === 'red' && item.text.startsWith('\\')) {
+      return item.text;
+    }
+    if (item.tag === 'mi' && item.text.length > 1 && !NAME_OF.has(item.text)) {
       return FUNCTION_NAMES.has(item.text) ? `\\${item.text}` : `\\operatorname{${item.text}}`;
+    }
     const name = NAME_OF.get(item.text);
-    if (name) return `\\${name}`;
+    if (name) {
+      return `\\${name}`;
+    }
     return PLAIN_SIGNS[item.text] ?? item.text;
   }
   const [first = [], second = [], third = []] = item.slots;
@@ -90,13 +109,18 @@ function itemLinear(item: Item): string {
     case 'subsup':
       return `${baseLinear(first)}_${argument(second)}^${argument(third)}`;
     case 'under':
-      if (first.length === 1 && first[0]!.kind === 'token' && first[0]!.text === 'lim')
+      if (first.length === 1 && first[0]!.kind === 'token' && first[0]!.text === 'lim') {
         return `\\lim_${argument(second)}`;
-      if (item.attributes.accentunder === 'true') return `\\underline{${linearOf(first)}}`;
+      }
+      if (item.attributes.accentunder === 'true') {
+        return `\\underline{${linearOf(first)}}`;
+      }
       return `\\underset{${linearOf(second)}}{${linearOf(first)}}`;
     case 'over': {
       const mark = second.length === 1 && second[0]!.kind === 'token' ? ACCENTS[second[0]!.text] : undefined;
-      if (mark) return `\\${mark}{${linearOf(first)}}`;
+      if (mark) {
+        return `\\${mark}{${linearOf(first)}}`;
+      }
       return `\\overset{${linearOf(second)}}{${linearOf(first)}}`;
     }
     case 'underover':
@@ -113,7 +137,9 @@ function itemLinear(item: Item): string {
 /* a base: a large operator by its name, else in braces where it is more than one sign */
 function baseLinear(row: Row): string {
   const only = row[0];
-  if (row.length === 1 && only?.kind === 'token' && LARGE_NAME.has(only.text)) return `\\${LARGE_NAME.get(only.text)}`;
+  if (row.length === 1 && only?.kind === 'token' && LARGE_NAME.has(only.text)) {
+    return `\\${LARGE_NAME.get(only.text)}`;
+  }
   const text = linearOf(row);
   return row.length === 1 ? text : `{${text}}`;
 }
@@ -136,13 +162,21 @@ function fenceLinear(fence: Box): string {
             : fence.open === '{' && !fence.close
               ? 'cases'
               : '';
-    if (env) return `\\begin{${env}}${tableLinear(only)}\\end{${env}}`;
+    if (env) {
+      return `\\begin{${env}}${tableLinear(only)}\\end{${env}}`;
+    }
   }
   const open = fence.open ?? '';
   const close = fence.close ?? '';
-  if (open === '(' && close === ')') return `(${linearOf(body)})`;
-  if (open === '[' && close === ']') return `[${linearOf(body)}]`;
-  if (open === '|' && close === '|') return `|${linearOf(body)}|`;
+  if (open === '(' && close === ')') {
+    return `(${linearOf(body)})`;
+  }
+  if (open === '[' && close === ']') {
+    return `[${linearOf(body)}]`;
+  }
+  if (open === '|' && close === '|') {
+    return `|${linearOf(body)}|`;
+  }
   const side = (sign: string): string =>
     sign ? (sign === '{' ? '\\{' : sign === '}' ? '\\}' : NAME_OF.has(sign) ? `\\${NAME_OF.get(sign)}` : sign) : '.';
   return `\\left${side(open)}${linearOf(body)}\\right${side(close)}`;
@@ -158,7 +192,9 @@ class Reader {
     return this.at >= this.text.length;
   }
   blank(): void {
-    while (this.at < this.text.length && /\s/.test(this.text[this.at]!)) this.at++;
+    while (this.at < this.text.length && /\s/.test(this.text[this.at]!)) {
+      this.at++;
+    }
   }
   peek(): string {
     this.blank();
@@ -181,14 +217,20 @@ class Reader {
   }
   /* what is in braces, read up to the closing one */
   raw(): string {
-    if (this.peek() !== '{') return this.next();
+    if (this.peek() !== '{') {
+      return this.next();
+    }
     this.next();
     let depth = 1;
     const start = this.at;
     while (this.at < this.text.length) {
       const character = this.text[this.at++];
-      if (character === '{') depth++;
-      if (character === '}' && --depth === 0) return this.text.slice(start, this.at - 1);
+      if (character === '{') {
+        depth++;
+      }
+      if (character === '}' && --depth === 0) {
+        return this.text.slice(start, this.at - 1);
+      }
     }
     return this.text.slice(start);
   }
@@ -205,7 +247,9 @@ function readRow(reader: Reader, stop: () => boolean): Item[] {
   let items: Item[] = [];
   while (!reader.done && !stop()) {
     const read = readAtom(reader, items);
-    if (!read) continue;
+    if (!read) {
+      continue;
+    }
     const last = read.at(-1);
     /* a closing sign closes its fence first, so that a script after it is the fence's: (a+b)^2 */
     if (
@@ -229,7 +273,9 @@ function readArgument(reader: Reader): Item[] {
   if (reader.peek() === '{') {
     reader.next();
     const row = readRow(reader, () => reader.peek() === '}');
-    if (reader.peek() === '}') reader.next();
+    if (reader.peek() === '}') {
+      reader.next();
+    }
     return row;
   }
   const atom = readAtom(reader, []);
@@ -238,7 +284,9 @@ function readArgument(reader: Reader): Item[] {
 
 /* the scripts after an atom: ^ and _ in either order */
 function scripted(reader: Reader, items: Item[]): Item[] {
-  if (!items.length) return items;
+  if (!items.length) {
+    return items;
+  }
   let base = items.at(-1)!;
   const before = items.slice(0, -1);
   while (reader.peek() === '^' || reader.peek() === '_') {
@@ -254,11 +302,15 @@ function withScript(base: Item, kind: 'sup' | 'sub', script: Item[]): Item {
     slots[kind === 'sub' ? 1 : 2] = script;
     return { ...base, slots };
   }
-  if (base.kind === 'box' && isLimit(base) && kind === 'sub') return { ...base, slots: [base.slots[0]!, script] };
-  if (base.kind === 'box' && base.shape === 'sub' && kind === 'sup')
+  if (base.kind === 'box' && isLimit(base) && kind === 'sub') {
+    return { ...base, slots: [base.slots[0]!, script] };
+  }
+  if (base.kind === 'box' && base.shape === 'sub' && kind === 'sup') {
     return box('subsup', [base.slots[0]!, base.slots[1]!, script], { attributes: base.attributes });
-  if (base.kind === 'box' && base.shape === 'sup' && kind === 'sub')
+  }
+  if (base.kind === 'box' && base.shape === 'sup' && kind === 'sub') {
     return box('subsup', [base.slots[0]!, script, base.slots[1]!], { attributes: base.attributes });
+  }
   return box(kind, [[base], script]);
 }
 
@@ -267,27 +319,47 @@ function readAtom(reader: Reader, before: Item[]): Item[] | undefined {
   const character = reader.next();
   if (/[0-9.]/.test(character)) {
     let number = character;
-    while (/[0-9.]/.test(reader.text[reader.at] ?? '')) number += reader.text[reader.at++];
+    while (/[0-9.]/.test(reader.text[reader.at] ?? '')) {
+      number += reader.text[reader.at++];
+    }
     return [token('mn', number)];
   }
-  if (/\p{L}/u.test(character)) return [token('mi', character)];
+  if (/\p{L}/u.test(character)) {
+    return [token('mi', character)];
+  }
   if (character === '{') {
     const row = readRow(reader, () => reader.peek() === '}');
-    if (reader.peek() === '}') reader.next();
+    if (reader.peek() === '}') {
+      reader.next();
+    }
     return row;
   }
-  if (character === '}') return undefined;
-  if (character === '\\') return readCommand(reader, before);
-  if (character === '-') return [token('mo', '−')];
-  if (character === '*') return [token('mo', '⋅')];
-  if (character === "'") return [token('mo', '′')];
-  if (character === '&') return [token('mo', '&')];
+  if (character === '}') {
+    return undefined;
+  }
+  if (character === '\\') {
+    return readCommand(reader, before);
+  }
+  if (character === '-') {
+    return [token('mo', '−')];
+  }
+  if (character === '*') {
+    return [token('mo', '⋅')];
+  }
+  if (character === "'") {
+    return [token('mo', '′')];
+  }
+  if (character === '&') {
+    return [token('mo', '&')];
+  }
   return [token('mo', character)];
 }
 
 function readCommand(reader: Reader, before: Item[]): Item[] | undefined {
   const name = reader.name();
-  if (name === '\\') return [token('mo', '\\\\')];
+  if (name === '\\') {
+    return [token('mo', '\\\\')];
+  }
   if (
     name === ',' ||
     name === ';' ||
@@ -296,10 +368,12 @@ function readCommand(reader: Reader, before: Item[]): Item[] | undefined {
     name === ' ' ||
     name === 'quad' ||
     name === 'qquad'
-  )
+  ) {
     return [token('mspace', '', { width: name === 'quad' ? '1em' : name === 'qquad' ? '2em' : '0.2em' })];
-  if (name === '{' || name === '}' || name === '|' || name === '%' || name === '$' || name === '#')
+  }
+  if (name === '{' || name === '}' || name === '|' || name === '%' || name === '$' || name === '#') {
     return [token('mo', name === '|' ? '‖' : name)];
+  }
   if (name === 'frac' || name === 'dfrac' || name === 'tfrac' || name === 'binom') {
     const top = readArgument(reader);
     const bottom = readArgument(reader);
@@ -311,33 +385,57 @@ function readCommand(reader: Reader, before: Item[]): Item[] | undefined {
     if (reader.peek() === '[') {
       reader.next();
       const index = readRow(reader, () => reader.peek() === ']');
-      if (reader.peek() === ']') reader.next();
+      if (reader.peek() === ']') {
+        reader.next();
+      }
       return [box('root', [readArgument(reader), index])];
     }
     return [box('sqrt', [readArgument(reader)])];
   }
-  if (name === 'text' || name === 'mathrm' || name === 'textrm' || name === 'mbox')
+  if (name === 'text' || name === 'mathrm' || name === 'textrm' || name === 'mbox') {
     return [token('mtext', reader.raw())];
-  if (name === 'operatorname') return [token('mi', reader.raw(), {}, true)];
-  if (name === 'mathbf' || name === 'boldsymbol') return styled(readArgument(reader), 'bold');
-  if (name === 'mathit') return styled(readArgument(reader), 'italic');
-  if (name === 'mathbb') return styled(readArgument(reader), 'double-struck');
-  if (name === 'mathcal') return styled(readArgument(reader), 'script');
-  if (name === 'left') return [token('mo', `\\left${delimiter(reader)}`)];
-  if (name === 'right') return [token('mo', `\\right${delimiter(reader)}`)];
-  if (name === 'begin') return [readEnvironment(reader, reader.raw())];
-  if (name === 'lim') return [box('under', [[token('mi', 'lim')], []])];
-  if (name === 'underline')
+  }
+  if (name === 'operatorname') {
+    return [token('mi', reader.raw(), {}, true)];
+  }
+  if (name === 'mathbf' || name === 'boldsymbol') {
+    return styled(readArgument(reader), 'bold');
+  }
+  if (name === 'mathit') {
+    return styled(readArgument(reader), 'italic');
+  }
+  if (name === 'mathbb') {
+    return styled(readArgument(reader), 'double-struck');
+  }
+  if (name === 'mathcal') {
+    return styled(readArgument(reader), 'script');
+  }
+  if (name === 'left') {
+    return [token('mo', `\\left${delimiter(reader)}`)];
+  }
+  if (name === 'right') {
+    return [token('mo', `\\right${delimiter(reader)}`)];
+  }
+  if (name === 'begin') {
+    return [readEnvironment(reader, reader.raw())];
+  }
+  if (name === 'lim') {
+    return [box('under', [[token('mi', 'lim')], []])];
+  }
+  if (name === 'underline') {
     return [box('under', [readArgument(reader), [token('mo', '_')]], { attributes: { accentunder: 'true' } })];
+  }
   if (name === 'overset' || name === 'underset') {
     const mark = readArgument(reader);
     const base = readArgument(reader);
     return [box(name === 'overset' ? 'over' : 'under', [base, mark])];
   }
   const accent = ACCENT_MARK.get(name);
-  if (accent) return [box('over', [readArgument(reader), [token('mo', accent)]], { attributes: { accent: 'true' } })];
+  if (accent) {
+    return [box('over', [readArgument(reader), [token('mo', accent)]], { attributes: { accent: 'true' } })];
+  }
   const large = LARGE.get(name);
-  if (large)
+  if (large) {
     return [
       box(large.shape, [
         [token('mo', large.text, large.shape === 'underover' ? { movablelimits: 'false' } : {})],
@@ -345,9 +443,14 @@ function readCommand(reader: Reader, before: Item[]): Item[] | undefined {
         [],
       ]),
     ];
-  if (FUNCTION_NAMES.has(name)) return [token('mi', name, {}, true)];
+  }
+  if (FUNCTION_NAMES.has(name)) {
+    return [token('mi', name, {}, true)];
+  }
   const sign = SIGN_NAMED.get(name);
-  if (sign) return [token(sign.tag, sign.text)];
+  if (sign) {
+    return [token(sign.tag, sign.text)];
+  }
   void before;
   return [token('mi', '\\' + name, { mathcolor: 'red' })];
 }
@@ -361,17 +464,37 @@ function styled(items: Item[], variant: string): Item[] {
 /* the sign after \left or \right: . for none */
 function delimiter(reader: Reader): string {
   const character = reader.next();
-  if (character !== '\\') return character === '.' ? '' : character;
+  if (character !== '\\') {
+    return character === '.' ? '' : character;
+  }
   const name = reader.name();
-  if (name === '{' || name === 'lbrace') return '{';
-  if (name === '}' || name === 'rbrace') return '}';
-  if (name === '|' || name === 'Vert') return '‖';
-  if (name === 'langle') return '⟨';
-  if (name === 'rangle') return '⟩';
-  if (name === 'lfloor') return '⌊';
-  if (name === 'rfloor') return '⌋';
-  if (name === 'lceil') return '⌈';
-  if (name === 'rceil') return '⌉';
+  if (name === '{' || name === 'lbrace') {
+    return '{';
+  }
+  if (name === '}' || name === 'rbrace') {
+    return '}';
+  }
+  if (name === '|' || name === 'Vert') {
+    return '‖';
+  }
+  if (name === 'langle') {
+    return '⟨';
+  }
+  if (name === 'rangle') {
+    return '⟩';
+  }
+  if (name === 'lfloor') {
+    return '⌊';
+  }
+  if (name === 'rfloor') {
+    return '⌋';
+  }
+  if (name === 'lceil') {
+    return '⌈';
+  }
+  if (name === 'rceil') {
+    return '⌉';
+  }
   return name;
 }
 
@@ -396,12 +519,15 @@ function readEnvironment(reader: Reader, kind: string): Item {
       continue;
     }
     const atom = readAtom(reader, rows.at(-1)!.at(-1)!);
-    if (atom)
+    if (atom) {
       rows
         .at(-1)!
         .at(-1)!
         .push(...scripted(reader, atom));
-    if (reader.at === start) reader.at++;
+    }
+    if (reader.at === start) {
+      reader.at++;
+    }
   }
   const filled = rows.filter(row => row.some(cell => cell.length) || rows.length === 1);
   const columns = Math.max(1, ...filled.map(row => row.length));
@@ -424,7 +550,9 @@ function readEnvironment(reader: Reader, kind: string): Item {
             : kind === 'cases'
               ? '{'
               : '';
-  if (!open) return table;
+  if (!open) {
+    return table;
+  }
   return box('fence', [[table]], { open, close: kind === 'cases' ? '' : (OPENS[open] ?? open) });
 }
 
@@ -458,7 +586,9 @@ function fenced(items: Item[], whole = true): Item[] {
     out.push(item);
   }
   /* what was opened and never closed stays the sign it is, once the whole row is read */
-  if (!whole) return out;
+  if (!whole) {
+    return out;
+  }
   return out.map(item =>
     item.kind === 'token' && item.text.startsWith('\\left') ? token('mo', item.text.slice(5) || '.') : item,
   );

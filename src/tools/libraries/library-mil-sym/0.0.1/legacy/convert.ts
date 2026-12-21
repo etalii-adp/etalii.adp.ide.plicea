@@ -84,9 +84,13 @@ function symbolOf(letters: string): { digits: string; exact: boolean } | undefin
   let fn = letters.slice(4, 10).replaceAll('*', '-');
   for (let exact = true; ; exact = false) {
     const digits = C_TO_D[`${scheme}-${dimension}-${fn}`];
-    if (digits) return { digits, exact };
+    if (digits) {
+      return { digits, exact };
+    }
     const last = fn.search(/-*$/) - 1;
-    if (last < 0) return undefined;
+    if (last < 0) {
+      return undefined;
+    }
     fn = fn.slice(0, last) + '-'.repeat(fn.length - last);
   }
 }
@@ -95,9 +99,13 @@ function symbolOf(letters: string): { digits: string; exact: boolean } | undefin
     none the table knows. */
 export function numericOf(code: string): Converted | undefined {
   const letters = code.toUpperCase();
-  if (!/^[A-Z0-9*-]{15}$/.test(letters)) return undefined;
+  if (!/^[A-Z0-9*-]{15}$/.test(letters)) {
+    return undefined;
+  }
   const symbol = symbolOf(letters);
-  if (!symbol) return undefined;
+  if (!symbol) {
+    return undefined;
+  }
   const identity = AFFILIATIONS[letters[1]!] ?? '01';
   const status = STATUSES[letters[3]!] ?? '0';
   const eleven = letters[10]!;

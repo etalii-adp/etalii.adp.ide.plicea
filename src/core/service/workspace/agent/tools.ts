@@ -98,34 +98,45 @@ const missingOf = (required: readonly string[] | undefined, value: Readonly<Reco
     text and of a list, and of an object the members it needs and those it does not take; each by its path, as
     "nodes[3].text". Nothing where it fits. */
 export function faultsOf(schema: AgentSchema, value: unknown, path: string): string[] {
-  if (!ofType(schema, value)) return [`${quoted(path)} must be ${kindText(schema)}, not ${shown(value)}`];
+  if (!ofType(schema, value)) {
+    return [`${quoted(path)} must be ${kindText(schema)}, not ${shown(value)}`];
+  }
   if (typeof value === 'string') {
-    if (schema.enum && !schema.enum.includes(value))
+    if (schema.enum && !schema.enum.includes(value)) {
       return [`${quoted(path)} must be ${kindText(schema)}, not ${shown(value)}`];
-    if (schema.minLength !== undefined && value.length < schema.minLength)
+    }
+    if (schema.minLength !== undefined && value.length < schema.minLength) {
       return [`${quoted(path)} must be ${schema.minLength} characters long at least`];
-    if (schema.maxLength !== undefined && value.length > schema.maxLength)
+    }
+    if (schema.maxLength !== undefined && value.length > schema.maxLength) {
       return [`${quoted(path)} must be ${schema.maxLength} characters long at most, not ${value.length}`];
+    }
     return [];
   }
   if (typeof value === 'number') {
-    if (schema.minimum !== undefined && value < schema.minimum)
+    if (schema.minimum !== undefined && value < schema.minimum) {
       return [`${quoted(path)} must be ${schema.minimum} or more, not ${value}`];
-    if (schema.maximum !== undefined && value > schema.maximum)
+    }
+    if (schema.maximum !== undefined && value > schema.maximum) {
       return [`${quoted(path)} must be ${schema.maximum} or less, not ${value}`];
+    }
     return [];
   }
   if (Array.isArray(value)) {
-    if (schema.minItems !== undefined && value.length < schema.minItems)
+    if (schema.minItems !== undefined && value.length < schema.minItems) {
       return [`${quoted(path)} must hold ${schema.minItems} at least, not ${value.length}`];
-    if (schema.maxItems !== undefined && value.length > schema.maxItems)
+    }
+    if (schema.maxItems !== undefined && value.length > schema.maxItems) {
       return [
         `${quoted(path)} must hold ${schema.maxItems} at most, not ${value.length}: give the rest in further calls`,
       ];
+    }
     const items = schema.items;
     return items ? value.flatMap((one: unknown, at) => faultsOf(items, one, `${path}[${at}]`)) : [];
   }
-  if (isRecord(value) && schema.properties) return membersOf(schema.properties, schema.required, value, `${path}.`);
+  if (isRecord(value) && schema.properties) {
+    return membersOf(schema.properties, schema.required, value, `${path}.`);
+  }
   return [];
 }
 /* what is wrong with the members of an object: those it needs and lacks, those of the wrong kind, those it does not take */
@@ -167,7 +178,9 @@ const MOST_FAULTS = 20;
     through MCP or ACP, so that a function is given only what its parameters say. */
 export function wrongArgs(parameters: AgentParameters, args: Readonly<Record<string, unknown>>): string | undefined {
   const said = membersOf(parameters.properties, parameters.required, args, '');
-  if (!said.length) return undefined;
+  if (!said.length) {
+    return undefined;
+  }
   const more = said.length > MOST_FAULTS ? `; and ${said.length - MOST_FAULTS} more` : '';
   return said.slice(0, MOST_FAULTS).join('; ') + more;
 }
@@ -238,13 +251,16 @@ export async function agentTools(
 
   const documentOf = async (itemId: string): Promise<{ node: Node; form: AgentForm<unknown> }> => {
     const node = opened.disk.node(itemId) ?? (await opened.disk.levelsRead(), opened.disk.node(itemId));
-    if (!node) throw new Refused('gone', `No document has the id "${itemId}". list_documents gives the ids.`);
+    if (!node) {
+      throw new Refused('gone', `No document has the id "${itemId}". list_documents gives the ids.`);
+    }
     const form = formOf(opened, node);
-    if (!form)
+    if (!form) {
       throw new Refused(
         'invalid',
         `"${node.found.name}" is a ${labelOf(opened, node)}, which you cannot read or change yet.`,
       );
+    }
     return { node, form };
   };
 
@@ -260,7 +276,9 @@ export async function agentTools(
     const account = accountOf(workspace, call);
     const kept: Record<string, string | null> = {};
     for (const name of keeps(form.read(text), args)) {
-      if (keptNameRefused(name) || !called) continue;
+      if (keptNameRefused(name) || !called) {
+        continue;
+      }
       kept[name] = await readKept(join(workspace.folders.data, 'tools', called, account.id, ...name.split('/')));
     }
     return kept;
@@ -295,12 +313,15 @@ export async function agentTools(
     run: async args => {
       const itemId = String(args.item ?? '');
       const node = opened.disk.node(itemId) ?? (await opened.disk.levelsRead(), opened.disk.node(itemId));
-      if (!node) throw new Refused('gone', `No document has the id "${itemId}". list_items gives the ids.`);
-      if (opened.disk.isLevel(node) && !formOf(opened, node))
+      if (!node) {
+        throw new Refused('gone', `No document has the id "${itemId}". list_items gives the ids.`);
+      }
+      if (opened.disk.isLevel(node) && !formOf(opened, node)) {
         throw new Refused(
           'invalid',
           `"${node.found.name}" is a ${labelOf(opened, node)}: read_canvas reads it, and list_items lists what it holds.`,
         );
+      }
       const form = formOf(opened, node);
       const { text, editable } = await documentForAgent(opened, node.id);
       const can = editable ? '' : ' that cannot be changed here';
@@ -338,7 +359,9 @@ export async function agentTools(
         },
         run: async args => {
           const { node, form: its } = await documentOf(String(args.item ?? ''));
-          if (its !== form) throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
+          if (its !== form) {
+            throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
+          }
           const kept = one.keeps ? await keptFor(node, form, one.keeps, args) : undefined;
           return changeForAgent(workspace, opened, nextCall(), node.id, text => {
             const kind = opened.disk.kind(node)?.name;
@@ -403,10 +426,13 @@ export async function agentTools(
     context,
     run: async (name, args) => {
       const tool = tools.find(one => one.name === name);
-      if (!tool) return { said: `There is no function called ${name}.`, failed: true };
+      if (!tool) {
+        return { said: `There is no function called ${name}.`, failed: true };
+      }
       const wrong = wrongArgs(tool.parameters, args);
-      if (wrong)
+      if (wrong) {
         return { said: `${name} was not run: ${wrong}. Call it again with every argument it needs.`, failed: true };
+      }
       try {
         return await tool.run(args);
       } catch (error) {

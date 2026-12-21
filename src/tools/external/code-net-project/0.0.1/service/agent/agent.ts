@@ -50,21 +50,25 @@ const PROJECT: AgentParameter = {
 /** The project in words, as the agent reads it. */
 export function describe(doc: Doc): string {
   const project = readCsproj(doc);
-  if (!project.document.root || project.document.root.local !== 'Project')
+  if (!project.document.root || project.document.root.local !== 'Project') {
     return `The file cannot be read as a project file: ${project.findings[0]?.message ?? ''} Change it as text first.`;
+  }
   const lines = [
     `A .NET project of the Sdk ${project.sdk ?? '(none named)'}, built as ${outputTypeOf(project)} for ${frameworksOf(project).join(', ') || 'no target framework'}${isTestProject(project) ? ', a project of tests' : ''}.`,
     `Properties: ${[...project.properties.values()].map(one => `${one.name}=${one.value}`).join('; ') || 'none'}.`,
   ];
-  if (project.conditional.length)
+  if (project.conditional.length) {
     lines.push(
       `Under conditions (not changed by these functions): ${project.conditional.map(one => `${one.name}=${one.value} when ${one.condition}`).join('; ')}.`,
     );
+  }
   lines.push(
     `Packages: ${project.packages.map(one => `${one.name} ${one.version ?? '(version set elsewhere)'}`).join('; ') || 'none'}.`,
     `Project references: ${project.projects.map(one => one.path).join('; ') || 'none'}.`,
   );
-  if (project.findings.length) lines.push(`Problems: ${project.findings.map(one => one.message).join(' ')}`);
+  if (project.findings.length) {
+    lines.push(`Problems: ${project.findings.map(one => one.message).join(' ')}`);
+  }
   return lines.join('\n');
 }
 
@@ -94,7 +98,9 @@ const functions: readonly AgentFunction<Doc>[] = [
     ['name', 'value'],
     (doc, args) => {
       const name = textArg(args, 'name');
-      if (typeof args.value !== 'string') throw new Error('value is a text.');
+      if (typeof args.value !== 'string') {
+        throw new Error('value is a text.');
+      }
       const value = args.value.trim();
       return changed(
         'Set property',

@@ -31,8 +31,9 @@ test('every function says what it does and asks for typed values, never a text o
   assert.ok(agent.functions.length >= 6);
   for (const one of agent.functions) {
     assert.ok(one.meta?.title && one.meta.effect, one.name);
-    for (const [name, parameter] of Object.entries(one.parameters.properties ?? {}))
+    for (const [name, parameter] of Object.entries(one.parameters.properties ?? {})) {
       assert.notEqual((parameter as { type?: string }).type, 'object', `${one.name}.${name}`);
+    }
   }
 });
 

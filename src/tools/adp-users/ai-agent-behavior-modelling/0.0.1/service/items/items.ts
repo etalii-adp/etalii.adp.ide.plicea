@@ -43,11 +43,15 @@ export const items: ItemsForm<string> = {
     const node = behavior.nodes.find(one =>
       place !== undefined ? one.id === place && !behavior.links.has(one.id) : behavior.links.get(one.id) === update.key,
     );
-    if (!node) return undefined;
+    if (!node) {
+      return undefined;
+    }
     let now = text;
     if (update.name !== undefined && update.name.trim() && update.name !== node.label) {
       const renamed = setLabel(now, node.id, update.name);
-      if (renamed.refused === undefined) now = renamed.text;
+      if (renamed.refused === undefined) {
+        now = renamed.text;
+      }
     }
     if (update.newId) {
       const links = new Map(readBehavior(now).links);

@@ -80,7 +80,7 @@ const optional = (value: unknown): boolean =>
 
 /* a node, a note or the map as one line: its members in one order, so that the same object is the same line */
 export function lineOfNode(object: MindObject | MindNoteObject | MindMapObject): string {
-  if (!isNode(object))
+  if (!isNode(object)) {
     return object.kind === 'map'
       ? JSON.stringify({ id: object.id, kind: 'map', mode: object.mode })
       : JSON.stringify({
@@ -95,6 +95,7 @@ export function lineOfNode(object: MindObject | MindNoteObject | MindMapObject):
           ...(object.author !== undefined ? { author: object.author } : {}),
           ...(object.addedAt !== undefined ? { addedAt: object.addedAt } : {}),
         });
+  }
   const node = object;
   return JSON.stringify({
     id: node.id,
@@ -111,16 +112,29 @@ export function lineOfNode(object: MindObject | MindNoteObject | MindMapObject):
 const finite = (value: unknown): boolean => typeof value === 'number' && Number.isFinite(value);
 /* the note or the map a line holds, where it is one a mind map can hold */
 function otherOfLine(object: Record<string, unknown>): MindNoteObject | MindMapObject | undefined {
-  if (object.kind === 'map')
+  if (object.kind === 'map') {
     return Object.keys(object).length === 3 && object.id === MAP_ID && MODES.includes(object.mode as string)
       ? (object as unknown as MindMapObject)
       : undefined;
-  if (object.kind !== 'note' || Object.keys(object).some(key => !NOTE_KEYS.has(key))) return undefined;
-  if (typeof object.id !== 'string' || !ID.test(object.id) || object.id === MAP_ID) return undefined;
-  if (typeof object.text !== 'string' || object.text.length > MOST_TEXT) return undefined;
-  if (typeof object.colour !== 'string' || object.colour.length > 64) return undefined;
-  if (![object.x, object.y, object.width, object.height].every(finite)) return undefined;
-  if (!optional(object.author) || !optional(object.addedAt)) return undefined;
+  }
+  if (object.kind !== 'note' || Object.keys(object).some(key => !NOTE_KEYS.has(key))) {
+    return undefined;
+  }
+  if (typeof object.id !== 'string' || !ID.test(object.id) || object.id === MAP_ID) {
+    return undefined;
+  }
+  if (typeof object.text !== 'string' || object.text.length > MOST_TEXT) {
+    return undefined;
+  }
+  if (typeof object.colour !== 'string' || object.colour.length > 64) {
+    return undefined;
+  }
+  if (![object.x, object.y, object.width, object.height].every(finite)) {
+    return undefined;
+  }
+  if (!optional(object.author) || !optional(object.addedAt)) {
+    return undefined;
+  }
   return object as unknown as MindNoteObject;
 }
 /* the node, note or map a line holds, where it is one a mind map can hold */
@@ -131,18 +145,40 @@ export function nodeOfLine(line: string): MindObject | MindNoteObject | MindMapO
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const node = value as Record<string, unknown>;
-  if ('kind' in node) return otherOfLine(node);
-  if (Object.keys(node).some(key => !KEYS.has(key))) return undefined;
-  if (node.mode !== undefined && !MODES.includes(node.mode as string)) return undefined;
-  if (typeof node.id !== 'string' || !ID.test(node.id)) return undefined;
-  if (typeof node.parent !== 'string' || (node.parent !== '' && !ID.test(node.parent))) return undefined;
-  if (node.parent === node.id) return undefined;
-  if (typeof node.order !== 'number' || !Number.isFinite(node.order)) return undefined;
-  if (typeof node.text !== 'string' || node.text.length > MOST_TEXT) return undefined;
-  if (!optional(node.note) || !optional(node.link) || !optional(node.colour)) return undefined;
-  if (node.folded !== undefined && node.folded !== true) return undefined;
+  if ('kind' in node) {
+    return otherOfLine(node);
+  }
+  if (Object.keys(node).some(key => !KEYS.has(key))) {
+    return undefined;
+  }
+  if (node.mode !== undefined && !MODES.includes(node.mode as string)) {
+    return undefined;
+  }
+  if (typeof node.id !== 'string' || !ID.test(node.id)) {
+    return undefined;
+  }
+  if (typeof node.parent !== 'string' || (node.parent !== '' && !ID.test(node.parent))) {
+    return undefined;
+  }
+  if (node.parent === node.id) {
+    return undefined;
+  }
+  if (typeof node.order !== 'number' || !Number.isFinite(node.order)) {
+    return undefined;
+  }
+  if (typeof node.text !== 'string' || node.text.length > MOST_TEXT) {
+    return undefined;
+  }
+  if (!optional(node.note) || !optional(node.link) || !optional(node.colour)) {
+    return undefined;
+  }
+  if (node.folded !== undefined && node.folded !== true) {
+    return undefined;
+  }
   return node as unknown as MindObject;
 }
 
@@ -154,8 +190,9 @@ function underEach(objects: readonly MindObject[]): Map<string, MindObject[]> {
     row.push(object);
     under.set(object.parent, row);
   }
-  for (const row of under.values())
+  for (const row of under.values()) {
     row.sort((one, other) => one.order - other.order || (one.id < other.id ? -1 : one.id > other.id ? 1 : 0));
+  }
   return under;
 }
 
@@ -171,13 +208,17 @@ export function settledNodes(document: MindShared): MindShared {
   let objects = given;
   let under = underEach(objects);
   const root = under.get('')?.[0];
-  if (!root) return { ...document, objects: [] };
+  if (!root) {
+    return { ...document, objects: [] };
+  }
   const kept = new Set<string>();
   const keep = (from: MindObject): void => {
     const walk = [from];
     while (walk.length) {
       const node = walk.pop()!;
-      if (kept.has(node.id)) continue;
+      if (kept.has(node.id)) {
+        continue;
+      }
       kept.add(node.id);
       walk.push(...(under.get(node.id) ?? []));
     }
@@ -185,7 +226,9 @@ export function settledNodes(document: MindShared): MindShared {
   keep(root);
   const byId = new Map(objects.map(object => [object.id, object]));
   for (const object of objects) {
-    if (kept.has(object.id)) continue;
+    if (kept.has(object.id)) {
+      continue;
+    }
     /* up from the node, until a node of the map, a node that is gone, or a node met before: a ring */
     const seen: MindObject[] = [];
     let at: MindObject | undefined = object;
@@ -193,7 +236,9 @@ export function settledNodes(document: MindShared): MindShared {
       seen.push(at);
       at = at.parent ? byId.get(at.parent) : undefined;
     }
-    if (!at || kept.has(at.id)) continue;
+    if (!at || kept.has(at.id)) {
+      continue;
+    }
     const ring = seen.slice(seen.indexOf(at));
     const least = ring.reduce((one, other) => (other.id < one.id ? other : one));
     const rescued: MindObject = { ...least, parent: root.id };
@@ -255,18 +300,27 @@ function keeping(orders: readonly (number | undefined)[]): Set<number> {
   const tails: number[] = [];
   const before = new Map<number, number>();
   orders.forEach((order, place) => {
-    if (order === undefined) return;
+    if (order === undefined) {
+      return;
+    }
     let [low, high] = [0, tails.length];
     while (low < high) {
       const mid = (low + high) >> 1;
-      if (orders[tails[mid]]! < order) low = mid + 1;
-      else high = mid;
+      if (orders[tails[mid]]! < order) {
+        low = mid + 1;
+      } else {
+        high = mid;
+      }
     }
-    if (low) before.set(place, tails[low - 1]);
+    if (low) {
+      before.set(place, tails[low - 1]);
+    }
     tails[low] = place;
   });
   const kept = new Set<number>();
-  for (let place = tails.at(-1); place !== undefined; place = before.get(place)) kept.add(place);
+  for (let place = tails.at(-1); place !== undefined; place = before.get(place)) {
+    kept.add(place);
+  }
   return kept;
 }
 
@@ -280,19 +334,29 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
   /* the ids of the tree, so that one that is gone otherwise is known */
   const named = new Set<string>();
   const nameAll = (node: MindTreeNode): void => {
-    if (node.id) named.add(node.id);
-    for (const child of node.children ?? []) nameAll(child);
+    if (node.id) {
+      named.add(node.id);
+    }
+    for (const child of node.children ?? []) {
+      nameAll(child);
+    }
   };
   nameAll(tree.root);
   const unclaimed = (before?.objects ?? []).filter(isNode).filter(object => !named.has(object.id));
   const idOf = (node: MindTreeNode, parent: string): string => {
-    if (node.id && ID.test(node.id) && !taken.has(node.id)) return node.id;
+    if (node.id && ID.test(node.id) && !taken.has(node.id)) {
+      return node.id;
+    }
     const same = unclaimed.findIndex(
       object => object.parent === parent && object.text === node.text && !taken.has(object.id),
     );
-    if (same >= 0) return unclaimed.splice(same, 1)[0].id;
+    if (same >= 0) {
+      return unclaimed.splice(same, 1)[0].id;
+    }
     let id = newNodeId();
-    while (taken.has(id) || was.has(id)) id = newNodeId();
+    while (taken.has(id) || was.has(id)) {
+      id = newNodeId();
+    }
     return id;
   };
   const objects: (MindObject | MindNoteObject | MindMapObject)[] = [];
@@ -322,11 +386,15 @@ export function nodesOf(tree: MindTree, before?: MindShared): MindShared {
   /* the notes, each with an id of its own: one it has that no node nor note took yet, or a new one */
   for (const note of tree.notes ?? []) {
     let id = note.id && ID.test(note.id) && note.id !== MAP_ID && !taken.has(note.id) ? note.id : newNodeId();
-    while (taken.has(id)) id = newNodeId();
+    while (taken.has(id)) {
+      id = newNodeId();
+    }
     taken.add(id);
     objects.push({ ...note, id, kind: 'note' });
   }
-  if (tree.mode && tree.mode !== 'compact') objects.push({ id: MAP_ID, kind: 'map', mode: tree.mode });
+  if (tree.mode && tree.mode !== 'compact') {
+    objects.push({ id: MAP_ID, kind: 'map', mode: tree.mode });
+  }
   return { objects };
 }
 
@@ -341,11 +409,13 @@ function ordersFor(orders: readonly (number | undefined)[], kept: ReadonlySet<nu
       continue;
     }
     let end = place;
-    while (end < orders.length && !kept.has(end)) end++;
+    while (end < orders.length && !kept.has(end)) {
+      end++;
+    }
     const low = place ? placed[place - 1] : undefined;
     const high = end < orders.length ? orders[end] : undefined;
     const count = end - place;
-    for (let one = 1; one <= count; one++)
+    for (let one = 1; one <= count; one++) {
       placed.push(
         low !== undefined && high !== undefined
           ? low + ((high - low) * one) / (count + 1)
@@ -355,6 +425,7 @@ function ordersFor(orders: readonly (number | undefined)[], kept: ReadonlySet<nu
               ? high - (count + 1 - one)
               : one - 1,
       );
+    }
     place = end;
   }
   return placed;
@@ -365,13 +436,19 @@ function ordersFor(orders: readonly (number | undefined)[], kept: ReadonlySet<nu
 export function needsIds(tree: MindTree): boolean {
   const seen = new Set<string>();
   const lacks = (node: MindTreeNode): boolean => {
-    if (!node.id || !ID.test(node.id) || seen.has(node.id)) return true;
+    if (!node.id || !ID.test(node.id) || seen.has(node.id)) {
+      return true;
+    }
     seen.add(node.id);
     return (node.children ?? []).some(lacks);
   };
-  if (lacks(tree.root)) return true;
+  if (lacks(tree.root)) {
+    return true;
+  }
   for (const note of tree.notes ?? []) {
-    if (!note.id || !ID.test(note.id) || seen.has(note.id)) return true;
+    if (!note.id || !ID.test(note.id) || seen.has(note.id)) {
+      return true;
+    }
     seen.add(note.id);
   }
   return false;

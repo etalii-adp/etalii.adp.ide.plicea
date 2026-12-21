@@ -19,8 +19,9 @@ const sha = (file: string): string =>
 
 test('the table and its licence are the files PROVENANCE.md names, byte for byte', () => {
   const provenance = readFileSync(FOLDER + 'PROVENANCE.md', 'utf8');
-  for (const file of ['All_ID_Mapping_Latest.csv', 'LICENSE'])
+  for (const file of ['All_ID_Mapping_Latest.csv', 'LICENSE']) {
     assert.ok(provenance.includes(`| \`${file}\` | \`${sha(file)}\` |`), `${file} is not the file PROVENANCE.md names`);
+  }
   assert.match(readFileSync(FOLDER + 'LICENSE', 'utf8'), /^Apache License - 2\.0/);
 });
 
@@ -36,8 +37,12 @@ test('table.ts says what the table says: each code it gives a symbol of 2525D, t
   const names: Record<string, string> = {};
   const standards: Record<string, string> = {};
   for (const [, name = '', key = '', main = '', one = '', two = '', , , , standard = ''] of rows) {
-    if (key.length !== 10 || !/^\d{8}$/.test(main)) continue;
-    if (key in made && !(standards[key] === 'B2' && standard !== 'B2')) continue;
+    if (key.length !== 10 || !/^\d{8}$/.test(main)) {
+      continue;
+    }
+    if (key in made && !(standards[key] === 'B2' && standard !== 'B2')) {
+      continue;
+    }
     made[key] = main + modifier(one, '1') + modifier(two, '2');
     names[key] = name;
     standards[key] = standard;
@@ -84,6 +89,10 @@ test('letter codes of APP-6B are drawn with the picture and the name of their AP
   /* most of the table is drawn: what is not is a symbol the library has no edition of */
   const codes = letterCodes();
   let drawn = 0;
-  for (const { letters } of codes) if ((await symbolInfo('app6b', letters)).drawn) drawn++;
+  for (const { letters } of codes) {
+    if ((await symbolInfo('app6b', letters)).drawn) {
+      drawn++;
+    }
+  }
   assert.ok(drawn / codes.length > 0.85, `only ${drawn} of ${codes.length} letter codes are drawn`);
 });

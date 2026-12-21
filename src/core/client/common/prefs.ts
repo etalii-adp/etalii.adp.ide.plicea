@@ -18,12 +18,18 @@ const setOf = (prefs: Personal): Personal =>
 export function applyPrefs(): void {
   const root = document.documentElement;
   const prefs = { ...setOf(layered.below), ...setOf(personal.get()), ...setOf(layered.above) };
-  if (prefs.theme) root.dataset.theme = prefs.theme;
-  else delete root.dataset.theme;
+  if (prefs.theme) {
+    root.dataset.theme = prefs.theme;
+  } else {
+    delete root.dataset.theme;
+  }
   for (const sizeVar of sizeVars) {
     const value = prefs[sizeVar];
-    if (value) root.style.setProperty(sizeVar, value);
-    else root.style.removeProperty(sizeVar);
+    if (value) {
+      root.style.setProperty(sizeVar, value);
+    } else {
+      root.style.removeProperty(sizeVar);
+    }
   }
 }
 /* null follows the system */

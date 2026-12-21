@@ -58,7 +58,9 @@ test('the examples hold their twelve knowledge tables, each an element of its le
     for (const [id, { name, table }] of held) {
       const typed = new Map(table.properties.map(property => [property.id, property]));
       for (const property of table.properties) {
-        if (property.type !== 'relation' || property.target === PROJECT) continue;
+        if (property.type !== 'relation' || property.target === PROJECT) {
+          continue;
+        }
         assert.ok(
           held.has(property.target ?? id),
           `"${property.name}" of ${name} names a table that is none of examples/${folder}`,
@@ -69,19 +71,21 @@ test('the examples hold their twelve knowledge tables, each an element of its le
           const property = typed.get(cell.property);
           assert.ok(property, `the row ${row.id} of ${name} has a cell of no property: ${cell.property}`);
           if (property.target === PROJECT) {
-            for (const { row: named } of cell.rows ?? [])
+            for (const { row: named } of cell.rows ?? []) {
               assert.ok(
                 elements.has(named),
                 `"${property.name}" of the row ${row.id} of ${name} names ${named}, which is no element of examples/${folder}`,
               );
+            }
             continue;
           }
           const target = held.get(property.target ?? id)!;
-          for (const { row: named } of cell.rows ?? [])
+          for (const { row: named } of cell.rows ?? []) {
             assert.ok(
               target.table.rows.some(one => one.id === named),
               `"${property.name}" of the row ${row.id} of ${name} names the row ${named}, which ${target.name} does not hold`,
             );
+          }
         }
       }
     }

@@ -46,13 +46,17 @@ export function part(name: Part, draw: () => void): () => void {
   });
   return () => {
     entry.stop();
-    if (registered.get(name) === entry) registered.delete(name);
+    if (registered.get(name) === entry) {
+      registered.delete(name);
+    }
   };
 }
 /* said by what looks something up for the part being drawn and does not have it yet: the part is drawn again when
    anything the page asked for arrives */
 export function waitsHere(): boolean {
-  if (!drawing || !registered.has(drawing)) return false;
+  if (!drawing || !registered.has(drawing)) {
+    return false;
+  }
   void arrivals.value;
   return true;
 }
@@ -71,16 +75,20 @@ export function awaited(): void {
 const stores = new Map<string, Signal<number>>();
 const storeSignal = (name: string): Signal<number> => {
   let found = stores.get(name);
-  if (!found) stores.set(name, (found = signal(0)));
+  if (!found) {
+    stores.set(name, (found = signal(0)));
+  }
   return found;
 };
 export function readsStore(...names: string[]): void {
-  for (const name of names) void storeSignal(name).value;
+  for (const name of names) {
+    void storeSignal(name).value;
+  }
 }
 /* the stores that changed at one time draw what read them once, together */
 const changedStores = new Set<string>();
 export function storeChanged(name: string): void {
-  if (!changedStores.size)
+  if (!changedStores.size) {
     queueMicrotask(() =>
       batch(() => {
         for (const one of changedStores) {
@@ -90,5 +98,6 @@ export function storeChanged(name: string): void {
         changedStores.clear();
       }),
     );
+  }
   changedStores.add(name);
 }

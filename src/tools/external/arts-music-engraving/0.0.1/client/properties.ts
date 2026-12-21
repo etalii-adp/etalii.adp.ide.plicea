@@ -57,7 +57,9 @@ export const DURATIONS: readonly Choice[] = Object.entries(NAMES)
 /* a duration as written (8.) as its log and dots */
 export function durationOfText(text: string): { log: number; dots: number } | undefined {
   const found = /^(\d+|\\breve)(\.*)$/.exec(text);
-  if (!found) return undefined;
+  if (!found) {
+    return undefined;
+  }
   const log = found[1] === '\\breve' ? -1 : Math.log2(Number(found[1]));
   return Number.isInteger(log) ? { log, dots: found[2]!.length } : undefined;
 }
@@ -68,7 +70,9 @@ export function pitchesOfText(text: string, language: string): Pitch[] | undefin
     const found = /^([a-z-]+?)([',]*)$/.exec(word);
     const marks = found ? [...found[2]!].reduce((sum, mark) => sum + (mark === "'" ? 1 : -1), 0) : 0;
     const pitch = found ? pitchOf(found[1]!, marks, language) : undefined;
-    if (!pitch) return undefined;
+    if (!pitch) {
+      return undefined;
+    }
     pitches.push(pitch);
   }
   return pitches.length ? pitches : undefined;
@@ -81,15 +85,23 @@ function lastOf(
   kind: 'clef' | 'key' | 'time',
 ): MusicEvent | undefined {
   const at = voice.events.indexOf(event);
-  for (let index = at; index >= 0; index--) if (voice.events[index]!.kind === kind) return voice.events[index];
+  for (let index = at; index >= 0; index--) {
+    if (voice.events[index]!.kind === kind) {
+      return voice.events[index];
+    }
+  }
   return undefined;
 }
 /* the time where an event is: the last one written up to it in any voice of its staff */
 function timeOf(staff: Staff, event: MusicEvent): string {
   let best: MusicEvent | undefined;
-  for (const voice of staff.voices)
-    for (const one of voice.events)
-      if (one.kind === 'time' && one.at.n * event.at.d <= event.at.n * one.at.d) best = one;
+  for (const voice of staff.voices) {
+    for (const one of voice.events) {
+      if (one.kind === 'time' && one.at.n * event.at.d <= event.at.n * one.at.d) {
+        best = one;
+      }
+    }
+  }
   return best?.value ?? '4/4';
 }
 const clefName = (clef: string): string => clef.replace(/_8$/, ' 8 below').replace(/^./, first => first.toUpperCase());
@@ -114,9 +126,13 @@ const DIRECTIONS: readonly Choice[] = [
 
 export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheets<Doc>): PropSheet | null {
   const froms = selectedFroms(element);
-  if (froms.length > 1) return severalSheet(doc, froms, sheets);
+  if (froms.length > 1) {
+    return severalSheet(doc, froms, sheets);
+  }
   const from = froms[0];
-  if (!from) return null;
+  if (!from) {
+    return null;
+  }
   const { host, item, locked } = sheets;
   const read = scoreOf(host, item, doc.text);
   const event = read.score.books
@@ -124,7 +140,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
     .flatMap(score => eventsOf(score.music))
     .find(one => fromText(one) === from);
   /* what an edit just selected where the score's new text is still on its way */
-  if (!event) return { icon: 'music', title: 'Note', subtitle: 'Being read', groups: [] };
+  if (!event) {
+    return { icon: 'music', title: 'Note', subtitle: 'Being read', groups: [] };
+  }
   const language = read.score.language;
   const change = (label: string, by: (texts: Texts) => ReturnType<typeof setDuration>): void =>
     void edit(host, item, doc.text, label, by, froms => repick(item, froms));
@@ -135,7 +153,7 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
     .map(mark => read.texts.get(mark.from.file)?.slice(mark.from.start, mark.from.end) ?? '')
     .filter(Boolean);
   const music: PropRow[] = [];
-  if (pitched || event.kind === 'rest')
+  if (pitched || event.kind === 'rest') {
     music.push([
       pitches.length > 1 ? 'Pitches' : 'Pitch',
       {
@@ -152,6 +170,7 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
         },
       },
     ]);
+  }
   if (event.duration && event.kind !== 'spacer') {
     const now = durationText(event.duration.log, event.duration.dots);
     music.push([
@@ -162,14 +181,18 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
         lock: locked,
         set: value => {
           const wanted = durationOfText(value);
-          if (wanted) change('Set duration', texts => setDuration(texts, [from], wanted.log, wanted.dots));
+          if (wanted) {
+            change('Set duration', texts => setDuration(texts, [from], wanted.log, wanted.dots));
+          }
         },
       },
     ]);
   }
-  if (event.bars) music.push(['Bars', String(event.bars)]);
+  if (event.bars) {
+    music.push(['Bars', String(event.bars)]);
+  }
   music.push(['Bar', String(event.bar)]);
-  if (event.kind !== 'spacer')
+  if (event.kind !== 'spacer') {
     music.push([
       'Marks',
       {
@@ -180,11 +203,13 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
         remove: value => change('Remove mark', texts => removeMarks(texts, [from], { written: value })),
       },
     ]);
-  if (pitched && !locked)
+  }
+  if (pitched && !locked) {
     music.push([
       '',
       { action: 'Make rest', icon: 'eraser', run: () => change('Make rest', texts => toRests(texts, [from])) },
     ]);
+  }
   /* the staff it is on, and the verses sung to it, each typed as its words; an empty last one adds a verse */
   const staff = staffOfEvent(read.score, from);
   const verses = staff?.lyrics.filter(one => one.syllables.length) ?? [];
@@ -256,7 +281,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
             set: value => {
               const [name, mode] = value.split(' ');
               const tonic = name ? pitchOf(name, 0, language) : undefined;
-              if (tonic) change('Set key', texts => setKey(texts, from, tonic, mode === 'minor' ? 'minor' : 'major'));
+              if (tonic) {
+                change('Set key', texts => setKey(texts, from, tonic, mode === 'minor' ? 'minor' : 'major'));
+              }
             },
           },
         ],
@@ -293,8 +320,9 @@ export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheet
           ),
       },
     ]);
-  if (event.duration && event.duration.factor.n !== event.duration.factor.d)
+  if (event.duration && event.duration.factor.n !== event.duration.factor.d) {
     spanRows.push(['Tuplet', `${event.duration.factor.d}:${event.duration.factor.n}`]);
+  }
   return {
     icon: 'music',
     title: KINDS[event.kind] ?? 'Note',
@@ -338,7 +366,9 @@ function severalSheet(doc: DeepReadonly<Doc>, froms: readonly string[], sheets: 
               lock: locked,
               set: value => {
                 const wanted = durationOfText(value);
-                if (wanted) change('Set duration', texts => setDuration(texts, froms, wanted.log, wanted.dots));
+                if (wanted) {
+                  change('Set duration', texts => setDuration(texts, froms, wanted.log, wanted.dots));
+                }
               },
             },
           ],

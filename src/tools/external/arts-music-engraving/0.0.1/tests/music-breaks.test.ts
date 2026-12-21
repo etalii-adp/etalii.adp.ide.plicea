@@ -13,7 +13,7 @@ import { engraving } from '../../../../libraries/library-vexflow/0.0.1/client/pu
 const FOLDER = 'src/tools/external/arts-music-engraving/0.0.1/tests/reference/json';
 const examples = readdirSync(FOLDER).filter(name => name.endsWith('.json') && !name.startsWith('construct-'));
 
-for (const name of examples)
+for (const name of examples) {
   test(`${name.replace(/\.json$/, '')}: as many systems and pages as LilyPond, within a tenth`, async context => {
     const { bravura } = await engraving();
     const reference = JSON.parse(readFileSync(join(FOLDER, name), 'utf8')) as Reference;
@@ -38,3 +38,4 @@ for (const name of examples)
     );
     assert.ok(Math.abs(pages - lilyPages) <= Math.max(1, lilyPages / 10), `${pages} pages, LilyPond ${lilyPages}`);
   });
+}

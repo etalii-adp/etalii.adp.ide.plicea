@@ -26,7 +26,9 @@ const own = (opened: OpenedProject): Opened => opened as unknown as Opened;
 /* the form of the items of an element's document, where its tool lists items and the document is a file of the
    project that can be written */
 function itemsFormOf(opened: Opened, node: Node): ItemsForm<unknown> | undefined {
-  if (node.out || node.via || opened.disk.linkAt(node.path) || !documentOf(opened.disk, node)) return undefined;
+  if (node.out || node.via || opened.disk.linkAt(node.path) || !documentOf(opened.disk, node)) {
+    return undefined;
+  }
   const kind = opened.disk.kind(node);
   return kind ? userTools().items?.[kind.name] : undefined;
 }
@@ -49,13 +51,17 @@ function linksHost(workspace: Workspace): StoreLinks {
     kindOf: (opened, link) => own(opened).disk.kind(node(link))?.name ?? '',
     above: (_opened, link) => {
       const names: string[] = [];
-      for (let at = node(link).parent; at?.parent; at = at.parent) names.unshift(at.found.name);
+      for (let at = node(link).parent; at?.parent; at = at.parent) {
+        names.unshift(at.found.name);
+      }
       return names;
     },
     seen: async (opened, link) => {
       try {
         const path = documentOf(own(opened).disk, node(link));
-        if (path === undefined) return undefined;
+        if (path === undefined) {
+          return undefined;
+        }
         const about = await stat(await own(opened).disk.absolute(path));
         return `${about.mtimeMs}:${about.size}`;
       } catch {
@@ -73,7 +79,9 @@ function linksHost(workspace: Workspace): StoreLinks {
     inTurn: (opened, run) => inTurn(own(opened), run),
     write: async (opened, call, label, changes) => {
       const steps = await linkSteps(own(opened), changes);
-      if (steps.length) await carryOut(workspace, own(opened), call, label, steps);
+      if (steps.length) {
+        await carryOut(workspace, own(opened), call, label, steps);
+      }
     },
     set follow(follows: StoreLinks['follow']) {
       workspace.follows = (opened, path, written) => follows(opened as unknown as OpenedProject, path, written);
@@ -129,6 +137,8 @@ export function provideStores(serves: readonly ((host: StoreHost) => void)[]): v
    (no-git.ts) */
 export function serveStores(workspace: Workspace): void {
   const host = storeHost(workspace);
-  for (const serve of given) serve(host);
+  for (const serve of given) {
+    serve(host);
+  }
   serveNoGit(workspace.server);
 }

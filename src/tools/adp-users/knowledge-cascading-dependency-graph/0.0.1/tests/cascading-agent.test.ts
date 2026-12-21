@@ -119,5 +119,7 @@ test('the agent imports many elements with their inputs among them, laid out inp
 });
 
 test('every function tells the agent its title and what it does', () => {
-  for (const one of agent.functions) assert.ok(one.meta?.title && one.meta.effect, one.name);
+  for (const one of agent.functions) {
+    assert.ok(one.meta?.title && one.meta.effect, one.name);
+  }
 });

@@ -70,7 +70,9 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     .map(one => `${one.tool}@${one.version}#${one.hash ?? ''}`)
     .sort(textOrder)
     .join(' ');
-  if (now === taken) return false;
+  if (now === taken) {
+    return false;
+  }
   taken = now;
   const loaded: (LoadedTool & { client?: ToolClient })[] = [];
   /* the code of each version, loaded once: the public faces a version offers other tools are lent from it, also to the
@@ -83,15 +85,17 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   const others = new Set(
     [...new Set([...ranBefore.keys(), ...ranNow.keys()])].filter(tool => ranBefore.get(tool) !== ranNow.get(tool)),
   );
-  for (const { tool, clientImports } of versions)
+  for (const { tool, clientImports } of versions) {
     if (
       !others.has(tool) &&
       Object.keys(clientImports ?? {}).some(name => {
         const owner = faceOwner(name);
         return !!owner && owner !== tool && others.has(owner);
       })
-    )
+    ) {
       turnOf.set(tool, (turnOf.get(tool) ?? 0) + 1);
+    }
+  }
   ranBefore = ranNow;
   const anew = (hash: string | undefined, tool = ''): string => {
     const said = [...(hash ? [`h=${hash}`] : []), ...(turnOf.get(tool) ? [`t=${turnOf.get(tool)}`] : [])];
@@ -99,7 +103,9 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   };
   const hashOf = new Map(versions.map(one => [`${one.tool}@${one.version}`, one.hash ?? '']));
   for (const { tool, version, client, hash } of versions) {
-    if (!client) continue;
+    if (!client) {
+      continue;
+    }
     let coming: Promise<ClientSide> | undefined;
     importing.set(
       tool,
@@ -111,7 +117,9 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   unlendFacesOf(new Set([...facedBefore, ...importing.keys()]));
   PAGE_TOOLS.placeFaces(facesOf(importing.keys()));
   for (const { tool, version, client, style, clientImports } of versions) {
-    if (!client) continue;
+    if (!client) {
+      continue;
+    }
     /* what its code for the pages takes that this page does not lend: refused before the code runs, in the Problems;
        what the page lends only when a tool needs it is brought first */
     try {
@@ -127,7 +135,9 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     }
     try {
       const made = await importing.get(tool)!();
-      if (made.tool?.kind?.called !== tool) continue;
+      if (made.tool?.kind?.called !== tool) {
+        continue;
+      }
       loaded.push({
         package: { tool, version, plicea: '', client, ...(style ? { style } : {}) },
         shared: made.tool,
@@ -144,12 +154,16 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   /* the versions that ran and run no more are unloaded, and Problems says what failed in that */
   const keyOf = (one: LoadedTool): string =>
     `${one.package.tool}@${one.package.version}#${hashOf.get(`${one.package.tool}@${one.package.version}`) ?? ''}#${turnOf.get(one.package.tool) ?? 0}`;
-  for (const message of await registry.retain(new Set(loaded.map(keyOf)))) failed(message);
+  for (const message of await registry.retain(new Set(loaded.map(keyOf)))) {
+    failed(message);
+  }
   for (const one of loaded) {
     const kind = one.shared.kind!.name;
     placed.set(kind, one.client);
     readsOf.set(kind, one.reads);
-    if (registry.has(keyOf(one))) continue;
+    if (registry.has(keyOf(one))) {
+      continue;
+    }
     let link: HTMLLinkElement | undefined;
     if (one.package.style) {
       link = document.createElement('link');
@@ -170,7 +184,9 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   }
   /* the faces of the versions that run, and of the tools Plicea comes with for the rest */
   const running = loaded.map(one => one.package.tool);
-  if (running.length !== importing.size) unlendFacesOf(new Set(importing.keys()));
+  if (running.length !== importing.size) {
+    unlendFacesOf(new Set(importing.keys()));
+  }
   PAGE_TOOLS.placeFaces(facesOf(running));
   /* the versions that run now, which the guests of a collaboration are told (PageTools.versionOf) */
   PAGE_TOOLS.runs(new Map(loaded.map(one => [one.package.tool, one.package.version])));

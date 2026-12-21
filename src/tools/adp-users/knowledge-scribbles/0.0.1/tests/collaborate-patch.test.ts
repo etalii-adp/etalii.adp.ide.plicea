@@ -131,8 +131,9 @@ test('Undo of an addition removes it, Undo of a removal brings it back', () => {
 test('a new step drops what was undone, and fifty steps are kept', () => {
   const steps = new Steps(id => names[id], LINES);
   let doc = drawing(shape('aaaaaaaaaa'));
-  for (let x = 1; x <= KEPT_STEPS + 5; x++)
+  for (let x = 1; x <= KEPT_STEPS + 5; x++) {
     doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { x })), `Move ${x}`);
+  }
   doc = take(doc, steps.undo('a', doc));
   doc = make(steps, 'a', doc, drawing(shape('aaaaaaaaaa', { y: 3, x: KEPT_STEPS + 4 })), 'Nudge');
   assert.equal(steps.labels('a').redo, '');

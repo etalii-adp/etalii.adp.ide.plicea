@@ -28,15 +28,27 @@ const MOVES = new Set(['arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'backs
 
 /* true for a key press the text field under it needs for typing or editing */
 function edits(event: KeyboardEvent): boolean {
-  if (!typesIn(event.target)) return false;
-  if (event.getModifierState('AltGraph')) return true;
+  if (!typesIn(event.target)) {
+    return false;
+  }
+  if (event.getModifierState('AltGraph')) {
+    return true;
+  }
   const key = event.key.toLowerCase();
   const main = event.ctrlKey || event.metaKey;
   /* Option types characters and moves by word on a Mac; on Windows Alt with an arrow is the browser's history */
-  if (event.altKey) return isMac && !main;
-  if (MOVES.has(key)) return true;
-  if (key === 'z' || key === 'v') return true;
-  if (event.shiftKey) return false;
+  if (event.altKey) {
+    return isMac && !main;
+  }
+  if (MOVES.has(key)) {
+    return true;
+  }
+  if (key === 'z' || key === 'v') {
+    return true;
+  }
+  if (event.shiftKey) {
+    return false;
+  }
   return key === 'a' || key === 'c' || key === 'x' || (key === 'y' && !isMac);
 }
 
@@ -59,11 +71,13 @@ const lockKeys = (): void => {
 
 /* puts the IDE in full screen, or takes it out */
 export function fullScreen(): void {
-  if (document.fullscreenElement) void document.exitFullscreen();
-  else
+  if (document.fullscreenElement) {
+    void document.exitFullscreen();
+  } else {
     document.documentElement.requestFullscreen?.().catch(() => {
       /* the browser refused: the IDE stays in its window */
     });
+  }
 }
 export const isFullScreen = (): boolean => !!document.fullscreenElement;
 
@@ -73,7 +87,9 @@ export function ownTheBrowser(): void {
     'keydown',
     event => {
       /* the IDE's own commands, Full Screen among them, are answered where the focus is (keys.ts, listenKeys) */
-      if (shortcut(event)) event.preventDefault();
+      if (shortcut(event)) {
+        event.preventDefault();
+      }
     },
     true,
   );
@@ -81,23 +97,30 @@ export function ownTheBrowser(): void {
   addEventListener(
     'keyup',
     event => {
-      if (event.key === 'Alt' || /^F\d{1,2}$/.test(event.key)) event.preventDefault();
+      if (event.key === 'Alt' || /^F\d{1,2}$/.test(event.key)) {
+        event.preventDefault();
+      }
     },
     true,
   );
 
   /* buttons 3 and 4 of a mouse are the browser's back and forward */
   const side = (event: MouseEvent): void => {
-    if (event.button === 3 || event.button === 4) event.preventDefault();
+    if (event.button === 3 || event.button === 4) {
+      event.preventDefault();
+    }
   };
-  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'auxclick'] as const)
+  for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'auxclick'] as const) {
     addEventListener(type, side, true);
+  }
 
   /* Ctrl or Command with the wheel zooms the browser's page */
   addEventListener(
     'wheel',
     event => {
-      if (event.ctrlKey || event.metaKey) event.preventDefault();
+      if (event.ctrlKey || event.metaKey) {
+        event.preventDefault();
+      }
     },
     { capture: true, passive: false },
   );

@@ -36,7 +36,9 @@ test('a mind map is served with its own tool on a real file, read as that reads 
   assert.ok(lines.includes('+        "text": "Ask the drivers"'), lines.join('\n'));
   /* the line of the name, and the lines of the new branch with the comma that now ends the branch before it */
   assert.ok(lines.length <= 7, lines.join('\n'));
-  for (let times = 0; times < 2; times++) await project.history.undo();
+  for (let times = 0; times < 2; times++) {
+    await project.history.undo();
+  }
   assert.deepEqual(changed(MIND), []);
 });
 
@@ -165,8 +167,9 @@ test('a mind map of three thousand branches in a real folder is written, read an
   for (let at = 0; at < STEPS; at++) {
     const now = structuredClone(project.content.doc<MindMapDocument>(mind)) as Writable<MindMapDocument>;
     now.root.children![at]!.children![at % 9]!.children![at % 10]!.text = `Renamed ${at + 1}`;
-    if (at) took.push((await timed(project.content.write(mind, now)))[1]);
-    else {
+    if (at) {
+      took.push((await timed(project.content.write(mind, now)))[1]);
+    } else {
       const [[, change], [, meanwhile]] = await Promise.all([
         timed(project.content.write(mind, now)),
         timed(project.solution.find({ kinds: [mind.kind] })),

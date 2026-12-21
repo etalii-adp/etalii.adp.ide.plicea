@@ -78,7 +78,9 @@ export const cardOf = (sheet: Sheet, id: string): Card | undefined => sheet.card
 export function stepOf(sheet: Sheet, id: string): { card: Card; step: Step; at: number } | undefined {
   for (const card of sheet.cards) {
     const at = card.steps.findIndex(step => step.id === id);
-    if (at >= 0) return { card, step: card.steps[at]!, at };
+    if (at >= 0) {
+      return { card, step: card.steps[at]!, at };
+    }
   }
   return undefined;
 }
@@ -93,8 +95,11 @@ export function labelsOf(sheet: Sheet): Map<string, string> {
   const labels = new Map<string, string>();
   let number = 0;
   for (const card of readingOrder(sheet)) {
-    if (card.label) labels.set(card.id, card.label);
-    else if (card.numbered) labels.set(card.id, `(${++number})`);
+    if (card.label) {
+      labels.set(card.id, card.label);
+    } else if (card.numbered) {
+      labels.set(card.id, `(${++number})`);
+    }
   }
   return labels;
 }
@@ -103,7 +108,11 @@ export function labelsOf(sheet: Sheet): Map<string, string> {
 export function cardLabelled(sheet: Sheet, label: string): Card | undefined {
   const labels = labelsOf(sheet);
   const wanted = label.trim();
-  for (const [id, shown] of labels) if (shown === wanted || shown === `(${wanted})`) return cardOf(sheet, id);
+  for (const [id, shown] of labels) {
+    if (shown === wanted || shown === `(${wanted})`) {
+      return cardOf(sheet, id);
+    }
+  }
   return undefined;
 }
 
@@ -116,13 +125,17 @@ export function whyParts(sheet: Sheet, why: string): ({ text: string } | { text:
     let found: { at: number; label: string; card: string } | undefined;
     for (const [card, label] of labels) {
       const at = rest.indexOf(label);
-      if (at >= 0 && (!found || at < found.at)) found = { at, label, card };
+      if (at >= 0 && (!found || at < found.at)) {
+        found = { at, label, card };
+      }
     }
     if (!found) {
       parts.push({ text: rest });
       break;
     }
-    if (found.at) parts.push({ text: rest.slice(0, found.at) });
+    if (found.at) {
+      parts.push({ text: rest.slice(0, found.at) });
+    }
     parts.push({ text: found.label, card: found.card });
     rest = rest.slice(found.at + found.label.length);
   }
@@ -136,19 +149,26 @@ function definedBy(step: Step, always: boolean, first = true): string | undefine
   const row = step.formula;
   const at = row.findIndex(isRelation);
   const relation = row[at];
-  if (at !== 1 || relation?.kind !== 'token') return undefined;
+  if (at !== 1 || relation?.kind !== 'token') {
+    return undefined;
+  }
   const assigns = relation.text === '≔' || relation.text === '≝';
-  if (!always && !assigns && !(first && relation.text === '=')) return undefined;
+  if (!always && !assigns && !(first && relation.text === '=')) {
+    return undefined;
+  }
   return nameOf(row[0]!);
 }
 /** The name an item is, as definitions and uses are matched: an identifier, with its subscript. */
 export function nameOf(item: Item): string | undefined {
-  if (item.kind === 'token' && item.tag === 'mi' && !item.fn) return item.text;
+  if (item.kind === 'token' && item.tag === 'mi' && !item.fn) {
+    return item.text;
+  }
   if (item.kind === 'box' && item.shape === 'sub') {
     const base = item.slots[0]!;
     const script = item.slots[1]!;
-    if (base.length === 1 && base[0]!.kind === 'token' && base[0]!.tag === 'mi')
+    if (base.length === 1 && base[0]!.kind === 'token' && base[0]!.tag === 'mi') {
       return `${base[0]!.text}_${script.map(one => (one.kind === 'token' ? one.text : '…')).join('')}`;
+    }
   }
   return undefined;
 }
@@ -163,31 +183,39 @@ export interface Place {
 /** The names the sheet defines, each with the steps that define it (two are a finding, FR-040). */
 export function definitionsOf(sheet: Sheet): Map<string, Place[]> {
   const found = new Map<string, Place[]>();
-  for (const card of sheet.cards)
+  for (const card of sheet.cards) {
     for (const [at, step] of card.steps.entries()) {
       const name = definedBy(step, !!card.definition, at === 0 && !card.from);
-      if (!name) continue;
+      if (!name) {
+        continue;
+      }
       found.set(name, [...(found.get(name) ?? []), { card: card.id, step: step.id, path: [], at: 0 }]);
     }
+  }
   return found;
 }
 /** Every use of a name on the sheet: the identifiers (and subscripted identifiers) that are it, but its definitions. */
 export function usesOf(sheet: Sheet, name: string): Place[] {
   const defined = new Set((definitionsOf(sheet).get(name) ?? []).map(place => place.step));
   const found: Place[] = [];
-  for (const card of sheet.cards)
+  for (const card of sheet.cards) {
     for (const step of card.steps) {
       const visit = (row: Row, path: Path): void =>
         row.forEach((item, at) => {
-          if (defined.has(step.id) && !path.length && at === 0) return;
+          if (defined.has(step.id) && !path.length && at === 0) {
+            return;
+          }
           if (nameOf(item) === name) {
             found.push({ card: card.id, step: step.id, path, at });
             return;
           }
-          if (item.kind === 'box') item.slots.forEach((slot, s) => visit(slot, [...path, [at, s]]));
+          if (item.kind === 'box') {
+            item.slots.forEach((slot, s) => visit(slot, [...path, [at, s]]));
+          }
         });
       visit(step.formula, []);
     }
+  }
   return found;
 }
 /** The names used on a sheet that nothing on it defines (a hint, FR-040): single letters are left out, as most need no
@@ -195,11 +223,21 @@ export function usesOf(sheet: Sheet, name: string): Place[] {
 export function undefinedNames(sheet: Sheet): Map<string, Place[]> {
   const defined = definitionsOf(sheet);
   const found = new Map<string, Place[]>();
-  for (const card of sheet.cards)
-    for (const step of card.steps)
-      for (const { token: one, path, at } of tokensOf(step.formula))
-        if (one.tag === 'mi' && !one.fn && one.text.length > 1 && !defined.has(one.text) && /^[A-Za-z]/.test(one.text))
+  for (const card of sheet.cards) {
+    for (const step of card.steps) {
+      for (const { token: one, path, at } of tokensOf(step.formula)) {
+        if (
+          one.tag === 'mi' &&
+          !one.fn &&
+          one.text.length > 1 &&
+          !defined.has(one.text) &&
+          /^[A-Za-z]/.test(one.text)
+        ) {
           found.set(one.text, [...(found.get(one.text) ?? []), { card: card.id, step: step.id, path, at }]);
+        }
+      }
+    }
+  }
   return found;
 }
 
@@ -207,9 +245,13 @@ export function undefinedNames(sheet: Sheet): Map<string, Place[]> {
 export function foldsOf(row: Row, path: Path = []): { name: string; box: Box; path: Path; at: number }[] {
   const found: { name: string; box: Box; path: Path; at: number }[] = [];
   row.forEach((item, at) => {
-    if (item.kind !== 'box') return;
+    if (item.kind !== 'box') {
+      return;
+    }
     const name = item.shape === 'group' ? item.attributes[FOLD] : undefined;
-    if (name) found.push({ name, box: item, path, at });
+    if (name) {
+      found.push({ name, box: item, path, at });
+    }
     item.slots.forEach((slot, s) => found.push(...foldsOf(slot, [...path, [at, s]])));
   });
   return found;
@@ -241,7 +283,9 @@ export function addCard(
 ): { sheet: Sheet; card: string; steps: string[] } {
   const card = newId(sheet, 'c');
   const steps: string[] = [];
-  for (let n = 0; n < formulas.length; n++) steps.push(newId(sheet, 's', [card, ...steps]));
+  for (let n = 0; n < formulas.length; n++) {
+    steps.push(newId(sheet, 's', [card, ...steps]));
+  }
   const made: Card = {
     id: card,
     x: Math.round(at.x),
@@ -257,7 +301,9 @@ export function addCard(
 /** A place beside every card, to the right of the rightmost at the height of the first, where a card is put that was
     given no place. */
 export function besideAll(sheet: Sheet): Point {
-  if (!sheet.cards.length) return { x: 40, y: 40 };
+  if (!sheet.cards.length) {
+    return { x: 40, y: 40 };
+  }
   const lowest = Math.max(...sheet.cards.map(card => card.y + 60 * card.steps.length));
   return { x: Math.min(...sheet.cards.map(card => card.x)), y: lowest + 40 };
 }
@@ -293,8 +339,12 @@ export function removed(sheet: Sheet, ids: readonly string[]): Sheet {
   return {
     cards: cards.map(card => {
       let now = card;
-      if (now.from && !steps.has(now.from)) now = without(now, 'from');
-      if (now.frame && !kept.has(now.frame)) now = without(now, 'frame');
+      if (now.from && !steps.has(now.from)) {
+        now = without(now, 'from');
+      }
+      if (now.frame && !kept.has(now.frame)) {
+        now = without(now, 'frame');
+      }
       return now;
     }),
     frames,
@@ -322,7 +372,9 @@ export function addStep(
 ): { sheet: Sheet; step: string } {
   const where = 'step' in after ? stepOf(sheet, after.step) : undefined;
   const card = where?.card ?? cardOf(sheet, (after as { card: string }).card);
-  if (!card) throw new Error('There is no such card or step on the sheet.');
+  if (!card) {
+    throw new Error('There is no such card or step on the sheet.');
+  }
   const at = where ? where.at + 1 : card.steps.length;
   const previous = card.steps[at - 1];
   const relation = previous?.formula.find(isRelation);
@@ -346,7 +398,9 @@ export function addBranch(
   formula?: Row,
 ): { sheet: Sheet; card: string; step: string } {
   const where = stepOf(sheet, from);
-  if (!where) throw new Error('There is no such step on the sheet.');
+  if (!where) {
+    throw new Error('There is no such step on the sheet.');
+  }
   const relation = where.step.formula.find(isRelation);
   const siblings = sheet.cards.filter(card => card.from === from).length;
   const at = { x: where.card.x + width + 60, y: where.card.y + where.at * 56 + siblings * 120 };
@@ -365,10 +419,15 @@ export const withCardMarks = (
 ): Sheet =>
   withCard(sheet, id, card => {
     let now: Card = card;
-    if (marks.label !== undefined) now = marks.label ? { ...now, label: marks.label } : without(now, 'label');
-    if (marks.numbered !== undefined) now = marks.numbered ? { ...now, numbered: true } : without(now, 'numbered');
-    if (marks.definition !== undefined)
+    if (marks.label !== undefined) {
+      now = marks.label ? { ...now, label: marks.label } : without(now, 'label');
+    }
+    if (marks.numbered !== undefined) {
+      now = marks.numbered ? { ...now, numbered: true } : without(now, 'numbered');
+    }
+    if (marks.definition !== undefined) {
       now = marks.definition ? { ...now, definition: true } : without(now, 'definition');
+    }
     return now;
   });
 
@@ -380,7 +439,9 @@ export function framed(
   sizes: ReadonlyMap<string, { width: number; height: number }> = new Map(),
 ): { sheet: Sheet; frame: string } {
   const chosen = sheet.cards.filter(card => cards.includes(card.id));
-  if (!chosen.length) throw new Error('A frame is put around cards: none was given.');
+  if (!chosen.length) {
+    throw new Error('A frame is put around cards: none was given.');
+  }
   const size = (card: Card): { width: number; height: number } =>
     sizes.get(card.id) ?? { width: 240, height: 56 * card.steps.length };
   const left = Math.min(...chosen.map(card => card.x)) - 24;
@@ -402,7 +463,9 @@ export function framed(
 export const withFrame = (sheet: Sheet, id: string, change: Partial<Omit<Frame, 'id'>>): Sheet => ({
   ...sheet,
   frames: sheet.frames.map(frame => {
-    if (frame.id !== id) return frame;
+    if (frame.id !== id) {
+      return frame;
+    }
     const next = { ...frame, ...change };
     return change.collapsed === false ? without(next, 'collapsed') : next;
   }),
@@ -410,7 +473,9 @@ export const withFrame = (sheet: Sheet, id: string, change: Partial<Omit<Frame, 
 
 /** Folds a range of a row of a step under a name: it is kept where it is, in a group that carries the name (FR-032). */
 export function folded(sheet: Sheet, step: string, path: Path, start: number, end: number, name: string): Sheet {
-  if (!/^\S+$/.test(name)) throw new Error('A fold is named by one word or sign, as A or R_1.');
+  if (!/^\S+$/.test(name)) {
+    throw new Error('A fold is named by one word or sign, as A or R_1.');
+  }
   return withStep(sheet, step, one => ({
     ...one,
     formula: withRowAt(one.formula, path, row => [
@@ -424,7 +489,9 @@ export function folded(sheet: Sheet, step: string, path: Path, start: number, en
 export function unfolded(sheet: Sheet, step: string, name: string): Sheet {
   return withStep(sheet, step, one => {
     const found = foldsOf(one.formula).find(fold => fold.name === name);
-    if (!found) return one;
+    if (!found) {
+      return one;
+    }
     return {
       ...one,
       formula: withRowAt(one.formula, found.path, row => [

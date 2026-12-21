@@ -14,9 +14,15 @@ export type Leads =
 /** Where an address of a message leads, given the threads of the project. */
 export function leadsOf(address: string, threads: readonly { id: string }[]): Leads {
   const said = address.trim();
-  if (/^https?:\/\//i.test(said)) return { to: 'web', address: said };
-  if (threads.some(one => one.id === said)) return { to: 'thread', thread: said };
-  if (/^[a-z][a-z0-9+.-]*:/i.test(said) || !said || said.startsWith('#')) return { to: 'nowhere' };
+  if (/^https?:\/\//i.test(said)) {
+    return { to: 'web', address: said };
+  }
+  if (threads.some(one => one.id === said)) {
+    return { to: 'thread', thread: said };
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(said) || !said || said.startsWith('#')) {
+    return { to: 'nowhere' };
+  }
   /* a path, as Claude names a file it read or wrote: relative to the project, without ./ and without a line number */
   const path = said
     .replace(/^\.\//, '')
@@ -29,11 +35,15 @@ export function leadsOf(address: string, threads: readonly { id: string }[]): Le
 export function followOf(host: ToolHost, item: Item, reading: Reading): (address: string) => void {
   return address => {
     const leads = leadsOf(address, reading.threads);
-    if (leads.to === 'web') window.open(leads.address, '_blank', 'noopener');
-    else if (leads.to === 'thread') chooseThread(host, item, reading, leads.thread);
-    else if (leads.to === 'file') {
+    if (leads.to === 'web') {
+      window.open(leads.address, '_blank', 'noopener');
+    } else if (leads.to === 'thread') {
+      chooseThread(host, item, reading, leads.thread);
+    } else if (leads.to === 'file') {
       const found = host.hierarchy.byPath(item, leads.path) ?? host.hierarchy.byPath(item, '/' + leads.path);
-      if (found) host.shell.openDoc(found);
+      if (found) {
+        host.shell.openDoc(found);
+      }
     }
   };
 }

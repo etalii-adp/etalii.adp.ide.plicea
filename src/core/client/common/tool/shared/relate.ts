@@ -20,20 +20,28 @@ export function relate(event: PointerEvent, holder: HTMLElement, from: string, o
   const shows = on.shows ?? (() => true);
   follow(event, holder, {
     move: (dx, dy, at) => {
-      if (!shows()) return false;
-      if (!moved && still(dx, dy)) return;
+      if (!shows()) {
+        return false;
+      }
+      if (!moved && still(dx, dy)) {
+        return;
+      }
       moved = true;
       on.draw({ x: at.clientX, y: at.clientY });
     },
     up: at => {
-      if (!shows()) return;
+      if (!shows()) {
+        return;
+      }
       on.draw(null);
       if (!moved) {
         on.click?.();
         return;
       }
       const other = on.targetAt(at.clientX, at.clientY);
-      if (other !== null && other !== from) on.done(other);
+      if (other !== null && other !== from) {
+        on.done(other);
+      }
     },
     cancel: () => on.draw(null),
   });

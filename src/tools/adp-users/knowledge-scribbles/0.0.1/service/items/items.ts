@@ -26,14 +26,24 @@ export const items: ItemsForm<Doc> = {
   update: (doc: Doc, update: ItemUpdate) => {
     const copy = structuredClone(doc);
     const found = copy.drawing.objects.find(object => object.id === update.key);
-    if (!found || (found.type !== 'shape' && found.type !== 'text')) return undefined;
+    if (!found || (found.type !== 'shape' && found.type !== 'text')) {
+      return undefined;
+    }
     if (update.newId) {
-      for (const object of copy.drawing.objects)
-        if (object.type === 'line')
-          for (const end of [object.from, object.to]) if (end.object === found.id) end.object = update.newId;
+      for (const object of copy.drawing.objects) {
+        if (object.type === 'line') {
+          for (const end of [object.from, object.to]) {
+            if (end.object === found.id) {
+              end.object = update.newId;
+            }
+          }
+        }
+      }
       found.id = update.newId;
     }
-    if (update.name !== undefined) found.text = update.name;
+    if (update.name !== undefined) {
+      found.text = update.name;
+    }
     return copy;
   },
   accepts: id => ID.test(id),

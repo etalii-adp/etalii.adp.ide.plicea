@@ -45,30 +45,38 @@ const DEPRECATED: Readonly<Record<string, string>> = {
 /* the checks of the markup itself */
 function markupOf(read: MmlRead): MmlFinding[] {
   const xml = readXml(read.text);
-  if (!xml.root) return [];
+  if (!xml.root) {
+    return [];
+  }
   const found: MmlFinding[] = [];
   const visit = (element: XmlElement, inAnnotation: boolean): void => {
     const at = { line: element.line, column: element.column };
     if (!inAnnotation) {
-      if (!KNOWN.has(element.local))
+      if (!KNOWN.has(element.local)) {
         found.push({
           severity: 'warning',
           message: `MathML has no element ${element.local}; it is kept but not drawn.`,
           ...at,
         });
+      }
       const wanted = CHILDREN[element.local];
       const count = elementsOf(element).length;
-      if (wanted !== undefined && count !== wanted)
+      if (wanted !== undefined && count !== wanted) {
         found.push({
           severity: 'error',
           message: `${element.local} has ${count} child elements, where it takes ${wanted}.`,
           ...at,
         });
+      }
       const deprecated = DEPRECATED[element.local];
-      if (deprecated) found.push({ severity: 'warning', message: deprecated, ...at });
+      if (deprecated) {
+        found.push({ severity: 'warning', message: deprecated, ...at });
+      }
     }
     const inside = inAnnotation || element.local === 'annotation-xml' || element.local === 'annotation';
-    for (const child of elementsOf(element)) visit(child, inside);
+    for (const child of elementsOf(element)) {
+      visit(child, inside);
+    }
   };
   visit(xml.root, false);
   return found;
@@ -76,58 +84,72 @@ function markupOf(read: MmlRead): MmlFinding[] {
 
 /* the checks of the canvas */
 function canvasOf(read: MmlRead): MmlFinding[] {
-  if (read.form === 'fault' || read.form === 'empty') return [];
+  if (read.form === 'fault' || read.form === 'empty') {
+    return [];
+  }
   const found: MmlFinding[] = [];
   const placeOf = (card: string): { line: number; column: number } => {
     const span = read.spans.get(card);
-    if (!span) return { line: 1, column: 1 };
+    if (!span) {
+      return { line: 1, column: 1 };
+    }
     const before = read.text.slice(0, span.start);
     return { line: before.split('\n').length, column: span.start - before.lastIndexOf('\n') };
   };
   const sheet = read.sheet;
-  for (const [name, places] of definitionsOf(sheet))
-    if (places.length > 1)
-      for (const place of places.slice(1))
+  for (const [name, places] of definitionsOf(sheet)) {
+    if (places.length > 1) {
+      for (const place of places.slice(1)) {
         found.push({
           severity: 'warning',
           message: `${name} is defined twice on the sheet.`,
           ...placeOf(place.card),
           element: place.step,
         });
-  for (const [name, places] of undefinedNames(sheet))
+      }
+    }
+  }
+  for (const [name, places] of undefinedNames(sheet)) {
     found.push({
       severity: 'warning',
       message: `Hint: ${name} is used but not defined on the sheet.`,
       ...placeOf(places[0]!.card),
       element: places[0]!.step,
     });
+  }
   const labels = new Set(labelsOf(sheet).values());
-  for (const card of sheet.cards)
+  for (const card of sheet.cards) {
     for (const step of card.steps) {
-      if (emptySlots(step.formula).length && step.formula.length)
+      if (emptySlots(step.formula).length && step.formula.length) {
         found.push({
           severity: 'warning',
           message: 'A placeholder of this step is left empty.',
           ...placeOf(card.id),
           element: step.id,
         });
-      for (const { token } of tokensOf(step.formula))
-        if (token.tag === 'mi' && token.text.startsWith('\\'))
+      }
+      for (const { token } of tokensOf(step.formula)) {
+        if (token.tag === 'mi' && token.text.startsWith('\\')) {
           found.push({
             severity: 'warning',
             message: `${token.text} is no command the designer knows; it is kept as text.`,
             ...placeOf(card.id),
             element: step.id,
           });
-      for (const label of step.why?.match(/\(\d+\)/g) ?? [])
-        if (!labels.has(label))
+        }
+      }
+      for (const label of step.why?.match(/\(\d+\)/g) ?? []) {
+        if (!labels.has(label)) {
           found.push({
             severity: 'warning',
             message: `The justification names ${label}, which is the label of no card.`,
             ...placeOf(card.id),
             element: step.id,
           });
+        }
+      }
     }
+  }
   return found;
 }
 

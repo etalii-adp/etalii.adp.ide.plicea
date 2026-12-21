@@ -39,13 +39,17 @@ export function useLinked(host: ToolHost, doc: Doc): Linked {
   const [linked, setLinked] = useState<Linked>(last);
   const wanted = asks(host, doc);
   useEffect(() => {
-    if (!wanted) return;
+    if (!wanted) {
+      return;
+    }
     let gone = false;
     host.links
       .documents()
       .then(documents => {
         last = documents;
-        if (!gone) setLinked(documents);
+        if (!gone) {
+          setLinked(documents);
+        }
       })
       .catch(() => undefined);
     return () => {

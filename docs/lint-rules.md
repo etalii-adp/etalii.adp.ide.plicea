@@ -37,7 +37,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-ERROR-004 | `no-empty` | error |  |
 | ADP-ERROR-005 | `preserve-caught-error` | warn | 3 |
 | ADP-FLOW-001 | `eqeqeq` | error |  |
-| ADP-FLOW-002 | `curly` | warn | 11376 |
+| ADP-FLOW-002 | `curly` | error |  |
 | ADP-FLOW-003 | `typescript/switch-exhaustiveness-check` | error |  |
 | ADP-FLOW-004 | `no-fallthrough` | error |  |
 | ADP-FLOW-005 | `typescript/no-unnecessary-condition` | warn | 779 |

@@ -37,22 +37,30 @@ export const items: ItemsForm<string> = {
   },
   update: (text, update) => {
     const body = readBody(text);
-    if (body.readOnly) return undefined;
+    if (body.readOnly) {
+      return undefined;
+    }
     const place = placeOfKey(update.key);
     const entry = numbered(body).find(one =>
       place !== undefined
         ? one.number === place && !body.links.has(one.number)
         : body.links.get(one.number) === update.key,
     );
-    if (!entry) return undefined;
+    if (!entry) {
+      return undefined;
+    }
     let now = text;
     if (update.name !== undefined && update.name !== entry.title) {
       const renamed = apply({ body: now, registration: undefined, bodyName: '', open: true }, 'setTitle', entry.id, {
         title: update.name,
       });
-      if (renamed.body !== undefined) now = renamed.body;
+      if (renamed.body !== undefined) {
+        now = renamed.body;
+      }
     }
-    if (update.newId) now = withLink(now, entry.number, update.newId);
+    if (update.newId) {
+      now = withLink(now, entry.number, update.newId);
+    }
     return now;
   },
   accepts: id => ID.test(id),

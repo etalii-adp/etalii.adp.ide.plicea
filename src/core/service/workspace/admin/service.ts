@@ -145,7 +145,9 @@ export function makeAdmin(given: {
   let revision = 1;
   const project = async (errors = 0) => {
     const about = listed();
-    if (!about) return undefined;
+    if (!about) {
+      return undefined;
+    }
     const ref = await refOf(about.repository);
     return {
       id: about.id,
@@ -164,7 +166,9 @@ export function makeAdmin(given: {
     return { revision, projects: one ? [one] : [], lastOpenedId: one?.id ?? '', startedId: one?.id ?? '' };
   });
   server.on(Projects.method.open, async (request, call) => {
-    if (request.projectId !== listed()?.id) throw new Refused('unknown', 'That project is not in your list.');
+    if (request.projectId !== listed()?.id) {
+      throw new Refused('unknown', 'That project is not in your list.');
+    }
     const opened = await workspace.opened.of(call, request.projectId);
     await opened.disk.ready();
     revision++;
@@ -200,7 +204,9 @@ export function makeAdmin(given: {
       await withCode(request.startCode);
       const account = await setUp.setUp(request.name, request.password, request.folder);
       const session = await accounts.signIn(account, request.keep);
-      if (call.connection) call.connection.account = account.id;
+      if (call.connection) {
+        call.connection.account = account.id;
+      }
       given.onReady?.();
       return {
         user: { id: account.id, name: account.name, email: account.email, initials: initialsOf(account.name) },
@@ -226,14 +232,18 @@ export function makeAdmin(given: {
   const unknown = (): Refused => new Refused('unknown', 'That user is not in the data folder.');
   const portal = (): { users: NonNullable<Workspace['users']>; user: Workspace; data: DataFolder } => {
     const user = given.users?.();
-    if (!user?.users || !setUp.data) throw new Refused('not-set-up', 'This portal has no data folder yet.');
+    if (!user?.users || !setUp.data) {
+      throw new Refused('not-set-up', 'This portal has no data folder yet.');
+    }
     /* what changes of a user without a file changing, as a sign-in, is told to the administrator's windows too */
     user.users.changed = () => void inLine().catch(ignored('workspace/admin/service'));
     return { users: user.users, user, data: setUp.data };
   };
   const found = async (data: DataFolder, id: string): Promise<DataUser> => {
     const user = (await data.read()).users.find(one => one.id === id);
-    if (!user) throw unknown();
+    if (!user) {
+      throw unknown();
+    }
     return user;
   };
   let usersRevision = 1;
@@ -242,8 +252,12 @@ export function makeAdmin(given: {
   const inLine = (call: Call = { id: '', user: '' }): Promise<void> => {
     const told = telling.then(async () => {
       const there = given.users?.();
-      if (!there?.users || !setUp.data) return;
-      for (const account of await there.users.sync()) there.signedOut?.(account);
+      if (!there?.users || !setUp.data) {
+        return;
+      }
+      for (const account of await there.users.sync()) {
+        there.signedOut?.(account);
+      }
       const users = await there.users.facts();
       const now = new Set(users.map(user => user.userId));
       const gone = [...(known ?? [])].filter(id => !now.has(id));
@@ -258,7 +272,9 @@ export function makeAdmin(given: {
   workspace.touched = () => inLine();
   /* a command of the data folder's history, by the administrator of the call */
   const command = async (call: Call, label: string, steps: readonly Step[]): Promise<void> => {
-    if (!steps.length) return;
+    if (!steps.length) {
+      return;
+    }
     const opened = await workspace.opened.of(call, DATA_PROJECT_ID);
     await inTurn(opened, () => carryOut(workspace, opened, call, label, steps));
   };
@@ -271,8 +287,9 @@ export function makeAdmin(given: {
   server.on(Admin.method.addUser, async (request, call) => {
     const { user, data } = portal();
     const email = request.email.trim().toLowerCase();
-    if ((await data.read()).users.some(one => one.account.email.trim().toLowerCase() === email))
+    if ((await data.read()).users.some(one => one.account.email.trim().toLowerCase() === email)) {
       throw new Refused('taken', `A user has the email ${request.email.trim()} already.`);
+    }
     const account = await user.accounts.create(request.name, request.email, request.password);
     try {
       const { steps } = await data.planUser({ id: account.id, name: account.name, email: account.email });
@@ -289,15 +306,20 @@ export function makeAdmin(given: {
     const user = await found(data, request.userId);
     const name = request.name?.trim();
     const email = request.email?.trim();
-    if (name === '') throw new Refused('incomplete', 'Enter a name.');
-    if (email === '') throw new Refused('incomplete', 'Enter an email.');
+    if (name === '') {
+      throw new Refused('incomplete', 'Enter a name.');
+    }
+    if (email === '') {
+      throw new Refused('incomplete', 'Enter an email.');
+    }
     if (
       email !== undefined &&
       (await data.read()).users.some(
         one => one.id !== user.id && one.account.email.trim().toLowerCase() === email.toLowerCase(),
       )
-    )
+    ) {
       throw new Refused('taken', `A user has the email ${email} already.`);
+    }
     const state =
       request.state === UserState.LOCKED ? 'locked' : request.state === UserState.ACTIVE ? 'active' : undefined;
     const steps = await data.planAccount(user, { name, email, state });
@@ -331,7 +353,9 @@ export function makeAdmin(given: {
     const user = await found(data, request.userId);
     const account = there.accounts.byId(user.id);
     const ended = account ? await there.accounts.signOut(account) : 0;
-    if (account) there.signedOut?.(account);
+    if (account) {
+      there.signedOut?.(account);
+    }
     await inLine(call);
     return { ended };
   });
@@ -348,7 +372,9 @@ export function makeAdmin(given: {
       }
       await users.forget(user.id);
       await workspace.opened.changed(DATA_PROJECT_ID, paths, call);
-    } else await command(call, `Delete the user ${user.name}`, await data.planFormer(user));
+    } else {
+      await command(call, `Delete the user ${user.name}`, await data.planFormer(user));
+    }
     await inLine(call);
     return {};
   });
@@ -375,7 +401,9 @@ export function makeAdmin(given: {
   });
   const nothing = (): Refused => new Refused('unknown', 'That is not in the data folder.');
   const dataFolder = (): DataFolder => {
-    if (!setUp.data) throw new Refused('not-set-up', 'This portal has no data folder yet.');
+    if (!setUp.data) {
+      throw new Refused('not-set-up', 'This portal has no data folder yet.');
+    }
     return setUp.data;
   };
   const KINDS = { branch: CheckedOutKind.BRANCH, tag: CheckedOutKind.TAG, commit: CheckedOutKind.COMMIT } as const;
@@ -384,10 +412,14 @@ export function makeAdmin(given: {
     async request => {
       const data = dataFolder();
       const found = await data.deletable(request.repositoryId);
-      if (found?.kind !== 'repository') throw nothing();
+      if (found?.kind !== 'repository') {
+        throw nothing();
+      }
       const outside = found.repository.repository.outside ?? '';
       const details = await detailsOf(data.cloneOf(found.user, found.workspace, found.repository.repository));
-      if (!details.repository) return { repository: false, outside };
+      if (!details.repository) {
+        return { repository: false, outside };
+      }
       return {
         repository: true,
         remotes: details.remotes.map(remote => ({ ...remote })),
@@ -410,9 +442,12 @@ export function makeAdmin(given: {
   server.on(Admin.method.calculateSize, async request => {
     const data = dataFolder();
     const found = await data.deletable(request.id);
-    if (!found || found.kind === 'former') throw nothing();
-    if (found.kind === 'repository' && found.repository.repository.outside)
+    if (!found || found.kind === 'former') {
+      throw nothing();
+    }
+    if (found.kind === 'repository' && found.repository.repository.outside) {
       throw new Refused('outside', 'This repository is outside the data folder, and its size is not counted here.');
+    }
     sizes.start(
       request.id,
       found.kind === 'workspace'
@@ -433,23 +468,30 @@ export function makeAdmin(given: {
   server.on(Admin.method.deleteData, async (request, call) => {
     const data = dataFolder();
     const found = await data.deletable(request.id);
-    if (!found) throw nothing();
-    if (found.kind === 'workspace' && found.last && !found.user.former)
+    if (!found) {
+      throw nothing();
+    }
+    if (found.kind === 'workspace' && found.last && !found.user.former) {
       throw new Refused(
         'in-use',
         `${found.workspace.name} is the last workspace of ${found.user.name}, and a user has one at least.`,
       );
+    }
     /* the sizes of what goes are known no more */
     const ids = [request.id];
     const workspaces =
       found.kind === 'former' ? await data.workspaces(found.user) : found.kind === 'workspace' ? [found.workspace] : [];
     for (const workspace of workspaces) {
       ids.push(workspace.id);
-      for (const repository of await data.repositories(found.user, workspace)) ids.push(repository.id);
+      for (const repository of await data.repositories(found.user, workspace)) {
+        ids.push(repository.id);
+      }
     }
     const opened = await workspace.opened.of(call, DATA_PROJECT_ID);
     const paths = await inTurn(opened, () => data.deleteData(found));
-    for (const id of ids) sizes.forget(id);
+    for (const id of ids) {
+      sizes.forget(id);
+    }
     if (found.kind === 'former') {
       const there = given.users?.();
       await there?.accounts.remove(found.user.id);
@@ -483,7 +525,9 @@ export function makeAdmin(given: {
     return executable(git);
   });
   server.on(Admin.method.installGit, async (request, call) => {
-    if (!accounts.byId(call.connection?.account ?? '')) await withCode(request.startCode);
+    if (!accounts.byId(call.connection?.account ?? '')) {
+      await withCode(request.startCode);
+    }
     const message = await installGit(process.platform, process.arch, text => given.says?.(`Git: ${text}`));
     /* the git that was installed is looked for where its installer put it */
     const git = await setGitPath(given.folders.settings, (await gitNow()).path);
@@ -502,7 +546,9 @@ export function attachAdmin(portal: AdminPortal, socket: Socket): void {
       connection.account = accounts.who(hello.session)?.id ?? '';
     },
     allow: (method, connection) => {
-      if (!WITHOUT_SIGN_IN.has(method) && !accounts.byId(connection.account)) throw signedOut();
+      if (!WITHOUT_SIGN_IN.has(method) && !accounts.byId(connection.account)) {
+        throw signedOut();
+      }
     },
   });
 }

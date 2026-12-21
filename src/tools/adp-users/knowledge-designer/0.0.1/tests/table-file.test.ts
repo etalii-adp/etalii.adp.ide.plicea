@@ -31,7 +31,9 @@ rows:
 /* what a text reads as; a text that cannot be read fails the test with why */
 function read(source: string): { identity: TableIdentity; table: KnowledgeTableDocument } {
   const got = readTable(source);
-  if ('error' in got) throw new Error(got.error);
+  if ('error' in got) {
+    throw new Error(got.error);
+  }
   return got;
 }
 const errorOf = (source: string): string => {
@@ -375,7 +377,9 @@ test('a file that is not a table cannot be read, and says what is wrong with its
     ],
     [small('  - { id: b, title: "B" }'), /^Line 8 has the key "title", which its form does not know\.$/],
   ];
-  for (const [source, why] of wrong) assert.match(errorOf(source), why, source);
+  for (const [source, why] of wrong) {
+    assert.match(errorOf(source), why, source);
+  }
   /* three levels are read: the view's own list, a group in it, and a group in that */
   assert.equal(
     errorOf(

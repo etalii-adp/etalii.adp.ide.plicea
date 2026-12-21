@@ -142,7 +142,9 @@ export const chosen = unchosen();
 
 /* another way is chosen; answers whether it is another one than was */
 export function chooseWay(of: Chosen, way: string): boolean {
-  if (way === of.way || (way !== SELECT && !isPen(way) && !isEraser(way) && !isLine(way) && !isText(way))) return false;
+  if (way === of.way || (way !== SELECT && !isPen(way) && !isEraser(way) && !isLine(way) && !isText(way))) {
+    return false;
+  }
   of.way = way;
   return true;
 }
@@ -160,7 +162,9 @@ export function setLookOf(of: Chosen, pen: ScribblesPen, look: Omit<Look, 'pen'>
   };
   const was = of.looks[pen];
   const is = { ...was, ...to };
-  if (is.dash === was.dash && is.size === was.size && is.colour === was.colour) return false;
+  if (is.dash === was.dash && is.size === was.size && is.colour === was.colour) {
+    return false;
+  }
   of.looks[pen] = is;
   return true;
 }
@@ -178,7 +182,9 @@ export function setLineLookOf(of: Chosen, look: Omit<LineLook, 'route'>): boolea
     size: size ?? was.size,
     colour: colour ?? was.colour,
   };
-  if ((Object.keys(is) as (keyof Joining)[]).every(key => is[key] === was[key])) return false;
+  if ((Object.keys(is) as (keyof Joining)[]).every(key => is[key] === was[key])) {
+    return false;
+  }
   of.line = is;
   return true;
 }
@@ -196,7 +202,9 @@ export const eraserOf = (of: Chosen, way: Way): Eraser | null =>
       : null;
 /* the area eraser is another size from here on, of the ones it can be; answers whether it is another than it was */
 export function setEraserOf(of: Chosen, size: number): boolean {
-  if (size === of.eraser || !(ERASER_SIZES as readonly number[]).includes(size)) return false;
+  if (size === of.eraser || !(ERASER_SIZES as readonly number[]).includes(size)) {
+    return false;
+  }
   of.eraser = size;
   return true;
 }
@@ -219,7 +227,9 @@ export function setTextLookOf(of: Chosen, look: TextLook): boolean {
     colour: colour ?? was.colour,
     fill: fill ?? was.fill,
   };
-  if ((Object.keys(is) as (keyof Writing)[]).every(key => is[key] === was[key])) return false;
+  if ((Object.keys(is) as (keyof Writing)[]).every(key => is[key] === was[key])) {
+    return false;
+  }
   of.text = is;
   return true;
 }
@@ -237,9 +247,13 @@ export function sized(of: Chosen, way: Way, by: 1 | -1): boolean {
       by > 0 ? TEXT_SIZES.find(one => one > textSize) : [...TEXT_SIZES].reverse().find(one => one < textSize);
     return next !== undefined && setTextLookOf(of, { textSize: next });
   }
-  if (!isPen(way) && !isLine(way)) return false;
+  if (!isPen(way) && !isLine(way)) {
+    return false;
+  }
   const { size } = isPen(way) ? of.looks[way] : of.line;
   const next = by > 0 ? SIZES.find(one => one > size) : [...SIZES].reverse().find(one => one < size);
-  if (next === undefined) return false;
+  if (next === undefined) {
+    return false;
+  }
   return isPen(way) ? setLookOf(of, way, { size: next }) : setLineLookOf(of, { size: next });
 }

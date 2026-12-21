@@ -52,9 +52,13 @@ const among =
 
 /* the value of a cell, or of a condition: the one key it holds it under, among those of `keys` beside */
 function holdsValue(value: Members, beside: readonly string[], needed: boolean): boolean {
-  if (!only(value, [...beside, ...VALUES])) return false;
+  if (!only(value, [...beside, ...VALUES])) {
+    return false;
+  }
   const held = VALUES.filter(key => value[key] !== undefined);
-  if (held.length > 1 || (needed && !held.length)) return false;
+  if (held.length > 1 || (needed && !held.length)) {
+    return false;
+  }
   const [key] = held;
   const one = value[key];
   switch (key) {
@@ -94,14 +98,17 @@ const isSort = (value: unknown): boolean =>
   isText(value.property) &&
   (value.direction === undefined || value.direction === 'descending');
 function isFilter(value: unknown, level: number): boolean {
-  if (!isRecord(value)) return false;
-  if ('conditions' in value || 'match' in value)
+  if (!isRecord(value)) {
+    return false;
+  }
+  if ('conditions' in value || 'match' in value) {
     return (
       level < FILTER_DEPTH &&
       only(value, ['match', 'conditions']) &&
       among(['all', 'any'])(value.match) &&
       listOf(value.conditions, one => isFilter(one, level + 1))
     );
+  }
   return (
     isText(value.property) && among(OPERATORS)(value.operator) && holdsValue(value, ['property', 'operator'], false)
   );
@@ -187,27 +194,43 @@ export function lineOfTable(object: TableObject): string {
 /* the object a parsed line holds, where it is one a knowledge table can hold; was says whether it may carry what it
    was */
 function objectOfValue(value: unknown, was: boolean): TableObject | undefined {
-  if (!isRecord(value)) return undefined;
+  if (!isRecord(value)) {
+    return undefined;
+  }
   const { id, t, order, was: before, ...members } = value;
-  if (typeof id !== 'string' || id.length > 64) return undefined;
+  if (typeof id !== 'string' || id.length > 64) {
+    return undefined;
+  }
   let earlier: TableObject | undefined;
   if (before !== undefined) {
-    if (!was) return undefined;
+    if (!was) {
+      return undefined;
+    }
     earlier = objectOfValue(before, false);
-    if (!earlier || earlier.id !== id || earlier.t !== t) return undefined;
+    if (!earlier || earlier.id !== id || earlier.t !== t) {
+      return undefined;
+    }
   }
   const withWas = <O extends TableObject>(object: O): O => (earlier ? { ...object, was: earlier } : object);
   if (t === 't') {
-    if (id !== TABLE_ID || order !== undefined || !only(members, ['activeView'])) return undefined;
-    if (members.activeView !== undefined && !isText(members.activeView)) return undefined;
+    if (id !== TABLE_ID || order !== undefined || !only(members, ['activeView'])) {
+      return undefined;
+    }
+    if (members.activeView !== undefined && !isText(members.activeView)) {
+      return undefined;
+    }
     return withWas({
       id,
       t,
       ...(members.activeView !== undefined ? { activeView: members.activeView as string } : {}),
     });
   }
-  if (t !== 'p' && t !== 'v' && t !== 'r') return undefined;
-  if (!id.startsWith(PREFIX[t]) || !isId(id.slice(2)) || !isNumber(order)) return undefined;
+  if (t !== 'p' && t !== 'v' && t !== 'r') {
+    return undefined;
+  }
+  if (!id.startsWith(PREFIX[t]) || !isId(id.slice(2)) || !isNumber(order)) {
+    return undefined;
+  }
   const fits = t === 'p' ? isProperty(members) : t === 'v' ? isView(members) : isRow(members);
   return fits ? withWas({ id, t, order, ...members }) : undefined;
 }
@@ -247,15 +270,22 @@ export const TABLE_LINES: Lines<TableObject> = {
      keep their change. */
   merged: (held, incoming) => {
     const { was, ...object } = incoming;
-    if (!was || held === incoming) return object as TableObject;
+    if (!was || held === incoming) {
+      return object as TableObject;
+    }
     const next: Members = { ...held };
     delete next.was;
     const before = was as unknown as Members;
     const after = object as unknown as Members;
     for (const key of new Set([...Object.keys(before), ...Object.keys(after)])) {
-      if (key === 'id' || key === 't' || same(before[key], after[key])) continue;
-      if (after[key] === undefined) delete next[key];
-      else next[key] = after[key];
+      if (key === 'id' || key === 't' || same(before[key], after[key])) {
+        continue;
+      }
+      if (after[key] === undefined) {
+        delete next[key];
+      } else {
+        next[key] = after[key];
+      }
     }
     return next as unknown as TableObject;
   },

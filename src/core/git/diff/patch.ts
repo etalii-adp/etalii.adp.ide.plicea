@@ -10,8 +10,11 @@ export { linesOf, steps };
 
 /* the line git names a hunk by: the nearest line before it that starts with a letter, `_` or `$`, as git's default */
 function nameOf(lines: readonly string[], before: number): string {
-  for (let i = before - 1; i >= 0; i--)
-    if (/^[A-Za-z_$]/.test(lines[i])) return lines[i].slice(0, 80).replace(/\s+$/, '');
+  for (let i = before - 1; i >= 0; i--) {
+    if (/^[A-Za-z_$]/.test(lines[i])) {
+      return lines[i].slice(0, 80).replace(/\s+$/, '');
+    }
+  }
   return '';
 }
 
@@ -40,13 +43,18 @@ export function hunks(before: string, after: string, context = 3): string {
     }
   }
   const changed = all.map((step, i) => (step.kind === ' ' ? -1 : i)).filter(i => i >= 0);
-  if (!changed.length) return '';
+  if (!changed.length) {
+    return '';
+  }
   /* changes closer than twice the context share a hunk */
   const groups: Array<[number, number]> = [];
   for (const i of changed) {
     const last = groups[groups.length - 1];
-    if (last && i - last[1] <= 2 * context + 1) last[1] = i;
-    else groups.push([i, i]);
+    if (last && i - last[1] <= 2 * context + 1) {
+      last[1] = i;
+    } else {
+      groups.push([i, i]);
+    }
   }
   let out = '';
   for (const [first, last] of groups) {
@@ -63,7 +71,9 @@ export function hunks(before: string, after: string, context = 3): string {
       out += `${step.kind}${step.line}\n`;
       const lastOfA = step.kind !== '+' && step.before === a.lines.length - 1 && !a.ended;
       const lastOfB = step.kind !== '-' && step.after === b.lines.length - 1 && !b.ended;
-      if (lastOfA || lastOfB) out += '\\ No newline at end of file\n';
+      if (lastOfA || lastOfB) {
+        out += '\\ No newline at end of file\n';
+      }
     }
   }
   return out;

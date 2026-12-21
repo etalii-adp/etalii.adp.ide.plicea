@@ -38,9 +38,13 @@ const sources = new Map<string, GeoSource>();
 const heard = new Set<() => void>();
 /* offers a source; who listens is told, as a map view that showed a layer of its kind before it was there */
 export function offerSource(source: GeoSource): void {
-  if (sources.get(source.kind) === source) return;
+  if (sources.get(source.kind) === source) {
+    return;
+  }
   sources.set(source.kind, source);
-  for (const one of heard) one();
+  for (const one of heard) {
+    one();
+  }
 }
 /* the source of a kind, where one is offered */
 export const sourceOf = (kind: string): GeoSource | undefined => sources.get(kind);
@@ -56,5 +60,7 @@ export function hearSources(changed: () => void): () => void {
   return () => void heard.delete(changed);
 }
 export const sourcesChanged = (): void => {
-  for (const one of heard) one();
+  for (const one of heard) {
+    one();
+  }
 };

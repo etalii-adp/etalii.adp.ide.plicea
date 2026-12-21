@@ -78,7 +78,9 @@ export const NvgMap = (props: {
         ref={keyScope({
           keys: event => {
             const to = edit ? wayOfKey(event, DRAW_WAYS) : undefined;
-            if (to) choose?.(to);
+            if (to) {
+              choose?.(to);
+            }
             return !!to;
           },
         })}

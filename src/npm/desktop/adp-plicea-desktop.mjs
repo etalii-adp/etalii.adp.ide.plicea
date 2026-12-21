@@ -52,4 +52,6 @@ export function start(argv = process.argv.slice(2)) {
 }
 
 /* started as the command itself, through the link npm makes for it, rather than imported by @etalii/plicea */
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) start();
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  start();
+}

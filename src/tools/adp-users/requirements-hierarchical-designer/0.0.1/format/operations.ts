@@ -100,7 +100,9 @@ export function membersOf(body: Body, registration: Registration, block: List['b
   const seen = new Set<string>();
   const add = (name: string, colour: string, implicit: boolean): void => {
     const key = lowerAscii(name);
-    if (seen.has(key)) return;
+    if (seen.has(key)) {
+      return;
+    }
     seen.add(key);
     members.push({
       id: `${list.id}/${key}`,
@@ -109,9 +111,16 @@ export function membersOf(body: Body, registration: Registration, block: List['b
       implicit,
     });
   };
-  for (const [name, colour] of stored ?? INITIAL[block]) add(name, colour, false);
-  for (const entry of body.entries)
-    for (const word of entry.words) if (word.kind === list.kind && word.name) add(word.name, 'default', true);
+  for (const [name, colour] of stored ?? INITIAL[block]) {
+    add(name, colour, false);
+  }
+  for (const entry of body.entries) {
+    for (const word of entry.words) {
+      if (word.kind === list.kind && word.name) {
+        add(word.name, 'default', true);
+      }
+    }
+  }
   return members;
 }
 
@@ -135,7 +144,9 @@ const headOf = (
 /* every line but the last ends in a line ending */
 function settled(lines: Line[], eol: string): Line[] {
   lines.forEach((line, at) => {
-    if (at < lines.length - 1 && line.eol === '') line.eol = eol;
+    if (at < lines.length - 1 && line.eol === '') {
+      line.eol = eol;
+    }
   });
   return lines;
 }
@@ -157,7 +168,9 @@ function numbered(body: Body, give: 'item' | 'requirement' | null): { lines: Lin
   }
   let changed = false;
   for (const entry of body.entries) {
-    if (!entry.placeholder) continue;
+    if (!entry.placeholder) {
+      continue;
+    }
     const kind = entry.item ? 'item' : 'requirement';
     lines[entry.line].text = headOf(entry, numberOf(entry.item, ++last[kind]));
     changed = true;
@@ -167,10 +180,14 @@ function numbered(body: Body, give: 'item' | 'requirement' | null): { lines: Lin
     given = numberOf(give === 'item', ++last[give]);
     changed = true;
   }
-  if (!changed) return { lines, given };
+  if (!changed) {
+    return { lines, given };
+  }
   const mark = `<!-- last: ${numberOf(true, last.item)} ${numberOf(false, last.requirement)} -->`;
   if (body.mark) {
-    if (lines[body.mark.line].text !== mark) lines[body.mark.line].text = mark;
+    if (lines[body.mark.line].text !== mark) {
+      lines[body.mark.line].text = mark;
+    }
     return { lines, given };
   }
   return { lines: inserted(lines, 1, [mark], body.eol), given };
@@ -191,7 +208,9 @@ const spaces = (count: number): string => ' '.repeat(Math.max(0, count));
 
 /* the bullet of a new entry, written as the sibling it goes beside is, else under its item at the item's text column */
 function bulletOf(beside: Entry | undefined, parent: Entry | null, number: string, title: string): string {
-  if (beside) return `${beside.indent}${beside.marker}${beside.gap}${number} ${title}`;
+  if (beside) {
+    return `${beside.indent}${beside.marker}${beside.gap}${number} ${title}`;
+  }
   return `${parent ? spaces(parent.textColumn) : ''}- ${number} ${title}`;
 }
 
@@ -200,14 +219,18 @@ function bulletOf(beside: Entry | undefined, parent: Entry | null, number: strin
 function atTop(body: Body, number: string, title: string): { at: number; texts: string[] } {
   const tops = childrenOf(body, null);
   const last = tops[tops.length - 1];
-  if (last) return { at: last.end, texts: [bulletOf(last, null, number, title)] };
+  if (last) {
+    return { at: last.end, texts: [bulletOf(last, null, number, title)] };
+  }
   if (body.requirementsAt < 0) {
     const end = body.lines.length;
     const blank = end > 0 && body.lines[end - 1].text.trim() !== '' ? [''] : [];
     return { at: end, texts: [...blank, '## Requirements', '', `- ${number} ${title}`] };
   }
   let at = body.requirementsEnd;
-  while (at > body.requirementsAt + 1 && body.lines[at - 1].text.trim() === '') at--;
+  while (at > body.requirementsAt + 1 && body.lines[at - 1].text.trim() === '') {
+    at--;
+  }
   return { at, texts: ['', `- ${number} ${title}`] };
 }
 
@@ -215,8 +238,12 @@ function atTop(body: Body, number: string, title: string): { at: number; texts: 
 function reindented(block: readonly Line[], from: number, to: number): Line[] {
   const by = to - from;
   return block.map(line => {
-    if (line.text.trim() === '' || by === 0) return { ...line };
-    if (by > 0) return { ...line, text: spaces(by) + line.text };
+    if (line.text.trim() === '' || by === 0) {
+      return { ...line };
+    }
+    if (by > 0) {
+      return { ...line, text: spaces(by) + line.text };
+    }
     let at = 0;
     let column = 0;
     while (at < line.text.length && column < -by && (line.text[at] === ' ' || line.text[at] === '\t')) {
@@ -237,23 +264,38 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
   const find = (id: string | undefined): Entry | null =>
     id ? (before.entries.find(entry => entry.id === id) ?? null) : null;
   const target = find(targetId);
-  if (operation !== 'addTopItem' && !target) return refused(DRIFTED);
+  if (operation !== 'addTopItem' && !target) {
+    return refused(DRIFTED);
+  }
   const item = find(params.item);
   const after = find(params.after);
-  if ((params.item && !item) || (params.after && !after)) return refused(DRIFTED);
-  if (['addItem', 'addItemBelow', 'addRequirement', 'moveItem'].includes(operation) && !target!.item)
+  if ((params.item && !item) || (params.after && !after)) {
+    return refused(DRIFTED);
+  }
+  if (['addItem', 'addItemBelow', 'addRequirement', 'moveItem'].includes(operation) && !target!.item) {
     return refused(`'${operation}' is for an item.`);
-  if (['addRequirementBelow', 'moveRequirement'].includes(operation) && target!.item)
+  }
+  if (['addRequirementBelow', 'moveRequirement'].includes(operation) && target!.item) {
     return refused(`'${operation}' is for a requirement.`);
-  if (operation === 'addRequirementBelow' && !target!.parent)
+  }
+  if (operation === 'addRequirementBelow' && !target!.parent) {
     return refused('This requirement stands in no item. Indent it under one first.');
-  if (item && !item.item) return refused(`${item.number} is a requirement, which holds nothing.`);
-  if (operation === 'moveRequirement' && !item) return refused('A requirement is moved into an item.');
-  if (after && (after.item !== target!.item || after.parent !== item)) return refused(DRIFTED);
-  if (operation === 'moveItem' && within(item, target!))
+  }
+  if (item && !item.item) {
+    return refused(`${item.number} is a requirement, which holds nothing.`);
+  }
+  if (operation === 'moveRequirement' && !item) {
+    return refused('A requirement is moved into an item.');
+  }
+  if (after && (after.item !== target!.item || after.parent !== item)) {
+    return refused(DRIFTED);
+  }
+  if (operation === 'moveItem' && within(item, target!)) {
     return refused(`${target!.number} cannot be moved into itself or into anything it holds.`);
-  if (operation === 'renumberDuplicate' && (target!.placeholder || target!.id === target!.number))
+  }
+  if (operation === 'renumberDuplicate' && (target!.placeholder || target!.id === target!.number)) {
     return refused(`${target!.number} is the only entry with its number, which it keeps.`);
+  }
 
   const adds = operation.startsWith('add');
   const addsItem = operation === 'addTopItem' || operation === 'addItem' || operation === 'addItemBelow';
@@ -325,27 +367,34 @@ function structure(texts: Texts, operation: string, targetId: string, params: Pa
       const ofItsKind = siblings.filter(child => child !== self && child.item === self!.item);
       let at: number;
       let beside: Entry | undefined;
-      if (behind) [at, beside] = [behind.end, behind];
-      else if (self!.parent === into) {
-        if (!ofItsKind.length) return { label: '', history: true };
+      if (behind) {
+        [at, beside] = [behind.end, behind];
+      } else if (self!.parent === into) {
+        if (!ofItsKind.length) {
+          return { label: '', history: true };
+        }
         [at, beside] = [ofItsKind[0].line, ofItsKind[0]];
       } else if (self!.item) {
         const last = siblings[siblings.length - 1];
         [at, beside] = [into ? into.end : last ? last.end : atTop(body, '', '').at, last];
-      } else if (ofItsKind.length)
+      } else if (ofItsKind.length) {
         [at, beside] = [ofItsKind[ofItsKind.length - 1].end, ofItsKind[ofItsKind.length - 1]];
-      else {
+      } else {
         const first = siblings.find(child => child.item);
         [at, beside] = [first ? first.line : into!.end, first];
       }
-      if (at > self!.line && at < self!.end) return refused(DRIFTED);
+      if (at > self!.line && at < self!.end) {
+        return refused(DRIFTED);
+      }
       const column = beside ? beside.column : into ? into.textColumn : 0;
       const block = reindented(lines.slice(self!.line, self!.end), self!.column, column).map(line => ({
         ...line,
         eol: line.eol || body.eol,
       }));
       if (at === self!.line || at === self!.end) {
-        if (column === self!.column) return { label: '', history: true };
+        if (column === self!.column) {
+          return { label: '', history: true };
+        }
         lines = [...lines.slice(0, self!.line), ...block, ...lines.slice(self!.end)];
       } else {
         const without = [...lines.slice(0, self!.line), ...lines.slice(self!.end)];
@@ -367,11 +416,15 @@ function entryEdit(
 ): Applied {
   const before = readBody(texts.body);
   const target = before.entries.find(entry => entry.id === targetId);
-  if (!target) return refused(DRIFTED);
+  if (!target) {
+    return refused(DRIFTED);
+  }
   const { body } = start(texts.body);
   const self = same(before, body, target)!;
   const changed = change(self, body);
-  if (typeof changed === 'string') return refused(changed);
+  if (typeof changed === 'string') {
+    return refused(changed);
+  }
   const text = textOf(changed);
   return text === texts.body ? { label: '', history: true } : { body: text, label: label(self), history: true };
 }
@@ -381,7 +434,9 @@ const withHead = (body: Body, entry: Entry, head: string): Line[] =>
 
 function setTitle(texts: Texts, targetId: string, params: Params): Applied {
   const title = (params.title ?? '').replace(/\s*\r?\n\s*/g, ' ').trim();
-  if (!title) return refused('A title cannot be empty.');
+  if (!title) {
+    return refused('A title cannot be empty.');
+  }
   return entryEdit(
     texts,
     targetId,
@@ -393,8 +448,9 @@ function setTitle(texts: Texts, targetId: string, params: Params): Applied {
 function setDescription(texts: Texts, targetId: string, params: Params): Applied {
   const typed = (params.description ?? '').replace(/\r\n?/g, '\n').replace(/\s+$/, '').split('\n');
   const described = typed.length === 1 && typed[0] === '' ? [] : typed;
-  if (described.some(line => /^\s*[-*+]\s/.test(line)))
+  if (described.some(line => /^\s*[-*+]\s/.test(line))) {
     return refused('A description holds no list: a line that starts with -, * or + would be read as an entry.');
+  }
   return entryEdit(
     texts,
     targetId,
@@ -453,26 +509,36 @@ const registrationText = (registration: Registration, texts: Texts): string | un
 /* a tag an entry carries from now on, or a category or a state it has from now on */
 function setWord(texts: Texts, list: List, targetId: string, typed: string | undefined): Applied {
   const name = named(typed, list);
-  if (!name) return refused(`A ${list.one} has a name.`);
+  if (!name) {
+    return refused(`A ${list.one} has a name.`);
+  }
   const read = readBody(texts.body);
   const registration = readRegistration(texts.registration);
   const member = membersOf(read, registration, list.block).find(one => sameName(one.name, name));
-  if (!member && list.kind !== 'tag' && !texts.open)
+  if (!member && list.kind !== 'tag' && !texts.open) {
     return refused(`${name} is no ${list.one} of this document. Add it to the list first.`);
+  }
   const written = member?.name ?? name;
   const applied = entryEdit(
     texts,
     targetId,
     entry => `Set ${list.one} of ${entry.number}`,
     (entry, body) => {
-      if (list.kind === 'tag' && entry.tags.some(tag => sameName(tag, written))) return body.lines;
-      if (list.kind !== 'tag' && entry.item) return `An item has no ${list.one}.`;
-      if (list.kind !== 'tag' && sameName((list.kind === 'category' ? entry.category : entry.state) ?? '', written))
+      if (list.kind === 'tag' && entry.tags.some(tag => sameName(tag, written))) {
         return body.lines;
+      }
+      if (list.kind !== 'tag' && entry.item) {
+        return `An item has no ${list.one}.`;
+      }
+      if (list.kind !== 'tag' && sameName((list.kind === 'category' ? entry.category : entry.state) ?? '', written)) {
+        return body.lines;
+      }
       return withHead(body, entry, headOf(entry, entry.number, entry.title, wordsWith(entry, list, written)));
     },
   );
-  if (applied.refusal || member || !applied.body || texts.open) return applied;
+  if (applied.refusal || member || !applied.body || texts.open) {
+    return applied;
+  }
   /* a new tag is stored in its list with the others */
   const after = listWritten(readBody(applied.body), registration, list);
   return { ...applied, registration: registrationText(after.registration, texts), label: `Add ${list.one} ${written}` };
@@ -487,7 +553,9 @@ function clearWord(texts: Texts, list: List, targetId: string, typed?: string): 
       const at = entry.words.findIndex(
         word => word.kind === list.kind && (typed === undefined || sameName(word.name, named(typed, list))),
       );
-      if (at < 0) return body.lines;
+      if (at < 0) {
+        return body.lines;
+      }
       return withHead(
         body,
         entry,
@@ -513,7 +581,9 @@ function listEdit(
 ): Applied {
   const { body } =
     operation === 'rename' || operation === 'delete' ? start(texts.body) : { body: readBody(texts.body) };
-  if (body.readOnly) return refused(body.readOnly);
+  if (body.readOnly) {
+    return refused(body.readOnly);
+  }
   const { registration, block } = listWritten(body, readRegistration(texts.registration), list);
   const key = targetId.startsWith(`${list.id}/`) ? targetId.slice(list.id.length + 1) : targetId;
   const member = entryOf(block, key);
@@ -522,30 +592,44 @@ function listEdit(
   let lines = body.lines;
   let label = '';
   if (operation === 'add') {
-    if (!name) return refused(`A ${list.one} has a name.`);
-    if (entryOf(block, name)) return refused(`${name} is a ${list.one} of this document already.`);
+    if (!name) {
+      return refused(`A ${list.one} has a name.`);
+    }
+    if (entryOf(block, name)) {
+      return refused(`${name} is a ${list.one} of this document already.`);
+    }
     block.entries.push({ key: name, value: colour || 'default' });
     label = `Add ${list.one} ${name}`;
-  } else if (!member) return refused(DRIFTED);
-  else if (operation === 'recolour') {
-    if (!colour) return refused(`${params.colour} is no colour: one of ${COLOURS.join(', ')}.`);
+  } else if (!member) {
+    return refused(DRIFTED);
+  } else if (operation === 'recolour') {
+    if (!colour) {
+      return refused(`${params.colour} is no colour: one of ${COLOURS.join(', ')}.`);
+    }
     member.value = colour;
     label = `Colour ${list.one} ${member.key}`;
   } else if (operation === 'move') {
     const after = params.after ? entryOf(block, params.after.replace(`${list.id}/`, '')) : undefined;
-    if (params.after && !after) return refused(DRIFTED);
+    if (params.after && !after) {
+      return refused(DRIFTED);
+    }
     block.entries = block.entries.filter(entry => entry !== member);
     block.entries.splice(after ? block.entries.indexOf(after) + 1 : 0, 0, member);
     label = `Move ${list.one} ${member.key}`;
   } else {
     const renames = operation === 'rename';
-    if (renames && !name) return refused(`A ${list.one} has a name.`);
-    if (renames && block.entries.some(entry => entry !== member && !entry.raw && sameName(entry.key, name)))
+    if (renames && !name) {
+      return refused(`A ${list.one} has a name.`);
+    }
+    if (renames && block.entries.some(entry => entry !== member && !entry.raw && sameName(entry.key, name))) {
       return refused(`${name} is a ${list.one} of this document already.`);
+    }
     const was = member.key;
     lines = lines.map(line => ({ ...line }));
     for (const entry of body.entries) {
-      if (!entry.words.some(word => word.kind === list.kind && sameName(word.name, was))) continue;
+      if (!entry.words.some(word => word.kind === list.kind && sameName(word.name, was))) {
+        continue;
+      }
       const words = entry.words.flatMap(word =>
         word.kind !== list.kind || !sameName(word.name, was)
           ? [word]
@@ -555,8 +639,11 @@ function listEdit(
       );
       lines[entry.line].text = headOf(entry, entry.number, entry.title, words);
     }
-    if (renames) member.key = name;
-    else block.entries = block.entries.filter(entry => entry !== member);
+    if (renames) {
+      member.key = name;
+    } else {
+      block.entries = block.entries.filter(entry => entry !== member);
+    }
     label = renames ? `Rename ${list.one} ${was}` : `Delete ${list.one} ${was}`;
   }
   const text = textOf(lines);
@@ -590,19 +677,27 @@ function assessment(texts: Texts, operation: string, targetId: string, params: P
   if (operation === 'addAssessment') {
     const before = readBody(texts.body);
     const target = before.entries.find(entry => entry.id === targetId);
-    if (!target) return refused(DRIFTED);
-    if (target.id !== target.number)
+    if (!target) {
+      return refused(DRIFTED);
+    }
+    if (target.id !== target.number) {
       return refused(`${target.number} cannot be named yet: it has no number of its own.`);
+    }
     const kind = kindOf(params.kind);
-    if (!kind) return refused(`${params.kind} is no kind of assessment: one of ${ASSESSMENT_KINDS.join(', ')}.`);
-    if (!text) return refused('An assessment says something.');
+    if (!kind) {
+      return refused(`${params.kind} is no kind of assessment: one of ${ASSESSMENT_KINDS.join(', ')}.`);
+    }
+    if (!text) {
+      return refused('An assessment says something.');
+    }
     const { body } = start(texts.body);
     const last = body.assessments[body.assessments.length - 1];
     const line = `${last ? `${last.indent}${last.marker}${last.gap}` : '- '}[ ] ${kind} ${target.number}: ${text}`;
     let at: number;
     let added: string[];
-    if (last) [at, added] = [last.end, [line]];
-    else if (body.assessmentsAt < 0) {
+    if (last) {
+      [at, added] = [last.end, [line]];
+    } else if (body.assessmentsAt < 0) {
       const end = body.lines.length;
       [at, added] = [
         end,
@@ -610,7 +705,9 @@ function assessment(texts: Texts, operation: string, targetId: string, params: P
       ];
     } else {
       at = body.assessmentsEnd;
-      while (at > body.assessmentsAt + 1 && body.lines[at - 1].text.trim() === '') at--;
+      while (at > body.assessmentsAt + 1 && body.lines[at - 1].text.trim() === '') {
+        at--;
+      }
       added = ['', line];
     }
     return {
@@ -621,7 +718,9 @@ function assessment(texts: Texts, operation: string, targetId: string, params: P
   }
   const before = readBody(texts.body);
   const index = before.assessments.findIndex(one => one.id === targetId);
-  if (index < 0) return refused(DRIFTED);
+  if (index < 0) {
+    return refused(DRIFTED);
+  }
   const { body } = start(texts.body);
   const self = body.assessments[index];
   const head = (box: string | null, kind: string, said: string): string =>
@@ -647,8 +746,12 @@ function assessment(texts: Texts, operation: string, targetId: string, params: P
     label = `${self.resolved ? 'Reopen' : 'Resolve'} ${lowerAscii(self.kind)} about ${self.about}`;
   } else {
     const kind = kindOf(params.kind ?? self.kind);
-    if (!kind) return refused(`${params.kind} is no kind of assessment: one of ${ASSESSMENT_KINDS.join(', ')}.`);
-    if (!text) return refused('An assessment says something.');
+    if (!kind) {
+      return refused(`${params.kind} is no kind of assessment: one of ${ASSESSMENT_KINDS.join(', ')}.`);
+    }
+    if (!text) {
+      return refused('An assessment says something.');
+    }
     const detail =
       params.detail === undefined
         ? body.lines.slice(self.line + 1, self.end)
@@ -673,18 +776,24 @@ export const WIDTH_MAX = 2000;
 
 function kept(texts: Texts, operation: string, targetId: string, params: Params): Applied {
   const body = readBody(texts.body);
-  if (body.readOnly) return refused(body.readOnly);
+  if (body.readOnly) {
+    return refused(body.readOnly);
+  }
   const registration = copyOf(readRegistration(texts.registration));
   let label = '';
   let history = true;
   if (operation === 'toggleCollapsed') {
     const target = body.entries.find(entry => entry.id === targetId);
-    if (!target || target.id !== target.number) return refused(DRIFTED);
+    if (!target || target.id !== target.number) {
+      return refused(DRIFTED);
+    }
     const block = blockFor(registration, 'collapsed', () => []);
     const numbers = new Set(body.entries.map(entry => entry.number));
     const held = !!entryOf(block, target.number);
     block.entries = block.entries.filter(entry => entry.raw || (numbers.has(entry.key) && entry.key !== target.number));
-    if (!held) block.entries.push({ key: target.number, value: 'yes' });
+    if (!held) {
+      block.entries.push({ key: target.number, value: 'yes' });
+    }
     block.entries.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
     history = false;
     label = `${held ? 'Expand' : 'Collapse'} ${target.number}`;
@@ -692,19 +801,28 @@ function kept(texts: Texts, operation: string, targetId: string, params: Params)
     const block = blockFor(registration, 'filters', () => []);
     const name = (params.name ?? '').replace(/\s+/g, ' ').trim();
     const stored = entryOf(block, targetId.startsWith(FILTER_ID) ? targetId.slice(FILTER_ID.length) : '');
-    if (operation !== 'removeFilter' && (!name || name.includes(': ') || name.endsWith(':')))
+    if (operation !== 'removeFilter' && (!name || name.includes(': ') || name.endsWith(':'))) {
       return refused('A stored filter has a name, without a colon followed by a space.');
+    }
     if (operation === 'storeFilter') {
       const query = (params.query ?? '').replace(/\s+/g, ' ').trim();
-      if (!query) return refused('There is no filter to store.');
-      if (query.includes(': ')) return refused('A filter that holds a colon followed by a space cannot be stored.');
-      if (entryOf(block, name)) return refused(`A filter is stored as ${name} already.`);
+      if (!query) {
+        return refused('There is no filter to store.');
+      }
+      if (query.includes(': ')) {
+        return refused('A filter that holds a colon followed by a space cannot be stored.');
+      }
+      if (entryOf(block, name)) {
+        return refused(`A filter is stored as ${name} already.`);
+      }
       block.entries.push({ key: name, value: query });
       label = `Store filter ${name}`;
-    } else if (!stored) return refused(DRIFTED);
-    else if (operation === 'renameFilter') {
-      if (block.entries.some(entry => entry !== stored && !entry.raw && sameName(entry.key, name)))
+    } else if (!stored) {
+      return refused(DRIFTED);
+    } else if (operation === 'renameFilter') {
+      if (block.entries.some(entry => entry !== stored && !entry.raw && sameName(entry.key, name))) {
         return refused(`A filter is stored as ${name} already.`);
+      }
       label = `Rename filter ${stored.key}`;
       stored.key = name;
     } else {
@@ -716,15 +834,24 @@ function kept(texts: Texts, operation: string, targetId: string, params: Params)
     const level = operation === 'addColumnWidth' ? (params.level ?? '') : targetId.slice(WIDTH_ID.length);
     const stored = entryOf(block, level);
     const width = Math.round(Number(params.width));
-    if (operation !== 'resetColumnWidth' && !(width >= WIDTH_MIN && width <= WIDTH_MAX))
+    if (operation !== 'resetColumnWidth' && !(width >= WIDTH_MIN && width <= WIDTH_MAX)) {
       return refused(`A column is between ${WIDTH_MIN} and ${WIDTH_MAX} pixels wide.`);
+    }
     if (operation === 'addColumnWidth') {
-      if (!/^[1-9]\d*$/.test(level)) return refused('A column of items is named by its depth: 1 for the top items.');
-      if (stored) return refused(DRIFTED);
+      if (!/^[1-9]\d*$/.test(level)) {
+        return refused('A column of items is named by its depth: 1 for the top items.');
+      }
+      if (stored) {
+        return refused(DRIFTED);
+      }
       block.entries.push({ key: level, value: String(width) });
-    } else if (!stored) return refused(DRIFTED);
-    else if (operation === 'setColumnWidth') stored.value = String(width);
-    else block.entries = block.entries.filter(entry => entry !== stored);
+    } else if (!stored) {
+      return refused(DRIFTED);
+    } else if (operation === 'setColumnWidth') {
+      stored.value = String(width);
+    } else {
+      block.entries = block.entries.filter(entry => entry !== stored);
+    }
     label = `Width of column ${level}`;
   }
   return { registration: registrationText(registration, texts), label, history };
@@ -776,19 +903,45 @@ export const OPERATIONS: readonly string[] = [
 /* Applies one operation to the texts of a requirement document. */
 export function apply(texts: Texts, operation: string, targetId: string, params: Params = {}): Applied {
   const read = readBody(texts.body);
-  if (read.readOnly) return refused(read.readOnly);
-  if (STRUCTURE.has(operation)) return structure(texts, operation, targetId, params);
-  if (operation === 'setTitle') return setTitle(texts, targetId, params);
-  if (operation === 'setDescription') return setDescription(texts, targetId, params);
-  if (operation === 'addTag') return setWord(texts, TAGS, targetId, params.name);
-  if (operation === 'removeTag') return clearWord(texts, TAGS, targetId, params.name ?? '');
-  if (operation === 'setCategory') return setWord(texts, CATEGORIES, targetId, params.category);
-  if (operation === 'clearCategory') return clearWord(texts, CATEGORIES, targetId);
-  if (operation === 'setState') return setWord(texts, STATES, targetId, params.state);
-  if (operation === 'clearState') return clearWord(texts, STATES, targetId);
-  if (ASSESSMENT.has(operation)) return assessment(texts, operation, targetId, params);
-  if (KEPT.has(operation)) return kept(texts, operation, targetId, params);
+  if (read.readOnly) {
+    return refused(read.readOnly);
+  }
+  if (STRUCTURE.has(operation)) {
+    return structure(texts, operation, targetId, params);
+  }
+  if (operation === 'setTitle') {
+    return setTitle(texts, targetId, params);
+  }
+  if (operation === 'setDescription') {
+    return setDescription(texts, targetId, params);
+  }
+  if (operation === 'addTag') {
+    return setWord(texts, TAGS, targetId, params.name);
+  }
+  if (operation === 'removeTag') {
+    return clearWord(texts, TAGS, targetId, params.name ?? '');
+  }
+  if (operation === 'setCategory') {
+    return setWord(texts, CATEGORIES, targetId, params.category);
+  }
+  if (operation === 'clearCategory') {
+    return clearWord(texts, CATEGORIES, targetId);
+  }
+  if (operation === 'setState') {
+    return setWord(texts, STATES, targetId, params.state);
+  }
+  if (operation === 'clearState') {
+    return clearWord(texts, STATES, targetId);
+  }
+  if (ASSESSMENT.has(operation)) {
+    return assessment(texts, operation, targetId, params);
+  }
+  if (KEPT.has(operation)) {
+    return kept(texts, operation, targetId, params);
+  }
   const list = LIST.exec(operation);
-  if (list) return listEdit(texts, LIST_OF[list[2] as keyof typeof LIST_OF], list[1] as 'add', targetId, params);
+  if (list) {
+    return listEdit(texts, LIST_OF[list[2] as keyof typeof LIST_OF], list[1] as 'add', targetId, params);
+  }
   return refused(`${operation} is no operation of the designer.`);
 }

@@ -103,12 +103,18 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
           /* a right click on an item offers Link, with an item of another document (ide-links) */
           menu={event => {
             const element = (event.target as Element).closest('[data-el]')?.getAttribute('data-el');
-            if (!element) return;
+            if (!element) {
+              return;
+            }
             const entry = (element.startsWith('g.') ? doc.triggers : doc.trends)[Number(element.slice(2))];
             const link =
               entry && host.links.entry(item, entry.id ?? `@${element}`, locked ? 'It cannot be changed.' : null);
-            if (!link) return;
-            if (!selecting.on(element)) pick(element);
+            if (!link) {
+              return;
+            }
+            if (!selecting.on(element)) {
+              pick(element);
+            }
             host.shell.menu([link], event.clientX, event.clientY);
           }}
         >
@@ -119,7 +125,9 @@ export const HypeGraph = (props: Shown<HypeGraphDocument>): VNode => {
                 const to = doc.trends[influence.to];
                 const from = influence.trend === undefined ? undefined : doc.trends[influence.trend];
                 const trigger = influence.trigger === undefined ? undefined : doc.triggers[influence.trigger];
-                if (!to || !shows(to) || !(from ? shows(from) : trigger)) return '';
+                if (!to || !shows(to) || !(from ? shows(from) : trigger)) {
+                  return '';
+                }
                 /* it leaves the last phase of a trend, or the dot of a trigger, and arrives at the peak */
                 const last = from ? phasesOf(from).at(-1)! : undefined;
                 const row = from ? from.row : trigger!.row;

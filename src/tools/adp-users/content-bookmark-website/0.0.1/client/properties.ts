@@ -21,21 +21,30 @@ export const typedUrl = (typed: string): string => {
 /** Writes another address into an item's file as one command, which Undo takes back. */
 export function setUrl(host: ToolHost, item: Item, typed: string): void {
   const text = textOf(host, item);
-  if (text === undefined) return host.problems.failed(item, 'The bookmark is not read yet. Try again in a moment.');
+  if (text === undefined) {
+    return host.problems.failed(item, 'The bookmark is not read yet. Try again in a moment.');
+  }
   const url = typedUrl(typed);
-  if (/[\r\n]/.test(url)) return host.problems.failed(item, 'A URL is one line.');
+  if (/[\r\n]/.test(url)) {
+    return host.problems.failed(item, 'A URL is one line.');
+  }
   const doc = withUrl(text, url);
-  if (doc === text) return;
+  if (doc === text) {
+    return;
+  }
   void host.shell.editSeveral(() => [{ item, doc }], url ? 'Set URL' : 'Clear URL');
 }
 
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {
   const text = textOf(host, item);
-  if (text === undefined) return false;
+  if (text === undefined) {
+    return false;
+  }
   const url = urlOf(text);
   const lock = !!(host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item));
   const rows: PropRow[] = [['URL', { field: url, set: typed => setUrl(host, item, typed), lock, hint: 'https://' }]];
-  if (url && !urlFault(url))
+  if (url && !urlFault(url)) {
     rows.push(['Website', { action: 'Open in Browser', icon: 'globe', run: () => openInBrowser(url) }]);
+  }
   return ['Website bookmark', rows];
 };

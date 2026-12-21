@@ -70,7 +70,9 @@ export class OpenProjects implements OpenedProjects {
   async of(call: Call, projectId: string): Promise<Opened> {
     const account = accountOf(this.workspace, call);
     const listed = await this.workspace.listed(account, projectId);
-    if (!listed) throw new Refused('unknown', 'That project is not in your list.');
+    if (!listed) {
+      throw new Refused('unknown', 'That project is not in your list.');
+    }
     let opened = this.open.get(projectId);
     if (!opened) {
       opened = this.start(projectId, join(listed.repository, ...listed.root.split('/').filter(Boolean)));
@@ -83,7 +85,9 @@ export class OpenProjects implements OpenedProjects {
   private async start(projectId: string, folder: string): Promise<Opened> {
     /* the versions of the tools the project runs, before anything of it is read with them */
     const tools = this.workspace.tools;
-    if (!tools) return this.started(projectId, folder);
+    if (!tools) {
+      return this.started(projectId, folder);
+    }
     await tools.follow(projectId, folder);
     return tools.within(projectId, () => this.started(projectId, folder));
   }
@@ -104,10 +108,11 @@ export class OpenProjects implements OpenedProjects {
       path => disk.writable(path),
     );
     /* a command an earlier run of the program stopped in the middle of is taken back before anything is read */
-    for (const label of await changes.recover())
+    for (const label of await changes.recover()) {
       disk.notices.push(
         `The program stopped in the middle of a change the last time: ${label}. The change was taken back, and the files are as they were before it.`,
       );
+    }
     const opened: Opened = {
       disk,
       changes,
@@ -142,7 +147,9 @@ export class OpenProjects implements OpenedProjects {
         opened.levels = JSON.stringify(disk.levels());
         const before = disk.large() ? JSON.stringify(problemsOf(disk, opened.conflicted)) : '';
         await disk.whole(true);
-        if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) return;
+        if (!before || JSON.stringify(problemsOf(disk, opened.conflicted)) === before) {
+          return;
+        }
         await this.tellStatus(opened);
       })
       .catch(ignored('workspace/stores/opened'));
@@ -163,7 +170,9 @@ export class OpenProjects implements OpenedProjects {
     opened.stop = () => {
       opened.stopped = true;
       unwatch();
-      for (const stop of opened.linked.values()) stop();
+      for (const stop of opened.linked.values()) {
+        stop();
+      }
       opened.linked.clear();
       opened.git.stop();
     };
@@ -174,13 +183,14 @@ export class OpenProjects implements OpenedProjects {
   private watchLinks(opened: Opened): void {
     const { disk } = opened;
     const wanted = new Map(disk.checkedOut().map(link => [`${link.path}\n${link.folder}`, link]));
-    for (const [key, stop] of opened.linked)
+    for (const [key, stop] of opened.linked) {
       if (!wanted.has(key)) {
         stop();
         opened.linked.delete(key);
       }
-    for (const [key, link] of wanted)
-      if (!opened.linked.has(key))
+    }
+    for (const [key, link] of wanted) {
+      if (!opened.linked.has(key)) {
         opened.linked.set(
           key,
           watch(
@@ -208,6 +218,8 @@ export class OpenProjects implements OpenedProjects {
             this.workspace.watching?.watcher,
           ),
         );
+      }
+    }
   }
   /* the folders of the levels a connection holds open */
   private held(projectId: string, disk: DiskProject): string[] {
@@ -215,14 +227,18 @@ export class OpenProjects implements OpenedProjects {
     this.workspace.server.connections(connection => {
       for (const id of connection.held(projectId)) {
         const node = disk.node(id);
-        if (node) paths.add(node.path ? node.path + '/.' : '.');
+        if (node) {
+          paths.add(node.path ? node.path + '/.' : '.');
+        }
       }
     });
     return [...paths];
   }
   /* stops watching every folder, when the program stops */
   close(): void {
-    for (const opened of this.open.values()) opened.then(one => one.stop()).catch(ignored('workspace/stores/opened'));
+    for (const opened of this.open.values()) {
+      opened.then(one => one.stop()).catch(ignored('workspace/stores/opened'));
+    }
     this.open.clear();
   }
 
@@ -253,11 +269,15 @@ export class OpenProjects implements OpenedProjects {
      is not to say that a file changed just now, and what git says is the asker's own to tell. */
   async changed(projectId: string, paths: Iterable<string>, call: Call = NOBODY, forGit = false): Promise<void> {
     const opened = await this.open.get(projectId)?.catch(ignored('workspace/stores/opened'));
-    if (!opened) return;
+    if (!opened) {
+      return;
+    }
     const { disk } = opened;
     /* a file that changed is a change git may say something else of; paths git itself named were read from its
        state a moment ago */
-    if (!forGit) void opened.git.refresh().catch(ignored('workspace/stores/opened'));
+    if (!forGit) {
+      void opened.git.refresh().catch(ignored('workspace/stores/opened'));
+    }
     const differs = await disk.refresh(paths);
     this.watchLinks(opened);
     /* a link that is new or gone, or that reads another commit, is another repository in what git says (FR-041) */
@@ -295,9 +315,12 @@ export class OpenProjects implements OpenedProjects {
         this.gitChanged(opened);
       }
     }
-    if (relinked && !toldGit && !forGit) this.gitChanged(opened);
-    if (differs.stale.length || (differs.files && !forGit))
+    if (relinked && !toldGit && !forGit) {
+      this.gitChanged(opened);
+    }
+    if (differs.stale.length || (differs.files && !forGit)) {
       this.emit(opened, 'Content', ContentChangesSchema, () => ({ stale: differs.stale.map(node => node.id) }), call);
+    }
     /* what spans the project is told once the whole of it was read */
     await disk.whole();
     const levels = JSON.stringify(disk.levels());
@@ -306,7 +329,9 @@ export class OpenProjects implements OpenedProjects {
       const told = { revision: opened.revisions.levels + 1, levels: disk.levels() };
       this.emit(opened, 'Levels', LevelsSnapshotSchema, () => told, call);
     }
-    if (differs.errors) await this.tellStatus(opened, call);
+    if (differs.errors) {
+      await this.tellStatus(opened, call);
+    }
     await this.workspace.touched?.(projectId);
   }
 }

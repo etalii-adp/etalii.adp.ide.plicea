@@ -14,7 +14,9 @@ import type {
 let reach: PageReach | undefined;
 export const reachOf = (given: PageReach): void => void (reach = given);
 const page = (): PageReach => {
-  if (!reach) throw new Error('git storage is drawn before the page started it');
+  if (!reach) {
+    throw new Error('git storage is drawn before the page started it');
+  }
   return reach;
 };
 /* an object of the page as it is when it is read, as the page's own modules read it */

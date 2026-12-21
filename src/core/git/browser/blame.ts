@@ -30,14 +30,16 @@ export function blame(r: Repository): Answering {
       const start = await commitNamed(dir, String(rev));
       const path = String(file).replace(/^\.\//, '');
       const text = await textAt(dir, start, path);
-      if (text === null) return refuse(`fatal: no such path '${path}' in ${String(rev)}`);
+      if (text === null) {
+        return refuse(`fatal: no such path '${path}' in ${String(rev)}`);
+      }
       const lines = linesOf(text);
       const given: (LineRead | undefined)[] = new Array<LineRead | undefined>(lines.length).fill(undefined);
       const shallow = await shallowOf(dir);
       const said = new Map<string, LineRead>();
       const readOf = (commit: Commit): LineRead => {
         let read = said.get(commit.oid);
-        if (!read)
+        if (!read) {
           said.set(
             commit.oid,
             (read = {
@@ -47,6 +49,7 @@ export function blame(r: Repository): Answering {
               message: commit.message.split('\n', 1)[0],
             }),
           );
+        }
         return read;
       };
       /* the commits still to be asked, the newest first, each with the lines it is asked for */
@@ -62,9 +65,13 @@ export function blame(r: Repository): Answering {
         waiting.delete(oid);
         const commit = commits.get(oid)!;
         for (const parent of commit.parents) {
-          if (pending.to.every(to => to === undefined)) break;
+          if (pending.to.every(to => to === undefined)) {
+            break;
+          }
           const before = await textAt(dir, parent, path);
-          if (before === null) continue;
+          if (before === null) {
+            continue;
+          }
           const old = linesOf(before);
           const was = linesWere(old, pending.lines, Number.POSITIVE_INFINITY).map((line, at) =>
             line !== undefined && old[line] === pending.lines[at] ? line : undefined,
@@ -72,16 +79,24 @@ export function blame(r: Repository): Answering {
           const passed = waiting.get(parent) ?? { lines: old, to: new Array<number | undefined>(old.length) };
           for (const [at, line] of was.entries()) {
             const to = pending.to[at];
-            if (line === undefined || to === undefined || passed.to[line] !== undefined) continue;
+            if (line === undefined || to === undefined || passed.to[line] !== undefined) {
+              continue;
+            }
             passed.to[line] = to;
             pending.to[at] = undefined;
           }
           if (passed.to.some(to => to !== undefined)) {
             waiting.set(parent, passed);
-            if (!commits.has(parent)) commits.set(parent, await commitOf(dir, parent, shallow));
+            if (!commits.has(parent)) {
+              commits.set(parent, await commitOf(dir, parent, shallow));
+            }
           }
         }
-        for (const to of pending.to) if (to !== undefined) given[to] = readOf(commit);
+        for (const to of pending.to) {
+          if (to !== undefined) {
+            given[to] = readOf(commit);
+          }
+        }
       }
       return given.map(read => read ?? { hash: short(start), author: '', at: '', message: '' });
     },

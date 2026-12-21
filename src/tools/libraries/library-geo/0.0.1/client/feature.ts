@@ -14,8 +14,12 @@ import { GEOMETRY, nameOf, placesOf, propertiesOf } from '../geo';
 /* what was typed for a property: a number or yes and no where it reads as one, and nothing for nothing */
 const valueOf = (text: string): GeoValue | undefined => {
   const said = text.trim();
-  if (said === '') return undefined;
-  if (said === 'true' || said === 'false') return said === 'true';
+  if (said === '') {
+    return undefined;
+  }
+  if (said === 'true' || said === 'false') {
+    return said === 'true';
+  }
   return Number.isFinite(Number(said)) ? Number(said) : said;
 };
 /* a place as a number of six decimals, which is about a hand's width */
@@ -30,24 +34,33 @@ export function featureSheet(
   layer?: string,
 ): PropSheet | null {
   const feature = doc.features.find(one => one.id === id);
-  if (!feature) return null;
+  if (!feature) {
+    return null;
+  }
   const { change, locked } = sheets;
   const mine = (doc: GeoDocument): GeoFeature => doc.features.find(one => one.id === id)!;
   const { geometry } = feature;
   const set = (property: string, text: string): void =>
     void change(doc => {
       const value = valueOf(text);
-      if (value === undefined) delete mine(doc).properties[property];
-      else mine(doc).properties[property] = value;
+      if (value === undefined) {
+        delete mine(doc).properties[property];
+      } else {
+        mine(doc).properties[property] = value;
+      }
     });
   /* a point is put somewhere else by its longitude and latitude */
   const put = (which: 0 | 1, text: string): void => {
     const value = Number(text);
     const most = which ? 90 : 180;
-    if (text.trim() === '' || !Number.isFinite(value) || Math.abs(value) > most) return;
+    if (text.trim() === '' || !Number.isFinite(value) || Math.abs(value) > most) {
+      return;
+    }
     void change(doc => {
       const { geometry } = mine(doc);
-      if (geometry.type === 'Point') geometry.coordinates[which] = value;
+      if (geometry.type === 'Point') {
+        geometry.coordinates[which] = value;
+      }
     });
   };
   const where: PropRow[] =

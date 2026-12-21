@@ -74,10 +74,12 @@ export async function filesOf(fs: RunnerFs, dir: string, oid: string, within = '
     for (const entry of entries) {
       const path = prefix + entry.path;
       if (entry.type === 'tree') {
-        if (!within || (within + '/').startsWith(path + '/') || path.startsWith(within + '/'))
+        if (!within || (within + '/').startsWith(path + '/') || path.startsWith(within + '/')) {
           await walk(entry.oid, path + '/');
-      } else if (!within || path.startsWith(within + '/'))
+        }
+      } else if (!within || path.startsWith(within + '/')) {
         files.set(path, { mode: parseInt(entry.mode, 8), oid: entry.oid });
+      }
     }
   };
   await walk(oid, '');
@@ -102,7 +104,9 @@ export interface Commit {
 /* a time as git's strict ISO 8601 says it, in the zone it was written in */
 export function iso(who: Who, utc: 'Z' | '+00:00' = 'Z'): string {
   const offset = -who.timezoneOffset;
-  if (offset === 0) return new Date(who.timestamp * 1000).toISOString().slice(0, 19) + utc;
+  if (offset === 0) {
+    return new Date(who.timestamp * 1000).toISOString().slice(0, 19) + utc;
+  }
   const local = new Date((who.timestamp + offset * 60) * 1000).toISOString().slice(0, 19);
   const sign = offset < 0 ? '-' : '+';
   const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, '0');
@@ -124,8 +128,12 @@ export const commitRead = (commit: Commit, parents = commit.parents, utc?: 'Z' |
 /* The state of a file by its two letters, as git's status has them: what is staged, then what is in the folder. A file
    that is gone is deleted whatever was staged of it; one that git was told of and has no commit of is added. */
 export function stateOf(xy: string): ChangeState {
-  if (xy.includes('D')) return ChangeState.DELETED;
-  if (xy.includes('A')) return ChangeState.ADDED;
+  if (xy.includes('D')) {
+    return ChangeState.DELETED;
+  }
+  if (xy.includes('A')) {
+    return ChangeState.ADDED;
+  }
   return ChangeState.MODIFIED;
 }
 export const byPath = <T extends { path: string }>(a: T, b: T): number =>
@@ -150,7 +158,9 @@ export function repository(settings: BrowserGitSettings) {
   const commits = new Map<string, Commit>();
   const commitOf = async (dir: string, oid: string, shallow: Set<string>): Promise<Commit> => {
     const kept = commits.get(oid);
-    if (kept) return { ...kept, parents: shallow.has(oid) ? [] : kept.parents };
+    if (kept) {
+      return { ...kept, parents: shallow.has(oid) ? [] : kept.parents };
+    }
     const { commit } = await git.readCommit({ ...at(dir), oid });
     const read: Commit = {
       oid,
@@ -167,17 +177,27 @@ export function repository(settings: BrowserGitSettings) {
   /* a branch, a tag, HEAD or a commit, as the commit it names */
   const commitNamed = async (dir: string, name: string): Promise<string> => {
     let oid: string | undefined;
-    if (/^[0-9a-f]{4,40}$/.test(name)) oid = await git.expandOid({ ...at(dir), oid: name }).catch(letGo('git/browser'));
-    if (!oid)
+    if (/^[0-9a-f]{4,40}$/.test(name)) {
+      oid = await git.expandOid({ ...at(dir), oid: name }).catch(letGo('git/browser'));
+    }
+    if (!oid) {
       for (const full of name === 'HEAD'
         ? ['HEAD']
-        : [name, `refs/heads/${name}`, `refs/tags/${name}`, `refs/remotes/${name}`])
-        if ((oid = await git.resolveRef({ ...at(dir), ref: full }).catch(letGo('git/browser')))) break;
-    if (!oid) return refuse(`fatal: ambiguous argument '${name}': unknown revision or path not in the working tree.`);
+        : [name, `refs/heads/${name}`, `refs/tags/${name}`, `refs/remotes/${name}`]) {
+        if ((oid = await git.resolveRef({ ...at(dir), ref: full }).catch(letGo('git/browser')))) {
+          break;
+        }
+      }
+    }
+    if (!oid) {
+      return refuse(`fatal: ambiguous argument '${name}': unknown revision or path not in the working tree.`);
+    }
     /* a tag with a message names its commit */
     for (;;) {
       const { type, object } = await git.readObject({ ...at(dir), oid, format: 'parsed' });
-      if (type !== 'tag') return oid;
+      if (type !== 'tag') {
+        return oid;
+      }
       oid = (object as { object: string }).object;
     }
   };
@@ -194,11 +214,15 @@ export function repository(settings: BrowserGitSettings) {
     const queue = [...from];
     while (queue.length) {
       const oid = queue.pop() as string;
-      if (all.has(oid) || stop.has(oid)) continue;
+      if (all.has(oid) || stop.has(oid)) {
+        continue;
+      }
       const commit = await commitOf(dir, oid, shallow);
       all.set(oid, commit);
       for (const parent of commit.parents) {
-        if (stop.has(parent)) continue;
+        if (stop.has(parent)) {
+          continue;
+        }
         children.set(parent, (children.get(parent) ?? 0) + 1);
         queue.push(parent);
       }
@@ -214,7 +238,9 @@ export function repository(settings: BrowserGitSettings) {
       for (const parent of next.parents) {
         const left = (children.get(parent) ?? 0) - 1;
         children.set(parent, left);
-        if (left === 0 && all.has(parent)) ready.push(all.get(parent) as Commit);
+        if (left === 0 && all.has(parent)) {
+          ready.push(all.get(parent) as Commit);
+        }
       }
     }
     return ordered;
@@ -224,12 +250,16 @@ export function repository(settings: BrowserGitSettings) {
 
   /* What a commit changed of a path, by the trees: whether the two have the same there. */
   const treeAt = async (dir: string, tree: string, path: string): Promise<string | undefined> => {
-    if (!path) return tree;
+    if (!path) {
+      return tree;
+    }
     let oid = tree;
     for (const name of path.split('/')) {
       const { tree: entries } = await git.readTree({ ...at(dir), oid });
       const found = entries.find(entry => entry.path === name);
-      if (!found) return undefined;
+      if (!found) {
+        return undefined;
+      }
       oid = found.oid;
     }
     return oid;
@@ -245,14 +275,18 @@ export function repository(settings: BrowserGitSettings) {
     stop = new Set<string>(),
   ): Promise<Array<{ commit: Commit; parents: string[] }>> => {
     const shallow = await shallowOf(dir);
-    if (!within) return (await history(dir, from, stop)).map(commit => ({ commit, parents: commit.parents }));
+    if (!within) {
+      return (await history(dir, from, stop)).map(commit => ({ commit, parents: commit.parents }));
+    }
     const followed = new Map<string, string[]>();
     const shown = new Set<string>();
     const queue = [...from];
     const seen = new Set<string>();
     while (queue.length) {
       const oid = queue.pop() as string;
-      if (seen.has(oid) || stop.has(oid)) continue;
+      if (seen.has(oid) || stop.has(oid)) {
+        continue;
+      }
       seen.add(oid);
       const commit = await commitOf(dir, oid, shallow);
       const mine = await treeAt(dir, commit.tree, within);
@@ -260,16 +294,23 @@ export function repository(settings: BrowserGitSettings) {
         commit.parents.map(async parent => treeAt(dir, (await commitOf(dir, parent, shallow)).tree, within)),
       );
       const same = commit.parents.findIndex((_, n) => theirs[n] === mine);
-      if (same >= 0) followed.set(oid, [commit.parents[same]]);
-      else {
+      if (same >= 0) {
+        followed.set(oid, [commit.parents[same]]);
+      } else {
         followed.set(oid, commit.parents);
-        if (mine !== undefined || theirs.some(tree => tree !== undefined)) shown.add(oid);
+        if (mine !== undefined || theirs.some(tree => tree !== undefined)) {
+          shown.add(oid);
+        }
       }
       queue.push(...(followed.get(oid) as string[]));
     }
     const nearest = (oid: string, path = new Set<string>()): string[] => {
-      if (shown.has(oid)) return [oid];
-      if (path.has(oid)) return [];
+      if (shown.has(oid)) {
+        return [oid];
+      }
+      if (path.has(oid)) {
+        return [];
+      }
       path.add(oid);
       return (followed.get(oid) ?? []).flatMap(parent => nearest(parent, path));
     };
@@ -286,10 +327,14 @@ export function repository(settings: BrowserGitSettings) {
   const upstreamOf = async (dir: string, branch: string): Promise<{ name: string; ref: string } | undefined> => {
     const remote = await git.getConfig({ ...at(dir), path: `branch.${branch}.remote` });
     const merge = await git.getConfig({ ...at(dir), path: `branch.${branch}.merge` });
-    if (!remote || !merge) return undefined;
+    if (!remote || !merge) {
+      return undefined;
+    }
     const name = String(merge).replace(/^refs\/heads\//, '');
     /* a branch that follows a branch of its own repository */
-    if (remote === '.') return { name, ref: `refs/heads/${name}` };
+    if (remote === '.') {
+      return { name, ref: `refs/heads/${name}` };
+    }
     return { name: `${remote}/${name}`, ref: `refs/remotes/${remote}/${name}` };
   };
   /* how many commits each of two has that the other has not */
@@ -305,8 +350,9 @@ export function repository(settings: BrowserGitSettings) {
     stats.isSymbolicLink() ? 0o120000 : stats.mode & 0o111 ? 0o100755 : 0o100644;
   const contentOf = async (dir: string, path: string): Promise<Bytes> => {
     const stats = await fs.promises.lstat(`${dir}/${path}`);
-    if (stats.isSymbolicLink() && fs.promises.readlink)
+    if (stats.isSymbolicLink() && fs.promises.readlink) {
       return encoder.encode(await fs.promises.readlink(`${dir}/${path}`));
+    }
     return (await fs.promises.readFile(`${dir}/${path}`)) as Bytes;
   };
   const hashOf = async (dir: string, path: string): Promise<string> =>
@@ -321,10 +367,15 @@ export function repository(settings: BrowserGitSettings) {
       const names = await fs.promises.readdir(folder ? `${dir}/${folder}` : dir).catch(() => [] as string[]);
       for (const name of names) {
         const path = folder ? `${folder}/${name}` : name;
-        if (path === '.git') continue;
+        if (path === '.git') {
+          continue;
+        }
         const stats = await fs.promises.lstat(`${dir}/${path}`);
-        if (stats.isDirectory()) await walk(path);
-        else found.set(path, { mode: worktreeMode(stats), size: stats.size, mtime: Math.floor(stats.mtimeMs / 1000) });
+        if (stats.isDirectory()) {
+          await walk(path);
+        } else {
+          found.set(path, { mode: worktreeMode(stats), size: stats.size, mtime: Math.floor(stats.mtimeMs / 1000) });
+        }
       }
     };
     await walk(within);
@@ -336,16 +387,24 @@ export function repository(settings: BrowserGitSettings) {
   const ignored = async (dir: string, filepath: string): Promise<boolean> => {
     const folder = filepath.endsWith('/');
     const pieces = filepath.split('/').filter(Boolean);
-    if (pieces[pieces.length - 1] === '.git') return true;
+    if (pieces[pieces.length - 1] === '.git') {
+      return true;
+    }
     const excludes = await ignoreText(`${dir}/.git/info/exclude`);
     let ignoring = false;
     for (let i = 0; i < pieces.length; i++) {
       const rules = ignore();
-      if (i === 0) rules.add(excludes);
+      if (i === 0) {
+        rules.add(excludes);
+      }
       rules.add(await ignoreText(i ? `${dir}/${pieces.slice(0, i).join('/')}/.gitignore` : `${dir}/.gitignore`));
       const rest = pieces.slice(i);
       /* a folder above that is ignored holds everything in it */
-      for (let n = 1; n < rest.length; n++) if (rules.ignores(rest.slice(0, n).join('/') + '/')) return true;
+      for (let n = 1; n < rest.length; n++) {
+        if (rules.ignores(rest.slice(0, n).join('/') + '/')) {
+          return true;
+        }
+      }
       const path = rest.join('/') + (folder ? '/' : '');
       ignoring = ignoring ? !rules.test(path).unignored : rules.test(path).ignored;
     }

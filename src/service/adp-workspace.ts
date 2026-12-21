@@ -41,23 +41,29 @@ function moduleOf(code: string, path: string): unknown {
     return new AsyncFunction(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
   }
   if (DEFAULT_EXPORT.test(code))
-    // oxlint-disable-next-line no-new-func -- the index of the packages the build made, carried inside the program
+  // oxlint-disable-next-line no-new-func -- the index of the packages the build made, carried inside the program
+  {
     return {
       default: new Function(`"use strict";\nreturn ${code.replace(DEFAULT_EXPORT, '').replace(/;\s*$/, '')};`)(),
     };
+  }
   throw new Error(`${PACKAGES}/${path} is no module the program can run`);
 }
 /* the tools of the user portal come from their packages, which the build put beside the pages (tools-packaged.ts) */
 const given = await packagedTools(async path => {
   const page = built.get(`${PACKAGES}/${path}`);
-  if (!page) throw new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`);
+  if (!page) {
+    throw new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`);
+  }
   return moduleOf(Buffer.from(page.body, 'base64').toString('utf8'), path);
 });
 /* the example archive the build put beside the pages is the New Project wizard's examples, and no page */
 const ARCHIVE = 'examples.bin';
 const archive = built.get(ARCHIVE);
 built.delete(ARCHIVE);
-if (archive) useExamples(examplesInArchive(Buffer.from(archive.body, 'base64'), '/plicea/examples'));
+if (archive) {
+  useExamples(examplesInArchive(Buffer.from(archive.body, 'base64'), '/plicea/examples'));
+}
 const started = await start(
   process.argv.slice(2),
   path => {
@@ -67,4 +73,6 @@ const started = await start(
   text => process.stdout.write(text),
   { tools: given },
 );
-if (!started) process.exit(1);
+if (!started) {
+  process.exit(1);
+}

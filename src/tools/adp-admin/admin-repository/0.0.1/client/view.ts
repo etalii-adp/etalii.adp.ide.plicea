@@ -9,8 +9,9 @@ import { draw, type Tool } from '../../../../../core/client/common/tool/kit';
 export const view: Tool = (area, item, host) => {
   const read = detailsOf(host, item);
   const sections: Section[] = [];
-  if (!read) sections.push(['Repository', [['Name', item.name]]]);
-  else if (!read.repository)
+  if (!read) {
+    sections.push(['Repository', [['Name', item.name]]]);
+  } else if (!read.repository) {
     sections.push([
       'Repository',
       [
@@ -19,7 +20,7 @@ export const view: Tool = (area, item, host) => {
         ...(read.outside ? [['Folder', read.outside, 'ar-outside'] as const] : []),
       ],
     ]);
-  else {
+  } else {
     const last = read.lastCommit;
     sections.push(
       [

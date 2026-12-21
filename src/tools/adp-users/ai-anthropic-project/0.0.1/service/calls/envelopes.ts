@@ -59,7 +59,9 @@ const bare = (text: string): string =>
 /* the elements of a tag in a text, with their attributes and what they hold */
 function* elementsOf(text: string, tag: string): Generator<{ attributes: string; body: string }> {
   const pattern = new RegExp(`<${tag}(\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'g');
-  for (const found of text.matchAll(pattern)) yield { attributes: found[1] ?? '', body: found[2] };
+  for (const found of text.matchAll(pattern)) {
+    yield { attributes: found[1] ?? '', body: found[2] };
+  }
 }
 
 const quoted = (text: string): string =>
@@ -73,15 +75,21 @@ function relaysOf(text: string): Relay[] {
   const relays: Relay[] = [];
   for (const relay of elementsOf(text, 'relay')) {
     const from = attributeOf(relay.attributes, 'from') ?? '';
-    if (from && from !== 'coordinator') continue;
+    if (from && from !== 'coordinator') {
+      continue;
+    }
     const at = attributeOf(relay.attributes, 'current-time');
     const lines: string[] = [];
     for (const cited of elementsOf(relay.body, 'cited')) {
       const name = attributeOf(cited.attributes, 'name') ?? attributeOf(cited.attributes, 'author') ?? 'Someone';
       lines.push(`**${name}** wrote:\n\n${quoted(bare(cited.body))}`);
     }
-    for (const note of elementsOf(relay.body, 'note')) lines.push(bare(note.body));
-    if (lines.length) relays.push({ ...(at ? { at } : {}), text: lines.join('\n\n') });
+    for (const note of elementsOf(relay.body, 'note')) {
+      lines.push(bare(note.body));
+    }
+    if (lines.length) {
+      relays.push({ ...(at ? { at } : {}), text: lines.join('\n\n') });
+    }
   }
   return relays;
 }
@@ -95,7 +103,9 @@ function peopleOf(text: string): { from: string; text: string }[] {
       attributeOf(message.attributes, 'name') ??
       (attributeOf(message.attributes, 'from') === 'human' ? 'Someone' : 'Claude');
     const body = bare(message.body);
-    if (body) said.push({ from, text: body });
+    if (body) {
+      said.push({ from, text: body });
+    }
   }
   return said;
 }
@@ -123,7 +133,9 @@ export function unwrap(text: string): Unwrapped {
   /* what the harness adds for Claude alone is never shown */
   const told = text.replace(/<(system-reminder|system-note)(\s[^>]*)?>[\s\S]*?<\/\1>/g, '').trim();
   const tag = envelopeOf(told);
-  if (!tag) return told ? { parts: [{ kind: 'text', text: told }], relays: [] } : { parts: [], relays: [] };
+  if (!tag) {
+    return told ? { parts: [{ kind: 'text', text: told }], relays: [] } : { parts: [], relays: [] };
+  }
   const relays = relaysOf(told);
   if (tag === 'command-name' || tag === 'command-message' || tag === 'command-args') {
     const name = [...elementsOf(told, 'command-name')][0]?.body.trim() ?? '';
@@ -139,8 +151,9 @@ export function unwrap(text: string): Unwrapped {
       relays,
     };
   }
-  if (tag === 'local-command-caveat' || tag === 'session-context' || tag === 'user-prompt-submit-hook')
+  if (tag === 'local-command-caveat' || tag === 'session-context' || tag === 'user-prompt-submit-hook') {
     return { parts: [], relays };
+  }
   if (tag === 'task-notification') {
     const summary = [...elementsOf(told, 'summary')][0]?.body;
     const result = bare(summary ?? told);
@@ -156,15 +169,17 @@ export function unwrap(text: string): Unwrapped {
     const text = people.map(one => (from ? one.text : `**${one.from}**: ${one.text}`)).join('\n\n');
     return { ...(from ? { from } : {}), parts: [{ kind: 'text', text }], relays };
   }
-  if (relays.length)
+  if (relays.length) {
     return { from: 'Coordinator', parts: [{ kind: 'text', text: relays.map(one => one.text).join('\n\n') }], relays };
+  }
   const events = eventsOf(told);
-  if (events.length)
+  if (events.length) {
     return {
       from: 'Notification',
       parts: [{ kind: 'tool', name: 'Event', input: '', result: events.join('\n\n') }],
       relays,
     };
+  }
   const rest = bare(told);
   return { parts: rest ? [{ kind: 'text', text: rest }] : [], relays };
 }
@@ -172,9 +187,13 @@ export function unwrap(text: string): Unwrapped {
 /** A thread's title from the first thing a person said in it, on one line. */
 export function titleFrom(text: string): string | undefined {
   const unwrapped = unwrap(text);
-  if (unwrapped.from === 'Notification' || unwrapped.from === 'Command') return undefined;
+  if (unwrapped.from === 'Notification' || unwrapped.from === 'Command') {
+    return undefined;
+  }
   const first = unwrapped.parts.find(part => part.kind === 'text');
-  if (!first || first.kind !== 'text') return undefined;
+  if (!first || first.kind !== 'text') {
+    return undefined;
+  }
   const line = first.text
     .replace(/^\*\*[^*]+\*\*( wrote)?:\s*/, '')
     .replace(/^>\s?/gm, '')

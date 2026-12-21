@@ -62,11 +62,15 @@ export function exampleEnvironment(words: EnvironmentWords): EnvironmentPart {
       };
       if (scope === RunScope.TEST_SUITES) {
         const suites = items.filter(item => queuedRuns().has(item.kind ?? ''));
-        for (const suite of suites) start(suite.id ?? '', suite.name ?? '', true);
+        for (const suite of suites) {
+          start(suite.id ?? '', suite.name ?? '', true);
+        }
         return `${suites.length} test suites queued on ${on}`;
       }
       const target = items.find(item => item.id === itemId);
-      if (!target) throw new Refused('unknown', 'That item is not in this project.');
+      if (!target) {
+        throw new Refused('unknown', 'That item is not in this project.');
+      }
       const queued = queuedRuns().has(target.kind ?? '');
       start(target.id ?? '', target.name ?? '', queued);
       return scope === RunScope.TARGET

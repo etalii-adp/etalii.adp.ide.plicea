@@ -223,7 +223,7 @@ test('the sections of a page are the elements directly in body, in their order, 
 
 test('a file that ends after its last section without the end of body is a whole page', () => {
   const body = '<section id="a"><p>One</p></section>\n<section id="b"><p>Two</p></section>';
-  for (const end of ['', '\n', '\n</body>', '\n</body>\n</html>', '\n</body>\n</html>\n'])
+  for (const end of ['', '\n', '\n</body>', '\n</body>\n</html>', '\n</body>\n</html>\n']) {
     assert.deepEqual(
       sectionsOf(HEAD + body + end).map(section => [section.id, section.html.length, section.line]),
       [
@@ -232,6 +232,7 @@ test('a file that ends after its last section without the end of body is a whole
       ],
       JSON.stringify(end),
     );
+  }
   /* an element whose end a browser needs no tag for is whole where the file ends */
   assert.deepEqual(
     sectionsOf(HEAD + '<p id="a">One\n<p id="b">Two').map(section => section.id),
@@ -290,11 +291,12 @@ test('an empty file, a file that is cut short and one id on two sections are wha
 test('each web page of the examples is its three files: written again from what was read they are the same bytes, every section has its line, and its page.css is what a new page starts with', () => {
   /* the text of every file of the examples by its path from their folder */
   const examples: Record<string, string> = {};
-  for (const entry of readdirSync('examples', { recursive: true, withFileTypes: true }))
+  for (const entry of readdirSync('examples', { recursive: true, withFileTypes: true })) {
     if (entry.isFile() && /\.(adp|html|css|ded)$/.test(entry.name)) {
       const path = `${entry.parentPath}/${entry.name}`.replaceAll('\\', '/');
       examples[path.slice('examples/'.length)] = readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
     }
+  }
   const pages = Object.keys(examples).filter(
     path => path.endsWith('/.adp') && /^kind: adp\/web-page@/m.test(examples[path]),
   );
@@ -338,15 +340,20 @@ test('each web page of the examples is its three files: written again from what 
       html.sections.map(section => section.id),
       folder,
     );
-    for (const section of read.page.sections)
+    for (const section of read.page.sections) {
       assert.ok(section.id && section.name && section.type && section.binding && section.refresh, folder);
+    }
     lines += read.page.sections.length;
     /* the style sheet is the one a new page starts with, and the files hold the page and no word on a stored form */
     assert.equal(css, newExampleFile().css, `${folder}/${PAGE_CSS}`);
-    for (const text of [kept, css]) assert.ok(!/stored form/i.test(text), folder);
+    for (const text of [kept, css]) {
+      assert.ok(!/stored form/i.test(text), folder);
+    }
     assert.equal(examples[`${folder}/page.ded`], undefined, `${folder} still has a page.ded`);
     /* an inline style is there only where it is what the section shows: how high a bar is */
-    for (const [, style] of kept.matchAll(/ style="([^"]*)"/g)) assert.match(style, /^height:\d+%$/, folder);
+    for (const [, style] of kept.matchAll(/ style="([^"]*)"/g)) {
+      assert.match(style, /^height:\d+%$/, folder);
+    }
   }
   assert.equal(lines, 38);
 });

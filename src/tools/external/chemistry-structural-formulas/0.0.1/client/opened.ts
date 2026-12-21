@@ -115,7 +115,9 @@ export const viewWith = ({
          is selected alone, else beside what there is. */
       add: (box, { entry, at, picked, item }) => {
         const way = wayOf(entry);
-        if (!way) return picked;
+        if (!way) {
+          return picked;
+        }
         try {
           const done = edited(box.text, structure => {
             const target = targetOf(structure, picked, at);
@@ -144,17 +146,25 @@ export const viewWith = ({
 
 /* where an entry of the Toolbox is added: where it was dropped, else on what is selected alone, else beside all */
 function targetOf(structure: Structure, picked: string, at: Point | undefined): Target {
-  if (at) return { at: fromPlane(drawingOf(structure), at) };
+  if (at) {
+    return { at: fromPlane(drawingOf(structure), at) };
+  }
   const ids = idsOf(picked);
   const one = ids.length === 1 ? partsOf(ids[0]!) : undefined;
-  if (one?.what === 'atom') return { atom: ids[0]! };
-  if (one?.what === 'bond') return { bond: ids[0]! };
+  if (one?.what === 'atom') {
+    return { atom: ids[0]! };
+  }
+  if (one?.what === 'bond') {
+    return { bond: ids[0]! };
+  }
   return besideAll(structure);
 }
 /* a place to the right of every atom, at the height of the first */
 function besideAll(structure: Structure): { at: Point } {
   const atoms = structure.molecules.flatMap(one => one.atoms);
-  if (!atoms.length) return { at: { x: 0, y: 0 } };
+  if (!atoms.length) {
+    return { at: { x: 0, y: 0 } };
+  }
   return { at: { x: Math.max(...atoms.map(atom => atom.x)) + 4, y: atoms[0]!.y } };
 }
 
@@ -236,18 +246,27 @@ export function useStructuralFormula({
   useEffect(() => () => host.problems.report(item, []), [item.id]);
   /* what this page selected, told to the others while the formula is shared */
   useEffect(() => {
-    if (shared) together?.report({ selection: [...selecting.ids] });
+    if (shared) {
+      together?.report({ selection: [...selecting.ids] });
+    }
   }, [!!shared, picked]);
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
-  if (!doc || !read) return { stop: 0 as const };
+  if (!doc || !read) {
+    return { stop: 0 as const };
+  }
 
   const problems = new Map<string, string>();
-  for (const finding of findings)
-    if (finding.element && !problems.has(finding.element)) problems.set(finding.element, finding.message);
+  for (const finding of findings) {
+    if (finding.element && !problems.has(finding.element)) {
+      problems.set(finding.element, finding.message);
+    }
+  }
   const base = drawingOf(read.structure, problems);
   /* while atoms are dragged they are drawn where the pointer has them, in the frame of the plane as it was */
   const drawn: Drawing = moving
@@ -264,7 +283,9 @@ export function useStructuralFormula({
 
   /* changes the formula by an operation on its structure, as one step of Undo; what it answers is selected */
   const run = (operation: (structure: Structure) => string | null | void, keep?: string): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let made: string | null | void = null;
     void change(
       box => {
@@ -284,7 +305,9 @@ export function useStructuralFormula({
   const press =
     (key: string) =>
     (event: PointerEvent): void => {
-      if (event.button || !surfaceOf()) return;
+      if (event.button || !surfaceOf()) {
+        return;
+      }
       take(event);
       const holder = event.currentTarget as HTMLElement;
       const ids = selecting.ids;
@@ -300,8 +323,12 @@ export function useStructuralFormula({
         const zoom = Number(holder.closest<HTMLElement>('[data-zoom]')?.dataset.zoom) || 1;
         follow(event, holder, {
           move: (dx, dy) => {
-            if (locked || chosen.what !== 'select') return;
-            if (!went && still(dx, dy)) return;
+            if (locked || chosen.what !== 'select') {
+              return;
+            }
+            if (!went && still(dx, dy)) {
+              return;
+            }
             went = [dx / zoom, dy / zoom];
             move({ keys, dx: went[0], dy: went[1] });
           },
@@ -320,7 +347,9 @@ export function useStructuralFormula({
               return;
             }
             if (chosen.what === 'select' || locked) {
-              if (ids.length !== 1 || !among) pick(key);
+              if (ids.length !== 1 || !among) {
+                pick(key);
+              }
               return;
             }
             run(structure => usedOn(structure, chosen, isAtom ? { atom: key } : { bond: key }));
@@ -330,11 +359,15 @@ export function useStructuralFormula({
         return;
       }
       const from = drawn.atomAt.get(key);
-      if (!from) return;
+      if (!from) {
+        return;
+      }
       let target: { atom: string } | { at: Point } | null = null;
       follow(event, holder, {
         move: (dx, dy, now) => {
-          if (!target && still(dx, dy)) return;
+          if (!target && still(dx, dy)) {
+            return;
+          }
           const over = thingAt(surfaceOf()!, now.clientX, now.clientY, 'data-atom');
           const other = over && over !== key ? drawn.atomAt.get(over) : undefined;
           const to = other ? { x: other.x, y: other.y } : snapped(from, pointOf(now));
@@ -358,23 +391,35 @@ export function useStructuralFormula({
   /* a double click on an atom or a bond selects its molecule */
   const whole = (key: string): void => {
     const parts = partsOf(key);
-    if (parts && chosen.what === 'select') pick(moleculeKey(parts.molecule));
+    if (parts && chosen.what === 'select') {
+      pick(moleculeKey(parts.molecule));
+    }
   };
   /* A click on the empty plane uses the way there. The press is taken from the surface, which would drag the plane
      along and keep the pointer, so the click is heard where the pointer is let go, if it hardly moved. */
   const clicked = (event: PointerEvent): void => {
-    if (event.button !== 0 || locked || chosen.what === 'select' || chosen.what === 'erase') return;
-    if ((event.target as Element).closest('[data-el]')) return;
+    if (event.button !== 0 || locked || chosen.what === 'select' || chosen.what === 'erase') {
+      return;
+    }
+    if ((event.target as Element).closest('[data-el]')) {
+      return;
+    }
     const surface = surfaceOf();
-    if (!surface) return;
+    if (!surface) {
+      return;
+    }
     take(event);
     let moved = false;
     follow(event, surface, {
       move: (dx, dy) => {
-        if (!still(dx, dy)) moved = true;
+        if (!still(dx, dy)) {
+          moved = true;
+        }
       },
       up: up => {
-        if (moved) return;
+        if (moved) {
+          return;
+        }
         const at = fromPlane(drawn, pointOf(up));
         run(structure => usedOn(structure, chosen, { at }));
       },
@@ -459,7 +504,9 @@ export function useStructuralFormula({
         disabled: no,
         action: () =>
           run(structure => {
-            for (const id of molecules) cleanUp(structure, id);
+            for (const id of molecules) {
+              cleanUp(structure, id);
+            }
           }, pickedOf(keys)),
       },
       {
@@ -521,7 +568,9 @@ export function useStructuralFormula({
       disabled: no || (read.structure.molecules.length ? null : 'There is nothing to clean up.'),
       action: () =>
         run(structure => {
-          for (const molecule of structure.molecules) cleanUp(structure, molecule.id);
+          for (const molecule of structure.molecules) {
+            cleanUp(structure, molecule.id);
+          }
         }),
     },
     {
@@ -551,42 +600,57 @@ export function useStructuralFormula({
   /* the context menu of the surface: of what was right-clicked, with what is selected, and otherwise of the plane */
   const menu = (event: MouseEvent): void => {
     const on = (event.target as Element).closest('[data-el]')?.getAttribute('data-el') ?? undefined;
-    if (on && !selecting.on(on)) pick(on);
+    if (on && !selecting.on(on)) {
+      pick(on);
+    }
     const keys = on ? (selecting.on(on) ? selecting.ids : [on]) : [];
     const at = surfaceOf() ? fromPlane(drawn, pointOf(event)) : undefined;
     host.shell.menu(keys.length ? actions(keys) : everything(at), event.clientX, event.clientY);
   };
   /* the pointer of this page, told to the others while the formula is shared */
   const pointed = (event: PointerEvent): void => {
-    if (shared) together?.report({ pointer: pointOf(event) });
+    if (shared) {
+      together?.report({ pointer: pointOf(event) });
+    }
   };
   const away = (): void => {
-    if (shared) together?.report({ pointer: null });
+    if (shared) {
+      together?.report({ pointer: null });
+    }
   };
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   /* a page that moves its surface itself follows no one */
   const unfollow = (event: PointerEvent): void => {
-    if (shared?.following && !(event.target as Element).closest('.co-row')) together?.follow(null);
+    if (shared?.following && !(event.target as Element).closest('.co-row')) {
+      together?.follow(null);
+    }
   };
   /* the box of what another selected, where it shows */
   const boxOf = (key: string): { x: number; y: number; width: number; height: number } | undefined => {
     const atom = drawn.atomAt.get(key);
-    if (atom) return { x: atom.x - 12, y: atom.y - 12, width: 24, height: 24 };
+    if (atom) {
+      return { x: atom.x - 12, y: atom.y - 12, width: 24, height: 24 };
+    }
     const bond = drawn.bonds.find(one => one.key === key);
-    if (bond)
+    if (bond) {
       return {
         x: Math.min(bond.hit.x1, bond.hit.x2) - 6,
         y: Math.min(bond.hit.y1, bond.hit.y2) - 6,
         width: Math.abs(bond.hit.x2 - bond.hit.x1) + 12,
         height: Math.abs(bond.hit.y2 - bond.hit.y1) + 12,
       };
+    }
     return drawn.molecules.find(one => one.key === key)?.box;
   };
   /* the molecules that are selected as a whole, framed */

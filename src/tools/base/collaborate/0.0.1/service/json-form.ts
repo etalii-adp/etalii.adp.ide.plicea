@@ -33,12 +33,15 @@ export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): Share
           typeof name !== 'string' ||
           typeof fileKind !== 'string' ||
           !Array.isArray(read.objects)
-        )
+        ) {
           return { error: unread };
+        }
         const objects: O[] = [];
         for (const line of read.objects) {
           const object = typeof line === 'string' ? kind.lines.objectOf(line) : undefined;
-          if (!object) return { error: `A part of the ${kind.called} cannot be read.` };
+          if (!object) {
+            return { error: `A part of the ${kind.called} cannot be read.` };
+          }
           objects.push(object);
         }
         const shared = { objects };

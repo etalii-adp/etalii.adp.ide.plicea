@@ -12,7 +12,9 @@ const bank = SoundBankLoader.fromArrayBuffer(readFileSync(input).buffer);
 const dir = mkdtempSync(join(tmpdir(), 'sf3-'));
 let done = 0;
 for (const sample of bank.samples) {
-  if (AudioFiles.isCompressed(sample.getRawData()) || sample.sampleRate === 0 || sample.sampleLength < 2) continue;
+  if (AudioFiles.isCompressed(sample.getRawData()) || sample.sampleRate === 0 || sample.sampleLength < 2) {
+    continue;
+  }
   const audio = sample.getAudioData();
   const raw = join(dir, 'in.f32');
   writeFileSync(raw, Buffer.from(audio.buffer, audio.byteOffset, audio.byteLength));

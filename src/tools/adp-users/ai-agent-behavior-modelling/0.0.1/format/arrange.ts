@@ -23,14 +23,19 @@ const within = (id: string, of: string): boolean => id === of || id.startsWith(o
 /* a node dropped with its top-left at a point */
 export function dropNode(body: string, registration: string | undefined, id: string, corner: Corner): Arranged {
   const read = readRegistration(registration);
-  if (read.unreadable)
+  if (read.unreadable) {
     return { refused: `The registration beside this behavior model is not read: ${read.unreadable}` };
+  }
   const behavior = readBehavior(body);
   const node = behavior.byId.get(id);
-  if (!node) return { refused: 'That node is no longer in this behavior model.' };
+  if (!node) {
+    return { refused: 'That node is no longer in this behavior model.' };
+  }
   const corners = arranged(behavior, read.layout);
   const drop = dropOf(behavior, corners, id, corner);
-  if (!drop || drop.nothing) return { refused: 'That node is already there.' };
+  if (!drop || drop.nothing) {
+    return { refused: 'That node is already there.' };
+  }
   const count = siblingsOf(behavior, id).length;
   let text: string | undefined;
   let model = behavior;
@@ -38,7 +43,9 @@ export function dropNode(body: string, registration: string | undefined, id: str
   let landed = id;
   if (drop.from !== drop.to) {
     const moved = moveNode(body, id, node.parent, drop.to <= drop.from ? drop.to : drop.to + 1);
-    if (moved.refused !== undefined) return { refused: moved.refused };
+    if (moved.refused !== undefined) {
+      return { refused: moved.refused };
+    }
     text = moved.text;
     landed = moved.id;
     model = readBehavior(text);
@@ -62,23 +69,29 @@ export function dropNode(body: string, registration: string | undefined, id: str
   /* every node of the row and beneath it, where it is drawn now and moved with the row */
   const now = arranged(model, stored);
   const row = node.parent ? model.byId.get(node.parent)!.children : model.roots.map(root => root.id);
-  for (const one of model.nodes)
+  for (const one of model.nodes) {
     if (row.some(member => within(one.id, member))) {
       const at = now.get(one.id)!;
       stored.set(one.id, { x: at.x, y: at.y + drop.dy });
     }
+  }
   return { body: text, registration: writeRegistration(read, stored), id: landed };
 }
 
 /* Arrange: every stored position forgotten, so that the tree is drawn as it is computed */
 export function arrange(body: string, registration: string | undefined): Arranged {
   const read = readRegistration(registration);
-  if (!read.exists)
+  if (!read.exists) {
     return { refused: 'This behavior model has no registration, so it has no dragged positions to forget.' };
-  if (read.unreadable)
+  }
+  if (read.unreadable) {
     return { refused: `The registration beside this behavior model is not read: ${read.unreadable}` };
-  if (!readBehavior(body).nodes.length)
+  }
+  if (!readBehavior(body).nodes.length) {
     return { refused: 'There is nothing to arrange until this behavior model has a node.' };
-  if (!read.layout.size) return { refused: 'This behavior model is already arranged.' };
+  }
+  if (!read.layout.size) {
+    return { refused: 'This behavior model is already arranged.' };
+  }
   return { registration: writeRegistration(read, new Map()), id: '' };
 }

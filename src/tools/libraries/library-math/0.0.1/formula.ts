@@ -150,7 +150,9 @@ export const emptyTable = (rows: number, columns: number, attributes: Attributes
 export const tableRows = (table: Box): Row[][] => {
   const columns = table.columns ?? 1;
   const rows: Row[][] = [];
-  for (let at = 0; at < table.slots.length; at += columns) rows.push(table.slots.slice(at, at + columns) as Row[]);
+  for (let at = 0; at < table.slots.length; at += columns) {
+    rows.push(table.slots.slice(at, at + columns) as Row[]);
+  }
   return rows;
 };
 
@@ -169,7 +171,9 @@ const rawOf = (element: XmlElement, text: string): Raw => ({
 export function rowOfNodes(nodes: readonly XmlNode[], text: string): Item[] {
   const items: Item[] = [];
   for (const node of nodes) {
-    if (node.kind !== 'element') continue;
+    if (node.kind !== 'element') {
+      continue;
+    }
     if (node.local === 'mo' && textOf(node).trim() === APPLY) {
       const before = items.at(-1);
       if (before?.kind === 'token' && before.tag === 'mi') {
@@ -192,11 +196,17 @@ export function itemsOf(element: XmlElement, text: string): Item[] {
   const local = element.local;
   const attributes = attributesOfElement(element);
   const children = elementsOf(element);
-  if (TOKENS.has(local)) return [token(local as TokenTag, textOf(element).trim(), attributes)];
+  if (TOKENS.has(local)) {
+    return [token(local as TokenTag, textOf(element).trim(), attributes)];
+  }
   if (local === 'mrow') {
     const fence = fenceOf(element, text);
-    if (fence) return [fence];
-    if (!Object.keys(attributes).length) return rowOfNodes(element.children, text);
+    if (fence) {
+      return [fence];
+    }
+    if (!Object.keys(attributes).length) {
+      return rowOfNodes(element.children, text);
+    }
     return [box('group', [rowOfNodes(element.children, text)], { tag: 'mrow', attributes })];
   }
   if (local === 'mfenced') {
@@ -204,16 +214,22 @@ export function itemsOf(element: XmlElement, text: string): Item[] {
     const separators = (attributes.separators ?? ',').replace(/\s/g, '');
     const body: Item[] = [];
     children.forEach((child, at) => {
-      if (at) body.push(token('mo', separators[Math.min(at - 1, separators.length - 1)] ?? ','));
+      if (at) {
+        body.push(token('mo', separators[Math.min(at - 1, separators.length - 1)] ?? ','));
+      }
       body.push(...itemsOf(child, text));
     });
     return [box('fence', [body], { open: attributes.open ?? '(', close: attributes.close ?? ')' })];
   }
   /* a square root takes any number of children, as an mrow it infers */
-  if (local === 'msqrt') return [box('sqrt', [rowOfNodes(element.children, text)], { attributes })];
+  if (local === 'msqrt') {
+    return [box('sqrt', [rowOfNodes(element.children, text)], { attributes })];
+  }
   const shape = SHAPES[local];
   if (shape) {
-    if (children.length !== SLOTS[shape as keyof typeof SLOTS]) return [rawOf(element, text)];
+    if (children.length !== SLOTS[shape as keyof typeof SLOTS]) {
+      return [rawOf(element, text)];
+    }
     return [
       box(
         shape,
@@ -224,21 +240,28 @@ export function itemsOf(element: XmlElement, text: string): Item[] {
   }
   if (local === 'mtable') {
     const rows = children.filter(one => one.local === 'mtr' || one.local === 'mlabeledtr');
-    if (rows.length !== children.length) return [rawOf(element, text)];
+    if (rows.length !== children.length) {
+      return [rawOf(element, text)];
+    }
     const cells = rows.map(row => elementsOf(row).filter(one => one.local === 'mtd'));
     const columns = Math.max(1, ...cells.map(one => one.length));
-    if (rows.some(row => row.local === 'mlabeledtr')) return [rawOf(element, text)];
+    if (rows.some(row => row.local === 'mlabeledtr')) {
+      return [rawOf(element, text)];
+    }
     const slots: Row[] = [];
-    for (const row of cells)
+    for (const row of cells) {
       for (let column = 0; column < columns; column++) {
         const cell = row[column];
         slots.push(cell ? rowOfNodes(cell.children, text) : []);
       }
+    }
     return [box('table', slots, { columns, attributes })];
   }
   if (local === 'semantics') {
     const [first, ...rest] = children;
-    if (!first) return [rawOf(element, text)];
+    if (!first) {
+      return [rawOf(element, text)];
+    }
     return [
       box('group', [rowOf(first, text)], {
         tag: 'semantics',
@@ -247,7 +270,9 @@ export function itemsOf(element: XmlElement, text: string): Item[] {
       }),
     ];
   }
-  if (GROUPS.has(local)) return [box('group', [rowOfNodes(element.children, text)], { tag: local, attributes })];
+  if (GROUPS.has(local)) {
+    return [box('group', [rowOfNodes(element.children, text)], { tag: local, attributes })];
+  }
   return [rawOf(element, text)];
 }
 
@@ -255,14 +280,20 @@ export function itemsOf(element: XmlElement, text: string): Item[] {
 function fenceOf(element: XmlElement, text: string): Box | undefined {
   /* a fold is a group of its own, whatever it holds */
   const attributes = attributesOfElement(element);
-  if (attributes['data-adp-fold'] !== undefined) return undefined;
+  if (attributes['data-adp-fold'] !== undefined) {
+    return undefined;
+  }
   const children = elementsOf(element);
-  if (children.length < 2) return undefined;
+  if (children.length < 2) {
+    return undefined;
+  }
   const first = children[0]!;
   const last = children.at(-1)!;
   const opening = first.local === 'mo' && OPENS[textOf(first).trim()] !== undefined;
   const closing = last.local === 'mo' && CLOSES.has(textOf(last).trim());
-  if (!opening || !closing) return undefined;
+  if (!opening || !closing) {
+    return undefined;
+  }
   const inner = element.children.filter(one => one !== first && one !== last);
   return box('fence', [rowOfNodes(inner, text)], {
     open: textOf(first).trim(),
@@ -280,7 +311,9 @@ const attributesText = (attributes: Attributes): string =>
 
 /** An item as MathML. */
 export function itemXml(item: Item): string {
-  if (item.kind === 'raw') return item.xml;
+  if (item.kind === 'raw') {
+    return item.xml;
+  }
   if (item.kind === 'token') {
     const written =
       item.tag === 'mspace' && !item.text
@@ -306,8 +339,9 @@ export function itemXml(item: Item): string {
     case 'group': {
       const tag = item.tag ?? 'mrow';
       const inner = rowItemsXml(item.slots[0] ?? []);
-      if (tag === 'semantics')
+      if (tag === 'semantics') {
         return `<semantics${attributesText(item.attributes)}>${slotXml(item.slots[0] ?? [])}${(item.annotations ?? []).join('')}</semantics>`;
+      }
       return `<${tag}${attributesText(item.attributes)}>${inner}</${tag}>`;
     }
     case 'sqrt':
@@ -322,7 +356,9 @@ export function itemXml(item: Item): string {
 export const rowItemsXml = (row: Row): string => row.map(itemXml).join('');
 /** A row as one element of MathML, for a slot that takes one: the item where it is one, else an mrow. */
 export function slotXml(row: Row): string {
-  if (row.length === 1 && !(row[0]!.kind === 'token' && row[0]!.fn)) return itemXml(row[0]!);
+  if (row.length === 1 && !(row[0]!.kind === 'token' && row[0]!.fn)) {
+    return itemXml(row[0]!);
+  }
   return row.length ? `<mrow>${rowItemsXml(row)}</mrow>` : '<mrow/>';
 }
 
@@ -338,7 +374,9 @@ export function rowAt(root: Row, path: Path): Row | undefined {
   let row: Row | undefined = root;
   for (const [item, slot] of path) {
     const found: Item | undefined = row?.[item];
-    if (found?.kind !== 'box') return undefined;
+    if (found?.kind !== 'box') {
+      return undefined;
+    }
     row = found.slots[slot];
   }
   return row;
@@ -346,17 +384,23 @@ export function rowAt(root: Row, path: Path): Row | undefined {
 
 /** The root with the row at a path made anew. */
 export function withRowAt(root: Row, path: Path, make: (row: Row) => Row): Row {
-  if (!path.length) return make(root);
+  if (!path.length) {
+    return make(root);
+  }
   const [[item, slot], ...rest] = path as [PathStep, ...PathStep[]];
   const found = root[item];
-  if (found?.kind !== 'box') return root;
+  if (found?.kind !== 'box') {
+    return root;
+  }
   const slots = found.slots.map((one, at) => (at === slot ? withRowAt(one, rest, make) : one));
   return root.map((one, at) => (at === item ? { ...found, slots } : one));
 }
 
 /** The item a path leads into last: the box whose slot holds the row, with the step, or none at the root. */
 export function boxOf(root: Row, path: Path): { box: Box; step: PathStep; parent: Path } | undefined {
-  if (!path.length) return undefined;
+  if (!path.length) {
+    return undefined;
+  }
   const parent = path.slice(0, -1);
   const step = path.at(-1)!;
   const item = rowAt(root, parent)?.[step[0]];
@@ -377,11 +421,16 @@ export const pathOfKey = (key: string): Path =>
 export function emptySlots(root: Row, path: Path = []): Path[] {
   const found: Path[] = [];
   root.forEach((item, at) => {
-    if (item.kind !== 'box') return;
+    if (item.kind !== 'box') {
+      return;
+    }
     item.slots.forEach((slot, s) => {
       const inner: Path = [...path, [at, s]];
-      if (!slot.length) found.push(inner);
-      else found.push(...emptySlots(slot, inner));
+      if (!slot.length) {
+        found.push(inner);
+      } else {
+        found.push(...emptySlots(slot, inner));
+      }
     });
   });
   return found;
@@ -432,8 +481,12 @@ export const relationAt = (row: Row): number => row.findIndex(isRelation);
 export function plainOf(row: Row): string {
   return row
     .map(item => {
-      if (item.kind === 'token') return item.text;
-      if (item.kind === 'raw') return '…';
+      if (item.kind === 'token') {
+        return item.text;
+      }
+      if (item.kind === 'raw') {
+        return '…';
+      }
       return item.slots.map(plainOf).join(' ');
     })
     .join('');
@@ -443,8 +496,12 @@ export function plainOf(row: Row): string {
 export function tokensOf(root: Row, path: Path = []): { token: Token; path: Path; at: number }[] {
   const found: { token: Token; path: Path; at: number }[] = [];
   root.forEach((item, at) => {
-    if (item.kind === 'token') found.push({ token: item, path, at });
-    if (item.kind === 'box') item.slots.forEach((slot, s) => found.push(...tokensOf(slot, [...path, [at, s]])));
+    if (item.kind === 'token') {
+      found.push({ token: item, path, at });
+    }
+    if (item.kind === 'box') {
+      item.slots.forEach((slot, s) => found.push(...tokensOf(slot, [...path, [at, s]])));
+    }
   });
   return found;
 }

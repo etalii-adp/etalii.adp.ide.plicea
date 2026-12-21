@@ -53,9 +53,13 @@ const shortened = (text: string): string => (text.length > MOST_REASON ? `${text
 export function runtimeErrorIn(text: string): string | undefined {
   const head = text.slice(0, 4000);
   const json = /"remark"\s*:\s*"([^"]*runtime error[^"]*)"/i.exec(head);
-  if (json) return json[1];
+  if (json) {
+    return json[1];
+  }
   const xml = /<remark>\s*([^<]*runtime error[^<]*)<\/remark>/i.exec(head);
-  if (xml) return xml[1]!.trim();
+  if (xml) {
+    return xml[1]!.trim();
+  }
   return undefined;
 }
 
@@ -64,16 +68,18 @@ export class QueryRefused extends Error {}
 
 /** Asks the endpoints in their order until one answers, as the settings list them for the person the agent works for. */
 export async function askOverpass(asked: Asked, host: ToolFunctionHost): Promise<Answered> {
-  if (!host.offered.network)
+  if (!host.offered.network) {
     throw new Error(
       'This Plicea reaches no network for its tools, as the online version in a browser: OSM Overpass can be asked from the Plicea program alone.',
     );
+  }
   const kept = await host.setting(SETTING.endpoints);
   const endpoints = endpointsIn(typeof kept === 'string' ? kept : undefined);
-  if (!endpoints.length)
+  if (!endpoints.length) {
     throw new Error(
       'No Overpass endpoint is listed in the settings of OSM Overpass (Settings > Tools > OSM Overpass). Ask the person to list one.',
     );
+  }
   const agent = await host.setting(SETTING.userAgent);
   const userAgent = typeof agent === 'string' && agent.trim() ? agent.trim() : DEFAULT_USER_AGENT;
   const waitMs = Math.min(asked.waitSeconds ?? WAIT_SECONDS, MOST_WAIT_SECONDS) * 1000;
@@ -82,7 +88,9 @@ export async function askOverpass(asked: Asked, host: ToolFunctionHost): Promise
   const failed: string[] = [];
   for (const endpoint of endpoints) {
     const outcome = await askOne(endpoint, asked.query, { host, userAgent, waitMs });
-    if ('refused' in outcome) throw new QueryRefused(outcome.refused);
+    if ('refused' in outcome) {
+      throw new QueryRefused(outcome.refused);
+    }
     if ('failed' in outcome) {
       failed.push(`${shownAddress(endpoint)}: ${outcome.failed}`);
       continue;
@@ -130,8 +138,9 @@ async function askOne(
     });
   } catch (error) {
     const name = error instanceof Error ? error.name : '';
-    if (name === 'TimeoutError' || name === 'AbortError')
+    if (name === 'TimeoutError' || name === 'AbortError') {
       return { failed: `it did not answer within ${Math.round(waitMs / 1000)} seconds` };
+    }
     const message = error instanceof Error ? error.message : String(error);
     return { failed: shortened(message.split(token ?? '\u0000').join('…')) };
   }
@@ -141,7 +150,9 @@ async function askOne(
   } catch (error) {
     return { failed: `its answer broke off (${error instanceof Error ? error.message : String(error)})` };
   }
-  if (response.status === 400) return { refused: `The query is wrong: ${shortened(plain(text)) || 'Bad Request'}` };
+  if (response.status === 400) {
+    return { refused: `The query is wrong: ${shortened(plain(text)) || 'Bad Request'}` };
+  }
   if (!response.ok) {
     const why = shortened(plain(text));
     return {
@@ -149,6 +160,8 @@ async function askOne(
     };
   }
   const runtime = runtimeErrorIn(text);
-  if (runtime) return { failed: shortened(runtime) };
+  if (runtime) {
+    return { failed: shortened(runtime) };
+  }
   return { text };
 }

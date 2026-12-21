@@ -16,7 +16,9 @@ const PROJECT = '-home-me-shop';
 const folders: string[] = [];
 after(() => {
   stopWatching();
-  for (const folder of folders) rmSync(folder, { recursive: true, force: true });
+  for (const folder of folders) {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 /* a copy of the fixtures' Claude Code folder that a test may change */
@@ -51,7 +53,9 @@ function hostOf(io: ToolCallIo, settings: Record<string, string | boolean>, secr
 async function until(seen: () => boolean, ms: number): Promise<number> {
   const start = Date.now();
   while (!seen()) {
-    if (Date.now() - start > ms) throw new Error(`not seen within ${ms} ms`);
+    if (Date.now() - start > ms) {
+      throw new Error(`not seen within ${ms} ms`);
+    }
     await new Promise(done => setTimeout(done, 25));
   }
   return Date.now() - start;

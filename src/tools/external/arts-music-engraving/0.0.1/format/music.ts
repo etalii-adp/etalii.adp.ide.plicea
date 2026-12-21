@@ -219,11 +219,15 @@ export function makeRelative(music: Music, start: Pitch): Music {
         const notes = part.event.notes;
         /* a key's pitch, a chord name and a figure are no notes: they leave the one before as it is */
         /* nor is a drum, which stands where it stands */
-        if (!notes?.length || ['chordName', 'figure', 'key'].includes(part.event.kind) || notes[0]!.drum) return;
+        if (!notes?.length || ['chordName', 'figure', 'key'].includes(part.event.kind) || notes[0]!.drum) {
+          return;
+        }
         /* q is the chord before as it sounds, which LilyPond repeats after \relative made its pitches */
         if (part.event.repeated) {
           notes.forEach((note, index) => {
-            if (chord[index]) notes[index] = { ...note, pitch: chord[index]! };
+            if (chord[index]) {
+              notes[index] = { ...note, pitch: chord[index]! };
+            }
           });
           return;
         }
@@ -235,7 +239,9 @@ export function makeRelative(music: Music, start: Pitch): Music {
           inChord = pitch;
         });
         before = notes[0]!.pitch;
-        if (part.event.kind === 'chord') chord = notes.map(note => note.pitch);
+        if (part.event.kind === 'chord') {
+          chord = notes.map(note => note.pitch);
+        }
         return;
       }
       /* as LilyPond 2.26 does: what comes after it goes on from the pitch before it (tests/reference) */
@@ -268,7 +274,9 @@ export function makeRelative(music: Music, start: Pitch): Music {
 /* \fixed: every pitch an octave mark more or less, as its pitch is above or below c */
 export function makeFixed(music: Music, by: Pitch): Music {
   eachNote(music, (note, event) => {
-    if (event.kind === 'key' || note.drum) return;
+    if (event.kind === 'key' || note.drum) {
+      return;
+    }
     (note as { pitch: Pitch }).pitch = { ...note.pitch, octave: note.pitch.octave + by.octave + 1 };
   });
   return { t: 'relative', music, from: 'from' in music ? music.from : music.event.from };
@@ -277,7 +285,9 @@ export function makeFixed(music: Music, by: Pitch): Music {
 /* \transpose: every pitch, and a key's, by the interval from one pitch to another */
 export function transpose(music: Music, from: Pitch, to: Pitch): Music {
   eachNote(music, note => {
-    if (note.drum) return;
+    if (note.drum) {
+      return;
+    }
     (note as { pitch: Pitch }).pitch = transposed(note.pitch, from, to);
   });
   return music;

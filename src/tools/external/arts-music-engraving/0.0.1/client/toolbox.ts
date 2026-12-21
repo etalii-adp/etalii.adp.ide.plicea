@@ -64,11 +64,17 @@ export function entryEdit(texts: Texts, adding: Adding, under: string | undefine
   const empty = adding.entry.startsWith(MARK) ? undefined : startOfEmpty(texts);
   const chosen = under ? [under] : selectedFroms(adding.picked);
   const froms = chosen.length || !empty ? chosen : [empty];
-  if (!froms.length) return { refused: 'Select a note first, or drop the entry on one.' };
-  if (adding.entry.startsWith(MARK)) return addMark(texts, froms, adding.entry.slice(MARK.length));
+  if (!froms.length) {
+    return { refused: 'Select a note first, or drop the entry on one.' };
+  }
+  if (adding.entry.startsWith(MARK)) {
+    return addMark(texts, froms, adding.entry.slice(MARK.length));
+  }
   const log = Number(adding.entry.slice(adding.entry.indexOf(':') + 1));
   const last = lastOf(texts, froms);
-  if (!last) return { refused: 'What is selected is no note, chord or rest.' };
+  if (!last) {
+    return { refused: 'What is selected is no note, chord or rest.' };
+  }
   const pitch: Pitch | null = adding.entry.startsWith(NOTE) ? (last.pitch ?? { step: 0, alter: 0, octave: 1 }) : null;
   return addAfter(texts, last.from, pitch, log, 0);
 }
@@ -77,13 +83,18 @@ export function entryEdit(texts: Texts, adding: Adding, under: string | undefine
 function lastOf(texts: Texts, froms: readonly string[]): { from: string; pitch?: Pitch } | undefined {
   const score = scoreOfTexts(texts);
   let best: { from: string; pitch?: Pitch; start: number } | undefined;
-  for (const book of score.books)
-    for (const one of book.scores)
+  for (const book of score.books) {
+    for (const one of book.scores) {
       for (const event of eventsOf(one.music)) {
         const from = `${event.from.file}:${event.from.start}:${event.from.end}`;
-        if (!froms.includes(from)) continue;
-        if (!best || event.from.start > best.start)
+        if (!froms.includes(from)) {
+          continue;
+        }
+        if (!best || event.from.start > best.start) {
           best = { from, pitch: event.notes?.[0]?.pitch, start: event.from.start };
+        }
       }
+    }
+  }
   return best && { from: best.from, pitch: best.pitch };
 }

@@ -8,7 +8,9 @@ import { agentAsDocument, agentFollowsSelection, mountAgent, renderAgent } from 
 export const part: PagePart = {
   start: (reach: PageReach) => {
     reachOf(reach);
-    if (reach.windows.offered('agent')) mountAgent();
+    if (reach.windows.offered('agent')) {
+      mountAgent();
+    }
   },
   /* the conversations are the agent's store, and what they are about is in the hierarchy; it can show as a document of
      the document area too, with its buttons where a document has its ways */

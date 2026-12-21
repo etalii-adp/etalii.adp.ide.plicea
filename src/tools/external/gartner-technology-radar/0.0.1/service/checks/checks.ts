@@ -12,8 +12,9 @@ import {
 } from '../../../../../../core/platform/service/checking';
 
 const along: Check = (value, path, found) => {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100)
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 100) {
     found.push(`${path} is not a number from 0 to 100`);
+  }
 };
 const trend = objectOf(
   {

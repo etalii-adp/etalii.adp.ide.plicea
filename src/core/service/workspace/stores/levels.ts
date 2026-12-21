@@ -44,9 +44,13 @@ async function ownOf(disk: DiskProject, node: Node): Promise<Own> {
   const path = userSettingsPath(node.path);
   untouched(disk, path);
   const bytes = await bytesAt(disk, path);
-  if (!bytes) return { path, bytes, settings: { header: [USER_HEADER], canvas: [] } };
+  if (!bytes) {
+    return { path, bytes, settings: { header: [USER_HEADER], canvas: [] } };
+  }
   const read = readUserSettings(Buffer.from(bytes).toString('utf8'));
-  if ('error' in read) throw new Refused('disabled', `${path} cannot be read. ${read.error}`);
+  if ('error' in read) {
+    throw new Refused('disabled', `${path} cannot be read. ${read.error}`);
+  }
   return { path, bytes, settings: read.settings };
 }
 /* the step that writes a .user.adp, where what it holds is another than it held; one that would hold nothing is not
@@ -54,10 +58,11 @@ async function ownOf(disk: DiskProject, node: Node): Promise<Own> {
 function ownWritten(own: Own): Step[] {
   const { settings } = own;
   const now = writeUserSettings(settings);
-  if (!own.bytes)
+  if (!own.bytes) {
     return settings.view || settings.showAllFiles !== undefined || settings.canvas.length
       ? [{ do: 'write', path: own.path, bytes: text.fresh(now), base: null }]
       : [];
+  }
   const bytes = text.saved(own.bytes, now);
   return Buffer.compare(bytes, own.bytes) === 0
     ? []
@@ -65,16 +70,21 @@ function ownWritten(own: Own): Step[] {
 }
 /* a level that has settings of its own: the project, or a folder that is an element */
 function withSettings(node: Node): Node {
-  if (node.parent && !node.found.folder)
+  if (node.parent && !node.found.folder) {
     throw new Refused('invalid', `${node.found.name} is a file, and has no settings of its own.`);
+  }
   return node;
 }
 /* how a level shows by what everybody gets, and by what the levels above it show as */
 function shownWithoutOwn(shared: View | undefined, node: Node): View {
-  if (shared) return shared;
+  if (shared) {
+    return shared;
+  }
   for (let above = node.parent; above; above = above.parent) {
     const view = above.held?.user?.view ?? above.held?.settings.view;
-    if (view) return view;
+    if (view) {
+      return view;
+    }
   }
   return 'logical';
 }
@@ -108,7 +118,9 @@ export function serveLevels(workspace: Workspace): void {
         const node = withSettings(await nodeOf(disk, request.itemId));
         /* a level a link brings keeps what a person set for it where it is read from; the link itself keeps it
            beside its own file, in the project */
-        if (node.via) throw readOnly(node.via);
+        if (node.via) {
+          throw readOnly(node.via);
+        }
         const kept = await ownOf(disk, node);
         const message = await set(kept.settings, request, node, disk);
         const steps = ownWritten(kept);
@@ -126,13 +138,17 @@ export function serveLevels(workspace: Workspace): void {
   server.on(
     Levels.method.setView,
     own(async (settings, request, node, disk) => {
-      if (request.view !== ViewMode.LOGICAL && request.view !== ViewMode.FILES)
+      if (request.view !== ViewMode.LOGICAL && request.view !== ViewMode.FILES) {
         throw new Refused('invalid', 'A level shows as Logical Structure or as File System.');
+      }
       const view: View = request.view === ViewMode.FILES ? 'files' : 'logical';
       /* a link shows as the folder it leads to says */
       const shared = disk.isLink(node) ? node.held?.settings.view : (await sheetOf(disk, node)).settings.view;
-      if (view === shownWithoutOwn(shared, node)) delete settings.view;
-      else settings.view = view;
+      if (view === shownWithoutOwn(shared, node)) {
+        delete settings.view;
+      } else {
+        settings.view = view;
+      }
       return `${node.found.name} now shows as ${view === 'files' ? 'File System' : 'Logical Structure'}. Saved in its .user.adp`;
     }),
   );
@@ -181,14 +197,22 @@ export function serveLevels(workspace: Workspace): void {
         const { disk } = project;
         await disk.ready();
         const node = await nodeOf(disk, request.itemId);
-        if (node.found.folder) untouched(disk, settingsPath(node.path));
-        if (!disk.isLevel(node)) throw new Refused('invalid', `${node.found.name} has no canvas.`);
+        if (node.found.folder) {
+          untouched(disk, settingsPath(node.path));
+        }
+        if (!disk.isLevel(node)) {
+          throw new Refused('invalid', `${node.found.name} has no canvas.`);
+        }
         /* the canvas of what a link brings is in the files it is read from */
-        if (node.via || disk.isLink(node)) throw readOnly(node.via ?? node);
+        if (node.via || disk.isLink(node)) {
+          throw readOnly(node.via ?? node);
+        }
         const sheet = await sheetOf(disk, node);
         const { label, answer, steps: beside = [] } = await change(sheet, request, call, disk);
         const steps = [...written(sheet), ...beside];
-        if (steps.length) await carryOut(workspace, project, call, label, steps);
+        if (steps.length) {
+          await carryOut(workspace, project, call, label, steps);
+        }
         return answer;
       });
     };
@@ -200,20 +224,27 @@ export function serveLevels(workspace: Workspace): void {
       const { disk } = project;
       await disk.ready();
       const node = withSettings(await nodeOf(disk, request.itemId));
-      if (node.found.folder) untouched(disk, settingsPath(node.path));
-      if (node.via || disk.isLink(node)) throw readOnly(node.via ?? node);
+      if (node.found.folder) {
+        untouched(disk, settingsPath(node.path));
+      }
+      if (node.via || disk.isLink(node)) {
+        throw readOnly(node.via ?? node);
+      }
       const kept = await ownOf(disk, node);
       const places = kept.settings.canvas;
-      if (!places.length) return { message: '' };
+      if (!places.length) {
+        return { message: '' };
+      }
       const sheet = await sheetOf(disk, node);
       const by = new Map(places.map(place => [place.place, place]));
       const canvas = sheet.settings.canvas.filter(line => !isPlace(line) || by.has(line.place));
-      for (const line of canvas)
+      for (const line of canvas) {
         if (isPlace(line)) {
           const place = by.get(line.place)!;
           [line.x, line.y] = [place.x, place.y];
           by.delete(line.place);
         }
+      }
       sheet.settings.canvas = [...canvas, ...[...by.values()].map(place => ({ ...place }))];
       kept.settings.canvas = [];
       const steps = [...written(sheet), ...ownWritten(kept)];
@@ -231,14 +262,23 @@ export function serveLevels(workspace: Workspace): void {
       const { disk } = project;
       await disk.ready();
       const node = await nodeOf(disk, request.itemId);
-      if (node.found.folder) untouched(disk, settingsPath(node.path));
-      if (!disk.isLevel(node)) throw new Refused('invalid', `${node.found.name} has no canvas.`);
-      if (node.via || disk.isLink(node)) throw readOnly(node.via ?? node);
+      if (node.found.folder) {
+        untouched(disk, settingsPath(node.path));
+      }
+      if (!disk.isLevel(node)) {
+        throw new Refused('invalid', `${node.found.name} has no canvas.`);
+      }
+      if (node.via || disk.isLink(node)) {
+        throw readOnly(node.via ?? node);
+      }
       const sheet = await sheetOf(disk, node);
       const children = sheet.settings.children.map(entry => entry.id);
       const names = new Map<string, string>();
-      for (const id of [request.fromWas, request.toWas, request.fromId, request.toId])
-        if (id && children.includes(id) && !names.has(id)) names.set(id, (await nodeOf(disk, id)).found.name);
+      for (const id of [request.fromWas, request.toWas, request.fromId, request.toId]) {
+        if (id && children.includes(id) && !names.has(id)) {
+          names.set(id, (await nodeOf(disk, id)).found.name);
+        }
+      }
       const lines = sheet.settings.canvas;
       const after = flowsAfter(
         lines.filter(isFlow).map(line => [line.from, line.to] as const),
@@ -246,19 +286,25 @@ export function serveLevels(workspace: Workspace): void {
         request,
         id => names.get(id) ?? id,
       );
-      if (!after) return { message: '' };
+      if (!after) {
+        return { message: '' };
+      }
       const next: CanvasLine[] = after.flows.map(([from, to]) => ({ from, to }));
       const canvas = lines.flatMap((line): CanvasLine[] => (isFlow(line) ? next.splice(0, 1) : [line]));
       sheet.settings.canvas = [...canvas, ...next];
       const steps = written(sheet);
-      if (steps.length) await carryOut(workspace, project, call, after.label, steps);
+      if (steps.length) {
+        await carryOut(workspace, project, call, after.label, steps);
+      }
       return { message: after.message };
     });
   });
 
   const noteOf = (sheet: Sheet, id: string): NoteLine => {
     const note = sheet.settings.canvas.filter(isNote).find(line => line.note === id);
-    if (!note) throw new Refused('gone', 'That note is no longer there.');
+    if (!note) {
+      throw new Refused('gone', 'That note is no longer there.');
+    }
     return note;
   };
 
@@ -266,12 +312,15 @@ export function serveLevels(workspace: Workspace): void {
      can show as a note, which is not shown as one already. */
   async function shownOf(disk: DiskProject, sheet: Sheet, id: string, note?: string): Promise<Node> {
     const child = (await nodeOf(disk, id).catch(() => null)) as Node | null;
-    if (!child || child.parent !== sheet.node)
+    if (!child || child.parent !== sheet.node) {
       throw new Refused('invalid', `${sheet.node.found.name} holds no item ${id} to show as a note.`);
-    if (!disk.kind(child)?.notes || child.found.folder)
+    }
+    if (!disk.kind(child)?.notes || child.found.folder) {
       throw new Refused('invalid', `${child.found.name} cannot show as a note: only a Markdown document can.`);
-    if (sheet.settings.canvas.some(line => isNote(line) && line.of === id && line.note !== note))
+    }
+    if (sheet.settings.canvas.some(line => isNote(line) && line.of === id && line.note !== note)) {
       throw new Refused('invalid', `${child.found.name} shows as a note already.`);
+    }
     return child;
   }
   /* the text of the file of an element that shows as a note, and the step that writes another one; none where the
@@ -279,9 +328,13 @@ export function serveLevels(workspace: Workspace): void {
   async function fileText(disk: DiskProject, child: Node): Promise<{ text: string; write: (now: string) => Step[] }> {
     untouched(disk, child.path);
     const bytes = await bytesAt(disk, child.path);
-    if (!bytes) throw new Refused('gone', `${child.path} is no longer there.`);
+    if (!bytes) {
+      throw new Refused('gone', `${child.path} is no longer there.`);
+    }
     const kept = text.read(bytes, child.path);
-    if ('notText' in kept) throw new Refused('disabled', `${child.path} cannot be read. ${kept.notText}`);
+    if ('notText' in kept) {
+      throw new Refused('disabled', `${child.path} cannot be read. ${kept.notText}`);
+    }
     return {
       text: kept.text,
       write: now =>
@@ -302,7 +355,9 @@ export function serveLevels(workspace: Workspace): void {
         /^[A-Za-z0-9_-]{1,30}$/.test(asked) &&
         !sheet.settings.canvas.some(line => 'note' in line && line.note === asked);
       const shown = request.of ? await shownOf(disk, sheet, request.of) : null;
-      if (shown && request.text) throw new Refused('invalid', `The text of ${shown.found.name} is its own file.`);
+      if (shown && request.text) {
+        throw new Refused('invalid', `The text of ${shown.found.name} is its own file.`);
+      }
       const note: NoteLine = {
         note: free ? asked : newShortGuid(),
         ...(shown ? { of: shown.id } : {}),
@@ -331,9 +386,15 @@ export function serveLevels(workspace: Workspace): void {
       const file = shown && words !== undefined ? await fileText(disk, shown) : null;
       const what = changeOf(file ? { ...note, text: file.text } : note, box, colour, words);
       if (what) {
-        if (box) note.box = { x: box.x, y: box.y, width: box.width, height: box.height };
-        if (colour !== undefined) note.colour = colour;
-        if (words !== undefined && !shown) note.text = words;
+        if (box) {
+          note.box = { x: box.x, y: box.y, width: box.width, height: box.height };
+        }
+        if (colour !== undefined) {
+          note.colour = colour;
+        }
+        if (words !== undefined && !shown) {
+          note.text = words;
+        }
       }
       const steps = file && words !== undefined ? file.write(words) : [];
       return {
@@ -349,11 +410,15 @@ export function serveLevels(workspace: Workspace): void {
     noted((sheet, request) => {
       const note = noteOf(sheet, request.noteId);
       sheet.settings.canvas = sheet.settings.canvas.filter(line => line !== note);
-      if (!note.of)
+      if (!note.of) {
         return { label: `Delete a note from ${sheet.node.found.name}`, answer: { message: 'Note deleted' } };
+      }
       const place = sheet.settings.canvas.find(line => isPlace(line) && line.place === note.of);
-      if (place && isPlace(place)) [place.x, place.y] = [note.box.x, note.box.y];
-      else sheet.settings.canvas.push({ place: note.of, x: note.box.x, y: note.box.y });
+      if (place && isPlace(place)) {
+        [place.x, place.y] = [note.box.x, note.box.y];
+      } else {
+        sheet.settings.canvas.push({ place: note.of, x: note.box.x, y: note.box.y });
+      }
       const name = sheet.settings.children.find(entry => entry.id === note.of)?.name ?? 'The document';
       return { label: `Show ${name} as a card`, answer: { message: '' } };
     }),

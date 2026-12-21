@@ -18,8 +18,9 @@ test('a base layer that is chosen is one of the list, and anything else is the d
   assert.equal(baseOf('nothing like it', { tiles: '', credit: '' }).id, DEFAULT_BASE);
   assert.equal(baseOf(undefined, { tiles: '', credit: '' }).id, DEFAULT_BASE);
   assert.equal(BASES.find(base => base.id === 'none')?.tile, undefined, 'no base layer asks for tiles');
-  for (const base of BASES.filter(one => one.tile))
+  for (const base of BASES.filter(one => one.tile)) {
     assert.ok(base.credit?.text.includes('OpenStreetMap'), `${base.id} does not say whose the map is`);
+  }
 });
 
 test("tiles of a person's own are an https address with {z}, {x} and {y}; anything else leaves the default in place", () => {
@@ -30,8 +31,9 @@ test("tiles of a person's own are an https address with {z}, {x} and {y}; anythi
     'https://tiles.example.org/{z}/{x}.png',
     'javascript:alert(1)//{z}{x}{y}',
     'https://tiles.example.org/{z}/{x}/{y}.png" onerror="x',
-  ])
+  ]) {
     assert.equal(ownTiles(wrong), undefined, wrong);
+  }
   const own = baseOf(OWN_BASE, { tiles: 'https://t.example.org/{z}/{x}/{y}.png', credit: ' © Mine ' });
   assert.equal(own.id, OWN_BASE);
   assert.deepEqual(own.credit, { text: '© Mine' });

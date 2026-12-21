@@ -115,7 +115,9 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
         }
       }}
       onBlur={event => {
-        if (renamingNow.current === element) typed(element, event.currentTarget.value);
+        if (renamingNow.current === element) {
+          typed(element, event.currentTarget.value);
+        }
       }}
     />
   );
@@ -130,7 +132,9 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
         class="tbody"
         onPointerDown={event => {
           /* a page that moves its surface itself follows no one */
-          if (shared?.following && !(event.target as Element).closest('.kx,.km-loop,.co-row')) together?.follow(null);
+          if (shared?.following && !(event.target as Element).closest('.kx,.km-loop,.co-row')) {
+            together?.follow(null);
+          }
         }}
         onPointerUp={looked}
         onWheel={looked}
@@ -146,14 +150,19 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
               : (elements, adds) => {
                   /* a click on the empty surface selects the diagram itself, whose sheet holds its external
                      pressures and its scenarios */
-                  if (!elements.length && !adds) pick(CANVAS);
-                  else selecting.band(elements, adds);
+                  if (!elements.length && !adds) {
+                    pick(CANVAS);
+                  } else {
+                    selecting.band(elements, adds);
+                  }
                 }
           }
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? undefined;
-            if (element && !selecting.on(element)) pick(element);
+            if (element && !selecting.on(element)) {
+              pick(element);
+            }
             host.shell.menu(element ? actions(element) : everything(placeOf(event)), event.clientX, event.clientY);
           }}
         >
@@ -162,11 +171,14 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
             ref={plane}
             style={`width:${width}px;height:${height}px`}
             onPointerMove={event => {
-              if (shared)
+              if (shared) {
                 together?.report({ pointer: onPlane(event.currentTarget, { x: event.clientX, y: event.clientY }) });
+              }
             }}
             onPointerLeave={() => {
-              if (shared) together?.report({ pointer: null });
+              if (shared) {
+                together?.report({ pointer: null });
+              }
             }}
           >
             <svg>
@@ -174,7 +186,9 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
               <g transform={`translate(${moved.x.toFixed(1)} ${moved.y.toFixed(1)})`}>
                 {doc.links.map((link, i) => {
                   const drawn = arrows[i];
-                  if (!drawn) return '';
+                  if (!drawn) {
+                    return '';
+                  }
                   const on = selecting.on(`l.${i}`);
                   return (
                     <>
@@ -263,8 +277,12 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
                 style={`left:${(moved.x + loop.x).toFixed(1)}px;top:${(moved.y + loop.y).toFixed(1)}px`}
                 title={findingOf.get(`o.${i}`)?.message ?? (loop.type === 'R' ? 'Reinforcing loop' : 'Balancing loop')}
                 onPointerDown={event => {
-                  if (renaming === `o.${i}`) return;
-                  if (event.button === 0) pull(i);
+                  if (renaming === `o.${i}`) {
+                    return;
+                  }
+                  if (event.button === 0) {
+                    pull(i);
+                  }
                   selecting.press(`o.${i}`)(event);
                 }}
                 onDblClick={() => !locked && rename(`o.${i}`)}
@@ -282,8 +300,11 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
                 class="km-ends"
                 onPointerDown={event => {
                   const end = (event.target as HTMLElement).closest<HTMLElement>('.cv-end')?.dataset.end;
-                  if (end === 'to') relateFrom(event, loneLink.from, false, lone);
-                  else if (end === 'from') relateFrom(event, loneLink.to, true, lone);
+                  if (end === 'to') {
+                    relateFrom(event, loneLink.from, false, lone);
+                  } else if (end === 'from') {
+                    relateFrom(event, loneLink.to, true, lone);
+                  }
                 }}
               >
                 <ArrowEnds

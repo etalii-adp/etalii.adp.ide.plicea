@@ -24,8 +24,9 @@ export function addPrimitive(primitive: Primitive): void {
 export function removePrimitive(primitive: Pick<Primitive, 'group' | 'id'>): void {
   all.delete(spelled(primitive));
 }
-for (const primitive of [...BASIC, ...ARROWS, ...FLOWCHART, ...CALLOUTS, ...PEOPLE, ...SYMBOLS])
+for (const primitive of [...BASIC, ...ARROWS, ...FLOWCHART, ...CALLOUTS, ...PEOPLE, ...SYMBOLS]) {
   addPrimitive(primitive);
+}
 
 export const primitives = (): readonly Primitive[] => [...all.values()];
 /* the primitive a shape names, or none where the tool has no such one */

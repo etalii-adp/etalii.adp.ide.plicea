@@ -12,7 +12,9 @@ const encoder = new TextEncoder();
 const bytesOf = (data: string | Uint8Array): Uint8Array => (typeof data === 'string' ? encoder.encode(data) : data);
 const hashOf = (algorithm: string) => {
   const hash = HASHES[algorithm.toLowerCase() as Algorithm];
-  if (!hash) throw new Error(`The online version has no hash ${algorithm}.`);
+  if (!hash) {
+    throw new Error(`The online version has no hash ${algorithm}.`);
+  }
   return hash;
 };
 
@@ -47,9 +49,13 @@ export function randomBytes(size: number): Buffer {
 export const randomUUID = (): string => globalThis.crypto.randomUUID();
 
 export function timingSafeEqual(a: Uint8Array, b: Uint8Array): boolean {
-  if (a.length !== b.length) throw new RangeError('Input buffers must have the same byte length');
+  if (a.length !== b.length) {
+    throw new RangeError('Input buffers must have the same byte length');
+  }
   let differs = 0;
-  for (let i = 0; i < a.length; i++) differs |= a[i] ^ b[i];
+  for (let i = 0; i < a.length; i++) {
+    differs |= a[i] ^ b[i];
+  }
   return differs === 0;
 }
 

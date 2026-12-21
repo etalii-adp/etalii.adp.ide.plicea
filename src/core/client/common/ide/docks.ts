@@ -105,7 +105,9 @@ let dragged = false;
 /* A button of a stripe is pressed: once the pointer goes further than a click does, the tool window is dragged, the
    stripes show the places it can go to, and it goes to the one it is let go over. */
 function grab(id: PanelId, event: PointerEvent): void {
-  if (event.button !== 0) return;
+  if (event.button !== 0) {
+    return;
+  }
   const button = event.currentTarget as HTMLElement;
   let over: HTMLElement | null = null;
   let dragging = false;
@@ -117,26 +119,38 @@ function grab(id: PanelId, event: PointerEvent): void {
   const done = (): void => {
     mark(null);
     button.classList.remove('drag');
-    for (const stripe of $$('.stripe')) stripe.classList.remove('dropping');
+    for (const stripe of $$('.stripe')) {
+      stripe.classList.remove('dropping');
+    }
   };
   follow(event, button, {
     move: (dx, dy, moved) => {
-      if (!dragging && still(dx, dy)) return;
+      if (!dragging && still(dx, dy)) {
+        return;
+      }
       if (!dragging) {
         dragging = true;
         button.classList.add('drag');
-        for (const stripe of $$('.stripe')) stripe.classList.add('dropping');
+        for (const stripe of $$('.stripe')) {
+          stripe.classList.add('dropping');
+        }
       }
       const under = document.elementFromPoint(moved.clientX, moved.clientY)?.closest<HTMLElement>('[data-place]');
-      if (under !== over) mark(under ?? null);
+      if (under !== over) {
+        mark(under ?? null);
+      }
     },
     up: () => {
       const place = over?.dataset.place as PlaceId | undefined;
       done();
-      if (!dragging) return;
+      if (!dragging) {
+        return;
+      }
       dragged = true;
       setTimeout(() => (dragged = false));
-      if (place) move(id, place);
+      if (place) {
+        move(id, place);
+      }
     },
     cancel: done,
   });
@@ -162,7 +176,9 @@ export function layout(): void {
   for (const id of panelIds()) {
     /* one that shows as a document is where the document area put it, and in no place of the docks */
     if (inDocument(id)) {
-      if (panelElements[id].parentElement?.classList.contains('dock-g')) panelElements[id].remove();
+      if (panelElements[id].parentElement?.classList.contains('dock-g')) {
+        panelElements[id].remove();
+      }
       continue;
     }
     const place = state.docks[id];
@@ -184,7 +200,9 @@ export function drawStripes(): void {
       .map((id): StripeButton => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: isShown(id) })),
   });
   const toggled = (id: string): void => {
-    if (!dragged) toggle(id as PanelId);
+    if (!dragged) {
+      toggle(id as PanelId);
+    }
   };
   const grabbed = (id: string, event: PointerEvent): void => grab(id as PanelId, event);
   const asked = (id: string, event: MouseEvent): void => whereTo(id as PanelId, event.clientX, event.clientY);
@@ -214,13 +232,17 @@ export function drawStripes(): void {
 }
 export function toggle(id: PanelId): void {
   /* one that shows as a document opens its tab, or closes it where it is the document that shows */
-  if (inDocument(id)) return isShown(id) ? asDocument!.close(id) : asDocument!.open(id);
+  if (inDocument(id)) {
+    return isShown(id) ? asDocument!.close(id) : asDocument!.open(id);
+  }
   const place = state.docks[id];
   update('active', all => void (all[place] = state.active[place] === id ? null : id));
   layout();
 }
 export function show(id: PanelId): void {
-  if (inDocument(id)) return asDocument!.open(id);
+  if (inDocument(id)) {
+    return asDocument!.open(id);
+  }
   update('active', all => void (all[state.docks[id]] = id));
   layout();
 }
@@ -229,15 +251,21 @@ export function move(id: PanelId, place: PlaceId): void {
   /* one that shows as a document leaves the document area for the place, and shows there */
   if (inDocument(id)) {
     asDocument!.leave(id);
-    if (state.docks[id] === place) return show(id);
+    if (state.docks[id] === place) {
+      return show(id);
+    }
   }
-  if (state.docks[id] === place) return;
+  if (state.docks[id] === place) {
+    return;
+  }
   moveTo(state.docks, state.active, id, place);
   layout();
 }
 /* puts every tool window back where a new window has it, in sides and groups of the size they start with */
 export function resetLayout(): void {
-  for (const id of state.windowDocuments) asDocument?.leave(id);
+  for (const id of state.windowDocuments) {
+    asDocument?.leave(id);
+  }
   const [dock, act] = defaultLayout();
   state.docks = dock;
   state.active = act;
@@ -252,7 +280,9 @@ export function resetLayout(): void {
 /* puts the tool windows in their places, and wires the splitters: the ones beside a side, and the ones between the two
    groups of a side */
 export function mountDocks(): void {
-  for (const id of panelIds()) $('#place-' + state.docks[id]).append(panelElements[id]);
+  for (const id of panelIds()) {
+    $('#place-' + state.docks[id]).append(panelElements[id]);
+  }
   $$('.split').forEach(split =>
     split.addEventListener('pointerdown', event => {
       const dock = split.dataset.split as DockId;
@@ -261,9 +291,15 @@ export function mountDocks(): void {
       const height = box.offsetHeight;
       follow(event, split, {
         move: (dx, dy) => {
-          if (dock === 'left') box.style.width = clamp(width + dx, 180, 640) + 'px';
-          if (dock === 'right') box.style.width = clamp(width - dx, 200, 640) + 'px';
-          if (dock === 'bottom') box.style.height = clamp(height - dy, 110, 620) + 'px';
+          if (dock === 'left') {
+            box.style.width = clamp(width + dx, 180, 640) + 'px';
+          }
+          if (dock === 'right') {
+            box.style.width = clamp(width - dx, 200, 640) + 'px';
+          }
+          if (dock === 'bottom') {
+            box.style.height = clamp(height - dy, 110, 620) + 'px';
+          }
         },
       });
     }),

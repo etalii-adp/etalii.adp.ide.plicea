@@ -26,17 +26,25 @@ const written = (value: unknown): string => fileOf(JSON.stringify(value, null, 2
    of its own, read and written in the form of its file (src/core/disk/document.ts), is its file as it is, to the
    line end it ends in. */
 export function keptOf(kind: KeptKind, text: string, nameOf: (id: string) => string): string {
-  if (kind.storedSuffix === SETTINGS_FILE) return text;
-  if (!text || isText(kind)) return fileOf(text);
+  if (kind.storedSuffix === SETTINGS_FILE) {
+    return text;
+  }
+  if (!text || isText(kind)) {
+    return fileOf(text);
+  }
   const inside = insideFormOf(kind.type);
   return written(inside ? inside.kept(JSON.parse(text), nameOf) : JSON.parse(text));
 }
 
 /* the text a tool reads, from the file of its document */
 export function readOf(kind: KeptKind, file: string): string {
-  if (kind.storedSuffix === SETTINGS_FILE) return file;
+  if (kind.storedSuffix === SETTINGS_FILE) {
+    return file;
+  }
   const text = textOf(file);
-  if (!text || isText(kind)) return text;
+  if (!text || isText(kind)) {
+    return text;
+  }
   const inside = insideFormOf(kind.type);
   return JSON.stringify(inside ? inside.read(JSON.parse(text)) : JSON.parse(text));
 }

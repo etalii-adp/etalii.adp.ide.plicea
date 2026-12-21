@@ -63,10 +63,14 @@ export function parseJson(text: string): Parsed {
     reader.space();
     const root = reader.value();
     reader.space();
-    if (reader.at < text.length) throw new Refused('there is more after the end of the notebook', reader.at);
+    if (reader.at < text.length) {
+      throw new Refused('there is more after the end of the notebook', reader.at);
+    }
     return { text, root };
   } catch (error) {
-    if (error instanceof Refused) return { text, fault: { message: error.message, at: error.at } };
+    if (error instanceof Refused) {
+      return { text, fault: { message: error.message, at: error.at } };
+    }
     throw error;
   }
 }
@@ -79,28 +83,42 @@ class Reader {
     const text = this.text;
     while (this.at < text.length) {
       const c = text.charCodeAt(this.at);
-      if (c === 32 || c === 10 || c === 13 || c === 9) this.at++;
-      else break;
+      if (c === 32 || c === 10 || c === 13 || c === 9) {
+        this.at++;
+      } else {
+        break;
+      }
     }
   }
 
   value(): JValue {
     const c = this.text[this.at];
-    if (c === '{') return this.object();
-    if (c === '[') return this.array();
-    if (c === '"') return this.string();
-    if (c === '-' || (c !== undefined && c >= '0' && c <= '9')) return this.number();
+    if (c === '{') {
+      return this.object();
+    }
+    if (c === '[') {
+      return this.array();
+    }
+    if (c === '"') {
+      return this.string();
+    }
+    if (c === '-' || (c !== undefined && c >= '0' && c <= '9')) {
+      return this.number();
+    }
     for (const [word, value] of [
       ['true', true],
       ['false', false],
       ['null', null],
-    ] as const)
+    ] as const) {
       if (this.text.startsWith(word, this.at)) {
         const start = this.at;
         this.at += word.length;
         return { kind: 'literal', value, start, end: this.at };
       }
-    if (c === undefined) throw new Refused('the notebook ends where a value was expected', this.at);
+    }
+    if (c === undefined) {
+      throw new Refused('the notebook ends where a value was expected', this.at);
+    }
     throw new Refused(`a value was expected, not ${JSON.stringify(c)}`, this.at);
   }
 
@@ -114,10 +132,14 @@ class Reader {
     }
     for (;;) {
       this.space();
-      if (this.text[this.at] !== '"') throw new Refused('a key in double quotes was expected', this.at);
+      if (this.text[this.at] !== '"') {
+        throw new Refused('a key in double quotes was expected', this.at);
+      }
       const key = this.string();
       this.space();
-      if (this.text[this.at] !== ':') throw new Refused(`a colon was expected after the key "${key.value}"`, this.at);
+      if (this.text[this.at] !== ':') {
+        throw new Refused(`a colon was expected after the key "${key.value}"`, this.at);
+      }
       this.at++;
       this.space();
       const value = this.value();
@@ -167,14 +189,18 @@ class Reader {
     let value = '';
     let from = this.at;
     for (;;) {
-      if (this.at >= text.length) throw new Refused('a string is not closed', start);
+      if (this.at >= text.length) {
+        throw new Refused('a string is not closed', start);
+      }
       const c = text.charCodeAt(this.at);
       if (c === 34) {
         value += text.slice(from, this.at);
         this.at++;
         return { kind: 'string', value, start, end: this.at };
       }
-      if (c < 32) throw new Refused('a string holds a control character that is not escaped', this.at);
+      if (c < 32) {
+        throw new Refused('a string holds a control character that is not escaped', this.at);
+      }
       if (c === 92) {
         value += text.slice(from, this.at);
         const e = text[this.at + 1];
@@ -193,10 +219,14 @@ class Reader {
           this.at += 2;
         } else if (e === 'u') {
           const hex = text.slice(this.at + 2, this.at + 6);
-          if (!/^[0-9a-fA-F]{4}$/.test(hex)) throw new Refused('an escape \\u needs four hexadecimal digits', this.at);
+          if (!/^[0-9a-fA-F]{4}$/.test(hex)) {
+            throw new Refused('an escape \\u needs four hexadecimal digits', this.at);
+          }
           value += String.fromCharCode(parseInt(hex, 16));
           this.at += 6;
-        } else throw new Refused('an unknown escape in a string', this.at);
+        } else {
+          throw new Refused('an unknown escape in a string', this.at);
+        }
         from = this.at;
         continue;
       }
@@ -207,7 +237,9 @@ class Reader {
   number(): JNumber {
     const start = this.at;
     const match = /^-?(0|[1-9]\d*)(\.\d+)?([eE][+-]?\d+)?/.exec(this.text.slice(start, start + 400));
-    if (!match) throw new Refused('a number is not written as JSON writes one', start);
+    if (!match) {
+      throw new Refused('a number is not written as JSON writes one', start);
+    }
     this.at += match[0].length;
     return { kind: 'number', value: Number(match[0]), start, end: this.at };
   }
@@ -225,7 +257,9 @@ export function plainOf(value: JValue): unknown {
   switch (value.kind) {
     case 'object': {
       const out: Record<string, unknown> = {};
-      for (const member of value.members) out[member.key] = plainOf(member.value);
+      for (const member of value.members) {
+        out[member.key] = plainOf(member.value);
+      }
       return out;
     }
     case 'array':
@@ -249,7 +283,9 @@ export function atPointer(root: JValue, pointer: string): { value: JValue; whole
         : value.kind === 'array' && /^\d+$/.test(step)
           ? value.items[Number(step)]
           : undefined;
-    if (!next) return { value, whole: false };
+    if (!next) {
+      return { value, whole: false };
+    }
     value = next;
   }
   return { value, whole: true };

@@ -92,7 +92,9 @@ interface Running {
 /* a value of a level, as the JSON text a level's file holds it */
 const valueOf = (level: Record<string, string>, key: string): unknown => {
   const text = level[key];
-  if (text === undefined) return undefined;
+  if (text === undefined) {
+    return undefined;
+  }
   try {
     return JSON.parse(text) as unknown;
   } catch {
@@ -104,7 +106,9 @@ const valueOf = (level: Record<string, string>, key: string): unknown => {
 const placesIn = (levels: readonly Record<string, string>[], key: string): string[] => {
   for (const level of levels) {
     const value = valueOf(level, key);
-    if (value !== undefined && !levelledValueRefused(key, value)) return locationsIn(value);
+    if (value !== undefined && !levelledValueRefused(key, value)) {
+      return locationsIn(value);
+    }
   }
   return [];
 };
@@ -198,8 +202,9 @@ export class ProjectTools implements ToolsRun {
       !loaded ||
       !file ||
       ![PACKAGE_FILE, loaded.package.client, loaded.package.style, ...(loaded.package.chunks ?? [])].includes(file)
-    )
+    ) {
       return undefined;
+    }
     try {
       return readFileSync(join(loaded.folder, file));
     } catch {
@@ -220,22 +225,29 @@ export class ProjectTools implements ToolsRun {
   close(): void {
     this.closed = true;
     clearTimeout(this.due);
-    for (const watcher of this.watchers.values()) watcher.close();
+    for (const watcher of this.watchers.values()) {
+      watcher.close();
+    }
     this.watchers.clear();
   }
   /* Watches the folders tools are found in, and no others: a package that is added, taken away or changed there is
      followed a moment later, as Reload does (reload), so that nobody needs to ask for it. A repository cannot be
      watched: it is looked at again when it was last looked at five minutes ago, or with Reload. */
   private watchPlaces(lines: readonly string[]): void {
-    if (this.closed) return;
+    if (this.closed) {
+      return;
+    }
     const roots = new Set(lines.map(folderOf));
-    for (const [root, watcher] of this.watchers)
+    for (const [root, watcher] of this.watchers) {
       if (!roots.has(root)) {
         watcher.close();
         this.watchers.delete(root);
       }
+    }
     for (const root of roots) {
-      if (this.watchers.has(root) || !existsSync(root)) continue;
+      if (this.watchers.has(root) || !existsSync(root)) {
+        continue;
+      }
       try {
         const watcher = watch(root, { recursive: true, persistent: false }, () => this.changedSoon());
         watcher.on('error', () => {
@@ -272,7 +284,9 @@ export class ProjectTools implements ToolsRun {
     const loadedOf = new Map<string, { found: Found; loaded: LoadedTool }>();
     for (const tool of new Set(found.map(one => one.tool).filter(tool => !comes.has(tool)))) {
       const { version } = chosenVersion(LATEST, found, tool);
-      if (!version.location) continue;
+      if (!version.location) {
+        continue;
+      }
       try {
         loadedOf.set(tool, { found: version as Found, loaded: await this.load(version as Found) });
       } catch (error) {
@@ -291,7 +305,9 @@ export class ProjectTools implements ToolsRun {
         ]),
       ),
     );
-    for (const tool of settled.refused) loadedOf.delete(tool);
+    for (const tool of settled.refused) {
+      loadedOf.delete(tool);
+    }
     problems.push(
       ...settled.errors.map((message): ToolProblem => ({ message, error: true })),
       ...settled.warnings.map((message): ToolProblem => ({ message })),
@@ -299,7 +315,9 @@ export class ProjectTools implements ToolsRun {
     const before = this.added;
     this.added = [...loadedOf.values()];
     this.addedProblems = problems;
-    if (!this.added.length && !before.length) return;
+    if (!this.added.length && !before.length) {
+      return;
+    }
     const withAdded = this.added.length
       ? {
           ...this.came,
@@ -334,7 +352,9 @@ export class ProjectTools implements ToolsRun {
   }
   /* A project that is closed runs nothing any more: the versions it alone ran are unloaded. */
   async forget(projectId: string): Promise<void> {
-    if (!this.running.delete(projectId)) return;
+    if (!this.running.delete(projectId)) {
+      return;
+    }
     await this.unloadUnused(new Set());
   }
   /* Unloads every loaded version that no project runs, none is being given and the program did not add for all: its
@@ -360,10 +380,16 @@ export class ProjectTools implements ToolsRun {
       this.looked.clear();
       const had = JSON.stringify(this.addedVersions());
       await this.addFound();
-      for (const [projectId, one] of [...this.running]) if (one.folder) await this.follow(projectId, one.folder);
+      for (const [projectId, one] of [...this.running]) {
+        if (one.folder) {
+          await this.follow(projectId, one.folder);
+        }
+      }
       /* with no project open, what was unloaded of the tools that were added is still taken back */
       await this.unloadUnused(new Set());
-      if (had !== JSON.stringify(this.addedVersions())) this.changed();
+      if (had !== JSON.stringify(this.addedVersions())) {
+        this.changed();
+      }
     });
     this.reloading = next.catch(() => undefined);
     return next;
@@ -379,8 +405,11 @@ export class ProjectTools implements ToolsRun {
     } finally {
       for (const key of wants) {
         const left = (this.wanted.get(key) ?? 1) - 1;
-        if (left > 0) this.wanted.set(key, left);
-        else this.wanted.delete(key);
+        if (left > 0) {
+          this.wanted.set(key, left);
+        } else {
+          this.wanted.delete(key);
+        }
       }
     }
   }
@@ -414,9 +443,13 @@ export class ProjectTools implements ToolsRun {
     for (let more = true; more;) {
       more = false;
       for (const [tool, needs] of Object.entries(this.bundledNeeds())) {
-        if (off.has(tool) || !canBeOff(tool)) continue;
+        if (off.has(tool) || !canBeOff(tool)) {
+          continue;
+        }
         const lacks = needs.find(need => !need.optional && off.has(need.tool));
-        if (!lacks) continue;
+        if (!lacks) {
+          continue;
+        }
         off.add(tool);
         offWith.push({ message: `${tool} is switched off with ${lacks.tool}, which it cannot run without.` });
         more = true;
@@ -431,10 +464,11 @@ export class ProjectTools implements ToolsRun {
     const chosen = new Map<string, Found>();
     for (const [tool, choice] of choices) {
       const { version, missing } = chosenVersion(choice, there, tool);
-      if (missing)
+      if (missing) {
         problems.push({
           message: `No version ${choice} of ${tool} is found in the places tools are found in: ${tool} ${version.version} runs.`,
         });
+      }
       chosen.set(tool, version as Found);
     }
     const bundledOf = (tool: string): Found => there.find(other => other.tool === tool && !other.location)!;
@@ -444,8 +478,12 @@ export class ProjectTools implements ToolsRun {
     const keyOf = (one: Pick<Found, 'tool' | 'version' | 'location' | 'hash'>): string => this.keyOf(one);
     for (const one of chosen.values()) {
       /* no version of a tool that is switched off is loaded: the one Plicea comes with stands for its kind */
-      if (off.has(one.tool)) chosen.set(one.tool, bundledOf(one.tool));
-      if (!one.location || off.has(one.tool)) continue;
+      if (off.has(one.tool)) {
+        chosen.set(one.tool, bundledOf(one.tool));
+      }
+      if (!one.location || off.has(one.tool)) {
+        continue;
+      }
       wants.push(keyOf(one));
       this.wanted.set(keyOf(one), (this.wanted.get(keyOf(one)) ?? 0) + 1);
       try {
@@ -545,8 +583,9 @@ export class ProjectTools implements ToolsRun {
       was.signature !== signature ||
       JSON.stringify(was.versions) !== JSON.stringify(next.versions) ||
       JSON.stringify(was.problems) !== JSON.stringify(problems)
-    )
+    ) {
       this.told(projectId);
+    }
   }
 
   /* the kinds of the user portal's set as it was given, with a tool of their own */
@@ -605,17 +644,19 @@ export class ProjectTools implements ToolsRun {
     const found: Found[] = [];
     const problems: string[] = [];
     const root = folderOf(line);
-    if (!(await stat(root).catch(() => null))?.isDirectory())
+    if (!(await stat(root).catch(() => null))?.isDirectory()) {
       return {
         at: Date.now(),
         found,
         problems: [`${line}, a folder tools are found in, is no folder on this computer.`],
       };
+    }
     const walk = async (folder: string, depth: number): Promise<void> => {
       if (existsSync(join(folder, PACKAGE_FILE))) {
         const read = await this.packageIn(folder);
-        if (typeof read === 'string') problems.push(`${join(folder, PACKAGE_FILE)} is no package of a tool: ${read}`);
-        else
+        if (typeof read === 'string') {
+          problems.push(`${join(folder, PACKAGE_FILE)} is no package of a tool: ${read}`);
+        } else {
           found.push({
             tool: read.tool,
             version: read.version,
@@ -625,12 +666,17 @@ export class ProjectTools implements ToolsRun {
             needs: needsGiven(read.needs),
             hash: await hashOf(folder),
           });
+        }
         return;
       }
-      if (depth >= DEPTH) return;
-      for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => []))
-        if (entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules')
+      if (depth >= DEPTH) {
+        return;
+      }
+      for (const entry of await readdir(folder, { withFileTypes: true }).catch(() => [])) {
+        if (entry.isDirectory() && !entry.name.startsWith('.') && entry.name !== 'node_modules') {
           await walk(join(folder, entry.name), depth + 1);
+        }
+      }
     };
     await walk(root, 0);
     return { at: Date.now(), found, problems };
@@ -682,30 +728,43 @@ export class ProjectTools implements ToolsRun {
   private async loaded(one: Found): Promise<LoadedTool> {
     const folder = one.folder ?? (await this.fetched(one));
     const read = await this.packageIn(folder);
-    if (typeof read === 'string') throw new Error(read);
-    if (read.tool !== one.tool || read.version !== one.version)
+    if (typeof read === 'string') {
+      throw new Error(read);
+    }
+    if (read.tool !== one.tool || read.version !== one.version) {
       throw new Error(`its ${PACKAGE_FILE} says it is ${read.tool} ${read.version}.`);
-    if (!read.service) throw new Error('it has no code for the service.');
+    }
+    if (!read.service) {
+      throw new Error('it has no code for the service.');
+    }
     const file = resolve(folder, read.service);
-    if (!file.startsWith(resolve(folder) + sep)) throw new Error('its code is not in its folder.');
+    if (!file.startsWith(resolve(folder) + sep)) {
+      throw new Error('its code is not in its folder.');
+    }
     /* what it needs of a tool no project runs in another version than the one Plicea comes with, as the system tools:
        refused before its code runs where that version does not fit */
     const changing = new Set(this.kinds().map(kind => kind.called));
-    for (const need of needsGiven(read.needs))
-      if (!need.optional && !changing.has(need.tool) && !fits(need, COMES_WITH))
+    for (const need of needsGiven(read.needs)) {
+      if (!need.optional && !changing.has(need.tool) && !fits(need, COMES_WITH)) {
         throw new Error(`it needs ${needSaid(need)}, and ${need.tool} ${COMES_WITH} runs.`);
+      }
+    }
     /* what its code takes that this Plicea does not lend, the public faces of other tools taken from the packages of
        the versions of them that run (src/core/loader/loaded.ts, lendFaces): refused before the code runs */
     await lendFor(read.imports?.service);
     const missing = importsRefused(read.imports?.service, lentNow());
-    if (missing) throw new Error(missing);
+    if (missing) {
+      throw new Error(missing);
+    }
     /* a package that changed at the same version is imported by another address, so that Node loads it anew */
     const made = (await import(pathToFileURL(file).href + (one.hash ? `?h=${one.hash}` : ''))) as Partial<
       Omit<LoadedTool, 'package'>
     > & {
       tool?: LoadedTool['shared'];
     };
-    if (!made.tool || made.tool.kind?.called !== one.tool) throw new Error(`its code is no tool ${one.tool}.`);
+    if (!made.tool || made.tool.kind?.called !== one.tool) {
+      throw new Error(`its code is no tool ${one.tool}.`);
+    }
     const held = { folder, package: read };
     this.packages.set(`${one.tool}@${one.version}`, held);
     const key = this.keyOf(one);
@@ -723,8 +782,9 @@ export class ProjectTools implements ToolsRun {
       takeBack: () => {
         /* loaded anew the next time it is chosen, its package no longer served, and its faces lent by what runs then */
         this.loading.delete(key);
-        if (this.packages.get(`${one.tool}@${one.version}`) === held)
+        if (this.packages.get(`${one.tool}@${one.version}`) === held) {
           this.packages.delete(`${one.tool}@${one.version}`);
+        }
         unlendFacesOf(new Set([one.tool]));
       },
     });

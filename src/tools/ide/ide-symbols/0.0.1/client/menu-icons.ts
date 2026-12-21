@@ -101,6 +101,8 @@ const RULES: readonly (readonly [RegExp, string])[] = [
 
 /* the icon of a command of a menu, by its label; none for a choice, which shows its tick */
 export function menuIcon(label: string, choice: boolean): string | undefined {
-  if (choice) return undefined;
+  if (choice) {
+    return undefined;
+  }
   return RULES.find(([words]) => words.test(label))?.[1];
 }

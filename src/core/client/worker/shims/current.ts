@@ -11,7 +11,9 @@ export function useFs(fs: BrowserFs): void {
 }
 
 export function current(): BrowserFs {
-  if (!used) throw new Error('The online version has no file system yet.');
+  if (!used) {
+    throw new Error('The online version has no file system yet.');
+  }
   return used;
 }
 
@@ -27,11 +29,15 @@ const watching = new Set<Watching>();
 export function written(path: string, gone: boolean): void {
   for (const watcher of watching) {
     const folder = watcher.folder === '/' ? '' : watcher.folder;
-    if (!path.startsWith(folder + '/')) continue;
+    if (!path.startsWith(folder + '/')) {
+      continue;
+    }
     const below = path.slice(folder.length + 1);
     const name = watcher.recursive ? below : below.split('/')[0];
     setTimeout(() => {
-      if (watching.has(watcher)) watcher.listener(gone || name !== below ? 'rename' : 'change', name);
+      if (watching.has(watcher)) {
+        watcher.listener(gone || name !== below ? 'rename' : 'change', name);
+      }
     });
   }
 }

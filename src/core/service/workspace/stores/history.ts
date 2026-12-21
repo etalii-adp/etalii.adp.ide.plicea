@@ -31,7 +31,9 @@ export class Commands implements CommandHistory {
 
   private of(accountId: string): Entry[] {
     let entries = this.byAccount.get(accountId);
-    if (!entries) this.byAccount.set(accountId, (entries = []));
+    if (!entries) {
+      this.byAccount.set(accountId, (entries = []));
+    }
     return entries;
   }
 
@@ -40,7 +42,9 @@ export class Commands implements CommandHistory {
      with the save before it: Undo takes the file back to what it was before the person started on it. */
   async did(opened: Opened, accountId: string, id: string, done: Done, typed = false): Promise<void> {
     const entries = this.of(accountId);
-    while (entries.at(-1)?.undone) entries.pop();
+    while (entries.at(-1)?.undone) {
+      entries.pop();
+    }
     const last = entries.at(-1);
     const [was, now] = [last && onlyWrite(last.done), onlyWrite(done)];
     if (typed && last && was && now && was.path === now.path && last.done.label === done.label) {
@@ -48,7 +52,9 @@ export class Commands implements CommandHistory {
       return;
     }
     entries.push({ id, done, undone: false });
-    while (entries.length > KEPT) await opened.changes.forget(entries.shift()!.done);
+    while (entries.length > KEPT) {
+      await opened.changes.forget(entries.shift()!.done);
+    }
   }
 
   /* the last command that was not taken back, and the first that was */
@@ -75,19 +81,24 @@ export class Commands implements CommandHistory {
   /* takes back the last command; with the id of a command, only when that one is the last. Answers what it touched. */
   async undo(opened: Opened, accountId: string, entryId: string): Promise<Done> {
     const { undo } = this.next(accountId);
-    if (!undo) throw new Refused('nothing', 'There is nothing to undo.');
-    if (entryId && undo.id !== entryId)
+    if (!undo) {
+      throw new Refused('nothing', 'There is nothing to undo.');
+    }
+    if (entryId && undo.id !== entryId) {
       throw new Refused(
         'later-changes',
         'That cannot be undone by itself any more: something else was changed after it. Undo takes back the last change first.',
       );
+    }
     await opened.changes.takeBack(undo.done);
     undo.undone = true;
     return undo.done;
   }
   async redo(opened: Opened, accountId: string): Promise<Done> {
     const { redo } = this.next(accountId);
-    if (!redo) throw new Refused('nothing', 'There is nothing to redo.');
+    if (!redo) {
+      throw new Refused('nothing', 'There is nothing to redo.');
+    }
     redo.done = await opened.changes.carryOut(redo.done.label, redo.done.steps);
     redo.undone = false;
     return redo.done;
@@ -123,8 +134,11 @@ export async function carryOut(
 ): Promise<Done> {
   const done = await opened.changes.carryOut(label, steps);
   /* a write for a collaboration is no command of the person's: the collaboration keeps its steps (spec 102, R8) */
-  if (kept) await opened.commands.did(opened, accountOf(workspace, call).id, call.id, done, typed);
-  else await opened.changes.forget(done);
+  if (kept) {
+    await opened.commands.did(opened, accountOf(workspace, call).id, call.id, done, typed);
+  } else {
+    await opened.changes.forget(done);
+  }
   tellHistory(workspace, opened, call);
   await workspace.opened.changed(opened.disk.id, done.touched, call);
   return done;

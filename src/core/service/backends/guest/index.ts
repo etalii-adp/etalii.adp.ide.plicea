@@ -94,7 +94,9 @@ export class GuestBackend extends GuestWire {
     request: MessageInitShape<I>,
     options?: CallOptions,
   ): Promise<MessageShape<O>> {
-    if (!ALLOWED.has(name)) throw new Refused('read-only', ONLY_DRAWN);
+    if (!ALLOWED.has(name)) {
+      throw new Refused('read-only', ONLY_DRAWN);
+    }
     if (name === 'History.Undo' || name === 'History.Redo') {
       /* carried out at the host, of this guest's own steps; what changed arrives from there */
       this.port.undo(name === 'History.Redo');
@@ -109,11 +111,17 @@ export class GuestBackend extends GuestWire {
         baseVersion?: string;
         documents?: { itemId?: string; text?: string; baseVersion?: string }[];
       };
-      if (this.looking) throw new Refused('read-only', ONLY_LOOKED_AT);
+      if (this.looking) {
+        throw new Refused('read-only', ONLY_LOOKED_AT);
+      }
       const documents = several ? (asked.documents ?? []) : [asked];
-      if (documents.length !== 1 || documents[0].itemId !== this.documentId) throw new Refused('read-only', ONLY_DRAWN);
+      if (documents.length !== 1 || documents[0].itemId !== this.documentId) {
+        throw new Refused('read-only', ONLY_DRAWN);
+      }
       const read = this.welcomed.form.pageDoc(documents[0].text ?? '');
-      if ('error' in read) throw new Refused('invalid', read.error);
+      if ('error' in read) {
+        throw new Refused('invalid', read.error);
+      }
       /* the text the page changed, which what the host changed meanwhile is not in yet */
       const before = this.project.textBefore(this.documentId, documents[0].baseVersion);
       const from = before === undefined ? undefined : this.welcomed.form.pageDoc(before);
@@ -135,7 +143,9 @@ export class GuestBackend extends GuestWire {
   /* the host gave this guest another access: the drawing is shown again, written or looked at */
   access(access: 'edit' | 'look' | 'host'): void {
     const looking = access === 'look';
-    if (looking === this.looking) return;
+    if (looking === this.looking) {
+      return;
+    }
     this.looking = looking;
     void this.ready.then(() => this.stale([this.documentId]));
   }
@@ -143,7 +153,9 @@ export class GuestBackend extends GuestWire {
   /* the drawing as the host has it now, with what this guest changed and the host did not carry out yet */
   shown(drawing: Shared): void {
     const text = this.welcomed.form.pageText(this.welcomed.identity, drawing);
-    if (this.project.text(this.documentId) === text) return;
+    if (this.project.text(this.documentId) === text) {
+      return;
+    }
     this.project.write(this.documentId, text).catch(ignored('backends/guest'));
   }
 

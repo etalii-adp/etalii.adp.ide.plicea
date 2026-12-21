@@ -266,5 +266,10 @@ export const BY_DOMAIN: IconGroup[] = DOMAINS.map(([domain, words, icons]) => [
 export const ICONSET: IconGroup[] = [...GENERAL, ...BY_DOMAIN];
 /* how many different icons there are: a domain also offers icons of other categories */
 export const ICON_COUNT = new Set(ICONSET.flatMap(group => group[1].map(choice => choice.name))).size;
-for (const [, , icons] of DOMAINS)
-  for (const [iconName, , , drawing] of icons) if (drawing) libraryIcons[iconName] = drawing;
+for (const [, , icons] of DOMAINS) {
+  for (const [iconName, , , drawing] of icons) {
+    if (drawing) {
+      libraryIcons[iconName] = drawing;
+    }
+  }
+}

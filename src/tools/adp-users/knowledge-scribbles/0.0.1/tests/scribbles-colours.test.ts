@@ -18,7 +18,9 @@ function tokensOf(css: string, selector: string): Map<string, string> {
   assert.notEqual(from, -1, `tokens.css has no rule for ${selector}`);
   const rule = css.slice(from, css.indexOf('\n}', from));
   const tokens = new Map<string, string>();
-  for (const [, name, value] of rule.matchAll(/^\s*--([a-z-]+):\s*([^;]+);/gm)) tokens.set(name, value.trim());
+  for (const [, name, value] of rule.matchAll(/^\s*--([a-z-]+):\s*([^;]+);/gm)) {
+    tokens.set(name, value.trim());
+  }
   return tokens;
 }
 const css = readFileSync('src/core/client/common/css/tokens.css', 'utf8');
@@ -63,11 +65,16 @@ function tokenOf(colour: string): string {
 test('every colour of the palette is a token of its own that both themes have a value for', () => {
   const tokens = PALETTE.map(tokenOf);
   assert.equal(new Set(tokens).size, PALETTE.length, 'two colours of the palette are one token');
-  for (const [theme, has] of THEMES)
-    for (const token of tokens) assert.ok(has.has(token), `the ${theme} theme has no --${token}`);
+  for (const [theme, has] of THEMES) {
+    for (const token of tokens) {
+      assert.ok(has.has(token), `the ${theme} theme has no --${token}`);
+    }
+  }
   /* the light theme has its own value for each, and does not take the dark one */
   const own = tokensOf(css, ":root[data-theme='light']");
-  for (const token of tokens) assert.ok(own.has(token), `the light theme takes --${token} from the dark one`);
+  for (const token of tokens) {
+    assert.ok(own.has(token), `the light theme takes --${token} from the dark one`);
+  }
 });
 
 test('no colour of the palette is the colour of the surface in either theme, and each stands out from it', () => {

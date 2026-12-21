@@ -18,13 +18,17 @@ const reference = JSON.parse(readFileSync(join(TESTS, 'reference/findings.json')
 test('every notebook is found wrong where nbformat finds it wrong, and nowhere else', () => {
   let compared = 0;
   for (const [file, expected] of Object.entries(reference)) {
-    if (typeof expected === 'string') continue;
+    if (typeof expected === 'string') {
+      continue;
+    }
     const findings = findingsOf(readFileSync(join(TESTS, file), 'utf8'));
     const errors = [...new Set(findings.filter(one => one.severity === 'error').map(one => one.path))].sort();
     const warnings = [...new Set(findings.filter(one => one.severity === 'warning').map(one => one.path))].sort();
     assert.deepEqual(errors, expected.errors, `${file}: ${findings.map(one => one.message).join(' | ')}`);
     /* nbformat repairs ids that recur and reads version 3 to convert it: those are warnings */
-    for (const path of expected.warnings) assert.ok(warnings.includes(path), `${file}: warning at ${path}`);
+    for (const path of expected.warnings) {
+      assert.ok(warnings.includes(path), `${file}: warning at ${path}`);
+    }
     compared++;
   }
   assert.ok(compared >= 75, `${compared}`);

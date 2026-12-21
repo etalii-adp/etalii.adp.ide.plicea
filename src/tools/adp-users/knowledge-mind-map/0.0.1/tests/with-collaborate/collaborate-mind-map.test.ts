@@ -58,7 +58,9 @@ function moved(doc: MindTree, parent: string, from: number, to: number): MindTre
 test('a mind map is its nodes and back, and a node without an id gets one', () => {
   const shared = nodesOf(tree());
   assert.deepEqual(treeOf(shared), tree());
-  for (const node of shared.objects) assert.deepEqual(nodeOfLine(MIND_LINES.lineOf(node)), node);
+  for (const node of shared.objects) {
+    assert.deepEqual(nodeOfLine(MIND_LINES.lineOf(node)), node);
+  }
   assert.equal(needsIds(tree()), false);
   const plain: MindTree = { root: { text: 'Topic', children: [{ text: 'One' }, { text: 'Two' }] } };
   assert.equal(needsIds(plain), true);

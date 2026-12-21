@@ -145,9 +145,15 @@ export function insert(
         after: after ?? undefined,
       })
     : addProperty(table, name, type, after ?? undefined);
-  if (!added.made) return added;
-  if (after === null) moveProperty(table, added.made);
-  if (after !== undefined) moveColumn(table, view, added.made, after ?? undefined);
+  if (!added.made) {
+    return added;
+  }
+  if (after === null) {
+    moveProperty(table, added.made);
+  }
+  if (after !== undefined) {
+    moveColumn(table, view, added.made, after ?? undefined);
+  }
   return added;
 }
 
@@ -165,7 +171,9 @@ export const viewIn = (table: KnowledgeTableDocument, id: string): TableView | u
 export function resize(event: PointerEvent, { shown, view }: Of, property: string): void {
   const head = (event.currentTarget as HTMLElement).parentElement;
   const sheet = head?.closest('table');
-  if (event.button !== 0 || !head || !sheet) return;
+  if (event.button !== 0 || !head || !sheet) {
+    return;
+  }
   event.stopPropagation();
   event.preventDefault();
   /* the cells of the column: its header, those of the rows, and those of the lines of the calculations */
@@ -180,8 +188,11 @@ export function resize(event: PointerEvent, { shown, view }: Of, property: strin
   const back = (): void =>
     cells.forEach((cell, i) => {
       const style = was[i];
-      if (style === null) cell.removeAttribute('style');
-      else cell.setAttribute('style', style);
+      if (style === null) {
+        cell.removeAttribute('style');
+      } else {
+        cell.setAttribute('style', style);
+      }
       cell.classList.toggle('sized', cell.dataset.sized === '1');
     });
   follow(event, event.currentTarget as HTMLElement, {
@@ -193,8 +204,11 @@ export function resize(event: PointerEvent, { shown, view }: Of, property: strin
       }
     },
     up() {
-      if (width === Math.round(from)) back();
-      else shown.act(table => setColumn(table, view.id, property, { width }));
+      if (width === Math.round(from)) {
+        back();
+      } else {
+        shown.act(table => setColumn(table, view.id, property, { width }));
+      }
     },
     cancel: back,
   });
@@ -262,10 +276,14 @@ export function useHeaders({
   const look = looksOf(view, properties);
   /* the name that was typed is the property's, unless it is left with Escape; it is asked once */
   const named = (id: string, field: HTMLInputElement, keep: boolean): void => {
-    if (field.dataset.done) return;
+    if (field.dataset.done) {
+      return;
+    }
     field.dataset.done = '1';
     open.rename('');
-    if (keep) act(table => renameProperty(table, id, field.value));
+    if (keep) {
+      act(table => renameProperty(table, id, field.value));
+    }
   };
   return { picked, pick, locked, act, of, look, named, shown, view, properties, naming, open, all };
 }

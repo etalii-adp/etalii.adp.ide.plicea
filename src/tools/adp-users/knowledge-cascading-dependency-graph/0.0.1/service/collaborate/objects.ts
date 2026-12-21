@@ -33,7 +33,9 @@ export function lineOfCascading(object: CascadingObject): string {
   const line: Record<string, unknown> = {};
   for (const key of KEYS[object.t]) {
     const value = (object as Record<string, unknown>)[key];
-    if (value !== undefined) line[key] = value;
+    if (value !== undefined) {
+      line[key] = value;
+    }
   }
   return JSON.stringify(line);
 }
@@ -45,28 +47,51 @@ export function cascadingOfLine(line: string): CascadingObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'e' && t !== 'd') return undefined;
-  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) return undefined;
-  if (typeof object.id !== 'string' || !object.id.startsWith(`${t}.`) || !ID.test(object.id.slice(2))) return undefined;
-  if (!isNumber(object.order)) return undefined;
+  if (t !== 'e' && t !== 'd') {
+    return undefined;
+  }
+  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) {
+    return undefined;
+  }
+  if (typeof object.id !== 'string' || !object.id.startsWith(`${t}.`) || !ID.test(object.id.slice(2))) {
+    return undefined;
+  }
+  if (!isNumber(object.order)) {
+    return undefined;
+  }
   if (t === 'e') {
-    if (typeof object.name !== 'string' || object.name.length > MOST_TEXT) return undefined;
-    if (!isNumber(object.x) || !isNumber(object.y) || !isPercent(object.knockout)) return undefined;
-    if (object.warning !== undefined && !isPercent(object.warning)) return undefined;
-    if (object.critical !== undefined && object.critical !== true) return undefined;
+    if (typeof object.name !== 'string' || object.name.length > MOST_TEXT) {
+      return undefined;
+    }
+    if (!isNumber(object.x) || !isNumber(object.y) || !isPercent(object.knockout)) {
+      return undefined;
+    }
+    if (object.warning !== undefined && !isPercent(object.warning)) {
+      return undefined;
+    }
+    if (object.critical !== undefined && object.critical !== true) {
+      return undefined;
+    }
     return object as CascadingObject;
   }
-  if (typeof object.from !== 'string' || typeof object.to !== 'string') return undefined;
-  if (!ID.test(object.from) || !ID.test(object.to)) return undefined;
+  if (typeof object.from !== 'string' || typeof object.to !== 'string') {
+    return undefined;
+  }
+  if (!ID.test(object.from) || !ID.test(object.to)) {
+    return undefined;
+  }
   /* a straight line is shared as none */
   if (
     object.route !== undefined &&
     (object.route === STRAIGHT || !(ROUTES as readonly unknown[]).includes(object.route))
-  )
+  ) {
     return undefined;
+  }
   return object as CascadingObject;
 }
 
@@ -104,13 +129,17 @@ export function withIds(given: CascadingDocument): CascadingDocument {
   for (const element of doc.elements) {
     if (!ID.test(element.id ?? '') || taken.has(element.id)) {
       const id = freeId(doc);
-      if (element.id && !renamed.has(element.id) && !taken.has(element.id)) renamed.set(element.id, id);
+      if (element.id && !renamed.has(element.id) && !taken.has(element.id)) {
+        renamed.set(element.id, id);
+      }
       element.id = id;
     }
     taken.add(element.id);
   }
   for (const one of doc.dependencies) {
-    if (!ID.test(one.id ?? '') || taken.has(one.id)) one.id = freeId(doc);
+    if (!ID.test(one.id ?? '') || taken.has(one.id)) {
+      one.id = freeId(doc);
+    }
     taken.add(one.id);
     one.from = renamed.get(one.from) ?? one.from;
     one.to = renamed.get(one.to) ?? one.to;
@@ -161,7 +190,9 @@ export function cascadingSharedOf(
 export function cascadingNeedsIds(doc: CascadingDocument): boolean {
   const seen = new Set<string>();
   return [...doc.elements, ...doc.dependencies].some(one => {
-    if (!ID.test(one.id ?? '') || seen.has(one.id)) return true;
+    if (!ID.test(one.id ?? '') || seen.has(one.id)) {
+      return true;
+    }
     seen.add(one.id);
     return false;
   });

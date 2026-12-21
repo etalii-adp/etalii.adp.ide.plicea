@@ -74,8 +74,12 @@ export function applyGestures(set: Partial<Record<keyof Gestures, unknown>>): vo
 /* whether a click or a frame adds to what is selected (or takes what is clicked out of it), by the keys held */
 export function addsToSelection(event: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }): boolean {
   const control = event.ctrlKey || event.metaKey;
-  if (GESTURES.adds === 'shift') return event.shiftKey;
-  if (GESTURES.adds === 'ctrl') return control;
+  if (GESTURES.adds === 'shift') {
+    return event.shiftKey;
+  }
+  if (GESTURES.adds === 'ctrl') {
+    return control;
+  }
   return event.shiftKey || control;
 }
 /* the button of the mouse that moves the canvas from anywhere, as PointerEvent.button counts them */
@@ -96,13 +100,17 @@ const AFTER = 400;
    pointer is let go (done) it opens where nothing moved, and is kept away where the canvas was moved. Answers what is
    told when the pointer is let go; a press of another button needs nothing. */
 export function menuAfterPress(event: PointerEvent): (moved: boolean) => void {
-  if (event.button !== 2) return () => {};
+  if (event.button !== 2) {
+    return () => {};
+  }
   const target = event.target instanceof Element ? event.target : null;
   const { clientX, clientY, screenX, screenY, shiftKey, ctrlKey, altKey, metaKey } = event;
   let held = false;
   let going = true;
   const hold = (menu: MouseEvent): void => {
-    if (ASKED.has(menu) || !going) return;
+    if (ASKED.has(menu) || !going) {
+      return;
+    }
     held = true;
     menu.preventDefault();
     menu.stopImmediatePropagation();
@@ -117,7 +125,9 @@ export function menuAfterPress(event: PointerEvent): (moved: boolean) => void {
     going = false;
     stop();
     /* the menu the browser gave on the press opens now; where it gives it on letting go, it comes by itself */
-    if (!held || !target?.isConnected) return;
+    if (!held || !target?.isConnected) {
+      return;
+    }
     const again = new MouseEvent('contextmenu', {
       bubbles: true,
       cancelable: true,
@@ -148,11 +158,17 @@ const PAGE = 400;
 export function wheelTurn(event: WheelEvent, own = false): WheelTurn {
   const control = event.ctrlKey || event.metaKey;
   if (GESTURES.wheel === 'zoom') {
-    if (own && control) return { does: 'own', factor: wheelFactor(event) };
+    if (own && control) {
+      return { does: 'own', factor: wheelFactor(event) };
+    }
     return { does: 'zoom', factor: wheelFactor(event) };
   }
-  if (control) return { does: 'zoom', factor: wheelFactor(event) };
-  if (own && event.altKey) return { does: 'own', factor: wheelFactor(event) };
+  if (control) {
+    return { does: 'zoom', factor: wheelFactor(event) };
+  }
+  if (own && event.altKey) {
+    return { does: 'own', factor: wheelFactor(event) };
+  }
   const unit = event.deltaMode === 1 ? LINE : event.deltaMode === 2 ? PAGE : 1;
   /* Shift turns the wheel across, where the browser did not already */
   const [dx, dy] =

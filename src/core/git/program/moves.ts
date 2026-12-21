@@ -50,21 +50,27 @@ function committedOf(repository: string, head: string, path: string): Promise<Bu
       .fileAt(repository, head, path)
       .catch(() => null);
     committed.set(key, found);
-    if (committed.size > MOST_KEPT) committed.delete(committed.keys().next().value as string);
+    if (committed.size > MOST_KEPT) {
+      committed.delete(committed.keys().next().value as string);
+    }
   }
   return found;
 }
 
 /* the side of a file, where it is one that can be paired: not empty, not too large */
 function sideOf(change: Changed, bytes: Buffer | null): Side | null {
-  if (!bytes?.length || bytes.length > MOST_BYTES) return null;
+  if (!bytes?.length || bytes.length > MOST_BYTES) {
+    return null;
+  }
   const text = !bytes.subarray(0, LOOKED_AT).includes(0);
   return { change, bytes, ...(text ? { lines: linesOf(bytes.toString('utf8')) } : {}) };
 }
 async function onDisk(repository: string, path: string): Promise<Buffer | null> {
   const file = join(repository, ...path.split('/'));
   const about = await lstat(file).catch(() => null);
-  if (!about?.isFile() || !about.size || about.size > MOST_BYTES) return null;
+  if (!about?.isFile() || !about.size || about.size > MOST_BYTES) {
+    return null;
+  }
   return readFile(file).catch(() => null);
 }
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
@@ -72,16 +78,18 @@ const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 /* the pairs that are one file each, the most alike first: the same bytes, then the same name, then the path */
 function pairsOf(gone: readonly Side[], come: readonly Side[]): Pair[] {
   const pairs: Pair[] = [];
-  for (const one of gone)
+  for (const one of gone) {
     for (const other of come) {
       const score = one.bytes.equals(other.bytes)
         ? 1
         : one.lines && other.lines
           ? similarity(one.lines, other.lines)
           : 0;
-      if (score >= MOVED_ENOUGH)
+      if (score >= MOVED_ENOUGH) {
         pairs.push({ gone: one, come: other, score, sameName: nameOf(one.change.path) === nameOf(other.change.path) });
+      }
     }
+  }
   return pairs.sort(
     (a, b) =>
       b.score - a.score ||
@@ -101,7 +109,9 @@ export async function withMoves(
 ): Promise<Changed[]> {
   const gone = changed.filter(change => change.state === ChangeState.DELETED);
   const come = changed.filter(change => change.state === ChangeState.UNVERSIONED || change.state === ChangeState.ADDED);
-  if (!head || !gone.length || !come.length || gone.length > MOST_GONE || come.length > MOST_NEW) return [...changed];
+  if (!head || !gone.length || !come.length || gone.length > MOST_GONE || come.length > MOST_NEW) {
+    return [...changed];
+  }
   const inside = root ? root + '/' : '';
   const [goneSides, comeSides] = await Promise.all([
     Promise.all(gone.map(async change => sideOf(change, await committedOf(repository, head, inside + change.path)))),
@@ -114,7 +124,9 @@ export async function withMoves(
   const paired = new Map<Changed, Changed>();
   const taken = new Set<Changed>();
   for (const { gone: one, come: other } of pairs) {
-    if (taken.has(one.change) || paired.has(other.change)) continue;
+    if (taken.has(one.change) || paired.has(other.change)) {
+      continue;
+    }
     taken.add(one.change);
     paired.set(other.change, { path: other.change.path, state: ChangeState.RENAMED, previous: one.change.path });
   }

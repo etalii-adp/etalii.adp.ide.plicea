@@ -39,7 +39,9 @@ export function knownCode(lib: Library, code: string): string | undefined {
   const lookup = lib.MSLookup.getInstance();
   for (const kept of [6, 4, 2]) {
     const tried = code.slice(0, 10) + code.slice(10, 10 + kept).padEnd(6, '0') + code.slice(16);
-    if (lookup.getMSLInfo(tried)) return tried;
+    if (lookup.getMSLInfo(tried)) {
+      return tried;
+    }
   }
   return undefined;
 }
@@ -47,7 +49,9 @@ export function knownCode(lib: Library, code: string): string | undefined {
    the same symbol, or of the nearest one the library knows */
 function idOf(lib: Library, scheme: string, code: string): string | undefined {
   const drawn = drawnCode(scheme, code);
-  if (!drawn) return undefined;
+  if (!drawn) {
+    return undefined;
+  }
   return schemeOf(scheme)?.letters ? knownCode(lib, drawn) : drawn;
 }
 let library: Promise<Library> | undefined;
@@ -94,7 +98,9 @@ export function shapeOfRule(lib: Library, rule: number): GraphicShape | undefine
 }
 /** How a tactical graphic of a scheme is measured, where mil-sym-ts draws it by measures as well as places. */
 export async function graphicShape(scheme: string, code: string): Promise<GraphicShape | undefined> {
-  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons) return undefined;
+  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons) {
+    return undefined;
+  }
   const lib = await loaded();
   const drawn = idOf(lib, scheme, code);
   const info = drawn ? lib.MSLookup.getInstance().getMSLInfo(drawn) : undefined;
@@ -110,7 +116,9 @@ const keysOf = (lib: Library, modifiers: Readonly<Record<string, string>>): Map<
     } catch {
       /* a modifier the library does not know of is not drawn */
     }
-    if (key) map.set(key, value);
+    if (key) {
+      map.set(key, value);
+    }
   }
   return map;
 };
@@ -131,7 +139,9 @@ const OBSTACLE_GREEN = '#00FF00';
 /** The line colour of a control measure by its numeric code (30 or 20 digits), as GRAPHIC_COLOURS says. */
 export function graphicColour(lib: Library, drawn: string): string | undefined {
   const ids = lib.SymbolID;
-  if (ids.getSymbolSet(drawn) !== ids.SymbolSet_ControlMeasure) return undefined;
+  if (ids.getSymbolSet(drawn) !== ids.SymbolSet_ControlMeasure) {
+    return undefined;
+  }
   switch (ids.getAffiliation(drawn)) {
     case ids.StandardIdentity_Affiliation_Friend:
     case ids.StandardIdentity_Affiliation_AssumedFriend:
@@ -150,11 +160,15 @@ export function graphicColour(lib: Library, drawn: string): string | undefined {
     the main attack: point 1 the tip of its arrowhead), as mil-sym-ts documents the draw rule it is drawn by; none for a
     symbol of one place or one the library does not draw. */
 export async function anchorGuide(scheme: string, code: string): Promise<string | undefined> {
-  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons) return undefined;
+  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons) {
+    return undefined;
+  }
   const lib = await loaded();
   const drawn = idOf(lib, scheme, code);
   const info = drawn ? lib.MSLookup.getInstance().getMSLInfo(drawn) : undefined;
-  if (!info || (info.getGeometry() === 'point' && info.getMaxPointCount() <= 1)) return undefined;
+  if (!info || (info.getGeometry() === 'point' && info.getMaxPointCount() <= 1)) {
+    return undefined;
+  }
   const rule = info.getDrawRule();
   const rules = lib.DrawRules as unknown as Readonly<Record<string, unknown>>;
   const name = Object.keys(rules).find(one => rules[one] === rule);
@@ -166,15 +180,22 @@ export async function anchorGuide(scheme: string, code: string): Promise<string 
 export async function symbolInfo(scheme: string, code: string): Promise<SymbolInfo> {
   const known = schemeOf(scheme);
   const none = { name: '', points: { min: 1, max: 1 }, modifiers: [], graphic: false };
-  if (!known?.drawn) return { scheme, code, standard: known?.label ?? scheme, drawn: false, why: 'scheme', ...none };
-  if (!drawnCode(scheme, code)) return { scheme, code, standard: known.label, drawn: false, why: 'code', ...none };
+  if (!known?.drawn) {
+    return { scheme, code, standard: known?.label ?? scheme, drawn: false, why: 'scheme', ...none };
+  }
+  if (!drawnCode(scheme, code)) {
+    return { scheme, code, standard: known.label, drawn: false, why: 'code', ...none };
+  }
   const lib = await loaded();
   const drawn = idOf(lib, scheme, code);
   const info = drawn && lib.MSLookup.getInstance().getMSLInfo(drawn);
-  if (!info) return { scheme, code, standard: known.label, drawn: false, why: 'code', ...none };
+  if (!info) {
+    return { scheme, code, standard: known.label, drawn: false, why: 'code', ...none };
+  }
   const graphic = info.getGeometry() !== 'point' || info.getMaxPointCount() > 1;
-  if (graphic && known.icons)
+  if (graphic && known.icons) {
     return { scheme, code, standard: known.label, drawn: false, why: 'scheme', ...none, name: info.getName() };
+  }
   return {
     scheme,
     code,
@@ -193,9 +214,13 @@ export async function symbolInfo(scheme: string, code: string): Promise<SymbolIn
     mil-sym-ts draws the arrow itself, where the symbol moves not, or where no course is given. */
 export function courseOf(lib: Library, drawn: string, modifiers: Readonly<Record<string, string>>): number | undefined {
   const course = keysOf(lib, modifiers).get(lib.Modifiers.Q_DIRECTION_OF_MOVEMENT);
-  if (!course || !/^\d+(\.\d+)?$/.test(course)) return undefined;
+  if (!course || !/^\d+(\.\d+)?$/.test(course)) {
+    return undefined;
+  }
   const { Q_DIRECTION_OF_MOVEMENT: Q, AJ_SPEED_LEADER: AJ } = lib.Modifiers;
-  if (lib.SymbolUtilities.hasModifier(drawn, Q) || !lib.SymbolUtilities.hasModifier(drawn, AJ)) return undefined;
+  if (lib.SymbolUtilities.hasModifier(drawn, Q) || !lib.SymbolUtilities.hasModifier(drawn, AJ)) {
+    return undefined;
+  }
   return Number(course) % 360;
 }
 
@@ -273,15 +298,23 @@ export async function symbolPicture(
   modifiers: Readonly<Record<string, string>>,
   size: number,
 ): Promise<SymbolPicture | undefined> {
-  if (!drawnCode(scheme, code)) return undefined;
+  if (!drawnCode(scheme, code)) {
+    return undefined;
+  }
   const lib = await loaded();
   const drawn = idOf(lib, scheme, code);
-  if (!drawn) return undefined;
+  if (!drawn) {
+    return undefined;
+  }
   const attributes = new Map([[lib.MilStdAttributes.PixelSize, String(size)]]);
   const colour = graphicColour(lib, drawn);
-  if (colour) attributes.set(lib.MilStdAttributes.LineColor, colour);
+  if (colour) {
+    attributes.set(lib.MilStdAttributes.LineColor, colour);
+  }
   const made = lib.MilStdIconRenderer.getInstance().RenderSVG(drawn, keysOf(lib, modifiers), attributes);
-  if (!made) return undefined;
+  if (!made) {
+    return undefined;
+  }
   const bounds = made.getImageBounds?.() ?? made.getSymbolBounds();
   const symbol = made.getSymbolBounds();
   const picture: SymbolPicture = {
@@ -325,7 +358,9 @@ const pixelsOf = (size: unknown): number | undefined => {
 /* the size of an SVG picture given as a data address, read from its width and height */
 function pictureSize(href: string): { width: number; height: number } | undefined {
   const comma = href.indexOf(',');
-  if (!href.startsWith('data:image/svg+xml') || comma < 0) return undefined;
+  if (!href.startsWith('data:image/svg+xml') || comma < 0) {
+    return undefined;
+  }
   let svg: string;
   try {
     svg = href.slice(0, comma).endsWith(';base64')
@@ -337,7 +372,9 @@ function pictureSize(href: string): { width: number; height: number } | undefine
   const head = /<svg[^>]*>/.exec(svg)?.[0] ?? '';
   const width = counted(/\swidth="([\d.]+)/.exec(head)?.[1]);
   const height = counted(/\sheight="([\d.]+)/.exec(head)?.[1]);
-  if (width && height) return { width, height };
+  if (width && height) {
+    return { width, height };
+  }
   const box = /viewBox="[\d.-]+[ ,]+[\d.-]+[ ,]+([\d.]+)[ ,]+([\d.]+)"/.exec(head);
   return box ? { width: Number(box[1]), height: Number(box[2]) } : undefined;
 }
@@ -372,7 +409,9 @@ function partsOf(geometry: Their, properties: Readonly<Record<string, unknown>>)
         ]
       : [];
   }
-  if ('symbolID' in properties) return [];
+  if ('symbolID' in properties) {
+    return [];
+  }
   const dashes = Array.isArray(properties.strokeDasharray) ? properties.strokeDasharray.join(' ') : undefined;
   const fill = said(properties.fillColor);
   const filled = counted(properties.fillOpacity);
@@ -410,10 +449,14 @@ export async function graphicFigure(
   modifiers: Readonly<Record<string, string>>,
   scale: number,
 ): Promise<FigurePart[]> {
-  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons || !places.length) return [];
+  if (!drawnCode(scheme, code) || schemeOf(scheme)?.icons || !places.length) {
+    return [];
+  }
   const lib = await loaded();
   const drawn = idOf(lib, scheme, code);
-  if (!drawn) return [];
+  if (!drawn) {
+    return [];
+  }
   const xs = places.map(place => place[0]);
   const ys = places.map(place => place[1]);
   const colourOf = graphicColour(lib, drawn);
@@ -456,14 +499,20 @@ export async function graphicFigure(
 function recoloured(part: FigurePart, from: string, to: string): FigurePart {
   const swap = (colour: string | undefined): string | undefined =>
     colour && colour.slice(0, 7).toUpperCase() === from ? to + colour.slice(7) : colour;
-  if (part.kind === 'shape') return { ...part, stroke: swap(part.stroke), fill: swap(part.fill) };
-  if (part.kind === 'text') return { ...part, colour: swap(part.colour) };
+  if (part.kind === 'shape') {
+    return { ...part, stroke: swap(part.stroke), fill: swap(part.fill) };
+  }
+  if (part.kind === 'text') {
+    return { ...part, colour: swap(part.colour) };
+  }
   return { ...part, href: recolouredPicture(part.href, from, to) };
 }
 /* an SVG picture given as a data address (as the mines of a minefield) with one colour of it drawn in another */
 function recolouredPicture(href: string, from: string, to: string): string {
   const comma = href.indexOf(',');
-  if (!href.startsWith('data:image/svg+xml') || comma < 0) return href;
+  if (!href.startsWith('data:image/svg+xml') || comma < 0) {
+    return href;
+  }
   const head = href.slice(0, comma + 1);
   const coded = head.endsWith(';base64,');
   try {
@@ -479,20 +528,30 @@ function recolouredPicture(href: string, from: string, to: string): string {
     unit or graphic, present, as its code says. */
 export async function symbolList(scheme: string, search: string): Promise<readonly SymbolInfo[]> {
   const known = schemeOf(scheme);
-  if (!known?.drawn) return [];
-  if (known.letters) return letterList(known.id, known.label, search);
-  if (!known.version) return [];
+  if (!known?.drawn) {
+    return [];
+  }
+  if (known.letters) {
+    return letterList(known.id, known.label, search);
+  }
+  if (!known.version) {
+    return [];
+  }
   const lib = await loaded();
   const lookup = lib.MSLookup.getInstance();
   const wanted = search.trim().toLowerCase();
   const found: SymbolInfo[] = [];
   for (const basic of lookup.getIDList(known.version)) {
     const info = lookup.getMSLInfo(basic, known.version);
-    if (!info || (wanted && !info.getName().toLowerCase().includes(wanted))) continue;
+    if (!info || (wanted && !info.getName().toLowerCase().includes(wanted))) {
+      continue;
+    }
     /* version, context reality, friend, symbol set, present, no headquarters, no amplifier, the entity, no modifiers */
     const code = `${String(known.version).padStart(2, '0')}03${basic.slice(0, 2)}0000${basic.slice(2)}0000`;
     const graphic = info.getGeometry() !== 'point' || info.getMaxPointCount() > 1;
-    if (graphic && known.icons) continue;
+    if (graphic && known.icons) {
+      continue;
+    }
     found.push({
       scheme: known.id,
       code,
@@ -503,7 +562,9 @@ export async function symbolList(scheme: string, search: string): Promise<readon
       modifiers: info.getModifiers().map(key => letterOf(lib, key)),
       graphic,
     });
-    if (found.length >= 200) break;
+    if (found.length >= 200) {
+      break;
+    }
   }
   return found;
 }
@@ -517,11 +578,15 @@ async function letterList(scheme: string, standard: string, search: string): Pro
   const found: SymbolInfo[] = [];
   const seen = new Set<string>();
   for (const { letters, numeric } of letterCodes()) {
-    if (seen.has(letters)) continue;
+    if (seen.has(letters)) {
+      continue;
+    }
     seen.add(letters);
     const id = knownCode(lib, numeric);
     const info = id && lookup.getMSLInfo(id);
-    if (!info || (wanted && !info.getName().toLowerCase().includes(wanted))) continue;
+    if (!info || (wanted && !info.getName().toLowerCase().includes(wanted))) {
+      continue;
+    }
     found.push({
       scheme,
       code: letters,
@@ -532,7 +597,9 @@ async function letterList(scheme: string, standard: string, search: string): Pro
       modifiers: info.getModifiers().map(key => letterOf(lib, key)),
       graphic: info.getGeometry() !== 'point' || info.getMaxPointCount() > 1,
     });
-    if (found.length >= 200) break;
+    if (found.length >= 200) {
+      break;
+    }
   }
   return found;
 }

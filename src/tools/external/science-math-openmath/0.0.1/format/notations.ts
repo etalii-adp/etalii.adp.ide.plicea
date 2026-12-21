@@ -234,8 +234,9 @@ for (const name of [
   'exp',
   'ln',
   'log',
-])
+]) {
   (TABLE as Record<string, Form>)[`transc1.${name}`] = fn(name);
+}
 
 /* typed signs that are operators, by their place; a sign drawn by the keyboard as another (- as −, * as ⋅) is both */
 const INFIX: Readonly<Record<string, string>> = {
@@ -315,8 +316,11 @@ const symbolOf = (whole: string): OMS => {
   return oms(whole.slice(0, at), whole.slice(at + 1));
 };
 /* every function name of the table is a word too: sin, gcd, det */
-for (const [whole, form] of Object.entries(TABLE))
-  if (form.kind === 'function' && !(form.text in WORDS)) WORDS[form.text] = whole;
+for (const [whole, form] of Object.entries(TABLE)) {
+  if (form.kind === 'function' && !(form.text in WORDS)) {
+    WORDS[form.text] = whole;
+  }
+}
 
 /** The notations of the designer over an index of dictionaries: the table above, the binders the dictionaries name, and
     the name of what a reference names, where the sheet gives one. */

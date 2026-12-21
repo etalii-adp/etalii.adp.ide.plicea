@@ -95,9 +95,14 @@ function connectionSheet(
               label =>
                 void change(doc => {
                   const found = doc.connections?.[at];
-                  if (!found) return;
-                  if (label.trim()) found.label = label.trim();
-                  else delete found.label;
+                  if (!found) {
+                    return;
+                  }
+                  if (label.trim()) {
+                    found.label = label.trim();
+                  } else {
+                    delete found.label;
+                  }
                 }),
               locked,
             ),
@@ -162,9 +167,13 @@ export const viewWith = ({
       },
       sheet: (doc, element, sheets) => {
         const link = connectionAt(doc, element);
-        if (link >= 0) return connectionSheet(doc, link, sheets);
+        if (link >= 0) {
+          return connectionSheet(doc, link, sheets);
+        }
         const at = elementAt(doc, element);
-        if (at < 0) return null;
+        if (at < 0) {
+          return null;
+        }
         const shown = doc.elements[at];
         const { change, locked } = sheets;
         const what = shown.end === undefined ? 'Moment' : 'Element';
@@ -172,8 +181,11 @@ export const viewWith = ({
         const time = (edge: 'begin' | 'end', value: string): void => {
           const text = value.trim();
           const why = edge === 'begin' ? whyNotBegin(shown, text) : whyNotEnd(shown, text);
-          if (why) host.shell.toast(why);
-          else void change(doc => void (doc.elements[at][edge] = text));
+          if (why) {
+            host.shell.toast(why);
+          } else {
+            void change(doc => void (doc.elements[at][edge] = text));
+          }
         };
         const count = connectionsOf(doc, at).length;
         return {
@@ -214,8 +226,11 @@ export const viewWith = ({
                     String(shown.row),
                     value => {
                       const row = Number(value.trim());
-                      if (value.trim() && Number.isInteger(row)) void change(doc => void (doc.elements[at].row = row));
-                      else host.shell.toast(`'${value}' is not a whole number.`);
+                      if (value.trim() && Number.isInteger(row)) {
+                        void change(doc => void (doc.elements[at].row = row));
+                      } else {
+                        host.shell.toast(`'${value}' is not a whole number.`);
+                      }
                     },
                     locked,
                   ),
@@ -278,12 +293,16 @@ export function useTimeRuler({ laid }: { laid: Laid }) {
   useLayoutEffect(() => {
     const kept = place.current;
     const surface = kept?.closest<HTMLElement>('.surf');
-    if (!kept || !surface) return undefined;
+    if (!kept || !surface) {
+      return undefined;
+    }
     const lay = (): void => {
       const [room, ruler] = [clip.current, strip.current];
       const held = room?.parentElement;
       const at = placeOver(surface);
-      if (!room || !ruler) return;
+      if (!room || !ruler) {
+        return;
+      }
       /* without a layer over the document area the ruler is drawn in its place, which it takes */
       if (!held?.classList.contains('steady') || !at) {
         kept.style.display = 'none';
@@ -307,7 +326,9 @@ export function useTimeRuler({ laid }: { laid: Laid }) {
     surface.addEventListener('scroll', lay);
     const moved = new MutationObserver(lay);
     const plane = surface.querySelector(':scope > .pl');
-    if (plane) moved.observe(plane, { attributes: true, attributeFilter: ['style'] });
+    if (plane) {
+      moved.observe(plane, { attributes: true, attributeFilter: ['style'] });
+    }
     const sized = new ResizeObserver(lay);
     sized.observe(surface);
     sized.observe(kept);
@@ -386,13 +407,19 @@ export function useTimeline(
   const markedNow = doc && selecting.ids.length === 1 ? idOfKey(doc, selecting.ids[0]) : undefined;
   const markedAll = doc ? selecting.ids.flatMap(key => idOfKey(doc, key) ?? []) : [];
   useEffect(() => {
-    if (shared) together?.report({ selection: markedAll });
+    if (shared) {
+      together?.report({ selection: markedAll });
+    }
   }, [!!shared, markedAll.join(' ')]);
   useLayoutEffect(() => {
-    if (!shared || !doc) return;
+    if (!shared || !doc) {
+      return;
+    }
     const was = marked.current;
     marked.current = { id: markedNow, doc };
-    if (!was.id || was.doc === doc || markedNow === was.id) return;
+    if (!was.id || was.doc === doc || markedNow === was.id) {
+      return;
+    }
     const key = keyOfId(doc, was.id);
     if (key && key !== picked) {
       marked.current = { id: was.id, doc };
@@ -402,14 +429,20 @@ export function useTimeline(
   const followed = shared?.following?.view;
   useLayoutEffect(() => {
     const surface = plane.current?.closest<HTMLElement>('.surf');
-    if (followed && surface) showMiddle(surface, item.id, followed);
+    if (followed && surface) {
+      showMiddle(surface, item.id, followed);
+    }
   }, [followed?.x, followed?.y]);
   const looked = (): void => {
-    if (!shared) return;
+    if (!shared) {
+      return;
+    }
     requestAnimationFrame(() => {
       const surface = plane.current?.closest<HTMLElement>('.surf');
       const view = surface && middleOf(surface);
-      if (view) together?.report({ view });
+      if (view) {
+        together?.report({ view });
+      }
     });
   };
   useEffect(looked, [!!shared]);
@@ -429,13 +462,17 @@ export function useTimeline(
   const no = locked ? 'The timeline cannot be changed.' : null;
   /* changes the document and selects what the change answers; typing starts in what it added */
   const run = (operation: (doc: TimelineDocument) => string, typing = false): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     let next = '';
     void change(
       doc => void (next = operation(doc)),
       () => next,
     ).then(() => {
-      if (typing && next) rename(next);
+      if (typing && next) {
+        rename(next);
+      }
     });
   };
   const offered = (): MenuEntry[] => {
@@ -458,11 +495,17 @@ export function useTimeline(
     },
     { label: 'Add moment here', disabled: no, action: () => run(d => addElement(d, { begin: time, row }), true) },
   ];
-  if (!doc || !laid || !doc.elements.length) return { stop: 0 as const, host, up, offered, arranging, adds };
+  if (!doc || !laid || !doc.elements.length) {
+    return { stop: 0 as const, host, up, offered, arranging, adds };
+  }
   const boxes = doc.elements.map(element => placed(laid, element));
   const connections = doc.connections ?? [];
   const findingOf = new Map<string, Finding>();
-  for (const finding of findings) if (!findingOf.has(finding.element)) findingOf.set(finding.element, finding);
+  for (const finding of findings) {
+    if (!findingOf.has(finding.element)) {
+      findingOf.set(finding.element, finding);
+    }
+  }
   /* where a point of the page is on the plane, and the time and the row there */
   const onIt = (x: number, y: number): Point => (plane.current ? onPlane(plane.current, { x, y }) : { x: 0, y: 0 });
   const placeOf = (x: number, y: number): { time: number; row: number } => {
@@ -476,14 +519,18 @@ export function useTimeline(
     const at = elementAt(doc, key);
     const was = doc.elements[at]?.label;
     const label = text.trim() || (doc.elements[at]?.end === undefined ? 'Moment' : 'Element');
-    if (locked || was === undefined || label === was) return;
+    if (locked || was === undefined || label === was) {
+      return;
+    }
     void change(d => void (d.elements[at].label = label));
   };
   /* Draws a connection from an element to the pointer (from its begin: from the pointer to it), and once it is let go
      over another element connects the two; let go on the empty timeline, it adds an element there, connected. */
   const relateFrom = (event: PointerEvent, at: number, backwards: boolean): void => {
     const surface = plane.current;
-    if (!surface || locked || event.button) return;
+    if (!surface || locked || event.button) {
+      return;
+    }
     event.stopPropagation();
     event.preventDefault();
     take(event);
@@ -491,7 +538,9 @@ export function useTimeline(
     let moved = false;
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
-        if (!moved && still(dx, dy)) return;
+        if (!moved && still(dx, dy)) {
+          return;
+        }
         moved = true;
         const pointer = onIt(now.clientX, now.clientY);
         drawBand(backwards ? connectionPath(pointer, into(boxes[at])) : connectionPath(outOf(boxes[at]), pointer));
@@ -505,11 +554,16 @@ export function useTimeline(
         const target = thingAt(surface, now.clientX, now.clientY, 'data-elm');
         if (target !== null) {
           const other = Number(target);
-          if (other === at) host.shell.toast(SELF);
-          else run(d => (backwards ? relate(d, other, at) : relate(d, at, other)));
+          if (other === at) {
+            host.shell.toast(SELF);
+          } else {
+            run(d => (backwards ? relate(d, other, at) : relate(d, at, other)));
+          }
           return;
         }
-        if (thingAt(surface, now.clientX, now.clientY, 'data-link') !== null) return;
+        if (thingAt(surface, now.clientX, now.clientY, 'data-link') !== null) {
+          return;
+        }
         const place = placeOf(now.clientX, now.clientY);
         run(d => addRelated(d, at, place.time, place.row, backwards), true);
       },
@@ -521,14 +575,21 @@ export function useTimeline(
   const pressElement = (at: number) => {
     const press = selecting.press(elementKey(at));
     return (event: PointerEvent): void => {
-      if (renaming === elementKey(at)) return;
-      if (relating && !addsToSelection(event)) relateFrom(event, at, false);
-      else press(event);
+      if (renaming === elementKey(at)) {
+        return;
+      }
+      if (relating && !addsToSelection(event)) {
+        relateFrom(event, at, false);
+      } else {
+        press(event);
+      }
     };
   };
   /* A grip of a selected period is dragged: that edge follows the pointer, and stops at the other edge. */
   const grip = (at: number, edge: 'begin' | 'end') => (event: PointerEvent) => {
-    if (locked || event.button || !plane.current) return;
+    if (locked || event.button || !plane.current) {
+      return;
+    }
     event.stopPropagation();
     event.preventDefault();
     take(event);
@@ -536,15 +597,21 @@ export function useTimeline(
     let time: number | null = null;
     follow(event, event.currentTarget as HTMLElement, {
       move: (dx, dy, now) => {
-        if (time === null && still(dx, dy)) return;
+        if (time === null && still(dx, dy)) {
+          return;
+        }
         time = to(now.clientX, now.clientY);
         const draft = structuredClone(live.doc) as TimelineDocument | null;
-        if (!draft?.elements[at]) return;
+        if (!draft?.elements[at]) {
+          return;
+        }
         resize(draft.elements[at], edge, time);
         live.show(draft);
       },
       up: () => {
-        if (time === null) return;
+        if (time === null) {
+          return;
+        }
         const at2 = time;
         void change(d => void (d.elements[at] && resize(d.elements[at], edge, at2)), elementKey(at));
       },
@@ -560,7 +627,9 @@ export function useTimeline(
   const lone = selecting.ids.length === 1 ? elementAt(doc, selecting.ids[0]) : -1;
   const boxOf = (id: string): { x: number; y: number; width: number; height: number } | undefined => {
     const at = placeOfId(doc, id);
-    if (at < 0) return undefined;
+    if (at < 0) {
+      return undefined;
+    }
     const box = boxes[at];
     return { x: box.left - 4, y: box.middle - GRID.box / 2 - 4, width: box.right - box.left + 8, height: GRID.box + 8 };
   };
@@ -575,16 +644,22 @@ export function useTimeline(
   const giveEnd = (at: number): void =>
     ask('Give it an end', 'End', doc.elements[at].begin, 'Set', end => {
       const why = whyNotEnd(doc.elements[at], end);
-      if (why) host.shell.toast(why);
-      else run(d => ((d.elements[at].end = end), elementKey(at)));
+      if (why) {
+        host.shell.toast(why);
+      } else {
+        run(d => ((d.elements[at].end = end), elementKey(at)));
+      }
     });
   const relabel = (at: number): void =>
     ask('Relabel', 'Label', connections[at]?.label ?? '', 'Set', label =>
       run(d => {
         const one = d.connections?.[at];
         if (one) {
-          if (label) one.label = label;
-          else delete one.label;
+          if (label) {
+            one.label = label;
+          } else {
+            delete one.label;
+          }
         }
         return connectionKey(at);
       }),
@@ -606,7 +681,7 @@ export function useTimeline(
       ];
     }
     const connection = connectionAt(doc, key);
-    if (connection >= 0)
+    if (connection >= 0) {
       return [
         { label: 'Relabel', shortcut: KEYS.rename, disabled: no, action: () => relabel(connection) },
         '-',
@@ -620,8 +695,11 @@ export function useTimeline(
         arranging(),
         ...offered(),
       ];
+    }
     const at = elementAt(doc, key);
-    if (at < 0) return [];
+    if (at < 0) {
+      return [];
+    }
     const element = doc.elements[at];
     const count = connectionsOf(doc, at).length;
     return [

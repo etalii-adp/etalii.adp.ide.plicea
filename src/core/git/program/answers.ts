@@ -22,9 +22,15 @@ export { git } from '../port';
 /* The state of one entry of `status --porcelain=v2`, by its two letters: what is staged, then what is in the folder. A
    file that is gone is deleted whatever was staged of it; one that git was told of and has no commit of is added. */
 function stateOf(xy: string): ChangeState {
-  if (xy.includes('D')) return ChangeState.DELETED;
-  if (xy.includes('A')) return ChangeState.ADDED;
-  if (xy.includes('R') || xy.includes('C')) return ChangeState.RENAMED;
+  if (xy.includes('D')) {
+    return ChangeState.DELETED;
+  }
+  if (xy.includes('A')) {
+    return ChangeState.ADDED;
+  }
+  if (xy.includes('R') || xy.includes('C')) {
+    return ChangeState.RENAMED;
+  }
   return ChangeState.MODIFIED;
 }
 /* reads `status --porcelain=v2 -z --branch`: its headers, and an entry for every file, each ended by a NUL */
@@ -33,15 +39,19 @@ export function parseStatus(out: string): StatusRead {
   const parts = out.split('\0');
   for (let at = 0; at < parts.length; at++) {
     const part = parts[at];
-    if (part.startsWith('# branch.oid ')) read.head = part.slice(13) === '(initial)' ? '' : part.slice(13);
-    else if (part.startsWith('# branch.head ')) read.branch = part.slice(14) === '(detached)' ? '' : part.slice(14);
-    else if (part.startsWith('# branch.upstream ')) read.upstream = part.slice(18);
-    else if (part.startsWith('# branch.ab ')) {
+    if (part.startsWith('# branch.oid ')) {
+      read.head = part.slice(13) === '(initial)' ? '' : part.slice(13);
+    } else if (part.startsWith('# branch.head ')) {
+      read.branch = part.slice(14) === '(detached)' ? '' : part.slice(14);
+    } else if (part.startsWith('# branch.upstream ')) {
+      read.upstream = part.slice(18);
+    } else if (part.startsWith('# branch.ab ')) {
       const [, ahead, behind] = /^\+(\d+) -(\d+)$/.exec(part.slice(12)) ?? [];
       read.ahead = Number(ahead) || 0;
       read.behind = Number(behind) || 0;
-    } else if (part.startsWith('? ')) read.changed.push({ path: part.slice(2), state: ChangeState.UNVERSIONED });
-    else if (part.startsWith('1 ')) {
+    } else if (part.startsWith('? ')) {
+      read.changed.push({ path: part.slice(2), state: ChangeState.UNVERSIONED });
+    } else if (part.startsWith('1 ')) {
       /* 1 XY sub mH mI mW hH hI path: the path is what follows the eighth space, and may hold spaces itself */
       const fields = part.split(' ');
       read.changed.push({ path: fields.slice(8).join(' '), state: stateOf(fields[1]) });
@@ -68,10 +78,14 @@ export function parseRefs(out: string): RefRead[] {
   for (const line of out.split('\n')) {
     const [name, object, short, peeled, upstream = '', track = ''] = line.split('\0');
     const found = KINDS.find(([prefix]) => name?.startsWith(prefix));
-    if (!found || !object) continue;
+    if (!found || !object) {
+      continue;
+    }
     const named = name.slice(found[0].length);
     /* the branch a remote has checked out is no branch of its own */
-    if (found[1] === RefKind.REMOTE && (named.endsWith('/HEAD') || !named.includes('/'))) continue;
+    if (found[1] === RefKind.REMOTE && (named.endsWith('/HEAD') || !named.includes('/'))) {
+      continue;
+    }
     /* a tag with a message names its commit */
     const full = peeled || object;
     refs.push({
@@ -93,11 +107,16 @@ export function parseRemotes(out: string): RemoteRead[] {
   const remotes = new Map<string, RemoteRead>();
   for (const line of out.split('\n')) {
     const found = /^(\S+)\t(.*) \((fetch|push)\)$/.exec(line);
-    if (!found) continue;
+    if (!found) {
+      continue;
+    }
     const [, name, address, which] = found;
     const remote = remotes.get(name) ?? { name, address: '', pushAddress: '' };
-    if (which === 'fetch') remote.address = address;
-    else remote.pushAddress = address;
+    if (which === 'fetch') {
+      remote.address = address;
+    } else {
+      remote.pushAddress = address;
+    }
     remotes.set(name, remote);
   }
   return [...remotes.values()].map(remote => ({
@@ -114,7 +133,9 @@ export function parseCommits(out: string): CommitRead[] {
     const [hash, short, parents, author, email, at, committer, committed, ...message] = record
       .replace(/^\n+/, '')
       .split('\x1f');
-    if (!hash || short === undefined) continue;
+    if (!hash || short === undefined) {
+      continue;
+    }
     commits.push({
       hash,
       short,
@@ -138,21 +159,31 @@ export function parseBlame(out: string): LineRead[] {
   let now: LineRead | undefined;
   for (const line of out.split('\n')) {
     if (line.startsWith('\t')) {
-      if (now) lines.push(now);
+      if (now) {
+        lines.push(now);
+      }
       continue;
     }
     const named = /^([0-9a-f]{40,64}) \d+ \d+(?: \d+)?$/.exec(line);
     if (named) {
       now = commits.get(named[1]);
-      if (!now) commits.set(named[1], (now = { hash: named[1], author: '', at: '', message: '' }));
+      if (!now) {
+        commits.set(named[1], (now = { hash: named[1], author: '', at: '', message: '' }));
+      }
       continue;
     }
-    if (!now) continue;
+    if (!now) {
+      continue;
+    }
     const space = line.indexOf(' ');
     const [key, value] = space < 0 ? [line, ''] : [line.slice(0, space), line.slice(space + 1)];
-    if (key === 'author') now.author = value;
-    else if (key === 'author-time') now.at = new Date(Number(value) * 1000).toISOString();
-    else if (key === 'summary') now.message = value;
+    if (key === 'author') {
+      now.author = value;
+    } else if (key === 'author-time') {
+      now.at = new Date(Number(value) * 1000).toISOString();
+    } else if (key === 'summary') {
+      now.message = value;
+    }
   }
   return lines;
 }
@@ -163,8 +194,11 @@ export function parseIgnored(out: string): string[] {
   const ignored: string[] = [];
   const parts = out.split('\0');
   for (let at = 0; at < parts.length; at++) {
-    if (parts[at].startsWith('! ')) ignored.push(parts[at].slice(2));
-    else if (parts[at].startsWith('2 ')) at++;
+    if (parts[at].startsWith('! ')) {
+      ignored.push(parts[at].slice(2));
+    } else if (parts[at].startsWith('2 ')) {
+      at++;
+    }
   }
   return ignored;
 }
@@ -182,11 +216,15 @@ export function parseFiles(out: string): FileRead[] {
   const parts = out.split('\0');
   for (let at = 0; at + 1 < parts.length; at++) {
     const letter = parts[at][0];
-    if (!letter) continue;
+    if (!letter) {
+      continue;
+    }
     if (letter === 'R' || letter === 'C') {
       const previous = parts[++at];
       files.push({ path: parts[++at], state: STATES[letter], ...(letter === 'R' ? { previous } : {}) });
-    } else files.push({ path: parts[++at], state: STATES[letter] ?? ChangeState.MODIFIED });
+    } else {
+      files.push({ path: parts[++at], state: STATES[letter] ?? ChangeState.MODIFIED });
+    }
   }
   return files;
 }
@@ -294,7 +332,9 @@ const orNone =
   <V extends unknown[]>(ask: (within: string, ...values: V) => Promise<Buffer | null>, none: RegExp) =>
   (within: string, ...values: V): Promise<Buffer | null> =>
     ask(within, ...values).catch((error: unknown) => {
-      if (error instanceof GitRefused && none.test(error.words)) return null;
+      if (error instanceof GitRefused && none.test(error.words)) {
+        return null;
+      }
       throw error;
     });
 

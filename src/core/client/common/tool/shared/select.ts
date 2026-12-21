@@ -46,7 +46,9 @@ export const relationWays = (select: string, relation: string): readonly Toolbox
 
 /* the way a key chooses, of the ways that have one; none for a key with Ctrl, Alt or the Command key held */
 export function wayOfKey(event: KeyboardEvent, groups: readonly ToolboxGroup[]): string | undefined {
-  if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return undefined;
+  if (event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) {
+    return undefined;
+  }
   const pressed = event.key.toLowerCase();
   return groups.flatMap(group => group.entries).find(entry => entry.key?.toLowerCase() === pressed)?.id;
 }
@@ -122,20 +124,29 @@ export class HeldSelect {
   attach(): () => void {
     const down = (event: KeyboardEvent): void => {
       const { way, locked, busy, choose } = this.now();
-      if (event.key !== 'Shift' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-      if (!this.pointed || locked || busy || way === SELECT || this.shifted) return;
-      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]'))
+      if (event.key !== 'Shift' || event.repeat || event.ctrlKey || event.metaKey || event.altKey) {
         return;
+      }
+      if (!this.pointed || locked || busy || way === SELECT || this.shifted) {
+        return;
+      }
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]')) {
+        return;
+      }
       this.shifted = { back: way, going: true, picked: false };
       choose(SELECT);
     };
     const up = (event: KeyboardEvent): void => {
-      if (event.key !== 'Shift' || !this.shifted) return;
+      if (event.key !== 'Shift' || !this.shifted) {
+        return;
+      }
       this.shifted.going = false;
       this.unshift();
     };
     const away = (): void => {
-      if (this.shifted) this.shifted.going = false;
+      if (this.shifted) {
+        this.shifted.going = false;
+      }
       this.unshift();
     };
     window.addEventListener('keydown', down, true);
@@ -153,18 +164,26 @@ export class HeldSelect {
   }
   /* something is selected from here on, or nothing */
   picked(some: boolean): void {
-    if (this.shifted) this.shifted.picked = some;
+    if (this.shifted) {
+      this.shifted.picked = some;
+    }
   }
   /* a gesture ended: where Shift was let go meanwhile, the way that was chosen before comes back */
   ended(): void {
-    if (this.shifted && !this.shifted.going) queueMicrotask(() => this.unshift());
+    if (this.shifted && !this.shifted.going) {
+      queueMicrotask(() => this.unshift());
+    }
   }
   private unshift(): void {
     const was = this.shifted;
     const { way, busy, choose } = this.now();
-    if (!was || busy) return;
+    if (!was || busy) {
+      return;
+    }
     this.shifted = null;
-    if (way === SELECT && !was.picked) choose(was.back);
+    if (way === SELECT && !was.picked) {
+      choose(was.back);
+    }
   }
 }
 
@@ -226,16 +245,22 @@ export function selectingOf<T>(
   const ids = idsOf(shown.picked);
   const select = (to: readonly string[]): void => {
     options.held?.picked(to.length > 0);
-    if (pickedOf(to) !== shown.picked) shown.pick(pickedOf(to));
+    if (pickedOf(to) !== shown.picked) {
+      shown.pick(pickedOf(to));
+    }
   };
   const moveAll = (moving: readonly string[], dx: number, dy: number): Promise<void> =>
     shown.change(doc => {
-      for (const id of moving) mover(id)?.by(doc, dx, dy);
+      for (const id of moving) {
+        mover(id)?.by(doc, dx, dy);
+      }
     }, pickedOf(moving));
   /* the document with what is dragged moved as far as the pointer went, drawn in its place while it is dragged */
   const live = options.live;
   const drafted = (moving: readonly string[], dx: number, dy: number): void => {
-    if (!live?.doc) return;
+    if (!live?.doc) {
+      return;
+    }
     const draft = structuredClone(live.doc) as T;
     for (const id of moving) {
       const one = mover(id);
@@ -247,7 +272,9 @@ export function selectingOf<T>(
   const press =
     (element: string) =>
     (event: PointerEvent): void => {
-      if (event.button) return;
+      if (event.button) {
+        return;
+      }
       const node = event.currentTarget as HTMLElement;
       /* the surface under it is not moved by this press */
       take(event);
@@ -260,7 +287,9 @@ export function selectingOf<T>(
       const moving = among ? ids : [element];
       const plane = node.closest('.dg') ?? node.parentElement;
       const parts = moving.flatMap(id => {
-        if (!mover(id)) return [];
+        if (!mover(id)) {
+          return [];
+        }
         const found =
           plane?.querySelector<HTMLElement>(`[data-move="${CSS.escape(id)}"]`) ?? (id === element ? node : null);
         return found ? [{ node: found, within: mover(id)?.within }] : [];
@@ -271,13 +300,21 @@ export function selectingOf<T>(
       const move = (at: PointerEvent): void => {
         const dx = (at.clientX - x) / zoom;
         const dy = (at.clientY - y) / zoom;
-        if (!went && Math.hypot(dx * zoom, dy * zoom) < SLACK) return;
-        if (shown.locked || !parts.length) return;
-        if (!went && !among) select([element]);
+        if (!went && Math.hypot(dx * zoom, dy * zoom) < SLACK) {
+          return;
+        }
+        if (shown.locked || !parts.length) {
+          return;
+        }
+        if (!went && !among) {
+          select([element]);
+        }
         went = [dx, dy];
         if (live?.doc) {
           drafted(moving, dx, dy);
-          for (const part of parts) part.node.classList.add('dragged');
+          for (const part of parts) {
+            part.node.classList.add('dragged');
+          }
           return;
         }
         for (const part of parts) {
@@ -298,14 +335,18 @@ export function selectingOf<T>(
       };
       const cancel = (): void => {
         end();
-        if (went) live?.show(null);
+        if (went) {
+          live?.show(null);
+        }
       };
       const up = (): void => {
         const by = went;
         end();
         if (!by) {
           /* a click selects what is under it alone */
-          if (ids.length !== 1 || !among) select([element]);
+          if (ids.length !== 1 || !among) {
+            select([element]);
+          }
           return;
         }
         swallowClick();
@@ -319,8 +360,12 @@ export function selectingOf<T>(
   const band = (elements: readonly string[], adds: boolean): void => {
     options.held?.ended();
     if (adds) {
-      if (elements.length) select(joined(ids, elements));
-    } else select(elements);
+      if (elements.length) {
+        select(joined(ids, elements));
+      }
+    } else {
+      select(elements);
+    }
   };
   const key = (event: KeyboardEvent): boolean => {
     if (event.key === 'Escape' && ids.length) {
@@ -354,9 +399,13 @@ export const canvasKeys = (canvas: {
 }): KeyScope => ({
   commands: () => (canvas.renaming || canvas.selecting.ids.length !== 1 ? [] : canvas.actions(canvas.selecting.ids[0])),
   keys: event => {
-    if (canvas.renaming) return false;
+    if (canvas.renaming) {
+      return false;
+    }
     const way = canvas.ways && !canvas.locked ? wayOfKey(event, canvas.ways) : undefined;
-    if (way) canvas.choose?.(way);
+    if (way) {
+      canvas.choose?.(way);
+    }
     return !!way || canvas.selecting.key(event) || !!canvas.more?.(event);
   },
 });
@@ -410,7 +459,9 @@ export function drawBand(
   let box: Box | null = null;
   room.setPointerCapture(event.pointerId);
   const move = (at: PointerEvent): void => {
-    if (!box && Math.hypot(at.clientX - from.x, at.clientY - from.y) < SLACK) return;
+    if (!box && Math.hypot(at.clientX - from.x, at.clientY - from.y) < SLACK) {
+      return;
+    }
     box = place({ x: at.clientX, y: at.clientY });
   };
   const stop = (): void => {
@@ -457,16 +508,22 @@ export const onGround = (event: Event): boolean =>
     canvas of a level, a map), and a canvas that finds its elements under the pointer itself (Scribbles) does the same
     with what it finds. */
 export function besideEverything(event: PointerEvent, unpick: () => void): void {
-  if (event.button || addsToSelection(event) || !onGround(event)) return;
+  if (event.button || addsToSelection(event) || !onGround(event)) {
+    return;
+  }
   const from = { x: event.clientX, y: event.clientY };
   const stop = (): void => {
     removeEventListener('pointerup', up, true);
     removeEventListener('pointercancel', stop, true);
   };
   const up = (at: PointerEvent): void => {
-    if (at.pointerId !== event.pointerId) return;
+    if (at.pointerId !== event.pointerId) {
+      return;
+    }
     stop();
-    if (Math.hypot(at.clientX - from.x, at.clientY - from.y) < SLACK) unpick();
+    if (Math.hypot(at.clientX - from.x, at.clientY - from.y) < SLACK) {
+      unpick();
+    }
   };
   addEventListener('pointerup', up, true);
   addEventListener('pointercancel', stop, true);
@@ -477,10 +534,14 @@ if (typeof window !== 'undefined') {
   const typing = (event: Event): boolean =>
     event.target instanceof HTMLElement && !!event.target.closest('input, textarea, select, [contenteditable]');
   window.addEventListener('keydown', event => {
-    if (event.key === ' ' && !typing(event)) space = true;
+    if (event.key === ' ' && !typing(event)) {
+      space = true;
+    }
   });
   window.addEventListener('keyup', event => {
-    if (event.key === ' ') space = false;
+    if (event.key === ' ') {
+      space = false;
+    }
   });
   window.addEventListener('blur', () => (space = false));
 }

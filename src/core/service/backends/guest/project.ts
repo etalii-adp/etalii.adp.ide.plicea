@@ -164,13 +164,17 @@ export class GuestProject {
     const kept = this.held.filter(one => KINDS.has(one.kind) && !KINDS.get(one.kind)!.storedInside);
     const ids = new Set(kept.map(one => one.id));
     const root = kept.find(one => !one.parent || !ids.has(one.parent));
-    if (!root) return this.server.files([]);
+    if (!root) {
+      return this.server.files([]);
+    }
     const paths = new Map<string, string>();
     const folders = new Set<string>();
     const given = (one: Held, path: string): Given => {
       const kind = KINDS.get(one.kind)!;
       paths.set(one.id, path);
-      if (asFolder(kind)) folders.add(path);
+      if (asFolder(kind)) {
+        folders.add(path);
+      }
       const children = kept.filter(other => other.parent === one.id && other.id !== one.id);
       return {
         id: one.id,
@@ -192,25 +196,33 @@ export class GuestProject {
     const changes: [string, string | null][] = [];
     /* what is gone: a folder with all it holds, and a file that is in no folder that went */
     const gone = [...this.folders].filter(folder => !folders.has(folder));
-    for (const folder of gone) changes.push([folder, null]);
-    for (const path of this.written.keys())
+    for (const folder of gone) {
+      changes.push([folder, null]);
+    }
+    for (const path of this.written.keys()) {
       if (!files.has(path)) {
         this.written.delete(path);
-        if (!gone.some(folder => path.startsWith(folder + '/'))) changes.push([path, null]);
+        if (!gone.some(folder => path.startsWith(folder + '/'))) {
+          changes.push([path, null]);
+        }
       }
+    }
     const itemAt = new Map([...paths].map(([id, path]) => [path, id]));
     for (const [path, text] of files) {
       const was = this.written.get(path);
       if (isSettings(path)) {
-        if (was !== text) changes.push([path, text]);
+        if (was !== text) {
+          changes.push([path, text]);
+        }
         this.written.set(path, text);
         continue;
       }
       /* a file of an item: what an .adp of its own says of the item, which is nothing for any other file */
       const one = this.item(itemAt.get(path) ?? '');
       const says = one && path.endsWith(SETTINGS_FILE) ? JSON.stringify([one.name, one.icon, one.colour]) : '';
-      if (was === undefined) changes.push([path, text]);
-      else if (was !== says && one) {
+      if (was === undefined) {
+        changes.push([path, text]);
+      } else if (was !== says && one) {
         const [now] = await this.server.read([path]);
         const kind = KINDS.get(one.kind)!.type;
         changes.push([
@@ -231,8 +243,9 @@ export class GuestProject {
     return this.next(async () => {
       const put = async (): Promise<Written> => {
         let base = this.versions.get(id);
-        if (base === undefined)
+        if (base === undefined) {
           base = (await this.server.backend.call(Content.method.read, { projectId: this.id, itemId: id })).version;
+        }
         return this.server.backend.call(
           Content.method.write,
           { projectId: this.id, itemId: id, text, baseVersion: base, collaborated: true },
@@ -241,16 +254,22 @@ export class GuestProject {
       };
       const answer = await put().catch((error: unknown) => {
         /* the file is another by now, as right after it was written again for an item that was renamed */
-        if (!(error instanceof Refused) || error.code !== 'conflict') throw error;
+        if (!(error instanceof Refused) || error.code !== 'conflict') {
+          throw error;
+        }
         this.versions.delete(id);
         return put();
       });
       this.versions.set(id, answer.version);
       this.texts.set(id, text);
       let at = this.textsAt.get(id);
-      if (!at) this.textsAt.set(id, (at = new Map()));
+      if (!at) {
+        this.textsAt.set(id, (at = new Map()));
+      }
       at.set(answer.version, text);
-      while (at.size > KEPT_VERSIONS) at.delete(at.keys().next().value!);
+      while (at.size > KEPT_VERSIONS) {
+        at.delete(at.keys().next().value!);
+      }
       return answer;
     });
   }
@@ -270,13 +289,16 @@ export class GuestProject {
   canvas(id: string, canvas: CanvasDocument): Promise<void> {
     const here = new Set(this.held.filter(one => one.parent === id).map(one => one.id));
     const lines = linesOf(canvas, here);
-    if (JSON.stringify(lines) === JSON.stringify(this.canvases.get(id) ?? []) && !this.placed.has(id))
+    if (JSON.stringify(lines) === JSON.stringify(this.canvases.get(id) ?? []) && !this.placed.has(id)) {
       return Promise.resolve();
+    }
     this.canvases.set(id, lines);
     return this.next(async () => {
       await this.sync();
       const path = this.paths.get(id);
-      if (path && this.placed.delete(id)) await this.server.files([[`${path}/${USER_SETTINGS_FILE}`, null]]);
+      if (path && this.placed.delete(id)) {
+        await this.server.files([[`${path}/${USER_SETTINGS_FILE}`, null]]);
+      }
     });
   }
   /** says that this guest changed the canvas of a level itself */

@@ -10,9 +10,13 @@ import { el, Formula } from './formula.tsx';
 /** The row of a lone formula from its LaTeX or its MathML; undefined where it cannot be read. */
 export function loneRow(source: { readonly latex: string } | { readonly mathml: string }): Row | undefined {
   try {
-    if ('latex' in source) return formulaOfLinear(source.latex);
+    if ('latex' in source) {
+      return formulaOfLinear(source.latex);
+    }
     const read = readXml(source.mathml.trim());
-    if (!read.root) return undefined;
+    if (!read.root) {
+      return undefined;
+    }
     return rowOfNodes(read.root.local === 'math' ? read.root.children : [read.root], read.text);
   } catch {
     return undefined;
@@ -28,6 +32,8 @@ export interface LoneFormulaProps {
 /** A formula from LaTeX or MathML, drawn and not editable. */
 export const LoneFormula = ({ latex, mathml, display }: LoneFormulaProps): VNode => {
   const row = latex !== undefined ? loneRow({ latex }) : mathml !== undefined ? loneRow({ mathml }) : undefined;
-  if (!row) return el('code', { class: 'mm-bad' }, latex ?? mathml ?? '');
+  if (!row) {
+    return el('code', { class: 'mm-bad' }, latex ?? mathml ?? '');
+  }
   return h(Formula, { row, display, class: 'mm-lone' }) as VNode;
 };

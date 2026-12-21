@@ -6,7 +6,9 @@ export interface Rational {
 
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a) || 1);
 export const rational = (n: number, d = 1): Rational => {
-  if (d < 0) [n, d] = [-n, -d];
+  if (d < 0) {
+    [n, d] = [-n, -d];
+  }
   const g = gcd(n, d);
   return { n: n / g, d: d / g };
 };

@@ -106,13 +106,19 @@ async function start(): Promise<void> {
   const keeps = (): boolean => !!existing?.remotes.length;
   function askExisting(): void {
     const key = [name.trim(), path.trim(), into].join('\n');
-    if (key === existingFor) return;
+    if (key === existingFor) {
+      return;
+    }
     existingFor = key;
     existing = null;
     void projects.repositoryAt(name.trim(), path.trim(), into).then(at => {
-      if (existingFor !== key) return;
+      if (existingFor !== key) {
+        return;
+      }
       existing = at;
-      if (STEPS[step].id === 'repository') render(false);
+      if (STEPS[step].id === 'repository') {
+        render(false);
+      }
     });
   }
   const options = new Set<string>();
@@ -129,7 +135,9 @@ async function start(): Promise<void> {
   const free = (wanted: string): string => {
     const taken = new Set(projects.list.map(project => project.name.toLowerCase()));
     let name = wanted;
-    for (let next = 2; taken.has(name.toLowerCase()); next++) name = `${wanted} ${next}`;
+    for (let next = 2; taken.has(name.toLowerCase()); next++) {
+      name = `${wanted} ${next}`;
+    }
     return name;
   };
   const offered = (): readonly RecipeInfo[] => (sizeId ? catalogue.recipesFor(sizeId, options) : []);
@@ -154,8 +162,9 @@ async function start(): Promise<void> {
       if (!level) {
         let unique = element.name;
         let next = 2;
-        while (parent.children.some(child => child.name.toLowerCase() === unique.toLowerCase()))
+        while (parent.children.some(child => child.name.toLowerCase() === unique.toLowerCase())) {
           unique = `${element.name} ${next++}`;
+        }
         level = {
           name: unique,
           kind: element.kind,
@@ -165,11 +174,15 @@ async function start(): Promise<void> {
         };
         parent.children.push(level);
       }
-      for (const child of element.children) put(level, child);
+      for (const child of element.children) {
+        put(level, child);
+      }
     };
     for (const area of catalogue.areas) {
       const recipes = mine.filter(recipe => recipe.area === area.name);
-      if (!recipes.length) continue;
+      if (!recipes.length) {
+        continue;
+      }
       const level: Level = {
         name: area.name,
         kind: AREA,
@@ -177,7 +190,11 @@ async function start(): Promise<void> {
         colour: catalogue.kind(AREA).colour,
         children: [],
       };
-      for (const picked of recipes) for (const element of picked.elements) put(level, element);
+      for (const picked of recipes) {
+        for (const element of picked.elements) {
+          put(level, element);
+        }
+      }
       areas.push(level);
     }
     return areas;
@@ -200,7 +217,9 @@ async function start(): Promise<void> {
   function body(id: StepId): ComponentChild {
     if (id === 'repository') {
       askExisting();
-      if (existing && keeps()) return h(KeptRemotes, { key: id, folder: existing.folder, remotes: existing.remotes });
+      if (existing && keeps()) {
+        return h(KeptRemotes, { key: id, folder: existing.folder, remotes: existing.remotes });
+      }
       return h(Repository, {
         key: id,
         setup,
@@ -208,25 +227,29 @@ async function start(): Promise<void> {
         changed: idle((focus?: string) => (focus ? show(focus) : draw(stage, view()))),
       });
     }
-    if (id === 'size')
+    if (id === 'size') {
       return h(
         Fragment,
         { key: id },
         h(Sizes, { sizes: catalogue.sizes, sizeId, choose: pickSize, press: pressSize }),
         h(Examples, { examples: catalogue.examples, exampleId, choose: pickExample, press: pressExample }),
       );
-    if (id === 'technology' || id === 'delivery')
+    }
+    if (id === 'technology' || id === 'delivery') {
       return h(Questions, {
         key: id,
         asked: catalogue.questionsFor(sizeId).filter(question => question.step === id),
         chosen: options,
         toggle: toggleOption,
       });
+    }
     if (id === 'recipes') {
       const all = offered();
       const root = catalogue.kind(SOLUTION);
       const brief = catalogue.briefKind ? catalogue.kind(catalogue.briefKind) : undefined;
-      if (!all.length) return h(NoRecipes, { key: id });
+      if (!all.length) {
+        return h(NoRecipes, { key: id });
+      }
       return h(Recipes, {
         key: id,
         areas: catalogue.areas,
@@ -294,13 +317,17 @@ async function start(): Promise<void> {
      the same pace. Going back turns the other way. */
   function turn(was: HTMLElement | null, by: number): void {
     const now = $maybe('.wz-page', stage);
-    if (!was || !now) return;
+    if (!was || !now) {
+      return;
+    }
     const far = by * 36;
     const rect = now.getBoundingClientRect();
     const within = now.parentElement!.getBoundingClientRect();
     was.classList.add('was');
     was.setAttribute('aria-hidden', 'true');
-    for (const element of [was, ...$$('[id]', was)]) element.removeAttribute('id');
+    for (const element of [was, ...$$('[id]', was)]) {
+      element.removeAttribute('id');
+    }
     Object.assign(was.style, {
       left: `${rect.left - within.left}px`,
       top: `${rect.top - within.top}px`,
@@ -339,20 +366,26 @@ async function start(): Promise<void> {
     turn(was, step > shows ? 1 : -1);
     shows = step;
     const list = $maybe('.wz-recs', stage);
-    if (list) list.scrollTop = scroll;
-    if (!focus) return;
-    if (at.id === 'repository') $('[data-next]', stage).focus();
-    else if (at.id === 'name') {
+    if (list) {
+      list.scrollTop = scroll;
+    }
+    if (!focus) {
+      return;
+    }
+    if (at.id === 'repository') {
+      $('[data-next]', stage).focus();
+    } else if (at.id === 'name') {
       const field = $<HTMLInputElement>('#wz-name', stage);
       field.focus();
       field.select();
-    } else
+    } else {
       (
         $maybe('.wz-size.on', stage) ??
         $maybe('.wz-ex.on', stage) ??
         $maybe('.wz-body button', stage) ??
         $('[data-next]', stage)
       ).focus();
+    }
   }
   /* draws the step again and leaves the focus on what was clicked */
   function show(selector: string): void {
@@ -361,29 +394,41 @@ async function start(): Promise<void> {
   }
 
   function choose(id: string): void {
-    if (id === sizeId) return;
+    if (id === sizeId) {
+      return;
+    }
     const chosen = catalogue.sizes.find(size => size.id === id);
-    if (!chosen) return;
+    if (!chosen) {
+      return;
+    }
     /* another kind of solution starts from what is usual for it, and is no copy of an example */
     sizeId = id;
     exampleId = '';
-    if (name === suggested) name = '';
+    if (name === suggested) {
+      name = '';
+    }
     options.clear();
     aside.clear();
     reached = 0;
-    for (const suggest of chosen.suggests) options.add(suggest);
+    for (const suggest of chosen.suggests) {
+      options.add(suggest);
+    }
   }
 
   /* an example in place of a kind of solution: the project is a copy of it, under a name of its own */
   function copy(id: string): void {
     const chosen = catalogue.examples.find(example => example.id === id);
-    if (!chosen || id === exampleId) return;
+    if (!chosen || id === exampleId) {
+      return;
+    }
     exampleId = id;
     sizeId = '';
     options.clear();
     aside.clear();
     reached = 0;
-    if (!name || name === suggested) name = suggested = free(chosen.name);
+    if (!name || name === suggested) {
+      name = suggested = free(chosen.name);
+    }
   }
 
   async function createProject(): Promise<void> {
@@ -410,8 +455,9 @@ async function start(): Promise<void> {
       /* the storage says why not: under the address where it is the address, and under the name otherwise */
       try {
         const why = reason(error);
-        if (setup.host !== 'none' && /address/i.test(why)) setup.refused = why;
-        else {
+        if (setup.host !== 'none' && /address/i.test(why)) {
+          setup.refused = why;
+        } else {
           refused = why;
           step = NAMING;
         }
@@ -425,7 +471,9 @@ async function start(): Promise<void> {
   const idle =
     <A extends unknown[]>(does: (...args: A) => void) =>
     (...args: A): void => {
-      if (!busy) does(...args);
+      if (!busy) {
+        does(...args);
+      }
     };
   const close = idle(() => go('projects'));
   /* a copy of an example is asked nothing between the first step and the last */
@@ -443,7 +491,9 @@ async function start(): Promise<void> {
     if (again) {
       step = 1;
       render();
-    } else show(`[data-size="${id}"]`);
+    } else {
+      show(`[data-size="${id}"]`);
+    }
   });
   /* a second click on an example goes on with it, and so does Enter */
   const pickExample = idle((id: string, again: boolean) => {
@@ -451,32 +501,46 @@ async function start(): Promise<void> {
     if (again) {
       step = NAMING;
       render();
-    } else show(`[data-example="${id}"]`);
+    } else {
+      show(`[data-example="${id}"]`);
+    }
   });
   function pressExample(id: string, key: string): boolean {
-    if (busy || key !== 'Enter') return false;
+    if (busy || key !== 'Enter') {
+      return false;
+    }
     copy(id);
     step = NAMING;
     render();
     return true;
   }
   const toggleOption = idle((id: string) => {
-    if (!options.delete(id)) options.add(id);
+    if (!options.delete(id)) {
+      options.add(id);
+    }
     show(`[data-opt="${id}"]`);
   });
   const toggleRecipe = idle((id: string) => {
-    if (!aside.delete(id)) aside.add(id);
+    if (!aside.delete(id)) {
+      aside.add(id);
+    }
     show(`[data-rec="${id}"]`);
   });
   const keepAll = idle((all: boolean) => {
     aside.clear();
-    if (!all) for (const recipe of offered()) aside.add(recipe.id);
+    if (!all) {
+      for (const recipe of offered()) {
+        aside.add(recipe.id);
+      }
+    }
     show(`[data-all="${all ? '1' : ''}"]`);
   });
   /* the kinds of solution are one choice: the arrow keys go from one to the next, and Enter goes on with the one that
      has the focus */
   function pressSize(id: string, key: string): boolean {
-    if (busy) return false;
+    if (busy) {
+      return false;
+    }
     const ids = catalogue.sizes.map(size => size.id);
     const i = ids.indexOf(id);
     const to =
@@ -487,19 +551,25 @@ async function start(): Promise<void> {
           : key === 'Enter'
             ? id
             : undefined;
-    if (!to) return false;
+    if (!to) {
+      return false;
+    }
     choose(to);
     if (key === 'Enter') {
       step = 1;
       render();
-    } else show(`[data-size="${to}"]`);
+    } else {
+      show(`[data-size="${to}"]`);
+    }
     return true;
   }
   /* what is typed in a field of the last step; a name that was refused is no longer said to be */
   function typed(field: 'name' | 'path' | 'branch', value: string): void {
-    if (field === 'path') path = value;
-    else if (field === 'branch') branch = value;
-    else {
+    if (field === 'path') {
+      path = value;
+    } else if (field === 'branch') {
+      branch = value;
+    } else {
       name = value;
       suggested = '';
       refused = '';
@@ -507,7 +577,9 @@ async function start(): Promise<void> {
     }
   }
   function next(): void {
-    if (busy || (!sizeId && !exampleId)) return;
+    if (busy || (!sizeId && !exampleId)) {
+      return;
+    }
     if (step === NAMING) {
       /* a name is asked for, and one no other project has: what the storage would refuse, said on its own step */
       const wanted = name.trim();
@@ -535,7 +607,9 @@ async function start(): Promise<void> {
 
   /* Escape leaves the wizard as Cancel does */
   addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !event.defaultPrevented) close();
+    if (event.key === 'Escape' && !event.defaultPrevented) {
+      close();
+    }
   });
   render();
   pageReady();

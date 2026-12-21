@@ -95,11 +95,15 @@ export const MapView = (props: MapShown): VNode => {
           ref={keyScope({
             keys: event => {
               const to = edit ? wayOfKey(event, DRAW_WAYS) : undefined;
-              if (to) choose?.(to);
-              else if (edit && pressed(event, KEYS.remove) && picked.startsWith('f.'))
-                /* a feature that is marked is taken out of its data */
+              if (to) {
+                choose?.(to);
+              } else if (edit && pressed(event, KEYS.remove) && picked.startsWith('f.'))
+              /* a feature that is marked is taken out of its data */
+              {
                 edit.erase(picked);
-              else return false;
+              } else {
+                return false;
+              }
               return true;
             },
           })}
@@ -146,7 +150,9 @@ export const MapView = (props: MapShown): VNode => {
                       one.layer.id ?? `@l.${one.at}`,
                       locked ? 'The map cannot be changed.' : null,
                     );
-                    if (!link) return;
+                    if (!link) {
+                      return;
+                    }
                     event.preventDefault();
                     event.stopPropagation();
                     pick(`l.${one.at}`);

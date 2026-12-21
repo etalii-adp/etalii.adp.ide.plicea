@@ -22,7 +22,9 @@ export const problemsPart = (): PageProblems => pageParts().find(one => one.prob
 /* the part that holds the Toolbox (ide-toolbox, a system tool every page with a Toolbox is given) */
 export const toolboxPart = (): PageToolbox => {
   const found = pageParts().find(one => one.toolbox)?.toolbox;
-  if (!found) throw new Error('This page was given no Toolbox');
+  if (!found) {
+    throw new Error('This page was given no Toolbox');
+  }
   return found;
 };
 /* the part that links items of several documents (ide-links, a system tool), where the page was given it */

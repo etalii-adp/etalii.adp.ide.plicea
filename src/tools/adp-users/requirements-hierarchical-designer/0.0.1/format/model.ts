@@ -108,7 +108,11 @@ export const linkOf = (body: Body, entry: Entry): string =>
 
 export function surfaceOf(body: Body, registration: Registration, name: string, cause = 'open'): SurfaceModel {
   const ids = new Map<string, string>();
-  for (const entry of body.entries) if (entry.id === entry.number) ids.set(entry.number, entry.id);
+  for (const entry of body.entries) {
+    if (entry.id === entry.number) {
+      ids.set(entry.number, entry.id);
+    }
+  }
   const collapsed = blockOf(registration, 'collapsed');
   const nodes: SurfaceNode[] = body.entries.map(entry => ({
     id: entry.id,

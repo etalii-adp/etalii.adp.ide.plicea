@@ -49,12 +49,18 @@ export const HypeCycle = (props: Shown<HypeCycleDocument>): VNode => {
           /* a right click on an item offers Link, with an item of another document (ide-links) */
           menu={event => {
             const element = (event.target as Element).closest('[data-el]')?.getAttribute('data-el');
-            if (!element) return;
+            if (!element) {
+              return;
+            }
             const entry = doc.trends[Number(element)];
             const link =
               entry && host.links.entry(item, entry.id ?? `@t.${element}`, locked ? 'It cannot be changed.' : null);
-            if (!link) return;
-            if (!selecting.on(element)) pick(element);
+            if (!link) {
+              return;
+            }
+            if (!selecting.on(element)) {
+              pick(element);
+            }
             host.shell.menu([link], event.clientX, event.clientY);
           }}
         >

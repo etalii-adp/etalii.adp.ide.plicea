@@ -16,7 +16,9 @@ export function applied(text: string, splices: readonly Splice[]): string {
   let out = '';
   let at = 0;
   for (const splice of sorted) {
-    if (splice.start < at) throw new Error('two changes of the notebook overlap');
+    if (splice.start < at) {
+      throw new Error('two changes of the notebook overlap');
+    }
     out += text.slice(at, splice.start) + splice.text;
     at = splice.end;
   }
@@ -38,20 +40,32 @@ export function layoutOf(text: string): Layout {
 
 /** A value written as nbformat writes it, starting at the given depth of indent (its first line is not indented). */
 export function dumped(value: unknown, layout: Layout, depth = 0): string {
-  if (value === null || value === undefined) return 'null';
-  if (typeof value === 'string') return JSON.stringify(value);
-  if (typeof value === 'number') return Number.isFinite(value) ? numberText(value) : 'null';
-  if (typeof value === 'boolean') return value ? 'true' : 'false';
+  if (value === null || value === undefined) {
+    return 'null';
+  }
+  if (typeof value === 'string') {
+    return JSON.stringify(value);
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? numberText(value) : 'null';
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'true' : 'false';
+  }
   const inner = layout.step.repeat(depth + 1);
   const outer = layout.step.repeat(depth);
   if (Array.isArray(value)) {
-    if (!value.length) return '[]';
+    if (!value.length) {
+      return '[]';
+    }
     return `[${layout.eol}${value.map(one => inner + dumped(one, layout, depth + 1)).join(`,${layout.eol}`)}${layout.eol}${outer}]`;
   }
   const keys = Object.keys(value as object)
     .filter(key => (value as Record<string, unknown>)[key] !== undefined)
     .sort(textOrder);
-  if (!keys.length) return '{}';
+  if (!keys.length) {
+    return '{}';
+  }
   return `{${layout.eol}${keys
     .map(key => `${inner}${JSON.stringify(key)}: ${dumped((value as Record<string, unknown>)[key], layout, depth + 1)}`)
     .join(`,${layout.eol}`)}${layout.eol}${outer}}`;
@@ -74,7 +88,9 @@ function innerIndent(text: string, container: JObject | JArray, layout: Layout):
   if (first) {
     const lineStart = text.lastIndexOf('\n', first.start - 1) + 1;
     const before = text.slice(lineStart, first.start);
-    if (/^[ \t]*$/.test(before)) return before;
+    if (/^[ \t]*$/.test(before)) {
+      return before;
+    }
   }
   return layout.step.repeat(depthAt(text, container.start, layout) + 1);
 }
@@ -112,8 +128,12 @@ export function insertedInto(
 /** A splice that takes the item at an index out of a list, with the comma and the space that went with it. */
 export function removedFrom(list: JArray, index: number): Splice {
   const items = list.items;
-  if (items.length === 1) return { start: list.start, end: list.end, text: '[]' };
-  if (index < items.length - 1) return { start: items[index]!.start, end: items[index + 1]!.start, text: '' };
+  if (items.length === 1) {
+    return { start: list.start, end: list.end, text: '[]' };
+  }
+  if (index < items.length - 1) {
+    return { start: items[index]!.start, end: items[index + 1]!.start, text: '' };
+  }
   return { start: items[index - 1]!.end, end: items[index]!.end, text: '' };
 }
 
@@ -121,7 +141,9 @@ export function removedFrom(list: JArray, index: number): Splice {
     others in the order of their keys (at the end where they are in no order). */
 export function memberSet(text: string, object: JObject, key: string, next: unknown, layout: Layout): Splice {
   const there = object.members.find(member => member.key === key);
-  if (there) return replaced(text, there.value, next, layout);
+  if (there) {
+    return replaced(text, there.value, next, layout);
+  }
   const indent = innerIndent(text, object, layout);
   const depth = Math.round(indent.length / Math.max(1, layout.step.length));
   const member = `${JSON.stringify(key)}: ${dumped(next, layout, depth)}`;
@@ -145,16 +167,23 @@ export function memberSet(text: string, object: JObject, key: string, next: unkn
 export function memberRemoved(object: JObject, key: string): Splice | undefined {
   const members = object.members;
   const index = members.findIndex(member => member.key === key);
-  if (index < 0) return undefined;
-  if (members.length === 1) return { start: object.start, end: object.end, text: '{}' };
-  if (index < members.length - 1)
+  if (index < 0) {
+    return undefined;
+  }
+  if (members.length === 1) {
+    return { start: object.start, end: object.end, text: '{}' };
+  }
+  if (index < members.length - 1) {
     return { start: members[index]!.keySpan.start, end: members[index + 1]!.keySpan.start, text: '' };
+  }
   return { start: members[index - 1]!.value.end, end: members[index]!.value.end, text: '' };
 }
 
 /** A multi-line text as nbformat keeps it: a list of its lines, each with its line break but the last. */
 export function linesOf(text: string): string[] {
-  if (!text) return [];
+  if (!text) {
+    return [];
+  }
   const lines = text.split(/(?<=\n)/);
   return lines;
 }

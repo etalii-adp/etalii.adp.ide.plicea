@@ -52,7 +52,9 @@ test('every weight has its letters, heavier from light to bold, with normal and 
   assert.equal(new Set(values).size, WEIGHTS.length);
   assert.equal(WEIGHT_VALUES.normal, 400);
   assert.equal(WEIGHT_VALUES.bold, 700);
-  for (const weight of WEIGHTS) assert.match(writtenAs({ weight }, undefined, 'left').style, /font-weight:[3-7]00;/);
+  for (const weight of WEIGHTS) {
+    assert.match(writtenAs({ weight }, undefined, 'left').style, /font-weight:[3-7]00;/);
+  }
 });
 
 test('the background of a memo is a tint of a colour of the palette, a value as it is, and nothing for none, which a memo that says no background has', () => {

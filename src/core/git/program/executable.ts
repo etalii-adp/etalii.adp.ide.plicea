@@ -27,7 +27,9 @@ export const OLDEST = [2, 38] as const;
 /* why a git that says this of its version cannot be asked; empty where it can */
 export function tooOld(version: string): string {
   const [, major, minor] = /(\d+)\.(\d+)/.exec(version) ?? [];
-  if (major === undefined) return 'The git on this computer does not say which version it is.';
+  if (major === undefined) {
+    return 'The git on this computer does not say which version it is.';
+  }
   const old = Number(major) < OLDEST[0] || (Number(major) === OLDEST[0] && Number(minor) < OLDEST[1]);
   return old
     ? `The git on this computer is ${major}.${minor}. The program needs git ${OLDEST.join('.')} or newer.`
@@ -64,7 +66,7 @@ export const onGitChanged = (listener: () => void): (() => void) => {
    desktop does not always have on its PATH: Git for Windows for every user and for one (/CURRENTUSER), and Homebrew
    and the Command Line Tools on macOS. Linux has it on the PATH. */
 export function placesOf(platform: string, env: Record<string, string | undefined>): string[] {
-  if (platform === 'win32')
+  if (platform === 'win32') {
     return [
       env.ProgramFiles,
       env['ProgramFiles(x86)'],
@@ -74,7 +76,10 @@ export function placesOf(platform: string, env: Record<string, string | undefine
       .filter((folder): folder is string => !!folder)
       .map(folder => win32.join(folder, 'Git', 'cmd', 'git.exe'))
       .filter((place, at, all) => all.indexOf(place) === at);
-  if (platform === 'darwin') return ['/opt/homebrew/bin/git', '/usr/local/bin/git', '/usr/bin/git'];
+  }
+  if (platform === 'darwin') {
+    return ['/opt/homebrew/bin/git', '/usr/local/bin/git', '/usr/bin/git'];
+  }
   return [];
 }
 
@@ -107,8 +112,12 @@ async function fileOf(
         .flatMap(folder => (windows ? ['.com', '.exe'] : ['']).map(end => join(folder, command + end)));
   for (const place of places) {
     const about = await stat(place).catch(() => null);
-    if (!about?.isFile() || (!windows && !(about.mode & 0o111))) continue;
-    if (process.platform === 'darwin' && place === '/usr/bin/git') return undefined;
+    if (!about?.isFile() || (!windows && !(about.mode & 0o111))) {
+      continue;
+    }
+    if (process.platform === 'darwin' && place === '/usr/bin/git') {
+      return undefined;
+    }
     return { file: await realpath(place).catch(() => place), written: about.mtimeMs, size: about.size };
   }
   return undefined;
@@ -116,7 +125,9 @@ async function fileOf(
 /* What the git a command runs said of its version, where it was asked before and its file is the same since;
    undefined where it has to be asked. */
 export async function knownVersion(command: string): Promise<string | undefined> {
-  if (!known.size) return undefined;
+  if (!known.size) {
+    return undefined;
+  }
   const now = await fileOf(command);
   const then = now && known.get(now.file);
   return then && then.written === now.written && then.size === now.size ? then.version : undefined;
@@ -126,17 +137,21 @@ export async function knowVersionsIn(settingsFolder: string): Promise<void> {
   known = new Map();
   knownIn = settingsFolder;
   const text = await gitHost().read(join(settingsFolder, GIT_VERSIONS));
-  if (!text) return;
+  if (!text) {
+    return;
+  }
   try {
     const kept: unknown = parse(text);
-    for (const one of Array.isArray(kept) ? (kept as (Partial<KnownVersion> & { file?: unknown })[]) : [])
+    for (const one of Array.isArray(kept) ? (kept as (Partial<KnownVersion> & { file?: unknown })[]) : []) {
       if (
         typeof one?.file === 'string' &&
         typeof one.version === 'string' &&
         typeof one.written === 'number' &&
         typeof one.size === 'number'
-      )
+      ) {
         known.set(one.file, { version: one.version, written: one.written, size: one.size });
+      }
+    }
   } catch {
     /* a file that cannot be read says nothing: git is asked, and the file is written anew */
   }
@@ -144,7 +159,9 @@ export async function knowVersionsIn(settingsFolder: string): Promise<void> {
 async function keepVersion(at: { file: string; written: number; size: number }, version: string): Promise<void> {
   const { file, written, size } = at;
   known.set(file, { version, written, size });
-  if (!knownIn) return;
+  if (!knownIn) {
+    return;
+  }
   const all = [...known].map(([path, one]) => ({ file: path, ...one }));
   await gitHost()
     .write(
@@ -158,11 +175,15 @@ async function keepVersion(at: { file: string; written: number; size: number }, 
    same file is taken for it and nothing is run. */
 async function versionOf(command: string, trusting: boolean): ReturnType<typeof askedVersion> {
   const before = trusting ? await knownVersion(command) : undefined;
-  if (before !== undefined) return { version: before };
+  if (before !== undefined) {
+    return { version: before };
+  }
   /* how the file is, is read before it is run, so that one that is replaced meanwhile is asked the next time */
   const at = await fileOf(command);
   const said = await askedVersion(command);
-  if (at && 'version' in said) await keepVersion(at, said.version);
+  if (at && 'version' in said) {
+    await keepVersion(at, said.version);
+  }
   return said;
 }
 
@@ -201,15 +222,21 @@ export async function lookFor(
 ): Promise<GitExecutable> {
   if (path) {
     const at = await versionOf(path, trusting);
-    if ('why' in at) return { path, found: '', version: '', problem: `${path} cannot be run as git. ${at.why}` };
+    if ('why' in at) {
+      return { path, found: '', version: '', problem: `${path} cannot be run as git. ${at.why}` };
+    }
     return { path, found: path, version: numberOf(at.version), problem: tooOld(at.version) };
   }
   let firstOld: GitExecutable | undefined;
   for (const command of ['git', ...placesOf(platform, env)]) {
     const at = await versionOf(command, trusting);
-    if ('why' in at) continue;
+    if ('why' in at) {
+      continue;
+    }
     const found = { path, found: command, version: numberOf(at.version), problem: tooOld(at.version) };
-    if (!found.problem) return found;
+    if (!found.problem) {
+      return found;
+    }
     firstOld ??= found;
   }
   return firstOld ?? { path, found: '', version: '', problem: NO_GIT };
@@ -221,7 +248,11 @@ export async function findGit(trusting = false): Promise<GitExecutable> {
   const before = running;
   running = now.found || set || 'git';
   last = now;
-  if (running !== before) for (const listener of changedListeners) listener();
+  if (running !== before) {
+    for (const listener of changedListeners) {
+      listener();
+    }
+  }
   return now;
 }
 /* what was found last, looked for where it never was */
@@ -230,7 +261,9 @@ export const gitNow = async (): Promise<GitExecutable> => last ?? findGit();
 /* reads the path that was set, from the settings folder */
 export async function readGitPath(settingsFolder: string): Promise<string> {
   const text = await gitHost().read(join(settingsFolder, GIT_SETTINGS));
-  if (!text) return '';
+  if (!text) {
+    return '';
+  }
   try {
     const kept = parse(text) as { path?: unknown } | null;
     return typeof kept?.path === 'string' ? kept.path.trim() : '';

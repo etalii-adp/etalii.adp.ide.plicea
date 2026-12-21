@@ -62,7 +62,9 @@ export const COLOURS = ['blue', 'green', 'orange', 'purple', 'teal', 'yellow', '
    one where it names none */
 export const colourOf = (property: Property, id: string): string => {
   const option = property.options?.find(one => one.id === id);
-  if (!option) return COLOURS[id.length % COLOURS.length];
+  if (!option) {
+    return COLOURS[id.length % COLOURS.length];
+  }
   return option.colour && COLOURS.includes(option.colour) ? option.colour : 'muted';
 };
 
@@ -145,7 +147,9 @@ export function dragAmong(
       one.dataset.in === mine?.dataset.in &&
       one.getAttribute('aria-level') === mine?.getAttribute('aria-level'),
   );
-  if (event.button !== 0 || !mine || all.length < 2) return;
+  if (event.button !== 0 || !mine || all.length < 2) {
+    return;
+  }
   const lifts = mine.tagName !== 'TH';
   const at = all.indexOf(mine);
   let after: string | undefined;
@@ -169,13 +173,17 @@ export function dragAmong(
   /* how far mine is from the gap it lands in */
   const landing = (): number => {
     const place = placeOfAfter();
-    if (place >= at) return boxes[place].end - boxes[at].end;
+    if (place >= at) {
+      return boxes[place].end - boxes[at].end;
+    }
     const next = place + 1;
     return next === at ? 0 : boxes[next].start - boxes[at].start;
   };
   follow(event, event.currentTarget as HTMLElement, {
     move(dx, dy, pointer) {
-      if (!moving && still(dx, dy)) return;
+      if (!moving && still(dx, dy)) {
+        return;
+      }
       if (!moving) {
         moving = true;
         boxes = all.map(one => {
@@ -213,12 +221,16 @@ export function dragAmong(
       move(mine, Math.min(highest, Math.max(lowest, point - from)));
       const place = placeOfAfter();
       all.forEach((one, index) => {
-        if (one === mine) return;
+        if (one === mine) {
+          return;
+        }
         move(one, index > at && index <= place ? -room : index < at && index > place ? room : 0);
       });
     },
     up() {
-      if (!moving) return clear();
+      if (!moving) {
+        return clear();
+      }
       dragged = true;
       setTimeout(() => (dragged = false));
       const chosen = after;
@@ -250,9 +262,13 @@ export const menuUnder = (host: ToolHost, button: HTMLElement, items: MenuEntry[
 export const typedIn =
   (starts?: string) =>
   (field: HTMLInputElement | null): void => {
-    if (!field || field.dataset.on) return;
+    if (!field || field.dataset.on) {
+      return;
+    }
     field.dataset.on = '1';
-    if (starts !== undefined) field.value = starts;
+    if (starts !== undefined) {
+      field.value = starts;
+    }
     field.focus();
     field.select();
   };

@@ -99,7 +99,9 @@ class Session {
     const opened = (await this.request('session/new', { cwd: folder, mcpServers }, START_MS)) as {
       sessionId?: string;
     };
-    if (!opened?.sessionId) throw new Error('The agent opened no session.');
+    if (!opened?.sessionId) {
+      throw new Error('The agent opened no session.');
+    }
     this.sessionId = opened.sessionId;
   }
 
@@ -128,7 +130,9 @@ class Session {
     const turn: Turn = { text: '', steps: [], partial };
     this.turn = turn;
     const told = context && context !== this.told ? [{ type: 'text', text: context }] : [];
-    if (told.length) this.told = context;
+    if (told.length) {
+      this.told = context;
+    }
     stop?.addEventListener('abort', cancel);
     try {
       const done = (await this.request(
@@ -147,11 +151,15 @@ class Session {
   }
 
   stop(): void {
-    if (this.ended === null) this.child.kill();
+    if (this.ended === null) {
+      this.child.kill();
+    }
   }
 
   private request(method: string, params: unknown, timeoutMs: number, onTimeout?: () => void): Promise<unknown> {
-    if (this.ended !== null) return Promise.reject(new Error(this.ended));
+    if (this.ended !== null) {
+      return Promise.reject(new Error(this.ended));
+    }
     const id = this.next++;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
@@ -176,7 +184,9 @@ class Session {
     this.send({ jsonrpc: '2.0', method, params });
   }
   private send(message: unknown): void {
-    if (this.ended === null) this.child.stdin.write(JSON.stringify(message) + '\n');
+    if (this.ended === null) {
+      this.child.stdin.write(JSON.stringify(message) + '\n');
+    }
   }
 
   private read(chunk: string): void {
@@ -184,7 +194,9 @@ class Session {
     for (let at = this.buffer.indexOf('\n'); at >= 0; at = this.buffer.indexOf('\n')) {
       const line = this.buffer.slice(0, at).trim();
       this.buffer = this.buffer.slice(at + 1);
-      if (!line) continue;
+      if (!line) {
+        continue;
+      }
       let message: { id?: number | string; method?: string; params?: unknown; result?: unknown; error?: unknown };
       try {
         message = JSON.parse(line) as typeof message;
@@ -192,49 +204,71 @@ class Session {
         /* what is not a message of the protocol, as a line some agents log there */
         continue;
       }
-      if (message.method) this.called(message.method, message.params, message.id);
-      else if (message.id !== undefined) this.answered(message);
+      if (message.method) {
+        this.called(message.method, message.params, message.id);
+      } else if (message.id !== undefined) {
+        this.answered(message);
+      }
     }
   }
   private answered(message: { id?: number | string; result?: unknown; error?: unknown }): void {
     const waiting = this.pending.get(Number(message.id));
-    if (!waiting) return;
+    if (!waiting) {
+      return;
+    }
     this.pending.delete(Number(message.id));
     if (message.error) {
       const error = message.error as { message?: string };
       waiting.reject(new Error(`The agent refused: ${error.message ?? JSON.stringify(message.error)}`));
-    } else waiting.resolve(message.result);
+    } else {
+      waiting.resolve(message.result);
+    }
   }
   /* what the agent asks or tells: what it does is noted, and what it asks of Plicea is refused, since Plicea offers it
      nothing yet */
   private called(method: string, params: unknown, id: number | string | undefined): void {
-    if (method === 'session/update') this.updated(params);
-    if (id === undefined) return;
-    if (method === 'session/request_permission')
+    if (method === 'session/update') {
+      this.updated(params);
+    }
+    if (id === undefined) {
+      return;
+    }
+    if (method === 'session/request_permission') {
       this.send({ jsonrpc: '2.0', id, result: { outcome: { outcome: 'cancelled' } } });
-    else
+    } else {
       this.send({
         jsonrpc: '2.0',
         id,
         error: { code: -32601, message: `Plicea offers no ${method} yet.` },
       });
+    }
   }
   private updated(params: unknown): void {
     const turn = this.turn;
     const update = (params as { update?: Record<string, unknown> } | undefined)?.update;
-    if (!turn || !update) return;
+    if (!turn || !update) {
+      return;
+    }
     const kind = update['sessionUpdate'];
-    if (kind === 'agent_message_chunk') turn.text += textIn(update['content']);
-    else if (kind === 'tool_call' && typeof update['title'] === 'string') turn.steps.push(update['title']);
-    else return;
+    if (kind === 'agent_message_chunk') {
+      turn.text += textIn(update['content']);
+    } else if (kind === 'tool_call' && typeof update['title'] === 'string') {
+      turn.steps.push(update['title']);
+    } else {
+      return;
+    }
     turn.partial(turn.text, turn.steps);
   }
 
   private end(why: string): void {
-    if (this.ended !== null) return;
+    if (this.ended !== null) {
+      return;
+    }
     const wrote = this.errors.trim().split('\n').slice(-3).join(' ').trim();
     this.ended = wrote ? `${why} It said: ${wrote.length > SAID ? '…' + wrote.slice(-SAID) : wrote}` : why;
-    for (const waiting of this.pending.values()) waiting.reject(new Error(this.ended));
+    for (const waiting of this.pending.values()) {
+      waiting.reject(new Error(this.ended));
+    }
     this.pending.clear();
   }
 }
@@ -254,7 +288,9 @@ export class AcpSessions {
   private mcp?: McpServer;
 
   constructor() {
-    if (typeof process !== 'undefined') process.once('exit', () => this.stopAll());
+    if (typeof process !== 'undefined') {
+      process.once('exit', () => this.stopAll());
+    }
   }
 
   /** Asks the agent of a conversation a question: in its session, or in a new one where there is none yet, the one
@@ -271,30 +307,40 @@ export class AcpSessions {
     const key = JSON.stringify([settings.command, argumentsOf(settings.arguments), folder]);
     let session = this.sessions.get(conversationId);
     if (!session || !session.alive || session.key !== key) {
-      if (session) this.stopOne(session);
+      if (session) {
+        this.stopOne(session);
+      }
       let address: { token: string; url: string } | undefined;
-      if (tools) address = await (this.mcp ??= new McpServer()).open().catch(() => undefined);
+      if (tools) {
+        address = await (this.mcp ??= new McpServer()).open().catch(() => undefined);
+      }
       session = new Session(key, settings, folder, address);
-      if (address) this.tokens.set(session, address.token);
+      if (address) {
+        this.tokens.set(session, address.token);
+      }
       this.sessions.set(conversationId, session);
     }
     const steps = [`Asked ${settings.command} through ACP`];
     /* the functions answer for this question: its person, its project, and the items it changes */
     const changed = new Set<string>();
     const token = this.tokens.get(session);
-    if (token && tools && this.mcp)
+    if (token && tools && this.mcp) {
       this.mcp.bind(token, {
         ...tools,
         run: async (name, args) => {
           const answer = await tools.run(name, args);
-          for (const id of answer.changed ?? []) changed.add(id);
+          for (const id of answer.changed ?? []) {
+            changed.add(id);
+          }
           return answer;
         },
       });
+    }
     try {
       const offered = tools ? await session.offers() : false;
-      if (tools && !offered)
+      if (tools && !offered) {
         steps.push(`${settings.command} takes no MCP server over HTTP, so it was offered none of Plicea's functions`);
+      }
       const answer = await session.ask(
         text,
         (said, done) => partial(said, [...steps, ...done]),
@@ -304,17 +350,23 @@ export class AcpSessions {
       );
       return { ...answer, itemIds: [...changed], steps: [...steps, ...answer.steps] };
     } catch (error) {
-      if (!session.alive) this.sessions.delete(conversationId);
+      if (!session.alive) {
+        this.sessions.delete(conversationId);
+      }
       return { text: error instanceof Error ? error.message : String(error), itemIds: [], steps };
     }
   }
   forget(conversationId: string): void {
     const session = this.sessions.get(conversationId);
-    if (session) this.stopOne(session);
+    if (session) {
+      this.stopOne(session);
+    }
     this.sessions.delete(conversationId);
   }
   stopAll(): void {
-    for (const session of this.sessions.values()) session.stop();
+    for (const session of this.sessions.values()) {
+      session.stop();
+    }
     this.sessions.clear();
     this.tokens.clear();
     this.mcp?.stop();
@@ -322,7 +374,9 @@ export class AcpSessions {
   private stopOne(session: Session): void {
     session.stop();
     const token = this.tokens.get(session);
-    if (token) this.mcp?.close(token);
+    if (token) {
+      this.mcp?.close(token);
+    }
     this.tokens.delete(session);
   }
 }

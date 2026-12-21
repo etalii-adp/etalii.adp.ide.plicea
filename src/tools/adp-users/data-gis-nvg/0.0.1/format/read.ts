@@ -152,14 +152,18 @@ export function modifiersOf(said: string | undefined): Record<string, string> {
   const found: Record<string, string> = {};
   for (const part of (said ?? '').split(';')) {
     const colon = part.indexOf(':');
-    if (colon > 0) found[part.slice(0, colon).trim()] = part.slice(colon + 1).trim();
+    if (colon > 0) {
+      found[part.slice(0, colon).trim()] = part.slice(colon + 1).trim();
+    }
   }
   return found;
 }
 /* `<scheme>:<code>` (SymbolCodeType); nothing of one that is not that, or of NVG's own unknown:unknown */
 export function symbolOf(said: string | undefined): SymbolCode | undefined {
   const found = said ? /^([a-zA-Z0-9]+):(.+)$/.exec(said.trim()) : null;
-  if (!found || (found[1] === 'unknown' && found[2] === 'unknown')) return undefined;
+  if (!found || (found[1] === 'unknown' && found[2] === 'unknown')) {
+    return undefined;
+  }
   return { scheme: found[1]!.toLowerCase(), code: found[2]! };
 }
 
@@ -189,16 +193,21 @@ function elementOf(open: Open, end: number): NvgElement {
   };
   const places: [number, number][] = [];
   const points = value('points');
-  if (points !== undefined) places.push(...placesOf(points));
-  else {
+  if (points !== undefined) {
+    places.push(...placesOf(points));
+  } else {
     const x = number('x') ?? number('cx');
     const y = number('y') ?? number('cy');
-    if (x !== undefined && y !== undefined) places.push([x, y]);
+    if (x !== undefined && y !== undefined) {
+      places.push([x, y]);
+    }
   }
   const measures: Partial<Record<Measure, number>> = {};
   for (const measure of MEASURES) {
     const found = number(measure);
-    if (found !== undefined) measures[measure] = found;
+    if (found !== undefined) {
+      measures[measure] = found;
+    }
   }
   const uri = value('uri');
   const label = value('label');
@@ -256,7 +265,9 @@ export function readNvg(text: string): NvgDocument {
   let foreign = 0;
   let depth = 0;
   parser.on('error', error => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     fault = { message: error.message.replace(/^\d+:\d+: /, ''), line: parser.line, column: parser.column };
     faultAt = parser.position;
   });
@@ -266,7 +277,9 @@ export function readNvg(text: string): NvgDocument {
   });
   parser.on('opentag', (tag: SaxesTagNS) => {
     /* nothing after a fault is read: the elements before it are what the file still says */
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     const span = { start: tagStart, end: parser.position };
     const local = localOf(tag);
     depth++;
@@ -313,35 +326,55 @@ export function readNvg(text: string): NvgDocument {
     counts.push(0);
   });
   parser.on('text', said => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     const open = stack.at(-1);
-    if (!open) return;
-    if (open.reading === 'TimeStamp') open.time.stamp = (open.time.stamp ?? '') + said.trim();
-    else if (open.reading === 'begin') open.time.begin = (open.time.begin ?? '') + said.trim();
-    else if (open.reading === 'end') open.time.end = (open.time.end ?? '') + said.trim();
-    else if (!foreign) open.content += said;
+    if (!open) {
+      return;
+    }
+    if (open.reading === 'TimeStamp') {
+      open.time.stamp = (open.time.stamp ?? '') + said.trim();
+    } else if (open.reading === 'begin') {
+      open.time.begin = (open.time.begin ?? '') + said.trim();
+    } else if (open.reading === 'end') {
+      open.time.end = (open.time.end ?? '') + said.trim();
+    } else if (!foreign) {
+      open.content += said;
+    }
   });
   parser.on('closetag', tag => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     depth--;
     if (depth === 0) {
-      if (root) root.close = { start: parser.position - tag.name.length - 3, end: parser.position };
+      if (root) {
+        root.close = { start: parser.position - tag.name.length - 3, end: parser.position };
+      }
       return;
     }
     if (foreign) {
       foreign--;
       const open = stack.at(-1);
       const local = localOf(tag);
-      if (open && open.reading === local) open.reading = local === 'begin' || local === 'end' ? 'TimeSpan' : undefined;
+      if (open && open.reading === local) {
+        open.reading = local === 'begin' || local === 'end' ? 'TimeSpan' : undefined;
+      }
       return;
     }
     const open = stack.pop();
     counts.pop();
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const element = elementOf(open, parser.position);
     const parent = stack.at(-1);
-    if (parent) parent.children.push(element);
-    else top.push(element);
+    if (parent) {
+      parent.children.push(element);
+    } else {
+      top.push(element);
+    }
   });
   try {
     parser.write(text).close();
@@ -355,7 +388,9 @@ export function readNvg(text: string): NvgDocument {
     elements
       .filter(element => element.span.end < faultAt)
       .map(element => (element.children ? { ...element, children: whole([...element.children]) } : element));
-  if (!root && !fault) fault = { message: 'The file holds no element.', line: 1, column: 1 };
+  if (!root && !fault) {
+    fault = { message: 'The file holds no element.', line: 1, column: 1 };
+  }
   return {
     text,
     ...(version !== undefined ? { version } : {}),

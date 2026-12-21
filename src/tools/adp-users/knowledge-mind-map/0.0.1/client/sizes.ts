@@ -21,7 +21,9 @@ const MOST_MEASURED = 4000;
 function measured(text: string, root: boolean, wrap?: number): readonly [number, number] {
   const key = `${root ? 'r' : 'n'}\u0000${wrap ?? ''}\u0000${text}`;
   const was = MEASURED.get(key);
-  if (was) return was;
+  if (was) {
+    return was;
+  }
   let size: readonly [number, number];
   if (typeof document === 'undefined' || !document.body) {
     /* counted: a letter as wide as a letter is on average, and the lines wrapped by that */
@@ -47,7 +49,9 @@ function measured(text: string, root: boolean, wrap?: number): readonly [number,
     const box = ruler.getBoundingClientRect();
     size = [Math.ceil(box.width), Math.ceil(box.height)];
   }
-  if (MEASURED.size > MOST_MEASURED) MEASURED.clear();
+  if (MEASURED.size > MOST_MEASURED) {
+    MEASURED.clear();
+  }
   MEASURED.set(key, size);
   return size;
 }

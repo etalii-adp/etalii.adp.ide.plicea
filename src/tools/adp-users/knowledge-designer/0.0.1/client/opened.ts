@@ -113,7 +113,9 @@ const showing = new Map<string, string>();
 /* The place of the view of a table that shows: the view the table was left in, which the table keeps, and for a
    table that cannot be changed or is shared the one that was last chosen in this window. */
 const viewOf = (item: Item, doc: Doc | null | undefined, locked = false): number => {
-  if (!doc) return 0;
+  if (!doc) {
+    return 0;
+  }
   const chosen = locked ? showing.get(item.id) : undefined;
   const id = doc.views.some(one => one.id === chosen) ? chosen : activeView(doc);
   return Math.max(
@@ -168,9 +170,13 @@ const showsOf = (related: Related): Choice[] =>
 const idByKey =
   (host: ToolHost, item: Item, doc: Doc, linked: Linked) =>
   (property: DeepReadonly<TableProperty>, key: string): string | undefined => {
-    if (property.target === PROJECT) return undefined;
+    if (property.target === PROJECT) {
+      return undefined;
+    }
     const related = relatedTo(host, item, doc, property);
-    if (related.kind === 'rows') return key.startsWith('@') && related.doc ? rowNamed(related.doc, key)?.id : undefined;
+    if (related.kind === 'rows') {
+      return key.startsWith('@') && related.doc ? rowNamed(related.doc, key)?.id : undefined;
+    }
     const found = itemsOf(linked, property.target).find(one => one.key === key && one.key !== '@');
     return found?.id;
   };
@@ -196,10 +202,16 @@ const keyed = (doc: Doc, idOf: ReturnType<typeof idByKey>): boolean =>
 
 /* the table a relation names rows of, with the item that holds it */
 const relatedTo = (host: ToolHost, item: Item, doc: Doc, property: DeepReadonly<TableProperty>): Related => {
-  if (!property.target) return { kind: 'rows', item, doc };
-  if (property.target === PROJECT) return { kind: 'project', item: undefined, doc: null };
+  if (!property.target) {
+    return { kind: 'rows', item, doc };
+  }
+  if (property.target === PROJECT) {
+    return { kind: 'project', item: undefined, doc: null };
+  }
   const other = host.hierarchy.byId(property.target);
-  if (other && !tables(host).includes(other)) return { kind: 'items', item: other, doc: null };
+  if (other && !tables(host).includes(other)) {
+    return { kind: 'items', item: other, doc: null };
+  }
   return { kind: 'rows', item: other, doc: other && host.hierarchy.doc<KnowledgeTableDocument>(other) };
 };
 
@@ -208,7 +220,9 @@ const relatedTo = (host: ToolHost, item: Item, doc: Doc, property: DeepReadonly<
 const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
   new Promise(done => {
     const now = host.hierarchy.doc<KnowledgeTableDocument>(item);
-    if (now !== undefined) return done(now);
+    if (now !== undefined) {
+      return done(now);
+    }
     const end = (read: Doc | null): void => {
       stop();
       clearTimeout(late);
@@ -216,7 +230,9 @@ const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
     };
     /* what is held is looked at without asking again: a reading that failed is not started over and over */
     const stop = host.hierarchy.onArrive(() => {
-      if (host.hierarchy.held(item)) end(host.hierarchy.doc<KnowledgeTableDocument>(item) ?? null);
+      if (host.hierarchy.held(item)) {
+        end(host.hierarchy.doc<KnowledgeTableDocument>(item) ?? null);
+      }
     });
     const late = setTimeout(() => end(null), 3000);
   });
@@ -226,10 +242,14 @@ const tableOf = (host: ToolHost, item: Item): Promise<Doc | null> =>
 async function relatingTo(host: ToolHost, item: Item, rows: readonly string[]): Promise<number> {
   let count = 0;
   for (const other of tables(host)) {
-    if (other.id === item.id) continue;
+    if (other.id === item.id) {
+      continue;
+    }
     const doc = await tableOf(host, other);
     const relations = doc?.properties.filter(one => one.type === 'relation' && one.target === item.id) ?? [];
-    if (!doc || !relations.length) continue;
+    if (!doc || !relations.length) {
+      continue;
+    }
     count += doc.rows.filter(row =>
       row.cells?.some(
         cell => relations.some(one => one.id === cell.property) && cell.rows?.some(one => rows.includes(one.row)),
@@ -243,7 +263,9 @@ async function relatingTo(host: ToolHost, item: Item, rows: readonly string[]): 
    with how many do (FR-027). Their cells are not changed: they show the rows as not found. */
 function removing(host: ToolHost, item: Item, rows: readonly string[], run: () => void): void {
   void relatingTo(host, item, rows).then(relating => {
-    if (!relating) return run();
+    if (!relating) {
+      return run();
+    }
     const one = relating === 1;
     host.shell.dialog(
       rows.length === 1 ? 'Delete Row' : 'Delete Rows',
@@ -272,7 +294,9 @@ const rowShown = (
   shownAs(table, shows, row, (property, one) => {
     /* a rollup that is shown by way of what it shows itself, round about, shows nothing the second time */
     const working = `${holder.id} ${property.id} ${one.id}`;
-    if (rolling.has(working)) return [];
+    if (rolling.has(working)) {
+      return [];
+    }
     rolling.add(working);
     try {
       return rolledUp(table, property, one, reachOf(host, holder, table, lastLinked()));
@@ -373,7 +397,9 @@ function rollupRows(
 function addRow(doc: KnowledgeTableDocument, view: number): string {
   const id = newRow(doc).made ?? '';
   const row = doc.rows.find(one => one.id === id);
-  if (!row) return '';
+  if (!row) {
+    return '';
+  }
   const filter = filterIn(doc, doc.views[view]);
   if (filter) {
     const { property: by, is } = filter;
@@ -420,8 +446,12 @@ function attempted(
 ): { after?: KnowledgeTableDocument; refused: boolean } {
   const after = structuredClone(doc) as KnowledgeTableDocument;
   const outcome = by(after);
-  if (outcome.refused) host.shell.toast(outcome.refused);
-  if (outcome.refused) return { refused: true };
+  if (outcome.refused) {
+    host.shell.toast(outcome.refused);
+  }
+  if (outcome.refused) {
+    return { refused: true };
+  }
   return { after: JSON.stringify(after) === JSON.stringify(doc) ? undefined : after, refused: false };
 }
 
@@ -500,7 +530,9 @@ function valueControl(
                 related.item ? rowShown(host, related.item, table!, property.shows, row) : row.id,
               ]);
       const has = listOf(value);
-      if (!holdsMany(property)) return choice(has[0] ?? '', [['', 'Nothing'], ...offered], set, locked);
+      if (!holdsMany(property)) {
+        return choice(has[0] ?? '', [['', 'Nothing'], ...offered], set, locked);
+      }
       const named = (id: string): Choice => offered.find(([one]) => one === id) ?? [id, id];
       return {
         many: has.map(named),
@@ -514,8 +546,11 @@ function valueControl(
       return typed(
         textOf(value),
         text => {
-          if (!text) set('');
-          else if (Number.isFinite(Number(text))) set(Number(text));
+          if (!text) {
+            set('');
+          } else if (Number.isFinite(Number(text))) {
+            set(Number(text));
+          }
         },
         locked,
       );
@@ -523,7 +558,9 @@ function valueControl(
       return typed(
         textOf(value),
         text => {
-          if (!text || /^\d{4}-\d{2}-\d{2}$/.test(text)) set(text);
+          if (!text || /^\d{4}-\d{2}-\d{2}$/.test(text)) {
+            set(text);
+          }
         },
         locked,
       );
@@ -576,9 +613,13 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
         /* A table of before is converted the first time it is opened where it can be changed: what it held as links is
          written as relations, and the rows and items it named by their keys are named by their ids. */
         useEffect(() => {
-          if (shown.locked || !shown.doc) return;
+          if (shown.locked || !shown.doc) {
+            return;
+          }
           const idOf = idByKey(host, shown.item, shown.doc, linked);
-          if (keyed(shown.doc, idOf)) act(table => relateByIds(table, idOf));
+          if (keyed(shown.doc, idOf)) {
+            act(table => relateByIds(table, idOf));
+          }
         }, [shown.doc, linked, shown.locked]);
         /* A row with a title is made in the table a relation names rows of, and a cell here relates to it. In this
        table that is one change of it; in another table it is one command over both, which one Undo takes back in
@@ -609,9 +650,13 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
             host.problems.failed(other, why);
             return undefined;
           }
-          if (!theirs || attempted(host, theirs, named).refused) return undefined;
+          if (!theirs || attempted(host, theirs, named).refused) {
+            return undefined;
+          }
           const mine = attempted(host, here, related);
-          if (mine.refused) return undefined;
+          if (mine.refused) {
+            return undefined;
+          }
           /* what is done in this table next, before this is answered, is tried on the table with the row related */
           const over = mine.after ? ahead.put(mine.after) : undefined;
           const madeRow = made;
@@ -622,11 +667,17 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                 host.hierarchy.doc<KnowledgeTableDocument>(other),
                 host.hierarchy.doc<KnowledgeTableDocument>(shown.item),
               ];
-              if (!there || !held) return undefined;
+              if (!there || !held) {
+                return undefined;
+              }
               const [theirs2, mine2] = [structuredClone(there), structuredClone(held)] as KnowledgeTableDocument[];
               const added = named(theirs2);
-              if (added.refused || added.made !== madeRow) return undefined;
-              if (addItem(mine2, [row], property.id, madeRow).refused) return undefined;
+              if (added.refused || added.made !== madeRow) {
+                return undefined;
+              }
+              if (addItem(mine2, [row], property.id, madeRow).refused) {
+                return undefined;
+              }
               return [
                 { item: other, doc: theirs2 },
                 { item: shown.item, doc: mine2 },
@@ -666,14 +717,20 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
           /* the view a table is left in is kept with it, so showing another view is a change as any other */
           show: id => {
             const at = doc.views.findIndex(one => one.id === id);
-            if (at < 0) return;
-            if (own) showing.set(shown.item.id, id);
-            if (own || activeView(doc) === id) shown.pick(`v.${at}`);
-            else
+            if (at < 0) {
+              return;
+            }
+            if (own) {
+              showing.set(shown.item.id, id);
+            }
+            if (own || activeView(doc) === id) {
+              shown.pick(`v.${at}`);
+            } else {
               act(
                 table => switchView(table, id),
                 () => `v.${at}`,
               );
+            }
           },
           add: entry => {
             if (entry === 'view') {
@@ -710,7 +767,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
         { title: 'Views', entries: [{ id: 'view', label: 'View', icon: 'eye', colour: 'blue' }] },
       ],
       add: (doc, { entry, item }) => {
-        if (entry === 'row') return addRow(doc, viewOf(item, doc));
+        if (entry === 'row') {
+          return addRow(doc, viewOf(item, doc));
+        }
         if (entry === 'view') {
           addView(doc);
           return `v.${doc.views.length - 1}`;
@@ -737,7 +796,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
         const { change, locked, item } = sheets;
         if (what === 'r') {
           const row = doc.rows.find(one => one.id === id);
-          if (!row) return null;
+          if (!row) {
+            return null;
+          }
           return {
             icon: 'sheet',
             title: titleOf(doc, row),
@@ -759,7 +820,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                           value =>
                             void change(doc => {
                               const found = doc.rows.find(one => one.id === id);
-                              if (found) setValue(found, property, value);
+                              if (found) {
+                                setValue(found, property, value);
+                              }
                             }),
                           locked,
                         ),
@@ -777,19 +840,25 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
         }
         if (what === 'p') {
           const property = doc.properties.find(one => one.id === id);
-          if (!property) return null;
+          if (!property) {
+            return null;
+          }
           const view = viewOf(item, doc, locked);
           const shows = doc.views[view];
           const sorted = shows?.sorts?.[0];
           const set = (by: (property: TableProperty) => void): void =>
             void change(doc => {
               const found = doc.properties.find(one => one.id === id);
-              if (found) by(found);
+              if (found) {
+                by(found);
+              }
             });
           /* an operation of the table, as on the table itself: one that is refused says why */
           const act = (operation: (table: KnowledgeTableDocument) => Outcome): void => {
             const by = keptIds(operation);
-            if (tried(host, doc, by)) void change(table => void by(table));
+            if (tried(host, doc, by)) {
+              void change(table => void by(table));
+            }
           };
           const selects = property.type === 'selection' || property.type === 'multipleSelection';
           /* what the view that shows says of the property's column */
@@ -842,7 +911,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                                 const ids = was.map(option => option.id);
                                 found.options = names.map((name, i) => {
                                   const same = was.find(option => option.name === name);
-                                  if (same) return same;
+                                  if (same) {
+                                    return same;
+                                  }
                                   const id = optionId(ids);
                                   ids.push(id);
                                   return { id, name, colour: COLOURS[i % COLOURS.length] };
@@ -908,7 +979,9 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                     typed(
                       listed?.width ? String(listed.width) : '',
                       text => {
-                        if (Number.isFinite(Number(text)) && Number(text) > 0) column({ width: Number(text) });
+                        if (Number.isFinite(Number(text)) && Number(text) > 0) {
+                          column({ width: Number(text) });
+                        }
                       },
                       locked,
                     ),
@@ -929,9 +1002,14 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
                       order =>
                         void change(doc => {
                           const found = doc.views[view];
-                          if (!found) return;
-                          if (order) sortBy(found, { property: id, descending: order === 'down' });
-                          else if (found.sorts?.[0]?.property === id) sortBy(found, undefined);
+                          if (!found) {
+                            return;
+                          }
+                          if (order) {
+                            sortBy(found, { property: id, descending: order === 'down' });
+                          } else if (found.sorts?.[0]?.property === id) {
+                            sortBy(found, undefined);
+                          }
                         }),
                       locked,
                     ),
@@ -945,13 +1023,17 @@ export const viewWith = ({ Table }: { Table: (props: TableShown) => VNode }): To
         }
         const at = Number(id);
         const view = what === 'v' ? doc.views[at] : undefined;
-        if (!view) return null;
+        if (!view) {
+          return null;
+        }
         const filter = filterIn(doc, view);
         const filtered = filter?.property;
         const sorted = view.sorts?.[0];
         const is = (to: string): void =>
           void change(doc => {
-            if (filtered) filterBy(doc, doc.views[at], filtered.id, to);
+            if (filtered) {
+              filterBy(doc, doc.views[at], filtered.id, to);
+            }
           });
         return {
           icon: 'eye',
@@ -1061,17 +1143,31 @@ export function setValue(
   const list = typeof value === 'object' ? value : [];
   const empty = value === '' || value === false || (typeof value === 'object' && !list.length);
   const cell: TableCell = { property: property.id };
-  if (property.type === 'multipleSelection') cell.options = list.map(option => ({ option }));
-  else if (property.type === 'relation') cell.rows = list.map(one => ({ row: one }));
-  else if (property.type === 'checkbox') cell.checked = true;
-  else if (property.type === 'number') cell.number = Number(value);
-  else cell[KEYS[property.type] as 'text'] = String(value);
+  if (property.type === 'multipleSelection') {
+    cell.options = list.map(option => ({ option }));
+  } else if (property.type === 'relation') {
+    cell.rows = list.map(one => ({ row: one }));
+  } else if (property.type === 'checkbox') {
+    cell.checked = true;
+  } else if (property.type === 'number') {
+    cell.number = Number(value);
+  } else {
+    cell[KEYS[property.type] as 'text'] = String(value);
+  }
   if (empty) {
-    if (at >= 0) cells.splice(at, 1);
-  } else if (at >= 0) cells[at] = cell;
-  else cells.push(cell);
-  if (cells.length) row.cells = cells;
-  else delete row.cells;
+    if (at >= 0) {
+      cells.splice(at, 1);
+    }
+  } else if (at >= 0) {
+    cells[at] = cell;
+  } else {
+    cells.push(cell);
+  }
+  if (cells.length) {
+    row.cells = cells;
+  } else {
+    delete row.cells;
+  }
 }
 
 export type Property = DeepReadonly<TableProperty>;
@@ -1083,14 +1179,23 @@ export type View = DeepReadonly<TableView>;
 /* the condition that asks a property to have a value */
 export function conditionOf(property: Property, is: string): TableCondition {
   const by = property.id;
-  if (property.type === 'checkbox') return { property: by, operator: is === 'true' ? 'is-checked' : 'is-not-checked' };
-  if (!is) return { property: by, operator: 'is-empty' };
-  if (property.type === 'multipleSelection') return { property: by, operator: 'contains', options: [{ option: is }] };
-  if (property.type === 'relation') return { property: by, operator: 'contains', rows: [{ row: is }] };
-  if (property.type === 'number')
+  if (property.type === 'checkbox') {
+    return { property: by, operator: is === 'true' ? 'is-checked' : 'is-not-checked' };
+  }
+  if (!is) {
+    return { property: by, operator: 'is-empty' };
+  }
+  if (property.type === 'multipleSelection') {
+    return { property: by, operator: 'contains', options: [{ option: is }] };
+  }
+  if (property.type === 'relation') {
+    return { property: by, operator: 'contains', rows: [{ row: is }] };
+  }
+  if (property.type === 'number') {
     return Number.isFinite(Number(is))
       ? { property: by, operator: 'equals', number: Number(is) }
       : { property: by, operator: 'is-empty' };
+  }
   return { property: by, operator: 'is', [KEYS[property.type]]: is };
 }
 
@@ -1126,7 +1231,9 @@ export function saysOf(doc: Doc, one: DeepReadonly<TableFilter>, names: Named): 
     return `${one.match === 'any' ? 'Any' : 'All'} of ${count} ${count === 1 ? 'condition' : 'conditions'}`;
   }
   const property = doc.properties.find(other => other.id === one.property);
-  if (!property) return '';
+  if (!property) {
+    return '';
+  }
   const value = comparesNothing(one.operator) ? [] : saidOf(doc, property, held(one, property.type), names);
   return [property.name, COMPARES[one.operator], value.join(', ')].filter(Boolean).join(' ');
 }
@@ -1134,7 +1241,9 @@ export function saysOf(doc: Doc, one: DeepReadonly<TableFilter>, names: Named): 
 /* the value a condition compares with, under the key a cell of its property would use; no value is no key */
 export function comparedOf(property: Property, value: DeepReadonly<TableValue> | undefined): Compared {
   const list = listOf(value);
-  if (!list.length) return {};
+  if (!list.length) {
+    return {};
+  }
   switch (property.type) {
     case 'multipleSelection':
       return { options: list.map(option => ({ option })) };
@@ -1207,9 +1316,13 @@ export const pressedIn = (event: MouseEvent): void => {
    A tick is "true" or nothing, and nothing is a row without a value. */
 export function filterIn(doc: Doc, view: View | undefined): { property: Property; is: string } | undefined {
   const first = view?.filter?.[0];
-  if (!first || 'conditions' in first) return undefined;
+  if (!first || 'conditions' in first) {
+    return undefined;
+  }
   const property = doc.properties.find(one => one.id === first.property);
-  if (!property) return undefined;
+  if (!property) {
+    return undefined;
+  }
   switch (first.operator) {
     case 'is-checked':
       return { property, is: 'true' };
@@ -1234,7 +1347,9 @@ export const moveAmong = (
 ): (() => void) | undefined => {
   const showing = groups.filter(one => one.shows || one === group);
   const at = showing.indexOf(group);
-  if (down ? at === showing.length - 1 : at === 0) return undefined;
+  if (down ? at === showing.length - 1 : at === 0) {
+    return undefined;
+  }
   const after = down ? showing[at + 1].key : showing[at - 2]?.key;
   const keys = groups.map(one => one.key);
   return () => shown.act(table => moveGroup(table, view.id, group.key, keys, after));
@@ -1248,7 +1363,9 @@ export function useEditorPopup({ from, close, children }: { from: string; close:
   const placeIt = (): void => {
     const popup = box.current?.firstElementChild as HTMLElement | null;
     const table = box.current?.closest('.km-table');
-    if (!popup || !table) return;
+    if (!popup || !table) {
+      return;
+    }
     const under = (table.querySelector(from) ?? table.querySelector(SETTINGS) ?? table.querySelector('.km-views'))!;
     const at = under.getBoundingClientRect();
     const size = popup.getBoundingClientRect();
@@ -1263,15 +1380,25 @@ export function useEditorPopup({ from, close, children }: { from: string; close:
     const again = (): void => placeIt();
     const pressed = (event: MouseEvent): void => {
       const target = event.target as Element | null;
-      if (!target?.isConnected || box.current?.contains(target)) return;
-      if (target.closest('body > .menu, .dlg, .toast, .notice')) return;
+      if (!target?.isConnected || box.current?.contains(target)) {
+        return;
+      }
+      if (target.closest('body > .menu, .dlg, .toast, .notice')) {
+        return;
+      }
       const table = box.current?.closest('.km-table');
-      if (table?.querySelector(from)?.contains(target)) return;
+      if (table?.querySelector(from)?.contains(target)) {
+        return;
+      }
       closing.current();
     };
     const key = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape' || document.querySelector('body > .menu, .dlg')) return;
-      if (!box.current?.contains(document.activeElement) && document.activeElement !== document.body) return;
+      if (event.key !== 'Escape' || document.querySelector('body > .menu, .dlg')) {
+        return;
+      }
+      if (!box.current?.contains(document.activeElement) && document.activeElement !== document.body) {
+        return;
+      }
       event.preventDefault();
       closing.current();
     };
@@ -1337,10 +1464,14 @@ export function useTabs({
   };
   /* the name that was typed is the view's, unless it is left with Escape; it is asked once */
   const named = (id: string, field: HTMLInputElement, keep: boolean): void => {
-    if (field.dataset.done) return;
+    if (field.dataset.done) {
+      return;
+    }
     field.dataset.done = '1';
     name('');
-    if (keep) act(table => renameView(table, id, field.value));
+    if (keep) {
+      act(table => renameView(table, id, field.value));
+    }
   };
   return { picked, pick, locked, act, show, add, tabOf, lines, named, shown, doc, naming };
 }
@@ -1363,7 +1494,9 @@ export function useCondition({
   const key = at.join('.');
   const property = doc.properties.find(one => one.id === condition.property);
   const remove = (): void => void act(table => removeCondition(table, view.id, at));
-  if (!property) return { stop: 0 as const, key, remove };
+  if (!property) {
+    return { stop: 0 as const, key, remove };
+  }
   const value = held(condition, property.type);
   const first = listOf(value)[0] ?? '';
   /* what a condition compares with is set with the comparison the table has for it, and its comparison with the value
@@ -1472,7 +1605,9 @@ export function useTable(shown: TableShown) {
     placeFrozen(sheet.current);
     const scroller = sheet.current?.parentElement;
     const line = sheet.current?.querySelector<HTMLElement>('tbody > tr[data-el]');
-    if (line?.offsetHeight) rowTall.current = line.offsetHeight;
+    if (line?.offsetHeight) {
+      rowTall.current = line.offsetHeight;
+    }
     /* the row that is picked is brought in sight once, where it is not drawn: one that was added, or led to */
     if (scroller && part.current && shown.picked !== shows.current) {
       const at = lineOf.current(shown.picked ?? '');
@@ -1480,14 +1615,18 @@ export function useTable(shown: TableShown) {
         const [from, to] = [sumOf(talls.current.slice(0, at)), sumOf(talls.current.slice(0, at + 1))];
         const under = sheet.current?.tFoot?.offsetHeight ?? 0;
         const over = sheet.current?.tHead?.offsetHeight ?? 0;
-        if (from < scroller.scrollTop) scroller.scrollTop = from;
-        else if (to + over + under > scroller.scrollTop + scroller.clientHeight)
+        if (from < scroller.scrollTop) {
+          scroller.scrollTop = from;
+        } else if (to + over + under > scroller.scrollTop + scroller.clientHeight) {
           scroller.scrollTop = to + over + under - scroller.clientHeight;
+        }
       }
     }
     if (adding.current && shown.picked?.startsWith('r.') && shown.picked !== shows.current) {
       adding.current = false;
-      if (foldIn) wanted.current = { row: shown.picked.slice(2), column: foldIn.id, edit: true };
+      if (foldIn) {
+        wanted.current = { row: shown.picked.slice(2), column: foldIn.id, edit: true };
+      }
     }
     shows.current = shown.picked ?? '';
     const { row, column, edit } = wanted.current ?? {};
@@ -1497,10 +1636,14 @@ export function useTable(shown: TableShown) {
       sheet.current?.querySelector<HTMLElement>(
         `tr[data-el="r.${CSS.escape(row)}"] > td[data-col="${CSS.escape(column)}"]`,
       );
-    if (!cell) return;
+    if (!cell) {
+      return;
+    }
     wanted.current = null;
     cell.focus();
-    if (edit) start(cell);
+    if (edit) {
+      start(cell);
+    }
   });
   const lineOf = useRef<(element: string) => number>(() => -1);
   /* A table shared with others (spec 102): this page draws again whenever what the others do changes, tells them what
@@ -1511,18 +1654,24 @@ export function useTable(shown: TableShown) {
   useEffect(() => together?.watch(() => again(times => times + 1)), [shown.item.id]);
   const shared = together?.presence() ?? null;
   useEffect(() => {
-    if (shared) together?.report({ selection: picked ? [picked] : [] });
+    if (shared) {
+      together?.report({ selection: picked ? [picked] : [] });
+    }
   }, [picked, !!shared]);
   const followed = shared?.following?.view;
   useEffect(() => {
     const scroller = sheet.current?.parentElement;
-    if (!followed || !scroller) return;
+    if (!followed || !scroller) {
+      return;
+    }
     scroller.scrollLeft = followed.x;
     scroller.scrollTop = followed.y;
   }, [followed?.x, followed?.y]);
   const doc = shown.doc;
   const view = doc?.views[shown.view] as View | undefined;
-  if (!doc || !view) return { stop: 0 as const };
+  if (!doc || !view) {
+    return { stop: 0 as const };
+  }
   const of: Of = { shown, doc, view };
   const properties = columnsIn(doc, view);
   const found = rowsIn(doc, view, search, shown.names);
@@ -1547,11 +1696,17 @@ export function useTable(shown: TableShown) {
   const foldIn = properties.find(property => property.title) ?? properties[0];
   /* the rows a nested row stands among: those under the same row, in the order they show */
   const beside = (at: number): readonly Row[] => {
-    if (!nested) return [];
+    if (!nested) {
+      return [];
+    }
     const depth = nested[at].depth;
     let [from, to] = [at, at];
-    while (from > 0 && nested[from - 1].depth >= depth) from--;
-    while (to < nested.length - 1 && nested[to + 1].depth >= depth) to++;
+    while (from > 0 && nested[from - 1].depth >= depth) {
+      from--;
+    }
+    while (to < nested.length - 1 && nested[to + 1].depth >= depth) {
+      to++;
+    }
     return nested
       .slice(from, to + 1)
       .filter(one => one.depth === depth)
@@ -1560,8 +1715,13 @@ export function useTable(shown: TableShown) {
   const look = looksOf(view, properties);
   /* the rows the others have picked, each with the first who has */
   const pickedBy = new Map<string, Collaborator>();
-  for (const other of shared?.others ?? [])
-    for (const one of other.selection) if (!pickedBy.has(one)) pickedBy.set(one, other);
+  for (const other of shared?.others ?? []) {
+    for (const one of other.selection) {
+      if (!pickedBy.has(one)) {
+        pickedBy.set(one, other);
+      }
+    }
+  }
   /* one thing is open under the bar at a time: an editor of the view, or the options of a selection */
   const options = locked ? undefined : doc.properties.find(property => property.id === opted && property.options);
   const open = locked ? '' : options ? 'options' : editing;
@@ -1582,10 +1742,14 @@ export function useTable(shown: TableShown) {
   /* the context menu of a row, anywhere on it: the menu of its handle (rowLines), on the row picked; in a field that is
      being typed in the browser's own */
   const rowMenu = (event: MouseEvent, row: Row, among: readonly Row[]): void => {
-    if (typing) return;
+    if (typing) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
-    if (picked !== `r.${row.id}`) pick(`r.${row.id}`);
+    if (picked !== `r.${row.id}`) {
+      pick(`r.${row.id}`);
+    }
     shown.host.shell.menu(rowLines(of, row, among), event.clientX, event.clientY);
   };
   /* The keys of the sheet (keys.ts): Delete of the rows that are ticked, and otherwise those of the menu of the row
@@ -1593,9 +1757,12 @@ export function useTable(shown: TableShown) {
      and add a row under the one of a cell (Shift+Enter), where no sort places it. */
   const keys: KeyScope = {
     commands: () => {
-      if (locked) return [];
-      if (selected.length)
+      if (locked) {
+        return [];
+      }
+      if (selected.length) {
         return [{ label: 'Delete', shortcut: SHORTCUTS.remove, action: () => shown.remove(selected) }];
+      }
       const row = !by && picked.startsWith('r.') ? rows.find(one => `r.${one.id}` === picked) : undefined;
       return row ? rowLines(of, row, rows) : [];
     },
@@ -1625,9 +1792,13 @@ export function useTable(shown: TableShown) {
   /* the context menu of the table: Collaborate, where the page offers it; in a field the browser's own */
   const onContextMenu = (event: MouseEvent): void => {
     const target = event.target as Element | null;
-    if (target?.closest('input,textarea,select,[contenteditable="true"]')) return;
+    if (target?.closest('input,textarea,select,[contenteditable="true"]')) {
+      return;
+    }
     const entry = together?.offer();
-    if (!entry) return;
+    if (!entry) {
+      return;
+    }
     event.preventDefault();
     shown.host.shell.menu([entry], event.clientX, event.clientY);
   };

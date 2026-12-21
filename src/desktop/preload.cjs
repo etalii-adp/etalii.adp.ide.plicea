@@ -30,7 +30,9 @@ contextBridge.exposeInMainWorld('pliceaApp', {
 /* a colour as #rrggbb, from what getComputedStyle says (rgb() or rgba()); nothing for a transparent one */
 function hex(colour) {
   const parts = /rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?/.exec(colour ?? '');
-  if (!parts || (parts[4] !== undefined && Number(parts[4]) === 0)) return undefined;
+  if (!parts || (parts[4] !== undefined && Number(parts[4]) === 0)) {
+    return undefined;
+  }
   return (
     '#' +
     parts
@@ -44,17 +46,23 @@ function hex(colour) {
 function colours() {
   const header = document.querySelector('.titlebar');
   const from = shows(header) && hex(getComputedStyle(header).backgroundColor) ? header : document.body;
-  if (!from) return;
+  if (!from) {
+    return;
+  }
   const style = getComputedStyle(from);
   const color = hex(style.backgroundColor) ?? hex(getComputedStyle(document.documentElement).backgroundColor);
   const symbolColor = hex(style.color);
-  if (color && symbolColor) return { color, symbolColor };
+  if (color && symbolColor) {
+    return { color, symbolColor };
+  }
 }
 
 let said = '';
 function sayColours() {
   const now = colours();
-  if (!now || JSON.stringify(now) === said) return;
+  if (!now || JSON.stringify(now) === said) {
+    return;
+  }
   said = JSON.stringify(now);
   ipcRenderer.send('plicea:colours', now);
 }
@@ -64,7 +72,9 @@ function sayColours() {
 const shows = element => !!element && element.getBoundingClientRect().height > 0;
 
 function decorate() {
-  if (!OVERLAY || document.querySelector('.plicea-drag')) return;
+  if (!OVERLAY || document.querySelector('.plicea-drag')) {
+    return;
+  }
   const header = document.querySelector('.titlebar');
   /* the strip moves the window while no header of the IDE shows, and gives way to it once it does */
   const strip = document.createElement('div');
@@ -75,7 +85,9 @@ function decorate() {
     sayColours();
   };
   place();
-  if (header) new ResizeObserver(place).observe(header);
+  if (header) {
+    new ResizeObserver(place).observe(header);
+  }
   /* a change of theme changes the header's colours: the theme is data-theme of the page's root (prefs.ts,
      applyPrefs), or the system's where it names none */
   new MutationObserver(sayColours).observe(document.documentElement, {
@@ -86,6 +98,9 @@ function decorate() {
 }
 
 if (OVERLAY) {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', decorate);
-  else decorate();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', decorate);
+  } else {
+    decorate();
+  }
 }

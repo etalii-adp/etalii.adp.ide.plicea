@@ -60,7 +60,9 @@ function page(objects: TestNote[] = [shape('aaaaaaaaaa')]) {
     /* the drawing changed otherwise, as outside the IDE */
     outside: (next: TestNoteDocument) => {
       drawing = next;
-      for (const listener of arrivals) listener();
+      for (const listener of arrivals) {
+        listener();
+      }
     },
   };
 }

@@ -33,7 +33,7 @@ const host = {
     on: () => () => {},
     call: async (of: Item, name: string, args: unknown) => {
       asked.push({ item: of.id, name, args });
-      if (name === 'discover')
+      if (name === 'discover') {
         return {
           projects:
             of.id === 'grid'
@@ -46,6 +46,7 @@ const host = {
                 ]
               : [],
         } satisfies Discovered;
+      }
       const wanted = (args as { tests: string[] }).tests;
       const all = [
         { name: 'Atlas.GridTests.Adds', outcome: 'passed' as const, ms: 4 },

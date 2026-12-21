@@ -63,7 +63,9 @@ export function viewsOf(tools: PageTools) {
     runsOf: (kind: string): ToolClient['runs'] => {
       const own = of(kind)?.runs;
       const added = addedToKind(kind).filter(one => one.runs);
-      if (!added.length) return own;
+      if (!added.length) {
+        return own;
+      }
       return (items, host) => [
         ...(own ? own(items, host) : []),
         ...added.flatMap(one =>

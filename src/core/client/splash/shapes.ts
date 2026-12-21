@@ -36,8 +36,9 @@ const arc = (
 };
 type Point = [x: number, y: number];
 const line = (strokes: Stroke[], points: Point[], wt = 1): void => {
-  for (let i = 1; i < points.length; i++)
+  for (let i = 1; i < points.length; i++) {
     stroke(strokes, points[i - 1][0], points[i - 1][1], points[i][0], points[i][1], wt);
+  }
 };
 
 /* Chaos: data silos of every size, joined only by point-to-point links that cross, and some that break off. */
@@ -74,7 +75,9 @@ export function shapeSilos(): Stroke[] {
     const b = d - r2 - 0.05;
     const n = Math.max(3, Math.round((b - a) / 0.09));
     for (let k = 0; k < n; k++) {
-      if (broken && k > n * 0.45 && k < n * 0.62) continue;
+      if (broken && k > n * 0.45 && k < n * 0.62) {
+        continue;
+      }
       const t0 = a + ((b - a) * k) / n;
       const t1 = t0 + ((b - a) / n) * 0.55;
       stroke(strokes, x1 + ux * t0, y1 + uy * t0, x1 + ux * t1, y1 + uy * t1, 0.6);
@@ -104,11 +107,16 @@ export function shapeStructure(): Stroke[] {
       const y = -0.36 + j * 0.37;
       frame(strokes, x, y, 0.62, 0.24);
       stroke(strokes, x - 0.18, y, x + 0.18, y, 0.55);
-      if (j < 3) stroke(strokes, x, y + 0.12, x, y + 0.25, 0.7);
+      if (j < 3) {
+        stroke(strokes, x, y + 0.12, x, y + 0.25, 0.7);
+      }
     }
   }
-  for (const y of [-0.36 + 0.37, -0.36 + 0.37 * 2])
-    for (const x of columns.slice(0, 3)) stroke(strokes, x + 0.31, y, x + 0.49, y, 0.5);
+  for (const y of [-0.36 + 0.37, -0.36 + 0.37 * 2]) {
+    for (const x of columns.slice(0, 3)) {
+      stroke(strokes, x + 0.31, y, x + 0.49, y, 0.5);
+    }
+  }
   return strokes;
 }
 
@@ -160,7 +168,9 @@ export function shapeHandshake(): Stroke[] {
     ...bend([-0.04, -0.02], [-0.08, -0.06], [-0.1, -0.08]).slice(1),
     [-0.3, 0.12],
   ]);
-  for (let i = 0; i < 3; i++) hand(round(-0.275 + i * 0.062, 0.145 + i * 0.062, 0.044, Math.PI * 1.25, Math.PI * 0.25));
+  for (let i = 0; i < 3; i++) {
+    hand(round(-0.275 + i * 0.062, 0.145 + i * 0.062, 0.044, Math.PI * 1.25, Math.PI * 0.25));
+  }
   /* the machine's hand, from the right: four fingers laid over the person's */
   const u = Math.SQRT1_2;
   for (let i = 0; i < 4; i++) {

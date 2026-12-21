@@ -45,9 +45,13 @@ const itemLine = (prefix: string, keyword: string, label: string): string =>
 function prefixOf(behavior: Behavior, node: AbmNode): string {
   const text = behavior.lines[node.line];
   let at = 0;
-  while (at < text.length && (text[at] === ' ' || text[at] === '\t')) at++;
+  while (at < text.length && (text[at] === ' ' || text[at] === '\t')) {
+    at++;
+  }
   at++;
-  while (at < text.length && (text[at] === ' ' || text[at] === '\t')) at++;
+  while (at < text.length && (text[at] === ' ' || text[at] === '\t')) {
+    at++;
+  }
   return text.slice(0, Math.min(at, text.length));
 }
 /* a sibling's prefix, with one space after the marker */
@@ -104,9 +108,13 @@ function placesAfter(behavior: Behavior, reshape: Reshape): Map<string, string> 
   const find = (id: string): { list: Shape[]; at: number } => {
     const walk = (list: Shape[]): { list: Shape[]; at: number } | undefined => {
       for (let at = 0; at < list.length; at++) {
-        if (list[at].old === id) return { list, at };
+        if (list[at].old === id) {
+          return { list, at };
+        }
         const deeper = walk(list[at].kids);
-        if (deeper) return deeper;
+        if (deeper) {
+          return deeper;
+        }
       }
       return undefined;
     };
@@ -117,7 +125,9 @@ function placesAfter(behavior: Behavior, reshape: Reshape): Map<string, string> 
   const number = (list: Shape[], above: string): void =>
     list.forEach((shape, at) => {
       const place = above ? `${above}.${at + 1}` : String(at + 1);
-      if (shape.old) places.set(shape.old, place);
+      if (shape.old) {
+        places.set(shape.old, place);
+      }
       number(shape.kids, place);
     });
   number(roots, '');
@@ -131,13 +141,15 @@ export function withLinks(text: string, links: ReadonlyMap<string, string>): str
   const sorted = [...links].sort(([one], [other]) => one.localeCompare(other, 'en', { numeric: true }));
   const said = sorted.length ? `<!-- links: ${sorted.map(([place, id]) => `${place}=${id}`).join(' ')} -->` : null;
   if (behavior.linksLine >= 0) {
-    if (said) lines.replace(behavior.linksLine, behavior.linksLine, [said]);
-    else {
+    if (said) {
+      lines.replace(behavior.linksLine, behavior.linksLine, [said]);
+    } else {
       lines.remove(behavior.linksLine, behavior.linksLine);
       /* the blank line written before it goes with it */
       const before = behavior.linksLine - 1;
-      if (before >= 0 && !behavior.lines[before].trim() && behavior.linksLine >= lines.raw.length - 1)
+      if (before >= 0 && !behavior.lines[before].trim() && behavior.linksLine >= lines.raw.length - 1) {
         lines.remove(before, before);
+      }
     }
   } else if (said) {
     const at = lines.end();
@@ -148,11 +160,15 @@ export function withLinks(text: string, links: ReadonlyMap<string, string>): str
 
 /* the text with its line of links following the nodes to their new places; a link of a node that is gone goes */
 function linksFollow(text: string, before: Behavior, places: ReadonlyMap<string, string>): string {
-  if (!before.links.size) return text;
+  if (!before.links.size) {
+    return text;
+  }
   const moved = new Map<string, string>();
   for (const [place, id] of before.links) {
     const now = places.get(place);
-    if (now) moved.set(now, id);
+    if (now) {
+      moved.set(now, id);
+    }
   }
   const same = moved.size === before.links.size && [...moved].every(([place, id]) => before.links.get(place) === id);
   return same ? text : withLinks(text, moved);
@@ -167,7 +183,9 @@ const noNode = (id: string): Edited => refused(`The behavior model has no node a
 export function setLabel(text: string, id: string, label: string): Edited {
   const behavior = readBehavior(text);
   const node = nodeOf(behavior, id);
-  if (!node) return noNode(id);
+  if (!node) {
+    return noNode(id);
+  }
   const lines = new Lines(behavior, behavior.eol);
   const words = oneLine(label);
   const prefix = prefixOf(behavior, node);
@@ -181,12 +199,20 @@ export function setLabel(text: string, id: string, label: string): Edited {
 export function setKind(text: string, id: string, kind: string, attempts?: number): Edited {
   const behavior = readBehavior(text);
   const node = nodeOf(behavior, id);
-  if (!node) return noNode(id);
-  if (!isKind(kind)) return refused(`A behavior model has no \`${kind}\` node.`);
+  if (!node) {
+    return noNode(id);
+  }
+  if (!isKind(kind)) {
+    return refused(`A behavior model has no \`${kind}\` node.`);
+  }
   const count = kind === 'retry' ? (attempts ?? (node.kind === 'retry' ? node.attempts : DEFAULT_ATTEMPTS)) : 0;
-  if (kind === 'retry' && count < 1) return refused('A Retry allows at least one attempt.');
+  if (kind === 'retry' && count < 1) {
+    return refused('A Retry allows at least one attempt.');
+  }
   const why = whyNotKind(node, kind, count);
-  if (why) return refused(why);
+  if (why) {
+    return refused(why);
+  }
   const lines = new Lines(behavior, behavior.eol);
   lines.replace(node.line, node.line, [itemLine(prefixOf(behavior, node), keywordOf(kind, count), node.label)]);
   return { text: lines.text(), id };
@@ -195,10 +221,15 @@ export function setKind(text: string, id: string, kind: string, attempts?: numbe
 /* sets the number of attempts of a Retry */
 export function setAttempts(text: string, id: string, attempts: number): Edited {
   const node = readBehavior(text).byId.get(id);
-  if (!node) return noNode(id);
-  if (node.kind !== 'retry') return refused(`Only a Retry has attempts, and this node is a ${kindOf(node.kind).menu}.`);
-  if (!Number.isInteger(attempts) || attempts < 1)
+  if (!node) {
+    return noNode(id);
+  }
+  if (node.kind !== 'retry') {
+    return refused(`Only a Retry has attempts, and this node is a ${kindOf(node.kind).menu}.`);
+  }
+  if (!Number.isInteger(attempts) || attempts < 1) {
     return refused(`'${attempts}' is not a number of attempts; a Retry allows at least 1.`);
+  }
   return setKind(text, id, 'retry', attempts);
 }
 
@@ -206,7 +237,9 @@ export function setAttempts(text: string, id: string, attempts: number): Edited 
 export function setNotes(text: string, id: string, notes: string): Edited {
   const behavior = readBehavior(text);
   const node = nodeOf(behavior, id);
-  if (!node) return noNode(id);
+  if (!node) {
+    return noNode(id);
+  }
   const indent = ' '.repeat(node.content);
   const written = notes
     .replace(/\r\n/g, '\n')
@@ -216,9 +249,14 @@ export function setNotes(text: string, id: string, notes: string): Edited {
   const empty = written.every(line => !line);
   const lines = new Lines(behavior, behavior.eol);
   if (node.notesFrom >= 0) {
-    if (empty) lines.remove(node.notesFrom, node.notesTo);
-    else lines.replace(node.notesFrom, node.notesTo, written);
-  } else if (!empty) lines.insert(node.line + 1, written);
+    if (empty) {
+      lines.remove(node.notesFrom, node.notesTo);
+    } else {
+      lines.replace(node.notesFrom, node.notesTo, written);
+    }
+  } else if (!empty) {
+    lines.insert(node.line + 1, written);
+  }
   return { text: lines.text(), id };
 }
 
@@ -233,7 +271,9 @@ export function addNode(
   attempts?: number,
 ): Edited {
   const behavior = readBehavior(text);
-  if (!isKind(kind)) return refused(`A behavior model has no \`${kind}\` node.`);
+  if (!isKind(kind)) {
+    return refused(`A behavior model has no \`${kind}\` node.`);
+  }
   const count = kind === 'retry' ? (attempts && attempts >= 1 ? attempts : DEFAULT_ATTEMPTS) : 0;
   const keyword = keywordOf(kind, count);
   const words = oneLine(label ?? kindOf(kind).starting);
@@ -244,8 +284,9 @@ export function addNode(
     const roots = behavior.roots;
     if (!roots.length) {
       const item = itemLine('- ', keyword, words);
-      if (behavior.section !== undefined) lines.insert(behavior.section + 1, ['', item]);
-      else {
+      if (behavior.section !== undefined) {
+        lines.insert(behavior.section + 1, ['', item]);
+      } else {
         /* a file without a Behavior heading gets a Behavior section at its end, before its line of links */
         const at = behavior.linksLine >= 0 ? behavior.linksLine : lines.end();
         const opening = at > 0 && behavior.lines[at - 1]?.trim() ? [''] : [];
@@ -260,13 +301,16 @@ export function addNode(
     reshape = list => void list.splice(at, 0, { old: '', kids: [] });
   } else {
     const parent = nodeOf(behavior, parentId);
-    if (!parent) return noNode(parentId);
-    if (!takesAnotherChild(parent))
+    if (!parent) {
+      return noNode(parentId);
+    }
+    if (!takesAnotherChild(parent)) {
       return refused(
         familyOf(parent.kind) === 'leaf'
           ? `"${keywordOfNode(parent)}" holds no children. Add the node under a Do in order, Try in order or Do together.`
           : `"${keywordOfNode(parent)}" holds exactly one child, and already has it.`,
       );
+    }
     const children = childrenOf(behavior, parent);
     const at = Math.max(0, Math.min(index ?? children.length, children.length));
     const line = at < children.length ? children[at].line : parent.end + 1;
@@ -287,7 +331,9 @@ export function addNode(
 export function removeNode(text: string, id: string): Edited {
   const behavior = readBehavior(text);
   const node = nodeOf(behavior, id);
-  if (!node) return noNode(id);
+  if (!node) {
+    return noNode(id);
+  }
   const lines = new Lines(behavior, behavior.eol);
   lines.remove(node.line, node.end);
   const places = placesAfter(behavior, (_, find) => {
@@ -299,12 +345,19 @@ export function removeNode(text: string, id: string): Edited {
 
 /* why a node cannot go under another; null where it can */
 export function whyNotUnder(_behavior: Behavior, node: AbmNode, parent: AbmNode | undefined): string | null {
-  if (!parent) return null;
-  if (parent.id === node.id || parent.id.startsWith(node.id + '.')) return 'A node cannot move beneath itself.';
+  if (!parent) {
+    return null;
+  }
+  if (parent.id === node.id || parent.id.startsWith(node.id + '.')) {
+    return 'A node cannot move beneath itself.';
+  }
   const family = familyOf(parent.kind);
-  if (family === 'leaf') return `"${keywordOfNode(parent)}" holds no children.`;
-  if (family === 'decorator' && parent.children.length && node.parent !== parent.id)
+  if (family === 'leaf') {
+    return `"${keywordOfNode(parent)}" holds no children.`;
+  }
+  if (family === 'decorator' && parent.children.length && node.parent !== parent.id) {
     return `"${keywordOfNode(parent)}" holds exactly one child, and already has it.`;
+  }
   return null;
 }
 
@@ -315,15 +368,23 @@ export function whyNotUnder(_behavior: Behavior, node: AbmNode, parent: AbmNode 
 export function moveNode(text: string, id: string, parentId: string | undefined, index?: number): Edited {
   const behavior = readBehavior(text);
   const node = nodeOf(behavior, id);
-  if (!node) return noNode(id);
+  if (!node) {
+    return noNode(id);
+  }
   const parent = parentId === undefined ? undefined : nodeOf(behavior, parentId);
-  if (parentId !== undefined && !parent) return noNode(parentId);
+  if (parentId !== undefined && !parent) {
+    return noNode(parentId);
+  }
   const why = whyNotUnder(behavior, node, parent);
-  if (why) return refused(why);
+  if (why) {
+    return refused(why);
+  }
   const siblings = parent ? childrenOf(behavior, parent) : behavior.roots;
   const at = Math.max(0, Math.min(index ?? siblings.length, siblings.length));
   const current = node.parent === parent?.id ? siblings.findIndex(one => one.id === id) : -1;
-  if (current >= 0 && (at === current || at === current + 1)) return refused('That node is already there.');
+  if (current >= 0 && (at === current || at === current + 1)) {
+    return refused('That node is already there.');
+  }
   const target =
     at < siblings.length ? siblings[at].line : (parent?.end ?? behavior.roots[behavior.roots.length - 1].end) + 1;
   /* the indentation it lands at: a sibling's other than itself, or the parent's text column */
@@ -337,9 +398,13 @@ export function moveNode(text: string, id: string, parentId: string | undefined,
   const moved: string[] = [];
   for (let line = node.line; line <= node.end; line++) {
     const written = behavior.lines[line];
-    if (line === node.line) moved.push(prefix + written.slice(prefixOf(behavior, node).length));
-    else if (!written.trim()) moved.push('');
-    else moved.push(delta >= 0 ? ' '.repeat(delta) + written : outdented(written, -delta));
+    if (line === node.line) {
+      moved.push(prefix + written.slice(prefixOf(behavior, node).length));
+    } else if (!written.trim()) {
+      moved.push('');
+    } else {
+      moved.push(delta >= 0 ? ' '.repeat(delta) + written : outdented(written, -delta));
+    }
   }
   const lines = new Lines(behavior, behavior.eol);
   if (target > node.end) {
@@ -367,11 +432,17 @@ export function moveNode(text: string, id: string, parentId: string | undefined,
 export function moveAmong(text: string, id: string, by: -1 | 1): Edited {
   const behavior = readBehavior(text);
   const node = nodeOf(behavior, id);
-  if (!node) return noNode(id);
+  if (!node) {
+    return noNode(id);
+  }
   const siblings = node.parent ? behavior.byId.get(node.parent)!.children : behavior.roots.map(one => one.id);
   const at = siblings.indexOf(id);
-  if (by < 0 && at === 0) return refused('It is already the first of its siblings.');
-  if (by > 0 && at === siblings.length - 1) return refused('It is already the last of its siblings.');
+  if (by < 0 && at === 0) {
+    return refused('It is already the first of its siblings.');
+  }
+  if (by > 0 && at === siblings.length - 1) {
+    return refused('It is already the last of its siblings.');
+  }
   return moveNode(text, id, node.parent, by < 0 ? at - 1 : at + 2);
 }
 

@@ -28,16 +28,19 @@ const roundTrip = (om: Om): Om => meaningOf(rowOfOm(om, notations), notations).o
 test('every example object of the carried dictionaries comes back as it was', () => {
   let count = 0;
   const wrong: string[] = [];
-  for (const dictionary of carriedDictionaries())
+  for (const dictionary of carriedDictionaries()) {
     for (const xml of dictionary.objects) {
       const read = readOpenMath(xml);
       for (const { om } of read.objects) {
         count++;
         const plain = unwritten(om);
         const again = roundTrip(plain);
-        if (!sameOm(plain, again)) wrong.push(`${dictionary.name}: ${omXml(plain)}\n  came back as ${omXml(again)}`);
+        if (!sameOm(plain, again)) {
+          wrong.push(`${dictionary.name}: ${omXml(plain)}\n  came back as ${omXml(again)}`);
+        }
       }
     }
+  }
   assert.ok(count >= 300, `${count} objects`);
   assert.deepEqual(wrong.slice(0, 5), [], `${wrong.length} of ${count} differ`);
 });

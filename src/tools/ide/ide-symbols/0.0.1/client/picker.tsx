@@ -40,8 +40,11 @@ export const IconPicker = ({
     onClick={event => {
       const button = hit(event, '[data-ic]');
       const swatch = hit(event, '[data-colour]');
-      if (button) on.choose(button.dataset.ic ?? '');
-      else if (swatch) on.colour(swatch.dataset.colour ?? '');
+      if (button) {
+        on.choose(button.dataset.ic ?? '');
+      } else if (swatch) {
+        on.colour(swatch.dataset.colour ?? '');
+      }
     }}
   >
     <div class="mhead">{`Icon for ${name}`}</div>
@@ -54,7 +57,9 @@ export const IconPicker = ({
         autocomplete="off"
         onInput={event => on.search(event.currentTarget.value)}
         onKeyDown={event => {
-          if (event.key === 'Enter') on.first();
+          if (event.key === 'Enter') {
+            on.first();
+          }
         }}
       />
       <select

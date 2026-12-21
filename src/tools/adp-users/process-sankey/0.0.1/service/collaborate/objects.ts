@@ -47,7 +47,9 @@ export function lineOfSankey(object: SankeyObject): string {
   const line: Record<string, unknown> = {};
   for (const key of KEYS[object.t]) {
     const value = (object as Record<string, unknown>)[key];
-    if (value !== undefined) line[key] = value;
+    if (value !== undefined) {
+      line[key] = value;
+    }
   }
   return JSON.stringify(line);
 }
@@ -59,22 +61,45 @@ export function sankeyOfLine(text: string): SankeyObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'n' && t !== 'f' && t !== 'd') return undefined;
-  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) return undefined;
-  if (typeof object.id !== 'string' || !isNumber(object.order)) return undefined;
-  if (t === 'd' ? object.id !== DIAGRAM : !object.id.startsWith(`${t}.`) || !ID.test(object.id.slice(2)))
+  if (t !== 'n' && t !== 'f' && t !== 'd') {
     return undefined;
-  for (const key of TEXTS[t] as readonly string[])
-    if (object[key] !== undefined && !isText(object[key])) return undefined;
-  for (const key of NUMBERS[t] as readonly string[])
-    if (object[key] !== undefined && !isNumber(object[key])) return undefined;
-  if (t === 'n' && !isText(object.name)) return undefined;
-  if (t === 'f' && (typeof object.from !== 'string' || typeof object.to !== 'string')) return undefined;
-  if (t === 'f' && (!ID.test(object.from as string) || !ID.test(object.to as string))) return undefined;
-  if (t === 'd' && !isNumber(object.sankey)) return undefined;
+  }
+  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) {
+    return undefined;
+  }
+  if (typeof object.id !== 'string' || !isNumber(object.order)) {
+    return undefined;
+  }
+  if (t === 'd' ? object.id !== DIAGRAM : !object.id.startsWith(`${t}.`) || !ID.test(object.id.slice(2))) {
+    return undefined;
+  }
+  for (const key of TEXTS[t] as readonly string[]) {
+    if (object[key] !== undefined && !isText(object[key])) {
+      return undefined;
+    }
+  }
+  for (const key of NUMBERS[t] as readonly string[]) {
+    if (object[key] !== undefined && !isNumber(object[key])) {
+      return undefined;
+    }
+  }
+  if (t === 'n' && !isText(object.name)) {
+    return undefined;
+  }
+  if (t === 'f' && (typeof object.from !== 'string' || typeof object.to !== 'string')) {
+    return undefined;
+  }
+  if (t === 'f' && (!ID.test(object.from as string) || !ID.test(object.to as string))) {
+    return undefined;
+  }
+  if (t === 'd' && !isNumber(object.sankey)) {
+    return undefined;
+  }
   return object as SankeyObject;
 }
 
@@ -120,13 +145,17 @@ export function withIds(given: SankeyDocument): SankeyDocument {
   for (const node of doc.nodes) {
     if (!ID.test(node.id ?? '') || taken.has(node.id)) {
       const id = freeId(doc);
-      if (node.id && !renamed.has(node.id) && !taken.has(node.id)) renamed.set(node.id, id);
+      if (node.id && !renamed.has(node.id) && !taken.has(node.id)) {
+        renamed.set(node.id, id);
+      }
       node.id = id;
     }
     taken.add(node.id);
   }
   for (const flow of doc.flows) {
-    if (!ID.test(flow.id ?? '') || taken.has(flow.id)) flow.id = freeId(doc);
+    if (!ID.test(flow.id ?? '') || taken.has(flow.id)) {
+      flow.id = freeId(doc);
+    }
     taken.add(flow.id);
     flow.from = renamed.get(flow.from) ?? flow.from;
     flow.to = renamed.get(flow.to) ?? flow.to;
@@ -170,7 +199,9 @@ export function sankeySharedOf(
 export function sankeyNeedsIds(doc: SankeyDocument): boolean {
   const seen = new Set<string>();
   return [...doc.nodes, ...doc.flows].some(one => {
-    if (!ID.test(one.id ?? '') || seen.has(one.id)) return true;
+    if (!ID.test(one.id ?? '') || seen.has(one.id)) {
+      return true;
+    }
     seen.add(one.id);
     return false;
   });

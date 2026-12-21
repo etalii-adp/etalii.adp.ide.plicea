@@ -37,7 +37,9 @@ export function kindsKnownFrom(called: () => Pick<ReadonlySet<string>, 'has'>): 
    they are (settings.ts): they are its tool's, which is not here to say what they may hold, and the file they are in
    holds the entries of other tools as well (Peter, 2026-12-20). */
 export function kindKnown(kind: string | undefined): boolean {
-  if (!kind || !known) return true;
+  if (!kind || !known) {
+    return true;
+  }
   return known().has(toolOf(kind).replace(/^adp\//, ''));
 }
 
@@ -54,11 +56,12 @@ function keysIn(schemas: readonly object[]): ReadonlyMap<string, readonly EntryK
       };
       const kind = properties?.kind?.const;
       const entry = $defs?.entry?.properties;
-      if (typeof kind === 'string' && entry && typeof entry === 'object')
+      if (typeof kind === 'string' && entry && typeof entry === 'object') {
         found.set(
           toolOf(kind),
           Object.entries(entry).map(([key, one]) => ({ key, schema: one })),
         );
+      }
     }
     keys = found;
     made.set(schemas, keys);
@@ -68,11 +71,15 @@ function keysIn(schemas: readonly object[]): ReadonlyMap<string, readonly EntryK
 
 /* the keys the entries of a kind may carry, in their order; none for a kind that names none */
 export function entryKeysOf(kind: string | undefined): readonly EntryKey[] {
-  if (!kind) return [];
+  if (!kind) {
+    return [];
+  }
   const tool = toolOf(kind);
   for (const schemas of source()) {
     const keys = keysIn(schemas).get(tool);
-    if (keys) return keys;
+    if (keys) {
+      return keys;
+    }
   }
   return [];
 }
@@ -84,8 +91,11 @@ export const choicesOf = (schema: EntryKeySchema): readonly string[] =>
 /* what is wrong with the value of a key, in words; nothing where its schema allows it */
 export function entryValueFault(schema: EntryKeySchema, value: string): string | undefined {
   const choices = choicesOf(schema);
-  if (choices.length && !choices.includes(value)) return `is "${value}", and is one of ${choices.join(', ')}`;
-  if (schema.pattern && !new RegExp(schema.pattern, 'u').test(value))
+  if (choices.length && !choices.includes(value)) {
+    return `is "${value}", and is one of ${choices.join(', ')}`;
+  }
+  if (schema.pattern && !new RegExp(schema.pattern, 'u').test(value)) {
     return `is "${value}", which is not of the shape ${schema.pattern}`;
+  }
   return undefined;
 }

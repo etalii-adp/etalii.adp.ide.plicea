@@ -65,7 +65,9 @@ const closed = (ring: Position[]): Position[] => {
 };
 /* the outline of a line widened to a width, as a corridor: each side half the width from the line */
 function widened(line: readonly Position[], width: number): Position[] {
-  if (line.length < 2) return [];
+  if (line.length < 2) {
+    return [];
+  }
   const half = width / 2;
   const side = (turn: number): Position[] =>
     line.map((place, at) => {
@@ -79,13 +81,25 @@ function widened(line: readonly Position[], width: number): Position[] {
 /* what a layer of a map view may filter on, of an element */
 function propertiesOf(element: NvgElement): Record<string, GeoValue> {
   const properties: Record<string, GeoValue> = { type: element.type };
-  if (element.uri) properties.uri = element.uri;
+  if (element.uri) {
+    properties.uri = element.uri;
+  }
   const name = element.label || element.content;
-  if (name) properties.name = name;
-  if (element.label) properties.label = element.label;
-  if (element.symbol) properties.symbol = `${element.symbol.scheme}:${element.symbol.code}`;
-  for (const [modifier, value] of Object.entries(element.modifiers)) properties[modifier] = value;
-  if (element.style) properties.style = element.style;
+  if (name) {
+    properties.name = name;
+  }
+  if (element.label) {
+    properties.label = element.label;
+  }
+  if (element.symbol) {
+    properties.symbol = `${element.symbol.scheme}:${element.symbol.code}`;
+  }
+  for (const [modifier, value] of Object.entries(element.modifiers)) {
+    properties[modifier] = value;
+  }
+  if (element.style) {
+    properties.style = element.style;
+  }
   return properties;
 }
 
@@ -116,7 +130,9 @@ function geometryOf(element: NvgElement): GeoFeature['geometry'] | undefined {
         ? { type: 'Polygon', coordinates: [closed(ellipse(centre, measures.rx, measures.ry, rotation))] }
         : undefined;
     case 'rect': {
-      if (!centre || !measures.rx || !measures.ry) return undefined;
+      if (!centre || !measures.rx || !measures.ry) {
+        return undefined;
+      }
       const corner = (east: number, north: number): Position =>
         destination(centre, Math.hypot(east, north), degrees(Math.atan2(east, north)) + rotation);
       const { rx, ry } = measures;
@@ -140,7 +156,9 @@ function geometryOf(element: NvgElement): GeoFeature['geometry'] | undefined {
           }
         : undefined;
     case 'arcband': {
-      if (!centre || measures.maxr === undefined) return undefined;
+      if (!centre || measures.maxr === undefined) {
+        return undefined;
+      }
       const from = measures.startangle ?? 0;
       const to = measures.endangle ?? 360;
       const outer = ellipse(centre, measures.maxr, measures.maxr, 0, from, to);
@@ -163,14 +181,17 @@ function geometryOf(element: NvgElement): GeoFeature['geometry'] | undefined {
 /** The features of the elements of an NVG file: a group's parts after one another, a multipoint as one point a place. */
 export function featuresOf(elements: readonly NvgElement[]): GeoFeature[] {
   return elements.flatMap((element): GeoFeature[] => {
-    if (element.children) return featuresOf(element.children);
-    if (element.type === 'multipoint')
+    if (element.children) {
+      return featuresOf(element.children);
+    }
+    if (element.type === 'multipoint') {
       return element.places.map((place, at) => ({
         type: 'Feature',
         id: `${element.key}#${at + 1}`,
         geometry: { type: 'Point', coordinates: [...place] },
         properties: propertiesOf(element),
       }));
+    }
     const geometry = geometryOf(element);
     return geometry ? [{ type: 'Feature', id: element.key, geometry, properties: propertiesOf(element) }] : [];
   });

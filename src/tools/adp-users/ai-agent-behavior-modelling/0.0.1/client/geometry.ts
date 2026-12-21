@@ -25,7 +25,9 @@ function superellipse(width: number, height: number, inset: number): string {
 export function shapeOf(kind: string, width: number, height: number): string {
   const [w, h, i] = [width - 1, height - 1, 0.5];
   const family = familyOf(kind);
-  if (family === 'composite') return superellipse(w, h, i);
+  if (family === 'composite') {
+    return superellipse(w, h, i);
+  }
   if (family === 'decorator') {
     const cut = 14;
     return `M${f(i + cut)} ${f(i)}H${f(w - cut + i)}L${f(w + i)} ${f(h / 2 + i)}L${f(w - cut + i)} ${f(h + i)}H${f(i + cut)}L${f(i)} ${f(h / 2 + i)}Z`;

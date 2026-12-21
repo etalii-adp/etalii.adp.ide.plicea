@@ -44,7 +44,9 @@ test('a Sankey diagram is its objects and back, and one whose ids cannot be shar
   assert.equal(sharedFormOf('sankey')?.fileKind, 'adp/process-sankey@0.0.1');
   const shared = sharedOf(diagram());
   assert.deepEqual(sankeyDocOf(shared), diagram());
-  for (const object of shared.objects) assert.deepEqual(sankeyOfLine(SANKEY_LINES.lineOf(object)), object);
+  for (const object of shared.objects) {
+    assert.deepEqual(sankeyOfLine(SANKEY_LINES.lineOf(object)), object);
+  }
   assert.equal(sankeyNeedsIds(diagram()), false);
   const odd = diagram();
   odd.nodes[2].id = 'net income';

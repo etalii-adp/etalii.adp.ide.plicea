@@ -97,7 +97,7 @@
     "typescript/no-duplicate-enum-values": "error",
     "typescript/no-unsafe-enum-comparison": "warn",
     "curly": [
-      "warn",
+      "error",
       "all"
     ],
     "no-fallthrough": "error",

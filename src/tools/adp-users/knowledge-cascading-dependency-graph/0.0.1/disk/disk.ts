@@ -41,8 +41,12 @@ function valueOf(node: Tree): Value {
   const token = tokenOf(node.children[0])!;
   const raw = token.value;
   const line = token.line ?? 0;
-  if (node.data === 'plain') return { text: raw, quoted: false, line };
-  if (raw.startsWith("'")) return { text: raw.slice(1, -1).replaceAll("''", "'"), quoted: true, line };
+  if (node.data === 'plain') {
+    return { text: raw, quoted: false, line };
+  }
+  if (raw.startsWith("'")) {
+    return { text: raw.slice(1, -1).replaceAll("''", "'"), quoted: true, line };
+  }
   try {
     return { text: JSON.parse(raw) as string, quoted: true, line };
   } catch {
@@ -55,7 +59,9 @@ const textOf = (value: Value, what: string): string =>
   value.text === '' && !value.quoted ? fail(value.line, `${what} is empty.`) : value.text;
 const NUMBER = /^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/;
 function numberOf(value: Value, what: string): number {
-  if (value.quoted || !NUMBER.test(value.text)) fail(value.line, `${what} is "${value.text}", and is a number.`);
+  if (value.quoted || !NUMBER.test(value.text)) {
+    fail(value.line, `${what} is "${value.text}", and is a number.`);
+  }
   const number = Number(value.text);
   return number === 0 ? 0 : number;
 }
@@ -66,7 +72,9 @@ function percentOf(value: Value, what: string): number {
     : fail(value.line, `${what} is ${value.text}, and is a whole number from ${LEAST} to ${MOST}.`);
 }
 function flagOf(value: Value, what: string): boolean {
-  if (!value.quoted && (value.text === 'true' || value.text === 'false')) return value.text === 'true';
+  if (!value.quoted && (value.text === 'true' || value.text === 'false')) {
+    return value.text === 'true';
+  }
   return fail(value.line, `${what} is "${value.text}", and is true or false.`);
 }
 const idOf = (value: Value, what: string): string =>
@@ -78,10 +86,16 @@ const idOf = (value: Value, what: string): string =>
 function fieldsOf(mapping: Tree, line: number, what: string, keys: readonly string[]): Map<string, Value> {
   const fields = new Map<string, Value>();
   for (const field of mapping.children) {
-    if (!isTree(field)) continue;
+    if (!isTree(field)) {
+      continue;
+    }
     const key = tokenOf(field.children[0])!.value;
-    if (!keys.includes(key)) fail(line, `${what} has the key "${key}", and has only ${keys.join(', ')}.`);
-    if (fields.has(key)) fail(line, `${what} has the key "${key}" twice.`);
+    if (!keys.includes(key)) {
+      fail(line, `${what} has the key "${key}", and has only ${keys.join(', ')}.`);
+    }
+    if (fields.has(key)) {
+      fail(line, `${what} has the key "${key}" twice.`);
+    }
     fields.set(key, valueOf(field.children[1] as Tree));
   }
   return fields;
@@ -99,8 +113,12 @@ function elementOf(mapping: Tree, line: number): CascadingElement {
     y: numberOf(needed(fields, 'y', line, what), 'Its y'),
     knockout: fields.has('knockout') ? percentOf(fields.get('knockout')!, 'Its knockout') : KNOCKOUT,
   };
-  if (fields.has('warning')) element.warning = percentOf(fields.get('warning')!, 'Its warning');
-  if (fields.has('critical') && flagOf(fields.get('critical')!, 'Its critical')) element.critical = true;
+  if (fields.has('warning')) {
+    element.warning = percentOf(fields.get('warning')!, 'Its warning');
+  }
+  if (fields.has('critical') && flagOf(fields.get('critical')!, 'Its critical')) {
+    element.critical = true;
+  }
   return element;
 }
 function routeOf(value: Value): CascadingRoute {
@@ -119,7 +137,9 @@ function dependencyOf(mapping: Tree, line: number): CascadingDependency {
   /* a straight line is written as none, and read as none */
   if (fields.has('route')) {
     const route = routeOf(fields.get('route')!);
-    if (route !== STRAIGHT) dependency.route = route;
+    if (route !== STRAIGHT) {
+      dependency.route = route;
+    }
   }
   return dependency;
 }
@@ -141,7 +161,9 @@ export function readCascading(source: string): CascadingRead {
     tree = cascadingParser().parse(source.endsWith('\n') ? source : source + '\n');
   } catch (error) {
     const at = error as { line?: number; column?: number; token?: { type: string; value: string } };
-    if (at.line === undefined) return { error: `The file cannot be read: ${String(error)}` };
+    if (at.line === undefined) {
+      return { error: `The file cannot be read: ${String(error)}` };
+    }
     const where = `Line ${at.line}, column ${at.column}`;
     return {
       error: at.token
@@ -154,28 +176,44 @@ export function readCascading(source: string): CascadingRead {
     const graph: CascadingDocument = { elements: [], dependencies: [] };
     let list: List | undefined;
     for (const line of tree.children) {
-      if (!isTree(line)) continue;
+      if (!isTree(line)) {
+        continue;
+      }
       if (line.data === 'entry') {
         const at = lineOfEntry(line);
         const mapping = line.children.find(isTree)!;
-        if (list === 'elements') graph.elements.push(elementOf(mapping, at));
-        else if (list === 'dependencies') graph.dependencies.push(dependencyOf(mapping, at));
-        else fail(at, 'An entry belongs under "elements:" or "dependencies:".');
+        if (list === 'elements') {
+          graph.elements.push(elementOf(mapping, at));
+        } else if (list === 'dependencies') {
+          graph.dependencies.push(dependencyOf(mapping, at));
+        } else {
+          fail(at, 'An entry belongs under "elements:" or "dependencies:".');
+        }
         continue;
       }
       const keyToken = tokenOf(line.children[0])!;
       const key = keyToken.value;
       const value = line.children[1];
-      if (!TOP.includes(key)) fail(keyToken.line, `"${key}" is not a key of the file, which has ${TOP.join(', ')}.`);
+      if (!TOP.includes(key)) {
+        fail(keyToken.line, `"${key}" is not a key of the file, which has ${TOP.join(', ')}.`);
+      }
       if ((LISTS as readonly string[]).includes(key)) {
-        if (value) fail(keyToken.line, `"${key}:" is followed by its entries, each on a line of its own.`);
+        if (value) {
+          fail(keyToken.line, `"${key}:" is followed by its entries, each on a line of its own.`);
+        }
         /* a list twice, as a merge can leave it, is read as one */
         list = key as List;
         continue;
       }
-      if (!value) fail(keyToken.line, `"${key}" has no value.`);
-      if (found.has(key)) fail(keyToken.line, `"${key}" is in the file twice.`);
-      if (list) fail(keyToken.line, `"${key}" comes before the lists of the file.`);
+      if (!value) {
+        fail(keyToken.line, `"${key}" has no value.`);
+      }
+      if (found.has(key)) {
+        fail(keyToken.line, `"${key}" is in the file twice.`);
+      }
+      if (list) {
+        fail(keyToken.line, `"${key}" comes before the lists of the file.`);
+      }
       found.set(key, valueOf(value as Tree));
     }
     const identity: DocumentIdentity = {
@@ -184,13 +222,20 @@ export function readCascading(source: string): CascadingRead {
       name: (found.get('name') ?? fail(undefined, 'The file has no name.')).text,
       kind: textOf(found.get('kind') ?? fail(undefined, 'The file has no kind.'), 'Its kind'),
     };
-    if (!identity.kind.startsWith(FILE_KIND + '@'))
+    if (!identity.kind.startsWith(FILE_KIND + '@')) {
       fail(found.get('kind')!.line, `The kind is "${identity.kind}", and is ${FILE_KIND} with its version.`);
-    if (found.has('icon')) identity.icon = textOf(found.get('icon')!, 'Its icon');
-    if (found.has('colour')) identity.colour = textOf(found.get('colour')!, 'Its colour');
+    }
+    if (found.has('icon')) {
+      identity.icon = textOf(found.get('icon')!, 'Its icon');
+    }
+    if (found.has('colour')) {
+      identity.colour = textOf(found.get('colour')!, 'Its colour');
+    }
     return { identity, graph };
   } catch (error) {
-    if (error instanceof Unreadable) return { error: error.message };
+    if (error instanceof Unreadable) {
+      return { error: error.message };
+    }
     throw error;
   }
 }
@@ -223,8 +268,12 @@ export const dependencyLine = (dependency: CascadingDependency): string =>
 /* the text of a graph's file: what identifies it, and every element and dependency on a line of its own */
 export function writeCascading(identity: DocumentIdentity, graph: CascadingDocument): string {
   const lines = identityLines(identity);
-  if (graph.elements.length) lines.push('elements:', ...graph.elements.map(elementLine));
-  if (graph.dependencies.length) lines.push('dependencies:', ...graph.dependencies.map(dependencyLine));
+  if (graph.elements.length) {
+    lines.push('elements:', ...graph.elements.map(elementLine));
+  }
+  if (graph.dependencies.length) {
+    lines.push('dependencies:', ...graph.dependencies.map(dependencyLine));
+  }
   return lines.join('\n') + '\n';
 }
 

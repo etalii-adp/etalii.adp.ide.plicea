@@ -37,9 +37,11 @@ export function pageOf(
 ): { page: PageDocument } | { error: string } {
   const lines = new Map((adp.sections ?? []).map(line => [line.id, line]));
   const held = new Set(html.map(section => section.id));
-  for (const id of lines.keys())
-    if (!held.has(id))
+  for (const id of lines.keys()) {
+    if (!held.has(id)) {
       return { error: `${folder}/.adp names the section "${id}", which ${folder}/${PAGE_HTML} does not hold.` };
+    }
+  }
   const sections = html.map((read): PageSection => {
     const line = read.id === undefined ? undefined : lines.get(read.id);
     const section: PageSection = {
@@ -48,10 +50,18 @@ export function pageOf(
       binding: line?.binding ?? '',
       refresh: line?.refresh ?? '',
     };
-    if (read.id !== undefined) section.id = read.id;
-    if (line?.type) section.type = line.type;
-    if (line?.component) section.component = line.component;
-    if (line?.unbound) section.unbound = true;
+    if (read.id !== undefined) {
+      section.id = read.id;
+    }
+    if (line?.type) {
+      section.type = line.type;
+    }
+    if (line?.component) {
+      section.component = line.component;
+    }
+    if (line?.unbound) {
+      section.unbound = true;
+    }
     return section;
   });
   return { page: { sections, components: adp.components ?? [], from: adp.from ?? '', css } };
@@ -62,14 +72,28 @@ export function pageOf(
 export function sectionLinesOf(page: Sections): SectionLine[] {
   const lines: SectionLine[] = [];
   for (const section of page.sections) {
-    if (!section.id) continue;
+    if (!section.id) {
+      continue;
+    }
     const line: SectionLine = { id: section.id, name: section.name };
-    if (section.type) line.type = section.type;
-    if (section.component) line.component = section.component;
-    if (section.binding) line.binding = section.binding;
-    if (section.refresh) line.refresh = section.refresh;
-    if (section.unbound) line.unbound = true;
-    if (Object.keys(line).length > 2 || section.name !== unnamed(section.id, tagOf(section.html))) lines.push(line);
+    if (section.type) {
+      line.type = section.type;
+    }
+    if (section.component) {
+      line.component = section.component;
+    }
+    if (section.binding) {
+      line.binding = section.binding;
+    }
+    if (section.refresh) {
+      line.refresh = section.refresh;
+    }
+    if (section.unbound) {
+      line.unbound = true;
+    }
+    if (Object.keys(line).length > 2 || section.name !== unnamed(section.id, tagOf(section.html))) {
+      lines.push(line);
+    }
   }
   return lines;
 }

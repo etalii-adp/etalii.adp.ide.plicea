@@ -19,9 +19,13 @@ const AROUND = 8;
 
 /** When something happened, as a person reads it: the time today, else the date. */
 export function whenOf(at: string | undefined, now = new Date()): string {
-  if (!at) return '';
+  if (!at) {
+    return '';
+  }
   const when = new Date(at);
-  if (Number.isNaN(when.getTime())) return '';
+  if (Number.isNaN(when.getTime())) {
+    return '';
+  }
   return when.toDateString() === now.toDateString()
     ? when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
     : when.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });

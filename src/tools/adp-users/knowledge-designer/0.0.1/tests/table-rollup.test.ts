@@ -315,8 +315,9 @@ test('a hierarchical name names each row by the property the rollup says: a text
     [0, 'BER'],
     [1, 'DE'],
     [2, 'EU'],
-  ] as const)
+  ] as const) {
     doc.rows[row]!.cells!.push({ property: 'code', text: code });
+  }
   const where = rollup(doc, { via: 'itself', nameFrom: 'code' });
   assert.equal(doc.properties.find(one => one.id === where)!.nameFrom, 'code');
   assert.deepEqual(ofRow(doc, where, 0), ['EU / DE / BER']);

@@ -27,7 +27,9 @@ export function diagnosticsOf(output: string): BuildDiagnostic[] {
   const found = new Map<string, BuildDiagnostic>();
   for (const line of output.split(/\r?\n/)) {
     const match = DIAGNOSTIC.exec(line);
-    if (!match) continue;
+    if (!match) {
+      continue;
+    }
     const [, file, row, column, severity, code, message, project] = match;
     const diagnostic: BuildDiagnostic = {
       severity: severity as 'error' | 'warning',
@@ -39,7 +41,9 @@ export function diagnosticsOf(output: string): BuildDiagnostic[] {
       ...(project ? { project } : {}),
     };
     const key = `${diagnostic.file}|${diagnostic.line}|${diagnostic.column}|${diagnostic.code}|${diagnostic.message}`;
-    if (!found.has(key)) found.set(key, diagnostic);
+    if (!found.has(key)) {
+      found.set(key, diagnostic);
+    }
   }
   return [...found.values()];
 }
@@ -67,12 +71,16 @@ export interface TestRun {
 /* hh:mm:ss.fffffff, as a .trx writes a duration */
 function millisecondsOf(duration: string | undefined): number {
   const match = /^(\d+):(\d+):(\d+(?:\.\d+)?)$/.exec(duration ?? '');
-  if (!match) return 0;
+  if (!match) {
+    return 0;
+  }
   return Math.round((Number(match[1]) * 3600 + Number(match[2]) * 60 + Number(match[3])) * 1000);
 }
 const childText = (element: XmlElement | undefined, ...path: string[]): string | undefined => {
   let at = element;
-  for (const name of path) at = at && elementsOf(at).find(one => one.local === name);
+  for (const name of path) {
+    at = at && elementsOf(at).find(one => one.local === name);
+  }
   const said = at && textOf(at).trim();
   return said || undefined;
 };
@@ -104,9 +112,13 @@ export function resultsOfTrx(text: string): TestRun {
       });
       return;
     }
-    for (const child of elementsOf(element)) walk(child);
+    for (const child of elementsOf(element)) {
+      walk(child);
+    }
   };
-  if (document.root) walk(document.root);
+  if (document.root) {
+    walk(document.root);
+  }
   return {
     results,
     passed: results.filter(one => one.outcome === 'passed').length,

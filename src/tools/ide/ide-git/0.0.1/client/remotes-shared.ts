@@ -62,23 +62,31 @@ export function useManageRemotes({
   const toList = (): void => setPart({ is: 'list' });
   /* carries out what the open part asks, and goes back to the list once it was done */
   const run = async (what: () => Promise<boolean>): Promise<void> => {
-    if (busy) return;
+    if (busy) {
+      return;
+    }
     setBusy(true);
     try {
-      if (await what()) toList();
+      if (await what()) {
+        toList();
+      }
     } finally {
       setBusy(false);
     }
   };
   const confirm = (): void => {
     if (part.is === 'add') {
-      if (part.setup.check()) return void redraw(n => n + 1);
+      if (part.setup.check()) {
+        return void redraw(n => n + 1);
+      }
       void run(() => add(name.trim(), part.setup.address()));
     } else if (part.is === 'edit') {
       const from = part.remote;
       void run(async () => {
         const to = name.trim();
-        if (to !== from.name && !(await rename(from.name, to))) return false;
+        if (to !== from.name && !(await rename(from.name, to))) {
+          return false;
+        }
         return address.trim() === from.address || setAddress(to, address.trim());
       });
     } else if (part.is === 'remove') {
@@ -87,7 +95,9 @@ export function useManageRemotes({
     }
   };
   const keys = (event: KeyboardEvent): void => {
-    if (event.key !== 'Enter' || part.is === 'list' || !(event.target instanceof HTMLInputElement)) return;
+    if (event.key !== 'Enter' || part.is === 'list' || !(event.target instanceof HTMLInputElement)) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     confirm();

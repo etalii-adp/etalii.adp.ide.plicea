@@ -24,16 +24,22 @@ export type Entry = Readonly<Record<string, string>> & { readonly id: string };
 
 /** The entries a kept text lists, each with an id of letters and digits; a text that is no list holds none. */
 export function entriesIn(value: string | boolean): Entry[] {
-  if (typeof value !== 'string' || !value) return [];
+  if (typeof value !== 'string' || !value) {
+    return [];
+  }
   let read: unknown;
   try {
     read = JSON.parse(value);
   } catch {
     return [];
   }
-  if (!Array.isArray(read)) return [];
+  if (!Array.isArray(read)) {
+    return [];
+  }
   return read.flatMap((one: unknown): Entry[] => {
-    if (!one || typeof one !== 'object') return [];
+    if (!one || typeof one !== 'object') {
+      return [];
+    }
     const fields = Object.fromEntries(
       Object.entries(one as Record<string, unknown>).filter(
         (field): field is [string, string] => typeof field[1] === 'string',
@@ -67,9 +73,11 @@ export function useEntries({ row, on, off }: { row: EntriesRow; on: EntriesActio
   };
   const remove = (at: number) => {
     const gone = entries[at]!;
-    for (const column of columns)
-      if (column.kind === 'secret' && row.secretsSet?.includes(secretKey(row, column.key, gone.id)))
+    for (const column of columns) {
+      if (column.kind === 'secret' && row.secretsSet?.includes(secretKey(row, column.key, gone.id))) {
         on.change(secretKey(row, column.key, gone.id), undefined);
+      }
+    }
     keep(entries.filter((_, index) => index !== at));
   };
   /* the number, a field for each column, the first one the widest, and the three buttons */

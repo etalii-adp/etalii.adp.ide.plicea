@@ -78,7 +78,9 @@ export function structureOf(document: CmlDocument): Structure {
 export function atomIn(structure: Structure, id: string): { molecule: Molecule; atom: Atom } | undefined {
   for (const molecule of structure.molecules) {
     const atom = molecule.atoms.find(one => one.id === id);
-    if (atom) return { molecule, atom };
+    if (atom) {
+      return { molecule, atom };
+    }
   }
   return undefined;
 }
@@ -86,7 +88,9 @@ export function atomIn(structure: Structure, id: string): { molecule: Molecule; 
 export function bondIn(structure: Structure, id: string): { molecule: Molecule; bond: Bond } | undefined {
   for (const molecule of structure.molecules) {
     const bond = molecule.bonds.find(one => one.id === id);
-    if (bond) return { molecule, bond };
+    if (bond) {
+      return { molecule, bond };
+    }
   }
   return undefined;
 }
@@ -115,11 +119,15 @@ export function bondLengthOf(structure: Structure): number {
       const b = atoms.get(bond.to);
       if (a && b && !a.unplaced && !b.unplaced) {
         const length = Math.hypot(a.x - b.x, a.y - b.y);
-        if (length > 1e-6) lengths.push(length);
+        if (length > 1e-6) {
+          lengths.push(length);
+        }
       }
     }
   }
-  if (!lengths.length) return BOND_LENGTH;
+  if (!lengths.length) {
+    return BOND_LENGTH;
+  }
   lengths.sort((a, b) => a - b);
   return lengths[Math.floor(lengths.length / 2)]!;
 }

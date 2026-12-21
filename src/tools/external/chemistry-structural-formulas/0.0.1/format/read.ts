@@ -171,7 +171,9 @@ export const orderOf = (written: string | undefined): BondOrder | undefined =>
   written === undefined ? 1 : ORDERS[written.trim()];
 
 const numberOf = (said: string | undefined): number | undefined => {
-  if (said === undefined || !said.trim()) return undefined;
+  if (said === undefined || !said.trim()) {
+    return undefined;
+  }
   const found = Number(said);
   return Number.isFinite(found) ? found : undefined;
 };
@@ -310,7 +312,9 @@ export function readCml(text: string): CmlDocument {
   let faultAt = Infinity;
   let tagStart = 0;
   parser.on('error', error => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     fault = { message: error.message.replace(/^\d+:\d+: /, ''), line: parser.line, column: parser.column };
     faultAt = parser.position;
   });
@@ -318,11 +322,15 @@ export function readCml(text: string): CmlDocument {
     tagStart = parser.position - tag.name.length - 2;
   });
   parser.on('opentag', (tag: SaxesTagNS) => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     const span = { start: tagStart, end: parser.position };
     const local = localOf(tag);
     open.push(local);
-    if (open.length === 1) root = { name: local, tag: span, ...(tag.uri ? { namespace: tag.uri } : {}) };
+    if (open.length === 1) {
+      root = { name: local, tag: span, ...(tag.uri ? { namespace: tag.uri } : {}) };
+    }
     const molecule = stack.at(-1);
     const parent = open.at(-2);
     if (local === 'molecule') {
@@ -338,7 +346,9 @@ export function readCml(text: string): CmlDocument {
       });
       return;
     }
-    if (!molecule) return;
+    if (!molecule) {
+      return;
+    }
     if ((local === 'atomArray' || local === 'bondArray') && parent === 'molecule') {
       const attributes = attributesOf(text, span);
       const place = placeOf(text, span.start);
@@ -347,10 +357,12 @@ export function readCml(text: string): CmlDocument {
           ? attributes.some(one => one.name === 'elementType' || one.name === 'atomID')
           : attributes.some(one => one.name === 'atomRef1');
       array = { kind: local, tag: span, compact };
-      if (compact && local === 'atomArray')
+      if (compact && local === 'atomArray') {
         molecule.atoms.push(...compactAtoms(attributes, place, molecule.atoms.length));
-      if (compact && local === 'bondArray')
+      }
+      if (compact && local === 'bondArray') {
         molecule.bonds.push(...compactBonds(attributes, place, molecule.bonds.length));
+      }
       return;
     }
     if (local === 'atom' && parent === 'atomArray' && array?.kind === 'atomArray') {
@@ -379,20 +391,32 @@ export function readCml(text: string): CmlDocument {
       stereoText = { start: span.start, text: '' };
       return;
     }
-    if (local === 'name' && parent === 'molecule' && molecule.name === undefined) naming = { molecule, text: '' };
+    if (local === 'name' && parent === 'molecule' && molecule.name === undefined) {
+      naming = { molecule, text: '' };
+    }
   });
   parser.on('text', said => {
-    if (fault) return;
-    if (stereoText) stereoText.text += said;
-    if (naming) naming.text += said;
+    if (fault) {
+      return;
+    }
+    if (stereoText) {
+      stereoText.text += said;
+    }
+    if (naming) {
+      naming.text += said;
+    }
   });
   parser.on('closetag', tag => {
-    if (fault) return;
+    if (fault) {
+      return;
+    }
     const local = open.pop();
     const end = parser.position;
     const close = tag.isSelfClosing ? undefined : { start: end - tag.name.length - 3, end };
     if (open.length === 0 && root) {
-      if (close) root.close = close;
+      if (close) {
+        root.close = close;
+      }
     }
     const molecule = stack.at(-1);
     if (local === 'molecule' && molecule) {
@@ -418,7 +442,9 @@ export function readCml(text: string): CmlDocument {
       });
       return;
     }
-    if (!molecule) return;
+    if (!molecule) {
+      return;
+    }
     if ((local === 'atomArray' || local === 'bondArray') && array?.kind === local && open.at(-1) === 'molecule') {
       molecule[local] = {
         tag: array.tag,
@@ -451,8 +477,9 @@ export function readCml(text: string): CmlDocument {
     if (local === 'atom') {
       /* an atom with children ends here: its span reaches its end tag */
       const atom = molecule.atoms.at(-1);
-      if (atom?.tag && atom.span && atom.span.end <= atom.tag.end && !tag.isSelfClosing)
+      if (atom?.tag && atom.span && atom.span.end <= atom.tag.end && !tag.isSelfClosing) {
         molecule.atoms[molecule.atoms.length - 1] = { ...atom, span: { start: atom.tag.start, end } };
+      }
       return;
     }
     if (local === 'name' && naming) {
@@ -468,7 +495,9 @@ export function readCml(text: string): CmlDocument {
       fault = { message, line: parser.line, column: parser.column };
     }
   }
-  if (!root && !fault) fault = { message: 'The file holds no element.', line: 1, column: 1 };
+  if (!root && !fault) {
+    fault = { message: 'The file holds no element.', line: 1, column: 1 };
+  }
   /* a molecule is listed where it ends; they are kept in the order they start in */
   const whole = molecules.filter(one => one.span.end < faultAt).sort((a, b) => a.span.start - b.span.start);
   return {

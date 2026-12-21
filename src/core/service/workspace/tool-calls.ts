@@ -35,28 +35,39 @@ export function serveToolCalls(workspace: Workspace): void {
       const account = accountOf(workspace, call);
       const project = await workspace.opened.of(call, request.projectId);
       const node = project.disk.node(request.itemId);
-      if (!node) throw new Refused('not-found', 'That item is no longer in the project.');
+      if (!node) {
+        throw new Refused('not-found', 'That item is no longer in the project.');
+      }
       const name = project.disk.kind(node)?.name;
       const kind = name ? userTools().kinds.find(one => one.name === name) : undefined;
-      if (!kind) throw new Refused('invalid', 'That item is of no kind a tool answers calls for.');
+      if (!kind) {
+        throw new Refused('invalid', 'That item is of no kind a tool answers calls for.');
+      }
       const type = `adp/${kind.called}`;
       const one = userTools().calls?.[type]?.[request.name];
-      if (!one) throw new Refused('invalid', `The ${kind.label ?? kind.name} answers no call named ${request.name}.`);
+      if (!one) {
+        throw new Refused('invalid', `The ${kind.label ?? kind.name} answers no call named ${request.name}.`);
+      }
       let args: unknown;
       try {
         args = request.arguments ? JSON.parse(request.arguments) : {};
       } catch {
         throw new Refused('invalid', `The arguments of ${request.name} are no JSON.`);
       }
-      if (!args || typeof args !== 'object' || Array.isArray(args))
+      if (!args || typeof args !== 'object' || Array.isArray(args)) {
         throw new Refused('invalid', `The arguments of ${request.name} are no object.`);
+      }
       const wrong = wrongArgs(one.arguments, args as Record<string, unknown>);
-      if (wrong) throw new Refused('invalid', `${one.title}: ${wrong}.`);
+      if (wrong) {
+        throw new Refused('invalid', `${one.title}: ${wrong}.`);
+      }
 
       const own = (prefix: string, key: string): string => `${prefix}.${kind.name}.${key}`;
       const keptFile = (keptName: string): string => {
         const refused = keptNameRefused(keptName);
-        if (refused) throw new Refused('invalid', refused);
+        if (refused) {
+          throw new Refused('invalid', refused);
+        }
         return join(workspace.folders.data, 'tools', kind.called, account.id, ...keptName.split('/'));
       };
       /* where the project and the item's file are, where the program runs on the folders of a computer */
@@ -80,7 +91,9 @@ export function serveToolCalls(workspace: Workspace): void {
         },
         async setting(key) {
           const text = (await toolSettingsFor(workspace, account, project, kind.name))[key];
-          if (text === undefined) return undefined;
+          if (text === undefined) {
+            return undefined;
+          }
           try {
             const value: unknown = JSON.parse(text);
             return typeof value === 'string' || typeof value === 'boolean' ? value : String(value);

@@ -115,7 +115,9 @@ export function sourceOf(host: ToolHost): string {
 /** Whether the key the chosen source reads with is set, or no key is needed (local). */
 export function keySet(host: ToolHost): boolean {
   const source = sourceOf(host);
-  if (source === 'local') return true;
+  if (source === 'local') {
+    return true;
+  }
   const key = source === 'compliance' ? SETTING.complianceKey : SETTING.apiKey;
   return host.settings.setting(kind.name, key) === true;
 }

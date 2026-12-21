@@ -25,11 +25,15 @@ const colours = (): string[] => options()['note-colours'];
 /* the colour a note has when nobody says one: the first of the note colours (catalogue/kinds.ts) */
 export const FIRST_COLOUR = 'yellow';
 export function colourOf(colour: string): string {
-  if (!colours().includes(colour)) throw new Refused('invalid', `A note cannot be ${colour || 'without a colour'}.`);
+  if (!colours().includes(colour)) {
+    throw new Refused('invalid', `A note cannot be ${colour || 'without a colour'}.`);
+  }
   return colour;
 }
 export function textOf(text: string): string {
-  if (text.length > LONGEST) throw new Refused('invalid', 'That is more than a note holds.');
+  if (text.length > LONGEST) {
+    throw new Refused('invalid', 'That is more than a note holds.');
+  }
   return text.replace(/\r\n?/g, '\n');
 }
 /* What a change to a note is called, by what of it is another: Edit, Recolour, Resize or Move, and nothing where

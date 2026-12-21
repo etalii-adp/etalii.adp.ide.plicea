@@ -32,7 +32,9 @@ export const OPEN_AS_TEXT = 'Open as Text';
 export function elementAt(disk: DiskProject, path: string): string {
   for (let at = path; at; at = at.includes('/') ? at.slice(0, at.lastIndexOf('/')) : '') {
     const node = disk.at(at);
-    if (node) return node.id;
+    if (node) {
+      return node.id;
+    }
   }
   return disk.root.id;
 }
@@ -114,9 +116,13 @@ export function serveStatus(workspace: Workspace): void {
 
   /* what git said first of the conflicts of a project, once for all who asked before it did */
   const conflictsFound = async (project: Opened, found: string[]): Promise<void> => {
-    if (project.conflictsKnown || project.stopped) return;
+    if (project.conflictsKnown || project.stopped) {
+      return;
+    }
     project.conflictsKnown = true;
-    if (found.join('\n') === project.conflicted.join('\n')) return;
+    if (found.join('\n') === project.conflicted.join('\n')) {
+      return;
+    }
     project.conflicted = found;
     await workspace.opened.tellStatus(project);
   };
@@ -131,8 +137,11 @@ export function serveStatus(workspace: Workspace): void {
       /* Which files are in conflict is git's to say, which takes a second or more where the project was just opened: a
          page that opens it is told what else is wrong, and of the conflicts, where there are any, once git said so. */
       const conflicts = project.git.state().then(conflictedIn, (): string[] => []);
-      if (project.conflictsKnown) project.conflicted = await conflicts;
-      else void conflicts.then(found => conflictsFound(project, found)).catch(ignored('workspace/stores/status'));
+      if (project.conflictsKnown) {
+        project.conflicted = await conflicts;
+      } else {
+        void conflicts.then(found => conflictsFound(project, found)).catch(ignored('workspace/stores/status'));
+      }
       return { revision: revisions.status, ...(await statusOf(workspace, project)) };
     },
     true,
@@ -162,7 +171,9 @@ export function serveStatus(workspace: Workspace): void {
   /* started on the environment that is connected, and told to every window; without one nothing is started */
   server.on(Status.method.run, async (request, call) => {
     const environment = workspace.parts?.environment;
-    if (!environment) throw new Refused('not-connected', 'Nothing is connected to this workspace to start it on.');
+    if (!environment) {
+      throw new Refused('not-connected', 'Nothing is connected to this workspace to start it on.');
+    }
     const project = await opened(request, call);
     const message = await environment.run(project.disk, request.itemId, request.scope);
     await workspace.opened.tellStatus(project, call);

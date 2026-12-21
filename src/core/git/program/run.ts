@@ -30,20 +30,25 @@ const invalid = (words: string): Refused => new Refused('invalid', words);
    is what could be read as something else than a name, as an option, a range or a path. */
 const REF = /^(?![-/.])(?!.*(?:\.\.|\/\/|\/\.|@\{|\.lock(?:\/|$)))[^\0-\x20\x7f~^:?*[\\]+(?<![/.])$/;
 export function ref(value: string): string {
-  if (value.length > 250 || !REF.test(value) || value === '@')
+  if (value.length > 250 || !REF.test(value) || value === '@') {
     throw invalid(`"${value}" is not a name of a branch or a tag.`);
+  }
   return value;
 }
 /* a commit by its hash, whole or as git abbreviates it */
 export function hash(value: string): string {
-  if (!/^[0-9a-f]{4,64}$/.test(value)) throw invalid(`"${value}" is not a commit.`);
+  if (!/^[0-9a-f]{4,64}$/.test(value)) {
+    throw invalid(`"${value}" is not a commit.`);
+  }
   return value;
 }
 /* a branch, a tag or a commit */
 export const rev = (value: string): string => (/^[0-9a-f]{4,64}$/.test(value) ? value : ref(value));
 /* how many, or how many to skip */
 export function count(value: number): string {
-  if (!Number.isInteger(value) || value < 0 || value > 1_000_000_000) throw invalid(`${value} is not a count.`);
+  if (!Number.isInteger(value) || value < 0 || value > 1_000_000_000) {
+    throw invalid(`${value} is not a count.`);
+  }
   return String(value);
 }
 /* A file or a folder by its path from the repository's folder, with / between its folders. It stays inside the
@@ -58,8 +63,9 @@ export function path(value: string): string {
     /(^|\/)[A-Za-z]:/.test(value) ||
     names.some(name => !name || name === '.' || name === '..') ||
     names[0].toLowerCase() === '.git'
-  )
+  ) {
     throw invalid(`"${value}" is not a file of this repository.`);
+  }
   return value;
 }
 /* the repository's own folder, or a folder in it */
@@ -67,32 +73,40 @@ const folder = (value: string): string => (value === '' || value === '.' ? '.' :
 /* a remote by the name the repository has for it */
 function remote(value: string): string {
   const refusal = remoteNameRefusal(value);
-  if (refusal) throw invalid(refusal);
+  if (refusal) {
+    throw invalid(refusal);
+  }
   return value;
 }
 /* who a commit of the program's own is by: a name or an address of one line, with nothing git reads as more */
 function person(value: string): string {
-  if (!value.trim() || value.length > 200 || /[\0-\x1f\x7f<>]/.test(value))
+  if (!value.trim() || value.length > 200 || /[\0-\x1f\x7f<>]/.test(value)) {
     throw invalid('That is not a name a commit can be by.');
+  }
   return value;
 }
 /* Where a repository is cloned from: see addressRefusal (FR-037). */
 export function address(value: string): string {
   const refusal = addressRefusal(value);
-  if (refusal) throw invalid(refusal);
+  if (refusal) {
+    throw invalid(refusal);
+  }
   return value;
 }
 /* a folder or a file of this computer that the program itself named: whole, and never a page's text */
 function own(value: string): string {
-  if (!/^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(value) || value.includes('\0'))
+  if (!/^(?:\/|[A-Za-z]:[\\/]|\\\\)/.test(value) || value.includes('\0')) {
     throw new Error(`Not a whole path of this computer: ${value}`);
+  }
   return value;
 }
 /* What keeps a log or a commit to a folder or a file. The repository's own folder is no path: git leaves a merge that
    changed nothing out of the log of a path, and the log of the repository has every commit. */
 const inside = (value: string): string[] => (value === '' || value === '.' ? [] : ['--', path(value)]);
 const several = (values: readonly string[]): string[] => {
-  if (!values.length) throw invalid('No file was named.');
+  if (!values.length) {
+    throw invalid('No file was named.');
+  }
   return values.map(path);
 };
 
@@ -130,7 +144,9 @@ const GOING = { abort: '--abort', continue: '--continue' } as const;
 const STAGE = { base: 1, ours: 2, theirs: 3 } as const;
 /* one of the few words a row takes */
 function word<W extends object>(words: W, given: keyof W): W[keyof W] {
-  if (!Object.hasOwn(words, given)) throw invalid('git is not asked that here.');
+  if (!Object.hasOwn(words, given)) {
+    throw invalid('git is not asked that here.');
+  }
   return words[given];
 }
 
@@ -421,7 +437,9 @@ export function tracked<N extends GitRow, T>(
   values: GitRows[N],
   answer: (row: Row) => Promise<T>,
 ): Promise<T> {
-  if (!Object.hasOwn(TABLE, name)) return Promise.reject(invalid('git is not asked that here.'));
+  if (!Object.hasOwn(TABLE, name)) {
+    return Promise.reject(invalid('git is not asked that here.'));
+  }
   let row: Row;
   try {
     row = (TABLE[name] as (...given: unknown[]) => Row)(...values);
@@ -431,9 +449,13 @@ export function tracked<N extends GitRow, T>(
   /* a question another than git answers counts as a start as well: in the online version's worker, every one is answered so */
   starts[name] = (starts[name] ?? 0) + 1;
   const began = Date.now();
-  if (!row.reads) writes.begun++;
+  if (!row.reads) {
+    writes.begun++;
+  }
   return answer(row).finally(() => {
-    if (!row.reads) writes.ended++;
+    if (!row.reads) {
+      writes.ended++;
+    }
     gitTrace?.(`git ${name} ${Date.now() - began} ms`);
   });
 }
@@ -441,8 +463,12 @@ export function tracked<N extends GitRow, T>(
 /* runs git itself */
 function execute(within: string, row: Row): Promise<Ran> {
   const env: NodeJS.ProcessEnv = { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LITERAL_PATHSPECS: '1' };
-  for (const key of ELSEWHERE) delete env[key];
-  if (row.reads) env.GIT_OPTIONAL_LOCKS = '0';
+  for (const key of ELSEWHERE) {
+    delete env[key];
+  }
+  if (row.reads) {
+    env.GIT_OPTIONAL_LOCKS = '0';
+  }
   const args = [
     '-c',
     'core.quotepath=false',
@@ -460,13 +486,15 @@ function execute(within: string, row: Row): Promise<Ran> {
       (error, out, err) => {
         const said = withoutSecrets(err.toString('utf8').trim());
         const code = error ? (typeof error.code === 'number' ? error.code : null) : 0;
-        if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') refused(new GitRefused(NO_GIT, null, true));
-        else if (code === 0 || (code !== null && row.answers?.includes(code)))
+        if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+          refused(new GitRefused(NO_GIT, null, true));
+        } else if (code === 0 || (code !== null && row.answers?.includes(code))) {
           done({ out: out.toString('utf8'), bytes: out, said, code });
-        else
+        } else {
           refused(
             new GitRefused(said || withoutSecrets(out.toString('utf8').trim()) || 'git stopped without a word.', code),
           );
+        }
       },
     );
     /* git reads what it is given, and nothing where it is given nothing: it can never wait for a person. A git that
@@ -502,7 +530,9 @@ export function changing<T>(repository: string, change: () => Promise<T>): Promi
   const settled = turn.catch(ignored('git/program/run'));
   turns.set(repository, settled);
   void settled.then(() => {
-    if (turns.get(repository) === settled) turns.delete(repository);
+    if (turns.get(repository) === settled) {
+      turns.delete(repository);
+    }
   });
   return turn;
 }

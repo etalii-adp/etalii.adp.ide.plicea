@@ -149,7 +149,9 @@ export const OwlGraph = (
           menu={event => {
             const on = (event.target as Element).closest('[data-el],[data-link]');
             const element = on?.getAttribute('data-el') ?? on?.getAttribute('data-link') ?? '';
-            if (element && !selecting.on(element)) pick(element);
+            if (element && !selecting.on(element)) {
+              pick(element);
+            }
             menu(element, event.clientX, event.clientY);
           }}
         >
@@ -232,7 +234,9 @@ export const OwlGraph = (
                         }
                       }}
                       onBlur={event => {
-                        if (renamingNow.current === node.element) typed(node, event.currentTarget.value);
+                        if (renamingNow.current === node.element) {
+                          typed(node, event.currentTarget.value);
+                        }
                       }}
                     />
                   ) : (
@@ -269,7 +273,9 @@ export const OwlGraph = (
         <div
           class="hint"
           onContextMenu={event => {
-            if (menu('', event.clientX, event.clientY)) event.preventDefault();
+            if (menu('', event.clientX, event.clientY)) {
+              event.preventDefault();
+            }
           }}
         >
           This ontology has no classes yet. The Toolbox adds one, and so does a right click here.

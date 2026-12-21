@@ -82,7 +82,9 @@ export const measure: Measure = (words, wrap) => {
   const font = words.font ?? DEFAULTS.font;
   const key = [font, letters, wrap ?? '', words.text ?? ''].join('\u0000');
   const was = MEASURED.get(key);
-  if (was) return was;
+  if (was) {
+    return was;
+  }
   if (!ruler?.isConnected) {
     ruler = document.createElement('div');
     ruler.id = 'sc-ruler';
@@ -96,7 +98,9 @@ export const measure: Measure = (words, wrap) => {
   ruler.textContent = words.text || '\u200b';
   const box = ruler.getBoundingClientRect();
   const is = [words.text ? box.width : 0, box.height] as const;
-  if (MEASURED.size >= MOST_MEASURED) MEASURED.clear();
+  if (MEASURED.size >= MOST_MEASURED) {
+    MEASURED.clear();
+  }
   MEASURED.set(key, is);
   return is;
 };
@@ -113,7 +117,9 @@ export interface Typed {
 /* puts the caret into an element that is edited: at a place of the page that is within it, or at its end */
 export function caretAt(element: HTMLElement, at?: { x: number; y: number }): void {
   const selection = getSelection();
-  if (!selection) return;
+  if (!selection) {
+    return;
+  }
   let range: Range | null = null;
   if (at) {
     const page = document as Document & {
@@ -126,7 +132,9 @@ export function caretAt(element: HTMLElement, at?: { x: number; y: number }): vo
       range.setStart(position.offsetNode, position.offset);
     } else {
       const found = page.caretRangeFromPoint?.(at.x, at.y);
-      if (found && element.contains(found.startContainer)) range = found;
+      if (found && element.contains(found.startContainer)) {
+        range = found;
+      }
     }
     range?.collapse(true);
   }
@@ -146,7 +154,9 @@ export const untold = (event: Event): void => event.stopPropagation();
    written in. */
 export const memoBack = (fill: string | undefined): string | undefined => {
   const name = fill ?? DEFAULTS.fill;
-  if (name === NO_FILL) return undefined;
+  if (name === NO_FILL) {
+    return undefined;
+  }
   return COLOUR_VALUE.test(name) ? name : `color-mix(in srgb, ${colourOf(name)} 30%, var(--editor))`;
 };
 
@@ -169,7 +179,9 @@ export const filled = (form: DeepReadonly<Form>, fill: string, colour: string): 
 
 export function shapeLook(shape: DeepReadonly<ScribblesShape>): ShapeLook | undefined {
   const primitive = primitiveOf(shape.primitive);
-  if (!primitive) return undefined;
+  if (!primitive) {
+    return undefined;
+  }
   const width = shape.size ?? DEFAULTS.size;
   const colour = colourOf(shape.colour);
   const fill = (shape.fill ?? DEFAULTS.fill) === NO_FILL ? NONE : colourOf(shape.fill);
@@ -206,13 +218,14 @@ export function lineLook(line: DeepReadonly<ScribblesLine>, among: Among): LineL
   const marks: LineLook['marks'] = [];
   const mark = (at: 'begin' | 'end', type: ScribblesLineEnd, tip: Tip): void => {
     const of = markOf(type, width);
-    if (of)
+    if (of) {
       marks.push({
         at,
         d: of.d,
         fill: of.filled ? colour : NONE,
         placed: `translate(${said(tip.x)} ${said(tip.y)}) rotate(${said(tip.angle)})`,
       });
+    }
   };
   mark('begin', line.begin ?? DEFAULTS.end, route.begin);
   mark('end', line.end ?? DEFAULTS.end, route.end);
@@ -241,13 +254,17 @@ export function useTyping({
   const field = useRef<HTMLDivElement>(null);
   const left = useRef(false);
   const leave = (nowhere: boolean): void => {
-    if (left.current) return;
+    if (left.current) {
+      return;
+    }
     left.current = true;
     typed.done(field.current?.innerText ?? says, nowhere);
   };
   useLayoutEffect(() => {
     const element = field.current;
-    if (!element) return undefined;
+    if (!element) {
+      return undefined;
+    }
     element.textContent = says;
     try {
       element.contentEditable = 'plaintext-only';

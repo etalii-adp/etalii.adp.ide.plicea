@@ -10,7 +10,11 @@ const FORMER = new Map<string, string>();
 export function knowFormerly(
   kinds: readonly { readonly called: string; readonly formerly?: readonly string[] }[],
 ): void {
-  for (const kind of kinds) for (const former of kind.formerly ?? []) FORMER.set(`adp/${former}`, `adp/${kind.called}`);
+  for (const kind of kinds) {
+    for (const former of kind.formerly ?? []) {
+      FORMER.set(`adp/${former}`, `adp/${kind.called}`);
+    }
+  }
 }
 
 /* A type as it is called now: one a kind was called before is the kind's, with its version (adp/data-geojson@0.0.1 is

@@ -71,10 +71,16 @@ function askUnshelve(one: Shelved, paths: readonly string[]): void {
       const git = project.git;
       void (async () => {
         const there = listNamed(name);
-        if (!there && !(await act(git.addChangelist(name, active)))) return;
-        if (there && active && !there.active && !(await act(git.setActiveChangelist(there.id)))) return;
+        if (!there && !(await act(git.addChangelist(name, active)))) {
+          return;
+        }
+        if (there && active && !there.active && !(await act(git.setActiveChangelist(there.id)))) {
+          return;
+        }
         const to = listNamed(name);
-        if (to) await act(git.unshelve(one.id, paths, to.id, remove));
+        if (to) {
+          await act(git.unshelve(one.id, paths, to.id, remove));
+        }
       })();
     },
   );
@@ -84,11 +90,13 @@ const silently = (one: Shelved, paths: readonly string[]): void => then(project.
 /* "Delete": a shelved change is listed as deleted from then on, and one that is listed so is deleted for good, which
    is asked first */
 function remove(one: Shelved): void {
-  if (!one.deleted) then(project.git.dropShelved(one.id));
-  else
+  if (!one.deleted) {
+    then(project.git.dropShelved(one.id));
+  } else {
     dialog('Delete Shelved Changes', h(DeleteShelved, { name: one.name }), 'Delete', () =>
       then(project.git.dropShelved(one.id)),
     );
+  }
 }
 
 /* the rows that show: each shelved change with its files where it is open, and under "Recently Deleted" the ones
@@ -98,16 +106,26 @@ function linesOf(shelf: readonly Shelved[]): ShelfLine[] {
   const add = (one: Shelved, under: boolean): void => {
     const open = opened.has(keyOf(one));
     lines.push({ key: keyOf(one), shelved: one, open, under });
-    if (open)
-      for (const file of one.files)
+    if (open) {
+      for (const file of one.files) {
         lines.push({ key: `f:${one.id}:${file.path}`, shelved: one, file, open: false, under });
+      }
+    }
   };
-  for (const one of shelf) if (!one.deleted) add(one, false);
+  for (const one of shelf) {
+    if (!one.deleted) {
+      add(one, false);
+    }
+  }
   const deleted = shelf.filter(one => one.deleted);
   if (deleted.length) {
     const open = opened.has(DELETED);
     lines.push({ key: DELETED, open, under: false });
-    if (open) for (const one of deleted) add(one, true);
+    if (open) {
+      for (const one of deleted) {
+        add(one, true);
+      }
+    }
   }
   return lines;
 }
@@ -117,7 +135,9 @@ const pathsOf = (line: ShelfLine): string[] => (line.file ? [line.file.path] : [
 /* the menu of a row of a shelved change, or of one of its files */
 function entriesOf(line: ShelfLine): MenuEntry[] {
   const one = line.shelved;
-  if (!one) return [];
+  if (!one) {
+    return [];
+  }
   return [
     { label: 'Unshelve', shortcut: KEYS.unshelve, icon: 'unshelve', action: () => askUnshelve(one, pathsOf(line)) },
     { label: 'Unshelve Silently', shortcut: KEYS.unshelveSilently, action: () => silently(one, pathsOf(line)) },
@@ -135,13 +155,19 @@ export function shelfView(): ComponentChild {
   const now = new Date();
   const again = mine.changed;
   const select = (line: ShelfLine | undefined): void => {
-    if (!line) return;
+    if (!line) {
+      return;
+    }
     selected = line.key;
     again();
   };
   const toggle = (line: ShelfLine): void => {
-    if (line.file) return;
-    if (!opened.delete(line.key)) opened.add(line.key);
+    if (line.file) {
+      return;
+    }
+    if (!opened.delete(line.key)) {
+      opened.add(line.key);
+    }
     again();
   };
   return h(Shelf, {
@@ -154,7 +180,9 @@ export function shelfView(): ComponentChild {
       menu: (line, x, y) => {
         select(line);
         const entries = entriesOf(line);
-        if (entries.length) menu(entries, x, y);
+        if (entries.length) {
+          menu(entries, x, y);
+        }
       },
       act: toggle,
       /* the keys of a row's menu do what the menu does, and the arrows go from row to row and open and close one */
@@ -164,23 +192,36 @@ export function shelfView(): ComponentChild {
           return line ? entriesOf(line) : [];
         },
         keys: event => {
-          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+            return false;
+          }
           const at = lines.findIndex(line => line.key === selected);
           const line: ShelfLine | undefined = lines[at];
-          if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
-          else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
-          else if (line && event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
-          else return false;
+          if (event.key === 'ArrowDown') {
+            select(lines[Math.min(at + 1, lines.length - 1)]);
+          } else if (event.key === 'ArrowUp') {
+            select(lines[Math.max(at - 1, 0)]);
+          } else if (line && event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) {
+            toggle(line);
+          } else {
+            return false;
+          }
           return true;
         },
       },
       silently: () => {
         const line = lines.find(one => one.key === selected);
-        if (line?.shelved) silently(line.shelved, pathsOf(line));
+        if (line?.shelved) {
+          silently(line.shelved, pathsOf(line));
+        }
       },
       unfold: open => {
         opened.clear();
-        if (open) for (const key of [DELETED, ...shelf.map(keyOf)]) opened.add(key);
+        if (open) {
+          for (const key of [DELETED, ...shelf.map(keyOf)]) {
+            opened.add(key);
+          }
+        }
         again();
       },
     },

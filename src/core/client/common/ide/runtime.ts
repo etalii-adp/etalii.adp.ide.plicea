@@ -16,8 +16,9 @@ export function runtimeOf(agent: string, app: boolean): string {
           : /Linux|X11/.test(agent)
             ? 'Linux'
             : 'an unknown system';
-  if (app)
+  if (app) {
     return `Desktop app on ${system}, Electron ${version('Electron') ?? 'unknown'}, Chromium ${version('Chrome') ?? 'unknown'}`;
+  }
   const browser = version('Edg')
     ? `Microsoft Edge ${version('Edg')}`
     : version('Firefox')
@@ -33,7 +34,9 @@ export function runtimeOf(agent: string, app: boolean): string {
 /* a day of the build as people read it: 7 December 2026 */
 export const dayOf = (iso: string): string => {
   const [year, month, day] = iso.split('-').map(Number);
-  if (!year || !month || !day) return iso;
+  if (!year || !month || !day) {
+    return iso;
+  }
   const months = 'January February March April May June July August September October November December'.split(' ');
   return `${day} ${months[month - 1]} ${year}`;
 };

@@ -155,7 +155,9 @@ export const entries = (count: number): string => `${count} ${count === 1 ? 'ent
 
 /* a text area as high as the lines it holds */
 export const grown = (area: HTMLTextAreaElement | null): void => {
-  if (!area) return;
+  if (!area) {
+    return;
+  }
   area.style.height = 'auto';
   area.style.height = `${area.scrollHeight + 2}px`;
 };
@@ -163,7 +165,9 @@ export const grown = (area: HTMLTextAreaElement | null): void => {
 /* Undo or Redo asked in a field: Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z, as the page has them, and the browser's own history
    steps. The answer is whether it is Redo, or nothing where it is neither. */
 export const historyKey = (event: KeyboardEvent): boolean | undefined => {
-  if (event.altKey || !(event.ctrlKey || event.metaKey)) return undefined;
+  if (event.altKey || !(event.ctrlKey || event.metaKey)) {
+    return undefined;
+  }
   const key = event.key.toLowerCase();
   return key === 'y' || (key === 'z' && event.shiftKey) ? true : key === 'z' ? false : undefined;
 };
@@ -209,13 +213,19 @@ export function useTyped({
   const [draft, typeIn] = useState<string | null>(null);
   const done = (to: string): void => {
     typeIn(null);
-    if (to !== value) commit(to);
+    if (to !== value) {
+      commit(to);
+    }
   };
   const step = (event: Event, redo: boolean | undefined): void => {
-    if (redo === undefined) return;
+    if (redo === undefined) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
-    if (rest.readOnly) return;
+    if (rest.readOnly) {
+      return;
+    }
     done((event.currentTarget as HTMLInputElement | HTMLTextAreaElement).value);
     undo(redo);
   };
@@ -241,7 +251,9 @@ export function usePrompt({
   const [typing, type] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
-    if (!typing || !field.current) return;
+    if (!typing || !field.current) {
+      return;
+    }
     field.current.focus();
     field.current.setSelectionRange(field.current.value.length, field.current.value.length);
   }, [typing]);
@@ -260,7 +272,9 @@ export function useQueueView(page: QueuePage) {
   const text = own?.before.includes(page.text) ? own.text : page.text;
   /* once the page hands what was written, a text from before it is the page's again, as after Undo */
   useEffect(() => {
-    if (own && page.text === own.text) wrote(null);
+    if (own && page.text === own.text) {
+      wrote(null);
+    }
   }, [own, page.text]);
   const queue: Queue = readQueue(text);
   const locked = !!page.locked;
@@ -281,12 +295,19 @@ export function useQueueView(page: QueuePage) {
   useEffect(() => together?.watch(() => again(times => times + 1)), [together]);
   const shared = together?.presence() ?? null;
   useEffect(() => {
-    if (shared) together?.report({ selection: selected.map(sharedId) });
+    if (shared) {
+      together?.report({ selection: selected.map(sharedId) });
+    }
   }, [selected, !!shared]);
   /* the rows the others have selected, each with the first who has */
   const pickedBy = new Map<string, Collaborator>();
-  for (const other of shared?.others ?? [])
-    for (const one of other.selection) if (!pickedBy.has(one)) pickedBy.set(one, other);
+  for (const other of shared?.others ?? []) {
+    for (const one of other.selection) {
+      if (!pickedBy.has(one)) {
+        pickedBy.set(one, other);
+      }
+    }
+  }
   /* where the Type column sorts, the rows are by type and not as the file has them, so they are not moved */
   const ordered = sorting(filter);
   const shown = shownOf(queue, filter, kept);
@@ -299,7 +320,9 @@ export function useQueueView(page: QueuePage) {
   now.current = text;
   const write = (next: string, label: string): void => {
     const from = now.current;
-    if (locked || next === from) return;
+    if (locked || next === from) {
+      return;
+    }
     now.current = next;
     wrote(last =>
       last?.before.includes(page.text)
@@ -325,8 +348,12 @@ export function useQueueView(page: QueuePage) {
       });
     write(next, label);
     select(moved(selected));
-    if (anchor.current) anchor.current = moved([anchor.current])[0] ?? '';
-    if (kept.size) keepIn(new Set(moved(kept)));
+    if (anchor.current) {
+      anchor.current = moved([anchor.current])[0] ?? '';
+    }
+    if (kept.size) {
+      keepIn(new Set(moved(kept)));
+    }
   };
   const setFilter = (next: QueueFilter): void => {
     filterWith(next);
@@ -340,12 +367,18 @@ export function useQueueView(page: QueuePage) {
     const keys = places.map(at => after[at]?.key).filter((key): key is string => !!key);
     select(keys);
     anchor.current = keys[0] ?? '';
-    if (filtering(filter)) keepIn(new Set([...kept, ...keys]));
-    if (focus && keys[0]) caretTo(keys[0]);
+    if (filtering(filter)) {
+      keepIn(new Set([...kept, ...keys]));
+    }
+    if (focus && keys[0]) {
+      caretTo(keys[0]);
+    }
   };
   /* ---- what is done to entries ---- */
   const add = (before?: number, type = '', prompt = ''): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     const added = addedEntry(now.current, { type, prompt }, before);
     write(added.text, 'Add entry');
     pickAt(added.text, [added.at], true);
@@ -356,12 +389,16 @@ export function useQueueView(page: QueuePage) {
     pickAt(next, on);
   };
   const remove = (on: readonly number[]): void => {
-    if (locked || !on.length) return;
+    if (locked || !on.length) {
+      return;
+    }
     write(removedEntries(now.current, on), `Delete ${entries(on.length)}`);
     select([]);
   };
   const move = (on: readonly number[], by: -1 | 1): void => {
-    if (locked || ordered || !on.length) return;
+    if (locked || ordered || !on.length) {
+      return;
+    }
     const moved = movedEntries(now.current, on, by);
     write(moved.text, by < 0 ? 'Move up' : 'Move down');
     pickAt(moved.text, moved.ats);
@@ -380,7 +417,9 @@ export function useQueueView(page: QueuePage) {
       write(next, 'Copy + Set state to Processing');
       pickAt(next, on);
       page.toast(`Copied ${prompts(said)}, now Processing`);
-    } else page.toast(`Copied ${prompts(said)}`);
+    } else {
+      page.toast(`Copied ${prompts(said)}`);
+    }
   };
   /* ---- selecting ---- */
   const click = (entry: Entry, event: MouseEvent): void => {
@@ -392,7 +431,9 @@ export function useQueueView(page: QueuePage) {
     }
     if (event.ctrlKey || event.metaKey) {
       select(selected.includes(entry.key) ? selected.filter(key => key !== entry.key) : [...selected, entry.key]);
-    } else select([entry.key]);
+    } else {
+      select([entry.key]);
+    }
     anchor.current = entry.key;
   };
   /* Collaborate, where the page offers it, at the end of a context menu */
@@ -403,9 +444,13 @@ export function useQueueView(page: QueuePage) {
   /* the context menu of the queue outside its rows: Collaborate, where the page offers it; in a field the browser's own */
   const menuOfQueue = (event: MouseEvent): void => {
     const target = event.target as Element | null;
-    if (target?.closest('input,textarea,select,.pq-row')) return;
+    if (target?.closest('input,textarea,select,.pq-row')) {
+      return;
+    }
     const entry = together?.offer();
-    if (!entry) return;
+    if (!entry) {
+      return;
+    }
     event.preventDefault();
     page.menu([entry], event.clientX, event.clientY);
   };
@@ -480,7 +525,9 @@ export function useQueueView(page: QueuePage) {
   useLayoutEffect(() => page.edits(() => editsRef.current()));
   /* the prompt of a new entry takes the caret once it is drawn */
   useLayoutEffect(() => {
-    if (!caret) return;
+    if (!caret) {
+      return;
+    }
     const area = list.current?.querySelector<HTMLTextAreaElement>(`[data-key="${CSS.escape(caret)}"] .pq-prompt`);
     if (area) {
       area.focus();
@@ -491,16 +538,23 @@ export function useQueueView(page: QueuePage) {
   /* in the prompt that is typed in, the key of Add Entry (Ctrl+Enter) adds an entry below it and Escape leaves the
      typing */
   const typingKeys = (event: KeyboardEvent): void => {
-    if (!typing(event.target)) return;
+    if (!typing(event.target)) {
+      return;
+    }
     if (pressed(event, KEYS.addEntry)) {
       event.preventDefault();
       /* what was typed is handed over first, so that the entry is added to the text that holds it */
       (event.target as HTMLElement).blur();
       const row = (event.target as HTMLElement).closest<HTMLElement>('[data-key]');
       const entry = queue.entries.find(one => one.key === row?.dataset.key);
-      if (entry) add(entry.at + 1 < queue.entries.length ? entry.at + 1 : undefined, entry.type);
-      else add();
-    } else if (event.key === 'Escape') (event.target as HTMLElement).blur();
+      if (entry) {
+        add(entry.at + 1 < queue.entries.length ? entry.at + 1 : undefined, entry.type);
+      } else {
+        add();
+      }
+    } else if (event.key === 'Escape') {
+      (event.target as HTMLElement).blur();
+    }
   };
   /* the keys of the queue (keys.ts): those of the menu of the entries that are selected, and besides them Escape, which
      selects none, and the arrows, which go from entry to entry */
@@ -508,24 +562,33 @@ export function useQueueView(page: QueuePage) {
     commands: () =>
       ats.length ? entriesFor(ats) : [{ shortcut: KEYS.addEntry, disabled: page.locked, action: () => add() }],
     keys: event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
-      if (event.key === 'Escape') select([]);
-      else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+        return false;
+      }
+      if (event.key === 'Escape') {
+        select([]);
+      } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
         const at = shown.findIndex(entry => entry.key === anchor.current);
         const next = shown[Math.max(0, Math.min(shown.length - 1, at + (event.key === 'ArrowUp' ? -1 : 1)))];
         if (next) {
           select([next.key]);
           anchor.current = next.key;
         }
-      } else return false;
+      } else {
+        return false;
+      }
       return true;
     },
   };
   /* text pasted where nothing is typed is a new entry under the selection, or at the end */
   const paste = (event: ClipboardEvent): void => {
-    if (typing(event.target) || locked) return;
+    if (typing(event.target) || locked) {
+      return;
+    }
     const pasted = event.clipboardData?.getData('text/plain') ?? '';
-    if (!pasted.trim()) return;
+    if (!pasted.trim()) {
+      return;
+    }
     event.preventDefault();
     const last = ats.at(-1);
     add(last !== undefined && last + 1 < queue.entries.length ? last + 1 : undefined, '', pasted);
@@ -536,7 +599,9 @@ export function useQueueView(page: QueuePage) {
   const resizeType = (event: PointerEvent): void => {
     const handle = event.currentTarget as HTMLElement;
     const column = handle.parentElement;
-    if (event.button !== 0 || !column) return;
+    if (event.button !== 0 || !column) {
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
     const from = column.getBoundingClientRect().width;

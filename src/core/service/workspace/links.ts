@@ -92,7 +92,9 @@ const called = (repository: string, own: boolean): string => (own ? 'This reposi
 /* The root folder a link names, as it is written: a path in a repository with / between its folders, which stays in
    it and is nothing of git's own. */
 export function rootOf(named: string): string {
-  if (!named) return '';
+  if (!named) {
+    return '';
+  }
   const parts = named.split('/');
   if (
     named.includes('\0') ||
@@ -100,8 +102,9 @@ export function rootOf(named: string): string {
     /^[A-Za-z]:/.test(named) ||
     parts.some(part => !part || part === '.' || part === '..') ||
     parts[0].toLowerCase() === '.git'
-  )
+  ) {
     throw new NotFollowed(`"${named}" is not a folder of a repository: a root is written as docs/handbook.`);
+  }
   return named;
 }
 
@@ -109,7 +112,9 @@ export function rootOf(named: string): string {
 async function headAt(tree: string): Promise<string> {
   try {
     const pointer = /^gitdir: (.+)$/m.exec(await readFile(join(tree, '.git'), 'utf8'))?.[1].trim();
-    if (!pointer) return '';
+    if (!pointer) {
+      return '';
+    }
     const head = (await readFile(join(resolve(tree, pointer), 'HEAD'), 'utf8')).trim();
     return /^[0-9a-f]{40,64}$/.test(head) ? head : '';
   } catch {
@@ -157,7 +162,9 @@ export class Links {
   /* One update of several links: the remote of a repository is asked once in it, however many of its branches and
      tags are linked. Each was asked for every link before, half a second each on Windows. */
   async once<T>(run: () => Promise<T>): Promise<T> {
-    if (this.asked) return run();
+    if (this.asked) {
+      return run();
+    }
     this.asked = new Set();
     try {
       return await run();
@@ -176,8 +183,12 @@ export class Links {
     try {
       return await run();
     } catch (error) {
-      if (error instanceof GitRefused) throw new NotFollowed(`${what} ${error.words}`);
-      if (error instanceof Refused) throw new NotFollowed(error.message);
+      if (error instanceof GitRefused) {
+        throw new NotFollowed(`${what} ${error.words}`);
+      }
+      if (error instanceof Refused) {
+        throw new NotFollowed(error.message);
+      }
       throw error;
     }
   }
@@ -191,13 +202,17 @@ export class Links {
     return changing(clone, async () => {
       if (!(await exists(join(clone, '.git')))) {
         const failed = this.failed.get(address);
-        if (failed && this.now() - failed.at < NOT_AGAIN_MS && !update) throw new NotFollowed(failed.why);
+        if (failed && this.now() - failed.at < NOT_AGAIN_MS && !update) {
+          throw new NotFollowed(failed.why);
+        }
         await mkdir(home, { recursive: true, mode: 0o700 });
         try {
           await this.git(() => cloneBare(home, address, clone), `${who} cannot be cloned.`);
           this.failed.delete(address);
         } catch (error) {
-          if (error instanceof NotFollowed) this.failed.set(address, { at: this.now(), why: error.message });
+          if (error instanceof NotFollowed) {
+            this.failed.set(address, { at: this.now(), why: error.message });
+          }
           throw error;
         }
       }
@@ -223,10 +238,14 @@ export class Links {
         refs = await read();
         found = named(refs, ref);
       }
-      if (found) this.missed.delete(miss);
-      else if (missedAt === undefined || this.now() - missedAt >= NOT_AGAIN_MS || update)
+      if (found) {
+        this.missed.delete(miss);
+      } else if (missedAt === undefined || this.now() - missedAt >= NOT_AGAIN_MS || update) {
         this.missed.set(miss, this.now());
-      if (!found) throw new NotFollowed(`${who} has no branch or tag called ${ref}.`, followable(refs, RefKind.REMOTE));
+      }
+      if (!found) {
+        throw new NotFollowed(`${who} has no branch or tag called ${ref}.`, followable(refs, RefKind.REMOTE));
+      }
       const tree = join(home, 'trees', encodeURIComponent(ref));
       let before = '';
       if (!(await exists(join(tree, '.git')))) {
@@ -234,8 +253,9 @@ export class Links {
         await this.git(() => addTree(clone, tree, found.full), `${ref} of ${who} cannot be checked out.`);
       } else {
         before = await headAt(tree);
-        if (update && before !== found.full)
+        if (update && before !== found.full) {
           await this.git(() => switchTreeTo(tree, found.full), `${ref} of ${who} cannot be brought up to date.`);
+        }
       }
       return {
         tree,
@@ -256,7 +276,9 @@ export class Links {
   /* Where a link leads. `through` is what it is read through: the project first, and last the place its own file is
      in. Refused in words where it cannot be followed. */
   async follow(link: KeptLink, through: readonly Place[], update = false): Promise<Followed & { before: string }> {
-    if (through.length > DEEPEST) throw new NotFollowed(`It is read through more than ${DEEPEST} links.`);
+    if (through.length > DEEPEST) {
+      throw new NotFollowed(`It is read through more than ${DEEPEST} links.`);
+    }
     const from = through[through.length - 1];
     const root = rootOf(link.root ?? '');
     const ref = link.ref ?? '';
@@ -277,36 +299,47 @@ export class Links {
       };
     } else {
       /* a folder that is written from where somebody happens to stand names nothing in a file others read */
-      if (!own && !repository.includes(':') && !isAbsolute(repository))
+      if (!own && !repository.includes(':') && !isAbsolute(repository)) {
         throw new NotFollowed(
           `"${repository}" is not the address of a repository: it is written as git clones it in a terminal, or as "." for the repository the link is in.`,
         );
-      if (!ref) throw new NotFollowed('It names a repository and no branch or tag of it.');
+      }
+      if (!ref) {
+        throw new NotFollowed('It names a repository and no branch or tag of it.');
+      }
       const local = !own && this.confine ? await localPathOf(repository, through[0].repository) : null;
       const why = local ? this.confine?.(local, through[0].repository) : undefined;
-      if (why) throw new NotFollowed(why);
+      if (why) {
+        throw new NotFollowed(why);
+      }
       at = await this.treeOf(repository, ref, ours, update);
     }
     const where = `${called(repository, ours)}${ref ? ` at ${ref}` : ''}`;
     const folder = join(at.tree, ...root.split('/').filter(Boolean));
     const about = await stat(folder).catch(() => null);
-    if (!about?.isDirectory()) throw new NotFollowed(`${where} has no folder ${root}.`, at.refs);
+    if (!about?.isDirectory()) {
+      throw new NotFollowed(`${where} has no folder ${root}.`, at.refs);
+    }
     const [real, tree] = await Promise.all([realpath(folder), realpath(at.tree)]);
-    if (real !== tree && !real.startsWith(tree.endsWith(sep) ? tree : tree + sep))
+    if (real !== tree && !real.startsWith(tree.endsWith(sep) ? tree : tree + sep)) {
       throw new NotFollowed(`${root} leads out of its repository through a link in the file system.`);
+    }
     /* a folder that holds, or is held by, one it is read through, at the same commit */
     for (const place of through) {
-      if (place.repository !== repository || !(holds(place.root, root) || holds(root, place.root))) continue;
+      if (place.repository !== repository || !(holds(place.root, root) || holds(root, place.root))) {
+        continue;
+      }
       const same =
         place.commit === at.commit ||
         (!place.commit && (await checkedOut(place.tree)) === at.commit) ||
         (!at.commit && (await checkedOut(at.tree)) === place.commit);
-      if (same)
+      if (same) {
         throw new NotFollowed(
           place === through[0]
             ? `It leads back to its own project: ${root || 'the root of the repository'} ${holds(root, place.root) ? 'holds' : 'is in'} the project's folder.`
             : `It leads back to a link it is read through: ${root || 'the root of the repository'}.`,
         );
+      }
     }
     return {
       repository,

@@ -30,10 +30,15 @@ export const MenuLine = (props: {
       style={item.depth ? { paddingLeft: 8 + item.depth * 16 + 'px' } : undefined}
       onClick={event => {
         /* a click in the submenu is not a click on the line that holds it */
-        if (submenu && hit(event, '.menu') !== event.currentTarget.parentElement) return;
+        if (submenu && hit(event, '.menu') !== event.currentTarget.parentElement) {
+          return;
+        }
         event.stopPropagation();
-        if (submenu) toggle();
-        else if (!disabled) choose(item);
+        if (submenu) {
+          toggle();
+        } else if (!disabled) {
+          choose(item);
+        }
       }}
     >
       <span class="lead">{item.checked ? ico('check') : leadOf(item)}</span>
@@ -154,7 +159,9 @@ export const Dialog = (props: {
         class={'dlg' + (wide ? ' wide' : '') + (sizeKept ? ' sizable' : '')}
         onSubmit={event => {
           event.preventDefault();
-          if (!disabled) confirm();
+          if (!disabled) {
+            confirm();
+          }
         }}
       >
         <h2>{title}</h2>
@@ -196,7 +203,9 @@ export const Dialog = (props: {
                       title={one.why}
                       onClick={() => {
                         setOpen(false);
-                        if (!one.why) one.act();
+                        if (!one.why) {
+                          one.act();
+                        }
                       }}
                     >
                       <span class="lead">{leadOf({ label: one.label })}</span>

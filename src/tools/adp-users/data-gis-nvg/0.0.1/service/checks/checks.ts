@@ -17,15 +17,23 @@ import { versionFor, versionOf, VERSIONS } from '../../format/versions';
 /* what a symbol of an element is wrong in, where it cannot be drawn */
 function symbolWrong(element: NvgElement): string | undefined {
   const symbol = element.symbol;
-  if (!symbol) return undefined;
+  if (!symbol) {
+    return undefined;
+  }
   const said = `${symbol.scheme}:${symbol.code}`;
   const scheme = schemeOf(symbol.scheme);
-  if (!scheme) return `The symbol ${said} is of the scheme "${symbol.scheme}", which is drawn as a plain marker.`;
-  if (!isSymbolCode(symbol.scheme, symbol.code))
+  if (!scheme) {
+    return `The symbol ${said} is of the scheme "${symbol.scheme}", which is drawn as a plain marker.`;
+  }
+  if (!isSymbolCode(symbol.scheme, symbol.code)) {
     return `The symbol ${said} is not a code of ${scheme.label}, so it is drawn as a plain marker.`;
-  if (!scheme.drawn) return `The symbol ${said} is of ${scheme.label}, which is drawn as a plain marker.`;
-  if (!drawnCode(symbol.scheme, symbol.code))
+  }
+  if (!scheme.drawn) {
+    return `The symbol ${said} is of ${scheme.label}, which is drawn as a plain marker.`;
+  }
+  if (!drawnCode(symbol.scheme, symbol.code)) {
     return `The symbol ${said} is no ${scheme.label} symbol that has one in APP-6D, so it is drawn as a plain marker.`;
+  }
   return undefined;
 }
 
@@ -35,9 +43,11 @@ export async function checks(file: {
   readonly settings?: Readonly<Record<string, unknown>>;
 }): Promise<readonly Finding[]> {
   const text = file.text;
-  if (!text.trim()) return [{ message: 'The file is empty: it holds no NVG.', severity: 'error', line: 1, column: 1 }];
+  if (!text.trim()) {
+    return [{ message: 'The file is empty: it holds no NVG.', severity: 'error', line: 1, column: 1 }];
+  }
   const document = readNvg(text);
-  if (document.fault)
+  if (document.fault) {
     return [
       {
         message: `The file is not well-formed XML: ${document.fault.message}`,
@@ -46,8 +56,9 @@ export async function checks(file: {
         column: document.fault.column,
       },
     ];
+  }
   const root = document.root ? placeOf(text, document.root.tag.start) : { line: 1, column: 1 };
-  if (document.namespace !== NVG_NAMESPACE)
+  if (document.namespace !== NVG_NAMESPACE) {
     return [
       {
         message: `The root is not the nvg of NVG 2.0: its namespace is ${document.namespace ? `"${document.namespace}"` : 'none'}, and NVG's is "${NVG_NAMESPACE}".`,
@@ -55,13 +66,14 @@ export async function checks(file: {
         ...root,
       },
     ];
+  }
   const found: Finding[] = [];
   /* the version the entry of the file in the .adp of its level reads it as (FR-017, FR-019), which overrides the one
      the tool's setting says where a level sets it */
   const entry = versionOf(file.keys?.nvg);
   const setting = versionOf(String(file.settings?.[VERSION_SETTING] ?? ''));
   const chosen = entry ?? setting;
-  if (chosen && document.version !== undefined && document.version !== chosen.version)
+  if (chosen && document.version !== undefined && document.version !== chosen.version) {
     found.push({
       message: entry
         ? `The file says it is NVG ${document.version}, and its entry reads it as NVG ${entry.version}: it is checked against ${entry.version}. Set the file's version to ${entry.version}, or the NVG version of its entry in Properties.`
@@ -69,33 +81,38 @@ export async function checks(file: {
       severity: 'warning',
       ...root,
     });
-  else if (document.version !== undefined && !versionOf(document.version))
+  } else if (document.version !== undefined && !versionOf(document.version)) {
     found.push({
       message: `The file says it is NVG ${document.version}, and Plicea holds the schema of ${VERSIONS.map(one => one.version).join(', ')} only: it is checked against ${versionFor(undefined, undefined).version}.`,
       severity: 'warning',
       ...root,
     });
+  }
   const version = versionFor(entry?.version, document.version, setting?.version);
-  for (const finding of await checkXml(text, version.schemas))
+  for (const finding of await checkXml(text, version.schemas)) {
     found.push({
       message: finding.message,
       severity: finding.severity,
       ...(finding.line ? { line: finding.line } : {}),
       ...(finding.column ? { column: finding.column } : {}),
     });
+  }
   const set = symbolSetFor(file.keys, file.settings);
   const sets = new Set<string>(SYMBOL_SETS.map(([id]) => id));
   for (const element of allOf(document.elements)) {
     const wrong = symbolWrong(element);
-    if (wrong) found.push({ message: wrong, severity: 'warning', line: element.line, column: element.column });
+    if (wrong) {
+      found.push({ message: wrong, severity: 'warning', line: element.line, column: element.column });
+    }
     const scheme = element.symbol?.scheme.toLowerCase();
-    if (scheme && scheme !== set && sets.has(scheme))
+    if (scheme && scheme !== set && sets.has(scheme)) {
       found.push({
         message: `The symbol ${scheme}:${element.symbol!.code} is ${setLabel(scheme)}, and the symbol set of this document is ${setLabel(set)} (the Symbol set of its entry in Properties, else of Settings > Tools): give it a code of ${setLabel(set)}, or set the document's symbol set to ${setLabel(scheme)}.`,
         severity: 'warning',
         line: element.line,
         column: element.column,
       });
+    }
   }
   return found;
 }

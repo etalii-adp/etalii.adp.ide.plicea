@@ -19,7 +19,9 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
     home: '/home/me',
     files: {
       read: async path => {
-        if (!(path in files)) throw new Error(`no ${path}`);
+        if (!(path in files)) {
+          throw new Error(`no ${path}`);
+        }
         return encoder.encode(files[path].text);
       },
       readFrom: async (path, at, length) =>
@@ -27,7 +29,9 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
       list: async folder => {
         const names = new Map<string, ToolListed>();
         for (const [path, file] of Object.entries(files)) {
-          if (!path.startsWith(folder + '/')) continue;
+          if (!path.startsWith(folder + '/')) {
+            continue;
+          }
           const [name, ...rest] = path.slice(folder.length + 1).split('/');
           names.set(name, {
             name,
@@ -36,7 +40,9 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
             changed: file.changed ?? 1_000,
           });
         }
-        if (!names.size) throw new Error(`no ${folder}`);
+        if (!names.size) {
+          throw new Error(`no ${folder}`);
+        }
         return [...names.values()];
       },
       watch: () => () => undefined,

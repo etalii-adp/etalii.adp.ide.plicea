@@ -62,12 +62,16 @@ async function saved(host: ToolHost, item: Item, applied: Applied, from: Shown, 
   const owner = item.parent;
   try {
     if (applied.registration === undefined) {
-      if (applied.body === undefined) return '';
+      if (applied.body === undefined) {
+        return '';
+      }
       /* the file alone is written as every text document is, so that a collaboration keeps what others changed */
       const written = await host.shell.editSeveral(() => [{ item, doc: applied.body, from: from.body }], applied.label);
       return written ? '' : 'It was not written.';
     }
-    if (!owner) return 'The settings of the designer are kept in a file beside it, which has no folder here.';
+    if (!owner) {
+      return 'The settings of the designer are kept in a file beside it, which has no folder here.';
+    }
     const file = host.hierarchy.file(owner, path, true);
     const beside = { owner, path, text: applied.registration, version: file && !file.notText ? file.version : '' };
     const own =
@@ -99,7 +103,9 @@ export const viewWith =
       if (!awaited.has(item.id)) {
         const owner = item.parent;
         const stop = host.hierarchy.onArrive(() => {
-          if (host.hierarchy.file(owner, path, true) === undefined) return;
+          if (host.hierarchy.file(owner, path, true) === undefined) {
+            return;
+          }
           stop();
           awaited.delete(item.id);
           host.shell.redraw();
@@ -114,7 +120,9 @@ export const viewWith =
       writing.set(item.id, done);
       host.hierarchy.onItsWay(done);
       void done.then(() => {
-        if (writing.get(item.id) === done) writing.delete(item.id);
+        if (writing.get(item.id) === done) {
+          writing.delete(item.id);
+        }
       });
       return done;
     };
@@ -163,7 +171,9 @@ export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (fro
   }
   const settled = ahead !== null && ahead.body === page.body && ahead.registration === page.registration;
   useEffect(() => {
-    if (settled && pending === 0) setAhead(null);
+    if (settled && pending === 0) {
+      setAhead(null);
+    }
   }, [settled, pending]);
   const shown: Shown = ahead && pending > 0 ? ahead : handed.current;
   const now = useRef(shown);
@@ -175,14 +185,18 @@ export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (fro
   }, [shown.body, shown.registration, bodyName, locked]);
 
   const onGesture: HierarchySurfaceProps['onGesture'] = async (operation, targetId, params) => {
-    if (locked) return locked;
+    if (locked) {
+      return locked;
+    }
     const from = now.current;
     const applied = apply({ ...from, bodyName }, operation, targetId, params);
     if (applied.refusal) {
       host.problems.failed(item, applied.refusal);
       return applied.refusal;
     }
-    if (applied.body === undefined && applied.registration === undefined) return '';
+    if (applied.body === undefined && applied.registration === undefined) {
+      return '';
+    }
     const next: Shown = { body: applied.body ?? from.body, registration: applied.registration ?? from.registration };
     now.current = next;
     cause.current = 'edit';
@@ -212,8 +226,11 @@ export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (fro
   useEffect(() => {
     const node = selected ? nodeOf(selected) : undefined;
     const sheet = node && host.hierarchy.selected() === item ? sheetOf(node, item) : null;
-    if (sheet) host.properties.inspect(sheet);
-    else host.properties.uninspect(inspected.current);
+    if (sheet) {
+      host.properties.inspect(sheet);
+    } else {
+      host.properties.uninspect(inspected.current);
+    }
     inspected.current = sheet;
   }, [selected, model]);
   useEffect(() => () => host.properties.uninspect(inspected.current), []);
@@ -223,7 +240,9 @@ export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (fro
   useEffect(() => host.collaboration.watch(item, () => again(times => times + 1)), [host, item]);
   const shared: Presence | null = host.collaboration.presence(item);
   useEffect(() => {
-    if (shared) host.collaboration.report(item, { selection: selected ? [selected] : [] });
+    if (shared) {
+      host.collaboration.report(item, { selection: selected ? [selected] : [] });
+    }
   }, [shared !== null, selected]);
   const follow = (id: string | null): void => host.collaboration.follow(item, id);
 
@@ -243,7 +262,9 @@ export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (fro
     const box = event.target instanceof Element ? event.target.closest('.hs-box[data-node-id]') : null;
     const node = box ? nodeOf(box.getAttribute('data-node-id') ?? '') : undefined;
     const typing = event.target instanceof HTMLElement && ['INPUT', 'TEXTAREA'].includes(event.target.tagName);
-    if (typing) return;
+    if (typing) {
+      return;
+    }
     event.preventDefault();
     const entries: MenuEntry[] = [];
     if (node) {
@@ -255,16 +276,24 @@ export function useDesigner(page: RequirementsPage, LinkMark: (props: { go: (fro
         disabled: why ?? undefined,
         action: () => void onGesture(operation, node.id, {}),
       });
-      if (node.role === 'level')
+      if (node.role === 'level') {
         entries.push(does('New Item Below', 'addItemBelow'), does('New Requirement', 'addRequirement'));
-      else entries.push(does('New Requirement Below', 'addRequirementBelow'));
+      } else {
+        entries.push(does('New Requirement Below', 'addRequirementBelow'));
+      }
       entries.push(does('Delete', 'deleteEntry'));
       const link = host.links.entry(item, node.link || `@${node.id}`, why);
-      if (link) entries.push('-', link);
+      if (link) {
+        entries.push('-', link);
+      }
     }
     const offer = host.collaboration.offer(item);
-    if (offer) entries.push(...(entries.length ? (['-'] as const) : []), offer);
-    if (entries.length) host.shell.menu(entries, event.clientX, event.clientY);
+    if (offer) {
+      entries.push(...(entries.length ? (['-'] as const) : []), offer);
+    }
+    if (entries.length) {
+      host.shell.menu(entries, event.clientX, event.clientY);
+    }
   };
 
   return { model, onGesture, onShortcut, selected, onSelectNode, pending, shared, follow, extras, onMenu };

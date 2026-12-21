@@ -34,11 +34,12 @@ test('a forced break starts a new system, and systems are drawn across the line'
     `a system starts at bar 13: ${systems.map(s => s.firstBar)}`,
   );
   const line = sheet.width - sheet.left - sheet.right;
-  for (const system of systems.slice(0, -1))
+  for (const system of systems.slice(0, -1)) {
     assert.ok(
       Math.abs(system.sign.width - line) < 0.5,
       `system ${system.firstBar} is ${system.sign.width} wide of ${line}`,
     );
+  }
 });
 
 test('the staves of a system stand in their order, at least a staff distance apart', async () => {
@@ -50,7 +51,9 @@ test('the staves of a system stand in their order, at least a staff distance apa
     staves.map(staff => staff.clef),
     ['treble', 'alto', 'bass'],
   );
-  for (let i = 1; i < staves.length; i++) assert.ok(staves[i]!.y - staves[i - 1]!.y >= 9);
+  for (let i = 1; i < staves.length; i++) {
+    assert.ok(staves[i]!.y - staves[i - 1]!.y >= 9);
+  }
   assert.equal(staves[0]!.name, 'Violin');
   assert.deepEqual(
     pages[0]!.systems[0]!.sign.groups?.map(group => [group.kind, group.from, group.to]),

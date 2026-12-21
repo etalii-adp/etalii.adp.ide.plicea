@@ -28,15 +28,18 @@ function pack(outlines: readonly Outline[], gap: number): { offsets: number[]; o
     let offset = 0;
     if (combined.length) {
       offset = -Infinity;
-      for (let depth = 0; depth < Math.min(combined.length, outline.length); depth++)
+      for (let depth = 0; depth < Math.min(combined.length, outline.length); depth++) {
         offset = Math.max(offset, combined[depth].right + gap - outline[depth].left);
+      }
     }
     offsets.push(offset);
     outline.forEach((level, depth) => {
       const [left, right] = [level.left + offset, level.right + offset];
-      if (depth < combined.length)
+      if (depth < combined.length) {
         combined[depth] = { left: Math.min(combined[depth].left, left), right: Math.max(combined[depth].right, right) };
-      else combined.push({ left, right });
+      } else {
+        combined.push({ left, right });
+      }
     });
   }
   return { offsets, outline: combined };
@@ -72,11 +75,15 @@ export function computed(behavior: Behavior): Map<string, Corner> {
   const corners = new Map<string, Corner>();
   const place = (id: string, left: number, depth: number): void => {
     corners.set(id, { x: left, y: depth * (NODE.height + GAP_Y) });
-    for (const child of behavior.byId.get(id)!.children) place(child, left + offsets.get(child)!, depth + 1);
+    for (const child of behavior.byId.get(id)!.children) {
+      place(child, left + offsets.get(child)!, depth + 1);
+    }
   };
   behavior.roots.forEach((root, i) => place(root.id, rootLefts[i], 0));
   const shift = corners.size ? Math.min(...[...corners.values()].map(corner => corner.x)) : 0;
-  for (const corner of corners.values()) corner.x -= shift;
+  for (const corner of corners.values()) {
+    corner.x -= shift;
+  }
   return corners;
 }
 
@@ -105,7 +112,9 @@ export function subtreeOf(behavior: Behavior, id: string): string[] {
   const ids: string[] = [];
   const visit = (one: string): void => {
     ids.push(one);
-    for (const child of behavior.byId.get(one)?.children ?? []) visit(child);
+    for (const child of behavior.byId.get(one)?.children ?? []) {
+      visit(child);
+    }
   };
   visit(id);
   return ids;
@@ -139,7 +148,9 @@ export function dropOf(
   corner: Corner,
 ): Drop | null {
   const node = corners.get(id);
-  if (!node) return null;
+  if (!node) {
+    return null;
+  }
   const row = siblingsOf(behavior, id);
   const from = row.indexOf(id);
   const others = row.filter(one => one !== id);
@@ -162,7 +173,9 @@ export function dropOf(
   let left = first.left;
   for (const one of order) {
     const span = extent(one);
-    for (const member of subtrees.get(one)!) offsets.set(member, { dx: left - span.left, dy });
+    for (const member of subtrees.get(one)!) {
+      offsets.set(member, { dx: left - span.left, dy });
+    }
     left += span.right - span.left + gap;
   }
   return { from, to, y, dy, nothing: from === to && Math.abs(dy) < 0.5, offsets };

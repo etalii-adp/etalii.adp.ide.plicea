@@ -63,7 +63,9 @@ export function useNvgMap({
   useEffect(() => {
     let gone = false;
     void drawSymbols(allOf(document.elements), step).then(came => {
-      if (came && !gone) redraw(count => count + 1);
+      if (came && !gone) {
+        redraw(count => count + 1);
+      }
     });
     return () => {
       gone = true;

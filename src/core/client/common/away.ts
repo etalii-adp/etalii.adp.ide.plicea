@@ -11,7 +11,9 @@ import { reason } from './reason';
 export function startStored(start: () => Promise<void>): void {
   start().catch((error: unknown) => {
     /* nobody is signed in: the sign-in page is on its way (page.ts), and there is nothing to say here */
-    if (error instanceof Refused && error.code === 'signed-out') return;
+    if (error instanceof Refused && error.code === 'signed-out') {
+      return;
+    }
     const element = raise(h(Away, { why: reason(error), again: () => location.reload() }));
     pageReady();
     element.querySelector('button')!.focus();

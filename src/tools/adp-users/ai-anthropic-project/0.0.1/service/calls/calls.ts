@@ -19,8 +19,9 @@ export async function keptOf(host: ToolServiceHost, source: SourceId, project: s
   if (text) {
     try {
       const kept = JSON.parse(text) as KeptProject;
-      if (kept.version === 1 && Array.isArray(kept.threads) && kept.messages && typeof kept.messages === 'object')
+      if (kept.version === 1 && Array.isArray(kept.threads) && kept.messages && typeof kept.messages === 'object') {
         return kept;
+      }
     } catch {
       /* made again below */
     }
@@ -67,11 +68,12 @@ const watching = new Map<string, Watching>();
 let sweeping: ReturnType<typeof setInterval> | undefined;
 function sweep(): void {
   const now = Date.now();
-  for (const [key, watch] of watching)
+  for (const [key, watch] of watching) {
     if (watch.until < now) {
       watch.stop();
       watching.delete(key);
     }
+  }
   if (!watching.size && sweeping) {
     clearInterval(sweeping);
     sweeping = undefined;
@@ -79,9 +81,13 @@ function sweep(): void {
 }
 /** Lets go of every watch, as a test ends. */
 export function stopWatching(): void {
-  for (const watch of watching.values()) watch.stop();
+  for (const watch of watching.values()) {
+    watch.stop();
+  }
   watching.clear();
-  if (sweeping) clearInterval(sweeping);
+  if (sweeping) {
+    clearInterval(sweeping);
+  }
   sweeping = undefined;
 }
 
@@ -186,9 +192,12 @@ const send: ToolCall<{ project: string; thread: string; text: string; model?: st
   ),
   async run({ project, thread, text, model }, host) {
     const { source } = await sourceFor(host);
-    if (!source.send || !source.sends)
+    if (!source.send || !source.sends) {
       throw new Error('The Compliance API only reads: a message cannot be sent into this thread.');
-    if (!text.trim()) throw new Error('There is nothing to send.');
+    }
+    if (!text.trim()) {
+      throw new Error('There is nothing to send.');
+    }
     await source.send(project, thread, text, model || undefined);
     host.push('changed', { project, what: `messages:${thread}` });
     host.push('changed', { project, what: 'threads' });

@@ -16,7 +16,9 @@ const DOCUMENTS = { holds: 'what the document area shows' };
 function rows(): Set<Item> {
   const levels = new Set<Item>();
   const look = (item: Item): void => {
-    if (!item.children || !state.expanded.has(item.id)) return;
+    if (!item.children || !state.expanded.has(item.id)) {
+      return;
+    }
     levels.add(item);
     item.children.forEach(look);
   };
@@ -28,22 +30,34 @@ function documents(): Set<Item> {
   /* a tab says the name of its item, and closes when the item is gone: both are told to who holds its level */
   for (const tab of state.tabs) {
     const item = ownerOf(tab);
-    if (item.parent) levels.add(item.parent);
+    if (item.parent) {
+      levels.add(item.parent);
+    }
   }
   const shown = ownerOf(state.document);
-  if (shown.children) levels.add(shown);
+  if (shown.children) {
+    levels.add(shown);
+  }
   if (viewOf(state.document) === 'canvas') {
     const level = levelOf(shown);
     levels.add(level);
     /* a card of a level shows how many items it holds and the first of them */
-    for (const child of level.children ?? []) if (child.children) levels.add(child);
+    for (const child of level.children ?? []) {
+      if (child.children) {
+        levels.add(child);
+      }
+    }
   }
   return levels;
 }
 
 /* holds what is needed and is not held, lets go of the rest, and gives what is being read */
 function hold(holder: object, needed: Set<Item>): Promise<boolean>[] {
-  for (const level of project.solution.heldBy(holder)) if (!needed.has(level)) project.solution.collapse(level, holder);
+  for (const level of project.solution.heldBy(holder)) {
+    if (!needed.has(level)) {
+      project.solution.collapse(level, holder);
+    }
+  }
   return [...needed]
     .filter(level => !project.solution.held(level, holder))
     .map(level => project.solution.expand(level, holder).catch(() => false));
@@ -56,7 +70,9 @@ export function holdLevels(): void {
 }
 /* when the page starts: everything the window shows is read before it is drawn, level under level */
 export async function readLevels(): Promise<void> {
-  for (let reading = held(); reading.length; reading = held()) await Promise.all(reading);
+  for (let reading = held(); reading.length; reading = held()) {
+    await Promise.all(reading);
+  }
   /* the rows the window had open were read with the project, and are the Explorer's from here on */
   project.solution.release(project.workbench);
 }

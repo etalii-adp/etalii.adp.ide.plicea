@@ -24,7 +24,9 @@ export const undo = (again = false): void => {
   const shared = state.document && sharing().undo(state.document, again);
   if (shared) {
     void shared.then(why => {
-      if (why) failed(why, undefined, state.document);
+      if (why) {
+        failed(why, undefined, state.document);
+      }
       toolChanged({ view: true, sheet: true });
     });
     return;
@@ -32,7 +34,9 @@ export const undo = (again = false): void => {
   void Promise.all([saveTyped(), ...onTheirWay])
     .then(() => inTurn(() => act(again ? project.history.redo() : project.history.undo())))
     .then(done => {
-      if (done) settle();
+      if (done) {
+        settle();
+      }
     });
 };
 /* what Undo and Redo take back and make again: in a shared document the host's own steps there, otherwise the

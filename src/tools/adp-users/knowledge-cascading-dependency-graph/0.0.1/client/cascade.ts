@@ -34,9 +34,13 @@ function inputsOf(doc: DeepReadonly<CascadingDocument>): Map<string, string[]> {
   const known = new Set(doc.elements.map(element => element.id));
   const inputs = new Map<string, string[]>(doc.elements.map(element => [element.id, []]));
   for (const dependency of doc.dependencies) {
-    if (dependency.from === dependency.to || !known.has(dependency.from) || !known.has(dependency.to)) continue;
+    if (dependency.from === dependency.to || !known.has(dependency.from) || !known.has(dependency.to)) {
+      continue;
+    }
     const of = inputs.get(dependency.to)!;
-    if (!of.includes(dependency.from)) of.push(dependency.from);
+    if (!of.includes(dependency.from)) {
+      of.push(dependency.from);
+    }
   }
   return inputs;
 }
@@ -50,15 +54,25 @@ const reaches = (red: number, inputs: number, threshold: number): boolean =>
 export function cascade(doc: DeepReadonly<CascadingDocument>): Map<string, Cascaded> {
   const inputs = inputsOf(doc);
   const elements = new Map<string, DeepReadonly<CascadingElement>>();
-  for (const element of doc.elements) if (!elements.has(element.id)) elements.set(element.id, element);
+  for (const element of doc.elements) {
+    if (!elements.has(element.id)) {
+      elements.set(element.id, element);
+    }
+  }
   const red = new Set<string>();
-  for (const [id, element] of elements) if (element.critical) red.add(id);
+  for (const [id, element] of elements) {
+    if (element.critical) {
+      red.add(id);
+    }
+  }
   const redInputs = (id: string): number => inputs.get(id)!.filter(input => red.has(input)).length;
   /* until no element turns red */
   for (let turned = true; turned;) {
     turned = false;
     for (const [id, element] of elements) {
-      if (red.has(id)) continue;
+      if (red.has(id)) {
+        continue;
+      }
       if (reaches(redInputs(id), inputs.get(id)!.length, knockoutOf(element))) {
         red.add(id);
         turned = true;
@@ -87,12 +101,20 @@ export const STATES: Record<CascadingState, { label: string; colour: string }> =
 
 /* why an element is in its state, in words */
 export function whySaid(element: DeepReadonly<CascadingElement>, worked: Cascaded): string {
-  if (element.critical) return 'Critical: always red.';
-  if (!worked.inputs) return 'No inputs: green.';
+  if (element.critical) {
+    return 'Critical: always red.';
+  }
+  if (!worked.inputs) {
+    return 'No inputs: green.';
+  }
   const healthy = worked.inputs - worked.red;
   const share = Math.round((healthy * 100) / worked.inputs);
   const of = `${healthy} of ${worked.inputs} input${worked.inputs === 1 ? '' : 's'} healthy (${share}%)`;
-  if (worked.state === 'red') return `${of}, at most the knockout threshold of ${knockoutOf(element)}%.`;
-  if (worked.state === 'yellow') return `${of}, at most the warning threshold of ${element.warning}%.`;
+  if (worked.state === 'red') {
+    return `${of}, at most the knockout threshold of ${knockoutOf(element)}%.`;
+  }
+  if (worked.state === 'yellow') {
+    return `${of}, at most the warning threshold of ${element.warning}%.`;
+  }
   return `${of}.`;
 }

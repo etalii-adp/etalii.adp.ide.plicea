@@ -38,17 +38,23 @@ test('a component of the project is made of TypeScript files that each have thei
       parts.some(x => x.files?.some(f => f.endsWith('.css'))),
     'the component has no package, TypeScript settings, readme or style sheet',
   );
-  for (const x of sources) project.content.text(x);
+  for (const x of sources) {
+    project.content.text(x);
+  }
   const files = parts.flatMap(x => [...(x.files ?? []), ...(x.ignoredFiles ?? [])].map((f): [Item, string] => [x, f]));
-  for (const [x, f] of files) project.content.file(x, f);
+  for (const [x, f] of files) {
+    project.content.file(x, f);
+  }
   await soon(400);
-  for (const x of sources)
+  for (const x of sources) {
     assert.ok(
       project.content.text(x)!.length > 100 && /\b(import|export)\b/.test(project.content.text(x)!),
       `${x.file} has no TypeScript in it`,
     );
-  for (const [x, f] of files)
+  }
+  for (const [x, f] of files) {
     assert.ok(!project.content.file(x, f)!.text!.includes('Stored form of'), `${f} has no text of its own`);
+  }
   /* the page that shows it: its section is the component, by its id, and the components a page can use have it */
   const shows = named(project, 'Outage map');
   const home = named(project, 'Home');
@@ -87,7 +93,9 @@ test('a web page shows as its three files, written from its document, and a chan
   const home = named(project, 'Home');
   const kept = (file: string): string => fs.readFileSync(`examples/atlas-platform/portal/pages/home/${file}`, 'utf8');
   const start = await filesOfPage(project, home);
-  for (const file of PAGE_FILES) assert.equal(start[file], kept(file), file);
+  for (const file of PAGE_FILES) {
+    assert.equal(start[file], kept(file), file);
+  }
   assert.deepEqual(changedOf(project, home), []);
 
   /* a section is added, as the Toolbox adds one: second, with an id of its own */

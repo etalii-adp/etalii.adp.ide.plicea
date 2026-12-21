@@ -20,15 +20,23 @@ export const items: ItemsForm<Doc> = {
   update: (doc: Doc, update: ItemUpdate) => {
     const copy = structuredClone(doc);
     const found = copy.graph.elements.find(element => element.id === update.key);
-    if (!found) return undefined;
+    if (!found) {
+      return undefined;
+    }
     if (update.newId) {
       for (const dependency of copy.graph.dependencies) {
-        if (dependency.from === found.id) dependency.from = update.newId;
-        if (dependency.to === found.id) dependency.to = update.newId;
+        if (dependency.from === found.id) {
+          dependency.from = update.newId;
+        }
+        if (dependency.to === found.id) {
+          dependency.to = update.newId;
+        }
       }
       found.id = update.newId;
     }
-    if (update.name !== undefined) found.name = update.name;
+    if (update.name !== undefined) {
+      found.name = update.name;
+    }
     return copy;
   },
   accepts: id => ID.test(id),

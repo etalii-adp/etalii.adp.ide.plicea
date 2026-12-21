@@ -11,7 +11,9 @@ export async function examplesStart(fs: RunnerFs, dir: string, archive: () => Pr
     found => found.isDirectory(),
     () => false,
   );
-  if (there) return false;
+  if (there) {
+    return false;
+  }
   const bytes = await archive();
   /* over a thousand files: kept in the browser's database at once, where the file system can */
   const gathered = (fs.promises as { gathered?: <T>(run: () => Promise<T>) => Promise<T> }).gathered;
@@ -22,6 +24,8 @@ export async function examplesStart(fs: RunnerFs, dir: string, archive: () => Pr
 /** The archive at an address, as the worker fetches it. */
 export async function fetched(address: string): Promise<Uint8Array> {
   const answer = await fetch(address);
-  if (!answer.ok) throw new Error(`The examples cannot be fetched: ${address} answers ${answer.status}.`);
+  if (!answer.ok) {
+    throw new Error(`The examples cannot be fetched: ${address} answers ${answer.status}.`);
+  }
   return new Uint8Array(await answer.arrayBuffer());
 }

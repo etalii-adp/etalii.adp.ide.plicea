@@ -85,8 +85,9 @@ function listed(): CommitList[] {
       return files.length ? [{ item: change.item, files }] : [];
     }),
   }));
-  if (git.unversioned.length)
+  if (git.unversioned.length) {
     lists.push({ id: '', name: 'Unversioned Files', active: false, unversioned: true, groups: git.unversioned });
+  }
   return lists;
 }
 
@@ -100,13 +101,15 @@ function shownOf(lists: readonly CommitList[]): CommitLine[] {
     const open = !closed.has(key);
     const ticks = list.groups.flatMap(group => group.files.map(file => ticked(group.item.id, file.file)));
     lines.push({ key, row: { list: l }, list, open, ticks });
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     list.groups.forEach((group, g) => {
       const of = `g:${list.id}:${group.item.id}`;
       const shows = !closed.has(of);
       const inGroup = group.files.map(file => ticked(group.item.id, file.file));
       lines.push({ key: of, row: { list: l, group: g }, list, group, open: shows, ticks: inGroup });
-      if (shows)
+      if (shows) {
         group.files.forEach((file, f) =>
           lines.push({
             key: `f:${list.id}:${fileKey(group.item.id, file.file)}`,
@@ -118,6 +121,7 @@ function shownOf(lists: readonly CommitList[]): CommitLine[] {
             ticks: [inGroup[f]],
           }),
         );
+      }
     });
   });
   return lines;
@@ -143,7 +147,9 @@ function shown(): void {
 
 const then = (command: Promise<Done>): void => {
   void act(command).then(done => {
-    if (done) shown();
+    if (done) {
+      shown();
+    }
   });
 };
 
@@ -155,7 +161,9 @@ const refresh = (): void => void project.git.load().then(shown);
 export function askCommit(asked?: readonly FileOf[]): void {
   const lists = listed();
   const files = asked ?? lists.flatMap((list, l) => (list.active ? filesOf(lists, { list: l }) : []));
-  for (const file of files) chosen.set(fileKey(file.item.id, file.file), true);
+  for (const file of files) {
+    chosen.set(fileKey(file.item.id, file.file), true);
+  }
   tab = 'commit';
   show('commit');
   mine.changed();
@@ -178,7 +186,9 @@ export function rollback(asked: readonly FileOf[]): void {
     form => {
       const keys = new Set($$<HTMLInputElement>('input[data-k]:checked', form).map(box => box.dataset.k));
       const picked = every.filter(one => keys.has(fileKey(one.item.id, one.file)));
-      if (picked.length) then(project.git.rollback(picked, $<HTMLInputElement>('#rb-del', form).checked));
+      if (picked.length) {
+        then(project.git.rollback(picked, $<HTMLInputElement>('#rb-del', form).checked));
+      }
     },
     'Close',
   );
@@ -247,10 +257,16 @@ function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
       const git = project.git;
       void (async () => {
         const there = named(name);
-        if (!there && !(await act(git.addChangelist(name, active)))) return;
-        if (there && active && !there.active && !(await act(git.setActiveChangelist(there.id)))) return;
+        if (!there && !(await act(git.addChangelist(name, active)))) {
+          return;
+        }
+        if (there && active && !there.active && !(await act(git.setActiveChangelist(there.id)))) {
+          return;
+        }
         const to = named(name);
-        if (to) await act(git.moveToChangelist(files, to.id));
+        if (to) {
+          await act(git.moveToChangelist(files, to.id));
+        }
         shown();
       })();
     },
@@ -261,8 +277,11 @@ function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
    in conflict has no such difference: what becomes of it is asked. */
 function showDiff(line: CommitLine | undefined): void {
   const of = line && fileIn(line);
-  if (of && line.file!.vcs === 'C') askConflicts();
-  else if (of) diffLocal(of.file, of.name, line.file!.was);
+  if (of && line.file!.vcs === 'C') {
+    askConflicts();
+  } else if (of) {
+    diffLocal(of.file, of.name, line.file!.was);
+  }
 }
 
 /* the file of a row as git is asked for it, and what it is called */
@@ -277,9 +296,13 @@ const fileIn = (line: CommitLine): { file: FileOf; name: string } | undefined =>
 /* what the file of a row opens as in the editor, where it opens there as a text: the item itself, or a file in the
    folder of an item that is kept as one */
 function textOf(line: CommitLine): Item | undefined {
-  if (!line.group || !line.file) return undefined;
+  if (!line.group || !line.file) {
+    return undefined;
+  }
   const item = byId(line.group.item.id);
-  if (!item) return undefined;
+  if (!item) {
+    return undefined;
+  }
   const within = item.children || storedAsFiles(item);
   const opens = !within ? item : line.file.file.includes('/') ? undefined : fileUnder(item, line.file.file);
   return opens && asText(opens) ? opens : undefined;
@@ -288,7 +311,9 @@ function textOf(line: CommitLine): Item | undefined {
 /* "Annotate with Git Blame": the file of a row in the editor, each line with the commit that last changed it */
 function annotateFile(line: CommitLine): void {
   const opens = textOf(line);
-  if (!opens) return;
+  if (!opens) {
+    return;
+  }
   openDoc(opens, 'editor');
   annotate(opens);
 }
@@ -296,7 +321,9 @@ function annotateFile(line: CommitLine): void {
 /* "Jump to Source": the item a row is of, in the document area */
 function jump(line: CommitLine): void {
   const item = line.group && byId(line.group.item.id);
-  if (item) openDoc(item);
+  if (item) {
+    openDoc(item);
+  }
 }
 
 /* the menu of a row: what is done with its files, and with the changelist it is in */
@@ -370,13 +397,14 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
       ],
     });
   }
-  if (!list.unversioned)
+  if (!list.unversioned) {
     entries.push(
       '-',
       { label: 'New Changelist', icon: 'plus', action: newChangelist },
       { label: 'Edit Changelist', shortcut: KEYS.rename, action: () => editChangelist(list) },
     );
-  if (!list.unversioned && !line.group)
+  }
+  if (!list.unversioned && !line.group) {
     entries.push(
       {
         label: 'Set Active Changelist',
@@ -389,6 +417,7 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
         action: () => then(git.removeChangelist(list.id)),
       },
     );
+  }
   entries.push(line.group || !list.unversioned ? '-' : null, { label: 'Refresh', icon: 'fetch', action: refresh });
   return entries;
 }
@@ -404,7 +433,9 @@ export function renderCommit(): void {
   const panel = body('commit');
   const git = project.git;
   /* the tabs are there once something is shelved, and the Shelf tab for as long as something is */
-  if (!git.shelf.length) tab = 'commit';
+  if (!git.shelf.length) {
+    tab = 'commit';
+  }
   const tabs = git.shelf.length
     ? h(CommitTabs, {
         tab,
@@ -423,7 +454,11 @@ export function renderCommit(): void {
   const here = new Set(
     lists.flatMap(list => list.groups.flatMap(group => group.files.map(file => fileKey(group.item.id, file.file)))),
   );
-  for (const one of [...chosen.keys()]) if (!here.has(one)) chosen.delete(one);
+  for (const one of [...chosen.keys()]) {
+    if (!here.has(one)) {
+      chosen.delete(one);
+    }
+  }
   const picked = lists.flatMap(list =>
     list.groups.flatMap(group =>
       group.files
@@ -441,18 +476,26 @@ export function renderCommit(): void {
   };
   const commit = async (push: boolean): Promise<void> => {
     const field = message();
-    if (!field.value.trim()) field.focus();
-    if (!(await act(project.git.commit(field.value, picked, false, amend)))) return;
+    if (!field.value.trim()) {
+      field.focus();
+    }
+    if (!(await act(project.git.commit(field.value, picked, false, amend)))) {
+      return;
+    }
     state.commitMessage = '';
     amend = false;
     typed = '';
     shown();
     /* "Commit and Push": the commit is made, and what goes out shows before it goes */
-    if (push) askPush();
+    if (push) {
+      askPush();
+    }
   };
   /* ticks files in or out of the commit, and shows what that leaves */
   const tick = (row: CommitRow, on: boolean): void => {
-    for (const file of filesOf(lists, row)) chosen.set(fileKey(file.item.id, file.file), on);
+    for (const file of filesOf(lists, row)) {
+      chosen.set(fileKey(file.item.id, file.file), on);
+    }
     state.commitMessage = message().value;
     mine.changed();
   };
@@ -462,21 +505,29 @@ export function renderCommit(): void {
     mine.changed();
   };
   const select = (line: CommitLine | undefined): void => {
-    if (!line) return;
+    if (!line) {
+      return;
+    }
     selected = line.key;
     again();
     $maybe('.sel', panel)?.scrollIntoView({ block: 'nearest' });
   };
   const toggle = (line: CommitLine): void => {
-    if (line.file) return;
-    if (!closed.delete(line.key)) closed.add(line.key);
+    if (line.file) {
+      return;
+    }
+    if (!closed.delete(line.key)) {
+      closed.add(line.key);
+    }
     again();
   };
   /* "Shelve Silently": the files of the row that is selected, or of the active changelist where none is, under the
      name of their changelist */
   const shelve = (): void => {
     const line = lines.find(one => one.key === selected) ?? lines.find(one => one.list.active && !one.group);
-    if (!line) return;
+    if (!line) {
+      return;
+    }
     const name = line.list.unversioned ? (lists.find(one => one.active)?.name ?? '') : line.list.name;
     shelveSilently(filesOf(lists, line.row), name);
   };
@@ -520,7 +571,9 @@ export function renderCommit(): void {
           keys: {
             commands: () => {
               const line = lines.find(one => one.key === selected);
-              if (!line) return [];
+              if (!line) {
+                return [];
+              }
               return [
                 ...rowEntries(lists, line),
                 {
@@ -532,16 +585,24 @@ export function renderCommit(): void {
               ];
             },
             keys: event => {
-              if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+              if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+                return false;
+              }
               const at = lines.findIndex(line => line.key === selected);
               const line: CommitLine | undefined = lines[at];
-              if (event.key === 'ArrowDown') select(lines[Math.min(at + 1, lines.length - 1)]);
-              else if (event.key === 'ArrowUp') select(lines[Math.max(at - 1, 0)]);
-              else if (!line) return false;
-              else if (event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) toggle(line);
-              else if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && line.ticks.length)
+              if (event.key === 'ArrowDown') {
+                select(lines[Math.min(at + 1, lines.length - 1)]);
+              } else if (event.key === 'ArrowUp') {
+                select(lines[Math.max(at - 1, 0)]);
+              } else if (!line) {
+                return false;
+              } else if (event.key === (line.open ? 'ArrowLeft' : 'ArrowRight') && !line.file) {
+                toggle(line);
+              } else if (event.key === ' ' && !(event.target instanceof HTMLInputElement) && line.ticks.length) {
                 tick(line.row, !line.ticks.every(Boolean));
-              else return false;
+              } else {
+                return false;
+              }
               return true;
             },
           },
@@ -573,7 +634,9 @@ export function renderCommit(): void {
            for after all */
           amend: on => {
             amend = on;
-            if (on) typed = message().value;
+            if (on) {
+              typed = message().value;
+            }
             says(on ? git.lastMessage || typed : typed);
           },
           commit: push => void commit(push),
@@ -584,7 +647,13 @@ export function renderCommit(): void {
           refresh,
           unfold: open => {
             closed.clear();
-            if (!open) for (const line of shownOf(lists)) if (!line.file) closed.add(line.key);
+            if (!open) {
+              for (const line of shownOf(lists)) {
+                if (!line.file) {
+                  closed.add(line.key);
+                }
+              }
+            }
             again();
           },
         },

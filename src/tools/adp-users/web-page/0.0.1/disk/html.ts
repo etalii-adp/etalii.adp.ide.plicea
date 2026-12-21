@@ -40,13 +40,19 @@ function readUpTo(node: Parent | Node): number {
     const tags = location as { startTag?: { endOffset: number }; endTag?: { endOffset: number } };
     end = isElement(node) ? Math.max(tags.startTag?.endOffset ?? 0, tags.endTag?.endOffset ?? 0) : location.endOffset;
   }
-  for (const child of childrenOf(node)) end = Math.max(end, readUpTo(child));
+  for (const child of childrenOf(node)) {
+    end = Math.max(end, readUpTo(child));
+  }
   return end;
 }
 /* the comments of the source, in their order */
 function commentsOf(node: Parent | Node, found: DefaultTreeAdapterTypes.CommentNode[] = []): typeof found {
-  if (node.nodeName === '#comment') found.push(node as DefaultTreeAdapterTypes.CommentNode);
-  for (const child of childrenOf(node)) commentsOf(child, found);
+  if (node.nodeName === '#comment') {
+    found.push(node as DefaultTreeAdapterTypes.CommentNode);
+  }
+  for (const child of childrenOf(node)) {
+    commentsOf(child, found);
+  }
   return found;
 }
 /* the elements the end of the file is in: from the document down, the last thing of each that is in the source */
@@ -57,7 +63,9 @@ function openAtEnd(document: Parent): Element[] {
     const last = childrenOf(at)
       .filter(child => child.sourceCodeLocation)
       .at(-1);
-    if (!last || !isElement(last)) return chain;
+    if (!last || !isElement(last)) {
+      return chain;
+    }
     chain.push(last);
     at = last;
   }
@@ -65,7 +73,9 @@ function openAtEnd(document: Parent): Element[] {
 
 /* What a `page.html` holds, from its text. */
 export function readPageHtml(source: string): HtmlRead {
-  if (!source.trim()) return { error: 'It is empty.' };
+  if (!source.trim()) {
+    return { error: 'It is empty.' };
+  }
   const errors: ParserError[] = [];
   const document = parse(source, { sourceCodeLocationInfo: true, onParseError: error => errors.push(error) });
   const ends = (what: string, offset: number): HtmlRead => ({
@@ -79,9 +89,12 @@ export function readPageHtml(source: string): HtmlRead {
     const after = source.indexOf('<', readUpTo(document));
     return ends('a tag', after < 0 ? source.lastIndexOf('<') : after);
   }
-  if (cut === 'eof-in-comment')
+  if (cut === 'eof-in-comment') {
     return ends('a comment', commentsOf(document).at(-1)?.sourceCodeLocation?.startOffset ?? 0);
-  if (cut === 'eof-in-doctype') return ends('the doctype', 0);
+  }
+  if (cut === 'eof-in-doctype') {
+    return ends('the doctype', 0);
+  }
 
   const html = document.childNodes.find(node => node.nodeName === 'html') as Element | undefined;
   const body = html?.childNodes.find(node => node.nodeName === 'body') as Element | undefined;
@@ -110,7 +123,9 @@ export function readPageHtml(source: string): HtmlRead {
   const lines = new Map<string, number>();
   for (const node of body?.childNodes ?? []) {
     const location = node.sourceCodeLocation;
-    if (!isElement(node) || !location || NO_SECTION.has(node.tagName)) continue;
+    if (!isElement(node) || !location || NO_SECTION.has(node.tagName)) {
+      continue;
+    }
     const section: HtmlSection = {
       tag: node.tagName,
       html: source.slice(location.startOffset, endOf(location)),
@@ -119,8 +134,9 @@ export function readPageHtml(source: string): HtmlRead {
     const id = node.attrs.find(attribute => attribute.name === 'id')?.value;
     if (id) {
       const earlier = lines.get(id);
-      if (earlier !== undefined)
+      if (earlier !== undefined) {
         return { error: `The id "${id}" is on two sections, on lines ${earlier} and ${section.line}.` };
+      }
       lines.set(id, section.line);
       section.id = id;
     }
@@ -134,7 +150,9 @@ export function readPageHtml(source: string): HtmlRead {
 export const reader: FolderReader<PageDocument> = {
   read(folder, settings, texts) {
     const html = readPageHtml(texts[PAGE_HTML] ?? '');
-    if ('error' in html) return { unreadable: PAGE_HTML, why: html.error };
+    if ('error' in html) {
+      return { unreadable: PAGE_HTML, why: html.error };
+    }
     const page = pageOf(folder, settings, html.sections, texts[PAGE_CSS] ?? '');
     return 'error' in page ? { error: page.error, files: [SETTINGS_FILE, PAGE_HTML] } : { document: page.page };
   },

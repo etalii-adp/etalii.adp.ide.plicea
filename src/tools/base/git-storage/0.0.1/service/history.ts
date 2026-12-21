@@ -29,7 +29,9 @@ export function serveHistory(context: GitContext): void {
         const before = await now(opened);
         notInTheMiddle(before, how === 'cherry-pick' ? 'a commit is cherry-picked' : 'a commit is reverted');
         const conflicted = before.changed.find(change => change.state === ChangeState.CONFLICTED);
-        if (conflicted) throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it first.`);
+        if (conflicted) {
+          throw new Refused('invalid', `${conflicted.path} is in conflict: resolve it first.`);
+        }
         const { commit, files } = await commitAt(opened, request.hash);
         const subject = commit.message.split('\n', 1)[0];
         const { names, touched, back, told } = await changesAside(
@@ -39,11 +41,17 @@ export function serveHistory(context: GitContext): void {
           before,
           how === 'cherry-pick' ? 'Cherry-Pick' : 'Revert',
         );
-        for (const file of files) for (const path of pathsOf(file)) touched.add(path);
+        for (const file of files) {
+          for (const path of pathsOf(file)) {
+            touched.add(path);
+          }
+        }
         try {
           await byGit(() => (how === 'cherry-pick' ? cherryPick : revert)(git.repository, commit.hash));
         } catch (error) {
-          if (!(error instanceof Refused)) throw error;
+          if (!(error instanceof Refused)) {
+            throw error;
+          }
           const state = await git.settled();
           if (!MIDDLE[state.operation]) {
             /* git refused: everything is as it was, and its own words say why */
@@ -71,13 +79,17 @@ export function serveHistory(context: GitContext): void {
     const opened = await project(request, call);
     await own(opened, request.root);
     const mode = modeOf(request.mode);
-    if (!mode) throw new Refused('invalid', 'Choose how the branch is reset: soft, mixed or hard.');
+    if (!mode) {
+      throw new Refused('invalid', 'Choose how the branch is reset: soft, mixed or hard.');
+    }
     return inTurn(opened, async () => {
       const { disk, git } = opened;
       const before = await now(opened);
       notInTheMiddle(before, 'the branch is reset');
       const { branch } = before;
-      if (!branch) throw new Refused('invalid', 'No branch is checked out: there is nothing to reset.');
+      if (!branch) {
+        throw new Refused('invalid', 'No branch is checked out: there is nothing to reset.');
+      }
       const { commit } = await commitAt(opened, request.hash);
       const touched = new Set<string>();
       if (mode === 'hard') {
@@ -85,14 +97,22 @@ export function serveHistory(context: GitContext): void {
         const lost = (await byGit(() => lostByReset(git.repository, before.head, commit.hash))).filter(
           path => !path.startsWith(inside),
         );
-        if (lost.length)
+        if (lost.length) {
           throw new Refused(
             'invalid',
             `A hard reset would lose ${lost.length === 1 ? 'a file' : 'files'} outside this project that ${lost.length === 1 ? 'is' : 'are'} changed and not committed: ${lost.join(', ')}. Commit or remove ${lost.length === 1 ? 'it' : 'them'} first.`,
           );
-        for (const change of before.changed) for (const path of pathsOf(change)) touched.add(path);
-        for (const file of await byGit(() => filesBetween(git.repository, before.head, commit.hash, git.root)))
-          for (const path of pathsOf(file)) touched.add(path);
+        }
+        for (const change of before.changed) {
+          for (const path of pathsOf(change)) {
+            touched.add(path);
+          }
+        }
+        for (const file of await byGit(() => filesBetween(git.repository, before.head, commit.hash, git.root))) {
+          for (const path of pathsOf(file)) {
+            touched.add(path);
+          }
+        }
       }
       await byGit(() => reset(git.repository, commit.hash, mode));
       await workspace.opened.changed(disk.id, touched, call);

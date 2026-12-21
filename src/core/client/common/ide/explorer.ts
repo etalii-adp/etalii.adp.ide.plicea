@@ -66,8 +66,11 @@ const match = (item: Item): boolean =>
   item.name.toLowerCase().includes(state.search) || shownChildren(item).some(match);
 const expanded = (item: Item): boolean => state.expanded.has(item.id);
 const expand = (item: Item, on = !expanded(item)): void => {
-  if (on) update('expanded', set => void set.add(item.id));
-  else update('expanded', set => void set.delete(item.id));
+  if (on) {
+    update('expanded', set => void set.add(item.id));
+  } else {
+    update('expanded', set => void set.delete(item.id));
+  }
 };
 const itemOf = (row: HTMLElement): Item => byId(row.dataset.id!) ?? ROOT;
 const tree = (): HTMLElement => $('#tree');
@@ -84,7 +87,9 @@ let drawn: { first: number; last: number } | null = null;
 const rowHeight = (): number => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row')) || 24;
 /* the rows to draw of a tree of so many: those in view, and some before and after them */
 function partOf(count: number): { first: number; last: number } | null {
-  if (count <= DRAWN_WHOLE) return null;
+  if (count <= DRAWN_WHOLE) {
+    return null;
+  }
   const element = $maybe('#tree');
   const [height, top, tall] = [rowHeight(), element?.scrollTop ?? 0, element?.clientHeight || innerHeight];
   return {
@@ -95,11 +100,15 @@ function partOf(count: number): { first: number; last: number } | null {
 /* brings the row of an item into view in a tree that is not drawn whole, where it may not be drawn yet */
 function showRow(item: Item | null): void {
   const at = drawn ? shown.findIndex(line => line.item === item) : -1;
-  if (at < 0) return;
+  if (at < 0) {
+    return;
+  }
   const [element, height] = [tree(), rowHeight()];
-  if (at * height < element.scrollTop) element.scrollTop = at * height;
-  else if ((at + 1) * height > element.scrollTop + element.clientHeight)
+  if (at * height < element.scrollTop) {
+    element.scrollTop = at * height;
+  } else if ((at + 1) * height > element.scrollTop + element.clientHeight) {
     element.scrollTop = (at + 1) * height - element.clientHeight;
+  }
   paint();
 }
 /* brings the selected row into view */
@@ -129,19 +138,25 @@ const on: ExplorerActions = {
       mine.changed();
       return;
     }
-    if (state.selected === item && holdsShown(item)) expand(item);
+    if (state.selected === item && holdsShown(item)) {
+      expand(item);
+    }
     openDoc(item);
   },
   menu: (id, x, y) => {
     const item = byId(id) ?? ROOT;
-    if (state.selected !== item) pick(item);
+    if (state.selected !== item) {
+      pick(item);
+    }
     menu(contextMenu(item), x, y);
   },
   keys: {
     commands: () => contextMenu(state.selected),
     /* the arrows go to another row, and open or close one; the commands are those of the selected item's menu */
     keys: event => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return false;
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) {
+        return false;
+      }
       const treeElement = tree();
       const rows = $$('.row', treeElement);
       /* where the tree is not drawn whole, the row before or after is the one of the tree, drawn or not */
@@ -152,20 +167,27 @@ const on: ExplorerActions = {
       const moveTo = (j: number) => {
         const row = drawn ? undefined : rows[clamp(j, 0, rows.length - 1)];
         const to = drawn ? shown[clamp(j, 0, shown.length - 1)]?.item : row && itemOf(row);
-        if (to) openDoc(to);
+        if (to) {
+          openDoc(to);
+        }
         showSelected();
         treeElement.focus();
       };
-      if (event.key === 'ArrowDown') moveTo(i + 1);
-      else if (event.key === 'ArrowUp') moveTo(i - 1);
-      else if (event.key === 'ArrowRight' && holdsShown(item)) {
+      if (event.key === 'ArrowDown') {
+        moveTo(i + 1);
+      } else if (event.key === 'ArrowUp') {
+        moveTo(i - 1);
+      } else if (event.key === 'ArrowRight' && holdsShown(item)) {
         expand(item, true);
         mine.changed();
       } else if (event.key === 'ArrowLeft' && expanded(item) && holdsShown(item)) {
         expand(item, false);
         mine.changed();
-      } else if (event.key === 'ArrowLeft' && item.parent) openDoc(item.parent);
-      else return false;
+      } else if (event.key === 'ArrowLeft' && item.parent) {
+        openDoc(item.parent);
+      } else {
+        return false;
+      }
       return true;
     },
   },
@@ -178,11 +200,15 @@ const on: ExplorerActions = {
   drop: (id, y) => {
     const [item, drop] = [dragged, dropOf(id, y)];
     dragged = null;
-    if (item && drop) void placeAt(item, drop.to, drop.before);
+    if (item && drop) {
+      void placeAt(item, drop.to, drop.before);
+    }
   },
   scroll: () => {
     const part = drawn && partOf(shown.length);
-    if (part && drawn && (part.first !== drawn.first || part.last !== drawn.last)) paint();
+    if (part && drawn && (part.first !== drawn.first || part.last !== drawn.last)) {
+      paint();
+    }
   },
 };
 /* the item that is being dragged to another level, or to another place in its own */
@@ -194,7 +220,9 @@ let dragged: Item | null = null;
    where it is. */
 function dropOf(id: string, y: number): { place: Place; to: Item; before?: Item } | null {
   const row = byId(id);
-  if (!dragged || !row) return null;
+  if (!dragged || !row) {
+    return null;
+  }
   const item = dragged;
   const into = row !== item.parent && takes(row, item);
   const level = row.parent;
@@ -202,12 +230,20 @@ function dropOf(id: string, y: number): { place: Place; to: Item; before?: Item 
     row !== item && !row.pseudo && !!level && !level.pseudo && (level === item.parent || takes(level, item));
   let place: Place = into && (!beside || (y >= 0.25 && y <= 0.75)) ? 'into' : y < 0.5 ? 'before' : 'after';
   /* below an open level is its first item: what goes there goes into it */
-  if (place === 'after' && expanded(row) && shownChildren(row).length) place = 'into';
-  if (place === 'into') return into ? { place, to: row } : null;
-  if (!beside || !level) return null;
+  if (place === 'after' && expanded(row) && shownChildren(row).length) {
+    place = 'into';
+  }
+  if (place === 'into') {
+    return into ? { place, to: row } : null;
+  }
+  if (!beside || !level) {
+    return null;
+  }
   const others = placeable(level).filter(other => other !== item);
   const at = others.indexOf(row) + (place === 'after' ? 1 : 0);
-  if (level === item.parent && placeable(level).indexOf(item) === at) return null;
+  if (level === item.parent && placeable(level).indexOf(item) === at) {
+    return null;
+  }
   return { place, to: level, before: others[at] };
 }
 
@@ -215,13 +251,17 @@ function dropOf(id: string, y: number): { place: Place; to: Item; before?: Item 
 function paint(): void {
   const lines: TreeLine[] = [];
   /* a search looks at every item of the project, also in the levels nobody opened: those are read for it */
-  if (state.search) everyItem();
+  if (state.search) {
+    everyItem();
+  }
   const rows = (item: Item, depth: number): void => {
     const children = shownChildren(item);
     const shown = state.search ? children.filter(match) : children;
     const open = state.search ? true : expanded(item);
     lines.push({ item, depth, has: holdsShown(item), open });
-    if (open) shown.forEach(child => rows(child, depth + 1));
+    if (open) {
+      shown.forEach(child => rows(child, depth + 1));
+    }
   };
   rows(ROOT, 0);
   const naming: Naming | null = state.renaming && {
@@ -238,7 +278,9 @@ function paint(): void {
     },
     done: apply => void endRename(apply),
     left: () => {
-      if (state.renaming) void endRename(true, true);
+      if (state.renaming) {
+        void endRename(true, true);
+      }
     },
   };
   shown = lines;
@@ -270,7 +312,9 @@ export function renderExplorer(): void {
   }
   paint();
   /* the row whose name is asked for is drawn, also the last of a thousand */
-  if (started) showRow(state.renaming);
+  if (started) {
+    showRow(state.renaming);
+  }
   holdLevels();
   const field = started ? $maybe<HTMLInputElement>('#rn') : null;
   if (field) {
@@ -282,7 +326,9 @@ export function renderExplorer(): void {
 /* sets how a level and everything under it is shown; a level that shows as its parent does keeps no setting of its
    own */
 export async function setMode(level: Item, mode: ViewMode): Promise<void> {
-  if (!(await act(project.levels.setView(level, mode)))) return;
+  if (!(await act(project.levels.setView(level, mode)))) {
+    return;
+  }
   update('expanded', set => void set.add(level.id));
 }
 
@@ -316,18 +362,24 @@ export async function move(item: Item): Promise<void> {
     'Move',
     form => {
       const to = byId($<HTMLSelectElement>('#mv-to', form).value);
-      if (to) void moveTo(item, to);
+      if (to) {
+        void moveTo(item, to);
+      }
     },
   );
 }
 /* moves an item to another level, which opens in the Explorer with the item selected in it */
 async function moveTo(item: Item, to: Item): Promise<void> {
-  if (to !== item.parent) await placeAt(item, to);
+  if (to !== item.parent) {
+    await placeAt(item, to);
+  }
 }
 /* moves an item to a level, before one of its items or last, and selects it there; the order is that of the entries
    of the level's .adp, so it is kept, and every window and collaborator sees it */
 async function placeAt(item: Item, to: Item, before?: Item): Promise<void> {
-  if (!(await act(project.solution.move(item, to, before)))) return;
+  if (!(await act(project.solution.move(item, to, before)))) {
+    return;
+  }
   settle();
   pick(item);
 }
@@ -335,18 +387,28 @@ async function placeAt(item: Item, to: Item, before?: Item): Promise<void> {
 const placeable = (level: Item): Item[] => (level.children ?? []).filter(child => !child.pseudo);
 /* Why an item cannot go one place up (-1) or down (1) in its level, or null where it can */
 function stepRefused(item: Item, by: -1 | 1): string | null {
-  if (!item.parent) return 'The project root stays';
+  if (!item.parent) {
+    return 'The project root stays';
+  }
   const why = lockedWhy(item);
-  if (why || item.pseudo) return why ?? 'A file has no place of its own';
+  if (why || item.pseudo) {
+    return why ?? 'A file has no place of its own';
+  }
   const all = placeable(item.parent);
   const at = all.indexOf(item);
-  if (by < 0 && at <= 0) return `First in ${item.parent.name}`;
-  if (by > 0 && at >= all.length - 1) return `Last in ${item.parent.name}`;
+  if (by < 0 && at <= 0) {
+    return `First in ${item.parent.name}`;
+  }
+  if (by > 0 && at >= all.length - 1) {
+    return `Last in ${item.parent.name}`;
+  }
   return null;
 }
 /* gives an item the place before (-1) or after (1) the item beside it in its level */
 export async function moveBy(item: Item, by: -1 | 1): Promise<void> {
-  if (stepRefused(item, by) !== null || !item.parent) return;
+  if (stepRefused(item, by) !== null || !item.parent) {
+    return;
+  }
   const all = placeable(item.parent);
   const at = all.indexOf(item);
   await placeAt(item, item.parent, by < 0 ? all[at - 1] : all[at + 2]);
@@ -358,7 +420,9 @@ let renaming = false;
 async function endRename(apply: boolean, blur = false): Promise<void> {
   const item = state.renaming;
   const field = $maybe<HTMLInputElement>('#rn');
-  if (!item || !field || renaming) return;
+  if (!item || !field || renaming) {
+    return;
+  }
   if (apply) {
     renaming = true;
     try {
@@ -384,7 +448,9 @@ async function endRename(apply: boolean, blur = false): Promise<void> {
 /* adds an item of a kind under a parent, opens it and starts naming it */
 async function add(parent: Item, kind: KindName): Promise<void> {
   const made = await act(project.solution.add(parent, kind));
-  if (!made) return;
+  if (!made) {
+    return;
+  }
   update('expanded', set => void set.add(parent.id));
   openDoc(made.item);
   rename(made.item);
@@ -392,7 +458,9 @@ async function add(parent: Item, kind: KindName): Promise<void> {
 /* deletes an item with what is under it: its tabs close, and its parent shows where it was open or selected */
 async function remove(item: Item): Promise<void> {
   const parent = item.parent;
-  if (!parent) return;
+  if (!parent) {
+    return;
+  }
   let done;
   try {
     done = await project.solution.remove(item);
@@ -402,7 +470,9 @@ async function remove(item: Item): Promise<void> {
   }
   const undo = done.undo;
   state.tabs = state.tabs.filter(tab => !inside(tab, item));
-  if (inside(state.document, item) || inside(state.selected, item)) openDoc(parent);
+  if (inside(state.document, item) || inside(state.selected, item)) {
+    openDoc(parent);
+  }
   /* Undo takes the delete back while it is the last change, and opens the item again */
   toast(done.message, 'Undo', () => {
     inTurn(() => project.history.undo(undo)).then(() => {
@@ -443,7 +513,9 @@ export function iconPick(item: Item, atX: number, atY: number): void {
   /* the colour of the kind is no colour of the item's own: nothing is kept of it */
   const colour = (chosen: string): void => {
     closePopup();
-    if (chosen === iconColour(item)) return;
+    if (chosen === iconColour(item)) {
+      return;
+    }
     void act(project.solution.setColour(item, chosen === KINDS[item.kind].colour ? '' : chosen));
   };
   /* another search starts at the top of what it finds */
@@ -484,7 +556,9 @@ export function iconPick(item: Item, atX: number, atY: number): void {
         },
         first: () => {
           const first = found()[0]?.[1][0];
-          if (first) choose(first.name);
+          if (first) {
+            choose(first.name);
+          }
         },
         choose,
         colour,
@@ -508,7 +582,9 @@ export function linkRepo(parent: Item): void {
         ref: value('#lr-r').trim(),
       }),
     ).then(made => {
-      if (!made) return;
+      if (!made) {
+        return;
+      }
       update('expanded', set => void set.add(parent.id));
       update('expanded', set => void set.add(made.item.id));
       openDoc(made.item);
@@ -526,7 +602,9 @@ const diskName = (item: Item): string => (item.pseudo ? item.name : (path(item).
 function askName(title: string, given: string, ok: string, then: (name: string) => void): void {
   dialog(title, h(FileName, { name: given }), ok, form => {
     const name = $<HTMLInputElement>('#fn-n', form).value.trim();
-    if (name) then(name);
+    if (name) {
+      then(name);
+    }
   });
   const field = $maybe<HTMLInputElement>('#fn-n');
   const dot = given.lastIndexOf('.');
@@ -545,7 +623,9 @@ export function renameFile(item: Item): void {
 export function newFile(owner: Item, folder = ''): void {
   askName('New File', '', 'Add', name => {
     void act(project.solution.addFile(owner, name, folder)).then(done => {
-      if (!done) return;
+      if (!done) {
+        return;
+      }
       update('expanded', set => void set.add(owner.id));
     });
   });
@@ -622,7 +702,9 @@ function gitOfFile(item: Item): MenuEntry[] {
    keeps which one in its .adp, for everyone */
 function noteEntries(item: Item): MenuEntry[] {
   const level = item.parent;
-  if (!level?.children || level.pseudo || !KINDS[item.kind]?.notes || item.pseudo) return [];
+  if (!level?.children || level.pseudo || !KINDS[item.kind]?.notes || item.pseudo) {
+    return [];
+  }
   const why = level.link ? 'Read-only, from a linked repository' : lockedWhy(level);
   return noteFor(level, item)
     ? [
@@ -641,20 +723,23 @@ function noteEntries(item: Item): MenuEntry[] {
    the item's .adp under tools */
 function toolEntries(item: Item, why: string | null): MenuEntry[] {
   const addable = portal.views.addableTo?.(item) ?? [];
-  if (!addable.length) return [];
+  if (!addable.length) {
+    return [];
+  }
   const has = item.tools ?? [];
   const set = (tools: readonly string[]): void => void act(project.solution.setTools(item, tools));
   const adding = addable.filter(one => !has.includes(one.tool));
   const added = addable.filter(one => has.includes(one.tool));
   const entries: MenuEntry[] = [];
-  if (adding.length)
+  if (adding.length) {
     entries.push({
       label: 'Add Tool',
       icon: 'plus',
       disabled: why,
       submenu: adding.map(one => ({ label: one.label, icon: 'toolbox', action: () => set([...has, one.tool]) })),
     });
-  if (added.length)
+  }
+  if (added.length) {
     entries.push({
       label: 'Remove Tool',
       icon: 'trash',
@@ -665,6 +750,7 @@ function toolEntries(item: Item, why: string | null): MenuEntry[] {
         action: () => set(has.filter(tool => tool !== one.tool)),
       })),
     });
+  }
   return entries;
 }
 
@@ -676,7 +762,9 @@ function collaborateEntry(item: Item): MenuEntry[] {
    that adds nothing to its folder but holds items (a group): its .adp is written in the folder, which keeps its name
    and its files. Only a folder right under a level can be; one in such a folder waits for that one first. */
 function convertEntries(folder: Item): MenuEntry[] {
-  if (!folder.entries || tabOf(folder)) return [];
+  if (!folder.entries || tabOf(folder)) {
+    return [];
+  }
   const level = folder.parent!;
   const why = folder.ignored
     ? 'Git ignores this folder'
@@ -700,7 +788,9 @@ function convertEntries(folder: Item): MenuEntry[] {
 /* makes a plain folder of a level into an element of a kind, and opens that in the place of the folder */
 async function convert(level: Item, folder: Item, kind: KindName): Promise<void> {
   const made = await act(project.solution.add(level, kind, folder.name));
-  if (!made) return;
+  if (!made) {
+    return;
+  }
   state.tabs = state.tabs.filter(tab => tab !== folder);
   update('expanded', set => void set.add(level.id));
   update('expanded', set => void set.add(made.item.id));
@@ -711,9 +801,13 @@ async function convert(level: Item, folder: Item, kind: KindName): Promise<void>
    ending is an element by itself where its level takes the kind, so these are the files of a level that does not take
    it; the entry makes it one all the same. Only a file right under a level can be. */
 function adoptEntries(file: Item): MenuEntry[] {
-  if (file.entries || tabOf(file)) return [];
+  if (file.entries || tabOf(file)) {
+    return [];
+  }
   const level = file.parent;
-  if (!level) return [];
+  if (!level) {
+    return [];
+  }
   const kinds = Object.values(storage.catalogue.kinds).filter(
     kind =>
       kind.adopts &&
@@ -722,7 +816,9 @@ function adoptEntries(file: Item): MenuEntry[] {
       file.name.endsWith(kind.stored) &&
       file.name !== kind.stored,
   );
-  if (!kinds.length) return [];
+  if (!kinds.length) {
+    return [];
+  }
   const why = file.ignored
     ? 'Git ignores this file'
     : level.pseudo
@@ -742,7 +838,9 @@ function adoptEntries(file: Item): MenuEntry[] {
 /* makes a plain file of a level into an element of a kind, and opens that */
 async function adopt(level: Item, file: Item, kind: KindName): Promise<void> {
   const made = await act(project.solution.add(level, kind, '', file.name));
-  if (!made) return;
+  if (!made) {
+    return;
+  }
   state.tabs = state.tabs.filter(tab => tab !== file);
   update('expanded', set => void set.add(level.id));
   openDoc(made.item);
@@ -844,8 +942,12 @@ function shellMenu(item: Item): MenuEntry[] {
       label: pure ? 'Open as Table' : 'Show in Canvas',
       icon: pure ? 'table' : 'canvas',
       action: () => {
-        if (pure) return openDoc(item, 'table');
-        if (viewsOf(item).includes('canvas')) return openDoc(item, 'canvas');
+        if (pure) {
+          return openDoc(item, 'table');
+        }
+        if (viewsOf(item).includes('canvas')) {
+          return openDoc(item, 'canvas');
+        }
         openDoc(levelOf(item), 'canvas');
         pick(item);
       },

@@ -37,7 +37,9 @@ export function lineOfOrg(object: OrgObject): string {
   const line: Record<string, unknown> = {};
   for (const key of KEYS[object.t]) {
     const value = (object as Record<string, unknown>)[key];
-    if (value !== undefined) line[key] = value;
+    if (value !== undefined) {
+      line[key] = value;
+    }
   }
   return JSON.stringify(line);
 }
@@ -49,24 +51,52 @@ export function orgOfLine(text: string): OrgObject | undefined {
   } catch {
     return undefined;
   }
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
   const object = value as Record<string, unknown>;
   const t = object.t;
-  if (t !== 'u' && t !== 'l') return undefined;
-  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) return undefined;
-  if (typeof object.id !== 'string' || !object.id.startsWith(`${t}.`) || !ID.test(object.id.slice(2))) return undefined;
-  if (!isNumber(object.order)) return undefined;
+  if (t !== 'u' && t !== 'l') {
+    return undefined;
+  }
+  if (Object.keys(object).some(key => !(KEYS[t] as readonly string[]).includes(key))) {
+    return undefined;
+  }
+  if (typeof object.id !== 'string' || !object.id.startsWith(`${t}.`) || !ID.test(object.id.slice(2))) {
+    return undefined;
+  }
+  if (!isNumber(object.order)) {
+    return undefined;
+  }
   if (t === 'u') {
-    if (!isText(object.name) || !TYPES.has(object.type as string)) return undefined;
-    if (object.parent !== undefined && (typeof object.parent !== 'string' || !ID.test(object.parent))) return undefined;
-    for (const key of TEXTS) if (object[key] !== undefined && !isText(object[key])) return undefined;
-    if (object.folded !== undefined && typeof object.folded !== 'boolean') return undefined;
+    if (!isText(object.name) || !TYPES.has(object.type as string)) {
+      return undefined;
+    }
+    if (object.parent !== undefined && (typeof object.parent !== 'string' || !ID.test(object.parent))) {
+      return undefined;
+    }
+    for (const key of TEXTS) {
+      if (object[key] !== undefined && !isText(object[key])) {
+        return undefined;
+      }
+    }
+    if (object.folded !== undefined && typeof object.folded !== 'boolean') {
+      return undefined;
+    }
     return object as OrgObject;
   }
-  if (typeof object.from !== 'string' || typeof object.to !== 'string') return undefined;
-  if (!ID.test(object.from) || !ID.test(object.to)) return undefined;
-  if (!LINE_TYPES.has(object.type as string)) return undefined;
-  if (object.label !== undefined && !isText(object.label)) return undefined;
+  if (typeof object.from !== 'string' || typeof object.to !== 'string') {
+    return undefined;
+  }
+  if (!ID.test(object.from) || !ID.test(object.to)) {
+    return undefined;
+  }
+  if (!LINE_TYPES.has(object.type as string)) {
+    return undefined;
+  }
+  if (object.label !== undefined && !isText(object.label)) {
+    return undefined;
+  }
   return object as OrgObject;
 }
 
@@ -110,14 +140,22 @@ export function withIds(given: OrgDocument): OrgDocument {
   for (const unit of doc.units) {
     if (!ID.test(unit.id ?? '') || taken.has(unit.id)) {
       const id = freeId(doc);
-      if (unit.id && !renamed.has(unit.id) && !taken.has(unit.id)) renamed.set(unit.id, id);
+      if (unit.id && !renamed.has(unit.id) && !taken.has(unit.id)) {
+        renamed.set(unit.id, id);
+      }
       unit.id = id;
     }
     taken.add(unit.id);
   }
-  for (const unit of doc.units) if (unit.parent !== undefined) unit.parent = renamed.get(unit.parent) ?? unit.parent;
+  for (const unit of doc.units) {
+    if (unit.parent !== undefined) {
+      unit.parent = renamed.get(unit.parent) ?? unit.parent;
+    }
+  }
   for (const line of doc.lines) {
-    if (!ID.test(line.id ?? '') || taken.has(line.id)) line.id = freeId(doc);
+    if (!ID.test(line.id ?? '') || taken.has(line.id)) {
+      line.id = freeId(doc);
+    }
     taken.add(line.id);
     line.from = renamed.get(line.from) ?? line.from;
     line.to = renamed.get(line.to) ?? line.to;
@@ -156,7 +194,9 @@ export function orgSharedOf(ordersOf: SharingKit['ordersOf'], given: OrgDocument
 export function orgNeedsIds(doc: OrgDocument): boolean {
   const seen = new Set<string>();
   return [...doc.units, ...doc.lines].some(one => {
-    if (!ID.test(one.id ?? '') || seen.has(one.id)) return true;
+    if (!ID.test(one.id ?? '') || seen.has(one.id)) {
+      return true;
+    }
     seen.add(one.id);
     return false;
   });

@@ -40,8 +40,12 @@ export function readTasks(text: string): TaskFile {
       continue;
     }
     const found = TASK.exec(plain);
-    if (!found) continue;
-    if (!phases.length) phases.push({ title: '', line: -1 });
+    if (!found) {
+      continue;
+    }
+    if (!phases.length) {
+      phases.push({ title: '', line: -1 });
+    }
     const [, , box, , id, rest] = found;
     const story = /\[(US\d+)\]/.exec(rest)?.[1];
     const files = [...rest.matchAll(/`([^`\s]+)`/g)].map(one => one[1]).filter(one => /[/.]/.test(one));
@@ -66,7 +70,9 @@ export function ticked(text: string, lines: readonly number[], done: boolean): s
   const all = text.split('\n');
   for (const line of lines) {
     const found = TASK.exec((all[line] ?? '').replace(/\r$/, ''));
-    if (!found) continue;
+    if (!found) {
+      continue;
+    }
     const at = found[1].length;
     all[line] = all[line].slice(0, at) + (done ? (found[2] === ' ' ? 'x' : found[2]) : ' ') + all[line].slice(at + 1);
   }

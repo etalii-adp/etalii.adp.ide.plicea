@@ -62,12 +62,15 @@ export const tooLargeSaid = (path?: string): string => limitOf(path).said;
 
 /* a file's text as its bytes hold it, with the line endings it has */
 function decodedOf(bytes: Uint8Array, path?: string): Read {
-  if (tooLarge(bytes.length, path)) return { notText: tooLargeSaid(path) };
+  if (tooLarge(bytes.length, path)) {
+    return { notText: tooLargeSaid(path) };
+  }
   let encoding: Encoding = 'utf-8';
   let mark = true;
   let text: string | undefined;
-  if (startsWith(bytes, 0xef, 0xbb, 0xbf)) text = decoded(bytes.subarray(3), 'utf-8');
-  else if (startsWith(bytes, 0xff, 0xfe)) {
+  if (startsWith(bytes, 0xef, 0xbb, 0xbf)) {
+    text = decoded(bytes.subarray(3), 'utf-8');
+  } else if (startsWith(bytes, 0xff, 0xfe)) {
     encoding = 'utf-16le';
     text = decoded(bytes.subarray(2), 'utf-16le');
   } else if (startsWith(bytes, 0xfe, 0xff)) {
@@ -77,7 +80,9 @@ function decodedOf(bytes: Uint8Array, path?: string): Read {
     mark = false;
     text = decoded(bytes, 'utf-8');
   }
-  if (text === undefined || text.includes('\0')) return { notText: NOT_TEXT };
+  if (text === undefined || text.includes('\0')) {
+    return { notText: NOT_TEXT };
+  }
   return { text, encoding, mark };
 }
 /* a file as a page is sent it: its text with \n at the end of every line, however the file ends them */
@@ -108,14 +113,19 @@ function linesOf(raw: string): { lines: string[]; endings: string[] } {
 /* the ending most lines have, and of as many the one that comes first; that of Unix where no line has one */
 function mostOf(endings: readonly string[]): string {
   const counts = new Map<string, number>();
-  for (const ending of endings) if (ending) counts.set(ending, (counts.get(ending) ?? 0) + 1);
+  for (const ending of endings) {
+    if (ending) {
+      counts.set(ending, (counts.get(ending) ?? 0) + 1);
+    }
+  }
   let most = '\n';
   let count = 0;
-  for (const [ending, times] of counts)
+  for (const [ending, times] of counts) {
     if (times > count) {
       most = ending;
       count = times;
     }
+  }
   return most;
 }
 /* how many lines are compared before two texts are taken to differ too much to say which line was which */
@@ -137,7 +147,9 @@ function encoded(written: string, encoding: Encoding, mark: boolean): Uint8Array
    may be. */
 export function saved(bytes: Uint8Array, written: string, path?: string): Uint8Array {
   const was = decodedOf(bytes, path);
-  if ('notText' in was) throw new Error(`The file is not text, and is not saved as text. ${was.notText}`);
+  if ('notText' in was) {
+    throw new Error(`The file is not text, and is not saved as text. ${was.notText}`);
+  }
   const old = linesOf(was.text);
   const now = linesOf(written);
   const most = mostOf(old.endings);

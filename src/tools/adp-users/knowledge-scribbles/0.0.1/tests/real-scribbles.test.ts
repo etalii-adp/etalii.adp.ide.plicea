@@ -148,7 +148,9 @@ test('what the tool writes is the lines of what changed in the file of the docum
   const again = await on(folder, git);
   assert.deepEqual(await again.doc(await again.item(PATH)), drawing);
   /* each write was one command: three steps of Undo, and the clone is as it was */
-  for (let times = 0; times < 3; times++) await project.history.undo();
+  for (let times = 0; times < 3; times++) {
+    await project.history.undo();
+  }
   assert.equal(git('status', '--porcelain'), '');
   assert.equal(await onDisk(PATH), SKETCH);
   await until(
@@ -515,11 +517,13 @@ test('a file that cannot be read as a drawing is an error in the words of the fo
         project.solution.setIcon(shown, 'star'),
         project.solution.move(shown, side),
         project.solution.remove(shown),
-      ])
+      ]) {
         assert.equal((await refused(asked)).code, 'disabled', what);
+      }
       /* its tool is handed no drawing, so none is made from a part of the file, and what it writes is refused */
-      if (what !== 'another id than its entry')
+      if (what !== 'another id than its entry') {
         await until(`No drawing of a file that is ${what}`, () => project.content.doc(shown) === null);
+      }
       const tool = await project.content.write(shown, structuredClone(whole)).then(
         () => 'written',
         (error: unknown) => (error instanceof Refused ? error.code : String(error)),
@@ -772,8 +776,12 @@ test('a drawing of five thousand objects in a real folder: one added stroke is i
   assert.equal(kept.length, STEPS);
   let [memory, disk] = [0, 0];
   for (const { done } of kept) {
-    for (const step of done.steps) memory += step.do === 'write' ? step.bytes.byteLength : 0;
-    for (const name of await readdir(done.journal)) disk += (await stat(join(done.journal, name))).size;
+    for (const step of done.steps) {
+      memory += step.do === 'write' ? step.bytes.byteLength : 0;
+    }
+    for (const name of await readdir(done.journal)) {
+      disk += (await stat(join(done.journal, name))).size;
+    }
   }
   const sorted = [...took].sort((a, b) => a - b);
   const [median, slowest] = [sorted[STEPS / 2]!, sorted[STEPS - 1]!];

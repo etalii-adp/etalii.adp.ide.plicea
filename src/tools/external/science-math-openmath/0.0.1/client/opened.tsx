@@ -26,7 +26,9 @@ import { useOpenMathSheet, viewWith, type OpenMathShown } from './opened';
 export const OpenMathSheet = (props: OpenMathShown): VNode => {
   const { item, locked, up } = props;
   const f = useOpenMathSheet(props);
-  if (f.stop === 0) return <div class="tool omt"></div>;
+  if (f.stop === 0) {
+    return <div class="tool omt"></div>;
+  }
   const { sheet, origin, shared, others } = f;
   const { width, height } = origin;
   /* the cards shown as Popcorn or as their OpenMath are drawn as such: their steps as code */

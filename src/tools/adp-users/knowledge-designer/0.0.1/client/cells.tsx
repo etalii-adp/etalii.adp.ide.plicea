@@ -221,19 +221,23 @@ const RelatedRows = (props: { shown: TableShown; property: Property; related: Re
     <>
       {ids.map(id => {
         const other = doc && rowNamed(doc, id);
-        if (other && doc && item)
+        if (other && doc && item) {
           return (
             <span class="km-rel" data-rel={other.id}>
               <span>{shown.names.row(property, other.id) ?? shownAs(doc, property.shows, other)}</span>
               <LinkIcon
                 title={item === shown.item ? 'Go to this row' : `Open ${item.name} at this row`}
                 go={() => {
-                  if (item === shown.item) shown.pick(`r.${other.id}`);
-                  else shown.open(item, `r.${other.id}`);
+                  if (item === shown.item) {
+                    shown.pick(`r.${other.id}`);
+                  } else {
+                    shown.open(item, `r.${other.id}`);
+                  }
                 }}
               />
             </span>
           );
+        }
         return item && doc === undefined ? (
           ''
         ) : (
@@ -257,13 +261,14 @@ const Elements = (props: { shown: TableShown; property: Property; keys: readonly
     <>
       {keys.map(key => {
         const found = itemNamed(shown.linked, property.target, key);
-        if (found && item)
+        if (found && item) {
           return (
             <span class="km-rel" data-linked={key}>
               <span>{found.name}</span>
               <LinkIcon title={`Open ${item.name}`} go={() => shown.open(item)} />
             </span>
           );
+        }
         return document ? (
           <span class="km-rel km-lost c-muted" data-lost={key} title={item ? `Not found in ${item.name}` : LINK_LOST}>
             {ico('warning')}
@@ -282,16 +287,18 @@ const Elements = (props: { shown: TableShown; property: Property; keys: readonly
    its id; or the items of the project. */
 function relatedLines(shown: TableShown, property: Property): Choice[] {
   const related = shown.related(property);
-  if (related.kind === 'project')
+  if (related.kind === 'project') {
     return shown.linkable.map(item => ({
       id: item.id,
       label: item.name,
       icon: <ItemIcon host={shown.host} item={item} />,
     }));
-  if (related.kind === 'items')
+  }
+  if (related.kind === 'items') {
     return itemsOf(shown.linked, property.target)
       .filter(item => item.key !== ITSELF)
       .map(item => ({ id: item.id ?? item.key, label: [...item.path, item.name].join(' › ') }));
+  }
   const doc = related.doc;
   return (doc?.rows ?? []).map(other => ({
     id: other.id,
@@ -363,7 +370,9 @@ export const Cell = (props: {
               ? event => {
                   /* @ as the start of the title of a new row picks an item of another document to add it as */
                   const field = event.currentTarget;
-                  if (!field.value.startsWith('@')) return;
+                  if (!field.value.startsWith('@')) {
+                    return;
+                  }
                   const query = field.value.slice(1);
                   field.value = '';
                   pickExisting(shown, row, field, query);
@@ -446,11 +455,14 @@ export const Cell = (props: {
           onMouseDown={event => {
             event.preventDefault();
             /* a press of the right button opens the menu of the row */
-            if (event.button === 0) pickOption(shown, property, row, event.currentTarget);
+            if (event.button === 0) {
+              pickOption(shown, property, row, event.currentTarget);
+            }
           }}
           onKeyDown={event => {
-            if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp')
+            if (event.key !== 'Enter' && event.key !== ' ' && event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
               return;
+            }
             event.preventDefault();
             event.stopPropagation();
             pickOption(shown, property, row, event.currentTarget);

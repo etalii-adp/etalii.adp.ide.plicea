@@ -34,7 +34,9 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
       sheet: (doc, element, sheets) => {
         const at = Number(element);
         const trend = doc.trends[at];
-        if (!trend) return null;
+        if (!trend) {
+          return null;
+        }
         const { change, locked } = sheets;
         return {
           icon: 'hypecycle',
@@ -56,7 +58,9 @@ export const viewWith = ({ HypeCycle }: { HypeCycle: (props: Shown<HypeCycleDocu
                     value => {
                       const along = Number(value);
                       void change(doc => {
-                        if (Number.isFinite(along)) doc.trends[at].at = Math.min(100, Math.max(0, Math.round(along)));
+                        if (Number.isFinite(along)) {
+                          doc.trends[at].at = Math.min(100, Math.max(0, Math.round(along)));
+                        }
                       });
                     },
                     locked,
@@ -150,7 +154,9 @@ export function useHypeCycle({
 }: Shown<HypeCycleDocument>) {
   /* the document as it is drawn: while something is dragged, with it where the pointer has it */
   const [doc, live] = useLive<HypeCycleDocument>(kept);
-  if (!doc?.trends.length) return { stop: 0 as const, up };
+  if (!doc?.trends.length) {
+    return { stop: 0 as const, up };
+  }
   /* on the plateau the names go over and under the curve by turns, so they do not run into each other */
   const flat = doc.trends
     .map((trend, i) => ({ trend, i }))
@@ -163,7 +169,9 @@ export function useHypeCycle({
     { picked, pick, change, locked },
     element => {
       const trend = doc.trends[Number(element)];
-      if (!trend) return undefined;
+      if (!trend) {
+        return undefined;
+      }
       const to = (dx: number): number => alongAt(x(trend.at) + dx);
       return {
         within: dx => [x(to(dx)) - x(trend.at), y(to(dx)) - y(trend.at)],

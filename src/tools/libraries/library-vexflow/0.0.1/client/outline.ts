@@ -23,7 +23,9 @@ const bravuraFont = (): Promise<Font> =>
 /* a size of a font as VexFlow writes one (30pt, 12px, 9), in the units of the drawing, which are pixels */
 export function pixelsOf(size: string | null): number {
   const found = /^\s*(\d+(?:\.\d+)?)\s*(pt|px|em)?\s*$/.exec(size ?? '');
-  if (!found) return 13.333;
+  if (!found) {
+    return 13.333;
+  }
   const value = Number(found[1]);
   return found[2] === 'pt' ? (value * 4) / 3 : found[2] === 'em' ? value * 16 : value;
 }
@@ -32,7 +34,9 @@ export function pixelsOf(size: string | null): number {
 function inherited(element: Element, name: string): string | null {
   for (let at: Element | null = element; at; at = at.parentElement) {
     const value = at.getAttribute(name);
-    if (value !== null) return value;
+    if (value !== null) {
+      return value;
+    }
   }
   return null;
 }
@@ -54,9 +58,11 @@ export async function outline(drawing: SVGSVGElement): Promise<void> {
     const x = Number(text.getAttribute('x') ?? 0);
     const y = Number(text.getAttribute('y') ?? 0);
     const path = drawing.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'path');
-    for (const attribute of Array.from(text.attributes))
-      if (attribute.name !== 'x' && attribute.name !== 'y' && !attribute.name.startsWith('font-'))
+    for (const attribute of Array.from(text.attributes)) {
+      if (attribute.name !== 'x' && attribute.name !== 'y' && !attribute.name.startsWith('font-')) {
         path.setAttribute(attribute.name, attribute.value);
+      }
+    }
     path.setAttribute('d', font.getPath(letters.join(''), x, y, size).toPathData(1));
     text.replaceWith(path);
   }

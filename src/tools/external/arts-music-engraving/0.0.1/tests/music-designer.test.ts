@@ -18,7 +18,9 @@ function levelOf(files: Record<string, string>) {
     hierarchy: {
       file: (_owner: Item, path: string) => {
         asked.push(path);
-        if (!here) return undefined;
+        if (!here) {
+          return undefined;
+        }
         const text = files[path];
         return text === undefined
           ? { text: '', holds: '', syntax: '', notText: 'missing', version: '' }

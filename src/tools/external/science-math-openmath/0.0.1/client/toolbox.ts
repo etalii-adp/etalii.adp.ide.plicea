@@ -47,8 +47,12 @@ export const WAYS: readonly ToolboxGroup[] = [
     it takes any number), a binder with a variable and an empty body, or the symbol alone. */
 export function templateOf(symbol: SymbolEntry): Om {
   const head = oms(symbol.cd, symbol.name);
-  if (symbol.role === 'binder') return ombind(head, [omv('x')], emptyPlace());
-  if (symbol.role !== 'application' || (symbol.arity?.min === 0 && symbol.arity.max === 0)) return head;
+  if (symbol.role === 'binder') {
+    return ombind(head, [omv('x')], emptyPlace());
+  }
+  if (symbol.role !== 'application' || (symbol.arity?.min === 0 && symbol.arity.max === 0)) {
+    return head;
+  }
   const count = Math.min(Math.max(symbol.arity?.min ?? 1, 1), 6);
   return oma(head, ...Array.from({ length: count }, emptyPlace));
 }
@@ -99,7 +103,9 @@ const rank = (subject: string): number => {
 
 /** The symbol of an entry of the Toolbox, by its id. */
 export function symbolOfEntry(id: string | undefined): SymbolEntry | undefined {
-  if (!id?.startsWith(SYMBOL)) return undefined;
+  if (!id?.startsWith(SYMBOL)) {
+    return undefined;
+  }
   const [cd, name] = id.slice(SYMBOL.length).split('.');
   return cd && name ? carriedIndex().symbol(cd, name) : undefined;
 }

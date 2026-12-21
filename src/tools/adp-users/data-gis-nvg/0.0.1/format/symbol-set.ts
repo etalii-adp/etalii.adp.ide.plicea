@@ -21,7 +21,9 @@ export function symbolSetFor(
   settings: Readonly<Record<string, unknown>> | undefined,
 ): string {
   const own = keys?.[SYMBOL_SET];
-  if (isSet(own)) return own;
+  if (isSet(own)) {
+    return own;
+  }
   const said = settings?.[SYMBOL_SET];
   return isSet(said) ? said : DEFAULT_SYMBOL_SET;
 }
@@ -32,11 +34,13 @@ export const setLabel = (set: string): string => schemeOf(set)?.label ?? set;
 /** What is wrong with writing a symbol (scheme and code) into a document of a symbol set, in words; nothing where it
     fits. */
 export function symbolRefused(set: string, scheme: string, code: string): string | undefined {
-  if (scheme.toLowerCase() !== set)
+  if (scheme.toLowerCase() !== set) {
     return `The symbol set of this document is ${setLabel(set)}, so its symbols are ${set}:… codes; ${scheme}:${code} is ${setLabel(scheme)}.`;
-  if (!isSymbolCode(set, code))
+  }
+  if (!isSymbolCode(set, code)) {
     return schemeOf(set)?.letters
       ? `"${code}" is no ${setLabel(set)} code: one is 15 characters, letters, digits and -, as SFGPUCI----D---.`
       : `"${code}" is no ${setLabel(set)} code: one is 20 digits, as 10031000001211000000.`;
+  }
   return undefined;
 }

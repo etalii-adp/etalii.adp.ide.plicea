@@ -75,10 +75,15 @@ export class LayersStore {
      storage's answer is what holds from then on. */
   set(layer: StoredLayer, key: string, value: unknown): Promise<Done> {
     const values = { ...this[layer].values };
-    if (value === undefined) delete values[key];
-    else values[key] = JSON.stringify(value);
+    if (value === undefined) {
+      delete values[key];
+    } else {
+      values[key] = JSON.stringify(value);
+    }
     this[layer] = { ...this[layer], values };
-    for (const listener of this.listeners) listener();
+    for (const listener of this.listeners) {
+      listener();
+    }
     return this.call(Layers.method.set, {
       layer: layer === 'host' ? Layer.HOST : layer === 'workspace' ? Layer.WORKSPACE : Layer.PROJECT,
       key,
@@ -96,10 +101,15 @@ export class LayersStore {
      That it is set holds here at once; the value goes to the storage and is never told back. */
   setSecret(layer: 'host' | 'user', key: string, value: string): Promise<Done> {
     const names = new Set(this.secrets[layer]);
-    if (value) names.add(key);
-    else names.delete(key);
+    if (value) {
+      names.add(key);
+    } else {
+      names.delete(key);
+    }
     this.secrets = { ...this.secrets, [layer]: [...names] };
-    for (const listener of this.listeners) listener();
+    for (const listener of this.listeners) {
+      listener();
+    }
     return this.call(Layers.method.setSecret, { layer: layer === 'host' ? Layer.HOST : Layer.USER, key, value });
   }
 
@@ -135,7 +145,9 @@ export class LayersStore {
         ...(refused ? { refused } : {}),
       }),
     );
-    for (const listener of this.listeners) listener();
+    for (const listener of this.listeners) {
+      listener();
+    }
   }
 }
 

@@ -71,8 +71,12 @@ const fileAt = (item: Item): { owner: Item; path: string } | undefined =>
 function save(item: Item, typed: Typed): Promise<void> {
   clearTimeout(typed.timer);
   typed.timer = undefined;
-  if (typed.saving) return typed.saving.then(() => save(item, typed));
-  if (typed.onDisk || typed.text === typed.saved) return Promise.resolve();
+  if (typed.saving) {
+    return typed.saving.then(() => save(item, typed));
+  }
+  if (typed.onDisk || typed.text === typed.saved) {
+    return Promise.resolve();
+  }
   const text = typed.text;
   typed.saving = project.content
     .save(item, text, typed.base, fileAt(item))
@@ -85,18 +89,25 @@ function save(item: Item, typed: Typed): Promise<void> {
            well, and the parts that read them are drawn again. */
       },
       async (error: unknown) => {
-        if (!(error instanceof Refused) || error.code !== 'conflict') return refused(error);
+        if (!(error instanceof Refused) || error.code !== 'conflict') {
+          return refused(error);
+        }
         /* the file is another by now: it is read as it is, and both are kept */
         const now = await project.content.again(item, fileAt(item));
-        if (now.text === typed.text) [typed.base, typed.saved] = [now.version, now.text];
-        else typed.onDisk = { ...now, shown: false };
+        if (now.text === typed.text) {
+          [typed.base, typed.saved] = [now.version, now.text];
+        } else {
+          typed.onDisk = { ...now, shown: false };
+        }
       },
     )
     .catch(refused)
     .finally(() => {
       typed.saving = undefined;
       /* what was typed while it was saved is saved next */
-      if (typed.text !== typed.saved && !typed.onDisk) typed.timer = setTimeout(() => void save(item, typed), PAUSE);
+      if (typed.text !== typed.saved && !typed.onDisk) {
+        typed.timer = setTimeout(() => void save(item, typed), PAUSE);
+      }
       typed.draw?.();
     });
   return typed.saving;
@@ -108,10 +119,15 @@ export const saveTyped = (): Promise<unknown> =>
   Promise.all(
     [...typing].map(async ([id, typed]) => {
       /* a save that somebody asked for meanwhile starts when the one before it is answered, so it is waited for too */
-      for (;;)
-        if (typed.saving) await typed.saving;
-        else if (typed.timer) await save(itemOfTyped.get(id)!, typed);
-        else break;
+      for (;;) {
+        if (typed.saving) {
+          await typed.saving;
+        } else if (typed.timer) {
+          await save(itemOfTyped.get(id)!, typed);
+        } else {
+          break;
+        }
+      }
     }),
   );
 const itemOfTyped = new Map<string, Item>();
@@ -120,9 +136,13 @@ const itemOfTyped = new Map<string, Item>();
    that is on its way: the text here does not wait for it. */
 function typedIn(item: Item, stored: (FileState & { text: string }) | undefined): Typed | undefined {
   let typed = typing.get(item.id);
-  if (!stored) return typed;
+  if (!stored) {
+    return typed;
+  }
   if (!typed) {
-    if (!stored.editable) return undefined;
+    if (!stored.editable) {
+      return undefined;
+    }
     typed = { text: stored.text, saved: stored.text, base: stored.version };
     typing.set(item.id, typed);
     itemOfTyped.set(item.id, item);
@@ -134,7 +154,9 @@ function typedIn(item: Item, stored: (FileState & { text: string }) | undefined)
       typed.text = typed.saved = stored.text;
       typed.base = stored.version;
       typed.onDisk = undefined;
-    } else if (typed.onDisk?.version !== stored.version) typed.onDisk = { ...stored, shown: !!typed.onDisk?.shown };
+    } else if (typed.onDisk?.version !== stored.version) {
+      typed.onDisk = { ...stored, shown: !!typed.onDisk?.shown };
+    }
   }
   return typed;
 }
@@ -159,8 +181,11 @@ const annotations = new Map<string, Annotations>();
 export const annotated = (item: Item): boolean => annotations.has(item.id);
 /* shows the annotations of a text where it shows, or takes them away: "Close Annotations" */
 export function annotate(item: Item, on = true): void {
-  if (on) annotations.set(item.id, { asked: '' });
-  else annotations.delete(item.id);
+  if (on) {
+    annotations.set(item.id, { asked: '' });
+  } else {
+    annotations.delete(item.id);
+  }
   toolChanged();
 }
 const linesOf = (text: string): string[] => text.split('\n').map(line => line.replace(/\r$/, ''));
@@ -168,20 +193,26 @@ const linesOf = (text: string): string[] => text.split('\n').map(line => line.re
    read for the repository as it is */
 function blameOf(item: Item, text: string | undefined): Blame | null {
   const notes = annotations.get(item.id);
-  if (!notes) return null;
+  if (!notes) {
+    return null;
+  }
   const asked = String(project.git.revision);
   if (notes.asked !== asked) {
     notes.asked = asked;
     const file = gitFile(item);
     Promise.all([project.git.annotate(file), project.git.diff(file)]).then(
       ([lines, both]) => {
-        if (annotations.get(item.id) !== notes || notes.asked !== asked) return;
+        if (annotations.get(item.id) !== notes || notes.asked !== asked) {
+          return;
+        }
         [notes.lines, notes.head, notes.beside] = [lines, both.before ?? '', undefined];
         toolChanged();
       },
       (error: unknown) => {
         /* a file that was never committed has no line a commit changed: it is said, and nothing is annotated */
-        if (annotations.get(item.id) !== notes) return;
+        if (annotations.get(item.id) !== notes) {
+          return;
+        }
         annotations.delete(item.id);
         refused(error);
         toolChanged();
@@ -189,14 +220,18 @@ function blameOf(item: Item, text: string | undefined): Blame | null {
     );
   }
   const show = (hash: string): void => gitPart()?.commitShown(hash);
-  if (!notes.lines || notes.head === undefined || text === undefined) return { lines: [], show };
+  if (!notes.lines || notes.head === undefined || text === undefined) {
+    return { lines: [], show };
+  }
   if (notes.beside?.text !== text) {
     const lines: (BlameLine | null)[] = [];
     let at = 0;
-    for (const line of compared(linesOf(notes.head), linesOf(text)))
-      if (line.mark === '-') at++;
-      else if (line.mark === '+') lines.push(null);
-      else {
+    for (const line of compared(linesOf(notes.head), linesOf(text))) {
+      if (line.mark === '-') {
+        at++;
+      } else if (line.mark === '+') {
+        lines.push(null);
+      } else {
         const by = notes.lines[at++];
         lines.push(
           by
@@ -209,6 +244,7 @@ function blameOf(item: Item, text: string | undefined): Blame | null {
             : null,
         );
       }
+    }
     notes.beside = { text, lines };
   }
   return { lines: notes.beside.lines, show };
@@ -216,7 +252,9 @@ function blameOf(item: Item, text: string | undefined): Blame | null {
 /* What a right click beside a text offers: its annotations, its difference and its history. A right click in the
    field a text is typed in is the field's own. */
 function beside(item: Item, event: MouseEvent): void {
-  if (event.target instanceof HTMLTextAreaElement) return;
+  if (event.target instanceof HTMLTextAreaElement) {
+    return;
+  }
   event.preventDefault();
   const on = annotated(item);
   const [file, name] = [gitFile(item), fileName(item)];
@@ -271,18 +309,21 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
   const why = isBinary ? '' : state?.notText;
   const language = item.pseudo ? languageOf(item.name, file?.syntax) : (of ?? languageOf(disk(item)));
   /* a text that showed before and is saved is no longer held here: it is read from the storage when it shows again */
-  for (const [id, other] of typing)
+  for (const [id, other] of typing) {
     if (id !== item.id && !other.timer && !other.saving && !other.onDisk) {
       typing.delete(id);
       itemOfTyped.delete(id);
     }
+  }
   const typed =
     isBinary || why ? undefined : typedIn(item, state && text !== undefined ? { ...state, text } : undefined);
   if (typed) {
     /* not over another tab, and not over another way the item shows in: a text can be saved after the person went
          elsewhere */
     const again = (): void => {
-      if (area.isConnected && shownNow.document.id === as.id && typedShows(area)) show(area, item, as, of, laid);
+      if (area.isConnected && shownNow.document.id === as.id && typedShows(area)) {
+        show(area, item, as, of, laid);
+      }
     };
     typed.draw = again;
     const onDisk = typed.onDisk;
@@ -323,7 +364,9 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
           again();
         },
         press: (event: KeyboardEvent) => {
-          if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.key !== 'Tab' || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) {
+            return;
+          }
           event.preventDefault();
           /* typed as a key types it, so that the field's own undo takes it back */
           document.execCommand('insertText', false, indentOf(typed.text));
@@ -358,14 +401,18 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
       menu: (event: MouseEvent) => beside(item, event),
     }),
   );
-  if (text !== undefined && !isBinary && !why) placed(area, item, text);
+  if (text !== undefined && !isBinary && !why) {
+    placed(area, item, text);
+  }
 }
 
 /* Shows a text at the place it was opened at, where it was opened at one (text-place.ts): the cursor there where the
    text is typed in, and its line in sight either way. */
 function placed(area: HTMLElement, item: Item, text: string): void {
   const at = textPlaceOf(item.id);
-  if (!at) return;
+  if (!at) {
+    return;
+  }
   const field = area.querySelector<HTMLTextAreaElement>('textarea.typed');
   const scroller = area.querySelector<HTMLElement>('.code');
   if (field) {
@@ -373,7 +420,9 @@ function placed(area: HTMLElement, item: Item, text: string): void {
     field.focus();
     field.setSelectionRange(offset, offset);
   }
-  if (!scroller) return;
+  if (!scroller) {
+    return;
+  }
   const height = parseFloat(getComputedStyle(field ?? scroller).lineHeight) || 18;
   scroller.scrollTop = Math.max(0, (at.line - 1) * height - scroller.clientHeight / 3);
 }

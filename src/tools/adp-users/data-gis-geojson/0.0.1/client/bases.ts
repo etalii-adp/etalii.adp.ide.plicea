@@ -25,13 +25,17 @@ const settled = (host: ToolHost): BaseLayer => baseOf(said(host, 'base') || DEFA
    choice of a layer that is not there, or of a person's own tiles where the Settings name no address of them that can
    be used, shows what the Settings say, and baseWrong says why. */
 export const baseFor = (host: ToolHost, own?: string): BaseLayer => {
-  if (!own) return settled(host);
+  if (!own) {
+    return settled(host);
+  }
   const chosen = baseOf(own, ownOf(host));
   return chosen.id === own ? chosen : settled(host);
 };
 /* what is wrong with the base layer a map chose, for the Problems; nothing where it shows what it chose */
 export function baseWrong(host: ToolHost, own?: string): string | undefined {
-  if (!own || baseFor(host, own).id === own) return undefined;
+  if (!own || baseFor(host, own).id === own) {
+    return undefined;
+  }
   const instead = settled(host).label;
   return own === OWN_BASE
     ? `This map chose your own tiles as its base layer, but Settings, Maps name no https address of them with {z}, {x} and {y}; it shows ${instead}, as the Settings say.`
@@ -83,6 +87,8 @@ export function baseChoice(
     ...BASES.map((base): [string, string] => [base.id, base.label]),
     [OWN_BASE, 'Your own tiles'],
   ];
-  if (chose && !options.some(([id]) => id === chose)) options.push([chose, `${chose} (unknown)`]);
+  if (chose && !options.some(([id]) => id === chose)) {
+    options.push([chose, `${chose} (unknown)`]);
+  }
   return choice(chose ?? '', options, id => choose(id || undefined), locked);
 }

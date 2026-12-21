@@ -34,7 +34,9 @@ export async function filesBetween(repository: string, from: string, to: string,
     path?.startsWith(inside) ? path.slice(inside.length) : undefined;
   return (await git().diff(repository, from, to, root)).flatMap((file): FileRead[] => {
     const path = within(file.path);
-    if (path === undefined) return [];
+    if (path === undefined) {
+      return [];
+    }
     const previous = within(file.previous);
     return [{ path, state: file.state, ...(previous === undefined ? {} : { previous }) }];
   });
@@ -61,8 +63,12 @@ export type Taking = 'merge' | 'rebase' | 'reset';
    whether it is in the middle of something. */
 export function take(repository: string, how: Taking, upstream: string, hash: string): Promise<void> {
   return changing(repository, async () => {
-    if (how === 'merge') await git().merge(repository, upstream);
-    else if (how === 'rebase') await git().rebase(repository, upstream);
-    else await git().reset(repository, 'hard', hash);
+    if (how === 'merge') {
+      await git().merge(repository, upstream);
+    } else if (how === 'rebase') {
+      await git().rebase(repository, upstream);
+    } else {
+      await git().reset(repository, 'hard', hash);
+    }
   });
 }

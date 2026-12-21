@@ -19,21 +19,29 @@ function layersOf(ids: readonly string[], edges: Edges): Map<string, number> {
   const known = new Map<string, number>();
   const layer = (id: string, seen: readonly string[]): number => {
     const before = known.get(id);
-    if (before !== undefined) return before;
-    if (seen.includes(id)) return 0;
+    if (before !== undefined) {
+      return before;
+    }
+    if (seen.includes(id)) {
+      return 0;
+    }
     const from = edges.filter(edge => edge[1] === id && edge[0] !== id).map(edge => edge[0]);
     const at = from.length ? Math.max(...from.map(other => layer(other, [...seen, id]))) + 1 : 0;
     known.set(id, at);
     return at;
   };
-  for (const id of ids) layer(id, []);
+  for (const id of ids) {
+    layer(id, []);
+  }
   return known;
 }
 
 function layers(ids: readonly string[], edges: Edges): Map<string, { x: number; y: number }> {
   const layer = layersOf(ids, edges);
   const rows: string[][] = [];
-  for (const id of ids) (rows[layer.get(id) ?? 0] ??= []).push(id);
+  for (const id of ids) {
+    (rows[layer.get(id) ?? 0] ??= []).push(id);
+  }
   const at = new Map<string, { x: number; y: number }>();
   rows.forEach((row, y) => {
     /* a node stands under the middle of what leads to it, as far as its row has room there */
@@ -62,15 +70,18 @@ function rings(ids: readonly string[], edges: Edges): Map<string, { x: number; y
   const layer = layersOf(ids, edges);
   const roots = ids.filter(id => !layer.get(id));
   const queue = [...roots];
-  for (const id of roots) hung.add(id);
+  for (const id of roots) {
+    hung.add(id);
+  }
   for (let i = 0; i < queue.length; i++) {
     const id = queue[i];
-    for (const [from, to] of edges)
+    for (const [from, to] of edges) {
       if (from === id && !hung.has(to)) {
         hung.add(to);
         children.set(id, [...(children.get(id) ?? []), to]);
         queue.push(to);
       }
+    }
   }
   const rest = ids.filter(id => !hung.has(id));
   const leaves = (id: string): number => (children.get(id) ?? []).reduce((sum, child) => sum + leaves(child), 0) || 1;
@@ -118,7 +129,7 @@ function web(ids: readonly string[], edges: Edges): Map<string, { x: number; y: 
     const most = 36 * (1 - step / 400) + 0.5;
     const dx = new Array<number>(count).fill(0);
     const dy = new Array<number>(count).fill(0);
-    for (let a = 0; a < count; a++)
+    for (let a = 0; a < count; a++) {
       for (let b = a + 1; b < count; b++) {
         const x = xs[a] - xs[b] || 0.01;
         const y = ys[a] - ys[b] || 0.01;
@@ -129,6 +140,7 @@ function web(ids: readonly string[], edges: Edges): Map<string, { x: number; y: 
         dx[b] -= (x / far) * push;
         dy[b] -= (y / far) * push;
       }
+    }
     for (const [a, b] of pairs) {
       const x = xs[a] - xs[b];
       const y = ys[a] - ys[b];
@@ -166,11 +178,15 @@ export function place(
   let laid = kept.get(key);
   if (!laid) {
     laid = WAYS[how](ids, edges);
-    if (kept.size > 40) kept.clear();
+    if (kept.size > 40) {
+      kept.clear();
+    }
     kept.set(key, laid);
   }
   const raw = ids.map(id => laid.get(id) ?? { x: 0, y: 0 });
-  if (!raw.length) return { at: new Map(), width: 0, height: 0 };
+  if (!raw.length) {
+    return { at: new Map(), width: 0, height: 0 };
+  }
   const left = Math.min(...raw.map(point => point.x)) - SPACE.margin;
   const top = Math.min(...raw.map(point => point.y)) - SPACE.margin;
   const at = new Map(

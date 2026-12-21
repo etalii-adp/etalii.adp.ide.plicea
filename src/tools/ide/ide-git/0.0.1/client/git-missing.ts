@@ -20,8 +20,13 @@ function tellUser(why: string): void {
 /* shows the notice where git cannot be run and it was not told why yet, and takes it away once it can */
 export function noticeGit(): void {
   const why = project.git.gitMissing;
-  if (why === told) return;
+  if (why === told) {
+    return;
+  }
   told = why;
-  if (!why) closeNotice(GIT_NOTICE);
-  else (gitMissing() ?? tellUser)(why);
+  if (!why) {
+    closeNotice(GIT_NOTICE);
+  } else {
+    (gitMissing() ?? tellUser)(why);
+  }
 }

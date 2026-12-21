@@ -10,6 +10,8 @@ export async function nodeOf(disk: DiskProject, id: string): Promise<Node> {
     await disk.levelsRead();
     node = disk.node(id);
   }
-  if (!node) throw new Refused('gone', 'That item is no longer there.');
+  if (!node) {
+    throw new Refused('gone', 'That item is no longer there.');
+  }
   return node;
 }

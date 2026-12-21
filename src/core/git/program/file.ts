@@ -26,8 +26,12 @@ export interface Side {
 }
 export const NONE: Side = { text: '', missing: true, notText: '' };
 export function sideOf(bytes: Buffer): Side {
-  if (bytes.length > MOST) return { text: '', missing: false, notText: TOO_LARGE };
-  if (bytes.subarray(0, LOOKED_AT).includes(0)) return { text: '', missing: false, notText: NOT_TEXT };
+  if (bytes.length > MOST) {
+    return { text: '', missing: false, notText: TOO_LARGE };
+  }
+  if (bytes.subarray(0, LOOKED_AT).includes(0)) {
+    return { text: '', missing: false, notText: NOT_TEXT };
+  }
   return { text: bytes.toString('utf8'), missing: false, notText: '' };
 }
 
@@ -46,26 +50,38 @@ export async function placed(repository: string, file: string, within = ''): Pro
   const whole = join(repository, ...inRepository(file).split('/'));
   const given = await realpath(join(repository, ...within.split('/').filter(Boolean)));
   let real = '';
-  for (let folder = dirname(whole); !real; folder = dirname(folder))
+  for (let folder = dirname(whole); !real; folder = dirname(folder)) {
     real = await realpath(folder).catch(error => {
-      if (dirname(folder) === folder) throw error;
+      if (dirname(folder) === folder) {
+        throw error;
+      }
       return '';
     });
-  if (real !== given && !real.startsWith(given.endsWith(sep) ? given : given + sep))
+  }
+  if (real !== given && !real.startsWith(given.endsWith(sep) ? given : given + sep)) {
     throw new Refused(
       'outside',
       'That file is behind a link in the file system that leads out of the project: nothing there is read or written.',
     );
+  }
   return whole;
 }
 /* a file as it is on disk; a link is the path it leads to, as git keeps it */
 export async function onDisk(repository: string, file: string, within = ''): Promise<Side> {
   const whole = await placed(repository, file, within);
   const found = await lstat(whole).catch(() => null);
-  if (!found) return NONE;
-  if (found.isSymbolicLink()) return { text: await readlink(whole), missing: false, notText: '' };
-  if (!found.isFile()) throw new Refused('invalid', 'That is no file.');
-  if (found.size > MOST) return { text: '', missing: false, notText: TOO_LARGE };
+  if (!found) {
+    return NONE;
+  }
+  if (found.isSymbolicLink()) {
+    return { text: await readlink(whole), missing: false, notText: '' };
+  }
+  if (!found.isFile()) {
+    throw new Refused('invalid', 'That is no file.');
+  }
+  if (found.size > MOST) {
+    return { text: '', missing: false, notText: TOO_LARGE };
+  }
   return sideOf(await readFile(whole));
 }
 

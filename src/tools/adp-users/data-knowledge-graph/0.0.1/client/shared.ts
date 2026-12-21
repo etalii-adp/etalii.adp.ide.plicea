@@ -34,7 +34,9 @@ export function nodeSheet(
   icon = 'network',
 ): PropSheet | null {
   const node = doc.nodes.find(one => one.id === id);
-  if (!node) return null;
+  if (!node) {
+    return null;
+  }
   const { change, locked } = sheets;
   const type = doc.types.find(one => one.name === node.type);
   const mine = (doc: KnowledgeGraphDocument) => doc.nodes.find(one => one.id === id)!;
@@ -81,8 +83,11 @@ export function nodeSheet(
               void change(doc => {
                 const values = (mine(doc).values ??= {});
                 const value = valueOf(text);
-                if (value === undefined) delete values[property];
-                else values[property] = value;
+                if (value === undefined) {
+                  delete values[property];
+                } else {
+                  values[property] = value;
+                }
               }),
             locked,
           ),
@@ -134,9 +139,13 @@ export function nodeSheet(
    is in none. */
 export function graphOf(host: ToolHost, item: Item): { holder: Item; graph: Graph } | null | undefined {
   const holder = item.parent;
-  if (!holder || holder.kind !== kind.name) return null;
+  if (!holder || holder.kind !== kind.name) {
+    return null;
+  }
   const graph = host.hierarchy.doc<KnowledgeGraphDocument>(holder);
-  if (graph === undefined) return undefined;
+  if (graph === undefined) {
+    return undefined;
+  }
   return { holder, graph: graph ?? { types: [], relations: [], nodes: [], edges: [] } };
 }
 
@@ -149,17 +158,23 @@ export function asked(
 ): { waits: VNode } | { graph: Graph | null; holder?: Item; found: Found | { error: string } | null } {
   const of = graphOf(host, item);
   if (of === undefined || !ready()) {
-    if (!ready()) void loaded().then(() => host.shell.redraw());
+    if (!ready()) {
+      void loaded().then(() => host.shell.redraw());
+    }
     return { waits: h(Waiting, { key: item.id }) as VNode };
   }
-  if (!of) return { graph: null, found: null };
+  if (!of) {
+    return { graph: null, found: null };
+  }
   return { graph: of.graph, holder: of.holder, found: text.trim() ? ask(of.graph, text) : null };
 }
 
 /* the sheet of a node of the graph an item is in, as something to read: the graph itself is where it is changed */
 export function readSheet(host: ToolHost, item: Item, id: string): PropSheet | null {
   const of = graphOf(host, item);
-  if (!of) return null;
+  if (!of) {
+    return null;
+  }
   return nodeSheet(of.graph, id, {
     host,
     item: of.holder,

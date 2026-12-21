@@ -33,7 +33,7 @@ export const STEP = '  ';
 export const stepsOf = (lead: string): number => {
   let steps = 0;
   let spaces = 0;
-  for (const character of lead)
+  for (const character of lead) {
     if (character === '\t') {
       steps++;
       spaces = 0;
@@ -41,6 +41,7 @@ export const stepsOf = (lead: string): number => {
       steps++;
       spaces = 0;
     }
+  }
   return steps;
 };
 
@@ -78,13 +79,22 @@ function spansOf(text: string, style: Style, into: Span[]): void {
         as = sets;
       }
     }
-    if (!found || !as) break;
-    if (found.index) into.push({ ...style, text: back(text.slice(0, found.index)) });
-    if (as === 'code') into.push({ ...style, code: true, text: back(found[1]) });
-    else spansOf(found[1], as === 'both' ? { ...style, bold: true, italic: true } : { ...style, [as]: true }, into);
+    if (!found || !as) {
+      break;
+    }
+    if (found.index) {
+      into.push({ ...style, text: back(text.slice(0, found.index)) });
+    }
+    if (as === 'code') {
+      into.push({ ...style, code: true, text: back(found[1]) });
+    } else {
+      spansOf(found[1], as === 'both' ? { ...style, bold: true, italic: true } : { ...style, [as]: true }, into);
+    }
     text = text.slice(found.index + found[0].length);
   }
-  if (text) into.push({ ...style, text: back(text) });
+  if (text) {
+    into.push({ ...style, text: back(text) });
+  }
 }
 /* a line of text as the parts it is made of, each with how it is set */
 export function inline(text: string): Span[] {
@@ -100,12 +110,16 @@ export function read(markdown: string): Line[] {
     .replace(/\r\n?/g, '\n')
     .split('\n')
     .map((line): Line => {
-      if (!line.trim()) return { kind: 'blank' };
+      if (!line.trim()) {
+        return { kind: 'blank' };
+      }
       const match = MARKER.exec(line);
       if (match) {
         const indent = stepsOf(match[1]);
         const spans = inline(line.slice(match[0].length));
-        if (match[2]) return { kind: 'check', indent, checked: match[3] !== ' ', box: boxes++, spans };
+        if (match[2]) {
+          return { kind: 'check', indent, checked: match[3] !== ' ', box: boxes++, spans };
+        }
         return match[4]
           ? { kind: 'bullet', indent, spans }
           : { kind: 'number', indent, number: match[5] + match[6], spans };
@@ -126,7 +140,9 @@ export function tick(markdown: string, box: number, checked: boolean): string {
     .split('\n')
     .map(line => {
       const match = MARKER.exec(line);
-      if (!match?.[2] || at++ !== box) return line;
+      if (!match?.[2] || at++ !== box) {
+        return line;
+      }
       const bracket = match[1].length + 2;
       return line.slice(0, bracket + 1) + (checked ? 'x' : ' ') + line.slice(bracket + 2);
     })

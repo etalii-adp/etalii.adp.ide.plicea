@@ -74,7 +74,9 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
   const [onlyFailed, setOnlyFailed] = useState(false);
   useEffect(() => watchTests(() => tick(n => n + 1)), []);
   useEffect(() => {
-    if (!foundAt(item)) void discover(host, item);
+    if (!foundAt(item)) {
+      void discover(host, item);
+    }
   }, [item.id]);
   const found = foundAt(item);
   const came = resultsAt(host, item);
@@ -97,7 +99,9 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
         counts[one.outcome]++;
         ms += one.ms;
         ofClass.push(one.outcome);
-        if (onlyFailed && one.outcome !== 'failed') continue;
+        if (onlyFailed && one.outcome !== 'failed') {
+          continue;
+        }
         rows.push({
           kind: 'test',
           key: `${project.owner.item.id}:${project.path}:${test.fullName}`,
@@ -108,7 +112,7 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
         });
       }
       outcomes.push(...ofClass);
-      if (rows.length > classRow || !onlyFailed)
+      if (rows.length > classRow || !onlyFailed) {
         rows.splice(classRow, 0, {
           kind: 'class',
           key: `${project.owner.item.id}:${project.path}:${key}`,
@@ -116,14 +120,16 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
           namespace: tests[0]!.namespace,
           came: worst(ofClass),
         });
+      }
     }
-    if (rows.length > projectRow || !onlyFailed)
+    if (rows.length > projectRow || !onlyFailed) {
       rows.splice(projectRow, 0, {
         kind: 'project',
         key: `${project.owner.item.id}:${project.path}`,
         label: project.name,
         came: worst(outcomes),
       });
+    }
   }
   const chosen = rows.find(
     (row): row is Extract<TestRow, { kind: 'test' }> => row.kind === 'test' && row.key === picked,
@@ -156,7 +162,9 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
     runFailed: () => void runTests(host, item, 'failed'),
     runChosen: () => {
       const names = picked ? namesOf(picked) : [];
-      if (names.length) void runTests(host, item, names);
+      if (names.length) {
+        void runTests(host, item, names);
+      }
     },
     canRunChosen: !!picked && !testing,
   };

@@ -19,7 +19,9 @@ function valueOf(text: string, key: string): string {
 /** The project an item's file names, or null where it names none. */
 export function chosenOf(text: string): ChosenProject | null {
   const id = valueOf(text, 'project');
-  if (!id) return null;
+  if (!id) {
+    return null;
+  }
   return { id, name: valueOf(text, 'name') || id };
 }
 
@@ -30,9 +32,13 @@ const yamlValue = (value: string): string =>
 /* a key's line set to a value, or added at the end where the file has none; an empty value takes the line away */
 function withValue(text: string, key: string, value: string): string {
   const line = new RegExp(`^${key}:.*$`, 'm');
-  if (!value) return text.replace(new RegExp(`^${key}:.*\\n?`, 'm'), '');
+  if (!value) {
+    return text.replace(new RegExp(`^${key}:.*\\n?`, 'm'), '');
+  }
   const written = `${key}: ${yamlValue(value)}`;
-  if (line.test(text)) return text.replace(line, written);
+  if (line.test(text)) {
+    return text.replace(line, written);
+  }
   return (text && !text.endsWith('\n') ? text + '\n' : text) + written + '\n';
 }
 

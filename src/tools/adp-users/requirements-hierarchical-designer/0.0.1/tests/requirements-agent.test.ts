@@ -33,7 +33,9 @@ test('every function says what it does, and the agent reads a document as its hi
       'remove_assessment',
     ],
   );
-  for (const one of agent.functions) assert.ok(one.meta?.title && one.meta.effect, one.name);
+  for (const one of agent.functions) {
+    assert.ok(one.meta?.title && one.meta.effect, one.name);
+  }
   assert.ok(Object.values(userTools().agents ?? {}).includes(agent as never));
   const described = agent.describe(WEB_SHOP);
   assert.match(described, /^Web shop holds 6 items and 11 requirements\./);

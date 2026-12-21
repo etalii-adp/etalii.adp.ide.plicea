@@ -71,7 +71,9 @@ export function effectiveOf(doc: DeepReadonly<CausalLoopDocument>): CausalLoopDo
 const shownBefore = new WeakMap<object, CausalLoopDocument>();
 export function shownOf(doc: DeepReadonly<CausalLoopDocument>): DeepReadonly<CausalLoopDocument> {
   let shown = shownBefore.get(doc);
-  if (!shown) shownBefore.set(doc, (shown = effectiveOf(doc)));
+  if (!shown) {
+    shownBefore.set(doc, (shown = effectiveOf(doc)));
+  }
   return shown;
 }
 function appliedOf(base: CausalLoopDocument, scenario: CausalScenario): CausalLoopDocument {
@@ -88,9 +90,13 @@ function appliedOf(base: CausalLoopDocument, scenario: CausalScenario): CausalLo
   for (const link of base.links) {
     const [from, to] = [base.variables[link.from], base.variables[link.to]];
     const [at, too] = [variables.indexOf(from), variables.indexOf(to)];
-    if (!from || !to || at < 0 || too < 0) continue;
+    if (!from || !to || at < 0 || too < 0) {
+      continue;
+    }
     const one = from.id && to.id ? said.get(keyOf(from.id, to.id)) : undefined;
-    if (one?.removed) continue;
+    if (one?.removed) {
+      continue;
+    }
     const delay = one?.delay !== undefined ? one.delay : !!link.delay;
     links.push({
       from: at,
@@ -102,8 +108,12 @@ function appliedOf(base: CausalLoopDocument, scenario: CausalScenario): CausalLo
   }
   for (const one of scenario.links ?? []) {
     const [at, too] = [place.get(one.from), place.get(one.to)];
-    if (!one.added || at === undefined || too === undefined || at === too) continue;
-    if (links.some(link => link.from === at && link.to === too)) continue;
+    if (!one.added || at === undefined || too === undefined || at === too) {
+      continue;
+    }
+    if (links.some(link => link.from === at && link.to === too)) {
+      continue;
+    }
     links.push({
       from: at,
       to: too,
@@ -119,8 +129,12 @@ function appliedOf(base: CausalLoopDocument, scenario: CausalScenario): CausalLo
   ];
   for (const variable of variables) {
     const value = variable.id ? scenario.values?.find(one => one.variable === variable.id) : undefined;
-    if (value?.pressure !== undefined) variable.pressure = value.pressure;
-    if (value?.impact !== undefined && value.impact !== 1) variable.impact = value.impact;
+    if (value?.pressure !== undefined) {
+      variable.pressure = value.pressure;
+    }
+    if (value?.impact !== undefined && value.impact !== 1) {
+      variable.impact = value.impact;
+    }
   }
   return { ...base, variables, links, loops };
 }
@@ -150,26 +164,39 @@ export function changeInScenario<T>(doc: CausalLoopDocument, by: (shown: CausalL
   const scenario = scenarioOf(doc, doc.scenario);
   if (!scenario) {
     const answer = by(doc);
-    for (const variable of doc.variables) delete variable.impact;
+    for (const variable of doc.variables) {
+      delete variable.impact;
+    }
     tidyScenarios(doc);
     return answer;
   }
-  for (const one of [...doc.variables, ...doc.loops]) one.id ??= newLoopsId();
+  for (const one of [...doc.variables, ...doc.loops]) {
+    one.id ??= newLoopsId();
+  }
   const shown = effectiveOf(doc);
   const answer = by(shown);
   const kept = scenarioOf(shown, scenario.id);
-  if (kept) keptAs(doc, shown, kept);
+  if (kept) {
+    keptAs(doc, shown, kept);
+  }
   doc.scenarios = shown.scenarios;
-  if (shown.scenario) doc.scenario = shown.scenario;
-  else delete doc.scenario;
-  if (!doc.scenarios?.length) delete doc.scenarios;
+  if (shown.scenario) {
+    doc.scenario = shown.scenario;
+  } else {
+    delete doc.scenario;
+  }
+  if (!doc.scenarios?.length) {
+    delete doc.scenarios;
+  }
   tidyScenarios(doc);
   return answer;
 }
 /* what the diagram as a scenario has it says otherwise than the diagram, kept as that scenario's changes; where
    variables and loops are, their names, Inspection and how an arrow bends go to the diagram itself */
 function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: CausalScenario): void {
-  for (const one of [...shown.variables, ...shown.loops]) one.id ??= newLoopsId();
+  for (const one of [...shown.variables, ...shown.loops]) {
+    one.id ??= newLoopsId();
+  }
   const own = new Map(base.variables.map(variable => [variable.id!, variable]));
   const now = new Map(shown.variables.map(variable => [variable.id!, variable]));
   const variables: CausalScenarioVariable[] = [];
@@ -183,14 +210,20 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
     variable.name = there.name;
     variable.x = there.x;
     variable.y = there.y;
-    if (there.link !== undefined) variable.link = there.link;
-    else delete variable.link;
-    if (there.inspect && there.inspect !== 'neutral') variable.inspect = there.inspect;
-    else delete variable.inspect;
+    if (there.link !== undefined) {
+      variable.link = there.link;
+    } else {
+      delete variable.link;
+    }
+    if (there.inspect && there.inspect !== 'neutral') {
+      variable.inspect = there.inspect;
+    } else {
+      delete variable.inspect;
+    }
   }
   for (const variable of shown.variables) {
     const before = own.get(variable.id!);
-    if (!before)
+    if (!before) {
       variables.push({
         id: variable.id!,
         added: true,
@@ -200,17 +233,19 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
         ...(variable.link !== undefined ? { link: variable.link } : {}),
         ...(variable.inspect && variable.inspect !== 'neutral' ? { inspect: variable.inspect } : {}),
       });
+    }
     const pressure =
       variable.pressure !== undefined && (!before || variable.pressure !== (before.pressure ?? HALF))
         ? pressureWithin(variable.pressure)
         : undefined;
     const impact = variable.impact !== undefined && variable.impact !== 1 ? variable.impact : undefined;
-    if (pressure !== undefined || impact !== undefined)
+    if (pressure !== undefined || impact !== undefined) {
       values.push({
         variable: variable.id!,
         ...(pressure !== undefined ? { pressure } : {}),
         ...(impact !== undefined ? { impact } : {}),
       });
+    }
   }
   /* the arrows, by the variables they join; an arrow of a variable the scenario takes away goes with it */
   const arrowsOf = (doc: CausalLoopDocument): Map<string, CausalLink> =>
@@ -224,21 +259,29 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
   const links: CausalScenarioLink[] = [];
   for (const [key, link] of ownArrows) {
     const [from, to] = [base.variables[link.from].id!, base.variables[link.to].id!];
-    if (!now.has(from) || !now.has(to)) continue;
+    if (!now.has(from) || !now.has(to)) {
+      continue;
+    }
     const there = nowArrows.get(key);
     if (!there) {
       links.push({ from, to, removed: true });
       continue;
     }
-    if (there.flipped) link.flipped = true;
-    else delete link.flipped;
+    if (there.flipped) {
+      link.flipped = true;
+    } else {
+      delete link.flipped;
+    }
     const sign = there.sign !== link.sign ? there.sign : undefined;
     const delay = !!there.delay !== !!link.delay ? !!there.delay : undefined;
-    if (sign !== undefined || delay !== undefined)
+    if (sign !== undefined || delay !== undefined) {
       links.push({ from, to, ...(sign !== undefined ? { sign } : {}), ...(delay !== undefined ? { delay } : {}) });
+    }
   }
   for (const [key, link] of nowArrows) {
-    if (ownArrows.has(key)) continue;
+    if (ownArrows.has(key)) {
+      continue;
+    }
     links.push({
       from: shown.variables[link.from].id!,
       to: shown.variables[link.to].id!,
@@ -261,11 +304,14 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
     loop.type = there.type;
     loop.x = there.x;
     loop.y = there.y;
-    if (there.members) loop.members = [...there.members];
-    else delete loop.members;
+    if (there.members) {
+      loop.members = [...there.members];
+    } else {
+      delete loop.members;
+    }
   }
-  for (const loop of shown.loops)
-    if (!ownLoops.has(loop.id!))
+  for (const loop of shown.loops) {
+    if (!ownLoops.has(loop.id!)) {
       loops.push({
         id: loop.id!,
         added: true,
@@ -275,6 +321,8 @@ function keptAs(base: CausalLoopDocument, shown: CausalLoopDocument, scenario: C
         y: loop.y,
         ...(loop.members ? { members: [...loop.members] } : {}),
       });
+    }
+  }
   setOrDrop(scenario, 'values', values);
   setOrDrop(scenario, 'variables', variables);
   setOrDrop(scenario, 'links', links);
@@ -285,8 +333,11 @@ function setOrDrop<K extends 'values' | 'variables' | 'links' | 'loops'>(
   key: K,
   list: NonNullable<CausalScenario[K]>,
 ): void {
-  if (list.length) scenario[key] = list;
-  else delete scenario[key];
+  if (list.length) {
+    scenario[key] = list;
+  } else {
+    delete scenario[key];
+  }
 }
 
 /* A scenario's changes of what is there no more go with it: of a variable, an arrow or a loop the diagram took away,
@@ -305,19 +356,21 @@ export function tidyScenarios(doc: CausalLoopDocument): void {
         return from && to ? [keyOf(from, to)] : [];
       }),
     );
-    if (scenario.variables)
+    if (scenario.variables) {
       setOrDrop(
         scenario,
         'variables',
         scenario.variables.filter(one => (one.removed ? variables.has(one.id) : !variables.has(one.id))),
       );
-    if (scenario.values)
+    }
+    if (scenario.values) {
       setOrDrop(
         scenario,
         'values',
         scenario.values.filter(one => known.has(one.variable)),
       );
-    if (scenario.links)
+    }
+    if (scenario.links) {
       setOrDrop(
         scenario,
         'links',
@@ -328,12 +381,14 @@ export function tidyScenarios(doc: CausalLoopDocument): void {
             (one.added ? !arrows.has(keyOf(one.from, one.to)) : arrows.has(keyOf(one.from, one.to))),
         ),
       );
-    if (scenario.loops)
+    }
+    if (scenario.loops) {
       setOrDrop(
         scenario,
         'loops',
         scenario.loops.filter(one => (one.removed ? loops.has(one.id) : !loops.has(one.id))),
       );
+    }
   }
 }
 
@@ -384,40 +439,56 @@ export function deltasOf(
   const named = new Map<string, string>(
     doc.variables.flatMap(variable => (variable.id ? [[variable.id, variable.name]] : [])),
   );
-  for (const one of scenario.variables ?? []) if (one.added) named.set(one.id, one.name ?? 'Variable');
+  for (const one of scenario.variables ?? []) {
+    if (one.added) {
+      named.set(one.id, one.name ?? 'Variable');
+    }
+  }
   const nameOf = (id: string): string => named.get(id) ?? id;
   const arrow = (from: string, to: string): string => `${nameOf(from)} → ${nameOf(to)}`;
   const deltas: ScenarioDelta[] = [];
-  for (const one of scenario.variables ?? [])
+  for (const one of scenario.variables ?? []) {
     deltas.push({ kind: one.added ? 'variable-added' : 'variable-removed', of: nameOf(one.id), variable: one.id });
+  }
   for (const one of scenario.values ?? []) {
-    if (one.pressure !== undefined)
+    if (one.pressure !== undefined) {
       deltas.push({ kind: 'pressure', of: nameOf(one.variable), variable: one.variable, value: one.pressure });
-    if (one.impact !== undefined && one.impact !== 1)
+    }
+    if (one.impact !== undefined && one.impact !== 1) {
       deltas.push({ kind: 'impact', of: nameOf(one.variable), variable: one.variable, value: one.impact });
+    }
   }
   const links = scenario.links ?? [];
   const turned = (one: DeepReadonly<CausalScenarioLink>): boolean =>
     links.some(other => other.from === one.to && other.to === one.from && (one.removed ? other.added : other.removed));
   for (const one of links) {
     const { from, to } = one;
-    if (one.removed && turned(one)) continue;
-    if (one.added && turned(one)) deltas.push({ kind: 'link-reversed', of: arrow(from, to), from, to });
-    else if (one.added)
+    if (one.removed && turned(one)) {
+      continue;
+    }
+    if (one.added && turned(one)) {
+      deltas.push({ kind: 'link-reversed', of: arrow(from, to), from, to });
+    } else if (one.added) {
       deltas.push({ kind: 'link-added', of: arrow(from, to), from, to, value: one.sign ?? '+', delay: !!one.delay });
-    else if (one.removed) deltas.push({ kind: 'link-removed', of: arrow(from, to), from, to });
-    else {
-      if (one.sign) deltas.push({ kind: 'sign', of: arrow(from, to), from, to, value: one.sign });
-      if (one.delay !== undefined) deltas.push({ kind: 'delay', of: arrow(from, to), from, to, value: one.delay });
+    } else if (one.removed) {
+      deltas.push({ kind: 'link-removed', of: arrow(from, to), from, to });
+    } else {
+      if (one.sign) {
+        deltas.push({ kind: 'sign', of: arrow(from, to), from, to, value: one.sign });
+      }
+      if (one.delay !== undefined) {
+        deltas.push({ kind: 'delay', of: arrow(from, to), from, to, value: one.delay });
+      }
     }
   }
   const loopNames = new Map<string, string>(doc.loops.flatMap(loop => (loop.id ? [[loop.id, loop.name]] : [])));
-  for (const one of scenario.loops ?? [])
+  for (const one of scenario.loops ?? []) {
     deltas.push({
       kind: one.added ? 'loop-added' : 'loop-removed',
       of: one.added ? (one.name ?? 'Loop') : (loopNames.get(one.id) ?? one.id),
       loop: one.id,
     });
+  }
   return deltas;
 }
 
@@ -425,19 +496,25 @@ export function deltasOf(
    its arrows and values, and an arrow turned round is turned back. */
 export function revertDelta(doc: CausalLoopDocument, scenarioId: string, delta: ScenarioDelta): void {
   const scenario = scenarioOf(doc, scenarioId);
-  if (!scenario) return;
+  if (!scenario) {
+    return;
+  }
   const same = (one: CausalScenarioLink, from: string, to: string): boolean => one.from === from && one.to === to;
   switch (delta.kind) {
     case 'pressure':
     case 'impact': {
       const value = scenario.values?.find(one => one.variable === delta.variable);
-      if (value) delete value[delta.kind];
+      if (value) {
+        delete value[delta.kind];
+      }
       break;
     }
     case 'sign':
     case 'delay': {
       const link = scenario.links?.find(one => same(one, delta.from, delta.to));
-      if (link) delete link[delta.kind];
+      if (link) {
+        delete link[delta.kind];
+      }
       break;
     }
     case 'link-added':
@@ -484,7 +561,9 @@ function emptied(scenario: CausalScenario): void {
 function valueOf(scenario: CausalScenario, variable: string): CausalScenarioValue {
   const values = (scenario.values ??= []);
   let found = values.find(one => one.variable === variable);
-  if (!found) values.push((found = { variable }));
+  if (!found) {
+    values.push((found = { variable }));
+  }
   return found;
 }
 /* the pressure a scenario says a variable starts with, as its section in the Properties changes it */
@@ -495,12 +574,16 @@ export function setScenarioPressure(
   pressure: number,
 ): void {
   const scenario = scenarioOf(doc, scenarioId);
-  if (scenario) valueOf(scenario, variable).pressure = pressureWithin(pressure);
+  if (scenario) {
+    valueOf(scenario, variable).pressure = pressureWithin(pressure);
+  }
 }
 /* the impact a scenario says a variable has; 1 takes it back */
 export function setScenarioImpact(doc: CausalLoopDocument, scenarioId: string, variable: string, factor: number): void {
   const scenario = scenarioOf(doc, scenarioId);
-  if (!scenario) return;
+  if (!scenario) {
+    return;
+  }
   valueOf(scenario, variable).impact = factor;
   emptied(scenario);
 }
@@ -514,18 +597,29 @@ export function setScenarioLink(
 ): void {
   const scenario = scenarioOf(doc, scenarioId);
   const link = scenario?.links?.find(one => one.from === from && one.to === to);
-  if (!scenario || !link) return;
+  if (!scenario || !link) {
+    return;
+  }
   const own = doc.links.find(one => doc.variables[one.from]?.id === from && doc.variables[one.to]?.id === to);
   if (said.sign) {
-    if (!link.added && own && own.sign === said.sign) delete link.sign;
-    else link.sign = said.sign;
+    if (!link.added && own && own.sign === said.sign) {
+      delete link.sign;
+    } else {
+      link.sign = said.sign;
+    }
   }
   if (said.delay !== undefined) {
     if (link.added) {
-      if (said.delay) link.delay = true;
-      else delete link.delay;
-    } else if (own && !!own.delay === said.delay) delete link.delay;
-    else link.delay = said.delay;
+      if (said.delay) {
+        link.delay = true;
+      } else {
+        delete link.delay;
+      }
+    } else if (own && !!own.delay === said.delay) {
+      delete link.delay;
+    } else {
+      link.delay = said.delay;
+    }
   }
   emptied(scenario);
 }
@@ -544,23 +638,35 @@ export const impactOf = (doc: DeepReadonly<CausalLoopDocument>, at: number): num
 /* what is better for a variable: neutral takes the saying away again, the others keep it */
 export function setInspection(doc: CausalLoopDocument, at: number, inspect: Inspection): void {
   const variable = doc.variables[at];
-  if (!variable) return;
-  if (inspect === 'neutral') delete variable.inspect;
-  else variable.inspect = inspect;
+  if (!variable) {
+    return;
+  }
+  if (inspect === 'neutral') {
+    delete variable.inspect;
+  } else {
+    variable.inspect = inspect;
+  }
 }
 /* the value a variable starts with, in the diagram as it is shown, kept to steps of 0.05 as the slider steps; where a
    scenario is selected, changeInScenario keeps it as the scenario's */
 export function setPressure(doc: CausalLoopDocument, at: number, pressure: number): void {
   const variable = doc.variables[at];
-  if (variable) variable.pressure = pressureWithin(pressure);
+  if (variable) {
+    variable.pressure = pressureWithin(pressure);
+  }
 }
 /* the factor a variable's outgoing influence is multiplied with, in the diagram as a scenario shows it; 1 takes it
    away again */
 export function setImpact(doc: CausalLoopDocument, at: number, factor: number): void {
   const variable = doc.variables[at];
-  if (!variable) return;
-  if (factor === 1) delete variable.impact;
-  else variable.impact = factor;
+  if (!variable) {
+    return;
+  }
+  if (factor === 1) {
+    delete variable.impact;
+  } else {
+    variable.impact = factor;
+  }
 }
 
 /* ---- the scenarios themselves ------------------------------------------------------------------------------------ */
@@ -569,30 +675,45 @@ export function setImpact(doc: CausalLoopDocument, at: number, factor: number): 
 export function addScenario(doc: CausalLoopDocument, name = 'New scenario'): void {
   const scenarios = (doc.scenarios ??= []);
   let said = name;
-  for (let at = 2; scenarios.some(one => one.name === said); at++) said = `${name} ${at}`;
+  for (let at = 2; scenarios.some(one => one.name === said); at++) {
+    said = `${name} ${at}`;
+  }
   scenarios.push({ id: newLoopsId(), name: said });
 }
 /* what a scenario is called anew, keeping its name the one no other scenario has */
 export function renameScenario(doc: CausalLoopDocument, id: string, name: string): void {
   const scenarios = doc.scenarios ?? [];
   const scenario = scenarios.find(one => one.id === id);
-  if (!scenario) return;
+  if (!scenario) {
+    return;
+  }
   const said = name.trim() || scenario.name;
   let named = said;
-  for (let at = 2; scenarios.some(one => one.id !== id && one.name === named); at++) named = `${said} ${at}`;
+  for (let at = 2; scenarios.some(one => one.id !== id && one.name === named); at++) {
+    named = `${said} ${at}`;
+  }
   scenario.name = named;
 }
 /* takes a scenario away, with its changes; where it was the one that is selected, None is selected */
 export function removeScenario(doc: CausalLoopDocument, id: string): void {
   doc.scenarios = doc.scenarios?.filter(one => one.id !== id);
-  if (!doc.scenarios?.length) delete doc.scenarios;
-  if (doc.scenario === id) delete doc.scenario;
+  if (!doc.scenarios?.length) {
+    delete doc.scenarios;
+  }
+  if (doc.scenario === id) {
+    delete doc.scenario;
+  }
 }
 /* which scenario is selected: its id, or nothing for None, where the diagram itself is what a person changes */
 export function selectScenario(doc: CausalLoopDocument, id: string): void {
-  if (id && !doc.scenarios?.some(one => one.id === id)) return;
-  if (id) doc.scenario = id;
-  else delete doc.scenario;
+  if (id && !doc.scenarios?.some(one => one.id === id)) {
+    return;
+  }
+  if (id) {
+    doc.scenario = id;
+  } else {
+    delete doc.scenario;
+  }
 }
 
 /* The diagram with everything any scenario adds as well, as the visualization lays it out once: the diagram's
@@ -602,13 +723,20 @@ export function everythingOf(doc: DeepReadonly<CausalLoopDocument>): CausalLoopD
   delete all.scenario;
   for (const scenario of all.scenarios ?? []) {
     const have = new Set(all.variables.flatMap(variable => (variable.id ? [variable.id] : [])));
-    for (const one of scenario.variables ?? [])
-      if (one.added && !have.has(one.id)) all.variables.push(addedVariableOf(one));
+    for (const one of scenario.variables ?? []) {
+      if (one.added && !have.has(one.id)) {
+        all.variables.push(addedVariableOf(one));
+      }
+    }
     const place = new Map(all.variables.map((variable, at) => [variable.id ?? '', at]));
     for (const one of scenario.links ?? []) {
       const [from, to] = [place.get(one.from), place.get(one.to)];
-      if (!one.added || from === undefined || to === undefined || from === to) continue;
-      if (all.links.some(link => link.from === from && link.to === to)) continue;
+      if (!one.added || from === undefined || to === undefined || from === to) {
+        continue;
+      }
+      if (all.links.some(link => link.from === from && link.to === to)) {
+        continue;
+      }
       all.links.push({
         from,
         to,
@@ -618,7 +746,11 @@ export function everythingOf(doc: DeepReadonly<CausalLoopDocument>): CausalLoopD
       });
     }
     const loops = new Set(all.loops.flatMap(loop => (loop.id ? [loop.id] : [])));
-    for (const one of scenario.loops ?? []) if (one.added && !loops.has(one.id)) all.loops.push(addedLoopOf(one));
+    for (const one of scenario.loops ?? []) {
+      if (one.added && !loops.has(one.id)) {
+        all.loops.push(addedLoopOf(one));
+      }
+    }
   }
   delete all.scenarios;
   return all;

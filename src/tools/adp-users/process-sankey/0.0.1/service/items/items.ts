@@ -20,15 +20,23 @@ export const items: ItemsForm<Doc> = {
   update: (doc: Doc, update: ItemUpdate) => {
     const copy = structuredClone(doc);
     const found = copy.nodes.find(node => node.id === update.key);
-    if (!found) return undefined;
+    if (!found) {
+      return undefined;
+    }
     if (update.newId) {
       for (const flow of copy.flows) {
-        if (flow.from === found.id) flow.from = update.newId;
-        if (flow.to === found.id) flow.to = update.newId;
+        if (flow.from === found.id) {
+          flow.from = update.newId;
+        }
+        if (flow.to === found.id) {
+          flow.to = update.newId;
+        }
       }
       found.id = update.newId;
     }
-    if (update.name !== undefined) found.name = update.name;
+    if (update.name !== undefined) {
+      found.name = update.name;
+    }
     return copy;
   },
   accepts: id => ID.test(id),

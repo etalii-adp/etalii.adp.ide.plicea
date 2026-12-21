@@ -159,7 +159,9 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
   };
   const page = look.page && PAGES.includes(look.page) ? look.page : 'Application';
   const edit = (by: (text: string) => string): void => {
-    if (locked) return;
+    if (locked) {
+      return;
+    }
     void change(box => {
       box.text = by(box.text);
     }).catch((error: unknown) => host.problems.failed(item, error instanceof Error ? error.message : String(error)));
@@ -195,7 +197,9 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
     value,
     tick: name => value(name).toLowerCase() === 'true',
     set: (name, to) => {
-      if (value(name) !== to) edit(was => setProperty(was, name, to));
+      if (value(name) !== to) {
+        edit(was => setProperty(was, name, to));
+      }
     },
     outputType: project ? outputTypeOf(project) : 'Library',
     frameworks,
@@ -214,18 +218,24 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
       });
     },
     addPackage: (name, version) => {
-      if (name.trim()) edit(was => addPackage(was, name.trim(), version.trim()));
+      if (name.trim()) {
+        edit(was => addPackage(was, name.trim(), version.trim()));
+      }
     },
     setVersion: (name, version) => edit(was => setPackageVersion(was, name, version.trim())),
     removePackage: name => edit(was => removePackage(was, name)),
     referable,
     addReference: address => {
-      if (address) edit(was => addProjectReference(was, address));
+      if (address) {
+        edit(was => addProjectReference(was, address));
+      }
     },
     removeReference: path => edit(was => removeProjectReference(was, path)),
     openReference: path => {
       const found = host.hierarchy.byPath(item, path.replaceAll('\\', '/'));
-      if (found) host.shell.openDoc(found);
+      if (found) {
+        host.shell.openDoc(found);
+      }
     },
     runs,
     configurations,

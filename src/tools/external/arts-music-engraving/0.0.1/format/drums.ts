@@ -100,7 +100,15 @@ export function pitchOfDrum(one: Drum): Pitch {
 export function drumAt(pitch: Pitch): string {
   const place = pitch.octave * 7 + pitch.step - 6;
   const first = new Map<number, string>();
-  for (const [name, one] of DRUMS) if (!first.has(one.place) && name.length <= 5) first.set(one.place, name);
-  for (let at = Math.min(place, 6); at >= -5; at--) if (first.has(at)) return first.get(at)!;
+  for (const [name, one] of DRUMS) {
+    if (!first.has(one.place) && name.length <= 5) {
+      first.set(one.place, name);
+    }
+  }
+  for (let at = Math.min(place, 6); at >= -5; at--) {
+    if (first.has(at)) {
+      return first.get(at)!;
+    }
+  }
   return 'bd';
 }

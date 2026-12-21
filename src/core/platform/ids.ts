@@ -20,14 +20,18 @@ let replay: { ids: string[]; at: number } | undefined;
 export const newShortGuid = (): string => {
   if (replay) {
     const kept = replay.ids[replay.at++];
-    if (kept !== undefined) return kept;
+    if (kept !== undefined) {
+      return kept;
+    }
   }
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   bytes[6] = (bytes[6]! & 15) | 64;
   bytes[8] = (bytes[8]! & 63) | 128;
   const made = shortGuid(bytes);
   replay?.ids.push(made);
-  if (replay) replay.at = replay.ids.length;
+  if (replay) {
+    replay.at = replay.ids.length;
+  }
   return made;
 };
 /* An operation that is run more than once, as one that is tried on a table first and then done on it, makes the same
@@ -49,7 +53,9 @@ export function keptIds<A extends unknown[], R>(operation: (...args: A) => R): (
 export const newShortGuidBeside = (taken: Iterable<string | undefined>): string => {
   const held = new Set(taken);
   let id = newShortGuid();
-  while (held.has(id)) id = newShortGuid();
+  while (held.has(id)) {
+    id = newShortGuid();
+  }
   return id;
 };
 /* what is named by its place or its name gets a UUID made from that (version 8), so it has the same id on every load,
@@ -59,7 +65,9 @@ export const shortGuidOf = (name: string): string => {
   const view = new DataView(bytes.buffer);
   for (let i = 0; i < 4; i++) {
     let hash = 2166136261 ^ Math.imul(i + 1, 0x9e3779b1);
-    for (const character of name) hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619);
+    for (const character of name) {
+      hash = Math.imul(hash ^ character.codePointAt(0)!, 16777619);
+    }
     hash ^= hash >>> 16;
     hash = Math.imul(hash, 0x85ebca6b);
     hash ^= hash >>> 13;

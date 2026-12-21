@@ -22,16 +22,17 @@ type Args = Readonly<Record<string, unknown>>;
 /* the document of a text, refused where the text is not well-formed */
 function readable(text: string): NvgDocument {
   const document = readNvg(text);
-  if (document.fault)
+  if (document.fault) {
     throw new Error(
       `The file is not well-formed XML at line ${document.fault.line}, column ${document.fault.column} (${document.fault.message}): it is changed as text until it is.`,
     );
+  }
   return document;
 }
 /* an element by its key, refused where none has it */
 function elementAt(document: NvgDocument, key: string): NvgElement {
   const element = elementOf(document, key);
-  if (!element)
+  if (!element) {
     throw new Error(
       `No element has the key "${key}". The keys are: ${
         allOf(document.elements)
@@ -40,6 +41,7 @@ function elementAt(document: NvgDocument, key: string): NvgElement {
           .join(', ') || 'none'
       }.`,
     );
+  }
   return element;
 }
 
@@ -48,10 +50,12 @@ function placeArg(value: unknown, name: string): [number, number] {
   const place = value as { longitude?: unknown; latitude?: unknown } | null;
   const longitude = place?.longitude;
   const latitude = place?.latitude;
-  if (typeof longitude !== 'number' || longitude < -180 || longitude > 180)
+  if (typeof longitude !== 'number' || longitude < -180 || longitude > 180) {
     throw new Error(`${name}.longitude is a number from -180 to 180.`);
-  if (typeof latitude !== 'number' || latitude < -90 || latitude > 90)
+  }
+  if (typeof latitude !== 'number' || latitude < -90 || latitude > 90) {
     throw new Error(`${name}.latitude is a number from -90 to 90.`);
+  }
   return [longitude, latitude];
 }
 /* a symbol as the agent gives it, refused where it is no scheme and code, or not of the document's symbol set (its
@@ -59,10 +63,13 @@ function placeArg(value: unknown, name: string): [number, number] {
 function symbolArg(value: string, context: AgentContext | undefined): string {
   const set = symbolSetFor(context?.keys, context?.settings);
   const found = /^([a-zA-Z0-9]+):(.+)$/.exec(value);
-  if (!found)
+  if (!found) {
     throw new Error(`symbol is a scheme and a code of the document's symbol set, as ${EXAMPLE[set] ?? EXAMPLE.app6b}.`);
+  }
   const wrong = symbolRefused(set, found[1]!, found[2]!);
-  if (wrong) throw new Error(`${wrong} find_symbols gives the code of a symbol in both sets.`);
+  if (wrong) {
+    throw new Error(`${wrong} find_symbols gives the code of a symbol in both sets.`);
+  }
   return value;
 }
 const EXAMPLE: Readonly<Record<string, string>> = {
@@ -75,7 +82,9 @@ function namedAttributes(args: Args, context: AgentContext | undefined): string 
   const said: string[] = [];
   for (const name of ['uri', 'label', 'symbol'] as const) {
     const value = textArg(args, name, true) || (name === 'uri' ? `urn:plicea:${randomId()}` : '');
-    if (!value) continue;
+    if (!value) {
+      continue;
+    }
     said.push(` ${name}="${escaped(name === 'symbol' ? symbolArg(value, context) : value)}"`);
   }
   return said.join('');
@@ -106,7 +115,9 @@ const NAMED = {
 function added(before: Doc, xml: string, args: Args, what: string): { document: Doc; said: string; label: string } {
   const document = readable(before);
   const into = textArg(args, 'into', true);
-  if (into) elementAt(document, into);
+  if (into) {
+    elementAt(document, into);
+  }
   return {
     document: applied(before, inserted(document, xml, into || undefined)),
     said: `Added ${what}.`,
@@ -118,21 +129,27 @@ export function describe(text: Doc): string {
   const document = readNvg(text);
   const lines = allOf(document.elements).map(element => {
     const parts = [`- ${element.key}: ${element.type}`];
-    if (element.label) parts.push(`label "${element.label}"`);
-    if (element.symbol) parts.push(`symbol ${element.symbol.scheme}:${element.symbol.code}`);
-    if (Object.keys(element.modifiers).length)
+    if (element.label) {
+      parts.push(`label "${element.label}"`);
+    }
+    if (element.symbol) {
+      parts.push(`symbol ${element.symbol.scheme}:${element.symbol.code}`);
+    }
+    if (Object.keys(element.modifiers).length) {
       parts.push(
         `modifiers ${Object.entries(element.modifiers)
           .map(([name, value]) => `${name}=${value}`)
           .join(', ')}`,
       );
-    if (element.places.length)
+    }
+    if (element.places.length) {
       parts.push(
         `at ${element.places
           .slice(0, 4)
           .map(([x, y]) => `${x},${y}`)
           .join(' ')}${element.places.length > 4 ? ' …' : ''}`,
       );
+    }
     return parts.join(', ');
   });
   return [
@@ -169,8 +186,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     (_, args) => {
       const search = textArg(args, 'search');
       const most = args.most === undefined ? 30 : args.most;
-      if (typeof most !== 'number' || !Number.isInteger(most) || most < 1 || most > 100)
+      if (typeof most !== 'number' || !Number.isInteger(most) || most < 1 || most > 100) {
         throw new Error('most is a whole number from 1 to 100.');
+      }
       const found = namedSymbols(search, most);
       return {
         said: found.length
@@ -216,11 +234,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['type', 'places'],
     (before, args, context) => {
       const type = textArg(args, 'type');
-      if (type !== 'polyline' && type !== 'polygon') throw new Error('type is polyline or polygon.');
+      if (type !== 'polyline' && type !== 'polygon') {
+        throw new Error('type is polyline or polygon.');
+      }
       const given = Array.isArray(args.places) ? args.places : [];
       const places = given.map((place, at) => placeArg(place, `places[${at}]`));
-      if (places.length < (type === 'polygon' ? 3 : 2))
+      if (places.length < (type === 'polygon' ? 3 : 2)) {
         throw new Error(`A ${type} has at least ${type === 'polygon' ? 3 : 2} places.`);
+      }
       const points = places.map(([x, y]) => `${number(x)},${number(y)}`).join(' ');
       return added(before, `<${type} points="${points}"${namedAttributes(args, context)}/>`, args, `a ${type}`);
     },
@@ -278,7 +299,9 @@ export const functions: readonly AgentFunction<Doc>[] = [
     ['type'],
     (before, args, context) => {
       const type = textArg(args, 'type');
-      if (!MEASURED_TYPES.includes(type)) throw new Error(`type is one of ${MEASURED_TYPES.join(', ')}.`);
+      if (!MEASURED_TYPES.includes(type)) {
+        throw new Error(`type is one of ${MEASURED_TYPES.join(', ')}.`);
+      }
       const metres = (name: string, least: number, most = Infinity, given?: number): string => {
         const value = args[name] === undefined ? given : args[name];
         if (
@@ -287,17 +310,20 @@ export const functions: readonly AgentFunction<Doc>[] = [
           value < least ||
           value > most ||
           (least > 0 && value <= 0)
-        )
+        ) {
           throw new Error(
             `${name} of a ${type} is a number${most < Infinity ? ` from ${least} to ${most}` : least > 0 ? ' more than 0' : ` of ${least} or more`}.`,
           );
+        }
         return String(Math.round(value * 10) / 10);
       };
       const named = namedAttributes(args, context);
       if (type === 'corridor') {
         const given = Array.isArray(args.places) ? args.places : [];
         const places = given.map((place, at) => placeArg(place, `places[${at}]`));
-        if (places.length < 2) throw new Error('A corridor has at least 2 places.');
+        if (places.length < 2) {
+          throw new Error('A corridor has at least 2 places.');
+        }
         const points = places.map(([x, y]) => `${number(x)},${number(y)}`).join(' ');
         return added(
           before,
@@ -346,10 +372,13 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const document = readable(before);
       const key = textArg(args, 'key');
       const name = textArg(args, 'name');
-      if (!['label', 'symbol', 'modifiers', 'style', 'uri'].includes(name))
+      if (!['label', 'symbol', 'modifiers', 'style', 'uri'].includes(name)) {
         throw new Error('name is label, symbol, modifiers, style or uri.');
+      }
       const value = textArg(args, 'value', true);
-      if (name === 'symbol' && value) symbolArg(value, context);
+      if (name === 'symbol' && value) {
+        symbolArg(value, context);
+      }
       elementAt(document, key);
       return {
         document: applied(before, attributeSet(document, key, name, value || undefined)),
@@ -380,10 +409,14 @@ export const functions: readonly AgentFunction<Doc>[] = [
       const key = textArg(args, 'key');
       const letter = textArg(args, 'modifier');
       const field = modifierField(letter);
-      if (!field) throw new Error(`modifier is one of ${MODIFIER_FIELDS.map(one => one.letter).join(', ')}.`);
+      if (!field) {
+        throw new Error(`modifier is one of ${MODIFIER_FIELDS.map(one => one.letter).join(', ')}.`);
+      }
       const value = textArg(args, 'value', true).trim();
       const wrong = modifierRefused(field, value);
-      if (wrong) throw new Error(wrong);
+      if (wrong) {
+        throw new Error(wrong);
+      }
       const element = elementAt(document, key);
       const own = Object.keys(element.modifiers).find(one => one.toUpperCase() === field.letter) ?? field.letter;
       const modifiers = Object.entries({ ...element.modifiers, [own]: value })

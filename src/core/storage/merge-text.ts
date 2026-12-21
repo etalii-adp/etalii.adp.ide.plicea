@@ -15,7 +15,9 @@ export function blocksIn(text: string): string[] {
     blocks.push(text.slice(from, found.index + found[0].length));
     from = found.index + found[0].length;
   }
-  if (from < text.length || !blocks.length) blocks.push(text.slice(from));
+  if (from < text.length || !blocks.length) {
+    blocks.push(text.slice(from));
+  }
   return blocks;
 }
 
@@ -31,9 +33,13 @@ interface Stretch {
 function stretchOf(was: string, now: string): Stretch {
   let start = 0;
   const most = Math.min(was.length, now.length);
-  while (start < most && was[start] === now[start]) start++;
+  while (start < most && was[start] === now[start]) {
+    start++;
+  }
   let end = 0;
-  while (end < most - start && was[was.length - 1 - end] === now[now.length - 1 - end]) end++;
+  while (end < most - start && was[was.length - 1 - end] === now[now.length - 1 - end]) {
+    end++;
+  }
   return { from: start, to: was.length - end, put: now.slice(start, now.length - end) };
 }
 
@@ -41,17 +47,24 @@ function stretchOf(was: string, now: string): Stretch {
    the one stretch it is. Where they do not overlap each is made where it was; where they do, the stretch both cover
    holds what first put there and then what second put, so that nothing either typed is lost. */
 export function mergedText(was: string, first: string, second: string): string {
-  if (first === was) return second;
-  if (second === was || first === second) return first;
+  if (first === was) {
+    return second;
+  }
+  if (second === was || first === second) {
+    return first;
+  }
   const one = stretchOf(was, first);
   const two = stretchOf(was, second);
   /* two inserts at one place: in the order they came */
-  if (one.from === one.to && two.from === two.to && one.from === two.from)
+  if (one.from === one.to && two.from === two.to && one.from === two.from) {
     return was.slice(0, one.from) + one.put + two.put + was.slice(one.to);
-  if (one.to <= two.from)
+  }
+  if (one.to <= two.from) {
     return was.slice(0, one.from) + one.put + was.slice(one.to, two.from) + two.put + was.slice(two.to);
-  if (two.to <= one.from)
+  }
+  if (two.to <= one.from) {
     return was.slice(0, two.from) + two.put + was.slice(two.to, one.from) + one.put + was.slice(one.to);
+  }
   /* they overlap: what both take away is gone, and what each put is there, first's first */
   const from = Math.min(one.from, two.from);
   const to = Math.max(one.to, two.to);

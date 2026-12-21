@@ -14,12 +14,15 @@ export const renaming = {
 };
 
 export async function renameSoon(from: string, to: string): Promise<void> {
-  for (let tries = 0; ; tries++)
+  for (let tries = 0; ; tries++) {
     try {
       return await renaming.rename(from, to);
     } catch (error) {
       const wait = renaming.waits[tries];
-      if (!renaming.again || wait === undefined || !BUSY.has((error as NodeJS.ErrnoException).code ?? '')) throw error;
+      if (!renaming.again || wait === undefined || !BUSY.has((error as NodeJS.ErrnoException).code ?? '')) {
+        throw error;
+      }
       await new Promise(next => setTimeout(next, wait));
     }
+  }
 }
