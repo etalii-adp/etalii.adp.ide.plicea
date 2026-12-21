@@ -1,0 +1,78 @@
+/* What the Tests view of Rust draws inside the document area beside the bar of library-rust: the counts, the tree of
+   crates, files and tests with their marks, and the details of the test that is chosen in the editor's monospaced
+   text. */
+.tool.rt {
+  display: flex;
+  flex-direction: column;
+}
+.rt-counts {
+  display: flex;
+  gap: 14px;
+  padding: 4px 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.rt-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rt-tree {
+  padding: 4px 0;
+}
+.rt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px;
+  cursor: default;
+}
+.rt-row:hover {
+  background: var(--hover);
+}
+.rt-row.on {
+  background: var(--sel);
+}
+.rt-row.rt-file {
+  padding-left: 30px;
+}
+.rt-row.rt-test {
+  padding-left: 48px;
+}
+.rt-crate .rt-label {
+  font-weight: 600;
+}
+.rt-mark {
+  display: inline-flex;
+}
+.rt-dim {
+  color: var(--dim);
+}
+.rt-none {
+  padding: 8px 12px;
+  color: var(--muted);
+}
+.rt-details {
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+}
+.rt-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.rt-details pre {
+  margin: 6px 0;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.rt-message {
+  color: var(--red);
+}
+.rt-place,
+.rt-output {
+  color: var(--muted);
+}

@@ -1,0 +1,12 @@
+[package]
+name = "meter-readings"
+description = "Reads what smart meters send and sums it per household"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = []
+# also says the hour in which a household used most
+peaks = []

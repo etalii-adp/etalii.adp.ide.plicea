@@ -444,6 +444,8 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'page in page',
       'promptqueue in queue',
       'requirements in reqs',
+      'rustproj in rustproj',
+      'rustsln in rustsln',
       'sankey in sankey',
       'scribbles in scribbles',
       'speckit in speckit',

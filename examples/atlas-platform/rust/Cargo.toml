@@ -1,0 +1,13 @@
+# The meter crates of the Atlas platform: what a smart meter sends, summed per household.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.85"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+meter-readings = { path = "crates/meter-readings" }

@@ -163,7 +163,7 @@ test('the wizard offers the project that opens, the knowledge management example
     assert.ok(one.branch);
     assert.doesNotMatch(one.summary, /\{\{/);
   }
-  assert.match(storage.catalogue.examples[0].summary, /^Platform · 17 areas, \d+ items/);
+  assert.match(storage.catalogue.examples[0].summary, /^Platform · 18 areas, \d+ items/);
   assert.equal(storage.catalogue.examples[0].branch, opens.branch);
 });
 

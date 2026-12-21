@@ -1,0 +1,10 @@
+[package]
+name = "meter-cli"
+description = "Prints what each household used, from a file of readings"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+meter-readings = { workspace = true, features = ["peaks"] }

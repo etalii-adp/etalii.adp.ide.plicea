@@ -1,0 +1,21 @@
+/* The tests of Rust code, as RustRover's test runner shows them (Peter, 2026-12-21): a Tests view added to a Rust
+   solution, a Rust project and a folder of the hierarchy, which lists the tests of every crate at or below it (crate,
+   file, test, in the modules it is written in), runs them (all, the failed ones, or those chosen) and shows what each
+   came to, with its message and what it wrote. It has no kind of its own: it adds the way Tests to those kinds
+   (client/client.ts), and the tests are found and run by the service of the solution or project they are in, with the
+   cargo of the computer the program runs on. */
+import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
+
+export const needs = [
+  { tool: 'code-rust-solution', range: '>=0.0.1 <1.0.0' },
+  { tool: 'code-rust-project', range: '>=0.0.1 <1.0.0' },
+  { tool: 'structure-group', range: '>=0.0.1 <1.0.0' },
+  { tool: 'structure-area', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-rust', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+] as const satisfies readonly ToolNeed[];
+
+export const tool = { needs } satisfies ToolShared;
