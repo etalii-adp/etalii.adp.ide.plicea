@@ -10,7 +10,7 @@
    Which faces a program offers is said once when it starts (offerIo): a program on a person's own computer offers
    them all, a deployment that others reach runs no processes unless ADP_TOOL_PROCESSES says so, and the online
    version, whose service runs in the page, loads none of this. */
-import { execFile, spawn } from 'node:child_process';
+import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { watch as watchFolder } from 'node:fs';
 import { open, readdir, readFile, realpath, stat } from 'node:fs/promises';
 import { basename, isAbsolute, join, sep } from 'node:path';
@@ -168,6 +168,29 @@ export interface StartIn extends RunIn {
   readonly env?: Readonly<Record<string, string>>;
 }
 
+/* Ends a started command with every process it started in turn, as `npm run` or `node --run` starts a shell that
+   starts the program: killing only the first leaves the program running and its output open. On POSIX the command
+   leads a process group of its own (started detached), on Windows taskkill ends the tree. */
+function stopTree(child: ChildProcess): void {
+  const pid = child.pid;
+  if (pid === undefined) {
+    return;
+  }
+  if (process.platform === 'win32') {
+    execFile('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true }, error => {
+      if (error) {
+        child.kill();
+      }
+    });
+    return;
+  }
+  try {
+    process.kill(-pid, 'SIGTERM');
+  } catch {
+    child.kill();
+  }
+}
+
 /* the commands a tool may run: those it declares, in a folder inside the root it names */
 export function processesOf(tool: Declaring) {
   /* the folder a command runs in, once it is held to be one the tool may run it in */
@@ -201,6 +224,7 @@ export function processesOf(tool: Declaring) {
           windowsHide: true,
           env: { ...process.env, ...within.env },
           stdio: ['ignore', 'pipe', 'pipe'],
+          detached: process.platform !== 'win32',
         });
         const lines = (err: boolean) => {
           let rest = '';
@@ -221,7 +245,7 @@ export function processesOf(tool: Declaring) {
             pid: child.pid ?? 0,
             stop: () => {
               if (child.exitCode === null) {
-                child.kill();
+                stopTree(child);
               }
             },
           }),

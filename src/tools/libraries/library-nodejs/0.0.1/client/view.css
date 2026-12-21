@@ -1,0 +1,95 @@
+/* What the Node.js tools draw: the bar of actions above a Node.js solution, a Node.js project or the Tests view, the output
+   below it in the editor's monospaced text, and, beside the forms of tools.css, their tables and the rows that add to
+   them. */
+.node-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.node-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.node-config {
+  width: auto;
+  min-width: 96px;
+}
+.node-doing {
+  margin-left: auto;
+  color: var(--muted);
+}
+.node-output {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--line);
+}
+.node-output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.node-lines {
+  margin: 0;
+  padding: 4px 12px 10px;
+  max-height: 220px;
+  overflow: auto;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.node-lines .node-err {
+  color: var(--red);
+}
+
+.tool.nodejs {
+  display: flex;
+  flex-direction: column;
+}
+.node-grid td,
+.node-grid th {
+  padding: 3px 6px;
+  text-align: left;
+}
+.node-grid th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.node-packages .lnk {
+  display: block;
+  padding: 1px 0;
+}
+.node-add {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.node-add .in {
+  flex: 1;
+}
+.node-none {
+  color: var(--muted);
+  margin: 2px 0;
+}
+.node-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 4px 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.node-dev {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}

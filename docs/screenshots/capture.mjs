@@ -69,6 +69,31 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-nodejs-solution.png',
+    tools: ['code-nodejs-solution', 'library-nodejs'],
+    example: 'Atlas Platform',
+    path: ['Node.js code', 'atlas-outages'],
+    ready: '#doc .tool.nodejs .node-grid',
+  },
+  {
+    file: 'code-nodejs-project.png',
+    tools: ['code-nodejs-project'],
+    example: 'Atlas Platform',
+    path: ['Node.js code', 'Packages', 'Outage service', 'outage-service'],
+    ready: '#doc .tool.nodejs .form .fl',
+  },
+  {
+    file: 'code-nodejs-tests.png',
+    tools: ['code-nodejs-tests'],
+    example: 'Atlas Platform',
+    path: ['Node.js code', 'atlas-outages'],
+    view: 'tests',
+    ready: '#doc .tool.nt .nt-row.nt-test',
+    act: async page => {
+      await page.locator('#doc .nt-row.nt-test').nth(2).click();
+    },
+  },
+  {
     file: 'prompt-queue.png',
     tools: ['ai-prompt-queue', 'library-markdown', 'library-filter-bar'],
     example: 'Atlas Platform',

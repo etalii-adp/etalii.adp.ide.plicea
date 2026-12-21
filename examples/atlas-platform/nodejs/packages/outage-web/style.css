@@ -1,0 +1,14 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 2rem;
+  color: #1f2933;
+}
+table {
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 4px 12px;
+  border-bottom: 1px solid #d9e2ec;
+  text-align: left;
+}

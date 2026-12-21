@@ -1,0 +1,23 @@
+# Node.JS Project
+
+A designer for Node.js projects: the `package.json` of one package, a library, a service, a web interface or its tests, shown in the hierarchy wherever it sits and opened in a designer of its package, scripts and dependencies.
+
+![The outage service, a package of the Atlas outages solution, on the Package page of the designer](code-nodejs-project.png)
+
+## What you can do
+
+- Set the package's name, version, description, module type and whether it is private on the Package page.
+- Add, change and remove its scripts on the Scripts page, and run one from its line.
+- Add, change and remove its dependencies and development dependencies, other packages of the workspace among them, on the Dependencies page.
+- Install, build, run its scripts and stop what runs from the bar at the top or from the run configurations in the title bar, and read what it wrote on the Output page. This needs Plicea on your own computer with Node.js installed.
+- See what the package.json says wrong in the Problems panel.
+- Edit the file as text whenever you like: the designer writes each change as npm itself writes the file, keeping its indentation and line endings.
+- Let the agent read the package and change its fields, scripts and dependencies, and work on it together with others through Collaborate.
+
+## Where it got its ideas
+
+The pages follow npm's package.json and the package views of Visual Studio Code and WebStorm.
+
+---
+
+This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

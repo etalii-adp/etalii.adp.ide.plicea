@@ -1,0 +1,43 @@
+/* A Node.js project: the package.json of a package, as npm and Node.js read it (a library, a service, a web interface,
+   a package of tests), shown wherever it is in the hierarchy as WebStorm's and Visual Studio Code's project views show
+   a package.json, and opened in a designer of its package, its scripts and its dependencies, or as its text. Every change
+   is written into the JSON as npm writes it, so the file stays what npm and Node.js read. Its scripts are run from the
+   run configurations of the title bar and the bar of its designer, with the Node.js of the computer the program runs on
+   (Peter, 2026-12-21). In the family Code, after the Node.js Solution whose workspaces hold it. */
+import type { ToolIo, ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+
+export const kind = {
+  name: 'nodeproj',
+  called: 'code-nodejs-project',
+  label: 'Node.JS Project',
+  icon: 'package',
+  colour: 'green',
+  /* the one name its file has */
+  stored: 'package.json',
+  tool: 'nodeproj',
+  word: 'Designer',
+  files: true,
+  text: true,
+  adopts: true,
+  everywhere: true,
+  /* its items are run from the run widget of the title bar (client/runs.ts) */
+  run: 'started',
+} as const satisfies ToolKind;
+
+/* where it stands in the catalogue, among the kinds of its set: after the Node.js Solution that holds it */
+export const at = 475;
+/* the tools it depends on, each with the versions that fit and whether it runs without it
+   (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
+export const needs = [
+  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-nodejs', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
+  { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
+] as const satisfies readonly ToolNeed[];
+/* what it reaches beyond the project's files: Node.js, which installs (with the npm it brings), builds, tests and runs
+   the package */
+export const io = { commands: ['node'] } as const satisfies ToolIo;
+
+/* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
+export const tool = { kind, at, needs, io } satisfies ToolShared;

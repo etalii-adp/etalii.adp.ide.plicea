@@ -36,7 +36,7 @@ const keptAs = (kind: (typeof KINDS)[number]): string =>
       : kind.storedFiles?.length
         ? 'A folder with ' + kind.storedFiles.map(code).join(', ')
         : kind.storedSuffix
-          ? 'One file, ' + code('*' + kind.storedSuffix)
+          ? 'One file, ' + code((/^[.@]/.test(kind.storedSuffix) ? '*' : '') + kind.storedSuffix)
           : kind.tool
             ? 'One file'
             : 'A folder';

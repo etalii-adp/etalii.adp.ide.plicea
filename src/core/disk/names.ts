@@ -59,3 +59,7 @@ export function newDiskName(name: string, suffix: string, taken: Iterable<string
     }
   }
 }
+
+/** Whether a kind's stored ending is a whole name of a file (package.json), which a file of the kind has as it is,
+    rather than an ending after a name of its own (.slnx). */
+export const wholeName = (stored: string): boolean => /^[^.@]/.test(stored) && !stored.includes('/');

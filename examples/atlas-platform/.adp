@@ -20,6 +20,7 @@ children:
   - { id: navkmi6t1412xxuhamac6oneq, folder: requirements }
   - { id: aszro0d1ceyrdu887b27er6u5, folder: science }
   - { id: dnklxrmiaghek8jblv3wl5teb, folder: code }
+  - { id: d20wftd2bwk4akiko70vgme8y, folder: nodejs }
   - { id: t93cstytzkddalzj14d6nliu0, file: spec-kit.speckit.yaml, name: "Feature specs", kind: adp/github-spec-kit@0.0.1 }
 canvas:
   - { place: 0bi8o9am0axw43r5kmxiutm9x, x: 0, y: 95 }
@@ -38,6 +39,7 @@ canvas:
   - { place: navkmi6t1412xxuhamac6oneq, x: 1020, y: 300 }
   - { place: aszro0d1ceyrdu887b27er6u5, x: 1275, y: 300 }
   - { place: dnklxrmiaghek8jblv3wl5teb, x: 1275, y: 110 }
+  - { place: d20wftd2bwk4akiko70vgme8y, x: 1530, y: 110 }
   - { from: 0mccl2f35hnt9u0ajmxz0d6ge, to: 0bi8o9am0axw43r5kmxiutm9x }
   - { from: 0bi8o9am0axw43r5kmxiutm9x, to: 3hrboxpt181yl7wr39nh9hhbv }
   - { from: 3hrboxpt181yl7wr39nh9hhbv, to: 3ub885byhvaq2oygn1ymss8u9 }
