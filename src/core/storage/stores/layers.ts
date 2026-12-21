@@ -16,6 +16,9 @@ export interface LayerValues {
   readonly where: string;
   readonly locked: string;
 }
+/* how long Reload of Settings > Tools may take: building the tools of a clone again takes up to a minute on a
+   computer of today */
+export const RELOAD_LIMIT_MS = 10 * 60_000;
 /* why a storage keeps no secrets of the agent's settings, by one that does not say otherwise (etalii.adp spec 114) */
 export const SECRETS_LOCKED = 'This storage keeps no secrets: they are kept by the Plicea program on your computer.';
 
@@ -57,12 +60,16 @@ export class LayersStore {
      off, off with a tool they cannot run without, or taken out of the folder of Plicea's own tools */
   toolsOff: ReadonlyArray<{ readonly tool: string; readonly takenOut: boolean }> = [];
   private readonly call: ProjectCall;
+  /* Reload may take minutes where the program builds the tools of a clone again (npm run application): its call is
+     answered once that is done, not given up after the few seconds any other call may take */
+  private readonly reloading: ProjectCall;
   private readonly listeners = new Set<() => void>();
   /* reads it again */
   readonly load: () => Promise<void>;
 
   constructor(link: Link, projectId: string) {
     this.call = link.of(projectId);
+    this.reloading = link.of(projectId, false, RELOAD_LIMIT_MS);
     this.load = link.snapshots(
       'Layers',
       projectId,
@@ -104,7 +111,7 @@ export class LayersStore {
   /* Has the storage look at the places tools are found in again and load anew what changed there (Settings > Tools,
      Reload); the snapshot that follows says what runs. */
   reloadTools(): Promise<Done> {
-    return this.call(Layers.method.reloadTools, {});
+    return this.reloading(Layers.method.reloadTools, {});
   }
 
   /* Sets a secret of the agent's settings at the host instance or for the person, or removes it where value is empty.
