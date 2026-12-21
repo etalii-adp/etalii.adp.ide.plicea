@@ -231,11 +231,11 @@ export interface SpecKitPage {
 /* what the page offers of a collaboration on the item: the entry "Collaborate" of its context menu, what the others
    are doing, and telling them what this page does */
 export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 export const VIEWS = [

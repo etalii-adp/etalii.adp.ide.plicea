@@ -4,7 +4,7 @@ import { relay } from './handler';
 
 /** What this file uses of a rate limiting binding. */
 interface RateLimit {
-  limit(options: { key: string }): Promise<{ success: boolean }>;
+  limit: (options: { key: string }) => Promise<{ success: boolean }>;
 }
 
 interface Env {

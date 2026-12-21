@@ -347,7 +347,7 @@ export function repository(settings: BrowserGitSettings) {
 
   /* ---- the state of the files ---- */
 
-  const worktreeMode = (stats: { mode: number; isSymbolicLink(): boolean }): number =>
+  const worktreeMode = (stats: { mode: number; isSymbolicLink: () => boolean }): number =>
     stats.isSymbolicLink() ? 0o120000 : stats.mode & 0o111 ? 0o100755 : 0o100644;
   const contentOf = async (dir: string, path: string): Promise<Bytes> => {
     const stats = await fs.promises.lstat(`${dir}/${path}`);

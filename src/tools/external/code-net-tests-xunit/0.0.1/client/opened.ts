@@ -52,15 +52,15 @@ export interface TestsView {
   readonly ms: number;
   readonly testing: boolean;
   readonly onlyFailed: boolean;
-  toggleFailed(): void;
+  toggleFailed: () => void;
   readonly picked: string;
-  pick(key: string): void;
+  pick: (key: string) => void;
   readonly chosen: Extract<TestRow, { kind: 'test' }> | undefined;
-  open(row: Extract<TestRow, { kind: 'test' }>): void;
-  refresh(): void;
-  runAll(): void;
-  runFailed(): void;
-  runChosen(): void;
+  open: (row: Extract<TestRow, { kind: 'test' }>) => void;
+  refresh: () => void;
+  runAll: () => void;
+  runFailed: () => void;
+  runChosen: () => void;
   readonly canRunChosen: boolean;
 }
 

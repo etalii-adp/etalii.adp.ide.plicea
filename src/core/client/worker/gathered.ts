@@ -7,24 +7,24 @@
 
 /** What lightning-fs asks of where its files are kept: each by the number of its inode, and the tree under `!root`. */
 export interface FsBackend {
-  saveSuperblock(superblock: unknown): unknown;
-  loadSuperblock(): unknown;
-  readFile(inode: IDBValidKey): unknown;
-  writeFile(inode: IDBValidKey, data: unknown): unknown;
-  unlink(inode: IDBValidKey): unknown;
-  wipe(): unknown;
-  close(): unknown;
+  saveSuperblock: (superblock: unknown) => unknown;
+  loadSuperblock: () => unknown;
+  readFile: (inode: IDBValidKey) => unknown;
+  writeFile: (inode: IDBValidKey, data: unknown) => unknown;
+  unlink: (inode: IDBValidKey) => unknown;
+  wipe: () => unknown;
+  close: () => unknown;
 }
 /** A backend that can write and delete many at once: a value for each key, or GONE. */
 export interface ManyAtOnce extends FsBackend {
-  writeAll(changes: ReadonlyMap<IDBValidKey, unknown>): Promise<void>;
+  writeAll: (changes: ReadonlyMap<IDBValidKey, unknown>) => Promise<void>;
 }
 /** A backend whose writes can be gathered. */
 export interface Gathering extends FsBackend {
   /** runs something, and writes what it wrote at once when it is over; refused as a whole where the storage refuses */
-  gather<T>(run: () => Promise<T>): Promise<T>;
+  gather: <T>(run: () => Promise<T>) => Promise<T>;
   /** over once nothing is gathered */
-  settled(): Promise<void>;
+  settled: () => Promise<void>;
 }
 
 const ROOT = '!root';

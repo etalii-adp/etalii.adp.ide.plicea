@@ -37,13 +37,13 @@ export type NodeProjectShown = Shown<PackageBox>;
 export interface NodeProjectView {
   readonly p: PackageView;
   readonly page: Page;
-  choosePage(page: Page): void;
+  choosePage: (page: Page) => void;
   readonly runs: NodeRuns;
   readonly scripts: readonly ScriptChoice[];
   readonly script: string;
-  chooseScript(value: string): void;
-  run(): void;
-  runOwn(script: string): void;
+  chooseScript: (value: string) => void;
+  run: () => void;
+  runOwn: (script: string) => void;
 }
 
 /* the name under which this browser keeps the page and the script a person chose of a project */

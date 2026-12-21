@@ -44,7 +44,7 @@ export const VISITOR = { name: 'Visitor of the online version', email: 'visitor@
 export interface Published {
   fs: RunnerFs & {
     promises: RunnerFs['promises'] & {
-      rm(path: string, options?: { recursive?: boolean; force?: boolean }): Promise<void>;
+      rm: (path: string, options?: { recursive?: boolean; force?: boolean }) => Promise<void>;
     };
   };
   http: NonNullable<BrowserGitSettings['http']>;

@@ -33,11 +33,11 @@ export interface DotnetState {
 }
 /** Building, testing and running an item, and what came of it. */
 export interface DotnetRuns extends DotnetState {
-  build(configuration?: string): Promise<boolean>;
-  test(configuration?: string, tests?: readonly string[]): Promise<TestRun | null>;
-  run(configuration?: string, options?: { readonly project?: string; readonly debug?: boolean }): Promise<void>;
-  stop(): void;
-  clear(): void;
+  build: (configuration?: string) => Promise<boolean>;
+  test: (configuration?: string, tests?: readonly string[]) => Promise<TestRun | null>;
+  run: (configuration?: string, options?: { readonly project?: string; readonly debug?: boolean }) => Promise<void>;
+  stop: () => void;
+  clear: () => void;
 }
 
 const EMPTY: DotnetState = {

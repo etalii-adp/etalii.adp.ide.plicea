@@ -652,11 +652,11 @@ export const placeAt = (doc: DeepReadonly<CausalLoopDocument>, at: Point): Point
 /* what a causal loop diagram asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
   /* the entry "Collaborate" of its context menus, where the page offers one */
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /* the ways to work on a causal loop diagram: select and move, or draw the arrows of the causes between its variables */

@@ -273,11 +273,11 @@ export const viewWith = ({
 
 /* what a timeline asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /* the ways to work on a timeline: select and move, or relate its elements */

@@ -33,13 +33,13 @@ export interface NodeState {
 }
 /** Building, testing and running an item, and what came of it. */
 export interface NodeRuns extends NodeState {
-  install(): Promise<boolean>;
-  build(): Promise<boolean>;
-  test(tests?: readonly string[]): Promise<TestRun | null>;
+  install: () => Promise<boolean>;
+  build: () => Promise<boolean>;
+  test: (tests?: readonly string[]) => Promise<TestRun | null>;
   /* a script of the item, or of one of its packages by the path of its package.json from the item's folder */
-  run(script: string, options?: { readonly package?: string }): Promise<void>;
-  stop(): void;
-  clear(): void;
+  run: (script: string, options?: { readonly package?: string }) => Promise<void>;
+  stop: () => void;
+  clear: () => void;
 }
 
 const EMPTY: NodeState = {

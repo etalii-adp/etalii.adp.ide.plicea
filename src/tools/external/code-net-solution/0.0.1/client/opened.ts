@@ -70,35 +70,35 @@ export interface NetSolutionView {
   readonly solution: Slnx | null;
   readonly unreadable: string | null;
   readonly page: Page;
-  choosePage(page: Page): void;
+  choosePage: (page: Page) => void;
   readonly locked: boolean;
   readonly rows: readonly ProjectRow[];
   readonly folders: readonly string[];
-  folderLabel(folder: string): string;
+  folderLabel: (folder: string) => string;
   readonly addable: readonly Addable[];
-  addProject(address: string, folder: string): void;
-  removeProject(path: string): void;
-  moveProject(path: string, folder: string): void;
-  setDisplayName(path: string, name: string): void;
-  open(row: ProjectRow): void;
-  addFolder(name: string): void;
-  renameFolder(folder: string, to: string): void;
-  removeFolder(folder: string): void;
+  addProject: (address: string, folder: string) => void;
+  removeProject: (path: string) => void;
+  moveProject: (path: string, folder: string) => void;
+  setDisplayName: (path: string, name: string) => void;
+  open: (row: ProjectRow) => void;
+  addFolder: (name: string) => void;
+  renameFolder: (folder: string, to: string) => void;
+  removeFolder: (folder: string) => void;
   readonly buildTypes: readonly string[];
   readonly platforms: readonly string[];
   /* whether the file names its own, or the usual ones hold */
   readonly written: boolean;
-  setBuildTypes(names: readonly string[]): void;
-  setPlatforms(names: readonly string[]): void;
+  setBuildTypes: (names: readonly string[]) => void;
+  setPlatforms: (names: readonly string[]) => void;
   /* building, testing and running */
   readonly runs: DotnetRuns;
   readonly configuration: string;
-  chooseConfiguration(configuration: string): void;
+  chooseConfiguration: (configuration: string) => void;
   readonly startup: string;
-  chooseStartup(path: string): void;
+  chooseStartup: (path: string) => void;
   readonly startable: readonly ProjectRow[];
-  run(): void;
-  debug(): void;
+  run: () => void;
+  debug: () => void;
 }
 
 /* the name under which this browser keeps the page, build type and startup project a person chose of a solution */

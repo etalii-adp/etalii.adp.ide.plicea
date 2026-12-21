@@ -34,10 +34,10 @@ export interface IconPickerProps {
   on: IconActions;
 }
 export interface GivenIcons {
-  ico(name: string, cls?: string): VNode;
-  addIcons(more: Record<string, string>): void;
-  menuIcon(label: string, choice: boolean): string | undefined;
-  IconPicker(props: IconPickerProps): VNode;
+  ico: (name: string, cls?: string) => VNode;
+  addIcons: (more: Record<string, string>) => void;
+  menuIcon: (label: string, choice: boolean) => string | undefined;
+  IconPicker: (props: IconPickerProps) => VNode;
   readonly colours: readonly string[];
 }
 

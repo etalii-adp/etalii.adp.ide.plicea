@@ -152,8 +152,8 @@ function same(one: unknown, other: unknown): boolean {
    read() where it is drawn and changed() where it changed, so that the part that drew it is drawn again, and no
    other. */
 export interface Own {
-  read(): void;
-  changed(): void;
+  read: () => void;
+  changed: () => void;
 }
 export function own(): Own {
   const counter = signal(0);

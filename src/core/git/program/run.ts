@@ -408,9 +408,9 @@ export const gitStarts = (): Readonly<Record<string, number>> => starts;
    is lent to it for that push, and it forgets the ones it keeps on "Forget Credentials". git itself is never handed
    one: the program's credentials are the person's own, with git's credential helper. */
 export interface PushCredentials {
-  lend(address: string, token: string, remember: boolean): Promise<void>;
-  done(): void;
-  forgetAll(): Promise<void>;
+  lend: (address: string, token: string, remember: boolean) => Promise<void>;
+  done: () => void;
+  forgetAll: () => Promise<void>;
 }
 let credentials: PushCredentials | undefined;
 export function useCredentials(given: PushCredentials): void {

@@ -123,16 +123,16 @@ export function reasonOf(error: unknown): string {
 
 export interface Online {
   /** serves a page: its control port */
-  serve(control: MessagePort): void;
+  serve: (control: MessagePort) => void;
   /** where it stands now */
   readonly now: CloneState;
   /** the program, once the clone is there; undefined where it could not be brought up */
-  ready(): Promise<Workspace | undefined>;
+  ready: () => Promise<Workspace | undefined>;
   /** stops what watches the browser's files, of both portals */
-  close(): Promise<void>;
+  close: () => Promise<void>;
   /** hands the browser's database over to the worker of another published version: every page of this one is told to
       load again, and what was written is kept first */
-  retire(): Promise<void>;
+  retire: () => Promise<void>;
 }
 
 /** What a worker tells its pages where a worker of another published version waits for the browser's database. */
@@ -377,7 +377,7 @@ export function online(settings: OnlineSettings): Online {
     serve(control) {
       controls.add(control);
       /* a page that is gone is told nothing more (Node says so of a port whose other end closed) */
-      (control as unknown as { addEventListener?(name: string, listener: () => void): void }).addEventListener?.(
+      (control as unknown as { addEventListener?: (name: string, listener: () => void) => void }).addEventListener?.(
         'close',
         () => {
           controls.delete(control);

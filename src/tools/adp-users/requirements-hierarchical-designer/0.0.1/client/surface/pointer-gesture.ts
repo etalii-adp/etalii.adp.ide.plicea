@@ -34,7 +34,7 @@ export interface PointerPressWiring {
 
 export interface PointerGesture<Target> {
   /** Wiring for a pressable target - an element, a relation. */
-  press(target: Target): PointerPressWiring;
+  press: (target: Target) => PointerPressWiring;
   /**
    * Wiring for the surface itself, deselect-on-click and pan included. Identical to
    * {@link press} except that a press is only begun when it lands on the surface element
@@ -42,9 +42,9 @@ export interface PointerGesture<Target> {
    * guard a label or decoration that is not itself a target would start a background
    * gesture.
    */
-  background(target: Target): PointerPressWiring;
+  background: (target: Target) => PointerPressWiring;
   /** Ends the active gesture with the abandon verdict - the module's Escape handler calls this. */
-  abandon(): void;
+  abandon: () => void;
 }
 
 /**

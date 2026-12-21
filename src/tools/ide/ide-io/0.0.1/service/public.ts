@@ -157,15 +157,15 @@ export interface RunIn {
    its output is told as it comes instead, as a program that speaks a protocol of its own writes it (what it writes to
    its errors is still told line by line) */
 export interface Told {
-  out(line: string, err: boolean): void;
-  exit(code: number): void;
-  bytes?(chunk: Uint8Array): void;
+  out: (line: string, err: boolean) => void;
+  exit: (code: number) => void;
+  bytes?: (chunk: Uint8Array) => void;
 }
 /* a command that was started and runs on: its process, stopping it, and, where it takes input, writing to it */
 export interface Started {
   readonly pid: number;
-  stop(): void;
-  write?(data: string | Uint8Array): void;
+  stop: () => void;
+  write?: (data: string | Uint8Array) => void;
 }
 /* how a command is started: as it runs, with what its environment has beside the program's own, and whether it takes
    what is written to it */

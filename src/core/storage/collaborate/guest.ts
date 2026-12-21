@@ -37,21 +37,21 @@ const PRESENCE_MS = 1000 / 30;
 export interface GuestEvents {
   /* a document as it is to be shown now, as its objects, what identifies it (its id is its item's), and how it is
      shared */
-  drawing?(drawing: Shared, identity: DocumentIdentity, form: SharedForm): void;
+  drawing?: (drawing: Shared, identity: DocumentIdentity, form: SharedForm) => void;
   /* the items of a shared hierarchy, as the host has them now: first with the welcome, then whenever they change */
-  items?(items: readonly SharedItem[]): void;
+  items?: (items: readonly SharedItem[]) => void;
   /* the labels of this page's own Undo and Redo of one document of a shared hierarchy */
-  docLabels?(doc: string, labels: { undo: string; redo: string }): void;
-  roster?(participants: readonly Participant[]): void;
-  presence?(by: string, doing: Doing): void;
-  access?(access: Access): void;
-  trail?(trail: readonly Crumb[]): void;
-  labels?(labels: { undo: string; redo: string }): void;
-  refused?(code: RefusedCode, message: string): void;
-  ended?(why: EndedWhy): void;
+  docLabels?: (doc: string, labels: { undo: string; redo: string }) => void;
+  roster?: (participants: readonly Participant[]) => void;
+  presence?: (by: string, doing: Doing) => void;
+  access?: (access: Access) => void;
+  trail?: (trail: readonly Crumb[]) => void;
+  labels?: (labels: { undo: string; redo: string }) => void;
+  refused?: (code: RefusedCode, message: string) => void;
+  ended?: (why: EndedWhy) => void;
   /* the version of the tool this page makes the documents of a kind with, where it has one: the host says its own
      before it welcomes, and a page that has another takes no part (refused, 'version') */
-  runs?(kind: string): string | undefined;
+  runs?: (kind: string) => string | undefined;
 }
 
 export const ENDED_WORDS: Record<EndedWhy, string> = {

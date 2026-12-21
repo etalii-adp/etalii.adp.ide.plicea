@@ -24,16 +24,16 @@ export interface GlyphBox {
 export interface Bravura {
   readonly version: number;
   /* how far the next sign starts after this one */
-  width(glyph: string): number;
-  box(glyph: string): GlyphBox | undefined;
+  width: (glyph: string) => number;
+  box: (glyph: string) => GlyphBox | undefined;
   /* where a stem or another sign meets this one ('stemUpSE', 'cutOutNW', ...) */
-  anchor(glyph: string, name: string): Pair | undefined;
+  anchor: (glyph: string, name: string) => Pair | undefined;
   /* the thickness or length an engraver draws a kind of line with ('staffLineThickness', 'beamThickness', ...) */
   readonly defaults: Readonly<Record<string, number>>;
   /* the name of the sign a character of the font draws, where it is one */
-  nameOf(char: string): string | undefined;
+  nameOf: (char: string) => string | undefined;
   /* the character of the font a sign is */
-  charOf(glyph: string): string | undefined;
+  charOf: (glyph: string) => string | undefined;
 }
 
 export function bravuraOf(metadata: BravuraMetadata, chars: Readonly<Record<string, string>>): Bravura {

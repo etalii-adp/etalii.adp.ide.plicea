@@ -5,7 +5,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | Guide rule | Lint rule | Held as | Findings |
 | --- | --- | --- | --- |
 | (Plicea's own) | `no-console` | error |  |
-| ADP-API-006 | `typescript/method-signature-style` | warn | 654 |
+| ADP-API-006 | `typescript/method-signature-style` | error |  |
 | ADP-ASYNC-002 | `typescript/no-floating-promises` | error |  |
 | ADP-ASYNC-003 | `typescript/no-misused-promises` | error |  |
 | ADP-ASYNC-004 | `typescript/await-thenable` | error |  |

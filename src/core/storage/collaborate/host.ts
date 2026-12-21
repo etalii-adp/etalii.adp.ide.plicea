@@ -72,29 +72,29 @@ export interface DocSide {
   /* how the document is shared: a drawing, a mind map (forms.ts) */
   form: SharedForm;
   /* the document as it is now, as its objects, with what identifies it; undefined where it cannot be read */
-  drawing(): { identity: DocumentIdentity; drawing: Shared } | undefined;
+  drawing: () => { identity: DocumentIdentity; drawing: Shared } | undefined;
   /* writes the document for the collaboration: as no command of the history (research R8) */
-  write(drawing: Shared): Promise<void>;
+  write: (drawing: Shared) => Promise<void>;
 }
 /* What the host's page hands a collaboration of a hierarchy (an area or a group and what is under it): the items a
    guest sees, and each document of them, by the id of its item; undefined where it is not shared, or is on its way. */
 export interface ScopeSide {
-  items(): SharedItem[];
-  doc(id: string): DocSide | undefined;
+  items: () => SharedItem[];
+  doc: (id: string) => DocSide | undefined;
 }
 /* what the host's page hands a collaboration: one document, or a hierarchy (scope) */
 export type HostSide = (DocSide | { scope: ScopeSide }) & {
   /* the names and kinds of the path to the document, or to the item whose hierarchy is shared, from the root
      (FR-007) */
-  trail(): Crumb[];
+  trail: () => Crumb[];
   /* The version of the tool the host's project makes the documents of each kind that is shared with, where the page
      knows it: a guest is told before it is welcomed and whenever one is another, and takes no part with a page that
      has another version of one of them (toolsNow). */
-  tools?(): readonly SharedTool[];
+  tools?: () => readonly SharedTool[];
   /* the time now, in milliseconds; a test moves it on */
-  now?(): number;
+  now?: () => number;
   /* waits a while; a test does not wait */
-  wait?(ms: number): Promise<void>;
+  wait?: (ms: number) => Promise<void>;
 };
 
 const MESSAGES = {

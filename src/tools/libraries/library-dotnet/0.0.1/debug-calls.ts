@@ -56,7 +56,7 @@ const NO_DEBUGGER =
 interface Session {
   readonly dap: DapClient;
   readonly root: string;
-  stop(): void;
+  stop: () => void;
 }
 const sessions = new Map<string, Session>();
 

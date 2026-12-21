@@ -426,11 +426,11 @@ function sheetOf(box: DeepReadonly<AbmBox>, element: string, sheets: Sheets<AbmB
 
 /* what a diagram asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /* the props the template is drawn with */

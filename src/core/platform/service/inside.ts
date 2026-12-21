@@ -16,16 +16,16 @@ export interface InsideForm<D = unknown> {
   /* the kind of the items it holds, by its name */
   readonly holds: string;
   /* the items the file of a document names, in its order */
-  heldIn(file: unknown): readonly HeldItem[];
+  heldIn: (file: unknown) => readonly HeldItem[];
   /* the document as its file keeps it, which names the items it holds as well (nameOf gives an item's name), and
      the document its tool reads from that */
-  kept(document: D, nameOf: (id: string) => string): unknown;
-  read(file: unknown): D;
+  kept: (document: D, nameOf: (id: string) => string) => unknown;
+  read: (file: unknown) => D;
   /* the document with a new item inside it, among the items it holds already (fresh: added since the project was
      read), and the document without an item and what it said of it */
-  added(document: D, id: string, siblings: ReadonlyArray<{ id: string; fresh: boolean }>): D;
-  removed(document: D, id: string): D;
+  added: (document: D, id: string, siblings: ReadonlyArray<{ id: string; fresh: boolean }>) => D;
+  removed: (document: D, id: string) => D;
   /* What the document says of itself and of the items it holds is put on those items, as the hierarchy of the pages
      shows them; null where nothing was written of it yet. itemOf finds any item of the project. */
-  shown(document: D | null, holder: Writable<Item>, itemOf: (id: string) => Item | undefined): void;
+  shown: (document: D | null, holder: Writable<Item>, itemOf: (id: string) => Item | undefined) => void;
 }

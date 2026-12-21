@@ -7,11 +7,11 @@ import { useRef, useLayoutEffect } from 'preact/hooks';
 /* what a rich view asks of a collaboration, for the document it shows */
 export interface RichTogether {
   /* the entry "Collaborate", where the page offers one */
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /* a caret as it travels */

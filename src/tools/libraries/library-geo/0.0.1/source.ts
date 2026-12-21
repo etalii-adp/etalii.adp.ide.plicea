@@ -22,16 +22,16 @@ export interface GeoSource {
   /* whether the document is the text of the file, which is changed as { text } */
   readonly text?: boolean;
   /* what a document starts as that is not there yet */
-  empty(): unknown;
+  empty: () => unknown;
   /* the features of a document, each with what a filter reads of it as its properties; none for one that cannot be
      read. A map says the zoom it shows them at, where what they are drawn as depends on it (a tactical graphic). */
-  features(doc: unknown, view?: { readonly zoom: number }): readonly GeoFeature[];
+  features: (doc: unknown, view?: { readonly zoom: number }) => readonly GeoFeature[];
   /* changes a document (or its { text }) as asked, and answers the id of a feature that is added; refused with an
      Error that says why, the document unchanged */
-  apply(doc: unknown, edit: GeoEdit, shared: boolean): string;
+  apply: (doc: unknown, edit: GeoEdit, shared: boolean) => string;
   /* how a feature is known as a linkable item of its document (ide-links): its key there, and the id other documents
      name it by, where it has one (on one element of what is drawn as several); its own id for both where not said */
-  link?(feature: LinkedFeature): { key: string; id?: string };
+  link?: (feature: LinkedFeature) => { key: string; id?: string };
 }
 
 const sources = new Map<string, GeoSource>();

@@ -14,6 +14,7 @@ export interface SharedObject {
 export interface Shared<O extends SharedObject = SharedObject> {
   objects: O[];
 }
+/* oxlint-disable typescript/method-signature-style -- methods, so that the lines of a tool's own objects are taken where those of any shared object are */
 /* How the objects of a kind are written as lines and read back: an object is the same where its line is. settled
    puts right what changes of several participants can leave, as a branch whose node is gone, the same way at the host
    and at every guest. */
@@ -28,6 +29,7 @@ export interface Lines<O extends SharedObject = SharedObject> {
   sent?(object: O, before: O | undefined): O;
   merged?(held: O, incoming: O): O;
 }
+/* oxlint-enable typescript/method-signature-style */
 export interface Change<O extends SharedObject = SharedObject> {
   set: O[];
   remove: string[];

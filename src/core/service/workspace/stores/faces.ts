@@ -46,21 +46,21 @@ export interface Opened {
 
 /** The projects that are open in the program (opened.ts, OpenProjects). */
 export interface OpenedProjects {
-  known(projectId: string): Promise<Opened> | undefined;
-  ids(): string[];
-  of(call: Call, projectId: string): Promise<Opened>;
-  close(): void;
-  tellStatus(opened: Opened, call?: Call): Promise<void>;
-  changed(projectId: string, paths: Iterable<string>, call?: Call, forGit?: boolean): Promise<void>;
+  known: (projectId: string) => Promise<Opened> | undefined;
+  ids: () => string[];
+  of: (call: Call, projectId: string) => Promise<Opened>;
+  close: () => void;
+  tellStatus: (opened: Opened, call?: Call) => Promise<void>;
+  changed: (projectId: string, paths: Iterable<string>, call?: Call, forGit?: boolean) => Promise<void>;
   gitChanged: (opened: Opened) => void;
 }
 
 /** The commands a person carried out on a project's files in this session (history.ts, Commands). */
 export interface CommandHistory {
-  did(opened: Opened, accountId: string, id: string, done: Done, typed?: boolean): Promise<void>;
-  snapshot(revision: number, accountId: string, user: string): MessageInitShape<typeof HistorySnapshotSchema>;
-  undo(opened: Opened, accountId: string, entryId: string): Promise<Done>;
-  redo(opened: Opened, accountId: string): Promise<Done>;
+  did: (opened: Opened, accountId: string, id: string, done: Done, typed?: boolean) => Promise<void>;
+  snapshot: (revision: number, accountId: string, user: string) => MessageInitShape<typeof HistorySnapshotSchema>;
+  undo: (opened: Opened, accountId: string, entryId: string) => Promise<Done>;
+  redo: (opened: Opened, accountId: string) => Promise<Done>;
 }
 
 /* what went wrong in finding and loading the versions a project chose: an error where what it chose does not run */
@@ -86,19 +86,19 @@ export type RunningVersion = ToolVersionThere & {
 };
 /** The versions of tools each project runs (../tool-loading.ts, ProjectTools). */
 export interface ToolsRun {
-  within<T>(projectId: string, run: () => T): T;
-  versionsOf(projectId: string): readonly RunningVersion[];
-  problemsOf(projectId: string): readonly ToolProblem[];
+  within: <T>(projectId: string, run: () => T) => T;
+  versionsOf: (projectId: string) => readonly RunningVersion[];
+  problemsOf: (projectId: string) => readonly ToolProblem[];
   /* the tools a project runs none of, by their folders, and of those the ones taken out of Plicea's own folder */
-  offOf(projectId: string): readonly string[];
-  takenOutOf(projectId: string): readonly string[];
-  fileOf(path: string): Buffer | undefined;
-  follow(projectId: string, projectFolder: string): Promise<void>;
+  offOf: (projectId: string) => readonly string[];
+  takenOutOf: (projectId: string) => readonly string[];
+  fileOf: (path: string) => Buffer | undefined;
+  follow: (projectId: string, projectFolder: string) => Promise<void>;
   /* the kinds of a project whose tool is another since this was last asked, by name */
-  turnedOf(projectId: string): ReadonlySet<string>;
+  turnedOf: (projectId: string) => ReadonlySet<string>;
   /* looks at the places tools are found in again and gives every project its versions anew; asked: by a person,
      with Reload of Settings > Tools */
-  reload(asked?: boolean): Promise<void>;
+  reload: (asked?: boolean) => Promise<void>;
 }
 
 /** What an agent says: its words, the items they name, and what it did to get there, a few words each. */
@@ -126,11 +126,11 @@ export type Answering = (
 export interface Answerer {
   /* Who answers a question a person asks in a project, worked out before the question is said: it refuses, in
      words, where nothing can answer, so that a question nobody would answer is not kept. */
-  prepare(project: Opened, call: Call): Promise<Answering>;
+  prepare: (project: Opened, call: Call) => Promise<Answering>;
   /* the conversations a project starts with, where none are kept */
-  seed?(project: Opened): Promise<Conversation[]>;
+  seed?: (project: Opened) => Promise<Conversation[]>;
   /* told that a conversation is gone, so that what it held for it is let go */
-  forget?(conversationId: string): void;
+  forget?: (conversationId: string) => void;
   /* whether a question it was still answering when its part stopped is answered when the part starts again: true for
      an agent that only reads, as the example agent does, which a page's storage that starts again would otherwise leave
      with a question nobody answers; an agent that may change things is not asked twice without the person */

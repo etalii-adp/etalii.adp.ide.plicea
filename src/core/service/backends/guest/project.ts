@@ -36,9 +36,9 @@ export interface GuestServer {
   readonly backend: Backend;
   /* writes files into the worker's folder, each by its path from it, and takes away the ones given as null; answers
      the folder, as the program in the worker names it */
-  files(changes: ReadonlyArray<readonly [path: string, text: string | null]>): Promise<string>;
+  files: (changes: ReadonlyArray<readonly [path: string, text: string | null]>) => Promise<string>;
   /* the text of files of the worker's folder; null for one that is not there */
-  read(paths: readonly string[]): Promise<Array<string | null>>;
+  read: (paths: readonly string[]) => Promise<Array<string | null>>;
 }
 
 /** An item as the host names it: what it is, and the item that holds it. */

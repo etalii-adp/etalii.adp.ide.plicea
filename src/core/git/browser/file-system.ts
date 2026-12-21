@@ -1,5 +1,6 @@
 /* The file system the browser's git works on, and the bytes it reads and writes there. */
 
+/* oxlint-disable typescript/method-signature-style -- methods, so that Node's fs, whose functions are overloaded, and the worker's are taken as one */
 /** The part of a file system the browser's git and isomorphic-git use: `node:fs/promises` as the clone's worker has it. */
 export interface RunnerFs {
   promises: {
@@ -30,10 +31,11 @@ export interface RunnerFs {
     chmod?(path: string, mode: number): Promise<void>;
   };
 }
+/* oxlint-enable typescript/method-signature-style */
 
 export const encoder = new TextEncoder();
 export const decoder = new TextDecoder();
 export type Bytes = Uint8Array;
 /* Buffer is there in Node and, by the worker's own copy of it, in the browser: isomorphic-git needs it as well */
 export const asBuffer = (bytes: Bytes): Buffer =>
-  (globalThis as unknown as { Buffer: { from(bytes: Bytes): Buffer } }).Buffer.from(bytes);
+  (globalThis as unknown as { Buffer: { from: (bytes: Bytes) => Buffer } }).Buffer.from(bytes);

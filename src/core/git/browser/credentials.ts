@@ -6,10 +6,10 @@
 
 /** Where remembered tokens are kept: the browser's database in the worker, memory in the tests. */
 export interface TokenStore {
-  get(address: string): Promise<string | undefined>;
-  set(address: string, token: string): Promise<void>;
-  delete(address: string): Promise<void>;
-  clear(): Promise<void>;
+  get: (address: string) => Promise<string | undefined>;
+  set: (address: string, token: string) => Promise<void>;
+  delete: (address: string) => Promise<void>;
+  clear: () => Promise<void>;
 }
 
 export function memoryTokens(): TokenStore & { readonly kept: Map<string, string> } {

@@ -19,9 +19,9 @@ export interface Cloud {
   progress: number;
   /* turns to a picture; byHand is the visitor's choice: the chosen picture's time starts again, even when it already shows,
      and the cloud goes on turning by itself from there */
-  show(index: number, byHand?: boolean): void;
+  show: (index: number, byHand?: boolean) => void;
   /* stops drawing and listening, for a cloud on a part of a page that goes away, such as a dialog */
-  stop(): void;
+  stop: () => void;
 }
 
 /* dots along the strokes of a picture, n of them, ordered from top to bottom so that a point keeps roughly its height

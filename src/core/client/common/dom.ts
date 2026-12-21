@@ -123,7 +123,7 @@ interface Layer {
   ownerDocument: Document;
   firstChild: null;
   childNodes: Node[];
-  insertBefore(node: Node, before: Node | null): Node;
+  insertBefore: (node: Node, before: Node | null) => Node;
 }
 const layers = new WeakMap<Element, Layer>();
 const layer = (): Layer => ({

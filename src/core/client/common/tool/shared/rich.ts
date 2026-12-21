@@ -32,13 +32,13 @@ export type Form = 'h1' | 'h2' | 'h3' | 'p' | 'ul' | 'ol' | 'check' | 'quote' | 
 export interface RichFormat<B extends RichBlock> {
   /* the blocks of a text; where a large text is read a part at a time, more says that what is not read yet is its
      last block, and the blocks are asked for again a moment later */
-  blocks(text: string): B[] & { readonly more?: boolean };
+  blocks: (text: string) => B[] & { readonly more?: boolean };
   /* what a block shows */
-  shown(block: B, text: string): ShownNode[];
+  shown: (block: B, text: string) => ShownNode[];
   /* the document's text once a block shows `shown`; the same text where nothing of it changed */
-  write(text: string, block: B, shown: readonly ShownNode[]): string;
+  write: (text: string, block: B, shown: readonly ShownNode[]) => string;
   /* the document's text once a block takes another form; undefined where it cannot */
-  form(text: string, block: B, form: Form): string | undefined;
+  form: (text: string, block: B, form: Form) => string | undefined;
   /* the forms the bar offers, in its order */
   readonly forms: readonly Form[];
 }
@@ -50,13 +50,13 @@ export interface RichProps<B extends RichBlock> {
   locked: string | null;
   /* writes the document's text as one change, with its label; from is the text it was made from, so that what
      reached the document since (another's change, where it is shared) is kept beside it */
-  write(text: string, label: string, from: string): void;
+  write: (text: string, label: string, from: string) => void;
   /* Undo and Redo of the page */
-  undo(redo: boolean): void;
+  undo: (redo: boolean) => void;
   /* asks the address of a link, and calls back with it */
-  askLink(given: string, then: (address: string) => void): void;
+  askLink: (given: string, then: (address: string) => void) => void;
   /* a link was clicked with Ctrl (Cmd): its address */
-  follow(address: string, at: { x: number; y: number }): void;
+  follow: (address: string, at: { x: number; y: number }) => void;
   /* a class the document's element gets, for the look of the tool */
   className?: string;
   /* a picture of the document that is a file of the project, as an address an img shows, once it is read */

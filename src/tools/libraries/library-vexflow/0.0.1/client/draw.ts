@@ -282,7 +282,10 @@ function decorate(vf: VF, note: Note, sign: NoteSign): void {
   }
 }
 
-const boxOf = (box: { getX(): number; getY(): number; getW(): number; getH(): number }, top: number): SignBox => ({
+const boxOf = (
+  box: { getX: () => number; getY: () => number; getW: () => number; getH: () => number },
+  top: number,
+): SignBox => ({
   x: box.getX() / UNIT,
   y: box.getY() / UNIT - top,
   width: box.getW() / UNIT,

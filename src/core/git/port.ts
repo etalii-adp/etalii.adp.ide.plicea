@@ -348,9 +348,9 @@ export interface GitRoot {
   /** the repository's folder, and the project's root folder from it with / between its folders */
   readonly repository: string;
   readonly root: string;
-  state(): Promise<RootRead>;
-  seen(): Promise<RootRead>;
-  settled(): Promise<RootRead>;
-  refresh(tell?: boolean): Promise<RootRead>;
-  isNow(state: RootRead): boolean;
+  state: () => Promise<RootRead>;
+  seen: () => Promise<RootRead>;
+  settled: () => Promise<RootRead>;
+  refresh: (tell?: boolean) => Promise<RootRead>;
+  isNow: (state: RootRead) => boolean;
 }

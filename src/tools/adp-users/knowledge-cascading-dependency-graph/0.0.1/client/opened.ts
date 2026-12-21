@@ -315,11 +315,11 @@ export const placeAt = (doc: DeepReadonly<CascadingDocument>, at: Point): Point 
 
 /* what a cascading dependency graph asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /* the ways to work on the graph: select and move, or draw the dependencies between its elements */

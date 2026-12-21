@@ -23,12 +23,12 @@ export interface PackageView {
   readonly unreadable: string | null;
   readonly locked: boolean;
   /* changes the text with a change of ../package-json.ts */
-  edit(by: (text: string) => string): void;
-  setField(field: PackageField, value: string): void;
-  setScript(name: string, command: string): void;
-  removeScript(name: string): void;
-  setDependency(name: string, range: string, dev: boolean): void;
-  removeDependency(name: string): void;
+  edit: (by: (text: string) => string) => void;
+  setField: (field: PackageField, value: string) => void;
+  setScript: (name: string, command: string) => void;
+  removeScript: (name: string) => void;
+  setDependency: (name: string, range: string, dev: boolean) => void;
+  removeDependency: (name: string) => void;
 }
 
 /** Works out what the pages of a package draw, and how they change it. */

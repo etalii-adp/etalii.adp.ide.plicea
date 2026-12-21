@@ -45,12 +45,12 @@ const LEAST = 80;
    once the page mounts it, so that the docks import nothing of opening, which imports them: whether a tool window can
    show as one, showing it as one, opening and closing its tab, and taking it back to the docks. */
 export interface AsDocument {
-  offered(id: PanelId): boolean;
-  enter(id: PanelId): void;
-  open(id: PanelId): void;
-  close(id: PanelId): void;
-  leave(id: PanelId): void;
-  shows(id: PanelId): boolean;
+  offered: (id: PanelId) => boolean;
+  enter: (id: PanelId) => void;
+  open: (id: PanelId) => void;
+  close: (id: PanelId) => void;
+  leave: (id: PanelId) => void;
+  shows: (id: PanelId) => boolean;
 }
 let asDocument: AsDocument | null = null;
 export const documentsAre = (given: AsDocument): void => void (asDocument = given);

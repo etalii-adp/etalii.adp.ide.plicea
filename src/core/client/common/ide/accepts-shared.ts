@@ -2,6 +2,6 @@
    template imports nothing of its module, which draws it, so what both read is here. */
 
 export interface AcceptsActions {
-  filter(text: string): void;
-  toggle(kind: string): void;
+  filter: (text: string) => void;
+  toggle: (kind: string) => void;
 }

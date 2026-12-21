@@ -14,7 +14,7 @@ interface Measured {
 }
 interface Context2D {
   font: string;
-  measureText(text: string): Measured;
+  measureText: (text: string) => Measured;
 }
 
 /* the size in pixels a CSS font names: '30pt Bravura,Academico' is 40 */
@@ -42,7 +42,7 @@ const pageContext = (): Context2D | undefined => {
   return context && typeof (context as Context2D).measureText === 'function' ? (context as Context2D) : undefined;
 };
 
-export function measuringCanvas(bravura: Bravura): { getContext(kind: string): Context2D } {
+export function measuringCanvas(bravura: Bravura): { getContext: (kind: string) => Context2D } {
   let page: Context2D | undefined | null = null;
   const context: Context2D = {
     font: '10px serif',
