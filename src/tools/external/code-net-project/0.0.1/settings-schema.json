@@ -2,23 +2,28 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/code-net-project/settings-schema.json",
   "title": ".NET Project",
-  "description": "The settings of a .NET project of the .NET Project tool, as the .adp file of its level keeps them: its file, *.csproj, holds only its MSBuild project, so it has no folder of its own, and its id and name are its entry in the level.",
+  "description": "The settings of a .NET project of the .NET Project tool, as its .adp file keeps them. It is kept as the folder of its project file, which is named after the folder (Atlas.Grid/Atlas.Grid.csproj), and this file is the .adp in that folder: it holds the C# files and folders of the project as its elements. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",
   "allOf": [
     {
       "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/folder"
+    },
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/level"
     }
   ],
   "properties": {
     "kind": {
       "const": "adp/code-net-project@0.0.1"
-    },
-    "file": {
-      "description": "The name of its file, where that is not made from its name. It ends in .csproj.",
-      "type": "string",
-      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
-      "pattern": "\\.csproj$"
     }
   },
-  "unevaluatedProperties": false
+  "unevaluatedProperties": false,
+  "$defs": {
+    "userSettings": {
+      "$ref": "../tools-settings-common-schema.json#/$defs/userSettings"
+    }
+  }
 }

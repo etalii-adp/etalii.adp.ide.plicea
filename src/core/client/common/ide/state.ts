@@ -8,6 +8,7 @@ import { type Docked, layoutFrom, PLACES, type Shown } from './places';
 import { project } from './storage';
 import type { DocMode, GitLog, Item, PanelId, PropSheet, Severity, View } from './types';
 import { keptLayout, layoutOf, settledLayout, type Layout } from './split-layout';
+import { present } from '../../../platform/present';
 
 export interface State {
   /* the selected item, and the item the document area shows */
@@ -258,7 +259,7 @@ export function fillState(start: State, keeps = true): void {
 }
 
 /* the state as the workbench store keeps it; a file of the File System view is kept as the item it belongs to */
-const kept = (item: Item): string => nearest(item.pseudo ? item.parent! : item).id;
+const kept = (item: Item): string => nearest(item.pseudo ? present(item.parent, 'item.parent') : item).id;
 export function windowState(): WindowState {
   return {
     selectedId: kept(state.selected),

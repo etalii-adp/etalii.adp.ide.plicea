@@ -27,6 +27,8 @@ const tools = 'src/tools/';
 const BACKEND_TOOL =
   /^src\/tools\/(?:external\/github|[\w-]+)\/[\w-]+\/((disk|service)\/|kind\.ts$)|^src\/core\/(platform\/(service\/|disk(\.ts)?$)|loader\/(service\/|(readers|set)(\.ts)?$))/;
 const isBackendTool = file => BACKEND_TOOL.test(file);
+/* the check that a value is there instead of `!` (ADP-SAFETY-006), which every part of the code may use */
+const PRESENT = 'src/core/platform/present';
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT =
   /^src\/core\/(platform\/(kind|formerly|starting|order|client\/[\w-]+)|loader\/client\/[\w-]+)(\.ts)?$/;
@@ -277,6 +279,8 @@ function formMay(file, named) {
     reached === storage + 'ids' ||
     /* the one way every id is made (a ShortGuid), with which a starter names what it holds */
     reached === 'src/core/platform/ids' ||
+    /* the check that a value is there, which every part may use */
+    reached === PRESENT ||
     /* the one order names are kept in where they are written */
     reached === 'src/core/platform/order' ||
     /* the shapes of the documents, types alone, which the IDE's hierarchy hands the forms (etalii.adp spec 116) */
@@ -528,6 +532,7 @@ export function findingsIn(file, source, names) {
       );
     if (
       (file.startsWith(CLONE_WORKER) || file.startsWith(git)) &&
+      reached !== PRESENT &&
       (reached.startsWith('src/core/client/common/ide/') || (inToolFolder(reached) && !isBackendTool(reached)))
     )
       found.push(
@@ -828,10 +833,11 @@ const LAYERS = [
   ['log', /^src\/core\/log\./, 0],
   ['contract', /^src\/core\/storage\/gen\//, 0],
   /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116), and the making of every
-     id (src/core/platform/ids.ts), which the tools import and the storage hands on */
+     id (src/core/platform/ids.ts), which the tools import and the storage hands on, and the check that a value is there
+     (src/core/platform/present.ts), which every part may use */
   [
     'shared',
-    /^src\/core\/(symbols\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/ids\.)/,
+    /^src\/core\/(symbols\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/(ids|present)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],

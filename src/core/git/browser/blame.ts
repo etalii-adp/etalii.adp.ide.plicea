@@ -7,6 +7,7 @@ import { linesOf } from '../diff/three-way';
 import { linesWere } from '../diff/lines';
 import { refuse, short, type Answering, type Commit, type Repository } from './repository';
 import git from 'isomorphic-git';
+import { present } from '../../platform/present';
 
 /* the lines of a commit's text that are still to be given a commit: where each is in the text that was asked for */
 interface Pending {
@@ -59,11 +60,13 @@ export function blame(r: Repository): Answering {
       commits.set(start, await commitOf(dir, start, shallow));
       while (waiting.size) {
         const [oid] = [...waiting.keys()].sort(
-          (a, b) => commits.get(b)!.committer.timestamp - commits.get(a)!.committer.timestamp,
+          (a, b) =>
+            present(commits.get(b), 'commits.get(b)').committer.timestamp -
+            present(commits.get(a), 'commits.get(a)').committer.timestamp,
         );
-        const pending = waiting.get(oid)!;
+        const pending = present(waiting.get(oid), 'waiting.get(oid)');
         waiting.delete(oid);
-        const commit = commits.get(oid)!;
+        const commit = present(commits.get(oid), 'commits.get(oid)');
         for (const parent of commit.parents) {
           if (pending.to.every(to => to === undefined)) {
             break;

@@ -24,6 +24,7 @@ import type {
   WizardRecipe,
 } from '../../../platform/kind';
 import { GROUP } from '../../../loader/system';
+import { present } from '../../../platform/present';
 
 type Size = MessageInitShape<typeof SolutionSizeSchema>;
 type Question = MessageInitShape<typeof WizardQuestionSchema>;
@@ -285,7 +286,9 @@ const made = once(() => {
   const LARGE = ['distributed', 'platform'];
   /* the sizes that are asked about an option, among some: a recipe is not offered where what it needs cannot be chosen */
   const askedOf = (optionId: string, among: string[]): string[] => {
-    const question = QUESTIONS.find(candidate => candidate.options!.some(option => option.id === optionId));
+    const question = QUESTIONS.find(candidate =>
+      present(candidate.options, 'candidate.options').some(option => option.id === optionId),
+    );
     return question ? among.filter(size => !question.sizes?.length || question.sizes.includes(size)) : among;
   };
   const MAKING: WizardMaking = {
@@ -307,7 +310,9 @@ const made = once(() => {
      what it holds, and so is a kind it takes; a recipe that needs an option nobody offers is not offered at all, and one
      that is left with nothing either. What is left out is written down, for whoever wonders where it went. */
   const KIND_NAMES = new Set<string>(KINDS.map(kind => kind.name));
-  const OFFERED_IDS = new Set(QUESTIONS.flatMap(question => (question.options ?? []).map(option => option.id!)));
+  const OFFERED_IDS = new Set(
+    QUESTIONS.flatMap(question => (question.options ?? []).map(option => present(option.id, 'option.id'))),
+  );
   function inBuild(recipe: WizardRecipe): Recipe | undefined {
     const left: string[] = [];
     const keep = (elements: readonly WizardElement[]): Element[] =>

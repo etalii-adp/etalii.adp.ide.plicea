@@ -15,6 +15,7 @@ import {
   repositoryOf,
   tabOf,
   unwritable,
+  wrapsFolder,
 } from './model';
 import { portal } from './portal';
 import { toolHost } from './tool-host';
@@ -105,17 +106,19 @@ export function sheetOf(item: Item): PropSheet {
         'Stored as',
         embedded(item) && item.parent
           ? 'Inside ' + filesOf(item.parent)[0] + ' of ' + item.parent.name
-          : storedAsFiles(item)
-            ? filesOf(item).length + ' files in a folder'
-            : box
-              ? 'Folder with a .adp file'
-              : 'One file',
+          : wrapsFolder(item)
+            ? 'The folder of ' + filesOf(item)[0]
+            : storedAsFiles(item)
+              ? filesOf(item).length + ' files in a folder'
+              : box
+                ? 'Folder with a .adp file'
+                : 'One file',
       ],
       box && ['View as', { mode: 1 }],
       box && ['Show all files', { all: 1 }],
       ['Settings from', item.mode || item.own ? '.adp, overridden by .user.adp' : '.adp'],
       /* a file that is read-only on disk says so where what a link brings says where it is from */
-      !!unwritable(item) && ['Access', unwritable(item)!],
+      !!unwritable(item) && ['Access', unwritable(item) ?? ''],
     ]),
   ];
   /* a link says it of itself, and what is under one says where it comes from */

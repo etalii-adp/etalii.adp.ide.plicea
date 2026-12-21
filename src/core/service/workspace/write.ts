@@ -182,7 +182,9 @@ export class Changes {
         }
         made.add(step.path);
       } else if (step.do === 'rename') {
-        const [from, to] = [await this.entry(step.from), await this.entry(step.to)];
+        /* a rename after another may name what that one moved, by where it is then (a project file in the folder of
+           its project that was renamed) */
+        const [from, to] = [await this.entry(before(step.from)), await this.entry(step.to)];
         if (!(await exists(from))) {
           throw new Refused('gone', `${step.from} is no longer there.`);
         }

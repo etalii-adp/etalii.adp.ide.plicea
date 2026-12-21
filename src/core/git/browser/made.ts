@@ -7,6 +7,7 @@ import type { Bytes, RunnerFs } from './file-system';
 import { writeIndex } from './index-file';
 import git from 'isomorphic-git';
 import { textOrder } from '../../platform/order';
+import { present } from '../../platform/present';
 
 export interface MadeCommit {
   /* the name the others know it by */
@@ -96,7 +97,7 @@ export async function makeRepository(
         throw new Error(`The commit ${commit.id} follows ${parent}, which is not given before it.`);
       }
       before.add(parent);
-      for (const one of behind.get(parent)!) {
+      for (const one of present(behind.get(parent), 'behind.get(parent)')) {
         before.add(one);
       }
     }

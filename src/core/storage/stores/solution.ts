@@ -20,6 +20,7 @@ import { newCallId } from '../ids';
 import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
 import type { Done, Item, Writable } from '../views';
+import { present } from '../../platform/present';
 
 type Live = Writable<Item>;
 export interface Added extends Done {
@@ -652,7 +653,7 @@ export class SolutionStore {
     }
     /* once every item is there, the ones that name others can point at them */
     for (const sent of items) {
-      const live = this.live.get(sent.id)!;
+      const live = present(this.live.get(sent.id), 'this.live.get(sent.id)');
       const parent = this.live.get(sent.parentId) ?? null;
       /* an item that went to another level leaves the one it was in */
       if (live.parent && live.parent !== parent && live.parent.children?.includes(live)) {
@@ -661,7 +662,7 @@ export class SolutionStore {
       live.parent = parent;
     }
     for (const sent of items) {
-      const live = this.live.get(sent.id)!;
+      const live = present(this.live.get(sent.id), 'this.live.get(sent.id)');
       /* the ids of its children are sent with a level that is held open, and an empty level has none to send */
       if (sent.container && (sent.children.length || !sent.childCount)) {
         this.listed(live, sent.children);

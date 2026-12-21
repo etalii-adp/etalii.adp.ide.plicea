@@ -29,6 +29,7 @@ import {
   BAR,
   useRichText,
 } from './rich';
+import { present } from '../../../../platform/present';
 
 /* the elements a shown node is drawn as */
 function drawn(node: ShownNode): ComponentChild {
@@ -174,7 +175,7 @@ export function RichText<B extends RichBlock>(props: RichProps<B>): VNode {
                 aria-label={button.label}
                 onMouseDown={event => event.preventDefault()}
                 onClick={() => {
-                  button.mark ? mark(button.mark) : form(button.form!);
+                  button.mark ? mark(button.mark) : form(present(button.form, 'button.form'));
                 }}
               >
                 {button.icon}

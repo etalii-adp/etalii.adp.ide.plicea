@@ -23,6 +23,7 @@ import { VERSION } from '../core/service/version';
 import { ProjectTools } from '../core/service/workspace/tool-loading';
 import type { GivenTools } from '../core/loader/set';
 import type { Statements } from '../core/loader/loaded';
+import { present } from '../core/platform/present';
 
 export interface Arguments {
   /* a folder in a clone: the project to open; the folder the program was started in where none is named */
@@ -293,8 +294,8 @@ export async function start(
   }
   /* what the computer had before the set-up is taken into the data folder when it is made, and what the users' files
      say is the accounts' from the start */
-  setUp.fill = data => workspace.users!.takeIn(data);
-  await workspace.users!.sync();
+  setUp.fill = data => present(workspace.users, 'workspace.users').takeIn(data);
+  await present(workspace.users, 'workspace.users').sync();
   let listening!: Listening;
   let adminListening: Listening | undefined;
   /* the address people open: the one a proxy in front of it is reached at, or the one it listens on */

@@ -25,6 +25,7 @@ import {
 } from './secrets';
 import { accountOf, type Workspace } from './shared';
 import { textOrder } from '../../../platform/order';
+import { present } from '../../../platform/present';
 
 /* the names of the files the levels are kept in */
 export const HOST_SETTINGS = 'host-settings.yaml';
@@ -341,7 +342,9 @@ export function serveLayers(workspace: Workspace): void {
              what the tool that ran found in them is no longer said, and what this one finds is */
           const turned = workspace.tools?.turnedOf(projectId) ?? new Set<string>();
           if (turned.size && project.disk.useTools(turned)) {
-            await workspace.tools!.within(projectId, () => workspace.opened.changed(projectId, []));
+            await present(workspace.tools, 'workspace.tools').within(projectId, () =>
+              workspace.opened.changed(projectId, []),
+            );
           }
           /* what went wrong in finding them is in the project's Problems */
           await workspace.opened.tellStatus(project);

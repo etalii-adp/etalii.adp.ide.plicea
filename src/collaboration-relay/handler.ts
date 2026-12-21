@@ -97,7 +97,7 @@ function ownPassage(url: URL): Own | undefined {
   }
   /* a repository's path ends in .git, but on Azure DevOps, whose addresses are {organization}/{project}/_git/{name} */
   const azure = host === 'dev.azure.com' && rest.length === 4 && rest[2] === '_git';
-  if (!azure && !(rest.length >= 2 && rest.at(-1)!.endsWith('.git'))) {
+  if (!azure && !(rest.length >= 2 && (rest.at(-1) ?? '').endsWith('.git'))) {
     return undefined;
   }
   return { host: host.toLowerCase(), path: '/' + rest.join('/'), which, service };

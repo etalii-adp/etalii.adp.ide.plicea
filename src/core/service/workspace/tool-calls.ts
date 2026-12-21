@@ -18,6 +18,7 @@ import { toolSettingsFor } from './stores/layers';
 import { accountOf, type Workspace } from './stores/shared';
 import { readKept, writeKept } from './system';
 import { toolIo, toolOffer } from './tool-io';
+import { documentOf } from './stores/content';
 
 export { offerToolCalls } from './tool-io';
 
@@ -73,7 +74,10 @@ export function serveToolCalls(workspace: Workspace): void {
       /* where the project and the item's file are, where the program runs on the folders of a computer */
       const where = toolOffer().online
         ? undefined
-        : await Promise.all([project.disk.absolute(''), project.disk.absolute(node.path)]).then(
+        : await Promise.all([
+            project.disk.absolute(''),
+            project.disk.absolute(documentOf(project.disk, node) ?? node.path),
+          ]).then(
             ([root, file]) => ({ root, file }),
             () => undefined,
           );

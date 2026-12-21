@@ -3,6 +3,7 @@
    GitHub marks the words of a changed line. The lines of a change are compared as one text, so a word that moved to
    the next line is no change. Nothing here knows a page. */
 import { stepsWithin } from './lines';
+import { present } from '../../platform/present';
 
 /* a piece of a line: its text, and whether it is in this side alone */
 export interface Piece {
@@ -46,8 +47,8 @@ function piecesOf(words: readonly string[], changed: readonly boolean[]): Pieces
     });
     const joined: Piece[] = [];
     for (const piece of line) {
-      if (joined.length && joined.at(-1)!.changed === piece.changed) {
-        joined.at(-1)!.text += piece.text;
+      if (joined.length && present(joined.at(-1), 'joined.at(-1)').changed === piece.changed) {
+        present(joined.at(-1), 'joined.at(-1)').text += piece.text;
       } else {
         joined.push({ ...piece });
       }

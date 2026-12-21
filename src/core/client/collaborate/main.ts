@@ -31,6 +31,7 @@ const PARTS = BASE_TOOLS.parts;
 const { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf, namedTools } =
   viewsOf(PAGE_TOOLS);
 import type { GuestPresenceOf } from '../common/tool/contract';
+import { present } from '../../platform/present';
 
 /* how each kind of item is shared, as the tools this page is given say (their collaborate/ folders), and the presence
    it draws of the others, as collaborate's part draws it (etalii.adp spec 113): the parts come from their packages
@@ -123,7 +124,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
       made.access(guest.access);
       storage = new Storage(made);
       shown = true;
-      says(portalOf(presence!, made));
+      says(portalOf(present(presence, 'presence'), made));
       void show();
     },
     refused: (code, message) => {
@@ -188,7 +189,7 @@ function portalOf(presence: GuestPresenceOf, scoped?: ScopeGuestBackend): Portal
     canvas: !!scoped,
     single: true,
     guest: true,
-    storage: () => storage!,
+    storage: () => present(storage, 'storage'),
     collaborate: presence.collaborate,
     ...(presence.whereabouts ? { whereabouts: presence.whereabouts } : {}),
     views: { viewOf, showsOf, addedOf, keptOf, ownTextOf, textFileOf, thumbOf, settingsOf, namedTools },

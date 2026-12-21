@@ -22,6 +22,7 @@ import { Wire, type WireOptions } from '../common/wire/client';
 import type { Socket } from '../common/wire/socket';
 import { CLONE_FAILED, portSocket, type PortSocket } from './port-socket';
 import { workerPort } from './tabs';
+import { present } from '../../../platform/present';
 
 /* what the build of the published website writes in (research R9); a build that names none leaves them out */
 declare const PLICEA_COMMIT: string | undefined;
@@ -268,11 +269,11 @@ export function filesOver(control: MessagePort): {
     if (!asked) {
       return;
     }
-    waiting.delete(id!);
-    if (answer!.error) {
-      asked.failed(new Error(answer!.error));
+    waiting.delete(present(id, 'id'));
+    if (present(answer, 'answer').error) {
+      asked.failed(new Error(present(answer, 'answer').error));
     } else {
-      asked.done(answer!);
+      asked.done(present(answer, 'answer'));
     }
   });
   const ask = (word: (id: number) => object): Promise<Answer> =>

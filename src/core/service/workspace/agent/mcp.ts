@@ -10,6 +10,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { annotationsOf, type AgentTools } from './tools';
+import { present } from '../../../platform/present';
 
 /* the versions of MCP this server speaks, the latest first */
 const VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'];
@@ -117,7 +118,12 @@ export class McpServer {
       }
       response.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
       response.write(': open\n\n');
-      const streams = this.streams.get(token!) ?? this.streams.set(token!, new Set()).get(token!)!;
+      const streams =
+        this.streams.get(present(token, 'token')) ??
+        present(
+          this.streams.set(present(token, 'token'), new Set()).get(present(token, 'token')),
+          "this.streams.set(present(token, 'token'), new Set()).get(...",
+        );
       streams.add(response);
       request.on('close', () => streams.delete(response));
       return;

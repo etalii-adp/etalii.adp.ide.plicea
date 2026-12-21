@@ -6,6 +6,7 @@ import type { VNode } from 'preact';
 import type { Item, PropGroup, Tool, ToolHost } from '../../client/common/tool/kit';
 import type { PageTools } from './page-tools';
 import type { ToolClient } from '../../platform/client/statement';
+import { present } from '../../platform/present';
 
 /* what draws the items of each kind of a source, and what its tools add to the kinds of others */
 export function viewsOf(tools: PageTools) {
@@ -69,7 +70,7 @@ export function viewsOf(tools: PageTools) {
       return (items, host) => [
         ...(own ? own(items, host) : []),
         ...added.flatMap(one =>
-          one.runs!(
+          present(one.runs, 'one.runs')(
             items.filter(item => !one.added || (!!one.tool && !!item.tools?.includes(one.tool))),
             host,
           ),

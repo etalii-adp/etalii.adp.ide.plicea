@@ -13,6 +13,7 @@ import { portal } from './portal';
 import type { Item, Point, View } from './types';
 import { ZOOM_STEP } from '../tool/shared/zoom';
 import { type CanvasActions, type Arrows, useCard } from './canvas-shared';
+import { present } from '../../../platform/present';
 
 /* the small picture on the card of an item whose tool is one of the page's own (the tools other tools are made of, and
    the text that every other item without a picture of its own shows); a tool of its own folder gives its own
@@ -68,7 +69,11 @@ const Card = (props: { item: Item; place: number; at: Point; selected: boolean }
               {child.name}
             </li>
           ))}
-          {(item.childCount ?? 0) > 5 ? <li class="more">{`and ${item.childCount! - 5} more`}</li> : ''}
+          {(item.childCount ?? 0) > 5 ? (
+            <li class="more">{`and ${present(item.childCount, 'item.childCount') - 5} more`}</li>
+          ) : (
+            ''
+          )}
           {item.childCount ? '' : <li class="more">Empty</li>}
         </ul>
       ) : item.attributes ? (

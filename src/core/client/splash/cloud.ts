@@ -2,6 +2,7 @@
    its place from left to right is the first picture, and its depth is the next one. Turning the cloud a quarter brings
    the next picture to the front, so nothing is redrawn: the same points are only looked at from somewhere else. */
 import type { Stroke } from './shapes';
+import { present } from '../../platform/present';
 
 export type Rgb = number[];
 /* one colour per picture, and the accent one point in nine takes */
@@ -88,7 +89,7 @@ export function makeCloud(
 ): Cloud {
   const N = points;
   const P = pictures.map(picture => cloudPoints(picture, N));
-  const context = canvas.getContext('2d')!;
+  const context = present(canvas.getContext('2d'), "canvas.getContext('2d')");
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const depth = new Float32Array(N);
   const tone = new Uint8Array(N);

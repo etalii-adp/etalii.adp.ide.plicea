@@ -7,6 +7,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import { parse } from 'yaml';
 import type { Bytes, RunnerFs } from '../git/browser/file-system';
 import { makeRepository, type Made, type MadeCommit } from '../git/browser/made';
+import { present } from '../platform/present';
 
 interface HistoryCommit {
   id: string;
@@ -70,7 +71,7 @@ function before(path: string, bytes: Bytes, change: { line: string; was?: string
   if (change.was === undefined) {
     lines.splice(at, 1);
   } else {
-    lines[at] = lines[at].replace(change.line, () => change.was!);
+    lines[at] = lines[at].replace(change.line, () => present(change.was, 'change.was'));
   }
   return encoder.encode(lines.join('\n'));
 }
@@ -111,7 +112,7 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
     if (added.some(folder => under(path, folder))) {
       working.set(path, bytes);
     } else if (edited.has(path)) {
-      committed.set(path, before(path, bytes, edited.get(path)!));
+      committed.set(path, before(path, bytes, present(edited.get(path), 'edited.get(path)')));
       working.set(path, bytes);
     } else {
       committed.set(path, bytes);
@@ -134,7 +135,7 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
         throw wrong(`${path}, which ${commit.id} brings, is no file or folder of the examples.`);
       }
       if (brought.has(path)) {
-        throw wrong(`${path} is brought by ${brought.get(path)!.id} and by ${commit.id}.`);
+        throw wrong(`${path} is brought by ${present(brought.get(path), 'brought.get(path)').id} and by ${commit.id}.`);
       }
       if (commit.only === 'remote') {
         throw wrong(`${commit.id} is only on the remote and brings ${path}, which the files here would then lack.`);
@@ -155,7 +156,7 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
       throw wrong(`no commit brings ${path}.`);
     }
     owner.set(path, best[1].id);
-    own.get(best[1].id)!.set(`${EXAMPLES}/${path}`, bytes);
+    present(own.get(best[1].id), 'own.get(best[1].id)').set(`${EXAMPLES}/${path}`, bytes);
   }
   for (const [path, commit] of brought) {
     if (path !== '.' && ![...owner].some(([file, id]) => id === commit.id && under(file, path))) {
@@ -179,7 +180,7 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
       }
     }
     behind.set(commit.id, before);
-    const mine = own.get(commit.id)!;
+    const mine = present(own.get(commit.id), 'own.get(commit.id)');
     for (const { path, text } of commit.appends ?? []) {
       if (commit.only !== 'remote') {
         throw wrong(`${commit.id} appends to ${path} and is not only on the remote.`);
@@ -192,7 +193,7 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
         throw wrong(`${path} is appended to twice.`);
       }
       appended.add(path);
-      const had = committed.get(path)!;
+      const had = present(committed.get(path), 'committed.get(path)');
       const more = encoder.encode(text);
       const both = new Uint8Array(had.length + more.length);
       both.set(had);
@@ -212,7 +213,12 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
   }
   for (let n = 1; n < commits.length; n++) {
     for (const parent of commits[n].parents) {
-      if (commits.find(one => one.id === parent)!.at > commits[n].at) {
+      if (
+        present(
+          commits.find(one => one.id === parent),
+          'commits.find(one => one.id === parent)',
+        ).at > commits[n].at
+      ) {
         throw wrong(`${commits[n].id} is made before ${parent}, which it follows.`);
       }
     }
@@ -243,7 +249,7 @@ export function historyMade(history: History, given: Map<string, Bytes>): { made
   }
   /* a commit is only on one side where the other side's branches do not reach it */
   const reached = (refs: Record<string, string>): Set<string> =>
-    new Set(Object.values(refs).flatMap(id => [...behind.get(id)!]));
+    new Set(Object.values(refs).flatMap(id => [...present(behind.get(id), 'behind.get(id)')]));
   const [here, there] = [reached({ ...branches, ...tags }), reached({ ...remoteBranches, ...tags })];
   for (const commit of history.commits) {
     const only = here.has(commit.id) && !there.has(commit.id) ? 'local' : !here.has(commit.id) ? 'remote' : undefined;

@@ -86,11 +86,9 @@ async function addReport(folder) {
   await writeFile(
     join(at, '.adp'),
     `id: dbgreport0000000000000001
-name: "Loss report"
-kind: adp/structure-group@0.0.1
-accepts: [adp/code-net-project, adp/source-csharp]
+name: "Atlas.Grid.Report"
+kind: adp/code-net-project@0.0.1
 children:
-  - { id: dbgreport0000000000000002, file: Atlas.Grid.Report.csproj, name: "Atlas.Grid.Report", kind: adp/code-net-project@0.0.1 }
   - { id: dbgreport0000000000000003, file: Program.cs, name: "Report", kind: adp/source-csharp@0.0.1 }
 `,
   );
@@ -125,10 +123,11 @@ await test('a breakpoint stops a .NET program, which shows its call stack and va
     }
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
-    for (const folder of ['.NET code', 'Source', 'Loss report']) {
+    for (const folder of ['.NET code', 'Source', 'Atlas.Grid.Report']) {
       await expand(page, folder);
     }
-    await row(page, 'Report').dblclick();
+    /* the project shows every file of its folder: its C# file by its name on disk */
+    await row(page, 'Program.cs').dblclick();
     const line = page.locator('#doc .code.debugs .lines > div').nth(LINE - 1);
     await line.waitFor();
 

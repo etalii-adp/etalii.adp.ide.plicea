@@ -6,6 +6,7 @@ import { once, userTools } from '../../loader/set';
 import { writeDocument, type AdpDocument } from '../../disk/document';
 import { SETTINGS_FILE } from '../../storage/rules';
 import { kinds } from './catalogue/kinds';
+import { present } from '../../platform/present';
 
 /* a starter that is a text, as a Markdown document's, is that text; any other is JSON */
 const textOf = (starter: unknown): string => (typeof starter === 'string' ? starter : JSON.stringify(starter));
@@ -32,7 +33,10 @@ export const starterOf = (kind: string, name: string, empty = false): string | u
   const starter = STARTERS()[kind];
   const started = empty ? starter.newEmptyFile(name) : starter.newExampleFile(name);
   return OWN_ADP().has(kind)
-    ? writeDocument({ header: [], id: '', name, kind: OWN_ADP().get(kind)! }, started as AdpDocument)
+    ? writeDocument(
+        { header: [], id: '', name, kind: present(OWN_ADP().get(kind), 'OWN_ADP().get(kind)') },
+        started as AdpDocument,
+      )
     : textOf(started);
 };
 

@@ -52,9 +52,11 @@ import {
   inSentence,
   isAdpDocument,
   isRegistration,
+  keptNames,
   PREVIEW_FILE,
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
+  wrapsFolder,
 } from '../../storage/rules';
 import { userTools } from '../../loader/set';
 import { filled, readFilled, type Settles, type Whole } from './filled';
@@ -79,6 +81,7 @@ import type { Finding } from '../../platform/service/statement';
 import '../common/catalogue/entry-keys';
 import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
 import { textOrder } from '../../platform/order';
+import { present } from '../../platform/present';
 
 /* what a check of a tool found in a file: a sentence, or a finding with how bad it is and where (DocumentChecks) */
 type CheckFound = string | Finding;
@@ -480,7 +483,7 @@ export class DiskProject {
      ones they were where they are still there */
   private async read(node: Node, was?: Held): Promise<Held> {
     /* a link holds what the folder it leads to holds, as the .adp of that folder says */
-    const settings = node.linked?.settings ?? node.found.own!;
+    const settings = node.linked?.settings ?? present(node.found.own, 'node.found.own');
     const errors: DiskError[] = [];
     const entries = await this.listed(node.path);
     const out = new Set(entries.filter(entry => entry.leadsOut).map(entry => entry.name));
@@ -1058,7 +1061,14 @@ export class DiskProject {
         name: path.split('/').pop() ?? path,
         ...(document !== undefined ? { document } : {}),
         ...(file.keys ? { keys: file.keys } : {}),
-        ...(this.toolSettings.has(kind!) ? { settings: this.toolSettings.get(kind!)! } : {}),
+        ...(this.toolSettings.has(present(kind, 'kind'))
+          ? {
+              settings: present(
+                this.toolSettings.get(present(kind, 'kind')),
+                "this.toolSettings.get(present(kind, 'kind'))",
+              ),
+            }
+          : {}),
         ...(file.beside ? { beside: file.beside } : {}),
       });
     } catch (error) {
@@ -1102,7 +1112,7 @@ export class DiskProject {
       if (!this.readers.has(path)) {
         this.readers.set(path, new Set());
       }
-      this.readers.get(path)!.add(itemPath);
+      present(this.readers.get(path), 'this.readers.get(path)').add(itemPath);
       try {
         const bytes = await readFile(await this.absolute(path));
         if (text.tooLarge(bytes.length)) {
@@ -1198,12 +1208,16 @@ export class DiskProject {
       folder: found.folder && !!found.own,
       kept: { suffix: kind?.storedSuffix ?? '', files: kind?.storedFiles ?? [], inside: false },
     };
+    /* the files it is kept as, by their names in its folder */
+    const kept = keptNames(kind?.storedFiles ?? [], found.disk);
     const item: ItemInit = {
       id: node.id,
       name: found.name,
       kind: shown?.name ?? '',
       parentId: node.parent?.id ?? '',
-      container: !!held && (!kind?.storedFiles.length || held.children.length > 0),
+      /* a kind kept as the files of a folder holds what is under it, and one that wraps its folder (a .NET project)
+         holds it also while it is empty */
+      container: !!held && (!kind?.storedFiles.length || wrapsFolder(kind.storedFiles) || held.children.length > 0),
       children: (held?.children ?? []).map(child => child.id),
       childCount: held?.children.length ?? 0,
       icon: found.icon ?? led?.icon ?? '',
@@ -1215,7 +1229,7 @@ export class DiskProject {
       accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
       file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
       files: (held?.files ?? []).filter(
-        name => !kind?.storedFiles.includes(name) && name !== IGNORE_FILE && name !== ATTRIBUTES_FILE,
+        name => !kept.includes(name) && name !== IGNORE_FILE && name !== ATTRIBUTES_FILE,
       ),
       flows: (held?.settings.canvas ?? []).filter(isFlow).map(flow => ({ fromId: flow.from, toId: flow.to })),
       path: node.path,
@@ -1593,7 +1607,7 @@ export class DiskProject {
           /* a kind that is kept as the files of a folder has its document in one of them */
           const cut = path.lastIndexOf('/');
           const owner = this.at(cut < 0 ? '' : path.slice(0, cut));
-          if (owner && this.kind(owner)?.storedFiles.includes(path.slice(cut + 1))) {
+          if (owner && keptNames(this.kind(owner)?.storedFiles ?? [], owner.found.disk).includes(path.slice(cut + 1))) {
             differences.stale.push(owner);
             /* and what is wrong with it may be another: a web page is its files */
             if (this.scanned) {

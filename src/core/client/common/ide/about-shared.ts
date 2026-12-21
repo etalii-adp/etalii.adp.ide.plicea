@@ -4,6 +4,7 @@
 /* each picture shows for a few seconds here: the dialog is read, not watched */
 import { useRef, useEffect } from 'preact/hooks';
 import { pictureCloud } from '../../splash/pictures';
+import { present } from '../../../platform/present';
 
 export const HOLD = 3500;
 
@@ -22,7 +23,7 @@ export interface AboutFacts {
 export function useCloud() {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    const cloud = pictureCloud(canvas.current!, HOLD, POINTS);
+    const cloud = pictureCloud(present(canvas.current, 'canvas.current'), HOLD, POINTS);
     return () => {
       cloud.stop();
     };

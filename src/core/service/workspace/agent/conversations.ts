@@ -27,6 +27,7 @@ export type { Answer, Answerer, Answering, SaidSoFar };
 import type { Workspace } from '../stores/shared';
 import { readKept, writeKept } from '../system';
 import { ignored } from '../../../log';
+import { present } from '../../../platform/present';
 
 /* how much of a question is its conversation's title, and how much of a message a list shows */
 export const TITLE = 56;
@@ -66,7 +67,7 @@ function say(
   steps: string[] = [],
   mentions: Mention[] = [],
 ): void {
-  const about = conversation.about!;
+  const about = present(conversation.about, 'conversation.about');
   const time = clock();
   conversation.messages.push(
     create(AgentMessageSchema, { id: newShortGuid(), author, text, time, itemIds, steps, mentions }),
@@ -109,11 +110,11 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
             /* a conversation that was answering when the program stopped is answered by nobody now, unless the agent
                answers it again */
             for (const conversation of conversations) {
-              if (conversation.about!.answering) {
+              if (present(conversation.about, 'conversation.about').answering) {
                 if (answerer.resumes) {
                   setTimeout(() => void answerAgain(project, told, conversation));
                 } else {
-                  conversation.about!.answering = false;
+                  present(conversation.about, 'conversation.about').answering = false;
                 }
               }
             }
@@ -129,7 +130,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     return talk;
   };
   const conversationOf = (talk: Talk, id: string): Conversation => {
-    const found = talk.conversations.find(conversation => conversation.about!.id === id);
+    const found = talk.conversations.find(conversation => present(conversation.about, 'conversation.about').id === id);
     if (!found) {
       throw new Refused('gone', 'That conversation is no longer there.');
     }
@@ -149,7 +150,11 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     }
     server.emit('Agent', disk.id, ++talk.revision, call, AgentChangesSchema, connection =>
       connection.holds(disk.id, disk.root.id)
-        ? { conversations: talk.conversations.map(conversation => conversation.about!), spoken, deletedId }
+        ? {
+            conversations: talk.conversations.map(conversation => present(conversation.about, 'conversation.about')),
+            spoken,
+            deletedId,
+          }
         : null,
     );
   };
@@ -180,7 +185,10 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
         () => {
           later = undefined;
           told = Date.now();
-          if (talk.conversations.includes(conversation) && conversation.about!.answering) {
+          if (
+            talk.conversations.includes(conversation) &&
+            present(conversation.about, 'conversation.about').answering
+          ) {
             tell(project, talk, AGENT, conversation, '', false);
           }
         },
@@ -188,7 +196,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       );
     };
     const partial: SaidSoFar = (text, steps) => {
-      if (!conversation.about!.answering || !talk.conversations.includes(conversation)) {
+      if (!present(conversation.about, 'conversation.about').answering || !talk.conversations.includes(conversation)) {
         return;
       }
       if (!growing) {
@@ -197,7 +205,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       } else {
         growing.text = text;
         growing.steps = [...steps];
-        conversation.about!.last = cut(text, LAST);
+        present(conversation.about, 'conversation.about').last = cut(text, LAST);
       }
       tellSoon();
     };
@@ -230,11 +238,11 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       growing.text = text;
       growing.steps = said.steps;
       growing.itemIds = said.itemIds;
-      conversation.about!.last = cut(text, LAST);
+      present(conversation.about, 'conversation.about').last = cut(text, LAST);
     } else {
       say(conversation, Author.AGENT, text, said.itemIds, said.steps);
     }
-    conversation.about!.answering = false;
+    present(conversation.about, 'conversation.about').answering = false;
     tell(project, talk, AGENT, conversation);
   };
 
@@ -245,7 +253,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     if (asked && answering) {
       return answer(project, talk, conversation, answering, asked.text, asked.itemIds[0] ?? '');
     }
-    conversation.about!.answering = false;
+    present(conversation.about, 'conversation.about').answering = false;
     tell(project, talk, AGENT, conversation);
   };
 
@@ -253,7 +261,10 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     Agent.method.read,
     async (request, call) => {
       const talk = await talkOf(await opened(request, call));
-      return { revision: talk.revision, conversations: talk.conversations.map(conversation => conversation.about!) };
+      return {
+        revision: talk.revision,
+        conversations: talk.conversations.map(conversation => present(conversation.about, 'conversation.about')),
+      };
     },
     true,
   );
@@ -272,7 +283,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       : create(ConversationSchema, {
           about: create(ConversationSummarySchema, { id: newShortGuid(), title: cut(text, TITLE) }),
         });
-    if (found.about!.answering) {
+    if (present(found.about, 'found.about').answering) {
       throw new Refused('busy', 'The agent is still answering. Ask again when it is done.');
     }
     const answering = await answerer.prepare(project, call);
@@ -299,10 +310,10 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
       [],
       mentions,
     );
-    found.about!.answering = true;
+    present(found.about, 'found.about').answering = true;
     tell(project, talk, call, found);
     void answer(project, talk, found, answering, text, aboutId, aboutId ? cut(request.aboutPart.trim(), PART) : '');
-    return { conversationId: found.about!.id };
+    return { conversationId: present(found.about, 'found.about').id };
   });
   /* the person stops the agent answering: the answer ends with what it said so far, marked as stopped, and the
      conversation takes questions again; the agent is told to stop working on it */
@@ -310,7 +321,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     const project = await opened(request, call);
     const talk = await talkOf(project);
     const found = conversationOf(talk, request.conversationId);
-    if (!found.about!.answering) {
+    if (!present(found.about, 'found.about').answering) {
       return {};
     }
     running.get(found)?.abort();
@@ -318,11 +329,11 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     const last = found.messages.at(-1);
     if (last?.author === Author.AGENT) {
       last.text = last.text ? `${last.text}\n\n${STOPPED}` : STOPPED;
-      found.about!.last = cut(last.text, LAST);
+      present(found.about, 'found.about').last = cut(last.text, LAST);
     } else {
       say(found, Author.AGENT, STOPPED, [], []);
     }
-    found.about!.answering = false;
+    present(found.about, 'found.about').answering = false;
     tell(project, talk, call, found);
     return {};
   });
@@ -334,7 +345,7 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     if (!title) {
       throw new Refused('empty', 'A conversation needs a title.');
     }
-    found.about!.title = cut(title, TITLE);
+    present(found.about, 'found.about').title = cut(title, TITLE);
     tell(project, talk, call, found);
     return {};
   });
@@ -343,8 +354,8 @@ export function serveConversations(workspace: Workspace, answerer: Answerer): vo
     const talk = await talkOf(project);
     const found = conversationOf(talk, request.conversationId);
     talk.conversations = talk.conversations.filter(conversation => conversation !== found);
-    answerer.forget?.(found.about!.id);
-    tell(project, talk, call, undefined, found.about!.id);
-    return { message: `Deleted the conversation "${found.about!.title}"` };
+    answerer.forget?.(present(found.about, 'found.about').id);
+    tell(project, talk, call, undefined, present(found.about, 'found.about').id);
+    return { message: `Deleted the conversation "${present(found.about, 'found.about').title}"` };
   });
 }

@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Atlas.Grid/Atlas.Grid.csproj" />
     <Project Path="src/Atlas.Grid.Desktop/Atlas.Grid.Desktop.csproj" />
+    <Project Path="src/Atlas.Grid.Viewer/Atlas.Grid.Viewer.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Atlas.Grid.Tests/Atlas.Grid.Tests.csproj" />

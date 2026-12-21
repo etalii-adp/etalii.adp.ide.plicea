@@ -34,7 +34,15 @@ import {
 } from '../../disk/settings';
 import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
-import { inSentence, PREVIEW_FILE, SETTINGS_FILE, slug, USER_SETTINGS_FILE } from '../../storage/rules';
+import {
+  inSentence,
+  keptName,
+  keptNames,
+  PREVIEW_FILE,
+  SETTINGS_FILE,
+  slug,
+  USER_SETTINGS_FILE,
+} from '../../storage/rules';
 import { iconColours } from '../../symbols';
 import { entryKeysOf, entryValueFault } from '../common/catalogue/entry-keys';
 import { placedIn } from '../../loader/relations';
@@ -46,6 +54,7 @@ import * as text from './text';
 import type { Step } from './write';
 import { toolOf as typeOf } from '../../platform/kind';
 import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../loader/system';
+import { present } from '../../platform/present';
 
 /* a command as it was worked out: what it is called, its steps, and what the call answers once they are carried out */
 export interface Worked<Answer> {
@@ -334,7 +343,7 @@ export async function add(
     steps.push({ do: 'folder', path });
     steps.push({ do: 'write', path: settingsPath(path), bytes: text.fresh(writeSettings(own)), base: null });
     for (const [file, starts] of started.files) {
-      steps.push({ do: 'write', path: join(path, file), bytes: text.fresh(starts), base: null });
+      steps.push({ do: 'write', path: join(path, keptName(file, disked)), bytes: text.fresh(starts), base: null });
     }
     sheet.settings.children.push({ id, folder: disked });
   } else if (kind.storedSuffix === SETTINGS_FILE) {
@@ -511,7 +520,7 @@ export async function rename(
   const path = parent ? join(parent.path, disked) : '';
   const steps: Step[] = [];
   if (disked !== found.disk) {
-    steps.push({ do: 'rename', from: node.path, to: path });
+    steps.push({ do: 'rename', from: node.path, to: path }, ...wrappedRenamed(disk, node, path, disked));
   }
   if (found.own) {
     /* a folder says its name in its own .adp */
@@ -527,7 +536,7 @@ export async function rename(
   }
   if (parent) {
     const sheet = await sheetOf(disk, parent);
-    const entry = entryOf(sheet, node)!;
+    const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
     if (found.folder) {
       entry.folder = disked;
     } else if (found.adp) {
@@ -538,6 +547,19 @@ export async function rename(
     steps.push(...written(sheet));
   }
   return { label: `Rename ${found.name} to ${name}`, steps, answer: {} };
+}
+
+/* the files a folder that was renamed holds and is kept as, where they are named after it (a .NET project's project
+   file): renamed with it, so that it is still kept as them */
+function wrappedRenamed(disk: DiskProject, node: Node, path: string, now: string): Step[] {
+  const files = node.found.folder ? (disk.kind(node)?.storedFiles ?? []) : [];
+  return files
+    .filter(file => file.startsWith('*'))
+    .map(file => ({
+      do: 'rename' as const,
+      from: join(path, keptName(file, node.found.disk)),
+      to: join(path, keptName(file, now)),
+    }));
 }
 
 /* the names a file or folder of a level cannot be given: what the level keeps for itself */
@@ -603,7 +625,7 @@ export async function renameFile(
   }
   const path = join(parent.path, name);
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   if (found.folder) {
     entry.folder = name;
   } else {
@@ -611,7 +633,7 @@ export async function renameFile(
   }
   return {
     label: `Rename ${found.disk} to ${name}`,
-    steps: [{ do: 'rename', from: node.path, to: path }, ...written(sheet)],
+    steps: [{ do: 'rename', from: node.path, to: path }, ...wrappedRenamed(disk, node, path, name), ...written(sheet)],
     answer: { message: '' },
   };
 }
@@ -632,7 +654,7 @@ async function renamePlain(
   if (KEPT_FILES.has(was)) {
     throw invalid(`${was} is kept by Plicea, and keeps its name.`);
   }
-  if (!folder && disk.kind(owner)?.storedFiles.includes(was)) {
+  if (!folder && keptNames(disk.kind(owner)?.storedFiles ?? [], owner.found.disk).includes(was)) {
     throw invalid(`${was} is a file ${owner.found.name} is kept as, and keeps its name.`);
   }
   if (!folder && (await disk.children(owner)).some(child => child.found.disk === was)) {
@@ -781,7 +803,7 @@ export async function move(
     }
     /* the order of a level is the order of its entries, and every element of it has one by now */
     const sheet = await sheetOf(disk, to);
-    const entry = entryOf(sheet, node)!;
+    const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
     sheet.settings.children = sheet.settings.children.filter(other => other !== entry);
     placed(sheet, entry);
     return { label, steps: written(sheet), answer: { message: '' } };
@@ -808,6 +830,7 @@ export async function move(
     label,
     steps: [
       { do: 'rename', from: node.path, to: join(to.path, disked) },
+      ...(disked === found.disk ? [] : wrappedRenamed(disk, node, join(to.path, disked), disked)),
       ...written(source),
       ...(await ownPlaceLeft(disk, from, node)),
       ...written(target),
@@ -839,7 +862,7 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
     };
   }
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   if (icon) {
     entry.icon = icon;
   } else {
@@ -875,7 +898,7 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
     };
   }
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   if (colour) {
     entry.colour = colour;
   } else {
@@ -913,7 +936,7 @@ export async function setTools(
     throw invalid(`${found.name} keeps itself in an .adp of its own, which takes no tools.`);
   }
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   if (named.length) {
     entry.tools = named;
   } else {
@@ -946,7 +969,7 @@ export async function setEntryKey(
   }
   untouched(disk, ...filesOf(node));
   const sheet = await sheetOf(disk, parent);
-  const entry = entryOf(sheet, node)!;
+  const entry = present(entryOf(sheet, node), 'entryOf(sheet, node)');
   const keys = { ...entry.keys };
   if (value) {
     keys[key] = value;

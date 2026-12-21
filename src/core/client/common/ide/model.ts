@@ -9,6 +9,7 @@ import { awaited } from './parts';
 import { project, storage } from './storage';
 import type { Item, Problem, ToolName, ViewMode } from './types';
 import { FILE } from '../../../loader/system';
+import { present } from '../../../platform/present';
 
 /* the root of the project that is open */
 // oxlint-disable-next-line import/no-mutable-exports -- set by bindModel() when a project opens, then only read
@@ -64,7 +65,7 @@ const placeOf = (item: Item): number[] =>
 export const inOrder = (items: readonly Item[]): Item[] => {
   const places = new Map(items.map(item => [item, placeOf(item)]));
   return [...items].sort((a, b) => {
-    const [at, bt] = [places.get(a)!, places.get(b)!];
+    const [at, bt] = [present(places.get(a), 'places.get(a)'), present(places.get(b), 'places.get(b)')];
     for (let i = 0; i < at.length && i < bt.length; i++) {
       if (at[i] !== bt[i]) {
         return at[i] - bt[i];
@@ -85,10 +86,17 @@ export const readLinkedRepos = (): Promise<unknown> => project.solution.find(LIN
 
 export const slug = rules.slug;
 /* the files of an item that is stored as a folder of files, and the suffix of one that is stored as a single file */
-export const filesOf = (item: Item): readonly string[] => {
+const storedFiles = (item: Item): readonly string[] => {
   const stored = KINDS[item.kind].stored;
   return typeof stored === 'object' ? stored : [];
 };
+/* by their names in its folder: a .NET project is kept as the project file named after its folder */
+export const filesOf = (item: Item): readonly string[] => rules.keptNames(storedFiles(item), disk(item));
+/* true for an item that wraps the folder of its document: the folder is the item, and what else it holds is under it */
+export const wrapsFolder = (item: Item): boolean => !item.pseudo && rules.wrapsFolder(storedFiles(item));
+/* where the file of an item is: the item's own, or the document a folder it wraps is kept as */
+export const documentPath = (item: Item): string =>
+  wrapsFolder(item) ? path(item) + '/' + filesOf(item)[0] : path(item);
 export const suffixOf = (item: Item): string => {
   const stored = KINDS[item.kind].stored;
   return typeof stored === 'string' ? stored : '';
@@ -103,7 +111,7 @@ const elementOf = (item: Item): rules.Element => ({
   name: item.name,
   file: item.file,
   folder: !!item.children,
-  kept: { suffix: embedded(item) ? '' : suffixOf(item), files: filesOf(item), inside: embedded(item) },
+  kept: { suffix: embedded(item) ? '' : suffixOf(item), files: storedFiles(item), inside: embedded(item) },
   repository: item.link?.repo,
   root: item.link?.root,
 });
@@ -130,7 +138,7 @@ export const readOnlyBy = (item: Item): Item | null => linkOf(item.parent);
 /* where an item is on disk; a file of the File System view is in the folder of what it is under */
 export const path = (item: Item): string =>
   item.pseudo
-    ? path(item.parent!) + '/' + item.name
+    ? path(present(item.parent, 'item.parent')) + '/' + item.name
     : rules.pathOf(item, {
         parentOf,
         read: elementOf,
@@ -185,8 +193,10 @@ export const unwritable = (item: Item): string | null => {
 };
 /* why the storage shows the document of an item and does not change it, where it gave a reason */
 export const shownOnly = (item: Item): string => (item.pseudo ? '' : (project.content.held(item)?.notWritten ?? ''));
+/* an item that wraps the folder of its document (a .NET project) shows every file of the folder under it, unless a
+   person chose otherwise for it */
 export const modeOf = (item: Item): ViewMode =>
-  rules.inherited(item, parentOf, one => one.mode || undefined, 'logical');
+  rules.inherited(item, parentOf, one => one.mode || (wrapsFolder(one) ? 'files' : undefined), 'logical');
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);
 export const asFile = (item: Item): boolean => !!item.parent && modeOf(item.parent) === 'files';
 export const crumbsOf = (item: Item): Item[] => {
@@ -208,7 +218,7 @@ export const inside = (item: Item, container: Item): boolean => {
 /* a file of the File System view that holds no text */
 export const binary = (item: Item): boolean => !!item.pseudo && /\.(dll|pdb|exe|pyc)$/.test(item.name);
 /* the item a file of the File System view belongs to, and the file's path from there */
-export const ownerOf = (item: Item): Item => (item.pseudo ? ownerOf(item.parent!) : item);
+export const ownerOf = (item: Item): Item => (item.pseudo ? ownerOf(present(item.parent, 'item.parent')) : item);
 export const fileOf = (item: Item): string => (item.parent?.pseudo ? fileOf(item.parent) + '/' + item.name : item.name);
 
 /* a file under an item or under a folder of files; whether git ignores it is what a person said of it, or else what its
@@ -296,7 +306,7 @@ const pseudoFiles = (owner: Item, paths: readonly string[], ignored: boolean): I
     }
     if (cut >= 0) {
       const inner = pseudoFiles(file, [path.slice(cut + 1)], ignored)[0];
-      const entries = folders.get(file)!;
+      const entries = present(folders.get(file), 'folders.get(file)');
       if (!entries.includes(inner)) {
         entries.push(inner);
       }
@@ -346,8 +356,8 @@ export function shownChildren(item: Item): Item[] {
    the web or a mark in the same document */
 /* the relative address of one item's file as seen from the folder of another's, as byPath reads it back */
 export const addressOf = (from: Item, to: Item): string => {
-  const here = path(from).split('/').slice(0, -1);
-  const there = path(to).split('/');
+  const here = documentPath(from).split('/').slice(0, -1);
+  const there = documentPath(to).split('/');
   let same = 0;
   while (same < here.length && same < there.length - 1 && here[same] === there[same]) {
     same++;
@@ -367,7 +377,7 @@ export const byPath = (from: Item, address: string): Item | undefined => {
   if (!plain) {
     return undefined;
   }
-  const at = plain.startsWith('/') ? path(ROOT).split('/') : path(from).split('/').slice(0, -1);
+  const at = plain.startsWith('/') ? path(ROOT).split('/') : documentPath(from).split('/').slice(0, -1);
   for (const part of plain.split('/')) {
     if (part === '..') {
       at.pop();
@@ -376,7 +386,8 @@ export const byPath = (from: Item, address: string): Item | undefined => {
     }
   }
   const wanted = at.join('/');
-  const is = (one: Item): boolean => one !== from && !one.pseudo && path(one) === wanted;
+  const is = (one: Item): boolean =>
+    one !== from && !one.pseudo && (path(one) === wanted || documentPath(one) === wanted);
   /* the hierarchy as it is drawn first, which holds every item of a level that was opened; every item of the project
      is asked for the first time a link is followed and is here a moment later */
   return inHierarchy(ROOT, is) ?? everyItem().find(is);

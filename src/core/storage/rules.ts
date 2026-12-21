@@ -2,6 +2,7 @@
    has on disk and its path, the linked repository it is in, a setting a level has from the level above, how a kind
    reads inside a sentence, and what the New Project wizard offers and was told. Each side has its own form of an item,
    so a rule is handed how to read one. Nothing here keeps anything or knows a backend. */
+import { present } from '../platform/present';
 
 /* the files a folder has beside its elements: its settings, what a person set for themselves, and what a tool keeps to
    show it faster */
@@ -78,6 +79,15 @@ export function wayTo(from: string, to: string): string {
   }
   return [...a.slice(same).map(() => '..'), ...b.slice(same)].join('/') || '.';
 }
+/* The name of a file a kind is kept as, in the folder of an element of it: a '*' at its start stands for the name of
+   that folder, as a .NET project is the folder Atlas.Grid around its project file Atlas.Grid/Atlas.Grid.csproj. */
+export const keptName = (file: string, folder: string): string =>
+  file.startsWith('*') ? folder + file.slice(1) : file;
+export const keptNames = (files: readonly string[], folder: string): string[] =>
+  files.map(file => keptName(file, folder));
+/* true where the files a kind is kept as are named after the folder: the element wraps its document's folder, and
+   what else the folder holds is under it (a .NET project) */
+export const wrapsFolder = (files: readonly string[]): boolean => !!files[0]?.startsWith('*');
 /* the name an element has on disk: the one it was given, or one made from its name */
 export const diskOf = (element: Element): string =>
   element.file ||
@@ -109,7 +119,10 @@ export const pathOf = <T>(item: T, form: Form<T>): string => {
     return way.startsWith('..') ? way : way === '.' ? form.root() : form.root() + '/' + way;
   }
   if (element.repository) {
-    return '../shared/' + element.repository.split('/').pop()!.replace('.git', '');
+    return (
+      '../shared/' +
+      present(element.repository.split('/').pop(), "element.repository.split('/').pop()").replace('.git', '')
+    );
   }
   return pathOf(parent, form) + '/' + diskOf(element);
 };

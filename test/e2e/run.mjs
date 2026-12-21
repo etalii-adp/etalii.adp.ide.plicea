@@ -575,7 +575,12 @@ await test('empty storage: every page draws, and every kind of item opens in its
       const name = 'A ' + kind.toLowerCase();
       await typed(page, name);
       await page.keyboard.press('Enter');
-      await row(page, name).waitFor();
+      /* a level that shows the files of its folder, as a .NET project does, names an item by its file */
+      const shown = row(page, name).or(
+        page.locator('#tree .row.sel', { hasText: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') }),
+      );
+      await shown.first().waitFor();
+      const shownName = (await shown.first().locator('.nm').textContent()).trim();
       await page
         .locator('#doc > *')
         .first()
@@ -595,7 +600,7 @@ await test('empty storage: every page draws, and every kind of item opens in its
         .catch(() => {
           throw new Error(`${kind} opens without a word, and not as an editor with a first line`);
         });
-      levels.push(name);
+      levels.push(shownName);
     }
   }
   assert(seen.size > 25, `only ${seen.size} kinds of item could be added: ${[...seen].join(', ')}`);

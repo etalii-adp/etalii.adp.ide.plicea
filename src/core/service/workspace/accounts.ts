@@ -10,6 +10,7 @@ import { parse, stringify } from 'yaml';
 import { Refused } from '../../storage/backend';
 import { newShortGuid } from '../../storage/ids';
 import { readKept, writeKept } from './system';
+import { present } from '../../platform/present';
 
 export interface Account {
   id: string;
@@ -228,7 +229,7 @@ export class Accounts {
     this.tries.delete(of);
     this.tries.set(of, before + 1);
     if (this.tries.size > TRIED) {
-      this.tries.delete(this.tries.keys().next().value!);
+      this.tries.delete(present(this.tries.keys().next().value, 'this.tries.keys().next().value'));
     }
     throw wrong();
   }

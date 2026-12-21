@@ -3,6 +3,7 @@
    the person who keeps the file. Unlike a tool's client/reads.ts, which says the first thing that keeps the tool from
    reading a document, a check says all it finds, up to a number, and a member the tool does not know is no fault: it is
    kept as it is. Nothing here reads a disk. */
+import { present } from '../present';
 
 /* a check of one value at a path, which adds what is wrong with it to what was found */
 export type Check = (value: unknown, path: string, found: string[]) => void;
@@ -59,7 +60,7 @@ export const either =
       return own;
     });
     if (each.every(own => own.length)) {
-      found.push(...each[0]!);
+      found.push(...present(each[0], 'each[0]'));
     }
   };
 /* a list, each entry of which is checked */

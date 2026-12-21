@@ -5,6 +5,7 @@ import { ico } from '../../symbols';
 import { Across } from './across.tsx';
 import { ChangedWords } from './changed-words.tsx';
 import { type DiffShown, type DiffActions, type Line, first, marked } from './diff-shared';
+import { present } from '../../../../platform/present';
 
 const Number = ({ line, kind }: { line: Line; kind: string }): VNode => (
   <td class={'no' + (line ? ' ' + kind : ' none')}>{line?.number ?? ''}</td>
@@ -95,7 +96,10 @@ export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions })
                   <td class={'no ' + row.kind}>{row.before?.number ?? ''}</td>
                   <td class={'no ' + row.kind}>{row.after?.number ?? ''}</td>
                   <td class={'tx ' + row.kind}>
-                    <ChangedWords text={(row.after ?? row.before)!.text} pieces={(row.after ?? row.before)!.pieces} />
+                    <ChangedWords
+                      text={present(row.after ?? row.before, '(row.after ?? row.before)').text}
+                      pieces={present(row.after ?? row.before, '(row.after ?? row.before)').pieces}
+                    />
                   </td>
                 </tr>
               ) : (

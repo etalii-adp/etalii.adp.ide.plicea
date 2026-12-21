@@ -41,6 +41,7 @@ import { SOLUTION } from '../nodes';
 import { readKept, writeKept } from '../system';
 import { writeNew } from '../write';
 import { accountOf, type Listed, type Placed, type Workspace } from './shared';
+import { present } from '../../../platform/present';
 
 interface Kept {
   projects: Listed[];
@@ -384,7 +385,7 @@ export function serveProjects(workspace: Workspace): void {
         id: one.id,
         name: one.name,
         folder: one.path,
-        repositories: await place!.data.repositoryCount(place!.user, one),
+        repositories: await present(place, 'place').data.repositoryCount(present(place, 'place').user, one),
       });
     }
     const projects: Array<MessageInitShape<typeof ProjectSchema>> = await Promise.all(

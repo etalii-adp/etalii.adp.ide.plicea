@@ -2,6 +2,7 @@
    write a folder of the computer itself (save-as.ts). The files are stored and not compressed, which every program
    that opens a ZIP reads, and their names are written as UTF-8 and said to be. An archive of more than 65535 files or
    of 4 GB is no ZIP without its 64-bit extension, which this does not write: it is refused. */
+import { present } from '../../../platform/present';
 
 /* the most an archive holds that is written without the 64-bit extension of ZIP */
 export const ZIP_MOST_FILES = 0xffff;
@@ -23,7 +24,12 @@ const TABLE = ((): Uint32Array => {
 export function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
   for (let at = 0; at < bytes.length; at++) {
-    crc = TABLE[(crc ^ bytes[at]!) & 0xff]! ^ (crc >>> 8);
+    crc =
+      present(
+        TABLE[(crc ^ present(bytes[at], 'bytes[at]')) & 0xff],
+        "TABLE[(crc ^ present(bytes[at], 'bytes[at]')) & 0xff]",
+      ) ^
+      (crc >>> 8);
   }
   return (crc ^ 0xffffffff) >>> 0;
 }
@@ -49,7 +55,10 @@ export function zipOf(
   const encoder = new TextEncoder();
   const { time, date } = dosOf(when);
   const names = files.map(file => encoder.encode(file.path));
-  const locals = files.reduce((sum, file, at) => sum + 30 + names[at]!.length + file.bytes.length, 0);
+  const locals = files.reduce(
+    (sum, file, at) => sum + 30 + present(names[at], 'names[at]').length + file.bytes.length,
+    0,
+  );
   const central = names.reduce((sum, name) => sum + 46 + name.length, 0);
   if (locals + central + 22 > ZIP_MOST_BYTES) {
     throw new Error('A ZIP archive holds 4 GB at most.');
@@ -61,7 +70,7 @@ export function zipOf(
   const crcs: number[] = [];
   /* the header every entry has before its bytes, and the bytes */
   files.forEach((file, index) => {
-    const name = names[index]!;
+    const name = present(names[index], 'names[index]');
     const crc = crc32(file.bytes);
     offsets.push(at);
     crcs.push(crc);
@@ -83,7 +92,7 @@ export function zipOf(
   /* the central directory, which is what a program that opens the archive reads first */
   const start = at;
   files.forEach((file, index) => {
-    const name = names[index]!;
+    const name = present(names[index], 'names[index]');
     view.setUint32(at, 0x02014b50, true);
     view.setUint16(at + 4, 20, true);
     view.setUint16(at + 6, 20, true);
@@ -91,12 +100,12 @@ export function zipOf(
     view.setUint16(at + 10, 0, true);
     view.setUint16(at + 12, time, true);
     view.setUint16(at + 14, date, true);
-    view.setUint32(at + 16, crcs[index]!, true);
+    view.setUint32(at + 16, present(crcs[index], 'crcs[index]'), true);
     view.setUint32(at + 20, file.bytes.length, true);
     view.setUint32(at + 24, file.bytes.length, true);
     view.setUint16(at + 28, name.length, true);
     out.set(name, at + 46);
-    view.setUint32(at + 42, offsets[index]!, true);
+    view.setUint32(at + 42, present(offsets[index], 'offsets[index]'), true);
     at += 46 + name.length;
   });
   /* the end of the central directory */

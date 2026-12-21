@@ -42,6 +42,7 @@ import { portal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
 import { project, storage } from './storage';
 import type { EntryColumn, ToolSetting } from '../tool/types';
+import { present } from '../../../platform/present';
 
 export type LevelName = 'host' | 'user' | 'workspace' | 'project';
 /* the levels, from the least specific to the most */
@@ -525,7 +526,7 @@ const settingsOfTool = (kind: string, own: readonly ToolSetting[]): Setting[] =>
           shownWhen: {
             key: toolSettingKey(
               kind,
-              own.find(other => other.key === one.shownWhen!.key),
+              own.find(other => other.key === present(one.shownWhen, 'one.shownWhen').key),
             ),
             is: one.shownWhen.is,
           },
@@ -614,7 +615,8 @@ export function ownValueAt(level: LevelName, setting: Setting): string | boolean
   return text === undefined ? undefined : parsed(text);
 }
 /* what holds of the agent's connection: 'api', 'acp' or nothing */
-export const agentConnection = (): string => String(resolved(settingOf(AGENT_CONNECTION)!).value);
+export const agentConnection = (): string =>
+  String(resolved(present(settingOf(AGENT_CONNECTION), 'settingOf(AGENT_CONNECTION)')).value);
 /* why a secret cannot be written at a level, where it cannot: by a storage that keeps none, as in the online version */
 export const secretsLockedWhy = (): string => project?.layers.secrets.locked ?? 'No project is open.';
 const parsed = (text: string): string | boolean | undefined => {
@@ -712,10 +714,10 @@ export function applyLayered(): void {
   applyKeymap(keys);
   /* what the mouse does on every canvas */
   applyGestures({
-    leftDrag: resolved(settingOf(CANVAS_LEFT_DRAG)!).value,
-    moveButton: resolved(settingOf(CANVAS_MOVE_BUTTON)!).value,
-    wheel: resolved(settingOf(CANVAS_WHEEL)!).value,
-    adds: resolved(settingOf(CANVAS_ADDS)!).value,
+    leftDrag: resolved(present(settingOf(CANVAS_LEFT_DRAG), 'settingOf(CANVAS_LEFT_DRAG)')).value,
+    moveButton: resolved(present(settingOf(CANVAS_MOVE_BUTTON), 'settingOf(CANVAS_MOVE_BUTTON)')).value,
+    wheel: resolved(present(settingOf(CANVAS_WHEEL), 'settingOf(CANVAS_WHEEL)')).value,
+    adds: resolved(present(settingOf(CANVAS_ADDS), 'settingOf(CANVAS_ADDS)')).value,
   });
   /* the tools that are switched off; what shows is drawn again where that changed */
   const off = settings().filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false);
@@ -723,8 +725,11 @@ export function applyLayered(): void {
     pageChanged();
   }
   /* the dots of the grid on every canvas and diagram, which the page's styles leave out where they are switched off */
-  document.documentElement.classList.toggle('no-grid', resolved(settingOf('appearance.grid')!).value === false);
-  updateEvery(Number(resolved(settingOf(UPDATE_EVERY)!).value));
+  document.documentElement.classList.toggle(
+    'no-grid',
+    resolved(present(settingOf('appearance.grid'), "settingOf('appearance.grid')")).value === false,
+  );
+  updateEvery(Number(resolved(present(settingOf(UPDATE_EVERY), 'settingOf(UPDATE_EVERY)')).value));
   const toolSettingsAre = JSON.stringify(toolSettings().map(setting => resolved(setting).value));
   if (toolSettingsAre !== toolSettingsWere) {
     if (toolSettingsWere) {
@@ -743,7 +748,7 @@ export function applyLayered(): void {
     toolChanged();
     pageChanged();
   });
-  const animate = resolved(settingOf('appearance.animate')!);
+  const animate = resolved(present(settingOf('appearance.animate'), "settingOf('appearance.animate')"));
   if (animate.from !== 'default') {
     state.animated = animate.value === true;
   }

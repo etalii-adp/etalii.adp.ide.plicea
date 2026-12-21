@@ -33,6 +33,7 @@ import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
 import { accountOf, type Workspace } from './shared';
 import { nodeOf } from './node-of';
+import { present } from '../../../platform/present';
 
 /* the .user.adp of a level as it is on disk, or as one that is not there yet starts */
 interface Own {
@@ -240,7 +241,7 @@ export function serveLevels(workspace: Workspace): void {
       const canvas = sheet.settings.canvas.filter(line => !isPlace(line) || by.has(line.place));
       for (const line of canvas) {
         if (isPlace(line)) {
-          const place = by.get(line.place)!;
+          const place = present(by.get(line.place), 'by.get(line.place)');
           [line.x, line.y] = [place.x, place.y];
           by.delete(line.place);
         }

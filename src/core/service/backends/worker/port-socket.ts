@@ -5,6 +5,7 @@
    where the worker could not serve it. */
 import { ignored } from '../../../log';
 import type { Socket } from '../common/wire/socket';
+import { present } from '../../../platform/present';
 
 /** What the worker refuses a call with that needs the clone where it could not be brought up: the page says it as a
     storage it cannot reach, with Try Again (amendment 1, research R13). */
@@ -96,7 +97,7 @@ export function portSocket(
     set: (next: Socket['onmessage']) => {
       listening = next;
       while (next && early.length) {
-        next(early.shift()!);
+        next(present(early.shift(), 'early.shift()'));
       }
     },
   });

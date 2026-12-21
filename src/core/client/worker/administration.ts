@@ -10,6 +10,7 @@ import { makeWorkspace } from '../../service/workspace/service';
 import { SetUp } from '../../service/workspace/admin/setup';
 import { commitOwn, init } from '../../git/program/repository';
 import { newShortGuid } from '../../storage/ids';
+import { present } from '../../platform/present';
 
 /** What the administration portal is started with, of what the online version is started with (online.ts,
     OnlineSettings): the folder of the clone, the folder of the settings, the published commit and where it speaks. */
@@ -64,7 +65,7 @@ export async function administration(
     data: () => setUp.data,
     passwordCost: 1024,
   });
-  setUp.fill = data => users.users!.takeIn(data);
+  setUp.fill = data => present(users.users, 'users.users').takeIn(data);
   if (setUp.state === 'set-up') {
     await setUp.setUp(ADMINISTRATOR, crypto.randomUUID(), folders.data);
   } else if (setUp.state === 'folder') {
@@ -82,7 +83,7 @@ export async function administration(
     /* the online version runs no program: its git is the browser's, which is always there, at no path that can be set */
     git: { path: '', found: 'git in the browser', version: '', problem: '' },
   });
-  await users.users!.sync();
+  await present(users.users, 'users.users').sync();
   const close = portal.close;
   portal.close = () => {
     close();
@@ -99,7 +100,7 @@ async function signedIn(setUp: SetUp, file: string): Promise<string> {
   if (kept.session && setUp.accounts.who(kept.session)) {
     return kept.session;
   }
-  const session = await setUp.accounts.signIn(setUp.accounts.all[0]!, true);
+  const session = await setUp.accounts.signIn(present(setUp.accounts.all[0], 'setUp.accounts.all[0]'), true);
   await writeFile(file, JSON.stringify({ session }) + '\n');
   return session;
 }

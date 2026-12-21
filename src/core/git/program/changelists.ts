@@ -8,6 +8,7 @@ import { Refused } from '../../storage/backend';
 import { CHANGES, RECENT_BRANCHES, RECENT_MESSAGES } from '../../storage/changes';
 import { newShortGuid } from '../../storage/ids';
 import { gitHost } from '../port';
+import { present } from '../../platform/present';
 
 export interface Changelist {
   id: string;
@@ -67,7 +68,11 @@ export function listsOf(kept: string | null): Lists {
   return { changelists, files, messages, branches };
 }
 
-const activeOf = (lists: Lists): Changelist => lists.changelists.find(list => list.active)!;
+const activeOf = (lists: Lists): Changelist =>
+  present(
+    lists.changelists.find(list => list.active),
+    'lists.changelists.find(list => list.active)',
+  );
 /* the changelist a changed file is in */
 export const listOf = (lists: Lists, path: string): string => lists.files[path] ?? activeOf(lists).id;
 

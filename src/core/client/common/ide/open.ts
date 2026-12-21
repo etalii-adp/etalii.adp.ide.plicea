@@ -10,10 +10,15 @@ import { changes, state, toolChanged, update } from './state';
 import { project, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
 import { showTextAt, type TextPlace } from './text-place';
+import { present } from '../../../platform/present';
 
 /* the level an item belongs to: itself when it has children, else its parent */
 export const levelOf = (item: Item): Item =>
-  item.pseudo ? levelOf(item.parent!) : item.children ? item : item.parent!;
+  item.pseudo
+    ? levelOf(present(item.parent, 'item.parent'))
+    : item.children
+      ? item
+      : present(item.parent, 'item.parent');
 export function reveal(item: Item): void {
   for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent) {
     update('expanded', set => void set.add(ancestor.id));

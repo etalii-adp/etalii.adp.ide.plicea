@@ -4,6 +4,7 @@ import { create } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
 import { NoteBoxSchema, type NoteBox } from '../../storage/gen/adp/storage/v1/levels_pb';
 import { options } from './catalogue/kinds';
+import { present } from '../../platform/present';
 
 /* how small and how large a note can be, and how long its text */
 const SMALLEST = { width: 120, height: 72 };
@@ -53,7 +54,7 @@ export function changeOf(
     : colour !== undefined && colour !== note.colour
       ? 'Recolour'
       : moved
-        ? box.width !== note.box!.width || box.height !== note.box!.height
+        ? box.width !== present(note.box, 'note.box').width || box.height !== present(note.box, 'note.box').height
           ? 'Resize'
           : 'Move'
         : '';

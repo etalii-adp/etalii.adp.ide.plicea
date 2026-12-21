@@ -31,6 +31,7 @@ import { AcpSessions } from './acp';
 import type { Answerer, Answering } from './conversations';
 import { askModel, type ModelApi, type ServerTool } from './model';
 import { agentTools, mentionedIn } from './tools';
+import { present } from '../../../platform/present';
 
 export const NOT_CONNECTED = 'not-connected';
 const WHERE = 'Settings › Agent';
@@ -58,7 +59,7 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
   };
 
   return {
-    seed: given?.seed ? project => given.seed!(project) : undefined,
+    seed: given?.seed ? project => present(given.seed, 'given.seed')(project) : undefined,
     /* only the online version's example agent answers a question again: an agent a person set may change things */
     resumes: !!workspace.inBrowser && given?.resumes === true,
     forget: conversationId => {
@@ -78,7 +79,7 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
         return given ? given.prepare(project, call) : notConnected();
       }
       const lacks = (keys: string[]): void => {
-        const missing = keys.filter(key => !value(key)).map(key => NEEDED[key]!);
+        const missing = keys.filter(key => !value(key)).map(key => present(NEEDED[key], 'NEEDED[key]'));
         if (missing.length) {
           throw new Refused('not-set', `Set ${listed(missing)} in ${WHERE} to talk with the agent.`);
         }
@@ -120,7 +121,15 @@ export function connectedAgent(workspace: Workspace, given?: Answerer): Answerer
       return async (conversation, asked, aboutId, partial, part, stop) => {
         const tools = await agentTools(workspace, project, call, aboutId, part);
         const context = `${systemOf(value(AGENT_PROMPT), project.disk.root.found.name, account.name, tools.context + mentionedIn(conversation))}\n\nThe functions are those of the MCP server "plicea".`;
-        return sessions().ask(conversation.about!.id, settings, folder, asked, partial, { ...tools, context }, stop);
+        return sessions().ask(
+          present(conversation.about, 'conversation.about').id,
+          settings,
+          folder,
+          asked,
+          partial,
+          { ...tools, context },
+          stop,
+        );
       };
     },
   };
