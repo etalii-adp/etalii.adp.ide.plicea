@@ -246,8 +246,10 @@ export interface ToolShared {
   /* what it brings to the New Project wizard */
   readonly wizard?: WizardPart;
   /* how a document that is an .adp of its own is read and written (src/core/platform/disk.ts) */
+  // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   readonly form?: DiskForm<any>;
   /* how a document that is the files of a folder is read and written */
+  // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   readonly folder?: FolderForm<any>;
   /* true where a file that names no kind is read by it */
   readonly unnamed?: true;

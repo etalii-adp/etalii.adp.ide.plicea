@@ -46,7 +46,7 @@ export const fresh = (taken: readonly string[], word: string): string => {
 const viewIn = (doc: KnowledgeTableDocument, id: string): TableView | undefined => doc.views.find(one => one.id === id);
 const has = (doc: KnowledgeTableDocument, property: string): boolean => doc.properties.some(one => one.id === property);
 /* takes one of a list out and puts it after another of the list, or first; the places are those before the move */
-function moved<T>(list: T[], from: number, after: number | undefined): void {
+function moved(list: unknown[], from: number, after: number | undefined): void {
   const [one] = list.splice(from, 1);
   const to = after === undefined ? 0 : after < from ? after + 1 : after;
   list.splice(to, 0, one);

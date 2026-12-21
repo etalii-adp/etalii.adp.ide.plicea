@@ -2,6 +2,7 @@
    carried to every connection that names the old one. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { present } from '../../../../../core/platform/present';
 import { items } from '../service/items/items';
 import type { TimelineDocument } from '../document';
 
@@ -24,11 +25,11 @@ test('a timeline lists its elements by id or by place', () => {
 });
 
 test('an element that takes a new id takes it in its connections too', () => {
-  const updated = items.update(DOC, { key: 'start', newId: 'begin', name: 'Begin' }) as any;
+  const updated = present(items.update(DOC, { key: 'start', newId: 'begin', name: 'Begin' }), 'the updated document');
   assert.equal(updated.elements[0].id, 'begin');
   assert.equal(updated.elements[0].label, 'Begin');
-  assert.deepEqual(updated.connections[0], { from: 'begin', to: 'begin' });
-  const placed = items.update(DOC, { key: '@e.1', newId: 'launch' }) as any;
+  assert.deepEqual(updated.connections?.[0], { from: 'begin', to: 'begin' });
+  const placed = present(items.update(DOC, { key: '@e.1', newId: 'launch' }), 'the updated document');
   assert.equal(placed.elements[1].id, 'launch');
   assert.equal(items.update(DOC, { key: '@e.0', name: 'X' }), undefined);
 });

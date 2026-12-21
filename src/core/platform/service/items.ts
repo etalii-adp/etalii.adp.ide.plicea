@@ -114,6 +114,7 @@ export function namedLists<D extends object>(
 
 /** How a document that is plain JSON is read and written, as its editor writes it. */
 export const JSON_FILE = {
+  // oxlint-disable-next-line typescript/no-explicit-any -- JSON.parse gives any; the ItemsForm<D> this is spread into names the document's type
   read: (text: string): any => JSON.parse(text),
   write: (document: unknown): string => JSON.stringify(document, null, 2) + '\n',
 };

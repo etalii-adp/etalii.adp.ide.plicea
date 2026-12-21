@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { userTools } from '../../src/core/loader/set';
 import { SETTINGS_FILE } from '../../src/core/storage/rules';
 import type { ToolKind } from '../../src/core/platform/kind';
+import type { LooseJson } from './support';
 
 /* the user portal's tools: their kinds, what keeps each from reading a document and what a new item starts with */
 const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();
@@ -67,7 +68,11 @@ test('what a new document of such a kind starts with is read by its tool, the ex
 });
 
 /* a document that is right, and what each change to it is refused for */
-const refusals = (name: string, right: unknown, wrong: [change: (document: any) => void, fault: string][]): void => {
+const refusals = (
+  name: string,
+  right: unknown,
+  wrong: [change: (document: LooseJson) => void, fault: string][],
+): void => {
   assert.equal(READS[name](right), undefined, `${name}: the document that is right`);
   for (const [change, fault] of wrong) {
     const document = structuredClone(right);

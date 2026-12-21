@@ -353,7 +353,7 @@ export function removed(sheet: Sheet, ids: readonly string[]): Sheet {
     frames,
   };
 }
-const without = <T extends object, K extends keyof T>(value: T, key: K): T => {
+const without = <T extends object>(value: T, key: keyof T): T => {
   const { [key]: _gone, ...rest } = value;
   return rest as T;
 };

@@ -32,7 +32,7 @@ import { SYSTEM_TYPES } from '../../src/core/loader/system';
 import { placedIn } from '../../src/core/loader/relations';
 import type { Item } from '../../src/core/storage';
 import { allSchemas } from './all-schemas';
-import { exampleServer, opened } from './support';
+import { exampleServer, opened, type LooseJson } from './support';
 
 const RECIPES = recipesOf();
 const AREAS = areasOf();
@@ -70,7 +70,7 @@ const BASE = 'https://plicea.net/tools/adp/';
 const COMMON = 'tools-settings-common-schema.json';
 const SETTINGS = 'settings-schema.json';
 
-type Json = Record<string, any>;
+type Json = Record<string, LooseJson>;
 type Kind = (typeof KINDS)[number];
 
 const json = (path: string): Json => JSON.parse(readFileSync(`src/tools/${path}`, 'utf8'));

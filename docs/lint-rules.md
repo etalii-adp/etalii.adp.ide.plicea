@@ -54,7 +54,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-FUNC-015 | `typescript/no-confusing-void-expression` | warn | 105 |
 | ADP-FUNC-016 | `no-empty-function` | error |  |
 | ADP-GENERIC-001 | `typescript/no-unnecessary-type-constraint` | error |  |
-| ADP-GENERIC-002 | `typescript/no-unnecessary-type-parameters` | warn | 8 |
+| ADP-GENERIC-002 | `typescript/no-unnecessary-type-parameters` | error |  |
 | ADP-MODULE-001 | `import/no-commonjs` | warn | 20 |
 | ADP-MODULE-001 | `typescript/no-require-imports` | warn | 14 |
 | ADP-MODULE-001 | `typescript/triple-slash-reference` | error |  |
@@ -69,7 +69,7 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-NAMING-007 | `no-underscore-dangle` | error |  |
 | ADP-NULL-008 | `typescript/prefer-nullish-coalescing` | warn | 185 |
 | ADP-NULL-008 | `typescript/prefer-optional-chain` | warn | 53 |
-| ADP-SAFETY-001 | `typescript/no-explicit-any` | warn | 18 |
+| ADP-SAFETY-001 | `typescript/no-explicit-any` | error |  |
 | ADP-SAFETY-006 | `typescript/no-extra-non-null-assertion` | error |  |
 | ADP-SAFETY-006 | `typescript/no-non-null-asserted-optional-chain` | warn | 1 |
 | ADP-SAFETY-006 | `typescript/no-non-null-assertion` | error |  |
