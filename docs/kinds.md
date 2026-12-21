@@ -174,7 +174,7 @@ This file lists the 72 kinds of the catalogue (the `tool.ts` of each folder unde
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
 | .NET Solution | `adp/code-net-solution@0.0.1` | One file, `*.slnx` | Designer |  |
-| .NET Project | `adp/code-net-project@0.0.1` | One file, `*.csproj` | Designer |  |
+| .NET Project | `adp/code-net-project@0.0.1` | A folder with `*.csproj` | Designer | C# file |
 
 ## Platform
 

@@ -1,0 +1,9 @@
+<Application x:Class="Atlas.Grid.Viewer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="Overloaded" Color="#C62828" />
+        <SolidColorBrush x:Key="Healthy" Color="#2E7D32" />
+    </Application.Resources>
+</Application>

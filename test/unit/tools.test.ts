@@ -894,8 +894,8 @@ test("what is placed in what is the system's rules among the system tools, and o
   const [solution, area, group, file, link] = ['solution', 'area', 'group', 'file', 'link'].map(toolNamed);
   const holdsFiles = SAID.filter(kind => (kind as ToolKind).holdsFiles).map(kind => `adp/${kind.called}`);
   const holdsGroups = SAID.filter(kind => (kind as ToolKind).holdsGroups).map(kind => `adp/${kind.called}`);
-  assert.equal(holdsFiles.length, 17);
-  assert.equal(holdsGroups.length, 7);
+  assert.equal(holdsFiles.length, 18);
+  assert.equal(holdsGroups.length, 8);
   for (const parent of TOOLS) {
     assert.equal(placedIn(parent, solution), false, `a solution in ${parent}`);
     assert.equal(placedIn(parent, area), parent === solution, `an area in ${parent}`);

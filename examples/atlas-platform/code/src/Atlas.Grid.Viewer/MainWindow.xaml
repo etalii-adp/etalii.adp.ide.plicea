@@ -1,0 +1,32 @@
+<Window x:Class="Atlas.Grid.Viewer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Atlas feeder viewer" Width="760" Height="460" MinWidth="520" MinHeight="320">
+    <DockPanel Margin="16">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+            <TextBlock Text="Feeder" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox x:Name="Feeders" Width="220" DisplayMemberPath="Name" SelectionChanged="OnFeederChosen" />
+            <TextBlock Text="Current (A)" VerticalAlignment="Center" Margin="24,0,8,0" />
+            <Slider x:Name="Amps" Width="200" Minimum="0" Maximum="500" Value="250" TickFrequency="10"
+                    IsSnapToTickEnabled="True" ValueChanged="OnAmpsChanged" />
+            <TextBlock Text="{Binding Value, ElementName=Amps, StringFormat={}{0:0} A}" VerticalAlignment="Center"
+                       Margin="8,0,0,0" Width="50" />
+        </StackPanel>
+        <Border DockPanel.Dock="Bottom" Padding="12" Margin="0,12,0,0" BorderBrush="#DDD" BorderThickness="1">
+            <StackPanel>
+                <TextBlock x:Name="Totals" FontSize="14" />
+                <TextBlock x:Name="Verdict" FontSize="14" FontWeight="SemiBold" Margin="0,4,0,0" />
+            </StackPanel>
+        </Border>
+        <DataGrid x:Name="Segments" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Segment" Binding="{Binding Name}" Width="*" />
+                <DataGridTextColumn Header="Length (km)" Binding="{Binding LengthKm, StringFormat={}{0:0.00}}" />
+                <DataGridTextColumn Header="Resistance (Ω)" Binding="{Binding Ohms, StringFormat={}{0:0.000}}" />
+                <DataGridTextColumn Header="Rated (A)" Binding="{Binding RatedAmps}" />
+                <DataGridTextColumn Header="Loss (W)" Binding="{Binding LossWatts, StringFormat={}{0:0}}" />
+                <DataGridTextColumn Header="Headroom (A)" Binding="{Binding HeadroomAmps, StringFormat={}{0:0}}" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </DockPanel>
+</Window>

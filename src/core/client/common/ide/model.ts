@@ -85,10 +85,17 @@ export const readLinkedRepos = (): Promise<unknown> => project.solution.find(LIN
 
 export const slug = rules.slug;
 /* the files of an item that is stored as a folder of files, and the suffix of one that is stored as a single file */
-export const filesOf = (item: Item): readonly string[] => {
+const storedFiles = (item: Item): readonly string[] => {
   const stored = KINDS[item.kind].stored;
   return typeof stored === 'object' ? stored : [];
 };
+/* by their names in its folder: a .NET project is kept as the project file named after its folder */
+export const filesOf = (item: Item): readonly string[] => rules.keptNames(storedFiles(item), disk(item));
+/* true for an item that wraps the folder of its document: the folder is the item, and what else it holds is under it */
+export const wrapsFolder = (item: Item): boolean => !item.pseudo && rules.wrapsFolder(storedFiles(item));
+/* where the file of an item is: the item's own, or the document a folder it wraps is kept as */
+export const documentPath = (item: Item): string =>
+  wrapsFolder(item) ? path(item) + '/' + filesOf(item)[0] : path(item);
 export const suffixOf = (item: Item): string => {
   const stored = KINDS[item.kind].stored;
   return typeof stored === 'string' ? stored : '';
@@ -103,7 +110,7 @@ const elementOf = (item: Item): rules.Element => ({
   name: item.name,
   file: item.file,
   folder: !!item.children,
-  kept: { suffix: embedded(item) ? '' : suffixOf(item), files: filesOf(item), inside: embedded(item) },
+  kept: { suffix: embedded(item) ? '' : suffixOf(item), files: storedFiles(item), inside: embedded(item) },
   repository: item.link?.repo,
   root: item.link?.root,
 });
@@ -185,8 +192,10 @@ export const unwritable = (item: Item): string | null => {
 };
 /* why the storage shows the document of an item and does not change it, where it gave a reason */
 export const shownOnly = (item: Item): string => (item.pseudo ? '' : (project.content.held(item)?.notWritten ?? ''));
+/* an item that wraps the folder of its document (a .NET project) shows every file of the folder under it, unless a
+   person chose otherwise for it */
 export const modeOf = (item: Item): ViewMode =>
-  rules.inherited(item, parentOf, one => one.mode || undefined, 'logical');
+  rules.inherited(item, parentOf, one => one.mode || (wrapsFolder(one) ? 'files' : undefined), 'logical');
 export const showAll = (item: Item): boolean => rules.inherited(item, parentOf, one => one.showAll, false);
 export const asFile = (item: Item): boolean => !!item.parent && modeOf(item.parent) === 'files';
 export const crumbsOf = (item: Item): Item[] => {
@@ -346,8 +355,8 @@ export function shownChildren(item: Item): Item[] {
    the web or a mark in the same document */
 /* the relative address of one item's file as seen from the folder of another's, as byPath reads it back */
 export const addressOf = (from: Item, to: Item): string => {
-  const here = path(from).split('/').slice(0, -1);
-  const there = path(to).split('/');
+  const here = documentPath(from).split('/').slice(0, -1);
+  const there = documentPath(to).split('/');
   let same = 0;
   while (same < here.length && same < there.length - 1 && here[same] === there[same]) {
     same++;
@@ -367,7 +376,7 @@ export const byPath = (from: Item, address: string): Item | undefined => {
   if (!plain) {
     return undefined;
   }
-  const at = plain.startsWith('/') ? path(ROOT).split('/') : path(from).split('/').slice(0, -1);
+  const at = plain.startsWith('/') ? path(ROOT).split('/') : documentPath(from).split('/').slice(0, -1);
   for (const part of plain.split('/')) {
     if (part === '..') {
       at.pop();
@@ -376,7 +385,8 @@ export const byPath = (from: Item, address: string): Item | undefined => {
     }
   }
   const wanted = at.join('/');
-  const is = (one: Item): boolean => one !== from && !one.pseudo && path(one) === wanted;
+  const is = (one: Item): boolean =>
+    one !== from && !one.pseudo && (path(one) === wanted || documentPath(one) === wanted);
   /* the hierarchy as it is drawn first, which holds every item of a level that was opened; every item of the project
      is asked for the first time a link is followed and is here a moment later */
   return inHierarchy(ROOT, is) ?? everyItem().find(is);

@@ -34,7 +34,15 @@ import {
 } from '../../disk/settings';
 import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
-import { inSentence, PREVIEW_FILE, SETTINGS_FILE, slug, USER_SETTINGS_FILE } from '../../storage/rules';
+import {
+  inSentence,
+  keptName,
+  keptNames,
+  PREVIEW_FILE,
+  SETTINGS_FILE,
+  slug,
+  USER_SETTINGS_FILE,
+} from '../../storage/rules';
 import { iconColours } from '../../symbols';
 import { entryKeysOf, entryValueFault } from '../common/catalogue/entry-keys';
 import { placedIn } from '../../loader/relations';
@@ -320,7 +328,7 @@ export async function add(
     steps.push({ do: 'folder', path });
     steps.push({ do: 'write', path: settingsPath(path), bytes: text.fresh(writeSettings(own)), base: null });
     for (const [file, starts] of started.files) {
-      steps.push({ do: 'write', path: join(path, file), bytes: text.fresh(starts), base: null });
+      steps.push({ do: 'write', path: join(path, keptName(file, disked)), bytes: text.fresh(starts), base: null });
     }
     sheet.settings.children.push({ id, folder: disked });
   } else if (kind.storedSuffix === SETTINGS_FILE) {
@@ -489,7 +497,7 @@ export async function rename(
   const path = parent ? join(parent.path, disked) : '';
   const steps: Step[] = [];
   if (disked !== found.disk) {
-    steps.push({ do: 'rename', from: node.path, to: path });
+    steps.push({ do: 'rename', from: node.path, to: path }, ...wrappedRenamed(disk, node, path, disked));
   }
   if (found.own) {
     /* a folder says its name in its own .adp */
@@ -516,6 +524,19 @@ export async function rename(
     steps.push(...written(sheet));
   }
   return { label: `Rename ${found.name} to ${name}`, steps, answer: {} };
+}
+
+/* the files a folder that was renamed holds and is kept as, where they are named after it (a .NET project's project
+   file): renamed with it, so that it is still kept as them */
+function wrappedRenamed(disk: DiskProject, node: Node, path: string, now: string): Step[] {
+  const files = node.found.folder ? (disk.kind(node)?.storedFiles ?? []) : [];
+  return files
+    .filter(file => file.startsWith('*'))
+    .map(file => ({
+      do: 'rename' as const,
+      from: join(path, keptName(file, node.found.disk)),
+      to: join(path, keptName(file, now)),
+    }));
 }
 
 /* the names a file or folder of a level cannot be given: what the level keeps for itself */
@@ -589,7 +610,7 @@ export async function renameFile(
   }
   return {
     label: `Rename ${found.disk} to ${name}`,
-    steps: [{ do: 'rename', from: node.path, to: path }, ...written(sheet)],
+    steps: [{ do: 'rename', from: node.path, to: path }, ...wrappedRenamed(disk, node, path, name), ...written(sheet)],
     answer: { message: '' },
   };
 }
@@ -610,7 +631,7 @@ async function renamePlain(
   if (KEPT_FILES.has(was)) {
     throw invalid(`${was} is kept by Plicea, and keeps its name.`);
   }
-  if (!folder && disk.kind(owner)?.storedFiles.includes(was)) {
+  if (!folder && keptNames(disk.kind(owner)?.storedFiles ?? [], owner.found.disk).includes(was)) {
     throw invalid(`${was} is a file ${owner.found.name} is kept as, and keeps its name.`);
   }
   if (!folder && (await disk.children(owner)).some(child => child.found.disk === was)) {
@@ -786,6 +807,7 @@ export async function move(
     label,
     steps: [
       { do: 'rename', from: node.path, to: join(to.path, disked) },
+      ...(disked === found.disk ? [] : wrappedRenamed(disk, node, join(to.path, disked), disked)),
       ...written(source),
       ...(await ownPlaceLeft(disk, from, node)),
       ...written(target),

@@ -378,3 +378,15 @@ test('a command with a step on a path that is not to be written is refused befor
   await changes.carryOut('Change it', [{ do: 'write', path: 'new.md', bytes: bytes('# New\n'), base: null }]);
   assert.equal(await readFile(join(folder, 'new.md'), 'utf8'), '# New\n');
 });
+
+test('a rename after the rename of its folder names the file where that one moved it, as the project file of a .NET project that was renamed', async () => {
+  const { folder, changes } = await project();
+  await changes().carryOut('Rename a project', [
+    { do: 'rename', from: 'part', to: 'moved' },
+    { do: 'rename', from: 'moved/inner.md', to: 'moved/moved.md' },
+  ]);
+  const after = await held(folder);
+  assert.equal(after['moved/moved.md'], '# Inner\n');
+  assert.equal(after['moved/inner.md'], undefined);
+  assert.equal(after['part/inner.md'], undefined);
+});

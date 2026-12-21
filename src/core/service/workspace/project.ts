@@ -52,9 +52,11 @@ import {
   inSentence,
   isAdpDocument,
   isRegistration,
+  keptNames,
   PREVIEW_FILE,
   SETTINGS_FILE,
   USER_SETTINGS_FILE,
+  wrapsFolder,
 } from '../../storage/rules';
 import { userTools } from '../../loader/set';
 import { filled, readFilled, type Settles, type Whole } from './filled';
@@ -1198,12 +1200,16 @@ export class DiskProject {
       folder: found.folder && !!found.own,
       kept: { suffix: kind?.storedSuffix ?? '', files: kind?.storedFiles ?? [], inside: false },
     };
+    /* the files it is kept as, by their names in its folder */
+    const kept = keptNames(kind?.storedFiles ?? [], found.disk);
     const item: ItemInit = {
       id: node.id,
       name: found.name,
       kind: shown?.name ?? '',
       parentId: node.parent?.id ?? '',
-      container: !!held && (!kind?.storedFiles.length || held.children.length > 0),
+      /* a kind kept as the files of a folder holds what is under it, and one that wraps its folder (a .NET project)
+         holds it also while it is empty */
+      container: !!held && (!kind?.storedFiles.length || wrapsFolder(kind.storedFiles) || held.children.length > 0),
       children: (held?.children ?? []).map(child => child.id),
       childCount: held?.children.length ?? 0,
       icon: found.icon ?? led?.icon ?? '',
@@ -1215,7 +1221,7 @@ export class DiskProject {
       accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
       file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
       files: (held?.files ?? []).filter(
-        name => !kind?.storedFiles.includes(name) && name !== IGNORE_FILE && name !== ATTRIBUTES_FILE,
+        name => !kept.includes(name) && name !== IGNORE_FILE && name !== ATTRIBUTES_FILE,
       ),
       flows: (held?.settings.canvas ?? []).filter(isFlow).map(flow => ({ fromId: flow.from, toId: flow.to })),
       path: node.path,
@@ -1593,7 +1599,7 @@ export class DiskProject {
           /* a kind that is kept as the files of a folder has its document in one of them */
           const cut = path.lastIndexOf('/');
           const owner = this.at(cut < 0 ? '' : path.slice(0, cut));
-          if (owner && this.kind(owner)?.storedFiles.includes(path.slice(cut + 1))) {
+          if (owner && keptNames(this.kind(owner)?.storedFiles ?? [], owner.found.disk).includes(path.slice(cut + 1))) {
             differences.stale.push(owner);
             /* and what is wrong with it may be another: a web page is its files */
             if (this.scanned) {

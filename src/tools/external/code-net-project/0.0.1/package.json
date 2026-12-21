@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-code-net-project",
   "version": "0.0.1",
-  "description": "A designer for .NET projects: the SDK-style project files (.csproj) that Visual Studio, Rider and the dotnet CLI build, shown in the hierarchy wherever they sit and opened in a designer of their properties.",
+  "description": "A designer for .NET projects: the SDK-style project files (.csproj) that Visual Studio, Rider and the dotnet CLI build, opened in a designer of their properties.",
   "keywords": [
     "plicea",
     "plicea-tool",

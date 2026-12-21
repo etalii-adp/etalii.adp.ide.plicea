@@ -1,11 +1,12 @@
 # .NET Project
 
-A designer for .NET projects: the SDK-style project files (`.csproj`) that Visual Studio, Rider and the dotnet CLI build, shown in the hierarchy wherever they sit and opened in a designer of their properties.
+A designer for .NET projects: the SDK-style project files (`.csproj`) that Visual Studio, Rider and the dotnet CLI build, opened in a designer of their properties. A project is the folder of its project file, as a Solution Explorer shows it: the folder `Atlas.Grid` with `Atlas.Grid.csproj` in it is the project Atlas.Grid in the hierarchy, and its C# files, its other files and its subfolders are shown under it.
 
-![The Feeder calculator, a Windows Forms project, on the Application page of the designer](code-net-project.png)
+![The feeder viewer, a WPF application, on the Application page of the designer, with the files of its folder under it in the Explorer](code-net-project.png)
 
 ## What you can do
 
+- Find every file of a project under it in the Explorer: its C# files, its XAML files, its project file and whatever else its folder holds. Renaming the project's folder renames its project file with it.
 - Set what a project is built as (a class library, a console application or a Windows application), the frameworks it targets, its assembly name and root namespace, and whether it uses Windows Forms or WPF, on the Application page.
 - Turn on nullable reference types and implicit usings, choose the language version, define conditional symbols and decide how warnings are taken, on the Build page.
 - Describe the NuGet package it packs into on the Package page.
