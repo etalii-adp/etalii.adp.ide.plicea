@@ -4,6 +4,8 @@ import * as on from './page.mjs';
 
 /* how long a step may wait for what it acts on, and a step the backend is known to refuse */
 const STEP_MS = 3000;
+/* how long an update of the project may take */
+const UPDATE_MS = 15_000;
 const REFUSED_MS = 500;
 /* how long a toast is shown at most (src/client/common/popups.ts), and a moment */
 const TOAST_MS = 7500;
@@ -658,9 +660,11 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
     await page.locator('.dlg [data-x]').click();
     await page.locator('#w-pull').click();
   });
+  /* an update fetches, merges and reads the project again, which the storage kept in the browser does in one to five
+     seconds where a store of an earlier page is already there: it is given the time that takes, not the time of a step */
   await step('git: update info', async () => {
     await page.locator('.dlg .btn.pri').click();
-    await page.locator('#g-tab-update.on').waitFor();
+    await page.locator('#g-tab-update.on').waitFor({ timeout: UPDATE_MS });
   });
   await step('title: update from the toast', () => page.locator('#g-tab-close').click());
   /* "Push Commits" lists what goes out, and then has nothing to list */

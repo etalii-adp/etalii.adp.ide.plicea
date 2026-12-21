@@ -37,6 +37,8 @@ export interface PageSaid {
 export interface PagePackageIndex {
   readonly tools: readonly {
     readonly tool: string;
+    /* the version of it the package holds */
+    readonly version?: string;
     /* the set it is of, as its folder under src/tools/ */
     readonly set?: string;
     readonly name?: string;
@@ -126,6 +128,7 @@ export function packagedPageTools(
     const kind = entry.name && entry.called ? { name: entry.name, called: entry.called } : undefined;
     const one: PageTool = {
       tool: entry.tool,
+      ...(entry.version ? { version: entry.version } : {}),
       ...(kind ? { kind } : {}),
       ...(page.unnamed ? { unnamed: true } : {}),
       ...(page.language ? { language: languageOf(page.language) } : {}),

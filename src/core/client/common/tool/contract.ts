@@ -810,6 +810,9 @@ export interface SharedPage {
   wire(room: string, connecting: Connecting): Wire | Promise<Wire>;
   /* the address of the shared view */
   sharedView(): string;
+  /* the version of the tool the project makes the documents of a kind with, by the name of the kind, where the page
+     knows it: the guests of a collaboration are told, and one whose page has another takes no part */
+  toolVersion?(kind: string): string | undefined;
   /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
      while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
      items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */

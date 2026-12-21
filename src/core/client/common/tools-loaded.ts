@@ -6,6 +6,7 @@ import { provideTools } from '../../loader/set';
 import { PAGE_TOOLS } from '../../loader/client/page-tools';
 import type { ToolClient } from '../../platform/client/statement';
 import {
+  faceOwner,
   importsRefused,
   lendFor,
   lentNow,
@@ -43,6 +44,11 @@ export const loadedOnPage = () =>
   [...registry.all().values()].map(({ tool, version, holds }) => ({ tool, version, holds }));
 /* what was taken in last, by tool@version, so that what did not change is not taken in again */
 let taken = '';
+/* what ran of each tool last, by tool: its version and the hash of its package */
+let ranBefore = new Map<string, string>();
+/* how often the code of a version was loaded anew because a tool whose public face it takes is another now, by tool:
+   its address says it, so that the browser runs it again and it takes the faces that are lent now */
+const turnOf = new Map<string, number>();
 /* the tools whose versions offered their faces last */
 let facedBefore: readonly string[] = [];
 
@@ -70,14 +76,33 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
      versions loaded with it, and no longer those of the version that ran before (src/core/loader/loaded.ts, lendFaces) */
   const importing = new Map<string, () => Promise<ClientSide>>();
   /* a package that changed at the same version is asked for at another address, so that the browser loads it anew */
-  const anew = (hash: string | undefined): string => (hash ? `?h=${hash}` : '');
+  /* A version that stays while a tool whose public face it takes is another now (another version or package of it, or
+     the one Plicea comes with again) is loaded anew too: its code holds the faces it was lent when it was loaded. */
+  const ranNow = new Map(versions.map(one => [one.tool, `${one.version}#${one.hash ?? ''}`]));
+  const others = new Set(
+    [...new Set([...ranBefore.keys(), ...ranNow.keys()])].filter(tool => ranBefore.get(tool) !== ranNow.get(tool)),
+  );
+  for (const { tool, clientImports } of versions)
+    if (
+      !others.has(tool) &&
+      Object.keys(clientImports ?? {}).some(name => {
+        const owner = faceOwner(name);
+        return !!owner && owner !== tool && others.has(owner);
+      })
+    )
+      turnOf.set(tool, (turnOf.get(tool) ?? 0) + 1);
+  ranBefore = ranNow;
+  const anew = (hash: string | undefined, tool = ''): string => {
+    const said = [...(hash ? [`h=${hash}`] : []), ...(turnOf.get(tool) ? [`t=${turnOf.get(tool)}`] : [])];
+    return said.length ? `?${said.join('&')}` : '';
+  };
   const hashOf = new Map(versions.map(one => [`${one.tool}@${one.version}`, one.hash ?? '']));
   for (const { tool, version, client, hash } of versions) {
     if (!client) continue;
     let coming: Promise<ClientSide> | undefined;
     importing.set(
       tool,
-      () => (coming ??= import(packageAddress(tool, version, client) + anew(hash)) as Promise<ClientSide>),
+      () => (coming ??= import(packageAddress(tool, version, client) + anew(hash, tool)) as Promise<ClientSide>),
     );
   }
   const facesOf = (tools: Iterable<string>) =>
@@ -117,7 +142,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   const readsOf = new Map<string, LoadedTool['reads']>();
   /* the versions that ran and run no more are unloaded, and Problems says what failed in that */
   const keyOf = (one: LoadedTool): string =>
-    `${one.package.tool}@${one.package.version}#${hashOf.get(`${one.package.tool}@${one.package.version}`) ?? ''}`;
+    `${one.package.tool}@${one.package.version}#${hashOf.get(`${one.package.tool}@${one.package.version}`) ?? ''}#${turnOf.get(one.package.tool) ?? 0}`;
   for (const message of await registry.retain(new Set(loaded.map(keyOf)))) failed(message);
   for (const one of loaded) {
     const kind = one.shared.kind!.name;
@@ -146,6 +171,8 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
   const running = loaded.map(one => one.package.tool);
   if (running.length !== importing.size) unlendFacesOf(new Set(importing.keys()));
   PAGE_TOOLS.placeFaces(facesOf(running));
+  /* the versions that run now, which the guests of a collaboration are told (PageTools.versionOf) */
+  PAGE_TOOLS.runs(new Map(loaded.map(one => [one.package.tool, one.package.version])));
   facedBefore = running;
   PAGE_TOOLS.shown.place(placed);
   placeReads(readsOf);

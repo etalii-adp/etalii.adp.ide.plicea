@@ -67,6 +67,13 @@ export interface SharedItem {
   open: boolean;
 }
 
+/* the version of the tool the host's project makes the documents of a kind with (etalii.adp spec 102, contracts/
+   protocol.md, "The versions of the tools") */
+export interface SharedTool {
+  kind: string;
+  version: string;
+}
+
 export type GuestMessage =
   | { v: 1; t: 'join'; link: string; name: string }
   | { v: 1; t: 'patch'; id: number; patch: Patch; doc?: string }
@@ -106,6 +113,7 @@ export type HostMessage =
   | { v: 1; t: 'trail'; trail: Crumb[] }
   | { v: 1; t: 'items'; items: SharedItem[] }
   | { v: 1; t: 'document'; doc: string; document: string; undo: string; redo: string }
+  | { v: 1; t: 'tools'; tools: SharedTool[] }
   | { v: 1; t: 'ended'; why: EndedWhy };
 
 /* ---- the checks ---------------------------------------------------------------------------------------------- */
@@ -161,6 +169,7 @@ const sharedItem = shape(
   { id: ID, parent: str(64), name: str(400), kind: str(200), open: value => typeof value === 'boolean' },
   { icon: str(200), colour: str(40) },
 );
+const sharedTool = shape({ kind: str(200), version: str(64) });
 /* the most items a shared hierarchy shows */
 export const MOST_ITEMS = 5_000;
 const doing = {
@@ -210,6 +219,7 @@ export const HOST_MESSAGES: Record<HostMessage['t'], Check> = {
   trail: shape({ ...V, t: oneOf(['trail']), trail: list(crumb, 64) }),
   items: shape({ ...V, t: oneOf(['items']), items: list(sharedItem, MOST_ITEMS) }),
   document: shape({ ...V, t: oneOf(['document']), doc: ID, document: str(), undo: str(80), redo: str(80) }),
+  tools: shape({ ...V, t: oneOf(['tools']), tools: list(sharedTool, 1_000) }),
   ended: shape({ ...V, t: oneOf(['ended']), why: oneOf(ENDED_WHY) }),
 };
 

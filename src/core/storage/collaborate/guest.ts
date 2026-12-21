@@ -48,6 +48,9 @@ export interface GuestEvents {
   labels?(labels: { undo: string; redo: string }): void;
   refused?(code: RefusedCode, message: string): void;
   ended?(why: EndedWhy): void;
+  /* the version of the tool this page makes the documents of a kind with, where it has one: the host says its own
+     before it welcomes, and a page that has another takes no part (refused, 'version') */
+  runs?(kind: string): string | undefined;
 }
 
 export const ENDED_WORDS: Record<EndedWhy, string> = {
@@ -301,6 +304,23 @@ export class GuestCollaboration {
       case 'trail':
         this.events.trail?.(message.trail);
         return;
+      case 'tools': {
+        /* The host's project makes the documents of a kind with another version of its tool than this page has: what
+           one writes the other may not read, so this page leaves and says which. */
+        const other = message.tools.find(one => {
+          const own = this.events.runs?.(one.kind);
+          return own !== undefined && own !== one.version;
+        });
+        if (!other) return;
+        const called = this.formOf(other.kind)?.called ?? other.kind;
+        if (this.host) this.wire.send({ v: 1, t: 'leave' }, this.host.peer);
+        this.forget();
+        this.events.refused?.(
+          'version',
+          `The host runs version ${other.version} of the ${called} tool, and this page has version ${this.events.runs!(other.kind)}. Open the link again once both have the same version.`,
+        );
+        return;
+      }
       case 'refused':
         if (message.code === 'link' || message.code === 'version' || message.code === 'full') this.forget();
         this.events.refused?.(message.code, message.message);
