@@ -171,3 +171,50 @@ test('the program lists its own folder, finds no second version there of a tool 
     await rm(home, { recursive: true, force: true });
   }
 });
+
+test('a tool Plicea was started without that is put in its own folder while it runs is added at Reload, with its row, at the version every tool is at, and can be switched off', async () => {
+  const home = await mkdtemp(join(tmpdir(), 'tools-put-back-'));
+  let tools: ProjectTools | undefined;
+  try {
+    const folders = { data: join(home, 'data'), settings: join(home, 'settings') };
+    await mkdir(folders.settings, { recursive: true });
+    await mkdir(folders.data, { recursive: true });
+    const own = join(home, 'tools');
+    await mkdir(own);
+    const project = join(home, 'project');
+    await mkdir(project);
+    /* Plicea built while the xUnit tests were out of the clone's src/tools: it does not come with them */
+    const { 'code-net-tests-xunit': gone, ...named } = USER_STATEMENTS.named ?? {};
+    assert.ok(gone, 'Plicea comes with the xUnit tests');
+    tools = new ProjectTools({ folders, tools: GIVEN, statements: { ...USER_STATEMENTS, named }, own });
+    await tools.start();
+    await tools.follow('project', project);
+    assert.ok(!tools.versionsOf('project').some(one => one.tool === 'code-net-tests-xunit'));
+
+    /* they are put back, and Reload finds their package at 0.0.1, the version every tool Plicea comes with is at */
+    const xunit = join('src', 'tools', 'external', 'code-net-tests-xunit', '0.0.1');
+    await rename(await packageTool(xunit, '0.0.1', join(home, 'made')), join(own, 'code-net-tests-xunit@0.0.1'));
+    await tools.reload(true);
+    assert.deepEqual(
+      tools
+        .versionsOf('project')
+        .filter(one => one.tool === 'code-net-tests-xunit')
+        .map(one => [one.version, one.location, one.loaded, one.label, one.name]),
+      [['0.0.1', own, true, '.NET xUnit tests', 'code-net-tests-xunit']],
+      'it runs, with the label and the name of its row on Settings > Tools',
+    );
+    assert.deepEqual(
+      tools.problemsOf('project').filter(one => one.error),
+      [],
+    );
+
+    /* and it is switched off as every tool is */
+    await writeFile(join(project, 'adp-settings.yaml'), 'tools.code-net-tests-xunit: false\n');
+    await tools.follow('project', project);
+    assert.ok(tools.offOf('project').includes('code-net-tests-xunit'));
+  } finally {
+    tools?.close();
+    provideTools(GIVEN);
+    await rm(home, { recursive: true, force: true });
+  }
+});
