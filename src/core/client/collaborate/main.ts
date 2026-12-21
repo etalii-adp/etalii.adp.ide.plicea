@@ -84,6 +84,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
     if (!shown) step(h(Joining, { words }));
   });
   const guest = new GuestCollaboration(wire, parts.host, formOf, {
+    runs: kind => PAGE_TOOLS.versionOf(kind) ?? BASE_TOOLS.versionOf(kind),
     trail: crumbs => void (trail = crumbs),
     roster: participants => presence?.roster(participants),
     presence: (by, doing) => presence?.presence(by, doing),

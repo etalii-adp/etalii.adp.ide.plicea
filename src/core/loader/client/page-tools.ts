@@ -28,6 +28,8 @@ export type Linked = NonNullable<ToolClient['linked']>;
 export interface PageTool {
   /* the name of its folder */
   readonly tool: string;
+  /* the version of it Plicea comes with, as its package says */
+  readonly version?: string;
   /* the name and the type of its kind; a tool without a kind adds ways to the kinds of others */
   readonly kind?: Pick<ToolKind, 'name' | 'called'>;
   /* whether it reads a file that names no kind */
@@ -94,6 +96,22 @@ export class PageTools {
   private readonly faces = new Map<string, FacesOf>();
   private placedFaces = new Map<string, FacesOf | undefined>();
 
+  /* the tool of each kind, by the name of the kind, with the version of it Plicea comes with, and the versions a
+     project runs in their place, by tool */
+  private readonly toolOf = new Map<string, { tool: string; version?: string }>();
+  private running: ReadonlyMap<string, string> = new Map();
+  /* The version of the tool the page makes the documents of a kind with, by the name of the kind: the one the project
+     runs in place of the one Plicea comes with, or that one. Nothing where no tool here has the kind, or its version
+     is not known. */
+  versionOf(kind: string): string | undefined {
+    const of = this.toolOf.get(kind);
+    return of && (this.running.get(of.tool) ?? of.version);
+  }
+  /* takes in the versions a project runs in place of the ones Plicea comes with, by tool */
+  runs(versions: ReadonlyMap<string, string>): void {
+    this.running = versions;
+  }
+
   /* Takes in the tools a source says there are, once; what reads them is told (onSaid). */
   say(tools: readonly PageTool[]): void {
     if (this.said) throw new Error('The tools of the page were said already');
@@ -127,6 +145,7 @@ export class PageTools {
         continue;
       }
       const { name, called } = one.kind;
+      this.toolOf.set(name, { tool: one.tool, ...(one.version ? { version: one.version } : {}) });
       const type = typeOf(called);
       this.kindsOnly.push({ kind: { name, called } });
       if (one.unnamed) {

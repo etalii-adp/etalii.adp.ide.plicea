@@ -287,6 +287,11 @@ export function serveLayers(workspace: Workspace): void {
       void opened
         .then(async project => {
           await tellAll(project, { id: '', user: '' });
+          /* the documents of the kinds whose tool is another now are read and checked again with the tool that runs:
+             what the tool that ran found in them is no longer said, and what this one finds is */
+          const turned = workspace.tools?.turnedOf(projectId) ?? new Set<string>();
+          if (turned.size && project.disk.useTools(turned))
+            await workspace.tools!.within(projectId, () => workspace.opened.changed(projectId, []));
           /* what went wrong in finding them is in the project's Problems */
           await workspace.opened.tellStatus(project);
         })

@@ -191,7 +191,13 @@ for (const one of asked) if (!folders.includes(one)) throw new Error(`${one} is 
 const [shard, shards] = (process.env.TOOLS_SHARD ?? '1/1').split('/').map(Number);
 if (!(shards >= 1 && shard >= 1 && shard <= shards))
   throw new Error(`TOOLS_SHARD is k/n with 1 <= k <= n, not ${process.env.TOOLS_SHARD}`);
-const queue = [...(asked.length ? asked : folders)].filter((_, i) => i % shards === shard - 1);
+/* TOOLS_ONLY names, separated by spaces, the tools to try where it is set, leaving out a name that is no tool that can
+   be taken away: the Build workflow sets it on a pull request that changed the folders of some tools and nothing else
+   (.github/select-tests.mjs), to the changed tools, or - for none; unset or *, every tool is tried */
+const toolsOnly = process.env.TOOLS_ONLY?.trim();
+const only = !toolsOnly || toolsOnly === '*' ? undefined : toolsOnly.split(/\s+/);
+const tried = asked.length ? asked : only ? folders.filter(one => only.includes(one)) : folders;
+const queue = [...tried].filter((_, i) => i % shards === shard - 1);
 const atOnce = Number(process.env.TOOLS_AT_ONCE) || Math.max(1, Math.min(4, cpus().length));
 const results = [];
 await Promise.all(

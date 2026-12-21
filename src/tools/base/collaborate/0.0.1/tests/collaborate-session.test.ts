@@ -333,3 +333,75 @@ test("a guest takes messages from the host's key alone", async () => {
   await settle();
   assert.deepEqual(ana.told.ended, []);
 });
+
+/* a host that says which version of the note's tool its project runs, which a test changes */
+async function hostingVersion(version: string) {
+  const room = new Room();
+  const running = { version };
+  const host = new HostCollaboration(
+    room.join(),
+    {
+      form: noteForm,
+      drawing: () => ({ identity: IDENTITY, drawing: { objects: [shape('aaaaaaaaaa')] } }),
+      write: async () => undefined,
+      trail: () => [{ name: 'Sketch', kind: 'testnote' }],
+      tools: () => [{ kind: 'testnote', version: running.version }],
+    },
+    'Peter',
+  );
+  await host.ready;
+  return { room, host, running };
+}
+/* a guest whose page has a version of the note's tool */
+function guestWith(room: Room, host: HostCollaboration, link: string, own: string | undefined) {
+  const told = { drawing: undefined as unknown, refused: [] as { code: RefusedCode; message: string }[] };
+  const collaboration = new GuestCollaboration(room.join(), host.hostKey, sharedFormOf, {
+    drawing: drawing => void (told.drawing = drawing),
+    refused: (code, message) => void told.refused.push({ code, message }),
+    runs: kind => (kind === 'testnote' ? own : undefined),
+  });
+  collaboration.join(link, 'Ana');
+  return { collaboration, told };
+}
+
+test('a guest whose page has the version of the tool the host runs takes part, and one that has another does not', async () => {
+  const { room, host } = await hostingVersion('0.0.2');
+  const link = host.addLink();
+  const same = guestWith(room, host, link.code, '0.0.2');
+  const other = guestWith(room, host, link.code, '0.0.1');
+  /* a page that does not know its version is not held to one */
+  const unknown = guestWith(room, host, link.code, undefined);
+  await settle();
+  assert.ok(same.told.drawing);
+  assert.deepEqual(same.told.refused, []);
+  assert.ok(unknown.told.drawing);
+  assert.equal(other.told.drawing, undefined);
+  assert.deepEqual(
+    other.told.refused.map(one => one.code),
+    ['version'],
+  );
+  assert.match(other.told.refused[0].message, /version 0\.0\.2 of the .* tool, and this page has version 0\.0\.1/);
+  /* the one that left is no participant: the host and the two that stayed */
+  assert.equal(host.roster().filter(one => one.state !== 'gone').length, 3);
+});
+
+test('a guest leaves once the host runs another version of the tool than its page has', async () => {
+  const { room, host, running } = await hostingVersion('0.0.1');
+  const link = host.addLink();
+  const ana = guestWith(room, host, link.code, '0.0.1');
+  await settle();
+  assert.ok(ana.told.drawing);
+  /* nothing changed: nothing is told again */
+  host.toolsNow();
+  await settle();
+  assert.equal(ana.told.refused.length, 0);
+  running.version = '0.0.2';
+  host.toolsNow();
+  await settle();
+  assert.deepEqual(
+    ana.told.refused.map(one => one.code),
+    ['version'],
+  );
+  assert.equal(ana.collaboration.shown(), undefined);
+  assert.equal(host.roster().filter(one => one.state !== 'gone').length, 1);
+});

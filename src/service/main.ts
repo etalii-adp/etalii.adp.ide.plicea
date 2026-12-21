@@ -254,7 +254,14 @@ export async function start(
   });
   /* the versions of tools each project runs, where the program is given its sets to load others in place of */
   if (with_.tools) {
-    const tools = new ProjectTools({ folders, ...with_.tools }, projectId => workspace.toolsChanged?.(projectId));
+    const tools = new ProjectTools(
+      { folders, ...with_.tools },
+      projectId => workspace.toolsChanged?.(projectId),
+      /* a tool that was added or taken away while the program runs: the catalogue is read anew */
+      () => {
+        workspace.catalogue = realCatalogue();
+      },
+    );
     workspace.tools = tools;
     workspace.server.within = (projectId, run) => tools.within(projectId, run);
     /* the tools Plicea does not come with that the places have are added before anything reads the catalogue */

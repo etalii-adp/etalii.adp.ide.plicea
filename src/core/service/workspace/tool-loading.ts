@@ -10,7 +10,7 @@
    which a project's files never name. */
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, watch, type FSWatcher } from 'node:fs';
 import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
@@ -57,6 +57,8 @@ const VERSION_KEY = 'toolVersions.';
 const OFF_KEY = 'tools.';
 /* how long what a place has is taken as it was last looked at */
 const LOOKED_FOR = 5 * 60_000;
+/* how long a folder tools are found in is quiet before a change in it is followed */
+const WATCH_QUIET = 400;
 /* how deep in a folder a package is looked for */
 const DEPTH = 3;
 
@@ -134,11 +136,24 @@ export class ProjectTools implements ToolsRun {
   /* the versions a project is being given right now, by key and by how many: they are not unloaded meanwhile */
   private readonly wanted = new Map<string, number>();
 
+  /* the sets as the program came with them, which the tools it adds are put with anew whenever what is there changed */
+  private readonly came: GivenTools;
+  /* the folders tools are found in that are watched, and the moment a change in one is followed */
+  private readonly watchers = new Map<string, FSWatcher>();
+  private due: ReturnType<typeof setTimeout> | undefined;
+  private reloading: Promise<void> = Promise.resolve();
+  /* the kinds of each project whose tool is another since its documents were last read again (turnedOf) */
+  private readonly turned = new Map<string, Set<string>>();
+  private closed = false;
+
   constructor(
     private given: { folders: Folders; tools: GivenTools; statements: Statements },
     /* told of a project whose versions changed, so that its pages are told */
     private readonly told: (projectId: string) => void = () => undefined,
+    /* told that the tools the program added for every project are others now: the catalogue is another */
+    private readonly changed: () => void = () => undefined,
   ) {
+    this.came = given.tools;
     useToolScope(() => {
       const projectId = this.scope.getStore();
       return projectId ? this.running.get(projectId)?.given : undefined;
@@ -157,6 +172,13 @@ export class ProjectTools implements ToolsRun {
         ...this.addedVersions(),
       ]
     );
+  }
+  /* The kinds of a project whose tool is another since this was last asked, by name: their documents are read and
+     checked again with the tool that runs now (stores/layers.ts, toolsChanged). */
+  turnedOf(projectId: string): ReadonlySet<string> {
+    const kinds = this.turned.get(projectId) ?? new Set<string>();
+    this.turned.delete(projectId);
+    return kinds;
   }
   /* the tools a project switched off, by their folders, with those that cannot run without one of them */
   offOf(projectId: string): readonly string[] {
@@ -186,13 +208,57 @@ export class ProjectTools implements ToolsRun {
 
   /* Adds to every project the tools Plicea does not come with that the places tools are found in have, as the
      workspace and the host instance name them, each at its newest release (etalii.adp spec 116, part I, FR-034): a
-     tool is added by its package, as a version of a tool Plicea comes with is. Done once, as the program starts, before
-     its catalogue is read: a tool that is put in a place later is added when it starts again. A tool that cannot be
-     loaded, or that needs what does not run, is not added, and Problems says why. */
+     tool is added by its package, as a version of a tool Plicea comes with is. Done as the program starts, before its
+     catalogue is read, and again whenever what the places have changed (reload): a tool put in a place while the
+     program runs is added then, and one taken out of it is taken away. A tool that cannot be loaded, or that needs
+     what does not run, is not added, and Problems says why. The folders are watched from then on. */
   async start(): Promise<void> {
+    await this.addFound();
+  }
+  /* Stops watching the folders tools are found in: nothing is followed any more. */
+  close(): void {
+    this.closed = true;
+    clearTimeout(this.due);
+    for (const watcher of this.watchers.values()) watcher.close();
+    this.watchers.clear();
+  }
+  /* Watches the folders tools are found in, and no others: a package that is added, taken away or changed there is
+     followed a moment later, as Reload does (reload), so that nobody needs to ask for it. A repository cannot be
+     watched: it is looked at again when it was last looked at five minutes ago, or with Reload. */
+  private watchPlaces(lines: readonly string[]): void {
+    if (this.closed) return;
+    const roots = new Set(lines.map(folderOf));
+    for (const [root, watcher] of this.watchers)
+      if (!roots.has(root)) {
+        watcher.close();
+        this.watchers.delete(root);
+      }
+    for (const root of roots) {
+      if (this.watchers.has(root) || !existsSync(root)) continue;
+      try {
+        const watcher = watch(root, { recursive: true, persistent: false }, () => this.changedSoon());
+        watcher.on('error', () => {
+          watcher.close();
+          this.watchers.delete(root);
+        });
+        this.watchers.set(root, watcher);
+      } catch {
+        /* a folder that cannot be watched is read again with Reload */
+      }
+    }
+  }
+  /* follows a change in a watched folder once it has been quiet for a moment, so that a package that is being written
+     is read when it is whole */
+  private changedSoon(): void {
+    clearTimeout(this.due);
+    this.due = setTimeout(() => void this.reload().catch(() => undefined), WATCH_QUIET);
+    this.due.unref?.();
+  }
+  private async addFound(): Promise<void> {
     const { folders } = this.given;
     const host = await levelIn(join(folders.settings, HOST_SETTINGS));
     const workspace = await levelIn(join(folders.data, WORKSPACE_SETTINGS));
+    this.watchPlaces(placesIn([workspace, host], TOOL_FOLDERS));
     const { found, problems: notFound } = await this.find(
       placesIn([workspace, host], TOOL_FOLDERS),
       placesIn([workspace, host], TOOL_REPOSITORIES),
@@ -229,18 +295,20 @@ export class ProjectTools implements ToolsRun {
       ...settled.errors.map((message): ToolProblem => ({ message, error: true })),
       ...settled.warnings.map((message): ToolProblem => ({ message })),
     );
+    const before = this.added;
     this.added = [...loadedOf.values()];
     this.addedProblems = problems;
-    if (!this.added.length) return;
-    const { tools, statements } = this.given;
-    const withAdded = {
-      ...tools,
-      user: setWithLoaded(
-        tools.user,
-        statements,
-        this.added.map(one => one.loaded),
-      ),
-    };
+    if (!this.added.length && !before.length) return;
+    const withAdded = this.added.length
+      ? {
+          ...this.came,
+          user: setWithLoaded(
+            this.came.user,
+            this.given.statements,
+            this.added.map(one => one.loaded),
+          ),
+        }
+      : this.came;
     this.given = { ...this.given, tools: withAdded };
     provideTools(withAdded);
   }
@@ -286,9 +354,18 @@ export class ProjectTools implements ToolsRun {
   /* Looks at the places tools are found in again, now, and gives every project its versions anew (Settings > Tools,
      Reload): a package that changed at the same version is loaded anew, the one that ran is unloaded, and the pages
      of each project whose versions changed are told. */
-  async reload(): Promise<void> {
-    this.looked.clear();
-    for (const [projectId, one] of [...this.running]) if (one.folder) await this.follow(projectId, one.folder);
+  reload(): Promise<void> {
+    const next = this.reloading.then(async () => {
+      this.looked.clear();
+      const had = JSON.stringify(this.addedVersions());
+      await this.addFound();
+      for (const [projectId, one] of [...this.running]) if (one.folder) await this.follow(projectId, one.folder);
+      /* with no project open, what was unloaded of the tools that were added is still taken back */
+      await this.unloadUnused(new Set());
+      if (had !== JSON.stringify(this.addedVersions())) this.changed();
+    });
+    this.reloading = next.catch(() => undefined);
+    return next;
   }
 
   /* Makes the sets of a project again from what its levels say now: at once where nothing it runs changed, and after
@@ -442,6 +519,25 @@ export class ProjectTools implements ToolsRun {
       ],
       problems,
     };
+    /* the kinds whose tool is another now: another version or package of it runs, or it was switched off or on */
+    const ran = (of: Running | undefined): Map<string, string> =>
+      new Map([
+        ...(of?.versions ?? [])
+          .filter(one => one.loaded)
+          .map(one => [one.tool, `${one.version}@${one.location}#${one.hash ?? ''}`] as const),
+        ...(of?.off ?? []).map(tool => [tool, 'off'] as const),
+      ]);
+    const [before, after] = [ran(was), ran(next)];
+    const others = new Set([...before.keys(), ...after.keys()].filter(tool => before.get(tool) !== after.get(tool)));
+    if (was && others.size) {
+      const names = [
+        ...this.kinds(),
+        ...this.added.flatMap(one => (one.loaded.shared.kind ? [one.loaded.shared.kind] : [])),
+      ]
+        .filter(kind => others.has(kind.called))
+        .map(kind => kind.name);
+      this.turned.set(projectId, new Set([...(this.turned.get(projectId) ?? []), ...names]));
+    }
     this.running.set(projectId, next);
     if (
       !was ||

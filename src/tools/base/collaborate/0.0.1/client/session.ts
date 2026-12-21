@@ -16,7 +16,7 @@ import {
 } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import { linkTo, randomCode } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { Shared } from '../../../../ide/ide-collaboration/0.0.1/public';
-import type { Crumb, EndedWhy, SharedItem } from '../../../../ide/ide-collaboration/0.0.1/client/public';
+import type { Crumb, EndedWhy, SharedItem, SharedTool } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { CanvasDocument } from '../../../../ide/ide-collaboration/0.0.1/public';
 import type { Item, SharedPage } from '../../../../../core/client/common/tool/kit';
 
@@ -43,6 +43,15 @@ interface WithFiles {
   files: Record<string, string | null>;
   /* the files the host's page cannot save, which nobody changes */
   unwritable: string[];
+}
+
+/* the version of the tool the host's project makes the documents of each of the kinds with, where the page knows it:
+   what a guest is told before it is welcomed (HostSide, `tools`) */
+function toolsOf(page: Page, kinds: readonly string[]): SharedTool[] {
+  return [...new Set(kinds)].flatMap(kind => {
+    const version = page.toolVersion?.(kind);
+    return version ? [{ kind, version }] : [];
+  });
 }
 
 /* the path to an item from the root, as the breadcrumb of the shared view shows it (FR-007) */
@@ -100,6 +109,7 @@ export class Hosting {
         this.page.redraw();
       },
       trail: () => trailOf(this.item),
+      tools: () => toolsOf(this.page, [this.item.kind]),
     };
     this.collaboration = new HostCollaboration(wire, side, name, room);
     const doc = this.docNow();
@@ -177,6 +187,8 @@ export class Hosting {
       void this.stop('deleted');
       return;
     }
+    /* the project may run another version of the document's tool now */
+    this.collaboration.toolsNow();
     if (now && (now.name !== this.item.name || now.parent?.id !== this.item.parent?.id)) {
       this.item = now;
       this.collaboration.trailChanged();
@@ -236,6 +248,7 @@ export class ScopeHosting {
     const side: HostSide = {
       scope: { items: () => this.items(), doc: id => this.side(id) },
       trail: () => trailOf(this.root),
+      tools: () => toolsOf(this.page, [this.root.kind, ...[...this.open.values()].map(item => item.kind)]),
     };
     this.collaboration = new HostCollaboration(wire, side, name, room);
     this.items();
@@ -388,6 +401,7 @@ export class ScopeHosting {
         return;
       }
       this.root = now;
+      this.collaboration.toolsNow();
       const items = JSON.stringify(this.items());
       let arrived = false;
       for (const [id, item] of this.open) {

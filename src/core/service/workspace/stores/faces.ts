@@ -88,6 +88,8 @@ export interface ToolsRun {
   problemsOf(projectId: string): readonly ToolProblem[];
   fileOf(path: string): Buffer | undefined;
   follow(projectId: string, projectFolder: string): Promise<void>;
+  /* the kinds of a project whose tool is another since this was last asked, by name */
+  turnedOf(projectId: string): ReadonlySet<string>;
   /* looks at the places tools are found in again and gives every project its versions anew (Reload) */
   reload(): Promise<void>;
 }
