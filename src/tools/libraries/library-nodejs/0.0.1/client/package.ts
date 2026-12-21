@@ -1,4 +1,4 @@
-/* What the designers of a Node.js solution and a Node.js project share of their package.json: the file read, and the
+/* What the designer of a Node.js solution and that of a Node.js project share of their package.json: the file read, and the
    changes the pages Package, Scripts and Dependencies make to it (pages.tsx draws them), each written into the text as
    npm writes it (../package-json.ts), one step of Undo. What is wrong with the file is listed in the Problems by the
    tools' checks; a change that is refused goes there too, as a failure of the item. */

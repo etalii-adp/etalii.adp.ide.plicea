@@ -1,6 +1,6 @@
 /* What the agent statements of the Node.js solution and the Node.js project share (src/core/platform/service/agent.ts):
    the package.json in words, and the functions that change its name, version and description, its scripts and its
-   dependencies as the designers' pages do, through the same changes of package-json.ts, with what each function tells the
+   dependencies as the pages of both designers do, through the same changes of package-json.ts, with what each function tells the
    agent beside it. Every parameter is of its own type, and each change answers what it did and what is wrong afterwards.
    Nothing here reads a disk; installing, building, testing and running are a person's, from the title bar and the
    designers. */

@@ -1,4 +1,4 @@
-/* What the pages of a package.json look like in the designers of a Node.js solution and a Node.js project, as WebStorm's
+/* What the pages of a package.json look like in the designer of a Node.js solution and that of a Node.js project, as WebStorm's
    and Visual Studio Code's views of a package.json lay them out: Package (its name, version, description and type),
    Scripts (each with its command and a Run beside it) and Dependencies (what it depends on, and what only its development
    needs). A field is set when it is left or its choice changes. Everything this draws is worked out in package.ts
