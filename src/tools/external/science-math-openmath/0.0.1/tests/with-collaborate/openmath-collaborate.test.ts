@@ -16,9 +16,16 @@ import { newExampleFile } from '../../disk/starter';
 import { notationsOf } from '../../format/notations';
 import { readSheet, stepMeaning } from '../../format/sheet';
 import { popcornOf } from '../../format/popcorn';
+import { present } from '../../../../../../core/platform/present';
 
 const run = (text: string, name: string, args: Record<string, unknown>): string =>
-  agent.functions.find(one => one.name === name)!.run(text, args).document!;
+  present(
+    present(
+      agent.functions.find(one => one.name === name),
+      'agent.functions.find(one => one.name === name)',
+    ).run(text, args).document,
+    "present(agent.functions.find(one => one.name === name), '...",
+  );
 
 test('two people changing different cards at once both keep what they changed', () => {
   const openmath = formOfSharing(form);
@@ -41,6 +48,15 @@ test('two people changing different cards at once both keep what they changed', 
   );
   const notations = notationsOf();
   const cards = readSheet(openmath.docOf(held) as string, notations).sheet.cards;
-  assert.equal(popcornOf(stepMeaning(cards[0]!.steps[0]!, notations).om), '($y + 1)^2');
-  assert.equal(cards[1]!.steps[0]!.why, 'a field axiom');
+  assert.equal(
+    popcornOf(
+      stepMeaning(present(present(cards[0], 'cards[0]').steps[0], "present(cards[0], 'cards[0]').steps[0]"), notations)
+        .om,
+    ),
+    '($y + 1)^2',
+  );
+  assert.equal(
+    present(present(cards[1], 'cards[1]').steps[0], "present(cards[1], 'cards[1]').steps[0]").why,
+    'a field axiom',
+  );
 });

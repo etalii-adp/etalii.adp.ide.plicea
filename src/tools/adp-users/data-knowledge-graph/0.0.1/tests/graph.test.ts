@@ -13,6 +13,7 @@ import {
   type ReadGraph,
 } from '../../../../libraries/library-graph-query/0.0.1/public';
 import { documentsOf, exampleProject } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 /* a small graph: two teams, three people of which one leads the other two, and a room nobody is in */
 const graph: ReadGraph = {
@@ -198,7 +199,7 @@ test('the nodes of a drawing each have a place of their own, the same every time
   const edges = graph.edges.map(([from, , to]) => [from, to] as const);
   for (const how of ['layers', 'rings', 'web'] as const) {
     const { at, width, height } = place(ids, edges, how);
-    const points = ids.map(id => at.get(id)!);
+    const points = ids.map(id => present(at.get(id), 'at.get(id)'));
     assert.equal(
       new Set(points.map(point => `${point.x},${point.y}`)).size,
       ids.length,
@@ -218,7 +219,10 @@ test('the nodes of a drawing each have a place of their own, the same every time
   /* in layers, a node is under what leads to it */
   const { at } = place(ids, edges, 'layers');
   for (const [from, to] of edges) {
-    assert.ok(at.get(to)!.y > at.get(from)!.y, `${to} is not under ${from}`);
+    assert.ok(
+      present(at.get(to), 'at.get(to)').y > present(at.get(from), 'at.get(from)').y,
+      `${to} is not under ${from}`,
+    );
   }
   assert.deepEqual(place([], [], 'web'), { at: new Map(), width: 0, height: 0 });
 });
@@ -245,7 +249,7 @@ test('the graph of the example is whole, and each of its views and queries finds
     assert.ok(types.has(node.type), `${node.name} is of a type the graph does not have: ${node.type}`);
     for (const property of Object.keys(node.values ?? {})) {
       assert.ok(
-        types.get(node.type)!.properties.includes(property),
+        present(types.get(node.type), 'types.get(node.type)').properties.includes(property),
         `${node.name} says ${property}, which its type does not have`,
       );
     }

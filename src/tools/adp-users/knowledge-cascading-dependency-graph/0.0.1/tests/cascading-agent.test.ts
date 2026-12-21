@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import { agent } from '../service/agent/agent';
 import { writeCascading } from '../disk/disk';
 import type { CascadingDocument } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const IDENTITY = {
   header: [],
@@ -58,7 +59,7 @@ test('the agent adds an element with its inputs and thresholds, and says what is
   const before = START();
   const done = run(before, 'add_element', { name: 'Service desk', inputs: ['dc'], knockout: 50 });
   assert.equal(before.graph.elements.length, 3, 'the graph it was given stays');
-  const graph = done.document!.graph;
+  const graph = present(done.document, 'done.document').graph;
   const added = graph.elements[3];
   assert.equal(added.knockout, 50);
   assert.equal(added.warning, undefined);
@@ -71,8 +72,8 @@ test('the agent changes thresholds and critical, takes a warning away, and refus
   const done = run(doc, 'change_element', { element: 'Cooling', critical: true });
   assert.match(done.said, /Red: "Power supply", "Data centre", "Cooling"\./);
   const off = run(doc, 'change_element', { element: 'dc', no_warning: true, knockout: 0 });
-  assert.equal(off.document!.graph.elements[1].warning, undefined);
-  assert.equal(off.document!.graph.elements[1].knockout, 0);
+  assert.equal(present(off.document, 'off.document').graph.elements[1].warning, undefined);
+  assert.equal(present(off.document, 'off.document').graph.elements[1].knockout, 0);
   assert.throws(
     () => run(doc, 'change_element', { element: 'dc', knockout: '80' }),
     /knockout is a whole number from 0 to 100/,
@@ -95,12 +96,16 @@ test('the agent adds, turns and removes dependencies, and refuses one on itself 
   assert.throws(() => run(doc, 'add_dependency', { from: 'dc', to: 'dc' }), /cannot depend on itself/);
   assert.throws(() => run(doc, 'add_dependency', { from: 'power', to: 'dc' }), /already/);
   const turned = run(doc, 'turn_dependency', { dependency: 'd2' });
-  assert.deepEqual(turned.document!.graph.dependencies[1], { id: 'd2', from: 'dc', to: 'cooling' });
+  assert.deepEqual(present(turned.document, 'turned.document').graph.dependencies[1], {
+    id: 'd2',
+    from: 'dc',
+    to: 'cooling',
+  });
   const removed = run(doc, 'remove_dependency', { from: 'power', to: 'dc' });
-  assert.equal(removed.document!.graph.dependencies.length, 1);
+  assert.equal(present(removed.document, 'removed.document').graph.dependencies.length, 1);
   assert.match(removed.said, /no longer depends/);
   const gone = run(doc, 'remove_element', { element: 'dc' });
-  assert.equal(gone.document!.graph.dependencies.length, 0);
+  assert.equal(present(gone.document, 'gone.document').graph.dependencies.length, 0);
 });
 
 test('the agent imports many elements with their inputs among them, laid out inputs to the left', () => {
@@ -112,7 +117,7 @@ test('the agent imports many elements with their inputs among them, laid out inp
       { name: 'Broken', knockout: 'high' },
     ],
   });
-  const graph = done.document!.graph;
+  const graph = present(done.document, 'done.document').graph;
   assert.equal(graph.elements.length, 5);
   const [net, web] = [graph.elements[3], graph.elements[4]];
   assert.ok(web.x > net.x, 'what depends on another stands to its right');

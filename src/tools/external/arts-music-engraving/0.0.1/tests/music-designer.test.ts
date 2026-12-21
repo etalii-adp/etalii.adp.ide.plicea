@@ -9,6 +9,7 @@ import { signSheet } from '../client/properties';
 import { bookName, engravedOf, includersOf, isPart, scoreOf, signOf } from '../client/shared';
 import { fromText } from '../client/engrave/signs';
 import { eventsOf } from '../model/place';
+import { present } from '../../../../../core/platform/present';
 
 /* a level with the files given, which arrive once arrive() is called; until then they are on their way */
 function levelOf(files: Record<string, string>) {
@@ -50,13 +51,26 @@ test('a score is read with the files it includes, and waits while one is on its 
   const after = scoreOf(level.host, item, SCORE);
   assert.equal(after.waiting, false);
   assert.notEqual(after, before, 'read again once the include arrived');
-  const notes = eventsOf(after.score.books[0]!.scores[0]!.music).filter(event => event.kind === 'note');
+  const notes = eventsOf(
+    present(
+      present(after.score.books[0], 'after.score.books[0]').scores[0],
+      "present(after.score.books[0], 'after.score.books[0]').sco...",
+    ).music,
+  ).filter(event => event.kind === 'note');
   assert.equal(notes.length, 5, 'the notes of the include are in the score');
   assert.equal(scoreOf(level.host, item, SCORE), after, 'not read again while nothing changed');
   level.files['parts/music.ily'] = "melody = \\relative { c'1 }";
   const changed = scoreOf(level.host, item, SCORE);
   assert.notEqual(changed, after, 'read again when an include changed');
-  assert.equal(eventsOf(changed.score.books[0]!.scores[0]!.music).filter(event => event.kind === 'note').length, 1);
+  assert.equal(
+    eventsOf(
+      present(
+        present(changed.score.books[0], 'changed.score.books[0]').scores[0],
+        "present(changed.score.books[0], 'changed.score.books[0]')...",
+      ).music,
+    ).filter(event => event.kind === 'note').length,
+    1,
+  );
 });
 
 test('books are named by their title, else by their kind, number and tempo, and each is engraved once', async () => {
@@ -80,10 +94,19 @@ test('the Properties of a marked note say what it is, where it is written, and e
   level.arrive();
   const item = level.item();
   const read = scoreOf(level.host, item, SCORE);
-  const events = eventsOf(read.score.books[0]!.scores[0]!.music);
+  const events = eventsOf(
+    present(
+      present(read.score.books[0], 'read.score.books[0]').scores[0],
+      "present(read.score.books[0], 'read.score.books[0]').score...",
+    ).music,
+  );
   const sheets = { host: level.host, item } as unknown as Sheets<{ text: string }>;
-  const sheetOf = (index: number) => signSheet({ text: SCORE }, signOf(fromText(events[index]!)), sheets);
-  const note = sheetOf(events.findIndex(event => event.kind === 'note'))!;
+  const sheetOf = (index: number) =>
+    signSheet({ text: SCORE }, signOf(fromText(present(events[index], 'events[index]'))), sheets);
+  const note = present(
+    sheetOf(events.findIndex(event => event.kind === 'note')),
+    "sheetOf(events.findIndex(event => event.kind === 'note'))",
+  );
   assert.equal(note.title, 'Note');
   /* a row's value, whether it is shown as words or in a field that edits it */
   const shown = (row: unknown): unknown =>
@@ -96,16 +119,41 @@ test('the Properties of a marked note say what it is, where it is written, and e
     { pitch: rows(note).Pitch, duration: rows(note).Duration, file: rows(note).File, line: rows(note).Line },
     { pitch: "cis''", duration: '4.', file: 'parts/music.ily', line: '1' },
   );
-  const chord = sheetOf(events.findIndex(event => event.kind === 'chord'))!;
+  const chord = present(
+    sheetOf(events.findIndex(event => event.kind === 'chord')),
+    "sheetOf(events.findIndex(event => event.kind === 'chord'))",
+  );
   assert.equal(chord.title, 'Chord');
   assert.equal(rows(chord).Pitches, "e'' g''");
-  assert.equal(sheetOf(events.findIndex(event => event.kind === 'rest'))!.title, 'Rest');
+  assert.equal(
+    present(
+      sheetOf(events.findIndex(event => event.kind === 'rest')),
+      "sheetOf(events.findIndex(event => event.kind === 'rest'))",
+    ).title,
+    'Rest',
+  );
   assert.equal(signSheet({ text: SCORE }, 'something else', sheets), null, 'what is no sign has no sheet');
   /* the staff a note is on, and its verses: one is added where the staff's music is written after \new Staff */
   assert.equal(rows(note).Instrument, '', 'an unnamed staff shows an empty field to name it in');
   assert.equal('Lyrics' in rows(note), false, 'music of a variable has no verse to add here');
-  const later = eventsOf(read.score.books[1]!.scores[0]!.music).find(event => event.kind === 'note')!;
-  assert.equal(rows(signSheet({ text: SCORE }, signOf(fromText(later)), sheets)!).Lyrics, '');
+  const later = present(
+    eventsOf(
+      present(
+        present(read.score.books[1], 'read.score.books[1]').scores[0],
+        "present(read.score.books[1], 'read.score.books[1]').score...",
+      ).music,
+    ).find(event => event.kind === 'note'),
+    "eventsOf(present(present(read.score.books[1], 'read.score...",
+  );
+  assert.equal(
+    rows(
+      present(
+        signSheet({ text: SCORE }, signOf(fromText(later)), sheets),
+        'signSheet({ text: SCORE }, signOf(fromText(later)), sheets)',
+      ),
+    ).Lyrics,
+    '',
+  );
 });
 
 test('a file of parts says which scores of its level include it', () => {
@@ -124,10 +172,15 @@ test('a file of parts says which scores of its level include it', () => {
   const host = {
     hierarchy: {
       everyItem: () => all.map(one => one.item),
-      doc: (item: Item) => ({ text: all.find(one => one.item === item)!.text }),
+      doc: (item: Item) => ({
+        text: present(
+          all.find(one => one.item === item),
+          'all.find(one => one.item === item)',
+        ).text,
+      }),
     },
   } as unknown as ToolHost;
   assert.equal(isPart(part.item, part.text), true);
-  assert.equal(isPart(all[1]!.item, all[1]!.text), false);
+  assert.equal(isPart(present(all[1], 'all[1]').item, present(all[1], 'all[1]').text), false);
   assert.deepEqual(includersOf(host, part.item), ['Score', 'Part']);
 });

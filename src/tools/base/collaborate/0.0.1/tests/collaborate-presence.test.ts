@@ -15,6 +15,7 @@ import { lineOfNote, noteOfLine } from '../../../../../../test/support/tools/tes
 import type { TestNote, TestNoteDocument } from '../../../../../../test/support/tools/test-note/0.0.1/document';
 import { Room, settle } from '../../../../../../test/support/for-tools';
 import { sharedFormOf } from '../service/forms';
+import { present } from '../../../../../core/platform/present';
 
 const shape = (id: string, x = 0): TestNote => ({ id, text: `at ${x}` });
 const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
@@ -156,12 +157,15 @@ test("what the host does is sent to the guests, at most a report a frame, and fo
 
   ana.collaboration.doing({ view: { x: 100, y: 50, zoom: 2 } });
   await REPORTED();
-  const anaId = collaborate.presence(SKETCH)!.others[0].id;
+  const anaId = present(collaborate.presence(SKETCH), 'collaborate.presence(SKETCH)').others[0].id;
   collaborate.follow(SKETCH, anaId);
-  assert.deepEqual(collaborate.presence(SKETCH)!.following, { id: anaId, view: { x: 100, y: 50, zoom: 2 } });
+  assert.deepEqual(present(collaborate.presence(SKETCH), 'collaborate.presence(SKETCH)').following, {
+    id: anaId,
+    view: { x: 100, y: 50, zoom: 2 },
+  });
   await settle();
   collaborate.follow(SKETCH, null);
-  assert.equal(collaborate.presence(SKETCH)!.following, undefined);
+  assert.equal(present(collaborate.presence(SKETCH), 'collaborate.presence(SKETCH)').following, undefined);
   await hostings.stopAll();
 });
 

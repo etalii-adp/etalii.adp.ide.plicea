@@ -60,6 +60,7 @@ import {
   widthsOf,
   type Measure,
 } from '../client/geometry';
+import { present } from '../../../../../core/platform/present';
 
 const LIMITS = { least: 0.1, most: 8 };
 const stroke = (over: Partial<ScribblesObject> & { id: string }): ScribblesObject =>
@@ -78,7 +79,10 @@ test('a stroke type is a dash pattern in multiples of the width that is drawn, a
   for (const ends of ['round', 'butt'] as const) {
     assert.equal(dashesOf('solid', 4, ends), undefined);
     for (const dash of DASHES.filter(dash => dash !== 'solid')) {
-      const [narrow, wide] = [dashesOf(dash, 2, ends)!, dashesOf(dash, 6, ends)!];
+      const [narrow, wide] = [
+        present(dashesOf(dash, 2, ends), 'dashesOf(dash, 2, ends)'),
+        present(dashesOf(dash, 6, ends), 'dashesOf(dash, 6, ends)'),
+      ];
       assert.deepEqual(
         wide.split(' ').map(Number),
         narrow.split(' ').map(part => Number(part) * 3),
@@ -136,7 +140,10 @@ test('the box of a stroke is its box and half its line around it, as its pen dra
 
 test('the box around a drawing holds every object, and a drawing that holds nothing has none', () => {
   assert.equal(boundsOf([]), undefined);
-  const bounds = boundsOf([stroke({ id: 'a', size: 2 }), stroke({ id: 'b', size: 2, x: 100, y: 50 })])!;
+  const bounds = present(
+    boundsOf([stroke({ id: 'a', size: 2 }), stroke({ id: 'b', size: 2, x: 100, y: 50 })]),
+    "boundsOf([stroke({ id: 'a', size: 2 }), stroke({ id: 'b',...",
+  );
   assert.deepEqual(bounds, { x: -1, y: -1, width: 112, height: 62 });
 });
 
@@ -446,7 +453,7 @@ test('the widths of a brush are those of the places that are kept, and between t
   const kept = traced(pointer, 0.5, widths);
   assert.equal(kept.widths?.length, kept.points.length / 2);
   assert.equal(kept.points.length / 2, 5);
-  const [first, before, corner, after, last] = kept.widths!;
+  const [first, before, corner, after, last] = present(kept.widths, 'kept.widths');
   assert.equal(first, 0.4);
   assert.equal(last, 1.6);
   assert.ok(Math.abs(corner - 1) < 1e-9);
@@ -806,7 +813,10 @@ test('the anchor points of a shape are where its primitive has them in its box, 
   const upright = box({ id: 's1', x: 100, y: 100, width: 200, height: 100, rotation: 90 });
   assert.deepEqual(anchorOf(upright, 'top'), { id: 'top', x: 250, y: 150, leaves: [1, 0] });
   assert.deepEqual(anchorOf(upright, 'left'), { id: 'left', x: 200, y: 50, leaves: [0, -1] });
-  const slanted = anchorOf(box({ id: 's1', x: 100, y: 100, width: 200, height: 100, rotation: 45 }), 'right')!;
+  const slanted = present(
+    anchorOf(box({ id: 's1', x: 100, y: 100, width: 200, height: 100, rotation: 45 }), 'right'),
+    "anchorOf(box({ id: 's1', x: 100, y: 100, width: 200, heig...",
+  );
   assert.deepEqual([slanted.x, slanted.y], [270.7, 220.7]);
   assert.ok(Math.abs(slanted.leaves[0] - Math.SQRT1_2) < 1e-6 && Math.abs(slanted.leaves[1] - Math.SQRT1_2) < 1e-6);
   /* every primitive: each of its anchor points at its part of the box */

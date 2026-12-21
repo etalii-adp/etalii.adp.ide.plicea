@@ -16,6 +16,7 @@ import { GuestCollaboration } from '../../../../../ide/ide-collaboration/0.0.1/c
 import { linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
 import { applied, changeOf, Steps } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
+import { present } from '../../../../../../core/platform/present';
 
 const diagram = (): CausalLoopDocument => ({
   variables: [
@@ -152,16 +153,16 @@ test('a causal loop diagram is shared: Collaborate is offered on it, its variabl
   assert.equal(ana.told.kind, form.fileKind);
   assert.deepEqual(plain(ana.told.doc), plain(host.doc()));
   /* Ana renames Demand while Bo adds a variable linked from Quality and the host turns the loop round */
-  const renamed = structuredClone(ana.told.doc!);
+  const renamed = structuredClone(present(ana.told.doc, 'ana.told.doc'));
   renamed.variables[0].name = 'Customers';
   ana.collaboration.changed(renamed, 'Change');
-  const grown = structuredClone(bo.told.doc!);
+  const grown = structuredClone(present(bo.told.doc, 'bo.told.doc'));
   grown.variables.push({ id: 'n1', name: 'Price', x: 0, y: 200 });
   grown.links.push({ from: 2, to: 3, sign: '-' });
   bo.collaboration.changed(grown, 'Change');
   const turned = structuredClone(host.doc());
   turned.loops[0].type = 'B';
-  await host.hostings.of(LOOPS)!.collaboration.hostChanged(turned, 'Change');
+  await present(host.hostings.of(LOOPS), 'host.hostings.of(LOOPS)').collaboration.hostChanged(turned, 'Change');
   await settle();
   assert.deepEqual(
     host.doc().variables.map(variable => variable.name),
@@ -213,9 +214,9 @@ test("a scenario's changes of the diagram are shared with it, and a value of a v
   }
   const back = loopsDocOf(shared);
   assert.deepEqual(back.scenarios?.[0].values, [{ variable: 'n', pressure: 0.2 }]);
-  assert.deepEqual(back.scenarios?.[0].variables, doc.scenarios![0].variables);
-  assert.deepEqual(back.scenarios?.[0].links, doc.scenarios![0].links);
-  assert.deepEqual(back.scenarios?.[0].loops, doc.scenarios![0].loops);
+  assert.deepEqual(back.scenarios?.[0].variables, present(doc.scenarios, 'doc.scenarios')[0].variables);
+  assert.deepEqual(back.scenarios?.[0].links, present(doc.scenarios, 'doc.scenarios')[0].links);
+  assert.deepEqual(back.scenarios?.[0].loops, present(doc.scenarios, 'doc.scenarios')[0].loops);
   assert.equal(
     loopsOfLine('{"id":"s","t":"s","name":"S","links":[{"from":"a","to":"b","sign":"x"}]}'),
     undefined,

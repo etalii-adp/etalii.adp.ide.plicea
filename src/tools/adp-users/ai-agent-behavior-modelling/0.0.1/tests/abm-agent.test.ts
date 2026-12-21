@@ -11,6 +11,7 @@ import { checks } from '../service/checks/checks';
 import { items } from '../service/items/items';
 import { userTools } from '../../../../../core/loader/set';
 import { BUG_FIXER, OUTAGE_TRIAGE } from './abm-example';
+import { present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -42,8 +43,20 @@ test('a node is added under another, or as the first of a file, and a mistake ch
     notes: 'Read its state.',
   });
   assert.equal(added.said, 'Added 1.1.1 "Check: The issue is still open".');
-  assert.equal(node(added.document!, '1.1.1')!.notes, 'Read its state.');
-  assert.equal(node(added.document!, '1.1.2')!.label, 'The issue says how to reproduce the bug');
+  assert.equal(
+    present(
+      node(present(added.document, 'added.document'), '1.1.1'),
+      "node(present(added.document, 'added.document'), '1.1.1')",
+    ).notes,
+    'Read its state.',
+  );
+  assert.equal(
+    present(
+      node(present(added.document, 'added.document'), '1.1.2'),
+      "node(present(added.document, 'added.document'), '1.1.2')",
+    ).label,
+    'The issue says how to reproduce the bug',
+  );
   const first = run('# Agent\n', 'add_node', { kind: 'sequence', label: 'Begin' });
   assert.equal(first.document, '# Agent\n\n## Behavior\n\n- **Do in order:** Begin\n');
   assert.throws(() => run(BUG_FIXER, 'add_node', { kind: 'action', label: 'X', under: '1.2' }), /holds no children/);
@@ -65,7 +78,9 @@ test('a whole behavior is imported in one call, each node under one of the model
   });
   assert.match(done.said, /^Added 6 nodes\. Refused 1 \(by their place in the list, counted from 1\): 7: /);
   assert.deepEqual(
-    readBehavior(done.document!).nodes.map(one => `${one.id} ${one.keywordText}: ${one.label}`),
+    readBehavior(present(done.document, 'done.document')).nodes.map(
+      one => `${one.id} ${one.keywordText}: ${one.label}`,
+    ),
     [
       '1 Do in order: Answer a request',
       '1.1 Try in order: Know the order',
@@ -80,15 +95,27 @@ test('a whole behavior is imported in one call, each node under one of the model
 test('a node is changed, moved and taken away, and the places that change are said', () => {
   const changed = run(BUG_FIXER, 'change_node', { node: '1.3.1.1.2', attempts: 4, label: 'Run the suite' });
   assert.equal(changed.said, 'Changed 1.3.1.1.2: its label set, it tries 4 times.');
-  assert.equal(node(changed.document!, '1.3.1.1.2')!.keywordText, 'Retry up to 4 times');
+  assert.equal(
+    present(
+      node(present(changed.document, 'changed.document'), '1.3.1.1.2'),
+      "node(present(changed.document, 'changed.document'), '1.3....",
+    ).keywordText,
+    'Retry up to 4 times',
+  );
   const turned = run(BUG_FIXER, 'change_node', { node: '1.1', kind: 'parallel' });
-  assert.equal(node(turned.document!, '1.1')!.kind, 'parallel');
+  assert.equal(
+    present(
+      node(present(turned.document, 'turned.document'), '1.1'),
+      "node(present(turned.document, 'turned.document'), '1.1')",
+    ).kind,
+    'parallel',
+  );
   assert.throws(() => run(BUG_FIXER, 'change_node', { node: '1', kind: 'check' }), /children/);
   assert.throws(() => run(BUG_FIXER, 'change_node', { node: '1' }), /Say what to change/);
   const moved = run(BUG_FIXER, 'move_node', { node: '1.4', under: '1.1', position: 1 });
   assert.equal(moved.said, 'Moved 1.4; it is at 1.1.1 now.');
   const removed = run(BUG_FIXER, 'remove_node', { node: '1.5' });
-  assert.equal(readBehavior(removed.document!).nodes.length, 12);
+  assert.equal(readBehavior(present(removed.document, 'removed.document')).nodes.length, 12);
 });
 
 test('Link lists every node by its place until it is linked, and a linked node keeps its id where it moves', () => {
@@ -100,10 +127,16 @@ test('Link lists every node by its place until it is linked, and a linked node k
     path: ['Fix the reported bug'],
     what: 'Try in order',
   });
-  const linked = items.update(BUG_FIXER, { key: '@1.2', newId: 'abc123def4', name: 'Write a failing test' })!;
+  const linked = present(
+    items.update(BUG_FIXER, { key: '@1.2', newId: 'abc123def4', name: 'Write a failing test' }),
+    "items.update(BUG_FIXER, { key: '@1.2', newId: 'abc123def4...",
+  );
   assert.match(linked, /\*\*Do:\*\* Write a failing test\n/);
   assert.match(linked, /<!-- links: 1\.2=abc123def4 -->\n$/);
-  const moved = run(linked, 'move_node', { node: '1.2', position: 1, under: '1' }).document!;
+  const moved = present(
+    run(linked, 'move_node', { node: '1.2', position: 1, under: '1' }).document,
+    "run(linked, 'move_node', { node: '1.2', position: 1, unde...",
+  );
   assert.deepEqual(
     items.items(moved).find(one => one.id),
     {
@@ -115,7 +148,10 @@ test('Link lists every node by its place until it is linked, and a linked node k
     },
   );
   assert.equal(
-    items.update(moved, { key: 'abc123def4', name: 'Write a test' })!.includes('**Do:** Write a test\n'),
+    present(
+      items.update(moved, { key: 'abc123def4', name: 'Write a test' }),
+      "items.update(moved, { key: 'abc123def4', name: 'Write a t...",
+    ).includes('**Do:** Write a test\n'),
     true,
   );
   assert.equal(items.update(BUG_FIXER, { key: '@9', name: 'x' }), undefined);

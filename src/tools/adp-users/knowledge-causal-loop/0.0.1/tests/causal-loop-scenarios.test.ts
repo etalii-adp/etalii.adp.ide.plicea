@@ -16,6 +16,7 @@ import {
   setImpact,
 } from '../client/scenarios';
 import { removeVariable } from '../client/operations';
+import { present } from '../../../../../core/platform/present';
 
 const diagram = (): CausalLoopDocument => ({
   variables: [
@@ -33,7 +34,7 @@ const diagram = (): CausalLoopDocument => ({
   scenario: 's',
 });
 const listed = (doc: CausalLoopDocument): string[] =>
-  deltasOf(doc, doc.scenarios![0]).map(delta => `${delta.of}: ${deltaText(delta)}`);
+  deltasOf(doc, present(doc.scenarios, 'doc.scenarios')[0]).map(delta => `${delta.of}: ${deltaText(delta)}`);
 
 test('a change made while a scenario is selected is kept as one of the scenario, and the diagram stays as it was', () => {
   const doc = diagram();
@@ -113,12 +114,16 @@ test('an arrow turned round is one change, a variable taken away takes its arrow
     [['Revenue', 'Demand']],
   );
 
-  const [gone, turned] = deltasOf(doc, doc.scenarios![0]);
+  const [gone, turned] = deltasOf(doc, present(doc.scenarios, 'doc.scenarios')[0]);
   revertDelta(doc, 's', turned);
   assert.deepEqual(listed(doc), ['Price: taken away']);
   revertDelta(doc, 's', gone);
   assert.deepEqual(listed(doc), []);
-  assert.deepEqual(doc.scenarios![0], { id: 's', name: 'Stress' }, 'a scenario that changes nothing holds nothing');
+  assert.deepEqual(
+    present(doc.scenarios, 'doc.scenarios')[0],
+    { id: 's', name: 'Stress' },
+    'a scenario that changes nothing holds nothing',
+  );
   assert.equal(effectiveOf(doc).links.length, 3);
 });
 

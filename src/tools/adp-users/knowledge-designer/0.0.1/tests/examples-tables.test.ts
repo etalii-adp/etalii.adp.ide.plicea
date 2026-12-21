@@ -13,6 +13,7 @@ import {
   read,
   typeOf,
 } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 /* the knowledge tables of the examples: three in the project that opens, five in the knowledge management example
    and four in the field service app, each a file of its level that reads as a table, and what a table names is there */
@@ -79,7 +80,7 @@ test('the examples hold their twelve knowledge tables, each an element of its le
             }
             continue;
           }
-          const target = held.get(property.target ?? id)!;
+          const target = present(held.get(property.target ?? id), 'held.get(property.target ?? id)');
           for (const { row: named } of cell.rows ?? []) {
             assert.ok(
               target.table.rows.some(one => one.id === named),

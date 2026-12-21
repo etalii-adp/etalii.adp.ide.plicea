@@ -8,6 +8,7 @@ import { ComplianceSource } from '../service/calls/compliance';
 import { LocalSource } from '../service/calls/local';
 import { ManagedSource } from '../service/calls/managed';
 import { FIXTURES as HERE, fixtureIo, type Answers } from './fixture-io';
+import { present } from '../../../../../core/platform/present';
 
 const answersOf = (name: string): Answers => JSON.parse(readFileSync(`${HERE}/${name}`, 'utf8')) as Answers;
 
@@ -17,7 +18,10 @@ test('the Claude Code folder of the fixtures: two projects, four sessions, the l
   assert.deepEqual(projects.map(one => one.name).sort(), ['/home/me/notes', '/home/me/shop']);
   const shop = await source.threads('-home-me-shop');
   assert.equal(shop.length, 2);
-  const fix = shop.find(one => one.id.endsWith('0001'))!;
+  const fix = present(
+    shop.find(one => one.id.endsWith('0001')),
+    "shop.find(one => one.id.endsWith('0001'))",
+  );
   assert.equal(fix.title, 'Fix the checkout total');
   assert.equal(fix.model, 'claude-opus-5-5');
   const read = await source.messages('-home-me-shop', fix.id);
@@ -29,7 +33,10 @@ test('the Claude Code folder of the fixtures: two projects, four sessions, the l
     read.items[1].parts.map(part => part.kind),
     ['text', 'tool'],
   );
-  const test_ = shop.find(one => one.id.endsWith('0002'))!;
+  const test_ = present(
+    shop.find(one => one.id.endsWith('0002')),
+    "shop.find(one => one.id.endsWith('0002'))",
+  );
   assert.equal(test_.title, 'Add a test for the empty basket');
   const half = await source.messages('-home-me-shop', test_.id);
   /* the side agent's line is not shown, and the last line, not yet whole, waits */
@@ -39,7 +46,10 @@ test('the Claude Code folder of the fixtures: two projects, four sessions, the l
   );
   assert.ok(half.items[2].parts.some(part => part.kind === 'tool' && part.failed));
   const notes = await source.threads('-home-me-notes');
-  const tidy = notes.find(one => one.id.endsWith('0004'))!;
+  const tidy = present(
+    notes.find(one => one.id.endsWith('0004')),
+    "notes.find(one => one.id.endsWith('0004'))",
+  );
   assert.deepEqual(
     (await source.messages('-home-me-notes', tidy.id)).items.map(one => one.id),
     ['d1', 'd2'],

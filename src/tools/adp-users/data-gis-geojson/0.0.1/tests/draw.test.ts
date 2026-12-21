@@ -18,6 +18,7 @@ import {
   toPlane,
 } from '../../../../libraries/library-geo/0.0.1/public';
 import type { GeoDocument, Geometry, Position } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const places: Position[] = [
   [5, 52],
@@ -75,7 +76,7 @@ test('a feature that is dragged moves as far on the map as the pointer went, wha
 });
 
 test('an area is reshaped by its corners and keeps its ring closed; it keeps three corners and a line two', () => {
-  const area = drawn(AREA, places)!;
+  const area = present(drawn(AREA, places), 'drawn(AREA, places)');
   const dragged = withCorner(area, { ring: 0, at: 0 }, [4.99, 51.99]) as { coordinates: Position[][] };
   assert.deepEqual(dragged.coordinates[0][0], [4.99, 51.99]);
   assert.deepEqual(dragged.coordinates[0].at(-1), [4.99, 51.99], 'the ring no longer ends where it starts');
@@ -85,8 +86,11 @@ test('an area is reshaped by its corners and keeps its ring closed; it keeps thr
   assert.deepEqual(ring[3], [5, 52.01]);
   assert.equal(withoutCorner(area, { ring: 0, at: 1 }), null, 'an area of three corners lost one');
   assert.equal((withoutCorner(more, { ring: 0, at: 1 }) as { coordinates: Position[][] }).coordinates[0].length, 4);
-  const line = drawn(LINE, places)!;
+  const line = present(drawn(LINE, places), 'drawn(LINE, places)');
   assert.equal(betweenOf(line).length, 2, 'a line has a dot between each two places, and none after its end');
   assert.equal(betweenOf(area).length, 3, 'an area has a dot between each two corners, its last and first too');
-  assert.equal(withoutCorner(drawn(LINE, places.slice(0, 2))!, { ring: 0, at: 0 }), null);
+  assert.equal(
+    withoutCorner(present(drawn(LINE, places.slice(0, 2)), 'drawn(LINE, places.slice(0, 2))'), { ring: 0, at: 0 }),
+    null,
+  );
 });

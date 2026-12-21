@@ -8,9 +8,13 @@ import { mergedText } from '../../../../../../core/storage/merge-text';
 import { readBody } from '../../format/body';
 import { apply } from '../../format/operations';
 import { WEB_SHOP } from '../requirements-example';
+import { present } from '../../../../../../core/platform/present';
 
 const done = (text: string, operation: string, target: string, params: Record<string, string>): string =>
-  apply({ body: text, registration: undefined, bodyName: 'web-shop.md', open: true }, operation, target, params).body!;
+  present(
+    apply({ body: text, registration: undefined, bodyName: 'web-shop.md', open: true }, operation, target, params).body,
+    "apply({ body: text, registration: undefined, bodyName: 'w...",
+  );
 
 test('a requirement document is shared as its text, under the kind of the designer', () => {
   const form = sharedFormOf('requirements');
@@ -23,7 +27,11 @@ test('two people who change two entries at once both keep their change', () => {
   const host = done(start, 'setTitle', 'REQ-0001', { title: 'A customer finds a product.' });
   const guest = done(start, 'setTitle', 'REQ-0010', { title: 'Personal data is removed on request.' });
   const merged = readBody(mergedText(start, host, guest));
-  const title = (number: string) => merged.entries.find(entry => entry.number === number)!.title;
+  const title = (number: string) =>
+    present(
+      merged.entries.find(entry => entry.number === number),
+      'merged.entries.find(entry => entry.number === number)',
+    ).title;
   assert.deepEqual(
     [title('REQ-0001'), title('REQ-0010'), merged.entries.length, merged.findings],
     ['A customer finds a product.', 'Personal data is removed on request.', 17, []],

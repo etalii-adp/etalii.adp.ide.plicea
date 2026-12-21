@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { HypeGraphDocument } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const DOC = {
   trends: [
@@ -26,11 +27,20 @@ test('a hype cycle graph lists its trends and triggers by id or by place', () =>
 });
 
 test('a trend or a trigger takes an id and a name, and the document it was given stays as it was', () => {
-  const trigger = items.update(DOC, { key: '@g.0', newId: 'a1b2c3d4e5', name: 'Release' })!;
-  assert.deepEqual([trigger.triggers[0]!.id, trigger.triggers[0]!.name], ['a1b2c3d4e5', 'Release']);
-  assert.equal(DOC.triggers[0]!.id, undefined);
-  const trend = items.update(DOC, { key: 'ai', name: 'Agents' })!;
-  assert.equal(trend.trends[0]!.name, 'Agents');
+  const trigger = present(
+    items.update(DOC, { key: '@g.0', newId: 'a1b2c3d4e5', name: 'Release' }),
+    "items.update(DOC, { key: '@g.0', newId: 'a1b2c3d4e5', nam...",
+  );
+  assert.deepEqual(
+    [present(trigger.triggers[0], 'trigger.triggers[0]').id, present(trigger.triggers[0], 'trigger.triggers[0]').name],
+    ['a1b2c3d4e5', 'Release'],
+  );
+  assert.equal(present(DOC.triggers[0], 'DOC.triggers[0]').id, undefined);
+  const trend = present(
+    items.update(DOC, { key: 'ai', name: 'Agents' }),
+    "items.update(DOC, { key: 'ai', name: 'Agents' })",
+  );
+  assert.equal(present(trend.trends[0], 'trend.trends[0]').name, 'Agents');
   assert.equal(items.update(DOC, { key: '@t.0', name: 'X' }), undefined, 'the place of a trend that has an id');
   assert.equal(items.update(DOC, { key: '@g.4', name: 'X' }), undefined);
   assert.deepEqual(items.read(items.write(trend)), trend);

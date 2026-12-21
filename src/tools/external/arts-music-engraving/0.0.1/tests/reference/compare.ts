@@ -9,6 +9,7 @@ import { placeScore, voicesOf } from '../../model/place';
 import { nameOf, marksOf } from '../../format/pitch';
 import { add, compare as order, mul, rational, sub, type Rational } from '../../model/rational';
 import type { Duration, MusicEvent, Staff, StaffGroup } from '../../model/types';
+import { present } from '../../../../../../core/platform/present';
 
 export interface Dumped {
   readonly kind: 'note' | 'rest' | 'fullBarRest';
@@ -51,7 +52,7 @@ export function lengthText(text: string): string {
   const base =
     found[1] === '\\breve' ? rational(2) : found[1] === '\\longa' ? rational(4) : rational(1, Number(found[1]));
   let length = base;
-  for (let dot = 1; dot <= found[2]!.length; dot++) {
+  for (let dot = 1; dot <= present(found[2], 'found[2]').length; dot++) {
     length = add(length, rational(base.n, base.d * 2 ** dot));
   }
   const factor = found[3] ? rational(Number(found[3]), Number(found[4] ?? 1)) : rational(1);
@@ -67,7 +68,7 @@ const fraction = ({ n, d }: Rational): string => `${n}/${d}`;
 /* LilyPond's place of an event: the bar and where in it, with a grace note's own time after its main time */
 function placeOf(at: string): { at: string; grace: boolean } {
   const found = /^(-?\d+\/\d+)([+-]\d+\/\d+)?$/.exec(at);
-  return { at: found ? found[1]! : at, grace: !!found?.[2] };
+  return { at: found ? present(found[1], 'found[1]') : at, grace: !!found?.[2] };
 }
 
 /* where rests of whole bars start and stop being set as one, in the order they come */
@@ -252,9 +253,9 @@ export function compare(reference: Reference, root: string): Compared {
           start: (event: MusicEvent) => {
             const bars = music.bars;
             if (event.bar === 0) {
-              return bars.find(b => b.number === 1)?.at ?? bars[0]!.at;
+              return bars.find(b => b.number === 1)?.at ?? present(bars[0], 'bars[0]').at;
             }
-            let found = bars[0]!;
+            let found = present(bars[0], 'bars[0]');
             for (const bar of bars) {
               if (order(bar.at, event.at) <= 0) {
                 found = bar;
@@ -272,18 +273,20 @@ export function compare(reference: Reference, root: string): Compared {
   }
   for (let at = 0; at < Math.min(read.length, numbers.length); at++) {
     /* a staff LilyPond took out of a system where it is empty (\RemoveEmptyStaves) shows none of its rests there */
-    const shown = shownBars(dumped, numbers[at]!);
-    const designer = modelKeys(read[at]!.staff, read[at]!.start, read[at]!.compressed).filter(key =>
-      shown(Number(key.split(' ')[0])),
-    );
+    const shown = shownBars(dumped, present(numbers[at], 'numbers[at]'));
+    const designer = modelKeys(
+      present(read[at], 'read[at]').staff,
+      present(read[at], 'read[at]').start,
+      present(read[at], 'read[at]').compressed,
+    ).filter(key => shown(Number(key.split(' ')[0])));
     const lilypond = dumpedKeys(events.filter(event => event.staff === numbers[at]));
-    const combined = read[at]!.staff.voices.some(voice => voice.combined);
+    const combined = present(read[at], 'read[at]').staff.voices.some(voice => voice.combined);
     const rest = (key: string) => combined && / (rest|fullBarRest)( |$)/.test(key);
     const onlyDesigner = difference(designer, lilypond);
     const onlyLilyPond = difference(lilypond, designer);
     staves.push({
-      staff: numbers[at]!,
-      name: read[at]!.staff.instrument ?? names.get(numbers[at]!) ?? '',
+      staff: present(numbers[at], 'numbers[at]'),
+      name: present(read[at], 'read[at]').staff.instrument ?? names.get(present(numbers[at], 'numbers[at]')) ?? '',
       events: lilypond.length,
       onlyDesigner: onlyDesigner.filter(key => !rest(key)),
       onlyLilyPond: onlyLilyPond.filter(key => !rest(key)),

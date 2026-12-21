@@ -16,6 +16,7 @@ import { readNvg } from '../format/read';
 import { figureInputs, nvgSource } from '../client/layers';
 import { entryXml } from '../client/toolbox';
 import { toolboxGroups } from '../client/toolbox.tsx';
+import { present } from '../../../../../core/platform/present';
 
 const fileOf = (xml: string): string =>
   `<?xml version="1.0" encoding="UTF-8"?>\n<nvg xmlns="https://tide.act.nato.int/schemas/2012/10/nvg" version="2.0.2">\n  ${xml}\n</nvg>\n`;
@@ -64,9 +65,23 @@ for (const set of ['app6b', 'app6d']) {
 
 test('a graphic drawn by measures is added as the shape NVG keeps it as, with its measures in metres', async () => {
   const graphics = await graphicsOf('app6b');
-  const byName = (path: string, name: string) => graphics.find(one => one.path.endsWith(path) && one.name === name)!;
+  const byName = (path: string, name: string) =>
+    present(
+      graphics.find(one => one.path.endsWith(path) && one.name === name),
+      'graphics.find(one => one.path.endsWith(path) && one.name ...',
+    );
   const added = (one: CatalogueSymbol) =>
-    readNvg(fileOf(entryXml(`s:${one.code}`, 'app6b', [5.1, 52.05], 0.02)!)).elements[0]!;
+    present(
+      readNvg(
+        fileOf(
+          present(
+            entryXml(`s:${one.code}`, 'app6b', [5.1, 52.05], 0.02),
+            "entryXml(`s:${one.code}`, 'app6b', [5.1, 52.05], 0.02)",
+          ),
+        ),
+      ).elements[0],
+      "readNvg(fileOf(present(entryXml(`s:${one.code}`, 'app6b',...",
+    );
   const circle = added(byName('Fire Support Area', 'Circular'));
   assert.equal(circle.type, 'circle');
   assert.ok((circle.measures.r ?? 0) > 500 && (circle.measures.r ?? 0) < 1000, `its radius: ${circle.measures.r}`);

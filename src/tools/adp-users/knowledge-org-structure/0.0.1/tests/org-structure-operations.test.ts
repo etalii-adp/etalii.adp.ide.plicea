@@ -26,6 +26,7 @@ import {
 import { BOX, laidOut } from '../client/layout';
 import { newExampleFile } from '../disk/starter';
 import { walked } from '../client/opened';
+import { present } from '../../../../../core/platform/present';
 
 const chart = (): OrgDocument => ({
   units: [
@@ -139,16 +140,16 @@ test('the chart is laid out with no two units overlapping, many units without un
     }
   }
   /* the five people of Operations are stacked: one above the other, all at one x */
-  const people = childrenOf(doc, unitOf(doc, 'ops')).map(at => laid.byUnit.get(at)!);
+  const people = childrenOf(doc, unitOf(doc, 'ops')).map(at => present(laid.byUnit.get(at), 'laid.byUnit.get(at)'));
   assert.equal(new Set(people.map(box => box.x)).size, 1);
   assert.ok(people.every((box, i) => !i || box.y > people[i - 1].y));
   /* a unit at the top is centred over what is under it */
-  const acme = laid.byUnit.get(0)!;
-  const [eng, ops] = childrenOf(doc, 0).map(at => laid.byUnit.get(at)!);
+  const acme = present(laid.byUnit.get(0), 'laid.byUnit.get(0)');
+  const [eng, ops] = childrenOf(doc, 0).map(at => present(laid.byUnit.get(at), 'laid.byUnit.get(at)'));
   assert.ok(acme.x > eng.x && acme.x < ops.x);
   toggleFold(doc, unitOf(doc, 'ops'));
   const folded = laidOut(doc);
-  assert.equal(folded.byUnit.get(unitOf(doc, 'ops'))!.hidden, 5);
+  assert.equal(present(folded.byUnit.get(unitOf(doc, 'ops')), "folded.byUnit.get(unitOf(doc, 'ops'))").hidden, 5);
   assert.equal(folded.boxes.length, doc.units.length - 5);
   foldAll(doc, false);
   assert.ok(doc.units.every(unit => !unit.folded));

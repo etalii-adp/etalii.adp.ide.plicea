@@ -12,6 +12,7 @@ import type { MapDocument } from '../document';
 import type { GeoDocument } from '../../../../libraries/library-geo/0.0.1/public';
 import { userTools } from '../../../../../core/loader/set';
 import { realOpened as opened, realUntil as until, refused, soon } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 /* what a new item of each kind of the user portal starts with */
 const STARTERS = userTools().starters;
@@ -40,7 +41,7 @@ test('a map view and its GeoJSON data are served with their own tools on real fi
   const schema = await item('schemas/api-schemas/outage-report.schema.json');
   assert.equal(storage.catalogue.kind(schema.kind).tool, 'schema');
   await doc(schema);
-  const held = project.content.held(schema)!;
+  const held = present(project.content.held(schema), 'project.content.held(schema)');
   assert.deepEqual([held.editable, held.notWritten], [true, SHOWN_WORDS]);
   await assert.rejects(project.content.write(schema, { fields: [] }), /read-only/);
   const shown = await doc<MapDocument>(map);
@@ -63,7 +64,7 @@ test('what a tool writes one right after the other lands each on the one before,
   const shown = await doc<MapDocument>(map);
   /* three changes, none of which waits for the file to be read again */
   for (const colour of ['green', 'blue', 'orange']) {
-    shown.layers[1]!.colour = colour;
+    present(shown.layers[1], 'shown.layers[1]').colour = colour;
     await project.content.write(map, structuredClone(shown));
     assert.equal(colours(project, map), `red,${colour},orange,purple`, 'what is held right after it was written');
   }
@@ -117,10 +118,13 @@ test('a file its tool cannot read is an error that names it, shows as no documen
   await until('The error', () => errors().length === 1);
   const [error] = errors();
   assert.match(
-    error!.message,
+    present(error, 'error').message,
     /^data-analysis\/maps\/loaded-transformers\.gmap cannot be read by its tool\. It is not JSON: /,
   );
-  assert.deepEqual([error!.disables, error!.action], [true, { label: 'Open as Text', path: MAP }]);
+  assert.deepEqual(
+    [present(error, 'error').disables, present(error, 'error').action],
+    [true, { label: 'Open as Text', path: MAP }],
+  );
   /* the tool has no document to show, and the text is there for whoever repairs it */
   await until('The document that cannot be read', () => project.content.doc(map) === null);
   assert.equal(project.content.text(map), was.slice(0, 120));
@@ -130,7 +134,10 @@ test('a file its tool cannot read is an error that names it, shows as no documen
   /* it is repaired in the file itself, as text, under the level that holds it */
   const level = await item('data-analysis/maps');
   await until('The file as text', () => project.content.file(level, 'loaded-transformers.gmap') !== undefined);
-  const file = project.content.file(level, 'loaded-transformers.gmap')!;
+  const file = present(
+    project.content.file(level, 'loaded-transformers.gmap'),
+    "project.content.file(level, 'loaded-transformers.gmap')",
+  );
   assert.deepEqual([file.text, file.editable], [was.slice(0, 120), true]);
   await project.content.save(map, was, file.version ?? '', { owner: level, path: 'loaded-transformers.gmap' });
   assert.equal(await onDisk(MAP), was);
@@ -172,9 +179,12 @@ test('a file that is empty, that is not JSON, and that is JSON its tool does not
       const told = `${path} cannot be read by its tool. ${says}`;
       await until(
         `The error "${says}" of ${path}`,
-        () => errors().length === 1 && errors()[0]!.message.startsWith(told),
+        () => errors().length === 1 && present(errors()[0], 'errors()[0]').message.startsWith(told),
       );
-      assert.deepEqual([errors()[0]!.disables, errors()[0]!.action], [true, { label: 'Open as Text', path }]);
+      assert.deepEqual(
+        [present(errors()[0], 'errors()[0]').disables, present(errors()[0], 'errors()[0]').action],
+        [true, { label: 'Open as Text', path }],
+      );
       /* its tool does not write over it, whatever it holds */
       await until(`The text of ${path}`, () => project.content.text(of) === text);
       assert.equal((await refused(project.content.write(of, shown))).code, 'disabled', `${path}: ${says}`);
@@ -206,22 +216,32 @@ test('a new map view and GeoJSON data each get a file with what the online versi
       .filter(line => line.startsWith('?? '))
       .map(line => line.slice(3));
     assert.equal(file.length, 1, `${kind}: ${file.join()}`);
-    assert.ok(file[0]!.startsWith(`${level}/`) && file[0]!.endsWith(ending), file[0]);
+    assert.ok(
+      present(file[0], 'file[0]').startsWith(`${level}/`) && present(file[0], 'file[0]').endsWith(ending),
+      file[0],
+    );
     /* the file holds the starter of its kind, laid out as a tool writes it, and the level names it in one line */
-    assert.equal(idless(await onDisk(file[0]!)), idless(laidOut(STARTERS[kind]!.newExampleFile(added.name))));
+    assert.equal(
+      idless(await onDisk(present(file[0], 'file[0]'))),
+      idless(laidOut(present(STARTERS[kind], 'STARTERS[kind]').newExampleFile(added.name))),
+    );
     const entry = (await onDisk(`${level}/.adp`)).split('\n').filter(line => line.includes(`id: ${added.id},`));
     assert.equal(entry.length, 1);
     assert.match(
-      entry[0]!,
-      new RegExp(`file: ${file[0]!.slice(level.length + 1).replace('.', '\\.')}, name: "${added.name}"`),
+      present(entry[0], 'entry[0]'),
+      new RegExp(
+        `file: ${present(file[0], 'file[0]')
+          .slice(level.length + 1)
+          .replace('.', '\\.')}, name: "${added.name}"`,
+      ),
     );
     /* its tool reads it, and it is no error */
     assert.deepEqual(
       JSON.parse(idless(JSON.stringify(await doc<object>(added), null, 2))),
-      JSON.parse(idless(JSON.stringify(STARTERS[kind]!.newExampleFile(added.name), null, 2))),
+      JSON.parse(idless(JSON.stringify(present(STARTERS[kind], 'STARTERS[kind]').newExampleFile(added.name), null, 2))),
     );
     assert.deepEqual(
-      project.status.problems.filter(problem => problem.paths.includes(file[0]!)),
+      project.status.problems.filter(problem => problem.paths.includes(present(file[0], 'file[0]'))),
       [],
     );
   }
@@ -285,19 +305,19 @@ test('two windows hold one map open: what one changes shows in the other, and a 
   const mine = await doc<MapDocument>(map);
   await other.doc<MapDocument>(theirs);
   /* what the first window changes shows in the second, which did nothing for it */
-  mine.layers[1]!.colour = 'green';
+  present(mine.layers[1], 'mine.layers[1]').colour = 'green';
   await project.content.write(map, structuredClone(mine));
   await until('The change in the second window', () => colours(other.project, theirs) === 'red,green,orange,purple');
   assert.equal(other.project.content.text(theirs), await onDisk(MAP));
   /* The second window has not read the next change of the first yet when it changes the map itself: its change is
      made on the map as it was before. */
   other.backend.hold();
-  mine.layers[1]!.colour = 'blue';
+  present(mine.layers[1], 'mine.layers[1]').colour = 'blue';
   await project.content.write(map, structuredClone(mine));
   await until('The reading in the second window', () => other.backend.held() === 1);
   const stale = structuredClone(other.project.content.doc<MapDocument>(theirs)) as Writable<MapDocument>;
-  assert.equal(stale.layers[1]!.colour, 'green');
-  stale.layers[2]!.name = 'Cables';
+  assert.equal(present(stale.layers[1], 'stale.layers[1]').colour, 'green');
+  present(stale.layers[2], 'stale.layers[2]').name = 'Cables';
   const no = await refused(other.project.content.write(theirs, stale));
   assert.deepEqual(
     [no.code, no.message],
@@ -312,7 +332,7 @@ test('two windows hold one map open: what one changes shows in the other, and a 
   );
   /* the change that was refused is made on the map as it is, and both are in the file */
   const now = await other.doc<MapDocument>(theirs);
-  now.layers[2]!.name = 'Cables';
+  present(now.layers[2], 'now.layers[2]').name = 'Cables';
   await other.project.content.write(theirs, now);
   assert.deepEqual(changed(MAP), [
     '-      "colour": "muted",',
@@ -340,7 +360,7 @@ test('a layer whose data cannot be read, and one whose data is deleted, leave th
   await typed(DATA, '[]\n');
   await until('The error of the data', () => errors(DATA).length === 1);
   assert.equal(
-    errors(DATA)[0]!.message,
+    present(errors(DATA)[0], 'errors(DATA)[0]').message,
     `${DATA} cannot be read by its tool. It is not what its tool reads: the document is not an object.`,
   );
   /* its own tool does not write it; what it holds is for whoever repairs it as text */
@@ -352,7 +372,7 @@ test('a layer whose data cannot be read, and one whose data is deleted, leave th
   /* the map is read as before, is no error, and can be changed: it names data that has nothing to draw */
   assert.deepEqual(errors(MAP), []);
   assert.deepEqual(await doc<MapDocument>(map), shown);
-  shown.layers[1]!.colour = 'green';
+  present(shown.layers[1], 'shown.layers[1]').colour = 'green';
   await project.content.write(map, structuredClone(shown));
   assert.equal(colours(project, map), 'red,green,orange,purple');
   await project.history.undo();
@@ -389,7 +409,7 @@ test('a map whose file is read-only on disk is read and shows, is no error, and 
     [],
   );
   /* what its tool writes is refused, with the reason, and nothing is written */
-  shown.layers[1]!.colour = 'green';
+  present(shown.layers[1], 'shown.layers[1]').colour = 'green';
   const no = await refused(project.content.write(map, structuredClone(shown)));
   assert.deepEqual([no.code, no.message], ['read-only', `${MAP} is read-only on disk. Nothing was written.`]);
   assert.equal(await onDisk(MAP), was);

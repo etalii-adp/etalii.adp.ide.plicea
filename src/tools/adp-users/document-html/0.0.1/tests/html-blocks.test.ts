@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as html from '../client/blocks';
+import { present } from '../../../../../core/platform/present';
 
 type Shown = html.Shown;
 /* the lines of two texts that differ, by number */
@@ -125,8 +126,14 @@ test('an item added to an HTML list is a line of its own, and the head, the scri
 
 test('an HTML block takes another form with its attributes, and one emptied is taken out with its line', () => {
   const blocks = html.blocksOf(PAGE);
-  assert.equal(html.formOf(PAGE, blocks[0], 'h2')!.split('\n')[10], '    <h2 id="top">Release notes</h2>');
-  assert.equal(html.formOf(PAGE, blocks[2], 'ol')!.split('\n')[13], '    <ol>');
+  assert.equal(
+    present(html.formOf(PAGE, blocks[0], 'h2'), "html.formOf(PAGE, blocks[0], 'h2')").split('\n')[10],
+    '    <h2 id="top">Release notes</h2>',
+  );
+  assert.equal(
+    present(html.formOf(PAGE, blocks[2], 'ol'), "html.formOf(PAGE, blocks[2], 'ol')").split('\n')[13],
+    '    <ol>',
+  );
   assert.equal(html.formOf(PAGE, blocks[3], 'h2'), undefined, 'a table is not typed in');
   const without = htmlChanged(PAGE, 0, shown => void shown.splice(0));
   assert.equal(without, PAGE.replace('    <h1 id="top">Release notes</h1>\n', ''));

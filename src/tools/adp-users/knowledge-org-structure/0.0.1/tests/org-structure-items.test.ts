@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { items } from '../service/items/items';
 import type { OrgDocument } from '../document';
+import { present } from '../../../../../core/platform/present';
 
 const DOC: OrgDocument = {
   units: [
@@ -26,7 +27,10 @@ test('an organization structure lists its units by id, with the units above each
 });
 
 test('a unit that takes a new id takes it in the units under it and in its lines too', () => {
-  const updated = items.update(DOC, { key: 'eng', newId: 'engineering', name: 'R&D' })!;
+  const updated = present(
+    items.update(DOC, { key: 'eng', newId: 'engineering', name: 'R&D' }),
+    "items.update(DOC, { key: 'eng', newId: 'engineering', nam...",
+  );
   assert.deepEqual(updated.units[1], { id: 'engineering', name: 'R&D', type: 'department', parent: 'acme' });
   assert.equal(updated.units[2].parent, 'engineering');
   assert.equal(updated.lines[0].to, 'engineering');

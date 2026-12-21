@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CascadingDocument, CascadingElement } from '../document';
 import { cascade, whySaid } from '../client/cascade';
+import { present } from '../../../../../core/platform/present';
 
 const element = (id: string, more: Partial<CascadingElement> = {}): CascadingElement => ({
   id,
@@ -81,7 +82,7 @@ test('an element is yellow where the healthy share falls to its warning and not 
   /* a threshold of 0 is reached by one red input, and not by none */
   assert.equal(states.zero, 'green');
   assert.equal(
-    whySaid(doc.elements[3], cascade(doc).get('warned')!),
+    whySaid(doc.elements[3], present(cascade(doc).get('warned'), "cascade(doc).get('warned')")),
     '2 of 3 inputs healthy (67%), at most the warning threshold of 70%.',
   );
 });
@@ -169,6 +170,6 @@ test('a dependency on itself, one twice, and one that names no element count for
       ['b', 'c'],
     ]),
   };
-  const worked = cascade(doc).get('c')!;
+  const worked = present(cascade(doc).get('c'), "cascade(doc).get('c')");
   assert.deepEqual(worked, { state: 'red', inputs: 2, red: 1 });
 });

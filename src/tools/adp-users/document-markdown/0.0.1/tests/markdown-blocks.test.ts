@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { blocksOf, blocksWithin, shownOfBlock, treeOf, textOf, writeBlock, type Shown } from '../client/blocks';
+import { present } from '../../../../../core/platform/present';
 
 const CORPUS = [
   '---',
@@ -117,7 +118,10 @@ test('a block that shows as it was is written as it was', () => {
 test('typing in a paragraph changes the lines of that paragraph alone, and keeps what was not touched', () => {
   const at = indexOf(CORPUS, 'paragraph');
   const after = changed(CORPUS, at, shown => {
-    const span = all(shown).find(node => node.tag === 'span' && textOf(node).startsWith('A '))!;
+    const span = present(
+      all(shown).find(node => node.tag === 'span' && textOf(node).startsWith('A ')),
+      "all(shown).find(node => node.tag === 'span' && textOf(nod...",
+    );
     span.children[0].text = 'One ';
   });
   assert.match(
@@ -131,7 +135,10 @@ test('a word made bold is written as **word**, and the rest of the block as it w
   const at = indexOf(CORPUS, 'paragraph');
   const after = changed(CORPUS, at, shown => {
     const paragraph = shown[0];
-    const span = paragraph.children.find(node => node.tag === 'span' && textOf(node).includes('paragraph with'))!;
+    const span = present(
+      paragraph.children.find(node => node.tag === 'span' && textOf(node).includes('paragraph with')),
+      "paragraph.children.find(node => node.tag === 'span' && te...",
+    );
     const place = paragraph.children.indexOf(span);
     paragraph.children.splice(
       place,
@@ -166,7 +173,10 @@ test('a new item of a list is numbered, and a check box ticked is [x]', () => {
 
 test('a heading, a code block and a table cell are written in their own form', () => {
   const heading = changed(CORPUS, indexOf(CORPUS, 'heading'), shown => {
-    all(shown).find(node => node.tag === '#text')!.text = 'Portal outage, again';
+    present(
+      all(shown).find(node => node.tag === '#text'),
+      "all(shown).find(node => node.tag === '#text')",
+    ).text = 'Portal outage, again';
   });
   assert.deepEqual(differing(CORPUS, heading), [4]);
   assert.match(heading, /^# Portal outage, again$/m);
@@ -186,7 +196,10 @@ test('HTML within a paragraph and a footnote reference are kept as they are writ
     block => block.type === 'paragraph' && CORPUS.slice(block.start, block.end).includes('footnote'),
   );
   const after = changed(CORPUS, at, shown => {
-    all(shown).find(node => node.tag === '#text' && node.text?.startsWith('A footnote'))!.text = 'One footnote';
+    present(
+      all(shown).find(node => node.tag === '#text' && node.text?.startsWith('A footnote')),
+      "all(shown).find(node => node.tag === '#text' && node.text...",
+    ).text = 'One footnote';
   });
   assert.match(after, /^One footnote\[\^1\] and <b>inline HTML<\/b>\.$/m);
 });
@@ -261,8 +274,8 @@ test('a large text is read a part at a time within the time given, and the rest 
   const text = largeText(300 * 1024) + '\nThe very end.\n';
   let blocks = blocksWithin(text, 0);
   assert.ok(blocks.more, 'the first reading reads it all at once');
-  assert.equal(blocks.at(-1)!.to, text.length);
-  assert.deepEqual(shownOfBlock(blocks.at(-1)!, text), []);
+  assert.equal(present(blocks.at(-1), 'blocks.at(-1)').to, text.length);
+  assert.deepEqual(shownOfBlock(present(blocks.at(-1), 'blocks.at(-1)'), text), []);
   for (let times = 0; blocks.more && times < 1000; times++) {
     blocks = blocksWithin(text, 0);
   }

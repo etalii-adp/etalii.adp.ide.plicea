@@ -12,6 +12,7 @@ import { edited, formulaFrom } from '../format/edit';
 import { agent } from '../service/agent/agent';
 import { items } from '../service/items/items';
 import { addCard, addStep, linearOf, withFormula, withWhy } from '../../../../libraries/library-math/0.0.1/public';
+import { present } from '../../../../../core/platform/present';
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -24,13 +25,13 @@ test('the example sheet reads as one numbered card of three justified steps, and
   const read = readMml(text);
   assert.equal(read.form, 'sheet');
   assert.equal(read.sheet.cards.length, 1);
-  const card = read.sheet.cards[0]!;
+  const card = present(read.sheet.cards[0], 'read.sheet.cards[0]');
   assert.equal(card.numbered, true);
   assert.deepEqual(
     card.steps.map(step => linearOf(step.formula)),
     ['2x+6=10', '2x=4', 'x=2'],
   );
-  assert.equal(card.steps[1]!.why, 'subtract 6 from both sides');
+  assert.equal(present(card.steps[1], 'card.steps[1]').why, 'subtract 6 from both sides');
   assert.equal(written(read, read.sheet), text);
   assert.deepEqual(findingsOfText(text), []);
 });
@@ -38,10 +39,10 @@ test('the example sheet reads as one numbered card of three justified steps, and
 test('a changed step rewrites only its card, and a new card is added at the end of the sheet', () => {
   const text = newExampleFile();
   const read = readMml(text);
-  const card = read.sheet.cards[0]!;
+  const card = present(read.sheet.cards[0], 'read.sheet.cards[0]');
   const changed = withWhy(
-    withFormula(read.sheet, card.steps[2]!.id, formulaFrom('x = 2')),
-    card.steps[2]!.id,
+    withFormula(read.sheet, present(card.steps[2], 'card.steps[2]').id, formulaFrom('x = 2')),
+    present(card.steps[2], 'card.steps[2]').id,
     'halve both sides',
   );
   const added = addCard(changed, { x: 400, y: 40 }, [formulaFrom('y = \\frac{1}{2}x^2')]);
@@ -49,8 +50,22 @@ test('a changed step rewrites only its card, and a new card is added at the end 
   assert.ok(now.startsWith(text.slice(0, text.indexOf('<mtr data-adp-card'))));
   const back = readMml(now);
   assert.equal(back.sheet.cards.length, 2);
-  assert.equal(back.sheet.cards[0]!.steps[2]!.why, 'halve both sides');
-  assert.equal(linearOf(back.sheet.cards[1]!.steps[0]!.formula), 'y=\\frac{1}{2}x^2');
+  assert.equal(
+    present(
+      present(back.sheet.cards[0], 'back.sheet.cards[0]').steps[2],
+      "present(back.sheet.cards[0], 'back.sheet.cards[0]').steps[2]",
+    ).why,
+    'halve both sides',
+  );
+  assert.equal(
+    linearOf(
+      present(
+        present(back.sheet.cards[1], 'back.sheet.cards[1]').steps[0],
+        "present(back.sheet.cards[1], 'back.sheet.cards[1]').steps[0]",
+      ).formula,
+    ),
+    'y=\\frac{1}{2}x^2',
+  );
   /* the first card is still where it was written, and the second one written in the same shape */
   assert.equal(written(back, back.sheet), now);
   assert.match(now, /data-adp-x="400" data-adp-y="40"/);
@@ -66,26 +81,52 @@ test('steps align on their relation in the file: the left side in one cell, the 
   );
   assert.match(text, /<mtd columnspan="2">/);
   const back = readMml(text);
-  assert.equal(linearOf(back.sheet.cards[0]!.steps[0]!.formula), 'a^2+b^2=c^2');
+  assert.equal(
+    linearOf(
+      present(
+        present(back.sheet.cards[0], 'back.sheet.cards[0]').steps[0],
+        "present(back.sheet.cards[0], 'back.sheet.cards[0]').steps[0]",
+      ).formula,
+    ),
+    'a^2+b^2=c^2',
+  );
 });
 
 test('a file of plain MathML opens as one card, and becomes a sheet when it is changed', () => {
   const plain = '<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn><mi>x</mi></mfrac></math>';
   const read = readMml(plain);
   assert.equal(read.form, 'plain');
-  assert.equal(linearOf(read.sheet.cards[0]!.steps[0]!.formula), '\\frac{1}{x}');
-  const added = addStep(read.sheet, { card: read.sheet.cards[0]!.id }, formulaFrom('= x^{-1}'));
+  assert.equal(
+    linearOf(
+      present(
+        present(read.sheet.cards[0], 'read.sheet.cards[0]').steps[0],
+        "present(read.sheet.cards[0], 'read.sheet.cards[0]').steps[0]",
+      ).formula,
+    ),
+    '\\frac{1}{x}',
+  );
+  const added = addStep(
+    read.sheet,
+    { card: present(read.sheet.cards[0], 'read.sheet.cards[0]').id },
+    formulaFrom('= x^{-1}'),
+  );
   const text = written(read, added.sheet);
   assert.match(text, /data-adp-sheet="1"/);
-  assert.equal(readMml(text).sheet.cards[0]!.steps.length, 2);
+  assert.equal(present(readMml(text).sheet.cards[0], 'readMml(text).sheet.cards[0]').steps.length, 2);
 });
 
 test('what is wrong is found on its line: markup, children, names defined twice and empty places', () => {
   assert.match(
-    findingsOfText('<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn></mfrac></math>')[0]!.message,
+    present(
+      findingsOfText('<math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn></mfrac></math>')[0],
+      'findingsOfText(\'<math xmlns="http://www.w3.org/1998/Math/...',
+    ).message,
     /mfrac has 1 child elements, where it takes 2/,
   );
-  assert.match(findingsOfText('<math><mi>x</mi>')[0]!.message, /not well-formed/);
+  assert.match(
+    present(findingsOfText('<math><mi>x</mi>')[0], "findingsOfText('<math><mi>x</mi>')[0]").message,
+    /not well-formed/,
+  );
   const twice = edited(newEmptyFile(), sheet => {
     const one = addCard(sheet, { x: 0, y: 0 }, [formulaFrom('v = 1'), formulaFrom('\\frac{}{2}')]).sheet;
     return { sheet: addCard(one, { x: 0, y: 400 }, [formulaFrom('v = 2')]).sheet };
@@ -113,20 +154,43 @@ test('every agent function says what it does and asks for typed values, never a 
 
 test('the agent writes a derivation step by step, branches, folds and reads it back', () => {
   assert.match(run(newEmptyFile(), 'read_sheet', {}).said, /no cards yet/);
-  let doc = run(newEmptyFile(), 'add_card', { steps: ['x^2 - 5x + 6 = 0'], numbered: true }).document!;
-  const card = readMml(doc).sheet.cards[0]!;
-  doc = run(doc, 'add_step', { after: card.steps[0]!.id, formula: '(x - 2)(x - 3) = 0', why: 'factor' }).document!;
-  const second = readMml(doc).sheet.cards[0]!.steps[1]!;
+  let doc = present(
+    run(newEmptyFile(), 'add_card', { steps: ['x^2 - 5x + 6 = 0'], numbered: true }).document,
+    "run(newEmptyFile(), 'add_card', { steps: ['x^2 - 5x + 6 =...",
+  );
+  const card = present(readMml(doc).sheet.cards[0], 'readMml(doc).sheet.cards[0]');
+  doc = present(
+    run(doc, 'add_step', {
+      after: present(card.steps[0], 'card.steps[0]').id,
+      formula: '(x - 2)(x - 3) = 0',
+      why: 'factor',
+    }).document,
+    "run(doc, 'add_step', { after: present(card.steps[0], 'car...",
+  );
+  const second = present(
+    present(readMml(doc).sheet.cards[0], 'readMml(doc).sheet.cards[0]').steps[1],
+    "present(readMml(doc).sheet.cards[0], 'readMml(doc).sheet....",
+  );
   assert.equal(second.why, 'factor');
-  doc = run(doc, 'add_branch', { from: second.id, formula: 'x = 2', why: 'first factor 0' }).document!;
+  doc = present(
+    run(doc, 'add_branch', { from: second.id, formula: 'x = 2', why: 'first factor 0' }).document,
+    "run(doc, 'add_branch', { from: second.id, formula: 'x = 2...",
+  );
   const sheet = readMml(doc).sheet;
   assert.equal(sheet.cards.length, 2);
-  assert.equal(sheet.cards[1]!.from, second.id);
-  const tree = run(doc, 'read_formula', { step: card.steps[0]!.id, as: 'tree' }).said;
+  assert.equal(present(sheet.cards[1], 'sheet.cards[1]').from, second.id);
+  const tree = run(doc, 'read_formula', { step: present(card.steps[0], 'card.steps[0]').id, as: 'tree' }).said;
   assert.match(tree, /\[0\] msup|\[0\] sup/);
-  doc = run(doc, 'fold', { step: card.steps[0]!.id, path: [], start: 0, end: 4, name: 'P' }).document!;
+  doc = present(
+    run(doc, 'fold', { step: present(card.steps[0], 'card.steps[0]').id, path: [], start: 0, end: 4, name: 'P' })
+      .document,
+    "run(doc, 'fold', { step: present(card.steps[0], 'card.ste...",
+  );
   assert.match(run(doc, 'read_sheet', {}).said, /folds: P = /);
-  doc = run(doc, 'set_property', { step: second.id, path: [], at: 0, name: 'mathcolor', value: 'red' }).document!;
+  doc = present(
+    run(doc, 'set_property', { step: second.id, path: [], at: 0, name: 'mathcolor', value: 'red' }).document,
+    "run(doc, 'set_property', { step: second.id, path: [], at:...",
+  );
   assert.match(doc, /mathcolor="red"/);
   assert.throws(() => run(doc, 'replace_step', { step: 'nothing', formula: 'x' }), /No step has the id/);
   assert.throws(
@@ -137,12 +201,15 @@ test('the agent writes a derivation step by step, branches, folds and reads it b
 
 test('cards and steps are items to link to, named by their labels and linear text', () => {
   const listed = items.items(newExampleFile());
-  assert.equal(listed[0]!.what, 'Card');
-  assert.equal(listed[0]!.name, '(1)');
+  assert.equal(present(listed[0], 'listed[0]').what, 'Card');
+  assert.equal(present(listed[0], 'listed[0]').name, '(1)');
   assert.deepEqual(
     listed.filter(one => one.what === 'Step').map(one => one.name),
     ['2x+6=10', '2x=4', 'x=2'],
   );
-  const renamed = items.update(newExampleFile(), { key: listed[0]!.key, name: 'Linear' })!;
+  const renamed = present(
+    items.update(newExampleFile(), { key: present(listed[0], 'listed[0]').key, name: 'Linear' }),
+    'items.update(newExampleFile(), { key: present(listed[0], ...',
+  );
   assert.match(renamed, /data-adp-label="Linear"/);
 });

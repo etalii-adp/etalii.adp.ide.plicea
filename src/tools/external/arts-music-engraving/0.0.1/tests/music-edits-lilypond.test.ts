@@ -42,6 +42,7 @@ import { eventsOf } from '../model/place';
 import type { MusicEvent, Staff, StaffGroup } from '../model/types';
 import { newExampleFile } from '../disk/starter';
 import { agent } from '../service/agent/agent';
+import { present } from '../../../../../core/platform/present';
 
 const LILYPOND = process.env.LILYPOND;
 const skip = !LILYPOND && 'LILYPOND names no LilyPond';
@@ -67,18 +68,35 @@ const textsOf = (): Texts =>
     ['upper.ily', UPPER],
   ]);
 const music = (texts: Texts): MusicEvent[] =>
-  eventsOf(scoreOfTexts(texts).books[0]!.scores[0]!.music).filter(event =>
-    ['note', 'chord', 'rest'].includes(event.kind),
-  );
+  eventsOf(
+    present(
+      present(scoreOfTexts(texts).books[0], 'scoreOfTexts(texts).books[0]').scores[0],
+      "present(scoreOfTexts(texts).books[0], 'scoreOfTexts(texts...",
+    ).music,
+  ).filter(event => ['note', 'chord', 'rest'].includes(event.kind));
 /* the notes, chords and rests by where they are written, the included file's first */
-const nth = (texts: Texts, ...indices: number[]): string[] => indices.map(index => fromKey(music(texts)[index]!));
+const nth = (texts: Texts, ...indices: number[]): string[] =>
+  indices.map(index => fromKey(present(music(texts)[index], 'music(texts)[index]')));
 
 /* the first note of the staff of an instrument */
 const firstOn = (texts: Texts, instrument: string): string => {
   const staves = (group: StaffGroup): Staff[] =>
     group.children.flatMap(child => (child.type === 'group' ? staves(child) : [child]));
-  const staff = staves(scoreOfTexts(texts).books[0]!.scores[0]!.music).find(one => one.instrument === instrument)!;
-  return fromKey(staff.voices.flatMap(voice => voice.events).find(event => event.kind === 'note')!);
+  const staff = present(
+    staves(
+      present(
+        present(scoreOfTexts(texts).books[0], 'scoreOfTexts(texts).books[0]').scores[0],
+        "present(scoreOfTexts(texts).books[0], 'scoreOfTexts(texts...",
+      ).music,
+    ).find(one => one.instrument === instrument),
+    "staves(present(present(scoreOfTexts(texts).books[0], 'sco...",
+  );
+  return fromKey(
+    present(
+      staff.voices.flatMap(voice => voice.events).find(event => event.kind === 'note'),
+      'staff.voices.flatMap(voice => voice.events).find(event =>...',
+    ),
+  );
 };
 
 /* writes the texts into a folder of their own, has LilyPond engrave the score, and says what it said where it failed */
@@ -88,7 +106,7 @@ function engraves(texts: Texts, what: string): void {
     for (const [path, text] of texts) {
       writeFileSync(join(folder, path || 'score.ly'), text);
     }
-    const run = spawnSync(LILYPOND!, ['-dno-point-and-click', '--svg', '-o', 'out', 'score.ly'], {
+    const run = spawnSync(present(LILYPOND, 'LILYPOND'), ['-dno-point-and-click', '--svg', '-o', 'out', 'score.ly'], {
       cwd: folder,
       encoding: 'utf8',
     });
@@ -100,18 +118,30 @@ function engraves(texts: Texts, what: string): void {
 }
 const made = (edited: Edited, what: string): Texts => {
   assert.equal(edited.refused, undefined, `${what}: ${edited.refused}`);
-  return edited.texts!;
+  return present(edited.texts, 'edited.texts');
 };
 
 test('the score the edits start from is engraved by LilyPond', { skip }, () => {
   engraves(textsOf(), 'the score');
   engraves(new Map([['', newExampleFile()]]), 'a new score');
   const blank = new Map([['', newExampleFile()]]);
-  const first = made(addAfter(blank, startOfEmpty(blank)!, { step: 0, alter: 0, octave: 0 }, 3, 1), 'a first note');
+  const first = made(
+    addAfter(blank, present(startOfEmpty(blank), 'startOfEmpty(blank)'), { step: 0, alter: 0, octave: 0 }, 3, 1),
+    'a first note',
+  );
   engraves(first, 'a new score with its first note');
   const second = addStaff(first, undefined, 'Bass', 'bass');
   const two = made(second, 'a second instrument');
-  const bass = made(addAfter(two, second.picked![0]!, { step: 4, alter: 0, octave: -1 }, 1, 0), 'its first note');
+  const bass = made(
+    addAfter(
+      two,
+      present(present(second.picked, 'second.picked')[0], "present(second.picked, 'second.picked')[0]"),
+      { step: 4, alter: 0, octave: -1 },
+      1,
+      0,
+    ),
+    'its first note',
+  );
   engraves(bass, 'a new score with two instruments');
 });
 
@@ -126,7 +156,7 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
     [
       'a chord',
       () =>
-        setPitches(texts, at(4)[0]!, [
+        setPitches(texts, present(at(4)[0], 'at(4)[0]'), [
           { step: 0, alter: 0, octave: 1 },
           { step: 2, alter: 0, octave: 1 },
           { step: 4, alter: 0, octave: 1 },
@@ -141,9 +171,9 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
         return removeMarks(marked, nth(marked, 0));
       },
     ],
-    ['a note added', () => addAfter(texts, at(3)[0]!, { step: 1, alter: 1, octave: 1 }, 3, 0)],
-    ['a rest added', () => addAfter(texts, at(7)[0]!, null, 2, 1)],
-    ['a note typed', () => typedAfter(texts, at(2)[0]!, 5)],
+    ['a note added', () => addAfter(texts, present(at(3)[0], 'at(3)[0]'), { step: 1, alter: 1, octave: 1 }, 3, 0)],
+    ['a rest added', () => addAfter(texts, present(at(7)[0], 'at(7)[0]'), null, 2, 1)],
+    ['a note typed', () => typedAfter(texts, present(at(2)[0], 'at(2)[0]'), 5)],
     ['a sharp', () => alterBy(texts, at(2), 1)],
     ['a flat', () => alterBy(texts, at(8), -1)],
     ['a dot', () => addDot(texts, at(1))],
@@ -167,35 +197,47 @@ test('every edit of notes, rests and marks leaves a score LilyPond engraves', { 
     ],
     ['a staff named', () => setStaffName(texts, firstOn(texts, 'Lower'), 'instrument', 'Bass "low"')],
     ['a short name', () => setStaffName(texts, firstOn(texts, 'Upper'), 'short', 'Up.')],
-    ['a clef', () => setClef(texts, at(1)[0]!, 'alto')],
-    ['a key from a later bar', () => setKey(texts, at(4)[0]!, { step: 2, alter: 0, octave: 0 }, 'minor')],
-    ['a time from a later bar', () => setTime(texts, at(4)[0]!, 6, 8)],
+    ['a clef', () => setClef(texts, present(at(1)[0], 'at(1)[0]'), 'alto')],
+    [
+      'a key from a later bar',
+      () => setKey(texts, present(at(4)[0], 'at(4)[0]'), { step: 2, alter: 0, octave: 0 }, 'minor'),
+    ],
+    ['a time from a later bar', () => setTime(texts, present(at(4)[0], 'at(4)[0]'), 6, 8)],
     [
       'a slur placed below',
       () => {
         const slurred = made(addSlur(texts, at(1, 3)), 'a slur');
-        const first = music(slurred)[1]!;
-        const slur = first.marks.find(mark => mark.kind === 'slur')!;
+        const first = present(music(slurred)[1], 'music(slurred)[1]');
+        const slur = present(
+          first.marks.find(mark => mark.kind === 'slur'),
+          "first.marks.find(mark => mark.kind === 'slur')",
+        );
         return setDirection(slurred, fromKey(first), fromKey(slur), 'down');
       },
     ],
-    ['an instrument added', () => addStaff(texts, at(4)[0]!, 'Cello "solo"', 'bass')],
-    ['an instrument added to the upper staff', () => addStaff(texts, at(0)[0]!, 'Horn', 'treble')],
-    ['drums added', () => addStaff(texts, at(4)[0]!, 'Drums', 'percussion')],
-    ['a guitar added', () => addStaff(texts, at(4)[0]!, 'Electric Guitar', 'treble_8')],
+    ['an instrument added', () => addStaff(texts, present(at(4)[0], 'at(4)[0]'), 'Cello "solo"', 'bass')],
+    ['an instrument added to the upper staff', () => addStaff(texts, present(at(0)[0], 'at(0)[0]'), 'Horn', 'treble')],
+    ['drums added', () => addStaff(texts, present(at(4)[0], 'at(4)[0]'), 'Drums', 'percussion')],
+    ['a guitar added', () => addStaff(texts, present(at(4)[0], 'at(4)[0]'), 'Electric Guitar', 'treble_8')],
     [
       'drums added and filled',
       () => {
-        const drums = addStaff(texts, at(4)[0]!, 'Drums', 'percussion');
+        const drums = addStaff(texts, present(at(4)[0], 'at(4)[0]'), 'Drums', 'percussion');
         const kit = made(drums, 'drums');
-        return addAfter(kit, drums.picked![0]!, { step: 4, alter: 0, octave: 1 }, 3, 0);
+        return addAfter(
+          kit,
+          present(present(drums.picked, 'drums.picked')[0], "present(drums.picked, 'drums.picked')[0]"),
+          { step: 4, alter: 0, octave: 1 },
+          3,
+          0,
+        );
       },
     ],
     [
       'an instrument taken out',
       () => {
-        const more = made(addStaff(texts, at(4)[0]!, 'Cello', 'bass'), 'an instrument');
-        return removeStaff(more, at(4)[0]!);
+        const more = made(addStaff(texts, present(at(4)[0], 'at(4)[0]'), 'Cello', 'bass'), 'an instrument');
+        return removeStaff(more, present(at(4)[0], 'at(4)[0]'));
       },
     ],
     ...MARKS.map(([written, label]): [string, () => Edited] => [label, () => addMark(texts, at(0, 2), written)]),

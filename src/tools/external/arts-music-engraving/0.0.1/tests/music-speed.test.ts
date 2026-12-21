@@ -14,6 +14,7 @@ import { eventsOf } from '../model/place';
 import type { MusicEvent } from '../model/types';
 import { engrave } from '../client/engrave/engrave';
 import { engraving } from '../../../../libraries/library-vexflow/0.0.1/client/public';
+import { present } from '../../../../../core/platform/present';
 
 const HAYDN = 'examples/atlas-platform/arts/haydn-op76-1/1/score.ly';
 const MOZART = 'examples/orchestral-scores/scores/mozart-kv488/Mozart-KV488.ly';
@@ -23,16 +24,16 @@ function textsOf(path: string): Map<string, string> {
   const texts = new Map<string, string>([['', readFileSync(path, 'utf8')]]);
   const read = (text: string, from: string): void => {
     for (const [, included] of text.matchAll(/\\include\s+"([^"]+)"/g)) {
-      if (texts.has(included!)) {
+      if (texts.has(present(included, 'included'))) {
         continue;
       }
-      const file = normalize(join(from, included!));
+      const file = normalize(join(from, present(included, 'included')));
       const found = readFileSync(file, 'utf8');
-      texts.set(included!, found);
+      texts.set(present(included, 'included'), found);
       read(found, dirname(file));
     }
   };
-  read(texts.get('')!, dirname(path));
+  read(present(texts.get(''), "texts.get('')"), dirname(path));
   return texts;
 }
 
@@ -40,7 +41,7 @@ test('the first page of a string quartet is engraved within 3 seconds', async ()
   const texts = textsOf(HAYDN);
   const { bravura } = await engraving();
   const started = performance.now();
-  const { pages } = engrave(scoreOfTexts(texts).books[0]!, bravura);
+  const { pages } = engrave(present(scoreOfTexts(texts).books[0], 'scoreOfTexts(texts).books[0]'), bravura);
   const took = performance.now() - started;
   assert.ok(pages[0]?.systems.length, 'the first page holds systems');
   assert.ok(took < 3000, `the first page took ${Math.round(took)} ms`);
@@ -51,22 +52,31 @@ test('the first page of a string quartet is engraved within 3 seconds', async ()
 async function editsOf(path: string, first: number, step: number, count: number): Promise<number[]> {
   let texts = textsOf(path);
   const { bravura } = await engraving();
-  engrave(scoreOfTexts(texts).books[0]!, bravura);
+  engrave(present(scoreOfTexts(texts).books[0], 'scoreOfTexts(texts).books[0]'), bravura);
   const notesOf = (): MusicEvent[] =>
-    eventsOf(scoreOfTexts(texts).books[0]!.scores[0]!.music).filter(event => event.kind === 'note');
+    eventsOf(
+      present(
+        present(scoreOfTexts(texts).books[0], 'scoreOfTexts(texts).books[0]').scores[0],
+        "present(scoreOfTexts(texts).books[0], 'scoreOfTexts(texts...",
+      ).music,
+    ).filter(event => event.kind === 'note');
   const took: number[] = [];
   for (let at = 0; at < count; at++) {
-    const note = notesOf()[first + at * step]!;
+    const note = present(notesOf()[first + at * step], 'notesOf()[first + at * step]');
     const started = performance.now();
     const edited = setDuration(texts, [fromKey(note)], note.duration?.log === 3 ? 4 : 3, 0);
     assert.ok(edited.texts, edited.refused);
-    engrave(scoreOfTexts(edited.texts).books[0]!, bravura);
+    engrave(present(scoreOfTexts(edited.texts).books[0], 'scoreOfTexts(edited.texts).books[0]'), bravura);
     took.push(performance.now() - started);
     texts = new Map(edited.texts);
   }
   return took;
 }
-const medianOf = (took: readonly number[]): number => [...took].sort((a, b) => a - b)[Math.floor(took.length / 2)]!;
+const medianOf = (took: readonly number[]): number =>
+  present(
+    [...took].sort((a, b) => a - b)[Math.floor(took.length / 2)],
+    '[...took].sort((a, b) => a - b)[Math.floor(took.length / 2)]',
+  );
 
 test("a note's duration is changed and drawn again within 200 milliseconds", async () => {
   const took = await editsOf(HAYDN, 40, 60, 7);

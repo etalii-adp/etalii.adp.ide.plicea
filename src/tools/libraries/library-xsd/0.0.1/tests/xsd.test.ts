@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { checkXml, wellFormed, type SchemaSet } from '../public';
+import { present } from '../../../../../core/platform/present';
 
 const SET: SchemaSet = {
   id: 'test/list@1.0.0',
@@ -37,8 +38,8 @@ test('a text a set of schemas allows has no finding, and what it refuses is an e
       ['error', 'schema', 4],
     ],
   );
-  assert.match(found[0]!.message, /count/);
-  assert.match(found[1]!.message, /Element 'other': This element is not expected/);
+  assert.match(present(found[0], 'found[0]').message, /count/);
+  assert.match(present(found[1], 'found[1]').message, /Element 'other': This element is not expected/);
 });
 
 test('a text that is not well-formed says where, with or without a set', async () => {
@@ -46,7 +47,7 @@ test('a text that is not well-formed says where, with or without a set', async (
   for (const found of [await checkXml(text, SET), await wellFormed(text)]) {
     assert.equal(found[0]?.kind, 'well-formed');
     assert.equal(found[0]?.line, 3);
-    assert.ok(found[0]!.column > 0);
+    assert.ok(present(found[0], 'found[0]').column > 0);
   }
   assert.deepEqual(await wellFormed('<a/>'), []);
 });
@@ -56,5 +57,5 @@ test('a set whose schema cannot be read is one finding that names its file', asy
   const found = await checkXml('<list xmlns="urn:test:list"/>', broken);
   assert.equal(found.length, 1);
   assert.equal(found[0]?.kind, 'schema');
-  assert.match(found[0]!.message, /test\/broken@1\.0\.0 cannot be read/);
+  assert.match(present(found[0], 'found[0]').message, /test\/broken@1\.0\.0 cannot be read/);
 });

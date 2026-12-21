@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { agent, describe } from '../service/agent/agent';
 import { checks as checked } from '../service/checks/checks';
+import { present } from '../../../../../core/platform/present';
 
 /* the fixtures' symbols are APP-6D, so the documents checked here say that is their symbol set, as their entry would */
 const checks: typeof checked = file => checked({ ...file, keys: { symbolSet: 'app6d', ...file.keys } });
@@ -24,7 +25,7 @@ test('the list of elements names each by its key, with its symbol', () => {
 
 test('a point and an area are added as valid NVG, and the rest of the file stays as it was', async () => {
   const point = run('add_point', SMALL, { at: { longitude: 5.3, latitude: 52.1 }, label: 'Depot' });
-  const area = run('add_shape', point.document!, {
+  const area = run('add_shape', present(point.document, 'point.document'), {
     type: 'polygon',
     places: [
       { longitude: 5.1, latitude: 52.0 },
@@ -33,7 +34,7 @@ test('a point and an area are added as valid NVG, and the rest of the file stays
     ],
     uri: 'urn:area:1',
   });
-  const text = area.document!;
+  const text = present(area.document, 'area.document');
   assert.ok(text.startsWith(SMALL.slice(0, SMALL.indexOf('</nvg>'))));
   assert.match(text, /<point x="5\.3" y="52\.1" uri="urn:plicea:[a-z0-9]{25}" label="Depot"\/>/);
   assert.match(text, /<polygon points="5\.1,52 5\.2,52 5\.15,52\.1" uri="urn:area:1"\/>/);
@@ -41,9 +42,15 @@ test('a point and an area are added as valid NVG, and the rest of the file stays
 });
 
 test('an attribute is set and removed in place, and an element removed with its line', () => {
-  const labelled = run('set_attribute', SMALL, { key: 'urn:unit:1', name: 'label', value: 'HQ North' }).document!;
+  const labelled = present(
+    run('set_attribute', SMALL, { key: 'urn:unit:1', name: 'label', value: 'HQ North' }).document,
+    "run('set_attribute', SMALL, { key: 'urn:unit:1', name: 'l...",
+  );
   assert.equal(labelled, SMALL.replace('label="HQ 1"', 'label="HQ North"'));
-  const gone = run('remove_element', SMALL, { key: 'urn:line:1' }).document!;
+  const gone = present(
+    run('remove_element', SMALL, { key: 'urn:line:1' }).document,
+    "run('remove_element', SMALL, { key: 'urn:line:1' }).document",
+  );
   assert.equal(gone, SMALL.replace(/ {2}<polyline[^\n]*\n/, ''));
 });
 
@@ -73,7 +80,10 @@ test('find_symbols gives the codes of a symbol by what it stands for, in APP-6B 
 test('a symbol of the other symbol set is refused: APP-6B where nothing is said, APP-6D where the entry says so', () => {
   const at = { longitude: 5.3, latitude: 52.1 };
   assert.match(
-    run('add_point', SMALL, { at, symbol: 'app6b:SFGPUCI----D---' }).document!,
+    present(
+      run('add_point', SMALL, { at, symbol: 'app6b:SFGPUCI----D---' }).document,
+      "run('add_point', SMALL, { at, symbol: 'app6b:SFGPUCI----D...",
+    ),
     /symbol="app6b:SFGPUCI----D---"/,
   );
   assert.throws(
@@ -90,9 +100,15 @@ test('a symbol of the other symbol set is refused: APP-6B where nothing is said,
 });
 
 test('a modifier is set as a field of its own, typed as what it holds, and removed', () => {
-  const named = run('set_modifier', SMALL, { key: 'urn:unit:1', modifier: 'T', value: '1-11' }).document!;
+  const named = present(
+    run('set_modifier', SMALL, { key: 'urn:unit:1', modifier: 'T', value: '1-11' }).document,
+    "run('set_modifier', SMALL, { key: 'urn:unit:1', modifier:...",
+  );
   assert.match(named, /modifiers="[^"]*T:1-11/);
-  const fast = run('set_modifier', named, { key: 'urn:unit:1', modifier: 'Z', value: '30' }).document!;
+  const fast = present(
+    run('set_modifier', named, { key: 'urn:unit:1', modifier: 'Z', value: '30' }).document,
+    "run('set_modifier', named, { key: 'urn:unit:1', modifier:...",
+  );
   assert.match(fast, /T:1-11;Z:30|Z:30;T:1-11|T:1-11[^"]*Z:30/);
   assert.throws(
     () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'Q', value: '400' }),
@@ -106,9 +122,15 @@ test('a modifier is set as a field of its own, typed as what it holds, and remov
     () => run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'ZZ', value: '1' }),
     /modifier is one of/,
   );
-  const timed = run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'W', value: '151200ZDEC2026' }).document!;
+  const timed = present(
+    run('set_modifier', fast, { key: 'urn:unit:1', modifier: 'W', value: '151200ZDEC2026' }).document,
+    "run('set_modifier', fast, { key: 'urn:unit:1', modifier: ...",
+  );
   assert.match(timed, /W:151200ZDEC2026/);
-  const cleared = run('set_modifier', timed, { key: 'urn:unit:1', modifier: 'Z' }).document!;
+  const cleared = present(
+    run('set_modifier', timed, { key: 'urn:unit:1', modifier: 'Z' }).document,
+    "run('set_modifier', timed, { key: 'urn:unit:1', modifier:...",
+  );
   assert.doesNotMatch(cleared, /Z:30/);
 });
 
@@ -135,7 +157,7 @@ test('a circle, a rect, an arcband and a corridor are added by their measures in
       symbol: 'app6b:GFGPALC--------',
     },
   ]) {
-    text = run('add_measured_shape', text, args).document!;
+    text = present(run('add_measured_shape', text, args).document, "run('add_measured_shape', text, args).document");
   }
   assert.match(
     text,

@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { PALETTE } from '../document';
 import { colourOf } from '../client/objects';
+import { present } from '../../../../../core/platform/present';
 
 /* the token the surface of a drawing has as its colour (.sc in src/tools/adp-users/knowledge-scribbles/0.0.1/client/tools.css) */
 const SURFACE = 'editor';
@@ -79,9 +80,9 @@ test('every colour of the palette is a token of its own that both themes have a 
 
 test('no colour of the palette is the colour of the surface in either theme, and each stands out from it', () => {
   for (const [theme, has] of THEMES) {
-    const surface = has.get(SURFACE)!;
+    const surface = present(has.get(SURFACE), 'has.get(SURFACE)');
     for (const colour of PALETTE) {
-      const value = has.get(tokenOf(colour))!;
+      const value = present(has.get(tokenOf(colour)), 'has.get(tokenOf(colour))');
       assert.notDeepEqual(parts(value), parts(surface), `${colour} is the colour of the surface in the ${theme} theme`);
       const stands = apart(value, surface);
       assert.ok(stands >= LEAST, `${colour} (${value}) stands ${stands.toFixed(2)} from the ${theme} surface`);
@@ -96,10 +97,10 @@ test('the surface of a drawing has the colour the palette is held against', () =
 });
 
 test('the surface is the lightest of the light theme and the darkest of the dark one, so ink is read on both', () => {
-  assert.ok(lightness(dark.get(SURFACE)!) < 0.05);
-  assert.ok(lightness(light.get(SURFACE)!) > 0.9);
-  assert.ok(apart(dark.get('fg')!, dark.get(SURFACE)!) >= 7);
-  assert.ok(apart(light.get('fg')!, light.get(SURFACE)!) >= 7);
+  assert.ok(lightness(present(dark.get(SURFACE), 'dark.get(SURFACE)')) < 0.05);
+  assert.ok(lightness(present(light.get(SURFACE), 'light.get(SURFACE)')) > 0.9);
+  assert.ok(apart(present(dark.get('fg'), "dark.get('fg')"), present(dark.get(SURFACE), 'dark.get(SURFACE)')) >= 7);
+  assert.ok(apart(present(light.get('fg'), "light.get('fg')"), present(light.get(SURFACE), 'light.get(SURFACE)')) >= 7);
 });
 
 test('a colour that is none of the palette is drawn as its value, and no colour as ink', () => {

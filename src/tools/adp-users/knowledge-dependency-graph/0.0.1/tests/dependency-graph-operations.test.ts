@@ -24,6 +24,7 @@ import {
 import { dependencyCurve, laidOut } from '../client/layout';
 import { userTools } from '../../../../../core/loader/set';
 import { newExampleFile } from '../disk/starter';
+import { present } from '../../../../../core/platform/present';
 
 /* what keeps each tool of the user portal from reading a document, by its kind */
 const READS = userTools().reads;
@@ -85,10 +86,16 @@ test('a dependency let go on the empty canvas makes the node there too: from the
   const made = addDependencyToNew(doc, 0, true, { x: 700, y: 125 });
   const node = doc.elements[Number(made.slice(2))];
   assert.deepEqual([node.label, node.x, node.row], ['New node', 700, 2]);
-  assert.deepEqual(doc.relations.at(-1)!.from, 'api');
-  assert.deepEqual(doc.relations.at(-1)!.to, node.id);
+  assert.deepEqual(present(doc.relations.at(-1), 'doc.relations.at(-1)').from, 'api');
+  assert.deepEqual(present(doc.relations.at(-1), 'doc.relations.at(-1)').to, node.id);
   const other = doc.elements[Number(addDependencyToNew(doc, 0, false, { x: -300, y: 0 }).slice(2))];
-  assert.deepEqual([doc.relations.at(-1)!.from, doc.relations.at(-1)!.to], [other.id, 'api']);
+  assert.deepEqual(
+    [
+      present(doc.relations.at(-1), 'doc.relations.at(-1)').from,
+      present(doc.relations.at(-1), 'doc.relations.at(-1)').to,
+    ],
+    [other.id, 'api'],
+  );
 });
 
 test('a node is taken away with every dependency attached to it, and a label typed empty is what ADP makes it', () => {

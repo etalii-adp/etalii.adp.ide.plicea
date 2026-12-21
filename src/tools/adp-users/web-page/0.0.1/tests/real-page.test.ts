@@ -25,6 +25,7 @@ import {
   soon,
 } from '../../../../../../test/support/for-tools';
 import type { Timing } from '../../../../../core/service/workspace/watch';
+import { present } from '../../../../../core/platform/present';
 
 /* the pages of the Atlas Platform example: where each is in the project, and where its files are from there */
 const PAGES: Record<string, string> = {
@@ -138,7 +139,10 @@ test('a web page of a clone opens with the page tool, which is handed the sectio
   );
   assert.equal(handed.from, 'Design system @ develop');
   assert.ok(handed.components.includes('Live outage map'));
-  assert.match(handed.sections[1]!.html, new RegExp(`^<section id="${HEADING}"><h2>My usage</h2>`));
+  assert.match(
+    present(handed.sections[1], 'handed.sections[1]').html,
+    new RegExp(`^<section id="${HEADING}"><h2>My usage</h2>`),
+  );
 
   /* the version of a page is of its three files: it is another when any of them is, and the same when they are */
   const first = await version(usage);
@@ -172,7 +176,7 @@ test('a web page of a clone is shown and not changed: its document says why, a w
     Promise.all(files.map(async file => (await readFile(file)).toString('latin1')));
   const before = await bytes();
   /* what its tool would write: a section with another name, and a section more */
-  handed.sections[0]!.name = 'Top';
+  present(handed.sections[0], 'handed.sections[0]').name = 'Top';
   handed.sections.push({ id: 'more', html: '<section id="more"></section>', name: 'More', binding: '', refresh: '' });
   const tool = await refused(project.content.write(usage, handed));
   assert.deepEqual([tool.code, tool.message], ['read-only', SHOWN]);
@@ -181,7 +185,7 @@ test('a web page of a clone is shown and not changed: its document says why, a w
     wire.call(Content.method.write, {
       projectId: project.info.id,
       itemId: usage.id,
-      baseVersion: state!.version,
+      baseVersion: present(state, 'state').version,
       text: '<!doctype html>',
       typed: true,
     }),
@@ -212,9 +216,12 @@ test('a page whose files cannot be read as one page is an error in the words of 
   assert.deepEqual(errors(), []);
 
   /* page.html cut where a person would leave it: inside the tag of a section, and inside a section */
-  const chart = was[HTML]!.indexOf(`<section id="${CHART}">`);
-  const inTag = was[HTML]!.slice(0, chart + '<section id="ch'.length);
-  const inSection = was[HTML]!.slice(0, chart + `<section id="${CHART}"><div class="pbars">`.length);
+  const chart = present(was[HTML], 'was[HTML]').indexOf(`<section id="${CHART}">`);
+  const inTag = present(was[HTML], 'was[HTML]').slice(0, chart + '<section id="ch'.length);
+  const inSection = present(was[HTML], 'was[HTML]').slice(
+    0,
+    chart + `<section id="${CHART}"><div class="pbars">`.length,
+  );
   const wordsOf = (html: string): string => {
     const read = readPageHtml(html);
     assert.ok('error' in read);
@@ -222,9 +229,10 @@ test('a page whose files cannot be read as one page is an error in the words of 
   };
   assert.match(wordsOf(inTag), /^It ends inside .+ that starts on line \d+\.$/);
   assert.match(wordsOf(inSection), /^It ends inside .+ that starts on line \d+\.$/);
-  const twice = was[HTML]!.replace(`<section id="${HEADING}">`, `<section id="${HEADER}">`);
+  const twice = present(was[HTML], 'was[HTML]').replace(`<section id="${HEADING}">`, `<section id="${HEADER}">`);
   assert.match(wordsOf(twice), new RegExp(`^The id "${HEADER}" is on two sections, on lines \\d+ and \\d+\\.$`));
-  const without = was[HTML]!.split('\n')
+  const without = present(was[HTML], 'was[HTML]')
+    .split('\n')
     .filter(line => !line.startsWith(`<section id="${CHART}">`))
     .join('\n');
   const sides = (text: string): string => text.replace('\n', '\n<<<<<<< HEAD\n=======\n>>>>>>> theirs\n');
@@ -252,8 +260,8 @@ test('a page whose files cannot be read as one page is an error in the words of 
     [HTML, twice, `${HTML} cannot be read. ${wordsOf(twice)}`, HTML],
     [HTML, without, `${ADP} names the section "${CHART}", which ${HTML} does not hold.`, ADP],
     [ADP, was[ADP] + 'shape: round\n', /^portal\/pages\/my-usage\/\.adp cannot be read\. /, ADP],
-    [HTML, sides(was[HTML]!), `${HTML} holds a conflict that is not resolved.`, HTML],
-    [CSS, sides(was[CSS]!), `${CSS} holds a conflict that is not resolved.`, CSS],
+    [HTML, sides(present(was[HTML], 'was[HTML]')), `${HTML} holds a conflict that is not resolved.`, HTML],
+    [CSS, sides(present(was[CSS], 'was[CSS]')), `${CSS} holds a conflict that is not resolved.`, CSS],
   ];
   for (const [path, left, message, opens] of cases) {
     const what = `${path}, ${typeof message === 'string' ? message : String(message)}`;
@@ -266,12 +274,16 @@ test('a page whose files cannot be read as one page is an error in the words of 
     const found = errors();
     assert.equal(found.length, 1, `${what}: ${found.map(problem => problem.message).join(' | ')}`);
     if (typeof message === 'string') {
-      assert.equal(found[0]!.message, message);
+      assert.equal(present(found[0], 'found[0]').message, message);
     } else {
-      assert.match(found[0]!.message, message, what);
+      assert.match(present(found[0], 'found[0]').message, message, what);
     }
-    assert.equal(found[0]!.disables, true, what);
-    assert.deepEqual(found[0]!.action, opens ? { label: 'Open as Text', path: opens } : undefined, what);
+    assert.equal(present(found[0], 'found[0]').disables, true, what);
+    assert.deepEqual(
+      present(found[0], 'found[0]').action,
+      opens ? { label: 'Open as Text', path: opens } : undefined,
+      what,
+    );
     /* no page is drawn from a part of it: the page has no document, and says why, whatever it is by now */
     await until(`No document of ${what}`, () => {
       const still = project.solution.byId(usage.id);
@@ -287,7 +299,7 @@ test('a page whose files cannot be read as one page is an error in the words of 
       });
       assert.equal(file.editable, true, `${what}: ${opens} as text`);
     }
-    await typed(path, was[path]!);
+    await typed(path, present(was[path], 'was[path]'));
     await until(`The error of ${what} to be gone`, () => errors().length === 0);
     const again = await item(USAGE);
     await until(`The page again after ${what}`, () => project.content.doc(again) != null);
@@ -345,10 +357,15 @@ test('a page follows its files: a change of page.html, of page.css and of its .a
       PAGE_HTML,
       '<h2>My usage</h2>',
       '<h2>My use</h2>',
-      (now: PageDocument) => now.sections[1]!.html.includes('<h2>My use</h2>'),
+      (now: PageDocument) => present(now.sections[1], 'now.sections[1]').html.includes('<h2>My use</h2>'),
     ],
     [PAGE_CSS, 'margin: 0 0 4px;', 'margin: 0 0 6px;', (now: PageDocument) => now.css.includes('margin: 0 0 6px;')],
-    [SETTINGS_FILE, 'name: "Heading"', 'name: "Title"', (now: PageDocument) => now.sections[1]!.name === 'Title'],
+    [
+      SETTINGS_FILE,
+      'name: "Heading"',
+      'name: "Title"',
+      (now: PageDocument) => present(now.sections[1], 'now.sections[1]').name === 'Title',
+    ],
   ] as const) {
     const path = `${USAGE}/${name}`;
     const was = await onDisk(path);

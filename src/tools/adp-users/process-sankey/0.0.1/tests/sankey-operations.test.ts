@@ -27,6 +27,7 @@ import {
 } from '../client/operations';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { userTools } from '../../../../../core/loader/set';
+import { present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
 const budget = (): SankeyDocument => ({
@@ -51,7 +52,7 @@ test('a node is drawn one column right of what flows into it, as tall as what fl
   const doc = budget();
   const laid = laidOut(doc);
   assert.deepEqual(laid.columns, [[0], [1, 2], [3, 4]]);
-  const [income, tax, net] = [0, 1, 2].map(at => laid.byNode.get(at)!);
+  const [income, tax, net] = [0, 1, 2].map(at => present(laid.byNode.get(at), 'laid.byNode.get(at)'));
   assert.equal(income.value, 80);
   assert.equal(net.value, 60);
   assert.equal(Math.round(income.height), GEOMETRY.base);

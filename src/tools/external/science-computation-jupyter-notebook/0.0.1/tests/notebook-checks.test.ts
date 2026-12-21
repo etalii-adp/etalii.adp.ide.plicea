@@ -8,6 +8,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { findingsOf } from '../format/validate';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
+import { present } from '../../../../../core/platform/present';
 
 const TESTS = join(process.cwd(), 'src/tools/external/science-computation-jupyter-notebook/0.0.1/tests');
 const reference = JSON.parse(readFileSync(join(TESTS, 'reference/findings.json'), 'utf8')) as Record<
@@ -41,17 +42,17 @@ test('a finding says where it is, in words and by line and column', () => {
   assert.equal(finding.cell?.index, 1);
   assert.equal(finding.cell?.id, 'load');
   assert.match(finding.message, /^Cell 2, output 1 needs the field "name"\.$/);
-  const line = text.split('\n')[finding.line - 1]!;
+  const line = present(text.split('\n')[finding.line - 1], "text.split('\\n')[finding.line - 1]");
   assert.equal(line.slice(finding.column - 1, finding.column), '{');
   const kinds = findingsOf(readFileSync(join(TESTS, 'invalid/unknown-cell-type.ipynb'), 'utf8'));
-  assert.match(kinds[0]!.message, /"heading", which nbformat does not know/);
+  assert.match(present(kinds[0], 'kinds[0]').message, /"heading", which nbformat does not know/);
   const ids = findingsOf(readFileSync(join(TESTS, 'invalid/cell-without-id.ipynb'), 'utf8'));
-  assert.equal(ids[0]!.fix, 'give-ids');
+  assert.equal(present(ids[0], 'ids[0]').fix, 'give-ids');
   const twice = findingsOf(readFileSync(join(TESTS, 'invalid/duplicate-cell-id.ipynb'), 'utf8'));
-  assert.equal(twice[0]!.fix, 'new-ids');
+  assert.equal(present(twice[0], 'twice[0]').fix, 'new-ids');
   const broken = findingsOf(readFileSync(join(TESTS, 'invalid/not-json.ipynb'), 'utf8'));
-  assert.match(broken[0]!.message, /^The notebook cannot be read: /);
-  assert.equal(broken[0]!.line, 4);
+  assert.match(present(broken[0], 'broken[0]').message, /^The notebook cannot be read: /);
+  assert.equal(present(broken[0], 'broken[0]').line, 4);
 });
 
 test('a new notebook, as a person and as the agent add one, is of nbformat 4.5 and has nothing wrong', () => {

@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import type { Tree } from '@etalii/lark';
 import { lexLily } from '../format/lexer';
 import { parseLily } from '../format/grammar';
+import { present } from '../../../../../core/platform/present';
 
 const kinds = (text: string) => lexLily(text).map(token => `${token.type}:${token.value}`);
 const of = (text: string, type: string) =>
@@ -69,7 +70,10 @@ test('figures are not notes with articulations', () => {
 test('a markup ends where its commands have their arguments', () => {
   const ends = (text: string) => {
     const tokens = lexLily(text);
-    const end = tokens.find(token => token.type === 'MEND')!;
+    const end = present(
+      tokens.find(token => token.type === 'MEND'),
+      "tokens.find(token => token.type === 'MEND')",
+    );
     return text.slice(0, end.startPos);
   };
   assert.equal(ends('c^\\markup \\bold foo d4'), 'c^\\markup \\bold foo');
@@ -110,7 +114,14 @@ test('spaces and comments are no tokens, and every token has its place', () => {
   for (const token of tokens) {
     assert.equal(text.slice(token.startPos, token.endPos), token.value);
   }
-  assert.deepEqual([tokens[0]!.line, tokens[0]!.column, tokens[3]!.line], [4, 3, 5]);
+  assert.deepEqual(
+    [
+      present(tokens[0], 'tokens[0]').line,
+      present(tokens[0], 'tokens[0]').column,
+      present(tokens[3], 'tokens[3]').line,
+    ],
+    [4, 3, 5],
+  );
 });
 
 test('the grammar nests the groups, and says where a text is not whole', () => {

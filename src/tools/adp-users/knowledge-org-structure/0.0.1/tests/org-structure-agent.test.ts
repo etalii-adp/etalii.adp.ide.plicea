@@ -7,6 +7,7 @@ import { agent } from '../service/agent/agent';
 import type { OrgDocument } from '../document';
 import { findingsOf, unitOf } from '../client/operations';
 import { userTools } from '../../../../../core/loader/set';
+import { present } from '../../../../../core/platform/present';
 
 const READS = userTools().reads;
 const run = (doc: OrgDocument, name: string, args: Record<string, unknown>) => {
@@ -39,7 +40,7 @@ test('the agent adds a unit under another, and the chart it was given stays', ()
   const before = structuredClone(START);
   const done = run(before, 'add_unit', { name: 'Grace', type: 'person', under: 'Engineering', role: 'Engineer' });
   assert.deepEqual(before, START);
-  const doc = done.document!;
+  const doc = present(done.document, 'done.document');
   const grace = doc.units[unitOf(doc, doc.units[2].id)];
   assert.deepEqual([grace.name, grace.type, grace.parent, grace.role], ['Grace', 'person', 'eng', 'Engineer']);
   assert.equal(READS.orgchart(doc), undefined);
@@ -56,33 +57,84 @@ test('the agent imports a whole organization in one call, a unit naming one late
       { name: 'Odd', type: 'nothing' },
     ],
   });
-  const doc = done.document!;
+  const doc = present(done.document, 'done.document');
   assert.match(done.said, /Imported 3 units\..*4: type is one of/);
-  const web = doc.units.find(unit => unit.name === 'Web team')!;
+  const web = present(
+    doc.units.find(unit => unit.name === 'Web team'),
+    "doc.units.find(unit => unit.name === 'Web team')",
+  );
   assert.equal(web.parent, 'eng');
-  assert.equal(doc.units.find(unit => unit.name === 'Ana')!.parent, web.id);
-  assert.equal(doc.units.find(unit => unit.name === 'Board')!.parent, undefined);
+  assert.equal(
+    present(
+      doc.units.find(unit => unit.name === 'Ana'),
+      "doc.units.find(unit => unit.name === 'Ana')",
+    ).parent,
+    web.id,
+  );
+  assert.equal(
+    present(
+      doc.units.find(unit => unit.name === 'Board'),
+      "doc.units.find(unit => unit.name === 'Board')",
+    ).parent,
+    undefined,
+  );
   assert.deepEqual(findingsOf(doc), []);
 });
 
 test('the agent changes, moves and takes away units, and draws, changes and takes away lines', () => {
-  let doc = run(START, 'add_unit', { name: 'Ops', type: 'department', under: 'acme' }).document!;
-  doc = run(doc, 'change_unit', { unit: 'Ops', name: 'Operations', lead: 'Bo', folded: false }).document!;
+  let doc = present(
+    run(START, 'add_unit', { name: 'Ops', type: 'department', under: 'acme' }).document,
+    "run(START, 'add_unit', { name: 'Ops', type: 'department',...",
+  );
+  doc = present(
+    run(doc, 'change_unit', { unit: 'Ops', name: 'Operations', lead: 'Bo', folded: false }).document,
+    "run(doc, 'change_unit', { unit: 'Ops', name: 'Operations'...",
+  );
   assert.equal(doc.units[2].lead, 'Bo');
-  doc = run(doc, 'move_unit', { unit: 'Operations', place: 0 }).document!;
+  doc = present(
+    run(doc, 'move_unit', { unit: 'Operations', place: 0 }).document,
+    "run(doc, 'move_unit', { unit: 'Operations', place: 0 }).d...",
+  );
   assert.deepEqual(
     doc.units.filter(unit => unit.parent === 'acme').map(unit => unit.name),
     ['Operations', 'Engineering'],
   );
   assert.throws(() => run(doc, 'move_unit', { unit: 'acme', under: 'eng' }), /belongs to it/);
-  doc = run(doc, 'move_unit', { unit: 'Operations', under: '' }).document!;
-  assert.equal(doc.units.find(unit => unit.name === 'Operations')!.parent, undefined);
-  doc = run(doc, 'add_line', { from: 'Operations', to: 'Engineering', type: 'works-with', label: 'on call' }).document!;
+  doc = present(
+    run(doc, 'move_unit', { unit: 'Operations', under: '' }).document,
+    "run(doc, 'move_unit', { unit: 'Operations', under: '' })....",
+  );
+  assert.equal(
+    present(
+      doc.units.find(unit => unit.name === 'Operations'),
+      "doc.units.find(unit => unit.name === 'Operations')",
+    ).parent,
+    undefined,
+  );
+  doc = present(
+    run(doc, 'add_line', { from: 'Operations', to: 'Engineering', type: 'works-with', label: 'on call' }).document,
+    "run(doc, 'add_line', { from: 'Operations', to: 'Engineeri...",
+  );
   assert.throws(() => run(doc, 'add_line', { from: 'Operations', to: 'Engineering', type: 'works-with' }), /already/);
-  doc = run(doc, 'change_line', { from: 'Operations', to: 'Engineering', type: 'dotted', turned: true }).document!;
+  doc = present(
+    run(doc, 'change_line', { from: 'Operations', to: 'Engineering', type: 'dotted', turned: true }).document,
+    "run(doc, 'change_line', { from: 'Operations', to: 'Engine...",
+  );
   assert.deepEqual([doc.lines[0].type, doc.units[unitOf(doc, doc.lines[0].from)].name], ['dotted', 'Engineering']);
-  doc = run(doc, 'remove_unit', { unit: 'acme', keep_units_under: true }).document!;
-  assert.equal(doc.units.find(unit => unit.id === 'eng')!.parent, undefined);
-  doc = run(doc, 'remove_line', { line: doc.lines[0].id }).document!;
+  doc = present(
+    run(doc, 'remove_unit', { unit: 'acme', keep_units_under: true }).document,
+    "run(doc, 'remove_unit', { unit: 'acme', keep_units_under:...",
+  );
+  assert.equal(
+    present(
+      doc.units.find(unit => unit.id === 'eng'),
+      "doc.units.find(unit => unit.id === 'eng')",
+    ).parent,
+    undefined,
+  );
+  doc = present(
+    run(doc, 'remove_line', { line: doc.lines[0].id }).document,
+    "run(doc, 'remove_line', { line: doc.lines[0].id }).document",
+  );
   assert.deepEqual(doc.lines, []);
 });

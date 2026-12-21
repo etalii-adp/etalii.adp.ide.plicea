@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { BasicSoundBank, SoundBankLoader, SpessaSynthProcessor } from 'spessasynth_core';
 import { programOf, programOfMidi, velocityOf } from '../public';
+import { present } from '../../../../../core/platform/present';
 
 const FOLDER = 'src/tools/libraries/library-soundfont/0.0.1';
 const BANK = join(FOLDER, 'bank', 'GeneralUser-GS.sf3');
@@ -67,7 +68,9 @@ test('a name of a staff says its instrument, in the words scores are written in,
 });
 
 test('a dynamic says how hard a note is played, softest to loudest', () => {
-  const levels = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff'].map(one => velocityOf(one)!);
+  const levels = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff'].map(one =>
+    present(velocityOf(one), 'velocityOf(one)'),
+  );
   assert.deepEqual(
     [...levels].sort((a, b) => a - b),
     levels,

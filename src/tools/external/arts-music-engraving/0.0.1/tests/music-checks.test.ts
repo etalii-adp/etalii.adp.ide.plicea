@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { checks } from '../service/checks/checks';
 import { newExampleFile } from '../disk/starter';
 import { readLily, unquote } from '../format/syntax';
+import { present } from '../../../../../core/platform/present';
 
 const run = async (text: string, files: Record<string, string> = {}) =>
   checks({ text, beside: async path => files[path] });
@@ -24,7 +25,7 @@ test('a group never closed is an error where it opens, and a closing sign of no 
     column: 1,
   });
   assert.match(
-    readLily('<< { c >> }').fault!.message,
+    present(readLily('<< { c >> }').fault, "readLily('<< { c >> }').fault").message,
     /This >> closes no <<: the \{ of line 1, column 4 is still open/,
   );
   assert.deepEqual(readLily('c ; d').fault, { message: '";" is no sign of LilyPond.', line: 1, column: 3 });

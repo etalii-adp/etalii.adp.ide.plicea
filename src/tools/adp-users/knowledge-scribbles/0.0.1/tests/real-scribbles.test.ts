@@ -30,6 +30,7 @@ import {
   until,
   write,
 } from '../../../../../../test/support/for-tools';
+import { present } from '../../../../../core/platform/present';
 
 /* what a new item of each kind of the user portal starts with */
 const STARTERS = userTools().starters;
@@ -266,7 +267,7 @@ test('Add makes one new file that says what the document is, with no objects, an
   assert.equal(file, `id: ${added.id}\nname: "New scribbles"\nkind: ${SCRIBBLES}\n`);
   const read = readScribbles(file);
   assert.ok('drawing' in read, 'error' in read ? read.error : '');
-  assert.deepEqual(read.drawing, STARTERS.scribbles!.newExampleFile('New scribbles'));
+  assert.deepEqual(read.drawing, present(STARTERS.scribbles, 'STARTERS.scribbles').newExampleFile('New scribbles'));
   assert.deepEqual(await doc(added), { objects: [] });
   assert.deepEqual(lines('side/.adp'), [`+children:`, `+  - { id: ${added.id}, file: new-scribbles.adp }`]);
   assert.deepEqual(staged(), ['A  side/new-scribbles.adp', 'M  side/.adp']);
@@ -503,10 +504,13 @@ test('a file that cannot be read as a drawing is an error in the words of the fo
     await typed(PATH, text);
     await until(`The error of a file that is ${what}`, () => errors().length === 1);
     const [error] = errors();
-    assert.ok(text === null ? error!.message === says : error!.message.startsWith(says), `${what}: ${error!.message}`);
-    assert.equal(error!.disables, true, what);
-    assert.equal(error!.action?.label, 'Open as Text', what);
-    assert.ok(error!.paths.includes(text === null ? 'knowledge/.adp' : PATH), what);
+    assert.ok(
+      text === null ? present(error, 'error').message === says : present(error, 'error').message.startsWith(says),
+      `${what}: ${present(error, 'error').message}`,
+    );
+    assert.equal(present(error, 'error').disables, true, what);
+    assert.equal(present(error, 'error').action?.label, 'Open as Text', what);
+    assert.ok(present(error, 'error').paths.includes(text === null ? 'knowledge/.adp' : PATH), what);
     if (text !== null) {
       /* what is wrong stays visible, and no command writes the file or its level */
       const shown = project.solution.byId('sket0000');
@@ -558,7 +562,10 @@ test('a file that cannot be read as a drawing is an error in the words of the fo
   /* a drawing nobody entered that cannot be read is an error of its file, and a file beside the elements */
   await typed('knowledge/loose.adp', drawing0('loos0000', 'Loose ends') + 'zoom: 2\n');
   await until('The error of a drawing nobody entered', () => errors().length === 1);
-  assert.ok(errors()[0]!.message.startsWith('knowledge/loose.adp cannot be read. '), errors()[0]!.message);
+  assert.ok(
+    present(errors()[0], 'errors()[0]').message.startsWith('knowledge/loose.adp cannot be read. '),
+    present(errors()[0], 'errors()[0]').message,
+  );
   assert.equal((await level('knowledge')).length, 2);
 });
 
@@ -571,14 +578,18 @@ test('a drawing that holds a text is drawn; one that holds a shape of a primitiv
   await typed(PATH, SKETCH + TEXT + '\n');
   await until('The drawing with a text', () => project.content.doc<ScribblesDocument>(sketch)?.objects.length === 3);
   assert.equal(errors().length, 0);
-  assert.deepEqual(project.content.doc<ScribblesDocument>(sketch)!.objects[2], {
-    id: 'k3x9p2aq7m',
-    type: 'text',
-    order: 3,
-    x: 80,
-    y: 60,
-    text: 'every 15 minutes',
-  });
+  assert.deepEqual(
+    present(project.content.doc<ScribblesDocument>(sketch), 'project.content.doc<ScribblesDocument>(sketch)')
+      .objects[2],
+    {
+      id: 'k3x9p2aq7m',
+      type: 'text',
+      order: 3,
+      x: 80,
+      y: 60,
+      text: 'every 15 minutes',
+    },
+  );
   await typed(PATH, SKETCH);
   await until('The drawing again', () => project.content.doc<ScribblesDocument>(sketch)?.objects.length === 2);
   assert.deepEqual(project.content.doc(sketch), whole);
@@ -589,24 +600,31 @@ test('a drawing that holds a text is drawn; one that holds a shape of a primitiv
   await typed(PATH, shaped('basic/rounded-rectangle'));
   await until('The drawing with a shape', () => project.content.doc<ScribblesDocument>(sketch)?.objects.length === 3);
   assert.equal(errors().length, 0);
-  assert.deepEqual(project.content.doc<ScribblesDocument>(sketch)!.objects[2], {
-    id: 'k3x9p2aq7m',
-    type: 'shape',
-    order: 3,
-    x: 80,
-    y: 60,
-    width: 160,
-    height: 80,
-    primitive: 'basic/rounded-rectangle',
-  });
+  assert.deepEqual(
+    present(project.content.doc<ScribblesDocument>(sketch), 'project.content.doc<ScribblesDocument>(sketch)')
+      .objects[2],
+    {
+      id: 'k3x9p2aq7m',
+      type: 'shape',
+      order: 3,
+      x: 80,
+      y: 60,
+      width: 160,
+      height: 80,
+      primitive: 'basic/rounded-rectangle',
+    },
+  );
   await typed(PATH, shaped('basic/blob'));
   await until('The error of a shape of a primitive nobody has', () => errors().length === 1);
   assert.equal(
-    errors()[0]!.message,
+    present(errors()[0], 'errors()[0]').message,
     `${PATH} cannot be read by its tool. It is not what its tool reads: the object "k3x9p2aq7m" is a shape of the primitive "basic/blob", which Scribbles does not have.`,
   );
   const [error] = errors();
-  assert.deepEqual([error!.disables, error!.action], [true, { label: 'Open as Text', path: PATH }]);
+  assert.deepEqual(
+    [present(error, 'error').disables, present(error, 'error').action],
+    [true, { label: 'Open as Text', path: PATH }],
+  );
   /* its tool does not write over it: the shape would be kept, and nobody saw it */
   const before = await moments(folder);
   assert.equal((await refused(project.content.write(sketch, structuredClone(whole)))).code, 'disabled');
@@ -759,7 +777,8 @@ test('a drawing of five thousand objects in a real folder: one added stroke is i
     started = performance.now();
     await project.content.write(large, { objects });
     took.push(performance.now() - started);
-    objects = project.content.doc<ScribblesDocument>(large)!.objects as ScribblesStroke[];
+    objects = present(project.content.doc<ScribblesDocument>(large), 'project.content.doc<ScribblesDocument>(large)')
+      .objects as ScribblesStroke[];
   }
   const text = await onDisk(PATH);
   assert.ok(text.startsWith(LARGE) && text.endsWith(lineOf('n000000050', OBJECTS + STEPS, 500) + '\n'));
@@ -767,9 +786,10 @@ test('a drawing of five thousand objects in a real folder: one added stroke is i
   assert.equal(git('status', '--porcelain'), ` M ${PATH}\n`);
   /* what the fifty commands keep to be taken back: the bytes each wrote, in memory, and the file as it was before
      each, in the folder of its journal */
-  const opened = await (workspace.opened as unknown as { open: Map<string, Promise<Opened>> }).open.get(
-    project.info.id,
-  )!;
+  const opened = await present(
+    (workspace.opened as unknown as { open: Map<string, Promise<Opened>> }).open.get(project.info.id),
+    '(workspace.opened as unknown as { open: Map<string, Promi...',
+  );
   const kept = [
     ...(opened.commands as unknown as { byAccount: Map<string, Array<{ done: Done }>> }).byAccount.values(),
   ].flat();
@@ -784,10 +804,13 @@ test('a drawing of five thousand objects in a real folder: one added stroke is i
     }
   }
   const sorted = [...took].sort((a, b) => a - b);
-  const [median, slowest] = [sorted[STEPS / 2]!, sorted[STEPS - 1]!];
+  const [median, slowest] = [
+    present(sorted[STEPS / 2], 'sorted[STEPS / 2]'),
+    present(sorted[STEPS - 1], 'sorted[STEPS - 1]'),
+  ];
   const mb = (bytes: number): string => (bytes / 1024 / 1024).toFixed(0);
   t.diagnostic(
-    `a drawing of ${Math.round(LARGE.length / 1024)} kB in a real folder: read in ${read.toFixed(0)} ms; one added stroke written in ${median.toFixed(0)} ms (the slowest of ${STEPS}: ${slowest.toFixed(0)} ms, the first: ${took[0]!.toFixed(0)} ms); ${STEPS} steps of history keep ${mb(memory)} MB in memory and ${mb(disk)} MB in their journals`,
+    `a drawing of ${Math.round(LARGE.length / 1024)} kB in a real folder: read in ${read.toFixed(0)} ms; one added stroke written in ${median.toFixed(0)} ms (the slowest of ${STEPS}: ${slowest.toFixed(0)} ms, the first: ${present(took[0], 'took[0]').toFixed(0)} ms); ${STEPS} steps of history keep ${mb(memory)} MB in memory and ${mb(disk)} MB in their journals`,
   );
   /* the second of FR-038 is from the pointer being let go until the file holds the stroke; the limits leave room for
      a machine that is slower than the one this was measured on */
