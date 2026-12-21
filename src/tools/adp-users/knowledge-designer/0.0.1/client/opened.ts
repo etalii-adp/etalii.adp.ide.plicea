@@ -1195,7 +1195,7 @@ export const title = (open: string, options: string | undefined): string =>
 
 /* Whether the last press, before a context menu the press of the right button, was in a field that was being typed
    in: the press itself puts the focus in a field, so what had it is read before. There the browser's own menu opens, and anywhere else on a row its menu. */
-export let typing = false;
+let typing = false;
 
 export const pressedIn = (event: MouseEvent): void => {
   const field = (event.target as Element | null)?.closest('input,textarea,[contenteditable="true"]');

@@ -377,11 +377,9 @@
   font-weight: 600;
 }
 .en i {
-  font-style: normal;
   display: block;
   padding: 0 9px;
   height: 19px;
-  line-height: 19px;
   font: 11.5px/19px var(--mono);
   color: var(--muted);
   white-space: nowrap;

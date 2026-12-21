@@ -103,12 +103,11 @@ export function addDependencyToNew(doc: DependencyDocument, at: number, right: b
 }
 
 /* Takes a node away with every dependency to or from it; the others' places after it move up. */
-export function removeNode(doc: DependencyDocument, at: number): string {
+export function removeNode(doc: DependencyDocument, at: number): void {
   const going = new Set(attached(doc, at));
-  if (!doc.elements[at]) return '';
+  if (!doc.elements[at]) return;
   doc.elements.splice(at, 1);
   doc.relations = doc.relations.filter((_, place) => !going.has(place));
-  return '';
 }
 /* Takes several elements away at once: the dependencies first, then the nodes with theirs, each from the last place to
    the first so that the places of the others stay what they named. */

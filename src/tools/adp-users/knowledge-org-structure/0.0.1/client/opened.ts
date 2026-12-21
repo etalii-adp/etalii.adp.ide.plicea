@@ -633,7 +633,11 @@ export function useOrgChart({ host, item, doc, picked, pick, locked, change, way
         label: 'Delete Only This Unit',
         sub: 'What is under it goes to the unit above it',
         disabled: no,
-        action: () => run(d => removeUnit(d, at, true)),
+        action: () =>
+          run(d => {
+            removeUnit(d, at, true);
+            return '';
+          }),
       },
       ...offered(),
     ];

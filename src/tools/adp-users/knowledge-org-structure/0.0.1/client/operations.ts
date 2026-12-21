@@ -217,9 +217,9 @@ export function placesFor(doc: Read, at: number): { at: number; depth: number }[
 
 /* Takes a unit away: with everything under it, and every line from or to any of them; or, where kept is true, alone,
    the units under it going to the unit above it. */
-export function removeUnit(doc: Doc, at: number, kept = false): string {
+export function removeUnit(doc: Doc, at: number, kept = false): void {
   const unit = doc.units[at];
-  if (!unit) return '';
+  if (!unit) return;
   if (kept) {
     for (const child of childrenOf(doc, at))
       if (unit.parent !== undefined && unitOf(doc, unit.parent) >= 0) doc.units[child].parent = unit.parent;
@@ -229,7 +229,6 @@ export function removeUnit(doc: Doc, at: number, kept = false): string {
   const ids = new Set([...going].map(place => doc.units[place].id));
   doc.units = doc.units.filter((_, place) => !going.has(place));
   doc.lines = doc.lines.filter(line => !ids.has(line.from) && !ids.has(line.to));
-  return '';
 }
 /* Takes several elements away at once: the lines first, then the units with what is under them. */
 export function removeElements(doc: Doc, elements: readonly string[]): string {
