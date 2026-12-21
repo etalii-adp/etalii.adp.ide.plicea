@@ -74,3 +74,27 @@ test('what the build writes itself, and what is no source of the program, is no 
     '',
   );
 });
+
+test('a tool whose folder was taken out of src/tools, which leaves no newer file, has the program built again', () => {
+  const root = folderOf({ 'src/tools/adp-users/one/0.0.1/tool.ts': 10, 'src/tools/adp-users/two/0.0.1/tool.ts': 10 });
+  try {
+    for (const folder of [
+      'src/tools',
+      'src/tools/adp-users',
+      'src/tools/adp-users/one',
+      'src/tools/adp-users/one/0.0.1',
+      'src/tools/adp-users/two',
+      'src/tools/adp-users/two/0.0.1',
+    ]) {
+      utimesSync(join(root, folder), 1_700_000_010, 1_700_000_010);
+    }
+    mkdirSync(join(root, 'dist', 'workspace'), { recursive: true });
+    writeFileSync(join(root, PROGRAM), '');
+    utimesSync(join(root, PROGRAM), 1_700_000_050, 1_700_000_050);
+    assert.equal(whyStale(root), '');
+    rmSync(join(root, 'src/tools/adp-users/two'), { recursive: true });
+    assert.equal(whyStale(root), 'src/tools/adp-users changed since they were built.');
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});

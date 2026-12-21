@@ -433,7 +433,7 @@ test('what changes a repository is carried out one at a time, and another reposi
   assert.deepEqual(order, ['first starts', 'elsewhere', 'first ends', 'second starts', 'third starts']);
 });
 
-test('the program starts another program where it runs git, asks git its version, installs git, opens the browser and starts a coding agent, and never through a shell', async () => {
+test('the program starts another program where it runs git, asks git its version, installs git, opens the browser, starts a coding agent and builds the tools of a clone, and never through a shell', async () => {
   const sources: [string, string][] = [];
   const read = async (folder: string): Promise<void> => {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
@@ -453,6 +453,7 @@ test('the program starts another program where it runs git, asks git its version
     'src/core/git/program/install.ts',
     'src/core/git/program/run.ts',
     'src/core/service/workspace/agent/acp.ts',
+    'src/core/service/workspace/tool-loading.ts',
     'src/service/main.ts',
     'src/service/run.mjs',
     'src/service/service-exe.mjs',
@@ -470,6 +471,11 @@ test('the program starts another program where it runs git, asks git its version
   /* a coding agent a person set (etalii.adp spec 115) is started in one place, with its command and arguments as set */
   const acp = sources.find(([at]) => at === 'src/core/service/workspace/agent/acp.ts')![1];
   assert.equal(acp.match(/\bspawn\(/g)?.length, 1, 'a coding agent is started in one place');
+  /* the tools of the clone npm run application started it on are built again in one place, by the build's own script
+     with Node (Reload of Settings > Tools, rebuildOwn) */
+  const loading = sources.find(([at]) => at === 'src/core/service/workspace/tool-loading.ts')![1];
+  assert.equal(loading.match(/\bspawn\(/g)?.length, 1, 'the tools of a clone are built in one place');
+  assert.match(loading, /spawn\(\s*process\.execPath,\s*\[\s*join\(from, 'scripts', 'tool-index\.mjs'\)/);
   /* the program itself never has a shell read anything; run.mjs is the script that builds and starts it */
   for (const [at, text] of sources) if (at.endsWith('.ts')) assert.doesNotMatch(text, /shell:|execSync|spawnSync/, at);
 });
