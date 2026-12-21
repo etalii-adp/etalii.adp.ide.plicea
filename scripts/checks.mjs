@@ -1134,6 +1134,25 @@ export function generatedIn(paths) {
     );
 }
 
+/* What the TypeScript guiding principles of etalii.adp (docs/typescript-guiding-principles.md) ask that no rule of
+   the linter holds, as far as Plicea already keeps it (Peter, 2026-12-21): no enum, but a union of string literals or
+   an object as const (ADP-ENUM-001), and no type in braces in a @param, where the signature says it (ADP-DOC-002). */
+export function guideIn(texts) {
+  const found = [];
+  for (const [file, text] of Object.entries(texts)) {
+    /* the code buf writes from the contract (gen/) is no one's to write */
+    if (!/\.tsx?$/.test(file) || file.includes('/gen/')) continue;
+    const code = bare(text);
+    for (const m of code.matchAll(/^[ \t]*(?:export\s+)?(?:declare\s+)?(?:const\s+)?enum\s+\w+/gm))
+      found.push(
+        `${file}:${lineOf(code, m.index)}: an enum; a union of string literals, or an object as const with its type, says the same in JavaScript (ADP-ENUM-001)`,
+      );
+    for (const m of text.matchAll(/@param\s*\{/g))
+      found.push(`${file}:${lineOf(text, m.index)}: a @param names a type; the signature says it (ADP-DOC-002)`);
+  }
+  return found;
+}
+
 export async function checkBoundary() {
   const found = [];
   const names = await exampleNames();
@@ -1172,6 +1191,7 @@ export async function checkBoundary() {
     ...cyclesIn(texts),
     ...crossingsIn(texts, crossing),
     ...coreReachesIn(texts, crossing),
+    ...guideIn(texts),
   ].map(really);
 }
 
