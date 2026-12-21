@@ -3,6 +3,7 @@
    (the longest run that is still in order), and the objects between take numbers between those of their neighbours,
    so that a row moved, added or taken away changes the number of that row and no other. Only where two neighbours
    leave no room between them is every number given again. Nothing here knows a kind, draws, or knows a network. */
+import { present } from '../../../../../core/platform/present';
 
 /* the smallest room between two numbers that a number is still put between */
 const ROOM = 1e-9;
@@ -20,7 +21,7 @@ function rising(numbers: ReadonlyArray<number | undefined>): Set<number> {
     let high = ends.length;
     while (low < high) {
       const middle = (low + high) >> 1;
-      if (numbers[ends[middle]]! < value) {
+      if (present(numbers[ends[middle]], 'numbers[ends[middle]]') < value) {
         low = middle + 1;
       } else {
         high = middle;
@@ -49,7 +50,7 @@ export function ordersOf(ids: readonly string[], was: ReadonlyMap<string, number
   let at = 0;
   while (at < ids.length) {
     if (kept.has(at)) {
-      orders[at] = known[at]!;
+      orders[at] = present(known[at], 'known[at]');
       at++;
       continue;
     }
@@ -59,10 +60,10 @@ export function ordersOf(ids: readonly string[], was: ReadonlyMap<string, number
       end++;
     }
     const count = end - at;
-    const high = end < ids.length ? known[end]! : undefined;
+    const high = end < ids.length ? present(known[end], 'known[end]') : undefined;
     const low = at > 0 ? orders[at - 1] : undefined;
-    const from = low ?? high! - (count + 1);
-    const to = high ?? low! + count + 1;
+    const from = low ?? present(high, 'high') - (count + 1);
+    const to = high ?? present(low, 'low') + count + 1;
     const step = (to - from) / (count + 1);
     if (!(step > ROOM * Math.max(1, Math.abs(from)))) {
       return ids.map((_, place) => place + 1);

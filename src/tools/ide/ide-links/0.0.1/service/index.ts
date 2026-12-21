@@ -24,6 +24,7 @@ import type {
   StoreNode,
   StoreRename,
 } from '../../../../../core/platform/service/store-host';
+import { present } from '../../../../../core/platform/present';
 
 type Node = StoreNode;
 
@@ -153,7 +154,7 @@ export class ItemIndex {
     const there = new Set<string>();
     for (const node of this.holders()) {
       there.add(node.id);
-      const form = this.formOf(node)!;
+      const form = present(this.formOf(node), 'this.formOf(node)');
       const was = this.documents.get(node.id);
       const seen = await this.host.seen(this.project, node);
       if (seen === undefined) {
@@ -295,7 +296,7 @@ export class ItemIndex {
   ): DocumentChange[] {
     const changes: DocumentChange[] = [];
     for (const [nodeId, updates] of messages) {
-      const one = documents.get(nodeId)!;
+      const one = present(documents.get(nodeId), 'documents.get(nodeId)');
       let document = one.document;
       for (const update of updates) {
         const updated = one.form.update(document, update);
@@ -332,7 +333,7 @@ export class ItemIndex {
       if (!documents.has(node.id)) {
         documents.set(node.id, await this.opened(node));
       }
-      const one = documents.get(node.id)!;
+      const one = present(documents.get(node.id), 'documents.get(node.id)');
       /* the item as its tool knows it: its key, which may be an id of an older shape */
       const held = one.form
         .items(one.document)
@@ -372,11 +373,11 @@ export class ItemIndex {
     const messages = new Map<string, ItemUpdate[]>();
     const renames: StoreRename[] = [];
     for (const item of renamed) {
-      if (this.uses(item.id!) > 1) {
-        await this.tell({ id: item.id!, name: item.name }, documents, messages, new Set([node.id]));
+      if (this.uses(present(item.id, 'item.id')) > 1) {
+        await this.tell({ id: present(item.id, 'item.id'), name: item.name }, documents, messages, new Set([node.id]));
       }
       /* a document linked with it takes its name too */
-      const element = this.elementOf(item.id!);
+      const element = this.elementOf(present(item.id, 'item.id'));
       if (element && element.id !== node.id && element.found.name !== item.name.trim()) {
         renames.push({ rename: element.id, name: item.name.trim() });
       }
@@ -434,7 +435,7 @@ export class ItemIndex {
       if (itself) {
         continue;
       }
-      const form = documents.get(node.id)!.form;
+      const form = present(documents.get(node.id), 'documents.get(node.id)').form;
       if (!form.accepts(id)) {
         throw new Refused(
           'invalid',
@@ -458,7 +459,7 @@ export class ItemIndex {
     }
     await this.tell({ id, name: named }, documents, messages, own);
     for (const nodeId of messages.keys()) {
-      const one = documents.get(nodeId)!;
+      const one = present(documents.get(nodeId), 'documents.get(nodeId)');
       if (!one.form.accepts(id)) {
         throw new Refused('invalid', `${one.node.found.name} cannot keep the id ${id}, which its file does not allow.`);
       }
@@ -474,7 +475,8 @@ export class ItemIndex {
     items: ReadonlyArray<{ node: Node }>,
     documents: ReadonlyMap<string, Opened>,
   ): string {
-    const fits = (id: string): boolean => items.every(({ node }) => documents.get(node.id)!.form.accepts(id));
+    const fits = (id: string): boolean =>
+      items.every(({ node }) => present(documents.get(node.id), 'documents.get(node.id)').form.accepts(id));
     if (fits(chosen)) {
       return chosen;
     }
@@ -551,7 +553,8 @@ export class ItemIndex {
     if (items.length >= this.uses(was)) {
       throw new Refused('invalid', 'Every document that holds the item would leave it: leave at least one linked.');
     }
-    const fits = (id: string): boolean => items.every(({ node }) => documents.get(node.id)!.form.accepts(id));
+    const fits = (id: string): boolean =>
+      items.every(({ node }) => present(documents.get(node.id), 'documents.get(node.id)').form.accepts(id));
     let id = newShortGuid();
     for (let tries = 0; !fits(id) || this.uses(id) > 0; tries++) {
       if (tries > 20) {

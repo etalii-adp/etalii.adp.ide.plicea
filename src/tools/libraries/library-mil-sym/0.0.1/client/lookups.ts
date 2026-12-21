@@ -9,6 +9,7 @@ import { numericOf } from '../legacy/convert';
 import { DIMENSIONS, SYMBOL_SET_NAMES, type Option } from '../codes';
 import { schemeOf } from '../symbols';
 import { knownCode, loaded, shapeOfRule, type GraphicShape, type Library } from './draw';
+import { present } from '../../../../../core/platform/present';
 
 /* how a symbol is placed: at one place, along a line of places or around an area */
 export type Geometry = 'point' | 'line' | 'area';
@@ -116,7 +117,13 @@ function letterCatalogue(lib: Library): readonly CatalogueSymbol[] {
     const parts = (C_NAMES[key] ?? '').split(' : ').filter(Boolean);
     const name = parts.at(-1) ?? info.name;
     const path = parts.length > 1 ? parts.slice(0, -1).join(' / ') : info.path;
-    found.push({ code, ...info, name, path, group: letterGroup(key[0]!, key[2]!, key.slice(4)) });
+    found.push({
+      code,
+      ...info,
+      name,
+      path,
+      group: letterGroup(present(key[0], 'key[0]'), present(key[2], 'key[2]'), key.slice(4)),
+    });
   }
   return found;
 }
@@ -178,7 +185,9 @@ export async function modifierChoices(scheme: string, set: string, sector: 1 | 2
   } catch {
     list = [];
   }
-  const options = list.filter(one => one[0] && one[1]).map(one => [one[0]!, one[1]!] as const);
+  const options = list
+    .filter(one => one[0] && one[1])
+    .map(one => [present(one[0], 'one[0]'), present(one[1], 'one[1]')] as const);
   return options.some(one => one[0] === '00') ? options : [['00', 'None'], ...options];
 }
 

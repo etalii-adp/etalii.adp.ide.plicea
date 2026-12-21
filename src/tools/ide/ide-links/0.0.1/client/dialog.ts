@@ -36,6 +36,7 @@ import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { LinkPicker, Mount } from './dialog.tsx';
 import { type LinkGroup, type LinkRow } from './dialog-shared';
 import { elsewhere, LINKS_CHANGED, LISTED, pathOf, SEP, whyNotWith } from './elsewhere';
+import { present } from '../../../../../core/platform/present';
 
 let reach: PageReach | undefined;
 export const reachOf = (given: PageReach): void => void (reach = given);
@@ -172,7 +173,7 @@ function placeGroups(shown: Shown): LinkGroup[] {
 
 /* the items that would be linked, the source first where there is one */
 const linkedOf = (shown: Shown): Found[] => [
-  ...(shown.mode === 'link' ? (sourceOf(shown) ? [sourceOf(shown)!] : []) : []),
+  ...(shown.mode === 'link' ? (sourceOf(shown) ? [present(sourceOf(shown), 'sourceOf(shown)')] : []) : []),
   ...shown.chosen.flatMap(id => found(shown, id) ?? []),
 ];
 /* the names the linked item can take: those of the items, each once */
@@ -395,7 +396,11 @@ function linkables(page: PageReach): Promise<readonly LinkableDocument[]> {
    the project listed where the page does not know the item */
 function placeIn(document: LinkableDocument): string {
   const item = reach?.model.byId(document.itemId);
-  const crumbs = item ? reach!.model.crumbsOf(item).filter(one => one.id !== item.id) : [];
+  const crumbs = item
+    ? present(reach, 'reach')
+        .model.crumbsOf(item)
+        .filter(one => one.id !== item.id)
+    : [];
   return crumbs.length ? crumbs.map(one => one.name).join(SEP) : pathOf(document);
 }
 

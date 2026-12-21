@@ -52,6 +52,7 @@ import {
   type Opened,
   type Workspace,
 } from './host';
+import { present } from '../../../../../core/platform/present';
 
 export type Snapshot = MessageInitShape<typeof GitSnapshotSchema>;
 /* where each linked repository is, and its remotes, by the id of its link */
@@ -413,7 +414,10 @@ export function gitContext(workspace: Workspace) {
     const state = await opened.git.state();
     opened.revisions.git++;
     const told = new Map(
-      accounts.map(account => [account.id, built(opened, account, kept.get(account.id)!, state, linked)]),
+      accounts.map(account => [
+        account.id,
+        built(opened, account, present(kept.get(account.id), 'kept.get(account.id)'), state, linked),
+      ]),
     );
     server.emit('Git', disk.id, opened.revisions.git, call, GitSnapshotSchema, connection =>
       connection.holds(disk.id, disk.root.id) ? (told.get(connection.account) ?? null) : null,

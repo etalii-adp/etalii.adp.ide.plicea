@@ -4,6 +4,7 @@
    path of its letters, read from Bravura's own OpenType file by opentype.js (MIT), loaded the first time it is asked
    for. A text in any other font (words, lyrics, a tempo) stays text, in a serif font every reader has. */
 import type { Font } from 'opentype.js';
+import { present } from '../../../../../core/platform/present';
 
 let reading: Promise<Font> | undefined;
 
@@ -15,7 +16,9 @@ const bravuraFont = (): Promise<Font> =>
     import('@vexflow-fonts/bravura/bravura.otf', { with: { type: 'bytes' } }),
   ]).then(([module, file]) => {
     /* a page takes the package's build for browsers, whose names are under default */
-    const opentype = (module as unknown as { default?: typeof module }).default?.parse ? module.default! : module;
+    const opentype = (module as unknown as { default?: typeof module }).default?.parse
+      ? present(module.default, 'module.default')
+      : module;
     const bytes = (file as { default: Uint8Array }).default;
     return opentype.parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
   }));

@@ -19,6 +19,7 @@ import type { Shared } from '../../../../ide/ide-collaboration/0.0.1/public';
 import type { Crumb, EndedWhy, SharedItem, SharedTool } from '../../../../ide/ide-collaboration/0.0.1/client/public';
 import type { CanvasDocument } from '../../../../ide/ide-collaboration/0.0.1/public';
 import type { Item, SharedPage } from '../../../../../core/client/common/tool/kit';
+import { present } from '../../../../../core/platform/present';
 
 /* what a collaboration needs of the page that hosts it */
 export type Page = SharedPage;
@@ -446,7 +447,10 @@ export class ScopeHosting {
     if (was && (was.doc === doc || JSON.stringify(was.doc) === JSON.stringify(doc))) {
       return was.shared;
     }
-    const form = sharedFormOf(this.open.get(id)!.kind)!;
+    const form = present(
+      sharedFormOf(present(this.open.get(id), 'this.open.get(id)').kind),
+      "sharedFormOf(present(this.open.get(id), 'this.open.get(id...",
+    );
     const shared = form.sharedOf(doc, was?.shared);
     this.seen.set(id, { doc, shared });
     /* a document whose objects its file does not tell apart, as a map view whose layers have no ids, is written with

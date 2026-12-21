@@ -18,6 +18,7 @@ import type {
 } from '../../../../../core/client/common/tool/kit';
 import { Breakpoints, type Kept } from './breakpoints';
 import { changed, marked, page, read } from './reach';
+import { present } from '../../../../../core/platform/present';
 
 /** A line the program wrote, or the debugger said. */
 export interface Written {
@@ -248,11 +249,11 @@ export const marks: PageDebug = {
     read();
     const lines = breakpoints()?.lines(address) ?? [];
     const live = session && session.shown.state !== 'ended' && session.connection.takes(address);
-    const verified = live ? session!.verified.get(address) : undefined;
+    const verified = live ? present(session, 'session').verified.get(address) : undefined;
     const shown: DebugBreakpoint[] = lines.map(line => ({ line, verified: live ? !!verified?.get(line) : true }));
     const frame =
       session?.shown.state === 'stopped'
-        ? session.shown.frames.find(one => one.id === session!.shown.frame)
+        ? session.shown.frames.find(one => one.id === present(session, 'session').shown.frame)
         : undefined;
     return { breakpoints: shown, stopped: frame?.address === address ? frame.line : undefined };
   },

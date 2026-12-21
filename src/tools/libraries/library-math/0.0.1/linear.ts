@@ -5,6 +5,7 @@
    nothing typed is lost. This is no grammar: it reads as a person types, sign by sign. */
 import { OPENS, box, emptyBox, isLarge, isLimit, token, tableRows, type Box, type Item, type Row } from './formula';
 import { COMMANDS, FUNCTIONS } from './symbols';
+import { present } from '../../../../core/platform/present';
 
 /* the commands of signs, by the sign, for writing: the first name a sign has */
 const NAME_OF = new Map<string, string>();
@@ -109,7 +110,7 @@ function itemLinear(item: Item): string {
     case 'subsup':
       return `${baseLinear(first)}_${argument(second)}^${argument(third)}`;
     case 'under':
-      if (first.length === 1 && first[0]!.kind === 'token' && first[0]!.text === 'lim') {
+      if (first.length === 1 && first[0]?.kind === 'token' && first[0].text === 'lim') {
         return `\\lim_${argument(second)}`;
       }
       if (item.attributes.accentunder === 'true') {
@@ -117,7 +118,7 @@ function itemLinear(item: Item): string {
       }
       return `\\underset{${linearOf(second)}}{${linearOf(first)}}`;
     case 'over': {
-      const mark = second.length === 1 && second[0]!.kind === 'token' ? ACCENTS[second[0]!.text] : undefined;
+      const mark = second.length === 1 && second[0]?.kind === 'token' ? ACCENTS[second[0].text] : undefined;
       if (mark) {
         return `\\${mark}{${linearOf(first)}}`;
       }
@@ -192,7 +193,7 @@ class Reader {
     return this.at >= this.text.length;
   }
   blank(): void {
-    while (this.at < this.text.length && /\s/.test(this.text[this.at]!)) {
+    while (this.at < this.text.length && /\s/.test(this.text[this.at])) {
       this.at++;
     }
   }
@@ -259,7 +260,7 @@ function readRow(reader: Reader, stop: () => boolean): Item[] {
       (last.text.startsWith('\\right') || CLOSING.has(last.text))
     ) {
       items = fenced([...items, last], false);
-      items.push(...scripted(reader, [items.pop()!]));
+      items.push(...scripted(reader, [present(items.pop(), 'items.pop()')]));
       continue;
     }
     items.push(...scripted(reader, read));
@@ -287,7 +288,7 @@ function scripted(reader: Reader, items: Item[]): Item[] {
   if (!items.length) {
     return items;
   }
-  let base = items.at(-1)!;
+  let base = present(items.at(-1), 'items.at(-1)');
   const before = items.slice(0, -1);
   while (reader.peek() === '^' || reader.peek() === '_') {
     const kind = reader.next();
@@ -303,13 +304,13 @@ function withScript(base: Item, kind: 'sup' | 'sub', script: Item[]): Item {
     return { ...base, slots };
   }
   if (base.kind === 'box' && isLimit(base) && kind === 'sub') {
-    return { ...base, slots: [base.slots[0]!, script] };
+    return { ...base, slots: [base.slots[0], script] };
   }
   if (base.kind === 'box' && base.shape === 'sub' && kind === 'sup') {
-    return box('subsup', [base.slots[0]!, base.slots[1]!, script], { attributes: base.attributes });
+    return box('subsup', [base.slots[0], base.slots[1], script], { attributes: base.attributes });
   }
   if (base.kind === 'box' && base.shape === 'sup' && kind === 'sub') {
-    return box('subsup', [base.slots[0]!, script, base.slots[1]!], { attributes: base.attributes });
+    return box('subsup', [base.slots[0], script, base.slots[1]], { attributes: base.attributes });
   }
   return box(kind, [[base], script]);
 }
@@ -510,7 +511,7 @@ function readEnvironment(reader: Reader, kind: string): Item {
     }
     if (reader.peek() === '&') {
       reader.next();
-      rows.at(-1)!.push([]);
+      present(rows.at(-1), 'rows.at(-1)').push([]);
       continue;
     }
     if (reader.peek() === '\\' && reader.text[reader.at + 1] === '\\') {
@@ -518,12 +519,14 @@ function readEnvironment(reader: Reader, kind: string): Item {
       rows.push([[]]);
       continue;
     }
-    const atom = readAtom(reader, rows.at(-1)!.at(-1)!);
+    const atom = readAtom(
+      reader,
+      present(present(rows.at(-1), 'rows.at(-1)').at(-1), "present(rows.at(-1), 'rows.at(-1)').at(-1)"),
+    );
     if (atom) {
-      rows
-        .at(-1)!
-        .at(-1)!
-        .push(...scripted(reader, atom));
+      present(present(rows.at(-1), 'rows .at(-1)').at(-1), "present(rows .at(-1), 'rows .at(-1)') .at(-1)").push(
+        ...scripted(reader, atom),
+      );
     }
     if (reader.at === start) {
       reader.at++;

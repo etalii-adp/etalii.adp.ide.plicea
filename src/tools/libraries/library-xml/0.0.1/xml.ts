@@ -4,6 +4,7 @@
    byte as it was. Read with saxes, which says where a text stops being well-formed XML: such a text is a fault at its
    line and column, with what was read before it. */
 import { SaxesParser, type SaxesTagNS } from 'saxes';
+import { present } from '../../../../core/platform/present';
 
 /* where something is in the text, as offsets into it: from start, up to end */
 export interface Span {
@@ -60,10 +61,10 @@ export function attributesOf(text: string, tag: Span): XmlAttribute[] {
   ATTRIBUTE.lastIndex = 0;
   for (let match = ATTRIBUTE.exec(inside); match; match = ATTRIBUTE.exec(inside)) {
     const start = tag.start + match.index;
-    const quoted = match[2]!;
+    const quoted = present(match[2], 'match[2]');
     const valueStart = start + match[0].length - quoted.length + 1;
     found.push({
-      name: match[1]!,
+      name: present(match[1], 'match[1]'),
       value: unescaped(match[3] ?? match[4] ?? ''),
       span: { start, end: start + match[0].length },
       valueSpan: { start: valueStart, end: valueStart + quoted.length - 2 },
@@ -80,11 +81,12 @@ export const unescaped = (value: string): string =>
       ? String.fromCodePoint(parseInt(name.slice(2), 16))
       : name.startsWith('#')
         ? String.fromCodePoint(parseInt(name.slice(1), 10))
-        : ENTITIES[name]!,
+        : present(ENTITIES[name], 'ENTITIES[name]'),
   );
 const ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
 /** A value as it is written between double quotes, or as the text of an element. */
-export const escaped = (value: string): string => value.replace(/[&<>"]/g, found => ESCAPES[found]!);
+export const escaped = (value: string): string =>
+  value.replace(/[&<>"]/g, found => present(ESCAPES[found], 'ESCAPES[found]'));
 
 /** The line and column of an offset, from 1. */
 export function placeOf(text: string, offset: number): XmlPlace {
@@ -120,7 +122,8 @@ function offsetsOf(text: string): (position: number) => number {
     unit += character.length;
   }
   units.push(unit);
-  return position => units[Math.min(position, units.length - 1)]!;
+  return position =>
+    present(units[Math.min(position, units.length - 1)], 'units[Math.min(position, units.length - 1)]');
 }
 
 /** The elements of an XML text, from its text. A text that is not well-formed is a fault, with what was read before it. */
@@ -163,7 +166,7 @@ export function readXml(text: string): XmlDocument {
     /* character data runs up to the next markup */
     const next = text.indexOf('<', textStart);
     const end = next < 0 ? text.length : next;
-    stack.at(-1)!.children.push({ kind: 'text', text: said, span: { start: textStart, end } });
+    present(stack.at(-1), 'stack.at(-1)').children.push({ kind: 'text', text: said, span: { start: textStart, end } });
     textStart = end;
   });
   parser.on('cdata', said => {
@@ -171,7 +174,11 @@ export function readXml(text: string): XmlDocument {
       return;
     }
     const end = offset(parser.position);
-    stack.at(-1)!.children.push({ kind: 'text', text: said, span: { start: end - said.length - 12, end } });
+    present(stack.at(-1), 'stack.at(-1)').children.push({
+      kind: 'text',
+      text: said,
+      span: { start: end - said.length - 12, end },
+    });
   });
   parser.on('closetag', tag => {
     if (fault) {
@@ -197,7 +204,7 @@ export function readXml(text: string): XmlDocument {
       ...place,
     };
     if (stack.length) {
-      stack.at(-1)!.children.push(element);
+      present(stack.at(-1), 'stack.at(-1)').children.push(element);
     } else {
       root ??= element;
     }
@@ -253,14 +260,14 @@ export function applied(text: string, splices: readonly Splice[]): string {
 /** The white space the line an offset is on starts with. */
 export function indentOf(text: string, offset: number): string {
   const start = text.lastIndexOf('\n', offset - 1) + 1;
-  return /^[ \t]*/.exec(text.slice(start))![0];
+  return present(/^[ \t]*/.exec(text.slice(start)), '/^[ \\t]*/.exec(text.slice(start))')[0];
 }
 /** The line ending a text uses. */
 export const lineEndOf = (text: string): string => (text.includes('\r\n') ? '\r\n' : '\n');
 /** One step of indentation as a text indents: what its second level has more than its first, else two spaces. */
 export function indentStepOf(text: string): string {
   const found = /\n([ \t]+)<[^/!?]/.exec(text);
-  return found ? found[1]!.slice(0, Math.min(found[1]!.length, 4)) : '  ';
+  return found ? present(found[1], 'found[1]').slice(0, Math.min(present(found[1], 'found[1]').length, 4)) : '  ';
 }
 /** The span of an element with the white space before it on its line and its line end, where it stands alone on its
     lines, so that taking it away takes its lines; else the element alone. */
@@ -269,7 +276,10 @@ export function lineSpanOf(text: string, span: Span): Span {
   if (!/^[ \t]*$/.test(text.slice(lineStart, span.start))) {
     return span;
   }
-  const after = /^[ \t]*(\r?\n)?/.exec(text.slice(span.end))!;
+  const after = present(
+    /^[ \t]*(\r?\n)?/.exec(text.slice(span.end)),
+    '/^[ \\t]*(\\r?\\n)?/.exec(text.slice(span.end))',
+  );
   if (!after[1]) {
     return span;
   }
