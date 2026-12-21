@@ -79,6 +79,10 @@ export function scriptRuns(host: ToolHost, item: Item, type: string, group: stri
       icon,
       group,
       run: () => void nodeOf(host, item, type).run(script.name),
-      stop: stateOf(item).running ? () => nodeOf(host, item, type).stop() : undefined,
+      stop: stateOf(item).running
+        ? () => {
+            nodeOf(host, item, type).stop();
+          }
+        : undefined,
     }));
 }

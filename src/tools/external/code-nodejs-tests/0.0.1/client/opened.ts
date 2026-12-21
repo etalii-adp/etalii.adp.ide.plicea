@@ -66,8 +66,9 @@ export interface TestsView {
 }
 
 /* the worst of what several came to: a failure over all, then running, then not run, then passed, then skipped */
-const ORDER: readonly Came['outcome'][] = ['failed', 'running', 'not run', 'passed', 'skipped'];
-const worst = (all: readonly Came['outcome'][]): Came['outcome'] => ORDER.find(one => all.includes(one)) ?? 'not run';
+const ORDER: ReadonlyArray<Came['outcome']> = ['failed', 'running', 'not run', 'passed', 'skipped'];
+const worst = (all: ReadonlyArray<Came['outcome']>): Came['outcome'] =>
+  ORDER.find(one => all.includes(one)) ?? 'not run';
 const isTest = (row: TestRow): row is TestOnly => row.kind === 'test';
 
 /** Works out the tree and what the buttons do. */
@@ -75,7 +76,13 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
   const [, tick] = useState(0);
   const [picked, pick] = useState('');
   const [onlyFailed, setOnlyFailed] = useState(false);
-  useEffect(() => watchTests(() => tick(n => n + 1)), []);
+  useEffect(
+    () =>
+      watchTests(() => {
+        tick(n => n + 1);
+      }),
+    [],
+  );
   useEffect(() => {
     if (!foundAt(item)) {
       void discover(host, item);
@@ -92,10 +99,10 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
       (files.get(test.file) ?? files.set(test.file, []).get(test.file)!).push(test);
     }
     const packageRow = rows.length;
-    const outcomes: Came['outcome'][] = [];
+    const outcomes: Array<Came['outcome']> = [];
     for (const [file, tests] of [...files].sort(([a], [b]) => a.localeCompare(b))) {
       const fileRow = rows.length;
-      const ofFile: Came['outcome'][] = [];
+      const ofFile: Array<Came['outcome']> = [];
       for (const test of tests) {
         const result = came.get(test.fullName) ?? { outcome: 'not run' as const, ms: 0, results: [] };
         counts[result.outcome]++;
@@ -163,11 +170,15 @@ export function useTests({ item, host }: { item: Item; host: ToolHost }): TestsV
     ms,
     testing,
     onlyFailed,
-    toggleFailed: () => setOnlyFailed(was => !was),
+    toggleFailed: () => {
+      setOnlyFailed(was => !was);
+    },
     picked,
     pick,
     chosen,
-    open: row => openTest(host, row.found, row.test),
+    open: row => {
+      openTest(host, row.found, row.test);
+    },
     refresh: () => void discover(host, item),
     runAll: () => void runTests(host, item, 'all'),
     runFailed: () => void runTests(host, item, 'failed'),
@@ -194,10 +205,11 @@ export const MARKS: Readonly<Record<string, readonly [icon: string, cls: string,
   running: ['reload', 'c-blue', 'Running'],
 };
 export const markOf = (came: string): readonly [icon: string, cls: string, said: string] =>
-  MARKS[came] ?? MARKS['not run']!;
+  MARKS[came] ?? MARKS['not run'];
 
 /* the tool, drawn with the component of its template (opened.tsx), which hands it in */
 export const viewWith =
   ({ Tests }: { Tests: (props: { item: Item; host: ToolHost }) => VNode }): Tool =>
-  (area, item, host) =>
+  (area, item, host) => {
     draw(area, h(Tests, { key: item.id, item, host }));
+  };

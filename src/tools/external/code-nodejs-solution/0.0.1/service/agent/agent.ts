@@ -37,7 +37,7 @@ export function describe(doc: Doc): string {
   ].join('\n');
 }
 
-const functions: readonly AgentFunction<Doc>[] = [
+const functions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'add_workspace',
     'Adds a folder to the workspaces of the solution, so that npm installs and links the package in it.',

@@ -42,7 +42,9 @@ export function usePackage(shown: Shown<PackageBox>): PackageView {
     }
     void change(box => {
       box.text = by(box.text);
-    }).catch((error: unknown) => host.problems.failed(item, error instanceof Error ? error.message : String(error)));
+    }).catch((error: unknown) => {
+      host.problems.failed(item, error instanceof Error ? error.message : String(error));
+    });
   };
   return {
     read,
@@ -59,13 +61,17 @@ export function usePackage(shown: Shown<PackageBox>): PackageView {
         edit(was => setScript(was, name, command));
       }
     },
-    removeScript: name => edit(was => removeScript(was, name)),
+    removeScript: name => {
+      edit(was => removeScript(was, name));
+    },
     setDependency: (name, range, dev) => {
       if (name.trim() && range.trim()) {
         edit(was => setDependency(was, name, range, dev));
       }
     },
-    removeDependency: name => edit(was => removeDependency(was, name)),
+    removeDependency: name => {
+      edit(was => removeDependency(was, name));
+    },
   };
 }
 

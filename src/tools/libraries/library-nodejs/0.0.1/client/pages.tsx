@@ -17,7 +17,9 @@ export const PackagePage = ({ p }: { p: PackageView }): VNode => (
         value={p.read?.name ?? ''}
         placeholder="As @atlas/outages"
         disabled={p.locked}
-        onChange={event => p.setField('name', event.currentTarget.value)}
+        onChange={event => {
+          p.setField('name', event.currentTarget.value);
+        }}
       />
     </label>
     <label class="fl">
@@ -27,7 +29,9 @@ export const PackagePage = ({ p }: { p: PackageView }): VNode => (
         value={p.read?.version ?? ''}
         placeholder="As 1.0.0"
         disabled={p.locked}
-        onChange={event => p.setField('version', event.currentTarget.value)}
+        onChange={event => {
+          p.setField('version', event.currentTarget.value);
+        }}
       />
     </label>
     <label class="fl">
@@ -36,7 +40,9 @@ export const PackagePage = ({ p }: { p: PackageView }): VNode => (
         class="in"
         value={p.read?.description ?? ''}
         disabled={p.locked}
-        onChange={event => p.setField('description', event.currentTarget.value)}
+        onChange={event => {
+          p.setField('description', event.currentTarget.value);
+        }}
       />
     </label>
     <p class="node-none">
@@ -72,17 +78,33 @@ export const ScriptsPage = ({ p, run }: { p: PackageView; run: (script: string) 
                     aria-label={`Command of ${one.name}`}
                     value={one.command}
                     disabled={p.locked}
-                    onChange={event => p.setScript(one.name, event.currentTarget.value)}
+                    onChange={event => {
+                      p.setScript(one.name, event.currentTarget.value);
+                    }}
                   />
                 </td>
                 <td>
-                  <button type="button" class="btn" title={`Run ${one.name}`} onClick={() => run(one.name)}>
+                  <button
+                    type="button"
+                    class="btn"
+                    title={`Run ${one.name}`}
+                    onClick={() => {
+                      run(one.name);
+                    }}
+                  >
                     {ico('play', 'c-green')}
                     Run
                   </button>
                 </td>
                 <td>
-                  <button type="button" class="btn" disabled={p.locked} onClick={() => p.removeScript(one.name)}>
+                  <button
+                    type="button"
+                    class="btn"
+                    disabled={p.locked}
+                    onClick={() => {
+                      p.removeScript(one.name);
+                    }}
+                  >
                     Remove
                   </button>
                 </td>
@@ -108,7 +130,9 @@ export const ScriptsPage = ({ p, run }: { p: PackageView; run: (script: string) 
           placeholder="As start"
           value={typed.script}
           disabled={p.locked}
-          onInput={event => typed.setScriptName(event.currentTarget.value)}
+          onInput={event => {
+            typed.setScriptName(event.currentTarget.value);
+          }}
         />
         <input
           class="in"
@@ -116,7 +140,9 @@ export const ScriptsPage = ({ p, run }: { p: PackageView; run: (script: string) 
           placeholder="As node src/main.ts"
           value={typed.command}
           disabled={p.locked}
-          onInput={event => typed.setCommand(event.currentTarget.value)}
+          onInput={event => {
+            typed.setCommand(event.currentTarget.value);
+          }}
         />
         <button type="submit" class="btn" disabled={p.locked || !typed.script.trim() || !typed.command.trim()}>
           Add Script
@@ -152,7 +178,9 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
                     aria-label={`Versions of ${one.name}`}
                     value={one.range}
                     disabled={p.locked}
-                    onChange={event => p.setDependency(one.name, event.currentTarget.value, one.dev)}
+                    onChange={event => {
+                      p.setDependency(one.name, event.currentTarget.value, one.dev);
+                    }}
                   />
                 </td>
                 <td>
@@ -161,14 +189,23 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
                     aria-label={`What ${one.name} is needed for`}
                     value={one.dev ? 'dev' : 'run'}
                     disabled={p.locked}
-                    onChange={event => p.setDependency(one.name, one.range, event.currentTarget.value === 'dev')}
+                    onChange={event => {
+                      p.setDependency(one.name, one.range, event.currentTarget.value === 'dev');
+                    }}
                   >
                     <option value="run">Running it</option>
                     <option value="dev">Developing it</option>
                   </select>
                 </td>
                 <td>
-                  <button type="button" class="btn" disabled={p.locked} onClick={() => p.removeDependency(one.name)}>
+                  <button
+                    type="button"
+                    class="btn"
+                    disabled={p.locked}
+                    onClick={() => {
+                      p.removeDependency(one.name);
+                    }}
+                  >
                     Remove
                   </button>
                 </td>
@@ -194,7 +231,9 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
           placeholder="As typescript"
           value={typed.dependency}
           disabled={p.locked}
-          onInput={event => typed.setDependencyName(event.currentTarget.value)}
+          onInput={event => {
+            typed.setDependencyName(event.currentTarget.value);
+          }}
         />
         <input
           class="in"
@@ -202,10 +241,18 @@ export const DependenciesPage = ({ p }: { p: PackageView }): VNode => {
           placeholder="As ^5.7.0"
           value={typed.range}
           disabled={p.locked}
-          onInput={event => typed.setRange(event.currentTarget.value)}
+          onInput={event => {
+            typed.setRange(event.currentTarget.value);
+          }}
         />
         <label class="node-dev">
-          <input type="checkbox" checked={typed.dev} onChange={() => typed.setDev(!typed.dev)} />
+          <input
+            type="checkbox"
+            checked={typed.dev}
+            onChange={() => {
+              typed.setDev(!typed.dev);
+            }}
+          />
           Only to develop it
         </label>
         <button type="submit" class="btn" disabled={p.locked || !typed.dependency.trim() || !typed.range.trim()}>

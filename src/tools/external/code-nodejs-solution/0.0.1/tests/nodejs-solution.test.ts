@@ -11,9 +11,7 @@ import { readPackageJson } from '../../../../libraries/library-nodejs/0.0.1/publ
 
 /* the checks' findings, each as a finding with its severity and message */
 const checks = async (...args: Parameters<typeof checksOf>): Promise<Finding[]> =>
-  (await checksOf(...args)).map(
-    one => (typeof one === 'string' ? { severity: 'error', message: one } : one) as Finding,
-  );
+  (await checksOf(...args)).map(one => (typeof one === 'string' ? { severity: 'error', message: one } : one));
 
 const run = (doc: string, name: string, args: Record<string, unknown>) => {
   const one = agent.functions.find(fn => fn.name === name);
@@ -79,7 +77,7 @@ test('the checks say what is wrong, where, and a workspace folder without a pack
   assert.ok(broken.length >= 2 && broken.every(one => one.severity === 'warning'));
   const named = run(newEmptyFile('shop'), 'add_workspace', { workspace: 'apps/web' }).document!;
   const missing = await checks({ text: named, beside: async () => undefined });
-  assert.ok(missing.some(one => /apps\/web has no package\.json/.test(one.message)));
+  assert.ok(missing.some(one => one.message.includes('apps/web has no package.json')));
   const there = await checks({ text: named, beside: async () => '{}' });
-  assert.ok(!there.some(one => /has no package\.json/.test(one.message)));
+  assert.ok(!there.some(one => one.message.includes('has no package.json')));
 });

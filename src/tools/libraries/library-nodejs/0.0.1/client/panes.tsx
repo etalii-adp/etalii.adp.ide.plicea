@@ -38,7 +38,9 @@ export const RunBar = ({
         aria-label="Script to run"
         value={script}
         disabled={!scripts.length}
-        onChange={event => choose(event.currentTarget.value)}
+        onChange={event => {
+          choose(event.currentTarget.value);
+        }}
       >
         {scripts.length ? null : <option value="">No scripts</option>}
         {scripts.map(one => (

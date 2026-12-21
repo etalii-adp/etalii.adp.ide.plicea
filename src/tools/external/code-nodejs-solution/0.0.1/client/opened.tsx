@@ -41,7 +41,9 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
                           class="lnk"
                           title={one.path}
                           disabled={!one.item}
-                          onClick={() => (one.item ? s.open(one.item) : undefined)}
+                          onClick={() => {
+                            one.item ? s.open(one.item) : undefined;
+                          }}
                         >
                           {one.name}
                           {one.read.version ? ` ${one.read.version}` : ''}
@@ -50,7 +52,14 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
                     : 'No package of the hierarchy'}
                 </td>
                 <td>
-                  <button type="button" class="btn" disabled={s.p.locked} onClick={() => s.removeWorkspace(row.path)}>
+                  <button
+                    type="button"
+                    class="btn"
+                    disabled={s.p.locked}
+                    onClick={() => {
+                      s.removeWorkspace(row.path);
+                    }}
+                  >
                     Remove
                   </button>
                 </td>
@@ -76,7 +85,9 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
           aria-label="Package to add"
           value={typed.chosen}
           disabled={s.p.locked || !s.addable.length}
-          onChange={event => typed.choose(event.currentTarget.value)}
+          onChange={event => {
+            typed.choose(event.currentTarget.value);
+          }}
         >
           <option value="">{s.addable.length ? 'Choose a package' : 'Every package of the hierarchy is in it'}</option>
           {s.addable.map(one => (
@@ -103,7 +114,9 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
           placeholder="As packages/* or apps/web"
           value={typed.path}
           disabled={s.p.locked}
-          onInput={event => typed.setPath(event.currentTarget.value)}
+          onInput={event => {
+            typed.setPath(event.currentTarget.value);
+          }}
         />
         <button type="submit" class="btn" disabled={s.p.locked || !typed.path.trim()}>
           Add Folder
@@ -123,7 +136,13 @@ export const NodeSolution = (props: NodeSolutionShown): VNode => {
       <RunBar runs={s.runs} scripts={s.scripts} script={s.script} choose={s.chooseScript} run={s.run} />
       <TabStrip label="Solution">
         {PAGES.map(page => (
-          <Tab key={page} on={s.page === page} choose={() => s.choosePage(page)}>
+          <Tab
+            key={page}
+            on={s.page === page}
+            choose={() => {
+              s.choosePage(page);
+            }}
+          >
             {page}
           </Tab>
         ))}

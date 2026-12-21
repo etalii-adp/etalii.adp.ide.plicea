@@ -70,11 +70,15 @@ export function useNodeProject(shown: NodeProjectShown): NodeProjectView {
   return {
     p,
     page: look.page && PAGES.includes(look.page) ? look.page : 'Package',
-    choosePage: page => kept({ page }),
+    choosePage: page => {
+      kept({ page });
+    },
     runs,
     scripts,
     script,
-    chooseScript: value => kept({ script: value }),
+    chooseScript: value => {
+      kept({ script: value });
+    },
     run: () => {
       if (script) {
         void runs.run(scriptOf(script).script);

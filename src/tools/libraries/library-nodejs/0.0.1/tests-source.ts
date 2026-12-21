@@ -39,7 +39,7 @@ const lineAt = (text: string, offset: number): number => text.slice(0, offset).s
 function closeOf(code: string, open: number): number {
   let depth = 0;
   for (let at = open; at < code.length; at++) {
-    const char = code[at]!;
+    const char = code[at];
     if (char === '"' || char === "'" || char === '`') {
       for (at++; at < code.length && code[at] !== char; at++) {
         if (code[at] === '\\') {
@@ -72,11 +72,11 @@ export function testsInSource(text: string): SourceTest[] {
   for (let match = CALL.exec(code); match; match = CALL.exec(code)) {
     const [whole, word, modifier, , quoted, templated] = match;
     const name = (quoted ?? templated ?? '').replace(/\\(.)/g, '$1');
-    const open = code.indexOf('(', match.index + word!.length);
+    const open = code.indexOf('(', match.index + word.length);
     const end = closeOf(code, open);
     /* { skip: true } or { skip: 'why' }, { todo } after the name */
     const options = /^\s*,\s*\{([^}]*)\}/.exec(code.slice(match.index + whole.length));
-    const optioned = options && /\b(skip|todo)\s*:\s*(?:(["'])((?:\\.|(?!\2).)*)\2|true)/.exec(options[1]!);
+    const optioned = options && /\b(skip|todo)\s*:\s*(?:(["'])((?:\\.|(?!\2).)*)\2|true)/.exec(options[1]);
     const own =
       modifier === 'skip' || modifier === 'todo' ? modifier : optioned ? optioned[3] || optioned[1] : undefined;
     const around = suites.filter(suite => suite.start < match.index && match.index < suite.end);

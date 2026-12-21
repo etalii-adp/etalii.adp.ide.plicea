@@ -94,7 +94,7 @@ class Reader {
   }
 
   private space(): void {
-    while (this.at < this.text.length && /[\s\uFEFF]/.test(this.text[this.at]!)) {
+    while (this.at < this.text.length && /[\s\uFEFF]/.test(this.text[this.at])) {
       this.at++;
     }
   }
@@ -477,7 +477,9 @@ export const setScript = (text: string, name: string, command: string): string =
 
 /** Takes a script away. */
 export const removeScript = (text: string, name: string): string =>
-  withPackage(text, data => without(data, 'scripts', name));
+  withPackage(text, data => {
+    without(data, 'scripts', name);
+  });
 
 /** Adds a dependency, or changes the versions that fit of one there is, moving it to the dependencies of its use. */
 export const setDependency = (text: string, name: string, range: string, dev: boolean): string =>

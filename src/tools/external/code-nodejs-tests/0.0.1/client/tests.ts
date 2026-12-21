@@ -75,7 +75,7 @@ export function ownersOf(host: ToolHost, level: Item): Owner[] {
   const under = host.hierarchy.everyItem().filter(one => isUnder(one, level));
   const solutions = under.filter(one => one.kind === solution.name);
   const chosen = solutions.length ? solutions : under.filter(one => one.kind === project.name);
-  return chosen.map(item => ({ item, type: TYPES[item.kind]! }));
+  return chosen.map(item => ({ item, type: TYPES[item.kind] }));
 }
 
 const found = new Map<string, Found>();

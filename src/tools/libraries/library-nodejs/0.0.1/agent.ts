@@ -80,7 +80,7 @@ const fieldOf = (args: Readonly<Record<string, unknown>>): PackageField => {
 };
 
 /** The functions that change a package.json as the pages Package, Scripts and Dependencies do. */
-export const packageFunctions: readonly AgentFunction<Doc>[] = [
+export const packageFunctions: ReadonlyArray<AgentFunction<Doc>> = [
   fn(
     'set_package_field',
     'Sets the name, version or description of the package; an empty description takes it away.',

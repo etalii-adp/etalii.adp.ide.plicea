@@ -23,7 +23,13 @@ export const NodeProject = (props: NodeProjectShown): VNode => {
       <RunBar runs={s.runs} scripts={s.scripts} script={s.script} choose={s.chooseScript} run={s.run} />
       <TabStrip label="Package">
         {PAGES.map(page => (
-          <Tab key={page} on={s.page === page} choose={() => s.choosePage(page)}>
+          <Tab
+            key={page}
+            on={s.page === page}
+            choose={() => {
+              s.choosePage(page);
+            }}
+          >
             {page}
           </Tab>
         ))}

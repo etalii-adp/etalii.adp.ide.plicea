@@ -114,7 +114,9 @@ export function useNodeSolution(shown: NodeSolutionShown): NodeSolutionView {
   return {
     p,
     page: look.page && PAGES.includes(look.page) ? look.page : 'Workspaces',
-    choosePage: page => kept({ page }),
+    choosePage: page => {
+      kept({ page });
+    },
     workspaces,
     addable,
     addWorkspace: path => {
@@ -122,12 +124,18 @@ export function useNodeSolution(shown: NodeSolutionShown): NodeSolutionView {
         p.edit(was => addWorkspace(was, path));
       }
     },
-    removeWorkspace: path => p.edit(was => removeWorkspace(was, path)),
-    open: one => host.shell.openDoc(one),
+    removeWorkspace: path => {
+      p.edit(was => removeWorkspace(was, path));
+    },
+    open: one => {
+      host.shell.openDoc(one);
+    },
     runs,
     scripts,
     script,
-    chooseScript: value => kept({ script: value }),
+    chooseScript: value => {
+      kept({ script: value });
+    },
     run: () => {
       if (script) {
         const chosen = scriptOf(script);

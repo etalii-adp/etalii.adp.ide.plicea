@@ -119,7 +119,7 @@ function placeOf(host: ToolServiceHost, programs = true): { root: string; file: 
 }
 /* a refusal of node in the words that say what to do */
 const missing = (error: unknown): unknown =>
-  error instanceof Error && /ENOENT/.test(error.message) ? new Error(NO_NODE) : error;
+  error instanceof Error && error.message.includes('ENOENT') ? new Error(NO_NODE) : error;
 /* a command of node's answer, refused in words where node is not there */
 async function node(io: ToolCallIo, root: string, cwd: string, words: readonly string[]) {
   try {
@@ -248,14 +248,14 @@ async function workspacesOf(io: ToolCallIo, held: Held): Promise<Held[]> {
 }
 
 /* the packages of an item and the files of tests of each: a solution's own and those of its workspaces, or a package's */
-async function testsOf(io: ToolCallIo, file: string, solution: boolean): Promise<(Held & { files: string[] })[]> {
+async function testsOf(io: ToolCallIo, file: string, solution: boolean): Promise<Array<Held & { files: string[] }>> {
   const top = await packageIn(io, folderOf(file));
   if (!top) {
     throw new Error(`${file} cannot be read.`);
   }
   const packages = solution ? [top, ...(await workspacesOf(io, top))] : [top];
   const others = new Set(packages.slice(1).map(one => slashed(one.folder)));
-  const withFiles: (Held & { files: string[] })[] = [];
+  const withFiles: Array<Held & { files: string[] }> = [];
   for (const one of packages) {
     const files = await testFilesIn(io, one.folder, one === top ? others : new Set());
     withFiles.push({ ...one, files });
@@ -384,7 +384,9 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
           words,
           { root, cwd: folder },
           {
-            out: (line, err) => host.push(OUTPUT, { run: id, line, err } satisfies RunOutput),
+            out: (line, err) => {
+              host.push(OUTPUT, { run: id, line, err } satisfies RunOutput);
+            },
             exit: code => {
               running.delete(id);
               host.push(EXITED, { run: id, code } satisfies RunExited);

@@ -7,7 +7,7 @@ import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit'
 import type { Discovered, Tested } from '../../../../libraries/library-nodejs/0.0.1/public';
 import { discover, ownersOf, resultsAt, runTests } from '../client/tests';
 
-const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent }) as Item;
+const item = (id: string, kind: string, parent: Item | null): Item => ({ id, name: id, kind, parent });
 const area = item('area', 'area', null);
 const outages = item('outages', 'nodesln', area);
 const packages = item('packages', 'group', area);
@@ -24,7 +24,7 @@ const found = (suite: string, name: string, line: number) => ({
   file: 'packages/outage-tests/src/summary.test.ts',
 });
 
-const asked: { item: string; name: string; args: unknown }[] = [];
+const asked: Array<{ item: string; name: string; args: unknown }> = [];
 const host = {
   hierarchy: {
     everyItem: () => [area, outages, packages, library, loose, web, api],

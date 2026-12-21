@@ -76,7 +76,7 @@ test('what is wrong is said where it is written', () => {
     ['error', 4],
   ]);
   const twice = readPackageJson('{"dependencies": {"a": "1"}, "devDependencies": {"a": "1"}}');
-  assert.ok(twice.findings.some(one => /a/.test(one.message) && one.severity === 'warning'));
+  assert.ok(twice.findings.some(one => one.message.includes('a') && one.severity === 'warning'));
 });
 
 test('a change is written as npm writes the file, with its indentation and line endings kept', () => {
