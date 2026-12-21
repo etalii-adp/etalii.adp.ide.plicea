@@ -108,35 +108,35 @@ export interface NetProjectView {
   /* why the file cannot be shown as a project, where it cannot */
   readonly unreadable: string | null;
   readonly page: Page;
-  choosePage(page: Page): void;
+  choosePage: (page: Page) => void;
   readonly locked: boolean;
   /* a property as the project holds it now, and setting it (an empty value takes it away) */
-  value(name: string): string;
-  tick(name: string): boolean;
-  set(name: string, value: string): void;
+  value: (name: string) => string;
+  tick: (name: string) => boolean;
+  set: (name: string, value: string) => void;
   readonly outputType: string;
   readonly frameworks: readonly string[];
   /* whether it targets several frameworks (TargetFrameworks), which is then typed as a list */
   readonly several: boolean;
   readonly frameworkChoices: readonly string[];
-  setFrameworks(value: string): void;
+  setFrameworks: (value: string) => void;
   /* packages and project references */
-  addPackage(name: string, version: string): void;
-  setVersion(name: string, version: string): void;
-  removePackage(name: string): void;
+  addPackage: (name: string, version: string) => void;
+  setVersion: (name: string, version: string) => void;
+  removePackage: (name: string) => void;
   readonly referable: readonly Referable[];
-  addReference(address: string): void;
-  removeReference(path: string): void;
+  addReference: (address: string) => void;
+  removeReference: (path: string) => void;
   /* the item a reference leads to, to open it */
-  openReference(path: string): void;
+  openReference: (path: string) => void;
   /* building and running */
   readonly runs: DotnetRuns;
   readonly configurations: readonly string[];
   readonly configuration: string;
-  chooseConfiguration(configuration: string): void;
+  chooseConfiguration: (configuration: string) => void;
   readonly runnable: boolean;
-  run(): void;
-  debug(): void;
+  run: () => void;
+  debug: () => void;
 }
 
 /* the name under which this browser keeps the page and build type a person chose of a project */

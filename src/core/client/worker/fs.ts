@@ -19,18 +19,18 @@ export interface Stats {
   uid: number;
   gid: number;
   dev: number;
-  isFile(): boolean;
-  isDirectory(): boolean;
-  isSymbolicLink(): boolean;
+  isFile: () => boolean;
+  isDirectory: () => boolean;
+  isSymbolicLink: () => boolean;
 }
 
 /** An entry of a folder as `readdir(path, { withFileTypes: true })` gives it. */
 export interface Entry {
   name: string;
   parentPath: string;
-  isFile(): boolean;
-  isDirectory(): boolean;
-  isSymbolicLink(): boolean;
+  isFile: () => boolean;
+  isDirectory: () => boolean;
+  isSymbolicLink: () => boolean;
 }
 
 /** What changed: the path, and whether it is there now. */
@@ -84,29 +84,31 @@ function statsOf(raw: Omit<Stats, 'mtime' | 'isFile' | 'isDirectory' | 'isSymbol
 
 export interface BrowserFs {
   promises: {
-    readFile(path: string, options?: Encoding): Promise<Data>;
-    writeFile(path: string, data: Data, options?: Encoding | { mode?: number }): Promise<void>;
-    appendFile(path: string, data: string): Promise<void>;
-    unlink(path: string): Promise<void>;
+    readFile: (path: string, options?: Encoding) => Promise<Data>;
+    writeFile: (path: string, data: Data, options?: Encoding | { mode?: number }) => Promise<void>;
+    appendFile: (path: string, data: string) => Promise<void>;
+    unlink: (path: string) => Promise<void>;
+    // oxlint-disable-next-line typescript/method-signature-style -- overloaded, which a function type cannot say as plainly
     readdir(path: string, options: { withFileTypes: true }): Promise<Entry[]>;
+    // oxlint-disable-next-line typescript/method-signature-style -- the overload's second form
     readdir(path: string, options?: { withFileTypes?: false }): Promise<string[]>;
-    mkdir(path: string, options?: { recursive?: boolean; mode?: number }): Promise<void>;
-    rmdir(path: string): Promise<void>;
-    rm(path: string, options?: { recursive?: boolean; force?: boolean }): Promise<void>;
-    rename(from: string, to: string): Promise<void>;
-    stat(path: string): Promise<Stats>;
-    lstat(path: string): Promise<Stats>;
-    readlink(path: string): Promise<string>;
-    symlink(target: string, path: string): Promise<void>;
-    realpath(path: string): Promise<string>;
-    access(path: string): Promise<void>;
-    copyFile(from: string, to: string): Promise<void>;
-    cp(from: string, to: string, options?: { recursive?: boolean; force?: boolean }): Promise<void>;
-    chmod(path: string, mode: number): Promise<void>;
+    mkdir: (path: string, options?: { recursive?: boolean; mode?: number }) => Promise<void>;
+    rmdir: (path: string) => Promise<void>;
+    rm: (path: string, options?: { recursive?: boolean; force?: boolean }) => Promise<void>;
+    rename: (from: string, to: string) => Promise<void>;
+    stat: (path: string) => Promise<Stats>;
+    lstat: (path: string) => Promise<Stats>;
+    readlink: (path: string) => Promise<string>;
+    symlink: (target: string, path: string) => Promise<void>;
+    realpath: (path: string) => Promise<string>;
+    access: (path: string) => Promise<void>;
+    copyFile: (from: string, to: string) => Promise<void>;
+    cp: (from: string, to: string, options?: { recursive?: boolean; force?: boolean }) => Promise<void>;
+    chmod: (path: string, mode: number) => Promise<void>;
     /** waits until what was written is kept in IndexedDB */
-    flush(): Promise<void>;
+    flush: () => Promise<void>;
     /** runs something that writes many files, and keeps what it wrote in IndexedDB at once when it is over */
-    gathered<T>(run: () => Promise<T>): Promise<T>;
+    gathered: <T>(run: () => Promise<T>) => Promise<T>;
   };
 }
 

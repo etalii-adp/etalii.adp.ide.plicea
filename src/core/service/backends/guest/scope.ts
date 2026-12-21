@@ -38,8 +38,8 @@ const ARRIVES_MS = 15_000;
 /* where a change and an Undo of the guest go: each of one document of the hierarchy, by the id of its item */
 export interface ScopePort {
   /* from: the document the page changed, where that is not the last one written for it (GuestCollaboration.changed) */
-  changed(after: unknown, label: string, doc: string, from?: unknown): void;
-  undo(redo: boolean, doc: string): void;
+  changed: (after: unknown, label: string, doc: string, from?: unknown) => void;
+  undo: (redo: boolean, doc: string) => void;
 }
 
 /* the item that opens: the first the host shares, with the items above it */

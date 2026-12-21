@@ -43,10 +43,10 @@ export function written(path: string, gone: boolean): void {
 }
 
 export interface Watcher {
-  close(): void;
-  on(event: string, listener: (...values: unknown[]) => void): Watcher;
-  unref(): Watcher;
-  ref(): Watcher;
+  close: () => void;
+  on: (event: string, listener: (...values: unknown[]) => void) => Watcher;
+  unref: () => Watcher;
+  ref: () => Watcher;
 }
 export function watchOf(folder: string, recursive: boolean, listener: Listener): Watcher {
   const at: Watching = { folder: folder.length > 1 ? folder.replace(/\/+$/, '') : folder, recursive, listener };

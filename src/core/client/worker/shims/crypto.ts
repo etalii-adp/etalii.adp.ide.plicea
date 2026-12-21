@@ -19,11 +19,13 @@ const hashOf = (algorithm: string) => {
 };
 
 interface Hashing {
-  update(data: string | Uint8Array): Hashing;
+  update: (data: string | Uint8Array) => Hashing;
+  // oxlint-disable-next-line typescript/method-signature-style -- overloaded, which a function type cannot say as plainly
   digest(): Buffer;
+  // oxlint-disable-next-line typescript/method-signature-style -- the overload's second form
   digest(encoding: 'hex' | 'base64' | 'base64url'): string;
 }
-const hashing = (made: { update(bytes: Uint8Array): void; digest(): Uint8Array }): Hashing => {
+const hashing = (made: { update: (bytes: Uint8Array) => void; digest: () => Uint8Array }): Hashing => {
   const it: Hashing = {
     update(data) {
       made.update(bytesOf(data));

@@ -250,8 +250,8 @@ export function clone(portal: Portal = 'user', worker = '../worker/main.js'): Cl
 /** The files a page writes into a worker that started on nothing, and reads back from it, over its control port
     (src/core/client/worker/online.ts): what the guest of a shared view holds (etalii.adp spec 109, research R10). */
 export function filesOver(control: MessagePort): {
-  files(changes: ReadonlyArray<readonly [path: string, text: string | null]>): Promise<string>;
-  read(paths: readonly string[]): Promise<Array<string | null>>;
+  files: (changes: ReadonlyArray<readonly [path: string, text: string | null]>) => Promise<string>;
+  read: (paths: readonly string[]) => Promise<Array<string | null>>;
 } {
   interface Answer {
     filed?: number;
@@ -292,8 +292,8 @@ export function filesOver(control: MessagePort): {
     person is the guest. */
 export function guestServer(worker = '../worker/main.js'): {
   backend: CloneWire;
-  files(changes: ReadonlyArray<readonly [path: string, text: string | null]>): Promise<string>;
-  read(paths: readonly string[]): Promise<Array<string | null>>;
+  files: (changes: ReadonlyArray<readonly [path: string, text: string | null]>) => Promise<string>;
+  read: (paths: readonly string[]) => Promise<Array<string | null>>;
 } {
   const url = new URL(worker, typeof location === 'undefined' ? 'http://localhost/' : location.href);
   url.searchParams.set('start', 'nothing');

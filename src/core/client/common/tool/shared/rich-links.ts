@@ -5,10 +5,10 @@ import { h, type ComponentChild } from 'preact';
 import type { Item } from '../types';
 
 export interface LinkHost {
-  dialog(title: string, body: ComponentChild, okLabel: string, accept: (dialogElement: HTMLElement) => void): void;
-  menu(items: Array<{ label: string; icon?: string; action?: () => void }>, x: number, y: number): void;
-  byPath(from: Item, address: string): Item | undefined;
-  open(item: Item): void;
+  dialog: (title: string, body: ComponentChild, okLabel: string, accept: (dialogElement: HTMLElement) => void) => void;
+  menu: (items: Array<{ label: string; icon?: string; action?: () => void }>, x: number, y: number) => void;
+  byPath: (from: Item, address: string) => Item | undefined;
+  open: (item: Item) => void;
 }
 
 export const richLinks = (of: LinkHost, item: Item) => ({

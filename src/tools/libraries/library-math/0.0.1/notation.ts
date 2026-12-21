@@ -78,16 +78,16 @@ export type Form =
 /* what a designer tells the notation: the form of a symbol, the symbol of a typed sign or word, and which symbols bind */
 export interface Notations {
   /** The form a symbol is drawn in, or none (it is then drawn as a function with its dictionary's name beside). */
-  form(symbol: OMS): Form | undefined;
+  form: (symbol: OMS) => Form | undefined;
   /** The symbol an operator sign typed as infix, prefix or postfix stands for. */
-  operator(sign: string, place: 'infix' | 'prefix' | 'postfix'): OMS | undefined;
+  operator: (sign: string, place: 'infix' | 'prefix' | 'postfix') => OMS | undefined;
   /** The symbol a typed word or sign stands for as a function or a constant, and whether it may as well be meant as a
       variable of that name (e, i). */
-  word(text: string): { readonly symbol: OMS; readonly ambiguous?: boolean } | undefined;
+  word: (text: string) => { readonly symbol: OMS; readonly ambiguous?: boolean } | undefined;
   /** Whether a symbol binds variables. */
-  binds(symbol: OMS): boolean;
+  binds: (symbol: OMS) => boolean;
   /** What a reference is called where it is drawn: the name of what it refers to. */
-  referenceName?(href: string): string | undefined;
+  referenceName?: (href: string) => string | undefined;
 }
 
 /* the symbols the notation itself uses, whatever the table */

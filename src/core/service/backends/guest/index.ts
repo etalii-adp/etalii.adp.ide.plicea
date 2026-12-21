@@ -28,8 +28,8 @@ export type { GuestServer } from './project';
 export interface GuestPort {
   /* the document as the guest's page changed it, as the page holds it, and the document the page changed where that
      is not the last one written for it (GuestCollaboration.changed) */
-  changed(after: unknown, label: string, from?: unknown): void;
-  undo(redo: boolean): void;
+  changed: (after: unknown, label: string, from?: unknown) => void;
+  undo: (redo: boolean) => void;
 }
 
 /* what the host's welcome brings: the document as its objects, what identifies it, the path to it, and how it is

@@ -367,7 +367,7 @@ export interface ModelCall {
 /** The functions offered to a model, and how one of them is run. */
 export interface ModelTools {
   readonly tools: readonly ModelFunction[];
-  run(name: string, args: Readonly<Record<string, unknown>>): Promise<AgentToolAnswer>;
+  run: (name: string, args: Readonly<Record<string, unknown>>) => Promise<AgentToolAnswer>;
 }
 /* how many times a model may call functions in one answer before it is stopped, and how many times a model that
    stopped without a word, or was cut off, is asked to go on */

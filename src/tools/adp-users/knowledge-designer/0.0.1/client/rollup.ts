@@ -29,11 +29,11 @@ type Row = DeepReadonly<TableRow>;
    is one, the documents of the project with their linkable items, what a table names outside itself, and the item of
    this table. */
 export interface Reach {
-  related(property: Property): Doc | null | undefined;
-  tableOf(item: string): Doc | null | undefined;
+  related: (property: Property) => Doc | null | undefined;
+  tableOf: (item: string) => Doc | null | undefined;
   readonly linked: Linked;
-  named(item: string): Named;
-  itemName(item: string): string | undefined;
+  named: (item: string) => Named;
+  itemName: (item: string) => string | undefined;
   readonly own: string;
 }
 

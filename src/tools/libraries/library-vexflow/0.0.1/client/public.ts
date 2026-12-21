@@ -15,7 +15,7 @@ export { outline } from './outline';
 export interface Engraving {
   readonly bravura: Bravura;
   /* draws a system into an element of the page, which a new svg element is drawn into */
-  draw(target: HTMLDivElement, system: SystemSign): DrawnSystem;
+  draw: (target: HTMLDivElement, system: SystemSign) => DrawnSystem;
 }
 
 let loading: Promise<Engraving> | undefined;

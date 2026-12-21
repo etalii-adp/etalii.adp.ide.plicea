@@ -105,11 +105,11 @@ import { present } from '../../../../../core/platform/present';
 
 /* what a sheet asks of a collaboration, for the document it shows (spec 102) */
 export interface Together {
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /* the props the template is drawn with */

@@ -16,11 +16,11 @@ export const isTaken = (event: Event): boolean => taken.has(event);
 /* what follows the pointer after a press */
 export interface Followed {
   /* the pointer moved: how far it is from where it was pressed; answering false stops hearing of its moves */
-  move(dx: number, dy: number, event: PointerEvent): void | false;
+  move: (dx: number, dy: number, event: PointerEvent) => void | false;
   /* the pointer was let go */
-  up?(event: PointerEvent): void;
+  up?: (event: PointerEvent) => void;
   /* the pointer was taken away; what does not say so is not told */
-  cancel?(): void;
+  cancel?: () => void;
 }
 /* Follows the pointer from a press until it is let go: the holder keeps the pointer meanwhile, so the moves arrive there
    wherever the pointer is. It answers how to stop following before that. */

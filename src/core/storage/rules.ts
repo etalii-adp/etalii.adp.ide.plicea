@@ -99,10 +99,10 @@ export const diskOf = (element: Element): string =>
 /* one form of an item, as a rule needs it: how its parent is found, how it reads as an element, where its root is,
    and where that root is in its repository, when that is known */
 export interface Form<T> {
-  parentOf(item: T): T | null | undefined;
-  read(item: T): Element;
-  root(): string;
-  rootIn?(): string;
+  parentOf: (item: T) => T | null | undefined;
+  read: (item: T) => Element;
+  root: () => string;
+  rootIn?: () => string;
 }
 /* where an item is on disk; a linked repository is beside the project, and what is kept inside a file is named after
    it */

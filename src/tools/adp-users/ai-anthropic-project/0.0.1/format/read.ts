@@ -89,13 +89,13 @@ export interface Source {
   readonly id: SourceId;
   /* whether a message can be sent into a thread of it (FR-028) */
   readonly sends: boolean;
-  projects(): Promise<Project[]>;
-  threads(project: string): Promise<Thread[]>;
-  messages(project: string, thread: string, after?: string): Promise<Messages>;
+  projects: () => Promise<Project[]>;
+  threads: (project: string) => Promise<Thread[]>;
+  messages: (project: string, thread: string, after?: string) => Promise<Messages>;
   /* tells, by a topic ("threads" or "messages:<thread>"), what changed, until it is let go */
-  watch(project: string, chosen: string | undefined, changed: (topic: string) => void): () => void;
-  models(project: string, thread?: string): Promise<Model[]>;
-  send?(project: string, thread: string, text: string, model?: string): Promise<void>;
+  watch: (project: string, chosen: string | undefined, changed: (topic: string) => void) => () => void;
+  models: (project: string, thread?: string) => Promise<Model[]>;
+  send?: (project: string, thread: string, text: string, model?: string) => Promise<void>;
 }
 
 /* the text of a tool's input or result as the page shows it, folded: JSON as JSON, text as it is */

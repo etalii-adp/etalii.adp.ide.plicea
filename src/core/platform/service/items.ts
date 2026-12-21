@@ -35,12 +35,12 @@ export interface ItemsForm<D = unknown> {
   readonly read: (text: string) => D;
   readonly write: (document: D) => string;
   /* the items of a document that can be linked, in the order a person reads them */
-  items(document: D): readonly LinkableItem[];
+  items: (document: D) => readonly LinkableItem[];
   /* the document with an item updated, and every reference to its id in it, where it holds the item; undefined where it
      holds none with that key. The document given is not changed. */
-  update(document: D, update: ItemUpdate): D | undefined;
+  update: (document: D, update: ItemUpdate) => D | undefined;
   /* whether an item of it can have this id: what its file allows */
-  accepts(id: string): boolean;
+  accepts: (id: string) => boolean;
 }
 
 /* A key that says where an item without an id is, and the place it says: what a tool makes of the place it gives. */

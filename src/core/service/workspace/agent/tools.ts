@@ -37,7 +37,7 @@ export interface AgentTools {
   readonly tools: readonly AgentTool[];
   /* what the agent is told of the tools and of the item the person has open, beside what Plicea tells it */
   readonly context: string;
-  run(name: string, args: Readonly<Record<string, unknown>>): Promise<AgentToolAnswer>;
+  run: (name: string, args: Readonly<Record<string, unknown>>) => Promise<AgentToolAnswer>;
 }
 
 const ITEM = {

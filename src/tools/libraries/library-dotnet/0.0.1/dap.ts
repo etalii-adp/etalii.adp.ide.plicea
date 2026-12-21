@@ -80,7 +80,7 @@ export class DapReader {
 /** A debugger spoken to: requests answered by their responses, and the events it tells. */
 export class DapClient {
   private seq = 1;
-  private readonly waiting = new Map<number, { done(body: unknown): void; refuse(error: Error): void }>();
+  private readonly waiting = new Map<number, { done: (body: unknown) => void; refuse: (error: Error) => void }>();
   private readonly reader = new DapReader();
 
   constructor(

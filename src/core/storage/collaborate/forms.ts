@@ -22,25 +22,25 @@ export interface SharedForm {
      items, as a project that wraps its folder, shares its own file and never a canvas */
   readonly canvas?: boolean;
   /* a page's document as objects, keeping what the objects were before where it can; null is an empty document */
-  sharedOf(doc: unknown, before?: Shared): Shared;
+  sharedOf: (doc: unknown, before?: Shared) => Shared;
   /* the document a page holds, made of its objects */
-  docOf(shared: Shared): unknown;
+  docOf: (shared: Shared) => unknown;
   /* whether a page's document is to be written once before it is shared, as a mind map whose nodes have no ids */
-  rewrite?(doc: unknown): boolean;
+  rewrite?: (doc: unknown) => boolean;
   /* The items whose documents a document shows besides its own, by their ids, as the GeoJSON data of the layers of a
      map view: a collaboration of the document shares them with it, as one of a hierarchy shares what is under it. */
-  companions?(doc: unknown): readonly string[];
+  companions?: (doc: unknown) => readonly string[];
   /* The files of the item's level a document shows besides its own text, of the paths of that level's files, as a
      Spec Kit shows the files of its project. Where a form says them, the document it shares is { text, files }: the
      page's document and the text of each file by its path, null where it is not shared; the host's page reads and
      saves the files (src/tools/base/collaborate/0.0.1/client/session.ts). */
-  files?(doc: unknown, paths: readonly string[]): readonly string[];
+  files?: (doc: unknown, paths: readonly string[]) => readonly string[];
   /* the text a guest is welcomed with, and what it reads as */
-  welcomeText(identity: DocumentIdentity, shared: Shared): string;
-  welcomed(text: string): Welcomed;
+  welcomeText: (identity: DocumentIdentity, shared: Shared) => string;
+  welcomed: (text: string) => Welcomed;
   /* the text of the document as a guest's page reads it, and the document a text a guest's page wrote reads as */
-  pageText(identity: DocumentIdentity, shared: Shared): string;
-  pageDoc(text: string): { doc: unknown } | { error: string };
+  pageText: (identity: DocumentIdentity, shared: Shared) => string;
+  pageDoc: (text: string) => { doc: unknown } | { error: string };
 }
 
 /* how a kind of item is shared, where it is one a collaboration shares: what collaborate hands the storage
@@ -55,24 +55,24 @@ export interface JsonKind<D, O extends SharedObject> {
   called: string;
   lines: Lines<O>;
   /* whether a value is a document of the kind, and the document of a page that holds none */
-  isDocument(value: unknown): value is D;
-  empty(): D;
-  sharedOf(doc: D, before?: Shared<O>): Shared<O>;
-  docOf(shared: Shared<O>): D;
+  isDocument: (value: unknown) => value is D;
+  empty: () => D;
+  sharedOf: (doc: D, before?: Shared<O>) => Shared<O>;
+  docOf: (shared: Shared<O>) => D;
   /* whether a document is written once before it is shared, as one whose parts have no ids */
-  rewrite?(doc: D): boolean;
+  rewrite?: (doc: D) => boolean;
   /* what a guest's page is told where the text it wrote is no document of the kind */
   wrong: string;
-  companions?(doc: D): readonly string[];
+  companions?: (doc: D) => readonly string[];
 }
 
 /* What collaborate hands a tool that says how its document is shared (src/tools/base/collaborate/0.0.1/service/forms.ts):
    the forms every text and every JSON document is shared with, and the order of a shared list. A tool imports none
    of it, so that it builds and works without collaborate, which then only shares nothing. */
 export interface SharingKit {
-  textForm(kind: string, fileKind: string, called: string): SharedForm;
-  jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): SharedForm;
-  ordersOf(ids: readonly string[], was: ReadonlyMap<string, number>): number[];
+  textForm: (kind: string, fileKind: string, called: string) => SharedForm;
+  jsonForm: <D, O extends SharedObject>(kind: JsonKind<D, O>) => SharedForm;
+  ordersOf: (ids: readonly string[], was: ReadonlyMap<string, number>) => number[];
 }
 /* how a tool says its document is shared, in its service/service.ts: the form itself, or made with what collaborate hands */
 export type Sharing = SharedForm | ((kit: SharingKit) => SharedForm);

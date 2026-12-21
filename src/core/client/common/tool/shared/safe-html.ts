@@ -209,8 +209,8 @@ function inherited(style: CSSStyleDeclaration): string {
 /* what holds rules: a style sheet, and a rule that has rules in it */
 interface Rules {
   readonly cssRules: CSSRuleList;
-  deleteRule(index: number): void;
-  insertRule(rule: string, index?: number): number;
+  deleteRule: (index: number) => void;
+  insertRule: (rule: string, index?: number) => number;
 }
 
 /* The rules of a style sheet, made safe where they are: a rule that is not of the kinds the contract names is taken

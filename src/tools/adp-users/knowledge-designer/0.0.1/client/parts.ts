@@ -71,11 +71,11 @@ export const colourOf = (property: Property, id: string): string => {
 /* what a knowledge table asks of a collaboration, for the table it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
   /* the entry "Collaborate" of its context menu, where the page offers one */
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /* What the table is drawn with, beside what every tool is: which of its views shows, the table a relation names rows

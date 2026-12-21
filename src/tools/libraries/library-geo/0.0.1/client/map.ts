@@ -89,10 +89,10 @@ export interface MapEdit {
    their pointers, the frames of what they selected and the row of who takes part, what this page does, with a place as
    its longitude (x) and latitude (y), and whom it follows. */
 export interface MapTogether {
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /** A point of the page on a map: the place there, and how many degrees of longitude a pixel of the map is there. */

@@ -12,14 +12,14 @@ import type { ToolOffer } from './tool-service';
 export interface ToolFunctionHost {
   /** a setting of the tool's own (toolSettings.<name>.<key>, or toolOwn.<name>.<key> for one only a person or the host
       instance sets), as the levels say it for the person the agent works for; undefined where no level sets it */
-  setting(key: string): Promise<string | boolean | undefined>;
+  setting: (key: string) => Promise<string | boolean | undefined>;
   /** a secret of the tool's own (toolSecrets.<name>.<key>): the person's own, else the host instance's */
-  secret(key: string): Promise<string | undefined>;
+  secret: (key: string) => Promise<string | undefined>;
   /** what the program offers its tools where it runs; the online version offers no network */
   readonly offered: ToolOffer;
   /** asks a host over https, as ide-io allows the tool: those its tool.ts declares, and those its own settings name
       where it declares configuredHosts */
-  ask(address: string, init?: RequestInit): Promise<Response>;
+  ask: (address: string, init?: RequestInit) => Promise<Response>;
 }
 
 /** What a function answers: its words, and what it did in a few words, as the answer's steps list it. A mistake the

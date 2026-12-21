@@ -12,14 +12,14 @@ export * from '../public';
 export interface Synth {
   readonly rate: number;
   /* the program of General MIDI a channel plays, counted from 0; channel 9 is the drums of General MIDI */
-  program(channel: number, program: number): void;
+  program: (channel: number, program: number) => void;
   /* a note of a channel starts or stops, its key as MIDI counts them (60 is middle C), its velocity from 1 to 127 */
-  on(channel: number, key: number, velocity: number): void;
-  off(channel: number, key: number): void;
+  on: (channel: number, key: number, velocity: number) => void;
+  off: (channel: number, key: number) => void;
   /* every note stops at once */
-  silence(): void;
+  silence: () => void;
   /* adds count frames of sound to left and right from start on */
-  render(left: Float32Array, right: Float32Array, start: number, count: number): void;
+  render: (left: Float32Array, right: Float32Array, start: number, count: number) => void;
 }
 
 /* the bank, read once */

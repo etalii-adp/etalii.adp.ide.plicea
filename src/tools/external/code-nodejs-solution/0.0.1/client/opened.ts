@@ -62,19 +62,19 @@ export type NodeSolutionShown = Shown<PackageBox>;
 export interface NodeSolutionView {
   readonly p: PackageView;
   readonly page: Page;
-  choosePage(page: Page): void;
+  choosePage: (page: Page) => void;
   readonly workspaces: readonly WorkspaceRow[];
   readonly addable: readonly Addable[];
-  addWorkspace(path: string): void;
-  removeWorkspace(path: string): void;
-  open(item: Item): void;
+  addWorkspace: (path: string) => void;
+  removeWorkspace: (path: string) => void;
+  open: (item: Item) => void;
   /* installing, building, testing and running */
   readonly runs: NodeRuns;
   readonly scripts: readonly ScriptChoice[];
   readonly script: string;
-  chooseScript(value: string): void;
-  run(): void;
-  runOwn(script: string): void;
+  chooseScript: (value: string) => void;
+  run: () => void;
+  runOwn: (script: string) => void;
 }
 
 /* the name under which this browser keeps the page and the script a person chose of a solution */

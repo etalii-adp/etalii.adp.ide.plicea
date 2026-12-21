@@ -14,8 +14,8 @@ export const leadOf = (item: MenuItem) => {
 /* a dialog with a form around its body */
 /* where a resizable dialog keeps the size its person chose */
 export interface KeptSize {
-  get(): { width: number; height: number } | null;
-  set(size: { width: number; height: number }): void;
+  get: () => { width: number; height: number } | null;
+  set: (size: { width: number; height: number }) => void;
 }
 
 /* what MenuLine shows and what its events do, worked out before it is drawn */

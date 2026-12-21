@@ -173,7 +173,7 @@ async function testsOf(io: ToolCallIo, file: string, from: string): Promise<Test
 }
 
 /* the programs that run, by their ids, to stop one */
-const running = new Map<string, { stop(): void }>();
+const running = new Map<string, { stop: () => void }>();
 
 /** The calls of a tool whose item is a solution or a project file: build, test, run and stop. */
 export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {
@@ -284,7 +284,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       const target = options.solution ? joined(folder, ...(project ?? '').split(/[\\/]/)) : file;
       const id = newShortGuid();
       const words = ['run', '--project', target, '-c', debug ? 'Debug' : configuration];
-      let started: { stop(): void };
+      let started: { stop: () => void };
       try {
         started = await host.io(tool).start(
           'dotnet',

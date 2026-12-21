@@ -172,7 +172,7 @@
       }
     ],
     "typescript/method-signature-style": [
-      "warn",
+      "error",
       "property"
     ],
     "typescript/require-array-sort-compare": [

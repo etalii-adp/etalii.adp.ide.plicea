@@ -27,14 +27,14 @@ export interface From {
 }
 /* what a session sends and hears; to is a peer, or everyone */
 export interface Wire {
-  self(): Promise<From>;
-  send(message: unknown, to?: string): void;
-  onMessage(handler: (message: unknown, from: From) => void): void;
-  onJoin(handler: (from: From) => void): void;
-  onLeave(handler: (from: From) => void): void;
+  self: () => Promise<From>;
+  send: (message: unknown, to?: string) => void;
+  onMessage: (handler: (message: unknown, from: From) => void) => void;
+  onJoin: (handler: (from: From) => void) => void;
+  onLeave: (handler: (from: From) => void) => void;
   /* a connection that could not be made, or the relays that cannot be reached, in words */
-  onTrouble(handler: (trouble: 'relays' | 'direct', words: string) => void): void;
-  close(): Promise<void>;
+  onTrouble: (handler: (trouble: 'relays' | 'direct', words: string) => void) => void;
+  close: () => Promise<void>;
 }
 
 /* the configuration of a room, from the settings: a TURN server is used only where one is set (R2) */

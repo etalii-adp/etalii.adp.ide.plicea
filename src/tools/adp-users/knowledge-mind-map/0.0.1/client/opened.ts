@@ -318,11 +318,11 @@ export const viewWith = ({
 /* what a mind map asks of a collaboration, for the document it shows (spec 102, contracts/tool-contract.md) */
 export interface Together {
   /* the entry "Collaborate" of its context menus, where the page offers one */
-  offer(): MenuEntry | null;
-  presence(): Presence | null;
-  watch(changed: () => void): () => void;
-  report(what: Doing): void;
-  follow(id: string | null): void;
+  offer: () => MenuEntry | null;
+  presence: () => Presence | null;
+  watch: (changed: () => void) => () => void;
+  report: (what: Doing) => void;
+  follow: (id: string | null) => void;
 }
 
 /* the room between two nodes under each other, the room between a node and its branches, and the margin around the

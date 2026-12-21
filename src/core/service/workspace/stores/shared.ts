@@ -149,14 +149,14 @@ export type AgentPart = (workspace: Workspace) => Answerer;
 export interface EnvironmentPart {
   /* the environments, what was started (newest first), what the run button starts and what the environment finds
      wrong with items (which the Problems show after what is wrong in the files), of one project */
-  status(disk: DiskProject): Promise<{
+  status: (disk: DiskProject) => Promise<{
     problems?: Array<MessageInitShape<typeof ProblemSchema>>;
     environments: Array<MessageInitShape<typeof EnvironmentSchema>>;
     runs: Array<MessageInitShape<typeof RunSchema>>;
     defaultRunId: string;
   }>;
   /* starts an item, or every test suite; answers what the page says of it */
-  run(disk: DiskProject, itemId: string, scope: RunScope): Promise<string>;
+  run: (disk: DiskProject, itemId: string, scope: RunScope) => Promise<string>;
 }
 
 /* what every call of the user portal is refused with until the administration portal is set up */

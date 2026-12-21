@@ -27,7 +27,7 @@ export async function connect(inPage?: BackendName): Promise<Storage> {
      waits for that too. The online version on a clone says where its clone stands on a page of its own. */
   const worker = backend as {
     clone?: { state: string };
-    onClone?(listener: (state: { state: string }) => void): () => void;
+    onClone?: (listener: (state: { state: string }) => void) => () => void;
   };
   if (backend.name !== 'clone' && worker.onClone && worker.clone?.state === 'preparing') {
     const stop = worker.onClone(state => {

@@ -17,11 +17,11 @@ export const untilName = (link: Link, now: number): string =>
 
 /* what the host does in a collaboration that runs (FR-023, FR-030 to FR-033) */
 export interface HostControls {
-  copy(address: string): void;
-  setAccess(id: string, access: 'edit' | 'look'): void;
-  disconnect(id: string): void;
-  endLink(code: string): void;
-  addLink(access: 'edit' | 'look', minutes: number): void;
+  copy: (address: string) => void;
+  setAccess: (id: string, access: 'edit' | 'look') => void;
+  disconnect: (id: string) => void;
+  endLink: (code: string) => void;
+  addLink: (access: 'edit' | 'look', minutes: number) => void;
 }
 
 /* what Running shows and what its events do, worked out before it is drawn */

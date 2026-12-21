@@ -302,7 +302,7 @@ const reach = (object: DeepReadonly<ScribblesObject>): number =>
 
 /* the objects of a drawing by their id: what an end of a line names is looked up in it */
 export interface Among {
-  get(id: string): DeepReadonly<ScribblesObject> | undefined;
+  get: (id: string) => DeepReadonly<ScribblesObject> | undefined;
 }
 export const amongOf = (objects: ReadonlyArray<DeepReadonly<ScribblesObject>>): Among =>
   new Map(objects.map(object => [object.id, object]));

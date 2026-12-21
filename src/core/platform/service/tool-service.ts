@@ -25,23 +25,23 @@ export interface ToolServiceHost {
   /** the account that asks, by its id */
   readonly account: string;
   /** a secret of the tool's own settings (toolSecrets.<kind>.<key>): the person's own, else the host instance's */
-  secret(key: string): Promise<string | undefined>;
+  secret: (key: string) => Promise<string | undefined>;
   /** a setting of the tool's own (toolSettings.<kind>.<key>, or toolOwn.<kind>.<key> for one only a person or the host
       instance sets), as the levels say it for this person in this project; undefined where no level sets it */
-  setting(key: string): Promise<string | boolean | undefined>;
+  setting: (key: string) => Promise<string | boolean | undefined>;
   /** what the tool kept for this person under a name, in the program's data folder; null where nothing is kept */
-  kept(name: string): Promise<string | null>;
-  keep(name: string, text: string): Promise<void>;
-  forget(name: string): Promise<void>;
+  kept: (name: string) => Promise<string | null>;
+  keep: (name: string, text: string) => Promise<void>;
+  forget: (name: string) => Promise<void>;
   /** tells the pages that show an item of the tool's kind in the project, under a topic of the tool's own */
-  push(topic: string, body: unknown): void;
+  push: (topic: string, body: unknown) => void;
   readonly offered: ToolOffer;
   /** where the project and the file of the item are on the computer the program runs on, as absolute paths; none
       where the project is no folder there, as in the online version */
   readonly where?: { readonly root: string; readonly file: string };
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
-  io(tool: ToolDeclaring): ToolCallIo;
+  io: (tool: ToolDeclaring) => ToolCallIo;
 }
 
 /** A tool as it says what it reaches: its kind and its io (src/core/platform/kind.ts). */
@@ -62,22 +62,22 @@ export interface ToolCallIo {
   /** the home folder of the person the program runs for */
   readonly home: string;
   readonly files: {
-    read(path: string): Promise<Uint8Array>;
+    read: (path: string) => Promise<Uint8Array>;
     /** what a file holds from a byte on: all of the rest, or as many bytes as length says */
-    readFrom(path: string, at: number, length?: number): Promise<Uint8Array>;
-    list(path: string): Promise<readonly ToolListed[]>;
-    watch(path: string, changed: (names: string[]) => void): () => void;
+    readFrom: (path: string, at: number, length?: number) => Promise<Uint8Array>;
+    list: (path: string) => Promise<readonly ToolListed[]>;
+    watch: (path: string, changed: (names: string[]) => void) => () => void;
   };
-  run(
+  run: (
     command: string,
     args: readonly string[],
     within: { readonly root: string; readonly cwd?: string; readonly timeoutMs?: number },
-  ): Promise<{ readonly code: number; readonly out: string; readonly err: string }>;
+  ) => Promise<{ readonly code: number; readonly out: string; readonly err: string }>;
   /** starts a command that runs on (a program a person runs from the tool), telling what it says line by line and
       how it ended; answers once it started, with how to stop it. With input it takes what is written to it, and with
       bytes what it writes is told as it comes, unsplit, as a program that speaks a protocol of its own needs (a
       debugger's Debug Adapter Protocol) */
-  start(
+  start: (
     command: string,
     args: readonly string[],
     within: {
@@ -87,12 +87,12 @@ export interface ToolCallIo {
       readonly input?: boolean;
     },
     told: {
-      out(line: string, err: boolean): void;
-      exit(code: number): void;
-      bytes?(chunk: Uint8Array): void;
+      out: (line: string, err: boolean) => void;
+      exit: (code: number) => void;
+      bytes?: (chunk: Uint8Array) => void;
     },
-  ): Promise<{ readonly pid: number; stop(): void; write?(data: string | Uint8Array): void }>;
-  ask(address: string, init?: RequestInit): Promise<Response>;
+  ) => Promise<{ readonly pid: number; stop: () => void; write?: (data: string | Uint8Array) => void }>;
+  ask: (address: string, init?: RequestInit) => Promise<Response>;
 }
 
 /** One call a tool's page may make. */
@@ -101,7 +101,7 @@ export interface ToolCall<A = Record<string, unknown>, R = unknown> {
   readonly title: string;
   /** what it takes, held before it runs as an agent function's arguments are */
   readonly arguments: AgentParameters;
-  run(args: A, host: ToolServiceHost): Promise<R> | R;
+  run: (args: A, host: ToolServiceHost) => Promise<R> | R;
 }
 
 /** A tool's calls, by their names. */

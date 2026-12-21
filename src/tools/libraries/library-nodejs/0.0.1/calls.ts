@@ -264,7 +264,7 @@ async function testsOf(io: ToolCallIo, file: string, solution: boolean): Promise
 }
 
 /* the scripts that run, by their ids, to stop one */
-const running = new Map<string, { stop(): void }>();
+const running = new Map<string, { stop: () => void }>();
 
 /** The calls of a tool whose item is a package.json: install, build, test, run, stop and discover. */
 export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {
@@ -377,7 +377,7 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
       await installedFirst(io, root, folder);
       const id = newShortGuid();
       const words = ['--run', script];
-      let started: { stop(): void };
+      let started: { stop: () => void };
       try {
         started = await io.start(
           'node',

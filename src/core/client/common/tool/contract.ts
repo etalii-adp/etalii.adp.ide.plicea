@@ -160,14 +160,14 @@ export interface Redraw {
 
 /* the commands of the Edit menu the tool takes while it shows */
 export interface HostEdits {
-  takes(edits: (() => Edits) | null): void;
-  entries(which: readonly EditCommand[]): MenuEntry[];
+  takes: (edits: (() => Edits) | null) => void;
+  entries: (which: readonly EditCommand[]) => MenuEntry[];
 }
 
 /* what was copied, kept across the tabs of the browser */
 export interface HostClipboard {
-  get(of: string): Copied | null;
-  set(what: Copied): void;
+  get: (of: string) => Copied | null;
+  set: (what: Copied) => void;
 }
 
 /* ide-shell, the frame of the IDE: what the window shows and remembers as far as a tool reads or changes it, opening
@@ -176,32 +176,32 @@ export interface HostClipboard {
 export interface HostShell {
   /* Says that what a tool shows changed: its own view is drawn again, and the Properties too where sheet is true. A
      tool names what it shows, never the parts of the page (the second architecture review, recommendation 4). */
-  redraw(what?: Redraw): void;
+  redraw: (what?: Redraw) => void;
   /* the item the document area shows */
-  document(): Item;
+  document: () => Item;
   /* the name of the person signed in, as what they add says who added it (a note of a mind map) */
-  me(): string;
+  me: () => string;
   /* how a plane of an item was left (pan and zoom), and keeping how it is left now */
-  viewOf(id: string): View | undefined;
-  setView(id: string, view: View): void;
+  viewOf: (id: string) => View | undefined;
+  setView: (id: string, view: View) => void;
   /* the way an item shows in, of the row of views of the document area */
-  shownAs(item: Item): DocMode | undefined;
+  shownAs: (item: Item) => DocMode | undefined;
   /* how a person looks at an item in this browser alone, as the filter of a list: what a tool kept under a name it
      makes of the item's id, and keeping it (null forgets it); it is never written into a file */
-  looked(name: string): unknown;
-  look(name: string, look: unknown): void;
+  looked: (name: string) => unknown;
+  look: (name: string, look: unknown) => void;
   /* whether moving between items and levels is animated (a short zoom or slide), as the button at the bottom right of
      the canvas and the View menu say, and turning it on or off, for every place that offers that button */
-  animated(): boolean;
-  animate(): void;
+  animated: () => boolean;
+  animate: () => void;
   /* opens an item, in a way of it where one is named */
-  openDoc(item: Item, mode?: DocMode): void;
+  openDoc: (item: Item, mode?: DocMode) => void;
   /* opens an item as it is now, with an element of it marked; one that is gone meanwhile is not opened */
-  openNow(item: Item, element?: string): void;
+  openNow: (item: Item, element?: string) => void;
   /* what leads a level higher from the tool of an item; nothing for the root */
-  higher(item: Item): (() => void) | undefined;
+  higher: (item: Item) => (() => void) | undefined;
   /* a tool that shows a document and changes it, with what the Properties, the Toolbox and the pointer change of it */
-  editor<T>(tool: {
+  editor: <T>(tool: {
     View: (shown: Shown<T>) => VNode;
     sheet: (doc: DeepReadonly<T>, element: string, sheets: Sheets<T>) => PropSheet | null;
     empty: () => T;
@@ -225,36 +225,36 @@ export interface HostShell {
         sheets: Sheets<T>,
       ) => ReadonlyArray<PropGroup | Falsy>;
     };
-  }): Tool;
+  }) => Tool;
   /* changes the document of an item (held by holder where that is another), one command */
-  edit<T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item): Promise<unknown>;
+  edit: <T>(item: Item, empty: T, change: (doc: T) => void, holder?: Item) => Promise<unknown>;
   /* changes the documents of several items as one command; answers whether it was written. A document's `from` is
      the document the tool made it from: what reached the document since, as another's change where it is shared, is
      kept beside it, by the kind where it is shared and by merged where it is a text */
-  editSeveral(
+  editSeveral: (
     made: () => ReadonlyArray<{ item: Item; doc: unknown; from?: unknown }> | undefined,
     label: string,
-  ): Promise<boolean>;
+  ) => Promise<boolean>;
   /* whether the tool of an item cannot read its file */
-  unread(item: Item, doc: unknown): boolean;
+  unread: (item: Item, doc: unknown) => boolean;
   /* draws the text of an item as the page's text editor shows it, typed in and saved there, in a language where one
      is named; with laid, the document of an item whose tool shows it in another way as well */
-  text(area: HTMLElement, item: Item, language?: Language, laid?: boolean): void;
+  text: (area: HTMLElement, item: Item, language?: Language, laid?: boolean) => void;
   /* draws that the document is on its way, or that the file cannot be read, in the place of the tool */
-  waiting(area: HTMLElement, item: Item): void;
-  unreadable(area: HTMLElement, item: Item): void;
+  waiting: (area: HTMLElement, item: Item) => void;
+  unreadable: (area: HTMLElement, item: Item) => void;
   /* takes the last change back, or makes it again, as Undo and Redo of the page do */
-  undo(redo: boolean): void;
+  undo: (redo: boolean) => void;
   /* a picture a document of an item shows that is a file of the project, as an address an img can show, and none
      where it is refused or not there */
-  picture(item: Item, address: string): Promise<string | undefined>;
+  picture: (item: Item, address: string) => Promise<string | undefined>;
   /* a text two people changed from the same text, `was`: both changes kept, and where they overlap what the first
      put there followed by what the second put, so that nothing either typed is lost */
-  merged(was: string, first: string, second: string): string;
+  merged: (was: string, first: string, second: string) => string;
   /* the menus, messages and dialogs of the page */
-  menu(items: MenuEntry[], x: number, y: number): void;
-  toast(message: string, actionLabel?: string, action?: () => void): void;
-  dialog(
+  menu: (items: MenuEntry[], x: number, y: number) => void;
+  toast: (message: string, actionLabel?: string, action?: () => void) => void;
+  dialog: (
     title: string,
     body: ComponentChild,
     okLabel: string,
@@ -262,9 +262,9 @@ export interface HostShell {
     leaveLabel?: string,
     other?: { label: string; action: (dialogElement: HTMLElement) => void },
     extras?: DialogExtras,
-  ): void;
-  popup(what: (choose: (item: MenuItem) => void) => ComponentChild, x: number, y: number): HTMLElement;
-  closePopup(): void;
+  ) => void;
+  popup: (what: (choose: (item: MenuItem) => void) => ComponentChild, x: number, y: number) => HTMLElement;
+  closePopup: () => void;
   /* the commands of the Edit menu, and what was copied; a page that offers none says so where it is asked */
   readonly edits: HostEdits;
   readonly clipboard: HostClipboard;
@@ -283,69 +283,69 @@ export type SavedText =
 
 export interface HostHierarchy {
   /* the document of an item as its tool reads it: null where it cannot be read, undefined until it arrives */
-  doc<T>(item: Item): DeepReadonly<T> | null | undefined;
+  doc: <T>(item: Item) => DeepReadonly<T> | null | undefined;
   /* what is known of the file of an item's document, and what of it is held here */
-  state(item: Item): FileState | undefined;
-  held(item: Item): FileState | undefined;
+  state: (item: Item) => FileState | undefined;
+  held: (item: Item) => FileState | undefined;
   /* calls back whenever a document arrives; answers how to stop */
-  onArrive(listener: () => void): () => void;
+  onArrive: (listener: () => void) => () => void;
   /* the text of a file beside the elements of a level, by the level and the file's path from its folder: undefined
      while it is on its way, and asked for again when the project changed (etalii.adp spec 112); outdated, the text it
      had is given while it is read again */
-  file(owner: Item, path: string, outdated?: boolean): FileText | undefined;
+  file: (owner: Item, path: string, outdated?: boolean) => FileText | undefined;
   /* a change the tool has on its way that it did not hand to saveFiles yet, as one waiting for the change before it:
      Undo and Redo wait for it, so that they take back the last change rather than the one before it */
-  onItsWay(change: Promise<unknown>): void;
+  onItsWay: (change: Promise<unknown>) => void;
   /* saves the text of such a file over the version it was read as, as a person's save of it, one step of Undo, and
      answers the version it is now; refused with conflict where the file changed meanwhile */
-  saveFile(owner: Item, path: string, text: string, version: string): Promise<string>;
+  saveFile: (owner: Item, path: string, text: string, version: string) => Promise<string>;
   /* saves several texts as one command and one step of Undo (etalii.adp spec 120): each the text of an item's document
      (item) or of such a file (owner and path), over the version it was read as; refused whole, with nothing written,
      where any of them changed meanwhile. Answers the versions in the order given. */
-  saveFiles(writes: readonly SavedText[], label?: string): Promise<readonly string[]>;
+  saveFiles: (writes: readonly SavedText[], label?: string) => Promise<readonly string[]>;
   /* adds an item of a kind under another, as a command to carry out with act */
-  add(parent: Item, kind: string, folder?: string, file?: string): Promise<Added>;
+  add: (parent: Item, kind: string, folder?: string, file?: string) => Promise<Added>;
   /* sets a key the kind of a file item lets its entry in the .adp carry (an empty value takes it away), as a command to
      carry out with act: one step of Undo, as the Properties' rows of such keys set it (etalii.adp spec 117, FR-028) */
-  setEntryKey(item: Item, key: string, value: string): Promise<Done>;
+  setEntryKey: (item: Item, key: string, value: string) => Promise<Done>;
   /* a list the catalogue offers a choice from, by its name */
-  options(name: string): readonly string[];
+  options: (name: string) => readonly string[];
   /* carries out a command and says what came of it; null where it was refused, which was said */
-  act<T extends Done>(command: Promise<T>): Promise<T | null>;
+  act: <T extends Done>(command: Promise<T>) => Promise<T | null>;
   /* says why something was not done */
-  refused(error: unknown): void;
+  refused: (error: unknown) => void;
   /* runs an item whose kind runs (its tool.ts says run), as the Run menu does, and says what came of it */
-  run(item: Item): Promise<unknown>;
+  run: (item: Item) => Promise<unknown>;
   /* the items of the project */
-  byId(id: string): Item | undefined;
+  byId: (id: string) => Item | undefined;
   /* the item whose file a relative address in the document of another leads to, if any */
-  byPath(from: Item, address: string): Item | undefined;
+  byPath: (from: Item, address: string) => Item | undefined;
   /* the relative address of an item's file from the folder of another's, as byPath reads it back */
-  addressOf(from: Item, to: Item): string;
-  everyItem(): readonly Item[];
-  ofKind(kind: string): Item[];
-  ofTool(tool: ToolName): readonly Item[];
+  addressOf: (from: Item, to: Item) => string;
+  everyItem: () => readonly Item[];
+  ofKind: (kind: string) => Item[];
+  ofTool: (tool: ToolName) => readonly Item[];
   /* the repository a link reads, as it is named */
-  repositoryOf(link: NonNullable<Item['link']>): string;
+  repositoryOf: (link: NonNullable<Item['link']>) => string;
   /* why an item cannot be changed, or null */
-  lockedWhy(item: Item): string | null;
+  lockedWhy: (item: Item) => string | null;
   /* the link an item is read through, where it is read-only for that */
-  readOnlyBy(item: Item): Item | null;
+  readOnlyBy: (item: Item) => Item | null;
   /* why the file of an item cannot be written, or null */
-  unwritable(item: Item): string | null;
+  unwritable: (item: Item) => string | null;
   /* the kinds of the catalogue as the page has read them */
-  kind(name: KindName): KindInfo;
+  kind: (name: KindName) => KindInfo;
   /* the selected item, selecting one, and showing one expanded */
-  selected(): Item;
-  pick(item: Item): void;
-  expand(id: string): void;
+  selected: () => Item;
+  pick: (item: Item) => void;
+  expand: (id: string) => void;
 }
 
 /* ide-symbols, the symbols of the IDE: what of the icons needs the page. The icon set itself, the icon picker and the
    icon of a command of a menu are ide-symbols' own (src/tools/ide/ide-symbols/0.0.1/client/public.ts), which a tool imports */
 export interface HostSymbols {
   /* the icon of an item as it is drawn everywhere: its own or its kind's, in its colour */
-  itemIcon(item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>): VNode;
+  itemIcon: (item: Pick<Item, 'kind' | 'icon' | 'colour' | 'pseudo'>) => VNode;
 }
 
 /* ide-settings, the settings of the IDE (etalii.adp spec 116, FR-012, part D): what holds of a tool's settings on the
@@ -354,35 +354,35 @@ export interface HostSymbols {
 export interface HostSettings {
   /* what holds of a setting of the tool of a kind (ToolSetting), at the most specific level that sets it, or its
      default; undefined for a setting the tool does not have */
-  setting(kind: string, key: string): string | boolean | undefined;
+  setting: (kind: string, key: string) => string | boolean | undefined;
 }
 
 /* ide-properties, the Properties: the part of a tool they show in place of the selection, and the rows a tool shows
    there */
 export interface HostProperties {
   /* the part of a tool the Properties show */
-  inspected(): PropSheet | null;
+  inspected: () => PropSheet | null;
   /* shows a part of the tool in the Properties in place of the selection; again reads it anew when they are drawn */
-  inspect(sheet: PropSheet, again?: () => PropSheet | null, asked?: boolean): void;
+  inspect: (sheet: PropSheet, again?: () => PropSheet | null, asked?: boolean) => void;
   /* stops showing a sheet, where it is the one the Properties show */
-  uninspect(sheet: PropSheet | null): void;
+  uninspect: (sheet: PropSheet | null) => void;
   /* the rows that say where an element leads, and change it */
-  leads<T>(link: string | undefined, sheets: Sheets<T>, set: (doc: T, link: string | undefined) => void): PropGroup;
+  leads: <T>(link: string | undefined, sheets: Sheets<T>, set: (doc: T, link: string | undefined) => void) => PropGroup;
 }
 
 /* ide-problems, the Problems: what was found wrong with an item */
 export interface HostProblems {
   /* says what the tool found wrong with the document of an item while it shows it, which the Problems tool window
      lists instead of a notice of the tool's own; each time it says all of it, and an empty list takes it away */
-  report(item: Item, found: readonly ToolProblem[]): void;
+  report: (item: Item, found: readonly ToolProblem[]) => void;
   /* says that something the person did to an item failed, in the Problems tool window instead of a notice: it stays
      an error of the item until the person dismisses it (etalii.adp's validation rules, Peter 2026-12-13) */
-  failed(item: Item, message: string): void;
+  failed: (item: Item, message: string) => void;
 }
 
 /* ide-toolbox, the Toolbox: what it offers while the tool shows */
 export interface HostToolbox {
-  offers(
+  offers: (
     item: Item,
     onto: string,
     groups: readonly ToolboxGroup[],
@@ -390,12 +390,12 @@ export interface HostToolbox {
     locked?: string,
     ways?: Ways,
     search?: string,
-  ): void;
+  ) => void;
   /* the kinds of item a level takes, as entries, and the kind an entry stands for */
-  kindEntries(kinds: readonly KindName[]): ToolboxEntry[];
-  kindOf(entry: string): KindName;
+  kindEntries: (kinds: readonly KindName[]) => ToolboxEntry[];
+  kindOf: (entry: string) => KindName;
   /* why nothing can be added to an item */
-  lockedBy(item: Item): string;
+  lockedBy: (item: Item) => string;
 }
 /* ide-links, linking items of several documents (Link, and Edit › Link › Find Potential Duplicates): the entry
    "Link" a diagram puts in the context menu of an item of its document, which opens the dialog where the item is
@@ -403,29 +403,29 @@ export interface HostToolbox {
    none yet, the key that starts with @ that the tool's items form gives it (src/core/platform/service/items.ts). */
 export interface HostLinks {
   /* the entry "Link" for an element of the document of an item; null where the page offers no linking */
-  entry(item: Item, key: string, disabled?: string | null): MenuEntry | null;
+  entry: (item: Item, key: string, disabled?: string | null) => MenuEntry | null;
   /* the documents of the project whose items can be linked, each with its items and how many documents hold each
      item's id, as they are now; none where the page offers no linking */
-  documents(): Promise<readonly LinkableDocument[]>;
+  documents: () => Promise<readonly LinkableDocument[]>;
   /* links items of several documents as one command, all called name, sharing the id of the one at target where none
      of them is linked yet; whether it was done (a refusal is said in the Problems) */
-  link(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean>;
+  link: (items: readonly ItemInDocument[], name: string, target: number) => Promise<boolean>;
   /* goes to where an element of the document of an item is linked: the one other document that holds it, opened with
      the element in view, or, where several do, the list of them under from, to pick one; nothing where none does */
-  go(item: Item, key: string, from: HTMLElement): void;
+  go: (item: Item, key: string, from: HTMLElement) => void;
 }
 /* what the part of ide-links does for the page: the two dialogs */
 export interface PageLinks {
   /* the entry of an element's context menu that opens the dialog linking it with an item of another document */
-  entry(item: Item, key: string, disabled?: string | null): MenuEntry;
+  entry: (item: Item, key: string, disabled?: string | null) => MenuEntry;
   /* what linking adds to the Edit menu of the title bar */
-  editEntries(): MenuEntry[];
+  editEntries: () => MenuEntry[];
   /* the documents whose items can be linked, with their items (HostLinks.documents) */
-  documents(): Promise<readonly LinkableDocument[]>;
+  documents: () => Promise<readonly LinkableDocument[]>;
   /* links items as one command (HostLinks.link) */
-  link(items: readonly ItemInDocument[], name: string, target: number): Promise<boolean>;
+  link: (items: readonly ItemInDocument[], name: string, target: number) => Promise<boolean>;
   /* goes to where an element is linked (HostLinks.go) */
-  go(item: Item, key: string, from: HTMLElement): void;
+  go: (item: Item, key: string, from: HTMLElement) => void;
 }
 
 /* The administration (ide-administration, etalii.adp spec 116, FR-001, part F): what the administration portal has
@@ -434,15 +434,15 @@ export interface PageLinks {
    it, and refuses what an administrator does. */
 export interface HostAdministration {
   readonly users: ReadonlyMap<string, UserFacts>;
-  loadUsers(): Promise<void>;
+  loadUsers: () => Promise<void>;
   readonly sizes: ReadonlyMap<string, SizeInfo>;
-  loadSizes(): Promise<void>;
-  calculateSize(id: string): Promise<void>;
-  stopSize(id: string): Promise<void>;
-  repository(repositoryId: string): Promise<RepositoryInfo>;
-  lockOut(user: Item): void;
-  unlock(user: Item): void;
-  setEmail(user: Item, email: string): void;
+  loadSizes: () => Promise<void>;
+  calculateSize: (id: string) => Promise<void>;
+  stopSize: (id: string) => Promise<void>;
+  repository: (repositoryId: string) => Promise<RepositoryInfo>;
+  lockOut: (user: Item) => void;
+  unlock: (user: Item) => void;
+  setEmail: (user: Item, email: string) => void;
 }
 
 /* A participant of a collaboration as a tool draws it (spec 102, contracts/tool-contract.md): its short name, its
@@ -486,16 +486,16 @@ export interface Doing {
 /* a document shared with others while it shows (spec 102) */
 export interface HostCollaborate {
   /* the entry "Collaborate" for the context menu of a document's canvas; null where the page offers none */
-  offer(item: Item): MenuEntry | null;
+  offer: (item: Item) => MenuEntry | null;
   /* what the others are doing; null where the document is not shared */
-  presence(item: Item): Presence | null;
+  presence: (item: Item) => Presence | null;
   /* what this page is doing; sent where the document is shared, and nothing otherwise */
-  report(item: Item, what: Doing): void;
+  report: (item: Item, what: Doing) => void;
   /* follows a participant, or stops following */
-  follow(item: Item, id: string | null): void;
+  follow: (item: Item, id: string | null) => void;
   /* calls back whenever the presence of an item changes, and when it starts or stops being shared; answers how to
      stop */
-  watch(item: Item, changed: () => void): () => void;
+  watch: (item: Item, changed: () => void) => () => void;
 }
 
 /* What every tool may ask of the page: a face of each of the IDE's system tools (src/core/loader/system.ts, IDE_TOOLS), by
@@ -520,9 +520,9 @@ export interface ToolHost {
    service declares, for an item of its kind, and what its service tells the pages that show such an item. A refusal is
    an Error with the sentence it was refused with, which the tool reports in the Problems (host.problems.failed). */
 export interface HostService {
-  call<R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>): Promise<R>;
+  call: <R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>) => Promise<R>;
   /* told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go */
-  on(kind: string, topic: string, run: (body: unknown) => void): () => void;
+  on: (kind: string, topic: string, run: (body: unknown) => void) => () => void;
 }
 
 /* ide-debug, debugging a program a tool starts (Peter, 2026-12-21: "all specifics should come from the tool"). The IDE
@@ -572,39 +572,39 @@ export interface DebugConnection {
   /* what is debugged, as the Debug tool window names it */
   readonly name: string;
   /* whether a file, by its address, is of the program, so that its breakpoints are set */
-  takes(address: string): boolean;
+  takes: (address: string) => boolean;
   /* sets all the breakpoints of a file, by its lines from 1; answers what the debugger made of each */
-  breakpoints(address: string, lines: readonly number[]): Promise<readonly DebugBreakpoint[]>;
-  ready(): Promise<void>;
-  threads(): Promise<readonly DebugThread[]>;
-  frames(thread: number): Promise<readonly DebugFrame[]>;
-  scopes(frame: number): Promise<readonly DebugScope[]>;
-  variables(reference: number): Promise<readonly DebugVariable[]>;
-  resume(thread: number): Promise<void>;
-  pause(thread: number): Promise<void>;
-  stepOver(thread: number): Promise<void>;
-  stepInto(thread: number): Promise<void>;
-  stepOut(thread: number): Promise<void>;
+  breakpoints: (address: string, lines: readonly number[]) => Promise<readonly DebugBreakpoint[]>;
+  ready: () => Promise<void>;
+  threads: () => Promise<readonly DebugThread[]>;
+  frames: (thread: number) => Promise<readonly DebugFrame[]>;
+  scopes: (frame: number) => Promise<readonly DebugScope[]>;
+  variables: (reference: number) => Promise<readonly DebugVariable[]>;
+  resume: (thread: number) => Promise<void>;
+  pause: (thread: number) => Promise<void>;
+  stepOver: (thread: number) => Promise<void>;
+  stepInto: (thread: number) => Promise<void>;
+  stepOut: (thread: number) => Promise<void>;
   /* ends the program and its debugger */
-  stop(): Promise<void>;
+  stop: () => Promise<void>;
   /* calls back with what the debugger tells; answers how to stop */
-  on(listener: (event: DebugEvent) => void): () => void;
+  on: (listener: (event: DebugEvent) => void) => () => void;
 }
 export interface HostDebug {
   /* debugs a program through the connection a tool made to its debugger: the breakpoints of the files it takes are
      set, it is told it is ready, and the Debug tool window shows it; false where the page offers no debugging, or a
      program is debugged already (said in the Problems by the tool) */
-  start(connection: DebugConnection): Promise<boolean>;
+  start: (connection: DebugConnection) => Promise<boolean>;
   /* whether a program is debugged now */
-  debugging(): boolean;
+  debugging: () => boolean;
 }
 /* What the page asks of the part that debugs (ide-debug): the breakpoints a file's lines show in the code editor,
    the line a program stopped at, and setting or taking away a breakpoint by a click beside a line */
 export interface PageDebug {
   /* whether a file, by its address from the project's root, takes breakpoints: its ending is one a tool debugs */
-  takes(address: string): boolean;
-  marks(address: string): { readonly breakpoints: readonly DebugBreakpoint[]; readonly stopped?: number };
-  toggle(address: string, line: number): void;
+  takes: (address: string) => boolean;
+  marks: (address: string) => { readonly breakpoints: readonly DebugBreakpoint[]; readonly stopped?: number };
+  toggle: (address: string, line: number) => void;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -628,8 +628,8 @@ export interface PartState {
 }
 /* what a part keeps for itself beside the window's state: read() where it is drawn, changed() where it changed */
 export interface PartOwn {
-  read(): void;
-  changed(): void;
+  read: () => void;
+  changed: () => void;
 }
 /* the tool windows a part draws */
 export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties' | 'agent' | 'debug';
@@ -638,38 +638,38 @@ export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties
    popups. Each is the page's own, read when it is used. */
 export interface PageReach {
   readonly state: PartState;
-  update<K extends keyof PartState>(member: K, change: (copy: PartState[K]) => void): void;
-  own(): PartOwn;
-  storage(): Storage;
-  project(): ProjectStorage;
+  update: <K extends keyof PartState>(member: K, change: (copy: PartState[K]) => void) => void;
+  own: () => PartOwn;
+  storage: () => Storage;
+  project: () => ProjectStorage;
   /* carries a command out, says why it was refused where it was, and reads git again where it changed */
-  act<T extends Done>(command: Promise<T>): Promise<T | null>;
+  act: <T extends Done>(command: Promise<T>) => Promise<T | null>;
   /* what a refusal that offers another step asks, by the method of that step */
-  onAction(method: string, ask: () => void): void;
-  refused(error: unknown): void;
+  onAction: (method: string, ask: () => void) => void;
+  refused: (error: unknown) => void;
   /* says what failed of what was done in the Problems, or in a notice where the page shows none (failed.ts) */
-  failed(message: string, step?: FailedStep, item?: Item): void;
+  failed: (message: string, step?: FailedStep, item?: Item) => void;
   /* the person's own choices of this browser */
   readonly personal: typeof personal;
   /* what a part keeps in this browser alone under a name, as the breakpoints of a project (null forgets it) */
-  readonly looks: { get(name: string): unknown; set(name: string, look: unknown): void };
+  readonly looks: { get: (name: string) => unknown; set: (name: string, look: unknown) => void };
   /* where the commits of a project stay where it has no remote, and whether the page visits a clone */
-  commitsStay(): string;
-  visitsClone(): boolean;
+  commitsStay: () => string;
+  visitsClone: () => boolean;
   readonly model: {
-    asText(item: Item): boolean;
-    byId(id: string): Item | undefined;
-    crumbsOf(item: Item): Item[];
-    fileUnder(owner: Item, name: string): Item;
-    linkedRepos(): Item[];
-    storedAsFiles(item: Item): boolean;
+    asText: (item: Item) => boolean;
+    byId: (id: string) => Item | undefined;
+    crumbsOf: (item: Item) => Item[];
+    fileUnder: (owner: Item, name: string) => Item;
+    linkedRepos: () => Item[];
+    storedAsFiles: (item: Item) => boolean;
     /* why nothing can be added to an item: it is a repository linked from elsewhere, or in one, or the storage shows
        its document and does not change it, and says why */
-    lockedBy(item: Item): string;
+    lockedBy: (item: Item) => string;
     /* whether an item is still in the hierarchy, the item a file of the File System view belongs to, and the root */
-    alive(item: Item): boolean;
-    ownerOf(item: Item): Item;
-    root(): Item;
+    alive: (item: Item) => boolean;
+    ownerOf: (item: Item) => Item;
+    root: () => Item;
   };
   /* what the Properties tool window shows (ide-properties): the selected item and the sheet of a tool's part that was
      picked, read where the window is drawn, so that it is drawn again when either changes or a tool's sheet did; the
@@ -678,51 +678,51 @@ export interface PageReach {
   readonly properties: {
     /* kept is the sheet as it was picked, which stays the same while the picked part is drawn again: the elements of
        the sheet are made new only for another one */
-    shown(): { item: Item; picked: PropSheet | null; kept: PropSheet | null };
-    sheetOf(item: Item): PropSheet;
-    on(item: Item): PropActions;
-    modeOf(item: Item): ViewMode;
-    showAll(item: Item): boolean;
-    refsOf(item: Item): readonly string[];
+    shown: () => { item: Item; picked: PropSheet | null; kept: PropSheet | null };
+    sheetOf: (item: Item) => PropSheet;
+    on: (item: Item) => PropActions;
+    modeOf: (item: Item) => ViewMode;
+    showAll: (item: Item) => boolean;
+    refsOf: (item: Item) => readonly string[];
     readonly asCheckedOut: string;
     /* the sheet of the part of a tool that was picked in the document that shows, if one was */
-    picked(): PropSheet | null;
+    picked: () => PropSheet | null;
   };
-  open(item: Item, mode?: DocMode): void;
+  open: (item: Item, mode?: DocMode) => void;
   /* draws the document that shows again, as after what a part marks in it changed (the breakpoints of ide-debug) */
-  redrawDocument(): void;
+  redrawDocument: () => void;
   /* opens a file of the project, by its path from the project's root folder, as text, at a line and column of it where
      one is given (etalii.adp spec 117, FR-013) */
-  openAsText(path: string, at?: { readonly line: number; readonly column?: number }): Promise<void>;
+  openAsText: (path: string, at?: { readonly line: number; readonly column?: number }) => Promise<void>;
   /* a tool window's body, the whole of it, showing it, and whether this page offers it at all */
   readonly windows: {
-    body(id: PartWindow): HTMLElement;
-    element(id: PartWindow): HTMLElement;
-    show(id: PartWindow): void;
-    offered(id: PartWindow): boolean;
+    body: (id: PartWindow) => HTMLElement;
+    element: (id: PartWindow) => HTMLElement;
+    show: (id: PartWindow) => void;
+    offered: (id: PartWindow) => boolean;
   };
   readonly kinds: {
     /* a kind by its name (no list of them: every name answers, an unknown one as a plain file) */
     readonly of: Readonly<Record<KindName, KindInfo>>;
     /* every kind of the catalogue, in its order */
-    all(): readonly KindInfo[];
-    colour(item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string;
+    all: () => readonly KindInfo[];
+    colour: (item: Pick<Item, 'kind' | 'colour' | 'pseudo'>) => string;
     /* the word for what a tool is: a diagram, a designer or an editor */
-    word(tool: ToolName): string;
+    word: (tool: ToolName) => string;
   };
   readonly editors: {
     /* the annotations of the code editor, of which commit wrote each line */
-    annotate(item: Item, on?: boolean): void;
-    diffLocal(file: FileNamed, name: string, was?: string): void;
-    diffOfCommit(
+    annotate: (item: Item, on?: boolean) => void;
+    diffLocal: (file: FileNamed, name: string, was?: string) => void;
+    diffOfCommit: (
       file: FileNamed,
       name: string,
       commit: { readonly hash: string; readonly parents: readonly string[] },
       was?: string,
       root?: string,
-    ): void;
-    diffWithLocal(file: FileNamed, name: string, at: string, called?: string): void;
-    askConflicts(): void;
+    ) => void;
+    diffWithLocal: (file: FileNamed, name: string, at: string, called?: string) => void;
+    askConflicts: () => void;
   };
   readonly popups: {
     menu: typeof menu;
@@ -744,8 +744,8 @@ export interface PageReach {
 /* What the page asks of the part that holds the Toolbox (ide-toolbox): what the document area offers from here on, an
    offer made of an item, the kinds of item a level takes as entries, and drawing it again */
 export interface PageToolbox extends HostToolbox {
-  show(what: Offer | null): void;
-  offerFor(
+  show: (what: Offer | null) => void;
+  offerFor: (
     item: Item,
     what: string,
     onto?: string,
@@ -754,51 +754,51 @@ export interface PageToolbox extends HostToolbox {
     locked?: string,
     ways?: Ways,
     search?: string,
-  ): Offer;
-  render(): void;
+  ) => Offer;
+  render: () => void;
 }
 /* What the page asks of the part that holds the Problems (ide-problems): what the tools report they found wrong with the
    documents they show, and every problem there is now, which the Problems, the status bar, the Explorer and the
    Properties list alike */
 export interface PageProblems {
-  report(item: Item, found: readonly ToolProblem[]): void;
-  now(): readonly ShownProblem[];
+  report: (item: Item, found: readonly ToolProblem[]) => void;
+  now: () => readonly ShownProblem[];
   /* lists a failure of something that was done as an error of an item (the root where it is of no item), with a step
      that takes it again where there is one, and shows the Problems; false where this page shows no Problems, which
      says it in a notice then */
-  failed(message: string, item?: Item, step?: FailedStep): boolean;
+  failed: (message: string, item?: Item, step?: FailedStep) => boolean;
 }
 /* What the page asks of the part that holds git's window (ide-git): the commands of the title bar, its keys and the
    Explorer. */
 export interface PageGit {
-  update(): void;
-  askUpdate(): void;
-  push(): void;
-  manageRemotes(root?: string): void;
-  noRemote(): string;
-  newBranch(): void;
-  branches(button: HTMLElement, commands: readonly MenuItem[]): void;
-  history(file: FileNamed, name: string): void;
-  commitShown(hash: string): void;
+  update: () => void;
+  askUpdate: () => void;
+  push: () => void;
+  manageRemotes: (root?: string) => void;
+  noRemote: () => string;
+  newBranch: () => void;
+  branches: (button: HTMLElement, commands: readonly MenuItem[]) => void;
+  history: (file: FileNamed, name: string) => void;
+  commitShown: (hash: string) => void;
 }
 /* What the page asks of the part that holds the Commit tool window (ide-commit): committing and rolling back. */
 export interface PageCommit {
-  commit(files?: readonly FileOf[]): void;
-  rollback(files: readonly FileOf[]): void;
-  rollbackSelected(): void;
+  commit: (files?: readonly FileOf[]) => void;
+  rollback: (files: readonly FileOf[]) => void;
+  rollbackSelected: () => void;
 }
 /* What the page asks of a collaboration where several documents are shared together, as an area with what is under
    it: who looks where, which the Explorer shows, and where a page that follows another is led */
 export interface PageFollowing {
   /* the others by the id of the document each looks at now, which the Explorer shows beside its item; the same map
      while nobody moved to another */
-  places(): ReadonlyMap<string, readonly Collaborator[]>;
+  places: () => ReadonlyMap<string, readonly Collaborator[]>;
   /* where this page, showing an item, follows another who looks at another of the documents now: the id of that
      document, which the page opens; undefined otherwise */
-  leads(item: Item): string | undefined;
+  leads: (item: Item) => string | undefined;
   /* calls back whenever anything of any collaboration of the page changed, as another moving to another document;
      answers how to stop */
-  watchAll(changed: () => void): () => void;
+  watchAll: (changed: () => void) => () => void;
 }
 /* What the page asks of the part that shares documents (etalii.adp spec 113, PageSharing): whether and with how many an
    item is shared, Undo in a shared document, a change the host made, and the end of every sharing. A page whose tools
@@ -809,30 +809,30 @@ export interface PageSharing {
   /* who looks where, and where a page that follows another is led */
   readonly whereabouts?: PageFollowing;
   /* how many take part in an item that is shared, and 0 for one that is not */
-  sharedBy(item: Item): number;
+  sharedBy: (item: Item) => number;
   /* whether an item is shared */
-  shares(item: Item): boolean;
+  shares: (item: Item) => boolean;
   /* a tab of a document was closed: a document shared on its own is shared no longer; a hierarchy stays shared */
-  closed(item: Item): void;
+  closed: (item: Item) => void;
   /* ends every sharing, as the page is left or signed out of */
-  stopAll(): void;
+  stopAll: () => void;
   /* calls back whenever a sharing starts, stops, or someone joins or leaves one */
-  watch(changed: () => void): void;
+  watch: (changed: () => void) => void;
   /* what is shared, in one text that changes when it does */
-  summary(): string;
+  summary: () => string;
   /* takes the host's last step in a shared document back, or does it again: why not, where it could not; undefined
      where the document is not shared on its own */
-  undo(item: Item, again: boolean): Promise<string | undefined> | undefined;
+  undo: (item: Item, again: boolean) => Promise<string | undefined> | undefined;
   /* what Undo and Redo take back and make again there; undefined where the document is not shared on its own */
-  labels(item: Item): { undo: string; redo: string } | undefined;
+  labels: (item: Item) => { undo: string; redo: string } | undefined;
   /* the host changed a shared document: false where it is not shared, and it is written as any other */
-  changed(item: Item, doc: unknown, label: string, from?: unknown): Promise<boolean>;
+  changed: (item: Item, doc: unknown, label: string, from?: unknown) => Promise<boolean>;
 }
 /* What the shared view of a guest asks of the part that shares documents: the presence it draws of the others */
 export interface GuestPresenceOf {
-  roster(participants: readonly Participant[]): void;
-  presence(by: string, doing: Reported): void;
-  changed(): void;
+  roster: (participants: readonly Participant[]) => void;
+  presence: (by: string, doing: Reported) => void;
+  changed: () => void;
   readonly collaborate: HostCollaborate;
   readonly whereabouts?: PageFollowing;
 }
@@ -840,11 +840,11 @@ export interface GuestPresenceOf {
 export interface PartDrawn {
   readonly window: PartWindow;
   readonly stores: readonly string[];
-  draw(): void;
+  draw: () => void;
   /* Where a tool window can show as a document of the document area as well (the "Document panel" of the menu of its
      button and its header): what it has there. What they read is read where the document area is drawn, so it is drawn
      again when that changed. */
-  document?(): WindowDocument;
+  document?: () => WindowDocument;
 }
 /* What a tool window that shows as a document has: the buttons that stand where a document has the ways it shows, in
    their order, and the buttons it has beside the breadcrumbs, at their right, each as its icon */
@@ -858,7 +858,7 @@ export interface WindowButton {
   readonly label: string;
   readonly icon: string;
   readonly on?: boolean;
-  run(): void;
+  run: () => void;
 }
 /* What a tool adds to the page: started once the page shows its project, its windows drawn as the page draws them */
 export interface PagePart {
@@ -867,7 +867,7 @@ export interface PagePart {
      storage */
   readonly serves?: string;
   readonly uses?: string;
-  start?(reach: PageReach): void;
+  start?: (reach: PageReach) => void;
   readonly drawn?: readonly PartDrawn[];
   /* what a part does when the selection, or the part of a tool that was picked, changed */
   readonly follows?: () => void;
@@ -879,43 +879,43 @@ export interface PagePart {
   readonly links?: PageLinks;
   readonly debug?: PageDebug & { readonly host: HostDebug };
   /* the presence the shared view of a guest draws, of the guest's collaboration */
-  guest?(collaboration: GuestCollaboration): GuestPresenceOf;
+  guest?: (collaboration: GuestCollaboration) => GuestPresenceOf;
   /* how each kind of item is shared, as the tools this page is given say it, made with what the part hands them */
   readonly formOf?: FormOf;
 }
 /* what a collaboration needs of the page that hosts it (spec 102): the page builds it and hands it to collaborate's part */
 export interface SharedPage {
   /* the document of an item as the page holds it: undefined while it is on its way */
-  doc(item: Item): unknown;
+  doc: (item: Item) => unknown;
   /* writes it for a collaboration, as no command of the history */
-  write(item: Item, doc: unknown): Promise<void>;
+  write: (item: Item, doc: unknown) => Promise<void>;
   /* the item as it is now, which a rename or a move changed */
-  now(item: Item): Item | undefined;
+  now: (item: Item) => Item | undefined;
   /* an item the page knows, by its id */
-  byId?(id: string): Item | undefined;
+  byId?: (id: string) => Item | undefined;
   /* tells the page that a document it holds may have changed; answers how to stop */
-  onArrive(listener: () => void): () => void;
+  onArrive: (listener: () => void) => () => void;
   /* draws the document again, once it changed */
-  redraw(): void;
+  redraw: () => void;
   /* a wire into a room; the connection is loaded once it is first asked for */
-  wire(room: string, connecting: Connecting): Wire | Promise<Wire>;
+  wire: (room: string, connecting: Connecting) => Wire | Promise<Wire>;
   /* the address of the shared view */
-  sharedView(): string;
+  sharedView: () => string;
   /* the version of the tool the project makes the documents of a kind with, by the name of the kind, where the page
      knows it: the guests of a collaboration are told, and one whose page has another takes no part */
-  toolVersion?(kind: string): string | undefined;
+  toolVersion?: (kind: string) => string | undefined;
   /* What a hierarchy that is shared needs besides: the children of an item that holds items, read and kept up to date
      while holder holds them, as far as they were read; the canvas of a level, with the places of the cards of the
      items named and the arrows between them; a way to write it; and a call whenever the page drew anything again. */
-  children?(item: Item, holder: object): readonly Item[] | undefined;
-  release?(holder: object): void;
-  canvas?(level: Item, shown: ReadonlySet<string>): CanvasDocument;
-  writeCanvas?(level: Item, before: CanvasDocument, after: CanvasDocument): Promise<void>;
-  onChanged?(listener: () => void): () => void;
+  children?: (item: Item, holder: object) => readonly Item[] | undefined;
+  release?: (holder: object) => void;
+  canvas?: (level: Item, shown: ReadonlySet<string>) => CanvasDocument;
+  writeCanvas?: (level: Item, before: CanvasDocument, after: CanvasDocument) => Promise<void>;
+  onChanged?: (listener: () => void) => () => void;
   /* A file of an item's level, as the page has it (undefined while it is on its way), and saving one over the version
      it was read as: what a document whose form shares files of its level needs (SharedForm, `files`). */
-  file?(owner: Item, path: string): SharedFile | undefined;
-  saveFile?(owner: Item, path: string, text: string, version: string): Promise<unknown>;
+  file?: (owner: Item, path: string) => SharedFile | undefined;
+  saveFile?: (owner: Item, path: string, text: string, version: string) => Promise<unknown>;
 }
 /* a file of a level as a collaboration reads it */
 export interface SharedFile {
@@ -942,7 +942,7 @@ export interface RunConfiguration {
   readonly label: string;
   readonly icon: string;
   readonly group: string;
-  run(): void;
+  run: () => void;
   /* where it can be started to be debugged */
   readonly debug?: () => void;
   /* while what it started runs: how it is stopped */

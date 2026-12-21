@@ -93,15 +93,15 @@ export async function mkdtemp(prefix: string): Promise<string> {
 
 /* a file opened to be read: the whole of it is read at once, since the browser's file system has no handles */
 export interface FileHandle {
-  stat(): Promise<Stats>;
-  read(
+  stat: () => Promise<Stats>;
+  read: (
     bytes: Uint8Array,
     offset: number,
     length: number,
     position: number,
-  ): Promise<{ bytesRead: number; buffer: Uint8Array }>;
-  readFile(options?: Options): Promise<string | Buffer>;
-  close(): Promise<void>;
+  ) => Promise<{ bytesRead: number; buffer: Uint8Array }>;
+  readFile: (options?: Options) => Promise<string | Buffer>;
+  close: () => Promise<void>;
 }
 export async function open(path: string, _flags = 'r'): Promise<FileHandle> {
   await current().promises.stat(path);
@@ -121,7 +121,7 @@ export async function open(path: string, _flags = 'r'): Promise<FileHandle> {
 }
 
 /* a folder's entries, one after the other */
-export async function opendir(path: string): Promise<AsyncIterable<Entry> & { close(): Promise<void> }> {
+export async function opendir(path: string): Promise<AsyncIterable<Entry> & { close: () => Promise<void> }> {
   const entries = await current().promises.readdir(path, { withFileTypes: true });
   return {
     async *[Symbol.asyncIterator]() {

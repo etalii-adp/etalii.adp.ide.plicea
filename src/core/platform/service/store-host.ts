@@ -50,13 +50,13 @@ export interface StoreFollowed {
 export interface StoreDisk {
   readonly id: string;
   root: StoreNode;
-  absolute(path: string): Promise<string>;
-  linkedRoots(): Array<{ link: StoreNode; followed: StoreFollowed }>;
-  updating<T>(run: () => Promise<T>): Promise<T>;
-  update(node: StoreNode): Promise<{ before: string; after: string; ref: string; paths: string[] }>;
-  levelsRead(): Promise<void>;
-  node(id: string): StoreNode | undefined;
-  at(path: string): StoreNode | undefined;
+  absolute: (path: string) => Promise<string>;
+  linkedRoots: () => Array<{ link: StoreNode; followed: StoreFollowed }>;
+  updating: <T>(run: () => Promise<T>) => Promise<T>;
+  update: (node: StoreNode) => Promise<{ before: string; after: string; ref: string; paths: string[] }>;
+  levelsRead: () => Promise<void>;
+  node: (id: string) => StoreNode | undefined;
+  at: (path: string) => StoreNode | undefined;
 }
 /* a project that is open */
 export interface OpenedProject {
@@ -74,24 +74,24 @@ export interface OpenedProject {
 export interface StoreConnection {
   /* the id of the account signed in over it; empty before a sign-in */
   account: string;
-  holds(projectId: string, itemId: string): boolean;
+  holds: (projectId: string, itemId: string) => boolean;
 }
 /* the server the program answers calls with, and tells the windows with */
 export interface StoreServer {
-  on<I extends DescMessage, O extends DescMessage>(
+  on: <I extends DescMessage, O extends DescMessage>(
     method: DescMethodUnary<I, O>,
     run: (request: MessageShape<I>, call: StoreCall) => MessageInitShape<O> | Promise<MessageInitShape<O>>,
     afresh?: boolean,
-  ): void;
-  emit<D extends DescMessage>(
+  ) => void;
+  emit: <D extends DescMessage>(
     store: string,
     projectId: string,
     revision: number,
     call: StoreCall,
     schema: D,
     changes: MessageInitShape<D> | MessageShape<D> | ((connection: StoreConnection) => MessageInitShape<D> | null),
-  ): void;
-  connections(each: (connection: StoreConnection) => void): void;
+  ) => void;
+  connections: (each: (connection: StoreConnection) => void) => void;
 }
 /* a document's text as it is to be written: its path, the version it was read as, and its text afterwards */
 export interface StoreDocumentChange {
@@ -112,26 +112,26 @@ export type StoreLinkChange = StoreDocumentChange | StoreRename;
 export interface StoreLinks {
   /* the elements of a project whose tool lists items, and the form of the tool of one; none for a folder, a link or
      what is read through one */
-  holders(opened: OpenedProject): StoreNode[];
+  holders: (opened: OpenedProject) => StoreNode[];
   /* every element of a project that can itself be linked with items: its own, not the root, not one of a link */
-  elements(opened: OpenedProject): StoreNode[];
-  formOf(opened: OpenedProject, node: StoreNode): ItemsForm<unknown> | undefined;
+  elements: (opened: OpenedProject) => StoreNode[];
+  formOf: (opened: OpenedProject, node: StoreNode) => ItemsForm<unknown> | undefined;
   /* the path of the file of an element's document: its own file, or the first of the files its kind is kept as */
-  documentOf(opened: OpenedProject, node: StoreNode): string | undefined;
+  documentOf: (opened: OpenedProject, node: StoreNode) => string | undefined;
   /* the name of an element's kind, and the names of the levels above it, from the project down */
-  kindOf(opened: OpenedProject, node: StoreNode): string;
-  above(opened: OpenedProject, node: StoreNode): string[];
+  kindOf: (opened: OpenedProject, node: StoreNode) => string;
+  above: (opened: OpenedProject, node: StoreNode) => string[];
   /* the size and moment of the file of an element's document, as one mark that changes when the file does; none where it is gone */
-  seen(opened: OpenedProject, node: StoreNode): Promise<string | undefined>;
+  seen: (opened: OpenedProject, node: StoreNode) => Promise<string | undefined>;
   /* the text of the file of an element's document and its version, or why it is no text */
-  read(opened: OpenedProject, node: StoreNode): Promise<{ text: string; version: string } | { notText: string }>;
+  read: (opened: OpenedProject, node: StoreNode) => Promise<{ text: string; version: string } | { notText: string }>;
   /* a file of the program's data folder, outside every project, by its path there */
-  kept(name: string): Promise<string | null>;
-  keep(name: string, text: string): Promise<void>;
+  kept: (name: string) => Promise<string | null>;
+  keep: (name: string, text: string) => Promise<void>;
   /* runs after the command that is being carried out on a project, as the next one */
-  inTurn<T>(opened: OpenedProject, run: () => Promise<T>): Promise<T>;
+  inTurn: <T>(opened: OpenedProject, run: () => Promise<T>) => Promise<T>;
   /* writes documents over the versions they were read as, as one command */
-  write(opened: OpenedProject, call: StoreCall, label: string, changes: readonly StoreLinkChange[]): Promise<void>;
+  write: (opened: OpenedProject, call: StoreCall, label: string, changes: readonly StoreLinkChange[]) => Promise<void>;
   /* asked before a document's text is written: what other documents become with it, as part of the same command */
   follow: (opened: OpenedProject, path: string, text: string) => Promise<readonly StoreLinkChange[]>;
   /* asked before an element takes another name: what the documents that hold an item linked with it become */
@@ -143,17 +143,17 @@ export interface StoreHost {
   links: StoreLinks;
   /* the projects that are open */
   opened: {
-    of(call: StoreCall, projectId: string): Promise<OpenedProject>;
-    changed(projectId: string, paths: Iterable<string>, call?: StoreCall, forGit?: boolean): Promise<void>;
-    tellStatus(opened: OpenedProject, call?: StoreCall): Promise<void>;
+    of: (call: StoreCall, projectId: string) => Promise<OpenedProject>;
+    changed: (projectId: string, paths: Iterable<string>, call?: StoreCall, forGit?: boolean) => Promise<void>;
+    tellStatus: (opened: OpenedProject, call?: StoreCall) => Promise<void>;
     /* told when git's state of a project changed: a store tool sets it */
     gitChanged: (opened: OpenedProject) => void;
   };
   accounts: { byId: (id: string) => StoreAccount | undefined };
   /* who a commit of an account is by, where the program says so and not git */
-  commitsAs?(
+  commitsAs?: (
     account: StoreAccount,
-  ): { name: string; email: string } | undefined | Promise<{ name: string; email: string } | undefined>;
+  ) => { name: string; email: string } | undefined | Promise<{ name: string; email: string } | undefined>;
   /* the program's own folders: an account's changelists and shelf are kept in its data folder */
   folders: { data: string };
   clock: { now: () => number };

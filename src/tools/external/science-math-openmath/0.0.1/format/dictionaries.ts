@@ -151,7 +151,7 @@ function aritiesOf(text: string): Map<string, Arity | 'constant'> {
 export interface DictionaryIndex {
   readonly dictionaries: ReadonlyMap<string, Dictionary>;
   /** A symbol by its dictionary and name. */
-  symbol(cd: string, name: string): SymbolEntry | undefined;
+  symbol: (cd: string, name: string) => SymbolEntry | undefined;
   /** Every symbol, in the order of the subjects and the dictionaries. */
   readonly symbols: readonly SymbolEntry[];
 }

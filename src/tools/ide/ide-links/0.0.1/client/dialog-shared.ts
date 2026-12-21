@@ -23,7 +23,7 @@ export interface LinkGroup {
 }
 
 export interface LinkActions {
-  filter(text: string): void;
-  choose(id: string): void;
-  name(name: string): void;
+  filter: (text: string) => void;
+  choose: (id: string) => void;
+  name: (name: string) => void;
 }
