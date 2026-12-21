@@ -48,11 +48,11 @@ await test('a version of a tool in a folder the host instance names is listed, r
       ['Latest (0.2.0)', 'Latest preview (0.2.0)', `0.2.0 · ${places}`, '0.0.1 · comes with Plicea'],
       'the versions of the mind map',
     );
-    /* in a tooltip on the tool's name, what the version that runs needs and works with, one tool to a line
-       (src/core/platform/kind.ts, ToolNeed) */
+    /* in a tooltip on the tool's name, the tool's id (Peter, 2026-12-21), and what the version that runs needs and
+       works with, one tool to a line (src/core/platform/kind.ts, ToolNeed) */
     const needs = await page.locator('label[for="st-tools.mindmap"][title]').getAttribute('title');
     if (
-      !/^Needs:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(
+      !/^Tool id: knowledge-mind-map\n\nNeeds:\nide-shell >=0\.0\.1 <1\.0\.0\nide-properties >=0\.0\.1 <1\.0\.0\nide-symbols >=0\.0\.1 <1\.0\.0\nide-links >=0\.0\.1 <1\.0\.0\nide-collaboration >=0\.0\.1 <1\.0\.0\nide-hierarchy >=0\.0\.1 <1\.0\.0\n\nOptional:\n(.+\n)*collaborate >=0\.0\.1 <1\.0\.0$/.test(
         needs ?? '',
       )
     )
@@ -129,18 +129,31 @@ await test("a tool taken out of the program's own folder of tools while it runs 
       ['Latest (0.0.1)', 'Latest preview (0.0.1)', '0.0.1 · comes with Plicea'],
       'the versions of the xUnit tests',
     );
-    /* a tool another tool that is on cannot run without cannot be switched off, and says which; once those are off
-       in the dialog, it no longer names them */
+    /* a tool without a kind says its id too, its folder, where its row is keyed by the name it is called */
+    const overpass = await page.locator('label[for="st-tools.overpass"]').getAttribute('title');
+    if (!overpass?.startsWith('Tool id: data-gis-osm-overpass'))
+      throw new Error(`OSM Overpass's name says ${overpass}`);
+    /* a tool another tool that is on cannot run without cannot be switched off, and says which in the tooltip of an
+       info icon left of its switch, not under its row (Peter, 2026-12-21); once one of those is off in the dialog, it
+       no longer names it */
     const library = page.locator('[id="st-tools.library-dotnet"]');
-    const needs = page.locator('.st-row[data-key="tools.library-dotnet"] .st-locked');
+    const why = page.locator('.st-row[data-key="tools.library-dotnet"] .st-toggle .st-info');
     if (!(await library.isDisabled())) throw new Error('the .NET library can be switched off while tools need it');
-    if (!(await needs.innerText()).includes('.NET xUnit tests'))
-      throw new Error(`the .NET library says ${await needs.innerText()}`);
+    if (await page.locator('.st-row[data-key="tools.library-dotnet"] .st-locked').count())
+      throw new Error('why the .NET library cannot be switched off is still said under its row');
+    const [icon, box] = [await why.boundingBox(), await library.boundingBox()];
+    if (!icon || !box || icon.x + icon.width > box.x)
+      throw new Error("the info icon is not left of the library's switch");
+    await why.hover();
+    const tip = page.locator('.st-row[data-key="tools.library-dotnet"] .st-tip');
+    await tip.waitFor();
+    if (!(await tip.innerText()).includes('.NET xUnit tests'))
+      throw new Error(`the .NET library says ${await tip.innerText()}`);
     await page.locator('[id="st-tools.code-net-tests-xunit"]').uncheck();
     await page.waitForFunction(
       () =>
         !document
-          .querySelector('.st-row[data-key="tools.library-dotnet"] .st-locked')
+          .querySelector('.st-row[data-key="tools.library-dotnet"] .st-tip')
           ?.textContent?.includes('.NET xUnit tests'),
     );
     await page.locator('[id="st-tools.code-net-tests-xunit"]').check();

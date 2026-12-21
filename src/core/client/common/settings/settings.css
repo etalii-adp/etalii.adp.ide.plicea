@@ -205,6 +205,19 @@
 .st-row .in {
   height: 24px;
 }
+/* a switch, with the info icon that says why it cannot be changed to its left, outside its place, so that the switches
+   of all rows stay in one line */
+.st-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  flex: none;
+}
+.st-toggle > .st-info-at {
+  position: absolute;
+  right: calc(100% + 4px);
+}
 .st-row input[type='checkbox'] {
   justify-self: start;
   flex: none;
