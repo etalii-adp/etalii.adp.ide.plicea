@@ -126,7 +126,7 @@ export const CONTEXT_BUTTON = 2;
 export const PIXELS_PER_MM = 96 / 25.4;
 
 /* VexFlow and Bravura, loaded the first time a score is shown */
-export let loaded: Engraving | undefined;
+let loaded: Engraving | undefined;
 
 /* loads them, and keeps them for the next score */
 export const loadEngraving = (): Promise<Engraving> => engraving().then(done => (loaded = done));

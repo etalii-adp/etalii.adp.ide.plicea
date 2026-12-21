@@ -6,6 +6,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { versioned, versionless, versionOf } from './tool-needs.mjs';
+import { textOrder } from './order.mjs';
 
 /* the sets whose tools can be loaded in another version: the user portal's */
 /* the sets whose tools can be loaded in another version: the user portal's, with the libraries its tools share and the
@@ -228,7 +229,11 @@ export function lentModules(root) {
       const { outside, packages } = outsideOf(root, folder, side);
       for (const one of [...outside, ...packages]) sides[side].add(one);
     }
-  return { client: [...sides.client].sort(), service: [...sides.service].sort(), serve: [...sides.serve].sort() };
+  return {
+    client: [...sides.client].sort(textOrder),
+    service: [...sides.service].sort(textOrder),
+    serve: [...sides.serve].sort(textOrder),
+  };
 }
 
 /* What a page has before any tool is shown, which it lends at once: Preact and the page's own modules. Every other

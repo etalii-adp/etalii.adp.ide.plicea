@@ -2,6 +2,7 @@
    (etalii.adp spec 112, contracts/spec-kit-reading.md, sections 1 to 3). Nothing here reads a file: the designer hands
    it the paths and the texts it has. */
 import type { TaskFile } from './tasks';
+import { textOrder } from '../../../../../../core/platform/order';
 
 /* the tabs of a feature, in their order */
 export const TABS = [
@@ -143,7 +144,14 @@ export function projectOf(paths: readonly string[], root: string): Project {
       Number(a.number) - Number(b.number) ||
       a.folder.localeCompare(b.folder),
   );
-  return { root, constitution, memory: memory.sort(), features, others: others.sort(), specify };
+  return {
+    root,
+    constitution,
+    memory: memory.sort(textOrder),
+    features,
+    others: others.sort(textOrder),
+    specify,
+  };
 }
 
 /* The stage of a feature, from the documents it has and the ticks of its tasks (contract, section 3). */

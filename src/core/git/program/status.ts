@@ -18,6 +18,7 @@ import { gitCommand, knownVersion, onGitChanged, tooOld } from './executable';
 import { git } from './answers';
 import { withMoves } from './moves';
 import { type Changed, type GitRoot, type RefRead, type RemoteRead, type RootRead } from '../port';
+import { textOrder } from '../../platform/order';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
@@ -468,4 +469,4 @@ export const conflictedIn = (state: RootRead): string[] =>
   state.changed
     .filter(change => change.state === ChangeState.CONFLICTED)
     .map(change => change.path)
-    .sort();
+    .sort(textOrder);

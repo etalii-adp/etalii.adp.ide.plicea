@@ -25,6 +25,7 @@ import { changing } from '../../../git/program/run';
 import { versionOf } from '../text';
 import { writeWhole, type Step } from '../write';
 import { toolOf } from '../../../platform/kind';
+import { textOrder } from '../../../platform/order';
 
 const VERSION = '0.0.1';
 const typed = (name: string): string => `adp/admin-${name}@${VERSION}`;
@@ -219,7 +220,7 @@ export class DataFolder {
     const onDisk = (await readdir(at, { withFileTypes: true }).catch(() => []))
       .filter(entry => entry.isDirectory())
       .map(entry => entry.name)
-      .sort();
+      .sort(textOrder);
     for (const folder of [...new Set([...entered.filter(name => onDisk.includes(name)), ...onDisk])]) {
       const file = `${USERS_FOLDER}/${folder}/${SETTINGS_FILE}`;
       const settings = await settingsIn(join(at, folder));

@@ -5,6 +5,7 @@
    write of git's is told as one of the program's is. */
 import LightningFS from '@isomorphic-git/lightning-fs';
 import { gathering, idbBackend, type Gathering } from './gathered';
+import { textOrder } from '../../platform/order';
 
 /** What the program and isomorphic-git ask of a file's or a folder's state. */
 export interface Stats {
@@ -156,7 +157,7 @@ export function browserFs(
     },
     readdir: (async (path: string, options?: { withFileTypes?: boolean }) => {
       const at = normal(path);
-      const names = (await lightning.readdir(at)).sort();
+      const names = (await lightning.readdir(at)).sort(textOrder);
       if (!options?.withFileTypes) return names;
       const entries: Entry[] = [];
       for (const name of names) {

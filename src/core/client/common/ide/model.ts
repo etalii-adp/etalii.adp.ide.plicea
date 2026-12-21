@@ -11,6 +11,7 @@ import type { Item, Problem, ToolName, ViewMode } from './types';
 import { FILE } from '../../../loader/system';
 
 /* the root of the project that is open */
+// oxlint-disable-next-line import/no-mutable-exports -- set by bindModel() when a project opens, then only read
 export let ROOT: Item;
 /* called once the project is open */
 export function bindModel(): void {

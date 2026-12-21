@@ -8,6 +8,7 @@ import { atomProblem } from './chemistry';
 import { atomKey, bondKey, moleculeKey } from './edit';
 import { structureOf } from './model';
 import { placeOf, type CmlDocument } from './read';
+import { textOrder } from '../../../../../core/platform/order';
 
 export interface CmlFinding {
   readonly message: string;
@@ -106,7 +107,7 @@ export function findingsOf(document: CmlDocument): CmlFinding[] {
           ...where,
           element,
         });
-      const pair = [bond.from, bond.to].sort().join(' ');
+      const pair = [bond.from, bond.to].sort(textOrder).join(' ');
       if (pairs.has(pair))
         found.push({ message: 'Two bonds join the same two atoms.', severity: 'warning', ...where, element });
       pairs.add(pair);

@@ -19,6 +19,7 @@ import {
   type Repository,
 } from './repository';
 import git from 'isomorphic-git';
+import { textOrder } from '../../platform/order';
 
 export function reads(r: Repository): Answering {
   const { settings, fs, at, shallowOf, commitOf, commitNamed, headOf, branchOf, reachable, logOf, upstreamOf, apart } =
@@ -96,7 +97,7 @@ export function reads(r: Repository): Answering {
       } else if (a) gone.push(path);
       else come.push(path);
     }
-    for (const path of gone.sort()) {
+    for (const path of gone.sort(textOrder)) {
       const moved = come.find(other => to.get(other)?.oid === from.get(path)?.oid);
       if (moved) {
         come.splice(come.indexOf(moved), 1);
@@ -132,7 +133,7 @@ export function reads(r: Repository): Answering {
     headTag: async dir => {
       const head = await headOf(dir);
       if (!head) return '';
-      for (const tag of (await git.listTags({ ...at(dir) })).sort())
+      for (const tag of (await git.listTags({ ...at(dir) })).sort(textOrder))
         if ((await commitNamed(dir, `refs/tags/${tag}`)) === head) return tag;
       return '';
     },
@@ -172,7 +173,7 @@ export function reads(r: Repository): Answering {
     containing: async (dir, [commit]) => {
       const oid = await commitNamed(dir, String(commit));
       const names: string[] = [];
-      for (const branch of (await git.listBranches({ ...at(dir) })).sort())
+      for (const branch of (await git.listBranches({ ...at(dir) })).sort(textOrder))
         if ((await reachable(dir, await commitNamed(dir, `refs/heads/${branch}`))).has(oid)) names.push(branch);
       const remotes: string[] = [];
       for (const remote of await git.listRemotes({ ...at(dir) }))
@@ -182,7 +183,7 @@ export function reads(r: Repository): Answering {
             (await reachable(dir, await commitNamed(dir, `refs/remotes/${remote.remote}/${branch}`))).has(oid)
           )
             remotes.push(`${remote.remote}/${branch}`);
-      return [...names, ...remotes.sort()];
+      return [...names, ...remotes.sort(textOrder)];
     },
     show: async (dir, [hash, root]) => {
       const oid = await commitNamed(dir, String(hash));

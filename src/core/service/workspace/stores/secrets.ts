@@ -10,6 +10,7 @@ import { Refused } from '../../../storage/backend';
 import { AGENT_SETTINGS, agentHolds, isSecretKey, type AgentLevel } from '../../../storage/rules';
 import { readKept, writeKept } from '../system';
 import type { Account } from '../accounts';
+import { textOrder } from '../../../platform/order';
 
 /* where the secrets are kept, in the settings folder of the program */
 export const HOST_SECRETS = 'host-secrets.yaml';
@@ -41,7 +42,8 @@ export async function secretsIn(file: string): Promise<Record<string, string>> {
 }
 
 /* the keys of the secrets a file keeps, never their values */
-export const secretNamesIn = async (file: string): Promise<string[]> => Object.keys(await secretsIn(file)).sort();
+export const secretNamesIn = async (file: string): Promise<string[]> =>
+  Object.keys(await secretsIn(file)).sort(textOrder);
 
 /* sets a secret in its file, or removes it where value is empty; a key that is no secret of the agent or of a tool is
    refused */
@@ -53,7 +55,7 @@ export async function keepSecret(file: string, key: string, value: string): Prom
   else delete secrets[key];
   const sorted = Object.fromEntries(
     Object.keys(secrets)
-      .sort()
+      .sort(textOrder)
       .map(name => [name, secrets[name]]),
   );
   await writeKept(

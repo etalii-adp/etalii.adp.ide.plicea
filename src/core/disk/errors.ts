@@ -3,6 +3,7 @@
    Nothing here reads a disk. */
 import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
 import { GROUP_TYPE } from '../loader/system';
+import { textOrder } from '../platform/order';
 
 export type ErrorCode =
   | 'duplicate-id'
@@ -64,7 +65,7 @@ export function duplicateIds(carried: Iterable<Carried>): DiskError[] {
     .map(same => ({
       code: 'duplicate-id' as const,
       message: `${same.map(one => `"${one.name}"`).join(' and ')} carry the same id, ${same[0].id}. An id is carried by one element.`,
-      paths: [...new Set(same.flatMap(one => [one.settings, one.path]))].sort(),
+      paths: [...new Set(same.flatMap(one => [one.settings, one.path]))].sort(textOrder),
       itemId: same[0].id,
     }));
 }

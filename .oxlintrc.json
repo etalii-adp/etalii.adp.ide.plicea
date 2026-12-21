@@ -162,7 +162,7 @@
     "import/no-default-export": "warn",
     "typescript/consistent-type-imports": "warn",
     "typescript/no-import-type-side-effects": "warn",
-    "import/no-mutable-exports": "warn",
+    "import/no-mutable-exports": "error",
     "no-extend-native": "error",
     "no-implicit-globals": "error",
     "no-underscore-dangle": [
@@ -174,6 +174,12 @@
     "typescript/method-signature-style": [
       "warn",
       "property"
+    ],
+    "typescript/require-array-sort-compare": [
+      "error",
+      {
+        "ignoreStringArrays": false
+      }
     ]
   },
   "ignorePatterns": [
@@ -205,7 +211,8 @@
         "typescript/no-unsafe-assignment": "off",
         "typescript/no-unsafe-call": "off",
         "typescript/no-unsafe-member-access": "off",
-        "typescript/no-unsafe-return": "off"
+        "typescript/no-unsafe-return": "off",
+        "typescript/require-array-sort-compare": "off"
       }
     },
     {

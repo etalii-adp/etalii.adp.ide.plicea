@@ -24,6 +24,7 @@ import {
   type AgentHeld,
 } from './secrets';
 import { accountOf, type Workspace } from './shared';
+import { textOrder } from '../../../platform/order';
 
 /* the names of the files the levels are kept in */
 export const HOST_SETTINGS = 'host-settings.yaml';
@@ -72,7 +73,7 @@ async function followToolSettings(workspace: Workspace, project: Opened): Promis
 async function writeLevel(file: string, level: Record<string, string>): Promise<void> {
   const kept = Object.fromEntries(
     Object.keys(level)
-      .sort()
+      .sort(textOrder)
       .map(key => [key, JSON.parse(level[key]) as unknown]),
   );
   await writeKept(

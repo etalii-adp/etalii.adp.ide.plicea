@@ -19,6 +19,7 @@ import { LoadedRegistry } from '../../loader/registry';
 import { failed } from './ide/failed';
 import type { LoadedFiles } from './ide/portal';
 import { GIVEN_TO_PAGES, onFormsArrived, placeReads } from './tools-given';
+import { textOrder } from '../../platform/order';
 /* what a version's code for the pages takes of the page is lent as it is to the packages Plicea comes with */
 import './page-tools-given';
 
@@ -67,7 +68,7 @@ interface ClientSide {
 export async function loadTools(versions: readonly LoadedFiles[]): Promise<boolean> {
   const now = versions
     .map(one => `${one.tool}@${one.version}#${one.hash ?? ''}`)
-    .sort()
+    .sort(textOrder)
     .join(' ');
   if (now === taken) return false;
   taken = now;

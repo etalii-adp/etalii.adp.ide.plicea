@@ -4,6 +4,7 @@
    indent of where it goes and with the file's own line ending and indent step, so that a notebook Jupyter wrote stays
    as Jupyter would write it, and everything a change does not touch stays as it was. */
 import type { JArray, JObject, JValue, Span } from './json';
+import { textOrder } from '../../../../../core/platform/order';
 
 export interface Splice extends Span {
   readonly text: string;
@@ -49,7 +50,7 @@ export function dumped(value: unknown, layout: Layout, depth = 0): string {
   }
   const keys = Object.keys(value as object)
     .filter(key => (value as Record<string, unknown>)[key] !== undefined)
-    .sort();
+    .sort(textOrder);
   if (!keys.length) return '{}';
   return `{${layout.eol}${keys
     .map(key => `${inner}${JSON.stringify(key)}: ${dumped((value as Record<string, unknown>)[key], layout, depth + 1)}`)

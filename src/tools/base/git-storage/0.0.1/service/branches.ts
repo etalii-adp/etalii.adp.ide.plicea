@@ -20,6 +20,7 @@ import {
 import { MIDDLE, stoppedAt, pathsOf, commitOf, fileOf } from './context';
 import type { GitContext } from './steps';
 import { accountOf, inTurn, type Account, type Call, type Opened } from './host';
+import { textOrder } from '../../../../../core/platform/order';
 
 export function serveBranches(context: GitContext): void {
   const { workspace, server, listsOf, tell, project, own, now, seen, byGit, changesAside, notInTheMiddle } = context;
@@ -90,7 +91,7 @@ export function serveBranches(context: GitContext): void {
           IN_THE_WAY,
           `Your local changes to the following ${way.length === 1 ? 'file' : 'files'} would be overwritten by checkout:\n${way
             .map(change => change.path)
-            .sort()
+            .sort(textOrder)
             .join('\n')}`,
         );
       let back = (): Promise<string> => Promise.resolve('');

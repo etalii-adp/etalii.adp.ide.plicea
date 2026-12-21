@@ -18,6 +18,7 @@ import {
   replaced,
   type Splice,
 } from './write';
+import { textOrder } from '../../../../../core/platform/order';
 
 /** The text of a notebook that can be changed: read, and with its cells where a notebook keeps them. */
 export function editable(text: string): Notebook & { root: JObject } {
@@ -129,7 +130,7 @@ function dumpedRaw(value: Record<string, unknown>, layout: ReturnType<typeof lay
   const outer = layout.step.repeat(depth);
   const keys = Object.keys(value)
     .filter(key => value[key] !== undefined)
-    .sort();
+    .sort(textOrder);
   return `{${layout.eol}${keys
     .map(key => {
       const one = value[key];

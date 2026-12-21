@@ -113,5 +113,6 @@ export interface OwnSettings {
 }
 
 /* what the page said; a part asks it when it draws, which is after the page said it */
+// oxlint-disable-next-line import/no-mutable-exports -- set once by says() when the page starts, then only read
 export let portal: Portal;
 export const says = (said: Portal): void => void (portal = said);

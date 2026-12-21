@@ -3,6 +3,7 @@
    into code, since the pages of Plicea run no code made at run time (their content security policy has no
    'unsafe-eval', which Ajv's compiled checks need). A keyword it does not know stops it at once, so that a newer schema
    that asks more is noticed rather than half checked. Nothing here reads a disk. */
+import { textOrder } from '../../../../../core/platform/order';
 
 export type Schema = boolean | { readonly [keyword: string]: unknown };
 
@@ -98,7 +99,7 @@ const sorted = (value: unknown): unknown =>
   value && typeof value === 'object' && !Array.isArray(value)
     ? Object.fromEntries(
         Object.keys(value)
-          .sort()
+          .sort(textOrder)
           .map(key => [key, sorted((value as Record<string, unknown>)[key])]),
       )
     : Array.isArray(value)

@@ -14,6 +14,7 @@ import { drumAt, DRUMS, pitchOfDrum } from './drums';
 import { marksOf, nameOf } from './pitch';
 import { readScore } from './read';
 import { readLily } from './syntax';
+import { textOrder } from '../../../../../core/platform/order';
 
 /* the texts of a score by their path, '' for its own file */
 export type Texts = ReadonlyMap<string, string>;
@@ -93,7 +94,7 @@ function written(score: Score): MusicEvent[] {
         if (!starts.has(key)) starts.set(key, event);
       }
   const all: MusicEvent[] = [];
-  for (const file of [...files.keys()].sort())
+  for (const file of [...files.keys()].sort(textOrder))
     all.push(...[...files.get(file)!.values()].sort((a, b) => a.from.start - b.from.start));
   writtenOf.set(score, all);
   return all;

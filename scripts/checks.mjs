@@ -11,6 +11,7 @@ import { posix } from 'node:path';
 import { parse } from 'yaml';
 import { exampleData, exampleNamed } from './example.mjs';
 import { versionless, versionOf } from './tool-needs.mjs';
+import { textOrder } from './order.mjs';
 
 const src = 'src/core';
 /* the code of Plicea: its core, its tools, and the program that is started (src/service/) */
@@ -28,7 +29,7 @@ const BACKEND_TOOL =
 const isBackendTool = file => BACKEND_TOOL.test(file);
 /* the contracts of the catalogue every tool and the page go by */
 const CATALOGUE_CONTRACT =
-  /^src\/core\/(platform\/(kind|formerly|starting|client\/[\w-]+)|loader\/client\/[\w-]+)(\.ts)?$/;
+  /^src\/core\/(platform\/(kind|formerly|starting|order|client\/[\w-]+)|loader\/client\/[\w-]+)(\.ts)?$/;
 /* What every tool goes by, which is no tool: the platform, what a tool declares itself with and is handed
    (src/core/platform/), and the loader, which finds the tools, loads them and gives them to the page and the service
    (src/core/loader/). They were src/tools' own files until they moved into the core, and the rules hold them as they
@@ -276,6 +277,8 @@ function formMay(file, named) {
     reached === storage + 'ids' ||
     /* the one way every id is made (a ShortGuid), with which a starter names what it holds */
     reached === 'src/core/platform/ids' ||
+    /* the one order names are kept in where they are written */
+    reached === 'src/core/platform/order' ||
     /* the shapes of the documents, types alone, which the IDE's hierarchy hands the forms (etalii.adp spec 116) */
     (file === HIERARCHY_FORM && reached === storage + 'documents') ||
     reached === SYMBOLS + 'colours' ||
@@ -956,7 +959,7 @@ export function cyclesIn(texts) {
           onStack.delete(one);
           circle.push(one);
         } while (one !== file);
-        if (circle.length > 1) circles.push(circle.sort());
+        if (circle.length > 1) circles.push(circle.sort(textOrder));
       }
     }
   }
