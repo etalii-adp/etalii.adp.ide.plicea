@@ -10,6 +10,7 @@ import { personal } from '../../../storage';
 import { act, project, storage } from './storage';
 import type { Item } from './types';
 import type { SharedPage } from '../tool/contract';
+import { BASE_TOOLS, PAGE_TOOLS } from '../../../loader/client/page-tools';
 import type { CanvasDocument } from '../../../storage/collaborate/canvas';
 import { connectingFor, sharedViewFor } from '../../../storage/collaborate/wire';
 
@@ -98,6 +99,7 @@ export const sharedPage: SharedPage = {
   /* the shared view, with the relays this page meets its guests at */
   sharedView: () =>
     sharedViewFor(new URL(storage.identity.sharedView || SHARED_VIEW, location.href).href, connectingNow()),
+  toolVersion: kind => PAGE_TOOLS.versionOf(kind) ?? BASE_TOOLS.versionOf(kind),
   children: (item, holder) => {
     if (!project.solution.held(item, holder)) void project.solution.expand(item, holder);
     return item.children;

@@ -40,7 +40,7 @@ import { applyGestures, DEFAULT_GESTURES } from '../tool/shared/gestures';
 import { switchOff, toolKinds } from './kinds';
 import { portal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
-import { project } from './storage';
+import { project, storage } from './storage';
 import type { EntryColumn, ToolSetting } from '../tool/types';
 
 export type LevelName = 'host' | 'user' | 'workspace' | 'project';
@@ -699,11 +699,12 @@ export function applyLayered(): void {
   }
   /* the versions of tools the project runs that the page did not come with: taken in, and what shows drawn again */
   const running = (project?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
-  void portal?.loadTools?.(running).then(changed => {
-    if (changed) {
-      toolChanged();
-      pageChanged();
-    }
+  void portal?.loadTools?.(running).then(async changed => {
+    if (!changed) return;
+    /* a tool that was added or taken away while the program runs is a kind more or less: the catalogue is read again */
+    await storage.catalogue.load().catch(() => undefined);
+    toolChanged();
+    pageChanged();
   });
   const animate = resolved(settingOf('appearance.animate')!);
   if (animate.from !== 'default') state.animated = animate.value === true;

@@ -1187,6 +1187,20 @@ export class DiskProject {
     }
     return true;
   }
+  /* The tools of these kinds are others now, as when the project runs another version of one, switched one off or on,
+     or one was loaded anew: the documents of those kinds are read and checked again by the next refresh, with the tool
+     that runs now. Answers whether there are any. */
+  useTools(kinds: ReadonlySet<string>): boolean {
+    let any = false;
+    for (const node of this.byId.values()) {
+      const kind = this.kind(node)?.name;
+      if (!kind || !kinds.has(kind) || node.found.folder) continue;
+      node.seen = undefined;
+      this.rekeyed.add(node);
+      any = true;
+    }
+    return any;
+  }
   /* Reads again the folders that hold the paths that are named, each from the project's root folder, and says what
      differs from what was read before. A path nothing was read of yet changes nothing that anybody was told. */
   refresh(paths: Iterable<string>): Promise<Differences> {

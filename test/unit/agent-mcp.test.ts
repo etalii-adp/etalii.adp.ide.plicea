@@ -103,3 +103,42 @@ test('a web page, an address nobody was given, and a closed one are refused', as
   mcp.close(token);
   assert.equal((await post(url, { jsonrpc: '2.0', id: 1, method: 'ping' })).status, 404);
 });
+
+test('a client that listens is told when the functions of its session are others, and not when they are the same', async () => {
+  const { token, url } = await mcp.open();
+  mcp.bind(token, tools);
+  const init = (await (
+    await post(url, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18' } })
+  ).json()) as { result: { capabilities: { tools: { listChanged: boolean } } } };
+  assert.equal(init.result.capabilities.tools.listChanged, true);
+  /* a GET that asks for no stream is refused, as before */
+  assert.equal((await fetch(url)).status, 405);
+  const stream = await fetch(url, { headers: { accept: 'text/event-stream' } });
+  assert.equal(stream.status, 200);
+  assert.match(stream.headers.get('content-type') ?? '', /text\/event-stream/);
+  const reader = stream.body!.getReader();
+  const decoder = new TextDecoder();
+  let heard = '';
+  const hear = async (until: RegExp): Promise<void> => {
+    while (!until.test(heard)) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      heard += decoder.decode(value);
+    }
+  };
+  await hear(/open/);
+  /* the same functions bound again say nothing; a tool that is gone, as one switched off or unloaded, is told */
+  mcp.bind(token, { ...tools });
+  mcp.bind(token, { ...tools, tools: tools.tools.slice(0, 1) });
+  await hear(/list_changed/);
+  assert.equal(heard.match(/notifications\/tools\/list_changed/g)?.length, 1);
+  const listed = (await (await post(url, { jsonrpc: '2.0', id: 2, method: 'tools/list' })).json()) as {
+    result: { tools: { name: string }[] };
+  };
+  assert.deepEqual(
+    listed.result.tools.map(tool => tool.name),
+    ['list_documents'],
+  );
+  mcp.close(token);
+  assert.equal((await reader.read()).done, true);
+});

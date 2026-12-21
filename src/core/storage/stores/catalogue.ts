@@ -58,6 +58,11 @@ export class CatalogueStore {
     const snapshot = await this.link.call(Catalogue.method.read, {});
     this.product = snapshot.product;
     this.defaultAccepts = snapshot.defaultAccepts;
+    /* read again while a project is open, as when a tool was added or taken away while the program runs: a kind
+       that is no longer there is gone here too */
+    const there = new Set(snapshot.kinds.map(kind => kind.name));
+    for (const name of Object.keys(this.kinds)) if (!there.has(name)) delete this.kinds[name];
+    for (const name of Object.keys(this.takes)) if (!there.has(name)) delete this.takes[name];
     for (const kind of snapshot.kinds) {
       this.kinds[kind.name] = {
         name: kind.name,

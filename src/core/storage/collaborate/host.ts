@@ -32,6 +32,7 @@ import {
   type Participant,
   type RefusedCode,
   type SharedItem,
+  type SharedTool,
 } from './protocol';
 
 /* how long a link can be used to join, in minutes (FR-022) */
@@ -86,6 +87,10 @@ export type HostSide = (DocSide | { scope: ScopeSide }) & {
   /* the names and kinds of the path to the document, or to the item whose hierarchy is shared, from the root
      (FR-007) */
   trail(): Crumb[];
+  /* The version of the tool the host's project makes the documents of each kind that is shared with, where the page
+     knows it: a guest is told before it is welcomed and whenever one is another, and takes no part with a page that
+     has another version of one of them (toolsNow). */
+  tools?(): readonly SharedTool[];
   /* the time now, in milliseconds; a test moves it on */
   now?(): number;
   /* waits a while; a test does not wait */
@@ -443,8 +448,32 @@ export class HostCollaboration {
         this.send({ v: 1, t: 'presence', by: other.id, ...other.doing }, one.peer);
   }
 
+  /* the versions of the tools as the guests were told them last */
+  private toolsTold = '';
+  private toolsOf(): SharedTool[] {
+    return [...(this.side.tools?.() ?? [])]
+      .map(({ kind, version }) => ({ kind, version }))
+      .sort((one, other) => one.kind.localeCompare(other.kind));
+  }
+  /* The project of the host's page may run another version of a tool now: the guests are told where one is another
+     than they were told last, and each whose page has another leaves (guest.ts). */
+  toolsNow(): void {
+    if (this.ended || !this.side.tools) return;
+    const tools = this.toolsOf();
+    const now = JSON.stringify(tools);
+    if (now === this.toolsTold) return;
+    this.toolsTold = now;
+    for (const one of this.guests()) if (one.state !== 'gone') this.send({ v: 1, t: 'tools', tools }, one.peer);
+  }
+
   private welcome(one: Kept): void {
     const side = this.side;
+    if (side.tools) {
+      /* first what the documents are made with, so that a page with another version of it shows none of them */
+      const tools = this.toolsOf();
+      this.toolsTold = JSON.stringify(tools);
+      this.send({ v: 1, t: 'tools', tools }, one.peer);
+    }
     if ('scope' in side) {
       /* the hierarchy, and then each of its documents */
       const items = side.scope.items();
