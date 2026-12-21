@@ -136,6 +136,7 @@ export const ICONS: Record<string, string> = {
   play: '<path d="M4.500 2.500l8 5.500-8 5.500z" fill="currentColor"/>',
   /* the square that stops what plays */
   stop: '<path d="M4 4h8v8H4z" fill="currentColor"/>',
+  pause: '<path d="M4.500 3h2.500v10H4.500zM9 3h2.500v10H9z" fill="currentColor"/>',
   canvas: '<path d="M2 2h5v5H2zM9 9h5v5H9zM9 2h5v3H9zM2 10h5v4H2z"/>',
   edit: '<path d="M3 13l.5-3L11 2.500l2.500 2.500L6 12.500zM9.500 4l2.500 2.500"/>',
   target: circle(8, 8, 5.5) + circle(8, 8, 1.2),

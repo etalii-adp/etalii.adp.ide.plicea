@@ -7,9 +7,9 @@ import type { Language } from '../../../../platform/client/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
 import { inFull } from '../../../../storage/text';
-import { gitPart } from '../given-parts';
+import { debugPart, gitPart } from '../given-parts';
 import { KEYS } from '../../keys';
-import { binary, disk, fileOf, ownerOf } from '../model';
+import { binary, disk, fileOf, ownerOf, pathIn } from '../model';
 import { portal } from '../portal';
 import { state as shownNow, toolChanged } from '../state';
 import { project, refused } from '../storage';
@@ -341,6 +341,7 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
       field.value = typed.text;
       field.setSelectionRange(at, at);
     }
+    breakpointsIn(area, item);
     placed(area, item, typed.text);
     return;
   }
@@ -358,7 +359,58 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
       menu: (event: MouseEvent) => beside(item, event),
     }),
   );
+  breakpointsIn(area, item);
   if (text !== undefined && !isBinary && !why) placed(area, item, text);
+}
+
+/* ---- breakpoints (ide-debug) ------------------------------------------------------------------------------------- */
+
+/* how wide the numbers beside the lines are, where a click sets or takes away a breakpoint (tools.css, .code div::before) */
+const GUTTER = 58;
+/* the item each area shows the text of now, for the one click handler an area is given */
+const shownIn = new WeakMap<HTMLElement, Item>();
+
+/* the lines of a text as the page drew them: under the field a text is typed in, beside the annotations, or as they are */
+const drawnLines = (code: HTMLElement): HTMLElement[] => {
+  const under = [...code.querySelectorAll<HTMLElement>('.lines > div')];
+  return under.length ? under : [...code.querySelectorAll<HTMLElement>(':scope > div')];
+};
+
+/* Marks the lines of a file a tool debugs: a red dot beside each line that holds a breakpoint (hollow where the program
+   that is debugged cannot stop there), and the line a program stopped at, as a JetBrains IDE marks them. A click
+   beside a line's number sets a breakpoint there, or takes it away. Which files take breakpoints is the tools' to say
+   (ToolKind.debugs); everything else is debugging's own (ide-debug). */
+function breakpointsIn(area: HTMLElement, item: Item): void {
+  const debug = debugPart();
+  const code = area.querySelector<HTMLElement>('.code');
+  if (!code) return;
+  const address = pathIn(item);
+  const takes = !!debug && !!address && !binary(item) && debug.takes(address);
+  code.classList.toggle('debugs', takes);
+  shownIn.set(area, item);
+  if (!area.dataset.breakpoints) {
+    area.dataset.breakpoints = 'on';
+    area.addEventListener('click', event => clickedBeside(area, event));
+  }
+  const marks = takes ? debug.marks(address) : { breakpoints: [] };
+  const on = new Map(marks.breakpoints.map(one => [one.line, one.verified]));
+  drawnLines(code).forEach((line, at) => {
+    const verified = on.get(at + 1);
+    line.classList.toggle('bp', verified !== undefined);
+    line.classList.toggle('bp-off', verified === false);
+    line.classList.toggle('bp-at', marks.stopped === at + 1);
+  });
+}
+
+function clickedBeside(area: HTMLElement, event: MouseEvent): void {
+  const item = shownIn.get(area);
+  const code = area.querySelector<HTMLElement>('.code.debugs');
+  const line = event.target instanceof HTMLElement ? event.target : null;
+  if (!item || !code || !line || event.offsetX >= GUTTER) return;
+  const at = drawnLines(code).indexOf(line);
+  if (at < 0) return;
+  event.preventDefault();
+  debugPart()?.toggle(pathIn(item), at + 1);
 }
 
 /* Shows a text at the place it was opened at, where it was opened at one (text-place.ts): the cursor there where the

@@ -20,6 +20,7 @@ import { diagnosticsOf, resultsOfTrx, type BuildDiagnostic, type TestResult, typ
 import { isTestProject, readCsproj } from './csproj';
 import { projectNameOf, readSlnx } from './slnx';
 import { testsInSource, type SourceTest } from './tests-source';
+import { debugCalls } from './debug-calls';
 
 /** What a build came to. */
 export interface Built {
@@ -321,5 +322,5 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       return { projects };
     },
   };
-  return { build, test, run: start, stop, discover };
+  return { build, test, run: start, stop, discover, ...(options.solution ? {} : debugCalls(tool)) };
 }

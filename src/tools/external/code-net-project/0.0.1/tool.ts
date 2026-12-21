@@ -21,6 +21,8 @@ export const kind = {
   everywhere: true,
   /* its items are run, built and tested from the run widget of the title bar (client/runs.ts) */
   run: 'started',
+  /* the C# files of a project take breakpoints: its program is debugged with netcoredbg (client/debug.ts) */
+  debugs: ['.cs'],
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: after the music, chemistry and math of the sciences */
@@ -36,8 +38,9 @@ export const needs = [
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
-/* what it reaches beyond the project's files: the dotnet CLI, which builds, tests and runs the project */
-export const io = { commands: ['dotnet'] } as const satisfies ToolIo;
+/* what it reaches beyond the project's files: the dotnet CLI, which builds, tests and runs the project, and netcoredbg,
+   the debugger its program is debugged with */
+export const io = { commands: ['dotnet', 'netcoredbg'] } as const satisfies ToolIo;
 
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
 export const tool = { kind, at, needs, io } satisfies ToolShared;

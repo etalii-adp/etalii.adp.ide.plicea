@@ -24,7 +24,7 @@ import { inspect, openDoc, pick, uninspect } from './open';
 import { portal } from './portal';
 import { toolSetting } from './layered';
 import { onItsWay, undo } from './undo';
-import { linksPart, problemsPart } from './given-parts';
+import { debugPart, linksPart, problemsPart } from './given-parts';
 import { failed } from './failed';
 import { state, toolChanged, update } from './state';
 import { toggleAnimated } from './animated';
@@ -147,6 +147,11 @@ export const toolHost: ToolHost = {
   service: {
     call: (item, name, args) => project.tools.call(item.id, name, args ?? {}),
     on: (kind, topic, run) => project.tools.on(kind, topic, run),
+  },
+  /* debugging a program a tool starts under its debugger (ide-debug), where the page was given the part that debugs */
+  debug: {
+    start: connection => debugPart()?.host.start(connection) ?? Promise.resolve(false),
+    debugging: () => debugPart()?.host.debugging() ?? false,
   },
   /* the administration (ide-administration): the portal's store and what an administrator does, where the page is
      the administration portal; elsewhere it is none of the page's */

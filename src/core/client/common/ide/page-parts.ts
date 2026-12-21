@@ -4,7 +4,7 @@ import type { PageReach, PartState } from '../tool/contract';
 import { pageParts } from './given-parts';
 import { closeNotice, closePopup, copy, dialog, menu, menuAt, notice, popupAt, toast } from '../popups';
 import { MenuLine } from '../popups.tsx';
-import { personal } from '../../../storage';
+import { looks, personal } from '../../../storage';
 import { commitsStay, visitsClone } from '../connect';
 import { body, panelElements, show } from './docks';
 import { iconColour, KINDS, WORD } from './kinds';
@@ -29,7 +29,7 @@ import {
 import { inspected, openAsText, openDoc, pickedPart } from './open';
 import { actionsOf, sheetOf } from './properties';
 import { portal } from './portal';
-import { own, state, update } from './state';
+import { own, state, toolChanged, update } from './state';
 import { act, onAction, project, refused, storage } from './storage';
 import { annotate } from './tools/code';
 import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
@@ -48,6 +48,7 @@ const reach: PageReach = {
   refused,
   failed,
   personal,
+  looks,
   commitsStay,
   visitsClone,
   model: {
@@ -79,9 +80,10 @@ const reach: PageReach = {
     picked: pickedPart,
   },
   open: openDoc,
+  redrawDocument: () => toolChanged(),
   openAsText,
   windows: { body, element: id => panelElements[id], show, offered: id => portal.panels.includes(id) },
-  kinds: { of: KINDS, colour: iconColour, word: tool => WORD[tool] },
+  kinds: { of: KINDS, all: () => Object.values(storage.catalogue.kinds), colour: iconColour, word: tool => WORD[tool] },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },
   popups: { menu, menuAt, popupAt, closePopup, dialog, notice, closeNotice, toast, copy, MenuLine },
   get gitMissing() {

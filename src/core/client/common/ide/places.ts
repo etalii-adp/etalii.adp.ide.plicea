@@ -33,6 +33,7 @@ const DOCKS: Docked = {
   agent: 'right-top',
   properties: 'right-bottom',
   git: 'bottom-left',
+  debug: 'bottom-right',
 };
 const ACTIVE: Shown = {
   'left-top': 'explorer',

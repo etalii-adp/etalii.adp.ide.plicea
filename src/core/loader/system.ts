@@ -62,6 +62,7 @@ export const IDE_SETTINGS = 'ide-settings';
 export const IDE_IO = 'ide-io';
 export const IDE_ADMINISTRATION = 'ide-administration';
 export const IDE_LINKS = 'ide-links';
+export const IDE_DEBUG = 'ide-debug';
 export const IDE_TOOLS: readonly string[] = [
   IDE_SHELL,
   IDE_HIERARCHY,
@@ -77,6 +78,7 @@ export const IDE_TOOLS: readonly string[] = [
   IDE_IO,
   IDE_ADMINISTRATION,
   IDE_LINKS,
+  IDE_DEBUG,
 ];
 /* the system tool of the IDE each member of ToolHost is a face of, by the member */
 export const IDE_FACES: Readonly<Record<string, string>> = {
@@ -91,6 +93,7 @@ export const IDE_FACES: Readonly<Record<string, string>> = {
   administration: IDE_ADMINISTRATION,
   links: IDE_LINKS,
   service: IDE_IO,
+  debug: IDE_DEBUG,
 };
 
 /* what the placement rules need to know of a kind that is no system kind */

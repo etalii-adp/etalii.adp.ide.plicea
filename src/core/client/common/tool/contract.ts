@@ -513,6 +513,7 @@ export interface ToolHost {
   readonly administration: HostAdministration;
   readonly links: HostLinks;
   readonly service: HostService;
+  readonly debug: HostDebug;
 }
 
 /* What a tool's page asks its own service (ide-io, etalii.adp spec 119, part A, contracts/tool-calls.md): a call its
@@ -522,6 +523,88 @@ export interface HostService {
   call<R>(item: Item, name: string, args?: Readonly<Record<string, unknown>>): Promise<R>;
   /* told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go */
   on(kind: string, topic: string, run: (body: unknown) => void): () => void;
+}
+
+/* ide-debug, debugging a program a tool starts (Peter, 2026-12-21: "all specifics should come from the tool"). The IDE
+   keeps the breakpoints, shows where a program stopped, its threads, call stack and variables, and steps it; which
+   debugger runs, how a program is started under it and what it is asked is the tool's, which hands the IDE a
+   connection to it. Files are named by their address from the project's root, with forward slashes. */
+export interface DebugFrame {
+  readonly id: number;
+  readonly name: string;
+  /* the file the frame is in, where it is a file of the project, and its line and column there from 1 */
+  readonly address?: string;
+  readonly line: number;
+  readonly column?: number;
+}
+export interface DebugScope {
+  readonly name: string;
+  /* the reference its variables are asked by */
+  readonly reference: number;
+}
+export interface DebugVariable {
+  readonly name: string;
+  readonly value: string;
+  readonly type?: string;
+  /* the reference its own variables are asked by; 0 where it has none */
+  readonly reference: number;
+}
+export interface DebugThread {
+  readonly id: number;
+  readonly name: string;
+}
+/* a breakpoint as the debugger took it: verified where the program can stop there */
+export interface DebugBreakpoint {
+  readonly line: number;
+  readonly verified: boolean;
+}
+/* what a debugger tells: the program stopped (at a breakpoint, after a step, paused or on an exception), runs again,
+   wrote something, took a breakpoint, or ended */
+export type DebugEvent =
+  | { readonly type: 'stopped'; readonly thread: number; readonly reason: string; readonly text?: string }
+  | { readonly type: 'resumed'; readonly thread?: number }
+  | { readonly type: 'output'; readonly text: string; readonly err?: boolean }
+  | { readonly type: 'breakpoint'; readonly address: string; readonly line: number; readonly verified: boolean }
+  | { readonly type: 'ended'; readonly code?: number };
+/* What a tool hands the IDE of a program it started under its debugger: everything the IDE asks, in the IDE's words.
+   The program waits until ready() was asked, after the breakpoints were set. */
+export interface DebugConnection {
+  /* what is debugged, as the Debug tool window names it */
+  readonly name: string;
+  /* whether a file, by its address, is of the program, so that its breakpoints are set */
+  takes(address: string): boolean;
+  /* sets all the breakpoints of a file, by its lines from 1; answers what the debugger made of each */
+  breakpoints(address: string, lines: readonly number[]): Promise<readonly DebugBreakpoint[]>;
+  ready(): Promise<void>;
+  threads(): Promise<readonly DebugThread[]>;
+  frames(thread: number): Promise<readonly DebugFrame[]>;
+  scopes(frame: number): Promise<readonly DebugScope[]>;
+  variables(reference: number): Promise<readonly DebugVariable[]>;
+  resume(thread: number): Promise<void>;
+  pause(thread: number): Promise<void>;
+  stepOver(thread: number): Promise<void>;
+  stepInto(thread: number): Promise<void>;
+  stepOut(thread: number): Promise<void>;
+  /* ends the program and its debugger */
+  stop(): Promise<void>;
+  /* calls back with what the debugger tells; answers how to stop */
+  on(listener: (event: DebugEvent) => void): () => void;
+}
+export interface HostDebug {
+  /* debugs a program through the connection a tool made to its debugger: the breakpoints of the files it takes are
+     set, it is told it is ready, and the Debug tool window shows it; false where the page offers no debugging, or a
+     program is debugged already (said in the Problems by the tool) */
+  start(connection: DebugConnection): Promise<boolean>;
+  /* whether a program is debugged now */
+  debugging(): boolean;
+}
+/* What the page asks of the part that debugs (ide-debug): the breakpoints a file's lines show in the code editor,
+   the line a program stopped at, and setting or taking away a breakpoint by a click beside a line */
+export interface PageDebug {
+  /* whether a file, by its address from the project's root, takes breakpoints: its ending is one a tool debugs */
+  takes(address: string): boolean;
+  marks(address: string): { readonly breakpoints: readonly DebugBreakpoint[]; readonly stopped?: number };
+  toggle(address: string, line: number): void;
 }
 
 /* ------------------------------------------------------------------------------------------------------------------
@@ -549,7 +632,7 @@ export interface PartOwn {
   changed(): void;
 }
 /* the tool windows a part draws */
-export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties' | 'agent';
+export type PartWindow = 'git' | 'commit' | 'problems' | 'toolbox' | 'properties' | 'agent' | 'debug';
 /* What the page hands a part when it starts it: the window's state, the storage of the page, the model of the open
    project, opening, the tool windows, the kinds, the keys, the page's editors of differences and conflicts, and its
    popups. Each is the page's own, read when it is used. */
@@ -568,6 +651,8 @@ export interface PageReach {
   failed(message: string, step?: FailedStep, item?: Item): void;
   /* the person's own choices of this browser */
   readonly personal: typeof personal;
+  /* what a part keeps in this browser alone under a name, as the breakpoints of a project (null forgets it) */
+  readonly looks: { get(name: string): unknown; set(name: string, look: unknown): void };
   /* where the commits of a project stay where it has no remote, and whether the page visits a clone */
   commitsStay(): string;
   visitsClone(): boolean;
@@ -604,6 +689,8 @@ export interface PageReach {
     picked(): PropSheet | null;
   };
   open(item: Item, mode?: DocMode): void;
+  /* draws the document that shows again, as after what a part marks in it changed (the breakpoints of ide-debug) */
+  redrawDocument(): void;
   /* opens a file of the project, by its path from the project's root folder, as text, at a line and column of it where
      one is given (etalii.adp spec 117, FR-013) */
   openAsText(path: string, at?: { readonly line: number; readonly column?: number }): Promise<void>;
@@ -615,7 +702,10 @@ export interface PageReach {
     offered(id: PartWindow): boolean;
   };
   readonly kinds: {
+    /* a kind by its name (no list of them: every name answers, an unknown one as a plain file) */
     readonly of: Readonly<Record<KindName, KindInfo>>;
+    /* every kind of the catalogue, in its order */
+    all(): readonly KindInfo[];
     colour(item: Pick<Item, 'kind' | 'colour' | 'pseudo'>): string;
     /* the word for what a tool is: a diagram, a designer or an editor */
     word(tool: ToolName): string;
@@ -787,6 +877,7 @@ export interface PagePart {
   readonly problems?: PageProblems;
   readonly toolbox?: PageToolbox;
   readonly links?: PageLinks;
+  readonly debug?: PageDebug & { readonly host: HostDebug };
   /* the presence the shared view of a guest draws, of the guest's collaboration */
   guest?(collaboration: GuestCollaboration): GuestPresenceOf;
   /* how each kind of item is shared, as the tools this page is given say it, made with what the part hands them */
