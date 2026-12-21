@@ -3,13 +3,13 @@
    (serveHostLayer) and a page of the user portal only reads; the workspace's
    in the data folder; and the project's in the project's root folder, beside its .adp, so that it is committed and
    shared as the project is. A person's own level is kept with the identity's settings. */
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { Layer, Layers, LayersSnapshotSchema } from '../../../storage/gen/adp/storage/v1/layers_pb';
 import { HOST_LOCKED, SECRETS_LOCKED } from '../../../storage/stores/layers';
-import { levelledValueRefused, notSettableWhy, settableAt, type AgentLevel } from '../../../storage/rules';
+import { levelledValueRefused, locationsIn, notSettableWhy, settableAt, type AgentLevel } from '../../../storage/rules';
 import { readKept, writeKept } from '../system';
 import type { Account } from '../accounts';
 import { ownValues } from './identity';
@@ -85,6 +85,18 @@ async function writeLevel(file: string, level: Record<string, string>): Promise<
     file,
     `# The settings of Plicea at this level, by key (the Settings dialog writes them).\n${stringify(kept)}`,
   );
+}
+
+/* Lists a folder first in a setting of places of a level's file (toolLocations.folders), where the level does not
+   list it yet: the folder of the tools an installed Plicea keeps (tool-loading.ts, listOwn). */
+export async function listFolderIn(file: string, key: string, folder: string): Promise<void> {
+  const level = await levelIn(file);
+  const text = level[key] === undefined ? '' : (JSON.parse(level[key]) as unknown);
+  const lines = typeof text === 'string' ? locationsIn(text) : [];
+  if (lines.some(line => resolve(line) === resolve(folder))) {
+    return;
+  }
+  await writeLevel(file, { ...level, [key]: JSON.stringify([folder, ...lines].join('\n')) });
 }
 
 /* A setting as it is asked to be set at a level: named by its key, and set as JSON text or taken away with nothing. A

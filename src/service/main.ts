@@ -40,7 +40,7 @@ export interface Arguments {
   open: boolean;
 }
 
-export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number> | --admin-on-user-port] [--no-open] | --version`;
+export const USAGE = `Usage: node adp-workspace.mjs [folder] [--root <folder in the repository>] [--port <number>] [--admin-port <number> | --admin-on-user-port] [--no-open] [--tools <folder>] | --version`;
 
 /* the arguments as they were given, or the words for what is wrong with them */
 export function parse(given: readonly string[]): Arguments | { error: string } {
@@ -207,7 +207,7 @@ export async function start(
     env?: Record<string, string | undefined>;
     /* the sets the program comes with, where it loads versions of tools from the places they are found in
        (tool-loading.ts) */
-    tools?: { tools: GivenTools; statements: Statements };
+    tools?: { tools: GivenTools; statements: Statements; own?: string };
   } = {},
 ): Promise<Started | null> {
   const parsed = parse(given);

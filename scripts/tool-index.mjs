@@ -12,7 +12,7 @@ import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promis
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 
 import { packageTool } from './tool-package.mjs';
-import { packagedTools } from './tool-modules.mjs';
+import { LOADABLE, packagedTools } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
 
 /* what a tool's tool.ts says, read by running it: its kind and its place */
@@ -30,7 +30,7 @@ async function kindOf(folder) {
     logLevel: 'silent',
   });
   const read = await import(`data:text/javascript;base64,${Buffer.from(made.outputFiles[0].text).toString('base64')}`);
-  return { kind: read.kind, at: read.tool?.at ?? read.at };
+  return { kind: read.kind, at: read.tool?.at ?? read.at, system: !!(read.tool?.system || read.kind?.system) };
 }
 
 /* the members a statement of a tool's side says (export const tool = { ... }), as text */
@@ -94,7 +94,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     const said = await kindOf(folder);
     if (!said) continue;
     /* a tool without a kind is packaged too, and says only what it is (etalii.adp spec 113, FR-007) */
-    const { kind, at } = said;
+    const { kind, at, system } = said;
     /* the folder is that of the tool's version, in the tool's own: src/tools/<set>/<tool>/<version>/ */
     const tool = basename(dirname(folder));
     const version = basename(folder);
@@ -115,6 +115,11 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
         .split(sep)
         .join('/'),
       ...(at !== undefined ? { at } : {}),
+      /* a tool of the user portal that is no system tool can be taken out of an installed Plicea by removing its
+         package's folder (src/desktop/after-pack.cjs, takenFrom of src/core/loader/packaged.ts) */
+      ...(!system && LOADABLE.some(set => resolve(folder).startsWith(resolve(root, set) + sep))
+        ? { removable: true }
+        : {}),
       ...(kind ? { label: kind.label, icon: kind.icon, accepts: kind.takes ?? [] } : {}),
       ...(existsSync(schema) ? { settingsSchema: `${tool}@${version}/settings-schema.json` } : {}),
       package: `${tool}@${version}/`,
