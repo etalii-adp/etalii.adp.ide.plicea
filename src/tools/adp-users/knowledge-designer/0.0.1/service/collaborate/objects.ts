@@ -10,6 +10,7 @@ import { CALCULATIONS, COLOURS, OPERATORS, TYPES, VALUES } from '../../document'
 
 import type { SharingKit } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { Lines, Shared } from '../../../../../ide/ide-collaboration/0.0.1/public';
+import { textOrder } from '../../../../../../core/platform/order';
 
 /* the members of an object besides its id, its type and its order: what it holds */
 type Members = { [key: string]: unknown };
@@ -171,7 +172,7 @@ const sorted = (value: Members): Members =>
   Object.fromEntries(
     Object.keys(value)
       .filter(key => value[key] !== undefined)
-      .sort()
+      .sort(textOrder)
       .map(key => [key, value[key]]),
   );
 function plain(object: TableObject): Members {
@@ -266,7 +267,7 @@ export const TABLE_LINES: Lines<TableObject> = {
 function cellsOf(row: Members): TableCell[] {
   return Object.keys(row)
     .filter(key => key.startsWith(CELL))
-    .sort()
+    .sort(textOrder)
     .map(key => ({ property: key.slice(CELL.length), ...(row[key] as Omit<TableCell, 'property'>) }));
 }
 

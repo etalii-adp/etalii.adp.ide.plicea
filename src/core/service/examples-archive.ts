@@ -6,6 +6,7 @@
    repository holds. The paths are in order, so the same file system gives the same bytes. */
 import type { Bytes, RunnerFs } from '../git/browser/file-system';
 import { sha1 } from '@noble/hashes/legacy.js';
+import { textOrder } from '../platform/order';
 
 type Listed = [path: string, length: number] | [path: string, length: number, same: number];
 const hex = (bytes: Bytes): string => [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
@@ -18,7 +19,7 @@ export async function pack(fs: RunnerFs, roots: string[], at = ''): Promise<Byte
   const kept: Bytes[] = [];
   const seen = new Map<string, number>();
   const walk = async (folder: string): Promise<void> => {
-    const names = (await fs.promises.readdir(at + folder)).sort();
+    const names = (await fs.promises.readdir(at + folder)).sort(textOrder);
     if (!names.length) files.push([folder + '/', 0]);
     for (const name of names) {
       const path = `${folder}/${name}`;
@@ -36,7 +37,7 @@ export async function pack(fs: RunnerFs, roots: string[], at = ''): Promise<Byte
       } else files.push([path, bytes.length, same]);
     }
   };
-  for (const root of [...roots].sort()) await walk(root.replace(/\/+$/, ''));
+  for (const root of [...roots].sort(textOrder)) await walk(root.replace(/\/+$/, ''));
   const index = new TextEncoder().encode(JSON.stringify({ files }));
   const out = new Uint8Array(4 + index.length + kept.reduce((sum, bytes) => sum + bytes.length, 0));
   new DataView(out.buffer).setUint32(0, index.length);

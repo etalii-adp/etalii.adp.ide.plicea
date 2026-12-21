@@ -8,7 +8,9 @@ import { connect } from '../connect';
 import { portal } from './portal';
 import { failed } from './failed';
 
+// oxlint-disable-next-line import/no-mutable-exports -- set once when the page starts, then only read
 export let storage: Storage;
+// oxlint-disable-next-line import/no-mutable-exports -- set once when the page starts, then only read
 export let project: ProjectStorage;
 
 /* Connects, and opens the project the visit remembers, or the one that was open last. False when there is none to

@@ -15,6 +15,7 @@ import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lentModules, lentName, offeredFaces, reachedAs, resolved } from './tool-modules.mjs';
 import { diskPartsOf, needsIn, statementOf, toolSource } from './tool-needs.mjs';
+import { textOrder } from './order.mjs';
 
 const ROOT = resolve('.');
 /* what each side's code holds of the tool, by the names src/core/loader/loaded.ts reads, from whichever file has it */
@@ -136,7 +137,9 @@ export function takenIn(code) {
     for (const one of rest) names.push(one.startsWith('*') ? '*' : 'default');
     take(module, names);
   }
-  return Object.fromEntries([...taken.keys()].sort().map(module => [module, [...taken.get(module)].sort()]));
+  return Object.fromEntries(
+    [...taken.keys()].sort(textOrder).map(module => [module, [...taken.get(module)].sort(textOrder)]),
+  );
 }
 
 /* What a side's code of the tool holds, as the text of a module in the tool's folder: what each of its files says by
@@ -247,7 +250,7 @@ export async function packageTool(
         .map(([path]) => path)
         .filter(path => path !== entry && path.endsWith('.js'))
         .map(path => basename(path))
-        .sort();
+        .sort(textOrder);
       for (const chunk of chunks)
         if (readFileSync(join(into, chunk), 'utf8').includes(basename(entry)))
           throw new Error(`${tool}: the chunk ${chunk} imports the entry of the package`);

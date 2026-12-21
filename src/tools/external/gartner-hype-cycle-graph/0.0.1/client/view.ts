@@ -22,6 +22,7 @@ import {
 import type { VNode } from 'preact';
 import type { HypeGraphDocument } from '../document';
 import { useState } from 'preact/hooks';
+import { textOrder } from '../../../../../core/platform/order';
 
 export type Trend = HypeGraphDocument['trends'][number];
 
@@ -450,7 +451,7 @@ export function useHypeGraph({
   const y = (row: number): number => GRID.margin + row * GRID.row + (GRID.row - GRID.banner) / 2;
   const width = GRID.names + count * wide + GRID.margin;
   const height = GRID.margin * 2 + rows * GRID.row;
-  const tags = [...new Set(doc.trends.flatMap(trend => trend.tags ?? []))].sort();
+  const tags = [...new Set(doc.trends.flatMap(trend => trend.tags ?? []))].sort(textOrder);
   const picks = chosen.filter(tag => tags.includes(tag));
   const shows = (trend: DeepReadonly<Trend>): boolean =>
     !picks.length || picks[all ? 'every' : 'some'](tag => !!trend.tags?.includes(tag));

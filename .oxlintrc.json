@@ -24,7 +24,14 @@
     "eqeqeq": [
       "error",
       "smart"
-    ]
+    ],
+    "typescript/require-array-sort-compare": [
+      "error",
+      {
+        "ignoreStringArrays": false
+      }
+    ],
+    "import/no-mutable-exports": "error"
   },
   "ignorePatterns": [
     "**/gen/**",
@@ -50,7 +57,8 @@
       "rules": {
         "typescript/no-floating-promises": "off",
         "typescript/no-misused-promises": "off",
-        "no-console": "off"
+        "no-console": "off",
+        "typescript/require-array-sort-compare": "off"
       }
     }
   ]

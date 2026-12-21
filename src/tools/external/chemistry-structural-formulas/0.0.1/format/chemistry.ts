@@ -6,6 +6,7 @@
    Nothing here reads a file or draws. */
 import { isElement, monoisotopicOf, valencesOf, weightOf } from './elements';
 import { atomsById, bondsOf, orderValue, otherEnd, type Atom, type Bond, type Molecule } from './model';
+import { textOrder } from '../../../../../core/platform/order';
 
 /** How many an atom's bonds count for, as its valence is filled by them: an aromatic atom counts one for each of its
     aromatic bonds and one more for the double bond it shares, as the aromatic carbon of benzene fills four with two
@@ -184,7 +185,7 @@ export function ringsOf(molecule: Molecule): string[][] {
   for (const bond of molecule.bonds) {
     const ring = smallestRingOf(molecule, bond, neighbours);
     if (!ring) continue;
-    const key = [...ring].sort().join(' ');
+    const key = [...ring].sort(textOrder).join(' ');
     if (!found.has(key)) found.set(key, ring);
   }
   return [...found.values()].sort((a, b) => a.length - b.length);

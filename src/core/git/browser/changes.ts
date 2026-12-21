@@ -15,6 +15,7 @@ import {
 } from './repository';
 import type { Work } from './work';
 import git from 'isomorphic-git';
+import { textOrder } from '../../platform/order';
 
 export function changes(r: Repository, w: Work): Answering {
   const {
@@ -128,7 +129,9 @@ export function changes(r: Repository, w: Work): Answering {
     }
     const untracked: string[] = [];
     const walk = async (folder: string): Promise<void> => {
-      const names = (await fs.promises.readdir(folder ? `${dir}/${folder}` : dir).catch(() => [] as string[])).sort();
+      const names = (await fs.promises.readdir(folder ? `${dir}/${folder}` : dir).catch(() => [] as string[])).sort(
+        textOrder,
+      );
       for (const name of names) {
         const path = folder ? `${folder}/${name}` : name;
         if (path === '.git' || tracked.has(path)) continue;
@@ -142,8 +145,8 @@ export function changes(r: Repository, w: Work): Answering {
       }
     };
     await walk(within);
-    read.changed = [...changes, ...untracked.sort().map(path => ({ path, state: ChangeState.UNVERSIONED }))];
-    read.ignored.sort();
+    read.changed = [...changes, ...untracked.sort(textOrder).map(path => ({ path, state: ChangeState.UNVERSIONED }))];
+    read.ignored.sort(textOrder);
     return read;
   };
 
@@ -250,7 +253,7 @@ export function changes(r: Repository, w: Work): Answering {
     },
     clean: async (dir, [paths]) => {
       const index = await indexTree(dir);
-      for (const path of [...(paths as string[])].sort())
+      for (const path of [...(paths as string[])].sort(textOrder))
         if (!index.has(path) && (await exists(dir, path)) && !(await ignored(dir, path))) await removeFile(dir, path);
     },
     commit: async (dir, [file, amend, paths]) => commitRow(dir, String(file), Boolean(amend), paths as string[]),

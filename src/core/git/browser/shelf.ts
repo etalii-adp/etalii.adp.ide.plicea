@@ -7,6 +7,7 @@ import { encoder, decoder, asBuffer } from './file-system';
 import { indexOf, writeConflict, type Entry } from './index-file';
 import { filesOf, refuse, ZERO, short, mode, type Leaf, type Answering, type Repository } from './repository';
 import type { Work } from './work';
+import { textOrder } from '../../platform/order';
 
 /* the text a patch of one file makes of the text it was made from */
 function applyHunks(base: string, part: string): string {
@@ -121,7 +122,7 @@ export function shelf(r: Repository, w: Work): Answering {
         ? await filesOf(fs, dir, (await commitOf(dir, head, new Set())).tree)
         : new Map<string, Leaf>();
       let out = '';
-      for (const path of [...(paths as string[])].sort()) {
+      for (const path of [...(paths as string[])].sort(textOrder)) {
         const before = committed.get(path);
         const exists = await fs.promises.lstat(`${dir}/${path}`).then(
           () => true,

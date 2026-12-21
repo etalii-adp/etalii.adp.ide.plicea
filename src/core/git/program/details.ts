@@ -7,6 +7,7 @@ import { realpath } from 'node:fs/promises';
 import { GitRefused } from './run';
 import { git } from './answers';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
+import { textOrder } from '../../platform/order';
 
 export interface Remote {
   readonly name: string;
@@ -89,7 +90,7 @@ export async function detailsOf(folder: string): Promise<RepositoryDetails> {
      about 70 ms on Windows, and ten of them one after the other were most of the two seconds a workspace has to show
      its repositories in (record of spec 101, section 6). */
   const remotesOf = async (): Promise<Remote[]> => {
-    const names = (await git().remotes(folder)).sort();
+    const names = (await git().remotes(folder)).sort(textOrder);
     /* a name the table does not take as a remote's is shown with no address rather than handed to git */
     const address = (name: string, push: boolean): Promise<string> =>
       git()
@@ -127,7 +128,7 @@ export async function detailsOf(folder: string): Promise<RepositoryDetails> {
   /* the branches, and the one the checked-out branch follows */
   const branches = refs.filter(ref => ref.kind === RefKind.LOCAL).map(ref => ref.name);
   let upstream = refs.find(ref => ref.kind === RefKind.LOCAL && ref.name === branch)?.upstream ?? '';
-  branches.sort();
+  branches.sort(textOrder);
   let [ahead, behind] = [0, 0];
   if (upstream)
     try {

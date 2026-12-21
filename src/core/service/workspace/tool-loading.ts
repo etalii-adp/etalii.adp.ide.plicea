@@ -47,6 +47,7 @@ import type { ToolKind, ToolNeed } from '../../platform/kind';
 import { HOST_SETTINGS, levelIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
 import type { Folders } from './system';
 import type { RunningVersion, ToolProblem, ToolsRun } from './stores/faces';
+import { textOrder } from '../../platform/order';
 
 export type { ToolProblem };
 
@@ -479,7 +480,7 @@ export class ProjectTools implements ToolsRun {
       [...chosen.values()]
         .filter(one => one.location)
         .map(one => [one.tool, one.version, one.location, one.hash ?? '']),
-      [...off].sort(),
+      [...off].sort(textOrder),
     ]);
     const was = this.running.get(projectId);
     const keys = [...chosen.values()].filter(one => one.location && loadedOf.has(one.tool)).map(keyOf);
@@ -494,7 +495,7 @@ export class ProjectTools implements ToolsRun {
       keys,
       folder: projectFolder,
       given: loaded.length || off.size ? this.withLoaded(loaded, off) : undefined,
-      off: [...off].sort(),
+      off: [...off].sort(textOrder),
       versions: [
         ...this.addedVersions(),
         ...there.map(({ tool, version, location, preview, needs, hash }) => {

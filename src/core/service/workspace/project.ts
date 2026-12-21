@@ -78,6 +78,7 @@ import type { Finding } from '../../platform/service/statement';
 /* the keys of a kind on a file's entry are read by the sets of tools of the call (etalii.adp spec 117) */
 import '../common/catalogue/entry-keys';
 import { FILE_TYPE, GROUP_TYPE } from '../../loader/system';
+import { textOrder } from '../../platform/order';
 
 /* what a check of a tool found in a file: a sentence, or a finding with how bad it is and where (DocumentChecks) */
 type CheckFound = string | Finding;
@@ -91,7 +92,6 @@ const LOOKED_AT_ONCE = 2000;
 const VIEW = { files: ViewMode.FILES, logical: ViewMode.LOGICAL } as const;
 /* the files a folder has for itself, which are never listed beside its elements */
 const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
-const byText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 /* what a look at an element's own file gave: what the system says of it, and what it holds where that is asked */
 interface Looked {
@@ -431,7 +431,7 @@ export class DiskProject {
     const out = new Set(entries.filter(entry => entry.leadsOut).map(entry => entry.name));
     const loose: string[] = [];
     const listing: Listed[] = [];
-    for (const entry of entries.sort((a, b) => byText(a.name, b.name))) {
+    for (const entry of entries.sort((a, b) => textOrder(a.name, b.name))) {
       /* git's own is never part of a project */
       if (entry.name === '.git') continue;
       /* nor is a folder the project is closed to: it is no element, and its files are no files of this level */
@@ -535,7 +535,7 @@ export class DiskProject {
       settings,
       user,
       children,
-      files: [...plain, ...level.files.filter(name => !OWN.has(name)), ...loose.sort(byText)],
+      files: [...plain, ...level.files.filter(name => !OWN.has(name)), ...loose.sort(textOrder)],
       errors,
       carried: level.carried,
     };
@@ -569,7 +569,7 @@ export class DiskProject {
     return found;
   }
   private async gather(folder: string, under: string, into: { path: string; size: number }[]): Promise<void> {
-    for (const entry of (await this.listed(folder)).sort((a, b) => byText(a.name, b.name))) {
+    for (const entry of (await this.listed(folder)).sort((a, b) => textOrder(a.name, b.name))) {
       if (entry.name === '.git' || entry.leadsOut) continue;
       const at = join(folder, entry.name);
       if (this.as.closed?.(at, entry.folder)) continue;
@@ -864,7 +864,7 @@ export class DiskProject {
       ...this.lacking.map(message => ({ message, path: message.split(' ')[0] })),
       ...[...this.found.entries()]
         .filter(([, one]) => this.byId.has(one.itemId))
-        .sort(([a], [b]) => byText(a, b))
+        .sort(([a], [b]) => textOrder(a, b))
         .flatMap(([path, one]) =>
           one.messages.map(found =>
             typeof found === 'string'

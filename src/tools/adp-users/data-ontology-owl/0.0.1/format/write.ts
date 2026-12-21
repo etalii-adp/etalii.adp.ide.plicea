@@ -17,6 +17,7 @@ import {
   type Triple,
   type TurtleDocument,
 } from './turtle';
+import { textOrder } from '../../../../../core/platform/order';
 
 export const RDFS = 'http://www.w3.org/2000/01/rdf-schema#';
 export const OWL = 'http://www.w3.org/2002/07/owl#';
@@ -258,7 +259,7 @@ export function rewritten(
     statementsOf.set(to, had);
     statementsOf.delete(from);
   }
-  const signature = (list: readonly Triple[]): string => list.map(tripleKey).sort().join('\n');
+  const signature = (list: readonly Triple[]): string => list.map(tripleKey).sort(textOrder).join('\n');
   /* the subjects written again or added: those whose triples are not the ones their statements hold */
   const changed = newTop.filter(subject => {
     const had = statementsOf.get(termKey(subject)) ?? [];

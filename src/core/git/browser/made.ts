@@ -6,6 +6,7 @@
 import type { Bytes, RunnerFs } from './file-system';
 import { writeIndex } from './index-file';
 import git from 'isomorphic-git';
+import { textOrder } from '../../platform/order';
 
 export interface MadeCommit {
   /* the name the others know it by */
@@ -150,7 +151,7 @@ export async function makeRepository(
   );
   const copy = async (from: string, to: string): Promise<void> => {
     await fs.promises.mkdir(to, { recursive: true });
-    for (const name of (await fs.promises.readdir(from)).sort()) {
+    for (const name of (await fs.promises.readdir(from)).sort(textOrder)) {
       const [source, target] = [`${from}/${name}`, `${to}/${name}`];
       if ((await fs.promises.stat(source)).isDirectory()) await copy(source, target);
       else await fs.promises.writeFile(target, (await fs.promises.readFile(source)) as Bytes);

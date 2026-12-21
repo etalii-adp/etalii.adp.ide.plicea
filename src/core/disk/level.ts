@@ -9,6 +9,7 @@ import type { Read, Settings } from './settings';
 import type { DocumentIdentity } from './identity';
 import { toolOf as typeOf } from '../platform/kind';
 import { FILE_TYPE } from '../loader/system';
+import { textOrder } from '../platform/order';
 
 /* how a kind is kept, as the catalogue says it: the type an .adp names it by, the ending of its one file, the files of
    its folder, or inside the file of its parent */
@@ -361,5 +362,5 @@ export function readLevel(
     const wrong = item.kind ? kindError(item.kind, known, join(folder, item.disk), item.id) : undefined;
     if (wrong) errors.push(wrong);
   }
-  return { items, files: beside.sort(), errors, carried };
+  return { items, files: beside.sort(textOrder), errors, carried };
 }
