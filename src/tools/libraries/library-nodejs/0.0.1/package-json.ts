@@ -3,6 +3,7 @@
    a solution (npm's workspaces, the folders of its packages), its scripts and its dependencies. It is changed as npm
    itself changes it (npm pkg set, npm install): the file is written again with its keys in the order they were, its
    indentation and its line endings, so that nothing but the change shows in a diff. */
+import { present } from '../../../../core/platform/present';
 
 /** The document of a package.json as the Node.js tools read it: the text of the file. */
 export interface PackageBox {
@@ -237,7 +238,7 @@ function partsOf(root: Placed): Omit<PackageJson, 'read'> {
   const findings: PackageFinding[] = [];
   const said = (severity: PackageFinding['severity'], message: string, where: { line: number; column: number }) =>
     findings.push({ severity, message, line: where.line, column: where.column });
-  const keyed = root.keys!;
+  const keyed = present(root.keys, 'root.keys');
   const textOf = (key: string): string => {
     const one = keyed.get(key);
     if (!one) {

@@ -72,7 +72,9 @@ export function viewsOf(tools: PageTools) {
                 name: tool.named.name,
                 label: tool.named.label,
                 settings: tool.settings,
-                ...(shown.adderOf.has(tool) ? { tool: shown.adderOf.get(tool)! } : {}),
+                ...(shown.adderOf.has(tool)
+                  ? { tool: present(shown.adderOf.get(tool), 'shown.adderOf.get(tool)') }
+                  : {}),
               },
             ]
           : [],
