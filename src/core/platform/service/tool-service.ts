@@ -74,7 +74,9 @@ export interface ToolCallIo {
     within: { readonly root: string; readonly cwd?: string; readonly timeoutMs?: number },
   ): Promise<{ readonly code: number; readonly out: string; readonly err: string }>;
   /** starts a command that runs on (a program a person runs from the tool), telling what it says line by line and
-      how it ended; answers once it started, with how to stop it */
+      how it ended; answers once it started, with how to stop it. With input it takes what is written to it, and with
+      bytes what it writes is told as it comes, unsplit, as a program that speaks a protocol of its own needs (a
+      debugger's Debug Adapter Protocol) */
   start(
     command: string,
     args: readonly string[],
@@ -82,9 +84,14 @@ export interface ToolCallIo {
       readonly root: string;
       readonly cwd?: string;
       readonly env?: Readonly<Record<string, string>>;
+      readonly input?: boolean;
     },
-    told: { out(line: string, err: boolean): void; exit(code: number): void },
-  ): Promise<{ readonly pid: number; stop(): void }>;
+    told: {
+      out(line: string, err: boolean): void;
+      exit(code: number): void;
+      bytes?(chunk: Uint8Array): void;
+    },
+  ): Promise<{ readonly pid: number; stop(): void; write?(data: string | Uint8Array): void }>;
   ask(address: string, init?: RequestInit): Promise<Response>;
 }
 

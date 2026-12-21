@@ -1,0 +1,138 @@
+/* The Debug tool window: the bar of steps, the call stack beside the variables, the console and the breakpoints, as
+   the Debug tool window of a JetBrains IDE lays them out. The breakpoints beside the lines of a file are the code
+   editor's (tools.css). */
+.dbg-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px 4px;
+  min-width: 0;
+}
+.dbg-state {
+  margin-left: 8px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dbg-panes {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.dbg-frames {
+  flex: 0 0 40%;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+}
+.dbg-variables {
+  flex: 1;
+  overflow: auto;
+  padding: 2px 0;
+}
+.dbg-frame,
+.dbg-scope,
+.dbg-var {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 22px;
+  padding: 1px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+.dbg-frame:hover,
+.dbg-scope:hover,
+.dbg-var:hover:not(:disabled) {
+  background: var(--hover);
+}
+.dbg-frame.on {
+  background: var(--sel);
+}
+.dbg-frame span,
+.dbg-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dbg-frame small,
+.dbg-var small {
+  margin-left: auto;
+  color: var(--muted);
+}
+.dbg-scope,
+.dbg-var {
+  gap: 4px;
+  padding-left: 8px;
+}
+.dbg-var:disabled {
+  cursor: default;
+  opacity: 1;
+  color: inherit;
+}
+.dbg-twist {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  color: var(--muted);
+}
+.dbg-twist .i {
+  width: 12px;
+  height: 12px;
+}
+.dbg-name {
+  color: var(--fg);
+}
+.dbg-value {
+  color: var(--str);
+}
+.dbg-console {
+  flex: 1;
+  overflow: auto;
+  padding: 6px 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 12px/18px var(--mono);
+}
+.dbg-console .err {
+  color: var(--red);
+}
+.dbg-clear {
+  margin-top: 8px;
+}
+.dbg-breakpoints {
+  flex: 1;
+  overflow: auto;
+}
+.dbg-breakpoint {
+  display: flex;
+  align-items: center;
+  padding-right: 6px;
+}
+.dbg-breakpoint > button:first-child {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+.dbg-breakpoint > button:first-child:hover {
+  background: var(--hover);
+}
+.dbg-breakpoint small {
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dbg-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--red);
+}

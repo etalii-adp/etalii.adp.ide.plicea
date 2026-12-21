@@ -56,6 +56,9 @@ export interface ToolKind {
      'queued' where it waits for its turn, as a suite of tests does; the kinds that are queued are what Run All Tests
      runs */
   run?: 'started' | 'queued';
+  /* the endings of the files whose programs the tool debugs, as '.cs' (ide-debug): the code editor offers breakpoints
+     beside the lines of a file with one of them */
+  debugs?: readonly string[];
   /* true where a level that says nothing of what it takes takes items of the kind */
   everywhere?: boolean;
   /* true where an item of the kind can show on its level's canvas as a note whose text is the text of its file, in the

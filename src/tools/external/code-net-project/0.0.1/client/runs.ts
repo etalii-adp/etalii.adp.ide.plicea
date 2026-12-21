@@ -1,11 +1,11 @@
 /* The run configurations a .NET project offers the run widget of the title bar, as Rider makes one of each project it
    can start: a console or a Windows application is run in the build type its designer chose (Debug where none was),
-   started to be debugged in Debug, and stopped while it runs. A class library and a project of tests offer none: a
+   built in Debug and debugged in the IDE (its breakpoints, the Debug tool window), and stopped while it runs. A class library and a project of tests offer none: a
    library is built with what uses it, and tests are run by .NET XUnit Tests where a person added it. A project whose
    file is not read yet is offered as an application until it is read. */
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { isRunnable, isTestProject, readCsproj } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { dotnetOf, stateOf } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import { debugProject, dotnetOf, stateOf } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind } from '../tool';
 
 const TYPE = `adp/${kind.called}`;
@@ -30,7 +30,7 @@ export const runs = (items: readonly Item[], host: ToolHost): RunConfiguration[]
         icon: kind.icon,
         group: '.NET Projects',
         run: () => void runner().run(configurationOf(host, item)),
-        debug: () => void runner().run('Debug', { debug: true }),
+        debug: () => void debugProject(host, item, TYPE),
         stop: stateOf(item).running ? () => runner().stop() : undefined,
       },
     ];

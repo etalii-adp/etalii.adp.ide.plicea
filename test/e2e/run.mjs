@@ -1303,7 +1303,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
     `the Explorer shows another hierarchy than the wizard did, from line ${tree.findIndex((l, i) => l !== shown[i])}: ${tree.find((l, i) => l !== shown[i])} where the wizard showed ${shown[tree.findIndex((l, i) => l !== shown[i])]} (${tree.length} lines and ${shown.length})`,
   );
   assert(
-    (await page.locator('.tab').allInnerTexts()).map(t => t.trim()).join() === 'Harbour Logistics,Project brief',
+    (await page.locator('#tabs .tab').allInnerTexts()).map(t => t.trim()).join() === 'Harbour Logistics,Project brief',
     'the project does not open with its brief beside it',
   );
   await page.locator('.tab', { hasText: 'Project brief' }).click();
@@ -2916,6 +2916,7 @@ await test('tool windows: every side has two groups that show together, and a to
     [
       'agent: right-top, hidden',
       'commit: left-top, hidden',
+      'debug: bottom-right, hidden',
       'explorer: left-top',
       'git: bottom-left',
       'problems: right-top, hidden',
@@ -2928,7 +2929,7 @@ await test('tool windows: every side has two groups that show together, and a to
     [await striped(page, 'l'), await striped(page, 'r')],
     [
       'left-top: explorer* commit | left-bottom: | bottom-left: git*',
-      'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right:',
+      'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right: debug',
     ],
     'the stripes of a new window',
   );
@@ -2951,7 +2952,7 @@ await test('tool windows: every side has two groups that show together, and a to
   await stripeButton(page, 'problems').click();
   equal(
     await striped(page, 'r'),
-    'right-top: toolbox problems* agent | right-bottom: properties* | bottom-right:',
+    'right-top: toolbox problems* agent | right-bottom: properties* | bottom-right: debug',
     'the right stripe once the Problems show',
   );
   assert(
@@ -3006,7 +3007,7 @@ await test('tool windows: every side has two groups that show together, and a to
     [await striped(page, 'l'), await striped(page, 'r')],
     [
       'left-top: explorer* commit | left-bottom: properties* | bottom-left: git*',
-      'right-top: toolbox* problems agent | right-bottom: | bottom-right:',
+      'right-top: toolbox* problems agent | right-bottom: | bottom-right: debug',
     ],
     'the stripes once the Properties moved to the left',
   );
@@ -3063,7 +3064,7 @@ await test('tool windows: every side has two groups that show together, and a to
     [await striped(page, 'l'), await striped(page, 'r')],
     [
       'left-top: explorer* commit | left-bottom: properties* | bottom-left: problems*',
-      'right-top: toolbox* agent | right-bottom: | bottom-right: git*',
+      'right-top: toolbox* agent | right-bottom: | bottom-right: git* debug',
     ],
     'the stripes once the Git and the Problems moved',
   );
@@ -3076,7 +3077,7 @@ await test('tool windows: every side has two groups that show together, and a to
   await dragTo(page, 'toolbox', [700, 400]);
   equal(
     await striped(page, 'r'),
-    'right-top: toolbox* agent | right-bottom: | bottom-right: git*',
+    'right-top: toolbox* agent | right-bottom: | bottom-right: git* debug',
     'the right stripe after a drag to nowhere',
   );
   assert(await page.locator('[data-panel="toolbox"]').isVisible(), 'a drag to nowhere hid the tool window');
@@ -3097,7 +3098,7 @@ await test('tool windows: every side has two groups that show together, and a to
     [await striped(page, 'l'), await striped(page, 'r')],
     [
       'left-top: explorer* commit | left-bottom: | bottom-left: git*',
-      'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right:',
+      'right-top: toolbox* problems agent | right-bottom: properties* | bottom-right: debug',
     ],
     'the stripes of the default layout',
   );
