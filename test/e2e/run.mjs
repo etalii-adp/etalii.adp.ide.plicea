@@ -1303,7 +1303,7 @@ await test('wizard: a web application is asked what it is built with, and the hi
     `the Explorer shows another hierarchy than the wizard did, from line ${tree.findIndex((l, i) => l !== shown[i])}: ${tree.find((l, i) => l !== shown[i])} where the wizard showed ${shown[tree.findIndex((l, i) => l !== shown[i])]} (${tree.length} lines and ${shown.length})`,
   );
   assert(
-    (await page.locator('.tab').allInnerTexts()).map(t => t.trim()).join() === 'Harbour Logistics,Project brief',
+    (await page.locator('#tabs .tab').allInnerTexts()).map(t => t.trim()).join() === 'Harbour Logistics,Project brief',
     'the project does not open with its brief beside it',
   );
   await page.locator('.tab', { hasText: 'Project brief' }).click();
