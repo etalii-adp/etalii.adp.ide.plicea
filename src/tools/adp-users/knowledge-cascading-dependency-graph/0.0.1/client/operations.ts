@@ -103,12 +103,11 @@ export function addDependencyToNew(doc: CascadingDocument, at: number, out: bool
 }
 
 /* Takes an element away with every dependency to or from it. */
-export function removeElement(doc: CascadingDocument, at: number): string {
+export function removeElement(doc: CascadingDocument, at: number): void {
   const going = new Set(attached(doc, at));
-  if (!doc.elements[at]) return '';
+  if (!doc.elements[at]) return;
   doc.elements.splice(at, 1);
   doc.dependencies = doc.dependencies.filter((_, place) => !going.has(place));
-  return '';
 }
 /* Takes several away at once: the dependencies first, then the elements with theirs. */
 export function removeElements(doc: CascadingDocument, elements: readonly string[]): string {

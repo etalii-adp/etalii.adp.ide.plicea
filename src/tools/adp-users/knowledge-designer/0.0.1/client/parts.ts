@@ -114,7 +114,7 @@ export interface TableShown extends Shown<KnowledgeTableDocument> {
 }
 
 /* True right after something was dragged to another place: the click that ends the drag is no press. */
-export let dragged = false;
+let dragged = false;
 
 export const wasDragged = (): boolean => dragged;
 

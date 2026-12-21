@@ -4,7 +4,7 @@
 import type { VNode } from 'preact';
 import type { MenuEntry, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import { dragged, dragAmong, menuUnder } from './parts';
+import { dragAmong, menuUnder, wasDragged } from './parts';
 
 /* The handle of a line that has a place among others: dragged, it takes the line to another place, and pressed, it
    opens the menu that moves the line too. */
@@ -21,7 +21,7 @@ export const Handle = ({
     class="ib km-grip"
     title="Drag to another place, or press for the menu"
     onPointerDown={event => dragAmong(event, event.currentTarget.parentElement, false, done)}
-    onClick={event => dragged || menuUnder(host, event.currentTarget, lines())}
+    onClick={event => wasDragged() || menuUnder(host, event.currentTarget, lines())}
   >
     {ico('more')}
   </button>
