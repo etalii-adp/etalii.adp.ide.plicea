@@ -87,7 +87,7 @@ export class Hosting {
   private readonly unarrive: () => void;
   private readonly ticking: ReturnType<typeof setInterval>;
 
-  constructor(
+  private constructor(
     private item: Item,
     name: string,
     private readonly page: Page,
@@ -108,30 +108,11 @@ export class Hosting {
         }
         return { identity: this.identity(), drawing: this.sharedOf(doc) };
       },
-      write: async drawing => {
-        const doc = this.form.docOf(drawing);
-        this.seen = drawing;
-        this.seenDoc = doc;
-        if (this.form.files) {
-          await this.writeWithFiles(doc as WithFiles);
-        } else {
-          await this.page.write(this.item, doc);
-        }
-        this.page.redraw();
-      },
+      write: drawing => this.write(drawing),
       trail: () => trailOf(this.item),
       tools: () => toolsOf(this.page, [this.item.kind]),
     };
-    this.collaboration = new HostCollaboration(wire, side, name, room);
-    const doc = this.docNow();
-    if (doc !== undefined) {
-      const shared = this.sharedOf(doc);
-      /* a document whose objects its file does not tell apart, as a mind map whose nodes have no ids, is written with
-         them once, so that the host's own changes are known by them */
-      if (this.form.rewrite?.(doc)) {
-        void side.write(shared);
-      }
-    }
+    this.collaboration = HostCollaboration.open(wire, side, name, room);
     this.unarrive = this.page.onArrive(() => {
       this.arrived();
     });
@@ -140,6 +121,32 @@ export class Hosting {
     }, TICK_MS);
     /* the look at who is away keeps no program running by itself */
     (this.ticking as { unref?: () => void }).unref?.();
+  }
+  /** Starts a collaboration of a document. A document whose objects its file does not tell apart, as a mind map whose
+      nodes have no ids, is written with them once, so that the host's own changes are known by them. */
+  static open(item: Item, name: string, page: Page, wire: Wire, room: string): Hosting {
+    const hosting = new Hosting(item, name, page, wire, room);
+    const doc = hosting.docNow();
+    if (doc !== undefined) {
+      const shared = hosting.sharedOf(doc);
+      if (hosting.form.rewrite?.(doc)) {
+        void hosting.write(shared);
+      }
+    }
+    return hosting;
+  }
+
+  /* writes what a collaboration changed of the document, which the page then holds */
+  private async write(drawing: Shared): Promise<void> {
+    const doc = this.form.docOf(drawing);
+    this.seen = drawing;
+    this.seenDoc = doc;
+    if (this.form.files) {
+      await this.writeWithFiles(doc as WithFiles);
+    } else {
+      await this.page.write(this.item, doc);
+    }
+    this.page.redraw();
   }
 
   /* The document as the page holds it, with the files of its level it shares where its form says them: undefined
@@ -287,7 +294,7 @@ export class ScopeHosting {
       trail: () => trailOf(this.root),
       tools: () => toolsOf(this.page, [this.root.kind, ...[...this.open.values()].map(item => item.kind)]),
     };
-    this.collaboration = new HostCollaboration(wire, side, name, room);
+    this.collaboration = HostCollaboration.open(wire, side, name, room);
     this.items();
     /* a document whose file lacks the ids of its parts is written with them at once (sharedOf) */
     for (const [id, item] of this.open) {
@@ -596,7 +603,7 @@ export class Hostings {
     const hosting =
       sharesHierarchy(item) || sharesCompanions(item)
         ? new ScopeHosting(item, choice.name, this.page, wire, room)
-        : new Hosting(item, choice.name, this.page, wire, room);
+        : Hosting.open(item, choice.name, this.page, wire, room);
     this.running.set(item.id, hosting);
     if (hosting instanceof ScopeHosting) {
       hosting.onItems = () => {

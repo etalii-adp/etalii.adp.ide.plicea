@@ -86,7 +86,7 @@ export async function writeConflict(
     const entry = new DataView(raw.buffer);
     entry.setUint32(24, mode);
     for (let n = 0; n < 20; n++) {
-      raw[40 + n] = parseInt(oid.slice(2 * n, 2 * n + 2), 16);
+      raw[40 + n] = Number.parseInt(oid.slice(2 * n, 2 * n + 2), 16);
     }
     entry.setUint16(60, (stage << 12) | Math.min(named.length, 0xfff));
     raw.set(named, 62);
@@ -130,7 +130,7 @@ export async function writeIndex(
     view.setUint32(at + 24, file.mode);
     view.setUint32(at + 36, file.size);
     for (let n = 0; n < 20; n++) {
-      out[at + 40 + n] = parseInt(file.oid.slice(2 * n, 2 * n + 2), 16);
+      out[at + 40 + n] = Number.parseInt(file.oid.slice(2 * n, 2 * n + 2), 16);
     }
     view.setUint16(at + 60, Math.min(file.named.length, 0xfff));
     out.set(file.named, at + 62);

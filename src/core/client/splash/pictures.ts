@@ -14,8 +14,8 @@ export const PICTURES: ReadonlyArray<[colour: string, picture: Stroke[]]> = [
 const rgbOf = (name: string): Rgb => {
   const h = getComputedStyle(document.documentElement).getPropertyValue(name).trim().replace('#', '');
   return h.length === 3
-    ? Array.from(h).map(character => parseInt(character + character, 16))
-    : [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16));
+    ? Array.from(h).map(character => Number.parseInt(character + character, 16))
+    : [0, 2, 4].map(i => Number.parseInt(h.slice(i, i + 2), 16));
 };
 
 /* the cloud of the pictures on a canvas, each held for hold milliseconds, of the given number of points */

@@ -502,6 +502,6 @@ function placed(area: HTMLElement, item: Item, text: string): void {
   if (!scroller) {
     return;
   }
-  const height = parseFloat(getComputedStyle(field ?? scroller).lineHeight) || 18;
+  const height = Number.parseFloat(getComputedStyle(field ?? scroller).lineHeight) || 18;
   scroller.scrollTop = Math.max(0, (at.line - 1) * height - scroller.clientHeight / 3);
 }

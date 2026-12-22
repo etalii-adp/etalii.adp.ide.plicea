@@ -57,7 +57,7 @@ export class DapReader {
         return read;
       }
       const header = decoder.decode(this.held.subarray(0, end));
-      const length = Number(/Content-Length:\s*(\d+)/i.exec(header)?.[1] ?? NaN);
+      const length = Number(/Content-Length:\s*(\d+)/i.exec(header)?.[1] ?? Number.NaN);
       const start = end + HEADER_END.length;
       if (!Number.isFinite(length)) {
         this.held = this.held.subarray(start);

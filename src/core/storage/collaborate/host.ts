@@ -118,14 +118,14 @@ export class HostCollaboration {
   private ended = false;
   /* the changes are carried out one after the other, each on what the one before left */
   private turn: Promise<unknown> = Promise.resolve();
-  readonly ready: Promise<void>;
+  private joined: Promise<void> = Promise.resolve();
 
-  constructor(
+  private constructor(
     private readonly wire: Wire,
     private readonly side: HostSide,
-    name: string,
+    private readonly name: string,
     /* the room the pages meet in, which the wire was made for */
-    readonly room: string = randomCode(),
+    readonly room: string,
   ) {
     wire.onMessage((message, from) => {
       this.heard(message, from);
@@ -133,22 +133,33 @@ export class HostCollaboration {
     wire.onLeave(from => {
       this.left(from);
     });
-    this.ready = wire.self().then(self => {
-      this.me = {
-        id: self.peer,
-        peer: self.peer,
-        user: self.user,
-        name,
-        avatar: this.avatars.next([]),
-        access: 'host',
-        state: 'here',
-        link: '',
-        doing: {},
-        heardAt: this.now(),
-        sent: new Set(),
-      };
-      this.participants.set(self.peer, this.me);
-    });
+  }
+  /** Starts a collaboration on a wire: `ready` settles once the host is a participant of it. */
+  static open(wire: Wire, side: HostSide, name: string, room: string = randomCode()): HostCollaboration {
+    const host = new HostCollaboration(wire, side, name, room);
+    host.joined = host.join();
+    return host;
+  }
+  /** settles once the host is the first participant */
+  get ready(): Promise<void> {
+    return this.joined;
+  }
+  private async join(): Promise<void> {
+    const self = await this.wire.self();
+    this.me = {
+      id: self.peer,
+      peer: self.peer,
+      user: self.user,
+      name: this.name,
+      avatar: this.avatars.next([]),
+      access: 'host',
+      state: 'here',
+      link: '',
+      doing: {},
+      heardAt: this.now(),
+      sent: new Set(),
+    };
+    this.participants.set(self.peer, this.me);
   }
 
   private readonly now = (): number => this.side.now?.() ?? Date.now();

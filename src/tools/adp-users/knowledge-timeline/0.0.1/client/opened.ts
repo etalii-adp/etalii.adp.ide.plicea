@@ -336,8 +336,8 @@ export function useTimeRuler({ laid }: { laid: Laid }) {
       const [box, on] = [surface.getBoundingClientRect(), kept.getBoundingClientRect()];
       const scale = box.width / (surface.offsetWidth || 1) || 1;
       Object.assign(room.style, {
-        left: `${at.left - parseFloat(held.style.left || '0')}px`,
-        top: `${at.top - parseFloat(held.style.top || '0')}px`,
+        left: `${at.left - Number.parseFloat(held.style.left || '0')}px`,
+        top: `${at.top - Number.parseFloat(held.style.top || '0')}px`,
         width: `${surface.clientWidth}px`,
         height: `${surface.clientHeight}px`,
       });

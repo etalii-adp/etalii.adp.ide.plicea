@@ -22,7 +22,7 @@ export function overflowOf(room: HTMLElement): number {
   for (const text of room.querySelectorAll<HTMLElement>(LINES)) {
     const side = text.parentElement as HTMLElement;
     const style = getComputedStyle(side);
-    const space = side.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const space = side.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
     most = Math.max(most, text.offsetWidth - space);
   }
   return Math.max(0, Math.ceil(most));
@@ -52,7 +52,7 @@ export function useAcross({ group, room }: { group: string; room: string }) {
       return;
     }
     inner.style.width = `${own.clientWidth + overflowOf(around)}px`;
-    const left = parseFloat(around.style.getPropertyValue('--across')) || 0;
+    const left = Number.parseFloat(around.style.getPropertyValue('--across')) || 0;
     const most = Math.max(0, inner.offsetWidth - own.clientWidth);
     moveTo(around, group, Math.min(left, most));
     /* the first scrollbar of the group takes the wheel for all of them */

@@ -403,7 +403,7 @@ const PropertyDescription = (props: { describing: Describing }): VNode => {
         ''
       )}
       <Section
-        title={sort === 'annotationProperty' ? 'SubProperty Of' : 'SubProperty Of'}
+        title="SubProperty Of"
         fields={[{ options: same, label: 'Property' }]}
         add={edit && linking(present(PARENT_OF[sort], 'PARENT_OF[sort]'))}
       >
