@@ -8,7 +8,8 @@
 import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of XML the results of the tests are read
-   with, the icons its bar of actions draws, the faces of the page its runs report through, and ide-io, which runs node */
+   with, the icons its bar of actions draws, the faces of the page its runs report through, ide-io, which runs node, and
+   ide-debug, whose sessions its programs are debugged in */
 export const needs = [
   { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
@@ -16,6 +17,7 @@ export const needs = [
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 export const tool = { needs } satisfies ToolShared;

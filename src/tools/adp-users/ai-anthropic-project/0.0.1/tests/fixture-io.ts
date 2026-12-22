@@ -31,6 +31,9 @@ export function fixtureIo(answers: Answers = {}, stream = ''): ToolCallIo {
         /* not needed here */
       },
     }),
+    connect: async () => {
+      throw new Error('no program speaks here');
+    },
     ask: async address => {
       const url = new URL(address);
       if (url.pathname.endsWith('/events/stream')) {

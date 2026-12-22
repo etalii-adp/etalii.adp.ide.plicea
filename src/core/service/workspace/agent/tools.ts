@@ -27,6 +27,9 @@ import { DOWNLOAD_CHECK_SAID, downloadCheckTool } from './downloads';
 import { HIERARCHY_ABOUT, hierarchyTools } from './hierarchy';
 import { LINKS_ABOUT, linkTools } from './links';
 import { namedFunctionTools } from '../tool-functions';
+import { toolServiceHost } from '../tool-host';
+import { toolOf } from '../../../platform/kind';
+import { callTools } from './calls';
 import type { AgentTool, AgentToolAnswer } from './function';
 import { documentFunctionFaults, schemaFaults } from './schemas';
 
@@ -383,6 +386,13 @@ export async function agentTools(
         },
       })),
   );
+  /* the calls of a tool's service the agent may make too, on an item of its kind (calls.ts) */
+  const called = callTools(
+    opened.disk,
+    (node, kind) => toolServiceHost(workspace, accountOf(workspace, call), opened, node, kind),
+    focused && toolOf(kindOf(opened, focused)),
+    (description, meta) => toldOf(description, meta, true),
+  );
   const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
   const links = linkTools(workspace, opened.disk.id, nextCall);
   /* the functions of the tools without a kind, on no document, as an Overpass query (../tool-functions.ts) */
@@ -396,6 +406,7 @@ export async function agentTools(
       }),
     ),
     ...own,
+    ...called,
     ...named.map(({ meta, ...one }): AgentTool => ({ ...one, description: toldOf(one.description, meta) })),
   ].filter(one => !schemaFaults(one.parameters).length);
 

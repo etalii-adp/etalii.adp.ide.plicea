@@ -10,6 +10,7 @@ What Plicea's .NET tools share: solution files (`.slnx`) and project files (`.cs
 - Change one of them while the rest of the file stays as it was, with its indentation, line endings and comments.
 - Find the xUnit tests of a C# file before anything is built.
 - Build, test and run with the .NET SDK of your computer, with the errors of a build and the results of the tests read back.
+- Debug a project's program under netcoredbg, for the Debug window and for the agent.
 
 ---
 

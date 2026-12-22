@@ -196,6 +196,9 @@ export interface ToolIo {
      instance sets (toolOwn.<name>.<key>, never a project's or a workspace's), as the Overpass endpoints a person lists:
      ide-io allows those hosts too, for the person whose settings name them */
   readonly configuredHosts?: true;
+  /* true where it speaks over a WebSocket with a program it started on this computer, at the loopback alone, as the
+     Node.js tools speak with the inspector of the program they debug (ToolCallIo.connect) */
+  readonly loopback?: true;
 }
 
 /* What a tool without a kind is called where it has settings of its own or offers the agent functions of its own

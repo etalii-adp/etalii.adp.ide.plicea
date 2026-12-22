@@ -25,6 +25,9 @@ export const kind = {
   everywhere: true,
   /* its items are run from the run widget of the title bar (client/runs.ts) */
   run: 'started',
+  /* the TypeScript and JavaScript files of a package take breakpoints: its scripts are debugged under the inspector of
+     Node.js (library-nodejs, inspector.ts) */
+  debugs: ['.ts', '.mts', '.cts', '.js', '.mjs', '.cjs'],
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: after the Node.js Solution that holds it */
@@ -39,8 +42,8 @@ export const needs = [
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
 /* what it reaches beyond the project's files: Node.js, which installs (with the npm it brings), builds, tests and runs
-   the package */
-export const io = { commands: ['node'] } as const satisfies ToolIo;
+   the package, and the inspector of the program it debugs, at a port of the loopback */
+export const io = { commands: ['node'], loopback: true } as const satisfies ToolIo;
 
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
 export const tool = { kind, at, needs, io } satisfies ToolShared;
