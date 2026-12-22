@@ -14,7 +14,7 @@ import { editSeveral } from './tools/shared';
 import type { Typed } from '../tool/shared/note-text';
 import { formatted, keyOnNote, putTyped, typedIn, type StickyActions } from '../tool/shared/note';
 import { settle, state } from './state';
-import { inTurn, project, refused, storage } from './storage';
+import { inTurn, openedProject, refused, pageStorage } from './storage';
 import type { Item, Note, NoteBox, NoteChange, Point, PropSheet, View } from './types';
 import { capital, inFull, whenOf } from '../../../storage/text';
 import { present } from '../../../platform/present';
@@ -67,7 +67,7 @@ const textOf = (note: Note): string | undefined => {
     return note.text;
   }
   const item = itemOf(note);
-  return item ? project.content.text(item) : '';
+  return item ? openedProject().content.text(item) : '';
 };
 
 /* The note that shows an item of a level in the place of its card: the first one, where a merge left two. */
@@ -88,7 +88,7 @@ export { whenOf };
 /* the sheet of a note, for the Properties */
 function sheetOf(note: Note, level: Item): PropSheet {
   const item = itemOf(note, level);
-  const words = (item ? project.content.text(item) : note.text) ?? '';
+  const words = (item ? openedProject().content.text(item) : note.text) ?? '';
   const lines = read(words);
   const boxes = lines.filter(line => line.kind === 'check');
   const done = boxes.filter(box => box.kind === 'check' && box.checked).length;
@@ -155,10 +155,12 @@ function changed(): void {
 const change = (id: string, what: NoteChange): Promise<void> => {
   const level = stage?.level;
   return level
-    ? project.levels.changeNote(level, id, what).then(changed, (error: unknown) => {
-        refused(error);
-        stage?.paint();
-      })
+    ? openedProject()
+        .levels.changeNote(level, id, what)
+        .then(changed, (error: unknown) => {
+          refused(error);
+          stage?.paint();
+        })
     : Promise.resolve();
 };
 
@@ -270,7 +272,7 @@ export const noteBoxes = (level: Item): NoteBox[] =>
   (level.notes ?? []).map(note => ({ x: note.x, y: note.y, width: note.width, height: note.height }));
 
 /* the colours a note can have, by name; the first is the one a new note gets */
-export const noteColours = (): readonly string[] => storage.catalogue.options('note-colours');
+export const noteColours = (): readonly string[] => pageStorage().catalogue.options('note-colours');
 
 const fieldOf = (id: string): HTMLTextAreaElement | null => {
   const surface = stage?.surface();
@@ -343,13 +345,15 @@ function remove(id: string): void {
   if (editing?.id === id) {
     editing = null;
   }
-  project.levels.removeNote(level, id).then(done => {
-    changed();
-    stage?.surface()?.focus();
-    toast(done.message, 'Undo', () => {
-      inTurn(() => project.history.undo(done.undo)).then(settle, refused);
-    });
-  }, refused);
+  openedProject()
+    .levels.removeNote(level, id)
+    .then(done => {
+      changed();
+      stage?.surface()?.focus();
+      toast(done.message, 'Undo', () => {
+        inTurn(() => openedProject().history.undo(done.undo)).then(settle, refused);
+      });
+    }, refused);
 }
 
 /* what a note asks for */
@@ -558,7 +562,11 @@ export async function addNote(at?: Point): Promise<void> {
       }
     : freePlace(on, surface);
   try {
-    const made = await project.levels.addNote(on.level, { x: Math.round(point.x), y: Math.round(point.y), ...FRESH });
+    const made = await openedProject().levels.addNote(on.level, {
+      x: Math.round(point.x),
+      y: Math.round(point.y),
+      ...FRESH,
+    });
     if (stage?.level.id !== on.level.id) {
       return;
     }
@@ -582,7 +590,7 @@ export async function showAsNote(item: Item): Promise<void> {
   }
   const at = layoutOf(level)[(level.children ?? []).indexOf(item)] ?? { x: 0, y: 0 };
   try {
-    const made = await project.levels.addNote(
+    const made = await openedProject().levels.addNote(
       level,
       { x: Math.round(at.x), y: Math.round(at.y), ...SHOWN },
       '',
@@ -611,7 +619,7 @@ export async function showAsCard(item: Item): Promise<void> {
     commit();
   }
   try {
-    await project.levels.removeNote(level, note.id);
+    await openedProject().levels.removeNote(level, note.id);
     if (selected === note.id) {
       selected = null;
     }

@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
 import { ownFiles } from './own-files.mjs';
+import { textOrder } from './order.mjs';
 
 /* what is said around the examples, and where what is carried of it is written */
 const dir = 'examples/source/';
@@ -20,7 +21,7 @@ const examples = 'examples';
 /* every YAML file of a folder, by its name without the ending */
 async function folderData(folder) {
   const data = {};
-  for (const file of (await readdir(folder)).filter(f => f.endsWith('.yaml')).sort()) {
+  for (const file of (await readdir(folder)).filter(f => f.endsWith('.yaml')).sort(textOrder)) {
     try {
       data[file.replace(/\.yaml$/, '')] = parse(await readFile(folder + file, 'utf8'), {
         prettyErrors: true,

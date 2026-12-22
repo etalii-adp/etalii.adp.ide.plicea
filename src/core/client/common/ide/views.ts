@@ -4,9 +4,9 @@
    where it holds items of its own and its tool says so. */
 import { KINDS } from './kinds';
 import { lockedWhy, storedAsFiles, unwritable } from './model';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { state, toolChanged, update } from './state';
-import { project } from './storage';
+import { openedProject } from './storage';
 import { isDiff } from './tools/diff';
 import { isMerge } from './tools/merge';
 import { edit, showsBy } from './tools/shared';
@@ -36,8 +36,8 @@ export const VIEWS: Record<View, readonly [label: string, icon: string]> = {
 const levelViews = (item: Item): readonly View[] => [
   'text',
   'table',
-  ...portal.views.showsOf(item.kind, item),
-  ...(portal.canvas ? (['canvas'] as const) : []),
+  ...pagePortal().views.showsOf(item.kind, item),
+  ...(pagePortal().canvas ? (['canvas'] as const) : []),
 ];
 
 /* The ways an item shows in, in the order of their buttons. What is no item is one thing: a folder of files its
@@ -65,7 +65,7 @@ export function viewsOf(item: Item): readonly View[] {
   if (kind.tool === 'code' && !kind.files) {
     return ['text'];
   }
-  return portal.views.showsOf(item.kind, item);
+  return pagePortal().views.showsOf(item.kind, item);
 }
 
 /* The way an item shows in: the one that was chosen for it in this window, where it is still one of its ways; or else
@@ -78,14 +78,14 @@ export function viewOf(item: Item): View | undefined {
   if (chosen && chosen !== 'editor' && views.includes(chosen)) {
     return chosen;
   }
-  const kept = item.pseudo ? undefined : portal.views.keptOf(item.kind);
+  const kept = item.pseudo ? undefined : pagePortal().views.keptOf(item.kind);
   if (kept) {
-    const of = kept.of(project.content.doc(item));
+    const of = kept.of(openedProject().content.doc(item));
     if (of !== 'editor' && views.includes(of)) {
       return of;
     }
   }
-  const own = views.filter(view => !portal.views.addedOf?.(item.kind, view, item));
+  const own = views.filter(view => !pagePortal().views.addedOf?.(item.kind, view, item));
   return chosen === 'editor' ? [...own].reverse().find(view => view !== 'canvas') : own.at(-1);
 }
 
@@ -99,20 +99,22 @@ export function choose(view: View): void {
   if (item.pseudo || !viewsOf(item).includes(view) || was === view) {
     return;
   }
-  const kept = portal.views.keptOf(item.kind);
+  const kept = pagePortal().views.keptOf(item.kind);
   /* what the Properties show of the item stays where its tool draws both ways: a canvas and the text that is kept
      are drawn by something else, which knows nothing of an element that was marked */
   const ofTool = (one: View | undefined): boolean =>
     one !== 'canvas' &&
-    !(one && portal.views.addedOf?.(item.kind, one, item)) &&
-    (one !== 'text' || portal.views.ownTextOf(item.kind) || portal.views.showsOf(item.kind, item).length < 2);
+    !(one && pagePortal().views.addedOf?.(item.kind, one, item)) &&
+    (one !== 'text' ||
+      pagePortal().views.ownTextOf(item.kind) ||
+      pagePortal().views.showsOf(item.kind, item).length < 2);
   if (!ofTool(was) || !ofTool(view)) {
     state.inspected = null;
   }
   if (kept?.among.includes(view) && !lockedWhy(item) && !unwritable(item)) {
     update('documentModes', all => void delete all[item.id]);
     /* the document may keep it already, under another way this window had chosen */
-    if (kept.of(project.content.doc(item)) !== view) {
+    if (kept.of(openedProject().content.doc(item)) !== view) {
       void edit(item, kept.empty(), doc => {
         kept.set(doc, view);
       }).then(() => {

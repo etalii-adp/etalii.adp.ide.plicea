@@ -9,7 +9,7 @@ import type { NoteActions, NoteView } from './notes';
 import { Arrow, LevelHead, Steady, ZoomBar } from '../tool/shared/shared.tsx';
 import type { Presence } from '../tool/contract';
 import { PresenceRow } from '../tool/presence.tsx';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import type { Item, Point, View } from './types';
 import { ZOOM_STEP } from '../tool/shared/zoom';
 import { type CanvasActions, type Arrows, useCard } from './canvas-shared';
@@ -87,7 +87,7 @@ const Card = (props: { item: Item; place: number; at: Point; selected: boolean }
       ) : (
         <div class="th">
           <svg viewBox="0 0 192 42" preserveAspectRatio="xMinYMid meet">
-            {(portal.views.thumbOf(item.kind) ?? (kind.tool ? THUMB[kind.tool] : undefined) ?? THUMB.doc)()}
+            {(pagePortal().views.thumbOf(item.kind) ?? (kind.tool ? THUMB[kind.tool] : undefined) ?? THUMB.doc)()}
           </svg>
         </div>
       )}

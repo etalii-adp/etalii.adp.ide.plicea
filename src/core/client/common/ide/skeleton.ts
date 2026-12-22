@@ -10,7 +10,7 @@ import { Stripe } from './docks.tsx';
 import type { StripeGroup } from './docks-shared';
 import { PANELS } from './docks';
 import { defaultLayout, layoutFrom, PLACE_NAMES, PLACES, PLACES_OF } from './places';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import {
   SkeletonCrumbs,
   SkeletonDocument,
@@ -34,7 +34,7 @@ function waitingLayout(): [Record<PanelId, PlaceId>, Record<PlaceId, PanelId | n
   const [docked, shown] = kept ? layoutFrom(kept.docks, kept.active) : defaultLayout();
   for (const place of PLACES) {
     const id = shown[place];
-    if (id && !portal.panels.includes(id)) {
+    if (id && !pagePortal().panels.includes(id)) {
       shown[place] = null;
     }
   }
@@ -91,8 +91,8 @@ export function showSkeleton(): void {
   const group = (place: PlaceId): StripeGroup => ({
     place,
     title: PLACE_NAMES[place],
-    buttons: portal.panels
-      .filter(id => docked[id] === place)
+    buttons: pagePortal()
+      .panels.filter(id => docked[id] === place)
       .map(id => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: shown[place] === id })),
   });
   const stripe = (top: PlaceId, split: PlaceId, bottom: PlaceId): ComponentChild =>

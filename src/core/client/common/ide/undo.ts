@@ -1,7 +1,7 @@
 /* Undo and Redo of the page: the menu of the title bar, its keys and the tools ask them here. */
 import { failed } from './failed';
 import { settle, state, toolChanged } from './state';
-import { act, inTurn, project } from './storage';
+import { act, inTurn, openedProject } from './storage';
 import { saveTyped } from './tools/code';
 import { sharing } from './sharing';
 
@@ -32,7 +32,7 @@ export const undo = (again = false): void => {
     return;
   }
   void Promise.all([saveTyped(), ...onTheirWay])
-    .then(() => inTurn(() => act(again ? project.history.redo() : project.history.undo())))
+    .then(() => inTurn(() => act(again ? openedProject().history.redo() : openedProject().history.undo())))
     .then(done => {
       if (done) {
         settle();
@@ -43,6 +43,6 @@ export const undo = (again = false): void => {
    project's */
 export const undoLabels = (): { undo: string; redo: string } =>
   (state.document && sharing().labels(state.document)) ?? {
-    undo: project.history.undoLabel,
-    redo: project.history.redoLabel,
+    undo: openedProject().history.undoLabel,
+    redo: openedProject().history.redoLabel,
   };

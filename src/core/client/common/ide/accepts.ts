@@ -9,12 +9,12 @@ import { toolOf } from '../../../platform/kind';
 import { SYSTEM_TYPES } from '../../../loader/system';
 import { AcceptsPicker } from './accepts.tsx';
 import { acceptsOf, inSentence, WORD } from './kinds';
-import { project, act, storage } from './storage';
+import { openedProject, act, pageStorage } from './storage';
 import type { Item, KindInfo } from './types';
 
 /* the kinds a person may choose for a level, in the order of the catalogue: none of a system tool */
 export const choosable = (): KindInfo[] =>
-  Object.values(storage.catalogue.kinds).filter(kind => !SYSTEM_TYPES.has(toolOf(kind.type ?? '')));
+  Object.values(pageStorage().catalogue.kinds).filter(kind => !SYSTEM_TYPES.has(toolOf(kind.type ?? '')));
 
 /* the kinds by what their tool is, the containers first */
 const grouped = (kinds: readonly KindInfo[]): Array<[string, KindInfo[]]> => {
@@ -52,7 +52,7 @@ export function acceptsPick(level: Item, atX: number, atY: number): void {
     }
     const order = choosable().map(one => one.name);
     await act(
-      project.solution.setAccepts(
+      openedProject().solution.setAccepts(
         level,
         order.filter(name => now.has(name)),
       ),

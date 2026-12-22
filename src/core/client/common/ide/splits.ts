@@ -15,7 +15,7 @@ import { KEYS } from '../keys';
 import type { MenuEntry } from '../popups';
 import { byId, isWindowTab } from './model';
 import { openDoc } from './open';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import {
   activeGroupId,
   besideOf,
@@ -446,7 +446,7 @@ export function nextGroup(step: 1 | -1): void {
 /* The lines of a menu that split the document area, for a tab (its item) or for the document that shows: as a
    JetBrains IDE's tab menu and its Window > Editor Tabs have them. A line that does not apply now is not there. */
 export function splitEntries(item: Item = state.document): MenuEntry[] {
-  if (portal.guest) {
+  if (pagePortal().guest) {
     return [];
   }
   const group = activeGroup(held());
@@ -588,7 +588,7 @@ let dragged = false;
 function mountTabDrags(): void {
   const host = $('#editors');
   host.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || portal.guest) {
+    if (event.button !== 0 || pagePortal().guest) {
       return;
     }
     const target = event.target instanceof Element ? event.target : null;

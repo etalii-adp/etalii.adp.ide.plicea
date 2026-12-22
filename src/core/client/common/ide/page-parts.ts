@@ -20,7 +20,7 @@ import {
   linkOf,
   modeOf,
   ownerOf,
-  ROOT,
+  rootItem,
   refsOf,
   showAll,
   shownOnly,
@@ -28,9 +28,9 @@ import {
 } from './model';
 import { inspected, openAsText, openDoc, pickedPart } from './open';
 import { actionsOf, sheetOf } from './properties';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { own, state, toolChanged, update } from './state';
-import { act, onAction, project, refused, storage } from './storage';
+import { act, onAction, openedProject, refused, pageStorage } from './storage';
 import { annotate } from './tools/code';
 import { diffLocal, diffOfCommit, diffWithLocal } from './tools/diff';
 import { askConflicts } from './tools/merge';
@@ -43,8 +43,8 @@ const reach: PageReach = {
     update(member, change as never);
   },
   own,
-  storage: () => storage,
-  project: () => project,
+  storage: () => pageStorage(),
+  project: () => openedProject(),
   act,
   onAction,
   refused,
@@ -66,7 +66,7 @@ const reach: PageReach = {
     },
     alive,
     ownerOf,
-    root: () => ROOT,
+    root: () => rootItem(),
   },
   properties: {
     shown: () => {
@@ -84,12 +84,17 @@ const reach: PageReach = {
   open: openDoc,
   redrawDocument: () => toolChanged(),
   openAsText,
-  windows: { body, element: id => panelElements[id], show, offered: id => portal.panels.includes(id) },
-  kinds: { of: KINDS, all: () => Object.values(storage.catalogue.kinds), colour: iconColour, word: tool => WORD[tool] },
+  windows: { body, element: id => panelElements[id], show, offered: id => pagePortal().panels.includes(id) },
+  kinds: {
+    of: KINDS,
+    all: () => Object.values(pageStorage().catalogue.kinds),
+    colour: iconColour,
+    word: tool => WORD[tool],
+  },
   editors: { annotate, diffLocal, diffOfCommit, diffWithLocal, askConflicts },
   popups: { menu, menuAt, popupAt, closePopup, dialog, notice, closeNotice, toast, copy, MenuLine },
   get gitMissing() {
-    return portal.gitMissing;
+    return pagePortal().gitMissing;
   },
   sharedPage,
 };

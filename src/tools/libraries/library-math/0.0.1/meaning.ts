@@ -446,11 +446,11 @@ export function childrenOf(om: Om): readonly Om[] {
 export function mapped(om: Om, change: (child: Om, at: number) => Om): Om {
   switch (om.kind) {
     case 'OMA': {
-      const [head, ...args] = [om.head, ...om.args].map(change);
+      const [head, ...args] = [om.head, ...om.args].map((child, at) => change(child, at));
       return { ...om, head: head, args };
     }
     case 'OMBIND': {
-      const all = [om.binder, ...om.vars, om.body].map(change);
+      const all = [om.binder, ...om.vars, om.body].map((child, at) => change(child, at));
       return { ...om, binder: all[0], vars: all.slice(1, -1), body: present(all.at(-1), 'all.at(-1)') };
     }
     case 'OMATTR': {
@@ -463,7 +463,7 @@ export function mapped(om: Om, change: (child: Om, at: number) => Om): Om {
       return { ...om, pairs, object: change(om.object, at) };
     }
     case 'OME': {
-      const [symbol, ...args] = [om.symbol, ...om.args].map(change);
+      const [symbol, ...args] = [om.symbol, ...om.args].map((child, at) => change(child, at));
       return { ...om, symbol: symbol.kind === 'OMS' ? symbol : om.symbol, args };
     }
     default:

@@ -15,8 +15,8 @@ import { popupAt, closePopup } from '../popups';
 import type { RunConfiguration } from '../tool/kit';
 import { KINDS, startedKinds } from './kinds';
 import { ofKind, readOfKind } from './model';
-import { portal } from './portal';
-import { act, project } from './storage';
+import { pagePortal } from './portal';
+import { act, openedProject } from './storage';
 import { toolHost } from './tool-host';
 import { RunsMenu, RunWidget } from './runs.tsx';
 
@@ -33,7 +33,7 @@ interface Kept {
   readonly icon?: string;
   readonly recent?: readonly string[];
 }
-const keptName = (): string => `runs:${project.info.id}`;
+const keptName = (): string => `runs:${openedProject().info.id}`;
 const kept = (): Kept => (looks.get(keptName()) as Kept | null) ?? {};
 const keep = (change: Kept): void => {
   looks.set(keptName(), { ...kept(), ...change });
@@ -46,7 +46,7 @@ const startedBy = (kind: string): RunConfiguration[] =>
     label: item.name,
     icon: KINDS[kind].icon,
     group: KINDS[kind].label + 's',
-    run: () => void act(project.status.run(item, true)),
+    run: () => void act(openedProject().status.run(item, true)),
   }));
 
 /** Every run configuration of the project, read and asked of the tools as they are now. */
@@ -54,22 +54,24 @@ export async function configurations(): Promise<RunConfiguration[]> {
   const started = startedKinds();
   await readOfKind(...started);
   const present = started.filter(kind => ofKind(kind).length);
-  await portal.loadKinds?.(present);
+  await pagePortal().loadKinds?.(present);
   /* the kinds a tool added to items offers configurations for, as .NET XUnit Tests on a folder: only the items it was
      added to are offered them */
-  const others = (portal.views.runsAddedTo?.() ?? []).filter(kind => !(started as readonly string[]).includes(kind));
+  const others = (pagePortal().views.runsAddedTo?.() ?? []).filter(
+    kind => !(started as readonly string[]).includes(kind),
+  );
   await readOfKind(...others);
   const carried = others.filter(kind => ofKind(kind).some(item => item.tools?.length));
   if (carried.length) {
-    await portal.loadKinds?.(carried);
+    await pagePortal().loadKinds?.(carried);
   }
   return [
     ...present.flatMap(kind => {
-      const runs = portal.views.runsOf?.(kind);
+      const runs = pagePortal().views.runsOf?.(kind);
       return runs ? [...runs(ofKind(kind), toolHost)] : startedBy(kind);
     }),
     ...carried.flatMap(kind => {
-      const runs = portal.views.runsOf?.(kind);
+      const runs = pagePortal().views.runsOf?.(kind);
       return runs ? [...runs(ofKind(kind), toolHost)] : [];
     }),
   ];
@@ -81,7 +83,7 @@ let ticking: ReturnType<typeof setInterval> | undefined;
 /* the configuration that is chosen, among those known: the one a person chose, else what the project starts by itself,
    else the first */
 const chosen = (): RunConfiguration | undefined => {
-  const id = kept().chosen ?? project.status.defaultRun?.id;
+  const id = kept().chosen ?? openedProject().status.defaultRun?.id;
   return known.find(one => one.id === id) ?? known[0];
 };
 
@@ -92,7 +94,7 @@ export function redrawRuns(): void {
   draw(
     $('#w-run'),
     h(RunWidget, {
-      label: now?.label ?? was.label ?? project.status.defaultRun?.name ?? 'Nothing to run',
+      label: now?.label ?? was.label ?? openedProject().status.defaultRun?.name ?? 'Nothing to run',
       icon: now?.icon ?? was.icon ?? 'rocket',
     }),
   );
