@@ -1,0 +1,103 @@
+/* What the Python tools draw: the bar of actions above a Python solution, a Python project or the Tests view, the output
+   below it in the editor's monospaced text, and, beside the forms of tools.css, their tables and the rows that add to
+   them. */
+.python-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.python-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.python-config {
+  width: auto;
+  min-width: 96px;
+}
+.python-doing {
+  margin-left: auto;
+  color: var(--muted);
+}
+.python-output {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.python-output-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 12px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.python-lines {
+  margin: 0;
+  padding: 4px 12px 10px;
+  flex: 1;
+  overflow: auto;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.python-lines .python-err {
+  color: var(--red);
+}
+
+.tool.python {
+  display: flex;
+  flex-direction: column;
+}
+.python-grid td,
+.python-grid th {
+  padding: 3px 6px;
+  text-align: left;
+}
+.python-grid th {
+  color: var(--muted);
+  font-weight: 500;
+}
+.python-projects .lnk {
+  display: block;
+  padding: 1px 0;
+}
+.python-add {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.python-add .in {
+  flex: 1;
+}
+.python-none {
+  color: var(--muted);
+  margin: 2px 0;
+}
+.python-field {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+.python-field .fl {
+  flex: 1;
+}
+.python-tick {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: 150px;
+  padding-bottom: 5px;
+  color: var(--muted);
+}
+.python-dim {
+  color: var(--dim);
+}
+.python-parameters {
+  width: 160px;
+}

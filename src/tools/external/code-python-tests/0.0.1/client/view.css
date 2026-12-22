@@ -1,0 +1,78 @@
+/* What the Tests view of Python draws inside the document area beside the bar of library-python: the counts, the tree of
+   projects, files and tests with their marks, and the details of the test that is chosen in the editor's monospaced
+   text. */
+.tool.pt {
+  display: flex;
+  flex-direction: column;
+}
+.pt-counts {
+  display: flex;
+  gap: 14px;
+  padding: 4px 12px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+}
+.pt-only {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.pt-tree {
+  padding: 4px 0;
+}
+.pt-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px;
+  cursor: default;
+}
+.pt-row:hover {
+  background: var(--hover);
+}
+.pt-row.on {
+  background: var(--sel);
+}
+.pt-row.pt-file {
+  padding-left: 30px;
+}
+.pt-row.pt-test {
+  padding-left: 48px;
+}
+.pt-project .pt-label {
+  font-weight: 600;
+}
+.pt-mark {
+  display: inline-flex;
+}
+.pt-dim {
+  color: var(--dim);
+}
+.pt-none {
+  padding: 8px 12px;
+  color: var(--muted);
+}
+.pt-details {
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--line);
+  padding: 8px 12px;
+}
+.pt-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+.pt-details pre {
+  margin: 6px 0;
+  font: 12px var(--mono);
+  white-space: pre-wrap;
+}
+.pt-message {
+  color: var(--red);
+}
+.pt-place,
+.pt-output {
+  color: var(--muted);
+}

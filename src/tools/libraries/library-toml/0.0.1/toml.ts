@@ -1,7 +1,7 @@
 /* A TOML text (https://toml.io/en/v1.0.0) read with where each part is written, and changed by splices, so that
-   everything else of the file (its comments, its order, its white space and its line endings) stays as cargo or a person
-   wrote it. A Cargo.toml says one thing in several ways: a dependency is a text, an inline table, a table with a header
-   of its own or dotted keys. All of them are read into one tree (TomlNode), in which each node knows where its value is
+   everything else of the file (its comments, its order, its white space and its line endings) stays as a program or a
+   person wrote it. A TOML file says one thing in several ways: a dependency of a Cargo.toml is a text, an inline table,
+   a table with a header of its own or dotted keys. All of them are read into one tree (TomlNode), in which each node knows where its value is
    written and which lines made it, and a change finds the way the file has already and keeps to it. */
 
 /** A part of the text, from its start up to its end. */
@@ -673,9 +673,20 @@ export function withoutText(text: string, path: readonly string[], value: string
   return withoutListed(text, one.span);
 }
 
+/** Writes another text in the place of one of the list a path leads to; the rest of the list stays as it is written. */
+export function withTextFor(text: string, path: readonly string[], value: string, by: string): string {
+  const read = readToml(text);
+  refuseFaulty(read.faults);
+  const one = nodeOf(read.root, path)?.value?.items?.find(item => item.kind === 'string' && item.value === value);
+  if (!one) {
+    throw new Error(`${value} is not in ${path.join('.')}.`);
+  }
+  return spliced(text, one.span, tomlText(by));
+}
+
 function refuseFaulty(faults: readonly TomlFault[]): void {
   const first = faults[0];
   if (first) {
-    throw new Error(`The Cargo.toml cannot be changed until it is read: ${first.message}`);
+    throw new Error(`The file cannot be changed until it is read: ${first.message}`);
   }
 }
