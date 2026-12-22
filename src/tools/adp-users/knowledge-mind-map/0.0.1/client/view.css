@@ -139,8 +139,3 @@
 .km-mind-measure.root.wraps {
   line-height: 19px;
 }
-
-/* a note of the map is drawn as a note on a canvas is (notes.css); what holds it is no box of its own */
-.km-note {
-  display: contents;
-}

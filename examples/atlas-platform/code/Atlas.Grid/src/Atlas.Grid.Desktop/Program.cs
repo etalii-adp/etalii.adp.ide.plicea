@@ -1,3 +1,6 @@
+using Atlas.Grid.Desktop.Forms;
+using Atlas.Grid.Desktop.Samples;
+
 namespace Atlas.Grid.Desktop;
 
 internal static class Program

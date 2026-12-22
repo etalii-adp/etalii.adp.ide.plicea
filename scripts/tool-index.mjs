@@ -71,7 +71,8 @@ async function pageSaidOf(folder, said, kind) {
     ...(said.style ? { style: said.style } : {}),
     ...(said.imports?.client && Object.keys(said.imports.client).length ? { imports: said.imports.client } : {}),
     views: has && !!kind,
-    adds: has && !kind,
+    /* a tool with a kind may add ways to the kinds of others too, as code-net-project-structure does */
+    adds: has && (!kind || /\badds\b/.test(client)),
     form: disk.includes('form'),
     reads: existsSync(join(folder, 'client', 'reads.ts')),
     shares: /\bcollaborate\b/.test(service),

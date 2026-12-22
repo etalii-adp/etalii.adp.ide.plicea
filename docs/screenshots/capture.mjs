@@ -27,8 +27,10 @@ const docsOf = tool => {
   return join(TOOLS, set, tool, versionOf(join(TOOLS, set, tool)), 'docs');
 };
 
+/* the row of a name under another of the same name, as a project under the solution that is named after it */
+const innerRow = (page, name) => page.locator('#tree .row', { has: page.locator(`.nm:text-is("${name}")`) }).last();
 /* per image: the example, the rows to open in the Explorer (the last one is the document, none for the project itself),
-   the name of its tab where a folder shown as files names its row by its file, the view to switch to where it does not
+   whether that is the row inside another of the same name (inner), the name of its tab where a folder shown as files names its row by its file, the view to switch to where it does not
    open in the one shown, whether it is a map whose base tiles are waited for, whether to fit a diagram wider than the room (and zoom out where Fit leaves it wider), and what to wait for */
 const IMAGES = [
   {
@@ -54,6 +56,18 @@ const IMAGES = [
     ready: '#doc .tool.xt .xt-row.xt-test',
     act: async page => {
       await page.locator('#doc .xt-row.xt-test').nth(4).click();
+    },
+  },
+  {
+    file: 'code-net-project-structure.png',
+    tools: ['code-net-project-structure'],
+    example: 'Atlas Platform',
+    path: ['.NET code', 'Atlas.Grid', 'src', 'Atlas.Grid'],
+    inner: true,
+    view: 'structure',
+    ready: '#doc .ns-el .ns-members',
+    act: async page => {
+      await page.locator('#doc .ns-el', { hasText: 'AlertRule' }).first().click();
     },
   },
   {
@@ -860,7 +874,7 @@ for (const key of [...new Set(images.map(contextOf))]) {
       if (image.path) {
         for (const folder of image.path.slice(0, -1)) await expand(page, folder);
         const name = image.path.at(-1) ?? example;
-        await row(page, name).dblclick();
+        await (image.inner ? innerRow(page, name) : row(page, name)).dblclick();
         await page.locator('#tabs .on', { hasText: image.tab ?? name }).waitFor();
         if (image.view) await page.locator(`#dm [data-dm="${image.view}"]`).click();
         await page
