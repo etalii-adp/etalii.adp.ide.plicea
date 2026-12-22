@@ -21,7 +21,8 @@ import { OUTSIDE, partsOf } from '../paths';
 import type { DiskProject } from '../project';
 import { READ_ONLY, readOnly as fromLink, type Node } from '../nodes';
 import * as text from '../text';
-import { PICTURE_MOST, pictureOf, picturePath } from '../../../storage/pictures';
+import { refusedIn } from '../../../disk/names';
+import { besideAddress, besidePath, PICTURE_MOST, pictureOf, picturePath } from '../../../storage/pictures';
 import { CONFLICT, type Step } from '../write';
 import { carryOut, inTurn } from './history';
 import type { Opened } from './opened';
@@ -240,6 +241,44 @@ export function documentOf(disk: DiskProject, node: Node): string | undefined {
   }
   const first = disk.kind(node)?.storedFiles[0];
   return first ? join(node.path, keptName(first, node.found.disk)) : undefined;
+}
+
+/* the item whose document names a file, and the folder that document is in, from the project's root folder */
+async function folderOfDocument(disk: DiskProject, itemId: string): Promise<{ node: Node; folder: string }> {
+  const node = await nodeOf(disk, itemId);
+  const document = documentOf(disk, node);
+  if (document === undefined) {
+    throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
+  }
+  return { node, folder: document.split('/').slice(0, -1).join('/') };
+}
+/** The bytes of a file a document names by its path from the folder it is in: read where it is inside the project's root
+    folder and no link leads out of it, and refused over 100 MB. */
+export async function bytesBeside(disk: DiskProject, folder: string, address: string): Promise<Uint8Array> {
+  const path = besidePath(folder, address);
+  if (disk.as.closed?.(path, false)) {
+    throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
+  }
+  const file = await disk.absolute(path);
+  const about = await stat(file).catch(() => null);
+  if (!about?.isFile()) {
+    throw new Refused('gone', `${path} is not there.`);
+  }
+  if (about.size > SAVED_MOST) {
+    throw new Refused('invalid', `${path} is larger than 100 MB, and is not read.`);
+  }
+  return disk.readFilled(file);
+}
+/* a name no file of a folder has: the one given, or that with a number before its ending */
+function freeName(name: string, others: readonly string[]): string {
+  const taken = new Set(others.map(other => other.toLowerCase()));
+  const dot = name.lastIndexOf('.');
+  const [stem, ending] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+  let free = name;
+  for (let count = 2; taken.has(free.toLowerCase()); count++) {
+    free = `${stem} ${count}${ending}`;
+  }
+  return free;
 }
 
 /* What saving a text to a file at a path from the project's root folder, over the version it was read as, comes to:
@@ -570,6 +609,50 @@ export function serveContent(workspace: Workspace): void {
     },
     true,
   );
+
+  /* A file a document names by its path from the folder it is in, as the PDF file of a PDF document: its bytes, the
+     files of the project it could name, and one added beside it. */
+  server.on(
+    Content.method.readBeside,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const { folder } = await folderOfDocument(disk, request.itemId);
+      return { bytes: await bytesBeside(disk, folder, request.path) };
+    },
+    true,
+  );
+  server.on(
+    Content.method.findBeside,
+    async (request, call) => {
+      const { disk } = await opened(request, call);
+      const { folder } = await folderOfDocument(disk, request.itemId);
+      const found = await disk.filesEnding(request.ending);
+      return { paths: found.map(path => besideAddress(folder, path)) };
+    },
+    true,
+  );
+  server.on(Content.method.addBeside, async (request, call) => {
+    const project = await opened(request, call);
+    const { folder } = await folderOfDocument(project.disk, request.itemId);
+    if (request.bytes.length > SAVED_MOST) {
+      throw new Refused('invalid', `${request.name} is larger than 100 MB, and is not added.`);
+    }
+    return inTurn(project, async () => {
+      await project.disk.ready();
+      const others = await project.disk.names(folder);
+      const name = freeName(request.name.trim(), others);
+      const why = refusedIn(name, others);
+      if (why) {
+        throw new Refused('invalid', why);
+      }
+      const path = join(folder, name);
+      project.disk.writable(path);
+      await carryOut(workspace, project, call, `Add ${name}`, [
+        { do: 'write', path, bytes: request.bytes, base: null },
+      ]);
+      return { path: name, message: '' };
+    });
+  });
 
   /* the document of an item, as text */
   server.on(Content.method.write, async (request, call) => {

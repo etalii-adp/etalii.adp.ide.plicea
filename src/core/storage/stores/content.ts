@@ -453,6 +453,20 @@ export class ContentStore {
     return this.ask(Content.method.readPicture, { itemId: item.id, path: address });
   }
 
+  /* the bytes of a file of the project that the document of an item names by its path from the folder it is in, as a PDF
+     document names its PDF file */
+  async beside(item: Item, path: string): Promise<Uint8Array> {
+    return (await this.ask(Content.method.readBeside, { itemId: item.id, path })).bytes;
+  }
+  /* the files of the project with an ending, each by its path from the folder the document of an item is in */
+  async findBeside(item: Item, ending: string): Promise<string[]> {
+    return [...(await this.ask(Content.method.findBeside, { itemId: item.id, ending })).paths];
+  }
+  /* adds a file to the folder the document of an item is in, one command, and answers its path from there */
+  addBeside(item: Item, name: string, bytes: Uint8Array): Promise<Done & { path: string }> {
+    return this.call(Content.method.addBeside, { itemId: item.id, name, bytes });
+  }
+
   /* What Save As in a browser saves of an item, or of a file under it by its path from it: the files under it where it
      is a folder, by their paths from it */
   filesUnder(owner: Item, path: string): Promise<{ folder: boolean; files: Array<{ path: string; size: number }> }> {

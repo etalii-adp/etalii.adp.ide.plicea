@@ -60,14 +60,19 @@ export function linkedKeys(host: ToolHost, item: Item): ReadonlySet<string> {
     (LINK_ICON_WIDTH) where it places its elements; the view is drawn again when they change. */
 export function useLinkedKeys(host: ToolHost, item: Item): ReadonlySet<string> {
   const [, draw] = useState(0);
+  const keys = linkedKeys(host, item);
   useEffect(() => {
     const again = (): void => {
       draw(count => count + 1);
     };
     drawn.add(again);
+    /* the links may have been read between the drawing and now */
+    if ((read.get(item.id)?.keys ?? NONE) !== keys) {
+      again();
+    }
     return () => void drawn.delete(again);
   }, []);
-  return linkedKeys(host, item);
+  return keys;
 }
 
 /** Whether an element of the document of an item, by its key there, is linked; drawn again when that changes. */

@@ -17,7 +17,7 @@ import { agentFormOf, agentForms } from '../../../loader/service/agents';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import type { Node } from '../nodes';
-import { changeForAgent, documentForAgent } from '../stores/content';
+import { bytesBeside, changeForAgent, documentForAgent } from '../stores/content';
 import type { Opened } from '../stores/opened';
 import { accountOf, type Workspace } from '../stores/shared';
 import { join } from 'node:path';
@@ -48,6 +48,8 @@ const ITEM = {
   description:
     'The id of the document, as list_items or list_documents gives it. Every call that reads or changes a document needs it.',
 } as const;
+/* the folder a file is in, from the project's root folder */
+const folderOf = (path: string): string => path.split('/').slice(0, -1).join('/');
 const MOST_LISTED = 200;
 /* how much of a document no tool reads for the agent it is given as text */
 const MOST_TEXT = 40000;
@@ -366,12 +368,18 @@ export async function agentTools(
             throw new Refused('invalid', `"${node.found.name}" is a ${labelOf(opened, node)}.`);
           }
           const kept = one.keeps ? await keptFor(node, form, one.keeps, args) : undefined;
+          const prepared = one.prepares
+            ? await one.prepares(form.read((await documentForAgent(opened, node.id)).text), args, {
+                bytes: path => bytesBeside(opened.disk, folderOf(node.path), path),
+              })
+            : undefined;
           return changeForAgent(workspace, opened, nextCall(), node.id, text => {
             const kind = opened.disk.kind(node)?.name;
             const done = one.run(form.read(text), args, {
               keys: node.found.keys,
               settings: kind ? opened.disk.toolSettingsOf(kind) : undefined,
               ...(kept ? { kept } : {}),
+              ...(prepared !== undefined ? { prepared } : {}),
             });
             return {
               text: done.document === undefined ? undefined : form.write(done.document),

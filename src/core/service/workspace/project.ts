@@ -102,6 +102,10 @@ interface Looked {
   read?: ReturnType<typeof text.read>;
 }
 
+/* the folders filesEnding does not look in, and the most files it answers */
+const UNSEARCHED = new Set(['.git', 'node_modules']);
+const MOST_FOUND = 1000;
+
 export class DiskProject {
   private roots: Roots;
   /* the links that were followed, by where each is from the project's root folder */
@@ -643,6 +647,26 @@ export class DiskProject {
     await this.gather(path, '', found);
     return found;
   }
+  /* every file of the project whose name has an ending, by its path from the root folder, without what a package
+     manager puts there */
+  async filesEnding(ending: string): Promise<string[]> {
+    const found: string[] = [];
+    const walk = async (folder: string): Promise<void> => {
+      for (const entry of (await this.listed(folder)).sort((a, b) => textOrder(a.name, b.name))) {
+        const at = join(folder, entry.name);
+        if (UNSEARCHED.has(entry.name) || entry.leadsOut || this.as.closed?.(at, entry.folder)) {
+          continue;
+        }
+        if (entry.folder) {
+          await walk(at);
+        } else if (entry.name.toLowerCase().endsWith(ending.toLowerCase()) && found.length < MOST_FOUND) {
+          found.push(at);
+        }
+      }
+    };
+    await walk('');
+    return found;
+  }
   private async gather(folder: string, under: string, into: Array<{ path: string; size: number }>): Promise<void> {
     for (const entry of (await this.listed(folder)).sort((a, b) => textOrder(a.name, b.name))) {
       if (entry.name === '.git' || entry.leadsOut) {
@@ -907,7 +931,7 @@ export class DiskProject {
         await this.findingsOf(path, node.id, this.kind(node)?.name, {
           text: read.text,
           ...(node.found.keys ? { keys: node.found.keys } : {}),
-          beside: this.besideReader(path),
+          ...this.besideReader(path),
         });
       }
       if (why) {
@@ -1058,6 +1082,7 @@ export class DiskProject {
       document?: unknown;
       keys?: Readonly<Record<string, string>>;
       beside?: (path: string) => Promise<string | undefined>;
+      besideBytes?: (path: string) => Promise<Uint8Array | undefined>;
     },
   ): Promise<void> {
     const checks = kind ? userTools().checks?.[kind] : undefined;
@@ -1090,6 +1115,7 @@ export class DiskProject {
             }
           : {}),
         ...(file.beside ? { beside: file.beside } : {}),
+        ...(file.besideBytes ? { besideBytes: file.besideBytes } : {}),
       });
     } catch (error) {
       messages = [`it could not be checked: ${error instanceof Error ? error.message : String(error)}`];
@@ -1101,16 +1127,19 @@ export class DiskProject {
     }
   }
   /* What a check of the element at a path reads of the files beside it (etalii.adp spec 120): a file by its path from
-     the folder the element's file is in, as text, or undefined where it is not there, is no text, or would lie
-     outside the project. Each file read is kept as one the element's findings follow: when it changes, the element is
+     the folder the element's file is in, as text (beside) or as its bytes (besideBytes), or undefined where it is not
+     there, is no text where text is asked for, or would lie outside the project. Each file read is kept as one the element's findings follow: when it changes, the element is
      checked again (readers). */
-  private besideReader(itemPath: string): (path: string) => Promise<string | undefined> {
+  private besideReader(itemPath: string): {
+    beside: (path: string) => Promise<string | undefined>;
+    besideBytes: (path: string) => Promise<Uint8Array | undefined>;
+  } {
     for (const readers of this.readers.values()) {
       readers.delete(itemPath);
     }
     const cut = itemPath.lastIndexOf('/');
     const folder = cut < 0 ? '' : itemPath.slice(0, cut);
-    return async relative => {
+    const bytesOf = async (relative: string): Promise<Uint8Array | undefined> => {
       const parts: string[] = folder ? folder.split('/') : [];
       for (const part of relative.split(/[\\/]/)) {
         if (!part || part === '.') {
@@ -1134,15 +1163,21 @@ export class DiskProject {
       }
       present(this.readers.get(path), 'this.readers.get(path)').add(itemPath);
       try {
-        const bytes = await readFile(await this.absolute(path));
-        if (text.tooLarge(bytes.length)) {
+        return await readFile(await this.absolute(path));
+      } catch {
+        return undefined;
+      }
+    };
+    return {
+      beside: async relative => {
+        const bytes = await bytesOf(relative);
+        if (!bytes || text.tooLarge(bytes.length)) {
           return undefined;
         }
         const read = text.read(bytes);
         return 'notText' in read ? undefined : read.text;
-      } catch {
-        return undefined;
-      }
+      },
+      besideBytes: bytesOf,
     };
   }
   /* everything that is wrong, as one text: another whenever what is wrong is */

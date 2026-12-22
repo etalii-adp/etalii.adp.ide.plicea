@@ -241,9 +241,10 @@ export async function packageTool(
     if (metafiles && made.metafile) metafiles.push(made.metafile);
     files[side] = `${side}.js`;
     if (split) {
-      /* esbuild names the entry it read from stdin stdin.js, which no chunk imports */
+      /* esbuild names the entry it read from stdin stdin.js, which no chunk imports; what is imported when it is asked
+         for is an entry to esbuild too */
       const outputs = Object.entries(made.metafile.outputs);
-      const entry = outputs.find(([, output]) => output.entryPoint)?.[0];
+      const entry = outputs.find(([path, output]) => output.entryPoint && basename(path) === 'stdin.js')?.[0];
       if (!entry) throw new Error(`${tool}: the build made no client.js`);
       renameSync(entry, join(into, 'client.js'));
       const chunks = outputs

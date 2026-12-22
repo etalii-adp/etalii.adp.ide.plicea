@@ -920,3 +920,36 @@ Every change the designer, an agent or a collaboration makes is one edit of the 
 Plicea keeps one thing in the document that the definition does not name: where an entry is linked with an item of another document, the id they share is kept on a third comment line, `<!-- links: REQ-0003=<id> -->`, which other hosts read as a line of the text above the lists and leave as it is.
 
 A document of the tool this one replaced, `adp/knowledge-requirements@0.0.1`, a JSON file of goals and requirements, is still read: it is shown as the items and requirements it holds, and written in this form with its first change.
+
+## 19. A PDF document: a JSON file that names a PDF file
+
+A PDF document (`adp/document-pdf`) is one file ending in `.pdf.json`, an element of its level. It names a PDF file of the project and holds the passages of it that are marked. The PDF file itself is a file like any other, which Plicea never changes:
+
+```json
+{
+  "pdf": "data-quality-policy.pdf",
+  "passages": [
+    {
+      "id": "511lpmp5pj8iildl5d1ltnvhl",
+      "name": "Missing readings",
+      "page": 1,
+      "quote": "When more than two percent of the readings of a day are missing, the demand forecast of the next day is no longer reliable.",
+      "before": "A gap in the meter readings does not stay where it began. ",
+      "after": " The forecast error then grows",
+      "kind": "sentence"
+    }
+  ]
+}
+```
+
+| Key | What it holds |
+| --- | --- |
+| `pdf` | The PDF file by its path from the folder the document is in, with `/` between its parts and `..` for a folder up; empty until one is chosen |
+| `passages[].id` | The passage's id, 25 characters long. A passage that is linked with an item of another document has the id of that item |
+| `passages[].name` | What it is called, here and in every document it is linked with |
+| `passages[].page` | The page it was marked on, counted from 1 |
+| `passages[].quote` | What it says, a line of the page and the next with a space between them |
+| `passages[].before`, `passages[].after` | A little of what stands before and after it, which tells it from another place that says the same |
+| `passages[].kind` | `sentence`, `paragraph` or `text` |
+
+A passage has no place on the page in the file: it is found by what it says, on its page first and then on every other, whatever spaces, line ends and hyphens at a line end are between its words. So a newer edition of the PDF file can take the place of the old one, and each passage is where its words are now. One whose words are gone is kept, and is a row in the Problems, as is a PDF file that is not there, is none, or is locked with a password.

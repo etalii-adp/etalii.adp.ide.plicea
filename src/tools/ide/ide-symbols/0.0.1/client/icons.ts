@@ -171,6 +171,8 @@ export const ICONS: Record<string, string> = {
   hammer: '<path d="M9 2.500l4.500 4.500-2 2L7 4.500zM8.500 6L2.500 12l1.500 1.500L10 7.500"/>',
   /* a ribbon bookmark, the Website bookmark */
   bookmark: '<path d="M4 1.500h8v13L8 11l-4 3.500z"/>',
+  /* a page with a folded corner and a marked line, the PDF document */
+  pdf: '<path d="M3.500 1.500h6l3.500 3.500v9.500H3.500zM9.500 1.500V5H13M5.500 12h5.500M5.500 7.300h5.500v2H5.500z"/>',
   /* a circling arrow: load again, the Website bookmark's Reload */
   reload: '<path d="M13 8a5 5 0 11-1.500-3.600M13 2v3h-3"/>',
   /* a box with an arrow leaving it at its top right: open outside Plicea, the Website bookmark's Open in Browser */

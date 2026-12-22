@@ -321,6 +321,14 @@ const IMAGES = [
     path: ['Documentation', 'Architecture overview'],
   },
   {
+    file: 'pdf-document.png',
+    tools: ['document-pdf', 'library-pdf-reader'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Data quality policy'],
+    ready: '#doc .pd-sheet canvas',
+    wait: page => page.locator('#doc .pd-link').first().waitFor(),
+  },
+  {
     file: 'website-bookmark.png',
     tools: ['content-bookmark-website'],
     example: 'Atlas Platform',

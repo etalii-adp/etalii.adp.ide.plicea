@@ -14,6 +14,14 @@ service Content {
   // leaves the project's root folder, a file that does not begin as a PNG, JPEG, GIF or WebP picture does, and one
   // over 5 MB.
   rpc ReadPicture(ReadPictureRequest) returns (Picture);
+  // The bytes of a file of the project that a document names by its path from the folder the document is in, as the PDF
+  // file a PDF document shows: refused for a path that leaves the project's root folder and for a file over 100 MB.
+  rpc ReadBeside(ReadPictureRequest) returns (FileBytes);
+  // The files of the project whose names end as asked for, each by its path from the folder a document is in.
+  rpc FindBeside(FindBesideRequest) returns (BesideFiles);
+  // Adds a file with the bytes given to the folder a document is in, under the name given, or under that name with a
+  // number where the folder has one of it. One command, which one Undo takes back. Refused over 100 MB.
+  rpc AddBeside(AddBesideRequest) returns (BesideFile);
   // What Save As in a browser saves of an item or a file of the File System view: the files under it, by their paths
   // from it, where it is a folder; nothing where it is a file. An empty path is the owner itself.
   rpc ListFiles(ReadFileRequest) returns (FileList);
@@ -132,6 +140,32 @@ message ReadPictureRequest {
   // is in, with / between its parts.
   string item_id = 2;
   string path = 3;
+}
+
+message FindBesideRequest {
+  string project_id = 1;
+  // The item whose document names the file.
+  string item_id = 2;
+  // What the files' names end in, as .pdf, whatever the case of its letters.
+  string ending = 3;
+}
+
+message BesideFiles {
+  repeated string paths = 1;
+}
+
+message AddBesideRequest {
+  string project_id = 1;
+  string item_id = 2;
+  // The name of the file, without a folder.
+  string name = 3;
+  bytes bytes = 4;
+}
+
+message BesideFile {
+  string message = 2;
+  // The file's path from the folder the document is in, which is its name.
+  string path = 1;
 }
 
 message Picture {
