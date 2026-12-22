@@ -109,7 +109,7 @@ export const EVERY_PLACE: readonly ToolPlace[] = ['web', 'local'];
 /* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
    Whatever asks what tool a type is of asks here, so a type is read in one way; a type a kind was called before is
    the kind's (typeNow). */
-export const toolOf = (type: string): string => typeNow(type.replace(/@.*$/, ''));
+export const toolOf = (type: string): string => typeNow(type.replace(/@.*/, ''));
 
 /* What a tool brings to the New Project wizard (etalii.adp spec 110, FR-005), in the disk/wizard.ts of its
    folder: the technology options it is chosen by, the languages it names projects and files in, and the recipes it

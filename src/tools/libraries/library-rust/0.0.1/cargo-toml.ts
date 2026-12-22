@@ -389,7 +389,7 @@ export const cratePathOf = (path: string): string =>
     .replaceAll('\\', '/')
     .replace(/^(?:\.\/)+/, '')
     .replace(/(?:^|\/)Cargo\.toml$/i, '')
-    .replace(/\/+$/, '');
+    .replace(/(?<!\/)\/+$/, '');
 
 /* a glob of cargo's as an expression: * and ? stand for a part of a name, ** for folders */
 const globOf = (pattern: string): RegExp =>

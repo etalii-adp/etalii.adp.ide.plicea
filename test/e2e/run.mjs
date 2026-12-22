@@ -3596,6 +3596,17 @@ await test('notes: a note says who added it and when, shows its Markdown, and is
       /^30 Nov( 2026)?$/.test(await first.locator('time').innerText()),
     `the note does not say who added it and when: ${await first.locator('.nf').innerText()}`,
   );
+  /* it lies beside the items, over none of them (Peter, 2026-12-22) */
+  const under = await first.evaluate(note => {
+    const over = note.getBoundingClientRect();
+    return [...document.querySelectorAll('#doc .card')]
+      .filter(card => {
+        const box = card.getBoundingClientRect();
+        return box.left < over.right && box.right > over.left && box.top < over.bottom && box.bottom > over.top;
+      })
+      .map(card => card.querySelector('.ch')?.textContent);
+  });
+  assert(!under.length, `the note the project starts with covers ${under.join(', ')}`);
   const when = await first.locator('time').getAttribute('datetime');
   assert(
     when === '2026-11-30T16:05:00.000Z' &&

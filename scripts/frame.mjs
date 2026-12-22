@@ -57,7 +57,7 @@ export const themed = sheet => {
   const css = lines(sheet);
   const light = /^:root\[data-theme='light'\] \{\n([\s\S]*?)^\}\n/m.exec(css);
   if (!light || !REPEAT.test(css)) throw new Error('The colours have a light theme, and say where it is repeated.');
-  const again = light[1].replace(/^/gm, '  ').replace(/ +$/, '');
+  const again = light[1].replace(/^/gm, '  ').replace(/(?<! ) +$/, '');
   return css.replace(
     REPEAT,
     `@media (prefers-color-scheme: light) {\n  :root:not([data-theme='dark']) {\n${again}  }\n}\n`,

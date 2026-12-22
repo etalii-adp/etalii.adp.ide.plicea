@@ -33,7 +33,10 @@ import {
   type TestRun,
 } from './results';
 import { binaryOf, docsOf, moduleOf, targetsOf, type CargoTarget } from './targets';
+import { cargoOf, profileFor, PROFILES, type Cargo, type Profile } from './settings';
 import { testsInSource, type SourceTest } from './tests-source';
+
+export { PROFILES, type Profile } from './settings';
 
 /** What a build or a check came to. */
 export interface Built {
@@ -80,9 +83,6 @@ export interface RunExited {
 }
 export const OUTPUT = 'output';
 export const EXITED = 'exited';
-/** The profiles a build is made in. */
-export const PROFILES = ['debug', 'release'] as const;
-export type Profile = (typeof PROFILES)[number];
 
 /* how long a build or a run of tests may take before it is stopped */
 const LONG_MS = 30 * 60_000;
@@ -98,7 +98,7 @@ const PROFILE = {
   type: 'string',
   enum: [...PROFILES],
   description:
-    'The profile it is built in: debug, which builds fast, or release, which runs fast; debug where none is given.',
+    'The profile it is built in: debug, which builds fast, or release, which runs fast; where none is given, the default of the Rust settings.',
 } as const;
 
 /* the words for what cannot be done here */
@@ -106,7 +106,8 @@ const NO_PROGRAMS =
   'Building, running and testing need Plicea on your own computer with Rust: the online version runs no programs.';
 const NO_FILES =
   'Finding the tests needs Plicea on your own computer: the online version reads no folders of Rust files.';
-const NO_CARGO = 'cargo cannot be found: install Rust from https://rustup.rs and start Plicea again.';
+const NO_CARGO =
+  'cargo cannot be found: install Rust from https://rustup.rs and start Plicea again, or name where it is in Settings > Tools > Rust.';
 
 /* the folder of a file, and a path joined to it, with the separators the path already has */
 const separatorOf = (path: string): string => (path.includes('\\') && !path.includes('/') ? '\\' : '/');
@@ -147,9 +148,9 @@ function placeOf(host: ToolServiceHost, programs = true): { root: string; file: 
 const missing = (error: unknown): unknown =>
   error instanceof Error && error.message.includes('ENOENT') ? new Error(NO_CARGO) : error;
 /* what a command of cargo answered, refused in words where cargo is not there */
-async function cargo(io: ToolCallIo, root: string, cwd: string, words: readonly string[]) {
+async function ranCargo({ io, command, within }: Cargo, root: string, cwd: string, words: readonly string[]) {
   try {
-    const ran = await io.run('cargo', words, { root, cwd, timeoutMs: LONG_MS });
+    const ran = await io.run(command, words, { root, cwd, timeoutMs: LONG_MS, ...within });
     if (ran.code !== 0 && /ENOENT|not recognized/i.test(ran.err) && !ran.out) {
       throw new Error(NO_CARGO);
     }
@@ -160,10 +161,10 @@ async function cargo(io: ToolCallIo, root: string, cwd: string, words: readonly 
 }
 /* the folder of the item as cargo names it, with every link followed, and the one the compiler names files from: that of
    the workspace the item is in, which may be above it */
-async function seenBy(io: ToolCallIo, root: string, folder: string): Promise<{ folder: string; from: string }> {
+async function seenBy(cargo: Cargo, root: string, folder: string): Promise<{ folder: string; from: string }> {
   const plain = ['locate-project', '--message-format', 'plain'];
-  const own = await cargo(io, root, folder, plain);
-  const top = await cargo(io, root, folder, [...plain, '--workspace']);
+  const own = await ranCargo(cargo, root, folder, plain);
+  const top = await ranCargo(cargo, root, folder, [...plain, '--workspace']);
   const here = own.code === 0 && own.out.trim() ? folderOf(own.out.trim()) : folder;
   return { folder: here, from: top.code === 0 && top.out.trim() ? folderOf(top.out.trim()) : here };
 }
@@ -180,7 +181,7 @@ function diagnosticsIn(
   const refused = ran.code !== 0 && !found.some(one => one.severity === 'error') ? refusalOf(ran.err) : null;
   return refused ? [...found, refused] : found;
 }
-const profiled = (profile: string | undefined): string[] => (profile === 'release' ? ['--release'] : []);
+const profiled = (profile: Profile): string[] => (profile === 'release' ? ['--release'] : []);
 
 /* the most files a crate is read for, so that a walk of a huge folder ends */
 const MOST_FILES = 4000;
@@ -297,9 +298,10 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
     arguments: args({ profile: PROFILE }),
     async run({ profile }, host) {
       const { root, file } = placeOf(host);
-      const io = host.io(tool);
-      const { folder, from } = await seenBy(io, root, folderOf(file));
-      const ran = await cargo(io, root, folder, [word, ...every, ...profiled(profile), '--message-format=json']);
+      const cargo = await cargoOf(host, tool);
+      const release = profiled(await profileFor(host, profile));
+      const { folder, from } = await seenBy(cargo, root, folderOf(file));
+      const ran = await ranCargo(cargo, root, folder, [word, ...every, ...release, '--message-format=json']);
       const said = buildSaid(ran.out);
       return {
         ok: ran.code === 0,
@@ -323,14 +325,16 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
     }),
     async run({ tests = [], profile }, host) {
       const { root, file } = placeOf(host);
-      const io = host.io(tool);
-      const { folder, from } = await seenBy(io, root, folderOf(file));
+      const cargo = await cargoOf(host, tool);
+      const { io } = cargo;
+      const release = profiled(await profileFor(host, profile));
+      const { folder, from } = await seenBy(cargo, root, folderOf(file));
       /* built first, so that what does not compile is told as a build's, and the targets with tests are known */
-      const built = await cargo(io, root, folder, [
+      const built = await ranCargo(cargo, root, folder, [
         'test',
         '--no-run',
         ...every,
-        ...profiled(profile),
+        ...release,
         '--message-format=json',
       ]);
       const said = buildSaid(built.out);
@@ -361,7 +365,7 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
         });
       };
       const ran = async (words: readonly string[], cwd = folder) => {
-        const one = await cargo(io, root, cwd, ['test', ...words]);
+        const one = await ranCargo(cargo, root, cwd, ['test', ...words]);
         code ||= one.code;
         wrote.push(one.out.trim(), ...(one.code === 0 ? [] : [one.err.trim()]));
         return one;
@@ -383,14 +387,14 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
         /* all of them at once, so that each is built with the features the workspace has together; those of the name of
            one that is asked for in another crate run too, and are left out */
         const names = [...new Set(chosen.flatMap(one => asked.get(one.binary) ?? []))];
-        const all = await ran([...every, '--tests', ...profiled(profile), '--no-fail-fast', ...exactly(names)]);
+        const all = await ran([...every, '--tests', ...release, '--no-fail-fast', ...exactly(names)]);
         const blocks = blocksOf(all.out, all.err);
         for (const one of chosen) {
           const block = blocks
             ? blocks.find(other => other.program === one.program)?.output
             : (
                 await ran(
-                  [...targetOf(one), ...profiled(profile), ...exactly(asked.get(one.binary) ?? [])],
+                  [...targetOf(one), ...release, ...exactly(asked.get(one.binary) ?? [])],
                   folderOf(one.manifest),
                 )
               ).out;
@@ -404,7 +408,7 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
          a name with spaces on as several, so all of them run where one is asked for */
       const documented = said.documented.map(manifest => ({ manifest, ...ofManifest(manifest) }));
       if (documented.some(one => !tests.length || asked.has(docsOf(one.crate)))) {
-        const { out } = await ran([...every, '--doc', ...profiled(profile), '--no-fail-fast']);
+        const { out } = await ran([...every, '--doc', ...release, '--no-fail-fast']);
         const { results: found, ms: took } = resultsIn(out, { binary: '', path: '', crate: '' });
         ms += took;
         for (const result of found) {
@@ -462,13 +466,14 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
         throw new Error(`${crateNameOf(held.read, folder)} has no program called ${program}.`);
       }
       const id = newShortGuid();
-      const words = ['run', '--bin', program, ...profiled(profile)];
+      const cargo = await cargoOf(host, tool);
+      const words = ['run', '--bin', program, ...profiled(await profileFor(host, profile))];
       let started: { stop: () => void };
       try {
         started = await io.start(
-          'cargo',
+          cargo.command,
           words,
-          { root, cwd: folder },
+          { root, cwd: folder, ...cargo.within },
           {
             out: (line, err) => {
               host.push(OUTPUT, { run: id, line, err: err && !isProgress(line) } satisfies RunOutput);
@@ -483,7 +488,7 @@ export function cargoCalls(tool: ToolDeclaring, options: { readonly solution: bo
         throw missing(error);
       }
       running.set(id, started);
-      return { run: id, command: `cargo ${words.join(' ')} (${crateNameOf(held.read, folder)})` };
+      return { run: id, command: `${cargo.command} ${words.join(' ')} (${crateNameOf(held.read, folder)})` };
     },
   };
   const stop: ToolCall<{ run: string }, { stopped: boolean }> = {

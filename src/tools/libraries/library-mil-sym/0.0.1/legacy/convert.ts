@@ -88,7 +88,7 @@ function symbolOf(letters: string): { digits: string; exact: boolean } | undefin
     if (digits) {
       return { digits, exact };
     }
-    const last = fn.search(/-*$/) - 1;
+    const last = fn.search(/(?<!-)-*$/) - 1;
     if (last < 0) {
       return undefined;
     }

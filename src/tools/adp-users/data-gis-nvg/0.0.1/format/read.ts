@@ -107,7 +107,7 @@ export interface NvgDocument {
 }
 
 /* the attributes of a start tag as written, with where each is */
-const ATTRIBUTE = /([^\s=/>]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+const ATTRIBUTE = /(?<![^\s=/>"'])([^\s=/>"']+)\s*=\s*("([^"]*)"|'([^']*)')/g;
 export function attributesOf(text: string, tag: Span): Attribute[] {
   const inside = text.slice(tag.start, tag.end);
   const found: Attribute[] = [];

@@ -5,6 +5,6 @@ import type { Language } from '../../../../../core/platform/client/language';
 export const language: Language = {
   endings: ['.url'],
   words: '',
-  comment: /^(.*?)(;.*)$/,
+  comment: /^([^;]*)(;.*)$/,
   keys: true,
 };

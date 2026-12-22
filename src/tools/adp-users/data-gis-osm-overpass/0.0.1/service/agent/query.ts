@@ -40,7 +40,7 @@ export interface Answered {
 const plain = (text: string): string =>
   text
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ')
-    .replace(/<[^>]+>/g, ' ')
+    .replace(/<[^<>]+>/g, ' ')
     .replace(/&quot;/g, '"')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
@@ -57,7 +57,7 @@ export function runtimeErrorIn(text: string): string | undefined {
   if (json) {
     return json[1];
   }
-  const xml = /<remark>\s*([^<]*runtime error[^<]*)<\/remark>/i.exec(head);
+  const xml = /<remark>(?=[^<]*runtime error)([^<]*)<\/remark>/i.exec(head);
   if (xml) {
     return present(xml[1], 'xml[1]').trim();
   }

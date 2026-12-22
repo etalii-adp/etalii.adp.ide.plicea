@@ -30,7 +30,7 @@ const text = async (host: ToolServiceHost, key: string): Promise<string> => {
 export function claudeFolderOf(said: string, home: string): string {
   const folder = said || '~/.claude';
   const whole = folder === '~' ? home : folder.replace(/^~(?=[/\\])/, home);
-  return whole.replace(/\\/g, '/').replace(/\/+$/, '');
+  return whole.replace(/\\/g, '/').replace(/(?<!\/)\/+$/, '');
 }
 
 /* the sources made so far, by who asks and what they set; held in memory only, as the sources hold their keys */

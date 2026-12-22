@@ -52,7 +52,7 @@ export function dirname(path: string): string {
   if (path === '') {
     return '.';
   }
-  const trimmed = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  const trimmed = path.length > 1 ? path.replace(/(?<!\/)\/+$/, '') : path;
   const at = trimmed.lastIndexOf('/');
   if (at < 0) {
     return '.';
@@ -64,7 +64,7 @@ export function dirname(path: string): string {
 }
 
 export function basename(path: string, ext?: string): string {
-  const trimmed = path.length > 1 ? path.replace(/\/+$/, '') : path;
+  const trimmed = path.length > 1 ? path.replace(/(?<!\/)\/+$/, '') : path;
   const name = trimmed.slice(trimmed.lastIndexOf('/') + 1);
   return ext && name.endsWith(ext) && name !== ext ? name.slice(0, -ext.length) : name;
 }

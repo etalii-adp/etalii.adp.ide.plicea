@@ -32,7 +32,7 @@ export function needsIn(text) {
   const needs = [];
   const rest = list.replace(/\{([^{}]*)\}/g, (_, body) => {
     const need = {};
-    for (const m of body.matchAll(/(\w+):\s*(?:'([^']*)'|(true))/g)) need[m[1]] = m[2] ?? true;
+    for (const m of body.matchAll(/\b(\w+):\s*(?:'([^']*)'|(true))/g)) need[m[1]] = m[2] ?? true;
     if (typeof need.tool !== 'string' || typeof need.range !== 'string')
       throw new Error(`a need says no tool and range: {${body}}`);
     needs.push({

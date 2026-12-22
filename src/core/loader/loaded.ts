@@ -455,6 +455,7 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
       reads: withOwn(next.reads, name, one.reads),
       agents: withOwn(next.agents ?? {}, typeOf(kind), one.service?.agent),
       calls: withOwn(next.calls ?? {}, typeOf(kind), one.service?.calls),
+      found: withOwn(next.found ?? {}, name, one.service?.found),
       checks: withOwn(next.checks ?? {}, name, one.service?.checks),
       items: withOwn(next.items ?? {}, name, one.service?.items),
     };
@@ -473,6 +474,7 @@ function withNamed(set: ToolSet, one: LoadedTool): ToolSet {
   const functions = one.service?.functions ?? [];
   return {
     ...set,
+    found: withOwn(set.found ?? {}, named.name, one.service?.found),
     functions: [
       ...(set.functions ?? []).filter(each => each.tool !== tool),
       ...(functions.length ? [{ tool, named, ...(io ? { io } : {}), functions }] : []),
@@ -505,6 +507,7 @@ export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySe
       collaborate: next.collaborate.filter(sharing => !gone.has(sharing)),
       agents: without(next.agents ?? {}, type),
       calls: without(next.calls ?? {}, type),
+      found: without(next.found ?? {}, kind.name),
       checks: without(next.checks ?? {}, kind.name),
     };
   }
@@ -729,6 +732,12 @@ export function setOfPackages(
     insides: byType(one => one.service?.inside),
     agents: byType(one => one.service?.agent),
     calls: byType(one => one.service?.calls),
+    found: Object.fromEntries(
+      tools.flatMap(one => {
+        const name = one.shared.kind?.name ?? one.shared.named?.name;
+        return name && one.service?.found ? [[name, one.service.found] as const] : [];
+      }),
+    ),
     functions: tools.flatMap(one =>
       !one.shared.kind && one.shared.named && one.service?.functions?.length
         ? [

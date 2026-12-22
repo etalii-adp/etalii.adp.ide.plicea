@@ -46,7 +46,7 @@ export function cloneFolderName(address: string): string {
     .replace(/\.git$/i, '')
     .replace(/[<>"|?*\0-\x1f]+/g, ' ')
     .trim()
-    .replace(/[. ]+$/, '');
+    .replace(/(?<![. ])[. ]+$/, '');
   return name || 'repository';
 }
 

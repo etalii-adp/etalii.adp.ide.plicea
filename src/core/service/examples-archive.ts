@@ -42,7 +42,7 @@ export async function pack(fs: RunnerFs, roots: string[], at = ''): Promise<Byte
     }
   };
   for (const root of [...roots].sort(textOrder)) {
-    await walk(root.replace(/\/+$/, ''));
+    await walk(root.replace(/(?<!\/)\/+$/, ''));
   }
   const index = new TextEncoder().encode(JSON.stringify({ files }));
   const out = new Uint8Array(4 + index.length + kept.reduce((sum, bytes) => sum + bytes.length, 0));

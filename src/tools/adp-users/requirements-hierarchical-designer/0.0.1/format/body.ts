@@ -19,7 +19,7 @@ export interface Line {
 
 export function linesOf(text: string): Line[] {
   const lines: Line[] = [];
-  const pattern = /([^\r\n]*)(\r\n|\n|\r|$)/g;
+  const pattern = /(?<![^\r\n])([^\r\n]*)(\r\n|\n|\r|$)/g;
   for (let match = pattern.exec(text); match; match = pattern.exec(text)) {
     if (match[0] === '') {
       break;
@@ -127,13 +127,27 @@ export interface Body {
 const ENVELOPE_LINE = /^\uFEFF?<!--\s*ded:\s*(\d+)\.(\d+)\s+designer:\s*(\S+)\s*-->\s*$/;
 /* the ids of linked entries, on a comment line of their own above the Requirements: Plicea's, and prose to others */
 const LINKS_LINE = /^<!--\s*links:((?:\s+(?:ITEM|REQ)-\d+=[0-9a-z]+)*)\s*-->\s*$/;
-const MARK_LINE = /^<!--\s*last:\s*(ITEM-\d+)?\s*(REQ-\d+)?\s*-->\s*$/;
-const HEADING = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/;
+const MARK_LINE = /^<!--\s*last:\s*(?:(ITEM-\d+)\s*)?(?:(REQ-\d+)\s*)?-->\s*$/;
+const HEADING = /^ {0,3}(#{1,6})[ \t]+(?![ \t])(.*)$/;
+/* the #s a heading may be closed with, and the blanks a line may end with */
+const CLOSING = /(?<![ \t])[ \t]+#+$/;
+const BLANKS = /(?<![ \t])[ \t]+$/;
 const FENCE = /^[ \t]*(`{3,}|~{3,})/;
-const BULLET = /^([ \t]*)([-*+])([ \t]+)(.*)$/;
-const ITEM_LINE = /^(ITEM-(?:\d+|NEW))(?:[ \t]+|$)(.*?)((?:[ \t]+#[^\s#]+)*)[ \t]*$/;
-const REQUIREMENT_LINE = /^(REQ-(?:\d+|NEW))(?:[ \t]+|$)(.*?)((?:[ \t]+(?:#[^\s#]+|category:\S+|state:\S+))*)[ \t]*$/;
-const ASSESSMENT_LINE = /^(?:\[([ xX])\][ \t]+)?(Question|Remark|Warning|Idea)[ \t]+([^\s:]+):[ \t]*(.*?)[ \t]*$/i;
+const BULLET = /^([ \t]*)([-*+])([ \t]+)(?![ \t])(.*)$/;
+const ITEM_LINE = /^(ITEM-(?:\d+|NEW))(?:[ \t]+|$)(?![ \t])(.*)$/;
+const ITEM_WORD = /^#[^\s#]+$/;
+const REQUIREMENT_LINE = /^(REQ-(?:\d+|NEW))(?:[ \t]+|$)(?![ \t])(.*)$/;
+const REQUIREMENT_WORD = /^(?:#[^\s#]+|category:\S+|state:\S+)$/;
+/* what follows a number, as a title and the words it ends with; the first word is always the title's */
+function titleAndWords(rest: string, word: RegExp): { title: string; words: string } {
+  const parts = rest.replace(BLANKS, '').split(/([ \t]+)/);
+  let end = parts.length;
+  while (end > 1 && word.test(parts[end - 1])) {
+    end -= 2;
+  }
+  return { title: parts.slice(0, end).join(''), words: parts.slice(end).join('') };
+}
+const ASSESSMENT_LINE = /^(?:\[([ xX])\][ \t]+)?(Question|Remark|Warning|Idea)[ \t]+([^\s:]+):[ \t]*(?![ \t])(.*)$/i;
 /* a number in square brackets that is no link with a target */
 export const REFERENCE = /\[((?:ITEM|REQ)-\d+)\](?!\()/g;
 
@@ -209,7 +223,11 @@ function outline(lines: readonly Line[]): {
     fenced[at] = false;
     const heading = HEADING.exec(line.text);
     if (heading) {
-      headings.push({ line: at, level: heading[1].length, text: heading[2].trim() });
+      headings.push({
+        line: at,
+        level: heading[1].length,
+        text: heading[2].replace(BLANKS, '').replace(CLOSING, '').trim(),
+      });
     }
   });
   return { fenced, headings };
@@ -341,13 +359,14 @@ export function readBody(text: string): Body {
       );
       continue;
     }
-    const words = wordsOf(read[3]);
+    const said = titleAndWords(read[2], item ? ITEM_WORD : REQUIREMENT_WORD);
+    const words = wordsOf(said.words);
     const entry: Entry = {
       item: !!item,
       number: read[1],
       placeholder: read[1].endsWith('-NEW'),
       id: '',
-      title: read[2],
+      title: said.title,
       words,
       tags: words.filter(word => word.kind === 'tag').map(word => word.name),
       category: words.find(word => word.kind === 'category')?.name,
@@ -484,7 +503,7 @@ export function readBody(text: string): Body {
         'ASSESSMENT_KINDS.find(kind => sameName(kind, read[2]))',
       ),
       about: read[3],
-      text: read[4],
+      text: read[4].replace(BLANKS, ''),
       detail: '',
       resolved: read[1] === 'x' || read[1] === 'X',
       box: read[1] ?? null,

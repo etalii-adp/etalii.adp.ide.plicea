@@ -117,7 +117,7 @@ export function writePageHtml(name: string, page: Sections): string {
       `<link rel="stylesheet" href="${PAGE_CSS}">`,
       '</head>',
       '<body>',
-      ...page.sections.map(section => section.html.replace(/\s*[\r\n]\s*/g, ' ').trim()),
+      ...page.sections.map(section => section.html.replace(/(?<!\s)\s*[\r\n]\s*/g, ' ').trim()),
       '</body>',
       '</html>',
     ].join('\n') + '\n'

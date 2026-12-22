@@ -2,8 +2,8 @@
    package's dependencies, building it, running its tests, and starting and stopping one of its scripts, each with the
    Node.js of the computer the program runs on, through ide-io (the tool declares node in its io.commands), as WebStorm
    and Visual Studio Code start the same commands. Scripts are started with node --run, which runs a script of a
-   package.json without a shell of npm, and npm itself is run as the script of Node.js it is, so that nothing needs a
-   shell on any system. What a build by tsc finds wrong comes back as its diagnostics, which the pages list in the
+   package.json without a shell of npm, and the package manager itself is run as the script of Node.js it is (manager.ts),
+   so that nothing needs a shell on any system. Which node and which package manager is the person's to set (settings.ts). What a build by tsc finds wrong comes back as its diagnostics, which the pages list in the
    Problems; what the tests came to comes back from the JUnit XML the test runner of Node.js writes; what a running script
    says is told to the pages line by line (push), with how it ended. Whatever needs the dependencies installs them first
    where no node_modules folder is there yet, as a person would.
@@ -24,6 +24,8 @@ import { packageNameOf, readPackageJson, workspaceTakes, type PackageJson } from
 import { isTestFile, namePatternOf, testsInSource, type SourceTest } from './tests-source';
 import { NodeInspector, chatterOf } from './inspector';
 import { NODE_DEBUGS } from './debugs';
+import { installOf, managerUsed } from './manager';
+import { nodeOf, type Manager, type Node } from './settings';
 import {
   MOST_RUN_S,
   RUN_S,
@@ -99,8 +101,7 @@ const NO_PROGRAMS =
 const NO_FILES =
   'Finding the tests needs Plicea on your own computer: the online version reads no folders of TypeScript files.';
 const NO_NODE =
-  'node cannot be found: install Node.js 22.18 or later from https://nodejs.org (it runs TypeScript as it is) and start Plicea again.';
-const NO_NPM = 'npm cannot be found beside node: install Node.js again from https://nodejs.org, which brings npm.';
+  'node cannot be found: install Node.js 22.18 or later from https://nodejs.org (it runs TypeScript as it is) and start Plicea again, or name where it is in Settings > Tools > Node.js.';
 
 /* the folder of a file, and a path joined to it, with the separators the path already has */
 const separatorOf = (path: string): string => (path.includes('\\') && !path.includes('/') ? '\\' : '/');
@@ -137,9 +138,9 @@ function placeOf(host: ToolServiceHost, programs = true): { root: string; file: 
 const missing = (error: unknown): unknown =>
   error instanceof Error && error.message.includes('ENOENT') ? new Error(NO_NODE) : error;
 /* a command of node's answer, refused in words where node is not there */
-async function node(io: ToolCallIo, root: string, cwd: string, words: readonly string[]) {
+async function ranNode({ io, command, within }: Node, root: string, cwd: string, words: readonly string[]) {
   try {
-    const ran = await io.run('node', words, { root, cwd, timeoutMs: LONG_MS });
+    const ran = await io.run(command, words, { root, cwd, timeoutMs: LONG_MS, ...within });
     if (ran.code !== 0 && /ENOENT|not recognized|not found/i.test(ran.err) && !ran.out) {
       throw new Error(NO_NODE);
     }
@@ -149,29 +150,12 @@ async function node(io: ToolCallIo, root: string, cwd: string, words: readonly s
   }
 }
 
-/* npm's own script, which comes with node: beside it on Windows, in lib/node_modules of its prefix elsewhere */
-const NPM_CLI = [
-  "const p=require('path'),f=require('fs'),d=p.dirname(process.execPath);",
-  "console.log([p.join(d,'node_modules','npm','bin','npm-cli.js'),p.join(d,'..','lib','node_modules','npm','bin','npm-cli.js')].find(c=>f.existsSync(c))||'')",
-].join('');
-let npmCli: string | undefined;
-async function npmOf(io: ToolCallIo, root: string): Promise<string> {
-  if (!npmCli) {
-    const found = (await node(io, root, root, ['-e', NPM_CLI])).out.trim();
-    if (!found) {
-      throw new Error(NO_NPM);
-    }
-    npmCli = found;
-  }
-  return npmCli;
-}
-
 /* whether a folder or one above it, up to the root, holds the installed dependencies */
 async function installed(io: ToolCallIo, root: string, folder: string): Promise<boolean> {
   const top = slashed(root).replace(/\/$/, '');
   for (let at = folder; ; at = folderOf(at)) {
     const listed = await io.files.list(at).catch(() => []);
-    if (listed.some(one => one.folder && one.name === 'node_modules')) {
+    if (listed.some(one => (one.folder ? one.name === 'node_modules' : one.name === '.pnp.cjs'))) {
       return true;
     }
     if (slashed(at).replace(/\/$/, '') === top || !/[\\/]/.test(at)) {
@@ -179,23 +163,34 @@ async function installed(io: ToolCallIo, root: string, folder: string): Promise<
     }
   }
 }
-/* installs the dependencies with npm install, in the folder of a package.json: npm finds the root of the workspaces a
-   package is in itself */
-async function install(io: ToolCallIo, root: string, folder: string): Promise<Built> {
-  const ran = await node(io, root, folder, [await npmOf(io, root), 'install', '--no-audit', '--no-fund']);
+/* installs the dependencies with the package manager of the settings or the project, in the folder of a package.json: each
+   finds the root of the workspaces a package is in itself */
+async function install(node: Node, root: string, folder: string): Promise<Built & { readonly manager: Manager }> {
+  const manager = node.manager ?? (await managerUsed(node.io, root, folder));
+  const { command, words } = await installOf(node, root, manager);
+  const ran = await node.io.run(command, words, {
+    root,
+    cwd: folder,
+    timeoutMs: LONG_MS,
+    path: node.within.path,
+    /* the Corepack that brings pnpm or yarn asks nobody whether it may */
+    env: { COREPACK_ENABLE_DOWNLOAD_PROMPT: '0', ...node.within.env },
+  });
   const output = `${ran.out}\n${ran.err}`;
-  return { ok: ran.code === 0, code: ran.code, diagnostics: [], tail: tailOf(output) };
+  return { ok: ran.code === 0, code: ran.code, diagnostics: [], tail: tailOf(output), manager };
 }
 /* installs first where nothing is installed yet: what it wrote, and refused where it failed */
-async function installedFirst(io: ToolCallIo, root: string, folder: string): Promise<string> {
-  if (await installed(io, root, folder)) {
+async function installedFirst(node: Node, root: string, folder: string): Promise<string> {
+  if (await installed(node.io, root, folder)) {
     return '';
   }
-  const done = await install(io, root, folder);
+  const done = await install(node, root, folder);
   if (!done.ok) {
-    throw new Error(`npm install failed with exit code ${done.code}: ${done.tail.split('\n').slice(-3).join(' ')}`);
+    throw new Error(
+      `${done.manager} install failed with exit code ${done.code}: ${done.tail.split('\n').slice(-3).join(' ')}`,
+    );
   }
-  return `npm install\n${done.tail}\n`;
+  return `${done.manager} install\n${done.tail}\n`;
 }
 
 /* the folders a walk for tests leaves out: what is installed and built, and what git and the IDEs keep */
@@ -242,7 +237,7 @@ async function packageIn(io: ToolCallIo, folder: string): Promise<Held | null> {
 async function workspacesOf(io: ToolCallIo, held: Held): Promise<Held[]> {
   const found: Held[] = [];
   for (const workspace of held.read.workspaces) {
-    const path = workspace.path.replace(/^\.\//, '').replace(/\/+$/, '');
+    const path = workspace.path.replace(/^\.\//, '').replace(/(?<!\/)\/+$/, '');
     const parts = path.split('/');
     const fixed = parts.slice(
       0,
@@ -304,16 +299,25 @@ async function inspected(
   if (!read.scripts.some(one => one.name === given.script)) {
     throw new Error(`${packageNameOf(read, target)} has no script called ${given.script}.`);
   }
-  await installedFirst(io, root, folder);
+  const node = await nodeOf(host, tool);
+  await installedFirst(node, root, folder);
   const inspector = new NodeInspector((address, told) => io.connect(address, told), telling.told);
   let first!: () => void;
   const attached = new Promise<void>(done => (first = done));
   let started: { stop: () => void };
   try {
     started = await io.start(
-      'node',
+      node.command,
       ['--run', given.script],
-      { root, cwd: folder, env: { NODE_OPTIONS: '--inspect-wait=127.0.0.1:0' } },
+      {
+        root,
+        cwd: folder,
+        path: node.within.path,
+        env: {
+          ...node.within.env,
+          NODE_OPTIONS: ['--inspect-wait=127.0.0.1:0', node.within.env?.NODE_OPTIONS].filter(Boolean).join(' '),
+        },
+      },
       {
         out: (line, err) => {
           const { chatter, address } = chatterOf(line);
@@ -396,7 +400,7 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
     arguments: args({}),
     async run(_, host) {
       const { root, file } = placeOf(host);
-      return install(host.io(tool), root, folderOf(file));
+      return install(await nodeOf(host, tool), root, folderOf(file));
     },
   };
   const build: ToolCall<Record<string, never>, Built> = {
@@ -410,8 +414,9 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
       if (!read.scripts.some(one => one.name === 'build')) {
         return { ok: true, code: 0, diagnostics: [], tail: 'It has no build script, so there is nothing to build.' };
       }
-      const before = await installedFirst(io, root, folder);
-      const ran = await node(io, root, folder, ['--run', 'build']);
+      const node = await nodeOf(host, tool);
+      const before = await installedFirst(node, root, folder);
+      const ran = await ranNode(node, root, folder, ['--run', 'build']);
       const output = `${ran.out}\n${ran.err}`;
       return {
         ok: ran.code === 0,
@@ -449,7 +454,8 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
       if (!files.length) {
         return { ok: true, code: 0, diagnostics: [], tail: 'It holds no files of tests.', run: runOf([]) };
       }
-      const before = await installedFirst(io, root, folder);
+      const node = await nodeOf(host, tool);
+      const before = await installedFirst(node, root, folder);
       /* the JUnit XML goes to what it writes out, read back below, and what a person reads to what it writes as errors */
       const words = [
         '--test',
@@ -460,7 +466,7 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
         ...tests.map(name => `--test-name-pattern=${namePatternOf(name)}`),
         ...files,
       ];
-      const ran = await node(io, root, folder, words);
+      const ran = await ranNode(node, root, folder, words);
       const xml = /<\?xml[\s\S]*<\/testsuites>|<testsuites[\s\S]*<\/testsuites>/.exec(ran.out)?.[0] ?? '';
       const output = `${ran.out.replace(xml, '')}\n${ran.err}`;
       return {
@@ -504,15 +510,16 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
       if (!read.scripts.some(one => one.name === script)) {
         throw new Error(`${packageNameOf(read, target)} has no script called ${script}.`);
       }
-      await installedFirst(io, root, folder);
+      const node = await nodeOf(host, tool);
+      await installedFirst(node, root, folder);
       const id = newShortGuid();
       const words = ['--run', script];
       let started: { stop: () => void };
       try {
         started = await io.start(
-          'node',
+          node.command,
           words,
-          { root, cwd: folder },
+          { root, cwd: folder, ...node.within },
           {
             out: (line, err) => {
               host.push(OUTPUT, { run: id, line, err } satisfies RunOutput);
@@ -527,7 +534,7 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
         throw missing(error);
       }
       running.set(id, started);
-      return { run: id, command: `node ${words.join(' ')} (${packageNameOf(read, target)})` };
+      return { run: id, command: `${node.command} ${words.join(' ')} (${packageNameOf(read, target)})` };
     },
   };
   const stop: ToolCall<{ run: string }, { stopped: boolean }> = {
@@ -574,9 +581,10 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
       if (!read.scripts.some(one => one.name === script)) {
         throw new Error(`${packageNameOf(read, target)} has no script called ${script}.`);
       }
-      await installedFirst(io, root, folder);
+      const node = await nodeOf(host, tool);
+      await installedFirst(node, root, folder);
       try {
-        return await ranFor(io, 'node', ['--run', script], { root, cwd: folder }, seconds);
+        return await ranFor(io, node.command, ['--run', script], { root, cwd: folder, ...node.within }, seconds);
       } catch (error) {
         throw missing(error);
       }

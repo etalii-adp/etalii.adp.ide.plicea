@@ -453,7 +453,7 @@ const withHead = (body: Body, entry: Entry, head: string): Line[] =>
   body.lines.map((line, at) => (at === entry.line ? { ...line, text: head } : line));
 
 function setTitle(texts: Texts, targetId: string, params: Params): Applied {
-  const title = (params.title ?? '').replace(/\s*\r?\n\s*/g, ' ').trim();
+  const title = (params.title ?? '').replace(/(?<!\s)\s*\n\s*/g, ' ').trim();
   if (!title) {
     return refused('A title cannot be empty.');
   }
@@ -466,7 +466,7 @@ function setTitle(texts: Texts, targetId: string, params: Params): Applied {
 }
 
 function setDescription(texts: Texts, targetId: string, params: Params): Applied {
-  const typed = (params.description ?? '').replace(/\r\n?/g, '\n').replace(/\s+$/, '').split('\n');
+  const typed = (params.description ?? '').replace(/\r\n?/g, '\n').trimEnd().split('\n');
   const described = typed.length === 1 && typed[0] === '' ? [] : typed;
   if (described.some(line => /^\s*[-*+]\s/.test(line))) {
     return refused('A description holds no list: a line that starts with -, * or + would be read as an entry.');
@@ -682,7 +682,7 @@ const detailLines = (
   detail: string,
   eol: string,
 ): Line[] => {
-  const typed = detail.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+  const typed = detail.replace(/\r\n?/g, '\n').trimEnd();
   const indent = assessment.indent + spaces(assessment.textColumn - assessment.column);
   return typed === ''
     ? []
@@ -693,7 +693,7 @@ const kindOf = (typed: string | undefined): string | undefined =>
   ASSESSMENT_KINDS.find(kind => sameName(kind, typed ?? ''));
 
 function assessment(texts: Texts, operation: string, targetId: string, params: Params): Applied {
-  const text = (params.text ?? '').replace(/\s*\r?\n\s*/g, ' ').trim();
+  const text = (params.text ?? '').replace(/(?<!\s)\s*\n\s*/g, ' ').trim();
   if (operation === 'addAssessment') {
     const before = readBody(texts.body);
     const target = before.entries.find(entry => entry.id === targetId);

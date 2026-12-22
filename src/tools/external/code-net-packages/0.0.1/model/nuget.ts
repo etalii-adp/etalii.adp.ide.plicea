@@ -169,6 +169,6 @@ export const frameworkSaid = (framework: string): string => {
   if (!framework) {
     return 'Any framework';
   }
-  const modern = /^net(\d+\.\d+.*)$/i.exec(framework)?.[1];
+  const modern = /^net(\d+\.\d.*)/i.exec(framework)?.[1];
   return modern ? `.NET ${modern}` : framework.replace(/^(\.NET[A-Za-z]+)(\d)/, '$1 $2');
 };

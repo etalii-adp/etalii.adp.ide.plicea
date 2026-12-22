@@ -579,14 +579,14 @@ function withoutEntry(text: string, entry: TomlEntry): string {
    alone on its line goes with its line */
 function withoutListed(text: string, span: Span): string {
   const start = lineStartOf(text, span.start);
-  if (!text.slice(start, span.start).trim() && /^[ \t]*,?[ \t]*(?:#[^\n]*)?\r?\n/.test(text.slice(span.end))) {
+  if (!text.slice(start, span.start).trim() && /^[ \t]*(?:,[ \t]*)?(?:#[^\n]*)?\r?\n/.test(text.slice(span.end))) {
     return spliced(text, { start, end: lineEndAfter(text, span.end) }, '');
   }
   const after = /^\s*,[ \t]*/.exec(text.slice(span.end));
   if (after) {
     return spliced(text, { start: span.start, end: span.end + after[0].length }, '');
   }
-  const before = /,?[ \t]*$/.exec(text.slice(0, span.start))?.[0].length ?? 0;
+  const before = /(?:,|(?<![ \t,]))[ \t]*$/.exec(text.slice(0, span.start))?.[0].length ?? 0;
   return spliced(text, { start: span.start - before, end: span.end }, '');
 }
 

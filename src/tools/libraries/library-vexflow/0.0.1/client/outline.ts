@@ -25,7 +25,7 @@ const bravuraFont = (): Promise<Font> =>
 
 /* a size of a font as VexFlow writes one (30pt, 12px, 9), in the units of the drawing, which are pixels */
 export function pixelsOf(size: string | null): number {
-  const found = /^\s*(\d+(?:\.\d+)?)\s*(pt|px|em)?\s*$/.exec(size ?? '');
+  const found = /^(\d+(?:\.\d+)?)\s*(pt|px|em)?$/.exec((size ?? '').trim());
   if (!found) {
     return 13.333;
   }

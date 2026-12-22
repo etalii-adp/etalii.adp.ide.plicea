@@ -86,7 +86,7 @@ export function literalText(term: Extract<Term, { t: 'literal' }>, prefixes: Rea
   if (term.dt === `${XSD}boolean` && /^(true|false)$/.test(term.v)) {
     return term.v;
   }
-  if (term.dt === `${XSD}double` && /^[+-]?(?:[0-9]+\.?[0-9]*|\.[0-9]+)[eE][+-]?[0-9]+$/.test(term.v)) {
+  if (term.dt === `${XSD}double` && /^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)[eE][+-]?[0-9]+$/.test(term.v)) {
     return term.v;
   }
   return term.dt ? `${quoted(term.v)}^^${iriText(term.dt, prefixes)}` : quoted(term.v);
@@ -369,7 +369,7 @@ export function rewritten(
     return text;
   }
   if (appended.length) {
-    const body = result.replace(/\s*$/, '');
+    const body = result.trimEnd();
     result = (body ? body + '\n\n' : '') + appended.join('\n\n') + '\n';
   }
   return tidied(result);

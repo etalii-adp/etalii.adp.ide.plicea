@@ -7,6 +7,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { versioned, versionless, versionOf } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
+import { ofTypes, statementsIn } from './statements.mjs';
 
 /* the sets whose tools can be loaded in another version: the user portal's */
 /* the sets whose tools can be loaded in another version: the user portal's, with the libraries its tools share and the
@@ -66,10 +67,12 @@ export function resolved(from, named) {
 }
 /* what a file imports that is code, types left out */
 export function importsOf(text) {
-  const named = [];
-  const pattern =
-    /(?:^|[\n;])\s*(?:import|export)\s+(?!type\s)(?:[^'";]*?\sfrom\s+)?['"]([^'"]+)['"]|\bimport\(\s*['"]([^'"]+)['"]\s*\)/g;
-  for (const match of text.matchAll(pattern)) named.push(match[1] ?? match[2]);
+  const named = [
+    ...statementsIn(text)
+      .filter(one => !ofTypes(one))
+      .map(one => one.module),
+    ...[...text.matchAll(/\bimport\(\s*['"]([^'"]+)['"]\s*\)/g)].map(match => match[1]),
+  ];
   return named.filter(one => !/\.(css|json)$/.test(one));
 }
 /* the name a module is lent by: its path from the root without its ending, or a package's name. A file of a tool is

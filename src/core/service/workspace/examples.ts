@@ -15,6 +15,7 @@ import { SETTINGS_FILE, slug } from '../../storage/rules';
 import { unpack } from '../examples-archive';
 import type { RunnerFs } from '../../git/browser/file-system';
 import { present } from '../../platform/present';
+import { read } from './text';
 
 /** The files of the examples, each by its path from their folder, read when the wizard first asks. */
 export type ExampleSource = () => Promise<Map<string, Uint8Array>>;
@@ -23,7 +24,7 @@ export type ExampleSource = () => Promise<Map<string, Uint8Array>>;
 export function examplesInFolder(folder: string): ExampleSource {
   return async () => {
     const files = new Map<string, Uint8Array>();
-    const top = folder.replace(/[\\/]+$/, '');
+    const top = folder.replace(/(?<![\\/])[\\/]+$/, '');
     /* a worker that started on nothing has no examples */
     const entries = await readdir(top, { recursive: true, withFileTypes: true }).catch((error: unknown) => {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
@@ -46,7 +47,7 @@ export function examplesInFolder(folder: string): ExampleSource {
 export function examplesInArchive(archive: Uint8Array, folder: string): ExampleSource {
   return async () => {
     const files = new Map<string, Uint8Array>();
-    const under = folder.replace(/\/+$/, '') + '/';
+    const under = folder.replace(/(?<!\/)\/+$/, '') + '/';
     await unpack(archive, {
       promises: {
         mkdir: () => Promise.resolve(),
@@ -160,7 +161,7 @@ function withLeads(files: Map<string, Uint8Array>, folder: string, inRepository:
 /* what a copy of an example is: its files, by their path from the folder it is written into, and the project's root
    folder among them, where that is not the folder itself; and the branch the example is on */
 export interface Copy {
-  /* a picture's bytes, and every other file's text */
+  /* the bytes of a picture and of any other file that is no text, and every other file's text */
   files: Map<string, string | Uint8Array>;
   root: string;
   branch: string;
@@ -222,8 +223,9 @@ export async function exampleCopy(exampleId: string, name: string, inRepository:
       continue;
     }
     const at = path.startsWith(own) ? under(path.slice(own.length)) : path;
-    /* a picture of the example is written as the bytes it is (spec 107) */
-    if (pictureType(bytes)) {
+    /* a picture of the example is written as the bytes it is (spec 107), and so is every other file that is no text:
+       a PDF file read as text and written again opens with blank pages */
+    if (pictureType(bytes) || 'notText' in read(bytes, path)) {
       copy.set(at, bytes);
       continue;
     }

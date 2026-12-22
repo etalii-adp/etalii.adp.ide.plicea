@@ -9,7 +9,11 @@ Buffer.prototype.toString = function (this: Buffer, encoding?: string, start?: n
   if (encoding !== 'base64url') {
     return (toString as (...values: unknown[]) => string).call(this, encoding, start, end);
   }
-  return toString.call(this, 'base64', start, end).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return toString
+    .call(this, 'base64', start, end)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/(?<!=)=+$/, '');
 };
 const from = Buffer.from;
 (Buffer as unknown as { from: unknown }).from = function (value: unknown, encoding?: unknown, length?: unknown) {

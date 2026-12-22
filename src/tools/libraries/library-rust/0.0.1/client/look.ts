@@ -1,7 +1,8 @@
 /* What a browser keeps of the designer of a Rust item beside the file, as RustRover keeps a run configuration beside
    the project rather than in it: the page that shows, the profile it is built in and the program it runs. */
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { PROFILES, type Profile } from '../calls';
+import { PROFILES, profileIn, SETTING, type Profile } from '../settings';
+import { named } from '../tool';
 import { rustOf, useRust, type RustRuns } from './runner';
 import { programOf, type ProgramChoice } from './programs';
 
@@ -13,8 +14,11 @@ interface Look {
 const nameOf = (item: Item): string => `rust:${item.id}`;
 const lookedAt = (host: ToolHost, item: Item): Look => (host.shell.looked(nameOf(item)) as Look | undefined) ?? {};
 
-/** The profile a person chose for an item, for its run configurations. */
-export const profileOf = (host: ToolHost, item: Item): Profile => lookedAt(host, item).profile ?? 'debug';
+/** The profile the Rust tools build in until a person chooses one: the default of the Rust settings. */
+export const defaultProfile = (host: ToolHost): Profile =>
+  profileIn(host.settings.setting(named.name, SETTING.profile));
+/** The profile a person chose for an item, else the default, for its run configurations. */
+export const profileOf = (host: ToolHost, item: Item): Profile => lookedAt(host, item).profile ?? defaultProfile(host);
 
 /** What the bar of actions of a workspace or a crate shows and does. */
 export interface RustActions {
@@ -47,7 +51,7 @@ export function useDesigner<P extends string>(
     host.shell.look(nameOf(item), { ...look, ...more });
     host.shell.redraw();
   };
-  const profile = look.profile ?? 'debug';
+  const profile = look.profile ?? defaultProfile(host);
   const program = (programs.find(one => one.value === look.program) ?? programs[0])?.value ?? '';
   return {
     page: pages.find(one => one === look.page) ?? pages[0],

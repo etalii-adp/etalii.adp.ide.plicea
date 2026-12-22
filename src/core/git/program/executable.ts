@@ -26,7 +26,7 @@ export const NO_GIT = 'git is not installed on this computer, or not where the p
 export const OLDEST = [2, 38] as const;
 /* why a git that says this of its version cannot be asked; empty where it can */
 export function tooOld(version: string): string {
-  const [, major, minor] = /(\d+)\.(\d+)/.exec(version) ?? [];
+  const [, major, minor] = /(?<!\d)(\d+)\.(\d+)/.exec(version) ?? [];
   if (major === undefined) {
     return 'The git on this computer does not say which version it is.';
   }
@@ -209,7 +209,7 @@ function askedVersion(command: string): Promise<{ version: string } | { why: str
     );
   });
 }
-const numberOf = (said: string): string => /(\d+\.\d+(?:\.\d+)?)/.exec(said)?.[1] ?? said;
+const numberOf = (said: string): string => /(?<!\d)(\d+\.\d+(?:\.\d+)?)/.exec(said)?.[1] ?? said;
 
 /* Looks at a git: the one at path where a path is given, else the first that answers of the one on the PATH and the
    places of the system. Nothing is kept but their versions, which are asked of each unless trusting says that what is

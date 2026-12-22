@@ -57,7 +57,7 @@ export const FIELDS = ['Description', 'Target', 'Preamble'] as const;
 export type FieldName = (typeof FIELDS)[number];
 
 const LIST = /^## +Prompts[ \t]*$/;
-const TITLE = /^# +(.*?)[ \t]*$/;
+const TITLE = /^# +(?! )(.*)$/;
 const ITEM = /^- \[([ xX])\](.*)$/;
 const REST = /^(?:[ \t]+\*\*((?:[^*\\]|\\.)*)\*\*)?(?:[ \t]+(\(processing\)))?(.*)$/;
 const FIELD = /^- ([A-Za-z][A-Za-z ]*?):(?:[ \t](.*))?$/;
@@ -92,7 +92,7 @@ export function readQueue(text: string): Queue {
     const line = lines[i];
     const heading = TITLE.exec(line);
     if (heading && titleAt < 0) {
-      title = heading[1];
+      title = heading[1].trimEnd();
       titleAt = i;
       continue;
     }
@@ -196,7 +196,7 @@ export const entryLines = (entry: { state: EntryState; type: string; prompt: str
     (type ? ` **${type}**` : '') +
     (entry.state === 'processing' ? ' (processing)' : '') +
     (entry.extra ? ` ${entry.extra}` : '');
-  const prompt = entry.prompt.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+  const prompt = entry.prompt.replace(/\r\n?/g, '\n').trimEnd();
   return [first, ...(prompt ? prompt.split('\n').map(line => (line.trim() ? '  ' + line : '')) : [])];
 };
 

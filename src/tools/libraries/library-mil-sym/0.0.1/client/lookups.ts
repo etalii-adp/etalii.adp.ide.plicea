@@ -72,7 +72,7 @@ const pathOf = (
   const shape = shapeOfRule(lib, info.getDrawRule());
   return {
     name: info.getName(),
-    path: info.getPath().replace(/[\s/]+$/, ''),
+    path: info.getPath().replace(/(?<![\s/])[\s/]+$/, ''),
     geometry: geometryOf(info.getGeometry()),
     min: Math.max(1, info.getMinPointCount()),
     max: Math.max(1, Math.min(info.getMaxPointCount(), 1000)),

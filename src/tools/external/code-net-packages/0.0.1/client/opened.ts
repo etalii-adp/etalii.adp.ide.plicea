@@ -215,7 +215,7 @@ export function projectsBelow(host: NetPackagesShown['host'], item: Item): Proje
   const nearer = host.hierarchy
     .ofKind(kind.name)
     .filter(one => one.id !== item.id)
-    .map(one => host.hierarchy.addressOf(item, one).replace(/[^/]*$/, ''))
+    .map(one => host.hierarchy.addressOf(item, one).replace(/(?<![^/])[^/]*$/, ''))
     .filter(folder => folder && !folder.startsWith('../'));
   return host.hierarchy
     .ofKind(projectKind.name)

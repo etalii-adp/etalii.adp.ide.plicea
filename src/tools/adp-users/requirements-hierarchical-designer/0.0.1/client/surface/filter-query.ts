@@ -204,7 +204,7 @@ export interface Completion {
 
 /** The word the caret stands in or at the end of: where it starts and what of it is typed. */
 export function wordAt(text: string, caret: number): { start: number; end: number; typed: string } {
-  const start = text.slice(0, caret).search(/\S*$/);
+  const start = text.slice(0, caret).search(/(?<!\S)\S*$/);
   const rest = text.slice(caret).search(/\s|$/);
   return { start, end: caret + rest, typed: text.slice(start, caret) };
 }

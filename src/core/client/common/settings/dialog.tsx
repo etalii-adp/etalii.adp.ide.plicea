@@ -16,7 +16,9 @@ import {
   type SettingsActions,
   secretSet,
   type Fold,
+  type FoundAsked,
   useActionButton,
+  useFound,
   useLevelPicker,
   useSettingsDialog,
   useSettingRowShown,
@@ -119,6 +121,17 @@ const ActionButton = ({ row, on, off }: { row: SettingRow; on: SettingsActions; 
       {row.placeholder ?? row.label}
     </button>
   );
+};
+
+/* what a setting comes to where the program runs, as the program it leads to and its version, below its field */
+const Found = (props: { asked: FoundAsked; on: SettingsActions }): VNode | null => {
+  const answer = useFound(props);
+
+  return answer?.said ? (
+    <small class={'st-note st-found' + (answer.ok ? '' : ' st-wrong')} role="status">
+      {answer.said}
+    </small>
+  ) : null;
 };
 
 const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsActions; off?: boolean }): VNode =>
@@ -348,6 +361,7 @@ export const SettingRowShown = (props: {
       {row.kind === 'entries' ? <Entries row={row} on={on} off={off} /> : ''}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
       {row.locked && !quiet && row.kind !== 'toggle' ? <small class="st-note st-locked">{row.locked}</small> : ''}
+      {row.found ? <Found asked={row.found} on={on} /> : ''}
       {row.note ? <small class="st-note">{row.note}</small> : ''}
     </div>
   );

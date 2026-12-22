@@ -147,7 +147,7 @@ const briefOf = (id: string, entries: readonly Entry[]): PackageBrief => {
     .map((one): KnownVersion => {
       const found = vulnerabilitiesOf(one);
       return {
-        version: (one.version ?? '').replace(/\+.*$/, ''),
+        version: (one.version ?? '').replace(/\+.*/, ''),
         ...(found.length ? { vulnerable: Math.max(...found.map(each => each.severity)) } : {}),
         ...(one.deprecation ? { deprecated: true } : {}),
       };
@@ -196,7 +196,7 @@ export async function detailsOf(ask: Ask, id: string, version: string): Promise<
   const deprecation = deprecationOf(entry);
   return {
     id: entry.id ?? id,
-    version: (entry.version ?? version).replace(/\+.*$/, ''),
+    version: (entry.version ?? version).replace(/\+.*/, ''),
     ...iconOf(entry),
     authors: saidOf(entry.authors),
     description: entry.description ?? '',
@@ -233,7 +233,7 @@ export async function searched(ask: Ask, text: string, prerelease: boolean, skip
           ? [
               {
                 id: one.id,
-                version: one.version.replace(/\+.*$/, ''),
+                version: one.version.replace(/\+.*/, ''),
                 ...iconOf(one),
                 authors: saidOf(one.authors),
                 description: one.description ?? '',

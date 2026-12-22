@@ -127,7 +127,7 @@ export function read(markdown: string): Line[] {
       }
       const lead = present(/^[ \t]*/.exec(line), '/^[ \\t]*/.exec(line)')[0];
       const rest = line.slice(lead.length);
-      const heading = /^(#{1,3}) +(.*)$/.exec(rest);
+      const heading = /^(#{1,3}) +(?! )(.*)$/.exec(rest);
       return heading
         ? { kind: 'heading', indent: stepsOf(lead), level: heading[1].length as 1 | 2 | 3, spans: inline(heading[2]) }
         : { kind: 'text', indent: stepsOf(lead), spans: inline(rest) };

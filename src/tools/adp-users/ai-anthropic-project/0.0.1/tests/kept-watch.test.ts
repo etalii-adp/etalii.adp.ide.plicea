@@ -39,6 +39,7 @@ function hostOf(io: ToolCallIo, settings: Record<string, string | boolean>, secr
     account: `account-${Math.random()}`,
     secret: async key => secrets[key],
     setting: async key => settings[key],
+    settingOf: async () => undefined,
     kept: async name => kept.get(name) ?? null,
     keep: async (name, text) => void kept.set(name, text),
     forget: async name => void kept.delete(name),

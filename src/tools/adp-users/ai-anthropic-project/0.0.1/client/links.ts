@@ -27,7 +27,7 @@ export function leadsOf(address: string, threads: ReadonlyArray<{ id: string }>)
   const path = said
     .replace(/^\.\//, '')
     .replace(/:\d+(:\d+)?$/, '')
-    .replace(/#.*$/, '');
+    .replace(/#.*/, '');
   return path ? { to: 'file', path } : { to: 'nowhere' };
 }
 

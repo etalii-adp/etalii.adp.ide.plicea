@@ -16,6 +16,7 @@ import { pathToFileURL } from 'node:url';
 import { lentModules, lentName, offeredFaces, reachedAs, resolved } from './tool-modules.mjs';
 import { diskPartsOf, needsIn, runsOnIn, statementOf, toolSource } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
+import { statementsIn } from './statements.mjs';
 
 const ROOT = resolve('.');
 /* what each side's code holds of the tool, by the names src/core/loader/loaded.ts reads, from whichever file has it */
@@ -117,20 +118,20 @@ export function takenIn(code) {
     for (const name of names) has.add(name);
     taken.set(module, has);
   };
-  for (const match of code.matchAll(/^import\s+(?:([^"';]+?)\s+from\s+)?["']([^"']+)["'];?$/gm)) {
-    const [, clause = '', module] = match;
+  for (const { word, takes: clause, module } of statementsIn(code)) {
+    if (word !== 'import') continue;
     const names = [];
-    const named = /\{([^}]*)\}/.exec(clause);
+    const named = /\{([^{}]*)\}/.exec(clause);
     if (named)
       for (const one of named[1].split(',')) {
         const name = one
           .trim()
-          .split(/\s+as\s+/)[0]
+          .split(/(?<!\s)\s+as\s+/)[0]
           ?.trim();
         if (name) names.push(name.replace(/^["']|["']$/g, ''));
       }
     const rest = clause
-      .replace(/\{[^}]*\}/, '')
+      .replace(/\{[^{}]*\}/, '')
       .split(',')
       .map(one => one.trim())
       .filter(Boolean);

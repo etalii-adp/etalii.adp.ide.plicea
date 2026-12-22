@@ -166,9 +166,9 @@ export function namespaceOf(ontology: Ontology): string {
 export const localOf = (name: string): string =>
   name
     .trim()
-    .replace(/\s+(\S)/g, (_match, first: string) => first.toUpperCase())
+    .replace(/(?<!\s)\s+(\S)/g, (_match, first: string) => first.toUpperCase())
     .replace(/[^A-Za-z0-9_\-.\u00C0-\uFFFF]/g, '')
-    .replace(/^[.-]+|\.+$/g, '');
+    .replace(/^[.-]+|(?<!\.)\.+$/g, '');
 
 /** The IRI a name makes in the ontology's namespace, one no entity has yet; a name that is an IRI or a prefixed name
     of a declared prefix is taken as that. */
@@ -229,7 +229,7 @@ export function entityNamed(ontology: Ontology, name: string, sort?: EntitySort)
   const lower = typed.toLowerCase();
   return (
     all.find(value => shortName(ontology, value).toLowerCase() === lower) ??
-    all.find(value => /[^#/]*$/.exec(value)?.[0]?.toLowerCase() === lower) ??
+    all.find(value => /(?<![^#/])[^#/]*$/.exec(value)?.[0]?.toLowerCase() === lower) ??
     all.find(value => shownName(ontology, value).toLowerCase() === lower)
   );
 }
@@ -548,7 +548,7 @@ export function setHeader(
   let subject = headerOf(editing);
   if (change.iri !== undefined) {
     const to = change.iri.trim();
-    if (!/^\S+:\S+$/.test(to)) {
+    if (!/^\S[^\s:]*:\S+$/.test(to)) {
       throw new Error(`"${change.iri}" is no IRI: an IRI is written as http://example.org/ontology.`);
     }
     const from = subject;

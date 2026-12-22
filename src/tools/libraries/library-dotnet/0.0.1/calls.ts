@@ -21,6 +21,7 @@ import { isTestProject, readCsproj } from './csproj';
 import { projectNameOf, readSlnx } from './slnx';
 import { testsInSource, type SourceTest } from './tests-source';
 import { dotnetDebugCalls } from './debug-calls';
+import { configurationOf, sdkOf, type Sdk } from './settings';
 import {
   MOST_RUN_S,
   RUN_S,
@@ -87,7 +88,8 @@ const args = (properties: AgentParameters['properties'], required: readonly stri
 });
 const CONFIGURATION = {
   type: 'string',
-  description: 'The build type to build in, as Debug or Release; Debug where none is given.',
+  description:
+    'The build type to build in, as Debug or Release; where none is given, the default of the .NET settings.',
   minLength: 1,
   maxLength: 60,
 } as const;
@@ -98,7 +100,7 @@ const NO_PROGRAMS =
 const NO_FILES =
   'Finding the tests needs Plicea on your own computer: the online version reads no folders of C# files.';
 const NO_SDK =
-  'dotnet cannot be found: install the .NET SDK from https://dotnet.microsoft.com/download (9.0.200 or later reads .slnx files) and start Plicea again.';
+  'dotnet cannot be found: install the .NET SDK from https://dotnet.microsoft.com/download (9.0.200 or later reads .slnx files) and start Plicea again, or name where it is in Settings > Tools > .NET.';
 
 /* the folder of a file, and a path joined to it, with the separators the path already has */
 const separatorOf = (path: string): string => (path.includes('\\') && !path.includes('/') ? '\\' : '/');
@@ -126,9 +128,9 @@ function placeOf(host: ToolServiceHost, programs = true): { root: string; file: 
   return where;
 }
 /* a command's answer, refused in words where dotnet is not there */
-async function dotnet(io: ToolCallIo, root: string, cwd: string, words: readonly string[]) {
+async function dotnet({ io, command, within }: Sdk, root: string, cwd: string, words: readonly string[]) {
   try {
-    const ran = await io.run('dotnet', words, { root, cwd, timeoutMs: BUILD_MS });
+    const ran = await io.run(command, words, { root, cwd, timeoutMs: BUILD_MS, ...within });
     if (ran.code !== 0 && /ENOENT|not recognized|not found/i.test(ran.err) && !ran.out) {
       throw new Error(NO_SDK);
     }
@@ -210,10 +212,11 @@ export const restoreCall = (tool: ToolDeclaring): ToolCall<{ projects?: string[]
     if (!targets.length) {
       throw new Error('There is no project to restore: add a .NET project at or below the folder of this file.');
     }
+    const sdk = await sdkOf(host, tool);
     const outputs: string[] = [];
     let code = 0;
     for (const target of targets) {
-      const ran = await dotnet(io, root, folder, ['restore', target, ...(force ? ['--force'] : [])]);
+      const ran = await dotnet(sdk, root, folder, ['restore', target, ...(force ? ['--force'] : [])]);
       outputs.push(ran.out, ran.err);
       code ||= ran.code;
     }
@@ -236,13 +239,13 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
   const build: ToolCall<{ configuration?: string }, Built> = {
     title: options.solution ? 'Build the solution' : 'Build the project',
     arguments: args({ configuration: CONFIGURATION }),
-    async run({ configuration = 'Debug' }, host) {
+    async run({ configuration }, host) {
       const { root, file } = placeOf(host);
-      const ran = await dotnet(host.io(tool), root, folderOf(file), [
+      const ran = await dotnet(await sdkOf(host, tool), root, folderOf(file), [
         'build',
         file,
         '-c',
-        configuration,
+        await configurationOf(host, configuration),
         '-nologo',
         '-clp:NoSummary',
       ]);
@@ -275,7 +278,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         maxItems: 500,
       },
     }),
-    async run({ configuration = 'Debug', tests = [] }, host) {
+    async run({ configuration, tests = [] }, host) {
       const { root, file } = placeOf(host);
       const io = host.io(tool);
       const results = joined(folderOf(file), 'TestResults');
@@ -284,7 +287,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         'test',
         file,
         '-c',
-        configuration,
+        await configurationOf(host, configuration),
         '-nologo',
         '--logger',
         `trx;LogFilePrefix=${prefix}`,
@@ -294,7 +297,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       if (tests.length) {
         words.push('--filter', tests.map(name => `FullyQualifiedName=${name}`).join('|'));
       }
-      const ran = await dotnet(io, root, folderOf(file), words);
+      const ran = await dotnet(await sdkOf(host, tool), root, folderOf(file), words);
       const output = `${ran.out}\n${ran.err}`;
       /* each project of tests writes a file of its own, its name starting with the prefix */
       const found = await io.files.list(results).catch(() => []);
@@ -352,18 +355,19 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       },
       options.solution ? ['project'] : [],
     ),
-    async run({ configuration = 'Debug', project, debug }, host) {
+    async run({ configuration, project, debug }, host) {
       const { root, file } = placeOf(host);
       const folder = folderOf(file);
       const target = options.solution ? joined(folder, ...(project ?? '').split(/[\\/]/)) : file;
       const id = newShortGuid();
-      const words = ['run', '--project', target, '-c', debug ? 'Debug' : configuration];
+      const words = ['run', '--project', target, '-c', debug ? 'Debug' : await configurationOf(host, configuration)];
+      const { io, command, within } = await sdkOf(host, tool);
       let started: { stop: () => void };
       try {
-        started = await host.io(tool).start(
-          'dotnet',
+        started = await io.start(
+          command,
           words,
-          { root, cwd: folderOf(target) },
+          { root, cwd: folderOf(target), ...within },
           {
             out: (line, err) => {
               host.push(OUTPUT, { run: id, line, err } satisfies RunOutput);
@@ -381,7 +385,7 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         throw error;
       }
       running.set(id, started);
-      return { run: id, command: `dotnet ${words.join(' ')}` };
+      return { run: id, command: `${command} ${words.join(' ')}` };
     },
   };
   const stop: ToolCall<{ run: string }, { stopped: boolean }> = {
@@ -421,17 +425,13 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       },
       options.solution ? ['project'] : [],
     ),
-    async run({ configuration = 'Debug', project, seconds = RUN_S }, host) {
+    async run({ configuration, project, seconds = RUN_S }, host) {
       const { root, file } = placeOf(host);
       const target = options.solution ? joined(folderOf(file), ...(project ?? '').split(/[\\/]/)) : file;
+      const { io, command, within } = await sdkOf(host, tool);
+      const words = ['run', '--project', target, '-c', await configurationOf(host, configuration)];
       try {
-        return await ranFor(
-          host.io(tool),
-          'dotnet',
-          ['run', '--project', target, '-c', configuration],
-          { root, cwd: folderOf(target) },
-          seconds,
-        );
+        return await ranFor(io, command, words, { root, cwd: folderOf(target), ...within }, seconds);
       } catch (error) {
         if (error instanceof Error && error.message.includes('ENOENT')) {
           throw new Error(NO_SDK, { cause: error });

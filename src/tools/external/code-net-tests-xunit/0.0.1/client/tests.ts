@@ -23,13 +23,16 @@ import {
   type TestProject,
   type TestResult,
 } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { dotnetOf, stateOf, watchRuns } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import {
+  defaultBuildType,
+  dotnetOf,
+  stateOf,
+  watchRuns,
+} from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind as solution } from '../../../code-net-solution/0.0.1/public';
 import { kind as project } from '../../../code-net-project/0.0.1/public';
 import { present } from '../../../../../core/platform/present';
 
-/** The build type tests run in. */
-const CONFIGURATION = 'Debug';
 /* the type the service of each kind is called by */
 const TYPES: Readonly<Record<string, string>> = {
   [solution.name]: `adp/${solution.called}`,
@@ -318,7 +321,7 @@ export async function runTests(
       if (named && !mine.length) {
         return;
       }
-      await dotnetOf(host, owner.item, owner.type).test(CONFIGURATION, mine);
+      await dotnetOf(host, owner.item, owner.type).test(defaultBuildType(host), mine);
     }),
   );
 }

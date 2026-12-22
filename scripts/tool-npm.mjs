@@ -68,7 +68,7 @@ export function firstSentence(markdown) {
   const plain = first
     .replace(/\s+/g, ' ')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^[\]]+)\]\([^)]*\)/g, '$1')
     .replace(/(\*\*|__|`)/g, '')
     .trim();
   return /^.*?[.!?](?=\s|$)/.exec(plain)?.[0] ?? plain;

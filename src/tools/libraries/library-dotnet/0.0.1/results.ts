@@ -20,22 +20,33 @@ export interface BuildDiagnostic {
   readonly project?: string;
 }
 
-const DIAGNOSTIC =
-  /^\s*(?:(.+?)(?:\((\d+)(?:,(\d+))?(?:,\d+,\d+)?\))?\s*:\s+)?(error|warning)\s+([A-Za-z]+\d+)\s*:\s*(.*?)(?:\s+\[([^\]]+)\])?\s*$/;
+const PLACED = /:\s+(error|warning)\s+([A-Za-z]+\d+)\s*:(.*)/;
+const WHOLE = /^\s*(error|warning)\s+([A-Za-z]+\d+)\s*:(.*)/;
+const PLACE = /\((\d+)(?:,(\d+))?(?:,\d+,\d+)?\)$/;
+const PROJECT = /(?<!\s)\s+\[([^\]]+)\]$/;
 
 /** The errors and warnings of a build's output, each once, as the dotnet CLI may say one again in its summary. */
 export function diagnosticsOf(output: string): BuildDiagnostic[] {
   const found = new Map<string, BuildDiagnostic>();
   for (const line of output.split(/\r?\n/)) {
-    const match = DIAGNOSTIC.exec(line);
+    const placed = PLACED.exec(line);
+    const match = placed ?? WHOLE.exec(line);
     if (!match) {
       continue;
     }
-    const [, file, row, column, severity, code, message, project] = match;
+    const [, severity, code, rest] = match;
+    const where = placed ? line.slice(0, placed.index).trim() : '';
+    const place = PLACE.exec(where);
+    const [, row, column] = place ?? [];
+    const file = place ? where.slice(0, place.index) : where;
+    const said = present(rest, 'rest').trim();
+    const ending = PROJECT.exec(said);
+    const project = ending?.[1];
+    const message = ending ? said.slice(0, ending.index) : said;
     const diagnostic: BuildDiagnostic = {
       severity: severity as 'error' | 'warning',
       code: present(code, 'code'),
-      message: present(message, 'message'),
+      message,
       ...(file && !/^(MSBUILD|CSC|EXEC)$/i.test(file.trim()) ? { file: file.trim() } : {}),
       ...(row ? { line: Number(row) } : {}),
       ...(column ? { column: Number(column) } : {}),
@@ -129,4 +140,4 @@ export function resultsOfTrx(text: string): TestRun {
 }
 
 /** The test a result is of, by its name: a theory's case is reported as its method with its arguments after it. */
-export const testNameOf = (result: Pick<TestResult, 'name'>): string => result.name.replace(/\(.*$/s, '');
+export const testNameOf = (result: Pick<TestResult, 'name'>): string => result.name.replace(/\(.*/s, '');

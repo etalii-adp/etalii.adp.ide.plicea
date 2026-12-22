@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-library-nodejs",
   "version": "0.0.1",
-  "description": "What Plicea's Node.js tools share: package.json files read and changed as npm leaves them, the tests a TypeScript or JavaScript file holds for the test runner of Node.js, and installing, building, testing and running with Node.js and npm.",
+  "description": "What Plicea's Node.js tools share: package.json files read and changed as npm leaves them, the tests a TypeScript or JavaScript file holds for the test runner of Node.js, and installing, building, testing and running with Node.js and npm, pnpm or yarn.",
   "keywords": [
     "plicea",
     "plicea-tool",

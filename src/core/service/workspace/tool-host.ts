@@ -22,6 +22,20 @@ const TOOLS: Call = { id: '', user: 'Tools' };
 /* how many changes each project's pages were told, as a store's revision, whoever made the call */
 const TOLD = new Map<string, number>();
 
+/** A setting of a tool's settings, each a JSON text by its key; undefined where none is there or it is no JSON. */
+export function settingIn(settings: Readonly<Record<string, string>>, key: string): string | boolean | undefined {
+  const text = settings[key];
+  if (text === undefined) {
+    return undefined;
+  }
+  try {
+    const value: unknown = JSON.parse(text);
+    return typeof value === 'string' || typeof value === 'boolean' ? value : String(value);
+  } catch {
+    return undefined;
+  }
+}
+
 /** What a tool's service is handed for an item of its kind, for the account that asks in a project: its own secrets
     and settings as the levels say them, its kept data, the pages to tell of a change, and ide-io's faces. The pages'
     calls are handed it (serveToolCalls), and so are the calls the agent makes (agent/tools.ts). */
@@ -42,6 +56,8 @@ export async function toolServiceHost(
     }
     return join(workspace.folders.data, 'tools', kind.called, account.id, ...keptName.split('/'));
   };
+  const settingOf = async (name: string, key: string): Promise<string | boolean | undefined> =>
+    settingIn(await toolSettingsFor(workspace, account, project, name), key);
   /* where the project and the item's file are, where the program runs on the folders of a computer */
   const where = toolOffer().online
     ? undefined
@@ -64,18 +80,8 @@ export async function toolServiceHost(
         (await secretsIn(hostSecretsFile(workspace.folders.settings)))[name]
       );
     },
-    async setting(key) {
-      const text = (await toolSettingsFor(workspace, account, project, kind.name))[key];
-      if (text === undefined) {
-        return undefined;
-      }
-      try {
-        const value: unknown = JSON.parse(text);
-        return typeof value === 'string' || typeof value === 'boolean' ? value : String(value);
-      } catch {
-        return undefined;
-      }
-    },
+    setting: key => settingOf(kind.name, key),
+    settingOf,
     kept: keptName => readKept(keptFile(keptName)),
     keep: (keptName, text) => writeKept(keptFile(keptName), text),
     forget: async keptName => rm(keptFile(keptName), { force: true, recursive: true }),

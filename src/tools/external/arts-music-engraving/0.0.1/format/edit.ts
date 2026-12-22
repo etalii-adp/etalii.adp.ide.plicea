@@ -1334,7 +1334,7 @@ export function addStaff(texts: Texts, near: string | undefined, instrument: str
       `${indent}  ${clefText(clef)}${keyText ? ' ' + keyText : ''}\n` +
       `${indent}  ${spacers.join(' | ')} |\n${indent}}`;
   /* the staves are simultaneous: where the score's music is no << >> of its own, it is made one */
-  const before = text.slice(0, start).replace(/\s+$/, '');
+  const before = text.slice(0, start).trimEnd();
   const inside = one.music.children.length > 1 || before.endsWith('<<');
   const splice: Splice = inside
     ? { file, start: end, end, text: `\n${indent}${staffText}` }
@@ -1473,7 +1473,7 @@ export function writeMusic(texts: Texts, first: string, last: string, music: str
   const splice = (text: string): Splice => ({ file: from.from.file, start: from.from.start, end: to.from.end, text });
   /* a bar check at its end where one follows it already is written once */
   const following = /^\s*\|/.test((texts.get(from.from.file) ?? '').slice(to.from.end));
-  const plain = following ? music.trim().replace(/\s*\|$/, '') : music.trim();
+  const plain = following ? music.trim().replace(/(?<!\s)\s*\|$/, '') : music.trim();
   if (drums) {
     return settled(texts, [splice(plain)], new Map(), [], shape);
   }
