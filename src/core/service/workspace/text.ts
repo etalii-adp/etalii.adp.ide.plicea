@@ -4,6 +4,7 @@
    the SHA-256 of its bytes: it is another whenever the content is. */
 import { createHash } from 'node:crypto';
 import { linesWere } from '../../git/diff/lines';
+import { base64Of } from '../../platform/base64';
 import { isAdpDocument } from '../../storage/rules';
 
 /* the most that is opened as text */
@@ -161,5 +162,16 @@ export function saved(bytes: Uint8Array, written: string, path?: string): Uint8A
     .join('');
   return encoded(text, was.encoding, was.mark);
 }
+/* ---- a file that is no text ------------------------------------------------------------------------------------- */
+
+/* the most that is opened of a file that is no text, as a picture: its tool reads it whole */
+export const LARGEST_BINARY = 64 * 1024 * 1024;
+export const TOO_LARGE_BINARY = 'It is larger than 64 MB, which is the most that is opened.';
+/* a file of a kind whose document is the bytes of its file (ToolKind.binary), as its tool reads it */
+export const readBinary = (bytes: Uint8Array): Read =>
+  bytes.length > LARGEST_BINARY
+    ? { notText: TOO_LARGE_BINARY }
+    : { text: base64Of(bytes), encoding: 'utf-8', mark: false };
+
 /* a new file with a text: UTF-8 without a byte order mark, and the line endings of Unix */
 export const fresh = (written: string): Uint8Array => Buffer.from(written, 'utf8');

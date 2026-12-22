@@ -3,11 +3,6 @@
 import type { AgentFunctionMeta } from '../../../../../../core/platform/service/agent';
 
 export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
-  set_image: {
-    title: 'Set the picture file shown',
-    effect: { does: 'changes' },
-    examples: [{ path: 'Site plan.png' }, { path: '../photos/Substation.jpg' }],
-  },
   read_image: {
     title: 'Read the size of an image',
     effect: { does: 'reads' },
@@ -20,17 +15,17 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
   },
   crop_image: {
     title: 'Crop an image',
-    effect: { does: 'changes' },
+    effect: { does: 'changes', repeatable: false },
     examples: [{ x: 40, y: 0, width: 800, height: 600 }],
   },
   adjust_image: {
     title: 'Adjust the colours of an image',
-    effect: { does: 'changes' },
+    effect: { does: 'changes', repeatable: false },
     examples: [{ brightness: 15, contrast: 10 }, { effect: 'greyscale' }],
   },
   draw_on_image: {
     title: 'Draw on an image',
-    effect: { does: 'adds' },
+    effect: { does: 'changes', repeatable: false },
     when: 'Use it to point something out with an arrow, a frame or a text, or to cover something with a filled rectangle.',
     examples: [
       {
@@ -42,6 +37,4 @@ export const meta: Readonly<Record<string, AgentFunctionMeta>> = {
       },
     ],
   },
-  change_drawing: { title: 'Change a drawing on an image', effect: { does: 'changes' } },
-  remove_drawings: { title: 'Remove drawings from an image', effect: { does: 'removes' } },
 };

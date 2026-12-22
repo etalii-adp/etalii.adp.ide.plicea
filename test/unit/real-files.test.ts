@@ -10,6 +10,7 @@ import { clone } from '@bufbuild/protobuf';
 import { catalogue } from '../../src/core/service/common/catalogue';
 import { CatalogueSnapshotSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
+import { History } from '../../src/core/storage/gen/adp/storage/v1/history_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
 import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import {
@@ -520,9 +521,8 @@ test('a document reads a file of the project it names, finds those with an endin
   workspace.opened.close();
 });
 
-/* a picture is shown by a new image, whose document names it: the picture stays as it is, and one Undo takes the image
-   away */
-test('a picture of a level is added as an image, which names it', async () => {
+/* a picture is the document of an image itself: the file stays as it is, and is written as bytes */
+test('a picture of a level is added as an image, changed, and is byte for byte what it was after Undo', async () => {
   const folder = join(await tempFolder('shows'), 'shop');
   await write(folder, { ...FILES, 'docs/Site.JPG': PICTURE, 'docs/plan.svg': '<svg/>' });
   commit(folder);
@@ -532,15 +532,45 @@ test('a picture of a level is added as an image, which names it', async () => {
   await page.wire.call(Projects.method.open, { projectId });
   const add = (file: string) =>
     page.wire.call(Solution.method.add, { projectId, parentId: 'docs0000', kind: 'image-document', file });
-  assert.match((await add('Site.JPG')).itemId, /^[0-9a-z]{25}$/);
-  await add('Site.JPG');
-  for (const name of ['site', 'site-2']) {
-    assert.equal(JSON.parse(await readFile(join(folder, 'docs', `${name}.image.json`), 'utf8')).image, 'Site.JPG');
-  }
-  assert.match(await readFile(join(folder, 'docs', '.adp'), 'utf8'), /name: "Site", kind: adp\/document-image@/);
-  assert.deepEqual(new Uint8Array(await readFile(join(folder, 'docs', 'Site.JPG'))), new Uint8Array(PICTURE));
+  const { itemId } = await add('Site.JPG');
+  assert.match(itemId, /^[0-9a-z]{25}$/);
+  const onDisk = async (): Promise<Buffer> => readFile(join(folder, 'docs', 'Site.JPG'));
+  assert.match(
+    await readFile(join(folder, 'docs', '.adp'), 'utf8'),
+    /file: Site\.JPG, name: "Site", kind: adp\/document-image@/,
+  );
+  assert.ok((await onDisk()).equals(Buffer.from(PICTURE)));
   assert.equal((await refused(add('plan.svg'))).code, 'invalid');
   assert.equal((await refused(add('../notes.png'))).code, 'invalid');
+
+  const read = await page.wire.call(Content.method.read, { projectId, itemId });
+  assert.equal(read.text, Buffer.from(PICTURE).toString('base64'));
+  /* bytes that are no text whatever they are read as */
+  const next = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 255, 254, 0x0d, 0x0a, 0x80]);
+  const { version } = await page.wire.call(Content.method.write, {
+    projectId,
+    itemId,
+    text: next.toString('base64'),
+    baseVersion: read.version,
+  });
+  assert.ok((await onDisk()).equals(next));
+  assert.equal((await page.wire.call(Content.method.read, { projectId, itemId })).version, version);
+  const write64 = (text: string, baseVersion: string) =>
+    page.wire.call(Content.method.write, { projectId, itemId, text, baseVersion });
+  assert.equal((await refused(write64('no base64!', version))).code, 'invalid');
+  assert.equal((await refused(write64(read.text, read.version))).code, 'conflict');
+  await page.wire.call(History.method.undo, { projectId });
+  assert.ok((await onDisk()).equals(Buffer.from(PICTURE)));
+  await page.wire.call(History.method.redo, { projectId });
+  assert.ok((await onDisk()).equals(next));
+
+  /* a new one is a picture too */
+  const made = await page.wire.call(Solution.method.add, { projectId, parentId: 'docs0000', kind: 'image-document' });
+  assert.ok(made.itemId);
+  assert.deepEqual(
+    [...(await readFile(join(folder, 'docs', 'new-image.png'))).subarray(0, 4)],
+    [0x89, 0x50, 0x4e, 0x47],
+  );
   page.wire.close();
   workspace.opened.close();
 });
