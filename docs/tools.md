@@ -141,7 +141,7 @@ Where Plicea runs at a place a tool does not run on, the tool is off, with every
 
 ### An example tool
 
-A tool whose kind says `example: true` in its `tool.ts` is an example: it shows what such a tool could look like, with made-up results or as a simple form or text editor, and does not do all of its work. Settings > Tools says so with an exclamation mark beside its name. A tool that becomes a real one drops the line in the same change; `test/unit/tool-places.test.ts` lists the tools that are examples.
+A tool whose kind says `example: true` in its `tool.ts` is an example: it shows what such a tool could look like, with made-up results or as a simple form or text editor, and does not do all of its work. Settings > Tools has a row for it also where it opens as text, and says so with an exclamation mark beside its name. A tool that becomes a real one drops the line in the same change; `test/unit/tool-places.test.ts` lists the tools that are examples.
 
 ### What a tool depends on
 

@@ -8324,9 +8324,10 @@ await test('settings: a tool that runs on a computer alone is off in the online 
     const why = icon.locator('.st-tip', { hasText: 'so it is off in the online version' });
     assert((await why.count()) === 1, `${name} does not say why it is off`);
   }
-  /* an example tool has an exclamation mark beside its name that says so, and another has none */
+  /* an example tool has an exclamation mark beside its name that says so, and another has none; an entity type is kept
+     in the file of its ontology and is no kind of its own here, so it has no row */
   const marks = page.locator('#settings .st-example');
-  assert((await marks.count()) === 18, `${await marks.count()} tools say they are examples, and not 18`);
+  assert((await marks.count()) === 17, `${await marks.count()} tools say they are examples, and not 17`);
   await page.locator('.st-row[data-key="tools.schema"] .st-example').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
   assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-example').count()), 'the mind map is an example');
@@ -8349,6 +8350,16 @@ await test('settings: a tool that runs on a computer alone is off in the online 
     assert(!over.length, `icons overlap on ${over.map(one => one.key).join(', ')}`);
   }
   assert(both, 'no tool shows two icons, so nothing was measured');
+  /* the tools of a query and of a data source can be switched off, and a data source then still opens, as its text */
+  await page.locator('[id="st-tools.code"]').uncheck();
+  await page.locator('[id="st-tools.source"]').uncheck();
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  await expand(page, 'Ingestion');
+  await expand(page, 'Sources');
+  await page.locator('#tree .row', { hasText: 'smart-meter' }).first().dblclick();
+  await page.locator('#doc .code').waitFor();
+  await page.keyboard.press('Control+Alt+s');
   await page.keyboard.press('Escape');
   await page.locator('#settings').waitFor({ state: 'detached' });
 });

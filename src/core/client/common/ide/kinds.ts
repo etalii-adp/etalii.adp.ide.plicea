@@ -44,10 +44,11 @@ export const startedKinds = (): readonly KindName[] =>
   Object.values(pageStorage().catalogue.kinds)
     .filter(kind => kind.runs)
     .map(kind => kind.name);
-/* the kinds that open in a tool of their own, which a project can switch off, by their labels */
+/* the kinds that open in a tool of their own, which a project can switch off, by their labels; and those whose tool is
+   an example, which may open as text or as a folder here, so that Settings > Tools says of each that it is one */
 export const toolKinds = (): readonly KindInfo[] =>
   Object.values(pageStorage().catalogue.kinds)
-    .filter(kind => kind.tool && kind.tool !== 'code')
+    .filter(kind => (kind.tool && kind.tool !== 'code') || kind.example)
     .sort((one, other) => one.label.localeCompare(other.label));
 export const WORD = new Proxy({} as Record<ToolName, string>, {
   get: (_words, tool) => pageStorage().catalogue.words[tool as ToolName] ?? '',
