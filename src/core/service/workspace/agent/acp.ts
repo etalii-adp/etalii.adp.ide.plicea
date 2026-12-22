@@ -57,9 +57,10 @@ class Session {
   /* whether the agent took Plicea's MCP server, and what it was last told of Plicea's functions */
   private offered = false;
   private told = '';
-  readonly started: Promise<void>;
+  /* settles once the program has opened its session */
+  private started: Promise<void> = Promise.resolve();
 
-  constructor(
+  private constructor(
     readonly key: string,
     settings: AcpSettings,
     folder: string,
@@ -88,7 +89,12 @@ class Session {
     this.child.stdin.on('error', () => {
       /* nothing to do */
     });
-    this.started = this.start(folder);
+  }
+  /** Starts the program and asks it for a session, which every question waits for. */
+  static open(key: string, settings: AcpSettings, folder: string, mcp?: { url: string }): Session {
+    const session = new Session(key, settings, folder, mcp);
+    session.started = session.start(folder);
+    return session;
   }
 
   private async start(folder: string): Promise<void> {
@@ -331,7 +337,7 @@ export class AcpSessions {
       if (tools) {
         address = await (this.mcp ??= new McpServer()).open().catch(() => undefined);
       }
-      session = new Session(key, settings, folder, address);
+      session = Session.open(key, settings, folder, address);
       if (address) {
         this.tokens.set(session, address.token);
       }

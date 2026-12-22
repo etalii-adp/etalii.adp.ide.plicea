@@ -147,7 +147,7 @@ test("a guest's page that writes on a text from before the host's typing reached
   const identity: DocumentIdentity = { header: [], id: 'html0000', name: 'Release notes', kind: form.fileKind };
   const room = new Room();
   let drawing: Shared = form.sharedOf('<p>Typed by Ana.</p>\n<p>Q4 numbers.</p>\n');
-  const host = new HostCollaboration(
+  const host = HostCollaboration.open(
     room.join(),
     {
       form,

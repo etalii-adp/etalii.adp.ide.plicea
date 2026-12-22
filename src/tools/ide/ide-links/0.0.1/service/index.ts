@@ -85,7 +85,8 @@ export class ItemIndex {
   private readonly documents = new Map<string, Indexed>();
   /* the elements that can be linked as documents, by their ids, as they were at the last refresh */
   private elements = new Map<string, Node>();
-  private readonly loaded: Promise<void>;
+  /* the reading of the kept cache, which the first that needs it starts */
+  private loading: Promise<void> | undefined;
   private keeping: Promise<void> = Promise.resolve();
   /* the refresh that is under way, which a second one waits for */
   private refreshing: Promise<void> | undefined;
@@ -95,10 +96,11 @@ export class ItemIndex {
     private readonly project: OpenedProject,
     /* where the cache is kept in the program's data folder, outside the project; none keeps it nowhere */
     private readonly file?: string,
-  ) {
-    this.loaded = this.load();
-  }
+  ) {}
 
+  private loaded(): Promise<void> {
+    return (this.loading ??= this.load());
+  }
   /* the cache as it was kept, where it can be read: a document that is no longer as it was then is read again */
   private async load(): Promise<void> {
     if (!this.file) {
@@ -147,7 +149,7 @@ export class ItemIndex {
     return (this.refreshing ??= this.refresh().finally(() => (this.refreshing = undefined)));
   }
   private async refresh(): Promise<void> {
-    await this.loaded;
+    await this.loaded();
     await this.project.disk.levelsRead();
     this.elements = new Map(this.host.elements(this.project).map(node => [node.id, node]));
     let changed = false;
@@ -355,7 +357,7 @@ export class ItemIndex {
     if (!form) {
       return [];
     }
-    await this.loaded;
+    await this.loaded();
     let before: readonly LinkableItem[];
     let after: readonly LinkableItem[];
     try {

@@ -85,7 +85,8 @@ const STEP = 20;
 /* the rows the tree has, as they were last worked out, and which of them are drawn where it is not all of them */
 let shown: TreeLine[] = [];
 let drawn: { first: number; last: number } | null = null;
-const rowHeight = (): number => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row')) || 24;
+const rowHeight = (): number =>
+  Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row')) || 24;
 /* the rows to draw of a tree of so many: those in view, and some before and after them */
 function partOf(count: number): { first: number; last: number } | null {
   if (count <= DRAWN_WHOLE) {
