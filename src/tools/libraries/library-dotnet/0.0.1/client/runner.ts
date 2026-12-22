@@ -17,7 +17,7 @@ export interface Written {
   readonly err: boolean;
 }
 /** What is done to an item now. */
-export type Doing = 'build' | 'test' | 'run' | null;
+export type Doing = 'build' | 'test' | 'run' | 'restore' | null;
 
 /** What a page knows of the runs of one item. */
 export interface DotnetState {
@@ -36,6 +36,9 @@ export interface DotnetRuns extends DotnetState {
   build: (configuration?: string) => Promise<boolean>;
   test: (configuration?: string, tests?: readonly string[]) => Promise<TestRun | null>;
   run: (configuration?: string, options?: { readonly project?: string; readonly debug?: boolean }) => Promise<void>;
+  /* restores the NuGet packages of projects, by their paths from the item's folder; answers what it found wrong, for the
+     tool that asked to list, and null where it was refused, which was said */
+  restore: (projects: readonly string[], force?: boolean) => Promise<readonly ToolProblem[] | null>;
   stop: () => void;
   clear: () => void;
 }
@@ -225,6 +228,19 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
       set(id, { doing: null });
     }
   };
+  const restore = async (projects: readonly string[], force = false): Promise<readonly ToolProblem[] | null> => {
+    set(id, { doing: 'restore', output: [{ line: 'Restoring packages', err: false }] });
+    try {
+      const done = await host.service.call<Built>(item, 'restore', { projects, force });
+      written(id, [...linesOf(done.tail), { line: done.ok ? 'Restored.' : 'Restore failed.', err: !done.ok }]);
+      set(id, { doing: null });
+      return problemsOf(host, item, done.diagnostics);
+    } catch (error) {
+      refused(error);
+      set(id, { doing: null });
+      return null;
+    }
+  };
   const stop = (): void => {
     const running = keptOf(id).state.running;
     if (!running) {
@@ -235,7 +251,7 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
   const clear = (): void => {
     set(id, { output: [] });
   };
-  return { ...keptOf(id).state, build, test, run, stop, clear };
+  return { ...keptOf(id).state, build, test, run, restore, stop, clear };
 }
 
 /** What a view shows of the runs of its item, drawn again whenever it changes. */

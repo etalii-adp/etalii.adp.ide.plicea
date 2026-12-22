@@ -664,11 +664,13 @@ function changedFiles(item: Item, changes = project.git.changes): FileOf[] {
   );
 }
 
-/* why a level takes no more of a kind kept as a file of one whole name (package.json), as src/core/disk/names.ts
-   wholeName says: an item of a kind kept as that file is in it already, and a level holds one file of a name */
+/* whether a kind is kept as a file of one whole name (package.json), as src/core/disk/names.ts wholeName says */
+const isWholeName = (stored: string): boolean => /^[^.@]/.test(stored) && !stored.includes('/');
+/* why a level takes no more of a kind kept as a file of one whole name: an item of a kind kept as that file is in it
+   already, and a level holds one file of a name */
 function wholeTaken(level: Item, kind: KindName): string | null {
   const stored = KINDS[kind].stored;
-  if (typeof stored !== 'string' || !/^[^.@]/.test(stored) || stored.includes('/')) {
+  if (typeof stored !== 'string' || !isWholeName(stored)) {
     return null;
   }
   return (level.children ?? []).some(child => !child.pseudo && KINDS[child.kind]?.stored === stored)
@@ -834,7 +836,8 @@ async function convert(level: Item, folder: Item, kind: KindName): Promise<void>
   openDoc(made.item);
 }
 /* The entries that make a plain file of the File System view into an element of a kind that adopts files, one for each
-   such kind whose ending its name has: the file stays as it is, and its level gets an entry for it. A file with such an
+   such kind whose ending its name has, or whose one name it is (Directory.Packages.props): the file stays as it is, and
+   its level gets an entry for it. A file with such an
    ending is an element by itself where its level takes the kind, so these are the files of a level that does not take
    it; the entry makes it one all the same. Only a file right under a level can be. */
 function adoptEntries(file: Item): MenuEntry[] {
@@ -850,8 +853,9 @@ function adoptEntries(file: Item): MenuEntry[] {
       kind.adopts &&
       typeof kind.stored === 'string' &&
       kind.stored !== '@' &&
-      file.name.endsWith(kind.stored) &&
-      file.name !== kind.stored,
+      (isWholeName(kind.stored)
+        ? file.name === kind.stored
+        : file.name.endsWith(kind.stored) && file.name !== kind.stored),
   );
   if (!kinds.length) {
     return [];

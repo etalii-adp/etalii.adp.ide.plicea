@@ -284,7 +284,8 @@ const CAPABILITIES: Record<string, string[]> = {
      functions tells the agent beside its description (AgentFunctionMeta) */
   agent: ['agent.ts', 'meta.ts'],
   /* what its pages ask its service (src/core/platform/service/tool-service.ts, etalii.adp spec 119), with what it reads to
-     answer: the sources a viewer of Claude projects reads, their stream of events and the plan usage */
+     answer: the sources a viewer of Claude projects reads, their stream of events and the plan usage; and what the answers
+     were, kept for the agent (kept.ts, the package management's) */
   calls: [
     'calls.ts',
     'source.ts',
@@ -295,6 +296,7 @@ const CAPABILITIES: Record<string, string[]> = {
     'http.ts',
     'sse.ts',
     'usage.ts',
+    'kept.ts',
   ],
   /* what is wrong in the file of one of its documents (src/core/platform/service/statement.ts, DocumentChecks) */
   checks: ['checks.ts'],

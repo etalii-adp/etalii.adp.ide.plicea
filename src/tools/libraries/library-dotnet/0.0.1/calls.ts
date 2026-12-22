@@ -185,6 +185,51 @@ async function testsOf(io: ToolCallIo, file: string, from: string): Promise<Test
 /* the programs that run, by their ids, to stop one */
 const running = new Map<string, { stop: () => void }>();
 
+/** The call that restores the NuGet packages of projects, for a tool whose item is no project itself: those named by
+    their paths from the item's folder, each at or below it, or, where that folder holds one solution, the solution. */
+export const restoreCall = (tool: ToolDeclaring): ToolCall<{ projects?: string[]; force?: boolean }, Built> => ({
+  title: 'Restore the NuGet packages',
+  arguments: args({
+    projects: {
+      type: 'array',
+      description: "The projects to restore, by the paths of their project files from the item's folder.",
+      items: { type: 'string', minLength: 1, maxLength: 400 },
+      maxItems: 500,
+    },
+    force: { type: 'boolean', description: 'Whether what was restored already is worked out again.' },
+  }),
+  async run({ projects = [], force = false }, host) {
+    const { root, file } = placeOf(host);
+    const io = host.io(tool);
+    const folder = folderOf(file);
+    const solutions = (await io.files.list(folder)).filter(one => !one.folder && /\.slnx?$/i.test(one.name));
+    const targets =
+      solutions.length === 1
+        ? solutions.map(one => joined(folder, one.name))
+        : projects.map(one => joined(folder, ...partsBelow(one)));
+    if (!targets.length) {
+      throw new Error('There is no project to restore: add a .NET project at or below the folder of this file.');
+    }
+    const outputs: string[] = [];
+    let code = 0;
+    for (const target of targets) {
+      const ran = await dotnet(io, root, folder, ['restore', target, ...(force ? ['--force'] : [])]);
+      outputs.push(ran.out, ran.err);
+      code ||= ran.code;
+    }
+    const output = outputs.join('\n');
+    return { ok: code === 0, code, diagnostics: relativeIn(folder, diagnosticsOf(output)), tail: tailOf(output) };
+  },
+});
+/** The parts of a path at or below a folder; refused where it leads out of it. */
+export function partsBelow(path: string): string[] {
+  const parts = path.split(/[\\/]/).filter(part => part && part !== '.');
+  if (!parts.length || parts.includes('..') || /^([A-Za-z]:|[\\/])/.test(path)) {
+    throw new Error(`${path} is no path below the folder.`);
+  }
+  return parts;
+}
+
 /** The calls of a tool whose item is a solution or a project file: build, test, run and stop. */
 export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {
   const what = options.solution ? 'the solution' : 'the project';

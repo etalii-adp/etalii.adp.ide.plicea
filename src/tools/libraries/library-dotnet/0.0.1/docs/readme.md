@@ -1,6 +1,6 @@
 # .NET
 
-What Plicea's .NET tools share: solution files (`.slnx`) and project files (`.csproj`) read and changed as Visual Studio and Rider leave them, the xUnit tests of C# code, and building, testing and running with the dotnet CLI.
+What Plicea's .NET tools share: solution files (`.slnx`), project files (`.csproj`) and the central package versions (`Directory.Packages.props`) read and changed as Visual Studio and Rider leave them, the xUnit tests of C# code, and building, testing and running with the dotnet CLI.
 
 ![A .NET solution in its designer, read and changed through this library, with the bar that builds, runs and tests it](code-net-solution.png)
 
@@ -9,7 +9,8 @@ What Plicea's .NET tools share: solution files (`.slnx`) and project files (`.cs
 - Read a solution's projects, folders, build types and platforms, and a project's properties, packages and references, each with the line it is written on.
 - Change one of them while the rest of the file stays as it was, with its indentation, line endings and comments.
 - Find the xUnit tests of a C# file before anything is built.
-- Build, test and run with the .NET SDK of your computer, with the errors of a build and the results of the tests read back.
+- Read the version of every package from `Directory.Packages.props`, change it where it is written, and hold a project to it.
+- Restore, build, test and run with the .NET SDK of your computer, with the errors of a build and the results of the tests read back.
 - Debug a project's program under netcoredbg, for the Debug window and for the agent.
 
 ---

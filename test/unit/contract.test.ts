@@ -3,7 +3,7 @@
    program's service on the examples, with the browser's git (etalii.adp spec 109, T036). */
 // tag: real git
 import assert from 'node:assert/strict';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fromBinary } from '@bufbuild/protobuf';
 import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
@@ -64,7 +64,11 @@ async function onDisk(): Promise<Subject> {
           ? text.replace(/^name: .*$/m, `name: "${name}"`)
           : text.replace(new RegExp(`(id: ${itemId},.*name: )"[^"]*"`), `$1"${name}"`);
       assert.notEqual(changed, text, `${path} does not name ${item.name}`);
-      await writeFile(file, changed);
+      /* put in its place whole: a file written where it is is empty for a moment, and the program, which may read it
+         just then for the other page, tells of an item without its name */
+      const beside = `${folder}.new`;
+      await writeFile(beside, changed);
+      await rename(beside, file);
       await workspace.opened.changed(projectId, [path.split('\\').join('/')]);
     },
     close: () => {

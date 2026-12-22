@@ -83,11 +83,21 @@ export const RunBar = ({
   );
 };
 
-/** What the last build, run of tests or program wrote. */
-export const OutputPane = ({ lines, clear }: { lines: readonly Written[]; clear: () => void }): VNode => (
+/** What the last build, run of tests or program wrote; none says what it shows before anything was. */
+export const OutputPane = ({
+  lines,
+  clear,
+  title = 'Output',
+  none = 'Nothing was built or run yet.',
+}: {
+  lines: readonly Written[];
+  clear: () => void;
+  title?: string;
+  none?: string;
+}): VNode => (
   <div class="net-output">
     <div class="net-output-head">
-      <span>Output</span>
+      <span>{title}</span>
       <button type="button" class="ib" title="Clear" aria-label="Clear" disabled={!lines.length} onClick={clear}>
         {ico('trash')}
       </button>
@@ -99,7 +109,7 @@ export const OutputPane = ({ lines, clear }: { lines: readonly Written[]; clear:
               {one.line}
             </div>
           ))
-        : 'Nothing was built or run yet.'}
+        : none}
     </pre>
   </div>
 );
