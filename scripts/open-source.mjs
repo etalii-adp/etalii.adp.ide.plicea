@@ -9,11 +9,11 @@
      registry (npm pack), once per version, into node_modules/.cache/plicea-open-source/.
    - Used to build and test Plicea: the packages package.json and src/desktop/package.json name for that, but not their
      own dependencies. */
-import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { textOrder } from './order.mjs';
+import { runProgram } from './programs.mjs';
 
 /* the folder of the package a file bundled from node_modules/ belongs to, or nothing for a file of Plicea's own */
 export const packageFolderOf = file => {
@@ -119,10 +119,9 @@ const fetched = async (cache, { name, version, license }) => {
   const folder = join(into, 'package');
   if (!existsSync(join(folder, 'package.json'))) {
     await mkdir(into, { recursive: true });
-    const packed = spawnSync('npm', ['pack', `${name}@${version}`, '--json', '--pack-destination', '.'], {
+    const packed = runProgram('npm', ['pack', `${name}@${version}`, '--json', '--pack-destination', '.'], {
       cwd: into,
       encoding: 'utf8',
-      shell: process.platform === 'win32',
     });
     let tarball = null;
     try {
@@ -130,7 +129,7 @@ const fetched = async (cache, { name, version, license }) => {
     } catch {
       tarball = null;
     }
-    const unpacked = tarball && spawnSync('tar', ['-xzf', tarball], { cwd: into, encoding: 'utf8' });
+    const unpacked = tarball && runProgram('tar', ['-xzf', tarball], { cwd: into, encoding: 'utf8' });
     if (!unpacked || unpacked.status !== 0 || !existsSync(join(folder, 'package.json'))) {
       console.warn(`open-source: could not fetch ${name}@${version}; it is listed without its description`);
       return {

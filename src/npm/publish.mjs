@@ -10,10 +10,10 @@
    is, so that a release can be run again.
 
    node src/npm/publish.mjs <version> [--dry-run] */
-import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runProgram } from '../../scripts/programs.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const version = process.argv[2];
@@ -26,8 +26,7 @@ const preview = version.includes('-');
 /* in the order they are published: @etalii/plicea needs the desktop package of its version */
 const names = ['@etalii/adp-plicea-service', '@etalii/adp-plicea-desktop', '@etalii/plicea'];
 
-const npm = (args, options = {}) =>
-  spawnSync('npm', args, { encoding: 'utf8', shell: process.platform === 'win32', ...options });
+const npm = (args, options = {}) => runProgram('npm', args, { encoding: 'utf8', ...options });
 
 /* what the registry knows of a package: undefined where it does not know it, or not that */
 const view = (spec, field) => {
@@ -61,6 +60,9 @@ for (const name of names) {
   console.log(`npm ${args.join(' ')}`);
   const published = npm(args, { stdio: 'inherit' });
   if (published.status !== 0) {
+    if (published.error) {
+      console.error(published.error.message);
+    }
     process.exit(published.status ?? 1);
   }
 }
