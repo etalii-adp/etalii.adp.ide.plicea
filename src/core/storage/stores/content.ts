@@ -150,7 +150,7 @@ export class ContentStore {
       return this.formComing.has(item.id) ? undefined : (held.parsed as DeepReadonly<T> | null);
     }
     this.fetch(item.id, () =>
-      this.read(item.id).then(
+      this.readNow(item.id).then(
         doc => {
           this.keep(doc);
         },
@@ -379,7 +379,7 @@ export class ContentStore {
     this.refresh();
     for (const item of items) {
       this.fetch(item.id, () =>
-        this.read(item.id).then(doc => {
+        this.readNow(item.id).then(doc => {
           this.keep(doc);
           this.show();
         }),
@@ -591,6 +591,9 @@ export class ContentStore {
     this.filesChanged++;
     if (changes.allStale || gap) {
       this.docs.clear();
+      for (const id of this.asked) {
+        this.late.add(id);
+      }
     } else {
       for (const id of changes.stale) {
         this.outdated(id);
@@ -606,37 +609,38 @@ export class ContentStore {
      a tool reads from a real file goes on showing what it held until the file was read again, so that a tool does not
      go blank for a moment each time its own file is written; the page is told when it is there. */
   private outdated(id: string): void {
+    /* what is on its way may be from before this change, whether or not anything is held of it yet */
+    const coming = this.asked.has(id);
+    if (coming) {
+      this.late.add(id);
+    }
     const held = this.docs.get(id);
     if (!held?.version || this.form(id) === 'text') {
       this.docs.delete(id);
       return;
     }
-    /* what is on its way may be from before this change */
-    if (this.asked.has(id)) {
-      this.late.add(id);
-    } else {
+    if (!coming) {
       this.fetch(id, () => this.readAgain(id));
     }
   }
-  /* Reads a document that is held until what was read is what the storage holds: one that changed while it was being
-     read, by this page or by anybody, is read once more, so that what is held in the end is never an older one. A
-     change is told before the answer to what caused it, so what this page wrote itself is among them. */
-  private async readAgain(id: string): Promise<void> {
+  /* Reads a document until what was read is what the storage holds: one that changed while it was being read, by this
+     page or by anybody, is read once more, so that what is held in the end is never an older one. A change is told
+     before the answer to what caused it, so what this page wrote itself is among them. */
+  private async readNow(id: string): Promise<Document> {
     for (;;) {
       this.late.delete(id);
-      let doc: Document;
-      try {
-        doc = await this.read(id);
-      } catch {
-        this.late.delete(id);
-        this.docs.delete(id);
-        return;
+      const doc = await this.read(id);
+      if (!this.late.delete(id)) {
+        return doc;
       }
-      if (this.late.has(id)) {
-        continue;
-      }
-      this.keep(doc);
-      return;
+    }
+  }
+  private async readAgain(id: string): Promise<void> {
+    try {
+      this.keep(await this.readNow(id));
+    } catch {
+      this.late.delete(id);
+      this.docs.delete(id);
     }
   }
   private async reload(): Promise<void> {
