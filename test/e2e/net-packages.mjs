@@ -18,8 +18,8 @@ import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './p
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-const PROPS = 'code/Directory.Packages.props';
-const TESTS = 'code/tests/Atlas.Grid.Tests/Atlas.Grid.Tests.csproj';
+const PROPS = 'code/Atlas.Grid/Directory.Packages.props';
+const TESTS = 'code/Atlas.Grid/tests/Atlas.Grid.Tests/Atlas.Grid.Tests.csproj';
 const ANSWERS = `--import=${pathToFileURL(resolve('test/support/nuget-answers.mjs')).href}`;
 
 /* what a restore of the tests writes: xunit brought xunit.core along */
@@ -64,10 +64,12 @@ async function opened(another, errors, { home, env, changed } = {}) {
   const page = await newPage(await another(), errors);
   await inIde(page, program, clone.folder);
   await expand(page, '.NET code');
+  await expand(page, 'Atlas.Grid');
   return { program, clone, page };
 }
 const shown = async page => {
-  await row(page, 'Packages').dblclick();
+  /* the solution shows the files of its folder, the packages by their file */
+  await row(page, 'Directory.Packages.props').dblclick();
   await page.locator('#doc .np-section').first().waitFor();
 };
 const section = (page, title) =>
@@ -254,6 +256,7 @@ if (process.env.SCREENSHOT)
       if (await page.getByText('HEAD (Current Branch)').isVisible())
         await page.locator('[data-tw="git"]').first().click();
       await expand(page, '.NET code');
+      await expand(page, 'Atlas.Grid');
       await shown(page);
       await page.locator('#doc .np-newer').first().waitFor({ timeout: 30000 });
       await page.locator('#doc .np-pick', { hasText: 'xunit.runner.visualstudio' }).first().click();

@@ -1,11 +1,12 @@
 # .NET Solution
 
-A designer for .NET solutions: the XML solution files (`.slnx`) that Visual Studio, Rider and the dotnet CLI open, shown in the hierarchy wherever they sit and opened in a designer of their projects, solution folders and configurations.
+A designer for .NET solutions: the XML solution files (`.slnx`) that Visual Studio, Rider and the dotnet CLI open, opened in a designer of their projects, solution folders and configurations. A solution is the folder of its solution file, as `dotnet new sln` makes one: the folder `Atlas.Grid` with `Atlas.Grid.slnx` in it is the solution Atlas.Grid in the hierarchy, and its projects, its folders and its other files are shown under it.
 
 ![A solution of a class library, a Windows Forms application, a WPF application and its xUnit tests in the designer](code-net-solution.png)
 
 ## What you can do
 
+- Find everything the folder of a solution holds under it in the Explorer: its project folders, its `Directory.Packages.props`, its solution file and whatever else it holds. Renaming the solution's folder renames its solution file with it.
 - See the projects a solution holds, open each one in the .NET Project designer, give it the name it shows by and put it in a solution folder, on the Projects page.
 - Add a project of the hierarchy to the solution from a list, or take one out; its files stay where they are.
 - Add, rename and remove solution folders, such as `/src/` and `/tests/`, on the Folders page.

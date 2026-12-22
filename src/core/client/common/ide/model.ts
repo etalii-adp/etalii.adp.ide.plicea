@@ -96,8 +96,11 @@ const storedFiles = (item: Item): readonly string[] => {
 };
 /* by their names in its folder: a .NET project is kept as the project file named after its folder */
 export const filesOf = (item: Item): readonly string[] => rules.keptNames(storedFiles(item), disk(item));
-/* true for an item that wraps the folder of its document: the folder is the item, and what else it holds is under it */
-export const wrapsFolder = (item: Item): boolean => !item.pseudo && rules.wrapsFolder(storedFiles(item));
+/* true for an item that wraps the folder of its document: the folder is the item, and what else it holds is under it;
+   an item of such a kind entered as a file of its level, as a project kept it before its kind wrapped the folder, is
+   that file */
+export const wrapsFolder = (item: Item): boolean =>
+  !item.pseudo && !!item.children && rules.wrapsFolder(storedFiles(item));
 /* where the file of an item is: the item's own, or the document a folder it wraps is kept as */
 export const documentPath = (item: Item): string =>
   wrapsFolder(item) ? path(item) + '/' + filesOf(item)[0] : path(item);
@@ -105,7 +108,9 @@ export const suffixOf = (item: Item): string => {
   const stored = KINDS[item.kind].stored;
   return typeof stored === 'string' ? stored : '';
 };
-export const storedAsFiles = (item: Item): boolean => typeof KINDS[item.kind].stored === 'object';
+/* kept as the files of a folder; an item of a kind that wraps its folder entered as one file of its level is that file */
+export const storedAsFiles = (item: Item): boolean =>
+  typeof KINDS[item.kind].stored === 'object' && (!!item.children || !rules.wrapsFolder(storedFiles(item)));
 /* stored inside its parent's file */
 export const embedded = (item: Item): boolean => KINDS[item.kind].stored === '@';
 /* a pure container, with no tool of its own */

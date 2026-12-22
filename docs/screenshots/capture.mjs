@@ -42,7 +42,7 @@ const IMAGES = [
     file: 'code-net-project.png',
     tools: ['code-net-project'],
     example: 'Atlas Platform',
-    path: ['.NET code', 'Source', 'Atlas.Grid.Viewer'],
+    path: ['.NET code', 'Atlas.Grid', 'src', 'Atlas.Grid.Viewer'],
     ready: '#doc .tool.net .form .fl',
   },
   {
@@ -60,7 +60,7 @@ const IMAGES = [
     file: 'code-net-run-configurations.png',
     tools: ['code-net-project', 'code-net-solution'],
     example: 'Atlas Platform',
-    path: ['.NET code', 'Source', 'Atlas.Grid.Viewer'],
+    path: ['.NET code', 'Atlas.Grid', 'src', 'Atlas.Grid.Viewer'],
     ready: '#doc .tool.net .form .fl',
     act: async page => {
       await page.locator('#w-run').click();
