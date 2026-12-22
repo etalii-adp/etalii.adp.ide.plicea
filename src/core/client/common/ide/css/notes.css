@@ -173,6 +173,11 @@
   );
 }
 
+/* what holds a note a tool draws on its own canvas (common/tool/shared/sticky.tsx) is no box of its own */
+.nheld {
+  display: contents;
+}
+
 /* the Markdown of a note: a line per line, in by --in steps */
 .md-l {
   padding-left: calc(var(--in, 0) * 16px);

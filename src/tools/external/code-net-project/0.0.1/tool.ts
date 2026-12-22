@@ -15,7 +15,8 @@ export const kind = {
   /* the folder of its project file, as a Solution Explorer shows a project: the project file is named after the
      folder (Atlas.Grid/Atlas.Grid.csproj) and is the document, and the C# files and folders it holds are under it */
   stored: ['*.csproj'],
-  takes: ['csharp'],
+  /* its C# files, and the canvases of its structure (code-net-project-structure) */
+  takes: ['csharp', 'netstructure'],
   holdsFiles: true,
   holdsGroups: true,
   tool: 'netproj',

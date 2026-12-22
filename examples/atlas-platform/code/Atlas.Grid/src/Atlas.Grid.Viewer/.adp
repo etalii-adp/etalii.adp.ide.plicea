@@ -5,5 +5,6 @@ kind: adp/code-net-project@0.0.1
 children:
   - { id: 3qcc0rfgi0zgikz3bxcab7i4n, file: App.xaml.cs, name: "App", kind: adp/source-csharp@0.0.1 }
   - { id: csq13pk0f6w0w5fbd1u9y85w2, file: MainWindow.xaml.cs, name: "MainWindow", kind: adp/source-csharp@0.0.1 }
-  - { id: bh8u6yw51b269ea9ii1ca7972, file: SegmentRow.cs, name: "SegmentRow", kind: adp/source-csharp@0.0.1 }
-  - { id: 7narxo1c6d5p68huv3szfiaum, file: SampleFeeders.cs, name: "SampleFeeders", kind: adp/source-csharp@0.0.1 }
+  - { id: 9bjywonwz1f36cfwkb2un6y7k, folder: Rows }
+  - { id: 1b029178m3cubakhtde5zs43k, folder: Samples }
+  - { id: 7ft0eftn4bjfmyx0q0kdbnmh8, folder: Verdicts }
