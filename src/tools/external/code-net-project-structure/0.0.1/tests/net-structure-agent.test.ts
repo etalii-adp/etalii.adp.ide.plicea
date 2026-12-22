@@ -23,7 +23,8 @@ async function run(doc: StructureDocument, name: string, args: Record<string, un
   const one = agent.functions.find(fn => fn.name === name);
   assert.ok(one, name);
   const before = structuredClone(doc);
-  const done = await one.run(doc, args, { prepared: await one.prepares?.(doc, args, files) });
+  const prepared: unknown = one.prepares ? await one.prepares(doc, args, files) : undefined;
+  const done = one.run(doc, args, { prepared });
   assert.deepEqual(doc, before, `${name} changed the document it was given`);
   if (done.document) {
     assert.equal(READS.netstructure(done.document), undefined);

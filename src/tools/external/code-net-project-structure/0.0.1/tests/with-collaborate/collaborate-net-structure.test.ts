@@ -59,7 +59,10 @@ test('a canvas is its objects and back, and one whose ids cannot be shared gets 
 });
 
 test('what a canvas cannot hold is no object', () => {
-  const [type, , , arrow] = sharedOf(canvas()).objects.map(object => JSON.parse(STRUCTURE_LINES.lineOf(object)) as any);
+  const [type, , , arrow] = sharedOf(canvas()).objects.map(
+    object =>
+      JSON.parse(STRUCTURE_LINES.lineOf(object)) as Record<string, unknown> & { readonly of: Record<string, unknown> },
+  );
   assert.ok(structureOfLine(JSON.stringify(type)));
   for (const wrong of [
     { ...type, of: { ...type.of, form: 'module' } },
