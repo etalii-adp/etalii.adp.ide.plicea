@@ -2,6 +2,8 @@
    and raise are the ways it reaches the page. */
 import { Component, Fragment, h, render, type ComponentChild, type ComponentChildren } from 'preact';
 
+/* oxlint-disable typescript/no-unnecessary-type-parameters -- as querySelector<E> of lib.dom: the caller names the
+   element a selector it wrote finds */
 /* the one element a selector names; a page that lacks it is a mistake in the page, and the error says which selector */
 export const $ = <T extends Element = HTMLElement>(selector: string, within: ParentNode = document): T => {
   const found = within.querySelector<T>(selector);
@@ -19,6 +21,7 @@ export const $$ = <T extends Element = HTMLElement>(selector: string, within: Pa
 /* the element an event happened in or under, by selector */
 export const hit = <T extends Element = HTMLElement>(event: Event, selector: string): T | null =>
   event.target instanceof Element ? event.target.closest<T>(selector) : null;
+/* oxlint-enable typescript/no-unnecessary-type-parameters */
 
 /* The field somebody is typing in: it was typed in since it got the focus, and what was typed was not handed over
    yet. */
@@ -109,6 +112,7 @@ export const draw = (target: Element, what: ComponentChild): void => {
 
 /* The element a component stands for, made but not yet on the page. It is drawn once: the page puts it where it
    belongs, and nothing draws it again. */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- as querySelector<E> of lib.dom: the caller names the element it drew
 export const elementOf = <T extends Element = HTMLElement>(what: ComponentChild): T => {
   const made = document.createDocumentFragment();
   render(what, made);
@@ -137,6 +141,7 @@ const layer = (): Layer => ({
 
 /* Puts a popup, a component with one element, at the end of the page and gives its element. The component may draw
    itself again while it is there. */
+// oxlint-disable-next-line typescript/no-unnecessary-type-parameters -- as querySelector<E> of lib.dom: the caller names the element it drew
 export const raise = <T extends Element = HTMLElement>(what: ComponentChild): T => {
   const into = layer();
   render(what, into as unknown as Element);

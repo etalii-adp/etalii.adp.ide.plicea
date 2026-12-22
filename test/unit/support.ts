@@ -72,3 +72,7 @@ export async function exampleProject(): Promise<{ project: ProjectStorage; close
 /* the program's service on the examples in the test's own process (etalii.adp spec 109, research R11) */
 import { exampleServer } from './example-server';
 export { exampleServer };
+
+/** Parsed JSON that a test reads and changes at any depth, as the file it came from holds it. */
+// oxlint-disable-next-line typescript/no-explicit-any -- a test reaches into a document it parsed itself, and a wrong path fails the test
+export type LooseJson = any;

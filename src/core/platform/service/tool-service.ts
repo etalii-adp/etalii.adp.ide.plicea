@@ -125,6 +125,7 @@ export interface ToolCallAgent<A = Record<string, unknown>, R = unknown> {
 }
 
 /** A tool's calls, by their names. */
+// oxlint-disable-next-line typescript/no-explicit-any -- each call takes arguments and gives an answer of its own, which its validated arguments check before it runs
 export type ToolCalls = Readonly<Record<string, ToolCall<any, any>>>;
 
 /** The names of kept data are plain parts of a path under the tool's own folder: letters, digits, dot, dash and

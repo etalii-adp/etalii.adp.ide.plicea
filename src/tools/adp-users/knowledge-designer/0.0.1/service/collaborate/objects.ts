@@ -353,7 +353,7 @@ export function tableSharedOf(
     const orders = ordersOf(ids, was);
     kept.forEach((one, at) => objects.push({ id: ids[at], t, order: orders[at], ...members(one) }));
   };
-  const strip = <E extends { id: string }>(one: E): Members => {
+  const strip = (one: { id: string }): Members => {
     const { id: _id, ...rest } = one as unknown as Members;
     return sorted(rest);
   };

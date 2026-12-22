@@ -62,6 +62,7 @@ test('new values are written as nbformat writes them', () => {
 });
 
 /* each change compared with the notebook nbformat would write after the same change */
+// oxlint-disable-next-line typescript/no-explicit-any -- the test changes the notebook it parsed at any depth, and a wrong path fails it
 const changed = (change: (nb: any) => void): string => {
   const nb = JSON.parse(VALID);
   change(nb);

@@ -60,11 +60,14 @@ export interface ToolService {
   /* what is wrong in the file of one of its documents (DocumentChecks); a tool with a file format of its own has one */
   readonly checks?: DocumentChecks | FindingChecks;
   readonly collaborate?: Sharing | readonly Sharing[];
+  // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   readonly inside?: InsideForm<any>;
   /* what the agent a person set may read and do with its documents (src/core/platform/service/agent.ts) */
+  // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   readonly agent?: AgentForm<any>;
   /* the items of its documents that can be linked with items of other documents, and how it follows an update of one
      (src/core/platform/service/items.ts); every diagram has it */
+  // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   readonly items?: ItemsForm<any>;
   /* what its pages ask its service (src/core/platform/service/tool-service.ts), by the names of the calls */
   readonly calls?: ToolCalls;

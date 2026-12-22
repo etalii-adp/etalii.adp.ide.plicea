@@ -25,7 +25,7 @@
       "error",
       "smart"
     ],
-    "typescript/no-explicit-any": "warn",
+    "typescript/no-explicit-any": "error",
     "typescript/no-unsafe-argument": "warn",
     "typescript/no-unsafe-assignment": "warn",
     "typescript/no-unsafe-call": "warn",
@@ -71,7 +71,7 @@
     "typescript/no-unsafe-function-type": "error",
     "typescript/prefer-nullish-coalescing": "warn",
     "typescript/prefer-optional-chain": "warn",
-    "typescript/no-unnecessary-type-parameters": "warn",
+    "typescript/no-unnecessary-type-parameters": "error",
     "typescript/no-unnecessary-type-constraint": "error",
     "typescript/unified-signatures": "error",
     "typescript/adjacent-overload-signatures": "error",

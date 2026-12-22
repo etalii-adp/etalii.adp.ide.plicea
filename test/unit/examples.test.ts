@@ -5,9 +5,9 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { Storage, type Item, type ProjectStorage } from '../../src/core/storage';
-import { exampleServer, opened, refused, soon } from './support';
+import { exampleServer, opened, refused, soon, type LooseJson } from './support';
 
-type Json = Record<string, any>;
+type Json = Record<string, LooseJson>;
 
 const server = await exampleServer();
 after(() => server.close());

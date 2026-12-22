@@ -49,6 +49,7 @@ export interface ToolClient {
   /* the ways it shows in, in the order of their buttons: the one it opens in is the last */
   readonly shows?: ReadonlyArray<Exclude<DocMode, 'editor'>>;
   /* where it keeps one of them in its document; the tool reads its own, and nobody else reads one through this */
+  // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   readonly kept?: KeptView<any>;
   /* whether it shows its text itself, as something else than what is kept of it */
   readonly ownText?: boolean;

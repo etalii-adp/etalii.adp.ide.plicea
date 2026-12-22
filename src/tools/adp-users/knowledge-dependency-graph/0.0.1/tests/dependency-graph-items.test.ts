@@ -2,6 +2,7 @@
    dependency that names the old one. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { present } from '../../../../../core/platform/present';
 import { items } from '../service/items/items';
 import type { DependencyDocument } from '../document';
 
@@ -24,10 +25,10 @@ test('a dependency graph lists its nodes by id', () => {
 });
 
 test('a node that takes a new id takes it in its dependencies too', () => {
-  const updated = items.update(DOC, { key: 'db', newId: 'store', name: 'Store' }) as any;
+  const updated = present(items.update(DOC, { key: 'db', newId: 'store', name: 'Store' }), 'the updated document');
   assert.deepEqual(updated.elements[1], { id: 'store', label: 'Store' });
   assert.deepEqual(updated.relations[0], { from: 'api', to: 'store' });
-  assert.equal((DOC as any).relations[0].to, 'db');
+  assert.equal(DOC.relations[0].to, 'db');
   assert.equal(items.update(DOC, { key: 'none', name: 'X' }), undefined);
   assert.ok(!items.accepts('has space'));
 });

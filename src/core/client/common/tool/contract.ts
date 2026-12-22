@@ -963,6 +963,7 @@ export interface ToolViews {
      tools add none says nothing */
   addableTo?: (item: Item) => readonly AddableTool[];
   /* of whatever document the tool has: the tool reads its own */
+  // oxlint-disable-next-line typescript/no-explicit-any -- one slot holds the form of every tool's own document type, read and written both ways, so no one type fits
   keptOf: (kind: string) => KeptView<any> | undefined;
   ownTextOf: (kind: string) => boolean;
   textFileOf: (kind: string) => string | undefined;
