@@ -50,6 +50,6 @@ exports.default = async function afterPack(context) {
     return;
   }
   const app = join(context.appOutDir, `${name}.app`);
-  execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' });
-  execFileSync('codesign', ['--verify', '--deep', '--strict', app], { stdio: 'inherit' });
+  execFileSync('/usr/bin/codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'inherit' });
+  execFileSync('/usr/bin/codesign', ['--verify', '--deep', '--strict', app], { stdio: 'inherit' });
 };
