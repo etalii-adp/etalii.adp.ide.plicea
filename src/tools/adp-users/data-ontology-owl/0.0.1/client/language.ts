@@ -5,5 +5,5 @@ import type { Language } from '../../../../../core/platform/client/language';
 export const language: Language = {
   endings: ['.ttl'],
   words: 'prefix|base|PREFIX|BASE|true|false',
-  comment: /^(|.*?\s)(#.*)$/,
+  comment: /^(.*?)(?<!\S)(#.*)$/,
 };

@@ -2,6 +2,7 @@
    each with the colours and weight its codes set (the 16 colours as classes of the page's palette, the 256 and the
    true colours as they are), and every other code left out. Nothing here draws. */
 import { present } from '../../../../../core/platform/present';
+import { ansiCodesOf } from '../format/ansi';
 
 export interface Piece {
   readonly text: string;
@@ -32,10 +33,6 @@ function colour256(n: number): string {
   return `rgb(${grey},${grey},${grey})`;
 }
 
-// eslint-disable-next-line no-control-regex
-const CODE =
-  /\u001b\[([0-9;]*)m|\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)|\u001b[@-Z\\-_]/g;
-
 /** A text with ANSI codes, as pieces of one look each. */
 export function piecesOf(text: string): Piece[] {
   const pieces: Piece[] = [];
@@ -46,13 +43,13 @@ export function piecesOf(text: string): Piece[] {
       pieces.push({ text: text.slice(at, until), ...look });
     }
   };
-  for (const match of text.matchAll(CODE)) {
-    push(match.index);
-    at = match.index + match[0].length;
-    if (match[1] === undefined) {
+  for (const ansi of ansiCodesOf(text)) {
+    push(ansi.from);
+    at = ansi.to;
+    if (ansi.look === undefined) {
       continue;
     }
-    const codes = match[1] === '' ? [0] : match[1].split(';').map(Number);
+    const codes = ansi.look === '' ? [0] : ansi.look.split(';').map(Number);
     let next: Record<string, unknown> = { ...look };
     for (let i = 0; i < codes.length; i++) {
       const code = present(codes[i], 'codes[i]');
