@@ -6,6 +6,8 @@
    - processes: runs a command the tool declares (ToolShared.io.commands), with its arguments as a list and no shell, in
      a folder inside the root it names.
    - network: asks a host the tool declares (ToolShared.io.hosts), over https alone.
+   - loopback: speaks over a WebSocket with a program on this computer, at the loopback alone, for a tool that declares
+     it (ToolShared.io.loopback), as a debugger speaks with the inspector of a program it started.
 
    Which faces a program offers is said once when it starts (offerIo): a program on a person's own computer offers
    them all, a deployment that others reach runs no processes unless ADP_TOOL_PROCESSES says so, and the online
@@ -318,6 +320,70 @@ export function networkOf(tool: Declaring, configured: readonly string[] = []) {
         );
       }
       return fetch(url, { ...init, redirect: 'error' });
+    },
+  };
+}
+
+/* the hosts of the loopback, as a program this computer runs listens on them */
+const LOOPBACK = new Set(['127.0.0.1', 'localhost', '[::1]']);
+
+/* The programs on this computer a tool may speak with over a WebSocket: at the loopback alone, where it declares
+   loopback, as the inspector of a program of Node.js it started listens there. */
+export function loopbackOf(tool: Declaring) {
+  return {
+    connect(
+      address: string,
+      told: { message: (text: string) => void; closed: () => void },
+    ): Promise<{ send: (text: string) => void; close: () => void }> {
+      if (!offer.processes) {
+        return Promise.reject(
+          new Error(`This Plicea runs no programs for its tools, so ${nameOf(tool)} cannot reach ${address}.`),
+        );
+      }
+      if (!tool.io?.loopback) {
+        return Promise.reject(
+          new Error(`${nameOf(tool)} speaks with ${address}, which it does not declare (io.loopback in its tool.ts).`),
+        );
+      }
+      let url: URL;
+      try {
+        url = new URL(address);
+      } catch {
+        return Promise.reject(new Error(`${address} is no address.`));
+      }
+      if (url.protocol !== 'ws:' || !LOOPBACK.has(url.hostname)) {
+        return Promise.reject(new Error(`${nameOf(tool)} speaks with ${address}, which is not on this computer.`));
+      }
+      return new Promise((done, refuse) => {
+        const socket = new WebSocket(url);
+        let open = false;
+        socket.addEventListener('open', () => {
+          open = true;
+          done({
+            send: text => {
+              if (socket.readyState === WebSocket.OPEN) {
+                socket.send(text);
+              }
+            },
+            close: () => socket.close(),
+          });
+        });
+        socket.addEventListener('message', event => {
+          told.message(typeof event.data === 'string' ? event.data : String(event.data));
+        });
+        socket.addEventListener('error', () => {
+          if (!open) {
+            refuse(new Error(`${address} cannot be reached.`));
+          }
+        });
+        socket.addEventListener('close', () => {
+          if (!open) {
+            refuse(new Error(`${address} cannot be reached.`));
+            return;
+          }
+          told.closed();
+        });
+      });
     },
   };
 }

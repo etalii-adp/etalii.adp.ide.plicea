@@ -11,6 +11,7 @@ What Plicea's .NET tools share: solution files (`.slnx`), project files (`.cspro
 - Find the xUnit tests of a C# file before anything is built.
 - Read the version of every package from `Directory.Packages.props`, change it where it is written, and hold a project to it.
 - Restore, build, test and run with the .NET SDK of your computer, with the errors of a build and the results of the tests read back.
+- Debug a project's program under netcoredbg, for the Debug window and for the agent.
 
 ---
 

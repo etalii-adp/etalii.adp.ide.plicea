@@ -20,7 +20,16 @@ import { diagnosticsOf, resultsOfTrx, type BuildDiagnostic, type TestResult, typ
 import { isTestProject, readCsproj } from './csproj';
 import { projectNameOf, readSlnx } from './slnx';
 import { testsInSource, type SourceTest } from './tests-source';
-import { debugCalls } from './debug-calls';
+import { dotnetDebugCalls } from './debug-calls';
+import {
+  MOST_RUN_S,
+  RUN_S,
+  builtSaid,
+  ranFor,
+  ranSaid,
+  testedSaid,
+  type RanFor,
+} from '../../../ide/ide-debug/0.0.1/public';
 
 /** What a build came to. */
 export interface Built {
@@ -95,6 +104,7 @@ const NO_SDK =
 const separatorOf = (path: string): string => (path.includes('\\') && !path.includes('/') ? '\\' : '/');
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')));
 const joined = (folder: string, ...parts: string[]): string => [folder, ...parts].join(separatorOf(folder));
+const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 const tailOf = (text: string): string => text.split(/\r?\n/).slice(-TAIL_LINES).join('\n').trim();
 /* a diagnostic's file as a path from the folder of the item that was built, with forward slashes, so that a page finds
    the item it is about; one outside that folder keeps its whole path */
@@ -222,6 +232,7 @@ export function partsBelow(path: string): string[] {
 
 /** The calls of a tool whose item is a solution or a project file: build, test, run and stop. */
 export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: boolean }): ToolCalls {
+  const what = options.solution ? 'the solution' : 'the project';
   const build: ToolCall<{ configuration?: string }, Built> = {
     title: options.solution ? 'Build the solution' : 'Build the project',
     arguments: args({ configuration: CONFIGURATION }),
@@ -242,6 +253,15 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         diagnostics: relativeIn(folderOf(file), diagnosticsOf(output)),
         tail: tailOf(output),
       };
+    },
+    agent: {
+      description: `Builds ${what} with the dotnet CLI, as dotnet build does, and says what the build found wrong, by file and line.`,
+      meta: {
+        title: `Build ${what}`,
+        effect: { does: 'changes' },
+        when: 'Use it after a change to the code, to find out whether it compiles.',
+      },
+      said: built => builtSaid(built, capital(what)),
     },
   };
   const test: ToolCall<{ configuration?: string; tests?: string[] }, Tested> = {
@@ -299,6 +319,15 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
         tail: tailOf(output),
         run,
       };
+    },
+    agent: {
+      description: `Runs the xUnit tests of ${what} with the dotnet CLI, as dotnet test does, all of them or those named, and says how many passed and why each that failed failed.`,
+      meta: {
+        title: `Run the tests of ${what}`,
+        effect: { does: 'changes' },
+        examples: [{ tests: ['Atlas.Grid.Tests.FeederTests.LoadsAreSummed'] }],
+      },
+      said: tested => testedSaid(tested, what),
     },
   };
   const start: ToolCall<{ configuration?: string; project?: string; debug?: boolean }, StartedRun> = {
@@ -368,6 +397,61 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       return { stopped: !!one };
     },
   };
+  const run_program: ToolCall<{ configuration?: string; project?: string; seconds?: number }, RanFor> = {
+    title: options.solution ? 'Run a project of the solution for the agent' : 'Run the project for the agent',
+    arguments: args(
+      {
+        configuration: CONFIGURATION,
+        seconds: {
+          type: 'integer',
+          description: `How long it may run before it is stopped, in seconds; ${RUN_S} where none is given.`,
+          minimum: 1,
+          maximum: MOST_RUN_S,
+        },
+        ...(options.solution
+          ? {
+              project: {
+                type: 'string',
+                description: 'The project to run, by the path of its project file as the solution names it.',
+                minLength: 1,
+                maxLength: 400,
+              },
+            }
+          : {}),
+      },
+      options.solution ? ['project'] : [],
+    ),
+    async run({ configuration = 'Debug', project, seconds = RUN_S }, host) {
+      const { root, file } = placeOf(host);
+      const target = options.solution ? joined(folderOf(file), ...(project ?? '').split(/[\\/]/)) : file;
+      try {
+        return await ranFor(
+          host.io(tool),
+          'dotnet',
+          ['run', '--project', target, '-c', configuration],
+          { root, cwd: folderOf(target) },
+          seconds,
+        );
+      } catch (error) {
+        if (error instanceof Error && error.message.includes('ENOENT')) {
+          throw new Error(NO_SDK, { cause: error });
+        }
+        throw error;
+      }
+    },
+    agent: {
+      description: `Builds and runs ${options.solution ? 'a project of the solution' : 'the program of the project'} with dotnet run until it ends, or until its time is up, when it is stopped, and says what it wrote and how it ended. A program that waits for a person, as a window does, runs until its time is up.`,
+      meta: {
+        title: options.solution ? 'Run a project of the solution' : 'Run the program',
+        effect: { does: 'changes', repeatable: false },
+        examples: options.solution
+          ? [{ project: 'src/Atlas.Grid.Desktop/Atlas.Grid.Desktop.csproj' }]
+          : [{ seconds: 20 }],
+      },
+      said: (ran, given) =>
+        ranSaid(ran, options.solution ? (given.project ?? 'The project') : 'The program', given.seconds ?? RUN_S),
+    },
+  };
   const discover: ToolCall<Record<string, never>, Discovered> = {
     title: options.solution ? 'Find the tests of the solution' : 'Find the tests of the project',
     arguments: args({}),
@@ -390,5 +474,18 @@ export function dotnetCalls(tool: ToolDeclaring, options: { readonly solution: b
       return { projects };
     },
   };
-  return { build, test, run: start, stop, discover, ...(options.solution ? {} : debugCalls(tool)) };
+  /* the agent's debugging builds the project in Debug first, as the page does */
+  const builtInDebug = async (host: ToolServiceHost): Promise<string | undefined> => {
+    const built = await build.run({ configuration: 'Debug' }, host);
+    return built.ok ? undefined : builtSaid(built, 'The project');
+  };
+  return {
+    build,
+    test,
+    run: start,
+    stop,
+    discover,
+    run_program,
+    ...(options.solution ? {} : dotnetDebugCalls(tool, builtInDebug)),
+  };
 }

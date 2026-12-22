@@ -11,4 +11,3 @@ export * from './results';
 export * from './calls';
 export { withAttribute, withoutAttribute, withText, withoutElement, withChild } from './edit';
 export * from './debug-calls';
-export * from './dap';

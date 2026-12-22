@@ -1,10 +1,10 @@
-/* Speaking the Debug Adapter Protocol with netcoredbg: messages written with their header and read back in whatever
+/* Speaking the Debug Adapter Protocol with a debugger, as netcoredbg: messages written with their header and read back in whatever
    pieces they arrive, a request answered by its response, an event told, and what the IDE is told of each event in its
-   own words (client/debug.ts), a breakpoint the debugger names by its id included. */
+   own words (client/public.ts), a breakpoint the debugger names by its id included. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { DapClient, DapReader, dapFrame, type DapMessage } from '../dap';
-import { eventOf, frameOf } from '../client/debug';
+import { eventOf, frameOf } from '../client/public';
 
 const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
 const joined = (...frames: Uint8Array[]): Uint8Array => {

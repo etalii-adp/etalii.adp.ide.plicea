@@ -60,6 +60,9 @@ function pretend(
       ran.push({ command, args, root: within.root });
       return { code: 0, out: '{}', err: '' };
     },
+    connect: async () => {
+      throw new Error('no program speaks here');
+    },
     ask: async (address, init) => {
       asked.push({ address, ...(init ? { init } : {}) });
       const path = address.replace('https://api.anthropic.com', '');

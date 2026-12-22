@@ -10,6 +10,7 @@ What Plicea's Node.js tools share: `package.json` files read and changed as npm 
 - Change one of them as npm itself writes the file, with its indentation and line endings kept.
 - Find the tests of a TypeScript or JavaScript file before anything is run.
 - Install, build, test and run with the Node.js of your computer, with the errors of a build by tsc and the results of the tests read back.
+- Debug a script under the inspector of Node.js, every Node.js process it starts included, for the Debug window and for the agent.
 
 ---
 

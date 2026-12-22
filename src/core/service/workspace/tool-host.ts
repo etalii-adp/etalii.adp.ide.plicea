@@ -1,0 +1,92 @@
+/* What a tool's service is handed for an item of its kind (etalii.adp spec 119, part A, contracts/tool-calls.md), whoever
+   makes the call: a page (tool-calls.ts) or the agent a person set (agent/tools.ts). */
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
+import { Refused } from '../../storage/backend';
+import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
+import type { ToolKind } from '../../platform/kind';
+import { keptNameRefused, type ToolServiceHost } from '../../platform/service/tool-service';
+import type { Call } from '../common/core';
+import type { Account } from './accounts';
+import type { Node } from './nodes';
+import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets';
+import { toolSettingsFor } from './stores/layers';
+import { documentOf } from './stores/content';
+import type { Opened } from './stores/opened';
+import type { Workspace } from './stores/shared';
+import { readKept, writeKept } from './system';
+import { toolIo, toolOffer } from './tool-io';
+
+/* who tells the pages of a change a tool's service saw */
+const TOOLS: Call = { id: '', user: 'Tools' };
+/* how many changes each project's pages were told, as a store's revision, whoever made the call */
+const TOLD = new Map<string, number>();
+
+/** What a tool's service is handed for an item of its kind, for the account that asks in a project: its own secrets
+    and settings as the levels say them, its kept data, the pages to tell of a change, and ide-io's faces. The pages'
+    calls are handed it (serveToolCalls), and so are the calls the agent makes (agent/tools.ts). */
+export async function toolServiceHost(
+  workspace: Workspace,
+  account: Account,
+  project: Opened,
+  node: Node,
+  kind: ToolKind,
+): Promise<ToolServiceHost> {
+  const { server } = workspace;
+  const type = `adp/${kind.called}`;
+  const own = (prefix: string, key: string): string => `${prefix}.${kind.name}.${key}`;
+  const keptFile = (keptName: string): string => {
+    const refused = keptNameRefused(keptName);
+    if (refused) {
+      throw new Refused('invalid', refused);
+    }
+    return join(workspace.folders.data, 'tools', kind.called, account.id, ...keptName.split('/'));
+  };
+  /* where the project and the item's file are, where the program runs on the folders of a computer */
+  const where = toolOffer().online
+    ? undefined
+    : await Promise.all([
+        project.disk.absolute(''),
+        project.disk.absolute(documentOf(project.disk, node) ?? node.path),
+      ]).then(
+        ([root, file]) => ({ root, file }),
+        () => undefined,
+      );
+  return {
+    ...(where ? { where } : {}),
+    item: node.id,
+    project: project.disk.id,
+    account: account.id,
+    async secret(key) {
+      const name = own('toolSecrets', key);
+      return (
+        (await secretsIn(accountSecretsFile(workspace.folders.settings, account)))[name] ??
+        (await secretsIn(hostSecretsFile(workspace.folders.settings)))[name]
+      );
+    },
+    async setting(key) {
+      const text = (await toolSettingsFor(workspace, account, project, kind.name))[key];
+      if (text === undefined) {
+        return undefined;
+      }
+      try {
+        const value: unknown = JSON.parse(text);
+        return typeof value === 'string' || typeof value === 'boolean' ? value : String(value);
+      } catch {
+        return undefined;
+      }
+    },
+    kept: keptName => readKept(keptFile(keptName)),
+    keep: (keptName, text) => writeKept(keptFile(keptName), text),
+    forget: async keptName => rm(keptFile(keptName), { force: true, recursive: true }),
+    push(topic, body) {
+      const revision = (TOLD.get(project.disk.id) ?? 0) + 1;
+      TOLD.set(project.disk.id, revision);
+      server.emit('Tools', project.disk.id, revision, TOOLS, ToolChangesSchema, {
+        events: [{ kind: type, topic, body: JSON.stringify(body ?? null) }],
+      });
+    },
+    offered: toolOffer(),
+    io: tool => toolIo(tool),
+  };
+}
