@@ -6,7 +6,7 @@ import { CodeField } from '../common/sign-in/forms.tsx';
 /* the folder in which the data of all users is kept, with the one that is offered filled in */
 const FolderField = ({ offered }: { offered: string }): VNode => (
   <>
-    <label for="su-folder">Data folder</label>
+    <label htmlFor="su-folder">Data folder</label>
     <input class="in mono" id="su-folder" autocomplete="off" value={offered} aria-describedby="su-folder-hint" />
     <p class="lg-hint" id="su-folder-hint">
       The folder on this computer in which the data of all users is kept: their settings, their workspaces and the
@@ -22,16 +22,16 @@ export const SetUpForm = ({ offered }: { offered: string }): VNode => (
       This portal has no administrator yet. The user portal opens once you have set a name and a password for the
       administrator and chosen the data folder.
     </p>
-    <label for="su-name">Administrator name</label>
+    <label htmlFor="su-name">Administrator name</label>
     <input class="in" id="su-name" autocomplete="username" />
-    <label for="su-pw">Password</label>
+    <label htmlFor="su-pw">Password</label>
     <input class="in" id="su-pw" type="password" autocomplete="new-password" />
-    <label for="su-pw2">Password, once more</label>
+    <label htmlFor="su-pw2">Password, once more</label>
     <input class="in" id="su-pw2" type="password" autocomplete="new-password" />
     <CodeField id="su-code" />
     <FolderField offered={offered} />
     <p class="lg-msg" id="su-msg" role="alert" hidden></p>
-    <label class="ckl" for="su-keep">
+    <label class="ckl" htmlFor="su-keep">
       <input type="checkbox" id="su-keep" checked /> Keep me signed in on this computer
     </label>
     <button class="btn pri" type="submit">
@@ -57,12 +57,12 @@ export const FolderForm = ({ offered, problem }: { offered: string; problem: str
 export const SignInForm = (): VNode => (
   <form class="lg-step" id="loginForm" novalidate>
     <h2>Sign in as the administrator</h2>
-    <label for="lg-email">Administrator name</label>
+    <label htmlFor="lg-email">Administrator name</label>
     <input class="in" id="lg-email" autocomplete="username" />
-    <label for="lg-pw">Password</label>
+    <label htmlFor="lg-pw">Password</label>
     <input class="in" id="lg-pw" type="password" autocomplete="current-password" aria-describedby="lg-err" />
     <p class="lg-msg" id="lg-err" role="alert" hidden></p>
-    <label class="ckl" for="lg-keep">
+    <label class="ckl" htmlFor="lg-keep">
       <input type="checkbox" id="lg-keep" checked /> Keep me signed in on this computer
     </label>
     <button class="btn pri" type="submit">

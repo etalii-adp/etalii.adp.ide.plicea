@@ -55,6 +55,10 @@ const Typing = (props: { says: string; written: Written; wraps: boolean; typed: 
       ref={field}
       class={`sc-text typed${wraps ? ' wraps' : ''}`}
       {...written}
+      role="textbox"
+      aria-multiline="true"
+      aria-label="Text"
+      tabIndex={0}
       spellcheck={false}
       onBlur={event => {
         leave(!event.relatedTarget);

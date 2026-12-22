@@ -121,6 +121,7 @@ export function HierarchySurfaceBox(props: HierarchySurfaceBoxProps) {
       style={held ? { outline: `2px solid ${held}`, outlineOffset: '-2px' } : undefined}
       aria-selected={selected}
       role="treeitem"
+      tabIndex={-1}
       aria-expanded={!collapsed}
       onClick={onSelect}
     >

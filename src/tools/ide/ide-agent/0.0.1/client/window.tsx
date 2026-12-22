@@ -135,6 +135,7 @@ const Conversations = ({ listing: { found, open, none }, on }: { listing: Listin
           {/* the right button on a conversation gives the same menu as its button */}
           <div
             class={'ag-row' + (conversation.id === open ? ' on' : '')}
+            role="presentation"
             data-c={conversation.id}
             onClick={event => {
               if (!hit(event, '[data-cm]')) {
@@ -300,7 +301,7 @@ export const Agent = ({
             {ico('stop')}
           </button>
         ) : (
-          <button class="ib" id="ag-send" title="Send (Enter)" disabled={talk.unsendable}>
+          <button type="submit" class="ib" id="ag-send" title="Send (Enter)" disabled={talk.unsendable}>
             {ico('enter')}
           </button>
         )}

@@ -3,11 +3,12 @@ import type { VNode } from 'preact';
 import { SkeletonLines } from '../skeleton.tsx';
 import { ChangedWords } from './changed-words.tsx';
 import type { Blame, OnDisk } from './code-shared';
+import { REGION } from '../../tool/kit';
 
 /* The highlighted lines of a text. The highlighter (code.ts) marks a text up as the text of HTML, so the lines are
    handed to the element as that. */
 export const CodeLines = ({ lines }: { lines: string }): VNode => (
-  <div class="code" tabindex={0} dangerouslySetInnerHTML={{ __html: lines }} />
+  <div class="code" role={REGION} aria-label="Text" tabindex={0} dangerouslySetInnerHTML={{ __html: lines }} />
 );
 
 const BlameColumn = ({ blame }: { blame: Blame }): VNode => (
@@ -73,7 +74,7 @@ export const CodeEditor = ({
       </div>
     ) : null}
     {onDisk?.difference ? (
-      <div key="difference" class="code difference" tabindex={0} aria-label="On disk, and here">
+      <div key="difference" class="code difference" role={REGION} tabindex={0} aria-label="On disk, and here">
         {onDisk.difference.map(line => (
           <div class={line.mark === '-' ? 'theirs' : line.mark === '+' ? 'mine' : line.mark === '…' ? 'left-out' : ''}>
             <b>{line.mark}</b>
@@ -124,12 +125,27 @@ export const Code = ({
     ) : lines === undefined ? (
       <SkeletonLines />
     ) : blame ? (
-      <div key="annotated" class="code annotated" tabindex={0} onContextMenu={menu}>
+      <div
+        key="annotated"
+        class="code annotated"
+        role={REGION}
+        aria-label="Text with annotations"
+        tabindex={0}
+        onContextMenu={menu}
+      >
         <BlameColumn blame={blame} />
         <section class="lines" dangerouslySetInnerHTML={{ __html: lines }} />
       </div>
     ) : (
-      <div key="lines" class="code" tabindex={0} onContextMenu={menu} dangerouslySetInnerHTML={{ __html: lines }} />
+      <div
+        key="lines"
+        class="code"
+        role={REGION}
+        aria-label="Text"
+        tabindex={0}
+        onContextMenu={menu}
+        dangerouslySetInnerHTML={{ __html: lines }}
+      />
     )}
   </div>
 );

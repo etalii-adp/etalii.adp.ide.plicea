@@ -13,7 +13,7 @@ import {
 } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import { contentContract } from './contract/content';
 import { solutionContract, type Subject } from './contract/solution';
-import { after } from 'node:test';
+import { after, test } from 'node:test';
 import { exampleServer, hierarchy, wait } from './support';
 
 /* what the service tells a page arrives over the worker's port a while after the call that changed it, later on a
@@ -63,5 +63,6 @@ async function onExamples(): Promise<Subject> {
   };
 }
 
-solutionContract('the program’s service on the examples', onExamples);
-contentContract('the program’s service on the examples', onExamples);
+for (const [says, check] of [...solutionContract(onExamples), ...contentContract(onExamples)]) {
+  test(`the program’s service on the examples: ${says}`, check);
+}

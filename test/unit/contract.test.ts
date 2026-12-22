@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { test } from 'node:test';
 import { fromBinary } from '@bufbuild/protobuf';
 import type { Event } from '../../src/core/storage/gen/adp/storage/v1/envelope_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
@@ -78,5 +79,6 @@ async function onDisk(): Promise<Subject> {
   };
 }
 
-solutionContract('the program on a clone', onDisk);
-contentContract('the program on a clone', onDisk);
+for (const [says, check] of [...solutionContract(onDisk), ...contentContract(onDisk)]) {
+  test(`the program on a clone: ${says}`, check);
+}

@@ -253,6 +253,7 @@ export const QueueView = (page: QueuePage): VNode => {
           (dragged?.includes(entry.at) ? ' drag' : '')
         }
         role="row"
+        tabIndex={-1}
         aria-selected={on}
         data-key={entry.key}
         style={other ? `--av:var(--${other.colour})` : undefined}
@@ -370,6 +371,8 @@ export const QueueView = (page: QueuePage): VNode => {
   return (
     <div
       class="tool pq"
+      role="group"
+      aria-label="Prompt queue"
       tabIndex={-1}
       ref={keyScope(keys)}
       onKeyDown={typingKeys}

@@ -6,7 +6,7 @@ import { GIT_PATH, IN_PAGE, saying, type GitShown } from './git-settings';
 
 export const GitSettings = ({ git, said, busy, test, install }: GitShown): VNode => (
   <div class="set-section" id="set-git">
-    <label for={GIT_PATH}>Path to Git executable</label>
+    <label htmlFor={GIT_PATH}>Path to Git executable</label>
     <div class="set-pair">
       <input
         class="in mono"

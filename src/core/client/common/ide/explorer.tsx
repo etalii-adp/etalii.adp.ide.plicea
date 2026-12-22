@@ -21,6 +21,7 @@ const Row = (props: { line: TreeLine; selected: boolean; naming: Naming | null; 
       data-id={item.id}
       style={`--d:${depth}`}
       role="treeitem"
+      tabIndex={-1}
       onClick={event => {
         if (!hit(event, '.rn')) {
           on.click(item.id, !!hit(event, '.tw'));
@@ -205,7 +206,7 @@ export const MoveItem = ({
   from: string;
 }): VNode => (
   <>
-    <label for="mv-to">To</label>
+    <label htmlFor="mv-to">To</label>
     <select class="in" id="mv-to">
       {levels.map(([id, trail]) => (
         <option value={id} selected={id === from}>
@@ -219,7 +220,7 @@ export const MoveItem = ({
 /* what Rename File and New File ask: a name on disk, with its ending */
 export const FileName = ({ name }: { name: string }): VNode => (
   <>
-    <label for="fn-n">Name on disk</label>
+    <label htmlFor="fn-n">Name on disk</label>
     <input class="in mono" id="fn-n" value={name} placeholder="As notes.md" spellcheck={false} />
   </>
 );
@@ -231,13 +232,13 @@ export const LinkRepository = ({
   offer: { repo: string; name: string; refs: readonly string[] };
 }): VNode => (
   <>
-    <label for="lr-u">Repository</label>
+    <label htmlFor="lr-u">Repository</label>
     <input class="in mono" id="lr-u" value={offer.repo} placeholder=". for the repository this project is in" />
-    <label for="lr-f">Root folder</label>
+    <label htmlFor="lr-f">Root folder</label>
     <input class="in mono" id="lr-f" placeholder="The folder of the project in it, as docs/handbook" />
-    <label for="lr-n">Show as</label>
+    <label htmlFor="lr-n">Show as</label>
     <input class="in" id="lr-n" value={offer.name} />
-    <label for="lr-r">Branch or tag</label>
+    <label htmlFor="lr-r">Branch or tag</label>
     {offer.refs.length ? (
       <select class="in" id="lr-r">
         {offer.refs.map(ref => (

@@ -185,6 +185,7 @@ function TaskRow(props: {
       class={'sk-task' + (props.selected ? ' sel' : '') + (task.done ? ' done' : '')}
       data-task={task.id}
       role="row"
+      tabIndex={-1}
       aria-selected={props.selected}
       onClick={props.select}
       onContextMenu={props.menu}

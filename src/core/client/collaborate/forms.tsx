@@ -7,7 +7,7 @@ export const JoinForm = ({ name }: { name: string }): VNode => (
   <form class="lg-step co-step" id="joinForm" novalidate>
     <h2>Join a shared drawing</h2>
     <p>You are asked to draw together. Give a short name; the others see it beside your pointer.</p>
-    <label for="co-name">Your name</label>
+    <label htmlFor="co-name">Your name</label>
     <input class="in" id="co-name" value={name} maxLength={MAX_NAME} autocomplete="nickname" spellcheck={false} />
     <p class="lg-msg" id="co-msg" role="alert" hidden></p>
     <button class="btn pri" type="submit">

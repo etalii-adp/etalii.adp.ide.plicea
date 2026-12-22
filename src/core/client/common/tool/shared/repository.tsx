@@ -53,7 +53,7 @@ export const Repository = (props: {
         <div class="rs-form">
           {(service?.asks ?? []).map(name => (
             <>
-              <label for={`wz-f-${name}`}>{FIELDS[name] ?? name}</label>
+              <label htmlFor={`wz-f-${name}`}>{FIELDS[name] ?? name}</label>
               <input
                 class="in mono"
                 id={`wz-f-${name}`}
@@ -66,7 +66,7 @@ export const Repository = (props: {
               />
             </>
           ))}
-          <label for="wz-remote">Address</label>
+          <label htmlFor="wz-remote">Address</label>
           <input
             class="in mono"
             id="wz-remote"

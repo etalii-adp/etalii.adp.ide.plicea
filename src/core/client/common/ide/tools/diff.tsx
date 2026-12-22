@@ -6,6 +6,7 @@ import { Across } from './across.tsx';
 import { ChangedWords } from './changed-words.tsx';
 import { type DiffShown, type DiffActions, type Line, first, marked } from './diff-shared';
 import { present } from '../../../../platform/present';
+import { REGION } from '../../tool/kit';
 
 const Number = ({ line, kind }: { line: Line; kind: string }): VNode => (
   <td class={'no' + (line ? ' ' + kind : ' none')}>{line?.number ?? ''}</td>
@@ -65,7 +66,7 @@ export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions })
     {shown.words ? (
       <div class="hint">{shown.words}</div>
     ) : (
-      <div class="diff-body" id="df-body" tabindex={0}>
+      <div class="diff-body" id="df-body" role={REGION} aria-label="Differences" tabindex={0}>
         <table class={shown.unified ? 'unified' : 'side'}>
           {/* side by side each text has half of the width but for the numbers of its lines, which stand in the
               middle: a table of a fixed layout takes its widths from here, and from no row */}

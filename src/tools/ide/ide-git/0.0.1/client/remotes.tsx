@@ -68,10 +68,10 @@ export const ManageRemotes = (props: {
 
   if (part.is === 'add') {
     return (
-      <div class="rm-manage" onKeyDown={keys}>
+      <div class="rm-manage" role="presentation" onKeyDown={keys}>
         <p class="dlg-hint">A remote keeps the commits somewhere else than here. Nothing is sent until you push.</p>
         <div class="rs-form rm-name">
-          <label for="rm-n">Name</label>
+          <label htmlFor="rm-n">Name</label>
           <input
             class="in mono"
             id="rm-n"
@@ -96,9 +96,9 @@ export const ManageRemotes = (props: {
   }
   if (part.is === 'edit') {
     return (
-      <div class="rm-manage" onKeyDown={keys}>
+      <div class="rm-manage" role="presentation" onKeyDown={keys}>
         <div class="rs-form rm-name">
-          <label for="rm-n">Name</label>
+          <label htmlFor="rm-n">Name</label>
           <input
             class="in mono"
             id="rm-n"
@@ -109,7 +109,7 @@ export const ManageRemotes = (props: {
               setName(event.currentTarget.value);
             }}
           />
-          <label for="rm-a">Address</label>
+          <label htmlFor="rm-a">Address</label>
           <input
             class="in mono"
             id="rm-a"
@@ -246,7 +246,7 @@ export const DefineRemote = (props: { setup: RemoteSetup; name: string }): VNode
     <div class="rm-define" id="push-define">
       <p class="dlg-hint">This repository has no remote yet. Define one: the push sends the branch there.</p>
       <div class="rs-form rm-name">
-        <label for="rm-n">Name</label>
+        <label htmlFor="rm-n">Name</label>
         <input class="in mono" id="rm-n" value={name} autocomplete="off" spellcheck={false} />
       </div>
       <Repository
@@ -264,7 +264,7 @@ export const DefineRemote = (props: { setup: RemoteSetup; name: string }): VNode
    page that makes one, and whether this browser remembers it. One left empty is the one this browser remembers. */
 export const TokenAsk = ({ service }: { service: HostingServiceInfo | undefined }): VNode => (
   <div class="rs-form rm-token" id="push-credential">
-    <label for="push-token">Token</label>
+    <label htmlFor="push-token">Token</label>
     <input class="in mono" id="push-token" type="password" autocomplete="off" spellcheck={false} />
     <p class="dlg-hint rm-hint">
       {`A token of ${service?.name ?? 'the hosting service'} that may push to the repository. It goes there through Plicea's relay and nowhere else. Leave it empty to use the one this browser remembers.`}

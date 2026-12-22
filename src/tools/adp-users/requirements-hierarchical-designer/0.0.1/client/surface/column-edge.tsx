@@ -1,4 +1,5 @@
 import { type ColumnEdgeProps, useColumnEdge } from './column-edge';
+import { SPLITTER } from '../../../../../../core/client/common/tool/kit';
 
 /**
  * The right edge of a column of levels, dragged to change the column's width (DESL section 7.7.1): every box of that
@@ -11,7 +12,7 @@ export function ColumnEdge(props: ColumnEdgeProps) {
   return (
     <span
       class="hs-column-edge"
-      role="separator"
+      role={SPLITTER}
       aria-orientation="vertical"
       aria-label={`Width of column ${level}`}
       aria-valuenow={width}

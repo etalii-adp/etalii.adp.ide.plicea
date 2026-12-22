@@ -5,7 +5,7 @@
    the style sheet of the page: a rule of the page reaches the sections of the page and nothing of the IDE, and no rule
    of the IDE reaches a section. What is in that tree is built by the kit's safeHtml, and no HTML is handed to the browser. */
 import type { VNode } from 'preact';
-import { safeSheet, Widths } from '../../../../../core/client/common/tool/kit';
+import { safeSheet, Widths, pressKeys } from '../../../../../core/client/common/tool/kit';
 import { viewWith, type ShownSection } from './view';
 import { useShown } from './view';
 
@@ -45,7 +45,12 @@ const SectionBox = ({
       (on ? ' on' : '')
     }
     data-el={at}
+    role="button"
+    tabIndex={0}
+    aria-label={section.name}
+    aria-pressed={on}
     onClick={pick}
+    onKeyDown={pressKeys(pick)}
     onDblClick={open}
     title={section.component ? 'Double-click to open the component' : undefined}
   >

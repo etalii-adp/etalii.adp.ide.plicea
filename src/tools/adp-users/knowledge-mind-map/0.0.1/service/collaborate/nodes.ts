@@ -241,7 +241,7 @@ export function settledNodes(document: MindShared): MindShared {
       continue;
     }
     const ring = seen.slice(seen.indexOf(at));
-    const least = ring.reduce((one, other) => (other.id < one.id ? other : one));
+    const least = ring.reduce((one, other) => (other.id < one.id ? other : one), ring[0]);
     const rescued: MindObject = { ...least, parent: root.id };
     objects = objects.map(one => (one === least ? rescued : one));
     byId.set(least.id, rescued);

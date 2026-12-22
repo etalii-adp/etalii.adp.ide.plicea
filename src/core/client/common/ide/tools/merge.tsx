@@ -15,6 +15,7 @@ import {
   type MergeActions,
   usePane,
 } from './merge-shared';
+import { REGION } from '../../tool/kit';
 
 /* words says what the repository is in the middle of and how many files are in conflict; mergeable that the one file
    that is selected can be merged as text */
@@ -153,7 +154,7 @@ const Pane = (props: {
   return (
     <div class={'mg-pane ' + side}>
       <div class="mg-t">{title}</div>
-      <div class="mg-lines" id={'mg-' + side} tabindex={0}>
+      <div class="mg-lines" id={'mg-' + side} role={REGION} aria-label={title} tabindex={0}>
         {blocks.map(block => (
           <div
             class={

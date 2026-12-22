@@ -111,7 +111,7 @@ export const Wizard = ({
         <button type="button" class="btn" data-back="" hidden={step === 0} onClick={on.back}>
           Back
         </button>
-        <button class="btn pri" data-next="" disabled={busy || !sized}>
+        <button type="submit" class="btn pri" data-next="" disabled={busy || !sized}>
           {step < labels.length - 1 ? 'Next' : busy ? 'Creating…' : 'Create Project'}
         </button>
       </footer>
@@ -419,7 +419,7 @@ export const Naming = ({
 }): VNode => (
   <>
     <div class="wz-form">
-      <label for="wz-name">Name</label>
+      <label htmlFor="wz-name">Name</label>
       <input
         class="in"
         id="wz-name"
@@ -438,7 +438,7 @@ export const Naming = ({
       </p>
       {workspaces.length > 1 && (
         <>
-          <label for="wz-ws">Workspace</label>
+          <label htmlFor="wz-ws">Workspace</label>
           <select
             class="in"
             id="wz-ws"
@@ -454,7 +454,7 @@ export const Naming = ({
           </select>
         </>
       )}
-      <label for="wz-path">Location</label>
+      <label htmlFor="wz-path">Location</label>
       <input
         class="in mono"
         id="wz-path"
@@ -466,7 +466,7 @@ export const Naming = ({
           typed('path', event.currentTarget.value);
         }}
       />
-      <label for="wz-branch">Branch</label>
+      <label htmlFor="wz-branch">Branch</label>
       <input
         class="in mono"
         id="wz-branch"

@@ -90,7 +90,7 @@ export const Branches = (props: {
 export const NewBranchForm = ({ from }: { from: string }): VNode => (
   <>
     {from ? <p>{`The branch starts at ${from}.`}</p> : ''}
-    <label for="nb-n">New branch name</label>
+    <label htmlFor="nb-n">New branch name</label>
     <input class="in mono" id="nb-n" autocomplete="off" spellcheck={false} />
     <label class="cm-opt">
       <input type="checkbox" id="nb-co" checked />
@@ -102,7 +102,7 @@ export const NewBranchForm = ({ from }: { from: string }): VNode => (
 /* what "Rename" asks */
 export const RenameBranchForm = ({ name }: { name: string }): VNode => (
   <>
-    <label for="rb-n">New branch name</label>
+    <label htmlFor="rb-n">New branch name</label>
     <input class="in mono" id="rb-n" value={name} autocomplete="off" spellcheck={false} />
   </>
 );
@@ -110,7 +110,7 @@ export const RenameBranchForm = ({ name }: { name: string }): VNode => (
 /* what "Checkout Tag or Revision" asks: a tag, a branch or the hash of a commit */
 export const RevisionForm = ({ names }: { names: readonly string[] }): VNode => (
   <>
-    <label for="rv-n">Enter reference (branch, tag) name or commit hash</label>
+    <label htmlFor="rv-n">Enter reference (branch, tag) name or commit hash</label>
     <input class="in mono" id="rv-n" list="rv-names" autocomplete="off" spellcheck={false} />
     <datalist id="rv-names">
       {names.map(one => (
