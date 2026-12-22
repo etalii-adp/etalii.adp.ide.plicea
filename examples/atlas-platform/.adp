@@ -51,4 +51,4 @@ canvas:
   - { from: 4fcm7pf3rbnvts4fh6w9nwk5h, to: 7j45j3gs9zkakps1c0mttrkbg }
   - { from: bi12ou090iszeiuv2dy45neu1, to: eh1p7tna4nevp2wabvv51d853 }
   - { from: envzv3i4b3y1bt0qlpkc0s503, to: 9j9ec87b8m5qmi6nprw8efqt0 }
-  - { note: avcswehsn2bgoo24susglgc48, by: "Priya Nair", at: "2026-11-30T16:05:00.000Z", colour: yellow, box: { x: 1030, y: -75, width: 250, height: 176 }, text: "**Before the 0.9 release**\n- [x] Outage map page\n- [ ] Tariff classes in the ontology\n- [ ] Backtest of the load forecast\n  - *2025 data is still missing*" }
+  - { note: avcswehsn2bgoo24susglgc48, by: "Priya Nair", at: "2026-11-30T16:05:00.000Z", colour: yellow, box: { x: 1275, y: -75, width: 250, height: 165 }, text: "**Before the 0.9 release**\n- [x] Outage map page\n- [ ] Tariff classes in the ontology\n- [ ] Backtest of the load forecast\n  - *2025 data is still missing*" }

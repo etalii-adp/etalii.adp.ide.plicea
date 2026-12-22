@@ -4,6 +4,7 @@
    and what is not committed yet as the history says them; and each rule of the history is held. */
 // tag: real git
 import assert from 'node:assert/strict';
+import { isUtf8 } from 'node:buffer';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -228,6 +229,13 @@ test('the New Project wizard’s examples are the working tree the archive holds
   assert.ok([...atlas.files.keys()].some(path => path.startsWith('components/')));
   assert.ok(![...atlas.files.keys()].some(path => path.startsWith('smart-charging-strategy/')));
   assert.ok(![...atlas.files.keys()].some(path => path.startsWith('field-service-app/')));
+  /* what is no text, as the PDF file of the Atlas Platform, is copied to the byte: read as text and written again its
+     pages were blank (Peter, 2026-12-22) */
+  for (const [path, bytes] of files) {
+    const copied = atlas.files.get(path.replace(/^atlas-platform\//, 'our-platform/'));
+    if (copied !== undefined && !isUtf8(bytes)) assert.ok(Buffer.from(copied).equals(Buffer.from(bytes)), path);
+  }
+  assert.ok(atlas.files.get('our-platform/documentation/data-quality-policy.pdf') instanceof Uint8Array);
   const linked = [...atlas.files].filter(
     ([path, text]) => path.endsWith('/.adp') && typeof text === 'string' && /repository: "?\.\"?/.test(text),
   );
