@@ -310,6 +310,13 @@ export const SettingRowShown = (props: {
           {row.label}
         </label>
         {row.about ? <InfoTip label={row.label} text={row.about} /> : ''}
+        {row.runsOn ? (
+          <span class="st-runs" title="Where this tool can run, as the tool itself says">
+            {row.runsOn}
+          </span>
+        ) : (
+          ''
+        )}
         {panelLocked.length ? <InfoTip label={row.label} text={panelLocked.join(' ')} warn /> : ''}
       </span>
       {beside ? (

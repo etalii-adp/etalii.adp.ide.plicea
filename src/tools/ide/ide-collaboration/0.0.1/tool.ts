@@ -4,8 +4,12 @@
    offering Collaborate, and drawing and reporting what the others do. Its public.ts gives the tools what they describe
    their sharing with, and its client/public.ts the sharing engine (etalii.adp spec 116, part C). Sharing itself is the
    collaborate tool's, which can be taken away; without it nothing is shared. */
-import type { ToolShared } from '../../../../core/platform/kind';
+import type { ToolPlace, ToolShared } from '../../../../core/platform/kind';
+
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 export const tool = {
   system: true,
+  runsOn,
 } satisfies ToolShared;

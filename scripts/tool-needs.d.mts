@@ -5,6 +5,7 @@ export interface NeedSaid {
   optional?: true;
 }
 export function needsIn(text: string): NeedSaid[];
+export function runsOnIn(text: string): string[] | undefined;
 export function statementOf(folder: string): string;
 export const DISK_PARTS: readonly (readonly [string, string])[];
 export function diskPartsOf(folder: string): (readonly [string, string])[];

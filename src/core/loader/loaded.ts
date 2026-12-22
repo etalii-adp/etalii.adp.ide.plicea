@@ -6,8 +6,15 @@
    are. What is no one side's is here: what a package says of itself, how versions are compared, and how a set of tools
    holds a loaded version in place of the one it came with. */
 import semver from 'semver';
-import { starterIn, type ToolKind, type ToolNeed, type ToolShared } from '../platform/kind';
-import type { SharedTools, ToolSet } from './set';
+import {
+  starterIn,
+  EVERY_PLACE,
+  type ToolKind,
+  type ToolNeed,
+  type ToolPlace,
+  type ToolShared,
+} from '../platform/kind';
+import type { GivenTools, SharedTools, ToolSet } from './set';
 import type { ToolService } from '../platform/service/statement';
 import type { FolderReader } from '../platform/disk';
 import { present } from '../platform/present';
@@ -32,6 +39,9 @@ export interface ToolPackage {
   /* the tools it depends on (src/core/platform/kind.ts, ToolNeed), as its kind.ts says; a package made before tools said so
      has none */
   readonly needs?: readonly ToolNeed[];
+  /* where it can run (src/core/platform/kind.ts, ToolPlace), as its tool.ts says; a package made before tools said so
+     has none, and runs on each */
+  readonly runsOn?: readonly ToolPlace[];
   /* what its code takes of the modules Plicea lends (HOST_MODULES), for each side: the names it imports of each
      module, '*' where it takes the module whole; a package made before packages said so has none */
   readonly imports?: PackageImports;
@@ -134,6 +144,13 @@ export function packageRefused(said: unknown): string {
         return `Its "needs" holds ${JSON.stringify(need)}: ${wrong}`;
       }
     }
+  }
+  const { runsOn } = said as Record<string, unknown>;
+  if (
+    runsOn !== undefined &&
+    (!Array.isArray(runsOn) || !runsOn.length || runsOn.some(place => !EVERY_PLACE.includes(place as ToolPlace)))
+  ) {
+    return 'Its "runsOn" is no list of places a tool runs on, "web" and "local".';
   }
   const { imports } = said as Record<string, unknown>;
   if (imports !== undefined) {
@@ -492,6 +509,45 @@ export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySe
     };
   }
   return { ...next, functions: (next.functions ?? []).filter(one => !off.has(one.tool)) };
+}
+
+/* where a loaded tool can run: as its package says, or, of a package that says nothing, as its code says; a tool that
+   says it nowhere was made before tools did, and runs on each place */
+export const placesOf = (one: {
+  readonly package: Pick<ToolPackage, 'runsOn'>;
+  readonly shared: Partial<Pick<ToolShared, 'runsOn'>>;
+}): readonly ToolPlace[] => one.package.runsOn ?? one.shared.runsOn ?? EVERY_PLACE;
+
+/* The tools that do not run at a place, by their folders: those that say they do not, and those that cannot run
+   without one of them. A system tool runs on each place (test/unit/tool-places.test.ts). */
+export function notRunningOn(
+  place: ToolPlace,
+  named: Readonly<Record<string, Pick<ToolShared, 'needs'> & Partial<Pick<ToolShared, 'runsOn'>>>>,
+): ReadonlySet<string> {
+  const tools = Object.entries(named);
+  const not = new Set(tools.filter(([, said]) => !(said.runsOn ?? EVERY_PLACE).includes(place)).map(([tool]) => tool));
+  for (let before = -1; before !== not.size;) {
+    before = not.size;
+    for (const [tool, said] of tools) {
+      if (said.needs?.some(need => !need.optional && not.has(need.tool))) {
+        not.add(tool);
+      }
+    }
+  }
+  return not;
+}
+/* The sets as an entry point gives them at the place it runs: without what the tools do that do not run there, as a
+   project that switched them off has them (setWithout), with which those are and where each tool can run, which the
+   pages are told (layers.proto, tools_off and tool_places). */
+export function givenHere(tools: GivenTools, statements: Statements, place: ToolPlace): GivenTools {
+  const named = statements.named ?? {};
+  const notHere = notRunningOn(place, named);
+  return {
+    ...tools,
+    user: setWithout(tools.user, statements, notHere),
+    notHere: [...notHere],
+    places: Object.fromEntries(Object.entries(named).map(([tool, said]) => [tool, said.runsOn])),
+  };
 }
 
 /* the address a page loads a file of a loaded version from, at the program that loaded it */

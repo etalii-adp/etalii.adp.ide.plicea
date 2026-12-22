@@ -2,10 +2,12 @@
    the program, the readers of folders included, since the worker runs the program's own service with Node's modules
    replaced by shims. Like the program, it takes the tools of every set from their packages, which the site serves
    beside the pages (etalii.adp spec 116, part I, T044; tools-packaged.ts), with the services of the storage they
-   answer: main.ts imports this first, and serves once toolsGiven is done. */
+   answer, but what the tools do that run on a person's own computer alone (src/core/platform/kind.ts, ToolPlace):
+   main.ts imports this first, and serves once toolsGiven is done. */
 import { packagedTools, PACKAGES } from '../../service/workspace/tools-packaged';
 
 /* done once the sets are given: the modules of the packages, as the site serves them beside the worker's folder */
 export const toolsGiven: Promise<unknown> = packagedTools(
   path => import(/* @vite-ignore */ new URL(`../${PACKAGES}/${path}`, self.location.href).href),
+  'web',
 );

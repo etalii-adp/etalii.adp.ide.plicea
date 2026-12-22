@@ -5,7 +5,7 @@
    person wrote. It is built and checked, its tests are run, and the programs of its crates are run, from the run
    configurations of the title bar and the bar of its designer, with the cargo of the computer the program runs on
    (Peter, 2026-12-21). In the family Code, beside the Rust Project. */
-import type { ToolIo, ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+import type { ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'rustsln',
@@ -42,5 +42,8 @@ export const needs = [
    crates of the workspace */
 export const io = { commands: ['cargo'] } as const satisfies ToolIo;
 
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, io } satisfies ToolShared;
+export const tool = { kind, at, needs, io, runsOn } satisfies ToolShared;

@@ -3,8 +3,12 @@
    cannot be taken away. The hierarchy of the project (ToolHost.hierarchy, HostHierarchy): its items and their
    documents, the kinds of the catalogue, the selection, and the one way a tool carries out a command on the stores.
    The Explorer shows it. */
-import type { ToolShared } from '../../../../core/platform/kind';
+import type { ToolPlace, ToolShared } from '../../../../core/platform/kind';
+
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 export const tool = {
   system: true,
+  runsOn,
 } satisfies ToolShared;

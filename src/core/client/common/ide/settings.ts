@@ -31,6 +31,7 @@ import {
   LEVELS,
   lockedWhy,
   neededBy,
+  notHereSaid,
   onLayersChanged,
   toolRows,
   TOOL_KEY,
@@ -169,6 +170,8 @@ function rowsWith(
   pages: readonly string[],
   all: readonly Setting[],
 ): Array<SettingRow & { page: string }> {
+  /* the tools Settings > Tools has a row for, once for every row that asks which need it */
+  const tools = toolRows();
   /* what holds of each key, worked out once while the rows are made */
   const held = new Map<string, { value: string | boolean; from: string }>();
   const holds = (key: string): { value: string | boolean; from: string } => {
@@ -181,6 +184,10 @@ function rowsWith(
     return now;
   };
   const holdsNow = (key: string): { value: string | boolean; from: string } => {
+    /* a tool that does not run where Plicea does is off, whatever a level says */
+    if (key.startsWith(TOOL_KEY) && notHereSaid(key.slice(TOOL_KEY.length), tools)) {
+      return { value: false, from: 'Default' };
+    }
     for (const one of [...levels].reverse()) {
       const value = valueWith(staged, one, key);
       if (value !== undefined) {
@@ -191,8 +198,6 @@ function rowsWith(
     /* the agent's settings have no default: nothing holds of them where no level sets them */
     return { value: setting.fallback, from: agentSettingOf(key) ? NOT_SET_FROM : 'Default' };
   };
-  /* the tools Settings > Tools has a row for, once for every row that asks which need it */
-  const tools = toolRows();
   /* the connection that holds, with the changes that wait for OK, which says which of the agent's settings are used */
   const connection = String(holds(AGENT_CONNECTION).value);
   const api = String(holds(AGENT_API).value);
@@ -238,6 +243,7 @@ function rowsWith(
         ...(setting.shownWhen ? { shownWhen: setting.shownWhen } : {}),
         ...(setting.note ? { note: setting.note } : {}),
         ...(setting.tip ? { tip: setting.tip } : {}),
+        ...(setting.runsOn ? { runsOn: setting.runsOn } : {}),
         ...agentRow(setting.key, level),
         ...neededRow(setting.key, holds, tools),
       };
@@ -266,14 +272,21 @@ const usedWith = (key: string, connection: string, api: string): boolean => {
   return !when || when === connection || (when === 'any' && connection !== '');
 };
 
-/* A tool that is on and that another tool that is on cannot run without cannot be switched off (Peter, 2026-12-21):
+/* A tool that does not run where Plicea does cannot be switched on, and its switch says why (Peter, 2026-12-22). A tool that is on and that another tool that is on cannot run without cannot be switched off (Peter, 2026-12-21):
    its switch says which need it, as the dialog holds them now, changes that wait for OK included. */
 function neededRow(
   key: string,
   holds: (key: string) => { value: string | boolean },
   tools: ReturnType<typeof toolRows>,
 ): Pick<SettingRow, 'locked'> {
-  if (!key.startsWith(TOOL_KEY) || holds(key).value === false) {
+  if (!key.startsWith(TOOL_KEY)) {
+    return {};
+  }
+  const notHere = notHereSaid(key.slice(TOOL_KEY.length), tools);
+  if (notHere) {
+    return { locked: notHere };
+  }
+  if (holds(key).value === false) {
     return {};
   }
   const by = neededBy(key.slice(TOOL_KEY.length), name => holds(TOOL_KEY + name).value !== false, tools);

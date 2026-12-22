@@ -98,6 +98,14 @@ export interface ToolNeed {
   readonly optional?: true;
 }
 
+/* Where a tool can run (Peter, 2026-12-22): 'web' is the online version of Plicea, whose service runs in the browser and
+   reaches no command, no network and no file of the computer, and 'local' is the program: the desktop app, or the
+   service on a person's own computer or a server. A tool says it of itself in its tool.ts (runsOn), and nobody changes
+   it: Settings > Tools shows it, and where Plicea runs at a place a tool does not run on, the tool is off
+   (src/core/loader/loaded.ts, givenHere). */
+export type ToolPlace = 'web' | 'local';
+export const EVERY_PLACE: readonly ToolPlace[] = ['web', 'local'];
+
 /* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
    Whatever asks what tool a type is of asks here, so a type is read in one way; a type a kind was called before is
    the kind's (typeNow). */
@@ -241,6 +249,8 @@ export interface ToolShared {
      (ToolNeed): it is taken away with a tool it cannot run without, and it is loaded only where each of those runs at
      a version that fits (src/core/service/workspace/tool-loading.ts) */
   readonly needs?: readonly ToolNeed[];
+  /* where it can run, one place at least (ToolPlace); a system tool runs on each */
+  readonly runsOn: readonly ToolPlace[];
   /* what a new item of it starts with where a person adds it: a small document that shows what the tool is for */
   readonly newExampleFile?: (name: string) => unknown;
   /* what a new item of it starts with where the agent adds it, to fill it itself: the structure of its document and no

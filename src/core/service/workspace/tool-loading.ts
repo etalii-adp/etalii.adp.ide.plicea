@@ -32,6 +32,7 @@ import {
   needsGiven,
   PACKAGE_FILE,
   packageRefused,
+  placesOf,
   importsRefused,
   lendFor,
   lentNow,
@@ -45,7 +46,7 @@ import {
   unlendFacesOf,
 } from '../../loader/loaded';
 import { LoadedRegistry, type Registered } from '../../loader/registry';
-import type { ToolKind, ToolNeed } from '../../platform/kind';
+import { EVERY_PLACE, type ToolKind, type ToolNeed } from '../../platform/kind';
 import { HOST_SETTINGS, levelIn, listFolderIn, PROJECT_SETTINGS, WORKSPACE_SETTINGS } from './stores/layers';
 import type { Folders } from './system';
 import type { RunningVersion, ToolProblem, ToolsRun } from './stores/faces';
@@ -453,6 +454,7 @@ export class ProjectTools implements ToolsRun {
       preview: found.preview,
       loaded: true,
       needs: needsGiven(loaded.package.needs),
+      runsOn: placesOf(loaded),
       /* a tool without a kind has its row on Settings > Tools by its label and the name it is called by, as one
          Plicea comes with: also one that was not there when the program started (Peter, 2026-12-21) */
       ...(loaded.shared.kind
@@ -700,6 +702,9 @@ export class ProjectTools implements ToolsRun {
               ? { refused: refusedWhy.get(keyOf({ tool, version, location, hash })) }
               : {}),
             ...(hash ? { hash } : {}),
+            ...(loaded && loadedOf.has(tool)
+              ? { runsOn: placesOf(present(loadedOf.get(tool), 'loadedOf.get(tool)')) }
+              : {}),
           };
         }),
       ],
@@ -931,6 +936,10 @@ export class ProjectTools implements ToolsRun {
     }
     if (!read.service) {
       throw new Error('it has no code for the service.');
+    }
+    /* a version that says it runs in the online version alone is no version the program runs */
+    if (!(read.runsOn ?? EVERY_PLACE).includes('local')) {
+      throw new Error('it runs in the online version of Plicea alone.');
     }
     const file = resolve(folder, read.service);
     if (!file.startsWith(resolve(folder) + sep)) {

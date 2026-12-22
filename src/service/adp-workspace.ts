@@ -144,7 +144,7 @@ const tools = await packagedTools(async path => {
     throw new Error(`The program has no ${PACKAGES}/${path}: it was built without its tools`);
   }
   return moduleOf(page.body.toString('utf8'), path);
-});
+}, 'local');
 /* the example archive the build put beside the pages is the New Project wizard's examples, and no page */
 const ARCHIVE = 'examples.bin';
 const archive = built.get(ARCHIVE);

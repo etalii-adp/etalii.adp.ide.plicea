@@ -2,7 +2,7 @@
    chosen in the Properties, and shown as a designer of the project's threads and conversations. A new one names none,
    and shows nothing until one is chosen. What the project holds is read from Anthropic with the API key of the tool's
    settings panel, and kept in the program's data folder, never in the project. */
-import type { ToolIo, ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+import type { ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'claudeproject',
@@ -39,5 +39,9 @@ export const needs = [
    usage, and the claude command, to send a message into a local Claude Code session (etalii.adp spec 119, FR-010) */
 export const io = { hosts: ['api.anthropic.com'], commands: ['claude'] } as const satisfies ToolIo;
 
+/* where it runs (src/core/platform/kind.ts, ToolPlace): it reads Claude sessions from this computer or from Anthropic,
+   which a browser reaches neither of */
+export const runsOn = ['local'] as const satisfies readonly ToolPlace[];
+
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, io } satisfies ToolShared;
+export const tool = { kind, at, needs, io, runsOn } satisfies ToolShared;

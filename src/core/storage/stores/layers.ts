@@ -57,8 +57,11 @@ export class LayersStore {
     }
   > = [];
   /* the tools the project runs none of, by their folders, where the program says so (layers.proto, tools_off): switched
-     off, off with a tool they cannot run without, or taken out of the folder of Plicea's own tools */
-  toolsOff: ReadonlyArray<{ readonly tool: string; readonly takenOut: boolean }> = [];
+     off, off with a tool they cannot run without, taken out of the folder of Plicea's own tools, or of those that do not
+     run where the storage does */
+  toolsOff: ReadonlyArray<{ readonly tool: string; readonly takenOut: boolean; readonly notHere: boolean }> = [];
+  /* where each tool can run, by its folder, as the tool says it of itself (layers.proto, tool_places) */
+  toolPlaces: Readonly<Record<string, readonly string[]>> = {};
   private readonly call: ProjectCall;
   /* Reload may take minutes where the program builds the tools of a clone again (npm run application): its call is
      answered once that is done, not given up after the few seconds any other call may take */
@@ -178,7 +181,8 @@ export class LayersStore {
         ...(refused ? { refused } : {}),
       }),
     );
-    this.toolsOff = snapshot.toolsOff.map(({ tool, takenOut }) => ({ tool, takenOut }));
+    this.toolsOff = snapshot.toolsOff.map(({ tool, takenOut, notHere }) => ({ tool, takenOut, notHere }));
+    this.toolPlaces = Object.fromEntries(snapshot.toolPlaces.map(({ tool, runsOn }) => [tool, [...runsOn]]));
     for (const listener of this.listeners) {
       listener();
     }

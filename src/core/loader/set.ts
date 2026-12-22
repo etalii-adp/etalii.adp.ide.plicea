@@ -5,7 +5,7 @@
    tools-given.ts), so that a module that reads them as it is loaded finds them there. */
 import type { Sharing } from '../storage/collaborate/forms';
 import type { DiskForm, FolderForm, FolderReader } from '../platform/disk';
-import type { Starter, ToolIo, ToolKind, ToolNamed, WizardPart } from '../platform/kind';
+import type { Starter, ToolIo, ToolKind, ToolNamed, ToolPlace, WizardPart } from '../platform/kind';
 import type { ToolFunction } from '../platform/service/functions';
 import { knowFormerly } from '../platform/formerly';
 import type { InsideForm } from '../platform/service/inside';
@@ -83,6 +83,10 @@ export interface GivenTools {
   /* the tools other tools are made of, given to every portal (etalii.adp spec 113, research R1): they have no kinds */
   readonly base?: ToolSet;
   readonly readers?: Readonly<Record<string, FolderReader<unknown>>>;
+  /* the tools that do not run where this entry point does, by their folders, and where each tool can run
+     (src/core/loader/loaded.ts, givenHere) */
+  readonly notHere?: readonly string[];
+  readonly places?: Readonly<Record<string, readonly ToolPlace[]>>;
 }
 
 /* what a page gives: of each set only what the pages read */
@@ -158,6 +162,9 @@ export const allTools = (): readonly ToolSet[] => {
 };
 /* the set of the tools other tools are made of; an empty one where the entry point was given none */
 export const baseTools = (): ToolSet | undefined => sets().base;
+/* the tools that do not run where this entry point does, by their folders, and where each tool can run */
+export const toolsNotHere = (): readonly string[] => sets().notHere ?? [];
+export const toolPlaces = (): Readonly<Record<string, readonly ToolPlace[]>> => sets().places ?? {};
 export const readersGiven = (): Readonly<Record<string, FolderReader<unknown>>> => sets().readers ?? {};
 
 /* one set of several, as one catalogue: a kind in two of them is a mistake */
