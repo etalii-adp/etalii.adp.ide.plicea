@@ -3,9 +3,9 @@
    (etalii.adp spec 109, contracts/window-state.md): a part that read it is drawn again when it changes. */
 import { batch, effect, signal, type Signal } from '@preact/signals-core';
 import { lastLayout, personal, type WindowState } from '../../../storage';
-import { alive, byId, nearest, ROOT } from './model';
+import { alive, byId, nearest, rootItem } from './model';
 import { type Docked, layoutFrom, PLACES, type Shown } from './places';
-import { project } from './storage';
+import { openedProject } from './storage';
 import type { DocMode, GitLog, Item, PanelId, PropSheet, Severity, View } from './types';
 import { keptLayout, layoutOf, settledLayout, type Layout } from './split-layout';
 import { present } from '../../../platform/present';
@@ -194,13 +194,13 @@ let stopKeeping: (() => void) | null = null;
 /* fills the state from what the workbench store kept; called once the project is open, which read the items it names
    wherever they are in the hierarchy */
 export function bindState(): void {
-  const saved = project.workbench.state;
-  const item = (id: string): Item | undefined => project.solution.byId(id);
+  const saved = openedProject().workbench.state;
+  const item = (id: string): Item | undefined => openedProject().solution.byId(id);
   const [dock, act] = layoutFrom(saved.docks, saved.active);
-  const document = item(saved.documentId) ?? ROOT;
+  const document = item(saved.documentId) ?? rootItem();
   const tabs = saved.tabIds.map(item).filter((item): item is Item => !!item);
   fillState({
-    selected: item(saved.selectedId) ?? ROOT,
+    selected: item(saved.selectedId) ?? rootItem(),
     document,
     tabs,
     editors: layoutOf(saved.editors, item, { tabs, document }),
@@ -266,7 +266,7 @@ export function windowState(): WindowState {
     documentId: kept(state.document),
     tabIds: state.tabs.filter(tab => !tab.pseudo && alive(tab)).map(tab => tab.id),
     editors: keptLayout(state.editors, { tabs: state.tabs, document: state.document }, kept),
-    expandedIds: [...state.expanded].filter(id => !!project.solution.byId(id)),
+    expandedIds: [...state.expanded].filter(id => !!openedProject().solution.byId(id)),
     documentModes: { ...state.documentModes },
     views: { ...state.views },
     ownViews: [...state.ownViews],
@@ -282,7 +282,7 @@ export function windowState(): WindowState {
 }
 /* hands the state to the workbench store, which keeps it a moment later */
 export function keep(): void {
-  project.workbench.keepSoon(windowState);
+  openedProject().workbench.keepSoon(windowState);
   /* and this browser remembers where the tool windows are, so the next window waits for its project in their shape */
   lastLayout.set({
     docks: { ...state.docks },

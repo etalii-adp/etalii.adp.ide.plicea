@@ -66,10 +66,8 @@ function moduleOf(code: string, path: string): unknown {
     return new AsyncFunction(`"use strict";\n${code.slice(0, named.index)}\nreturn { ${exported.join(', ')} };`)();
   }
   if (code.startsWith('export default ')) {
-    return {
-      // oxlint-disable-next-line no-new-func, typescript/no-implied-eval -- the index of the packages the build made, carried inside the program
-      default: new Function(`"use strict";\nreturn ${code.replace(DEFAULT_EXPORT, '').replace(/;\s*$/, '')};`)(),
-    };
+    /* an index of the packages: tool-index.mjs writes what it exports as JSON */
+    return { default: JSON.parse(code.replace(DEFAULT_EXPORT, '').replace(/;\s*$/, '')) };
   }
   throw new Error(`${PACKAGES}/${path} is no module the program can run`);
 }

@@ -18,9 +18,9 @@ import { linkRepo, movable, move, newItemMenu, rename, saveAsEntry } from './exp
 import { EDITS, editEntries } from './edits';
 import { KEYS, keyScope, listenKeys } from '../keys';
 import { KINDS } from './kinds';
-import { binary, crumbsOf, linkedRepos, modeOf, path, lockedWhy, ROOT, tabOf } from './model';
+import { binary, crumbsOf, linkedRepos, modeOf, path, lockedWhy, rootItem, tabOf } from './model';
 import { levelOf, openDoc, pick } from './open';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { gitPart, linksPart } from './given-parts';
 import { openAbout } from './about';
 import { withApp } from './app';
@@ -33,7 +33,7 @@ import { next } from './views';
 import { undo, undoLabels } from './undo';
 import { problemsPart } from './given-parts';
 import { own, state } from './state';
-import { act, project, refused, storage, turnsWaiting } from './storage';
+import { act, openedProject, refused, pageStorage, turnsWaiting } from './storage';
 import { goingEntries } from './tools/merge';
 import { editorTabsEntries, oneGroup } from './splits';
 
@@ -50,17 +50,17 @@ const git = (command: Promise<{ message: string }>): void => {
   void act(command);
 };
 const fetched = (): void => {
-  git(project.git.fetch());
+  git(openedProject().git.fetch());
 };
 const signOut = (): void => {
   sharing().stopAll();
   /* a page with a sign-in of its own shows that one; the others go to the login page */
-  if (portal.signedOut) {
-    return void storage.identity.signOut().then(portal.signedOut, portal.signedOut);
+  if (pagePortal().signedOut) {
+    return void pageStorage().identity.signOut().then(pagePortal().signedOut, pagePortal().signedOut);
   }
   /* the login page shows once the sign-in ended, so that it does not load with the old token and lead on again */
-  void storage.identity
-    .signOut()
+  void pageStorage()
+    .identity.signOut()
     .catch(ignored('client/common/ide/titlebar'))
     .finally(() => {
       go('login');
@@ -75,18 +75,20 @@ const startOver = (): void => {
     'Start Over',
     () => {
       toast('Taking the published version again…');
-      void storage.startOver().then(() => {
-        location.reload();
-      });
+      void pageStorage()
+        .startOver()
+        .then(() => {
+          location.reload();
+        });
     },
   );
 };
 /* the online version's administration portal is signed in by the online version itself, and has nothing to sign out of (spec 105,
    FR-023); every other page of it signs out as the program's do (amendment 1, FR-036) */
-const signsOut = (): boolean => !(visitsClone() && portal.single);
+const signsOut = (): boolean => !(visitsClone() && pagePortal().single);
 /* Sign Out, and Start Over in the online version on a clone (FR-021) */
 const leaving = (): MenuEntry[] => [
-  ...(storage.canStartOver ? [{ label: 'Start Over', action: startOver }] : []),
+  ...(pageStorage().canStartOver ? [{ label: 'Start Over', action: startOver }] : []),
   ...(signsOut() ? [{ label: 'Sign Out', action: signOut }] : []),
 ];
 
@@ -151,7 +153,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     {
       label: 'Link Repository',
       action: () => {
-        linkRepo(project.solution.suggestedLink.parent ?? ROOT);
+        linkRepo(openedProject().solution.suggestedLink.parent ?? rootItem());
       },
     },
     /* what is selected in the Explorer, saved to the computer, where the page runs in a browser */
@@ -261,10 +263,10 @@ const menus = (): Record<string, MenuEntry[]> => ({
       label: 'Validate Solution',
       action: () => {
         show('problems');
-        void act(project.status.validate());
+        void act(openedProject().status.validate());
       },
     },
-    { label: 'Run Test Suites', action: () => void act(project.status.runTestSuites()) },
+    { label: 'Run Test Suites', action: () => void act(openedProject().status.runTestSuites()) },
     { label: 'Generate Documentation' },
   ],
   Git: [
@@ -274,7 +276,7 @@ const menus = (): Record<string, MenuEntry[]> => ({
     GIT.update,
     GIT.fetch,
     { label: 'Manage Remotes', action: () => gitPart()?.manageRemotes('') },
-    { label: 'Forget Credentials', action: () => void act(project.git.forgetCredentials()) },
+    { label: 'Forget Credentials', action: () => void act(openedProject().git.forgetCredentials()) },
     {
       label: 'Update Method',
       submenu: [
@@ -352,10 +354,10 @@ const menus = (): Record<string, MenuEntry[]> => ({
         oneGroup();
         state.tabs = [];
         sharing().stopAll();
-        openDoc(ROOT);
+        openDoc(rootItem());
       },
     },
-    !portal.guest && { label: 'Editor Tabs', submenu: editorTabsEntries() },
+    !pagePortal().guest && { label: 'Editor Tabs', submenu: editorTabsEntries() },
   ],
   Help: [
     {
@@ -381,11 +383,11 @@ const ofTools = (): Record<string, MenuEntry[]> => {
   }
   return all;
 };
-const shownMenus = (): Record<string, MenuEntry[]> => withApp(portal.menus ? portal.menus(ofTools()) : ofTools());
+const shownMenus = (): Record<string, MenuEntry[]> => withApp(pagePortal().menus?.(ofTools()) ?? ofTools());
 
 /* draws what the title bar says of git: the branch, and how many commits it is behind and ahead */
 export function renderTitle(): void {
-  const { branch, behind, ahead, operation } = project.git;
+  const { branch, behind, ahead, operation } = openedProject().git;
   draw($('#w-branch'), h(BranchLabel, { branch, operation }));
   draw($('#w-pull'), h(SyncCount, { way: 'behind', count: behind }));
   draw($('#w-push'), h(SyncCount, { way: 'ahead', count: ahead }));
@@ -395,13 +397,13 @@ export function renderTitle(): void {
 let waiting = false;
 /* what the status bar says of the storage, when it is not simply there */
 const storageNote = (): string =>
-  storage.state === 'offline'
+  pageStorage().state === 'offline'
     ? 'Storage offline'
-    : storage.state === 'connecting'
+    : pageStorage().state === 'connecting'
       ? 'Connecting to the storage…'
       : waiting
         ? 'Waiting for the storage…'
-        : storage.notice;
+        : pageStorage().notice;
 
 /* the errors the status bar counted when it was drawn last, and how many times they grew in number since the page
    started: each time, the button that opens the Problems draws the eye again */
@@ -421,7 +423,7 @@ export function renderStatus(): void {
     risen++;
   }
   errorsBefore = errors;
-  const { branch, behind, ahead, fetched: when } = project.git;
+  const { branch, behind, ahead, fetched: when } = openedProject().git;
   const note = storageNote();
   const tab = tabOf(item);
   const code = tab ? false : item.pseudo ? !item.entries && !binary(item) : KINDS[item.kind].tool === 'code';
@@ -447,13 +449,13 @@ export function renderStatus(): void {
               : 'Logical Structure',
       code,
       linked: linkedRepos().length,
-      environments: project.status.environments.map(environment => environment.note),
+      environments: openedProject().status.environments.map(environment => environment.note),
       git: !!gitPart(),
       branch,
       behind,
       ahead,
       fetched: when,
-      storage: note ? { text: note, offline: storage.state === 'offline' } : null,
+      storage: note ? { text: note, offline: pageStorage().state === 'offline' } : null,
       noRemote: gitPart()?.noRemote() ?? '',
       defineRemote: () => gitPart()?.manageRemotes(),
       toggle,
@@ -465,8 +467,8 @@ export function renderStatus(): void {
 export function mountTitlebar(): void {
   const root = document.documentElement;
   const at = (event: MouseEvent): HTMLElement => event.currentTarget as HTMLElement;
-  const { info } = project;
-  const { user } = storage.identity;
+  const { info } = openedProject();
+  const { user } = pageStorage().identity;
   document.title = `${info.name} · Plicea`;
   draw(
     $('#menus'),
@@ -486,7 +488,7 @@ export function mountTitlebar(): void {
     menuAt(at(event), [
       ...Object.keys(all).map(menuName => ({ label: menuName, submenu: all[menuName] })),
       /* a page that shows one project has no other page to go to */
-      ...(portal.single
+      ...(pagePortal().single
         ? []
         : ([
             '-',
@@ -514,21 +516,23 @@ export function mountTitlebar(): void {
   };
   /* another project opens in this window, when it can be opened here */
   const open = (id: string): void => {
-    storage.projects.open(id).then(() => {
-      project.workbench.keepNow();
-      visit.set('project', id);
-      location.reload();
-    }, refused);
+    pageStorage()
+      .projects.open(id)
+      .then(() => {
+        openedProject().workbench.keepNow();
+        visit.set('project', id);
+        location.reload();
+      }, refused);
   };
   draw($('#w-proj'), h(ProjectLabel, { initials: info.initials, name: info.name }));
   $('#w-proj').onclick = event =>
-    !portal.single &&
+    !pagePortal().single &&
     menuAt(at(event), [
       { heading: 'Open project' },
       { label: info.name, checked: true },
       { heading: 'Recent' },
-      ...storage.projects.list
-        .filter(project => project.id !== info.id && !project.asset)
+      ...pageStorage()
+        .projects.list.filter(project => project.id !== info.id && !project.asset)
         .slice(0, 2)
         .map(project => ({
           label: project.name,
@@ -568,10 +572,10 @@ export function mountTitlebar(): void {
   $('#w-fetch').onclick = fetched;
 
   /* the run widget (runs.ts): a page that shows one project, which is no solution, has nothing to run */
-  if (portal.single) {
+  if (pagePortal().single) {
     $('.runw').style.display = 'none';
   }
-  if (!portal.single) {
+  if (!pagePortal().single) {
     showRuns();
   }
   $('#w-run').onclick = event => void openRuns(at(event));
@@ -626,7 +630,7 @@ export function mountTitlebar(): void {
       },
     ];
     /* the shared view of a collaboration offers the theme alone (spec 102, FR-008) */
-    if (portal.guest) {
+    if (pagePortal().guest) {
       menu(themes, rect.right - 210, rect.bottom + 3);
       return;
     }
@@ -678,7 +682,7 @@ export function mountTitlebar(): void {
       [
         { heading: `${user.name} · ${user.email}` },
         { label: 'Account Settings', icon: 'user' },
-        ...(portal.single
+        ...(pagePortal().single
           ? []
           : [
               {
@@ -695,12 +699,12 @@ export function mountTitlebar(): void {
     );
   };
 
-  storage.onWaiting(on => {
+  pageStorage().onWaiting(on => {
     waiting = on;
     mine.changed();
   });
-  storage.onState(mine.changed);
-  storage.onNotice(mine.changed);
+  pageStorage().onState(mine.changed);
+  pageStorage().onNotice(mine.changed);
 
   /* The keys answer where the focus is (keys.ts, listenKeys): the scope that has it first, then the document area with
      the commands it takes for what is selected in the document that shows (edits.ts), and then the IDE's own commands,

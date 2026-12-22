@@ -25,7 +25,7 @@ import {
 import { openDoc, pick } from './open';
 import { state, toolChanged, update } from './state';
 import { onAnimated, toggleAnimated } from './animated';
-import { act, project, refused } from './storage';
+import { act, openedProject, refused } from './storage';
 import { toolboxPart } from './given-parts';
 import type { ToolboxGroup } from './types';
 import { curve, curveLeft } from './tools/shared';
@@ -617,7 +617,7 @@ function relate(
         paint();
       }
       const before = was ? ([was[0].id, was[1].id] as const) : null;
-      void act(project.levels.setFlow(canvas.level, before, [pair[0].id, pair[1].id])).then(done => {
+      void act(openedProject().levels.setFlow(canvas.level, before, [pair[0].id, pair[1].id])).then(done => {
         const now = shown();
         /* refused: it does not come */
         if (!done && now.coming === key) {
@@ -747,7 +747,7 @@ function key(event: KeyboardEvent): boolean {
   if (picked && pressed(event, KEYS.remove)) {
     canvas.picked = null;
     const was = [canvas.items[picked.from].id, canvas.items[picked.to].id] as const;
-    void act(project.levels.setFlow(level, was, null)).then(() => {
+    void act(openedProject().levels.setFlow(level, was, null)).then(() => {
       paint();
     });
     return true;
@@ -775,11 +775,13 @@ function key(event: KeyboardEvent): boolean {
       canvas.places[j] = { x: canvas.places[j].x + arrow[0] * far, y: canvas.places[j].y + arrow[1] * far };
     }
     paint();
-    project.levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]]))).then(() => {
-      if (live === canvas) {
-        paint();
-      }
-    }, refused);
+    openedProject()
+      .levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]])))
+      .then(() => {
+        if (live === canvas) {
+          paint();
+        }
+      }, refused);
     return true;
   }
   if (event.key === 'Backspace' && !event.ctrlKey && !event.altKey && level.parent) {
@@ -944,11 +946,13 @@ const on: CanvasActions = {
         return;
       }
       if (moved) {
-        project.levels.setLayout(now.level, new Map(now.items.map((item, j) => [item.id, now.places[j]]))).then(() => {
-          if (live === now) {
-            paint();
-          }
-        }, refused);
+        openedProject()
+          .levels.setLayout(now.level, new Map(now.items.map((item, j) => [item.id, now.places[j]])))
+          .then(() => {
+            if (live === now) {
+              paint();
+            }
+          }, refused);
         return;
       }
       /* a second click on the same card within a moment goes into it */
@@ -1016,17 +1020,19 @@ const on: CanvasActions = {
   shared: () => {
     const level = live?.level;
     if (level) {
-      project.levels.resetLayout(level).then(() => {
-        update('views', all => void delete all[level.id]);
-        /* the Properties say where the settings are from, which is its .adp alone from now on */
-        toolChanged({ view: true, sheet: true });
-      }, refused);
+      openedProject()
+        .levels.resetLayout(level)
+        .then(() => {
+          update('views', all => void delete all[level.id]);
+          /* the Properties say where the settings are from, which is its .adp alone from now on */
+          toolChanged({ view: true, sheet: true });
+        }, refused);
     }
   },
   share: () => {
     const level = live?.level;
     if (level) {
-      void act(project.levels.shareLayout(level)).then(() => {
+      void act(openedProject().levels.shareLayout(level)).then(() => {
         toolChanged();
       });
     }
@@ -1145,7 +1151,7 @@ export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
   /* where the keys went when it was asked for: the canvas takes them at the end only where nothing else took them
      while the item was made, such as another entry of the Toolbox */
   const keysWere = document.activeElement;
-  const made = await act(project.solution.add(level, kind));
+  const made = await act(openedProject().solution.add(level, kind));
   if (!made) {
     return;
   }
@@ -1162,8 +1168,8 @@ export async function addToCanvas(kind: KindName, at?: Point): Promise<void> {
       x: Math.round((at.x - surfaceRect.left - canvas.view.x) / canvas.view.k - (card?.offsetWidth ?? 220) / 2),
       y: Math.round((at.y - surfaceRect.top - canvas.view.y) / canvas.view.k - (card?.offsetHeight ?? 80) / 2),
     };
-    await project.levels
-      .setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]])))
+    await openedProject()
+      .levels.setLayout(level, new Map(canvas.items.map((item, j) => [item.id, canvas.places[j]])))
       .catch(refused);
   }
   pick(made.item);

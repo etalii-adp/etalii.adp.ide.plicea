@@ -21,14 +21,14 @@ import {
   unwritable,
 } from './model';
 import { inspect, openDoc, pick, uninspect } from './open';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { toolSetting } from './layered';
 import { onItsWay, undo } from './undo';
 import { debugPart, linksPart, problemsPart } from './given-parts';
 import { failed } from './failed';
 import { state, toolChanged, update } from './state';
 import { toggleAnimated } from './animated';
-import { act, project, refused, storage } from './storage';
+import { act, openedProject, refused, pageStorage } from './storage';
 import { toolboxPart } from './given-parts';
 import { codeTool } from './tools/code';
 import {
@@ -55,7 +55,7 @@ export const toolHost: ToolHost = {
     /* a tool says what it shows changed; the page knows which of its parts show it */
     redraw: toolChanged,
     document: () => state.document,
-    me: () => storage.identity.user.name,
+    me: () => pageStorage().identity.user.name,
     viewOf: id => state.views[id],
     setView: (id, view) => {
       update('views', all => void (all[id] = view));
@@ -93,20 +93,20 @@ export const toolHost: ToolHost = {
     clipboard: copied,
   },
   hierarchy: {
-    doc: item => project.content.doc(item),
-    state: item => project.content.state(item),
-    held: item => project.content.held(item),
-    onArrive: listener => project.content.onArrive(listener),
-    file: (owner, path, outdated) => project.content.file(owner, path, outdated),
-    saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
-    saveFiles: (writes, label) => project.content.writeTexts(writes, label),
+    doc: item => openedProject().content.doc(item),
+    state: item => openedProject().content.state(item),
+    held: item => openedProject().content.held(item),
+    onArrive: listener => openedProject().content.onArrive(listener),
+    file: (owner, path, outdated) => openedProject().content.file(owner, path, outdated),
+    saveFile: (owner, path, text, version) => openedProject().content.save(owner, text, version, { owner, path }),
+    saveFiles: (writes, label) => openedProject().content.writeTexts(writes, label),
     onItsWay,
-    add: (parent, kind) => project.solution.add(parent, kind),
-    setEntryKey: (item, key, value) => project.solution.setEntryKey(item, key, value),
-    options: name => storage.catalogue.options(name),
+    add: (parent, kind) => openedProject().solution.add(parent, kind),
+    setEntryKey: (item, key, value) => openedProject().solution.setEntryKey(item, key, value),
+    options: name => pageStorage().catalogue.options(name),
     act,
     refused,
-    run: item => act(project.status.run(item)),
+    run: item => act(openedProject().status.run(item)),
     byId,
     byPath,
     addressOf,
@@ -139,7 +139,7 @@ export const toolHost: ToolHost = {
   },
   /* the host's collaborations, or the shared view's own where the page is one */
   get collaboration() {
-    return portal.collaborate ?? sharing().collaborate;
+    return pagePortal().collaborate ?? sharing().collaborate;
   },
   /* the icons (ide-symbols): an item's in its colour, as the page knows its kind */
   symbols: {
@@ -157,8 +157,8 @@ export const toolHost: ToolHost = {
   },
   /* what a tool's page asks its own service, and what that service tells it (ide-io) */
   service: {
-    call: (item, name, args) => project.tools.call(item.id, name, args ?? {}),
-    on: (kind, topic, run) => project.tools.on(kind, topic, run),
+    call: (item, name, args) => openedProject().tools.call(item.id, name, args ?? {}),
+    on: (kind, topic, run) => openedProject().tools.on(kind, topic, run),
   },
   /* debugging a program a tool starts under its debugger (ide-debug), where the page was given the part that debugs */
   debug: {
@@ -168,6 +168,6 @@ export const toolHost: ToolHost = {
   /* the administration (ide-administration): the portal's store and what an administrator does, where the page is
      the administration portal; elsewhere it is none of the page's */
   get administration(): HostAdministration {
-    return portal.administration ?? none('administration');
+    return pagePortal().administration ?? none('administration');
   },
 };
