@@ -455,6 +455,7 @@ export class ProjectTools implements ToolsRun {
       loaded: true,
       needs: needsGiven(loaded.package.needs),
       runsOn: placesOf(loaded),
+      ...(loaded.shared.tag ? { tag: loaded.shared.tag } : {}),
       /* a tool without a kind has its row on Settings > Tools by its label and the name it is called by, as one
          Plicea comes with: also one that was not there when the program started (Peter, 2026-12-21) */
       ...(loaded.shared.kind
@@ -703,7 +704,10 @@ export class ProjectTools implements ToolsRun {
               : {}),
             ...(hash ? { hash } : {}),
             ...(loaded && loadedOf.has(tool)
-              ? { runsOn: placesOf(present(loadedOf.get(tool), 'loadedOf.get(tool)')) }
+              ? {
+                  runsOn: placesOf(present(loadedOf.get(tool), 'loadedOf.get(tool)')),
+                  tag: loadedOf.get(tool)?.shared.tag,
+                }
               : {}),
           };
         }),

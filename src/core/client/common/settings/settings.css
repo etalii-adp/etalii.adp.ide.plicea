@@ -121,6 +121,17 @@
 .st-info.st-warn {
   color: var(--amber);
 }
+/* a tool's tag, as "showcase": drawn as the tag of a row of the Explorer */
+.st-info.st-tag {
+  width: auto;
+  height: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 10.5px;
+  line-height: 1;
+}
 .st-info:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
@@ -205,19 +216,6 @@
 .st-row .in {
   height: 24px;
 }
-/* a switch, with the info icon that says why it cannot be changed to its left, outside its place, so that the switches
-   of all rows stay in one line */
-.st-toggle {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  flex: none;
-}
-.st-toggle > .st-info-at {
-  position: absolute;
-  right: calc(100% + 4px);
-}
 .st-row input[type='checkbox'] {
   justify-self: start;
   flex: none;
@@ -244,14 +242,6 @@
 }
 .st-key:focus {
   outline: 2px solid var(--accent);
-}
-/* where a tool can run, beside its name: said by the tool, and no field */
-.st-runs {
-  flex: none;
-  margin-left: auto;
-  padding-right: 8px;
-  color: var(--dim);
-  font-size: 11px;
 }
 .st-from {
   color: var(--dim);

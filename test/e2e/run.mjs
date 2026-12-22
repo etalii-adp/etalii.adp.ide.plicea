@@ -8319,22 +8319,58 @@ await test('settings: a tool that is switched off for the project is not used, a
   await page.locator('#doc .km-mind').waitFor();
 });
 
-await test('settings: each tool says where it can run, and one that runs on a computer alone is off in the online version and cannot be switched on or added', async (context, errors) => {
+await test('settings: a tool that runs on a computer alone is off in the online version and cannot be switched on, and says why beside its name', async (context, errors) => {
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html?backend=browser');
   /* the page takes no key until it is drawn */
   await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
   await page.keyboard.press('Control+Alt+s');
   await page.locator('.st-page[data-page="Tools"]').click();
-  const said = name => page.locator(`.st-row[data-key="tools.${name}"] .st-runs`).innerText();
-  assert((await said('mindmap')) === 'Web and local', `the mind map says it runs on ${await said('mindmap')}`);
   assert(await page.locator('[id="st-tools.mindmap"]').isChecked(), 'the mind map is off');
   for (const name of ['claudeproject', 'overpass']) {
-    assert((await said(name)) === 'Local only', `${name} says it runs on ${await said(name)}`);
     const toggle = page.locator(`[id="st-tools.${name}"]`);
     assert(!(await toggle.isChecked()), `${name} is on in the online version`);
     assert(await toggle.isDisabled(), `${name} can be switched on in the online version`);
+    const icon = page.locator(`.st-row[data-key="tools.${name}"] .st-label .st-info-at:has(.st-info:not(.st-warn))`);
+    const why = icon.locator('.st-tip', { hasText: 'so it is off in the online version' });
+    assert((await why.count()) === 1, `${name} does not say why it is off`);
   }
+  /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
+     in the file of its ontology and is no kind of its own here, so it has no row */
+  const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
+  assert((await marks.count()) === 17, `${await marks.count()} tools are tagged showcase, and not 17`);
+  await page.locator('.st-row[data-key="tools.schema"] .st-tag').hover();
+  await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
+  assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-tag').count()), 'the mind map has a tag');
+  /* the icons beside a tool's name, why it cannot be switched and the warning that its settings cannot be set here,
+     stand after the name and one after the other, whichever level is chosen */
+  let both = 0;
+  for (const level of await page.locator('#settings [data-level]:enabled').all()) {
+    await level.click();
+    const rows = await page.locator('#settings .st-row').evaluateAll(all =>
+      all.map(one => ({
+        key: one.dataset.key,
+        edges: [one.querySelector('label'), ...one.querySelectorAll('.st-info')]
+          .map(part => part.getBoundingClientRect())
+          .filter(box => box.width)
+          .map(({ left, right }) => ({ left, right })),
+      })),
+    );
+    both += rows.filter(one => one.edges.length > 2).length;
+    const over = rows.filter(one => one.edges.some((edge, i) => i && edge.left < one.edges[i - 1].right));
+    assert(!over.length, `icons overlap on ${over.map(one => one.key).join(', ')}`);
+  }
+  assert(both, 'no tool shows two icons, so nothing was measured');
+  /* the tools of a query and of a data source can be switched off, and a data source then still opens, as its text */
+  await page.locator('[id="st-tools.code"]').uncheck();
+  await page.locator('[id="st-tools.source"]').uncheck();
+  await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+  await page.locator('#settings').waitFor({ state: 'detached' });
+  await expand(page, 'Ingestion');
+  await expand(page, 'Sources');
+  await page.locator('#tree .row', { hasText: 'smart-meter' }).first().dblclick();
+  await page.locator('#doc .code').waitFor();
+  await page.keyboard.press('Control+Alt+s');
   await page.keyboard.press('Escape');
   await page.locator('#settings').waitFor({ state: 'detached' });
 });

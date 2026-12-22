@@ -47,11 +47,17 @@ export interface SettingRow {
   note?: string;
   /* what a tooltip on the row's name says, as the tools a tool depends on, one to a line */
   tip?: string;
+  /* the tag of the row's tool, shown beside its name */
+  tag?: Tag;
   /* what its tool is asked to say what it comes to where the program runs, with the tool's settings as the dialog holds
      them: the row says the answer below its field */
   found?: FoundAsked;
-  /* where the tool of the row can run, in words: shown beside its name, and changed by nobody */
-  runsOn?: string;
+}
+
+/* a word shown as a tag beside a name, as "showcase", and what its tooltip says */
+export interface Tag {
+  readonly name: string;
+  readonly about: string;
 }
 
 /* a setting whose tool says what it comes to, as the program a path leads to and its version (ToolSetting.found) */

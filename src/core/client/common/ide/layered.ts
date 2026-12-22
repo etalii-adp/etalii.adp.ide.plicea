@@ -44,6 +44,7 @@ import { pagePortal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
 import { openedProject, pageStorage } from './storage';
 import type { EntryColumn, ToolSetting } from '../tool/types';
+import type { Tag } from '../settings/dialog';
 import { present } from '../../../platform/present';
 
 export type LevelName = 'host' | 'user' | 'workspace' | 'project';
@@ -67,8 +68,8 @@ export interface Setting {
   readonly note?: string;
   /* what the dialog says in a tooltip on the setting's name, as the tools a tool depends on, one to a line */
   readonly tip?: string;
-  /* where the tool of the row can run, in words, which the dialog shows and nobody changes */
-  readonly runsOn?: string;
+  /* the tag of the row's tool, as "showcase", and what the dialog says of it in a tooltip */
+  readonly tag?: Tag;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
   readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
   readonly options?: ReadonlyArray<readonly [string, string]>;
@@ -392,6 +393,16 @@ export const settings = (): readonly Setting[] => [
     .flatMap(one => toolRow(one.name, one.label, one.tool)),
   ...toolSettings(),
 ];
+/* the tag beside a tool's name, as the tool says it of itself (Peter, 2026-12-22), and what its tooltip says */
+const TAGS_SAID: Readonly<Record<string, string>> = {
+  showcase: 'This is an example tool: it shows what such a tool could look like, and does not do all of its work.',
+  preview: 'This tool is a preview: it can be tried, and may still change a lot.',
+  beta: 'This tool is in beta: it is nearly done, and may still have faults.',
+};
+function tagOf(tool: string): Tag | undefined {
+  const tag = openedProject()?.layers.toolTags[tool];
+  return tag ? { name: tag, about: TAGS_SAID[tag] ?? `This tool is tagged "${tag}".` } : undefined;
+}
 /* The row of a tool on Tools, the same for every tool: whether it is used, and at which version, beside each other.
    A tool is named by its kind, or, where it has none, by the name it is called (OSM Overpass). */
 function toolRow(name: string, label: string, tool: string): Setting[] {
@@ -403,7 +414,7 @@ function toolRow(name: string, label: string, tool: string): Setting[] {
       kind: 'toggle',
       fallback: true,
       ...needsNote(tool || name),
-      ...placesNote(tool || name),
+      tag: tagOf(tool || name),
     },
     {
       key: TOOL_VERSION_KEY + name,
@@ -416,13 +427,6 @@ function toolRow(name: string, label: string, tool: string): Setting[] {
     },
   ];
 }
-/* where a tool can run, as its row on Tools shows it: as the tool says it of itself, where the storage says so */
-function placesNote(tool: string): { runsOn?: string } {
-  const places = openedProject()?.layers.toolPlaces[tool];
-  return places?.length ? { runsOn: placesSaid(places) } : {};
-}
-export const placesSaid = (places: readonly string[]): string =>
-  places.includes('web') ? (places.includes('local') ? 'Web and local' : 'Web only') : 'Local only';
 /* Why a tool of a row of Tools is off here and cannot be switched on, in words: it does not run where Plicea does, or
    cannot run without a tool that does not; nothing where it can. */
 export function notHereSaid(name: string, rows: ReturnType<typeof toolRows> = toolRows()): string {
@@ -452,6 +456,13 @@ export function toolRows(): ReadonlyArray<{ name: string; label: string; tool: s
   const rows = new Map<string, { name: string; label: string; tool: string }>();
   for (const kind of toolKinds()) {
     rows.set(kind.name, { name: kind.name, label: kind.label, tool: toolOf(kind.type ?? '') });
+  }
+  /* a tool with a tag has its row also where its kind opens as text or as a folder here */
+  for (const kind of Object.values(pageStorage().catalogue.kinds)) {
+    const tool = toolOf(kind.type ?? '');
+    if (tagOf(tool)) {
+      rows.set(kind.name, { name: kind.name, label: kind.label, tool });
+    }
   }
   for (const one of openedProject()?.layers.toolVersions ?? []) {
     if (one.name && one.label && !rows.has(one.name)) {

@@ -134,16 +134,19 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     if (!overpass?.startsWith('Tool id: data-gis-osm-overpass'))
       throw new Error(`OSM Overpass's name says ${overpass}`);
     /* a tool another tool that is on cannot run without cannot be switched off, and says which in the tooltip of an
-       info icon left of its switch, not under its row (Peter, 2026-12-21); once one of those is off in the dialog, it
+       info icon right of its name, not under its row (Peter, 2026-12-22); once one of those is off in the dialog, it
        no longer names it */
     const library = page.locator('[id="st-tools.dotnet"]');
-    const why = page.locator('.st-row[data-key="tools.dotnet"] .st-toggle .st-info');
+    const why = page.locator('.st-row[data-key="tools.dotnet"] .st-label .st-info:not(.st-warn)');
     if (!(await library.isDisabled())) throw new Error('the .NET library can be switched off while tools need it');
     if (await page.locator('.st-row[data-key="tools.dotnet"] .st-locked').count())
       throw new Error('why the .NET library cannot be switched off is still said under its row');
-    const [icon, box] = [await why.boundingBox(), await library.boundingBox()];
-    if (!icon || !box || icon.x + icon.width > box.x)
-      throw new Error("the info icon is not left of the library's switch");
+    const [icon, name] = [
+      await why.boundingBox(),
+      await page.locator('.st-row[data-key="tools.dotnet"] label').boundingBox(),
+    ];
+    if (!icon || !name || icon.x < name.x + name.width || icon.x > name.x + name.width + 12)
+      throw new Error("the info icon is not right after the library's name");
     await why.hover();
     const tip = page.locator('.st-row[data-key="tools.dotnet"] .st-tip:not([hidden])');
     await tip.waitFor();

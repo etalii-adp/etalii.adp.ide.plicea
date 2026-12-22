@@ -244,6 +244,7 @@ function rowsWith(
         ...(setting.shownWhen ? { shownWhen: setting.shownWhen } : {}),
         ...(setting.note ? { note: setting.note } : {}),
         ...(setting.tip ? { tip: setting.tip } : {}),
+        ...(setting.tag ? { tag: setting.tag } : {}),
         ...(setting.found
           ? {
               found: {
@@ -257,7 +258,6 @@ function rowsWith(
               },
             }
           : {}),
-        ...(setting.runsOn ? { runsOn: setting.runsOn } : {}),
         ...agentRow(setting.key, level),
         ...neededRow(setting.key, holds, tools),
       };

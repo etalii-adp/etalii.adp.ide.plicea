@@ -32,5 +32,8 @@ export const needs = [
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
+/* what Settings > Tools tags it with (src/core/platform/kind.ts, ToolShared) */
+export const tag = 'showcase';
+
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, tag } satisfies ToolShared;

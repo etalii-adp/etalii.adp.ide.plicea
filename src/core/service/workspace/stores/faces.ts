@@ -85,6 +85,8 @@ export type RunningVersion = ToolVersionThere & {
   hash?: string;
   /* where it can run, where the program loaded it or added it (src/core/platform/kind.ts, ToolPlace) */
   runsOn?: readonly ToolPlace[];
+  /* its tag, where the program loaded it or added it and it has one (ToolShared.tag) */
+  tag?: string;
 };
 /** The versions of tools each project runs (../tool-loading.ts, ProjectTools). */
 export interface ToolsRun {

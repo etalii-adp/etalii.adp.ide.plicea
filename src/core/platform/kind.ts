@@ -251,6 +251,9 @@ export interface ToolShared {
   readonly needs?: readonly ToolNeed[];
   /* where it can run, one place at least (ToolPlace); a system tool runs on each */
   readonly runsOn: readonly ToolPlace[];
+  /* a word that says how far the tool is, as 'preview', 'beta' or 'showcase': Settings > Tools shows it as a tag beside
+     the tool's name; most tools have none */
+  readonly tag?: string;
   /* what a new item of it starts with where a person adds it: a small document that shows what the tool is for */
   readonly newExampleFile?: (name: string) => unknown;
   /* what a new item of it starts with where the agent adds it, to fill it itself: the structure of its document and no
