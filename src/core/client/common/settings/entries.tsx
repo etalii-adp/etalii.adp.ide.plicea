@@ -26,7 +26,7 @@ export const EntriesAdd = ({ row, on, off }: { row: EntriesRow; on: EntriesActio
 
 /** The entries of the list, a row of fields each, under the setting's row. */
 export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boolean }): VNode => {
-  const { row, on, entries, columns, locked, keep, move, remove, template } = useEntries(props);
+  const { row, on, entries, columns, locked, heldOf, nextOf, set, move, remove, template } = useEntries(props);
 
   if (!entries.length) {
     return (
@@ -42,7 +42,7 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
           .flatMap(column => {
             const said =
               column.kind === 'text' && entry[column.key]
-                ? column.refused?.(present(entry[column.key], 'entry[column.key]'))
+                ? column.refused?.(present(entry[column.key], 'entry[column.key]'), entry)
                 : undefined;
             return said ? [said] : [];
           })
@@ -76,13 +76,34 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
                   />
                 );
               }
-              const value = entry[column.key] ?? '';
-              const wrong = value ? column.refused?.(value) : undefined;
+              const value = heldOf(entry, column);
+              if (column.kind === 'choice') {
+                return (
+                  <select
+                    class={'in st-entry-' + column.key}
+                    value={value}
+                    aria-label={`${column.label} of entry ${at + 1}`}
+                    title={column.label}
+                    disabled={locked}
+                    onChange={event => {
+                      set(at, column.key, event.currentTarget.value);
+                    }}
+                  >
+                    {(column.options ?? []).map(([option, label]) => (
+                      <option value={option}>{label}</option>
+                    ))}
+                  </select>
+                );
+              }
+              const wrong = value ? column.refused?.(value, entry) : undefined;
               return (
                 <input
                   class={'in st-entry-' + column.key}
                   value={value}
-                  placeholder={column.placeholder ?? column.label}
+                  placeholder={
+                    (typeof column.placeholder === 'function' ? column.placeholder(entry) : column.placeholder) ??
+                    column.label
+                  }
                   aria-label={`${column.label} of entry ${at + 1}`}
                   aria-invalid={wrong ? true : undefined}
                   title={wrong ?? column.label}
@@ -90,11 +111,7 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
                   spellcheck={false}
                   disabled={locked}
                   onChange={event => {
-                    keep(
-                      entries.map((one, index) =>
-                        index === at ? { ...one, [column.key]: event.currentTarget.value.trim() } : one,
-                      ),
-                    );
+                    set(at, column.key, event.currentTarget.value.trim());
                   }}
                 />
               );
@@ -104,7 +121,7 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
               class="ib"
               title="Move up"
               aria-label={`Move entry ${at + 1} up`}
-              disabled={locked || at === 0}
+              disabled={locked || nextOf(at, -1) === undefined}
               onClick={() => {
                 move(at, -1);
               }}
@@ -116,7 +133,7 @@ export const Entries = (props: { row: EntriesRow; on: EntriesActions; off: boole
               class="ib"
               title="Move down"
               aria-label={`Move entry ${at + 1} down`}
-              disabled={locked || at === entries.length - 1}
+              disabled={locked || nextOf(at, 1) === undefined}
               onClick={() => {
                 move(at, 1);
               }}

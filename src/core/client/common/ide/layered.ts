@@ -27,10 +27,8 @@ import {
   levelledSettingOf,
   levelledValueRefused,
   settableAt,
-  TOOL_FOLDERS,
   TOOL_OWN_PREFIX,
   TOOL_SECRET_PREFIX,
-  TOOL_REPOSITORIES,
 } from '../../../storage/rules';
 import { chosenVersion, compareVersions, LATEST, LATEST_PREVIEW } from '../../../loader/loaded';
 import type { Personal } from '../../../storage/local';
@@ -40,6 +38,7 @@ import { applyGestures, DEFAULT_GESTURES } from '../tool/shared/gestures';
 import { keepOut, switchOff, toolKinds } from './kinds';
 import { switchToolsOff } from '../../../loader/client/shown';
 import { closeDocumentsOf } from './documents-closing';
+import { LOCATION_COLUMNS, LOCATION_KEYS, TOOL_LOCATIONS } from './tool-locations';
 import { pagePortal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
 import { openedProject, pageStorage } from './storage';
@@ -85,6 +84,10 @@ export interface Setting {
   readonly own?: 'theme' | '--fs' | '--row' | 'anim';
   /* the key of the setting whose row it is drawn on, beside that setting's own field, where it has no row of its own */
   readonly beside?: string;
+  /* the key of the setting whose row it is drawn at the foot of, as Reload under the tool locations */
+  readonly below?: string;
+  /* the key of the list that shows what it holds, where it has no row of its own (tool-locations.ts) */
+  readonly listedIn?: string;
   /* the key of the row it is drawn under, folded with that row's other settings until the row is opened: a tool's own
      setting under the tool's row of Tools (its settings panel) */
   readonly under?: string;
@@ -504,33 +507,35 @@ export function neededBy(
     .map(one => one.label)
     .sort((one, other) => one.localeCompare(other));
 }
-/* the places tools are found in, beside the ones Plicea comes with (src/core/storage/rules.ts) */
+/* the places tools are found in, beside the ones Plicea comes with (src/core/storage/rules.ts): one list, which is kept
+   as the two settings of its folders and its git repositories (tool-locations.ts), with Reload at its foot */
 const TOOL_PLACES: readonly Setting[] = [
   {
-    key: TOOL_FOLDERS,
+    key: TOOL_LOCATIONS,
     page: PAGES.tools,
-    label: 'Folders tools are found in, one on each line',
+    label: 'Tool locations',
+    about:
+      'Where tools are found, beside the ones Plicea comes with: folders of the computer Plicea runs on, by their whole path, and git repositories, by their address. The folders are looked in first, then the repositories, each from the top. Reload looks at them again now, and loads anew every tool whose package was added, taken away or changed there, without a restart.',
+    kind: 'entries',
+    columns: LOCATION_COLUMNS,
+    fallback: '',
+  },
+  ...LOCATION_KEYS.map((key): Setting => ({
+    key,
+    page: PAGES.tools,
+    label: 'Tool locations',
     kind: 'lines',
     fallback: '',
-    placeholder: 'C:\\tools or ~/tools',
-  },
-  {
-    key: TOOL_REPOSITORIES,
-    page: PAGES.tools,
-    label: 'Git repositories tools are found in, one address on each line',
-    kind: 'lines',
-    fallback: '',
-    placeholder: 'https://github.com/…',
-  },
+    listedIn: TOOL_LOCATIONS,
+  })),
   {
     key: TOOLS_RELOAD,
     page: PAGES.tools,
-    label: 'Tools in these places',
-    about:
-      'Reload looks at the folders and repositories again now, and loads anew every tool whose package was added, taken away or changed there, without a restart.',
+    label: 'Reload the tool locations',
     kind: 'button',
     fallback: '',
     placeholder: 'Reload',
+    below: TOOL_LOCATIONS,
   },
 ];
 /* What the tooltip on a tool's name on Tools says: the tool's id (its folder, as package.json and the needs of other
