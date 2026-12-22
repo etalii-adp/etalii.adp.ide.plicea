@@ -34,7 +34,10 @@ const SHOT = !!process.env.SHOT;
 
 /* a console program beside the example's projects, which runs on every computer (the example's desktop program is
    one of Windows): it adds up the losses of the harbour feeder, segment by segment */
-const REPORT = `namespace Atlas.Grid.Report;
+const REPORT = `using Atlas.Grid.Losses;
+using Atlas.Grid.Network;
+
+namespace Atlas.Grid.Report;
 
 internal static class Program
 {
@@ -60,7 +63,7 @@ internal static class Program
 const LINE = REPORT.split('\n').findIndex(line => line.includes('total += watts')) + 1;
 
 async function addReport(folder) {
-  const code = join(folder, 'code', 'src');
+  const code = join(folder, 'code', 'Atlas.Grid', 'src');
   const at = join(code, 'Atlas.Grid.Report');
   await mkdir(at, { recursive: true });
   await writeFile(
@@ -123,7 +126,7 @@ await test('a breakpoint stops a .NET program, which shows its call stack and va
     }
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
-    for (const folder of ['.NET code', 'Source', 'Atlas.Grid.Report']) {
+    for (const folder of ['.NET code', 'Atlas.Grid', 'src', 'Atlas.Grid.Report']) {
       await expand(page, folder);
     }
     /* the project shows every file of its folder: its C# file by its name on disk */

@@ -202,6 +202,10 @@ const OWN = [
   'properties.ts',
   'loops.ts',
   'visualize.ts',
+  /* what a canvas of C# types can draw, the design patterns among it, and the types it finds in the source */
+  'figures.ts',
+  'patterns.ts',
+  'types.ts',
   /* how the states of a diagram's elements are worked out from each other, where they are never kept */
   'cascade.ts',
   /* what the documents a knowledge table's links name hold, as the table reads them while it shows */
@@ -909,8 +913,8 @@ test("what is placed in what is the system's rules among the system tools, and o
   const [solution, area, group, file, link] = ['solution', 'area', 'group', 'file', 'link'].map(toolNamed);
   const holdsFiles = SAID.filter(kind => (kind as ToolKind).holdsFiles).map(kind => `adp/${kind.called}`);
   const holdsGroups = SAID.filter(kind => (kind as ToolKind).holdsGroups).map(kind => `adp/${kind.called}`);
-  assert.equal(holdsFiles.length, 20);
-  assert.equal(holdsGroups.length, 10);
+  assert.equal(holdsFiles.length, 21);
+  assert.equal(holdsGroups.length, 11);
   for (const parent of TOOLS) {
     assert.equal(placedIn(parent, solution), false, `a solution in ${parent}`);
     assert.equal(placedIn(parent, area), parent === solution, `an area in ${parent}`);

@@ -32,6 +32,8 @@ export interface PageTool {
   readonly version?: string;
   /* the name and the type of its kind; a tool without a kind adds ways to the kinds of others */
   readonly kind?: Pick<ToolKind, 'name' | 'called'>;
+  /* whether a tool with a kind adds ways to the kinds of others too */
+  readonly adds?: boolean;
   /* whether it reads a file that names no kind */
   readonly unnamed?: boolean;
   /* the language its files are highlighted as */
@@ -59,6 +61,9 @@ export interface Later {
 }
 
 const typeOf = (called: string): string => `adp/${called}`;
+/* the ways a tool adds, each saying which tool adds it, so that it shows on the items that tool was added to */
+export const addedBy = (tool: string, adds: NonNullable<ToolClient['adds']>): NonNullable<ToolClient['adds']> =>
+  adds.map(added => ({ ...added, tool: typeOf(tool) }));
 
 export class PageTools {
   /* the views, by the name of a kind, as they came */
@@ -142,14 +147,22 @@ export class PageTools {
       if (one.part) {
         this.partsLater.push(one.part);
       }
+      if (one.kind && one.adds && one.client) {
+        const client = one.client;
+        /* what it adds alone: its views are those of its kind */
+        this.adders.push(async () => {
+          const { adds } = await client();
+          const made: ToolClient = { adds: addedBy(one.tool, adds ?? []) };
+          this.shown.adderOf.set(made, one.tool);
+          return made;
+        });
+      }
       if (!one.kind) {
         if (one.client) {
           const client = one.client;
-          const type = typeOf(one.tool);
-          /* each way it adds says which tool adds it, so that it shows on the items that tool was added to */
           this.adders.push(async () => {
             const came = await client();
-            const made = came.adds ? { ...came, adds: came.adds.map(added => ({ ...added, tool: type })) } : came;
+            const made = came.adds ? { ...came, adds: addedBy(one.tool, came.adds) } : came;
             this.shown.adderOf.set(made, one.tool);
             return made;
           });

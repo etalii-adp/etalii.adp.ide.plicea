@@ -22,6 +22,7 @@ export interface Matrix {
   readonly e: number;
   readonly f: number;
 }
+const ORIGIN: Point = { x: 0, y: 0 };
 export const IDENTITY: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 
 const NEAR = 1e-9;
@@ -57,7 +58,7 @@ export const onto = (m: Matrix, at: Point): Point => ({
 });
 
 export const moved = (x: number, y: number): Matrix => ({ ...IDENTITY, e: x, f: y });
-export const scaled = (x: number, y: number, about: Point = { x: 0, y: 0 }): Matrix => ({
+export const scaled = (x: number, y: number, about: Point = ORIGIN): Matrix => ({
   a: x,
   b: 0,
   c: 0,
@@ -65,7 +66,7 @@ export const scaled = (x: number, y: number, about: Point = { x: 0, y: 0 }): Mat
   e: about.x - x * about.x,
   f: about.y - y * about.y,
 });
-export function turned(degrees: number, about: Point = { x: 0, y: 0 }): Matrix {
+export function turned(degrees: number, about: Point = ORIGIN): Matrix {
   const angle = (degrees * Math.PI) / 180;
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
@@ -119,7 +120,7 @@ export const middleOf = (box: Box): Point => ({ x: box.x + box.width / 2, y: box
 /** A number as it is written: with so many places at most, and no more than it needs. */
 export function said(value: number, places = 3): string {
   const text = value.toFixed(places);
-  const short = text.includes('.') ? text.replace(/\.?0+$/, '') : text;
+  const short = text.includes('.') ? text.replace(/\.0+$|(?<!0)0+$/, '') : text;
   return short === '-0' ? '0' : short;
 }
 
@@ -146,7 +147,7 @@ export function numbersOf(text: string): number[] | undefined {
   return found;
 }
 
-const STEP = /\s*,?\s*(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/y;
+const STEP = /\s*(?:,\s*)?(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/y;
 /* how many numbers each takes */
 const TAKES: Readonly<Record<string, readonly number[]>> = {
   matrix: [6],

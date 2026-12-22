@@ -1,5 +1,6 @@
 /* A .NET solution: a solution file in the XML form Visual Studio 2022 17.13, Rider and the dotnet CLI 9.0.200 read
-   (.slnx), shown wherever it is in the hierarchy as a Solution Explorer shows it, and opened in a designer of its
+   (.slnx) and the folder it is in, shown wherever it is in the hierarchy as a Solution Explorer shows it, with the
+   projects, folders and files of the folder under it (Peter, 2026-12-22), and opened in a designer of its
    projects, solution folders and configurations as Visual Studio's solution properties and Rider's solution
    configurations show them, or as its text. Every change is written into the XML as a splice, so the file stays what
    those programs read. The solution is built and its tests run, and one of its projects is run and debugged, from the
@@ -13,12 +14,17 @@ export const kind = {
   label: '.NET Solution',
   icon: 'layers',
   colour: 'purple',
-  stored: '.slnx',
+  /* the folder of its solution file, as a Solution Explorer shows a solution: the solution file is named after the
+     folder (Atlas.Grid/Atlas.Grid.slnx), as `dotnet new sln` names it, and is the document, and the projects, folders
+     and files the folder holds are under it */
+  stored: ['*.slnx'],
+  takes: ['netproj', 'netpkgs'],
+  holdsFiles: true,
+  holdsGroups: true,
   tool: 'netsln',
   word: 'Designer',
   files: true,
   text: true,
-  adopts: true,
   everywhere: true,
   /* its items are run, built and tested from the run widget of the title bar (client/runs.ts) */
   run: 'started',

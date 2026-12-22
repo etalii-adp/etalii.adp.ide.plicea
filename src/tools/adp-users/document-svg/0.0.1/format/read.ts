@@ -9,10 +9,13 @@ import {
   type XmlElement,
   type XmlFault,
 } from '../../../../libraries/library-xml/0.0.1/public';
-import { classesOf, declarationsOf, lengthOf, ruledValue, rulesOf, type Rule } from './style';
+import { classesOf, declarationsOf, lengthOf, ruledValue, rulesOf, withoutImportant, type Rule } from './style';
 import { IDENTITY, inverse, moved, numbersOf, readTransform, times, type Box, type Matrix } from './matrix';
 
 export const SVG = 'http://www.w3.org/2000/svg';
+
+/** What stands before the name of an element or an attribute, with its colon; nothing where it has no prefix. */
+export const prefixOf = (name: string): string => name.slice(0, name.lastIndexOf(':') + 1);
 
 export interface SvgNode {
   readonly key: string;
@@ -138,7 +141,7 @@ export function saidOf(document: SvgDocument, node: SvgNode, property: string): 
     .filter(one => one.name === property)
     .at(-1);
   return (
-    inline?.value.replace(/\s*!important$/i, '') ??
+    (inline && withoutImportant(inline.value)) ??
     ruledValue(document.rules, property, node.local, node.id, classesOf(attribute(node, 'class'))) ??
     attribute(node, property)?.trim()
   );
