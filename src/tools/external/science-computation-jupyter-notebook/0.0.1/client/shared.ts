@@ -43,8 +43,8 @@ export function indexOfKey(notebook: Notebook, key: string): number | undefined 
 
 /* The languages a notebook's code is coloured in (etalii.adp spec 123, FR-021), by the name its language_info or
    kernelspec gives: Python, R, Julia, JavaScript, TypeScript, SQL, Bash and C# at least; another is plain text. */
-const HASH = /^(|.*?\s)(#.*)$/;
-const SLASHES = /^(|.*?\s)(\/\/.*)$/;
+const HASH = /^(.*?)(?<!\S)(#.*)$/;
+const SLASHES = /^(.*?)(?<!\S)(\/\/.*)$/;
 
 const PYTHON: Language = {
   endings: ['.py'],
@@ -79,7 +79,7 @@ const SQL: Language = {
   words:
     'select|from|where|group|by|order|having|join|left|right|inner|outer|on|as|and|or|not|in|is|null|insert|into|values|update|set|delete|create|table|with|limit|distinct|case|when|then|else|end|union|all',
   anyCase: true,
-  comment: /^(|.*?\s)(--.*)$/,
+  comment: /^(.*?)(?<!\S)(--.*)$/,
 };
 const BASH: Language = {
   endings: ['.sh'],

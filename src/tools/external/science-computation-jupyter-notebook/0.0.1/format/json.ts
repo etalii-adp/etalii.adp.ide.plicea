@@ -222,7 +222,7 @@ class Reader {
           if (!/^[0-9a-fA-F]{4}$/.test(hex)) {
             throw new Refused('an escape \\u needs four hexadecimal digits', this.at);
           }
-          value += String.fromCharCode(parseInt(hex, 16));
+          value += String.fromCharCode(Number.parseInt(hex, 16));
           this.at += 6;
         } else {
           throw new Refused('an unknown escape in a string', this.at);
