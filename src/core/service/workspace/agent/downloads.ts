@@ -23,9 +23,9 @@ export function downloadKey(url: string): string {
   try {
     const parsed = new URL(trimmed);
     parsed.hash = '';
-    return parsed.href.replace(/\/+$/, '');
+    return parsed.href.replace(/(?<!\/)\/+$/, '');
   } catch {
-    return trimmed.replace(/#.*$/, '').replace(/\/+$/, '');
+    return trimmed.replace(/#.*/, '').replace(/(?<!\/)\/+$/, '');
   }
 }
 

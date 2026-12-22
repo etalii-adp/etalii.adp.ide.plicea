@@ -52,7 +52,7 @@ const entitiesOf = (text: string): string => text.replace(/&(lt|gt|amp|quot|apos
 /* text with every tag and comment taken out, and its blank lines folded */
 const bare = (text: string): string =>
   entitiesOf(text.replace(/<!--[\s\S]*?-->/g, '').replace(/<\/?[A-Za-z][\w:-]*(\s[^<>]*)?\/?>/g, ''))
-    .replace(/[ \t]+\n/g, '\n')
+    .replace(/(?<![ \t])[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 

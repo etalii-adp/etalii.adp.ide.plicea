@@ -188,7 +188,7 @@ export function readSlnx(text: string): Slnx {
   }
   /* a folder /a/b/ is in /a/, which a solution has as a folder of its own */
   for (const folder of folders) {
-    const parent = folder.name.replace(/[^/]+\/$/, '');
+    const parent = folder.name.replace(/(?<![^/])[^/]+\/$/, '');
     if (parent !== '/' && !folderNames.has(parent)) {
       findings.push({
         severity: 'warning',

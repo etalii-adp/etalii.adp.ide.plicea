@@ -59,7 +59,7 @@ function moduleOf(code: string, path: string): unknown {
       .map(one => one.trim())
       .filter(Boolean)
       .map(one => {
-        const [local, as = local] = one.split(/\s+as\s+/);
+        const [local, as = local] = one.split(/(?<!\s)\s+as\s+/);
         return `${JSON.stringify(as)}: ${local}`;
       });
     // oxlint-disable-next-line no-new-func -- the code is a package the build made, carried inside the program

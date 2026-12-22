@@ -365,3 +365,11 @@ test('what each program of tests wrote is told apart by the order cargo runs the
   /* a program that says nothing of its tests leaves no order to trust */
   assert.equal(blocksOf('running 0 tests\n', errors), null);
 });
+
+test('a program in a folder with parentheses in its name is named', () => {
+  const errors = '     Running unittests src/lib.rs (C:\\Program Files (x86)\\target\\debug\\deps\\readings-1.exe)\r\n';
+  assert.deepEqual(
+    blocksOf('running 1 test\n', errors)?.map(one => one.program),
+    ['readings-1'],
+  );
+});

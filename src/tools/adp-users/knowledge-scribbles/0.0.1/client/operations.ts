@@ -725,7 +725,7 @@ export function eraseArea(
 
 /* What was typed, as a file holds it: plain lines that end in a line feed, without what trails the last of them. A
    text of spaces and line ends alone says nothing. */
-const typed = (text: string): string => text.replace(/\r\n?/g, '\n').replace(/\s+$/, '');
+const typed = (text: string): string => text.replace(/\r\n?/g, '\n').trimEnd();
 /* how a label or a memo is written, of what a look says: what is the default is not said, and a label has no fill */
 function writtenAs(look: Look, memo: boolean): Partial<ScribblesText> {
   const { font, textSize, weight, italic, align, colour, fill } = allowed(look);

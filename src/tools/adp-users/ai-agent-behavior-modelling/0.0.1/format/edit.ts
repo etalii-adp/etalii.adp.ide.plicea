@@ -245,7 +245,7 @@ export function setNotes(text: string, id: string, notes: string): Edited {
   const indent = ' '.repeat(node.content);
   const written = notes
     .replace(/\r\n/g, '\n')
-    .replace(/^\n+|\n+$/g, '')
+    .replace(/^\n+|(?<!\n)\n+$/g, '')
     .split('\n')
     .map(line => (line.trim() ? indent + line.trimEnd() : ''));
   const empty = written.every(line => !line);

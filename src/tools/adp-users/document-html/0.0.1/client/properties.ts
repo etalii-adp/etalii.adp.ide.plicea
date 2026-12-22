@@ -4,8 +4,14 @@
 import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' ', '#39': "'" };
+/* a text without its tags, each replaced by what is given: what stands before a > goes from the first < of it on */
+const withoutTags = (html: string, by: string): string => {
+  const parts = html.split('>');
+  const last = parts.pop() ?? '';
+  return parts.map(part => (part.includes('<') ? part.slice(0, part.indexOf('<')) + by : part + '>')).join('') + last;
+};
 const plain = (html: string): string =>
-  html.replace(/<[^>]*>/g, '').replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_all, name: string) => ENTITIES[name]);
+  withoutTags(html, '').replace(/&(amp|lt|gt|quot|nbsp|#39);/g, (_all, name: string) => ENTITIES[name]);
 const body = (text: string): string =>
   text.replace(/<(script|style|template|head)\b[\s\S]*?<\/\1\s*>/gi, ' ').replace(/<!--[\s\S]*?-->/g, ' ');
 
@@ -16,7 +22,7 @@ export const headingsOf = (text: string): Array<{ level: number; words: string }
   }));
 
 export const wordsOf = (text: string): number =>
-  plain(body(text).replace(/<[^>]*>/g, ' '))
+  plain(withoutTags(body(text), ' '))
     .split(/\s+/)
     .filter(word => /[\p{L}\p{N}]/u.test(word)).length;
 

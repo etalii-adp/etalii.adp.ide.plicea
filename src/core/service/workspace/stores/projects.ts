@@ -64,7 +64,7 @@ function rootAsked(given: string, within: string): string {
   const asked = given
     .trim()
     .replace(/\\/g, '/')
-    .replace(/^\/+|\/+$/g, '');
+    .replace(/^\/+|(?<!\/)\/+$/g, '');
   if (asked.split('/').includes('..') || isAbsolute(asked)) {
     throw new Refused('outside', `${given} is not a folder in ${within}.`);
   }

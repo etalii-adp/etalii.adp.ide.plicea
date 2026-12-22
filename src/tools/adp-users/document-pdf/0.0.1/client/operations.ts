@@ -12,7 +12,7 @@ export function nameOf(quote: string): string {
     return said.replace(/[.,;:]$/, '');
   }
   const cut = said.slice(0, MOST_NAME);
-  return cut.slice(0, Math.max(cut.lastIndexOf(' '), 20)).replace(/[\s.,;:]+$/, '') + '…';
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), 20)).replace(/(?<![\s.,;:])[\s.,;:]+$/, '') + '…';
 }
 
 /** Marks a stretch of a page, and answers its id: the one there is where the same stretch is marked already. */

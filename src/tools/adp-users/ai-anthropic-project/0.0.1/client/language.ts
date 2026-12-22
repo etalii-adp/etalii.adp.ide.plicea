@@ -4,6 +4,6 @@ import type { Language } from '../../../../../core/platform/client/language';
 export const language: Language = {
   endings: ['.claude-project.yaml'],
   words: '',
-  comment: /^(.*?)(#.*)$/,
+  comment: /^([^#]*)(#.*)$/,
   keys: true,
 };

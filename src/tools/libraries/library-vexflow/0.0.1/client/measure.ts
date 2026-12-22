@@ -19,7 +19,7 @@ interface Context2D {
 
 /* the size in pixels a CSS font names: '30pt Bravura,Academico' is 40 */
 export function fontSizeOf(font: string): number {
-  const found = /(\d+(?:\.\d+)?)(pt|px|em|rem)\b/.exec(font);
+  const found = /(?<!\d)(\d+(?:\.\d+)?)(pt|px|em|rem)\b/.exec(font);
   if (!found) {
     return 16;
   }

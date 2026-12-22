@@ -74,7 +74,7 @@ export function sizeOf(
     };
   }
   /* on one line: line breaks it was typed with show as spaces */
-  const [width] = measured(text.replace(/\s*\n\s*/g, ' '), root);
+  const [width] = measured(text.replace(/(?<!\s)\s*\n\s*/g, ' '), root);
   return {
     width: Math.max(least, mode === 'expanded' ? width + around : Math.min(LINE.widest, width + around)),
     height: line,

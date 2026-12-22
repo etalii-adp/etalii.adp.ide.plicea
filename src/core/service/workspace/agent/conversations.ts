@@ -51,7 +51,7 @@ export const cut = (text: string, length: number): string => {
     ? line
     : line
         .slice(0, line.lastIndexOf(' ', length) > length / 2 ? line.lastIndexOf(' ', length) : length)
-        .replace(/[\s.,:;]+$/, '') + '…';
+        .replace(/(?<![\s.,:;])[\s.,:;]+$/, '') + '…';
 };
 const clock = (): string => {
   const now = new Date();

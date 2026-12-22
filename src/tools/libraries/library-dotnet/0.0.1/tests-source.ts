@@ -34,6 +34,19 @@ function blanked(text: string): string {
 }
 const lineAt = (text: string, offset: number): number => text.slice(0, offset).split('\n').length;
 
+/* the name of the method a text starts with, after its attributes: the word before its ( and after its modifiers and type; and
+   where that ( ends */
+function methodIn(text: string): { name: string; end: number } | undefined {
+  const attribute = /\s*\[[^\]]*\]/y;
+  let at = 0;
+  while (attribute.test(text)) {
+    at = attribute.lastIndex;
+  }
+  const head = /^([\w<>[\],.?\s]+)\(/.exec(text.slice(at))?.[1] ?? '';
+  const name = /[\w<>[\],.?]\s+(\w+)$/.exec(head.trimEnd())?.[1];
+  return name ? { name, end: at + head.length + 1 } : undefined;
+}
+
 /** The xUnit tests of a C# file, in the order they are written. */
 export function testsInSource(text: string): SourceTest[] {
   const code = blanked(text);
@@ -47,9 +60,13 @@ export function testsInSource(text: string): SourceTest[] {
   }
   const scopes: Scope[] = [];
   const fileScoped = /\bnamespace\s+([\w.]+)\s*;/.exec(code);
-  const opener = /\b(namespace|class|record|struct)\s+([\w.]+)[^;{]*\{/g;
-  for (let match = opener.exec(code); match; match = opener.exec(code)) {
-    const start = match.index + match[0].length - 1;
+  /* what stands before each {, back to the { or ; before it, and what it says is opened */
+  for (const head of code.matchAll(/(?<![^;{])[^;{]*\{/g)) {
+    const match = /\b(namespace|class|record|struct)\s+([\w.]+)/.exec(head[0]);
+    if (!match) {
+      continue;
+    }
+    const start = head.index + head[0].length - 1;
     let depth = 0;
     let end = code.length;
     for (let at = start; at < code.length; at++) {
@@ -71,10 +88,7 @@ export function testsInSource(text: string): SourceTest[] {
   for (let match = attribute.exec(code); match; match = attribute.exec(code)) {
     /* the method the attribute is on: the next name followed by ( after the attributes and its modifiers */
     const after = code.slice(match.index + match[0].length);
-    const method =
-      /^(?:\s*\[[^\]]*\])*\s*(?:(?:public|private|protected|internal|static|async|virtual|override|new|unsafe)\s+)*[\w<>[\],.?\s]+?\s+(\w+)\s*\(/.exec(
-        after,
-      );
+    const method = methodIn(after);
     if (!method) {
       continue;
     }
@@ -91,13 +105,13 @@ export function testsInSource(text: string): SourceTest[] {
     const kind = match[1] === 'Theory' ? 'theory' : 'fact';
     const skip = /Skip\s*=\s*"([^"]*)"/.exec(text.slice(match.index, match.index + match[0].length))?.[1];
     const cases: string[] = [];
-    const attributes = after.slice(0, method.index + method[0].length);
+    const attributes = after.slice(0, method.end);
     const inline = /\[\s*InlineData\s*\(([^)]*)\)\s*\]/g;
     const written = text.slice(match.index + match[0].length, match.index + match[0].length + attributes.length);
     for (let one = inline.exec(written); one; one = inline.exec(written)) {
       cases.push(present(one[1], 'one[1]').trim());
     }
-    const name = present(method[1], 'method[1]');
+    const { name } = method;
     found.push({
       fullName: [namespace, className, name].filter(Boolean).join('.'),
       namespace,
@@ -106,7 +120,7 @@ export function testsInSource(text: string): SourceTest[] {
       kind,
       cases,
       ...(skip !== undefined ? { skip } : {}),
-      line: lineAt(code, match.index + match[0].length + method.index + method[0].length - name.length - 1),
+      line: lineAt(code, match.index + match[0].length + method.end - name.length - 1),
     });
   }
   return found;

@@ -1,6 +1,7 @@
 /* What the Properties say of a Markdown document (spec 107, FR-012): the outline of its headings, each bringing its
    heading into sight, and the number of its words. */
 import type { Item, PropGroup, PropRow, ToolHost } from '../../../../../core/client/common/tool/kit';
+import { headingWords } from '../document';
 
 /* the headings of a text, by their level and their words, outside its fenced code */
 export function headingsOf(text: string): Array<{ level: number; words: string }> {
@@ -19,9 +20,9 @@ export function headingsOf(text: string): Array<{ level: number; words: string }
     if (fence) {
       continue;
     }
-    const heading = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    const heading = /^ {0,3}(#{1,6})\s+(?!\s)(.*)/.exec(line);
     if (heading) {
-      found.push({ level: heading[1].length, words: heading[2].replace(/[*_`\\]/g, '') });
+      found.push({ level: heading[1].length, words: headingWords(heading[2]).replace(/[*_`\\]/g, '') });
     }
   }
   return found;
@@ -31,7 +32,7 @@ export function headingsOf(text: string): Array<{ level: number; words: string }
 export const wordsOf = (text: string): number =>
   text
     .replace(/^---\r?\n[\s\S]*?\r?\n---(\r?\n|$)/, '')
-    .replace(/<[^>]*>/g, ' ')
+    .replace(/<[^<>]*>/g, ' ')
     .split(/\s+/)
     .filter(word => /[\p{L}\p{N}]/u.test(word)).length;
 

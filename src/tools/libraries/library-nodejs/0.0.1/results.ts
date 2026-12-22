@@ -18,9 +18,9 @@ export interface BuildDiagnostic {
   readonly column?: number;
 }
 
-const PLAIN = /^\s*(.+?)\((\d+),(\d+)\):\s+(error|warning)\s+(TS\d+):\s*(.*?)\s*$/;
-const PRETTY = /^\s*(.+?):(\d+):(\d+)\s+-\s+(error|warning)\s+(TS\d+):\s*(.*?)\s*$/;
-const WHOLE = /^\s*(error|warning)\s+(TS\d+):\s*(.*?)\s*$/;
+const PLAIN = /\((\d+),(\d+)\):\s+(error|warning)\s+(TS\d+):(.*)/;
+const PRETTY = /:(\d+):(\d+)\s+-\s+(error|warning)\s+(TS\d+):(.*)/;
+const WHOLE = /^\s*(error|warning)\s+(TS\d+):(.*)/;
 
 /** The errors and warnings of a build's output by tsc, each once. */
 export function diagnosticsOf(output: string): BuildDiagnostic[] {
@@ -33,17 +33,17 @@ export function diagnosticsOf(output: string): BuildDiagnostic[] {
     }
     const diagnostic: BuildDiagnostic = placed
       ? {
-          severity: placed[4] as 'error' | 'warning',
-          code: placed[5],
-          message: placed[6],
-          file: placed[1].trim(),
-          line: Number(placed[2]),
-          column: Number(placed[3]),
+          severity: placed[3] as 'error' | 'warning',
+          code: placed[4],
+          message: placed[5].trim(),
+          file: line.slice(0, placed.index).trim(),
+          line: Number(placed[1]),
+          column: Number(placed[2]),
         }
       : {
           severity: present(whole, 'whole')[1] as 'error' | 'warning',
           code: present(whole, 'whole')[2],
-          message: present(whole, 'whole')[3],
+          message: present(whole, 'whole')[3].trim(),
         };
     const key = `${diagnostic.file}|${diagnostic.line}|${diagnostic.column}|${diagnostic.code}|${diagnostic.message}`;
     if (!found.has(key)) {

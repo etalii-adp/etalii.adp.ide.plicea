@@ -71,7 +71,7 @@ function folderToOpen() {
 
 /* Reads one line of the banner (src/service/main.ts, banner and setUpBanner): "  Open        http://…" and the like. */
 function read(line) {
-  const match = /^\s{2}(Open|Admin|Set up|Users|Project|Start code|Version)\s{2,}(.+)$/.exec(line);
+  const match = /^\s{2}(Open|Admin|Set up|Users|Project|Start code|Version)\s{2,}(?!\s)(.+)$/.exec(line);
   if (!match) {
     return;
   }

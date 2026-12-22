@@ -97,8 +97,8 @@ export function chordText(root: Pitch, suffix: string, bass?: Pitch): string {
   let quality = name
     .replace(/^:/, '')
     .replace(/^(min)(?=\d|$)/, 'm')
-    .replace(/(\d+)-/g, '♭$1')
-    .replace(/(\d+)\+/g, '♯$1')
+    .replace(/(?<!\d)(\d+)-/g, '♭$1')
+    .replace(/(?<!\d)(\d+)\+/g, '♯$1')
     .replace(/^aug$/, '+')
     .replace(/^5$/, '')
     .replace(/\^/g, ' no ')

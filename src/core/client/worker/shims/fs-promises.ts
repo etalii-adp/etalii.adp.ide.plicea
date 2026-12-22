@@ -57,11 +57,11 @@ export async function readdir(
       }
     }
   };
-  await walk(path.replace(/\/+$/, '') || '/');
+  await walk(path.replace(/(?<!\/)\/+$/, '') || '/');
   if (typed) {
     return all;
   }
-  const from = (path.replace(/\/+$/, '') || '/').length + 1;
+  const from = (path.replace(/(?<!\/)\/+$/, '') || '/').length + 1;
   return all.map(entry => `${entry.parentPath}/${entry.name}`.slice(from));
 }
 export async function mkdir(

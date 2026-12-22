@@ -63,7 +63,7 @@ const validators = new Map<string, { files: Readonly<Record<string, string>>; ma
 const said = (message: string): string =>
   message
     .trim()
-    .replace(/\{[^}]*\}/g, '')
+    .replace(/\{[^{}]*\}/g, '')
     .replace(/\s+/g, ' ');
 const findingsOf = (details: readonly Detail[], kind: XmlFinding['kind']): XmlFinding[] =>
   details.map(detail => ({

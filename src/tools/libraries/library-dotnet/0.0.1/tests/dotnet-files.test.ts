@@ -329,3 +329,9 @@ test('a project beside a file of central versions says no version of its own', (
     '<Project><ItemGroup><PackageReference Include="xunit" /></ItemGroup></Project>',
   );
 });
+
+test('a build that writes a very long line is read at once', () => {
+  const started = performance.now();
+  assert.deepEqual(diagnosticsOf(`a: ${' '.repeat(200_000)}x`), []);
+  assert.ok(performance.now() - started < 1000);
+});

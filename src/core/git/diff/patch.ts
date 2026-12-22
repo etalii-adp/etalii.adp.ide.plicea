@@ -12,7 +12,7 @@ export { linesOf, steps };
 function nameOf(lines: readonly string[], before: number): string {
   for (let i = before - 1; i >= 0; i--) {
     if (/^[A-Za-z_$]/.test(lines[i])) {
-      return lines[i].slice(0, 80).replace(/\s+$/, '');
+      return lines[i].slice(0, 80).trimEnd();
     }
   }
   return '';

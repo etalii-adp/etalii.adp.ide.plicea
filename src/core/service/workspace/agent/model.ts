@@ -80,7 +80,7 @@ export function dialectOf(settings: Pick<ModelSettings, 'api' | 'endpoint'>): Di
   if (settings.api === 'anthropic' || settings.api === 'gemini') {
     return settings.api;
   }
-  const path = settings.endpoint.replace(/[?#].*$/, '').replace(/\/+$/, '');
+  const path = settings.endpoint.replace(/[?#].*/, '').replace(/(?<!\/)\/+$/, '');
   if (path.endsWith('/responses')) {
     return 'responses';
   }
@@ -114,7 +114,7 @@ const turnsOf = (conversation: Conversation): Turn[] =>
 /* an address with the path of the API added, where it does not end with it already: the address of the server, or of
    its version (".../v1"), is what people copy, and both are taken */
 function addressOf(base: string, version: string, path: string): string {
-  const trimmed = base.replace(/\/+$/, '');
+  const trimmed = base.replace(/(?<!\/)\/+$/, '');
   if (trimmed.endsWith(path)) {
     return trimmed;
   }

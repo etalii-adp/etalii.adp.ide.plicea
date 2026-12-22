@@ -390,8 +390,8 @@ export const packageNameOf = (read: Pick<PackageJson, 'name'>, path: string): st
 
 /** Whether a workspace's path takes a folder: the folder itself, or one in the folder a * stands for. */
 export function workspaceTakes(workspace: string, folder: string): boolean {
-  const pattern = workspace.replace(/^\.\//, '').replace(/\/+$/, '');
-  const path = folder.replace(/^\.\//, '').replace(/\/+$/, '');
+  const pattern = workspace.replace(/^\.\//, '').replace(/(?<!\/)\/+$/, '');
+  const path = folder.replace(/^\.\//, '').replace(/(?<!\/)\/+$/, '');
   if (!pattern.includes('*')) {
     return pattern === path;
   }
@@ -416,7 +416,7 @@ export function withPackage(text: string, change: (data: Record<string, unknown>
   change(data);
   const end = text.includes('\r\n') ? '\r\n' : '\n';
   const written = JSON.stringify(data, null, indentOf(text)).replace(/\n/g, end);
-  return written + (/\r?\n\s*$/.test(text) || !text ? end : '');
+  return written + (text.slice(text.trimEnd().length).includes('\n') || !text ? end : '');
 }
 
 /* an object of the file by its key, made where it is not there yet */
@@ -523,7 +523,7 @@ export const workspacePathOf = (path: string): string =>
     .replaceAll('\\', '/')
     .replace(/^\.\//, '')
     .replace(/\/package\.json$/i, '')
-    .replace(/\/+$/, '');
+    .replace(/(?<!\/)\/+$/, '');
 
 /** Adds a folder to the workspaces; a solution is private, as npm asks of a root of workspaces that is published. */
 export const addWorkspace = (text: string, path: string): string =>

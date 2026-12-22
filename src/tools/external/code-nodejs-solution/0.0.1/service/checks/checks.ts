@@ -18,7 +18,7 @@ export const checks: FindingChecks = async file => {
      stands for the folders there are, which may be none yet */
   if (file.beside) {
     for (const workspace of read.workspaces.filter(one => !one.path.includes('*'))) {
-      const path = `${workspace.path.replace(/^\.\//, '').replace(/\/+$/, '')}/package.json`;
+      const path = `${workspace.path.replace(/^\.\//, '').replace(/(?<!\/)\/+$/, '')}/package.json`;
       const there = await file.beside(path).catch(() => undefined);
       if (there === undefined) {
         found.push({

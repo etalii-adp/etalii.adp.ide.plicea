@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { blocksOf, shownOfBlock, textOf } from '../client/blocks';
+import { headingsOf } from '../client/properties';
 import { examples } from '../../../../../../test/support/for-tools';
 
 /* the Markdown documents of the examples (etalii.adp spec 107, FR-031): each is Markdown, with no line of the HTML it
@@ -25,4 +26,16 @@ test('every Markdown document of the examples is Markdown, and shows the words i
       file,
     );
   }
+});
+
+test('a heading is read without the #s it is closed with, and a line of blanks takes no time', () => {
+  assert.deepEqual(headingsOf('# One\n##  Two ##  \n### C#\n#### ####\n#none'), [
+    { level: 1, words: 'One' },
+    { level: 2, words: 'Two' },
+    { level: 3, words: 'C' },
+    { level: 4, words: '' },
+  ]);
+  const started = performance.now();
+  assert.equal(headingsOf(`# a${' '.repeat(20_000)}b`).length, 1);
+  assert.ok(performance.now() - started < 1000);
 });

@@ -38,7 +38,7 @@ const PATH = '/etalii-adp/etalii.adp.ide.plicea.git';
 export const EXAMPLE_PERSON = listed.person;
 
 const given = new URL(self.location.href).searchParams;
-const relay = (given.get('relay') ?? '').replace(/\/+$/, '');
+const relay = (given.get('relay') ?? '').replace(/(?<!\/)\/+$/, '');
 /* What this worker starts on and where it keeps its files, as the page that started it names them in its address
    (etalii.adp spec 109, data-model.md): `start` is `published` (a clone of Plicea's repository through the relay),
    `examples` (the example archive) or `nothing`; `keep` is `database:<name>` (the browser's database of that name) or

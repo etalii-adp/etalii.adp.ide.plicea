@@ -33,7 +33,7 @@ export function work(r: Repository) {
     const lines = text
       .replace(/\r\n/g, '\n')
       .split('\n')
-      .map(line => line.replace(/\s+$/, ''));
+      .map(line => line.trimEnd());
     const kept: string[] = [];
     for (const line of lines) {
       if (line || (kept.length && kept[kept.length - 1])) {
