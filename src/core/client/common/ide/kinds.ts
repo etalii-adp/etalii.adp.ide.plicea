@@ -27,7 +27,7 @@ export function keepOut(kinds: ReadonlySet<KindName>): boolean {
 }
 /* why none of a kind can be added here, in words; nothing where one can */
 export const notHereWhy = (kind: KindName): string | null =>
-  notHere.has(kind) ? `${storage.catalogue.kind(kind).label} does not run in this Plicea` : null;
+  notHere.has(kind) ? `${pageStorage().catalogue.kind(kind).label} does not run in this Plicea` : null;
 /* the kinds of these that can be added here */
 export const addable = (kinds: readonly KindName[]): readonly KindName[] => kinds.filter(kind => !notHere.has(kind));
 

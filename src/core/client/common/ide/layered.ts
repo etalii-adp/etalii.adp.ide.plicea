@@ -416,7 +416,7 @@ function toolRow(name: string, label: string, tool: string): Setting[] {
 }
 /* where a tool can run, as its row on Tools shows it: as the tool says it of itself, where the storage says so */
 function placesNote(tool: string): { runsOn?: string } {
-  const places = project?.layers.toolPlaces[tool];
+  const places = openedProject()?.layers.toolPlaces[tool];
   return places?.length ? { runsOn: placesSaid(places) } : {};
 }
 export const placesSaid = (places: readonly string[]): string =>
@@ -425,10 +425,11 @@ export const placesSaid = (places: readonly string[]): string =>
    cannot run without a tool that does not; nothing where it can. */
 export function notHereSaid(name: string, rows: ReturnType<typeof toolRows> = toolRows()): string {
   const tool = rows.find(one => one.name === name)?.tool;
-  if (!tool || !project?.layers.toolsOff.some(one => one.tool === tool && one.notHere)) {
+  const opened = openedProject();
+  if (!tool || !opened?.layers.toolsOff.some(one => one.tool === tool && one.notHere)) {
     return '';
   }
-  const places = project.layers.toolPlaces[tool] ?? [];
+  const places = opened.layers.toolPlaces[tool] ?? [];
   if (places.length === 1) {
     return places[0] === 'local'
       ? 'It runs in Plicea on your own computer alone, so it is off in the online version.'
@@ -806,10 +807,10 @@ export function applyLayered(): void {
   /* the versions of tools the project runs that the page did not come with */
   const running = (openedProject()?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
   closeWhatGoes(off, toolsOff, running);
-  const notHere = new Set((project?.layers.toolsOff ?? []).filter(one => one.notHere).map(one => one.tool));
+  const notHere = new Set((openedProject()?.layers.toolsOff ?? []).filter(one => one.notHere).map(one => one.tool));
   const keptOut = keepOut(
     new Set(
-      Object.values(storage.catalogue.kinds)
+      Object.values(pageStorage().catalogue.kinds)
         .filter(kind => notHere.has(toolOf(kind.type ?? '')))
         .map(kind => kind.name),
     ),
