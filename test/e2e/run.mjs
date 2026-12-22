@@ -2032,6 +2032,9 @@ async function withMotion(errors, run) {
   try {
     const page = await newPage(context, errors);
     await rootCanvas(page);
+    /* with motion the page turns in once it is drawn (transitions.css): what is measured before that is over is a
+       little beside where it ends */
+    await page.waitForFunction(() => !document.body.getAnimations().length);
     await run(page, await page.locator('#doc').boundingBox());
   } finally {
     await context.close();
