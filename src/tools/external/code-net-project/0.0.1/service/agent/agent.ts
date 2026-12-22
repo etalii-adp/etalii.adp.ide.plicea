@@ -111,13 +111,25 @@ const functions: ReadonlyArray<AgentFunction<Doc>> = [
   ),
   fn(
     'add_package',
-    'References a NuGet package from the project, at a version.',
-    { package: PACKAGE, version: VERSION },
-    ['package', 'version'],
+    'References a NuGet package from the project, at a version, or without one where a Directory.Packages.props says it.',
+    {
+      package: PACKAGE,
+      version: {
+        ...VERSION,
+        description: `${VERSION.description} Left out where a Directory.Packages.props above the project manages the versions: that file then says it (add_package of the .NET package management).`,
+      },
+    },
+    ['package'],
     (doc, args) => {
       const name = textArg(args, 'package');
-      const version = textArg(args, 'version');
-      return changed('Add package', addPackage(doc, name, version), `The project references ${name} ${version}.`);
+      const version = textArg(args, 'version', true);
+      return changed(
+        'Add package',
+        addPackage(doc, name, version),
+        version
+          ? `The project references ${name} ${version}.`
+          : `The project references ${name}, at the version Directory.Packages.props says.`,
+      );
     },
   ),
   fn(

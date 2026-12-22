@@ -433,6 +433,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'mathml in mathml',
       'mindmap in mind',
       'music-engraving in music-engraving',
+      'netpkgs in netpkgs',
       'netproj in netproj',
       'netsln in netsln',
       'nodeproj in nodeproj',
