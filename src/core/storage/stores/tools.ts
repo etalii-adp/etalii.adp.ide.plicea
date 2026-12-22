@@ -7,6 +7,12 @@ import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
 
+/** What a setting of a tool comes to, in words, and whether it works. */
+export interface FoundSetting {
+  readonly said: string;
+  readonly ok: boolean;
+}
+
 export class ToolsStore {
   private revision = 0;
   private readonly calls: ProjectCall;
@@ -30,6 +36,16 @@ export class ToolsStore {
   async call<R>(itemId: string, name: string, args: unknown): Promise<R> {
     const { answer } = await this.calls(Tools.method.call, { itemId, name, arguments: JSON.stringify(args ?? {}) });
     return (answer ? JSON.parse(answer) : null) as R;
+  }
+
+  /** What a setting of a tool comes to where the program runs, with the tool's settings as the dialog holds them. */
+  async found(tool: string, key: string, settings: Readonly<Record<string, unknown>>): Promise<FoundSetting> {
+    const { said, ok } = await this.calls(Tools.method.found, {
+      tool,
+      key,
+      settings: Object.fromEntries(Object.entries(settings).map(([name, value]) => [name, JSON.stringify(value)])),
+    });
+    return { said, ok };
   }
 
   /** Is told what the service of a kind (its type, as adp/ai-anthropic-project) pushes under a topic, until let go. */

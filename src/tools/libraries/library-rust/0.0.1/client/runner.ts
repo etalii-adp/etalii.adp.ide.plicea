@@ -190,7 +190,7 @@ export function rustOf(host: ToolHost, item: Item, type: string): RustRuns {
       return false;
     }
   };
-  const build = (profile: Profile = 'debug'): Promise<boolean> => made('build', { profile });
+  const build = (profile?: Profile): Promise<boolean> => made('build', { profile });
   const check = (): Promise<boolean> => made('check', {});
   const test = async (tests: readonly string[] = []): Promise<TestRun | null> => {
     set(id, { doing: 'test', testing: tests, output: [{ line: `Testing ${item.name}`, err: false }] });

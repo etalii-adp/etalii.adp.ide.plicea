@@ -136,25 +136,25 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     /* a tool another tool that is on cannot run without cannot be switched off, and says which in the tooltip of an
        info icon left of its switch, not under its row (Peter, 2026-12-21); once one of those is off in the dialog, it
        no longer names it */
-    const library = page.locator('[id="st-tools.library-dotnet"]');
-    const why = page.locator('.st-row[data-key="tools.library-dotnet"] .st-toggle .st-info');
+    const library = page.locator('[id="st-tools.dotnet"]');
+    const why = page.locator('.st-row[data-key="tools.dotnet"] .st-toggle .st-info');
     if (!(await library.isDisabled())) throw new Error('the .NET library can be switched off while tools need it');
-    if (await page.locator('.st-row[data-key="tools.library-dotnet"] .st-locked').count())
+    if (await page.locator('.st-row[data-key="tools.dotnet"] .st-locked').count())
       throw new Error('why the .NET library cannot be switched off is still said under its row');
     const [icon, box] = [await why.boundingBox(), await library.boundingBox()];
     if (!icon || !box || icon.x + icon.width > box.x)
       throw new Error("the info icon is not left of the library's switch");
     await why.hover();
-    const tip = page.locator('.st-row[data-key="tools.library-dotnet"] .st-tip');
+    const tip = page.locator('.st-row[data-key="tools.dotnet"] .st-tip:not([hidden])');
     await tip.waitFor();
     if (!(await tip.innerText()).includes('.NET xUnit tests'))
       throw new Error(`the .NET library says ${await tip.innerText()}`);
     await page.locator('[id="st-tools.code-net-tests-xunit"]').uncheck();
     await page.waitForFunction(
       () =>
-        !document
-          .querySelector('.st-row[data-key="tools.library-dotnet"] .st-tip')
-          ?.textContent?.includes('.NET xUnit tests'),
+        ![...document.querySelectorAll('.st-row[data-key="tools.dotnet"] .st-tip')].some(one =>
+          one.textContent?.includes('.NET xUnit tests'),
+        ),
     );
     await page.locator('[id="st-tools.code-net-tests-xunit"]').check();
     await ok(page);

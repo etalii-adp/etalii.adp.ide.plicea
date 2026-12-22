@@ -43,6 +43,10 @@ const host = {
       /* not needed here */
     },
   },
+  /* the .NET settings say Release */
+  settings: {
+    setting: (tool: string, key: string) => (tool === 'dotnet' && key === 'configuration' ? 'Release' : undefined),
+  },
   service: {
     on: () => () => {
       /* not needed here */
@@ -104,6 +108,11 @@ test('a folder is owned by the projects below it, and their tests are found and 
   assert.equal(came.get('Atlas.GridTests.Splits')?.results.length, 2);
   asked.length = 0;
   await runTests(host, folder, 'failed');
+  assert.deepEqual(
+    asked.filter(one => one.name === 'test').map(one => (one.args as { configuration: string }).configuration),
+    ['Release'],
+    'tests are run in the default build type of the .NET settings',
+  );
   assert.deepEqual(
     asked.filter(one => one.name === 'test').map(one => [one.item, (one.args as { tests: string[] }).tests]),
     [['grid', ['Atlas.GridTests.Splits']]],

@@ -421,7 +421,9 @@ test('a tool without a kind that is called by a name of its own has settings, ag
   assert.ok(folders.includes('data-gis-osm-overpass'), String(folders));
   for (const folder of folders) {
     const files = readdirSync(at(folder));
-    for (const one of ['disk', 'settings-schema.json', 'document.ts', 'public.ts'])
+    /* a library may have settings of its own, which every tool made of it runs with; no other tool offers code this way */
+    const library = folder.startsWith('library-');
+    for (const one of ['disk', 'settings-schema.json', 'document.ts', ...(library ? [] : ['public.ts'])])
       assert.ok(!files.includes(one), `${folder} has no kind, so it has no ${one}`);
     const { tool: shared } = (await import(`../../${at(folder)}/tool.ts`)) as { tool: ToolShared };
     assert.ok(shared.named && /^[a-z0-9]+$/.test(shared.named.name), `${folder} names itself in letters and digits`);

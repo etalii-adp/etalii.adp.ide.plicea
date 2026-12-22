@@ -41,9 +41,9 @@ export const needs = [
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
-/* what it reaches beyond the project's files: Node.js, which installs (with the npm it brings), builds, tests and runs
+/* what it reaches beyond the project's files: Node.js, which installs (with npm, pnpm or yarn), builds, tests and runs
    the package, and the inspector of the program it debugs, at a port of the loopback */
-export const io = { commands: ['node'], loopback: true } as const satisfies ToolIo;
+export const io = { commands: ['node', 'npm', 'pnpm', 'yarn'], loopback: true } as const satisfies ToolIo;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];

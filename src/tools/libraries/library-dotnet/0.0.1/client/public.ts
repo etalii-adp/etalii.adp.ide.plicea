@@ -5,3 +5,4 @@ export { dotnetOf, useDotnet, stateOf, watchRuns, saidOf } from './runner';
 export type { DotnetRuns, DotnetState, Doing, Written } from './runner';
 export { RunBar, OutputPane } from './panes.tsx';
 export { debugProject } from './debug';
+export { defaultBuildType } from './build-type';

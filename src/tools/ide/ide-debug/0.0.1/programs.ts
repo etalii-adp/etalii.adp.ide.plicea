@@ -1,7 +1,7 @@
 /* Building, testing and running a program for the agent a person set, in words (Peter, 2026-12-21): what a build found
    wrong, what the tests came to, and what a program wrote and how it ended. How each is done is the tool's (the dotnet
    CLI, Node.js); what the agent is told of it is said once here, for every tool that builds, tests or runs a program. */
-import type { ToolCallIo } from '../../../../core/platform/service/tool-service';
+import type { ToolCallIo, ToolRunIn } from '../../../../core/platform/service/tool-service';
 
 /** What a build came to, as a tool's build answers it. */
 export interface BuiltFor {
@@ -106,7 +106,7 @@ export async function ranFor(
   io: ToolCallIo,
   command: string,
   words: readonly string[],
-  within: { readonly root: string; readonly cwd?: string },
+  within: ToolRunIn,
   seconds: number,
 ): Promise<RanFor> {
   let output = '';

@@ -215,6 +215,9 @@ export interface ToolSetting {
   /* a setting only a person or the host instance sets, never a project or a workspace, as a folder or a command on the
      person's own computer: kept as toolOwn.<kind>.<key> (etalii.adp spec 119, FR-010c) */
   readonly own?: true;
+  /* whether the dialog says under it what it comes to on the computer the program runs on, as the program a path leads
+     to and its version: the tool's service says it (ToolService.found, by the setting's key) */
+  readonly found?: true;
   /* shown in the panel only while another of the tool's settings, by its key, has one of these values (FR-010) */
   readonly shownWhen?: { readonly key: string; readonly is: readonly string[] };
   readonly options?: ReadonlyArray<readonly [string, string]>;

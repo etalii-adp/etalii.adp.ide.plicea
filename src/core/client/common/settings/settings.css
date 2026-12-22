@@ -278,6 +278,15 @@
   color: var(--muted, inherit);
   font-size: 11px;
 }
+/* what a setting comes to where the program runs, and why it does not work where it does not */
+.st-panel .st-found {
+  margin-top: 0;
+  padding-left: var(--st-fold);
+  overflow-wrap: anywhere;
+}
+.st-found.st-wrong {
+  color: var(--orange, var(--red));
+}
 .st-lines {
   min-height: 3.6em;
   resize: vertical;

@@ -31,7 +31,12 @@ import {
   setProperty,
   type MsProject,
 } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { debugProject, useDotnet, type DotnetRuns } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import {
+  debugProject,
+  defaultBuildType,
+  useDotnet,
+  type DotnetRuns,
+} from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind } from '../tool';
 import type { CsprojBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
@@ -182,7 +187,9 @@ export function useNetProject(shown: NetProjectShown): NetProjectView {
         .filter(Boolean) ?? BUILD_TYPES)
     : BUILD_TYPES;
   const configuration =
-    look.configuration && configurations.includes(look.configuration) ? look.configuration : configurations[0];
+    look.configuration && configurations.includes(look.configuration)
+      ? look.configuration
+      : defaultBuildType(host, configurations);
   const referenced = new Set(project?.projects.map(one => one.path.replaceAll('\\', '/').toLowerCase()) ?? []);
   const referable = host.hierarchy
     .ofKind(kind.name)

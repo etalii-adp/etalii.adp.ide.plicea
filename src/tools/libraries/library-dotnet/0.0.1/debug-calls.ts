@@ -6,12 +6,8 @@
 
    Which debugger runs is the person's: the setting debugger of the .NET Project names its program, netcoredbg on the
    PATH where it names none. The online version runs no programs. */
-import type {
-  ToolCallIo,
-  ToolCalls,
-  ToolDeclaring,
-  ToolServiceHost,
-} from '../../../../core/platform/service/tool-service';
+import type { ToolCalls, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
+import { sdkOf, type Sdk } from './settings';
 import { DapClient } from '../../../ide/ide-debug/0.0.1/public';
 import { debugCalls, type DebugLauncher, type DebugTelling } from '../../../ide/ide-debug/0.0.1/public';
 
@@ -27,19 +23,23 @@ const NO_DEBUGGER =
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')));
 
 /* the program the project builds into, in Debug: the TargetPath MSBuild says */
-async function targetOf(io: ToolCallIo, root: string, file: string): Promise<string> {
+async function targetOf({ io, command, within }: Sdk, root: string, file: string): Promise<string> {
   let ran;
   try {
-    ran = await io.run('dotnet', ['msbuild', file, '-getProperty:TargetPath', '-p:Configuration=Debug', '-nologo'], {
+    ran = await io.run(command, ['msbuild', file, '-getProperty:TargetPath', '-p:Configuration=Debug', '-nologo'], {
+      ...within,
       root,
       cwd: folderOf(file),
       timeoutMs: 120_000,
     });
   } catch (error) {
     if (error instanceof Error && error.message.includes('ENOENT')) {
-      throw new Error('dotnet cannot be found: install the .NET SDK from https://dotnet.microsoft.com/download.', {
-        cause: error,
-      });
+      throw new Error(
+        'dotnet cannot be found: install the .NET SDK from https://dotnet.microsoft.com/download, or name where it is in Settings > Tools > .NET.',
+        {
+          cause: error,
+        },
+      );
     }
     throw error;
   }
@@ -62,7 +62,8 @@ async function netcoredbg(
   }
   const { root, file } = where;
   const io = host.io(tool);
-  const program = await targetOf(io, root, file);
+  const sdk = await sdkOf(host, tool);
+  const program = await targetOf(sdk, root, file);
   const named = await host.setting('debugger');
   const command = typeof named === 'string' && named.trim() ? named.trim() : 'netcoredbg';
   let ready!: () => void;
@@ -84,7 +85,8 @@ async function netcoredbg(
     started = await io.start(
       command,
       ['--interpreter=vscode'],
-      { root, cwd: folderOf(file), input: true },
+      /* the debugger starts the program with the dotnet it finds on its PATH */
+      { root, cwd: folderOf(file), input: true, ...sdk.within },
       {
         bytes: chunk => dap.heard(chunk),
         out: (line, err) => telling.told('output', { category: err ? 'stderr' : 'console', output: `${line}\n` }),

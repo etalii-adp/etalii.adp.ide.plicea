@@ -29,6 +29,9 @@ export interface ToolServiceHost {
   /** a setting of the tool's own (toolSettings.<kind>.<key>, or toolOwn.<kind>.<key> for one only a person or the host
       instance sets), as the levels say it for this person in this project; undefined where no level sets it */
   setting: (key: string) => Promise<string | boolean | undefined>;
+  /** a setting of another tool that this one is made of, by the name that tool's settings are kept under, as the levels
+      say it: the .NET Project reads where dotnet is of the .NET library. Never a secret */
+  settingOf: (tool: string, key: string) => Promise<string | boolean | undefined>;
   /** what the tool kept for this person under a name, in the program's data folder; null where nothing is kept */
   kept: (name: string) => Promise<string | null>;
   keep: (name: string, text: string) => Promise<void>;
@@ -57,6 +60,15 @@ export interface ToolListed {
   readonly size: number;
   readonly changed: number;
 }
+/** How a command runs: in a folder inside the root, with what its environment has beside the program's own, and the
+    folders that come first on its PATH, as that of a program a person named by its path, so that what it starts in
+    turn finds the same one. */
+export interface ToolRunIn {
+  readonly root: string;
+  readonly cwd?: string;
+  readonly env?: Readonly<Record<string, string>>;
+  readonly path?: readonly string[];
+}
 /** ide-io's faces, as a call reaches them without importing what only a program on a computer has. */
 export interface ToolCallIo {
   /** the home folder of the person the program runs for */
@@ -71,7 +83,7 @@ export interface ToolCallIo {
   run: (
     command: string,
     args: readonly string[],
-    within: { readonly root: string; readonly cwd?: string; readonly timeoutMs?: number },
+    within: ToolRunIn & { readonly timeoutMs?: number },
   ) => Promise<{ readonly code: number; readonly out: string; readonly err: string }>;
   /** starts a command that runs on (a program a person runs from the tool), telling what it says line by line and
       how it ended; answers once it started, with how to stop it. With input it takes what is written to it, and with
@@ -80,18 +92,15 @@ export interface ToolCallIo {
   start: (
     command: string,
     args: readonly string[],
-    within: {
-      readonly root: string;
-      readonly cwd?: string;
-      readonly env?: Readonly<Record<string, string>>;
-      readonly input?: boolean;
-    },
+    within: ToolRunIn & { readonly input?: boolean },
     told: {
       out: (line: string, err: boolean) => void;
       exit: (code: number) => void;
       bytes?: (chunk: Uint8Array) => void;
     },
   ) => Promise<{ readonly pid: number; stop: () => void; write?: (data: string | Uint8Array) => void }>;
+  /** where a command the tool declares is found on the PATH, as its whole path; undefined where it is not there */
+  locate: (command: string) => Promise<string | undefined>;
   ask: (address: string, init?: RequestInit) => Promise<Response>;
   /** speaks over a WebSocket with a program the tool started on this computer, at the loopback alone (ws://127.0.0.1,
       ws://localhost or ws://[::1]), as a debugger speaks with the inspector of Node.js; for a tool that declares
@@ -102,6 +111,20 @@ export interface ToolCallIo {
     told: { message: (text: string) => void; closed: () => void },
   ) => Promise<{ send: (text: string) => void; close: () => void }>;
 }
+
+/** What a tool is handed to say what a setting of its own comes to (ToolFound). */
+export interface ToolFoundHost {
+  /** a setting of the tool's own, as the Settings dialog holds it now, with what waits for OK */
+  setting: (key: string) => Promise<string | boolean | undefined>;
+  readonly offered: ToolOffer;
+  /** the folder of the project; none where it is no folder of a computer, as in the online version */
+  readonly root?: string;
+  io: (tool: ToolDeclaring) => ToolCallIo;
+}
+/** Says what a setting comes to on the computer the program runs on, in a few words the Settings dialog shows under it,
+    as the program a path leads to and its version; empty where there is nothing to say. What it throws is said as what
+    is wrong with the setting. A ToolSetting with `found` asks it, by the setting's key. */
+export type ToolFound = (host: ToolFoundHost) => Promise<string>;
 
 /** One call a tool's page may make. */
 export interface ToolCall<A = Record<string, unknown>, R = unknown> {

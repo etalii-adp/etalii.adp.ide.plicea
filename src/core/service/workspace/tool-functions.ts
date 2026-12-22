@@ -11,6 +11,7 @@ import { accountSecretsFile, hostSecretsFile, secretsIn } from './stores/secrets
 import { toolLevelsFor, toolSettingsFor } from './stores/layers';
 import type { Opened } from './stores/opened';
 import type { Workspace } from './stores/shared';
+import { settingIn } from './tool-host';
 import { toolIo, toolOffer } from './tool-io';
 
 /** The hosts of the https addresses a tool's own settings name, wherever in their values they stand: the endpoints a
@@ -54,18 +55,7 @@ export async function namedFunctionTools(
     }
     const name = one.named.name;
     const host: ToolFunctionHost = {
-      async setting(key) {
-        const text = (await toolSettingsFor(workspace, account, project, name))[key];
-        if (text === undefined) {
-          return undefined;
-        }
-        try {
-          const value: unknown = JSON.parse(text);
-          return typeof value === 'string' || typeof value === 'boolean' ? value : String(value);
-        } catch {
-          return undefined;
-        }
-      },
+      setting: async key => settingIn(await toolSettingsFor(workspace, account, project, name), key),
       async secret(key) {
         const secret = `toolSecrets.${name}.${key}`;
         return (

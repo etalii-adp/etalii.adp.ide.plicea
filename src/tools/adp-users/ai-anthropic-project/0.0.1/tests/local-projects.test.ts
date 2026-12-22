@@ -54,6 +54,7 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
         /* not needed here */
       },
     }),
+    locate: async () => undefined,
     connect: async () => {
       throw new Error('no program speaks here');
     },

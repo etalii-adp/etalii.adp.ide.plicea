@@ -13,6 +13,18 @@ What Plicea's .NET tools share: solution files (`.slnx`), project files (`.cspro
 - Restore, build, test and run with the .NET SDK of your computer, with the errors of a build and the results of the tests read back.
 - Debug a project's program under netcoredbg, for the Debug window and for the agent.
 
+## Settings
+
+Settings > Tools > .NET holds what every .NET tool builds, tests and runs with.
+
+| Setting | What it says |
+| --- | --- |
+| dotnet program | Where dotnet is, by its path or that of its folder. Left empty, it is looked for on the PATH. The version of the SDK that is found is shown below the field; a `global.json` in the project chooses among the SDKs that are installed |
+| Default build type | Debug or Release, until another is chosen in a designer. Debugging always builds in Debug |
+| Environment variables | Added to the environment of every restore, build, test, run and debugging |
+
+The program and the variables are set by you or the host instance alone, never by a project or a workspace, and the variables are kept as plain text. Where netcoredbg is, for debugging, is a setting of the .NET Project tool.
+
 ---
 
 This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

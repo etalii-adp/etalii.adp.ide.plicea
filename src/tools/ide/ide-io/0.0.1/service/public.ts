@@ -13,9 +13,9 @@
    them all, a deployment that others reach runs no processes unless ADP_TOOL_PROCESSES says so, and the online
    version, whose service runs in the page, loads none of this. */
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
-import { watch as watchFolder } from 'node:fs';
-import { open, readdir, readFile, realpath, stat } from 'node:fs/promises';
-import { basename, isAbsolute, join, sep } from 'node:path';
+import { constants, watch as watchFolder } from 'node:fs';
+import { access, open, readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { basename, delimiter, isAbsolute, join, sep } from 'node:path';
 import type { ToolIo } from '../../../../../core/platform/kind';
 
 /* a path the program gave: absolute, and with no step up out of where it leads */
@@ -148,10 +148,13 @@ export interface Ran {
   readonly out: string;
   readonly err: string;
 }
-/* how a command runs: in a folder inside the root, for at most a while */
+/* how a command runs: in a folder inside the root, with what its environment has beside the program's own and the folders
+   that come first on its PATH, for at most a while */
 export interface RunIn {
   readonly root: string;
   readonly cwd?: string;
+  readonly env?: Readonly<Record<string, string>>;
+  readonly path?: readonly string[];
   readonly timeoutMs?: number;
 }
 
@@ -169,11 +172,37 @@ export interface Started {
   stop: () => void;
   write?: (data: string | Uint8Array) => void;
 }
-/* how a command is started: as it runs, with what its environment has beside the program's own, and whether it takes
-   what is written to it */
+/* how a command is started: as it runs, and whether it takes what is written to it */
 export interface StartIn extends RunIn {
-  readonly env?: Readonly<Record<string, string>>;
   readonly input?: boolean;
+}
+
+/* The environment a command runs in: the program's own, with what is added to it in place of what it has, and the folders
+   that come first on the PATH. The names of Windows are the same in capitals and small letters (its PATH is called Path),
+   so one that is added takes the place of the one that is there however either is written. */
+export function environmentOf(
+  own: NodeJS.ProcessEnv,
+  { env = {}, path = [] }: Pick<RunIn, 'env' | 'path'>,
+  windows = process.platform === 'win32',
+): NodeJS.ProcessEnv {
+  const same = (one: string, other: string) => (windows ? one.toUpperCase() === other.toUpperCase() : one === other);
+  const made: NodeJS.ProcessEnv = { ...own };
+  const put = (name: string, value: string) => {
+    for (const there of Object.keys(made)) {
+      if (same(there, name)) {
+        delete made[there];
+      }
+    }
+    made[name] = value;
+  };
+  for (const [name, value] of Object.entries(env)) {
+    put(name, value);
+  }
+  if (path.length) {
+    const now = Object.entries(made).find(([name]) => same(name, 'PATH'))?.[1];
+    put('PATH', [...path, ...(now ? [now] : [])].join(windows ? ';' : ':'));
+  }
+  return made;
 }
 
 /* Ends a started command with every process it started in turn, as `npm run` or `node --run` starts a shell that
@@ -230,7 +259,7 @@ export function processesOf(tool: Declaring) {
           cwd,
           shell: false,
           windowsHide: true,
-          env: { ...process.env, ...within.env },
+          env: environmentOf(process.env, within),
           stdio: [within.input ? 'pipe' : 'ignore', 'pipe', 'pipe'],
           detached: process.platform !== 'win32',
         });
@@ -275,13 +304,39 @@ export function processesOf(tool: Declaring) {
         });
       });
     },
+    /* where a command the tool declares is on the PATH, as the system finds it to run it; undefined where it is not */
+    async locate(command: string): Promise<string | undefined> {
+      if (!offer.processes || !(tool.io?.commands ?? []).includes(command)) {
+        return undefined;
+      }
+      const windows = process.platform === 'win32';
+      for (const folder of (process.env.PATH ?? '').split(delimiter).filter(isAbsolute)) {
+        const at = join(folder, windows ? `${command}.exe` : command);
+        try {
+          await access(at, constants.X_OK);
+          if ((await stat(at)).isFile()) {
+            return at;
+          }
+        } catch {
+          /* not in this folder */
+        }
+      }
+      return undefined;
+    },
     async run(command: string, args: readonly string[], within: RunIn): Promise<Ran> {
       const cwd = await allowed(command, args, within);
       return new Promise<Ran>(done => {
         execFile(
           command,
           [...args],
-          { cwd, shell: false, timeout: within.timeoutMs ?? 60_000, windowsHide: true, maxBuffer: 16 * 1024 * 1024 },
+          {
+            cwd,
+            shell: false,
+            timeout: within.timeoutMs ?? 60_000,
+            windowsHide: true,
+            maxBuffer: 16 * 1024 * 1024,
+            env: environmentOf(process.env, within),
+          },
           (error, out, err) => {
             const code = error ? (typeof error.code === 'number' ? error.code : 1) : 0;
             done({ code, out: String(out), err: String(err || (error && !out ? error.message : '')) });

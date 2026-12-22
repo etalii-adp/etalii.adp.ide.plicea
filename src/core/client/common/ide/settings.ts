@@ -33,6 +33,7 @@ import {
   neededBy,
   notHereSaid,
   onLayersChanged,
+  ownKeyOf,
   toolRows,
   TOOL_KEY,
   ownValueAt,
@@ -53,7 +54,7 @@ import { NOT_SET_FROM, withPanels, type SettingRow } from '../settings/dialog';
 import { CollaborationSettings } from './settings.tsx';
 import type { CollaborationShown } from './settings-shared';
 import { failed } from './failed';
-import { pageStorage } from './storage';
+import { openedProject, pageStorage } from './storage';
 import { present } from '../../../platform/present';
 
 const RELAY = /^wss?:\/\/[^\s,]+$/;
@@ -243,6 +244,19 @@ function rowsWith(
         ...(setting.shownWhen ? { shownWhen: setting.shownWhen } : {}),
         ...(setting.note ? { note: setting.note } : {}),
         ...(setting.tip ? { tip: setting.tip } : {}),
+        ...(setting.found
+          ? {
+              found: {
+                ...setting.found,
+                settings: Object.fromEntries(
+                  all.flatMap(one => {
+                    const key = ownKeyOf(present(setting.found, 'setting.found').tool, one.key);
+                    return key ? [[key, holds(one.key).value]] : [];
+                  }),
+                ),
+              },
+            }
+          : {}),
         ...(setting.runsOn ? { runsOn: setting.runsOn } : {}),
         ...agentRow(setting.key, level),
         ...neededRow(setting.key, holds, tools),
@@ -334,6 +348,9 @@ const shownHere = (): {
     levels: LEVELS,
   };
 
+/* what a setting comes to on a page that has no project open */
+const NOTHING = { said: '', ok: true };
+
 /* The dialog's body: it keeps the page, the search and the level that is chosen, and the changes that wait for OK in
    staged, which OK reads. */
 const Body = ({
@@ -411,6 +428,8 @@ const Body = ({
         redraw(count => count + 1);
       },
       record: keyOf,
+      found: ({ tool, key, settings: held }) =>
+        openedProject()?.tools.found(tool, key, held) ?? Promise.resolve(NOTHING),
       act: key =>
         actOn(key).then(
           () => {
