@@ -3,9 +3,11 @@
    project runs it, its page takes its code in, and choosing the one Plicea comes with gives that back, while the page
    stays open. */
 import '../git-settings.mjs';
-import { appendFile, cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { appendFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { parse } from 'yaml';
 import { packageTool } from '../../scripts/tool-package.mjs';
 import { cloneOfExample, equal, inIde, newHome, newPage, runner, startProgram, systemOf } from './program.mjs';
 import { expand, row } from './page.mjs';
@@ -21,6 +23,15 @@ const ok = async page => {
   await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
   await page.locator('#settings').waitFor({ state: 'detached' });
 };
+
+/* waits for what the program writes to a file */
+async function until(check, what, within = 10000) {
+  const end = Date.now() + within;
+  while (!(await check())) {
+    if (Date.now() > end) throw new Error(what);
+    await new Promise(done => setTimeout(done, 50));
+  }
+}
 
 await test('a version of a tool in a folder the host instance names is listed, runs once the project chooses it, and gives the one Plicea comes with back', async ({
   another,
@@ -98,6 +109,106 @@ await test('a version of a tool in a folder the host instance names is listed, r
     await page.locator('#tabs .tab', { hasText: 'Platform map' }).waitFor({ state: 'detached' });
     await row(page, 'Platform map').click();
     await page.locator('#doc .km-mind').waitFor();
+  } finally {
+    await program.stop();
+  }
+});
+
+await test('the folders and git repositories set before are one list, Tool locations, which takes another of either with Add, keeps them as the settings they were, and has Reload at its foot', async ({
+  another,
+  errors,
+}) => {
+  const home = await newHome();
+  const [first, second] = [join(home, 'first'), join(home, 'second')];
+  const repository = pathToFileURL(join(home, 'repository')).href;
+  await mkdir(first);
+  await mkdir(second);
+  const system = systemOf(home);
+  await mkdir(system.settings, { recursive: true });
+  await writeFile(join(system.settings, 'host-settings.yaml'), `toolLocations.folders: ${JSON.stringify(first)}\n`);
+  const file = join(system.data, 'workspace-settings.yaml');
+  const program = await startProgram({ home });
+  try {
+    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const page = await newPage(await another(), errors);
+    await inIde(page, program, clone.folder);
+    const list = page.locator('.st-row[data-key="toolLocations"]');
+    const entries = () =>
+      list
+        .locator('.st-entry')
+        .evaluateAll(all =>
+          all.map(one => [one.querySelector('.st-entry-kind').value, one.querySelector('.st-entry-place').value]),
+        );
+    const kept = async () => {
+      const said = parse(await readFile(file, 'utf8').catch(() => '')) ?? {};
+      return [said['toolLocations.folders'], said['toolLocations.repositories']];
+    };
+    const atWorkspace = async () => {
+      await settingsOpen(page);
+      await page.locator('#settings [data-level="workspace"]').click();
+    };
+    const add = async (kind, place) => {
+      const before = await list.locator('.st-entry').count();
+      await list.locator('[id="st-toolLocations"]', { hasText: 'Add' }).click();
+      const entry = list.locator('.st-entry').nth(before);
+      await entry.locator('.st-entry-kind').selectOption({ label: kind });
+      await entry.locator('.st-entry-place').fill(place);
+      await entry.locator('.st-entry-place').press('Tab');
+    };
+    await atWorkspace();
+    equal(await entries(), [['folder', first]], 'the folder that was set before');
+    equal(await page.locator('#settings .st-row', { hasText: 'Tool locations' }).count(), 1, 'rows of locations');
+    if (!(await list.locator('.st-below [id="st-toolLocations.reload"]').isVisible()))
+      throw new Error('Reload is not at the foot of the list');
+    await add('Git repository', repository);
+    await add('Local folder', second);
+    equal(
+      await entries(),
+      [
+        ['folder', first],
+        ['repository', repository],
+        ['folder', second],
+      ],
+      'the entries in the order they were added',
+    );
+    /* a folder moves past the repository to the folder before it: the order counts among its own kind */
+    await list.locator('.st-entry').nth(2).locator('[title="Move up"]').click();
+    await ok(page);
+    await until(async () => (await kept())[1] === repository, 'the locations are not kept');
+    equal(await kept(), [`${second}\n${first}`, repository], 'the two settings');
+
+    await atWorkspace();
+    equal(
+      await entries(),
+      [
+        ['folder', second],
+        ['folder', first],
+        ['repository', repository],
+      ],
+      'the entries once they are kept',
+    );
+    await list.locator('.st-entry').nth(2).locator('[title="Remove"]').click();
+    await list.locator('.st-entry').nth(0).locator('[title="Remove"]').click();
+    await ok(page);
+    await until(async () => (await kept())[1] === undefined, 'the repository is still kept');
+    equal(await kept(), [first, undefined], 'the two settings after two were removed');
+
+    /* a project cannot set them, and can still have them looked at again */
+    await settingsOpen(page);
+    await page.locator('#settings [data-level="project"]').click();
+    if (!(await list.locator('[id="st-toolLocations"]').isDisabled())) throw new Error('a project can add a location');
+    if (await list.locator('[id="st-toolLocations.reload"]').isDisabled()) throw new Error('a project cannot reload');
+    /* none at a level that has some from a less specific one stays none */
+    await page.locator('#settings [data-level="workspace"]').click();
+    await list.locator('.st-entry [title="Remove"]').click();
+    equal(await entries(), [], 'the entries of the workspace');
+    await ok(page);
+    await settingsOpen(page);
+    equal(await entries(), [], 'the entries of the workspace once they are kept');
+    await page.locator('#settings [data-level="workspace"]').click();
+    await list.locator('.st-reset').click();
+    equal(await entries(), [['folder', first]], 'the entries of the host instance again');
+    await ok(page);
   } finally {
     await program.stop();
   }
