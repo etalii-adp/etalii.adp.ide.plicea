@@ -11,11 +11,11 @@
    the packed files.
 
    node src/npm/pack.mjs <version>   (after npm run build) */
-import { spawnSync } from 'node:child_process';
 import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runProgram } from '../../scripts/programs.mjs';
 import { PROGRAM } from '../service/fresh.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -113,13 +113,12 @@ for (const { folder, manifest, files } of packages) {
   }
   await writeFile(join(into, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   /* npm pack prints the name of the file it wrote */
-  const packed = spawnSync('npm', ['pack', '--pack-destination', out], {
+  const packed = runProgram('npm', ['pack', '--pack-destination', out], {
     cwd: into,
     encoding: 'utf8',
-    shell: process.platform === 'win32',
   });
   if (packed.status !== 0) {
-    console.error(packed.stdout, packed.stderr);
+    console.error(packed.error?.message ?? '', packed.stdout ?? '', packed.stderr ?? '');
     process.exit(packed.status ?? 1);
   }
   console.log(`${manifest.name}@${version}: out/npm/${packed.stdout.trim().split('\n').pop()}`);
