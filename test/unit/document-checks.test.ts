@@ -55,7 +55,7 @@ test('what is wrong in a file that its tool still reads is a warning of its item
   const renamed = structuredClone(project.content.doc<TimelineDocument>(of)!) as Writable<TimelineDocument>;
   renamed.elements[0]!.label = 'Decided';
   await project.content.write(of, renamed);
-  assert.match(await onDisk(TIMELINE), /"label": "Decided"/);
+  assert.match(await onDisk(TIMELINE), /label: Decided,/);
   /* and once the file is right again, the warning is gone */
   await typed(TIMELINE, was);
   await until('The warning of the timeline to be gone', () => mine().length === 0);

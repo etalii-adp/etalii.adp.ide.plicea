@@ -7,13 +7,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { userTools } from '../../src/core/loader/set';
 import { SETTINGS_FILE } from '../../src/core/storage/rules';
+import { textFormOf, type AdpDocument } from '../../src/core/disk/document';
 import type { ToolKind } from '../../src/core/platform/kind';
 import type { LooseJson } from './support';
 
 /* the user portal's tools: their kinds, what keeps each from reading a document and what a new item starts with */
 const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();
-/* The kinds whose tool reads real files that are JSON, and is not the text editor nor reads its file's text as it is. A document that is an .adp of its
-   own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these; nor is a
+/* The kinds whose tool reads real files that are JSON or YAML, and is not the text editor nor reads its file's text as it is. A document that is an .adp of its
+   own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these where it is
+   not written as the others are (yaml-document.ts); nor is a
    web page, which is the files of a folder that the program reads as one (real-page.test.ts), nor a kind whose file is
    no text, as a picture is none. */
 const REAL = (KINDS as readonly ToolKind[]).filter(
@@ -24,7 +26,7 @@ const REAL = (KINDS as readonly ToolKind[]).filter(
     kind.tool &&
     kind.tool !== 'code' &&
     typeof kind.stored === 'string' &&
-    kind.stored !== SETTINGS_FILE,
+    (kind.stored !== SETTINGS_FILE || textFormOf(`adp/${kind.called}@0.0.1`)),
 );
 /* every file under a folder, by its path */
 function filesUnder(folder: string): string[] {
@@ -32,12 +34,26 @@ function filesUnder(folder: string): string[] {
     entry.isDirectory() ? filesUnder(`${folder}/${entry.name}`) : [`${folder}/${entry.name}`],
   );
 }
-/* a document as a tool writes it to a real file */
-const laidOut = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
+/* the files of the examples whose document is one of a kind: an .adp of its own says which kind it is of, since any
+   name may end in .adp */
+const filesOf = (kind: ToolKind, files: readonly string[]): string[] =>
+  files.filter(
+    file =>
+      file.endsWith(kind.stored as string) &&
+      !file.endsWith('/.adp') &&
+      (!(kind.stored as string).endsWith(SETTINGS_FILE) ||
+        readFileSync(file, 'utf8').includes(`\nkind: adp/${kind.called}@`)),
+  );
+/* the document of a real file of a kind, and the text its tool writes over it: YAML, or JSON where the kind has no form
+   of its own */
+const formOf = (kind: ToolKind) => textFormOf(`adp/${kind.called}@0.0.1`);
+const readFrom = (kind: ToolKind, text: string): unknown => formOf(kind)?.read(text) ?? JSON.parse(text);
+const laidOut = (kind: ToolKind, document: unknown, was: string): string =>
+  formOf(kind)?.write(document as AdpDocument, was) ?? JSON.stringify(document, null, 2) + '\n';
 
 /* A kind that is an .adp of its own may say what its tool reads too, where its tool does not read everything the form
    on disk reads (as a drawing whose file holds every type of object while its tool draws them one after the other). */
-test('every kind whose tool reads real files that are JSON says what its tool reads, and only an .adp of its own besides', () => {
+test('every kind whose tool reads real files that are JSON or YAML says what its tool reads, and only an .adp of its own besides', () => {
   const real = new Set(REAL.map(kind => kind.name));
   for (const kind of real) assert.ok(Object.hasOwn(READS, kind), kind);
   for (const name of Object.keys(READS).filter(name => !real.has(name)))
@@ -47,19 +63,19 @@ test('every kind whose tool reads real files that are JSON says what its tool re
 test('every file of the examples that such a tool reads is read by it, and is laid out as the tool writes it', () => {
   const files = filesUnder('examples');
   for (const kind of REAL) {
-    const mine = files.filter(file => file.endsWith(kind.stored as string));
+    const mine = filesOf(kind, files);
     assert.ok(mine.length > 0, `No example is a ${kind.label}.`);
     for (const file of mine) {
       const text = readFileSync(file, 'utf8');
-      const document: unknown = JSON.parse(text);
+      const document: unknown = readFrom(kind, text);
       assert.equal(READS[kind.name](document), undefined, file);
-      assert.equal(laidOut(document), text, `${file} is not laid out as its tool writes it`);
+      assert.equal(laidOut(kind, document, text), text, `${file} is not laid out as its tool writes it`);
     }
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
-     two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, and the nine of
+     two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the project structure of the Atlas Grid, and the nine of
      the Field Service App */
-  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 31);
+  assert.equal(REAL.flatMap(kind => filesOf(kind, files)).length, 32);
 });
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {

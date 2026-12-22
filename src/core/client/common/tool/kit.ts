@@ -178,12 +178,12 @@ export { safeHtml, safeSheet } from './shared/safe-html';
 export { RichText } from './shared/rich.tsx';
 export { type Form, type RichFormat, type ShownNode } from './shared/rich';
 export { richLinks } from './shared/rich-links';
-/* a note, as the canvas draws one: its look, its bar and how its Markdown is typed, for a tool with notes of its own */
-export { StickyNote } from './shared/note.tsx';
-export { formatted, keyOnNote, putTyped, typedIn, type StickyActions, type StickyView } from './shared/note';
-export { read as readMarkdown, tick as tickMarkdown } from './shared/markdown';
-/* when something was added, in a few words and in full */
-export { inFull, whenOf } from '../../../storage/text';
+/* the notes of a document that a tool draws on its own canvas: typed in, moved, resized and coloured alike */
+export { StickyNotes } from './shared/sticky.tsx';
+export { useStickyNotes, type StickyNotesOf } from './shared/sticky';
+export type { StickyView } from './shared/note';
+/* when something was added, in full */
+export { inFull } from '../../../storage/text';
 /* the widths a page is looked at in: a web page's and an HTML document's */
 export { Widths } from './shared/widths.tsx';
 

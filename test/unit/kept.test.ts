@@ -8,7 +8,7 @@ import { catalogue } from '../../src/core/service/common/catalogue';
 import { starterOf } from '../../src/core/service/common/starters';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
-import { SETTINGS_FILE } from '../../src/core/storage/rules';
+import { isOwnAdp } from '../../src/core/storage/rules';
 import { exampleServer, hierarchy } from './support';
 /* a kind as the file of its document is kept: by its tool, and not as an .adp of its own */
 const k = (tool: string) => ({ tool, storedSuffix: '' });
@@ -98,8 +98,16 @@ test('every document of the example is kept and read back as what its tool read'
 });
 
 test('a document that is an .adp of its own is its file as it is, of every kind that is kept that way: no tool of one is read as JSON', () => {
-  const own = catalogue().kinds.filter(kind => kind.storedSuffix === SETTINGS_FILE && kind.tool);
-  assert.deepEqual(own.map(kind => kind.name).sort(), ['cascade', 'knowledgetable', 'scribbles']);
+  const own = catalogue().kinds.filter(kind => isOwnAdp(kind) && kind.tool);
+  assert.deepEqual(own.map(kind => kind.name).sort(), [
+    'cascade',
+    'knowledgetable',
+    'netstructure',
+    'orgchart',
+    'pdf',
+    'sankey',
+    'scribbles',
+  ]);
   for (const kind of own) {
     const starts = starterOf(kind.name, 'New one');
     assert.ok(starts !== undefined, kind.name);

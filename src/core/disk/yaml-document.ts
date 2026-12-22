@@ -18,6 +18,9 @@ const isPlain = (value: unknown): value is Values => !!value && typeof value ===
 
 /* ---- writing ------------------------------------------------------------------------------------------------- */
 
+/* a key, as it is where that is a word; YAML 1.2 reads y and n as the texts they are, as x and y of a place */
+const keyOf = (key: string): string =>
+  /^[A-Za-z_][\w-]*$/.test(key) && !/^(true|false|null)$/i.test(key) ? key : quoted(key);
 /* a value on one line, whatever it holds; what JSON leaves out of a file is left out of this one too */
 function flow(value: unknown): string {
   if (typeof value === 'string') {
@@ -28,7 +31,7 @@ function flow(value: unknown): string {
   }
   if (isPlain(value)) {
     const members = Object.entries(value).filter(([, held]) => held !== undefined);
-    return members.length ? `{ ${members.map(([key, held]) => `${word(key)}: ${flow(held)}`).join(', ')} }` : '{}';
+    return members.length ? `{ ${members.map(([key, held]) => `${keyOf(key)}: ${flow(held)}`).join(', ')} }` : '{}';
   }
   /* a number, true, false or null, which YAML writes as JSON does; a number that is none is null there */
   return JSON.stringify(value) ?? 'null';
@@ -40,17 +43,17 @@ function linesOf(document: Values): string[] {
       return [];
     }
     if (Array.isArray(value) && value.length) {
-      return [`${word(key)}:`, ...value.map(one => `  - ${flow(one ?? null)}`)];
+      return [`${keyOf(key)}:`, ...value.map(one => `  - ${flow(one ?? null)}`)];
     }
     if (isPlain(value) && Object.keys(value).length) {
       return [
-        `${word(key)}:`,
+        `${keyOf(key)}:`,
         ...Object.entries(value).flatMap(([name, held]) =>
-          held === undefined ? [] : [`  ${word(name)}: ${flow(held)}`],
+          held === undefined ? [] : [`  ${keyOf(name)}: ${flow(held)}`],
         ),
       ];
     }
-    return [`${word(key)}: ${typeof value === 'string' ? quoted(value) : flow(value)}`];
+    return [`${keyOf(key)}: ${typeof value === 'string' ? quoted(value) : flow(value)}`];
   });
 }
 const textOf = (lines: readonly string[]): string => (lines.length ? lines.join('\n') + '\n' : '{}\n');

@@ -4,5 +4,7 @@ name: "Atlas.Grid.Tests"
 kind: adp/code-net-project@0.0.1
 tools: [adp/code-net-tests-xunit]
 children:
-  - { id: 48thsr9izqs44uvo5izzdwrtw, file: FeederTests.cs, name: "FeederTests", kind: adp/source-csharp@0.0.1 }
-  - { id: ecub3jwoa7rbo0urujq2qp6uq, file: LineLossesTests.cs, name: "LineLossesTests", kind: adp/source-csharp@0.0.1 }
+  - { id: 8yh0l4fx0jggfovfp94jm7mk7, folder: Losses }
+  - { id: aan50b5lve7dnesr7q7nn99qm, folder: Monitoring }
+  - { id: 83x5t1xjzbtvqkbz3cbqyi03u, folder: Network }
+  - { id: 8eedhn8vsjz8rdn603ej1r511, folder: Planning }
