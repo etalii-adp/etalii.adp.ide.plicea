@@ -20,10 +20,12 @@
   height: 24px;
   margin-left: 8px;
 }
+/* before the search box, which stays at the right edge of the row whether something is found or not */
 .pd-count {
-  min-width: 62px;
-  padding-left: 6px;
   color: var(--muted);
+}
+.pd-count:not(:empty) {
+  padding-left: 6px;
 }
 .pd-room {
   position: relative;

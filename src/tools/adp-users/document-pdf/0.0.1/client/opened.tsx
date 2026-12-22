@@ -98,12 +98,15 @@ export const PdfView = (props: Shown<PdfDocument> & { together?: Together }): VN
           >
             {ico('right')}
           </button>
+          <span class="pd-count" aria-live="polite">
+            {shown.words.trim() ? (found.length ? `${foundAt + 1} of ${found.length}` : 'Not found') : ''}
+          </span>
           <input
             class="in pd-find"
             type="search"
             ref={shown.findBox}
-            placeholder="Find in the PDF"
-            aria-label="Find in the PDF"
+            placeholder="Search"
+            aria-label="Search"
             value={shown.words}
             onInput={event => {
               shown.look(event.currentTarget.value);
@@ -115,9 +118,6 @@ export const PdfView = (props: Shown<PdfDocument> & { together?: Together }): VN
               }
             }}
           />
-          <span class="pd-count" aria-live="polite">
-            {shown.words.trim() ? (found.length ? `${foundAt + 1} of ${found.length}` : 'Not found') : ''}
-          </span>
         </span>
       </Side>
       <div
