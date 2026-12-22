@@ -2,6 +2,7 @@
    prefers them, a stream's text as a terminal leaves it (a carriage return writes over its line, a backspace takes the
    character before it), and an output said in words, without the colours of its ANSI codes, as the agent reads it.
    Nothing here draws. */
+import { withoutAnsi } from './ansi';
 import type { Bundle, Output } from './model';
 
 /** The kinds a bundle may hold, best first, as JupyterLab's renderers rank them. */
@@ -36,12 +37,6 @@ export function shownKindOf(data: Bundle): string | undefined {
     kinds[0]
   );
 }
-
-// eslint-disable-next-line no-control-regex
-const ANSI = /\u001b\[[0-9;?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)|\u001b[@-Z\\-_]/g;
-
-/** A text without its ANSI codes. */
-export const withoutAnsi = (text: string): string => text.replace(ANSI, '');
 
 /** A stream's text as a terminal shows it: a carriage return goes back to the start of its line and what follows
     writes over it, a backspace takes the character before it. */

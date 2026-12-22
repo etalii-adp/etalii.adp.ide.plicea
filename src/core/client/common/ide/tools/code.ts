@@ -26,7 +26,7 @@ const highlight = (source: string, language?: Language): string =>
   pagePortal().highlight?.(source, language) ?? escapeHtml(source);
 
 /* a file of settings such as a project file, which is of no tool: it has no keywords, and its comments start with # */
-const SETTINGS: Language = { endings: [], words: '', comment: /^(|.*?\s)(#.*)$/ };
+const SETTINGS: Language = { endings: [], words: '', comment: /^(.*?)(?<!\S)(#.*)$/ };
 
 /* what a file is highlighted as: the language its name ends as, or else as the storage says of the file */
 const languageOf = (name: string, said = ''): Language | undefined => {
