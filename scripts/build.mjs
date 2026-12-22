@@ -425,7 +425,7 @@ const programAlone = await build({
    libxml2, VexFlow and Bravura are in no code Plicea loads before a tool takes them, only in the packages of
    library-mil-sym, library-xsd and library-vexflow, which a page loads when a tool that needs them shows a document. */
 const LIBRARIES_LATER =
-  /(^|\/)node_modules\/(libxml2-wasm|@armyc2\.c5isr\.renderer|vexflow|@vexflow-fonts|opentype\.js|jspdf|svg2pdf\.js|html2canvas|canvg|dompurify|spessasynth_core|stb-vorbis|fflate|pdfjs-dist|fabric|gifenc)\//;
+  /(^|\/)node_modules\/(libxml2-wasm|@armyc2\.c5isr\.renderer|vexflow|@vexflow-fonts|opentype\.js|jspdf|svg2pdf\.js|html2canvas|canvg|dompurify|spessasynth_core|stb-vorbis|fflate|pdfjs-dist|fabric|gifenc|fast-png|iobuffer|jpeg-js|omggif)\//;
 const early = [boot.metafile, result.metafile, worker.metafile]
   .flatMap(metafile => Object.values(metafile.outputs))
   .flatMap(output => Object.entries(output.inputs))

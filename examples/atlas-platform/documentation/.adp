@@ -14,7 +14,8 @@ children:
   - { id: 36wyujie6fnwnzp5t6cnxyrdj, file: adp-documentation.url, name: "ADP documentation", kind: adp/content-bookmark-website@0.0.1 }
   - { id: c3h4uradglho8pxqbgl8adzff, file: data-quality-policy.pdf.json, name: "Data quality policy", kind: adp/document-pdf@0.0.1 }
   - { id: 8cfffn46scm9sp0e08zrwecg1, file: meter-reading-journey.svg, name: "Journey of a meter reading", kind: adp/document-svg@0.0.1 }
-  - { id: 79zdtf8ic6kde3dvgqb9i8g2w, file: substation-inspection.image.json, name: "Substation inspection", kind: adp/document-image@0.0.1 }
+  - { id: 79zdtf8ic6kde3dvgqb9i8g2w, file: substation-inspection.jpg, name: "Substation inspection", kind: adp/document-image@0.0.1 }
+  - { id: 03wcmr4u5zzjl45o1o9pqa7wr, file: release-banner.png, name: "Release banner", kind: adp/document-image@0.0.1 }
   - { id: 6iiqr7kmko730v4ro5wmc3l92, folder: runbooks }
   - { id: al6ym3wmob5tx1bao4kzrrxio, folder: decisions }
   - { id: 7q2m9x4k0c5v8b1n6z3w0s4d2, file: platform-sketch.adp }

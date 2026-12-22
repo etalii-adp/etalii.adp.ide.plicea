@@ -22,6 +22,10 @@ export interface KindInfo {
   readonly files?: boolean;
   /* the document its tool reads is the text of its file as it is */
   readonly text?: boolean;
+  /* its file is no text: the document is the file's bytes, as one text in base64 */
+  readonly binary?: boolean;
+  /* the other endings a file of it may have */
+  readonly also?: readonly string[];
   /* an item of it can be started: the Run menu lists the items of such kinds */
   readonly runs?: boolean;
   /* the endings of the files whose programs its tool debugs: the code editor offers breakpoints beside their lines */
@@ -30,8 +34,6 @@ export interface KindInfo {
   readonly inherits?: boolean;
   /* a plain file of a level whose name ends in its stored ending can be made an item of it, keeping the file */
   readonly adopts?: boolean;
-  /* the endings of the files of other programs an item of it can show: a new item can be made of one, naming it */
-  readonly shownEndings?: readonly string[];
   /* an item of it can show on its level's canvas as a note whose text is its file, in the place of its card */
   readonly notes?: boolean;
   /* the keys the entry of one of its files may carry, in their order, with the values each may take where it is one

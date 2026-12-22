@@ -1,5 +1,6 @@
-/* What keeps the image's tool from reading a document: the picture file it names, how that is turned, cropped and
-   adjusted, and what is drawn on it, each with an id, what it is, its place, its size and its colour. */
+/* The images of the first version of the tool: a JSON file beside a picture file, which named it and kept what was done to
+   it. They are read here, so that a picture file can be made of one (client/opened.ts) and the checks can say what it
+   is. */
 import {
   document,
   first,
@@ -12,8 +13,8 @@ import {
   oneOf,
   text,
   type Fault,
-} from '../../../../../core/platform/client/reading';
-import { EFFECTS, MARK_KINDS, TURNS } from '../document';
+} from '../../../../core/platform/client/reading';
+import { EFFECTS, MARK_KINDS, TURNS, type ImageDocument } from './document';
 
 const box = object((members, at) =>
   first(
@@ -47,7 +48,7 @@ const adjust = object((members, at) =>
 const turn = (value: unknown, at: string): Fault =>
   (TURNS as readonly unknown[]).includes(value) ? undefined : `${at} is not 0, 90, 180 or 270`;
 
-export const reads = document(doc =>
+const read = document(doc =>
   first(
     needed(doc.image, 'image', text),
     needed(doc.turn, 'turn', turn),
@@ -58,3 +59,20 @@ export const reads = document(doc =>
     needed(doc.marks, 'marks', list(mark)),
   ),
 );
+
+/** An image as it was kept beside its picture file: which that is, by its path from the folder the image is in. */
+export interface EarlierImage extends ImageDocument {
+  image: string;
+}
+/** The image of the first version a file holds, where it holds one. */
+export function earlierImage(bytes: Uint8Array): EarlierImage | undefined {
+  if (bytes[0] !== 0x7b) {
+    return undefined;
+  }
+  try {
+    const value: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    return read(value) === undefined ? (value as EarlierImage) : undefined;
+  } catch {
+    return undefined;
+  }
+}

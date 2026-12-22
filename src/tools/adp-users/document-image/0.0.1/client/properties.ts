@@ -1,26 +1,19 @@
-/* What the Properties show of an image beside what they show of every item: the picture file it shows, by its path from
-   the folder the image is in, and how its colours are changed, each written into the document as one command that Undo
-   takes back. */
-import {
-  choice,
-  slid,
-  typed,
-  type Item,
-  type PropGroup,
-  type ToolHost,
-} from '../../../../../core/client/common/tool/kit';
-import { EFFECTS, untouched, type Adjusted, type Effect, type ImageDocument } from '../document';
-import { EFFECT_LABELS } from './operations';
+/* What the Properties show of an image beside what they show of every item, while it is open: how large it is, and how its
+   colours are changed, each a change of the picture file that Undo takes back. */
+import { choice, slid, type Item, type PropGroup, type ToolHost } from '../../../../../core/client/common/tool/kit';
+import { EFFECTS, type Adjusted, type Effect } from '../document';
+import { EFFECT_LABELS, turnedSize } from './operations';
+import { sessionNow } from './sessions';
 
 export const properties = (item: Item, host: ToolHost): PropGroup | false => {
-  const doc = host.hierarchy.doc<ImageDocument>(item);
-  if (!doc?.adjust || !Array.isArray(doc.marks)) {
+  const session = sessionNow(item);
+  const worked = session?.worked;
+  if (!session || !worked) {
     return false;
   }
-  const locked = !!(host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item));
-  const edit = (change: (to: ImageDocument) => void): void => {
-    void host.shell.edit<ImageDocument>(item, untouched(), change);
-  };
+  const { doc, from } = worked;
+  const locked = !!(session.fixed ?? host.hierarchy.lockedWhy(item) ?? host.hierarchy.unwritable(item));
+  const { width, height } = doc.crop ?? turnedSize(from.info, doc.turn);
   const adjusted = (name: keyof Adjusted) =>
     slid(
       doc.adjust[name],
@@ -28,30 +21,20 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
       100,
       1,
       value => {
-        edit(to => {
-          to.adjust[name] = value;
-        });
+        session.change(
+          to => {
+            to.adjust[name] = value;
+          },
+          'Adjust image',
+          name,
+        );
       },
       locked,
     );
   return [
     'Image',
     [
-      [
-        'Picture file',
-        {
-          ...typed(
-            doc.image,
-            image => {
-              edit(to => {
-                to.image = image.trim().replace(/\\/g, '/');
-              });
-            },
-            locked,
-          ),
-          hint: 'Site plan.png',
-        },
-      ],
+      ['Size', `${width} × ${height} pixels`],
       ['Brightness', adjusted('brightness')],
       ['Contrast', adjusted('contrast')],
       ['Saturation', adjusted('saturation')],
@@ -61,9 +44,9 @@ export const properties = (item: Item, host: ToolHost): PropGroup | false => {
           doc.effect,
           EFFECTS.map(effect => [effect, EFFECT_LABELS[effect]] as const),
           effect => {
-            edit(to => {
+            session.change(to => {
               to.effect = effect as Effect;
-            });
+            }, 'Adjust image');
           },
           locked,
         ),

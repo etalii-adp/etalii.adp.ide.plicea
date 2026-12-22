@@ -713,7 +713,7 @@ export class Stage {
     }
   }
   private written(text: Fabric.Textbox): void {
-    const said = text.text.replace(/\s+$/, '');
+    const said = text.text.trimEnd();
     const fresh = this.fresh === text;
     const id = this.idOf(text);
     text.set({ text: said });
@@ -742,7 +742,10 @@ export class Stage {
       return;
     }
     if (id) {
-      this.says.wrote(id, now);
+      /* what is told draws the text again, and Fabric still says a thing or two of the one that was typed in */
+      queueMicrotask(() => {
+        this.says.wrote(id, now);
+      });
     }
   }
 }

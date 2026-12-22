@@ -3,19 +3,18 @@
 import {
   fabric,
   savedAs,
+  withKept,
   type Fabric,
   type ImageFormat,
 } from '../../../../libraries/library-image/0.0.1/client/public';
 import type { DeepReadonly } from '../../../../../core/client/common/tool/kit';
 import type { Effect, ImageDocument, Mark } from '../document';
-import { LINE_HEIGHT, shownBox, turnedSize } from './operations';
+import { ARROW_HEAD, ARROW_SPREAD, asItIs, LINE_HEIGHT, shownBox, turnedSize } from './operations';
+import type { Worked } from './sessions';
 
 export type Drawable = DeepReadonly<ImageDocument>;
 export type DrawnMark = DeepReadonly<Mark>;
 
-/* how much longer the head of an arrow is than its line is thick, and how wide it spreads */
-const HEAD = 4.5;
-const SPREAD = 0.62;
 /* the frame and the handles of what is selected, to be seen on a light and a dark picture alike */
 export const HANDLES = {
   borderColor: '#1f6feb',
@@ -107,10 +106,16 @@ export function objectOf(F: typeof Fabric, mark: DrawnMark): Fabric.FabricObject
       return new F.Ellipse({ ...lined, rx: mark.width / 2, ry: mark.height / 2 });
     case 'arrow': {
       const half = mark.width / 2;
-      const head = Math.min((mark.line ?? 1) * HEAD, mark.width);
+      const head = Math.min((mark.line ?? 1) * ARROW_HEAD, mark.width);
       const tip = { x: half, y: 0 };
       const arrow = new F.Polyline(
-        [{ x: -half, y: 0 }, tip, { x: half - head, y: -head * SPREAD }, tip, { x: half - head, y: head * SPREAD }],
+        [
+          { x: -half, y: 0 },
+          tip,
+          { x: half - head, y: -head * ARROW_SPREAD },
+          tip,
+          { x: half - head, y: head * ARROW_SPREAD },
+        ],
         { ...lined, fill: 'transparent', strokeLineCap: 'round', strokeLineJoin: 'round' },
       );
       /* only its length and where it points are changed by its handles */
@@ -141,10 +146,15 @@ export function objectOf(F: typeof Fabric, mark: DrawnMark): Fabric.FabricObject
   }
 }
 
-/** The image as a file of a format, as large as what shows of it. */
-export async function fileOf(doc: Drawable, from: HTMLImageElement, format: ImageFormat): Promise<Uint8Array> {
+/** What was done to a picture as a file of a format, as large as what shows of it. A picture nothing was done to is its own
+    file, byte for byte, in its own format. */
+export async function fileOf({ from, doc }: Pick<Worked, 'from' | 'doc'>, format: ImageFormat): Promise<Uint8Array> {
+  if (format === from.info.format && asItIs(doc) && !doc.marks.length) {
+    return from.bytes;
+  }
+  const { picture } = from;
   const F = await fabric();
-  const box = shownBox(doc, turnedSize({ width: from.naturalWidth, height: from.naturalHeight }, doc.turn));
+  const box = shownBox(doc, turnedSize({ width: picture.naturalWidth, height: picture.naturalHeight }, doc.turn));
   const canvas = new F.StaticCanvas(undefined, {
     width: box.width,
     height: box.height,
@@ -153,9 +163,9 @@ export async function fileOf(doc: Drawable, from: HTMLImageElement, format: Imag
   });
   try {
     canvas.setViewportTransform([1, 0, 0, 1, -box.x, -box.y]);
-    canvas.add(pictureOf(F, from, doc), ...doc.marks.map(mark => objectOf(F, mark)));
+    canvas.add(pictureOf(F, picture, doc), ...doc.marks.map(mark => objectOf(F, mark)));
     canvas.renderAll();
-    return await savedAs(canvas.lowerCanvasEl, format);
+    return withKept(await savedAs(canvas.lowerCanvasEl, format), from.kept);
   } finally {
     void canvas.dispose();
   }

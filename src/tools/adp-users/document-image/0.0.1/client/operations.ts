@@ -1,5 +1,5 @@
-/* What is done to an image, by the page and the agent alike: turning, mirroring and cropping it, with what is drawn on it
-   going along, and adding, changing and taking away what is drawn. Nothing here reads a file or draws. */
+/* What is done to an image while its page is open: turning, mirroring and cropping it, with what is drawn on it going
+   along, and adding, changing and taking away what is drawn. Nothing here reads a file or draws. */
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { Box, Effect, ImageDocument, Mark, MarkKind, Turn } from '../document';
 
@@ -52,6 +52,9 @@ export const shownBox = (doc: Pick<ImageDocument, 'crop'>, size: Size): Box =>
     large one alike. */
 export const lineFor = ({ width, height }: Size): number => Math.max(2, Math.round(Math.max(width, height) / 250));
 export const lettersFor = ({ width, height }: Size): number => Math.max(12, Math.round(Math.max(width, height) / 32));
+/* how much longer the head of an arrow is than its line is thick, and how wide it spreads */
+export const ARROW_HEAD = 4.5;
+export const ARROW_SPREAD = 0.62;
 /* how high a line of text is, in the height of its letters */
 export const LINE_HEIGHT = 1.16;
 

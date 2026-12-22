@@ -45,18 +45,18 @@ export interface ToolKind {
   files?: boolean;
   /* true where the document its tool reads is the text of its file as it is, with nothing around it */
   text?: boolean;
+  /* true where the file of an item is no text, as a picture is none: the document its tool reads and writes is the bytes
+     of the file, as one text in base64 (src/core/platform/base64.ts), and nobody reads or types it as text. Undo puts
+     the bytes back that were there */
+  binary?: true;
   /* true where, until its tool reads and writes real files, a real workspace shows an item of the kind with its tool
      from the text of its file, read-only, and changes it as text alone */
   shownFromText?: boolean;
   /* true where a new item of the kind takes what the level it is added to takes, as a group does */
   inherits?: boolean;
-  /* true where a plain file of a level whose name ends in the kind's stored ending can be made an item of it from the
-     file's context menu, keeping the file */
+  /* true where a plain file of a level whose name ends in the kind's stored ending, or in another it may have (also), can
+     be made an item of it from the file's context menu, keeping the file */
   adopts?: boolean;
-  /* The files of other programs an item of the kind can show, where its own file only names one, as an image names a
-     picture: the endings of their names, and the key of the item's document that holds the file's path. A plain file of
-     a level with such an ending can be shown by a new item from the file's context menu, and stays as it is. */
-  showsFiles?: { readonly endings: readonly string[]; readonly key: string };
   /* where an item of the kind can be started (the Run menu lists it): 'started' where a run of it starts at once, and
      'queued' where it waits for its turn, as a suite of tests does; the kinds that are queued are what Run All Tests
      runs */

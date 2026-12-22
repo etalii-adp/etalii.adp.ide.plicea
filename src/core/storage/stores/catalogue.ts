@@ -82,11 +82,12 @@ export class CatalogueStore {
         tool: (kind.tool || undefined) as ToolName | undefined,
         ...(kind.files ? { files: true } : {}),
         ...(kind.text ? { text: true } : {}),
+        ...(kind.binary ? { binary: true } : {}),
         ...(kind.runs ? { runs: true } : {}),
         ...(kind.debugs.length ? { debugs: kind.debugs } : {}),
         ...(kind.inherits ? { inherits: true } : {}),
         ...(kind.adopts ? { adopts: true } : {}),
-        ...(kind.shownEndings.length ? { shownEndings: kind.shownEndings } : {}),
+        ...(kind.alsoSuffixes.length ? { also: kind.alsoSuffixes } : {}),
         ...(kind.notes ? { notes: true } : {}),
         ...(kind.entryKeys.length
           ? {
