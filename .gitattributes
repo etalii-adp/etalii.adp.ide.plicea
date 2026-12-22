@@ -5,6 +5,12 @@
 *.woff2 binary
 # A PDF file is binary too, though one may hold no byte Git would know that by.
 *.pdf binary
+# Pictures are binary as well.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.bmp binary
+*.gif binary
 # The settings of a folder that Plicea reads (docs/project-format.md, section 7): two people who each change one merge
 # without a conflict.
 *.adp text eol=lf merge=union

@@ -180,6 +180,9 @@ const OWN = [
   'map.tsx',
   'map.ts',
   'draw.ts',
+  /* the canvas a picture is edited on, and how a picture and what is drawn on it are drawn */
+  'stage.ts',
+  'drawn.ts',
   'bases.ts',
   'feature.ts',
   'filter.ts',

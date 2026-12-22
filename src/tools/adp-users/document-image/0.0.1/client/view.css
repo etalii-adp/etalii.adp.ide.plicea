@@ -1,0 +1,129 @@
+/* What an image draws inside the document area. Every colour is one of the IDE's own, by its name, but the paper under the
+   picture, which is a light chequered one whatever the theme, so that what shows through the picture is seen. */
+.im {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.im-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.im-says {
+  padding-right: 8px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.im-save {
+  margin-left: 8px;
+}
+.im-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: clip;
+  outline: none;
+  background: var(--bg);
+  touch-action: none;
+}
+.im-paper {
+  position: absolute;
+  background: repeating-conic-gradient(#e4e6ea 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+  box-shadow: var(--shadow);
+}
+.im-paper.blank {
+  background: #fff;
+}
+.im-paper img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.im-canvas,
+.im-others {
+  position: absolute;
+  inset: 0;
+}
+.im-others {
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.im-room.moving canvas {
+  cursor: grabbing !important;
+}
+.im-note {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  margin: 0;
+  padding: 6px 12px;
+  transform: translateX(-50%);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--muted);
+  pointer-events: none;
+}
+.im-choose {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: auto;
+}
+.im-choose.over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -12px;
+}
+.im-choose-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  text-align: center;
+}
+.im-choose-in h2,
+.im-choose-in p {
+  margin: 0;
+}
+.im-choose-in h2 {
+  font-size: 16px;
+}
+.im-choose-in p {
+  color: var(--muted);
+}
+.im-add {
+  position: relative;
+  cursor: pointer;
+}
+.im-add input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.im-add.busy {
+  opacity: 0.6;
+}
+.im-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.im-files .btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+.im-files .btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
