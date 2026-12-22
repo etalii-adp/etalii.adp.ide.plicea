@@ -167,6 +167,8 @@ export const viewWith = ({ PdfView }: { PdfView: (props: PdfShown) => VNode }): 
 
 /* a point of a PDF, 1/72 of an inch, in pixels of the page at 100% */
 const POINT = 96 / 72;
+/* two sizes nearer than this are drawn the same */
+const SAME_SCALE = 1e-6;
 export const LEAST = 0.25;
 export const MOST = 5;
 export const STEP = 1.2;
@@ -420,7 +422,7 @@ export function usePdf({ host, item, doc, picked, pick, locked, change, way, cho
     }
     if (!drawnAt.current) {
       element.scrollTop = kept.current.top * scale;
-    } else if (drawnAt.current !== scale) {
+    } else if (Math.abs(drawnAt.current - scale) > SAME_SCALE) {
       const middle = element.clientHeight / 2;
       element.scrollTop = ((element.scrollTop + middle) * scale) / drawnAt.current - middle;
     }

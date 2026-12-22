@@ -350,6 +350,7 @@ export interface Layout {
   readonly eol: string;
 }
 const ONE_LINE: Layout = { indent: '', step: '', eol: '' };
+const DOCUMENT: Layout = { indent: '', step: '  ', eol: '\n' };
 
 const idOf = (om: Om): string => (om.id !== undefined ? ` id="${escaped(om.id)}"` : '');
 const attributes = (pairs: ReadonlyArray<readonly [string, string | undefined]>): string =>
@@ -419,7 +420,7 @@ export function omXml(om: Om, layout: Layout = ONE_LINE): string {
 }
 
 /** An object as a whole OpenMath XML document of its own. */
-export const omDocument = (om: Om, layout: Layout = { indent: '', step: '  ', eol: '\n' }): string =>
+export const omDocument = (om: Om, layout = DOCUMENT): string =>
   `<?xml version="1.0" encoding="UTF-8"?>${layout.eol}<OMOBJ xmlns="${OPENMATH}" version="2.0">` +
   `${layout.eol}${layout.step}${omXml(om, { ...layout, indent: layout.step })}${layout.eol}</OMOBJ>${layout.eol}`;
 

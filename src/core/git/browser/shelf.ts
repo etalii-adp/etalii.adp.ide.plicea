@@ -17,8 +17,10 @@ function applyHunks(base: string, part: string): string {
   let at2 = 0;
   let ended = endedBefore;
   const body = part.split('\n');
-  for (let n = 0; n < body.length; n++) {
+  let n = 0;
+  while (n < body.length) {
     const header = /^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@/.exec(body[n]);
+    n++;
     if (!header) {
       continue;
     }
@@ -26,7 +28,7 @@ function applyHunks(base: string, part: string): string {
     while (at2 < start) {
       out.push(lines[at2++]);
     }
-    for (n++; n < body.length && !body[n].startsWith('@@') && !body[n].startsWith('diff --git '); n++) {
+    for (; n < body.length && !body[n].startsWith('@@') && !body[n].startsWith('diff --git '); n++) {
       const line = body[n];
       if (line.startsWith(' ')) {
         out.push(line.slice(1));
@@ -44,7 +46,6 @@ function applyHunks(base: string, part: string): string {
         }
       }
     }
-    n--;
   }
   while (at2 < lines.length) {
     out.push(lines[at2++]);

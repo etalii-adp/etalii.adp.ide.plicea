@@ -83,7 +83,9 @@ export function centralised(texts: Texts): Texts {
   for (const name of new Set(own.map(one => one.name.toLowerCase()))) {
     const said = own.filter(one => one.name.toLowerCase() === name);
     const central = centralOf(readPackagesProps(props), name);
-    const wanted = said.map(one => one.version).reduce(higher, central?.version || (said[0]?.version ?? ''));
+    const wanted = said
+      .map(one => one.version)
+      .reduce((highest, version) => higher(highest, version), central?.version || (said[0]?.version ?? ''));
     if (!central) {
       props = addCentralPackage(props, said[0]?.name ?? name, wanted);
     } else if (!central.condition && wanted !== central.version) {

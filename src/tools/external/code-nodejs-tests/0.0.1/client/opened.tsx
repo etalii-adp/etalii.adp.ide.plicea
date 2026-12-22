@@ -81,7 +81,9 @@ export const Tests = ({ item, host }: { item: Item; host: ToolHost }): VNode => 
                 t.pick(row.key);
               }}
               open={() => {
-                row.kind === 'test' ? t.open(row) : undefined;
+                if (row.kind === 'test') {
+                  t.open(row);
+                }
               }}
             />
           ))

@@ -214,7 +214,9 @@ function stopTree(child: ChildProcess): void {
     return;
   }
   if (process.platform === 'win32') {
-    execFile('taskkill', ['/pid', String(pid), '/T', '/F'], { windowsHide: true }, error => {
+    /* by its own path, so that no program of that name in a folder of the PATH is run in its place */
+    const taskkill = `${process.env.SystemRoot ?? 'C:\\Windows'}\\System32\\taskkill.exe`;
+    execFile(taskkill, ['/pid', String(pid), '/T', '/F'], { windowsHide: true }, error => {
       if (error) {
         child.kill();
       }

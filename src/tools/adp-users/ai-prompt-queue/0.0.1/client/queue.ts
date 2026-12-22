@@ -88,7 +88,9 @@ export function readQueue(text: string): Queue {
   let title = '';
   let titleAt = -1;
   const fields: Field[] = [];
-  for (let i = 0; i < headEnd; i++) {
+  let next = 0;
+  while (next < headEnd) {
+    const i = next++;
     const line = lines[i];
     const heading = TITLE.exec(line);
     if (heading && titleAt < 0) {
@@ -100,14 +102,12 @@ export function readQueue(text: string): Queue {
     if (!field) {
       continue;
     }
-    let to = i + 1;
     const values = [field[2] ?? ''];
-    while (to < headEnd && lines[to].startsWith('  ')) {
-      values.push(unindented(lines[to++]));
+    while (next < headEnd && lines[next].startsWith('  ')) {
+      values.push(unindented(lines[next++]));
     }
     const named = FIELDS.find(one => one.toLowerCase() === field[1].trim().toLowerCase());
-    fields.push({ name: named ?? field[1], known: !!named, value: values.join('\n').trimEnd(), from: i, to });
-    i = to - 1;
+    fields.push({ name: named ?? field[1], known: !!named, value: values.join('\n').trimEnd(), from: i, to: next });
   }
   /* the list: each entry with the lines under it, and every other line that is not empty a note */
   const rows: Array<Entry | Note> = [];

@@ -8,7 +8,7 @@ import { type DiffShown, type DiffActions, type Line, first, marked } from './di
 import { present } from '../../../../platform/present';
 import { REGION } from '../../tool/kit';
 
-const Number = ({ line, kind }: { line: Line; kind: string }): VNode => (
+const LineNumber = ({ line, kind }: { line: Line; kind: string }): VNode => (
   <td class={'no' + (line ? ' ' + kind : ' none')}>{line?.number ?? ''}</td>
 );
 
@@ -106,8 +106,8 @@ export const Difference = ({ shown, on }: { shown: DiffShown; on: DiffActions })
               ) : (
                 <tr class={marked(shown, at)} data-d={row.kind && first(shown.rows, at) ? row.at : undefined}>
                   <Text line={row.before} kind={row.kind} />
-                  <Number line={row.before} kind={row.kind} />
-                  <Number line={row.after} kind={row.kind} />
+                  <LineNumber line={row.before} kind={row.kind} />
+                  <LineNumber line={row.after} kind={row.kind} />
                   <Text line={row.after} kind={row.kind} />
                 </tr>
               ),

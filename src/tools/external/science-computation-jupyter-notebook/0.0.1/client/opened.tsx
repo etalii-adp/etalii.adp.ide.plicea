@@ -130,7 +130,9 @@ export const Notebook = (props: NotebookShown): VNode => {
           f.click(event, cell);
         }}
         onDblClick={() => {
-          cell.type === 'markdown' || !typing ? f.enter(key) : undefined;
+          if (cell.type === 'markdown' || !typing) {
+            f.enter(key);
+          }
         }}
         onContextMenu={event => {
           f.menu(event, cell);
