@@ -269,7 +269,9 @@ export function useSettingRowShown({
   /* the settings of the row, and the level that says each; the row says the more specific of the levels where they
      differ, and its title says both */
   const all = beside ? [row, beside] : [row];
-  const from = all.map(one => one.from).reduce((most, one) => (order.indexOf(one) > order.indexOf(most) ? one : most));
+  const from = all
+    .map(one => one.from)
+    .reduce((most, one) => (order.indexOf(one) > order.indexOf(most) ? one : most), row.from);
   const here = all.filter(one => one.setHere);
   const panel = row.panel ?? [];
   const shownInPanel = sought && !rowFound(sought, row) ? panel.filter(one => rowFound(sought, one)) : panel;

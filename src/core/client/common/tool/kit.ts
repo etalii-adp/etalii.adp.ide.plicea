@@ -204,5 +204,7 @@ export { RemoteSetup } from './shared/repository';
 export { Repository } from './shared/repository.tsx';
 export { follow, still, take } from '../page-base';
 export { free } from './shared/free';
+/* what an element that takes the focus and is no field or button is, and the keys that press it */
+export { pressKeys, REGION, SPLITTER, SURFACE } from './shared/focus';
 /* a name made into a key, as a file name is made of it: a helper of names, not of the storage it lives in */
 export { slug } from '../../../storage/rules';

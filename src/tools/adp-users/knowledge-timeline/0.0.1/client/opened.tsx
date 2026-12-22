@@ -67,7 +67,7 @@ const TimeRuler = (props: { laid: Laid }): VNode => {
 /* what the dialog that asks for a text shows: its label and its field */
 const Asked = ({ label, value }: { label: string; value: string }): VNode => (
   <>
-    <label for="tl-ask">{label}</label>
+    <label htmlFor="tl-ask">{label}</label>
     <input class="in" id="tl-ask" autocomplete="off" value={value} />
   </>
 );
@@ -172,6 +172,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
     >
       <div
         class="tbody"
+        role="presentation"
         onPointerDown={event => {
           if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
             together?.follow(null);

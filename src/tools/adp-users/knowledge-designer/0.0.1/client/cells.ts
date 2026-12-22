@@ -41,6 +41,9 @@ export const opens =
 /* the cell an element is in, which has the focus of the grid when nothing in it is edited */
 export const cellOf = (from: Element | null): HTMLElement | null => from?.closest<HTMLElement>('td') ?? null;
 
+/* the focus of the grid is its cell's, not that of what the cell shows */
+export const toCell = (event: FocusEvent): void => cellOf(event.currentTarget as Element)?.focus();
+
 export const LINK_LOST = 'The document of this item is not found';
 
 /* ---- a date and a time ---- */

@@ -35,6 +35,7 @@ import {
   nameStyle,
   useMapPlane,
 } from './map';
+import { SURFACE } from '../../../../../core/client/common/tool/kit';
 
 /* What a figure of a feature is drawn as (GeoFeature.figure): its lines and areas in their own colours, and its texts and
    pictures at their places, as large at every zoom. None of it is clicked: the feature's own places are. */
@@ -249,6 +250,8 @@ export const MapPlane = (props: {
     <div
       class={'gm-map' + (drawing ? ' drawing' : '') + (way === ERASE && edit ? ' erasing' : '')}
       ref={room}
+      role={edit ? SURFACE : undefined}
+      aria-label={edit ? 'Map' : undefined}
       tabIndex={edit ? 0 : undefined}
       onPointerMove={event => {
         if (sketch.length) {
@@ -314,6 +317,7 @@ export const MapPlane = (props: {
       {shown && size ? (
         <div
           class="gm-move"
+          role="presentation"
           onPointerDown={event => {
             /* a page that moves its map itself follows no one */
             if (shared?.following && !event.button) {

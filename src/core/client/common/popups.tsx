@@ -184,7 +184,7 @@ export const Dialog = (props: {
           <button type="button" class="btn" data-x="" onClick={cancel}>
             {leave}
           </button>
-          <button class={'btn pri' + (more ? ' split' : '')} disabled={disabled}>
+          <button type="submit" class={'btn pri' + (more ? ' split' : '')} disabled={disabled}>
             {ok}
           </button>
           {more ? (

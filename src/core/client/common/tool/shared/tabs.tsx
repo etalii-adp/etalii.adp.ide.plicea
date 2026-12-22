@@ -15,6 +15,7 @@ const HiddenTabs = ({ tabs, close }: { tabs: readonly HiddenTab[]; close: () => 
   <div
     class="menu hidden-tabs"
     role="menu"
+    tabIndex={-1}
     aria-label="Hidden tabs"
     onKeyDown={event => {
       listKeyed(event, close);
@@ -99,6 +100,7 @@ export const Tab = ({
     role="tab"
     class={'tab' + (on ? ' on' : '') + (close ? ' closable' : '') + (more ? ' ' + more : '')}
     aria-selected={on}
+    aria-keyshortcuts={close ? 'Delete' : undefined}
     tabIndex={on ? 0 : -1}
     onClick={event => {
       choose(event);
@@ -113,7 +115,7 @@ export const Tab = ({
         class="x"
         id={closeId}
         title={closes}
-        aria-label={closes}
+        aria-hidden="true"
         onClick={event => {
           event.stopPropagation();
           close();

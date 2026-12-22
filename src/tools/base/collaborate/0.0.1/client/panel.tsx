@@ -18,15 +18,15 @@ export const StartForm = ({
 }): VNode => (
   <>
     <p>Anyone with the link can join this drawing while it is open here, and nothing else of the project.</p>
-    <label for="co-n">Your name, as the others see it</label>
+    <label htmlFor="co-n">Your name, as the others see it</label>
     <input class="in" id="co-n" value={name} maxLength={MAX_NAME} autocomplete="off" spellcheck={false} />
-    <label for="co-t">The link can be used to join for</label>
+    <label htmlFor="co-t">The link can be used to join for</label>
     <select class="in" id="co-t" value={String(minutes)}>
       {times.map(time => (
         <option value={String(time)}>{timeName(time)}</option>
       ))}
     </select>
-    <label for="co-a">People who join</label>
+    <label htmlFor="co-a">People who join</label>
     <select class="in" id="co-a" value="edit">
       <option value="edit">{ACCESS_NAMES.edit}</option>
       <option value="look">{ACCESS_NAMES.look}</option>

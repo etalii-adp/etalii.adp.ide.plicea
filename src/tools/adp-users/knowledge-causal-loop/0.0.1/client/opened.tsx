@@ -135,6 +135,7 @@ export const CausalLoops = (props: Shown<CausalLoopDocument> & { together?: Toge
     >
       <div
         class="tbody"
+        role="presentation"
         onPointerDown={event => {
           /* a page that moves its surface itself follows no one */
           if (shared?.following && !(event.target as Element).closest('.kx,.km-loop,.co-row')) {

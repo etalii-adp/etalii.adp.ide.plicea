@@ -152,7 +152,7 @@ export const ProjectRows = ({
 /* what "New Workspace" and "Rename" ask: the name, which is the one it has where it has one */
 export const WorkspaceName = ({ name }: { name: string }): VNode => (
   <>
-    <label for="ws-name">Name</label>
+    <label htmlFor="ws-name">Name</label>
     <input class="in" id="ws-name" maxlength={60} autocomplete="off" spellcheck={false} value={name} />
     <small class="dlg-hint">A workspace is a folder of your own that holds repositories.</small>
   </>
@@ -201,7 +201,7 @@ export const WorkspaceGoes = ({
             .
           </p>
         ) : null}
-        <label for="ws-confirm">
+        <label htmlFor="ws-confirm">
           Type <b>{workspace.name}</b> to delete it
         </label>
         <input class="in" id="ws-confirm" autocomplete="off" spellcheck={false} />
@@ -251,7 +251,7 @@ export const CloneRepository = ({
       }}
     >
       <h2>Clone Repository</h2>
-      <label for="cl-url">URL</label>
+      <label htmlFor="cl-url">URL</label>
       <input
         class="in mono"
         id="cl-url"
@@ -265,7 +265,7 @@ export const CloneRepository = ({
       <small class="dlg-hint">The address of the repository, as git takes one in a terminal.</small>
       {workspaces.length > 1 && (
         <>
-          <label for="cl-ws">Workspace</label>
+          <label htmlFor="cl-ws">Workspace</label>
           <select
             class="in"
             id="cl-ws"
@@ -282,7 +282,7 @@ export const CloneRepository = ({
           </select>
         </>
       )}
-      <label for="cl-folder">Directory</label>
+      <label htmlFor="cl-folder">Directory</label>
       <input
         class="in mono"
         id="cl-folder"
@@ -292,7 +292,7 @@ export const CloneRepository = ({
         placeholder={folder}
       />
       <small class="dlg-hint">A folder of this computer that is empty or not there yet.</small>
-      <label for="cl-ref">Branch or tag</label>
+      <label htmlFor="cl-ref">Branch or tag</label>
       <input
         class="in mono"
         id="cl-ref"
@@ -301,7 +301,7 @@ export const CloneRepository = ({
         disabled={busy}
         placeholder="The branch the repository has checked out"
       />
-      <label for="cl-root">Root folder of the project</label>
+      <label htmlFor="cl-root">Root folder of the project</label>
       <input
         class="in mono"
         id="cl-root"
@@ -332,10 +332,10 @@ export const CloneRepository = ({
 /* what "Open" asks where the storage opens folders of the computer it runs on */
 export const OpenFolder = (): VNode => (
   <>
-    <label for="of-folder">Folder</label>
+    <label htmlFor="of-folder">Folder</label>
     <input class="in mono" id="of-folder" autocomplete="off" spellcheck={false} />
     <small class="dlg-hint">A folder in a clone of a repository on this computer, as the computer names it.</small>
-    <label for="of-root">Root folder of the project</label>
+    <label htmlFor="of-root">Root folder of the project</label>
     <input class="in mono" id="of-root" autocomplete="off" spellcheck={false} placeholder="The folder itself" />
     <small class="dlg-hint">Where the project is in that folder, when it is not the folder itself.</small>
   </>

@@ -152,7 +152,7 @@ function settersOf({ shown, doc }: Of, rows: readonly string[]): MenuEntry[] {
               shown.host.shell.dialog(
                 `Set ${name}`,
                 <>
-                  <label for="km-value">
+                  <label htmlFor="km-value">
                     {name} of {rows.length} {rows.length === 1 ? 'row' : 'rows'}
                   </label>
                   {asked}

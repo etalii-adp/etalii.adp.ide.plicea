@@ -10,6 +10,7 @@ import {
   type DeepReadonly,
   type Item,
   type ToolHost,
+  REGION,
 } from '../../../../../core/client/common/tool/kit';
 import { viewWith, type SchemaActions, chosen } from './view';
 
@@ -42,7 +43,14 @@ export const Schema = ({
 }): VNode => (
   <div class="tool">
     {json !== null ? (
-      <div key="json" class="code" tabindex={0} dangerouslySetInnerHTML={{ __html: json }} />
+      <div
+        key="json"
+        class="code"
+        role={REGION}
+        aria-label="JSON"
+        tabindex={0}
+        dangerouslySetInnerHTML={{ __html: json }}
+      />
     ) : (
       <div key="designer" class="scroll">
         <div class="form" style="padding-bottom:10px">
