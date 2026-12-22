@@ -154,6 +154,27 @@ const withoutStartOver = trace =>
       : step,
   );
 
+/* The tools that run on a computer alone (runsOn in their tool.ts): the online version adds none of them, so its Toolbox
+   has no entry for them and its New menu says why it adds none, where a hosted service offers both as any other tool */
+const LOCAL_TOOLS = { claudeproject: 'Claude Project Viewer', overpass: 'OSM Overpass' };
+const button = (first, last) => new RegExp(`<button${first}(?:(?!</button>).)*${last}</button>`, 'gs');
+const LOCAL_ENTRIES = button(`[^>]* data-entry="kind:(?:${Object.keys(LOCAL_TOOLS).join('|')})"[^>]*>`, '');
+const LOCAL_ITEMS = button(' class="mi', `<span>(?:${Object.values(LOCAL_TOOLS).join('|')})</span>(?:(?!</button>).)*`);
+const withoutLocalTools = trace =>
+  trace.map(step => ({
+    ...step,
+    ...(step.popups ? { popups: step.popups.map(popup => popup.replace(LOCAL_ITEMS, '')) } : {}),
+    ...(step.panels?.toolbox
+      ? {
+          panels: {
+            ...step.panels,
+            toolbox: { ...step.panels.toolbox, html: step.panels.toolbox.html?.replace(LOCAL_ENTRIES, '') },
+          },
+        }
+      : {}),
+  }));
+const offersLocalTools = trace => trace.some(step => step.panels?.toolbox?.html?.match(LOCAL_ENTRIES));
+
 let memory = null;
 const reference = async context => (memory ??= await walked(context));
 
@@ -179,11 +200,11 @@ await test('walk: the same with every call crossing the wire inside the page', a
 await test('walk: the same against a service behind a real WebSocket', async context => {
   const service = await startService();
   try {
-    same(
-      withoutStartOver(await reference(await newContext())),
-      await walked(context, 'hosted&service=' + encodeURIComponent(service.url)),
-      'hosted',
-    );
+    const online = await reference(await newContext());
+    const hosted = await walked(context, 'hosted&service=' + encodeURIComponent(service.url));
+    same(withoutLocalTools(withoutStartOver(online)), withoutLocalTools(hosted), 'hosted');
+    assert(!offersLocalTools(online), 'the online version offers a tool that runs on a computer alone');
+    assert(offersLocalTools(hosted), 'a hosted service offers no tool that runs on a computer alone');
     assert(
       service.connections >= 3,
       `only ${service.connections} pages reached the service: the choice of backend was not kept for the visit`,
