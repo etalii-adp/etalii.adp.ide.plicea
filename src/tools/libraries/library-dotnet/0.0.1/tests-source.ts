@@ -5,6 +5,7 @@
    finds its test. This is a reading of the text, not of the compiled code: a test made by a base class or a source
    generator shows only once it ran. */
 import { present } from '../../../../core/platform/present';
+import { blanked, lineAt } from './source-text';
 
 /** One test as the source says it. */
 export interface SourceTest {
@@ -21,18 +22,6 @@ export interface SourceTest {
   /* where its method is written, from 1 */
   readonly line: number;
 }
-
-/* a comment, a string or a character, which is no code to read, replaced by spaces of its length so that places stay */
-function blanked(text: string): string {
-  return text.replace(
-    /\/\/[^\n]*|\/\*[\s\S]*?\*\/|@"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)'/g,
-    found =>
-      found.startsWith('"') || found.startsWith('$"') || found.startsWith('@"')
-        ? '"' + ' '.repeat(Math.max(0, found.length - 2)) + '"'
-        : found.replace(/[^\n]/g, ' '),
-  );
-}
-const lineAt = (text: string, offset: number): number => text.slice(0, offset).split('\n').length;
 
 /* the name of the method a text starts with, after its attributes: the word before its ( and after its modifiers and type; and
    where that ( ends */

@@ -1,12 +1,13 @@
 /* What other tools may use of the .NET library, on either side: a solution file (.slnx) and a project file (.csproj)
    and the file of central package versions
-   (Directory.Packages.props) read with where each part is written and changed by splices, the xUnit tests a C# file holds, what a build and a run
+   (Directory.Packages.props) read with where each part is written and changed by splices, the xUnit tests and the types a C# file holds, what a build and a run
    of tests said, and the calls that build, test, run and stop with the dotnet CLI (whose service side reaches the
    computer through ide-io alone). */
 export * from './slnx';
 export * from './csproj';
 export * from './packages-props';
 export * from './tests-source';
+export * from './types-source';
 export * from './results';
 export * from './calls';
 export { withAttribute, withoutAttribute, withText, withoutElement, withChild } from './edit';

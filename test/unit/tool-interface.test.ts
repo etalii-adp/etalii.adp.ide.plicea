@@ -182,7 +182,6 @@ test('the contract imports nothing of the page', async () => {
 const USED_BY_ONE: Record<string, string> = {
   'shell.unreadable': 'any tool that reads its document itself draws that it cannot read it',
   'hierarchy.repositoryOf': 'the repository a link reads, for any tool that shows a link',
-  'hierarchy.add': 'adds an item of a kind under another, as any tool that makes items does',
   'hierarchy.setEntryKey':
     'sets a key the entry of an item carries in the .adp, for any tool whose kind declares such keys',
   'hierarchy.saveFile': 'saves such a file, as any tool of a folder does',
@@ -192,7 +191,6 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.document': 'the item the document area shows, which any tool reads',
   'shell.animated': 'whether moving is animated, for any tool that shows the button that says so beside its zoom',
   'shell.animate': 'turns animated moving on or off, for any tool that shows that button beside its zoom',
-  'shell.me': 'the name of the person signed in, which any tool that says who added something writes',
   'hierarchy.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
   'shell.setView': 'keeps how a plane was left, for any tool with a plane',
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
