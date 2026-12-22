@@ -10,7 +10,7 @@ import type { ToolFunction } from '../platform/service/functions';
 import { knowFormerly } from '../platform/formerly';
 import type { InsideForm } from '../platform/service/inside';
 import type { AgentForm } from '../platform/service/agent';
-import type { ToolCalls } from '../platform/service/tool-service';
+import type { ToolCalls, ToolFound } from '../platform/service/tool-service';
 import type { DocumentChecks, FindingChecks } from '../platform/service/statement';
 import type { ItemsForm } from '../platform/service/items';
 
@@ -52,6 +52,9 @@ export interface ToolSet extends SharedTools {
   readonly agents?: Readonly<Record<string, AgentForm<unknown>>>;
   /* what the pages of a kind ask its service, by the type of its kind (src/core/platform/service/tool-service.ts) */
   readonly calls?: Readonly<Record<string, ToolCalls>>;
+  /* what the settings of a tool come to where the program runs, by the name they are kept under: its kind's, or its own
+     where it has none (src/core/platform/service/tool-service.ts, ToolFound) */
+  readonly found?: Readonly<Record<string, Readonly<Record<string, ToolFound>>>>;
   /* the functions the tools without a kind offer the agent on no document, each with the tool's name and what it
      reaches (src/core/platform/service/functions.ts) */
   readonly functions?: readonly NamedFunctions[];

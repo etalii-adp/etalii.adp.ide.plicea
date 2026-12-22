@@ -78,6 +78,8 @@ export interface Setting {
      secret columns is kept by for an entry (toolSecrets.<kind>.) */
   readonly columns?: readonly EntryColumn[];
   readonly secretsAs?: string;
+  /* the tool and the key its service says what it comes to by (ToolSetting.found) */
+  readonly found?: { readonly tool: string; readonly key: string };
   /* the person's own other settings it is kept as, where it was one before the dialog had levels */
   readonly own?: 'theme' | '--fs' | '--row' | 'anim';
   /* the key of the setting whose row it is drawn on, beside that setting's own field, where it has no row of its own */
@@ -593,6 +595,7 @@ const settingsOfTool = (kind: string, own: readonly ToolSetting[]): Setting[] =>
     ...(one.options ? { options: one.options } : {}),
     ...(one.placeholder ? { placeholder: one.placeholder } : {}),
     ...(one.columns ? { columns: one.columns, secretsAs: `${TOOL_SECRET_PREFIX}${kind}.` } : {}),
+    ...(one.found ? { found: { tool: kind, key: one.key } } : {}),
     fallback: one.fallback,
     ...(one.shownWhen
       ? {
@@ -649,6 +652,12 @@ export function toolSetting(kind: string, key: string): string | boolean | undef
     settingOf(`${TOOL_SECRET_PREFIX}${kind}.${key}`);
   return setting ? resolved(setting).value : undefined;
 }
+/* The key a tool's own setting has among the tool's, of the key it is kept by; undefined for a setting of another tool,
+   one of no tool, and a secret, which is never read back. */
+export const ownKeyOf = (tool: string, key: string): string | undefined =>
+  [TOOL_SETTING_KEY, TOOL_OWN_PREFIX]
+    .map(prefix => `${prefix}${tool}.`)
+    .flatMap(prefix => (key.startsWith(prefix) ? [key.slice(prefix.length)] : []))[0];
 /* what the tools' own settings held when they were last put in place, so that a tool is drawn again once one changed */
 let toolSettingsWere = '';
 export const settingOf = (key: string): Setting | undefined =>

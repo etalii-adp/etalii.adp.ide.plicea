@@ -30,6 +30,7 @@ const participant = (account: string, key: string): ToolServiceHost => ({
   account,
   secret: async name => (name === 'complianceKey' ? key : undefined),
   setting: async name => (name === 'source' ? 'compliance' : undefined),
+  settingOf: async () => undefined,
   kept: async () => null,
   keep: async () => undefined,
   forget: async () => undefined,

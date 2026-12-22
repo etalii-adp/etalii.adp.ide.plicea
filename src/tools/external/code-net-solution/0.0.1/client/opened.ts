@@ -34,7 +34,12 @@ import {
   type Slnx,
   type SlnxProject,
 } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { debugProject, useDotnet, type DotnetRuns } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import {
+  debugProject,
+  defaultBuildType,
+  useDotnet,
+  type DotnetRuns,
+} from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind } from '../tool';
 import type { SlnxBox } from '../document';
 import { newEmptyFile } from '../disk/starter';
@@ -154,7 +159,9 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
   const buildTypes = solution ? buildTypesOf(solution) : [];
   const platforms = solution ? platformsOf(solution) : [];
   const configuration =
-    look.configuration && buildTypes.includes(look.configuration) ? look.configuration : (buildTypes[0] ?? 'Debug');
+    look.configuration && buildTypes.includes(look.configuration)
+      ? look.configuration
+      : defaultBuildType(host, buildTypes);
   /* a project whose file is not read yet may start a program: it is offered until it is known not to */
   const startable = rows.filter(row => row.runnable !== false);
   const startup =

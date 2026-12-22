@@ -3,7 +3,7 @@
 import type { EntryColumn } from '../tool/types';
 import type { ComponentChild } from 'preact';
 import { found } from './search';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 
 /* a setting as a row of a page: what holds of it, the level that says so, what the level changes are kept at sets of
    it, and the other commands that have the same key, for a key */
@@ -47,8 +47,18 @@ export interface SettingRow {
   note?: string;
   /* what a tooltip on the row's name says, as the tools a tool depends on, one to a line */
   tip?: string;
+  /* what its tool is asked to say what it comes to where the program runs, with the tool's settings as the dialog holds
+     them: the row says the answer below its field */
+  found?: FoundAsked;
   /* where the tool of the row can run, in words: shown beside its name, and changed by nobody */
   runsOn?: string;
+}
+
+/* a setting whose tool says what it comes to, as the program a path leads to and its version (ToolSetting.found) */
+export interface FoundAsked {
+  readonly tool: string;
+  readonly key: string;
+  readonly settings: Readonly<Record<string, string | boolean>>;
 }
 
 /* what the row says where nothing sets it, and where only the default does */
@@ -96,6 +106,34 @@ export interface SettingsActions {
   record: (event: KeyboardEvent) => string;
   /* does what the button of an action does, by its key: answers once it is done */
   act: (key: string) => Promise<void> | void;
+  /* asks what a setting comes to where the program runs, in words, and whether it works */
+  found: (asked: FoundAsked) => Promise<{ readonly said: string; readonly ok: boolean }>;
+}
+
+/* What a setting comes to where the program runs: asked when its row is drawn and again whenever a setting of its tool
+   changes. Nothing is said while the first answer is awaited, and an answer to what is no longer asked is left. */
+export function useFound({ asked, on }: { asked: FoundAsked; on: SettingsActions }) {
+  const [answer, setAnswer] = useState<{ said: string; ok: boolean } | null>(null);
+  const key = JSON.stringify(asked);
+  useEffect(() => {
+    let current = true;
+    on.found(asked).then(
+      said => {
+        if (current) {
+          setAnswer(said);
+        }
+      },
+      (error: unknown) => {
+        if (current) {
+          setAnswer({ said: error instanceof Error ? error.message : String(error), ok: false });
+        }
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [key]);
+  return answer;
 }
 
 /* A button of an action, as Reload of the Tools page: while what it does runs, which may take a while (Reload builds

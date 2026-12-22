@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { Item, ToolHost, ToolProblem } from '../../../../../core/client/common/tool/kit';
 import { EXITED, OUTPUT, type Built, type RunExited, type RunOutput, type StartedRun, type Tested } from '../calls';
+import { defaultBuildType } from './build-type';
 import type { BuildDiagnostic, TestResult, TestRun } from '../results';
 
 /** A line a build or a program wrote. */
@@ -162,7 +163,7 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
     written(id, [{ line: message, err: true }]);
     host.problems.failed(item, message);
   };
-  const build = async (configuration = 'Debug'): Promise<boolean> => {
+  const build = async (configuration = defaultBuildType(host)): Promise<boolean> => {
     set(id, { doing: 'build', output: [{ line: `Building ${item.name} (${configuration})`, err: false }] });
     try {
       const built = await host.service.call<Built>(item, 'build', { configuration });
@@ -176,7 +177,10 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
       return false;
     }
   };
-  const test = async (configuration = 'Debug', tests: readonly string[] = []): Promise<TestRun | null> => {
+  const test = async (
+    configuration = defaultBuildType(host),
+    tests: readonly string[] = [],
+  ): Promise<TestRun | null> => {
     set(id, {
       doing: 'test',
       testing: tests,
@@ -209,7 +213,7 @@ export function dotnetOf(host: ToolHost, item: Item, type: string): DotnetRuns {
     }
   };
   const run = async (
-    configuration = 'Debug',
+    configuration = defaultBuildType(host),
     options: { readonly project?: string; readonly debug?: boolean } = {},
   ): Promise<void> => {
     const now = keptOf(id).state;

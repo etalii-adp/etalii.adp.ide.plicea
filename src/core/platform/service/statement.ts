@@ -7,7 +7,7 @@ import type { Sharing } from '../../storage/collaborate/forms';
 import type { InsideForm } from './inside';
 import type { AgentForm } from './agent';
 import type { ItemsForm } from './items';
-import type { ToolCalls } from './tool-service';
+import type { ToolCalls, ToolFound } from './tool-service';
 import type { ToolFunction } from './functions';
 
 /* What is wrong in the file of a document of a tool beside what keeps its tool from reading it (its client/reads.ts):
@@ -75,6 +75,9 @@ export interface ToolService {
   readonly items?: ItemsForm<any>;
   /* what its pages ask its service (src/core/platform/service/tool-service.ts), by the names of the calls */
   readonly calls?: ToolCalls;
+  /* what its settings come to on the computer the program runs on, by their keys, as the program a path leads to and its
+     version, which the Settings dialog shows under each (ToolSetting.found) */
+  readonly found?: Readonly<Record<string, ToolFound>>;
   /* what a tool without a kind offers the agent on no document (src/core/platform/service/functions.ts); its tool.ts
      names it (named) */
   readonly functions?: readonly ToolFunction[];

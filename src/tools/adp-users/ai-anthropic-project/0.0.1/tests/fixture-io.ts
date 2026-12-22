@@ -31,6 +31,7 @@ export function fixtureIo(answers: Answers = {}, stream = ''): ToolCallIo {
         /* not needed here */
       },
     }),
+    locate: async () => undefined,
     connect: async () => {
       throw new Error('no program speaks here');
     },

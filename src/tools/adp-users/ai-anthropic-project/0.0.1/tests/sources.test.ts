@@ -60,6 +60,7 @@ function pretend(
       ran.push({ command, args, root: within.root });
       return { code: 0, out: '{}', err: '' };
     },
+    locate: async () => undefined,
     connect: async () => {
       throw new Error('no program speaks here');
     },
@@ -335,6 +336,7 @@ function hostWith(
     account: 'a1',
     secret: async key => secrets[key],
     setting: async key => settings[key],
+    settingOf: async () => undefined,
     kept: async () => null,
     keep: async () => undefined,
     forget: async () => undefined,

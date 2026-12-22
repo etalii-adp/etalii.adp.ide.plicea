@@ -250,6 +250,7 @@ export async function start(
       files,
       run: processesOf(tool).run,
       start: processesOf(tool).start,
+      locate: processesOf(tool).locate,
       ask: networkOf(tool, configured).ask,
       connect: loopbackOf(tool).connect,
     }),

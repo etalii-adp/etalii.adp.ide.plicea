@@ -3,14 +3,15 @@
    Project's runs), so its startup project is run there, and its tests are run by .NET XUnit Tests where a person added
    it. */
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
-import { dotnetOf } from '../../../../libraries/library-dotnet/0.0.1/client/public';
+import { defaultBuildType, dotnetOf } from '../../../../libraries/library-dotnet/0.0.1/client/public';
 import { kind } from '../tool';
 
 const TYPE = `adp/${kind.called}`;
 
 /* the build type the designer of a solution chose, in this browser */
 const configurationOf = (host: ToolHost, item: Item): string =>
-  (host.shell.looked(`netsln:${item.id}`) as { configuration?: string } | null)?.configuration ?? 'Debug';
+  (host.shell.looked(`netsln:${item.id}`) as { configuration?: string } | null)?.configuration ??
+  defaultBuildType(host);
 
 export const runs = (items: readonly Item[], host: ToolHost): RunConfiguration[] =>
   items.flatMap((item): RunConfiguration[] => {

@@ -8,6 +8,9 @@ package adp.storage.v1;
 service Tools {
   // A call of one tool's service, for an item of the tool's kind.
   rpc Call(ToolCallRequest) returns (ToolCallAnswer);
+  // What a setting of a tool comes to on the computer the program runs on, as the program a path leads to and its
+  // version, for the Settings dialog.
+  rpc Found(ToolFoundRequest) returns (ToolFoundAnswer);
 }
 
 message ToolCallRequest {
@@ -23,6 +26,24 @@ message ToolCallRequest {
 message ToolCallAnswer {
   // What the call answered, as JSON.
   string answer = 1;
+}
+
+message ToolFoundRequest {
+  string project_id = 1;
+  // The name the tool's settings are kept under: its kind's, or the one it is called by where it has no kind.
+  string tool = 2;
+  // The setting, by its key.
+  string key = 3;
+  // The tool's settings as the dialog holds them, by their keys, each as JSON: what waits for OK included. A setting that
+  // is not here is unset. A secret is never here.
+  map<string, string> settings = 4;
+}
+
+message ToolFoundAnswer {
+  // What it comes to, in words; empty where there is nothing to say here, as in the online version.
+  string said = 1;
+  // Whether it comes to something that works; said is why not where it does not.
+  bool ok = 2;
 }
 
 // What a tool's service told the pages, in order.

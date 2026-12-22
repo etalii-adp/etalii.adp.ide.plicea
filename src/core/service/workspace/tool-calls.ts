@@ -10,7 +10,8 @@ import { Tools } from '../../storage/gen/adp/storage/v1/tools_pb';
 import { userTools } from '../../loader/set';
 import { wrongArgs } from './agent/tools';
 import { accountOf, type Workspace } from './stores/shared';
-import { toolServiceHost } from './tool-host';
+import { settingIn, toolServiceHost } from './tool-host';
+import { toolIo, toolOffer } from './tool-io';
 
 export { offerToolCalls } from './tool-io';
 
@@ -53,6 +54,34 @@ export function serveToolCalls(workspace: Workspace): void {
       const host = await toolServiceHost(workspace, account, project, node, kind);
       const answer = await one.run(args as Record<string, unknown>, host);
       return { answer: JSON.stringify(answer ?? null) };
+    },
+    true,
+  );
+
+  /* What a setting of a tool comes to on this computer, for the Settings dialog: asked with the tool's settings as the
+     dialog holds them, which are the person's own to set, and kept nowhere. */
+  server.on(
+    Tools.method.found,
+    async (request, call) => {
+      const project = await workspace.opened.of(call, request.projectId);
+      const found = userTools().found?.[request.tool];
+      const one = found && Object.hasOwn(found, request.key) ? found[request.key] : undefined;
+      if (!one) {
+        throw new Refused('invalid', `No tool called ${request.tool} says what its setting ${request.key} comes to.`);
+      }
+      const offered = toolOffer();
+      const root = offered.online ? undefined : await Promise.resolve(project.disk.absolute('')).catch(() => undefined);
+      try {
+        const said = await one({
+          setting: key => Promise.resolve(settingIn(request.settings, key)),
+          offered,
+          ...(root ? { root } : {}),
+          io: tool => toolIo(tool),
+        });
+        return { said, ok: true };
+      } catch (error) {
+        return { said: error instanceof Error ? error.message : String(error), ok: false };
+      }
     },
     true,
   );
