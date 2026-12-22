@@ -33,7 +33,7 @@ try {
   /* the sample tool: everything a tool says of itself, in its own folder */
   const files = {
     'tool.ts': `/* A sample tool, added by test/tools/addable.mjs. */
-import type { ToolKind, ToolShared } from '../../../../core/platform/kind';
+import type { ToolKind, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'sampleaddable',
@@ -49,7 +49,9 @@ export const kind = {
 
 export const at = 990;
 
-export const tool = { kind, at } satisfies ToolShared;
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+
+export const tool = { kind, at, runsOn } satisfies ToolShared;
 `,
     'disk/starter.ts': `export const newExampleFile = (name: string): string => \`# \${name}\`;
 

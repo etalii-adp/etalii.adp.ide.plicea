@@ -26,6 +26,7 @@ import {
 import { accountOf, type Workspace } from './shared';
 import { textOrder } from '../../../platform/order';
 import { present } from '../../../platform/present';
+import { toolPlaces, toolsNotHere } from '../../../loader/set';
 
 /* the names of the files the levels are kept in */
 export const HOST_SETTINGS = 'host-settings.yaml';
@@ -305,11 +306,22 @@ export function serveLayers(workspace: Workspace): void {
         ...one,
         needs: one.needs.map(({ tool, range, optional }) => ({ tool, range, optional: !!optional })),
       })),
-      /* the tools it runs none of, and which of them were taken out of the folder of Plicea's own tools */
-      toolsOff: (workspace.tools?.offOf(project.disk.id) ?? []).map(tool => ({
+      /* the tools it runs none of, and which of them were taken out of the folder of Plicea's own tools, and which do
+         not run where this service does */
+      toolsOff: [...new Set([...(workspace.tools?.offOf(project.disk.id) ?? []), ...toolsNotHere()])].map(tool => ({
         tool,
         takenOut: !!workspace.tools?.takenOutOf(project.disk.id).includes(tool),
+        notHere: toolsNotHere().includes(tool),
       })),
+      /* where each tool can run, a version that was loaded as it says itself */
+      toolPlaces: Object.entries({
+        ...toolPlaces(),
+        ...Object.fromEntries(
+          (workspace.tools?.versionsOf(project.disk.id) ?? []).flatMap(one =>
+            one.loaded && one.runsOn ? [[one.tool, one.runsOn]] : [],
+          ),
+        ),
+      }).map(([tool, runsOn]) => ({ tool, runsOn: [...runsOn] })),
     };
   };
   /* Tells every connection of a project what holds now, each as its account reads it: after the versions of tools it

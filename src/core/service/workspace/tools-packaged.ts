@@ -8,18 +8,22 @@ import '../common/catalogue/icons-given';
 import { provideTools, type GivenTools } from '../../loader/set';
 import { MODULES } from 'plicea:lent/service';
 import { MODULES as SERVING } from 'plicea:lent/serve';
-import { lendModules, type Statements } from '../../loader/loaded';
+import { givenHere, lendModules, type Statements } from '../../loader/loaded';
 import { packagedSet, type PackageModule } from '../../loader/packaged';
 import { provideStores } from './store-host';
 import { log } from '../../log';
+import type { ToolPlace } from '../../platform/kind';
 import type { StoreHost } from '../../platform/service/store-host';
 
 export { PACKAGES } from '../../loader/packaged';
 
 /* Loads the tools of every set from their packages and gives the sets and the services of the storage they answer:
    answers them with the statements of every tool, which a project that runs a version of a tool of its own takes the
-   others of. */
-export async function packagedTools(module: PackageModule): Promise<{ tools: GivenTools; statements: Statements }> {
+   others of. The tools that do not run at the place that asks (src/core/platform/kind.ts, ToolPlace) are off there. */
+export async function packagedTools(
+  module: PackageModule,
+  place: ToolPlace,
+): Promise<{ tools: GivenTools; statements: Statements }> {
   const { sets, statements, readers, serves } = await packagedSet<StoreHost>(module, {
     serving: true,
     /* a tool that lacks a tool it cannot run without is written down before the code of any tool runs */
@@ -27,7 +31,7 @@ export async function packagedTools(module: PackageModule): Promise<{ tools: Giv
       log.error('tools', words);
     },
   });
-  const tools: GivenTools = { ...sets, readers };
+  const tools = givenHere({ ...sets, readers }, statements, place);
   provideTools(tools);
   provideStores(serves);
   return { tools, statements };

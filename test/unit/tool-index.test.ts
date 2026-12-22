@@ -50,6 +50,7 @@ test('the program that takes the tools of every set from their packages has the 
     await writeToolIndex(resolve('.'), join(out, PACKAGES), { plicea: 'test' });
     const { tools, statements } = await packagedTools(
       async path => import(`data:text/javascript;base64,${readFileSync(join(out, PACKAGES, path)).toString('base64')}`),
+      'local',
     );
     const names = (kinds: readonly { name: string }[]) => kinds.map(kind => kind.name);
     const keys = (record: object | undefined) => Object.keys(record ?? {}).sort();

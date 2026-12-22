@@ -58,6 +58,16 @@ message LayersSnapshot {
   // a tool it cannot run without, or taken out of the folder of Plicea's own tools. A page closes the documents that
   // use such a tool before it lets go of it, and shows a kind of it as its text.
   repeated ToolOff tools_off = 15;
+  // Where each tool can run, as the tool says it of itself: nobody changes it.
+  repeated ToolPlaces tool_places = 16;
+}
+
+// Where a tool can run (src/core/platform/kind.ts, ToolPlace).
+message ToolPlaces {
+  // Its folder (knowledge-mind-map).
+  string tool = 1;
+  // "web", the online version of Plicea, and "local", the program: the desktop app or the service.
+  repeated string runs_on = 2;
 }
 
 // A tool the project runs none of.
@@ -67,6 +77,9 @@ message ToolOff {
   // True where it was taken out of the folder of Plicea's own tools: it is not there any more, so Settings > Tools
   // does not list it.
   bool taken_out = 2;
+  // True where it does not run where this storage does (ToolPlaces), or cannot run without a tool that does not: it
+  // cannot be switched on here.
+  bool not_here = 3;
 }
 
 // A version of a tool that is there.

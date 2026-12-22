@@ -5,8 +5,12 @@
    (client/picker.tsx), the colours an icon is drawn in (colours.ts), and the icons per domain that the catalogue
    offers the picker (service/). A tool draws an icon with what client/public.ts gives, and an item's icon through
    host.symbols. */
-import type { ToolShared } from '../../../../core/platform/kind';
+import type { ToolPlace, ToolShared } from '../../../../core/platform/kind';
+
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 export const tool = {
   system: true,
+  runsOn,
 } satisfies ToolShared;

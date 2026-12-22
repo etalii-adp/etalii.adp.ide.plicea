@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { lentModules, lentName, offeredFaces, reachedAs, resolved } from './tool-modules.mjs';
-import { diskPartsOf, needsIn, statementOf, toolSource } from './tool-needs.mjs';
+import { diskPartsOf, needsIn, runsOnIn, statementOf, toolSource } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
 
 const ROOT = resolve('.');
@@ -272,9 +272,15 @@ export async function packageTool(
   }
   /* the tools it depends on, as its tool.ts says, which Plicea holds to the versions it runs before it runs this one */
   const needs = needsIn(statementOf(folder));
+  /* where it can run, which it alone says */
+  const runsOn = runsOnIn(statementOf(folder));
   writeFileSync(
     join(into, 'tool.json'),
-    JSON.stringify({ tool, version, plicea, ...files, ...(needs.length ? { needs } : {}), imports }, null, 2) + '\n',
+    JSON.stringify(
+      { tool, version, plicea, ...files, ...(needs.length ? { needs } : {}), ...(runsOn ? { runsOn } : {}), imports },
+      null,
+      2,
+    ) + '\n',
   );
   if (npm) {
     const manifest = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));

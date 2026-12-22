@@ -2,7 +2,7 @@
    and function a symbol of a content dictionary, kept in one file of the XML encoding (.omt) and placed as cards on an
    infinite canvas, with derivation steps, branches, definitions and frames. Typed with the keyboard of the shared
    library of mathematics, which the MathML Designer uses as well. Of the family Science. */
-import type { ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'openmath-sheet',
@@ -31,5 +31,8 @@ export const needs = [
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared). */
-export const tool = { kind, at, needs } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn } satisfies ToolShared;

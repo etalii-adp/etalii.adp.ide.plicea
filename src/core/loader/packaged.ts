@@ -94,7 +94,7 @@ export type ServiceSide = Partial<Omit<LoadedTool, 'package' | 'shared'>> & {
 type Serve<Host = never> = (host: Host) => void;
 
 /* the sets each folder of src/tools/ is part of: the user portal's, the administration portal's and the base */
-const SET_OF: Readonly<Record<string, keyof Omit<GivenTools, 'readers'>>> = {
+const SET_OF: Readonly<Record<string, keyof Omit<GivenTools, 'readers' | 'notHere' | 'places'>>> = {
   'adp-users': 'user',
   libraries: 'user',
   external: 'user',
@@ -212,7 +212,7 @@ interface Placed<Host> {
   readonly settingsSchema?: object;
 }
 interface Composed<Host> {
-  sets: Required<Omit<GivenTools, 'readers'>>;
+  sets: Required<Omit<GivenTools, 'readers' | 'notHere' | 'places'>>;
   statements: Statements;
   readers: Readonly<Record<string, FolderReader<unknown>>>;
   serves: ReadonlyArray<Serve<Host>>;
@@ -295,6 +295,7 @@ export function sourcedSet<Host = never>(
           version: COMES_WITH,
           plicea: 'dev',
           ...(one.side.tool?.needs ? { needs: one.side.tool.needs } : {}),
+          ...(one.side.tool ? { runsOn: one.side.tool.runsOn } : {}),
         },
         one.side,
       ),

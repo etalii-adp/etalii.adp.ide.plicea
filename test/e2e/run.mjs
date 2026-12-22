@@ -158,6 +158,27 @@ const withoutStartOver = trace =>
       : step,
   );
 
+/* The tools that run on a computer alone (runsOn in their tool.ts): the online version adds none of them, so its Toolbox
+   has no entry for them and its New menu says why it adds none, where a hosted service offers both as any other tool */
+const LOCAL_TOOLS = { claudeproject: 'Claude Project Viewer', overpass: 'OSM Overpass' };
+const button = (first, last) => new RegExp(`<button${first}(?:(?!</button>).)*${last}</button>`, 'gs');
+const LOCAL_ENTRIES = button(`[^>]* data-entry="kind:(?:${Object.keys(LOCAL_TOOLS).join('|')})"[^>]*>`, '');
+const LOCAL_ITEMS = button(' class="mi', `<span>(?:${Object.values(LOCAL_TOOLS).join('|')})</span>(?:(?!</button>).)*`);
+const withoutLocalTools = trace =>
+  trace.map(step => ({
+    ...step,
+    ...(step.popups ? { popups: step.popups.map(popup => popup.replace(LOCAL_ITEMS, '')) } : {}),
+    ...(step.panels?.toolbox
+      ? {
+          panels: {
+            ...step.panels,
+            toolbox: { ...step.panels.toolbox, html: step.panels.toolbox.html?.replace(LOCAL_ENTRIES, '') },
+          },
+        }
+      : {}),
+  }));
+const offersLocalTools = trace => trace.some(step => step.panels?.toolbox?.html?.match(LOCAL_ENTRIES));
+
 let memory = null;
 const reference = async context => (memory ??= await walked(context));
 
@@ -183,11 +204,11 @@ await test('walk: the same with every call crossing the wire inside the page', a
 await test('walk: the same against a service behind a real WebSocket', async context => {
   const service = await startService();
   try {
-    same(
-      withoutStartOver(await reference(await newContext())),
-      await walked(context, 'hosted&service=' + encodeURIComponent(service.url)),
-      'hosted',
-    );
+    const online = await reference(await newContext());
+    const hosted = await walked(context, 'hosted&service=' + encodeURIComponent(service.url));
+    same(withoutLocalTools(withoutStartOver(online)), withoutLocalTools(hosted), 'hosted');
+    assert(!offersLocalTools(online), 'the online version offers a tool that runs on a computer alone');
+    assert(offersLocalTools(hosted), 'a hosted service offers no tool that runs on a computer alone');
     assert(
       service.connections >= 3,
       `only ${service.connections} pages reached the service: the choice of backend was not kept for the visit`,
@@ -8285,6 +8306,26 @@ await test('settings: a tool that is switched off for the project is not used, a
   assert((await page.locator('#doc').innerText()).includes('"root"'), 'the mind map does not show as its text');
   await tool(true);
   await page.locator('#doc .km-mind').waitFor();
+});
+
+await test('settings: each tool says where it can run, and one that runs on a computer alone is off in the online version and cannot be switched on or added', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  /* the page takes no key until it is drawn */
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('.st-page[data-page="Tools"]').click();
+  const said = name => page.locator(`.st-row[data-key="tools.${name}"] .st-runs`).innerText();
+  assert((await said('mindmap')) === 'Web and local', `the mind map says it runs on ${await said('mindmap')}`);
+  assert(await page.locator('[id="st-tools.mindmap"]').isChecked(), 'the mind map is off');
+  for (const name of ['claudeproject', 'overpass']) {
+    assert((await said(name)) === 'Local only', `${name} says it runs on ${await said(name)}`);
+    const toggle = page.locator(`[id="st-tools.${name}"]`);
+    assert(!(await toggle.isChecked()), `${name} is on in the online version`);
+    assert(await toggle.isDisabled(), `${name} can be switched on in the online version`);
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('#settings').waitFor({ state: 'detached' });
 });
 
 await test('settings: the version of each tool is Latest unless a level says otherwise, can be set to Latest preview at the project, and is taken away there again', async (context, errors) => {

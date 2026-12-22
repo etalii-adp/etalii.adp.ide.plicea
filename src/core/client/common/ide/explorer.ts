@@ -17,7 +17,7 @@ import { failed } from './failed';
 import type { FileOf } from './types';
 import { KEYS } from '../keys';
 import { openInRightSplit } from './splits';
-import { acceptsOf, iconColour, inSentence, KINDS } from './kinds';
+import { acceptsOf, iconColour, inSentence, KINDS, notHereWhy } from './kinds';
 import { holdLevels } from './levels';
 import { noteFor, showAsCard, showAsNote } from './notes';
 import {
@@ -684,7 +684,7 @@ const newEntries = (level: Item): MenuEntry[] =>
   acceptsOf(level).map(kind => ({
     label: KINDS[kind].label,
     icon: KINDS[kind].icon,
-    disabled: wholeTaken(level, kind),
+    disabled: notHereWhy(kind) ?? wholeTaken(level, kind),
     action: () => void add(level, kind),
   }));
 

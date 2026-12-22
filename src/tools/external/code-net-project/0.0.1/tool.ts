@@ -4,7 +4,7 @@
    the XML as a splice, so the file stays what Visual Studio, Rider and the dotnet CLI read. A project that starts a
    program (a console or a Windows application) is built, run and debugged from the run configurations of the title
    bar, with the dotnet CLI of the computer the program runs on (Peter, 2026-12-20). The first of the family Code. */
-import type { ToolIo, ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+import type { ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'netproj',
@@ -46,5 +46,8 @@ export const needs = [
    the debugger its program is debugged with */
 export const io = { commands: ['dotnet', 'netcoredbg'] } as const satisfies ToolIo;
 
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, io } satisfies ToolShared;
+export const tool = { kind, at, needs, io, runsOn } satisfies ToolShared;

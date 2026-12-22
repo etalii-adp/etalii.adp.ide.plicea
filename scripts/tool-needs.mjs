@@ -47,6 +47,14 @@ export function needsIn(text) {
   return needs;
 }
 
+/* the places a statement's text says the tool runs on (src/core/platform/kind.ts, ToolPlace):
+     export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+   nothing where it says none, as one made before tools did */
+export function runsOnIn(text) {
+  const list = listText(text, 'runsOn');
+  return list === undefined ? undefined : [...list.matchAll(/'([^']*)'/g)].map(one => one[1]);
+}
+
 /* A tool's folder holds a folder for each version of it, named as the version (Peter, 2026-12-20):
    src/tools/<set>/<tool>/<version>/, as knowledge-causal-loop/0.0.1/, which holds everything of the tool at that version,
    its tool.ts and its package.json first. The version Plicea is built with is the newest there is a folder of. */
