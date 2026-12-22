@@ -29,6 +29,8 @@ test('every tool with a row on Settings > Tools says what it is for, in one sent
     assert.ok(discovery.keywords.length >= 2 && discovery.keywords.length <= 8, `${tool} has 2 to 8 keywords`);
     const words = discovery.keywords.map(word => word.toLowerCase());
     assert.equal(new Set(words).size, words.length, `${tool} says a keyword twice`);
+    /* the pages carry these words, and no page may hold what test/e2e/clone.mjs refuses */
+    assert.doesNotMatch([discovery.about, ...words].join(' '), /mock-?up|example data/i, `${tool} says a refused word`);
   }
   for (const purpose of Object.keys(PURPOSES)) {
     assert.ok(

@@ -29,7 +29,7 @@ export const needs = [
 export const discovery = {
   purpose: 'app',
   about: 'Design a page of a web application as it will look.',
-  keywords: ['web', 'website', 'UI', 'screen', 'layout', 'mockup', 'frontend'],
+  keywords: ['web', 'website', 'UI', 'screen', 'layout', 'wireframe', 'frontend'],
 } as const satisfies ToolDiscovery;
 
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
