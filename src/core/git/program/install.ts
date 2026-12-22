@@ -144,6 +144,9 @@ async function installForWindows(arch: string, says: (text: string) => void): Pr
     throw failed(`GitHub gives no SHA-256 for ${asset.name}, so it is not run.`);
   }
   says(`Downloading ${asset.name}.\n`);
+  /* Aikido warns of an address that somebody else can choose. This one is out of GitHub's own answer to a fixed address
+     (GIT_FOR_WINDOWS), and what it gives is run only where its SHA-256 is the one GitHub lists.
+     nosemgrep: AIK_js_ssrf */
   const got = await fetch(asset.browser_download_url).catch((error: unknown) => {
     throw failed(`${asset.name} could not be downloaded: ${error instanceof Error ? error.message : String(error)}`);
   });

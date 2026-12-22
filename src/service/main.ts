@@ -389,6 +389,9 @@ export async function start(
     } else {
       const { command, args } = opener(process.platform, address);
       /* a computer without a browser to open says so, and the address above is opened by hand */
+      /* Aikido warns of a command that is put together for a shell. There is no shell here: opener() names one fixed
+         program for each system, and the address is the program's own and is handed over as one argument.
+         nosemgrep: AIK_js_shell_injection_child_process */
       spawn(command, args, { stdio: 'ignore', detached: true })
         .on('error', () => {
           says('The browser could not be opened. Open the address above yourself.\n');
