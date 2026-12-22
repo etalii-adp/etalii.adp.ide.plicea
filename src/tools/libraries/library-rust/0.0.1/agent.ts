@@ -2,7 +2,7 @@
    Cargo.toml in words, and the functions that change its fields and its dependencies as the pages of both designers do,
    through the same changes of cargo-toml.ts, with what each function tells the agent beside it. Every parameter is of
    its own type, and each change answers what it did and what is wrong afterwards. Nothing here reads a disk; building,
-   testing and running are a person's, from the title bar and the designers. */
+   testing and running are a person's, from the title bar and the bar of either designer. */
 import type {
   AgentDone,
   AgentFunction,

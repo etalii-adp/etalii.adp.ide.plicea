@@ -26,7 +26,7 @@ export interface RustActions {
   chooseProgram: (value: string) => void;
   run: () => void;
 }
-/** What the designers of a workspace and of a crate share of what is chosen and run: the bar, and the page that
+/** What the designer of a workspace and that of a crate share of what is chosen and run: the bar, and the page that
     shows. */
 export interface RustDesigner<P extends string> extends RustActions {
   readonly page: P;
