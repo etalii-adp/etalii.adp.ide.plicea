@@ -2,11 +2,11 @@
 
 Every element of a solution is of one kind. The `.adp` file of an element names its kind by its type: a media type, `adp/` and then the family of the kind and what it is, with a semantic version after an `@`.
 
-Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Prompt queue and Claude Project Viewer and Markdown document and Website bookmark and .NET Solution and .NET Project and .NET Package Management and Node.JS Solution and Node.JS Project and Spec Kit.
+Kept as says how an element of the kind is stored in the project, and Opens in what the document area shows it in. Takes names the kinds an element of the kind can hold, where the kind decides that; a container that names none takes what the element itself says, or else Group and Prompt queue and Claude Project Viewer and Markdown document and Website bookmark and .NET Solution and .NET Project and .NET Package Management and Node.JS Solution and Node.JS Project and Rust Solution and Rust Project and Spec Kit.
 
-In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: OWL Ontology, GeoJSON data, NATO Vector Graphics data, Map view, Prompt queue, Claude Project Viewer, Web page, Mind map, Timeline, Dependency graph, Cascading dependency graph, Knowledge table, Scribbles, Causal loop diagram, Hierarchical Requirement Designer, Music Engraving Designer, Chemistry Structural Formula Designer, Organization structure, Sankey diagram, MathML Math Notation Designer, Markdown document, OpenMath Designer, Jupyter Notebook Editor, Agent Behavior Modelling, Website bookmark, .NET Solution, HTML document, .NET Project, .NET Package Management, Node.JS Solution, Node.JS Project, Spec Kit. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
+In a real workspace, which is a project in a repository on a person's computer, an element opens in the tool of its kind where that tool reads real files: OWL Ontology, GeoJSON data, NATO Vector Graphics data, Map view, Prompt queue, Claude Project Viewer, Web page, Mind map, Timeline, Dependency graph, Cascading dependency graph, Knowledge table, Scribbles, Causal loop diagram, Hierarchical Requirement Designer, Music Engraving Designer, Chemistry Structural Formula Designer, Organization structure, Sankey diagram, MathML Math Notation Designer, Markdown document, OpenMath Designer, Jupyter Notebook Editor, Agent Behavior Modelling, Website bookmark, .NET Solution, HTML document, .NET Project, .NET Package Management, Node.JS Solution, Node.JS Project, Rust Solution, Rust Project, Spec Kit. An element of any other kind that has a tool opens as its text there. Of a Scribbles document the tool draws the strokes; a drawing that holds an object of another type (a shape, a connection line, a text) is not drawn in part: it is a row in the Problems and opens as text ([project-format.md](project-format.md), section 13). A web page is shown by its tool and not changed: what changes it is its `page.html` and its `page.css` as text ([project-format.md](project-format.md), section 12.8). Its `page.html` is a press away: it is what the page shows as Text, in the row of views beside its designer. Of a page the tool shows what section 12.5 lists, each section in a tree of its own: a rule of `page.css` whose selector names two sections at once matches nothing, and of a rule for `:root`, `html` or `body` a section gets the custom properties and what text inherits.
 
-This file lists the 75 kinds of the catalogue (the `tool.ts` of each folder under `src/tools/adp-users/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
+This file lists the 78 kinds of the catalogue (the `tool.ts` of each folder under `src/tools/adp-users/`), by family. It is written from the catalogue and a unit test holds it to it; after a change to the catalogue, `WRITE_KINDS=1 node test/unit/run.mjs kinds` writes it again.
 
 ## Structure
 
@@ -76,6 +76,7 @@ This file lists the 75 kinds of the catalogue (the `tool.ts` of each folder unde
 | TypeScript file | `adp/source-tscript@0.0.1` | One file, `*.ts` | Editor |  |
 | C# file | `adp/source-csharp@0.0.1` | One file, `*.cs` | Editor |  |
 | Python file | `adp/source-python@0.0.1` | One file, `*.py` | Editor |  |
+| Rust file | `adp/source-rust@0.0.1` | One file, `*.rs` | Editor |  |
 | Source file | `adp/source-file@0.0.1` | One file | Editor |  |
 
 ## Application
@@ -178,6 +179,8 @@ This file lists the 75 kinds of the catalogue (the `tool.ts` of each folder unde
 | .NET Package Management | `adp/code-net-packages@0.0.1` | One file, `Directory.Packages.props` | Designer |  |
 | Node.JS Solution | `adp/code-nodejs-solution@0.0.1` | One file, `package.json` | Designer |  |
 | Node.JS Project | `adp/code-nodejs-project@0.0.1` | A folder with `./package.json` | Designer | TypeScript file |
+| Rust Solution | `adp/code-rust-solution@0.0.1` | One file, `Cargo.toml` | Designer |  |
+| Rust Project | `adp/code-rust-project@0.0.1` | A folder with `./Cargo.toml` | Designer | Rust file |
 
 ## Platform
 
