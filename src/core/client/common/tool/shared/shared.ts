@@ -377,7 +377,15 @@ export function useSteady({ children }: { children: ComponentChildren }) {
     box.current = held;
     const place = (): void => {
       const { left, top, width, height } = laidOut(room, over);
-      Object.assign(held.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
+      /* where its room scrolls, as the pages of a PDF file do, it stays at the room's own top left and not at that of
+         what is scrolled: a document that opens scrolled had it over the row above, or out of sight */
+      const { scrollLeft = 0, scrollTop = 0 } = room.offsetParent ?? {};
+      Object.assign(held.style, {
+        left: `${left + scrollLeft}px`,
+        top: `${top + scrollTop}px`,
+        width: `${width}px`,
+        height: `${height}px`,
+      });
     };
     place();
     const watch = new ResizeObserver(place);
