@@ -1,5 +1,6 @@
 /* An element that wraps the folder of its document (Peter, 2026-12-21): a .NET project is the folder of its project
-   file, which is named after the folder, and what else the folder holds is under it. */
+   file, which is named after the folder, and what else the folder holds is under it; and so is a .NET solution the
+   folder of its solution file (Peter, 2026-12-22). */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readLevel, type KindOnDisk } from '../../src/core/disk/level';
@@ -32,7 +33,22 @@ const CSHARP: KindOnDisk = {
 const SOLUTION: KindOnDisk = {
   name: 'netsln',
   type: 'adp/code-net-solution@0.0.1',
-  storedSuffix: '.slnx',
+  storedSuffix: '',
+  storedFiles: ['*.slnx'],
+  storedInside: false,
+  takes: ['netproj', 'netpkgs'],
+};
+const PACKAGES: KindOnDisk = {
+  name: 'netpkgs',
+  type: 'adp/code-net-packages@0.0.1',
+  storedSuffix: 'Directory.Packages.props',
+  storedFiles: [],
+  storedInside: false,
+};
+const AREA: KindOnDisk = {
+  name: 'area',
+  type: 'adp/structure-area@0.0.1',
+  storedSuffix: '',
   storedFiles: [],
   storedInside: false,
 };
@@ -69,4 +85,35 @@ test('the folder of a project keeps its project file for itself, and its C# file
   /* a project file named after another folder is not this project's */
   const elsewhere = readLevel('src/Atlas.Grid.Viewer', settings(PROJECT.type), listing, kinds);
   assert.ok(elsewhere.items.some(item => item.disk === 'Atlas.Grid.csproj'));
+});
+
+test('the folder of a solution keeps its solution file for itself, and the packages entered in it are its element', () => {
+  const kinds = [SOLUTION, PROJECT, PACKAGES, CSHARP];
+  const listing = [file('Atlas.Grid.slnx'), file('Directory.Packages.props'), file('README.md'), file('Other.slnx')];
+  const solution: Settings = {
+    ...settings(SOLUTION.type),
+    children: [{ id: 'c'.repeat(25), file: 'Directory.Packages.props', name: 'Packages', kind: PACKAGES.type }],
+  };
+  const level = readLevel('code/Atlas.Grid', solution, listing, kinds);
+  /* the solution file is never an element, and nor is a solution file named after another folder: a solution takes
+     projects and the packages, not solutions */
+  assert.deepEqual(
+    level.items.map(item => [item.disk, item.kind]),
+    [['Directory.Packages.props', PACKAGES.type]],
+  );
+  assert.deepEqual(level.files, ['Atlas.Grid.slnx', 'Other.slnx', 'README.md']);
+  assert.deepEqual(level.errors, []);
+});
+
+test('a solution entered as a file of its level, as solutions were kept before, is still that file', () => {
+  const area: Settings = {
+    ...settings(AREA.type),
+    children: [{ id: 'b'.repeat(25), file: 'Atlas.Grid.slnx', name: 'Atlas.Grid', kind: SOLUTION.type }],
+  };
+  const level = readLevel('code', area, [file('Atlas.Grid.slnx')], [AREA, SOLUTION, PROJECT, PACKAGES]);
+  assert.deepEqual(
+    level.items.map(item => [item.id, item.disk, item.kind, item.folder]),
+    [['b'.repeat(25), 'Atlas.Grid.slnx', SOLUTION.type, false]],
+  );
+  assert.deepEqual(level.errors, []);
 });
