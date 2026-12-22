@@ -78,9 +78,9 @@ const ENTITIES: Readonly<Record<string, string>> = { lt: '<', gt: '>', amp: '&',
 export const unescaped = (value: string): string =>
   value.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|lt|gt|amp|quot|apos);/g, (_, name: string) =>
     name.startsWith('#x')
-      ? String.fromCodePoint(parseInt(name.slice(2), 16))
+      ? String.fromCodePoint(Number.parseInt(name.slice(2), 16))
       : name.startsWith('#')
-        ? String.fromCodePoint(parseInt(name.slice(1), 10))
+        ? String.fromCodePoint(Number.parseInt(name.slice(1), 10))
         : present(ENTITIES[name], 'ENTITIES[name]'),
   );
 const ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };

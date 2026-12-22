@@ -59,7 +59,7 @@ export class GuestBackend extends GuestWire {
   /* the labels of this guest's own Undo and Redo, as the host last said them */
   private said = { undo: '', redo: '' };
 
-  constructor(
+  private constructor(
     private readonly welcomed: Welcomed,
     private readonly port: GuestPort,
     server: GuestServer,
@@ -67,15 +67,19 @@ export class GuestBackend extends GuestWire {
     const items = itemsOf(welcomed);
     super(
       server,
-      new GuestProject(server, items, {
+      GuestProject.open(server, items, {
         documentId: welcomed.identity.id,
         expandedIds: items.slice(0, -1).map(one => one.id),
       }),
     );
-    /* the drawing as the host sent it */
-    this.project
-      .write(this.documentId, welcomed.form.pageText(welcomed.identity, welcomed.drawing))
+  }
+  /** The backend of a guest that was let in, whose project holds the drawing as the host sent it. */
+  static open(welcomed: Welcomed, port: GuestPort, server: GuestServer): GuestBackend {
+    const backend = new GuestBackend(welcomed, port, server);
+    backend.project
+      .write(backend.documentId, welcomed.form.pageText(welcomed.identity, welcomed.drawing))
       .catch(ignored('backends/guest'));
+    return backend;
   }
 
   get documentId(): string {

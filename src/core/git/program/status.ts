@@ -162,7 +162,7 @@ async function refsMarkOf(folders: GitFolders): Promise<string | undefined> {
     entries
       .filter(entry => entry.isFile() && !entry.name.endsWith('.lock'))
       .map(entry => join(entry.parentPath, entry.name))
-      .sort()
+      .sort(textOrder)
       .map(async file => `${file.slice(refs.length)} ${(await readFile(file, 'utf8').catch(() => '-')).trim()}`),
   );
   const [packed, config, own] = await Promise.all([

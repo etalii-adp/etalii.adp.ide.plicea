@@ -77,7 +77,7 @@ export class ScopeGuestBackend extends GuestWire {
     server: GuestServer,
   ) {
     const opens = opensOf(items);
-    super(server, new GuestProject(server, items, opens));
+    super(server, GuestProject.open(server, items, opens));
     this.sharedItems = new Map(items.map(one => [one.id, one]));
     this.current = opens.documentId;
   }

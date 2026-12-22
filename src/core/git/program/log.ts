@@ -121,7 +121,7 @@ export async function logPart(repository: string, ask: LogAsk): Promise<LogRead 
       : git().logAll(repository, count, skip, ask.within);
   const author = ask.author.trim().toLowerCase();
   const text = ask.text.trim().toLowerCase();
-  const since = ask.since ? Date.parse(ask.since) : NaN;
+  const since = ask.since ? Date.parse(ask.since) : Number.NaN;
   if (!author && !text && Number.isNaN(since)) {
     /* one more than asked for says whether there is a next part */
     const found = await read(limit + 1, place.skip);
@@ -261,7 +261,7 @@ export async function partOfRoots(
   const limit = Math.min(ask.limit || PART, MOST);
   const author = ask.author.trim().toLowerCase();
   const text = ask.text.trim().toLowerCase();
-  const since = ask.since ? Date.parse(ask.since) : NaN;
+  const since = ask.since ? Date.parse(ask.since) : Number.NaN;
   const whole = !author && !text && Number.isNaN(since);
   const kept = whole
     ? undefined

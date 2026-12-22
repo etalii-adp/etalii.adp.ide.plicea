@@ -78,7 +78,7 @@ export async function filesOf(fs: RunnerFs, dir: string, oid: string, within = '
           await walk(entry.oid, path + '/');
         }
       } else if (!within || path.startsWith(within + '/')) {
-        files.set(path, { mode: parseInt(entry.mode, 8), oid: entry.oid });
+        files.set(path, { mode: Number.parseInt(entry.mode, 8), oid: entry.oid });
       }
     }
   };

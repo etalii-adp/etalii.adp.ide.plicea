@@ -104,28 +104,38 @@ export class GuestProject {
   /* the levels where this guest placed something for itself */
   private readonly placed = new Set<string>();
   /* one thing after the other: the files, the project, and every write */
-  private queue: Promise<unknown>;
+  private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(
+  private constructor(
     private readonly server: GuestServer,
     items: readonly Held[],
-    opens: { documentId: string; expandedIds: readonly string[] },
   ) {
     this.held = items;
-    this.queue = (async () => {
-      const folder = await this.sync();
-      const added = await server.backend.call(Projects.method.add, { folder: `${folder}/${FOLDER}`, root: '' });
-      this.id = added.project?.id ?? '';
-      await server.backend.call(Workbench.method.write, {
-        projectId: this.id,
-        workbench: create(WorkbenchSnapshotSchema, {
-          selectedId: opens.documentId,
-          documentId: opens.documentId,
-          tabIds: [opens.documentId],
-          expandedIds: [...opens.expandedIds],
-        }),
-      });
-    })();
+  }
+  /** The project of the items a host shares, which is made at once: `ready` settles once it is there. */
+  static open(
+    server: GuestServer,
+    items: readonly Held[],
+    opens: { documentId: string; expandedIds: readonly string[] },
+  ): GuestProject {
+    const project = new GuestProject(server, items);
+    project.queue = project.make(opens);
+    return project;
+  }
+  /* writes the files, adds the project to the program, and opens in it what the guest sees first */
+  private async make(opens: { documentId: string; expandedIds: readonly string[] }): Promise<void> {
+    const folder = await this.sync();
+    const added = await this.server.backend.call(Projects.method.add, { folder: `${folder}/${FOLDER}`, root: '' });
+    this.id = added.project?.id ?? '';
+    await this.server.backend.call(Workbench.method.write, {
+      projectId: this.id,
+      workbench: create(WorkbenchSnapshotSchema, {
+        selectedId: opens.documentId,
+        documentId: opens.documentId,
+        tabIds: [opens.documentId],
+        expandedIds: [...opens.expandedIds],
+      }),
+    });
   }
   /** settles once the project is there */
   get ready(): Promise<void> {

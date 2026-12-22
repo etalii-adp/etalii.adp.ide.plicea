@@ -394,7 +394,7 @@ class Reader {
     if (next === 'u' || next === 'U') {
       const length = next === 'u' ? 4 : 8;
       const digits = this.text.slice(this.at, this.at + length);
-      const code = parseInt(digits, 16);
+      const code = Number.parseInt(digits, 16);
       if (!/^[0-9A-Fa-f]+$/.test(digits) || digits.length !== length || code > 0x10ffff) {
         throw new TomlStop(`\\${next}${digits} is no character.`, at);
       }

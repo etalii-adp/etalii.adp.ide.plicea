@@ -152,7 +152,7 @@ async function join(parts: { room: string; link: string; host: string }, name: s
         return;
       }
       const welcomed: Welcomed = { identity, drawing, trail, form };
-      backend = new GuestBackend(
+      backend = GuestBackend.open(
         welcomed,
         {
           changed: (after, label, from) => {

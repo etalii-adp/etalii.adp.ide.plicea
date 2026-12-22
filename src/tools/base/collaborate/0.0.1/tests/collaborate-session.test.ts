@@ -34,7 +34,7 @@ async function hosting(objects: TestNote[] = [shape('aaaaaaaaaa')]) {
   const waited: number[] = [];
   const writes: TestNoteDocument[] = [];
   const wire = room.join();
-  const host = new HostCollaboration(
+  const host = HostCollaboration.open(
     wire,
     {
       form: noteForm,
@@ -346,7 +346,7 @@ test("a guest takes messages from the host's key alone", async () => {
 async function hostingVersion(version: string) {
   const room = new Room();
   const running = { version };
-  const host = new HostCollaboration(
+  const host = HostCollaboration.open(
     room.join(),
     {
       form: noteForm,
