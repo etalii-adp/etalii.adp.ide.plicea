@@ -3,7 +3,7 @@
    with, as the Layers snapshot tells it, and back again once the project runs the one it came with. Plicea lends the
    code of such a version what it has of its own (plicea:lent/client, page-tools-given.ts). */
 import { provideTools } from '../../loader/set';
-import { PAGE_TOOLS } from '../../loader/client/page-tools';
+import { addedBy, PAGE_TOOLS } from '../../loader/client/page-tools';
 import type { ToolClient } from '../../platform/client/statement';
 import {
   faceOwner,
@@ -157,7 +157,7 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     }
   }
   const placed = new Map<string, ToolClient | undefined>();
-  /* the versions of tools without a kind, by their folders: what each adds to the kinds of others says it adds it */
+  /* the versions of tools without a kind, and of those that add ways beside a kind of their own, by their folders: what each adds to the kinds of others says it adds it */
   const adders = new Map<string, ToolClient>();
   const readsOf = new Map<string, LoadedTool['reads']>();
   /* the versions that ran and run no more are unloaded, and Problems says what failed in that */
@@ -171,13 +171,13 @@ export async function loadTools(versions: readonly LoadedFiles[]): Promise<boole
     if (kind) {
       placed.set(kind, one.client);
       readsOf.set(kind, one.reads);
+      if (one.client?.adds) {
+        adders.set(one.package.tool, { adds: addedBy(one.package.tool, one.client.adds) });
+      }
     } else if (one.client) {
-      const type = `adp/${one.package.tool}`;
       adders.set(
         one.package.tool,
-        one.client.adds
-          ? { ...one.client, adds: one.client.adds.map(added => ({ ...added, tool: type })) }
-          : one.client,
+        one.client.adds ? { ...one.client, adds: addedBy(one.package.tool, one.client.adds) } : one.client,
       );
     }
     if (registry.has(keyOf(one))) {

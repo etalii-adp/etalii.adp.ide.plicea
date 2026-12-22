@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import '../support/page-tools';
 import { ShownTools, switchToolsOff } from '../../src/core/loader/client/shown';
 import type { ToolClient } from '../../src/core/platform/client/statement';
-import { PAGE_TOOLS } from '../../src/core/loader/client/page-tools';
+import { PAGE_TOOLS, PageTools } from '../../src/core/loader/client/page-tools';
 import { loadKindsOf } from '../../src/core/loader/client/page-views';
 
 const TOOLS_SHOWN = PAGE_TOOLS.shown;
@@ -178,4 +178,28 @@ test('a version of a tool without a kind that a project runs shows in place of t
   assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests, changed' }]);
   shown.placeAdders(new Map());
   assert.deepEqual(views.addableTo(item), [{ tool: 'adp/code-net-tests-xunit', label: 'Tests' }]);
+});
+
+test('a tool of a kind may add ways to the kinds of others: the ways alone come with the tools that add them, and its view with its kind', async () => {
+  const view = (): void => {};
+  const client: ToolClient = {
+    view,
+    shows: ['text', 'structure'],
+    adds: [{ kind: 'netproj', way: 'structure', view, added: 'Structure' }],
+  };
+  const tools = new PageTools();
+  tools.say([
+    {
+      tool: 'code-net-project-structure',
+      kind: { name: 'netstructure', called: 'code-net-project-structure' },
+      adds: true,
+      client: () => Promise.resolve(client),
+    },
+  ] as unknown as Parameters<PageTools['say']>[0]);
+  assert.equal(await tools.shown.want(['netstructure']), true);
+  assert.equal(tools.shown.of('netstructure')?.view, view);
+  assert.deepEqual(
+    tools.shown.adding.map(one => [one.view, one.adds?.map(way => [way.kind, way.way, way.tool])]),
+    [[undefined, [['netproj', 'structure', 'adp/code-net-project-structure']]]],
+  );
 });

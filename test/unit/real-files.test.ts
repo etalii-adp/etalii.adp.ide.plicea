@@ -412,7 +412,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
   }
   /* the kinds that say so are the code editor's own, which stay as they are, the map view with its GeoJSON data,
      the mind map, the causal loop diagram, the dependency graph, the cascading dependency graph, the organization structure, the Sankey diagram, the Agent Behavior Modelling diagram, the Hierarchical Requirement Designer, the knowledge table, NATO Vector Graphics data, Scribbles, the web
-     page, the Spec Kit designer, the timeline, the music engraving designer, the chemistry structural formula designer, the MathML math notation designer, the Jupyter Notebook Editor, and the .NET solution and project designers */
+     page, the Spec Kit designer, the timeline, the music engraving designer, the chemistry structural formula designer, the MathML math notation designer, the Jupyter Notebook Editor, and the .NET solution, project and project structure designers */
   assert.deepEqual(
     all.kinds
       .filter(kind => kind.files && kind.tool !== 'code')
@@ -438,6 +438,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'netpkgs in netpkgs',
       'netproj in netproj',
       'netsln in netsln',
+      'netstructure in netstructure',
       'nodeproj in nodeproj',
       'nodesln in nodesln',
       'nvg in nvg',

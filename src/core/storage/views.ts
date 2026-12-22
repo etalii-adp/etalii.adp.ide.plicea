@@ -572,6 +572,7 @@ export type DocMode =
   | 'text'
   | 'visualize'
   | 'tests'
+  | 'structure'
   | 'compare'
   | 'resolve';
 export interface CanvasView {
