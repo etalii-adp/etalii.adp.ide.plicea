@@ -190,7 +190,8 @@ export const ZoomBar = ({
    take the pointer itself (a press that hardly moves stays a click), the buttons zoom around the middle of the room,
    and Fit makes the whole diagram show, no larger than it is drawn. of is the item the diagram is of, which keeps how
    far it was zoomed and moved; a diagram over time (ruled) has its ruler at the bottom of the room, and the bar stays
-   over it. opens is where the diagram shows at first and after Fit: with its middle in the middle. Without a diagram
+   over it. opens is where the diagram shows at first and after Fit: with its middle in the middle. With whole all of it shows
+   the first time it is opened, as after Fit. Without a diagram
    there is nothing to zoom, and no bar. menu is the context menu of the diagram as a whole, beside the diagram as well
    as on it; it is given the click wherever on the surface it is, and passes over an element that has a menu of its
    own. With band a left drag from the empty surface draws a frame instead (or with Shift held, where a left drag moves
@@ -206,6 +207,7 @@ export const Surface = (props: {
   ruled?: boolean;
   stretch?: (factor: number, across: number) => number | undefined;
   opens?: (surface: HTMLElement | null) => void;
+  whole?: boolean;
   menu?: (event: MouseEvent) => void;
   band?: ((elements: readonly string[], adds: boolean) => void) | undefined;
   /* selects nothing: a click beside everything (besideEverything), locked or not */
