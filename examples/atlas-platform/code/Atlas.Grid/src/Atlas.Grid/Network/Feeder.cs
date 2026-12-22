@@ -1,11 +1,16 @@
-namespace Atlas.Grid;
+using Atlas.Grid.Losses;
+
+namespace Atlas.Grid.Network;
 
 /// <summary>A feeder of the grid: the segments of cable from the substation to its last customer, in order.</summary>
-public sealed class Feeder(string name)
+public sealed class Feeder(string name) : IGridElement
 {
     private readonly List<Segment> _segments = [];
 
     public string Name { get; } = name;
+
+    /// <summary>The voltage the feeder is run at.</summary>
+    public VoltageLevel Voltage { get; init; } = VoltageLevel.Low;
 
     public IReadOnlyList<Segment> Segments => _segments;
 

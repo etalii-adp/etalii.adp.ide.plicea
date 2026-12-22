@@ -1,6 +1,8 @@
 using System.Globalization;
+using Atlas.Grid.Desktop.Figures;
+using Atlas.Grid.Network;
 
-namespace Atlas.Grid.Desktop;
+namespace Atlas.Grid.Desktop.Forms;
 
 /// <summary>A small calculator of a feeder: its segments, the current through it, and what that current loses and leaves.</summary>
 internal sealed class FeederForm : Form
@@ -34,14 +36,14 @@ internal sealed class FeederForm : Form
             ]));
         }
 
-        var figures = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, Padding = new Padding(12) };
-        figures.Controls.Add(new Label { Text = "Current (A)", AutoSize = true });
-        figures.Controls.Add(_amps);
-        figures.Controls.Add(_resistance);
-        figures.Controls.Add(_losses);
-        figures.Controls.Add(_headroom);
+        var panel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, Padding = new Padding(12) };
+        panel.Controls.Add(new Label { Text = "Current (A)", AutoSize = true });
+        panel.Controls.Add(_amps);
+        panel.Controls.Add(_resistance);
+        panel.Controls.Add(_losses);
+        panel.Controls.Add(_headroom);
 
-        Controls.Add(figures);
+        Controls.Add(panel);
         Controls.Add(segments);
 
         _amps.ValueChanged += (_, _) => ShowFigures();
@@ -52,7 +54,7 @@ internal sealed class FeederForm : Form
     {
         var amps = (double)_amps.Value;
         _resistance.Text = $"Resistance: {_feeder.Resistance:0.000} Ω over {_feeder.LengthKm:0.0} km";
-        _losses.Text = $"Losses: {_feeder.LossWatts(amps) / 1000:0.00} kW";
+        _losses.Text = $"Losses: {PowerFormat.Text(_feeder.LossWatts(amps), PowerUnit.Kilowatt)}";
         _headroom.Text = _feeder.IsOverloaded(amps)
             ? $"Overloaded by {-_feeder.Headroom(amps):0} A at {_feeder.Weakest?.Name}"
             : $"Headroom: {_feeder.Headroom(amps):0} A";

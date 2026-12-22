@@ -20,7 +20,7 @@ import {
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { stretched, type Form } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
 import type { FigureElement, StructureDocument, TypeElement } from '../document';
-import type { Figure } from './figures';
+import type { Figure } from './definition';
 import { anchorsOf } from './layout';
 import { calledOf, drawnAs, memberLines, NOTE_COLOURS, shortName } from './operations';
 import { ofProjectWith, useStructure, viewWith, type Drawn, type Together } from './opened';
@@ -249,6 +249,7 @@ export const Structure = (props: Shown<StructureDocument> & { together: Together
         <LevelHead up={s.up} />
         <Surface
           of={item.id}
+          whole
           unpick={() => {
             s.pick('');
           }}

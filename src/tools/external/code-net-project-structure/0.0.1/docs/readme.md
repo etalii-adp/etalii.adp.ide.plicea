@@ -7,10 +7,10 @@ A diagram of how the C# code of a .NET project fits together: its classes, inter
 ## What you can do
 
 - Add the tool to a .NET project with Add Tool in its context menu, and open its canvas with the button Canvas. A project that has none yet offers to create one.
-- Drag the C# types from the Toolbox onto the canvas, or double-click them. The Toolbox lists every type declared in the folder of the canvas and the folders below it, folder by folder, and follows the source as it changes.
+- Drag the C# types from the Toolbox onto the canvas, or double-click them. The Toolbox lists every type declared in the folder of the canvas and the folders below it, and follows the source as it changes.
 - See what each type is and what it holds: a type is drawn as a UML box with its members, read from its C# file. Double-click it to open that file.
 - Add the shapes of UML and flowcharts, such as a component, a package, a decision or a database, and the design patterns, such as Strategy, Observer or Repository, each with a drawing of how it works.
-- Find any of them with the search field at the top of the Toolbox.
+- Find any of them with the search field at the top of the Toolbox, a type also by its namespace or its folder.
 - Link elements by dragging from an anchor of one to another. A design pattern has an anchor for each of its roles, so an arrow says which part a type plays in it.
 - Show a type as another shape or as a design pattern, with Shown as in the Properties panel.
 - Add notes in Markdown, or put a Markdown document of the project on the canvas and edit it there.

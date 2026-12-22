@@ -1,4 +1,4 @@
-namespace Atlas.Grid;
+namespace Atlas.Grid.Losses;
 
 /// <summary>What a current loses as heat in a conductor: I²R.</summary>
 public static class LineLosses

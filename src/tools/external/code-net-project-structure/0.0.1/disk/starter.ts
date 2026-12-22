@@ -3,13 +3,13 @@
 import { withShortGuids } from '../../../../../core/platform/ids';
 import type { StructureDocument } from '../document';
 
-/* the names below stand for ids: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
+/* the names below stand for ids, and are no word the document has elsewhere: each document made from it gets a ShortGuid for each (src/core/platform/ids.ts) */
 export const newExampleFile = (): StructureDocument =>
   withShortGuids<StructureDocument>(
     {
       elements: [
         {
-          id: 'note',
+          id: 'the-note',
           is: 'note',
           x: 0,
           y: 0,
@@ -19,7 +19,7 @@ export const newExampleFile = (): StructureDocument =>
           colour: 'yellow',
         },
         {
-          id: 'pattern',
+          id: 'the-pattern',
           is: 'figure',
           x: 420,
           y: 50,
@@ -29,9 +29,9 @@ export const newExampleFile = (): StructureDocument =>
           label: 'Strategy',
         },
       ],
-      relations: [{ id: 'link', from: 'note', to: 'pattern', label: 'for example' }],
+      relations: [{ id: 'the-link', from: 'the-note', to: 'the-pattern', label: 'for example' }],
     },
-    ['note', 'pattern', 'link'],
+    ['the-note', 'the-pattern', 'the-link'],
   );
 
 /* What a new one starts with where the agent adds it, to fill it itself: no element and no relation. */

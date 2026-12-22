@@ -1,4 +1,6 @@
-namespace Atlas.Grid.Viewer;
+using Atlas.Grid.Network;
+
+namespace Atlas.Grid.Viewer.Samples;
 
 /// <summary>The feeders the viewer offers: two feeders of the Atlas grid.</summary>
 internal static class SampleFeeders

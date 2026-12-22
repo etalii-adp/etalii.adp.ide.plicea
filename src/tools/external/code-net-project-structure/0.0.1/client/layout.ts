@@ -5,7 +5,7 @@
 import type { DeepReadonly, Point } from '../../../../../core/client/common/tool/kit';
 import { BOX_ANCHORS, type Side } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
 import type { StructureDocument, StructureElement } from '../document';
-import type { FigureAnchor } from './figures';
+import type { FigureAnchor } from './definition';
 import { drawnAs, elementOf } from './operations';
 
 /* the margin around what is on the canvas */

@@ -51,7 +51,8 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import type { FigureElement, StructureDocument, StructureElement, TypeElement } from '../document';
 import { kind } from '../tool';
-import { figureName, figureOf, figureOfForm, FIGURES, type Figure } from './figures';
+import type { Figure } from './definition';
+import { figureName, figureOf, figureOfForm, FIGURES } from './figures';
 import { anchorsOf, curveTo, endAt, laidOut, type Attached, type Box } from './layout';
 import {
   addFigure,
@@ -491,7 +492,7 @@ const sheetOf =
         locked,
       );
     const going = attached(doc, id).length;
-    const word = one.is === 'type' ? 'type from the canvas' : one.is === 'note' ? 'note' : 'shape';
+    const word = one.is === 'type' ? 'from canvas' : one.is === 'note' ? 'note' : 'shape';
     return {
       icon: one.is === 'note' ? 'note' : 'canvas',
       ...(one.is === 'note' ? { colour: one.colour } : {}),
@@ -511,7 +512,9 @@ const sheetOf =
           ],
         ],
         removes(
-          going ? `${word} and its ${going === 1 ? 'relation' : `${going} relations`}` : word,
+          going
+            ? `${word}${one.is === 'type' ? ', with' : ' and'} its ${going === 1 ? 'relation' : `${going} relations`}`
+            : word,
           () =>
             void change(d => {
               removeAll(d, [id]);
@@ -729,7 +732,7 @@ export function useStructure({
       ? []
       : doc.elements.flatMap(one =>
           one.is === 'type' && !types.byName.has(one.type)
-            ? [{ id: one.id, message: missingSaid(one.type) }]
+            ? [{ id: one.id, message: missingSaid(one.type, one.file) }]
             : one.is === 'note' && one.of && !documentOf(host, one.of)
               ? [{ id: one.id, message: 'A note shows a Markdown document that is not in the project any more.' }]
               : [],

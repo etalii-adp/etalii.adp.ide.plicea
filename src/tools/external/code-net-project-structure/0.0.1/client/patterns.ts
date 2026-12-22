@@ -6,7 +6,7 @@
    A drawing is in the box above the name, 100 across and 72 down of the 100 by 100 of the card; the card is dropped at
    150 by 110, and what is round is described so that it is round at that size. */
 import type { Form, Side } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
-import type { Figure, FigureAnchor } from './figures';
+import type { Figure, FigureAnchor } from './definition';
 
 const SIZE = { width: 150, height: 110 } as const;
 /* how much more a length takes down than across, for the same length on the card as it is dropped */

@@ -133,7 +133,7 @@ function typeIn(declared: Declared, path: string, named: string): SourceType {
     throw new Error(types ?? `${path} was not read.`);
   }
   const exact = types.find(type => type.fullName === named);
-  const like = types.filter(type => type.name === named || type.name.replace(/<.*$/, '') === named);
+  const like = types.filter(type => type.name === named || type.name.split('<')[0] === named);
   const found = exact ?? (like.length === 1 ? like[0] : undefined);
   if (!found) {
     throw new Error(

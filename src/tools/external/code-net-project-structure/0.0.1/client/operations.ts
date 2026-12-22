@@ -12,7 +12,8 @@ import type {
 } from '../document';
 import { newShortGuid } from '../../../../../core/platform/ids';
 import type { TypeForm } from '../../../../libraries/library-dotnet/0.0.1/public';
-import { figureOf, figureOfForm, PLAIN, type Figure } from './figures';
+import type { Figure } from './definition';
+import { figureOf, figureOfForm, PLAIN } from './figures';
 
 type Doc = StructureDocument;
 type Read = DeepReadonly<Doc>;
@@ -68,11 +69,24 @@ export const sized = (
   height: within(height, LEAST[is].height),
 });
 
-/* where a new element goes that is given no place: right of the one that is marked, and else under everything */
+/* the room a new element is given among the others: that of a type of a few members, and a margin around it */
+const ROOM = { width: 200, height: 130 } as const;
+const MARGIN = 20;
+/* where a new element goes that is given no place: right of the one that is marked, as far down as it takes to be on
+   no other, and else under everything */
 export function placeForNew(doc: Read, picked?: string): Point {
   const near = picked ? elementOf(doc, picked) : undefined;
   if (near) {
-    return { x: near.x + near.width + 80, y: near.y };
+    const at = { x: near.x + near.width + 80, y: near.y };
+    const beside = doc.elements
+      .filter(one => one.x < at.x + ROOM.width + MARGIN && one.x + one.width > at.x - MARGIN)
+      .sort((a, b) => a.y - b.y);
+    for (const one of beside) {
+      if (one.y < at.y + ROOM.height + MARGIN && one.y + one.height > at.y - MARGIN) {
+        at.y = one.y + one.height + 2 * MARGIN;
+      }
+    }
+    return at;
   }
   return doc.elements.length
     ? { x: 0, y: Math.max(...doc.elements.map(one => one.y + one.height)) + 60 }
@@ -361,6 +375,7 @@ export function findingsOf(doc: Read): Finding[] {
   return found;
 }
 
-/* what is said of a type its source no longer has, by the canvas and by the check of its file (service/checks/checks.ts) */
-export const missingSaid = (type: string): string =>
-  `"${type}" is not among the C# types of this folder: it was renamed, moved out or removed.`;
+/* what is said of a type its source no longer has, by the canvas and by the check of its file (service/checks/checks.ts):
+   in the same words, so that the Problems list it once */
+export const missingSaid = (type: string, file: string): string =>
+  `${file} does not declare "${type}" any more: it was renamed, moved or removed.`;

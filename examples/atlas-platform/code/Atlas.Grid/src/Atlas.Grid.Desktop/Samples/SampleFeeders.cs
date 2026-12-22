@@ -1,4 +1,6 @@
-namespace Atlas.Grid.Desktop;
+using Atlas.Grid.Network;
+
+namespace Atlas.Grid.Desktop.Samples;
 
 /// <summary>The feeder the calculator opens with: the harbour feeder of the Atlas grid.</summary>
 internal static class SampleFeeders

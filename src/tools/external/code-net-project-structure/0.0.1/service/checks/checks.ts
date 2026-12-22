@@ -4,30 +4,27 @@
 import type { DocumentChecks } from '../../../../../../core/platform/service/statement';
 import { said } from '../../../../../../core/platform/service/checking';
 import { typesInSource } from '../../../../../libraries/library-dotnet/0.0.1/public';
-import { findingsOf } from '../../client/operations';
+import { findingsOf, missingSaid } from '../../client/operations';
 import type { StructureDocument } from '../../document';
 
 export const checks: DocumentChecks = async ({ document, beside }) => {
   const doc = document as StructureDocument;
   const found = findingsOf(doc).map(finding => finding.message);
   if (beside) {
-    const declared = new Map<string, ReadonlySet<string> | undefined>();
+    const declared = new Map<string, ReadonlySet<string>>();
     for (const one of doc.elements) {
       if (one.is !== 'type') {
         continue;
       }
-      if (!declared.has(one.file)) {
-        const text = await beside(one.file).catch(() => undefined);
-        declared.set(
-          one.file,
-          text === undefined ? undefined : new Set(typesInSource(text).map(type => type.fullName)),
-        );
-      }
-      const types = declared.get(one.file);
+      let types = declared.get(one.file);
       if (!types) {
-        found.push(`The file ${one.file} of "${one.type}" is not there.`);
-      } else if (!types.has(one.type)) {
-        found.push(`${one.file} does not declare "${one.type}" any more.`);
+        /* a file that is not there declares nothing */
+        const text = (await beside(one.file).catch(() => undefined)) ?? '';
+        types = new Set(typesInSource(text).map(type => type.fullName));
+        declared.set(one.file, types);
+      }
+      if (!types.has(one.type)) {
+        found.push(missingSaid(one.type, one.file));
       }
     }
   }

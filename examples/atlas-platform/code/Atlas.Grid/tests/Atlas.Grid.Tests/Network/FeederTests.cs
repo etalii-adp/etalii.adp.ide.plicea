@@ -1,4 +1,6 @@
-namespace Atlas.Grid.Tests;
+using Atlas.Grid.Network;
+
+namespace Atlas.Grid.Tests.Network;
 
 public class FeederTests
 {

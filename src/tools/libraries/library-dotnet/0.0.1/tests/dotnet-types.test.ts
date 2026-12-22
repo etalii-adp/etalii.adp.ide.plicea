@@ -54,13 +54,10 @@ public delegate bool Trips(Reading reading, double limit);
       ['delegate', 'Atlas.Grid.Switching.Trips', 34],
     ],
   );
-  const [breaker, , state, reading, event, span] = types;
+  const [breaker, switches, state, reading, event, span] = types;
   assert.deepEqual(breaker.bases, ['ISwitch', 'IEquatable<Breaker>']);
   assert.deepEqual(breaker.modifiers, ['sealed']);
   assert.deepEqual(breaker.members, [
-    'Text',
-    '_operations',
-    '_trips',
     'Range',
     'Ranges()',
     'Id',
@@ -69,8 +66,9 @@ public delegate bool Trips(Reading reading, double limit);
     'Tripped',
     'Shut()',
     'CloseAsync()',
-    'Equals()',
   ]);
+  /* those of an interface are for everyone */
+  assert.deepEqual(switches.members, ['Close()', 'Id']);
   assert.deepEqual(state.members, ['Open', 'Closed', 'Tripped']);
   assert.deepEqual(reading.members, ['Volts', 'Amperes']);
   assert.deepEqual(event.members, ['At', 'Kind']);
@@ -102,8 +100,8 @@ class Raw { }
 
 test('the parts of a partial type are one', () => {
   const [one, ...others] = joinedTypes([
-    ...typesInSource('partial class Window : Base { void A() { } }'),
-    ...typesInSource('sealed partial class Window : IDisposable { int B; }'),
+    ...typesInSource('partial class Window : Base { public void A() { } }'),
+    ...typesInSource('sealed partial class Window : IDisposable { internal int B; }'),
   ]);
   assert.equal(others.length, 0);
   assert.deepEqual(one.bases, ['Base', 'IDisposable']);

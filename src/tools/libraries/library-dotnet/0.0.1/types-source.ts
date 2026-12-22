@@ -22,7 +22,7 @@ export interface SourceType {
   readonly modifiers: readonly string[];
   /* what it derives from and implements, as written */
   readonly bases: readonly string[];
-  /* the names of the members it declares itself, methods with their () */
+  /* the names of the members it declares itself and others reach (public, internal, protected), methods with their () */
   readonly members: readonly string[];
   /* where its name is written, from 1 */
   readonly line: number;
@@ -31,7 +31,19 @@ export interface SourceType {
 const MODIFIERS = 'public|internal|protected|private|file|new|abstract|static|sealed|partial|readonly|ref|unsafe';
 const TOLD = new Set(['abstract', 'static', 'sealed', 'partial', 'readonly']);
 /* the words that start what is no member of a type, or are no name of one */
-const NO_NAMES = new Set(['if', 'for', 'foreach', 'while', 'switch', 'return', 'using', 'lock', 'catch', 'new', 'where']);
+const NO_NAMES = new Set([
+  'if',
+  'for',
+  'foreach',
+  'while',
+  'switch',
+  'return',
+  'using',
+  'lock',
+  'catch',
+  'new',
+  'where',
+]);
 
 /* the place after the bracket that closes the one at a place; the end of the text where none does */
 function closed(code: string, at: number, open: string, close: string): number {
@@ -72,59 +84,96 @@ function unattributed(text: string): string {
   return rest;
 }
 
+/* the text before a mark, or all of it where the mark is not in it */
+function before(text: string, mark: string): string {
+  const at = text.indexOf(mark);
+  return at < 0 ? text : text.slice(0, at);
+}
+/* the name a declaration ends with, after its type: where the name starts, and the type parameters after it. Nothing
+   where no type is before it, as before the name of a constructor. */
+function declaredLast(text: string): { name: string; at: number; parameters: string } | undefined {
+  let rest = text.trimEnd();
+  let parameters = '';
+  if (rest.endsWith('>')) {
+    let depth = 0;
+    let from = rest.length;
+    do {
+      from--;
+      depth += rest[from] === '>' ? 1 : rest[from] === '<' ? -1 : 0;
+    } while (depth > 0 && from > 0);
+    parameters = rest.slice(from);
+    rest = rest.slice(0, from).trimEnd();
+  }
+  const name = /(?<!\w)\w+$/.exec(rest)?.[0];
+  if (!name) {
+    return undefined;
+  }
+  const at = rest.length - name.length;
+  let type = rest.slice(0, at);
+  if (type.endsWith('@')) {
+    type = type.slice(0, -1);
+  } else if (type.endsWith('.')) {
+    /* a member that implements an interface by its name: IDisposable.Dispose */
+    type = type.slice(0, type.lastIndexOf(' ') + 1);
+  }
+  const typed = /[\s>\]?)]$/.test(type) && /[\w>\]?)]$/.test(type.trimEnd());
+  return typed ? { name, at, parameters } : undefined;
+}
+
 /* The member one declaration of a body says, by what stands before its body, its value or its ;. Nothing where it says
-   none, as a constructor, a finalizer or a type in the type. */
-function memberOf(declaration: string, typeName: string): string[] {
+   none, as a constructor, a finalizer or a type in the type, or one that is private: in anything but an interface that is
+   what a member is that says nothing of who reaches it. */
+function memberOf(declaration: string, typeName: string, open: boolean): string[] {
   const head = unattributed(declaration)
     .replace(/\s+/g, ' ')
     .replace(/\) ?where .*$/, ')')
     /* a tuple is a type like any other, and no list of parameters */
-    .replace(/(^|[\s<,])\([^()]*\)(?=[?>,]|\s+\w)/g, '$1tuple')
+    .replace(/(^|[\s<,])\([^()]*\)(?=[?>,]| \w)/g, '$1tuple')
     .trim();
   if (!head || /\b(class|struct|interface|enum|record|delegate|operator|namespace)\b/.test(head)) {
+    return [];
+  }
+  if (/\bprivate\b/.test(head) || !(open || /\b(public|internal|protected)\b/.test(head))) {
     return [];
   }
   const paren = head.indexOf('(');
   const value = head.search(/=(?!=)/);
   if (paren >= 0 && (value < 0 || paren < value)) {
     /* a method: its name is before its ( and its type parameters, and has a type before it */
-    const named = /^(.*[\w>\]?)])\s+(?:[\w.<>]+\.)?(\w+)(?:<[^()]*>)?\s*$/.exec(head.slice(0, paren));
-    if (!named) {
-      return [];
-    }
-    return named[2] === typeName || NO_NAMES.has(named[2]) ? [] : [`${named[2]}()`];
+    const name = declaredLast(head.slice(0, paren))?.name;
+    return !name || name === typeName || NO_NAMES.has(name) ? [] : [`${name}()`];
   }
   const said = (value < 0 ? head : head.slice(0, value)).trim();
-  if (/\bthis\s*\[/.test(said)) {
+  if (/\bthis ?\[/.test(said)) {
     return ['this[]'];
   }
   /* a property or a field: several fields may be declared at once */
   const [first, ...others] = parted(said);
-  const name = /[\w>\]?)]\s+(?:[\w.<>]+\.)?(\w+)$/.exec(first ?? '')?.[1];
+  const name = first?.endsWith('>') ? undefined : declaredLast(first ?? '')?.name;
   return name && !NO_NAMES.has(name) ? [name, ...others.filter(other => /^\w+$/.test(other))] : [];
 }
 /* the members of a body, in the order they are written: what is in a bracket of the body belongs to one of them */
-function membersIn(body: string, typeName: string): string[] {
+function membersIn(body: string, typeName: string, open: boolean): string[] {
   const members: string[] = [];
   let from = 0;
-  for (let i = 0; i < body.length; ) {
+  for (let i = 0; i < body.length;) {
     const char = body[i];
     if (char === '(' || char === '[') {
       i = closed(body, i, char, char === '(' ? ')' : ']');
     } else if (char === '{') {
       const declared = body.slice(from, i);
-      members.push(...memberOf(declared, typeName));
+      members.push(...memberOf(declared, typeName, open));
       i = closed(body, i, '{', '}');
       /* what follows a property's body, or that of a value, up to its ;, is of it still */
       const rest = /^\s*(?:=[^;{]*;|;|\)[^;{]*;)/.exec(body.slice(i));
       i += rest ? rest[0].length : 0;
       from = i;
     } else if (char === ';') {
-      members.push(...memberOf(body.slice(from, i), typeName));
+      members.push(...memberOf(body.slice(from, i), typeName, open));
       from = ++i;
     } else if (char === '=' && body[i + 1] === '>') {
       /* a member that is one expression ends at the ; after it, whatever brackets that has */
-      members.push(...memberOf(body.slice(from, i), typeName));
+      members.push(...memberOf(body.slice(from, i), typeName, open));
       while (i < body.length && body[i] !== ';') {
         const bracket = '([{'.indexOf(body[i]);
         i = bracket < 0 ? i + 1 : closed(body, i, '([{'[bracket], ')]}'[bracket]);
@@ -135,6 +184,32 @@ function membersIn(body: string, typeName: string): string[] {
     }
   }
   return [...new Set(members)];
+}
+
+/* the name of a type where its declaration goes on after its word (class, struct, …): where the name starts, its type
+   parameters, and where what follows them starts */
+interface Named {
+  readonly name: string;
+  readonly at: number;
+  readonly parameters: string;
+  readonly end: number;
+}
+/* a delegate has what it answers before its name, and its parameters after it */
+function delegateNamed(rest: string): Named | undefined {
+  const end = rest.search(/[;(){}=]/);
+  const found = end >= 0 && rest[end] === '(' ? declaredLast(rest.slice(0, end)) : undefined;
+  return found && { ...found, end };
+}
+/* any other type has its name at once */
+function typeNamed(rest: string): Named | undefined {
+  const said = /^@?\w+/.exec(rest)?.[0];
+  if (!said) {
+    return undefined;
+  }
+  const at = said.startsWith('@') ? 1 : 0;
+  const open = rest.length - rest.slice(said.length).trimStart().length;
+  const end = rest[open] === '<' ? closed(rest, open, '<', '>') : said.length;
+  return { name: said.slice(at), at, parameters: end > said.length ? rest.slice(open, end) : '', end };
 }
 
 /** The types of a C# file, in the order they are written. */
@@ -166,19 +241,18 @@ export function typesInSource(text: string): SourceType[] {
     const form = (word.includes('record') ? 'record' : word[0]) as TypeForm;
     const rest = code.slice(declared.lastIndex);
     /* a delegate has what it answers before its name; any other type has its name at once */
-    const named =
-      form === 'delegate' ? /^([^;(){}=]*?[\s>\]?])(@?\w+)\s*(<[^()]*>)?\s*\(/.exec(rest) : /^()(@?\w+)\s*(<[^{}();]*?>(?=\s*(?:[:({;]|where\b)))?/.exec(rest);
+    const named = form === 'delegate' ? delegateNamed(rest) : typeNamed(rest);
     /* a word of a type before a name that is no declaration: a constraint (where T : class), an anonymous delegate, a
        field called record; a declaration goes on with a list, a base, a constraint, a body or a ; */
-    const after = named ? rest.slice(named[0].length).trimStart() : '';
-    if (!named || (form !== 'delegate' && !/^(?:[({:;]|where\b)/.test(after)) || named[2] === 'where') {
+    const after = named ? rest.slice(named.end).trimStart() : '';
+    if (!named || (form !== 'delegate' && !/^(?:[({:;]|where\b)/.test(after)) || named.name === 'where') {
       continue;
     }
-    const nameAt = declared.lastIndex + named[1].length;
-    const bare = named[2].replace('@', '');
-    const parameters = named[3] ? parted(named[3].slice(1, -1)) : [];
+    const nameAt = declared.lastIndex + named.at;
+    const bare = named.name;
+    const parameters = named.parameters ? parted(named.parameters.slice(1, -1)) : [];
     /* from the name on: the parameters of a primary constructor, the bases, the constraints, and the body or its ; */
-    let at = declared.lastIndex + named[0].length - (form === 'delegate' ? 1 : 0);
+    let at = declared.lastIndex + named.end;
     const skipped = (): void => {
       at += code.slice(at).length - code.slice(at).trimStart().length;
     };
@@ -189,15 +263,16 @@ export function typesInSource(text: string): SourceType[] {
       if (form === 'record') {
         /* what a record lists after its name are its properties */
         positional = parted(code.slice(at + 1, end - 1)).flatMap(
-          one => /(\w+)$/.exec(one.replace(/\s*=.*$/, ''))?.[1] ?? [],
+          one => /(?<!\w)\w+$/.exec(before(one, '=').trimEnd())?.[0] ?? [],
         );
       }
       at = end;
       skipped();
     }
     const head = /^[^{;]*/.exec(code.slice(at))?.[0] ?? '';
+    const constraint = head.search(/\bwhere\s+\w+\s*:/);
     const bases = head.startsWith(':')
-      ? parted(head.slice(1).replace(/\bwhere\s+\w+\s*:[\s\S]*$/, '')).map(base => base.replace(/\s*\(.*$/, ''))
+      ? parted(head.slice(1, constraint < 0 ? undefined : constraint)).map(base => before(base, '(').trimEnd())
       : [];
     at += head.length;
     const around = scopes.filter(scope => scope.type).map(scope => scope.name);
@@ -219,7 +294,7 @@ export function typesInSource(text: string): SourceType[] {
           ? positional
           : form === 'enum'
             ? parted(inside).flatMap(one => /^(\w+)/.exec(unattributed(one))?.[1] ?? [])
-            : [...new Set([...positional, ...membersIn(inside, bare)])],
+            : [...new Set([...positional, ...membersIn(inside, bare, form === 'interface')])],
       line: lineAt(text, nameAt),
     });
     if (body > at) {

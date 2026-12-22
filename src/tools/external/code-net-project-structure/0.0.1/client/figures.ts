@@ -2,33 +2,10 @@
    Scribbles describes its shapes: forms in a box of 100 by 100, the anchors an arrow attaches to and the part a name is
    written in. The shapes of a flowchart are Scribbles' own; those of UML are here, and the design patterns are in
    patterns.ts. An element names its figure as <group>/<id>, so neither is ever changed. */
-import {
-  BOX_ANCHORS,
-  anchorsAt,
-  FLOWCHART,
-  type Anchor,
-  type Form,
-  type Primitive,
-} from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
+import { BOX_ANCHORS, anchorsAt, FLOWCHART, type Form } from '../../../../adp-users/knowledge-scribbles/0.0.1/public';
 import type { TypeForm } from '../../../../libraries/library-dotnet/0.0.1/public';
+import type { Figure } from './definition';
 import { PATTERNS } from './patterns';
-
-/* an anchor, and what an arrow at it means, where the figure says more of it than its side */
-export interface FigureAnchor extends Anchor {
-  readonly means?: string;
-}
-export interface Figure extends Omit<Primitive, 'group' | 'anchors'> {
-  readonly group: 'uml' | 'flowchart' | 'pattern';
-  /* where it stands in its group, as Behavioral among the patterns, which the Toolbox finds it by too */
-  readonly family: string;
-  readonly anchors: readonly FigureAnchor[];
-  /* what it is for, in one sentence */
-  readonly about?: string;
-  /* a box with a name over what it holds, with the word UML writes over the name of its sort */
-  readonly holds?: { readonly said?: string };
-  /* what a new one says, where that is not its name: nothing for one that is too small to say it */
-  readonly says?: string;
-}
 
 const INSIDE = { x: 0.06, y: 0.06, width: 0.88, height: 0.88 };
 /* the name of one that is too small to hold it is under it */

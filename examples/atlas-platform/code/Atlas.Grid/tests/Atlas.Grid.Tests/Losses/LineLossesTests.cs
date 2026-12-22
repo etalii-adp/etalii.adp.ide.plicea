@@ -1,4 +1,6 @@
-namespace Atlas.Grid.Tests;
+using Atlas.Grid.Losses;
+
+namespace Atlas.Grid.Tests.Losses;
 
 public class LineLossesTests
 {
