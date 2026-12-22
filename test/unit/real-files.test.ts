@@ -443,6 +443,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'orgchart in orgchart',
       'owl-ontology in owl-ontology',
       'page in page',
+      'pdf in pdf',
       'promptqueue in queue',
       'requirements in reqs',
       'rustproj in rustproj',
@@ -467,4 +468,51 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
     Object.keys(real.words).filter(tool => !real.kinds.some(kind => kind.tool === tool)),
     [],
   );
+});
+
+/* A file a document names beside its text, as the PDF file of a PDF document: its bytes, which files of the project it
+   could name, and one added to its folder, which one Undo takes back; refused out of the root and where it is gone */
+test('a document reads a file of the project it names, finds those with an ending, and adds one to its folder', async () => {
+  const outside = await tempFolder('outside-beside');
+  await write(outside, { 'secret.pdf': 'secret' });
+  const folder = join(await tempFolder('beside'), 'shop');
+  await write(folder, {
+    ...FILES,
+    'docs/Plan 100%.pdf': '%PDF-1',
+    'assets/logo.PDF': '%PDF-2',
+    'node_modules/a/b.pdf': 'x',
+  });
+  await symlink(join(outside, 'secret.pdf'), join(folder, 'docs', 'away.pdf'));
+  commit(folder);
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  await page.wire.call(Projects.method.open, { projectId });
+  const read = async (itemId: string, path: string): Promise<string> =>
+    Buffer.from((await page.wire.call(Content.method.readBeside, { projectId, itemId, path })).bytes).toString('utf8');
+
+  assert.equal(await read('guid0000', 'Plan 100%.pdf'), '%PDF-1');
+  assert.equal(await read('guid0000', '../assets/logo.PDF'), '%PDF-2');
+  assert.equal(await read('note0000', 'docs/Plan 100%.pdf'), '%PDF-1');
+  const why = async (itemId: string, path: string): Promise<string> => (await refused(read(itemId, path))).code;
+  assert.equal(await why('guid0000', '../../outside-beside/secret.pdf'), 'outside');
+  assert.equal(await why('guid0000', '/etc/passwd'), 'outside');
+  assert.equal(await why('guid0000', 'away.pdf'), 'outside');
+  assert.equal(await why('guid0000', 'gone.pdf'), 'gone');
+  assert.equal(await why('docs0000', 'Plan 100%.pdf'), 'invalid');
+
+  const find = async (itemId: string): Promise<string[]> => [
+    ...(await page.wire.call(Content.method.findBeside, { projectId, itemId, ending: '.pdf' })).paths,
+  ];
+  assert.deepEqual(await find('guid0000'), ['../assets/logo.PDF', 'Plan 100%.pdf']);
+  assert.deepEqual(await find('note0000'), ['assets/logo.PDF', 'docs/Plan 100%.pdf']);
+
+  const add = (name: string) =>
+    page.wire.call(Content.method.addBeside, { projectId, itemId: 'guid0000', name, bytes: bytesOf('%PDF-3') });
+  assert.equal((await add('plan 100%.pdf')).path, 'plan 100% 2.pdf');
+  assert.equal(await read('guid0000', 'plan 100% 2.pdf'), '%PDF-3');
+  assert.equal((await refused(add('../up.pdf'))).code, 'invalid');
+  assert.equal(await readFile(join(folder, 'docs', 'Plan 100%.pdf'), 'utf8'), '%PDF-1');
+  page.wire.close();
+  workspace.opened.close();
 });

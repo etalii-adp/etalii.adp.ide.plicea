@@ -293,6 +293,14 @@ export interface HostHierarchy {
      while it is on its way, and asked for again when the project changed (etalii.adp spec 112); outdated, the text it
      had is given while it is read again */
   file: (owner: Item, path: string, outdated?: boolean) => FileText | undefined;
+  /* the bytes of a file of the project that the document of an item names by its path from the folder it is in, as the
+     PDF file of a PDF document; refused where it is not there or lies outside the project */
+  bytes: (item: Item, path: string) => Promise<Uint8Array>;
+  /* the files of the project whose names have an ending, each by its path from the folder the document of an item is in */
+  filesEnding: (item: Item, ending: string) => Promise<string[]>;
+  /* adds a file to the folder the document of an item is in, one step of Undo, and answers its path from there: another
+     name than was asked for where the folder has one of it, and nothing where it was refused, which the page said */
+  addFile: (item: Item, name: string, bytes: Uint8Array) => Promise<string | undefined>;
   /* a change the tool has on its way that it did not hand to saveFiles yet, as one waiting for the change before it:
      Undo and Redo wait for it, so that they take back the last change rather than the one before it */
   onItsWay: (change: Promise<unknown>) => void;

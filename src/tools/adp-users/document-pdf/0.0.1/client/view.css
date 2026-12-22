@@ -1,0 +1,196 @@
+/* What a PDF document draws inside the document area. Every colour is one of the IDE's own, by its name, but the paper,
+   which is white whatever the theme, as the file is printed on it, and what is laid over it. */
+.pd {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.pd-bar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.pd-page-is {
+  min-width: 92px;
+  text-align: center;
+}
+.pd-find {
+  width: 150px;
+  height: 24px;
+  margin-left: 8px;
+}
+.pd-count {
+  min-width: 62px;
+  padding-left: 6px;
+  color: var(--muted);
+}
+.pd-room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  outline: none;
+  background: var(--bg);
+}
+.pd-sheets {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  min-width: 100%;
+  box-sizing: border-box;
+}
+.pd-sheet {
+  position: relative;
+  flex: none;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+.pd-ink,
+.pd-marks,
+.pd-text {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pd-ink canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* what is laid over the paper darkens it as a marker does, so the letters stay as they are */
+.pd-marks {
+  pointer-events: none;
+  mix-blend-mode: multiply;
+}
+.pd-marks i,
+.pd-mark {
+  position: absolute;
+  border-radius: 2px;
+}
+.pd-mark i {
+  background: #ffe9a3;
+}
+.pd-mark.on i {
+  background: #ffd24d;
+}
+.pd-hover {
+  background: #d9e8ff;
+}
+.pd-found {
+  background: #c9f0d2;
+}
+.pd-found.on {
+  background: #7bdc95;
+}
+/* the text, drawn unseen over the ink so that it is selected and read aloud */
+.pd-text {
+  line-height: 1;
+  color: transparent;
+  user-select: text;
+}
+.pd-text span {
+  position: absolute;
+  white-space: pre;
+  font-family: sans-serif;
+  transform-origin: 0 0;
+  cursor: text;
+}
+.pd-text span::selection {
+  background: rgb(60 130 246 / 30%);
+}
+.pd-room.marking .pd-text span {
+  cursor: pointer;
+  user-select: none;
+}
+.pd-link {
+  position: absolute;
+  display: inline-flex;
+  transform: translate(1px, -50%);
+  border-radius: 3px;
+  background: #fff;
+}
+/* its colour is on the paper, not on the theme's background */
+.pd-link .ilk.ilk {
+  margin-left: 0;
+  color: #1f5fbf;
+}
+.pd-unshown {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px;
+  overflow: auto;
+}
+.pd-quote {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 14px;
+  padding: 4px 12px;
+  border-left: 3px solid var(--amber);
+}
+.pd-quote small {
+  color: var(--muted);
+}
+.pd-choose {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: auto;
+}
+.pd-choose.over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -12px;
+}
+.pd-choose-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+  text-align: center;
+}
+.pd-choose-in h2,
+.pd-choose-in p {
+  margin: 0;
+}
+.pd-choose-in h2 {
+  font-size: 16px;
+}
+.pd-choose-in p {
+  color: var(--muted);
+}
+.pd-add {
+  position: relative;
+  cursor: pointer;
+}
+.pd-add input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.pd-add.busy {
+  opacity: 0.6;
+}
+.pd-files {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pd-files .btn {
+  width: 100%;
+  justify-content: flex-start;
+}
+.pd-files .btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

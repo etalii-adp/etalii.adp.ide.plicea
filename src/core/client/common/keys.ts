@@ -12,6 +12,8 @@ export const DEFAULT_KEYS = {
   remove: 'Del',
   properties: 'Alt+Enter',
   find: 'Ctrl+Shift+F',
+  /* the box that finds words in the document that shows, where its tool has one */
+  findInDocument: 'Ctrl+F',
   search: 'Shift Shift',
   newItem: 'Ctrl+N',
   settings: 'Ctrl+Alt+S',
@@ -101,6 +103,7 @@ export const COMMAND_NAMES: Record<Command, string> = {
   remove: 'Delete',
   properties: 'Properties',
   find: 'Find in Files',
+  findInDocument: 'Find in Document',
   search: 'Search Everywhere',
   newItem: 'New Item',
   settings: 'Settings',

@@ -27,7 +27,7 @@ export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL] = [
   folderOf('orchestral'),
 ];
 /* the text of every file of an example by its path from the folder of the examples: the files the repository has or
-   would take, without the pictures, the data folder of the administration, what says how the examples are kept and
+   would take, without the pictures and the PDF files, the data folder of the administration, what says how the examples are kept and
    what is said around them (source/) */
 export const examples: Record<string, string> = Object.fromEntries(
   ((await ownFiles('examples')) as string[])
@@ -36,6 +36,7 @@ export const examples: Record<string, string> = Object.fromEntries(
         path.includes('/') &&
         !path.startsWith('administration/') &&
         !path.startsWith('source/') &&
+        !path.endsWith('.pdf') &&
         !pictureType(readFileSync('examples/' + path)),
     )
     .map(path => [path, readFileSync('examples/' + path, 'utf8').replace(/\r\n/g, '\n')]),

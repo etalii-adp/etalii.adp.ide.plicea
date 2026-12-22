@@ -3,6 +3,8 @@
 * text=auto eol=lf
 # The fonts the pages keep are binary whatever the system: what Git checks out is what went in.
 *.woff2 binary
+# A PDF file is binary too, though one may hold no byte Git would know that by.
+*.pdf binary
 # The settings of a folder that Plicea reads (docs/project-format.md, section 7): two people who each change one merge
 # without a conflict.
 *.adp text eol=lf merge=union

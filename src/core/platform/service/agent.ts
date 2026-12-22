@@ -81,6 +81,14 @@ export interface AgentContext {
   /* what the tool's service kept for the person the agent works for (src/core/platform/service/tool-service.ts), by the names
      the function's keeps asks for; null where nothing is kept under a name (etalii.adp spec 119) */
   readonly kept?: Readonly<Record<string, string | null>>;
+  /* what the function's prepares made ready before it ran */
+  readonly prepared?: unknown;
+}
+
+/** What a function may read before it runs, beside the document: a file of the project the document names by its path from
+    the folder it is in, as its bytes; refused, in words for the agent, where it is not there. */
+export interface AgentFiles {
+  readonly bytes: (path: string) => Promise<Uint8Array>;
 }
 
 export interface AgentFunction<D> {
@@ -93,6 +101,9 @@ export interface AgentFunction<D> {
   readonly run: (document: D, args: Readonly<Record<string, unknown>>, context?: AgentContext) => AgentDone<D>;
   /* the names of data its tool's service kept that it reads, read for it before it runs (AgentContext.kept) */
   readonly keeps?: (document: D, args: Readonly<Record<string, unknown>>) => readonly string[];
+  /* what it needs that takes time to read, as the text of the PDF file a document names, made ready before it runs
+     (AgentContext.prepared); a mistake is thrown as an Error, as run's are */
+  readonly prepares?: (document: D, args: Readonly<Record<string, unknown>>, files: AgentFiles) => Promise<unknown>;
   /* what it tells the agent beside them; every function of a tool has it (test/unit/agent-meta.test.ts) */
   readonly meta?: AgentFunctionMeta;
 }

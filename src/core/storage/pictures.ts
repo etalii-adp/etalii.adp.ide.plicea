@@ -38,8 +38,33 @@ export function picturePath(folder: string, address: string): string {
   if (!named || /^[a-z][a-z0-9+.-]*:/i.test(named) || named.startsWith('/') || named.startsWith('\\')) {
     throw new Refused('outside', `${address} is no picture of the project.`);
   }
+  return pathFrom(folder, decodeURIComponent(named), address, 'picture');
+}
+
+/* The path from the project's root folder of a file a document names by its path from the folder it is in, as the PDF
+   file a PDF document shows: its name as it is on disk, which nothing is decoded in. Refused as a picture's is. */
+export function besidePath(folder: string, address: string): string {
+  if (!address || /^[a-z][a-z0-9+.-]*:/i.test(address) || address.startsWith('/') || address.startsWith('\\')) {
+    throw new Refused('outside', `${address || 'An empty path'} is no file of the project.`);
+  }
+  return pathFrom(folder, address, address, 'file');
+}
+
+/* The path of a file from the folder a document is in, by its path from the project's root folder: with / between its
+   parts, and .. for each folder it goes up, which besidePath reads again. */
+export function besideAddress(folder: string, path: string): string {
+  const from = folder ? folder.split('/').filter(Boolean) : [];
+  const to = path.split('/');
+  let same = 0;
+  while (same < from.length && same < to.length - 1 && from[same] === to[same]) {
+    same++;
+  }
+  return [...from.slice(same).map(() => '..'), ...to.slice(same)].join('/');
+}
+
+function pathFrom(folder: string, named: string, address: string, what: string): string {
   const parts: string[] = folder ? folder.split('/').filter(Boolean) : [];
-  for (const part of decodeURIComponent(named).split(/[/\\]/)) {
+  for (const part of named.split(/[/\\]/)) {
     if (part === '' || part === '.') {
       continue;
     }
@@ -53,7 +78,7 @@ export function picturePath(folder: string, address: string): string {
     }
   }
   if (!parts.length) {
-    throw new Refused('outside', `${address} is no picture of the project.`);
+    throw new Refused('outside', `${address} is no ${what} of the project.`);
   }
   return parts.join('/');
 }
