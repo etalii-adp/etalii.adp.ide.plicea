@@ -1,0 +1,154 @@
+/* What an SVG drawing draws inside the document area: its page, on white as most programs show a drawing whatever the
+   theme of the IDE, or on dark or checkered where a person chose that; and over it, in the accent's colour, what the
+   pointer works with. The drawing itself takes no style from here: it is drawn in a shadow of its own (paper.ts). */
+.svg-page {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--border);
+}
+.svg-page.ground-dark {
+  background: #1e1f22;
+}
+.svg-page.ground-checkered {
+  background: repeating-conic-gradient(#d9dce1 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
+}
+/* the drawing starts from nothing of the page: its letters and its colours are its own, as in a file opened alone */
+.svg-paper {
+  all: initial;
+  position: absolute;
+  inset: 0;
+  display: block;
+  contain: layout style;
+}
+.svg-over {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.svg-over .svg-box {
+  fill: none;
+  stroke: none;
+}
+.svg-over .svg-frame,
+.svg-over .svg-one,
+.svg-over .svg-group,
+.svg-over .svg-outline,
+.svg-over .svg-sketch,
+.svg-over .svg-arm {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.svg-over .svg-one {
+  stroke-opacity: 0.6;
+}
+.svg-over .svg-group {
+  stroke-dasharray: 5 4;
+  stroke: var(--muted);
+}
+.svg-over .svg-sketch {
+  stroke-width: 2;
+}
+.svg-over .svg-handle,
+.svg-over .svg-turn,
+.svg-over .svg-point {
+  fill: #fff;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  pointer-events: all;
+}
+.svg-over .svg-handle[data-corner='nw'],
+.svg-over .svg-handle[data-corner='se'] {
+  cursor: nwse-resize;
+}
+.svg-over .svg-handle[data-corner='ne'],
+.svg-over .svg-handle[data-corner='sw'] {
+  cursor: nesw-resize;
+}
+.svg-over .svg-handle[data-corner='n'],
+.svg-over .svg-handle[data-corner='s'] {
+  cursor: ns-resize;
+}
+.svg-over .svg-handle[data-corner='e'],
+.svg-over .svg-handle[data-corner='w'] {
+  cursor: ew-resize;
+}
+.svg-over .svg-turn {
+  cursor: grab;
+}
+.svg-over .svg-point {
+  cursor: move;
+}
+.svg-over .svg-point.arm,
+.svg-over .svg-point.marked {
+  fill: var(--accent);
+}
+.svg-page.dragging .svg-over .svg-handle,
+.svg-page.dragging .svg-over .svg-turn {
+  opacity: 0.4;
+}
+/* the field a text is typed in, in the size of its letters */
+.svg-typing {
+  position: absolute;
+  min-width: 200px;
+  padding: 0 4px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  background: #fff;
+  color: #111;
+  font-family: sans-serif;
+  line-height: 1.2;
+  resize: none;
+  user-select: text;
+}
+.svg-hint {
+  position: absolute;
+  inset: 40px;
+  color: #6b7280;
+  font: 13px var(--ui);
+  pointer-events: none;
+}
+/* the group that is worked in, said at the top with the way out of it */
+.svg-inside {
+  position: absolute;
+  top: 44px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--pop);
+  color: var(--fg);
+  font: 12px var(--ui);
+}
+.svg-inside button {
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.svg-fault {
+  padding: 40px;
+  color: var(--muted);
+  font: 13px var(--ui);
+}
+/* an entry of the Toolbox */
+svg.svg-entry path,
+svg.svg-entry rect,
+svg.svg-entry ellipse {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

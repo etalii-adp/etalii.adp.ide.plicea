@@ -329,6 +329,18 @@ const IMAGES = [
     wait: page => page.locator('#doc .pd-link').first().waitFor(),
   },
   {
+    file: 'svg-drawing.png',
+    tools: ['document-svg'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Journey of a meter reading'],
+    ready: '#doc .svg-paper svg',
+    wait: async page => {
+      const gateway = await page.locator('#doc .svg-paper text', { hasText: 'Gateway' }).boundingBox();
+      await page.mouse.click(gateway.x + gateway.width / 2, gateway.y + gateway.height / 2);
+      await page.locator('#doc .svg-handle').first().waitFor();
+    },
+  },
+  {
     file: 'website-bookmark.png',
     tools: ['content-bookmark-website'],
     example: 'Atlas Platform',

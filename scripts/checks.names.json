@@ -5,5 +5,11 @@
       "model"
     ],
     "reason": "Google Gemini's API names the side that answers 'model' in a conversation's turns; it is a word of that API, not the kind of the ai-model tool"
+  },
+  "src/core/client/common/tool/shared/safe-html.ts": {
+    "names": [
+      "svg"
+    ],
+    "reason": "SVG names the element a drawing starts with 'svg'; it is a word of that language, not the kind of the document-svg tool"
   }
 }

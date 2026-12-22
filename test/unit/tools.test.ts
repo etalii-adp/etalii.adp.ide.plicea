@@ -180,6 +180,8 @@ const OWN = [
   'map.tsx',
   'map.ts',
   'draw.ts',
+  /* the page an SVG file is drawn on, apart from the styles of the page around it */
+  'paper.ts',
   'bases.ts',
   'feature.ts',
   'filter.ts',

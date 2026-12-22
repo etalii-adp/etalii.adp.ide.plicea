@@ -3,7 +3,7 @@ id: 412udvm22k0yc8b4i2md7ny14
 name: "Documentation"
 kind: adp/structure-area@0.0.1
 icon: book
-accepts: [adp/document-markdown, adp/document-html, adp/document-pdf, adp/knowledge-mind-map, adp/knowledge-causal-loop, adp/knowledge-scribbles, adp/knowledge-designer, adp/content-bookmark-website, adp/structure-group]
+accepts: [adp/document-markdown, adp/document-html, adp/document-pdf, adp/document-svg, adp/knowledge-mind-map, adp/knowledge-causal-loop, adp/knowledge-scribbles, adp/knowledge-designer, adp/content-bookmark-website, adp/structure-group]
 children:
   - { id: eys6us22wtg3n0km9fv9smb7q, file: architecture-overview.md, name: "Architecture overview", kind: adp/document-markdown@0.0.1 }
   - { id: 54zrw7zqtjdmt4wlb2bouksn3, file: onboarding-guide.md, name: "Onboarding guide", kind: adp/document-markdown@0.0.1 }
@@ -13,6 +13,7 @@ children:
   - { id: 65b0r53a5c968xq9j5cptnxxa, file: smart-grid.url, name: "Smart grid", kind: adp/content-bookmark-website@0.0.1 }
   - { id: 36wyujie6fnwnzp5t6cnxyrdj, file: adp-documentation.url, name: "ADP documentation", kind: adp/content-bookmark-website@0.0.1 }
   - { id: c3h4uradglho8pxqbgl8adzff, file: data-quality-policy.pdf.json, name: "Data quality policy", kind: adp/document-pdf@0.0.1 }
+  - { id: 8cfffn46scm9sp0e08zrwecg1, file: meter-reading-journey.svg, name: "Journey of a meter reading", kind: adp/document-svg@0.0.1 }
   - { id: 6iiqr7kmko730v4ro5wmc3l92, folder: runbooks }
   - { id: al6ym3wmob5tx1bao4kzrrxio, folder: decisions }
   - { id: 7q2m9x4k0c5v8b1n6z3w0s4d2, file: platform-sketch.adp }
