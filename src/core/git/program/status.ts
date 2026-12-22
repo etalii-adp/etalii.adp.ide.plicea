@@ -8,8 +8,9 @@
    that is open changes nothing git keeps. */
 import { ignored, log } from '../../log';
 import { watch as watchFolder } from 'node:fs';
-import { readdir, readFile, stat } from 'node:fs/promises';
+import { readdir, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve } from 'node:path';
+import { inFolder, readText } from '../../files';
 import { ChangeState, Operation, RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
 import { whenOf } from '../../storage/text';
 import { gitHost, type GitTiming, type GitWatcher } from '../port';
@@ -163,7 +164,7 @@ async function refsMarkOf(folders: GitFolders): Promise<string | undefined> {
       .filter(entry => entry.isFile() && !entry.name.endsWith('.lock'))
       .map(entry => join(entry.parentPath, entry.name))
       .sort(textOrder)
-      .map(async file => `${file.slice(refs.length)} ${(await readFile(file, 'utf8').catch(() => '-')).trim()}`),
+      .map(async file => `${file.slice(refs.length)} ${(await readText(file).catch(() => '-')).trim()}`),
   );
   const [packed, config, own] = await Promise.all([
     aboutFile(join(folders.common, 'packed-refs')),
@@ -182,7 +183,7 @@ export async function ownMarkOf(
 ): Promise<string | undefined> {
   const [refs, head, ...files] = await Promise.all([
     refsMark ?? refsMarkOf(folders),
-    readFile(join(folders.own, 'HEAD'), 'utf8').catch(() => '-'),
+    readText(inFolder(folders.own, 'HEAD')).catch(() => '-'),
     aboutFile(join(folders.own, 'index')),
     aboutFile(join(folders.common, 'FETCH_HEAD')),
     ...MIDDLE.map(([name]) => aboutFile(join(folders.own, name))),

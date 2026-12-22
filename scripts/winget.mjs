@@ -11,8 +11,9 @@
 
    node scripts/winget.mjs <desktop | service> <version> <file> <folder>   writes manifests/e/EtAlii/Adp/Plicea/... */
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { readBytesNow, writeTextNow } from './files.mjs';
 
 export const PRODUCTS = {
   desktop: {
@@ -130,11 +131,11 @@ export const folderOf = (product, version) => {
 };
 
 export function write(product, version, file, out, date = new Date().toISOString().slice(0, 10)) {
-  const sha256 = createHash('sha256').update(readFileSync(file)).digest('hex');
+  const sha256 = createHash('sha256').update(readBytesNow(file)).digest('hex');
   const folder = join(out, folderOf(product, version));
   mkdirSync(folder, { recursive: true });
   for (const [name, text] of Object.entries(manifests({ product, version, sha256, date })))
-    writeFileSync(join(folder, name), text);
+    writeTextNow(join(folder, name), text);
   return folder;
 }
 

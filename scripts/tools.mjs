@@ -37,8 +37,9 @@
 
    src/core/loader/sources.d.ts declares them. node scripts/tools.mjs checks the folders of every set as the plugin reads
    them, and takes away what an earlier tools.mjs wrote into src/tools/, which a checkout that is not new still holds. */
-import { existsSync, readdirSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
+import { existsSync, readdirSync, rmdirSync, rmSync } from 'node:fs';
 import { join, sep } from 'node:path';
+import { readTextNow } from './files.mjs';
 import { laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { sideEntry } from './tool-package.mjs';
 import { diskPartsOf, needsIn, statementOf, versionOf } from './tool-needs.mjs';
@@ -81,7 +82,7 @@ const capabilitiesOf = text => ({
    part I): the language its files are highlighted as, and what a link says of itself */
 const SAID_FIRST = { language: 'client/language', linked: 'client/properties' };
 const saysOf = members => Object.keys(SAID_FIRST).filter(name => new RegExp(`\\b${name}\\b`).test(members));
-const read = path => (existsSync(path) ? readFileSync(path, 'utf8') : undefined);
+const read = path => (existsSync(path) ? readTextNow(path) : undefined);
 /* The name and the type of a tool's kind as its tool.ts writes them, so that what a page takes of the tools while it is
    bundled (plicea:page-tools) names a kind without importing its tool.ts. */
 function namedIn(text, where) {

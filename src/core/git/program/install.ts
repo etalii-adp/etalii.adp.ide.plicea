@@ -15,9 +15,10 @@
 import { ignored } from '../../log';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { writeTo } from '../../files';
 import { Refused } from '../../storage/backend';
 
 /* how git is installed from here on a system: Git for Windows, Apple's Command Line Tools, or not from here */
@@ -157,7 +158,7 @@ async function installForWindows(arch: string, says: (text: string) => void): Pr
   const folder = await mkdtemp(join(tmpdir(), 'plicea-git-'));
   const file = join(folder, asset.name);
   try {
-    await writeFile(file, bytes);
+    await writeTo(file, bytes);
     says(`Installing ${asset.name}.\n`);
     await run(file, ['/VERYSILENT', '/NORESTART', '/NOCANCEL', '/SUPPRESSMSGBOXES', '/SP-'], 600_000).catch(
       (error: unknown) => {

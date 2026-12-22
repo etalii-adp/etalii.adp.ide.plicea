@@ -2,8 +2,9 @@
    holds the data of all users. The administrator is the one account of accounts of its own, kept under admin/ of the
    system's data folder; admin.yaml beside it names the data folder. Neither is in a repository, and neither is in the
    data folder. Until both are there and the folder can be used, the user portal is not open. */
-import { access, constants, readdir, readFile, stat } from 'node:fs/promises';
-import { dirname, isAbsolute, join } from 'node:path';
+import { constants, readdir, stat } from 'node:fs/promises';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { inFolder, mayUse, readText } from '../../../files';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
 import { readSettings } from '../../../disk/settings';
@@ -30,7 +31,9 @@ const folderRefused = (why: string): Refused => new Refused('folder', why);
 /* Whether a folder can hold the data of all users, and what it is then: not there yet, empty, or a data folder already.
    Anything else is refused in words (contracts/admin-service.md, SetUp). */
 export async function folderFor(given: string): Promise<{ folder: string; holds: 'nothing' | 'data' }> {
-  const folder = given.trim();
+  const typed = given.trim();
+  /* a whole path is taken as it leads, without any .. in it */
+  const folder = isAbsolute(typed) ? resolve(typed) : typed;
   if (!folder) {
     throw folderRefused('Enter the folder in which the data of all users is kept.');
   }
@@ -45,7 +48,7 @@ export async function folderFor(given: string): Promise<{ folder: string; holds:
     throw folderRefused(`${folder} is a file, and a folder is needed.`);
   }
   try {
-    await access(folder, constants.R_OK | constants.W_OK);
+    await mayUse(folder, constants.R_OK | constants.W_OK);
   } catch {
     throw folderRefused(`${folder} cannot be read and written by the program.`);
   }
@@ -53,7 +56,7 @@ export async function folderFor(given: string): Promise<{ folder: string; holds:
   if (!names.length) {
     return { folder, holds: 'nothing' };
   }
-  const text = await readFile(join(folder, SETTINGS_FILE), 'utf8').catch(() => null);
+  const text = await readText(inFolder(folder, SETTINGS_FILE)).catch(() => null);
   const read = text === null ? null : readSettings(text);
   if (read && !('error' in read) && read.settings.kind.split('@')[0] === PORTAL) {
     return { folder, holds: 'data' };

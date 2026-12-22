@@ -13,8 +13,9 @@
    git is run through the table (git/run.ts) and in the data folder only: `clone --no-checkout`, `worktree add`,
    `fetch`, and `switch --detach` to bring a work tree to where its branch stands after a fetch. */
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, realpath, stat } from 'node:fs/promises';
+import { mkdir, realpath, stat } from 'node:fs/promises';
 import { isAbsolute, join, resolve, sep } from 'node:path';
+import { inFolder, readText } from '../../files';
 import { Refused } from '../../storage/backend';
 import type { KeptLink } from '../../disk/settings';
 import { RefKind } from '../../storage/gen/adp/storage/v1/git_pb';
@@ -111,11 +112,11 @@ export function rootOf(named: string): string {
 /* the commit a work tree is at, where no branch is checked out in it: git keeps it in the tree's own HEAD */
 async function headAt(tree: string): Promise<string> {
   try {
-    const pointer = /^gitdir: (.+)$/m.exec(await readFile(join(tree, '.git'), 'utf8'))?.[1].trim();
+    const pointer = /^gitdir: (.+)$/m.exec(await readText(inFolder(tree, '.git')))?.[1].trim();
     if (!pointer) {
       return '';
     }
-    const head = (await readFile(join(resolve(tree, pointer), 'HEAD'), 'utf8')).trim();
+    const head = (await readText(inFolder(resolve(tree, pointer), 'HEAD'))).trim();
     return /^[0-9a-f]{40,64}$/.test(head) ? head : '';
   } catch {
     return '';

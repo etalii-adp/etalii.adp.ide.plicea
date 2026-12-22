@@ -10,7 +10,8 @@
    (`connect`, with the port of it), to try again (`again`), and to start over (`startOver`). Nothing here knows which
    file system or which network it runs on: main.ts gives it the browser's, the tests Node's. */
 import { ignored, log } from '../../log';
-import { readFile, rm } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
+import { readText } from '../../files';
 import { create, toJson } from '@bufbuild/protobuf';
 import { stringify } from 'yaml';
 import { attachAdmin } from '../../service/workspace/admin/service';
@@ -469,7 +470,7 @@ async function adopted(
   email: string,
   password: string,
 ): Promise<Account | undefined> {
-  const kept = await readFile(file, 'utf8')
+  const kept = await readText(file)
     .then(text => JSON.parse(String(text)) as { session?: string })
     .catch(ignored('client/worker/online'));
   if (!kept) {

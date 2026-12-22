@@ -38,6 +38,9 @@ export function outageServer(served: Served): Server {
       return json(200, longerThan(served.outages, minutes));
     }
     const file = normalize(url.pathname === '/' ? '/index.html' : url.pathname);
+    if (file.split(/[\\/]/).includes('..')) {
+      return json(404, { error: `${url.pathname} is not here.` });
+    }
     try {
       const body = await readFile(join(served.web, file));
       response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
