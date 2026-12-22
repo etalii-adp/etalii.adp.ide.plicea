@@ -106,3 +106,21 @@ test('a new project of xUnit tests is a project of tests, and a WinForms one run
   assert.equal(isRunnable(forms), true);
   assert.deepEqual(readCsproj(newCsproj('console')).findings, []);
 });
+
+test('a project below a Directory.Packages.props is held to the versions it says', async () => {
+  const props =
+    '<Project><PropertyGroup><ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally></PropertyGroup><ItemGroup><PackageVersion Include="Serilog" Version="4.3.0" /></ItemGroup></Project>';
+  /* two folders up, as at the top of a solution */
+  const beside = async (path: string) => (path === '../../Directory.Packages.props' ? props : undefined);
+  const central = present(
+    run(newEmptyFile(), 'add_package', { package: 'Serilog' }).document,
+    "run(newEmptyFile(), 'add_package', { package: 'Serilog' })",
+  );
+  assert.deepEqual(await checks({ text: central, beside }), []);
+  const own = present(
+    run(newEmptyFile(), 'add_package', { package: 'Serilog', version: '4.3.0' }).document,
+    "run(newEmptyFile(), 'add_package', { package: 'Serilog', version: ...",
+  );
+  const found = await checks({ text: own, beside });
+  assert.ok(found.some(one => one.severity === 'error' && one.message.startsWith('NU1008')));
+});

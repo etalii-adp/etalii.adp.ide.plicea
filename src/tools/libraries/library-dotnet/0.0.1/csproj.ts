@@ -20,7 +20,17 @@ import {
   type XmlDocument,
   type XmlElement,
 } from '../../library-xml/0.0.1/public';
-import { emptyTag, stepped, withAttribute, withChild, withoutElement, withText } from './edit';
+import {
+  emptyTag,
+  stepped,
+  withAttribute,
+  withChild,
+  withItem,
+  withoutAttribute,
+  withoutElement,
+  withoutItem,
+  withText,
+} from './edit';
 import { slashed } from './slnx';
 import { present } from '../../../../core/platform/present';
 
@@ -33,11 +43,12 @@ export interface MsProperty {
   readonly condition?: string;
 }
 /** A NuGet package the project references: its id, its version where the project says one (else Central Package
-    Management or a Directory.Packages.props says it), and whether it is no dependency of what uses the project
-    (PrivateAssets all, as an analyzer). */
+    Management or a Directory.Packages.props says it), the version it takes instead of the central one where it says so
+    (VersionOverride), and whether it is no dependency of what uses the project (PrivateAssets all, as an analyzer). */
 export interface MsPackage {
   readonly name: string;
   readonly version?: string;
+  readonly versionOverride?: string;
   readonly element: XmlElement;
   readonly privateAssets?: string;
 }
@@ -140,6 +151,11 @@ export function readCsproj(text: string): MsProject {
             elementsOf(item)
               .filter(one => one.local === 'Version')
               .map(one => textOf(one).trim())[0];
+          const versionOverride =
+            attributeOf(item, 'VersionOverride') ??
+            elementsOf(item)
+              .filter(one => one.local === 'VersionOverride')
+              .map(one => textOf(one).trim())[0];
           const privateAssets =
             attributeOf(item, 'PrivateAssets') ??
             elementsOf(item)
@@ -166,6 +182,7 @@ export function readCsproj(text: string): MsProject {
           packages.push({
             name: include,
             ...(version ? { version } : {}),
+            ...(versionOverride ? { versionOverride } : {}),
             ...(privateAssets ? { privateAssets } : {}),
             element: item,
           });
@@ -326,32 +343,10 @@ function firstIn(text: string, parent: XmlElement, markup: string): string {
   return applied(text, [{ start: lineStart, end: lineStart, text: lines.join(end) + end + end }]);
 }
 
-/* the ItemGroup items of a kind go in: the first that holds one of them and has no condition, else a new one at the
-   end of the project */
-function withItem(text: string, project: MsProject, kind: string, markup: string): string {
-  const root = present(project.document.root, 'project.document.root');
-  const group = elementsOf(root).find(
-    one =>
-      one.local === 'ItemGroup' && !attributeOf(one, 'Condition') && elementsOf(one).some(item => item.local === kind),
-  );
-  if (group) {
-    return withChild(text, group, markup);
-  }
-  return withChild(text, root, `<ItemGroup>\n  ${markup}\n</ItemGroup>`);
-}
-/* the text without an item, and without its ItemGroup where that held nothing else */
-function withoutItem(text: string, project: MsProject, item: XmlElement): string {
-  const group = elementsOf(present(project.document.root, 'project.document.root')).find(
-    one => one.local === 'ItemGroup' && elementsOf(one).includes(item),
-  );
-  if (group && elementsOf(group).length === 1) {
-    return withoutElement(text, group);
-  }
-  return withoutElement(text, item);
-}
-
-const PACKAGE = /^[A-Za-z0-9_][\w.-]*$/;
-const VERSION = /^[\w.*+\-[\](), ]+$/;
+/** What the id of a NuGet package looks like, and a version or a range of versions of one, which has a number or a *
+    in it at least. */
+export const PACKAGE = /^[A-Za-z0-9_][\w.-]*$/;
+export const VERSION = /^(?=.*[\d*])[\w.*+\-[\](), ]+$/;
 /** The package of a project by its id, written in any case. */
 export const packageOf = (project: MsProject, name: string): MsPackage | undefined =>
   project.packages.find(one => one.name.toLowerCase() === name.toLowerCase());
@@ -372,7 +367,7 @@ export function addPackage(text: string, name: string, version = ''): string {
   }
   return withItem(
     text,
-    project,
+    present(project.document.root, 'project.document.root'),
     'PackageReference',
     emptyTag('PackageReference', { Include: id, Version: version.trim() }),
   );
@@ -389,11 +384,17 @@ export function setPackageVersion(text: string, name: string, version: string): 
   const element = elementsOf(found.element).find(one => one.local === 'Version');
   return element ? withText(text, element, clean) : withAttribute(text, found.element, 'Version', clean);
 }
+/** A project file that no longer says the version of a package it references, so that Directory.Packages.props does. */
+export function withoutPackageVersion(text: string, name: string): string {
+  const found = packageOf(readable(text), name) ?? refuse(`The project references no package ${name}.`);
+  const element = elementsOf(found.element).find(one => one.local === 'Version');
+  return element ? withoutElement(text, element) : withoutAttribute(text, found.element, 'Version');
+}
 /** A project file without a package. */
 export function removePackage(text: string, name: string): string {
   const project = readable(text);
   const found = packageOf(project, name) ?? refuse(`The project references no package ${name}.`);
-  return withoutItem(text, project, found.element);
+  return withoutItem(text, present(project.document.root, 'project.document.root'), found.element);
 }
 
 /** A project file with another project referenced, by the path of its project file from this project's folder.
@@ -410,7 +411,7 @@ export function addProjectReference(text: string, path: string): string {
   /* Visual Studio writes the path with backslashes, which every platform's MSBuild reads */
   return withItem(
     text,
-    project,
+    present(project.document.root, 'project.document.root'),
     'ProjectReference',
     emptyTag('ProjectReference', { Include: clean.replace(/\//g, '\\') }),
   );
@@ -421,5 +422,5 @@ export function removeProjectReference(text: string, path: string): string {
   const found =
     project.projects.find(one => one.path.toLowerCase() === slashed(path).toLowerCase()) ??
     refuse(`The project references no project ${slashed(path)}.`);
-  return withoutItem(text, project, found.element);
+  return withoutItem(text, present(project.document.root, 'project.document.root'), found.element);
 }

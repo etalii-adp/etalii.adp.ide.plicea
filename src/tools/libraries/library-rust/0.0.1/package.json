@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-library-rust",
   "version": "0.0.1",
-  "description": "What Plicea's Rust tools share: Cargo.toml files read and changed in place, the targets and tests of a crate, and building, checking, testing and running with cargo.",
+  "description": "What Plicea's Rust tools share: Cargo.toml files read and changed in place, the targets of a crate, the tests a Rust file holds, and building, checking, testing and running with cargo.",
   "keywords": [
     "plicea",
     "plicea-tool",
