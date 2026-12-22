@@ -2,10 +2,10 @@
    and tells what changes among them for as long as it is: the Explorer holds the rows that are open, and the document
    area the level it shows, the levels its cards show the first items of, and the levels the open tabs are in. After a
    part was drawn the levels are held that it needs now, and the ones it no longer needs are let go. */
-import { ownerOf, ROOT } from './model';
+import { ownerOf, rootItem } from './model';
 import { levelOf } from './open';
 import { state } from './state';
-import { project } from './storage';
+import { openedProject } from './storage';
 import type { Item } from './types';
 import { viewOf } from './views';
 
@@ -22,7 +22,7 @@ function rows(): Set<Item> {
     levels.add(item);
     item.children.forEach(look);
   };
-  look(ROOT);
+  look(rootItem());
   return levels;
 }
 function documents(): Set<Item> {
@@ -53,14 +53,18 @@ function documents(): Set<Item> {
 
 /* holds what is needed and is not held, lets go of the rest, and gives what is being read */
 function hold(holder: object, needed: Set<Item>): Array<Promise<boolean>> {
-  for (const level of project.solution.heldBy(holder)) {
+  for (const level of openedProject().solution.heldBy(holder)) {
     if (!needed.has(level)) {
-      project.solution.collapse(level, holder);
+      openedProject().solution.collapse(level, holder);
     }
   }
   return [...needed]
-    .filter(level => !project.solution.held(level, holder))
-    .map(level => project.solution.expand(level, holder).catch(() => false));
+    .filter(level => !openedProject().solution.held(level, holder))
+    .map(level =>
+      openedProject()
+        .solution.expand(level, holder)
+        .catch(() => false),
+    );
 }
 const held = (): Array<Promise<boolean>> => [...hold(EXPLORER, rows()), ...hold(DOCUMENTS, documents())];
 /* after a part was drawn: what it shows now is held; the children that arrive are a change of the hierarchy, which
@@ -74,5 +78,5 @@ export async function readLevels(): Promise<void> {
     await Promise.all(reading);
   }
   /* the rows the window had open were read with the project, and are the Explorer's from here on */
-  project.solution.release(project.workbench);
+  openedProject().solution.release(openedProject().workbench);
 }

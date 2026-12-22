@@ -21,10 +21,10 @@ import { Crumbs, Disabled, Modes, Tabs, WindowButtons, WindowSide } from './docu
 import { KINDS, WORD } from './kinds';
 import { holdLevels } from './levels';
 import { SETTINGS_FILE } from '../../../storage/rules';
-import { byId, crumbsOf, disabledBy, fileUnder, isBox, ROOT, storedAsFiles } from './model';
+import { byId, crumbsOf, disabledBy, fileUnder, isBox, rootItem, storedAsFiles } from './model';
 import { mountFollowing } from './following';
 import { levelOf, openAsText, openDoc } from './open';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { state, update } from './state';
 import { codeTool, fileTool as fileAs } from './tools/code';
 import { diffTool, isDiff } from './tools/diff';
@@ -74,7 +74,7 @@ function close(tab: Item): void {
      from the Explorer */
   sharing().closed(item);
   if (state.document === item) {
-    openDoc(state.tabs[Math.max(0, i - 1)] || ROOT);
+    openDoc(state.tabs[Math.max(0, i - 1)] || rootItem());
   } else {
     renderEditor();
   }
@@ -93,7 +93,7 @@ function closeDocumentsOf(using: Uses): boolean {
     }
   }
   if (uses(state.document)) {
-    openDoc(state.tabs.at(-1) ?? ROOT);
+    openDoc(state.tabs.at(-1) ?? rootItem());
     closed = true;
   }
   const others = inactiveGroups();
@@ -106,7 +106,7 @@ function closeDocumentsOf(using: Uses): boolean {
     state.editors = settledLayout(
       state.editors,
       item => !uses(item),
-      () => ROOT,
+      () => rootItem(),
     );
     closed = true;
   }
@@ -124,13 +124,13 @@ function closeOthers(keep: Item | null): void {
     return;
   }
   state.tabs = keep ? [keep] : [];
-  openDoc(keep ?? ROOT);
+  openDoc(keep ?? rootItem());
 }
 /* the context menu of a tab: closing it and the others, and splitting the document area with it */
 function tabMenu(tab: Item, x: number, y: number): void {
   const item = byId(tab.id);
   /* the shared view of a collaboration offers no menu on its tabs (spec 102) */
-  if (!item || portal.guest) {
+  if (!item || pagePortal().guest) {
     return;
   }
   menu(
@@ -309,7 +309,7 @@ function decide(item: Item): Shows {
   /* An item that shows as the text of a file it has, which is the file the File System view shows under it: a level
      as the .adp every area and group has, and an item whose tool names one of the files it is kept as, as a web page
      its page.html. */
-  const named = isBox(item) ? SETTINGS_FILE : portal.views.textFileOf(item.kind);
+  const named = isBox(item) ? SETTINGS_FILE : pagePortal().views.textFileOf(item.kind);
   const ownFile = shows === 'text' && !item.pseudo && named ? fileUnder(item, named) : null;
   /* What draws it: the view of its tool, where its kind opens in one. A kind that opens as text and whose own tool
      does not read real files is shown by the editor of a file, as the text it is; and an item that shows as text
@@ -318,10 +318,10 @@ function decide(item: Item): Shows {
     shows === 'text' &&
     !item.pseudo &&
     !ownFile &&
-    portal.views.showsOf(item.kind, item).length > 1 &&
-    !portal.views.ownTextOf(item.kind);
+    pagePortal().views.showsOf(item.kind, item).length > 1 &&
+    !pagePortal().views.ownTextOf(item.kind);
   /* a way another tool adds to the kind (ToolClient.adds) is drawn by that tool */
-  const added = shows && !item.pseudo ? portal.views.addedOf?.(item.kind, shows, item) : undefined;
+  const added = shows && !item.pseudo ? pagePortal().views.addedOf?.(item.kind, shows, item) : undefined;
   const view = !kindTool
     ? undefined
     : added
@@ -330,13 +330,13 @@ function decide(item: Item): Shows {
         ? textTool
         : kindTool === 'code' && !KINDS[item.kind].files
           ? fileTool
-          : portal.views.viewOf(item.kind);
+          : pagePortal().views.viewOf(item.kind);
   /* a level whose kind has a table of its own among the page's tools shows as that one, where every other level
      shows what it holds */
-  const ofLevel = !item.pseudo && !kindTool && isBox(item) ? portal.views.viewOf(item.kind) : undefined;
+  const ofLevel = !item.pseudo && !kindTool && isBox(item) ? pagePortal().views.viewOf(item.kind) : undefined;
   /* it is the table itself where its kind adds no way to show in, and else what draws the ways it adds */
   const levelView =
-    ofLevel && (shows === 'table' ? !portal.views.showsOf(item.kind, item).length : shows !== 'text')
+    ofLevel && (shows === 'table' ? !pagePortal().views.showsOf(item.kind, item).length : shows !== 'text')
       ? ofLevel
       : undefined;
   /* an item that is kept as the files of a folder and has no tool here opens as what its folder holds */

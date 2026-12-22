@@ -24,7 +24,7 @@ import { toolHost } from '../common/ide/tool-host';
 import { says } from '../common/ide/portal';
 import { pageChanged } from '../common/ide/state';
 import { startShell } from '../common/ide/shell';
-import { storage } from '../common/ide/storage';
+import { pageStorage } from '../common/ide/storage';
 import {
   deleteData,
   lockOut,
@@ -230,16 +230,16 @@ async function start(): Promise<void> {
         unlock,
         setEmail,
         get users() {
-          return storage.admin.users;
+          return pageStorage().admin.users;
         },
         get sizes() {
-          return storage.admin.sizes;
+          return pageStorage().admin.sizes;
         },
-        loadUsers: () => storage.admin.loadUsers(),
-        loadSizes: () => storage.admin.loadSizes(),
-        calculateSize: id => storage.admin.calculateSize(id),
-        stopSize: id => storage.admin.stopSize(id),
-        repository: id => storage.admin.repository(id),
+        loadUsers: () => pageStorage().admin.loadUsers(),
+        loadSizes: () => pageStorage().admin.loadSizes(),
+        calculateSize: id => pageStorage().admin.calculateSize(id),
+        stopSize: id => pageStorage().admin.stopSize(id),
+        repository: id => pageStorage().admin.repository(id),
       },
       menus: menus => {
         /* the user portal asks for the start code where an account is made: it goes along as it came */
@@ -317,7 +317,7 @@ async function start(): Promise<void> {
       throw new Error('The data folder cannot be opened.');
     }
     /* what the program knows of the users and of the sizes is read with the page, and kept as it is told */
-    await Promise.all([storage.admin.loadUsers(), storage.admin.loadSizes()]);
+    await Promise.all([pageStorage().admin.loadUsers(), pageStorage().admin.loadSizes()]);
     pageChanged();
     /* where the data is, on the widget that names what is open */
     $('#w-proj').title = admin.dataFolder;

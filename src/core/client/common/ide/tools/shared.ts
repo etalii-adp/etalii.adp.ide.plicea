@@ -7,11 +7,11 @@ import { $maybe, draw } from '../../dom';
 import { KINDS } from '../kinds';
 import { byId, everyItem, lockedWhy, unwritable } from '../model';
 import { inspect, openDoc, uninspect } from '../open';
-import { portal } from '../portal';
+import { pagePortal } from '../portal';
 import { state, toolChanged } from '../state';
 import { mergedText } from '../../../../storage';
 import { SETTINGS_FILE } from '../../../../storage/rules';
-import { act, inTurn, project } from '../storage';
+import { act, inTurn, openedProject } from '../storage';
 import { takesEdits } from '../edits';
 import { toolboxPart } from '../given-parts';
 import { idsOf, pickedOf, SELECT } from '../../tool/shared/select';
@@ -104,15 +104,15 @@ export const openNow = (item: Item, element?: string): void => {
    where that is a real file, which is read again after it was told to have changed, the edit waits until it was. */
 export function edit<T>(item: Item, empty: T, change: (doc: T) => void, holder: Item = item): Promise<unknown> {
   return inTurn(async () => {
-    await project.content.settled(holder);
-    const doc = structuredClone(project.content.doc<T>(holder) ?? empty) as T;
+    await openedProject().content.settled(holder);
+    const doc = structuredClone(openedProject().content.doc<T>(holder) ?? empty) as T;
     change(doc);
     /* a document shared with others is changed by its collaboration, as a step of the host's (spec 102) */
     if (holder === item && (await sharing().changed(item, doc, 'Change'))) {
       toolChanged({ view: false, sheet: true });
       return;
     }
-    await act(project.content.write(holder, doc, holder === item ? undefined : item));
+    await act(openedProject().content.write(holder, doc, holder === item ? undefined : item));
     toolChanged({ view: false, sheet: true });
   });
 }
@@ -126,7 +126,7 @@ export function editSeveral(
   label: string,
 ): Promise<boolean> {
   return inTurn(async () => {
-    await project.content.settled();
+    await openedProject().content.settled();
     const asked = made();
     if (!asked) {
       return false;
@@ -138,12 +138,12 @@ export function editSeveral(
     }
     /* a text made from what the document no longer is: what changed it since is kept beside it (spec 107) */
     const writes = asked.map(({ item, doc, from }) => {
-      const now = project.content.doc(item);
+      const now = openedProject().content.doc(item);
       return typeof doc === 'string' && typeof from === 'string' && typeof now === 'string' && now !== from
         ? { item, doc: mergedText(from, now, doc) }
         : { item, doc };
     });
-    const written = await act(project.content.writeSeveral(writes, label));
+    const written = await act(openedProject().content.writeSeveral(writes, label));
     toolChanged({ view: false, sheet: true });
     return !!written;
   });
@@ -156,19 +156,21 @@ let way: (item: Item) => DocMode | undefined = () => undefined;
    address in its document: each is read once while the page is open, and none where it is refused. */
 const pictures = new WeakMap<object, Map<string, Promise<string | undefined>>>();
 export function picture(item: Item, address: string): Promise<string | undefined> {
-  let ofProject = pictures.get(project.content);
+  let ofProject = pictures.get(openedProject().content);
   if (!ofProject) {
-    pictures.set(project.content, (ofProject = new Map()));
+    pictures.set(openedProject().content, (ofProject = new Map()));
   }
   const key = `${item.id}\n${address}`;
   let read = ofProject.get(key);
   if (!read) {
     ofProject.set(
       key,
-      (read = project.content.picture(item, address).then(
-        ({ bytes, type }) => URL.createObjectURL(new Blob([bytes as BlobPart], { type })),
-        () => undefined,
-      )),
+      (read = openedProject()
+        .content.picture(item, address)
+        .then(
+          ({ bytes, type }) => URL.createObjectURL(new Blob([bytes as BlobPart], { type })),
+          () => undefined,
+        )),
     );
   }
   return read;
@@ -186,20 +188,20 @@ const refused = new WeakMap<object, boolean>();
    online version a document nothing was written of yet is an empty one, and only a text that is no document is unread; but
    a document that is an .adp of its own is read by the form a real one is read by, and is looked at there too. */
 export function unread(item: Item, doc: unknown): boolean {
-  const real = !!project.content.state(item)?.version;
+  const real = !!openedProject().content.state(item)?.version;
   if (doc === null) {
-    return real || !!project.content.text(item)?.trim();
+    return real || !!openedProject().content.text(item)?.trim();
   }
   if (!real && KINDS[item.kind].stored !== SETTINGS_FILE) {
     return false;
   }
   /* a number or a text is JSON too, and no document of any tool */
   if (typeof doc !== 'object') {
-    return !!portal.reads[item.kind]?.(doc);
+    return !!pagePortal().reads[item.kind]?.(doc);
   }
   let fault = refused.get(doc);
   if (fault === undefined) {
-    refused.set(doc, (fault = !!portal.reads[item.kind]?.(doc)));
+    refused.set(doc, (fault = !!pagePortal().reads[item.kind]?.(doc)));
   }
   return fault;
 }
@@ -254,9 +256,9 @@ export function editor<T>(tool: {
   const boxed = new Map<string, { text: string; box: T }>();
   const docOf = (item: Item): DeepReadonly<T> | null | undefined => {
     if (!tool.text) {
-      return project.content.doc<T>(item);
+      return openedProject().content.doc<T>(item);
     }
-    const text = project.content.doc<unknown>(item);
+    const text = openedProject().content.doc<unknown>(item);
     if (text === undefined || text === null) {
       return text;
     }
@@ -273,7 +275,7 @@ export function editor<T>(tool: {
       return edit(item, tool.empty(), by);
     }
     return editSeveral(() => {
-      const from = project.content.doc<unknown>(item);
+      const from = openedProject().content.doc<unknown>(item);
       const before = typeof from === 'string' ? from : (tool.empty() as { text: string }).text;
       const box = { text: before };
       by(box as T);
@@ -368,7 +370,7 @@ export function editor<T>(tool: {
       return;
     }
     /* a file its tool cannot read is not shown as a document nothing was written of, nor drawn from what it holds */
-    if (unread(item, tool.text ? project.content.doc<unknown>(item) : doc)) {
+    if (unread(item, tool.text ? openedProject().content.doc<unknown>(item) : doc)) {
       unreadable(area, item);
       return;
     }

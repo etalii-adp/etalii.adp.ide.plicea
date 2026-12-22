@@ -6,13 +6,13 @@ import { layout, mountDocks } from './docks';
 import { markSelected, mountDocumentArea, renderDisabledLine, renderEditor, renderTabs } from './document-area';
 import { mountExplorer, renderExplorer } from './explorer';
 import { readLevels } from './levels';
-import { bindModel, readLinkedRepos, ROOT } from './model';
+import { bindModel, readLinkedRepos, rootItem } from './model';
 import { PLACES_OF } from './places';
 import { bindState, pageChanged, settle, state, toolChanged, update } from './state';
 import { arrived, part, type Part, readsStore, storeChanged } from './parts';
 import { effect, untracked } from '@preact/signals-core';
-import { openStorage, project, refused, storage } from './storage';
-import { portal } from './portal';
+import { openStorage, openedProject, refused, pageStorage } from './storage';
+import { pagePortal } from './portal';
 import { pageParts } from './given-parts';
 import { startParts } from './page-parts';
 import { mountTitlebar, renderStatus, renderTitle } from './titlebar';
@@ -38,22 +38,22 @@ export async function startShell(): Promise<boolean> {
   if (!(await openStorage())) {
     return false;
   }
-  addIcons(storage.catalogue.icons.drawings);
+  addIcons(pageStorage().catalogue.icons.drawings);
   bindModel();
   /* what the window kept was read with the project; the levels it shows and the linked repositories are read beside
      the items the stores name */
   bindState();
   /* the look of the page and the keys of the commands follow what the levels of the settings say */
   followLayers();
-  await Promise.all([readLevels(), readLinkedRepos(), project.settled()]);
+  await Promise.all([readLevels(), readLinkedRepos(), openedProject().settled()]);
   /* the code of the tools of what shows first is here before it is drawn; a tool a part asks for later comes then,
      and what shows is drawn again with it (etalii.adp spec 116, part I) */
-  portal.onToolArrived?.(() => {
+  pagePortal().onToolArrived?.(() => {
     toolChanged();
     pageChanged();
   });
   const first = [...state.tabs, state.document].flatMap(item => (item ? [item, ...(item.children ?? [])] : []));
-  await portal.loadKinds?.(first.map(item => item.kind));
+  await pagePortal().loadKinds?.(first.map(item => item.kind));
   /* from here to the end nothing waits, so the parts take the skeleton's place before the page is painted again */
   dropSkeleton();
   /* what the tools add to the page, started before any part asks them: git storage's windows and commands (etalii.adp
@@ -67,19 +67,19 @@ export async function startShell(): Promise<boolean> {
   addEventListener('resize', () => state.fitCanvas?.(true));
   /* the window's state is kept at once when the page is left */
   addEventListener('pagehide', () => {
-    project.workbench.keepNow();
+    openedProject().workbench.keepNow();
   });
   /* and a text that was typed in is saved */
   addEventListener('pagehide', () => void saveTyped());
   /* what somebody else changed shows as it is now: what is selected, open or in a tab and is gone gives way */
-  storage.onForeign(settle);
+  pageStorage().onForeign(settle);
   /* an item a part named, or what it searched for, is there: the parts that went without it are drawn with it */
-  project.solution.onAsked(() => {
+  openedProject().solution.onAsked(() => {
     settle();
     arrived();
   });
   /* a document or a file a part asked for is there */
-  project.content.onArrive(arrived);
+  openedProject().content.onArrive(arrived);
 
   /* a narrow window starts with fewer tool windows open */
   if (innerWidth < 1000) {
@@ -93,14 +93,14 @@ export async function startShell(): Promise<boolean> {
     }
   }
   if (!state.tabs.length) {
-    state.tabs = [ROOT];
+    state.tabs = [rootItem()];
   }
 
   layout();
   /* What a store took, the page's own change as well, draws the parts that read that store (contracts/window-state.md);
      "Conflicts" shows the files that are in conflict now, and a part that follows the selection (the Agent tool window of
      ide-agent asks of what is selected) follows it */
-  storage.onApplied(storeChanged);
+  pageStorage().onApplied(storeChanged);
   effect(() => {
     readsStore('Git');
     untracked(conflictsFollow);
@@ -131,7 +131,7 @@ export async function startShell(): Promise<boolean> {
   /* a page without one of those tool windows draws nothing of it */
   for (const one of pageParts()) {
     for (const drawn of one.drawn ?? []) {
-      if (portal.panels.includes(drawn.window)) {
+      if (pagePortal().panels.includes(drawn.window)) {
         shown(drawn.window, drawn.stores, drawn.draw);
       }
     }
@@ -152,7 +152,7 @@ export async function startShell(): Promise<boolean> {
   shown('marks', [], markSelected);
   /* What git says is not waited for above. The parts that read it are drawn when it is there; what else marks an item
      as changed, as a card of the canvas, is drawn once more for it. */
-  const without = !project.git.known;
-  void project.gitRead.then(() => without && pageChanged(), refused);
+  const without = !openedProject().git.known;
+  void openedProject().gitRead.then(() => without && pageChanged(), refused);
   return true;
 }

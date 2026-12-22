@@ -42,19 +42,19 @@ import {
   path,
   lockedWhy,
   refsOf,
-  ROOT,
+  rootItem,
   showAll,
   storedAsFiles,
   tabOf,
 } from './model';
 import { levelOf, openDoc, pick, reveal } from './open';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { toolHost } from './tool-host';
 import { sharing, sharingShown } from './sharing';
 import { lookingAt } from './following';
 import { viewsOf } from './views';
 import { own, settle, state, update } from './state';
-import { act, inTurn, project, refused, storage } from './storage';
+import { act, inTurn, openedProject, refused, pageStorage } from './storage';
 import { annotate, gitFile } from './tools/code';
 import { diffLocal, diffWithLocal } from './tools/diff';
 import type { Item, KindName, ViewMode } from './types';
@@ -73,7 +73,7 @@ const expand = (item: Item, on = !expanded(item)): void => {
     update('expanded', set => void set.delete(item.id));
   }
 };
-const itemOf = (row: HTMLElement): Item => byId(present(row.dataset.id, 'row.dataset.id')) ?? ROOT;
+const itemOf = (row: HTMLElement): Item => byId(present(row.dataset.id, 'row.dataset.id')) ?? rootItem();
 const tree = (): HTMLElement => $('#tree');
 
 /* A tree of more rows than this is drawn as the rows that are in view and some beyond them, and the others as it is
@@ -134,7 +134,7 @@ const on: ExplorerActions = {
     mine.changed();
   },
   click: (id, twisty) => {
-    const item = byId(id) ?? ROOT;
+    const item = byId(id) ?? rootItem();
     if (twisty && holdsShown(item)) {
       expand(item);
       mine.changed();
@@ -146,7 +146,7 @@ const on: ExplorerActions = {
     openDoc(item);
   },
   menu: (id, x, y) => {
-    const item = byId(id) ?? ROOT;
+    const item = byId(id) ?? rootItem();
     if (state.selected !== item) {
       pick(item);
     }
@@ -267,7 +267,7 @@ function paint(): void {
       });
     }
   };
-  rows(ROOT, 0);
+  rows(rootItem(), 0);
   const naming: Naming | null = state.renaming && {
     item: state.renaming,
     draft,
@@ -330,7 +330,7 @@ export function renderExplorer(): void {
 /* sets how a level and everything under it is shown; a level that shows as its parent does keeps no setting of its
    own */
 export async function setMode(level: Item, mode: ViewMode): Promise<void> {
-  if (!(await act(project.levels.setView(level, mode)))) {
+  if (!(await act(openedProject().levels.setView(level, mode)))) {
     return;
   }
   update('expanded', set => void set.add(level.id));
@@ -351,7 +351,7 @@ const takes = (level: Item, item: Item): boolean =>
   !!level.children && !level.pseudo && !inside(level, item) && !linkOf(level) && acceptsOf(level).includes(item.kind);
 /* asks where an item goes, of every level of the project that takes it, and moves it there */
 export async function move(item: Item): Promise<void> {
-  const levels = inOrder((await project.solution.find({})).filter(level => takes(level, item)));
+  const levels = inOrder((await openedProject().solution.find({})).filter(level => takes(level, item)));
   dialog(
     'Move ' + item.name,
     h(MoveItem, {
@@ -381,7 +381,7 @@ async function moveTo(item: Item, to: Item): Promise<void> {
 /* moves an item to a level, before one of its items or last, and selects it there; the order is that of the entries
    of the level's .adp, so it is kept, and every window and collaborator sees it */
 async function placeAt(item: Item, to: Item, before?: Item): Promise<void> {
-  if (!(await act(project.solution.move(item, to, before)))) {
+  if (!(await act(openedProject().solution.move(item, to, before)))) {
     return;
   }
   settle();
@@ -430,7 +430,7 @@ async function endRename(apply: boolean, blur = false): Promise<void> {
   if (apply) {
     renaming = true;
     try {
-      await project.solution.rename(item, field.value.trim());
+      await openedProject().solution.rename(item, field.value.trim());
     } catch (error) {
       const why = reason(error);
       if (blur || !field.isConnected) {
@@ -451,7 +451,7 @@ async function endRename(apply: boolean, blur = false): Promise<void> {
 
 /* adds an item of a kind under a parent, opens it and starts naming it */
 async function add(parent: Item, kind: KindName): Promise<void> {
-  const made = await act(project.solution.add(parent, kind));
+  const made = await act(openedProject().solution.add(parent, kind));
   if (!made) {
     return;
   }
@@ -467,7 +467,7 @@ async function remove(item: Item): Promise<void> {
   }
   let done;
   try {
-    done = await project.solution.remove(item);
+    done = await openedProject().solution.remove(item);
   } catch (error) {
     refused(error);
     return;
@@ -479,7 +479,7 @@ async function remove(item: Item): Promise<void> {
   }
   /* Undo takes the delete back while it is the last change, and opens the item again */
   toast(done.message, 'Undo', () => {
-    inTurn(() => project.history.undo(undo)).then(() => {
+    inTurn(() => openedProject().history.undo(undo)).then(() => {
       settle();
       openDoc(item);
     }, refused);
@@ -490,7 +490,7 @@ async function remove(item: Item): Promise<void> {
    domain, and under them the colours an icon is drawn in */
 export function iconPick(item: Item, atX: number, atY: number): void {
   closePopup();
-  const { general, byDomain, all: groups, count } = storage.catalogue.icons;
+  const { general, byDomain, all: groups, count } = pageStorage().catalogue.icons;
   const current = item.icon || KINDS[item.kind].icon;
   const all = groups.flatMap(group => group[1]);
   const nameOf = (i: string) => (all.find(choice => choice.name === i) || { label: i }).label;
@@ -512,7 +512,7 @@ export function iconPick(item: Item, atX: number, atY: number): void {
   /* no name gives the item the icon of its kind again */
   const choose = (icon: string): void => {
     closePopup();
-    void act(project.solution.setIcon(item, icon));
+    void act(openedProject().solution.setIcon(item, icon));
   };
   /* the colour of the kind is no colour of the item's own: nothing is kept of it */
   const colour = (chosen: string): void => {
@@ -520,7 +520,7 @@ export function iconPick(item: Item, atX: number, atY: number): void {
     if (chosen === iconColour(item)) {
       return;
     }
-    void act(project.solution.setColour(item, chosen === KINDS[item.kind].colour ? '' : chosen));
+    void act(openedProject().solution.setColour(item, chosen === KINDS[item.kind].colour ? '' : chosen));
   };
   /* another search starts at the top of what it finds */
   const searched = (): void => {
@@ -575,11 +575,11 @@ export function iconPick(item: Item, atX: number, atY: number): void {
 
 /* links a repository from outside the project into a level; its items continue the hierarchy there */
 export function linkRepo(parent: Item): void {
-  const offer = project.solution.suggestedLink;
+  const offer = openedProject().solution.suggestedLink;
   dialog('Link Repository into ' + parent.name, h(LinkRepository, { offer }), 'Link', form => {
     const value = (id: string) => $<HTMLInputElement | HTMLSelectElement>(id, form).value;
     void act(
-      project.solution.linkRepository(parent, {
+      openedProject().solution.linkRepository(parent, {
         repository: value('#lr-u').trim(),
         root: value('#lr-f').trim(),
         name: value('#lr-n').trim(),
@@ -619,14 +619,14 @@ function askName(title: string, given: string, ok: string, then: (name: string) 
 export function renameFile(item: Item): void {
   const { owner, path: at } = placeOf(item);
   askName('Rename File', diskName(item), 'Rename', name => {
-    void act(project.solution.renameFile(owner, name, at));
+    void act(openedProject().solution.renameFile(owner, name, at));
   });
 }
 /* New > File of the File System view: an empty file in the folder of an item, or in a folder of files, opened once it
    is there */
 export function newFile(owner: Item, folder = ''): void {
   askName('New File', '', 'Add', name => {
-    void act(project.solution.addFile(owner, name, folder)).then(done => {
+    void act(openedProject().solution.addFile(owner, name, folder)).then(done => {
       if (!done) {
         return;
       }
@@ -658,7 +658,7 @@ const openInOf = (item: Item): MenuEntry[] =>
 const changed = (item: Item): boolean => !!item.vcs || (item.children || []).some(changed);
 /* the changed files of an item and of everything under it that git tracks, as a rollback is told of them; or, of
    other changes that are handed in, the files git does not track */
-function changedFiles(item: Item, changes = project.git.changes): FileOf[] {
+function changedFiles(item: Item, changes = openedProject().git.changes): FileOf[] {
   const within = (one: Item | null): boolean => !!one && (one === item || within(one.parent));
   return changes.flatMap(change =>
     within(change.item) ? change.files.map(file => ({ item: change.item, file: file.file, vcs: file.vcs })) : [],
@@ -696,8 +696,8 @@ function gitOfFile(item: Item): MenuEntry[] {
   const one = item.pseudo ? !item.entries : !item.children && !storedAsFiles(item);
   /* a branch or a tag the file is compared with: the file as that one has it, beside the file as it is on disk */
   const beside = (tag: boolean): MenuEntry[] =>
-    project.git.refs
-      .filter(ref => (ref.kind === 'tag') === tag)
+    openedProject()
+      .git.refs.filter(ref => (ref.kind === 'tag') === tag)
       .map(ref => ({
         label: ref.name,
         icon: tag ? 'tagi' : 'branch',
@@ -754,12 +754,12 @@ function noteEntries(item: Item): MenuEntry[] {
 /* Add Tool and Remove Tool of an item: the tools that add ways to its kind only where they were added, each kept in
    the item's .adp under tools */
 function toolEntries(item: Item, why: string | null): MenuEntry[] {
-  const addable = portal.views.addableTo?.(item) ?? [];
+  const addable = pagePortal().views.addableTo?.(item) ?? [];
   if (!addable.length) {
     return [];
   }
   const has = item.tools ?? [];
-  const set = (tools: readonly string[]): void => void act(project.solution.setTools(item, tools));
+  const set = (tools: readonly string[]): void => void act(openedProject().solution.setTools(item, tools));
   const adding = addable.filter(one => !has.includes(one.tool));
   const added = addable.filter(one => has.includes(one.tool));
   const entries: MenuEntry[] = [];
@@ -815,7 +815,7 @@ function convertEntries(folder: Item): MenuEntry[] {
         : level.link
           ? 'Read-only, from a linked repository'
           : lockedWhy(level);
-  return Object.values(storage.catalogue.kinds)
+  return Object.values(pageStorage().catalogue.kinds)
     .filter(kind => kind.inherits)
     .map(kind => ({
       label: 'Convert to ' + kind.label,
@@ -827,7 +827,7 @@ function convertEntries(folder: Item): MenuEntry[] {
 }
 /* makes a plain folder of a level into an element of a kind, and opens that in the place of the folder */
 async function convert(level: Item, folder: Item, kind: KindName): Promise<void> {
-  const made = await act(project.solution.add(level, kind, folder.name));
+  const made = await act(openedProject().solution.add(level, kind, folder.name));
   if (!made) {
     return;
   }
@@ -849,7 +849,7 @@ function adoptEntries(file: Item): MenuEntry[] {
   if (!level) {
     return [];
   }
-  const kinds = Object.values(storage.catalogue.kinds).filter(
+  const kinds = Object.values(pageStorage().catalogue.kinds).filter(
     kind =>
       kind.adopts &&
       typeof kind.stored === 'string' &&
@@ -879,7 +879,7 @@ function adoptEntries(file: Item): MenuEntry[] {
 }
 /* makes a plain file of a level into an element of a kind, and opens that */
 async function adopt(level: Item, file: Item, kind: KindName): Promise<void> {
-  const made = await act(project.solution.add(level, kind, '', file.name));
+  const made = await act(openedProject().solution.add(level, kind, '', file.name));
   if (!made) {
     return;
   }
@@ -901,7 +901,7 @@ export const saveAsEntry = (item: Item): MenuEntry[] =>
 /* the context menu of an item: what it offers depends on the item */
 /* opens the item in the group right of the active one, as IntelliJ's Open in Right Split (splits.ts) */
 function rightSplitEntry(item: Item): MenuEntry[] {
-  return portal.guest
+  return pagePortal().guest
     ? []
     : [
         {
@@ -915,8 +915,7 @@ function rightSplitEntry(item: Item): MenuEntry[] {
 }
 
 /* the menu of an item as this page has it: the shell's, or what the page makes of it (portal.ts) */
-export const contextMenu = (item: Item): MenuEntry[] =>
-  portal.itemMenu ? portal.itemMenu(item, ofTools(item)) : ofTools(item);
+export const contextMenu = (item: Item): MenuEntry[] => pagePortal().itemMenu?.(item, ofTools(item)) ?? ofTools(item);
 /* the shell's menu of an item, without its Git entries where no tool holds git's window (page-parts.ts) */
 const ofTools = (item: Item): MenuEntry[] =>
   gitPart()
@@ -972,7 +971,7 @@ function shellMenu(item: Item): MenuEntry[] {
             label: item.ignored ? 'Remove from .gitignore' : 'Add to .gitignore',
             disabled: item.name === SETTINGS_FILE ? '.adp files are always committed' : null,
             action: () => {
-              project.git.setIgnored(ownerOf(item), fileOf(item), !item.ignored).catch(refused);
+              openedProject().git.setIgnored(ownerOf(item), fileOf(item), !item.ignored).catch(refused);
             },
           },
         ],
@@ -1048,7 +1047,7 @@ function shellMenu(item: Item): MenuEntry[] {
     ...collaborateEntry(item),
     /* what the tool of its kind offers of its own, and the tools that add ways to it, as Generate visualization of a
        causal loop diagram */
-    ...(portal.views.menuOf?.(item.kind)(item, toolHost) ?? []),
+    ...(pagePortal().views.menuOf?.(item.kind)(item, toolHost) ?? []),
     /* the tools a person adds to this item, as .NET XUnit Tests to a folder, a solution or a project, and takes away */
     ...toolEntries(item, why),
     '-',
@@ -1062,12 +1061,12 @@ function shellMenu(item: Item): MenuEntry[] {
     },
     /* the document itself is linked with items of other documents, where the page offers linking (ide-links): they
        take its id, and its name and theirs stay the same */
-    item !== ROOT && !link && linksPart()?.entry(item, '@', why),
+    item !== rootItem() && !link && linksPart()?.entry(item, '@', why),
     /* the name the item keeps is its .adp's; its file or folder is given another name here (Peter, 2026-12-15) */
     {
       label: 'Rename File',
       disabled:
-        item === ROOT
+        item === rootItem()
           ? 'The folder of the project is renamed outside Plicea'
           : link
             ? 'The folder of a link is where its repository is'
@@ -1079,7 +1078,7 @@ function shellMenu(item: Item): MenuEntry[] {
     {
       label: 'Move',
       shortcut: KEYS.move,
-      disabled: item === ROOT ? 'The project root stays' : why,
+      disabled: item === rootItem() ? 'The project root stays' : why,
       action: () => void move(item),
     },
     /* another place in its own level, the order its .adp keeps */
@@ -1115,7 +1114,7 @@ function shellMenu(item: Item): MenuEntry[] {
     {
       label: 'Delete',
       shortcut: KEYS.remove,
-      disabled: item === ROOT ? 'The project root stays' : why,
+      disabled: item === rootItem() ? 'The project root stays' : why,
       action: () => void remove(item),
     },
     '-',
@@ -1131,7 +1130,7 @@ function shellMenu(item: Item): MenuEntry[] {
           checked: mode === 'files' && showAll(item),
           disabled: mode !== 'files' ? 'File System view only' : null,
           action: () => {
-            project.levels.setShowAll(item, !showAll(item)).catch(refused);
+            openedProject().levels.setShowAll(item, !showAll(item)).catch(refused);
           },
         },
       ],
@@ -1143,11 +1142,15 @@ function shellMenu(item: Item): MenuEntry[] {
         label: ref || AS_CHECKED_OUT,
         checked: ref === link.ref,
         action: () => {
-          void act(project.solution.setRef(item, ref));
+          void act(openedProject().solution.setRef(item, ref));
         },
       })),
     },
-    link && { label: 'Update from Remote', icon: 'fetch', action: () => void act(project.solution.updateLink(item)) },
+    link && {
+      label: 'Update from Remote',
+      icon: 'fetch',
+      action: () => void act(openedProject().solution.updateLink(item)),
+    },
     link && { label: 'Unlink Repository', action: () => void remove(item) },
     pure &&
       !link && {
@@ -1167,7 +1170,8 @@ function shellMenu(item: Item): MenuEntry[] {
           /* no key of its own: Ctrl+K is the IDE's Commit of the active changelist (Git menu), wherever the focus is */
           label: 'Commit',
           disabled: changed(item) || changedFiles(item).length ? null : 'No local changes',
-          action: () => gitPart()?.commit([...changedFiles(item), ...changedFiles(item, project.git.unversioned)]),
+          action: () =>
+            gitPart()?.commit([...changedFiles(item), ...changedFiles(item, openedProject().git.unversioned)]),
         },
         ...gitOfFile(item),
         {
@@ -1239,7 +1243,7 @@ export function mountExplorer(): void {
         showSelected();
       },
       collapse: () => {
-        state.expanded = new Set([ROOT.id]);
+        state.expanded = new Set([rootItem().id]);
         mine.changed();
       },
     }),

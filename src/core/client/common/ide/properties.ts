@@ -17,9 +17,9 @@ import {
   unwritable,
   wrapsFolder,
 } from './model';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { toolHost } from './tool-host';
-import { act, project, refused } from './storage';
+import { act, openedProject, refused } from './storage';
 import type { Falsy, Item, PropActions, PropGroup, PropRow, PropSheet } from './types';
 import { capital } from '../../../storage/text';
 import type { Vcs } from '../../../storage';
@@ -73,7 +73,7 @@ export function sheetOf(item: Item): PropSheet {
           [
             [
               'Holds',
-              (item.entries ? '' : project.content.file(owner, fileOf(item))?.holds) ||
+              (item.entries ? '' : openedProject().content.file(owner, fileOf(item))?.holds) ||
                 'Part of the stored form of ' + owner.name,
             ],
           ],
@@ -86,7 +86,7 @@ export function sheetOf(item: Item): PropSheet {
   const lockedBy = lockedWhy(item);
   /* what the tool of the item says of it; a key of its entry it shows in a row of its own, by the same title, is not
      shown again among the general ones (the base layer of NATO Vector Graphics data, chosen as GeoJSON data's is) */
-  const own = portal.properties.propertiesOf(item, toolHost);
+  const own = pagePortal().properties.propertiesOf(item, toolHost);
   const owned = new Set(own ? own[1].map(row => row[0]) : []);
   const general: PropGroup = [
     'General',
@@ -124,7 +124,7 @@ export function sheetOf(item: Item): PropSheet {
   /* a link says it of itself, and what is under one says where it comes from */
   const linked: PropGroup | false =
     level === item
-      ? portal.properties.linkedOf(item, toolHost)
+      ? pagePortal().properties.linkedOf(item, toolHost)
       : !!level?.link && [
           'Linked repository',
           [
@@ -139,8 +139,8 @@ export function sheetOf(item: Item): PropSheet {
   const git: PropGroup | false = !!gitPart() && [
     'Git',
     [
-      ['Status', item.vcs ? STATUS[item.vcs] : project.git.known ? 'Unchanged' : ''],
-      ['Branch', level?.link ? level.link.ref || project.git.branch : project.git.branch],
+      ['Status', item.vcs ? STATUS[item.vcs] : openedProject().git.known ? 'Unchanged' : ''],
+      ['Branch', level?.link ? level.link.ref || openedProject().git.branch : openedProject().git.branch],
       ['Last change', item.lastChange ?? ''],
     ],
   ];
@@ -166,7 +166,7 @@ function entryRows(item: Item, lock: boolean): PropRow[] {
     const field = item.entryKeys?.[key] ?? '';
     const set = (value: string): void => {
       if (value !== field) {
-        void act(project.solution.setEntryKey(item, key, value));
+        void act(openedProject().solution.setEntryKey(item, key, value));
       }
     };
     return [
@@ -183,10 +183,12 @@ export function actionsOf(item: Item): PropActions {
   return {
     /* a name the storage does not take is put back, with the reason */
     rename: field => {
-      project.solution.rename(item, field.value.trim()).catch((error: unknown) => {
-        refused(error);
-        field.value = item.name;
-      });
+      openedProject()
+        .solution.rename(item, field.value.trim())
+        .catch((error: unknown) => {
+          refused(error);
+          field.value = item.name;
+        });
     },
     icon: button => {
       const rect = button.getBoundingClientRect();
@@ -194,10 +196,10 @@ export function actionsOf(item: Item): PropActions {
     },
     mode: mode => void setMode(item, mode),
     all: on => {
-      project.levels.setShowAll(item, on).catch(refused);
+      openedProject().levels.setShowAll(item, on).catch(refused);
     },
     ref: ref => {
-      void act(project.solution.setRef(item, ref));
+      void act(openedProject().solution.setRef(item, ref));
     },
   };
 }

@@ -6,17 +6,17 @@ import * as rules from '../../../storage/rules';
 import type { Query } from '../../../storage';
 import { KINDS, switchedOff } from './kinds';
 import { awaited } from './parts';
-import { project, storage } from './storage';
+import { openedProject, pageStorage } from './storage';
 import type { Item, Problem, ToolName, ViewMode } from './types';
 import { FILE } from '../../../loader/system';
 import { present } from '../../../platform/present';
 
 /* the root of the project that is open */
-// oxlint-disable-next-line import/no-mutable-exports -- set by bindModel() when a project opens, then only read
-export let ROOT: Item;
+let root: Item;
+export const rootItem = (): Item => root;
 /* called once the project is open */
 export function bindModel(): void {
-  ROOT = project.solution.root;
+  root = openedProject().solution.root;
 }
 
 /* a file of the File System view that is no item of its own; made once per owner and name */
@@ -26,7 +26,7 @@ const filesById = new Map<string, Item>();
 /* An item, or a file of the File System view, by its id. An item that is not here yet, such as one a document names
    in a level nobody opened, is asked for, and the page is drawn again when it is here. */
 export function byId(id: string): Item | undefined {
-  const item = filesById.get(id) ?? project.solution.seek(id, true);
+  const item = filesById.get(id) ?? openedProject().solution.seek(id, true);
   if (!item && id) {
     awaited();
   }
@@ -35,15 +35,15 @@ export function byId(id: string): Item | undefined {
 /* The items a search finds, as far as they are here: it is asked when nobody asked it before, and the part that is
    drawn with it is drawn again when its items are here. */
 function found(query: Query): readonly Item[] {
-  const items = project.solution.found(query);
-  if (!project.solution.settled(query)) {
+  const items = openedProject().solution.found(query);
+  if (!openedProject().solution.settled(query)) {
     awaited();
   }
   return items;
 }
 /* true while an item is part of the hierarchy; a file is as long as the item it belongs to is */
 export const alive = (item: Item): boolean =>
-  item.pseudo ? !retired.has(item) && alive(ownerOf(item)) : project.solution.has(item);
+  item.pseudo ? !retired.has(item) && alive(ownerOf(item)) : openedProject().solution.has(item);
 /* the nearest item that is still there: the item itself, or what it was in */
 export const nearest = (item: Item): Item => {
   for (let ancestor: Item | null = item; ancestor; ancestor = ancestor.parent) {
@@ -51,13 +51,17 @@ export const nearest = (item: Item): Item => {
       return ancestor;
     }
   }
-  return ROOT;
+  return rootItem();
 };
 /* Every item of the project, wherever it is, in the order they were made; and the items a tool is for. The store
    asks for them the first time, and the page is drawn again when they are here. */
 export const everyItem = (): readonly Item[] => found({});
 export const ofTool = (tool: ToolName): readonly Item[] =>
-  found({ kinds: storage.catalogue.kindsOf(tool).filter(kind => !switchedOff(kind)) });
+  found({
+    kinds: pageStorage()
+      .catalogue.kindsOf(tool)
+      .filter(kind => !switchedOff(kind)),
+  });
 /* where an item is in the hierarchy: its place among its siblings, under that of each level above it */
 const placeOf = (item: Item): number[] =>
   item.parent ? [...placeOf(item.parent), item.parent.children?.indexOf(item) ?? 0] : [];
@@ -77,12 +81,12 @@ export const inOrder = (items: readonly Item[]): Item[] => {
 export const ofKind = (kind: string): Item[] => inOrder(found({ kinds: [kind] }));
 /* the items of some kinds, read before a menu lists them */
 export const readOfKind = (...kinds: string[]): Promise<unknown> =>
-  Promise.all(kinds.map(kind => project.solution.find({ kinds: [kind] })));
+  Promise.all(kinds.map(kind => openedProject().solution.find({ kinds: [kind] })));
 /* the repositories linked into the project, at whatever level */
 const LINKS = { links: true };
 export const linkedRepos = (): Item[] => inOrder(found(LINKS));
 /* the Git tool window lists them from the first time it is drawn: they are read before that */
-export const readLinkedRepos = (): Promise<unknown> => project.solution.find(LINKS);
+export const readLinkedRepos = (): Promise<unknown> => openedProject().solution.find(LINKS);
 
 export const slug = rules.slug;
 /* the files of an item that is stored as a folder of files, and the suffix of one that is stored as a single file */
@@ -142,12 +146,12 @@ export const path = (item: Item): string =>
     : rules.pathOf(item, {
         parentOf,
         read: elementOf,
-        root: () => project.solution.path,
-        rootIn: () => project.solution.folder,
+        root: () => openedProject().solution.path,
+        rootIn: () => openedProject().solution.folder,
       });
 /* where an item, or a file of the File System view, is from the project's root folder; nothing for the root itself */
 export const pathIn = (item: Item): string => {
-  const [whole, root] = [path(item), path(ROOT)];
+  const [whole, root] = [path(item), path(rootItem())];
   return whole === root ? '' : whole.startsWith(root + '/') ? whole.slice(root.length + 1) : whole;
 };
 /* where the folder of a link itself is from the project's root folder: in its level, and not where it leads */
@@ -160,14 +164,14 @@ const linkAt = (item: Item): string => {
    settings cannot be read is known by its folder alone, so the settings are looked for under every element: a file
    has none there. */
 export const disabledBy = (item: Item): Problem | undefined => {
-  if (!project.status.problems.some(problem => problem.disables)) {
+  if (!openedProject().status.problems.some(problem => problem.disables)) {
     return undefined;
   }
   const at = pathIn(item);
   const under = (name: string): string => (at ? at + '/' + name : name);
   /* a link is where it leads, and its own file is in the level that holds the link */
   const own = item.link ? [linkAt(item) + '/' + rules.SETTINGS_FILE] : [];
-  return project.status.disabling(
+  return openedProject().status.disabling(
     item.pseudo ? [at] : [at, under(rules.SETTINGS_FILE), ...filesOf(item).map(under), ...own],
   );
 };
@@ -186,13 +190,14 @@ export const lockedWhy = (item: Item): string | null => {
    a document that was read; nothing is asked for it. A document the storage shows from its text is not changed by its
    tool even where its text can be typed in. */
 export const unwritable = (item: Item): string | null => {
-  const held = project.content.held(item);
+  const held = openedProject().content.held(item);
   return held?.version && (held.readOnly || held.notWritten) && !readOnlyBy(item) && !disabledBy(item)
     ? held.notWritten || 'Read-only on disk'
     : null;
 };
 /* why the storage shows the document of an item and does not change it, where it gave a reason */
-export const shownOnly = (item: Item): string => (item.pseudo ? '' : (project.content.held(item)?.notWritten ?? ''));
+export const shownOnly = (item: Item): string =>
+  item.pseudo ? '' : (openedProject().content.held(item)?.notWritten ?? '');
 /* an item that wraps the folder of its document (a .NET project) shows every file of the folder under it, unless a
    person chose otherwise for it */
 export const modeOf = (item: Item): ViewMode =>
@@ -235,7 +240,7 @@ const pseudoFile = (parent: Item, name: string, ignored = false): Item => {
       parent,
       id: shortGuidOf('file/' + parent.id + '/' + name),
       get ignored(): boolean {
-        return project.git.ignores(ownerOf(this), fileOf(this)) ?? ignored;
+        return openedProject().git.ignores(ownerOf(this), fileOf(this)) ?? ignored;
       },
       get entries(): Item[] | undefined {
         return entries.length ? entries : undefined;
@@ -263,7 +268,7 @@ export function tabItem(key: string, name: string, what: string, icon = 'diff'):
       pseudo: true,
       name,
       kind: FILE,
-      parent: ROOT,
+      parent: rootItem(),
       id: shortGuidOf('tab/' + key),
       icon,
       ignored: false,
@@ -377,7 +382,7 @@ export const byPath = (from: Item, address: string): Item | undefined => {
   if (!plain) {
     return undefined;
   }
-  const at = plain.startsWith('/') ? path(ROOT).split('/') : documentPath(from).split('/').slice(0, -1);
+  const at = plain.startsWith('/') ? path(rootItem()).split('/') : documentPath(from).split('/').slice(0, -1);
   for (const part of plain.split('/')) {
     if (part === '..') {
       at.pop();
@@ -390,7 +395,7 @@ export const byPath = (from: Item, address: string): Item | undefined => {
     one !== from && !one.pseudo && (path(one) === wanted || documentPath(one) === wanted);
   /* the hierarchy as it is drawn first, which holds every item of a level that was opened; every item of the project
      is asked for the first time a link is followed and is here a moment later */
-  return inHierarchy(ROOT, is) ?? everyItem().find(is);
+  return inHierarchy(rootItem(), is) ?? everyItem().find(is);
 };
 const inHierarchy = (item: Item, is: (one: Item) => boolean): Item | undefined => {
   if (is(item)) {

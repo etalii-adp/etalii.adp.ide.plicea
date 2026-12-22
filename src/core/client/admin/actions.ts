@@ -7,7 +7,7 @@ import { dialog, toast, type MenuEntry } from '../common/popups';
 import { byId } from '../common/ide/model';
 import { openDoc } from '../common/ide/open';
 import { pageChanged, settle, state } from '../common/ide/state';
-import { inTurn, refused, storage } from '../common/ide/storage';
+import { inTurn, refused, pageStorage } from '../common/ide/storage';
 import type { Item } from '../common/ide/types';
 import { DeleteData, DeleteUser, NewPassword, NewUser } from './actions.tsx';
 
@@ -26,7 +26,7 @@ export { USER, USERS, WORKSPACE, REPOSITORY };
 async function carry<T>(call: () => Promise<T>, said: (done: T) => string): Promise<T | undefined> {
   try {
     const done = await inTurn(call);
-    await storage.admin.loadUsers();
+    await pageStorage().admin.loadUsers();
     settle();
     pageChanged();
     const words = said(done);
@@ -45,7 +45,7 @@ export function newUser(): void {
   dialog('New User', h(NewUser, null), 'Add User', form => {
     const name = typed(form, '#nu-name').trim();
     void carry(
-      () => storage.admin.addUser(name, typed(form, '#nu-email').trim(), typed(form, '#nu-pw')),
+      () => pageStorage().admin.addUser(name, typed(form, '#nu-email').trim(), typed(form, '#nu-pw')),
       () => `Added ${name}`,
     ).then(id => {
       const made = id && byId(id);
@@ -57,35 +57,35 @@ export function newUser(): void {
 }
 export const lockOut = (user: Item): void =>
   void carry(
-    () => storage.admin.setAccount(user.id, { state: 'locked' }),
+    () => pageStorage().admin.setAccount(user.id, { state: 'locked' }),
     () => `${user.name} is locked out`,
   );
 export const unlock = (user: Item): void =>
   void carry(
-    () => storage.admin.setAccount(user.id, { state: 'active' }),
+    () => pageStorage().admin.setAccount(user.id, { state: 'active' }),
     () => `${user.name} can sign in again`,
   );
 export const setEmail = (user: Item, email: string): void =>
   void carry(
-    () => storage.admin.setAccount(user.id, { email: email.trim() }),
+    () => pageStorage().admin.setAccount(user.id, { email: email.trim() }),
     () => '',
   );
 export function setPassword(user: Item): void {
   dialog('Set Password', h(NewPassword, { name: user.name }), 'Set Password', form => {
     void carry(
-      () => storage.admin.setUserPassword(user.id, typed(form, '#sp-pw')),
+      () => pageStorage().admin.setUserPassword(user.id, typed(form, '#sp-pw')),
       () => `${user.name} has a new password`,
     );
   });
 }
 export const endSignIns = (user: Item): void =>
   void carry(
-    () => storage.admin.endSignIns(user.id),
+    () => pageStorage().admin.endSignIns(user.id),
     ended =>
       ended ? `Ended ${ended} sign-in${ended === 1 ? '' : 's'} of ${user.name}` : `${user.name} is not signed in`,
   );
 export function deleteUser(user: Item): void {
-  const facts = storage.admin.users.get(user.id);
+  const facts = pageStorage().admin.users.get(user.id);
   dialog(
     'Delete ' + user.name,
     h(DeleteUser, {
@@ -98,7 +98,7 @@ export function deleteUser(user: Item): void {
     form => {
       const withData = $<HTMLInputElement>('#du-data', form).checked;
       void carry(
-        () => storage.admin.deleteUser(user.id, withData),
+        () => pageStorage().admin.deleteUser(user.id, withData),
         () => (withData ? `Deleted ${user.name} and its data` : `Deleted ${user.name}; its data is kept`),
       );
     },
@@ -106,7 +106,7 @@ export function deleteUser(user: Item): void {
 }
 
 /* a user that was deleted with its data kept: it has no account, so the program knows nothing of it as a user */
-export const isFormer = (user: Item): boolean => user.kind === USER && !storage.admin.users.has(user.id);
+export const isFormer = (user: Item): boolean => user.kind === USER && !pageStorage().admin.users.has(user.id);
 const count = (many: number, one: string, more: string): string => `${many} ${many === 1 ? one : more}`;
 /* what goes with a workspace, a repository or a former user, as the dialog says it */
 function goes(item: Item): string {
@@ -125,7 +125,7 @@ function goes(item: Item): string {
 export function deleteData(item: Item): void {
   dialog('Delete ' + item.name, h(DeleteData, { goes: goes(item) }), 'Delete', () => {
     void carry(
-      () => storage.admin.deleteData(item.id),
+      () => pageStorage().admin.deleteData(item.id),
       () => `Deleted ${item.name}`,
     );
   });
@@ -143,7 +143,7 @@ export function userEntries(user: Item): MenuEntry[] {
       },
     ];
   }
-  const locked = storage.admin.users.get(user.id)?.state === 'locked';
+  const locked = pageStorage().admin.users.get(user.id)?.state === 'locked';
   return [
     locked
       ? {

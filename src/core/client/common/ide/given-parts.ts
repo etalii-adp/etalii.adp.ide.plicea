@@ -10,12 +10,12 @@ import type {
   PageToolbox,
   HostDebug,
 } from '../tool/contract';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 
 /* the parts this page was given, but one that uses what no part serves, as the Git and Commit tool windows without git
    storage */
 export const pageParts = (): readonly PagePart[] => {
-  const given = portal.parts ?? [];
+  const given = pagePortal().parts ?? [];
   return given.filter(one => !one.uses || given.some(other => other.serves === one.uses));
 };
 /* the parts that hold git's window and the Commit tool window, where there are */

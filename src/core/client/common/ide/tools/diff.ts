@@ -6,7 +6,7 @@ import { Refused, type Between, type FileDifference, type FileNamed, type Item }
 import { tabItem } from '../model';
 import { openDoc } from '../open';
 import { state } from '../state';
-import { project } from '../storage';
+import { openedProject } from '../storage';
 import { plural } from '../../../../storage/text';
 import { compared } from '../../../../git/diff/difference';
 import { changedWithin } from '../../../../git/diff/words';
@@ -61,7 +61,7 @@ const short = (hash: string): string => hash.slice(0, 7);
 /* "Show Diff" of a file that is not committed: what is checked out beside the file as it is on disk; was is where the
    file was before it was renamed */
 export function diffLocal(file: FileNamed, name: string, was = ''): void {
-  const git = project.git;
+  const git = openedProject().git;
   const head = git.refs.find(ref => ref.kind !== 'tag' && ref.name === git.branch)?.hash ?? git.branch;
   openDiff({ file, name, between: was ? { was } : {}, before: short(head) || 'HEAD', after: CURRENT });
 }
@@ -162,25 +162,27 @@ export const diffTool: PageTool = (area, item) => {
     }
   };
   /* what two commits have stays; what is on disk is another once git or a file says so */
-  const asked = shown.between.to ? 'kept' : `${project.git.revision}/${project.content.revision}`;
+  const asked = shown.between.to ? 'kept' : `${openedProject().git.revision}/${openedProject().content.revision}`;
   if (shown.asked !== asked) {
     shown.asked = asked;
-    project.git.diff(shown.file, shown.between).then(
-      found => {
-        if (shown.asked !== asked) {
-          return;
-        }
-        [shown.found, shown.refused] = [found, undefined];
-        again();
-      },
-      (error: unknown) => {
-        if (shown.asked !== asked) {
-          return;
-        }
-        shown.refused = error instanceof Refused ? error.message : 'The difference could not be read.';
-        again();
-      },
-    );
+    openedProject()
+      .git.diff(shown.file, shown.between)
+      .then(
+        found => {
+          if (shown.asked !== asked) {
+            return;
+          }
+          [shown.found, shown.refused] = [found, undefined];
+          again();
+        },
+        (error: unknown) => {
+          if (shown.asked !== asked) {
+            return;
+          }
+          shown.refused = error instanceof Refused ? error.message : 'The difference could not be read.';
+          again();
+        },
+      );
   }
   /* before the first commit of a repository there is no file */
   const found = shown.found && shown.first ? { ...shown.found, before: null } : shown.found;

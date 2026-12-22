@@ -16,6 +16,7 @@ import { writeToolIndex } from './tool-index.mjs';
 import { LOADABLE } from './tool-modules.mjs';
 import { versionOf } from './tool-needs.mjs';
 import { toolSources } from './tools.mjs';
+import { textOrder } from './order.mjs';
 
 /* the pages: everything a browser loads is under src/core/client/; the storage and the service are built into them */
 const src = 'src/core/client';
@@ -116,7 +117,7 @@ for (const [served, sets] of Object.entries(toolSets)) {
           (await readdir(set, { recursive: true }))
             .map(file => `${set}/${file.replaceAll('\\', '/')}`)
             .filter(file => file.endsWith('/client/' + sheet))
-            .sort(),
+            .sort(textOrder),
         ),
     )
   ).flat();

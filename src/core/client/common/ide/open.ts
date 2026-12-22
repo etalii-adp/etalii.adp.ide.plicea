@@ -3,11 +3,11 @@
 import { sharing } from './sharing';
 import { show } from './docks';
 import { shownNow } from './following';
-import { asText, fileUnder, isWindowTab, ROOT } from './model';
+import { asText, fileUnder, isWindowTab, rootItem } from './model';
 import { PLACES_OF } from './places';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { changes, state, toolChanged, update } from './state';
-import { project, refused } from './storage';
+import { openedProject, refused } from './storage';
 import type { DocMode, Item, PropSheet } from './types';
 import { showTextAt, type TextPlace } from './text-place';
 import { present } from '../../../platform/present';
@@ -28,7 +28,7 @@ export function reveal(item: Item): void {
 /* Opens an item in the document area and selects it. mode says how it shows: editor is not as a canvas, which leaves
    an item in the way that was chosen for it where that is no canvas. */
 export function openDoc(item: Item, mode?: DocMode): void {
-  if (portal.opens && !portal.opens(item)) {
+  if (pagePortal().opens?.(item) === false) {
     pick(item);
     return;
   }
@@ -67,7 +67,7 @@ export function openDoc(item: Item, mode?: DocMode): void {
    tool is not the text editor. */
 export async function openAsText(path: string, at?: TextPlace): Promise<void> {
   try {
-    const item = await project.solution.revealPath(path);
+    const item = await openedProject().solution.revealPath(path);
     if (item && !item.children && asText(item)) {
       if (at) {
         showTextAt(item.id, at);
@@ -76,7 +76,7 @@ export async function openAsText(path: string, at?: TextPlace): Promise<void> {
       return;
     }
     const cut = path.lastIndexOf('/');
-    const owner = cut < 0 ? ROOT : await project.solution.revealPath(path.slice(0, cut));
+    const owner = cut < 0 ? rootItem() : await openedProject().solution.revealPath(path.slice(0, cut));
     if (!owner) {
       return;
     }

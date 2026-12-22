@@ -7,7 +7,7 @@ import { toast } from '../popups';
 import { inApp } from './app';
 import { failed } from './failed';
 import { embedded, fileOf, ownerOf, path } from './model';
-import { project, refused } from './storage';
+import { openedProject, refused } from './storage';
 import type { Item } from './types';
 import { ZIP_MOST_BYTES, ZIP_MOST_FILES, zipOf } from './zip';
 import { present } from '../../../platform/present';
@@ -70,7 +70,7 @@ export async function saveAs(item: Item): Promise<void> {
   const under = item.pseudo ? fileOf(item) : '';
   const name = nameOf(item);
   try {
-    const listed = await project.content.filesUnder(owner, under);
+    const listed = await openedProject().content.filesUnder(owner, under);
     if (listed.folder) {
       await saveFolder(owner, under, name, listed.files);
     } else {
@@ -96,7 +96,7 @@ async function saveFile(owner: Item, under: string, name: string): Promise<void>
       }
     }
     if (handle) {
-      const bytes = await project.content.bytes(owner, under);
+      const bytes = await openedProject().content.bytes(owner, under);
       const writable = await handle.createWritable();
       await writable.write(bytes as BlobPart);
       await writable.close();
@@ -104,7 +104,7 @@ async function saveFile(owner: Item, under: string, name: string): Promise<void>
       return;
     }
   }
-  download((await project.content.bytes(owner, under)) as Uint8Array<ArrayBuffer>, name);
+  download((await openedProject().content.bytes(owner, under)) as Uint8Array<ArrayBuffer>, name);
 }
 
 async function saveFolder(
@@ -135,7 +135,7 @@ async function saveFolder(
         }
         const handle = await folder.getFileHandle(present(parts.at(-1), 'parts.at(-1)'), { create: true });
         const writable = await handle.createWritable();
-        await writable.write((await project.content.bytes(owner, prefix + file.path)) as BlobPart);
+        await writable.write((await openedProject().content.bytes(owner, prefix + file.path)) as BlobPart);
         await writable.close();
       }
       toast(`Saved ${name} with ${plural(files.length, 'file')} in the folder you chose.`);
@@ -150,7 +150,7 @@ async function saveFolder(
   toast(`Packing ${plural(files.length, 'file')} of ${name} into ${name}.zip…`);
   const read: Array<{ path: string; bytes: Uint8Array }> = [];
   for (const file of files) {
-    read.push({ path: `${name}/${file.path}`, bytes: await project.content.bytes(owner, prefix + file.path) });
+    read.push({ path: `${name}/${file.path}`, bytes: await openedProject().content.bytes(owner, prefix + file.path) });
   }
   download(zipOf(read), `${name}.zip`, 'application/zip');
   toast(`Downloaded ${name}.zip with ${plural(files.length, 'file')}.`);

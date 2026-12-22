@@ -7,7 +7,7 @@ import { layoutOf } from './card-places';
 import { byId } from './model';
 import { state, toolChanged } from './state';
 import { personal } from '../../../storage';
-import { act, project, storage } from './storage';
+import { act, openedProject, pageStorage } from './storage';
 import type { Item } from './types';
 import type { SharedPage } from '../tool/contract';
 import { BASE_TOOLS, PAGE_TOOLS } from '../../../loader/client/page-tools';
@@ -49,7 +49,7 @@ async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDoc
     const places = layoutOf(level);
     const moved = new Map(after.places.map(place => [place.item, { x: place.x, y: place.y }]));
     await act(
-      project.levels.setLayout(
+      openedProject().levels.setLayout(
         level,
         new Map(children.map((child, at) => [child.id, moved.get(child.id) ?? places[at]])),
       ),
@@ -60,26 +60,26 @@ async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDoc
   const has = new Set(after.flows.map(pair));
   for (const flow of before.flows) {
     if (!has.has(pair(flow))) {
-      await act(project.levels.setFlow(level, flow, null));
+      await act(openedProject().levels.setFlow(level, flow, null));
     }
   }
   for (const flow of after.flows) {
     if (!had.has(pair(flow))) {
-      await act(project.levels.setFlow(level, null, flow));
+      await act(openedProject().levels.setFlow(level, null, flow));
     }
   }
   const notes = new Map(before.notes.map(note => [note.id, note]));
   const kept = new Set(after.notes.map(note => note.id));
   for (const note of before.notes) {
     if (!kept.has(note.id)) {
-      await act(project.levels.removeNote(level, note.id));
+      await act(openedProject().levels.removeNote(level, note.id));
     }
   }
   for (const note of after.notes) {
     const old = notes.get(note.id);
     const box = { x: note.x, y: note.y, width: note.width, height: note.height };
     if (!old) {
-      await act(project.levels.addNote(level, box, note.colour, note.of ? '' : note.text, note.id, note.of));
+      await act(openedProject().levels.addNote(level, box, note.colour, note.of ? '' : note.text, note.id, note.of));
     } else {
       const moved = old.x !== note.x || old.y !== note.y || old.width !== note.width || old.height !== note.height;
       const change = {
@@ -88,7 +88,7 @@ async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDoc
         ...(old.text !== note.text && !note.of ? { text: note.text } : {}),
       };
       if (Object.keys(change).length) {
-        await act(project.levels.changeNote(level, note.id, change));
+        await act(openedProject().levels.changeNote(level, note.id, change));
       }
     }
   }
@@ -98,38 +98,38 @@ async function writeCanvas(level: Item, before: CanvasDocument, after: CanvasDoc
 const SHARED_VIEW = '../collaborate/';
 /* how this page connects now: its address, the person's settings, the deployment's, the defaults (R11) */
 const connectingNow = () =>
-  connectingFor(location.search, personal.get().collaborate, storage.identity.collaborateDefaults);
+  connectingFor(location.search, personal.get().collaborate, pageStorage().identity.collaborateDefaults);
 
 export const sharedPage: SharedPage = {
-  doc: item => project.content.doc<unknown>(item),
+  doc: item => openedProject().content.doc<unknown>(item),
   write: async (item: Item, doc) => {
-    await project.content.settled(item);
-    await act(project.content.write(item, doc, undefined, true));
+    await openedProject().content.settled(item);
+    await act(openedProject().content.write(item, doc, undefined, true));
   },
   now: item => byId(item.id),
   byId,
-  onArrive: listener => project.content.onArrive(listener),
+  onArrive: listener => openedProject().content.onArrive(listener),
   redraw: () => {
     toolChanged({ view: true, sheet: true });
   },
   wire: async room => (await import('../../../storage/collaborate/channel')).wireOf(room, connectingNow()),
   /* the shared view, with the relays this page meets its guests at */
   sharedView: () =>
-    sharedViewFor(new URL(storage.identity.sharedView || SHARED_VIEW, location.href).href, connectingNow()),
+    sharedViewFor(new URL(pageStorage().identity.sharedView || SHARED_VIEW, location.href).href, connectingNow()),
   toolVersion: kind => PAGE_TOOLS.versionOf(kind) ?? BASE_TOOLS.versionOf(kind),
   children: (item, holder) => {
-    if (!project.solution.held(item, holder)) {
-      void project.solution.expand(item, holder);
+    if (!openedProject().solution.held(item, holder)) {
+      void openedProject().solution.expand(item, holder);
     }
     return item.children;
   },
   release: holder => {
-    project.solution.release(holder);
+    openedProject().solution.release(holder);
   },
   canvas: canvasOf,
   writeCanvas,
   file: (owner, path) => {
-    const read = project.content.file(owner, path);
+    const read = openedProject().content.file(owner, path);
     return (
       read && {
         text: read.text,
@@ -139,7 +139,7 @@ export const sharedPage: SharedPage = {
       }
     );
   },
-  saveFile: (owner, path, text, version) => project.content.save(owner, text, version, { owner, path }),
+  saveFile: (owner, path, text, version) => openedProject().content.save(owner, text, version, { owner, path }),
   /* what a collaboration of a hierarchy is told of, once for what changed at one time: a store took a change, the
      items that are expanded are others, or an item that was asked for arrived */
   onChanged: listener => {
@@ -154,7 +154,7 @@ export const sharedPage: SharedPage = {
         listener();
       });
     };
-    const unapplied = storage.onApplied(told);
+    const unapplied = pageStorage().onApplied(told);
     let first = true;
     const unexpanded = effect(() => {
       void state.expanded;
@@ -164,7 +164,7 @@ export const sharedPage: SharedPage = {
         told();
       }
     });
-    const unarrived = project.solution.onArrived(listener);
+    const unarrived = openedProject().solution.onArrived(listener);
     return () => {
       unapplied();
       unexpanded();

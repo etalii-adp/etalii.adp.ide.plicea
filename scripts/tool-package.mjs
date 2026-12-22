@@ -263,7 +263,7 @@ export async function packageTool(
     sides.includes('client') && existsSync(join(folder, 'client'))
       ? readdirSync(join(folder, 'client'))
           .filter(one => one.endsWith('.css'))
-          .sort()
+          .sort(textOrder)
           .map(one => readFileSync(join(folder, 'client', one), 'utf8'))
       : [];
   if (styles.length) {

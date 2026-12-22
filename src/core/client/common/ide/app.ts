@@ -3,7 +3,7 @@
    like of it. The app gives the page pliceaApp (src/desktop/preload.cjs) and does each command itself (src/desktop/main.cjs);
    in a browser there is none, and the menus are the shell's. */
 import type { MenuEntry } from '../popups';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 
 /* the commands of the app, by the names src/desktop/main.cjs knows them by */
 type Command =
@@ -132,7 +132,7 @@ export function withApp(menus: Record<string, MenuEntry[]>): Record<string, Menu
   );
   file.push(
     '-',
-    ...(portal.administration ? [] : [command('Open Administration Portal', 'adminPortal', 'shield')]),
+    ...(pagePortal().administration ? [] : [command('Open Administration Portal', 'adminPortal', 'shield')]),
     command('Open in Browser', 'openInBrowser', 'globe'),
     '-',
     command(mac ? 'Quit Plicea' : 'Exit', 'quit', 'x'),

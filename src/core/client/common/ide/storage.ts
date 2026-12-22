@@ -5,35 +5,36 @@ import { reason } from '../reason';
 import { toast } from '../popups';
 import { Refused, visit, type Done, type ProjectStorage, type Storage } from '../../../storage';
 import { connect } from '../connect';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { failed } from './failed';
 
-// oxlint-disable-next-line import/no-mutable-exports -- set once when the page starts, then only read
-export let storage: Storage;
-// oxlint-disable-next-line import/no-mutable-exports -- set once when the page starts, then only read
-export let project: ProjectStorage;
+let connected: Storage;
+export const pageStorage = (): Storage => connected;
+let opened: ProjectStorage;
+export const openedProject = (): ProjectStorage => opened;
 
 /* Connects, and opens the project the visit remembers, or the one that was open last. False when there is none to
    open. */
 export async function openStorage(): Promise<boolean> {
-  storage = portal.storage ? portal.storage() : await connect(portal.inPage);
+  const portal = pagePortal();
+  connected = portal.storage ? portal.storage() : await connect(portal.inPage);
   await Promise.all([
-    storage.catalogue.load(),
-    storage.catalogue.loadIcons(),
-    storage.identity.load(),
-    storage.projects.load(),
+    pageStorage().catalogue.load(),
+    pageStorage().catalogue.loadIcons(),
+    pageStorage().identity.load(),
+    pageStorage().projects.load(),
   ]);
   /* a page that shows the one project of its storage remembers none */
-  const all = storage.projects.list.map(project => project.id);
-  const ids = portal.single ? all : [visit.get('project'), storage.projects.lastOpenedId, ...all];
+  const all = pageStorage().projects.list.map(project => project.id);
+  const ids = pagePortal().single ? all : [visit.get('project'), pageStorage().projects.lastOpenedId, ...all];
   for (const id of new Set(ids)) {
     if (!id) {
       continue;
     }
     try {
       /* the page reads the levels it shows beside the items the stores name, and waits for both (main.ts) */
-      project = await storage.open(id, false);
-      if (!portal.single) {
+      opened = await pageStorage().open(id, false);
+      if (!pagePortal().single) {
         visit.set('project', id);
       }
       return true;
@@ -57,7 +58,7 @@ export function refused(error: unknown): void {
     failed(error.message, { label: error.actionLabel, run: ask });
     return;
   }
-  const again = error instanceof Refused && error.actionMethod ? project.action(error.actionMethod) : null;
+  const again = error instanceof Refused && error.actionMethod ? openedProject().action(error.actionMethod) : null;
   if (again && error instanceof Refused) {
     failed(error.message, {
       label: error.actionLabel,
@@ -96,7 +97,7 @@ export const onConflicts = (ask: () => void): void => void (conflicts = ask);
    merge that stopped, has the page ask about them. */
 export async function act<T extends Done>(command: Promise<T>): Promise<T | null> {
   /* conflicts that were there before git said anything are none this command left */
-  const before = !project.git.known || project.git.conflicts.length;
+  const before = !openedProject().git.known || openedProject().git.conflicts.length;
   try {
     const done = await command;
     if (done.message) {
@@ -107,7 +108,7 @@ export async function act<T extends Done>(command: Promise<T>): Promise<T | null
     refused(error);
     return null;
   } finally {
-    if (!before && project.git.conflicts.length) {
+    if (!before && openedProject().git.conflicts.length) {
       conflicts?.();
     }
   }
