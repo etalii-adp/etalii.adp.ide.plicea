@@ -363,6 +363,13 @@ export const SettingRowShown = (props: {
       {row.locked && !quiet && row.kind !== 'toggle' ? <small class="st-note st-locked">{row.locked}</small> : ''}
       {row.found ? <Found asked={row.found} on={on} /> : ''}
       {row.note ? <small class="st-note">{row.note}</small> : ''}
+      {row.below ? (
+        <div class="st-below" data-key={row.below.key}>
+          <Control row={row.below} on={on} off={off} />
+        </div>
+      ) : (
+        ''
+      )}
     </div>
   );
   if (!panel.length) {

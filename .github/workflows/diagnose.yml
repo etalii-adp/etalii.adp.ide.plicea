@@ -66,10 +66,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           path: plicea
       # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp, as the Build workflow has them
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           repository: etalii-adp/etalii.adp
           ref: develop
           path: etalii.adp

@@ -22,6 +22,7 @@ import {
   agentSettingOf,
   AGENT_API,
   levelledSettingOf,
+  locationsIn,
   notSettableWhy,
   settableAt,
 } from '../../../storage/rules';
@@ -53,6 +54,7 @@ import { SettingsDialog } from '../settings/dialog.tsx';
 import { NOT_SET_FROM, withPanels, type SettingRow } from '../settings/dialog';
 import { CollaborationSettings } from './settings.tsx';
 import type { CollaborationShown } from './settings-shared';
+import { listOf, LOCATION_KEYS, placesOf, TOOL_LOCATIONS, type LocationKey } from './tool-locations';
 import { failed } from './failed';
 import { openedProject, pageStorage } from './storage';
 import { present } from '../../../platform/present';
@@ -216,6 +218,7 @@ function rowsWith(
        not show it */
     .filter(
       setting =>
+        !setting.listedIn &&
         pages.includes(setting.page) &&
         (setting.page !== PAGES.git || visitsClone()) &&
         (setting.page !== PAGES.updates || inApp()) &&
@@ -240,6 +243,7 @@ function rowsWith(
             ? (keys.get(now.value) ?? []).filter(label => label !== setting.label)
             : [],
         ...(setting.beside ? { besideOf: setting.beside } : {}),
+        ...(setting.below ? { belowOf: setting.below } : {}),
         ...(setting.under ? { under: setting.under } : {}),
         ...(setting.shownWhen ? { shownWhen: setting.shownWhen } : {}),
         ...(setting.note ? { note: setting.note } : {}),
@@ -260,18 +264,66 @@ function rowsWith(
           : {}),
         ...agentRow(setting.key, level),
         ...neededRow(setting.key, holds, tools),
+        ...(setting.key === TOOL_LOCATIONS ? locationsRow(staged, level, levels, holds) : {}),
       };
     });
   /* a setting drawn beside another, as a tool's version beside whether it is used, goes on that one's row; a tool's own
      settings go in its panel, under its row */
   return withPanels(
     shown
-      .filter(one => !one.besideOf)
+      .filter(one => !one.besideOf && !one.belowOf)
       .map(one => {
         const beside = shown.find(other => other.besideOf === one.key);
-        return beside ? { ...one, beside } : one;
+        const below = shown.find(other => other.belowOf === one.key);
+        return { ...one, ...(beside ? { beside } : {}), ...(below ? { below } : {}) };
       }),
   );
+}
+
+/* what the row of the tool locations says: the list its two settings make as they hold, the more specific of the levels
+   that say them, and why the level that is chosen cannot set them */
+function locationsRow(
+  staged: ReadonlyMap<string, Staged>,
+  level: LevelName,
+  levels: readonly LevelName[],
+  holds: (key: string) => { value: string | boolean; from: string },
+): Pick<SettingRow, 'value' | 'from' | 'setHere' | 'locked' | 'note'> {
+  const changing = staged.get(stagedKey(level, TOOL_LOCATIONS))?.value;
+  const names = levels.map(one => LEVEL_NAMES[one]);
+  const says = LOCATION_KEYS.map(key => ({ key, ...holds(key), ...agentRow(key, level) }));
+  const held = Object.fromEntries(says.map(one => [one.key, String(one.value)])) as Record<LocationKey, string>;
+  const locked = says.find(one => one.locked)?.locked;
+  const note = says.find(one => one.note)?.note;
+  return {
+    value: listOf(held, typeof changing === 'string' ? changing : undefined),
+    from: says.map(one => one.from).reduce((most, one) => (names.indexOf(one) > names.indexOf(most) ? one : most)),
+    setHere: LOCATION_KEYS.some(key => valueWith(staged, level, key) !== undefined),
+    ...(locked ? { locked } : {}),
+    ...(note ? { note } : {}),
+  };
+}
+
+/* Changes the tool locations at a level: each of its two settings that the list says otherwise than it holds waits for
+   OK, and the list with them, which keeps an entry whose place is not typed yet; without a list, both are taken away. */
+function stageLocations(staged: Map<string, Staged>, level: LevelName, list: string | undefined): void {
+  const stage = (key: string, value: string | undefined): void => {
+    staged.set(stagedKey(level, key), { level, key, value });
+  };
+  const levels = shownHere().levels;
+  const heldAt = (key: string, below: readonly LevelName[]): string | boolean | undefined =>
+    [...below].reverse().flatMap(one => valueWith(staged, one, key) ?? [])[0];
+  stage(TOOL_LOCATIONS, list);
+  const said = list === undefined ? undefined : placesOf(list);
+  for (const key of LOCATION_KEYS) {
+    const value = said?.[key];
+    if (value === undefined) {
+      stage(key, undefined);
+    } else if (value !== locationsIn(heldAt(key, levels)).join('\n')) {
+      /* none at all where a less specific level lists some is kept as an empty line: nothing would leave those */
+      const inherited = heldAt(key, levels.slice(0, levels.indexOf(level))) !== undefined;
+      stage(key, value || (inherited ? '\n' : undefined));
+    }
+  }
 }
 
 /* whether a setting is shown with the connection that holds: a setting of the agent's that belongs to one connection is
@@ -420,6 +472,11 @@ const Body = ({
         setLevel(one as LevelName);
       },
       change: (key, value) => {
+        if (key === TOOL_LOCATIONS) {
+          stageLocations(staged, level, typeof value === 'string' ? value : undefined);
+          redraw(count => count + 1);
+          return;
+        }
         /* "Not set", or a field left empty, takes an agent's setting away at the level: none has an empty value */
         if (value === '' && levelledSettingOf(key)) {
           value = undefined;
@@ -449,7 +506,8 @@ async function keep(staged: ReadonlyMap<string, Staged>): Promise<void> {
   await Promise.all(
     [...staged.values()].map(async ({ level, key, value }) => {
       const setting = settingOf(key);
-      if (!setting) {
+      /* the list of the tool locations is kept as its two settings, which wait beside it */
+      if (!setting || key === TOOL_LOCATIONS) {
         return;
       }
       try {

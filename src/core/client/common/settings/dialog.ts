@@ -33,6 +33,10 @@ export interface SettingRow {
   besideOf?: string;
   /* the setting drawn on this row beside its own field, as a tool's version beside whether it is used */
   beside?: SettingRow;
+  /* the key of the setting whose row it is drawn at the foot of, where it has no row of its own */
+  belowOf?: string;
+  /* the button drawn at the foot of this row, as Reload under the tool locations */
+  below?: SettingRow;
   /* the key of the row it is drawn under, in that row's panel, where it has no row of its own on the page */
   under?: string;
   /* the settings drawn under this row, folded until the row is opened: a tool's settings panel under its row of

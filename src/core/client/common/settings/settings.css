@@ -374,6 +374,15 @@
   color: var(--red);
 }
 
+/* what a row does with what it lists, at its foot, as Reload under the tool locations */
+.st-below {
+  grid-column: 1 / -1;
+  padding: 0 0 8px var(--st-fold);
+}
+.st-below .btn {
+  height: 24px;
+}
+
 /* a button of an action while what it does runs (Reload of the Tools page): the waiting splash covers the window
    (shared/waiting-splash.tsx), and the wait cursor shows over the button too */
 .btn.st-busy,
