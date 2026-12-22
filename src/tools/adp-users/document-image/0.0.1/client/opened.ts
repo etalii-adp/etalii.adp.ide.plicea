@@ -37,7 +37,7 @@ import {
 } from '../../../../libraries/library-image/0.0.1/client/public';
 import { base64Of, bytesOf } from '../../../../../core/platform/base64';
 import { MOST_SHARED, REDUCED, untouched, type Box, type ImageDocument, type Mark, type MarkKind } from '../document';
-import { earlierImage, type EarlierImage } from '../earlier';
+import { earlierImage, type EarlierImage } from '../format/earlier';
 import { fileOf } from './drawn';
 import {
   addMark,

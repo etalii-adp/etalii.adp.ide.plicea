@@ -186,10 +186,11 @@ const USED_BY_ONE: Record<string, string> = {
   'hierarchy.setEntryKey':
     'sets a key the entry of an item carries in the .adp, for any tool whose kind declares such keys',
   'hierarchy.saveFile': 'saves such a file, as any tool of a folder does',
+  'hierarchy.filesEnding':
+    'the files of the project with an ending, for any tool whose document names a file of another program',
   'hierarchy.state': 'what is known of the file of a document, for any tool that shows it',
   'shell.closePopup': 'the popups of the page, which any tool opens',
   'shell.popup': 'the popups of the page, which any tool opens',
-  'shell.document': 'the item the document area shows, which any tool reads',
   'shell.animated': 'whether moving is animated, for any tool that shows the button that says so beside its zoom',
   'shell.animate': 'turns animated moving on or off, for any tool that shows that button beside its zoom',
   'shell.me': 'the name of the person signed in, which any tool that says who added something writes',

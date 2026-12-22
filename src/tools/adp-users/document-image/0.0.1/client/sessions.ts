@@ -7,7 +7,7 @@
 import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
 import type { ImageFormat, ImageInfo, Kept } from '../../../../libraries/library-image/0.0.1/client/public';
 import { untouched, type ImageDocument } from '../document';
-import type { EarlierImage } from '../earlier';
+import type { EarlierImage } from '../format/earlier';
 
 /** A picture as it was read. */
 export interface Picture {

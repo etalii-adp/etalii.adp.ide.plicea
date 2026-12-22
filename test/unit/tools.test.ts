@@ -183,6 +183,8 @@ const OWN = [
   /* the canvas a picture is edited on, and how a picture and what is drawn on it are drawn */
   'stage.ts',
   'drawn.ts',
+  /* what was done to a picture since it was read, and its way into the file */
+  'sessions.ts',
   /* the page an SVG file is drawn on, apart from the styles of the page around it */
   'paper.ts',
   'bases.ts',

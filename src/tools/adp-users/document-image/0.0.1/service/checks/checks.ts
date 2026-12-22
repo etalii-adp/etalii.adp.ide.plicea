@@ -3,7 +3,7 @@
    empty file is no fault, since the page asks for a picture. */
 import type { FindingChecks } from '../../../../../../core/platform/service/statement';
 import { imageInfo } from '../../../../../libraries/library-image/0.0.1/public';
-import { earlierImage } from '../../earlier';
+import { earlierImage } from '../../format/earlier';
 
 export const checks: FindingChecks = ({ start }) => {
   if (!start?.length || imageInfo(start)) {

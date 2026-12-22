@@ -13,8 +13,8 @@ import {
   oneOf,
   text,
   type Fault,
-} from '../../../../core/platform/client/reading';
-import { EFFECTS, MARK_KINDS, TURNS, type ImageDocument } from './document';
+} from '../../../../../core/platform/client/reading';
+import { EFFECTS, MARK_KINDS, TURNS, type ImageDocument } from '../document';
 
 const box = object((members, at) =>
   first(

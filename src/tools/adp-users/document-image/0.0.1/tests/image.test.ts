@@ -32,7 +32,7 @@ import {
 import { sessionOf, type Making, type Session } from '../client/sessions';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
 import { untouched, type Mark } from '../document';
-import { earlierImage } from '../earlier';
+import { earlierImage } from '../format/earlier';
 import { agent } from '../service/agent/agent';
 import { checks } from '../service/checks/checks';
 

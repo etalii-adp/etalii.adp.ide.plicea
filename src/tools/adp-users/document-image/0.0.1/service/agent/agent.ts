@@ -49,7 +49,7 @@ import {
   type Size,
 } from '../../client/operations';
 import { EFFECTS, MARK_KINDS, type Effect } from '../../document';
-import { earlierImage } from '../../earlier';
+import { earlierImage } from '../../format/earlier';
 import { meta } from './meta';
 
 /* a picture file, and what it is; an empty file is nothing yet */
