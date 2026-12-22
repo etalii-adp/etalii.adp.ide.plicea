@@ -724,7 +724,7 @@ export function usePdf({ host, item, doc, picked, pick, locked, change, way, cho
   const keys = {
     fields: true,
     keys: (event: KeyboardEvent): boolean => {
-      if (pressed(event, 'Ctrl+F')) {
+      if (pressed(event, KEYS.findInDocument)) {
         findBox.current?.focus();
         findBox.current?.select();
         return true;

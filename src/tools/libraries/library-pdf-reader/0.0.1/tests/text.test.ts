@@ -118,6 +118,6 @@ test('a PDF file is read page by page, its two columns one after the other', asy
 test('what is no PDF file is refused in words', async () => {
   await assert.rejects(
     readPdf(new TextEncoder().encode('just some text')),
-    (error: unknown) => error instanceof PdfRefused && /it is no PDF file/.test(error.message),
+    (error: unknown) => error instanceof PdfRefused && error.message.includes('it is no PDF file'),
   );
 });
