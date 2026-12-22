@@ -44,6 +44,7 @@ const LISTENERS: Record<string, string> = {
   'src/tools/adp-users/knowledge-causal-loop-visualization/0.0.1/client/flow-page/template.ts':
     'a page of its own, no IDE',
   'src/core/client/common/tool/shared/select.ts': 'Shift and Space held, Escape of a drag',
+  'src/tools/adp-users/document-image/0.0.1/client/stage.ts': 'Space held, which moves the canvas',
   'src/core/client/splash/splash.ts': 'the splash, no IDE',
   'src/core/client/wizard/wizard.ts': 'the wizard, no IDE',
   'src/tools/libraries/library-geo/0.0.1/client/map.ts': 'a shape being drawn',

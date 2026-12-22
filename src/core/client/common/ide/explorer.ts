@@ -840,7 +840,8 @@ async function convert(level: Item, folder: Item, kind: KindName): Promise<void>
    such kind whose ending its name has, or whose one name it is (Directory.Packages.props): the file stays as it is, and
    its level gets an entry for it. A file with such an
    ending is an element by itself where its level takes the kind, so these are the files of a level that does not take
-   it; the entry makes it one all the same. Only a file right under a level can be. */
+   it; the entry makes it one all the same. A kind that shows files of other programs (showsFiles), as an image does a
+   picture, has the entry for those too: the new element names the file. Only a file right under a level can be. */
 function adoptEntries(file: Item): MenuEntry[] {
   if (file.entries || tabOf(file)) {
     return [];
@@ -851,12 +852,13 @@ function adoptEntries(file: Item): MenuEntry[] {
   }
   const kinds = Object.values(pageStorage().catalogue.kinds).filter(
     kind =>
-      kind.adopts &&
-      typeof kind.stored === 'string' &&
-      kind.stored !== '@' &&
-      (isWholeName(kind.stored)
-        ? file.name === kind.stored
-        : file.name.endsWith(kind.stored) && file.name !== kind.stored),
+      kind.shownEndings?.some(ending => file.name.toLowerCase().endsWith(ending)) ||
+      (kind.adopts &&
+        typeof kind.stored === 'string' &&
+        kind.stored !== '@' &&
+        (isWholeName(kind.stored)
+          ? file.name === kind.stored
+          : file.name.endsWith(kind.stored) && file.name !== kind.stored)),
   );
   if (!kinds.length) {
     return [];

@@ -53,6 +53,10 @@ export interface ToolKind {
   /* true where a plain file of a level whose name ends in the kind's stored ending can be made an item of it from the
      file's context menu, keeping the file */
   adopts?: boolean;
+  /* The files of other programs an item of the kind can show, where its own file only names one, as an image names a
+     picture: the endings of their names, and the key of the item's document that holds the file's path. A plain file of
+     a level with such an ending can be shown by a new item from the file's context menu, and stays as it is. */
+  showsFiles?: { readonly endings: readonly string[]; readonly key: string };
   /* where an item of the kind can be started (the Run menu lists it): 'started' where a run of it starts at once, and
      'queued' where it waits for its turn, as a suite of tests does; the kinds that are queued are what Run All Tests
      runs */

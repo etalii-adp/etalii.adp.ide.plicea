@@ -3,7 +3,6 @@
    is. It writes what is generated again before it builds, and builds nothing when a page reaches past the storage
    boundary (checks.mjs). */
 import { build } from 'esbuild';
-import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { posix } from 'node:path';
@@ -11,6 +10,7 @@ import { checkBoundary, versionless } from './checks.mjs';
 import { examplesArchive } from './example.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
 import { bundledFolders, openSource, writeOpenSource } from './open-source.mjs';
+import { runProgram } from './programs.mjs';
 import { steps } from './steps.mjs';
 import { writeToolIndex } from './tool-index.mjs';
 import { LOADABLE } from './tool-modules.mjs';
@@ -180,7 +180,7 @@ const shared = {
 /* The commit the pages are built from (etalii.adp spec 105, research R9): a workflow names it, else git does; a working
    tree that differs from it names none, since what the pages show would not be that commit, and the online version on a
    clone then refuses to start (FR-028). */
-const git = (...args) => spawnSync('git', args, { encoding: 'utf8' });
+const git = (...args) => runProgram('git', args, { encoding: 'utf8' });
 const clean = git('status', '--porcelain').stdout === '';
 const commit = clean ? process.env.GITHUB_SHA || git('rev-parse', 'HEAD').stdout.trim() : '';
 const published = /^[0-9a-f]{40}$/.test(commit) ? { PLICEA_COMMIT: JSON.stringify(commit) } : {};
@@ -425,7 +425,7 @@ const programAlone = await build({
    libxml2, VexFlow and Bravura are in no code Plicea loads before a tool takes them, only in the packages of
    library-mil-sym, library-xsd and library-vexflow, which a page loads when a tool that needs them shows a document. */
 const LIBRARIES_LATER =
-  /(^|\/)node_modules\/(libxml2-wasm|@armyc2\.c5isr\.renderer|vexflow|@vexflow-fonts|opentype\.js|jspdf|svg2pdf\.js|html2canvas|canvg|dompurify|spessasynth_core|stb-vorbis|fflate|pdfjs-dist)\//;
+  /(^|\/)node_modules\/(libxml2-wasm|@armyc2\.c5isr\.renderer|vexflow|@vexflow-fonts|opentype\.js|jspdf|svg2pdf\.js|html2canvas|canvg|dompurify|spessasynth_core|stb-vorbis|fflate|pdfjs-dist|fabric|gifenc)\//;
 const early = [boot.metafile, result.metafile, worker.metafile]
   .flatMap(metafile => Object.values(metafile.outputs))
   .flatMap(output => Object.entries(output.inputs))

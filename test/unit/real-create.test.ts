@@ -76,7 +76,7 @@ test('a new project is written into a folder that is not there yet, in a reposit
   const root = await readFile(join(folder, '.adp'), 'utf8');
   assert.match(
     root,
-    /^# Shared settings of this folder\. Committed with the project\.\nid: [0-9a-z]{25}\nname: "Web Shop"\nkind: adp\/structure-solution@[\d.]+\naccepts: \[adp\/structure-area, adp\/structure-group, adp\/ai-prompt-queue, adp\/ai-anthropic-project, adp\/document-markdown, adp\/content-bookmark-website, adp\/document-pdf, adp\/code-net-solution, adp\/code-net-project, adp\/code-net-packages, adp\/code-nodejs-solution, adp\/code-nodejs-project, adp\/code-rust-solution, adp\/code-rust-project, adp\/github-spec-kit\]\nchildren:\n/,
+    /^# Shared settings of this folder\. Committed with the project\.\nid: [0-9a-z]{25}\nname: "Web Shop"\nkind: adp\/structure-solution@[\d.]+\naccepts: \[adp\/structure-area, adp\/structure-group, adp\/ai-prompt-queue, adp\/ai-anthropic-project, adp\/document-markdown, adp\/content-bookmark-website, adp\/document-pdf, adp\/document-image, adp\/code-net-solution, adp\/code-net-project, adp\/code-net-packages, adp\/code-nodejs-solution, adp\/code-nodejs-project, adp\/code-rust-solution, adp\/code-rust-project, adp\/github-spec-kit\]\nchildren:\n/,
   );
   assert.equal(await readFile(join(folder, '.gitignore'), 'utf8'), '.user.adp\npreview.cache\n');
   assert.equal(await readFile(join(folder, '.gitattributes'), 'utf8'), '*.adp text eol=lf merge=union\n');

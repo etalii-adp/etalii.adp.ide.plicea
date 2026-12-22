@@ -174,7 +174,8 @@ await test('the folders and git repositories set before are one list, Tool locat
     /* a folder moves past the repository to the folder before it: the order counts among its own kind */
     await list.locator('.st-entry').nth(2).locator('[title="Move up"]').click();
     await ok(page);
-    await until(async () => (await kept())[1] === repository, 'the locations are not kept');
+    /* the two settings are kept side by side, so either may be there first */
+    await until(async () => (await kept()).every(Boolean), 'the locations are not kept');
     equal(await kept(), [`${second}\n${first}`, repository], 'the two settings');
 
     await atWorkspace();
@@ -190,7 +191,10 @@ await test('the folders and git repositories set before are one list, Tool locat
     await list.locator('.st-entry').nth(2).locator('[title="Remove"]').click();
     await list.locator('.st-entry').nth(0).locator('[title="Remove"]').click();
     await ok(page);
-    await until(async () => (await kept())[1] === undefined, 'the repository is still kept');
+    await until(async () => {
+      const [folders, repositories] = await kept();
+      return folders === first && repositories === undefined;
+    }, 'what was removed is still kept');
     equal(await kept(), [first, undefined], 'the two settings after two were removed');
 
     /* a project cannot set them, and can still have them looked at again */
