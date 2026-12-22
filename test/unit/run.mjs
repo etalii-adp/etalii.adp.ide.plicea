@@ -89,21 +89,28 @@ if (twice.length) throw new Error(`Two tests are named ${twice.join(', ')}`);
 const concurrency = Number(process.env.TEST_CONCURRENCY) || Math.min(2 * availableParallelism(), 8);
 const timeout = Number(process.env.TEST_TIMEOUT) || 300_000;
 rmSync(out, { recursive: true, force: true });
-await build({
-  entryPoints: Object.fromEntries(tests.map(one => [one.name, one.file])),
-  outdir: out,
-  bundle: true,
-  plugins: [toolSources()],
-  resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
-  packages: 'external',
-  platform: 'node',
-  format: 'esm',
-  target: 'node22',
-  sourcemap: 'inline',
-  logLevel: 'warning',
-  outExtension: { '.js': '.mjs' },
-  inject: ['test/unit/tools-given.ts', ...(browserGit ? ['test/unit/browser-runner.ts'] : [])],
-});
+/* Each test is a bundle of its own with the whole of Plicea in it, and esbuild holds every bundle of one build in memory
+   until all are made: all of them at once took more than the 16 GB of a runner of GitHub's, which ended the runner. So
+   they are made this many at a time. */
+const BUNDLED = 50;
+for (let at = 0; at < tests.length; at += BUNDLED)
+  await build({
+    entryPoints: Object.fromEntries(tests.slice(at, at + BUNDLED).map(one => [one.name, one.file])),
+    outdir: out,
+    bundle: true,
+    plugins: [toolSources()],
+    resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
+    packages: 'external',
+    platform: 'node',
+    format: 'esm',
+    target: 'node22',
+    sourcemap: 'inline',
+    /* the lines of an error are read from the sources, which are here */
+    sourcesContent: false,
+    logLevel: 'warning',
+    outExtension: { '.js': '.mjs' },
+    inject: ['test/unit/tools-given.ts', ...(browserGit ? ['test/unit/browser-runner.ts'] : [])],
+  });
 /* the files of each pass, run with Node's test runner, at most `at` at once */
 let run;
 const pass = (files, at) =>
