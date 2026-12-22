@@ -182,7 +182,7 @@ export function readNotebook(text: string): Notebook {
     major: major?.kind === 'number' ? major.value : undefined,
     minor: minor?.kind === 'number' ? minor.value : undefined,
     metadata: record(fieldOf(root, 'metadata')),
-    cells: cells?.kind === 'array' ? cells.items.map(cellOf) : [],
+    cells: cells?.kind === 'array' ? cells.items.map((node, index) => cellOf(node, index)) : [],
     ...(cells?.kind === 'array' ? { cellList: cells } : {}),
   };
 }

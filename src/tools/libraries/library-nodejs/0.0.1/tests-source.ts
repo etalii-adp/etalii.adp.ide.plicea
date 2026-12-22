@@ -38,14 +38,15 @@ const lineAt = (text: string, offset: number): number => text.slice(0, offset).s
    where it is not */
 function closeOf(code: string, open: number): number {
   let depth = 0;
-  for (let at = open; at < code.length; at++) {
+  let next = open;
+  while (next < code.length) {
+    const at = next++;
     const char = code[at];
     if (char === '"' || char === "'" || char === '`') {
-      for (at++; at < code.length && code[at] !== char; at++) {
-        if (code[at] === '\\') {
-          at++;
-        }
+      while (next < code.length && code[next] !== char) {
+        next += code[next] === '\\' ? 2 : 1;
       }
+      next++;
     } else if (char === '(') {
       depth++;
     } else if (char === ')' && --depth === 0) {

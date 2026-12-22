@@ -71,6 +71,9 @@ export interface AdminPortal {
   close: () => void;
 }
 
+/* the call of a read that nobody asked for, as when the data folder changed by itself */
+const NO_CALL: Call = { id: '', user: '' };
+
 /* the id the data folder goes by as the one project of the administration portal */
 export const DATA_PROJECT_ID = 'data-folder';
 const NOT_HERE = (): Refused =>
@@ -249,7 +252,7 @@ export function makeAdmin(given: {
   let usersRevision = 1;
   let known: Set<string> | undefined;
   let telling: Promise<void> = Promise.resolve();
-  const inLine = (call: Call = { id: '', user: '' }): Promise<void> => {
+  const inLine = (call = NO_CALL): Promise<void> => {
     const told = telling.then(async () => {
       const there = given.users?.();
       if (!there?.users || !setUp.data) {

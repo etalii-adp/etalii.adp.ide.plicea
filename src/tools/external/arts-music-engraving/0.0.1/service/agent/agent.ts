@@ -1209,18 +1209,21 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
 function closingBrace(text: string, start: number): number {
   let depth = 1;
   let quoted = false;
-  for (let at = start; at < text.length; at++) {
+  let next = start;
+  while (next < text.length) {
+    const at = next++;
     const letter = text[at];
     if (quoted) {
       if (letter === '\\') {
-        at++;
+        next++;
       } else if (letter === '"') {
         quoted = false;
       }
     } else if (letter === '"') {
       quoted = true;
     } else if (letter === '%') {
-      at = !text.includes('\n', at) ? text.length : text.indexOf('\n', at);
+      const end = text.indexOf('\n', at);
+      next = end < 0 ? text.length : end + 1;
     } else if (letter === '{') {
       depth++;
     } else if (letter === '}' && --depth === 0) {

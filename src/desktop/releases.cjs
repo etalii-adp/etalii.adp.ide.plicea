@@ -31,10 +31,10 @@ function compare(a, b) {
   for (let i = 0; i < Math.max(one.suffix.length, other.suffix.length); i++) {
     const x = one.suffix[i];
     const y = other.suffix[i];
-    if (x === undefined) {
+    if (i >= one.suffix.length) {
       return -1;
     }
-    if (y === undefined) {
+    if (i >= other.suffix.length) {
       return 1;
     }
     if (x === y) {

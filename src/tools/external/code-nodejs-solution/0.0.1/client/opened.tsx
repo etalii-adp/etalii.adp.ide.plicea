@@ -42,7 +42,9 @@ const Workspaces = ({ s }: { s: NodeSolutionView }): VNode => {
                           title={one.path}
                           disabled={!one.item}
                           onClick={() => {
-                            one.item ? s.open(one.item) : undefined;
+                            if (one.item) {
+                              s.open(one.item);
+                            }
                           }}
                         >
                           {one.name}
