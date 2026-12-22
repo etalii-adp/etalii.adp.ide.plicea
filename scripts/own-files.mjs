@@ -1,10 +1,10 @@
 /* Which files of a folder are the repository's, for the build that reads the examples and the tests that copy them:
    node scripts/example.mjs, test/unit/on-disk.ts, test/e2e/program.mjs. */
-import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
 import { textOrder } from './order.mjs';
+import { runProgram } from './programs.mjs';
 
 /* The files under a folder that are the repository's, by their paths from there with / between their parts, in the
    order of the paths: what git has and what it would take, and so nothing git ignores. An example is opened and built
@@ -12,11 +12,10 @@ import { textOrder } from './order.mjs';
    and the bin and obj an IDE writes beside a project file the moment it sees one. Where the folder is in no
    repository, as in a copy without its .git, they are all the files under it. */
 export async function ownFiles(folder) {
-  const listed = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '.'], {
+  const listed = runProgram('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', '.'], {
     cwd: folder,
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
-    windowsHide: true,
   });
   if (listed.status === 0)
     return listed.stdout
