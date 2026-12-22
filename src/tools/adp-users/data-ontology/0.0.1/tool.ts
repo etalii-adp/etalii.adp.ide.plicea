@@ -14,6 +14,7 @@ export const kind = {
   shownFromText: true,
   holdsFiles: true,
   areas: ['Data'],
+  example: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

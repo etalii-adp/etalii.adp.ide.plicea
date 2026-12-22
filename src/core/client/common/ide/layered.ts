@@ -67,8 +67,8 @@ export interface Setting {
   readonly note?: string;
   /* what the dialog says in a tooltip on the setting's name, as the tools a tool depends on, one to a line */
   readonly tip?: string;
-  /* where the tool of the row can run, in words, which the dialog shows and nobody changes */
-  readonly runsOn?: string;
+  /* that the tool of the row is an example, in words: the dialog says it in a tooltip of an exclamation mark */
+  readonly example?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
   readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
   readonly options?: ReadonlyArray<readonly [string, string]>;
@@ -390,6 +390,9 @@ export const settings = (): readonly Setting[] => [
     .flatMap(one => toolRow(one.name, one.label, one.tool)),
   ...toolSettings(),
 ];
+/* what the exclamation mark beside the name of an example tool says (Peter, 2026-12-22) */
+const EXAMPLE_SAID =
+  'This is an example tool: it shows what such a tool could look like, and does not do all of its work.';
 /* The row of a tool on Tools, the same for every tool: whether it is used, and at which version, beside each other.
    A tool is named by its kind, or, where it has none, by the name it is called (OSM Overpass). */
 function toolRow(name: string, label: string, tool: string): Setting[] {
@@ -401,7 +404,7 @@ function toolRow(name: string, label: string, tool: string): Setting[] {
       kind: 'toggle',
       fallback: true,
       ...needsNote(tool || name),
-      ...placesNote(tool || name),
+      ...(pageStorage().catalogue.kind(name).example ? { example: EXAMPLE_SAID } : {}),
     },
     {
       key: TOOL_VERSION_KEY + name,
@@ -414,13 +417,6 @@ function toolRow(name: string, label: string, tool: string): Setting[] {
     },
   ];
 }
-/* where a tool can run, as its row on Tools shows it: as the tool says it of itself, where the storage says so */
-function placesNote(tool: string): { runsOn?: string } {
-  const places = openedProject()?.layers.toolPlaces[tool];
-  return places?.length ? { runsOn: placesSaid(places) } : {};
-}
-export const placesSaid = (places: readonly string[]): string =>
-  places.includes('web') ? (places.includes('local') ? 'Web and local' : 'Web only') : 'Local only';
 /* Why a tool of a row of Tools is off here and cannot be switched on, in words: it does not run where Plicea does, or
    cannot run without a tool that does not; nothing where it can. */
 export function notHereSaid(name: string, rows: ReturnType<typeof toolRows> = toolRows()): string {

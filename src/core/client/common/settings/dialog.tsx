@@ -185,20 +185,15 @@ const Control = ({ row, on, off = false }: { row: SettingRow; on: SettingsAction
       }}
     />
   ) : row.kind === 'toggle' ? (
-    <span class="st-toggle">
-      {/* why a switch cannot be changed is an info icon to its left, as a tool that others cannot run without
-          (Peter, 2026-12-21); it stands outside the switch's place, so that the switches of all rows stay in a line */}
-      {row.locked ? <InfoTip label={row.label} text={row.locked} why /> : ''}
-      <input
-        type="checkbox"
-        id={'st-' + row.key}
-        checked={row.value === true}
-        disabled={off || !!row.locked}
-        onChange={event => {
-          on.change(row.key, event.currentTarget.checked);
-        }}
-      />
-    </span>
+    <input
+      type="checkbox"
+      id={'st-' + row.key}
+      checked={row.value === true}
+      disabled={off || !!row.locked}
+      onChange={event => {
+        on.change(row.key, event.currentTarget.checked);
+      }}
+    />
   ) : row.kind === 'choice' ? (
     <select
       class="in"
@@ -310,13 +305,10 @@ export const SettingRowShown = (props: {
           {row.label}
         </label>
         {row.about ? <InfoTip label={row.label} text={row.about} /> : ''}
-        {row.runsOn ? (
-          <span class="st-runs" title="Where this tool can run, as the tool itself says">
-            {row.runsOn}
-          </span>
-        ) : (
-          ''
-        )}
+        {row.example ? <InfoTip label={row.label} text={row.example} example /> : ''}
+        {/* why a switch cannot be changed, as a tool that others cannot run without: beside its name, before the warning
+            (Peter, 2026-12-22) */}
+        {row.kind === 'toggle' && row.locked ? <InfoTip label={row.label} text={row.locked} why /> : ''}
         {panelLocked.length ? <InfoTip label={row.label} text={panelLocked.join(' ')} warn /> : ''}
       </span>
       {beside ? (

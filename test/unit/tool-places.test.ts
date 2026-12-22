@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import { givenHere, notRunningOn, packageRefused, placesOf } from '../../src/core/loader/loaded';
 import { EVERY_PLACE } from '../../src/core/platform/kind';
 import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
-import { placesSaid } from '../../src/core/client/common/ide/layered';
 
 const NAMED = USER_STATEMENTS.named ?? {};
 
@@ -57,6 +56,35 @@ test('in the online version the tools that run on a computer alone are off, and 
   assert.equal(web.user.agents?.['adp/knowledge-mind-map'], GIVEN.user.agents?.['adp/knowledge-mind-map']);
 });
 
+test('the tools that are examples say so, and no other does', () => {
+  assert.deepEqual(
+    Object.entries(NAMED)
+      .filter(([, said]) => said.kind?.example)
+      .map(([tool]) => tool)
+      .sort(),
+    [
+      'ai-agent',
+      'ai-evaluation-set',
+      'ai-model',
+      'ai-prompt',
+      'analysis-query',
+      'analysis-view',
+      'component-web',
+      'data-entity',
+      'data-ontology',
+      'data-pipeline',
+      'data-schema',
+      'data-source',
+      'data-vocabulary',
+      'deployment-environment',
+      'deployment-release',
+      'quality-procedure',
+      'quality-test-suite',
+      'web-theme',
+    ],
+  );
+});
+
 test('a package says where its tool runs by the names of places alone, and one that says nothing runs on each', () => {
   const said = { tool: 'one', version: '0.0.1', plicea: 'dev' };
   assert.equal(packageRefused({ ...said, runsOn: ['web', 'local'] }), '');
@@ -66,8 +94,4 @@ test('a package says where its tool runs by the names of places alone, and one t
   }
   assert.deepEqual(placesOf({ package: {}, shared: {} }), EVERY_PLACE);
   assert.deepEqual(placesOf({ package: { runsOn: ['local'] }, shared: { runsOn: ['web'] } }), ['local']);
-  assert.deepEqual(
-    [['web', 'local'], ['local'], ['web']].map(places => placesSaid(places)),
-    ['Web and local', 'Local only', 'Web only'],
-  );
 });

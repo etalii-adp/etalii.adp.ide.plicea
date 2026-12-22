@@ -62,6 +62,9 @@ export interface ToolKind {
   debugs?: readonly string[];
   /* true where a level that says nothing of what it takes takes items of the kind */
   everywhere?: boolean;
+  /* true where the tool is an example: it shows what such a tool could look like, and does not do all of its work.
+     Settings > Tools says so with an exclamation mark beside its name */
+  example?: true;
   /* true where an item of the kind can show on its level's canvas as a note whose text is the text of its file, in the
      place of its card; its document has to be that text (text) */
   notes?: true;

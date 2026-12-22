@@ -135,9 +135,13 @@ Every tool says, in the `runsOn` of its `tool.ts`, where it can run: `web`, the 
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 ```
 
-The tool alone says it: Settings > Tools shows it beside the tool's name (Web and local, Local only or Web only), and nobody changes it there. A tool that does something useful in the browser runs on the web, also where a part of it does not, as a .NET solution is designed there but not built. `ai-anthropic-project` and `data-gis-osm-overpass` do nothing without the computer or the network, and are `local` alone.
+The tool alone says it, and nobody changes it; Settings > Tools says it only of a tool that is off because of it. A tool that does something useful in the browser runs on the web, also where a part of it does not, as a .NET solution is designed there but not built. `ai-anthropic-project` and `data-gis-osm-overpass` do nothing without the computer or the network, and are `local` alone.
 
-Where Plicea runs at a place a tool does not run on, the tool is off, with every tool that cannot run without it (`givenHere` in `src/core/loader/loaded.ts`): it does nothing for the pages, the agent or a collaboration, its switch on Settings > Tools is off and says why, no item of its kind can be added, and an item that is there shows as its text. The snapshot of the levels tells the pages (`tools_off` with `not_here`, and `tool_places`, in `layers.proto`). The program refuses a package that says it runs on the web alone; a package that says nothing, made before tools did, runs on each. `test/unit/tool-places.test.ts` holds that every tool says it, that a system tool runs on each place, and that a tool runs only where the tools it cannot run without do.
+Where Plicea runs at a place a tool does not run on, the tool is off, with every tool that cannot run without it (`givenHere` in `src/core/loader/loaded.ts`): it does nothing for the pages, the agent or a collaboration, its switch on Settings > Tools is off and an info icon beside its name says why, no item of its kind can be added, and an item that is there shows as its text. The snapshot of the levels tells the pages (`tools_off` with `not_here`, and `tool_places`, in `layers.proto`). The program refuses a package that says it runs on the web alone; a package that says nothing, made before tools did, runs on each. `test/unit/tool-places.test.ts` holds that every tool says it, that a system tool runs on each place, and that a tool runs only where the tools it cannot run without do.
+
+### An example tool
+
+A tool whose kind says `example: true` in its `tool.ts` is an example: it shows what such a tool could look like, with made-up results or as a simple form or text editor, and does not do all of its work. Settings > Tools says so with an exclamation mark beside its name. A tool that becomes a real one drops the line in the same change; `test/unit/tool-places.test.ts` lists the tools that are examples.
 
 ### What a tool depends on
 

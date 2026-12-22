@@ -10,6 +10,7 @@ export const kind = {
   stored: '.source.yaml',
   tool: 'form',
   word: 'Designer',
+  example: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

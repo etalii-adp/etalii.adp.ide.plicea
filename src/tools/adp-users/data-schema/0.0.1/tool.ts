@@ -16,6 +16,7 @@ export const kind = {
     'schema-compatibility': ['Backward', 'Forward', 'Full', 'None'],
   },
   shownFromText: true,
+  example: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

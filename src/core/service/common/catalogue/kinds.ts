@@ -38,6 +38,7 @@ export const kindOf = ({
   adopts,
   also = [],
   notes,
+  example,
 }: ToolKind): KindInit => ({
   name,
   type: typeOf(called),
@@ -57,6 +58,7 @@ export const kindOf = ({
   inherits: !!inherits,
   adopts: !!adopts,
   notes: !!notes && !!text,
+  example: !!example,
   /* the keys the entry of one of its files may carry beside the common ones (etalii.adp spec 117, FR-016) */
   entryKeys: entryKeysOf(typeOf(called)).map(({ key, schema }) => ({
     key,

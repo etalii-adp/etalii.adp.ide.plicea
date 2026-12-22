@@ -26,6 +26,7 @@ export const kind = {
       'EUR',
     ],
   },
+  example: true,
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set */

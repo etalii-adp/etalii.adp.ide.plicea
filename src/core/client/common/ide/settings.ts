@@ -243,7 +243,7 @@ function rowsWith(
         ...(setting.shownWhen ? { shownWhen: setting.shownWhen } : {}),
         ...(setting.note ? { note: setting.note } : {}),
         ...(setting.tip ? { tip: setting.tip } : {}),
-        ...(setting.runsOn ? { runsOn: setting.runsOn } : {}),
+        ...(setting.example ? { example: setting.example } : {}),
         ...agentRow(setting.key, level),
         ...neededRow(setting.key, holds, tools),
       };
