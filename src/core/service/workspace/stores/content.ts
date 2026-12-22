@@ -5,7 +5,8 @@
    repaired in that file's own text. A file that is read-only on disk is read, and is not written (spec 097,
    research R10). Several documents are written as one command or not at all (spec 098, research R9). */
 import type { Stats } from 'node:fs';
-import { access, constants, readFile, stat } from 'node:fs/promises';
+import { constants, stat } from 'node:fs/promises';
+import { mayUse, readBytes } from '../../../files';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import { folderOf } from '../../common/project';
@@ -61,7 +62,7 @@ async function fixed(file: string, about: Stats): Promise<boolean> {
   if ((about.mode & 0o222) === 0) {
     return true;
   }
-  return access(file, constants.W_OK).then(
+  return mayUse(file, constants.W_OK).then(
     () => false,
     () => true,
   );
@@ -310,7 +311,7 @@ export async function saving(
   let unwritten: boolean;
   try {
     const file = await disk.absolute(path);
-    bytes = await readFile(file);
+    bytes = await readBytes(file);
     unwritten = await fixed(file, await stat(file));
   } catch (error) {
     if (error instanceof Refused) {
@@ -605,7 +606,7 @@ export function serveContent(workspace: Workspace): void {
       if (about.size > PICTURE_MOST) {
         throw new Refused('invalid', `${path} is larger than 5 MB, and is not shown.`);
       }
-      return pictureOf(path, await readFile(file));
+      return pictureOf(path, await readBytes(file));
     },
     true,
   );

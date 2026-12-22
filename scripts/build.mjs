@@ -4,8 +4,9 @@
    boundary (checks.mjs). */
 import { build } from 'esbuild';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import { posix } from 'node:path';
+import { readText, writeText } from './files.mjs';
 import { checkBoundary, versionless } from './checks.mjs';
 import { examplesArchive } from './example.mjs';
 import { framed, themed, workspacePage } from './frame.mjs';
@@ -83,7 +84,7 @@ await cp(src, out, {
   recursive: true,
   filter: file => !/\.tsx?$/.test(file) && file.replaceAll('\\', '/') !== `${src}/${frame}`,
 });
-const text = file => readFile(`${src}/${file}`, 'utf8');
+const text = file => readText(`${src}/${file}`);
 /* A page with what it includes: a line `<!-- include: file -->` is the text of that file under src/core/client/, so what two pages
    show alike is written once (the shell of the IDE page and the administration portal, spec 101). */
 const INCLUDE = /^<!-- include: (\S+) -->\r?\n/gm;
@@ -98,10 +99,10 @@ const whole = async file => {
   return page.replace(INCLUDE, (_line, name) => parts[name]);
 };
 for (const [page, root] of Object.entries(roots))
-  await writeFile(`${out}/${page}`, framed(await text(frame), await whole(page), root));
+  await writeText(`${out}/${page}`, framed(await text(frame), await whole(page), root));
 /* what is included is in the pages, and is no file a page loads */
 for (const file of included) await rm(`${out}/${file}`);
-await writeFile(`${out}/${colours}`, themed(await text(colours)));
+await writeText(`${out}/${colours}`, themed(await text(colours)));
 /* what each tool draws is styled in its own client/ folder (view.css); a page loads them as one sheet of each
    set, folder by folder. The user portal's tools bring theirs with their packages (scripts/tool-index.mjs,
    src/core/loader/client/page-packages.ts), which a page puts where this sheet is, so that a tool taken out of the packages
@@ -122,7 +123,7 @@ for (const [served, sets] of Object.entries(toolSets)) {
     )
   ).flat();
   await mkdir(`${out}/${served}`, { recursive: true });
-  await writeFile(
+  await writeText(
     `${out}/${served}/tools-views.css`,
     (await Promise.all(styled.map(file => readFile(file, 'utf8')))).join('\n'),
   );
@@ -155,7 +156,7 @@ for (const set of [...new Set(Object.values(toolSets).flat())]) {
     );
     await mkdir(`${out}/${PAGES_OF_TOOLS}/${folder.name}`, { recursive: true });
     for (const [name, body] of Object.entries(module.pages))
-      await writeFile(`${out}/${PAGES_OF_TOOLS}/${folder.name}/${name}`, body);
+      await writeText(`${out}/${PAGES_OF_TOOLS}/${folder.name}/${name}`, body);
   }
 }
 
@@ -218,7 +219,7 @@ const defined = {
 
 /* what a service a test starts beside the pages says of its version, which is theirs (test/e2e/service.mjs) */
 await mkdir(out, { recursive: true });
-await writeFile(`${out}/VERSION`, `${version}\n`);
+await writeText(`${out}/VERSION`, `${version}\n`);
 
 /* boot runs in the head of every page, before the first paint, so it is a script of its own that waits for nothing */
 const boot = await build({ ...shared, entryPoints: [`${src}/common/boot.ts`], format: 'iife' });
@@ -266,7 +267,7 @@ if (publish) {
   const reach = async file => {
     if (reached.has(file) || !outputs[file]) return;
     reached.add(file);
-    const code = await readFile(file, 'utf8');
+    const code = await readText(file);
     for (const [, named] of code.matchAll(/["'](\.{1,2}\/[^"']+\.js)["']/g))
       await reach(posix.join(posix.dirname(file), named));
   };
@@ -468,7 +469,7 @@ console.log(`Open-source software: ${listed} listed`);
    carries no example data and gets none. */
 const archive = await examplesArchive();
 if (!publish) {
-  await writeFile(`${out}/examples.bin`, archive);
+  await writeText(`${out}/examples.bin`, archive);
   console.log(`The example archive: ${(archive.length / 1024).toFixed(0)} KB`);
 }
 
@@ -481,8 +482,8 @@ for (const file of (await readdir(out, { recursive: true, withFileTypes: true })
   entry => entry.isFile() && entry.name.endsWith('.html'),
 )) {
   const at = `${file.parentPath}/${file.name}`;
-  const html = await readFile(at, 'utf8');
-  await writeFile(
+  const html = await readText(at);
+  await writeText(
     at,
     html.replace(
       /\b(src|href)="((?!https?:|\/\/|data:)[^"?#]+\.(?:js|css))"/g,

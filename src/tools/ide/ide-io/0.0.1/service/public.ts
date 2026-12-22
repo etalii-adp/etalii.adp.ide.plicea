@@ -14,8 +14,9 @@
    version, whose service runs in the page, loads none of this. */
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
 import { constants, watch as watchFolder } from 'node:fs';
-import { access, open, readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { readdir, realpath, stat } from 'node:fs/promises';
 import { basename, delimiter, isAbsolute, join, sep } from 'node:path';
+import { mayUse, openToRead, readBytes } from '../../../../../core/files';
 import type { ToolIo } from '../../../../../core/platform/kind';
 
 /* a path the program gave: absolute, and with no step up out of where it leads */
@@ -32,11 +33,11 @@ export const files = {
   /* whether it is there, and what it is */
   about: (path: string) => stat(given(path)),
   /* what it holds */
-  read: (path: string): Promise<Buffer> => readFile(given(path)),
+  read: (path: string): Promise<Buffer> => readBytes(given(path)),
   /* what it holds from a byte on, as a file that grows is read from where it was read last, or so many bytes of it as
      length says, as the start and the end of a large file (etalii.adp spec 119) */
   async readFrom(path: string, at: number, length?: number): Promise<Buffer> {
-    const file = await open(given(path), 'r');
+    const file = await openToRead(given(path));
     try {
       const { size } = await file.stat();
       if (at >= size) {
@@ -315,7 +316,7 @@ export function processesOf(tool: Declaring) {
       for (const folder of (process.env.PATH ?? '').split(delimiter).filter(isAbsolute)) {
         const at = join(folder, windows ? `${command}.exe` : command);
         try {
-          await access(at, constants.X_OK);
+          await mayUse(at, constants.X_OK);
           if ((await stat(at)).isFile()) {
             return at;
           }

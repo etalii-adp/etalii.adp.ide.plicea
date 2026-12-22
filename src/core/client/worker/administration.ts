@@ -3,7 +3,8 @@
    a repository of its own, as a data folder is: at the first visit to the portal its files are copied out of the clone
    and committed there once, in a repository the visitor's changes stay in and that is never pushed. The administrator
    is made at once with a password nobody knows, and signed in for good, as the visitor of the user portal is. */
-import { cp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, readdir, rm, stat } from 'node:fs/promises';
+import { readText, writeTo } from '../../files';
 import { StartCode, type Clock } from '../../service/workspace/accounts';
 import { makeAdmin, type AdminPortal } from '../../service/workspace/admin/service';
 import { makeWorkspace } from '../../service/workspace/service';
@@ -48,7 +49,7 @@ export async function administration(
     await rm(folders.data, { recursive: true, force: true });
     await cp(`${settings.dir}/${EXAMPLE_DATA}`, folders.data, { recursive: true });
     const message = `${settings.settings}/admin-first-commit.txt`;
-    await writeFile(
+    await writeTo(
       message,
       `The example data folder of the online version, as ${EXAMPLE_DATA} of ${settings.commit} has it\n`,
     );
@@ -94,13 +95,13 @@ export async function administration(
 
 /* the administrator's sign-in, kept beside the settings so that a later visit is the same */
 async function signedIn(setUp: SetUp, file: string): Promise<string> {
-  const kept = await readFile(file, 'utf8')
+  const kept = await readText(file)
     .then(text => JSON.parse(String(text)) as { session?: string })
     .catch(() => ({}) as { session?: string });
   if (kept.session && setUp.accounts.who(kept.session)) {
     return kept.session;
   }
   const session = await setUp.accounts.signIn(present(setUp.accounts.all[0], 'setUp.accounts.all[0]'), true);
-  await writeFile(file, JSON.stringify({ session }) + '\n');
+  await writeTo(file, JSON.stringify({ session }) + '\n');
   return session;
 }

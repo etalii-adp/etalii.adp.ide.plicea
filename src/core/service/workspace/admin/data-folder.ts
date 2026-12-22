@@ -5,8 +5,9 @@
 
    Nothing that authenticates is ever written here: a user's file holds the account's email, state and day, and the
    settings that belong to no project. */
-import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { inFolder, readBytes, readText, writeTo } from '../../../files';
 import { newDiskName } from '../../../disk/names';
 import { readRepository, writeRepository, type RepositoryDocument } from '../../../disk/repository';
 import {
@@ -111,7 +112,7 @@ export interface Making {
   now?: () => string;
 }
 
-const textOf = (file: string): Promise<string | null> => readFile(file, 'utf8').catch(() => null);
+const textOf = (file: string): Promise<string | null> => readText(file).catch(() => null);
 const isFolder = async (path: string): Promise<boolean> => !!(await stat(path).catch(() => null))?.isDirectory();
 const level = (id: string, name: string, kind: string, children: Entry[] = []): Settings => ({
   header: [SHARED_HEADER],
@@ -157,7 +158,7 @@ export class DataFolder {
     await mkdir(join(root, USERS_FOLDER), { recursive: true });
     const wrote: string[] = [];
     const write = async (path: string, text: string): Promise<void> => {
-      await writeFile(join(root, ...path.split('/')), text, { flag: 'wx' });
+      await writeTo(inFolder(root, ...path.split('/')), text, { flag: 'wx' });
       wrote.push(path);
     };
     if ((await textOf(join(root, IGNORE_FILE))) === null) {
@@ -189,7 +190,7 @@ export class DataFolder {
     if (wrote.length) {
       await mkdir(scratch, { recursive: true, mode: 0o700 });
       const message = join(scratch, `data-folder-${process.pid}.txt`);
-      await writeFile(message, FIRST_COMMIT + '\n', { mode: 0o600 });
+      await writeTo(message, FIRST_COMMIT + '\n', { mode: 0o600 });
       try {
         await changing(root, () => commitOwn(root, message, administrator, administratorEmail(administrator), wrote));
       } finally {
@@ -201,7 +202,7 @@ export class DataFolder {
 
   /* a folder of the data folder by its path from the root, with / between its folders */
   private path(folder: string): string {
-    return folder ? join(this.root, ...folder.split('/')) : this.root;
+    return folder ? inFolder(this.root, ...folder.split('/')) : this.root;
   }
   /* Enters an element in the .adp of a folder, as one new line, where it is not entered. Answers whether the file was
      written. */
@@ -284,7 +285,7 @@ export class DataFolder {
     if (user.settings && Object.keys(user.settings).length) {
       settings.settings = user.settings;
     }
-    await writeFile(join(at, SETTINGS_FILE), writeSettings(settings), { flag: 'wx' });
+    await writeTo(inFolder(at, SETTINGS_FILE), writeSettings(settings), { flag: 'wx' });
     await this.enter(USERS_FOLDER, { id: user.id, folder });
     const made: DataUser = { id: user.id, name: user.name, folder, account, settings: user.settings ?? {} };
     await this.addWorkspace(made, DEFAULT_WORKSPACE);
@@ -293,7 +294,7 @@ export class DataFolder {
 
   /* a folder's own .adp as it reads now, with the version of its bytes: what a step that writes it starts from */
   private async kept(folder: string): Promise<{ settings: Settings; base: string }> {
-    const bytes = await readFile(join(this.path(folder), SETTINGS_FILE)).catch(() => null);
+    const bytes = await readBytes(inFolder(this.path(folder), SETTINGS_FILE)).catch(() => null);
     const read = bytes ? readSettings(bytes.toString('utf8')) : null;
     if (!bytes || !read || 'error' in read) {
       throw new Error(`${folder || 'The data folder'} has no settings that can be read.`);
@@ -562,7 +563,7 @@ export class DataFolder {
     const file = newDiskName(slug(name) || 'repository', SETTINGS_FILE, taken);
     const id = this.newId();
     const text = writeRepository({ header: [], id, name, kind: REPOSITORY_KIND }, { ...where, added: this.now() });
-    await writeFile(join(this.path(parent), file), text, { flag: 'wx' });
+    await writeTo(inFolder(this.path(parent), file), text, { flag: 'wx' });
     await this.enter(parent, { id, file });
     return { id, file };
   }
@@ -624,7 +625,7 @@ export class DataFolder {
     const folder = await this.named(parent, name, 'workspace');
     const id = this.newId();
     await mkdir(join(this.path(parent), folder));
-    await writeFile(join(this.path(parent), folder, SETTINGS_FILE), writeSettings(level(id, name, WORKSPACE_KIND)), {
+    await writeTo(inFolder(this.path(parent), folder, SETTINGS_FILE), writeSettings(level(id, name, WORKSPACE_KIND)), {
       flag: 'wx',
     });
     await this.enter(parent, { id, folder });

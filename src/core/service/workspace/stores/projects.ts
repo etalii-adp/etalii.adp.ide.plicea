@@ -1,10 +1,11 @@
 /* Projects, as the program answers it: each account's own list of the folders it opened as projects, kept in the data
    folder of the system and in no repository (FR-042 to FR-044). A project of the list is a folder in a clone: its
    repository, the branch or tag that is checked out there, and its root folder in it. */
-import { readdir, readFile, realpath, stat } from 'node:fs/promises';
+import { readdir, realpath, stat } from 'node:fs/promises';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
+import { readText } from '../../../files';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../../storage/backend';
 import { addressRefusal } from '../../../storage/remotes';
@@ -49,7 +50,7 @@ interface Kept {
 }
 const text = async (file: string): Promise<string | null> => {
   try {
-    return await readFile(file, 'utf8');
+    return await readText(file);
   } catch {
     return null;
   }

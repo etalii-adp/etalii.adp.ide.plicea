@@ -2,8 +2,9 @@
    contracts/store-host.md): its workspace, which holds the server, the projects that are open, the accounts and its
    folders, with the few functions of the service a store tool uses besides. A store tool is made with what the
    program made: the project it is handed back is the one the workspace opened. */
-import { readFile, stat } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import { join } from 'node:path';
+import { readBytes } from '../../files';
 import type { OpenedProject, StoreHost, StoreLinks, StoreNode, StoreServer } from '../../platform/service/store-host';
 import { userTools } from '../../loader/set';
 import type { ItemsForm } from '../../platform/service/items';
@@ -70,7 +71,7 @@ function linksHost(workspace: Workspace): StoreLinks {
     },
     read: async (opened, link) => {
       const path = documentOf(own(opened).disk, node(link)) ?? link.path;
-      const bytes = await readFile(await own(opened).disk.absolute(path));
+      const bytes = await readBytes(await own(opened).disk.absolute(path));
       const read = text.read(bytes, path);
       return 'notText' in read ? { notText: read.notText } : { text: read.text, version: text.versionOf(bytes) };
     },
