@@ -41,6 +41,8 @@ export function declarationsOf(style: string): Declaration[] {
       : [];
   });
 }
+/** The value of a declaration without the !important after it. */
+export const withoutImportant = (value: string): string => value.replace(/(?<!\s)\s*!important$/i, '');
 /** A style with some declarations set, or taken away where they are null, and the others as they were. */
 export function styleWith(style: string, set: Readonly<Record<string, string | null>>): string {
   const now = declarationsOf(style).filter(one => set[one.name] !== null);
@@ -135,7 +137,7 @@ export function ruledValue(
     const strength = Math.max(...rule.selectors.map(one => strengthOf(one, local, id, classes)));
     if (strength >= 0 && strength >= best) {
       best = strength;
-      value = said.value.replace(/\s*!important$/i, '');
+      value = withoutImportant(said.value);
     }
   }
   return value;
@@ -144,7 +146,7 @@ export function ruledValue(
 /* the names of colours a person meets most, as the page says them back */
 const HEX = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const FUNCTION =
-  /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|var)\([^()"'<>;{}\\]*(?:\([^()"'<>;{}\\]*\))?[^()"'<>;{}\\]*\)$/i;
+  /^(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|var)\([^()"'<>;{}\\]*(?:\([^()"'<>;{}\\]*\)[^()"'<>;{}\\]*)?\)$/i;
 /** Whether a text can be a colour or a paint of SVG: a hex colour, a name, a function of CSS, or a paint of the file. */
 export const isPaint = (value: string): boolean =>
   HEX.test(value) || /^[a-z]+$/i.test(value) || FUNCTION.test(value) || /^url\(#[^)\s"'<>\\]+\)$/.test(value);
@@ -164,9 +166,9 @@ const UNITS: Readonly<Record<string, number>> = {
   in: 96,
 };
 export function lengthOf(value: string | undefined): number | undefined {
-  const match = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)\s*(px|pt|pc|mm|cm|in)?\s*$/i.exec(value ?? '');
+  const match = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(?:(px|pt|pc|mm|cm|in)\s*)?$/i.exec(value ?? '');
   return match ? Number(match[1]) * present(UNITS[(match[2] ?? '').toLowerCase()], 'the size of a unit') : undefined;
 }
 /** Whether a length is a plain number, which is written back as one. */
 export const isPlain = (value: string | undefined): boolean =>
-  value === undefined || /^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?\s*$/i.test(value);
+  value === undefined || /^\s*[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?\s*$/i.test(value);

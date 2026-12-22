@@ -53,7 +53,7 @@ const PLACES = new Set(
 );
 
 /* a reference into the same file */
-const INSIDE = /^url\(\s*(["']?)#[^)"'\\]+\1\s*\)$/;
+const INSIDE = /^url\(\s*(?:#[^)"'\\]+|"#[^)"'\\]+"\s*|'#[^)"'\\]+'\s*)\)$/;
 /* a picture the file holds: its bytes as a data address, of a kind that runs nothing. An SVG in an SVG is drawn by the
    browser as a picture, which runs no script and loads nothing. */
 const PICTURE = /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp|svg\+xml)[;,]/i;

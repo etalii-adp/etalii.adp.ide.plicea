@@ -29,13 +29,20 @@ export const HANDLES = {
 /* a line is found by a click this near to it, in pixels of the screen */
 export const NEAR = 6;
 
+/* what makes a filter; Fabric.js says of Sepia that it is a class with its types filled in, which SonarQube takes for no
+   class at all (S2999) */
+interface FilterMade {
+  new (): Fabric.filters.BaseFilter<string>;
+}
+
 /* the filters of the picture: how each colour is changed, then the effect */
 function filtersOf(F: typeof Fabric, doc: Drawable): Array<Fabric.filters.BaseFilter<string>> {
   const { brightness, contrast, saturation } = doc.adjust;
+  const Sepia: FilterMade = F.filters.Sepia;
   const effects: Readonly<Record<Effect, () => Array<Fabric.filters.BaseFilter<string>>>> = {
     none: () => [],
     greyscale: () => [new F.filters.Grayscale()],
-    sepia: () => [new F.filters.Sepia()],
+    sepia: () => [new Sepia()],
     negative: () => [new F.filters.Invert()],
   };
   return [

@@ -11,8 +11,7 @@ import {
   type Splice,
 } from '../../../../libraries/library-xml/0.0.1/public';
 import { newShortGuid } from '../../../../../core/platform/ids';
-import { present } from '../../../../../core/platform/present';
-import { readSvg, SVG, type SvgDocument, type SvgNode } from './read';
+import { prefixOf, readSvg, SVG, type SvgDocument, type SvgNode } from './read';
 import { classesOf, ruledValue, styleWith, declarationsOf } from './style';
 
 /* what is set of an element: each attribute's new value, or null to take it away */
@@ -21,6 +20,9 @@ export type Attributes = Readonly<Record<string, string | null>>;
 /** An id for a new element: a name of XML starts with a letter, so the id of Plicea has one before it. */
 export const newSvgId = (): string => 'a' + newShortGuid();
 
+/* the white space a text ends in */
+const spaceEnding = (text: string): string => text.slice(text.trimEnd().length);
+
 /** The splices that set attributes of an element, leaving the others as they are. */
 export function attributesSet(text: string, node: SvgNode, set: Attributes): Splice[] {
   const { element } = node;
@@ -28,11 +30,11 @@ export function attributesSet(text: string, node: SvgNode, set: Attributes): Spl
   const last = element.attributes.at(-1);
   const after = last?.span.end ?? element.tag.start + 1 + element.name.length;
   /* the white space between the attributes, as the last one has it before it */
-  const between = last ? present(/\s*$/.exec(text.slice(element.tag.start, last.span.start)), 'white space')[0] : ' ';
+  const between = last ? spaceEnding(text.slice(element.tag.start, last.span.start)) : ' ';
   for (const [name, value] of Object.entries(set)) {
     const was = element.attributes.find(one => one.name === name);
     if (was && value === null) {
-      const before = present(/\s*$/.exec(text.slice(element.tag.start, was.span.start)), 'white space')[0];
+      const before = spaceEnding(text.slice(element.tag.start, was.span.start));
       splices.push({ start: was.span.start - before.length, end: was.span.end, text: '' });
     } else if (was && value !== null) {
       if (was.value !== value) {
@@ -71,7 +73,7 @@ export function styleSet(document: SvgDocument, node: SvgNode, set: Attributes):
 /** Another name for an element, in its start tag and its end tag. */
 export function renamedTo(node: SvgNode, local: string): Splice[] {
   const { element } = node;
-  const name = element.name.replace(/[^:]+$/, local);
+  const name = prefixOf(element.name) + local;
   const from = element.tag.start + 1;
   const splices = [{ start: from, end: from + element.name.length, text: name }];
   if (element.close) {
@@ -120,10 +122,15 @@ export const removed = (text: string, node: SvgNode): Splice => ({ ...lineSpanOf
 
 /* ---- markup from elsewhere ---------------------------------------------------------------------------------------- */
 
-const REFERS = /url\(\s*(["']?)#([^)"']+)\1\s*\)/g;
+const URLS = /url\(([^()]*)\)/g;
+/* the id that what stands between the brackets of a url refers to in the same file, and the quote it is written in */
+function referred(inside: string): { id: string; quote: string } | undefined {
+  const [, quote = '', id = ''] = /^(["']?)#([^"']+)\1$/.exec(inside.trim()) ?? [];
+  return id.trim() ? { id: id.trim(), quote } : undefined;
+}
 /** The ids a value refers to: url(#id), or #id where the attribute is a link. */
 export function referredIn(name: string, value: string): string[] {
-  const found = [...value.matchAll(REFERS)].map(match => present(match[2], 'match[2]').trim());
+  const found = [...value.matchAll(URLS)].flatMap(match => referred(match[1] ?? '')?.id ?? []);
   if (/^(?:\w+:)?href$/.test(name) && value.trim().startsWith('#')) {
     found.push(value.trim().slice(1));
   }
@@ -134,9 +141,10 @@ export function referredIn(name: string, value: string): string[] {
 }
 /** A value that refers to ids by other names. */
 export function referring(name: string, value: string, ids: ReadonlyMap<string, string>): string {
-  const now = value.replace(REFERS, (whole, quote: string, id: string) => {
-    const to = ids.get(id.trim());
-    return to ? `url(${quote}#${to}${quote})` : whole;
+  const now = value.replace(URLS, (whole, inside: string) => {
+    const at = referred(inside);
+    const to = at && ids.get(at.id);
+    return to ? `url(${at.quote}#${to}${at.quote})` : whole;
   });
   if (/^(?:\w+:)?href$/.test(name) && now.trim().startsWith('#')) {
     const to = ids.get(now.trim().slice(1));

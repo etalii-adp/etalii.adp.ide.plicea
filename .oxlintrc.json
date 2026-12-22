@@ -2,12 +2,19 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": [
     "typescript",
-    "import"
+    "import",
+    "unicorn"
+  ],
+  "jsPlugins": [
+    "./scripts/lint-rules.mjs"
   ],
   "categories": {
     "correctness": "off"
   },
   "rules": {
+    "plicea/linear-regex": "error",
+    "plicea/reduce-initial-value": "error",
+    "unicorn/no-object-as-default-parameter": "error",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",
     "typescript/await-thenable": "error",
@@ -212,7 +219,9 @@
         "typescript/no-unsafe-call": "off",
         "typescript/no-unsafe-member-access": "off",
         "typescript/no-unsafe-return": "off",
-        "typescript/require-array-sort-compare": "off"
+        "typescript/require-array-sort-compare": "off",
+        "plicea/linear-regex": "off",
+        "plicea/reduce-initial-value": "off"
       }
     },
     {
