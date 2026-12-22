@@ -2,7 +2,8 @@
 
    The policy of the Atlas Platform is drawn with its linked passages, a link icon leads to the variable it is linked
    with and that variable's back to the passage, a sentence is marked with a click and linked from its context menu, words
-   are found, and a new document takes a PDF file from the computer. It needs dist/ (npm run build). */
+   are found, the button that leads a level higher stays in its place, and a new document takes a PDF file from the
+   computer. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { errorsTo, expand, KEYS, quiet, row } from './page.mjs';
@@ -89,6 +90,29 @@ await test('a sentence is marked with a click, a paragraph is linked from its me
   await menuItem(page, 'Link Paragraph').click();
   await page.getByPlaceholder('Filter items').waitFor();
   await count(page, marks(page), 8, 'the passages once one is linked');
+});
+
+await test('the button that leads a level higher is at the top left of the pages, also where the PDF opens scrolled', async page => {
+  await open(page);
+  /* how far the button is from the top left of the room of the pages */
+  const place = () =>
+    page.evaluate(() => {
+      const [up, room] = ['#cv-up', '#doc .pd-room'].map(one => document.querySelector(one).getBoundingClientRect());
+      return `${Math.round(up.left - room.left)}, ${Math.round(up.top - room.top)}`;
+    });
+  const first = await place();
+  /* a little down, where the first page starts: when it is opened again it is there still */
+  await page.locator('#doc .pd-room').evaluate(room => {
+    room.scrollTop = 16;
+  });
+  await page.waitForTimeout(200);
+  await row(page, 'Data quality dynamics').dblclick();
+  await page.locator('#tabs .on', { hasText: 'Data quality dynamics' }).waitFor();
+  await open(page);
+  const top = await page.locator('#doc .pd-room').evaluate(room => room.scrollTop);
+  assert(top > 0, 'the PDF does not open where it was left');
+  const again = await place();
+  assert(again === first, `the button is at ${again} rather than ${first}`);
 });
 
 await test('words are found, and Enter goes to the next place', async page => {
