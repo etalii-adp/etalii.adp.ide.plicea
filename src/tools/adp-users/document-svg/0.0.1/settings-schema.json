@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/document-svg/settings-schema.json",
+  "title": "SVG drawing",
+  "description": "The settings of an SVG drawing, as the .adp file of its level keeps them: its file, *.svg, holds only the drawing, so it has no folder of its own, and its id and name are its entry in the level.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/document-svg@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .svg.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.svg$"
+    }
+  },
+  "unevaluatedProperties": false
+}

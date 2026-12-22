@@ -241,6 +241,7 @@ export function useSurface({
   of,
   ruled,
   opens = middle,
+  whole,
   menu,
   band,
   unpick,
@@ -254,6 +255,7 @@ export function useSurface({
   ruled?: boolean;
   stretch?: (factor: number, across: number) => number | undefined;
   opens?: (surface: HTMLElement | null) => void;
+  whole?: boolean;
   menu?: (event: MouseEvent) => void;
   band?: ((elements: readonly string[], adds: boolean) => void) | undefined;
   /* selects nothing: a click beside everything (besideEverything), locked or not */
@@ -287,11 +289,13 @@ export function useSurface({
       return;
     }
     const [box, around] = [plane.getBoundingClientRect(), getComputedStyle(surface)];
+    /* while moving to the item is animated, everything is measured as large as the animation has it */
+    const shown = zoom * (surface.getBoundingClientRect().width / surface.offsetWidth || 1);
     const ruler = surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0;
     const wide = surface.clientWidth - Number.parseFloat(around.paddingLeft) - Number.parseFloat(around.paddingRight);
     const high =
       surface.clientHeight - Number.parseFloat(around.paddingTop) - Number.parseFloat(around.paddingBottom) - ruler;
-    const level = Math.min(1, wide / (box.width / zoom), high / (box.height / zoom));
+    const level = Math.min(1, wide / (box.width / shown), high / (box.height / shown));
     next.current = 'opens';
     zoomed.set(of, Math.min(ZOOM.most, Math.max(ZOOM.least, Math.floor(level * 100) / 100)));
     redraw(count => count + 1);
@@ -299,6 +303,10 @@ export function useSurface({
   useLayoutEffect(() => {
     const surface = room.current;
     if (!surface) {
+      return;
+    }
+    if (whole && !zoomed.has(of) && surface.clientWidth && surface.querySelector('.dg')) {
+      fit();
       return;
     }
     const held = next.current;

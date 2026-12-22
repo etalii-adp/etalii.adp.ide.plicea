@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 480" width="1200" height="480" font-family="Inter, Segoe UI, sans-serif">
+  <title>The journey of a meter reading</title>
+  <defs>
+    <linearGradient id="sau4pd0vyb2eysme8eboqghkra" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#dbeafe"/>
+      <stop offset="1" stop-color="#f8fafc"/>
+    </linearGradient>
+  </defs>
+  <rect id="s4b6pj2z6znvpaunzgoqoirvlu" width="1200" height="480" rx="24" fill="url(#sau4pd0vyb2eysme8eboqghkra)">
+    <title>Background</title>
+  </rect>
+  <text id="s1edjsbpvyyw6kn3nqca2rgvtw" x="60" y="78" font-size="34" font-weight="bold" fill="#0f172a">The journey of a meter reading</text>
+  <text id="sb2l67xrv5q9au4bid9vats1a9" x="60" y="110" font-size="18" fill="#475569">From the hallway to the dashboard within fifteen minutes</text>
+  <g id="s3jjsklb6o84htzpg5zv4741o8">
+    <title>Radio</title>
+    <path d="M206 250 C241 222 304 222 341 246" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M327 234 L345 249 L322 254 Z" fill="#f59e0b"/>
+    <text x="277.5" y="208" text-anchor="middle" font-size="15" fill="#92400e">radio, encrypted</text>
+  </g>
+  <g id="s52md3gjgataic9su7ysjin398">
+    <title>Mobile network</title>
+    <path d="M475 250 C510 222 573 222 610 246" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M596 234 L614 249 L591 254 Z" fill="#f59e0b"/>
+    <text x="546.5" y="208" text-anchor="middle" font-size="15" fill="#92400e">4G, every 15 min</text>
+  </g>
+  <g id="s9rxwhogo69okzm1p7q18nd5aa">
+    <title>Stream</title>
+    <path d="M744 250 C779 222 842 222 879 246" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M865 234 L883 249 L860 254 Z" fill="#f59e0b"/>
+    <text x="815.5" y="208" text-anchor="middle" font-size="15" fill="#92400e">checked events</text>
+  </g>
+  <g id="s9gjmyzuir2dczm1ylknkxw2h6">
+    <title>Smart meter</title>
+    <circle cx="143" cy="250" r="62" fill="#ffffff" stroke="#1e40af" stroke-width="4"/>
+    <rect x="113" y="215" width="60" height="70" rx="8" fill="#1e40af"/>
+    <rect x="122" y="225" width="42" height="20" rx="3" fill="#bbf7d0"/>
+    <text x="143" y="241" text-anchor="middle" font-size="15" font-family="monospace" fill="#14532d">4821</text>
+    <path d="M147 252 L134 268 L143 268 L139 280 L153 263 L144 263 Z" fill="#fbbf24"/>
+    <text x="143" y="348" text-anchor="middle" font-size="21" font-weight="bold" fill="#0f172a">Smart meter</text>
+    <text x="143" y="374" text-anchor="middle" font-size="15" fill="#475569">measures, 230 V</text>
+  </g>
+  <g id="s2nhdmww8dstkacmv5lld6rf0e">
+    <title>Gateway</title>
+    <circle cx="412" cy="250" r="62" fill="#ffffff" stroke="#1e40af" stroke-width="4"/>
+    <rect x="378" y="256" width="68" height="26" rx="6" fill="#1e40af"/>
+    <circle cx="391" cy="269" r="4" fill="#4ade80"/>
+    <circle cx="405" cy="269" r="4" fill="#fbbf24"/>
+    <path d="M432 256 L432 224" fill="none" stroke="#1e40af" stroke-width="4" stroke-linecap="round"/>
+    <path d="M416 230 A16 16 0 0 1 448 230" fill="none" stroke="#1e40af" stroke-width="4" stroke-linecap="round"/>
+    <text x="412" y="348" text-anchor="middle" font-size="21" font-weight="bold" fill="#0f172a">Gateway</text>
+    <text x="412" y="374" text-anchor="middle" font-size="15" fill="#475569">collects a street</text>
+  </g>
+  <g id="s1eb94omhbwivudc9waqetyh9k">
+    <title>Ingestion</title>
+    <circle cx="681" cy="250" r="62" fill="#ffffff" stroke="#1e40af" stroke-width="4"/>
+    <path d="M649 226 A32 11 0 0 1 713 226 L713 274 A32 11 0 0 1 649 274 Z" fill="#1e40af"/>
+    <ellipse cx="681" cy="226" rx="32" ry="11" fill="#93c5fd"/>
+    <path d="M665 257 L677 269 L699 245" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="681" y="348" text-anchor="middle" font-size="21" font-weight="bold" fill="#0f172a">Ingestion</text>
+    <text x="681" y="374" text-anchor="middle" font-size="15" fill="#475569">checks and stores</text>
+  </g>
+  <g id="s4yprexyexouh6nyafwh7lzvve">
+    <title>Dashboard</title>
+    <circle cx="950" cy="250" r="62" fill="#ffffff" stroke="#1e40af" stroke-width="4"/>
+    <rect x="914" y="218" width="72" height="50" rx="6" fill="#1e40af"/>
+    <path d="M923 258 L937 244 L949 250 L963 230 L977 236" fill="none" stroke="#fbbf24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M950 268 L950 282 M934 283 L966 283" fill="none" stroke="#1e40af" stroke-width="5" stroke-linecap="round"/>
+    <text x="950" y="348" text-anchor="middle" font-size="21" font-weight="bold" fill="#0f172a">Dashboard</text>
+    <text x="950" y="374" text-anchor="middle" font-size="15" fill="#475569">shows and forecasts</text>
+  </g>
+  <g id="scpbwutwto2stgg1sei988gyrv">
+    <title>Privacy note</title>
+    <rect x="1040" y="196" width="130" height="112" rx="10" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+    <text x="1054" y="224" font-size="15" font-weight="bold" fill="#92400e">Privacy</text>
+    <text x="1054" y="248" font-size="14" fill="#92400e"><tspan x="1054">No names go</tspan><tspan x="1054" dy="19">along, only</tspan><tspan x="1054" dy="19">a meter key.</tspan></text>
+  </g>
+  <path id="s3k06cv4sbb0r3skk3xrdh8l0h" d="M60 426 L1140 426" fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="14 10">
+    <title>Street</title>
+  </path>
+</svg>

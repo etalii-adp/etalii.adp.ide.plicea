@@ -1002,3 +1002,15 @@ An image (`adp/document-image`) is one file ending in `.image.json`, an element 
 | `marks[].points` | The line of a pen: across and down by turns, each a share (0 to 1) of its width and height |
 
 Places and sizes are in pixels of the picture as it stands once it is turned and mirrored, from its top left, whatever is cropped of it. A picture file that is not there or is no picture, a crop that reaches out of the picture, and a drawing that cannot be shown are rows in the Problems.
+
+## 21. An SVG drawing: an SVG file as it is
+
+An SVG drawing (`adp/document-svg`) is one `.svg` file, an element of its level, in the Scalable Vector Graphics that browsers and drawing programs read and write. Plicea adds nothing of its own to the format:
+
+- An element is known by its `id`. One that has none is known by its place until it is linked with an item of another document, which gives it an id. An element drawn in Plicea has one from the start: a letter and 25 characters.
+- What an element is called is its `<title>`, which a browser shows as its tooltip.
+- A change is written over just the attributes, the text or the elements it concerns. The rest of the file, with its comments, its line ends, its style sheets and what Inkscape, Illustrator or Figma keep in it for themselves, stays to the character.
+- A move is written into the places of a shape (`x`, `cx`, `d` and so on) where nothing turns or scales it, and into its `transform` otherwise. A colour is written where the element has it: in its `style`, or else as an attribute.
+- A picture that is added is held in the file as a `data:` address, so that the file stays one file.
+
+A file that is no well-formed XML or whose root is not `svg` is shown as its text, or as a designer that says what is wrong, and is an error in the Problems on the line it is wrong. So is a size, a path, a transform or a `viewBox` that cannot be read. Warnings are an id used twice, a reference to an element that is not there, and what the file brings that Plicea does not run or show: scripts, event handlers, `foreignObject`, and pictures, fonts and style sheets from elsewhere.

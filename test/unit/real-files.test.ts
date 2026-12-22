@@ -454,6 +454,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'scribbles in scribbles',
       'speckit in speckit',
       'structural-formula in structural-formula',
+      'svg in svg',
       'timeline in timeline',
     ],
   );
