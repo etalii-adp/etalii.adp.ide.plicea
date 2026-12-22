@@ -68,11 +68,31 @@ export function useEntries({ row, on, off }: { row: EntriesRow; on: EntriesActio
   const keep = (next: readonly Entry[]) => {
     on.change(row.key, JSON.stringify(next));
   };
-  const move = (at: number, by: number) => {
+  /* what an entry holds of a column: of a choice its first where it says none */
+  const heldOf = (entry: Entry, column: EntryColumn): string => entry[column.key] ?? column.options?.[0]?.[0] ?? '';
+  /* where an entry goes that is moved up (-1) or down (1): the place of the next one its order counts among, or none */
+  const orders = columns.find(column => column.orders);
+  const nextOf = (at: number, by: -1 | 1): number | undefined => {
+    const own = present(entries[at], 'entries[at]');
+    for (let to = at + by; to >= 0 && to < entries.length; to += by) {
+      if (!orders || heldOf(present(entries[to], 'entries[to]'), orders) === heldOf(own, orders)) {
+        return to;
+      }
+    }
+    return undefined;
+  };
+  const move = (at: number, by: -1 | 1) => {
+    const to = nextOf(at, by);
+    if (to === undefined) {
+      return;
+    }
     const next = [...entries];
-    const [one] = next.splice(at, 1);
-    next.splice(at + by, 0, present(one, 'one'));
+    next[at] = present(entries[to], 'entries[to]');
+    next[to] = present(entries[at], 'entries[at]');
     keep(next);
+  };
+  const set = (at: number, column: string, value: string) => {
+    keep(entries.map((one, index) => (index === at ? { ...one, [column]: value } : one)));
   };
   const remove = (at: number) => {
     const gone = present(entries[at], 'entries[at]');
@@ -83,7 +103,8 @@ export function useEntries({ row, on, off }: { row: EntriesRow; on: EntriesActio
     }
     keep(entries.filter((_, index) => index !== at));
   };
-  /* the number, a field for each column, the first one the widest, and the three buttons */
-  const template = `18px ${columns.map((_, at) => (at === 0 ? 'minmax(0, 4fr)' : 'minmax(0, 1.6fr)')).join(' ')} 22px 22px 22px`;
-  return { row, on, entries, columns, locked, keep, move, remove, template };
+  /* the number, a field for each column, the first one that is typed in the widest, and the three buttons */
+  const widest = columns.findIndex(column => column.kind === 'text');
+  const template = `18px ${columns.map((_, at) => (at === widest ? 'minmax(0, 4fr)' : 'minmax(0, 1.6fr)')).join(' ')} 22px 22px 22px`;
+  return { row, on, entries, columns, locked, heldOf, nextOf, set, move, remove, template };
 }

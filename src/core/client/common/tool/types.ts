@@ -229,10 +229,14 @@ export interface ToolSetting {
 export interface EntryColumn {
   readonly key: string;
   readonly label: string;
-  readonly kind: 'text' | 'secret';
-  readonly placeholder?: string;
+  readonly kind: 'text' | 'secret' | 'choice';
+  /* what can be chosen of a choice: the first where the entry says none */
+  readonly options?: ReadonlyArray<readonly [string, string]>;
+  /* whether the order of the entries counts only among those that hold the same choice: one moves past those alone */
+  readonly orders?: true;
+  readonly placeholder?: string | ((entry: Readonly<Record<string, string>>) => string);
   /* why what was typed in it is refused, where it is: the field says so and keeps what it held */
-  readonly refused?: (value: string) => string | undefined;
+  readonly refused?: (value: string, entry: Readonly<Record<string, string>>) => string | undefined;
 }
 export interface ToolboxEntry {
   readonly id: string;
