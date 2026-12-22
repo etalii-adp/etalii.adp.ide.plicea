@@ -1,5 +1,5 @@
 /* A component, as the catalogue has it. */
-import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'component',
@@ -23,6 +23,13 @@ export const needs = [
   { tool: 'library-designers', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'app',
+  about: 'Design one part of a user interface: what it takes, its code and its styles.',
+  keywords: ['web', 'UI', 'component', 'design system', 'React', 'frontend'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
@@ -30,4 +37,4 @@ export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 export const tag = 'showcase';
 
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn, tag } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, tag, discovery } satisfies ToolShared;

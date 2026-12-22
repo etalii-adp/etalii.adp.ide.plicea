@@ -4,7 +4,7 @@
    that builds a formula up as it is typed; the sheet of formula cards, derivation chains, branches, frames and folds on
    an infinite canvas; and the drawing of both by the browser's own MathML. It knows no file of its own and has no kind:
    it cannot be placed in the hierarchy (etalii.adp spec 113, FR-007). The tools that use it depend on it as on any tool. */
-import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of XML it reads MathML and OpenMath with */
 export const needs = [{ tool: 'library-xml', range: '>=0.0.1 <1.0.0' }] as const satisfies readonly ToolNeed[];
@@ -12,7 +12,14 @@ export const needs = [{ tool: 'library-xml', range: '>=0.0.1 <1.0.0' }] as const
 /* what Settings > Tools call it */
 export const label = 'Math library';
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'parts',
+  about: 'The formulas and the math keyboard the mathematics tools share.',
+  keywords: ['library', 'mathematics', 'formula', 'MathML'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { needs, label, runsOn } satisfies ToolShared;
+export const tool = { needs, label, runsOn, discovery } satisfies ToolShared;

@@ -44,6 +44,7 @@ import { pageChanged, state, toolChanged } from './state';
 import { openedProject, pageStorage } from './storage';
 import type { EntryColumn, ToolSetting } from '../tool/types';
 import type { Tag } from '../settings/dialog';
+import type { FoundBy } from '../settings/tool-words';
 import { present } from '../../../platform/present';
 
 export type LevelName = 'host' | 'user' | 'workspace' | 'project';
@@ -69,6 +70,8 @@ export interface Setting {
   readonly tip?: string;
   /* the tag of the row's tool, as "showcase", and what the dialog says of it in a tooltip */
   readonly tag?: Tag;
+  /* what the row's tool is found by, which the Structured view of Tools shows */
+  readonly foundBy?: FoundBy;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
   readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
   readonly options?: ReadonlyArray<readonly [string, string]>;
@@ -100,6 +103,7 @@ export const PAGES = {
   keymap: 'Keymap',
   canvas: 'Canvas',
   tools: 'Tools',
+  features: 'Features',
   collaboration: 'Collaboration',
   git: 'Git',
   updates: 'Updates',
@@ -109,6 +113,8 @@ export const PAGES = {
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
     'The tools that can be used in this project, where each can run, and the version of each. Web is the online version of Plicea, and local is Plicea on a computer: the desktop app or the service. The tool itself says where it runs, and a tool that does not run where you use Plicea is off there. A tool that is switched off is not loaded: what it would show opens as text. A tool with settings of its own has them in its settings panel, under its row: open the row to see them. They are kept at the level chosen at the top, as every other setting is. Latest is the newest release of a tool, Latest preview its newest version of all, previews included; each version there is is listed with where it is: the one this Plicea comes with, and those of the folders and git repositories tools are found in. Everyone who works in a project runs the versions it chose, so a version is chosen for the project, the workspace or the host instance. A version of a folder or a repository is code this computer runs: the places are set for the workspace or the host instance, never in a project’s files. A folder holds packages of tools (a tool.json beside their code, as tool-package.mjs makes them); a repository has a tag <tool>@<version> for each version.',
+  [PAGES.features]:
+    'Other ways to work with Plicea that you can choose. Each is kept at the level chosen at the top: for you, or for everyone in a project, a workspace or a host instance.',
   [PAGES.canvas]:
     'What the mouse does on every canvas: the canvas of an area or a group and every tool that draws on one (a causal loop, a dependency graph, a mind map, a timeline, a hype cycle, a radar, a Wardley map, Scribbles, a map). The same everywhere, and not set here: a drag on an element moves it with what is selected, a click selects it alone, a double click works with it, a right click opens its menu, and the left button with Space held moves the canvas. A canvas that selects nothing with a frame, as a mind map or a map, is moved by a left drag either way. A canvas with a wheel gesture of its own, as the timeline that stretches its time, has it on Ctrl and the wheel where the wheel zooms, and on Alt and the wheel where it moves the canvas. The defaults hold for everyone until the host instance, you, the workspace or the project sets another.',
   [PAGES.updates]:
@@ -118,6 +124,9 @@ export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.git]:
     'Who your commits in the online version are by. They stay in this browser and reach no repository. Left empty, they are by the visitor of the online version.',
 };
+/* the feature that says how Settings > Tools shows the tools (Peter, 2026-12-22), and its Structured view */
+export const TOOLS_VIEW = 'features.toolsView';
+export const STRUCTURED = 'structured';
 /* how often the desktop app looks for a newer version, in minutes, 0 for only at its start and when asked (src/desktop/
    updates.cjs); the page is the app's alone */
 export const UPDATE_EVERY = 'updates.every';
@@ -297,6 +306,24 @@ const CANVAS: readonly Setting[] = [
   },
 ];
 
+/* The features a person can choose, a row each on Features: a feature that changes how a person works with something is
+   added here, with what it was before as its first option and its fallback. */
+const FEATURES: readonly Setting[] = [
+  {
+    key: TOOLS_VIEW,
+    page: PAGES.features,
+    label: 'Tools view',
+    about:
+      'How Settings > Tools shows the tools. Standard is one list of every tool, by name. Structured groups them by what you want to do, says what each is for, and finds them by keywords, by kind and by the files they work with.',
+    kind: 'choice',
+    options: [
+      ['standard', 'Standard'],
+      [STRUCTURED, 'Structured'],
+    ],
+    fallback: 'standard',
+  },
+];
+
 const FIXED: readonly Setting[] = [
   {
     key: 'appearance.theme',
@@ -375,6 +402,7 @@ const FIXED: readonly Setting[] = [
     placeholder: 'visitor@showcase.plicea.net',
   },
   ...CANVAS,
+  ...FEATURES,
   ...(Object.keys(DEFAULT_KEYS) as Command[]).map((command): Setting => ({
     key: 'keymap.' + command,
     page: PAGES.keymap,
@@ -406,6 +434,30 @@ function tagOf(tool: string): Tag | undefined {
   const tag = openedProject()?.layers.toolTags[tool];
   return tag ? { name: tag, about: TAGS_SAID[tag] ?? `This tool is tagged "${tag}".` } : undefined;
 }
+/* What a tool is found by in the Structured view of Tools: what it says of itself, and what its kind says of it. A tool
+   that says nothing, as one of a package made elsewhere may, is found by its name and its kind. */
+function foundByOf(name: string, tool: string): FoundBy {
+  const said = openedProject()?.layers.toolDiscoveries[tool];
+  const { kinds, words } = pageStorage().catalogue;
+  const kind = Object.hasOwn(kinds, name) ? kinds[name] : undefined;
+  const word = kind?.tool ? words[kind.tool] : undefined;
+  const ending = endingOf(kind?.stored);
+  return {
+    purpose: said?.purpose ?? '',
+    about: said?.about ?? '',
+    keywords: said?.keywords ?? [],
+    ...(word ? { word } : {}),
+    ...(ending ? { ending } : {}),
+    ...(kind ? { icon: kind.icon, colour: `c-${kind.colour}` } : {}),
+  };
+}
+/* the ending, or the name, of the files a kind is kept as, where that says something of it: .adp is every tool's, and a
+   folder of several files has no one ending */
+function endingOf(stored: string | readonly string[] | undefined): string {
+  const files = typeof stored === 'string' ? [stored] : (stored ?? []);
+  const file = files.length === 1 ? (files[0] ?? '') : '';
+  return file === '@' || file === '.adp' ? '' : file.replace(/^(?:\*|\.\/)/, '');
+}
 /* The row of a tool on Tools, the same for every tool: whether it is used, and at which version, beside each other.
    A tool is named by its kind, or, where it has none, by the name it is called (OSM Overpass). */
 function toolRow(name: string, label: string, tool: string): Setting[] {
@@ -418,6 +470,7 @@ function toolRow(name: string, label: string, tool: string): Setting[] {
       fallback: true,
       ...needsNote(tool || name),
       tag: tagOf(tool || name),
+      foundBy: foundByOf(name, tool || name),
     },
     {
       key: TOOL_VERSION_KEY + name,

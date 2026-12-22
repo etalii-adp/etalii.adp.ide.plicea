@@ -9,6 +9,8 @@ import semver from 'semver';
 import {
   starterIn,
   EVERY_PLACE,
+  type Purpose,
+  type ToolDiscovery,
   type ToolKind,
   type ToolNeed,
   type ToolPlace,
@@ -520,6 +522,20 @@ export const placesOf = (one: {
   readonly package: Pick<ToolPackage, 'runsOn'>;
   readonly shared: Partial<Pick<ToolShared, 'runsOn'>>;
 }): readonly ToolPlace[] => one.package.runsOn ?? one.shared.runsOn ?? EVERY_PLACE;
+/* What a person finds a version that was loaded by, as it says itself; nothing where it says none, or not in the shape
+   of one (ToolDiscovery), as a package made elsewhere may: it is found by its name alone then. */
+export function discoveryOf(shared: Partial<Pick<ToolShared, 'discovery'>> | undefined): ToolDiscovery | undefined {
+  const said: Partial<Record<keyof ToolDiscovery, unknown>> | undefined = shared?.discovery;
+  if (!said || typeof said !== 'object' || typeof said.purpose !== 'string' || typeof said.about !== 'string') {
+    return undefined;
+  }
+  const keywords: readonly unknown[] = Array.isArray(said.keywords) ? said.keywords : [];
+  return {
+    purpose: said.purpose as Purpose,
+    about: said.about,
+    keywords: keywords.filter((word): word is string => typeof word === 'string'),
+  };
+}
 
 /* The tools that do not run at a place, by their folders: those that say they do not, and those that cannot run
    without one of them. A system tool runs on each place (test/unit/tool-places.test.ts). */
@@ -541,7 +557,7 @@ export function notRunningOn(
 }
 /* The sets as an entry point gives them at the place it runs: without what the tools do that do not run there, as a
    project that switched them off has them (setWithout), with which those are, where each tool can run and its tag,
-   which the pages are told (layers.proto, tools_off, tool_places and tool_tags). */
+   which the pages are told (layers.proto, tools_off, tool_places, tool_tags and tool_discoveries). */
 export function givenHere(tools: GivenTools, statements: Statements, place: ToolPlace): GivenTools {
   const named = statements.named ?? {};
   const notHere = notRunningOn(place, named);
@@ -551,6 +567,9 @@ export function givenHere(tools: GivenTools, statements: Statements, place: Tool
     notHere: [...notHere],
     places: Object.fromEntries(Object.entries(named).map(([tool, said]) => [tool, said.runsOn])),
     tags: Object.fromEntries(Object.entries(named).flatMap(([tool, said]) => (said.tag ? [[tool, said.tag]] : []))),
+    discoveries: Object.fromEntries(
+      Object.entries(named).flatMap(([tool, said]) => (said.discovery ? [[tool, said.discovery]] : [])),
+    ),
   };
 }
 

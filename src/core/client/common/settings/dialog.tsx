@@ -8,6 +8,7 @@ import { ico } from '../symbols';
 import { InfoTip } from './info-tip.tsx';
 import { WaitingSplash } from '../tool/shared/waiting-splash.tsx';
 import { Entries, EntriesAdd } from './entries.tsx';
+import { StructuredTools, ToolSaid } from './structured.tsx';
 import {
   type SettingRow,
   NOT_SET_FROM,
@@ -276,6 +277,8 @@ export const SettingRowShown = (props: {
   sought?: string;
   /* whether why it cannot be set here is said by the warning beside its tool's name instead of under the row */
   quiet?: boolean;
+  /* finds the tools with a word of a tool's row, where the row shows what it is found by */
+  seek?: (word: string) => void;
 }): VNode => {
   const {
     row,
@@ -314,6 +317,7 @@ export const SettingRowShown = (props: {
         ) : (
           ''
         )}
+        {row.foundBy ? <span class="st-icon">{ico(row.foundBy.icon ?? 'puzzle', row.foundBy.colour)}</span> : ''}
         <label htmlFor={'st-' + row.key} title={row.tip}>
           {row.label}
         </label>
@@ -358,6 +362,7 @@ export const SettingRowShown = (props: {
       ) : (
         <span class="st-reset" />
       )}
+      {row.foundBy ? <ToolSaid by={row.foundBy} sought={props.sought ?? ''} seek={props.seek ?? on.seek} /> : ''}
       {row.kind === 'entries' ? <Entries row={row} on={on} off={off} /> : ''}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
       {row.locked && !quiet && row.kind !== 'toggle' ? <small class="st-note st-locked">{row.locked}</small> : ''}
@@ -396,7 +401,22 @@ export const SettingRowShown = (props: {
 };
 
 export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsActions }): VNode => {
-  const { level, seeking, rows, foldOf, toggle, sections, own, shown, on } = useSettingsDialog(props);
+  const { level, seeking, rows, foldOf, toggle, sections, own, structured, shown, on } = useSettingsDialog(props);
+  const drawn = (row: SettingRow, sought: string, seek?: (word: string) => void): VNode => (
+    <SettingRowShown
+      key={row.key}
+      row={row}
+      on={on}
+      levelName={level?.name ?? ''}
+      order={shown.levels.map(one => one.name)}
+      fold={foldOf(row)}
+      toggle={() => {
+        toggle(row.key);
+      }}
+      sought={sought}
+      seek={seek}
+    />
+  );
 
   return (
     <div class="st-dialog" id="settings">
@@ -420,20 +440,10 @@ export const SettingsDialog = (props: { shown: SettingsShown; on: SettingsAction
         </div>
         {own ? '' : <LevelPicker levels={shown.levels} level={shown.level} choose={on.level} />}
         <div class="st-rows" hidden={own}>
-          {rows.length ? (
-            rows.map(row => (
-              <SettingRowShown
-                row={row}
-                on={on}
-                levelName={level?.name ?? ''}
-                order={shown.levels.map(one => one.name)}
-                fold={foldOf(row)}
-                toggle={() => {
-                  toggle(row.key);
-                }}
-                sought={shown.sought}
-              />
-            ))
+          {structured ? (
+            <StructuredTools rows={rows} draw={drawn} />
+          ) : rows.length ? (
+            rows.map(row => drawn(row, shown.sought))
           ) : (
             <div class="hint">{`No setting is called "${shown.sought}".`}</div>
           )}

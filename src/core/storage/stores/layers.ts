@@ -64,6 +64,10 @@ export class LayersStore {
   toolPlaces: Readonly<Record<string, readonly string[]>> = {};
   /* the tag of each tool that has one, by its folder (layers.proto, tool_tags) */
   toolTags: Readonly<Record<string, string>> = {};
+  /* what a person finds each tool by that says it, by its folder (layers.proto, tool_discoveries) */
+  toolDiscoveries: Readonly<
+    Record<string, { readonly purpose: string; readonly about: string; readonly keywords: readonly string[] }>
+  > = {};
   private readonly call: ProjectCall;
   /* Reload may take minutes where the program builds the tools of a clone again (npm run application): its call is
      answered once that is done, not given up after the few seconds any other call may take */
@@ -186,6 +190,12 @@ export class LayersStore {
     this.toolsOff = snapshot.toolsOff.map(({ tool, takenOut, notHere }) => ({ tool, takenOut, notHere }));
     this.toolPlaces = Object.fromEntries(snapshot.toolPlaces.map(({ tool, runsOn }) => [tool, [...runsOn]]));
     this.toolTags = { ...snapshot.toolTags };
+    this.toolDiscoveries = Object.fromEntries(
+      Object.entries(snapshot.toolDiscoveries).map(([tool, { purpose, about, keywords }]) => [
+        tool,
+        { purpose, about, keywords: [...keywords] },
+      ]),
+    );
     for (const listener of this.listeners) {
       listener();
     }

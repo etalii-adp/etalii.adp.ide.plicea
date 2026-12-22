@@ -5,7 +5,7 @@
    tools-given.ts), so that a module that reads them as it is loaded finds them there. */
 import type { Sharing } from '../storage/collaborate/forms';
 import type { DiskForm, FolderForm, FolderReader } from '../platform/disk';
-import type { Starter, ToolIo, ToolKind, ToolNamed, ToolPlace, WizardPart } from '../platform/kind';
+import type { Starter, ToolDiscovery, ToolIo, ToolKind, ToolNamed, ToolPlace, WizardPart } from '../platform/kind';
 import type { ToolFunction } from '../platform/service/functions';
 import { knowFormerly } from '../platform/formerly';
 import type { InsideForm } from '../platform/service/inside';
@@ -92,6 +92,8 @@ export interface GivenTools {
   readonly places?: Readonly<Record<string, readonly ToolPlace[]>>;
   /* the tag of each tool that has one, by its folder (ToolShared.tag) */
   readonly tags?: Readonly<Record<string, string>>;
+  /* what a person finds each tool by that says it, by its folder (ToolShared.discovery) */
+  readonly discoveries?: Readonly<Record<string, ToolDiscovery>>;
 }
 
 /* what a page gives: of each set only what the pages read */
@@ -172,6 +174,8 @@ export const toolsNotHere = (): readonly string[] => sets().notHere ?? [];
 export const toolPlaces = (): Readonly<Record<string, readonly ToolPlace[]>> => sets().places ?? {};
 /* the tag of each tool that has one, by its folder */
 export const toolTags = (): Readonly<Record<string, string>> => sets().tags ?? {};
+/* what a person finds each tool by that says it, by its folder */
+export const toolDiscoveries = (): Readonly<Record<string, ToolDiscovery>> => sets().discoveries ?? {};
 export const readersGiven = (): Readonly<Record<string, FolderReader<unknown>>> => sets().readers ?? {};
 
 /* one set of several, as one catalogue: a kind in two of them is a mistake */

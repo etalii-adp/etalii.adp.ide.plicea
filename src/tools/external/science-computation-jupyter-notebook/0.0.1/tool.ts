@@ -3,7 +3,7 @@
    saved, checked against nbformat's own schema whenever it changes, and run with Python in the page or with a
    Jupyter's kernels. In the family Science, beside the math tools (specs 121, 122). It takes the place of the notebook
    editor of the analysis tools, whose items it reads as its own. */
-import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'jupyter-notebook',
@@ -35,8 +35,15 @@ export const needs = [
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'science',
+  about: 'Combine code, text and results in one notebook.',
+  keywords: ['Jupyter', 'Python', 'data science', 'notebook', 'analysis', 'ipynb', 'computation'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, discovery } satisfies ToolShared;

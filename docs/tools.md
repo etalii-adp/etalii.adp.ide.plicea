@@ -151,6 +151,22 @@ export const tag = 'showcase';
 
 Settings > Tools shows it as a tag beside the tool's name, with a tooltip that says what it means (`TAGS_SAID` in `src/core/client/common/ide/layered.ts`), and has a row for the tool also where its kind opens as text. The snapshot of the levels tells the pages (`tool_tags` in `layers.proto`), and a version that was loaded says its own. A `showcase` tool is an example: it shows what such a tool could look like, with made-up results or as a simple form or text editor, and does not do all of its work. One that becomes a real tool drops the tag in the same change; `test/unit/tool-places.test.ts` lists the tools that have a tag.
 
+### What a person finds a tool by
+
+A tool says what a person finds it by in the `discovery` of its `tool.ts` (`ToolDiscovery` in `src/core/platform/kind.ts`): the `purpose` it is for, one of `PURPOSES` there, what it does in one short sentence (`about`), and 2 to 8 `keywords`: what it is also known as, the work it is for and the technologies it is about, for a person who does not know what the tool is called:
+
+```ts
+export const discovery = {
+  purpose: 'think',
+  about: 'Put what lasts, what matters and what leads to what on a scale of time.',
+  keywords: ['planning', 'roadmap', 'schedule', 'milestones'],
+} as const satisfies ToolDiscovery;
+```
+
+Every tool that has a row on Settings > Tools says it (`test/unit/tool-discovery.test.ts`). The snapshot of the levels tells the pages (`tool_discoveries` in `layers.proto`), and a version that was loaded says its own. A tool of a package made elsewhere that says nothing, or a purpose Plicea does not know, is listed under Other tools and found by its name, its kind and the ending of its files.
+
+The Structured view of Settings > Tools is made of it (`src/core/client/common/settings/structured.ts` and `structured.tsx`; the words a tool is found by are `tool-words.ts`): a field that asks what a person wants to do, filters on the kind of tool, on tools with settings and on those that are off, and the tools in a group for each purpose, the libraries last. Each tool shows its sentence and its keywords, and a click on one finds the tools that share it. The rows are those of the Standard view, so a tool can be switched, set to a version and opened to its settings in either. Which view shows is the feature **Tools view** of Settings > Features (`features.toolsView`, `standard` unless a level sets `structured`). A feature that changes how a person works with something is a setting of that page (`FEATURES` in `src/core/client/common/ide/layered.ts`), with how it was before as its first option and its fallback.
+
 ### What a tool depends on
 
 Every tool says, in its `needs` (its `tool.ts`), the other tools it depends on, each by its folder with the versions of it that fit as an [npm semantic version range](https://docs.npmjs.com/cli/v6/using-npm/semver) (`range`: `>=0.0.1 <1.0.0`, `^1.2.0`, `~1.2.0`, `1.x`, `1.0.0 - 2.0.0`, `<0.5.0 || >=2.0.0`), and whether it runs without it (`optional`); a need is required unless it says it is optional. The type is `ToolNeed` in `src/core/platform/kind.ts`, and the list is written as a literal, which `scripts/tool-needs.mjs` reads for the checks, the packages and the tests that take tools away:

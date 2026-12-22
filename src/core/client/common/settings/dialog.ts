@@ -3,6 +3,7 @@
 import type { EntryColumn } from '../tool/types';
 import type { ComponentChild } from 'preact';
 import { found } from './search';
+import { toolFound, type FoundBy } from './tool-words';
 import { useEffect, useState } from 'preact/hooks';
 
 /* a setting as a row of a page: what holds of it, the level that says so, what the level changes are kept at sets of
@@ -53,6 +54,8 @@ export interface SettingRow {
   tip?: string;
   /* the tag of the row's tool, shown beside its name */
   tag?: Tag;
+  /* what a tool's row is found by in the Structured view of Tools, which alone hands it: the row then shows it */
+  foundBy?: FoundBy;
   /* what its tool is asked to say what it comes to where the program runs, with the tool's settings as the dialog holds
      them: the row says the answer below its field */
   found?: FoundAsked;
@@ -104,6 +107,8 @@ export interface SettingsShown {
   level: string;
   rows: ReadonlyArray<SettingRow & { page: string }>;
   sections: readonly SettingsSection[];
+  /* the page whose rows show in groups with a field of their own, as the Tools in the Structured view */
+  structured?: string;
 }
 
 export interface SettingsActions {
@@ -182,6 +187,7 @@ export function withPanels<Row extends SettingRow>(rows: readonly Row[]): Row[] 
 /* whether a row is found by what is typed in the field that searches: by its own words, or by those of a setting in its
    panel */
 export const rowFound = (sought: string, row: SettingRow & { page?: string }): boolean =>
+  (!!row.foundBy && toolFound(sought, row)) ||
   found(sought, [
     row.label,
     ...(row.page ? [row.page] : []),
@@ -245,7 +251,9 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   );
   /* where only pages of their own are shown, no level is chosen: each keeps its fields in its own way */
   const own = sections.length > 0 && !rows.length;
-  return { level, seeking, rows, foldOf, toggle, sections, own, shown, on };
+  /* the Tools in the Structured view; what the dialog's own field finds is listed as on every page */
+  const structured = !seeking && !!shown.structured && shown.page === shown.structured;
+  return { level, seeking, rows, foldOf, toggle, sections, own, structured, shown, on };
 }
 
 /* what SettingRowShown shows and what its events do, worked out before it is drawn */

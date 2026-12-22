@@ -3,7 +3,7 @@
    which asks the Overpass API of OpenStreetMap, trying the endpoints its settings list in their order until one
    answers. Its settings panel (Settings > Tools, under its row) lists the endpoints, each with a token and parameters of
    its own, and the User-Agent it is asked with. */
-import type { ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 /* what its settings are kept under and its functions begin with, and what Settings > Tools call it */
 export const named = { name: 'overpass', label: 'OSM Overpass' } as const satisfies ToolNamed;
@@ -22,8 +22,15 @@ export const io = {
   configuredHosts: true,
 } as const satisfies ToolIo;
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'map',
+  about: 'Let the agent look up places in OpenStreetMap.',
+  keywords: ['map', 'GIS', 'OpenStreetMap', 'search', 'places', 'agent', 'geography'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace): it asks the Overpass endpoints, which a browser's tools
    cannot reach */
 export const runsOn = ['local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { named, needs, io, runsOn } satisfies ToolShared;
+export const tool = { named, needs, io, runsOn, discovery } satisfies ToolShared;

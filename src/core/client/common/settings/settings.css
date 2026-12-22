@@ -389,3 +389,112 @@
 .btn.st-busy:disabled {
   cursor: wait;
 }
+
+/* the Structured view of Tools (structured.tsx): a field that asks what a person wants to do, the filters, and the tools in
+   groups that fold, each tool with what it does and its keywords under its name */
+.st-structured {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.st-filters,
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.st-chip {
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1;
+}
+.st-chip:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+.st-chip.hit {
+  border-color: var(--accent);
+  background: var(--sel);
+  color: var(--fg);
+}
+.st-chip:focus-visible,
+.st-group-head:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.st-filter,
+.st-clear {
+  height: 22px;
+}
+.st-found-count {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.st-group {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.st-group-head {
+  display: grid;
+  grid-template-columns: 16px auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 6px;
+  text-align: left;
+}
+.st-group-head:hover {
+  background: var(--hover);
+}
+.st-group-name,
+.st-group-title {
+  font-size: inherit;
+  font-weight: 600;
+}
+.st-group-title {
+  margin: 0;
+  padding: 8px 10px 0;
+}
+.st-group-about,
+.st-group-count,
+.st-group-tools {
+  color: var(--muted);
+  font-size: 12px;
+}
+.st-group-tools {
+  grid-column: 2 / -1;
+}
+.st-group-rows,
+.st-group-title ~ * {
+  padding: 0 10px;
+}
+.st-group-rows > :last-child,
+.st-group-rows > :last-child > .st-row {
+  border-bottom: 0;
+}
+.st-icon {
+  display: inline-flex;
+  flex: none;
+}
+.st-said {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: -4px 0 8px;
+  /* where the tool's name starts, after its icon */
+  padding-left: 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* and after the button of its settings panel too */
+.st-has-panel > .st-said {
+  padding-left: calc(24px + var(--st-fold));
+}
