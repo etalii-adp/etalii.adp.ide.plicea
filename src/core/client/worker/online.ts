@@ -368,6 +368,9 @@ export function online(settings: OnlineSettings): Online {
     Promise.all(
       paths.map(path =>
         settings.fs.promises
+          /* Aikido does not see the check of inside(), which refuses a path that leaves the clone; and these files
+             are in the memory of the browser, not on a computer.
+             nosemgrep: AIK_ts_generic_path_traversal */
           .readFile(inside(path), 'utf8')
           .then(read => (typeof read === 'string' ? read : new TextDecoder().decode(read)))
           .catch(() => null),
