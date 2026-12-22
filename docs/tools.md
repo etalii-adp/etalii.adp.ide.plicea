@@ -139,9 +139,15 @@ The tool alone says it, and nobody changes it; Settings > Tools says it only of 
 
 Where Plicea runs at a place a tool does not run on, the tool is off, with every tool that cannot run without it (`givenHere` in `src/core/loader/loaded.ts`): it does nothing for the pages, the agent or a collaboration, its switch on Settings > Tools is off and an info icon beside its name says why, no item of its kind can be added, and an item that is there shows as its text. The snapshot of the levels tells the pages (`tools_off` with `not_here`, and `tool_places`, in `layers.proto`). The program refuses a package that says it runs on the web alone; a package that says nothing, made before tools did, runs on each. `test/unit/tool-places.test.ts` holds that every tool says it, that a system tool runs on each place, and that a tool runs only where the tools it cannot run without do.
 
-### An example tool
+### The tag of a tool
 
-A tool whose kind says `example: true` in its `tool.ts` is an example: it shows what such a tool could look like, with made-up results or as a simple form or text editor, and does not do all of its work. Settings > Tools has a row for it also where it opens as text, and says so with an exclamation mark beside its name. A tool that becomes a real one drops the line in the same change; `test/unit/tool-places.test.ts` lists the tools that are examples.
+A tool can say how far it is with a word of its own, the `tag` of its `tool.ts` (`ToolShared.tag`), as `preview`, `beta` or `showcase`; most tools have none:
+
+```ts
+export const tag = 'showcase';
+```
+
+Settings > Tools shows it as a tag beside the tool's name, with a tooltip that says what it means (`TAGS_SAID` in `src/core/client/common/ide/layered.ts`), and has a row for the tool also where its kind opens as text. The snapshot of the levels tells the pages (`tool_tags` in `layers.proto`), and a version that was loaded says its own. A `showcase` tool is an example: it shows what such a tool could look like, with made-up results or as a simple form or text editor, and does not do all of its work. One that becomes a real tool drops the tag in the same change; `test/unit/tool-places.test.ts` lists the tools that have a tag.
 
 ### What a tool depends on
 

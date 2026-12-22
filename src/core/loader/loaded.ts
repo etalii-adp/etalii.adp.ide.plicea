@@ -537,8 +537,8 @@ export function notRunningOn(
   return not;
 }
 /* The sets as an entry point gives them at the place it runs: without what the tools do that do not run there, as a
-   project that switched them off has them (setWithout), with which those are and where each tool can run, which the
-   pages are told (layers.proto, tools_off and tool_places). */
+   project that switched them off has them (setWithout), with which those are, where each tool can run and its tag,
+   which the pages are told (layers.proto, tools_off, tool_places and tool_tags). */
 export function givenHere(tools: GivenTools, statements: Statements, place: ToolPlace): GivenTools {
   const named = statements.named ?? {};
   const notHere = notRunningOn(place, named);
@@ -547,6 +547,7 @@ export function givenHere(tools: GivenTools, statements: Statements, place: Tool
     user: setWithout(tools.user, statements, notHere),
     notHere: [...notHere],
     places: Object.fromEntries(Object.entries(named).map(([tool, said]) => [tool, said.runsOn])),
+    tags: Object.fromEntries(Object.entries(named).flatMap(([tool, said]) => (said.tag ? [[tool, said.tag]] : []))),
   };
 }
 

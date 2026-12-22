@@ -305,7 +305,7 @@ export const SettingRowShown = (props: {
           {row.label}
         </label>
         {row.about ? <InfoTip label={row.label} text={row.about} /> : ''}
-        {row.example ? <InfoTip label={row.label} text={row.example} example /> : ''}
+        {row.tag ? <InfoTip label={row.label} text={row.tag.about} tag={row.tag.name} /> : ''}
         {/* why a switch cannot be changed, as a tool that others cannot run without: beside its name, before the warning
             (Peter, 2026-12-22) */}
         {row.kind === 'toggle' && row.locked ? <InfoTip label={row.label} text={row.locked} why /> : ''}

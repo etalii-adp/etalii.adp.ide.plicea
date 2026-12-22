@@ -87,6 +87,8 @@ export interface GivenTools {
      (src/core/loader/loaded.ts, givenHere) */
   readonly notHere?: readonly string[];
   readonly places?: Readonly<Record<string, readonly ToolPlace[]>>;
+  /* the tag of each tool that has one, by its folder (ToolShared.tag) */
+  readonly tags?: Readonly<Record<string, string>>;
 }
 
 /* what a page gives: of each set only what the pages read */
@@ -165,6 +167,8 @@ export const baseTools = (): ToolSet | undefined => sets().base;
 /* the tools that do not run where this entry point does, by their folders, and where each tool can run */
 export const toolsNotHere = (): readonly string[] => sets().notHere ?? [];
 export const toolPlaces = (): Readonly<Record<string, readonly ToolPlace[]>> => sets().places ?? {};
+/* the tag of each tool that has one, by its folder */
+export const toolTags = (): Readonly<Record<string, string>> => sets().tags ?? {};
 export const readersGiven = (): Readonly<Record<string, FolderReader<unknown>>> => sets().readers ?? {};
 
 /* one set of several, as one catalogue: a kind in two of them is a mistake */

@@ -41,13 +41,13 @@ export function useInfoTip({
   label,
   warn = false,
   why = false,
-  example = false,
+  tag,
 }: {
   text: string;
   label: string;
   warn?: boolean;
   why?: boolean;
-  example?: boolean;
+  tag?: string;
 }) {
   const id = useId();
   const icon = useRef<HTMLButtonElement>(null);
@@ -66,8 +66,8 @@ export function useInfoTip({
     ? `Why settings of ${label} cannot be set here`
     : why
       ? `Why ${label} cannot be changed`
-      : example
-        ? `${label} is an example tool`
+      : tag
+        ? `${label}: ${tag}`
         : `About ${label}`;
-  return { id, icon, place, show, hide, text, warn, example, named };
+  return { id, icon, place, show, hide, text, warn, tag, named };
 }

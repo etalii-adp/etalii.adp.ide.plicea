@@ -7,22 +7,16 @@ import { ico } from '../symbols';
 import { styleOf, useInfoTip } from './info-tip';
 
 /* warn draws a warning sign in place of the info icon, for what cannot be done rather than what something is for; why
-   keeps the info icon but says why the setting it stands by cannot be changed; example draws an exclamation mark, for
-   a tool that is an example */
-export const InfoTip = (props: {
-  text: string;
-  label: string;
-  warn?: boolean;
-  why?: boolean;
-  example?: boolean;
-}): VNode => {
-  const { id, icon, place, show, hide, text, warn, example, named } = useInfoTip(props);
+   keeps the info icon but says why the setting it stands by cannot be changed; tag draws a word in a
+   frame in place of the icon, as how far a tool is */
+export const InfoTip = (props: { text: string; label: string; warn?: boolean; why?: boolean; tag?: string }): VNode => {
+  const { id, icon, place, show, hide, text, warn, tag, named } = useInfoTip(props);
 
   return (
     <span class="st-info-at">
       <button
         type="button"
-        class={'st-info' + (warn ? ' st-warn' : example ? ' st-example' : '')}
+        class={'st-info' + (warn ? ' st-warn' : tag ? ' st-tag' : '')}
         ref={icon}
         aria-label={named}
         data-warn={warn ? '' : undefined}
@@ -41,7 +35,7 @@ export const InfoTip = (props: {
           hide();
         }}
       >
-        {example ? '!' : ico(warn ? 'warning' : 'info')}
+        {tag ?? ico(warn ? 'warning' : 'info')}
       </button>
       <span
         class={'st-tip' + (place?.above ? ' above' : '')}

@@ -26,7 +26,7 @@ import {
 import { accountOf, type Workspace } from './shared';
 import { textOrder } from '../../../platform/order';
 import { present } from '../../../platform/present';
-import { toolPlaces, toolsNotHere } from '../../../loader/set';
+import { toolPlaces, toolsNotHere, toolTags } from '../../../loader/set';
 
 /* the names of the files the levels are kept in */
 export const HOST_SETTINGS = 'host-settings.yaml';
@@ -322,6 +322,17 @@ export function serveLayers(workspace: Workspace): void {
           ),
         ),
       }).map(([tool, runsOn]) => ({ tool, runsOn: [...runsOn] })),
+      /* the tag of each tool that has one, a version that was loaded as it says itself: it may have none any more */
+      toolTags: Object.fromEntries(
+        Object.entries({
+          ...toolTags(),
+          ...Object.fromEntries(
+            (workspace.tools?.versionsOf(project.disk.id) ?? []).flatMap(one =>
+              one.loaded && one.runsOn ? [[one.tool, one.tag ?? '']] : [],
+            ),
+          ),
+        }).filter(([, tag]) => tag),
+      ),
     };
   };
   /* Tells every connection of a project what holds now, each as its account reads it: after the versions of tools it

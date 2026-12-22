@@ -60,6 +60,9 @@ message LayersSnapshot {
   repeated ToolOff tools_off = 15;
   // Where each tool can run, as the tool says it of itself: nobody changes it.
   repeated ToolPlaces tool_places = 16;
+  // The tag of each tool that has one, by its folder, as the tool says it of itself: a word that says how far it is, as
+  // "preview", "beta" or "showcase".
+  map<string, string> tool_tags = 17;
 }
 
 // Where a tool can run (src/core/platform/kind.ts, ToolPlace).

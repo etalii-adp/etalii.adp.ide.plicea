@@ -56,33 +56,33 @@ test('in the online version the tools that run on a computer alone are off, and 
   assert.equal(web.user.agents?.['adp/knowledge-mind-map'], GIVEN.user.agents?.['adp/knowledge-mind-map']);
 });
 
-test('the tools that are examples say so, and no other does', () => {
+test('the example tools are tagged showcase, and no other tool has a tag', () => {
   assert.deepEqual(
     Object.entries(NAMED)
-      .filter(([, said]) => said.kind?.example)
-      .map(([tool]) => tool)
+      .flatMap(([tool, said]) => (said.tag ? [`${tool}: ${said.tag}`] : []))
       .sort(),
     [
-      'ai-agent',
-      'ai-evaluation-set',
-      'ai-model',
-      'ai-prompt',
-      'analysis-query',
-      'analysis-view',
-      'component-web',
-      'data-entity',
-      'data-ontology',
-      'data-pipeline',
-      'data-schema',
-      'data-source',
-      'data-vocabulary',
-      'deployment-environment',
-      'deployment-release',
-      'quality-procedure',
-      'quality-test-suite',
-      'web-theme',
+      'ai-agent: showcase',
+      'ai-evaluation-set: showcase',
+      'ai-model: showcase',
+      'ai-prompt: showcase',
+      'analysis-query: showcase',
+      'analysis-view: showcase',
+      'component-web: showcase',
+      'data-entity: showcase',
+      'data-ontology: showcase',
+      'data-pipeline: showcase',
+      'data-schema: showcase',
+      'data-source: showcase',
+      'data-vocabulary: showcase',
+      'deployment-environment: showcase',
+      'deployment-release: showcase',
+      'quality-procedure: showcase',
+      'quality-test-suite: showcase',
+      'web-theme: showcase',
     ],
   );
+  assert.equal(givenHere(GIVEN, USER_STATEMENTS, 'web').tags?.['ai-prompt'], 'showcase');
 });
 
 test('a package says where its tool runs by the names of places alone, and one that says nothing runs on each', () => {

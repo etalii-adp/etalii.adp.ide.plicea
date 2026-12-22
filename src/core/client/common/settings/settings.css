@@ -121,10 +121,15 @@
 .st-info.st-warn {
   color: var(--amber);
 }
-.st-info.st-example {
-  color: var(--accent);
-  font-size: 14px;
-  font-weight: 700;
+/* a tool's tag, as "showcase": drawn as the tag of a row of the Explorer */
+.st-info.st-tag {
+  width: auto;
+  height: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 10.5px;
   line-height: 1;
 }
 .st-info:focus-visible {

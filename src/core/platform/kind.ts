@@ -62,9 +62,6 @@ export interface ToolKind {
   debugs?: readonly string[];
   /* true where a level that says nothing of what it takes takes items of the kind */
   everywhere?: boolean;
-  /* true where the tool is an example: it shows what such a tool could look like, and does not do all of its work.
-     Settings > Tools says so with an exclamation mark beside its name */
-  example?: true;
   /* true where an item of the kind can show on its level's canvas as a note whose text is the text of its file, in the
      place of its card; its document has to be that text (text) */
   notes?: true;
@@ -254,6 +251,9 @@ export interface ToolShared {
   readonly needs?: readonly ToolNeed[];
   /* where it can run, one place at least (ToolPlace); a system tool runs on each */
   readonly runsOn: readonly ToolPlace[];
+  /* a word that says how far the tool is, as 'preview', 'beta' or 'showcase': Settings > Tools shows it as a tag beside
+     the tool's name; most tools have none */
+  readonly tag?: string;
   /* what a new item of it starts with where a person adds it: a small document that shows what the tool is for */
   readonly newExampleFile?: (name: string) => unknown;
   /* what a new item of it starts with where the agent adds it, to fill it itself: the structure of its document and no

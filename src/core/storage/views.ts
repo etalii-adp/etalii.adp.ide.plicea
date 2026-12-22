@@ -32,8 +32,6 @@ export interface KindInfo {
   readonly adopts?: boolean;
   /* an item of it can show on its level's canvas as a note whose text is its file, in the place of its card */
   readonly notes?: boolean;
-  /* its tool is an example: it shows what such a tool could look like, and does not do all of its work */
-  readonly example?: boolean;
   /* the keys the entry of one of its files may carry, in their order, with the values each may take where it is one
      of some (etalii.adp spec 117, FR-016) */
   readonly entryKeys?: ReadonlyArray<{

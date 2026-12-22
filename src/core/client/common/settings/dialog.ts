@@ -47,8 +47,14 @@ export interface SettingRow {
   note?: string;
   /* what a tooltip on the row's name says, as the tools a tool depends on, one to a line */
   tip?: string;
-  /* that the tool of the row is an example, in words: a tooltip of an exclamation mark beside its name says it */
-  example?: string;
+  /* the tag of the row's tool, shown beside its name */
+  tag?: Tag;
+}
+
+/* a word shown as a tag beside a name, as "showcase", and what its tooltip says */
+export interface Tag {
+  readonly name: string;
+  readonly about: string;
 }
 
 /* what the row says where nothing sets it, and where only the default does */

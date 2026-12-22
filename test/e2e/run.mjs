@@ -8324,13 +8324,13 @@ await test('settings: a tool that runs on a computer alone is off in the online 
     const why = icon.locator('.st-tip', { hasText: 'so it is off in the online version' });
     assert((await why.count()) === 1, `${name} does not say why it is off`);
   }
-  /* an example tool has an exclamation mark beside its name that says so, and another has none; an entity type is kept
+  /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
      in the file of its ontology and is no kind of its own here, so it has no row */
-  const marks = page.locator('#settings .st-example');
-  assert((await marks.count()) === 17, `${await marks.count()} tools say they are examples, and not 17`);
-  await page.locator('.st-row[data-key="tools.schema"] .st-example').hover();
+  const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
+  assert((await marks.count()) === 17, `${await marks.count()} tools are tagged showcase, and not 17`);
+  await page.locator('.st-row[data-key="tools.schema"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
-  assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-example').count()), 'the mind map is an example');
+  assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-tag').count()), 'the mind map has a tag');
   /* the icons beside a tool's name, why it cannot be switched and the warning that its settings cannot be set here,
      stand after the name and one after the other, whichever level is chosen */
   let both = 0;
