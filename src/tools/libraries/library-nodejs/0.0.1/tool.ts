@@ -5,7 +5,7 @@
    calls that install, build, test and run with the Node.js of the computer the program runs on. It knows no file of its
    own and has no kind: it cannot be placed in the hierarchy (etalii.adp spec 113, FR-007). The tools that use it depend
    on it as on any tool. */
-import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
+import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of XML the results of the tests are read
    with, the icons its bar of actions draws, the faces of the page its runs report through, ide-io, which runs node, and
@@ -20,4 +20,7 @@ export const needs = [
   { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
-export const tool = { needs } satisfies ToolShared;
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+
+export const tool = { needs, runsOn } satisfies ToolShared;

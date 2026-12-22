@@ -47,6 +47,8 @@ export interface SettingRow {
   note?: string;
   /* what a tooltip on the row's name says, as the tools a tool depends on, one to a line */
   tip?: string;
+  /* where the tool of the row can run, in words: shown beside its name, and changed by nobody */
+  runsOn?: string;
 }
 
 /* what the row says where nothing sets it, and where only the default does */

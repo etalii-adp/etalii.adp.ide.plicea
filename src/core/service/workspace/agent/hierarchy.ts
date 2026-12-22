@@ -14,6 +14,8 @@ import type { Opened } from '../stores/opened';
 import type { Workspace } from '../stores/shared';
 import type { AgentTool, AgentToolAnswer } from './function';
 import { present } from '../../../platform/present';
+import { toolOf } from '../../../platform/kind';
+import { toolsNotHere } from '../../../loader/set';
 
 /* how deep list_items goes when nobody says, and at most; how many lines it answers at most */
 const DEPTH = 2;
@@ -86,11 +88,12 @@ export function hierarchyTools(
       `No item of "${level.found.name}" is called "${named}". Its items are: ${children.map(child => `"${child.found.name}"`).join(', ') || 'none yet'}.`,
     );
   };
-  /* the kinds a level takes, by the names add_item knows them by */
+  /* the kinds a level takes, by the names add_item knows them by, but those whose tool does not run here */
   const takenBy = (level: Node) =>
     disk
       .takes(level)
       .flatMap(type => disk.kindOfType(type) ?? [])
+      .filter(kind => !toolsNotHere().includes(toolOf(kind.type ?? '').replace(/^adp\//, '')))
       .filter((kind, at, all) => all.findIndex(other => other.name === kind.name) === at);
   const settingsOf = (level: Node) => disk.levels().find(one => one.itemId === level.id);
   const placesOf = (level: Node): Array<{ itemId: string; x: number; y: number }> => {

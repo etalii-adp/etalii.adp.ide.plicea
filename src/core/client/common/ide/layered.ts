@@ -37,7 +37,7 @@ import type { Personal } from '../../../storage/local';
 import { layerPrefs } from '../prefs';
 import { applyKeymap, COMMAND_NAMES, DEFAULT_KEYS, type Command } from '../keys';
 import { applyGestures, DEFAULT_GESTURES } from '../tool/shared/gestures';
-import { switchOff, toolKinds } from './kinds';
+import { keepOut, switchOff, toolKinds } from './kinds';
 import { switchToolsOff } from '../../../loader/client/shown';
 import { closeDocumentsOf } from './documents-closing';
 import { portal } from './portal';
@@ -67,6 +67,8 @@ export interface Setting {
   readonly note?: string;
   /* what the dialog says in a tooltip on the setting's name, as the tools a tool depends on, one to a line */
   readonly tip?: string;
+  /* where the tool of the row can run, in words, which the dialog shows and nobody changes */
+  readonly runsOn?: string;
   /* a secret is written and never shown: only whether a level holds it; lines are text of more than one line, a line for each value; prose is text of paragraphs */
   readonly kind: 'choice' | 'toggle' | 'key' | 'text' | 'secret' | 'lines' | 'prose' | 'entries' | 'button';
   readonly options?: ReadonlyArray<readonly [string, string]>;
@@ -100,7 +102,7 @@ export const PAGES = {
 /* what a page is about, where it says something: the dialog says it in a tooltip beside the page's name */
 export const PAGE_ABOUT: Partial<Record<string, string>> = {
   [PAGES.tools]:
-    'The tools that can be used in this project, and the version of each. A tool that is switched off is not loaded: what it would show opens as text. A tool with settings of its own has them in its settings panel, under its row: open the row to see them. They are kept at the level chosen at the top, as every other setting is. Latest is the newest release of a tool, Latest preview its newest version of all, previews included; each version there is is listed with where it is: the one this Plicea comes with, and those of the folders and git repositories tools are found in. Everyone who works in a project runs the versions it chose, so a version is chosen for the project, the workspace or the host instance. A version of a folder or a repository is code this computer runs: the places are set for the workspace or the host instance, never in a project’s files. A folder holds packages of tools (a tool.json beside their code, as tool-package.mjs makes them); a repository has a tag <tool>@<version> for each version.',
+    'The tools that can be used in this project, where each can run, and the version of each. Web is the online version of Plicea, and local is Plicea on a computer: the desktop app or the service. The tool itself says where it runs, and a tool that does not run where you use Plicea is off there. A tool that is switched off is not loaded: what it would show opens as text. A tool with settings of its own has them in its settings panel, under its row: open the row to see them. They are kept at the level chosen at the top, as every other setting is. Latest is the newest release of a tool, Latest preview its newest version of all, previews included; each version there is is listed with where it is: the one this Plicea comes with, and those of the folders and git repositories tools are found in. Everyone who works in a project runs the versions it chose, so a version is chosen for the project, the workspace or the host instance. A version of a folder or a repository is code this computer runs: the places are set for the workspace or the host instance, never in a project’s files. A folder holds packages of tools (a tool.json beside their code, as tool-package.mjs makes them); a repository has a tag <tool>@<version> for each version.',
   [PAGES.canvas]:
     'What the mouse does on every canvas: the canvas of an area or a group and every tool that draws on one (a causal loop, a dependency graph, a mind map, a timeline, a hype cycle, a radar, a Wardley map, Scribbles, a map). The same everywhere, and not set here: a drag on an element moves it with what is selected, a click selects it alone, a double click works with it, a right click opens its menu, and the left button with Space held moves the canvas. A canvas that selects nothing with a frame, as a mind map or a map, is moved by a left drag either way. A canvas with a wheel gesture of its own, as the timeline that stretches its time, has it on Ctrl and the wheel where the wheel zooms, and on Alt and the wheel where it moves the canvas. The defaults hold for everyone until the host instance, you, the workspace or the project sets another.',
   [PAGES.updates]:
@@ -392,7 +394,15 @@ export const settings = (): readonly Setting[] => [
    A tool is named by its kind, or, where it has none, by the name it is called (OSM Overpass). */
 function toolRow(name: string, label: string, tool: string): Setting[] {
   return [
-    { key: TOOL_KEY + name, page: PAGES.tools, label, kind: 'toggle', fallback: true, ...needsNote(tool || name) },
+    {
+      key: TOOL_KEY + name,
+      page: PAGES.tools,
+      label,
+      kind: 'toggle',
+      fallback: true,
+      ...needsNote(tool || name),
+      ...placesNote(tool || name),
+    },
     {
       key: TOOL_VERSION_KEY + name,
       page: PAGES.tools,
@@ -403,6 +413,28 @@ function toolRow(name: string, label: string, tool: string): Setting[] {
       beside: TOOL_KEY + name,
     },
   ];
+}
+/* where a tool can run, as its row on Tools shows it: as the tool says it of itself, where the storage says so */
+function placesNote(tool: string): { runsOn?: string } {
+  const places = project?.layers.toolPlaces[tool];
+  return places?.length ? { runsOn: placesSaid(places) } : {};
+}
+export const placesSaid = (places: readonly string[]): string =>
+  places.includes('web') ? (places.includes('local') ? 'Web and local' : 'Web only') : 'Local only';
+/* Why a tool of a row of Tools is off here and cannot be switched on, in words: it does not run where Plicea does, or
+   cannot run without a tool that does not; nothing where it can. */
+export function notHereSaid(name: string, rows: ReturnType<typeof toolRows> = toolRows()): string {
+  const tool = rows.find(one => one.name === name)?.tool;
+  if (!tool || !project?.layers.toolsOff.some(one => one.tool === tool && one.notHere)) {
+    return '';
+  }
+  const places = project.layers.toolPlaces[tool] ?? [];
+  if (places.length === 1) {
+    return places[0] === 'local'
+      ? 'It runs in Plicea on your own computer alone, so it is off in the online version.'
+      : 'It runs in the online version of Plicea alone, so it is off here.';
+  }
+  return 'It cannot run without a tool that does not run in this Plicea.';
 }
 /* whether a tool was taken out of the folder of Plicea's own tools: it is not there, so Tools does not list it */
 const takenOut = (tool: string): boolean =>
@@ -774,7 +806,15 @@ export function applyLayered(): void {
   /* the versions of tools the project runs that the page did not come with */
   const running = (project?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
   closeWhatGoes(off, toolsOff, running);
-  const kindsChanged = switchOff(off);
+  const notHere = new Set((project?.layers.toolsOff ?? []).filter(one => one.notHere).map(one => one.tool));
+  const keptOut = keepOut(
+    new Set(
+      Object.values(storage.catalogue.kinds)
+        .filter(kind => notHere.has(toolOf(kind.type ?? '')))
+        .map(kind => kind.name),
+    ),
+  );
+  const kindsChanged = switchOff(off) || keptOut;
   if (switchToolsOff(toolsOff) || kindsChanged) {
     pageChanged();
   }

@@ -1,6 +1,6 @@
 /* A cascading dependency graph, as the catalogue has it: elements whose state, green, yellow or red, is worked out from
    how many of what they depend on is red, so that what goes wrong cascades through the graph. */
-import type { ToolKind, ToolNeed, ToolShared } from '../../../../core/platform/kind';
+import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'cascade',
@@ -39,5 +39,8 @@ export const needs = [
   { tool: 'knowledge-scribbles', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, offered, needs } satisfies ToolShared;
+export const tool = { kind, at, offered, needs, runsOn } satisfies ToolShared;

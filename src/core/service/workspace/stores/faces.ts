@@ -7,7 +7,7 @@ import type { WatchedRoot } from '../../../git/program/status';
 import type { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { ToolVersionThere } from '../../../loader/loaded';
-import type { ToolNeed } from '../../../platform/kind';
+import type { ToolNeed, ToolPlace } from '../../../platform/kind';
 import type { Call } from '../../common/core';
 import type { DiskProject } from '../project';
 import type { Changes, Done } from '../write';
@@ -83,6 +83,8 @@ export type RunningVersion = ToolVersionThere & {
   refused?: string;
   /* what its package holds, as a hash of its files, where the program read it */
   hash?: string;
+  /* where it can run, where the program loaded it or added it (src/core/platform/kind.ts, ToolPlace) */
+  runsOn?: readonly ToolPlace[];
 };
 /** The versions of tools each project runs (../tool-loading.ts, ProjectTools). */
 export interface ToolsRun {

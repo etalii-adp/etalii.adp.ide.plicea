@@ -1,7 +1,7 @@
 /* The contents list of a container. */
 import { h } from 'preact';
 import { draw } from '../../dom';
-import { acceptsOf } from '../kinds';
+import { acceptsOf, addable } from '../kinds';
 import { filesIn } from '../model';
 import { pick } from '../open';
 import { state, toolChanged, update } from '../state';
@@ -31,7 +31,7 @@ export const contentsTool: PageTool = (area, item) => {
         item,
         'Contents',
         'the list',
-        [{ title: 'Items', entries: toolboxPart().kindEntries(acceptsOf(item)) }],
+        [{ title: 'Items', entries: toolboxPart().kindEntries(addable(acceptsOf(item))) }],
         entry => add(area, item, entry),
       ),
     );

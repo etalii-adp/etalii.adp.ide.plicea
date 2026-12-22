@@ -7,7 +7,7 @@ import { menu } from '../popups';
 import { Canvas, Picture } from './canvas.tsx';
 import type { Arrows, CanvasActions } from './canvas-shared';
 import { contextMenu } from './explorer';
-import { acceptsOf } from './kinds';
+import { acceptsOf, addable } from './kinds';
 import { byId, crumbsOf, inside, unread } from './model';
 import {
   addNote,
@@ -1100,7 +1100,7 @@ export function renderCanvas(area: HTMLElement, level: Item): void {
       'the canvas',
       [
         { title: 'Canvas', entries: [{ id: 'note', label: 'Note', icon: 'note', colour: 'yellow' }] },
-        { title: 'Items', entries: toolboxPart().kindEntries(acceptsOf(level)) },
+        { title: 'Items', entries: toolboxPart().kindEntries(addable(acceptsOf(level))) },
       ],
       (entry, at) => (entry === 'note' ? addNote(at) : addToCanvas(toolboxPart().kindOf(entry), at)),
       undefined,

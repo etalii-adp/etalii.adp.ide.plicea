@@ -16,6 +16,21 @@ export function switchOff(kinds: ReadonlySet<KindName>): boolean {
 /* whether the tool of a kind is switched off */
 export const switchedOff = (kind: KindName): boolean => off.has(kind);
 
+/* The kinds whose tool does not run where Plicea does, as a tool that reads this computer in the online version: none is
+   added here, and one that is there shows as its text. */
+let notHere: ReadonlySet<KindName> = new Set();
+/* takes them in; answers whether that changed anything */
+export function keepOut(kinds: ReadonlySet<KindName>): boolean {
+  const same = kinds.size === notHere.size && [...kinds].every(kind => notHere.has(kind));
+  notHere = kinds;
+  return !same;
+}
+/* why none of a kind can be added here, in words; nothing where one can */
+export const notHereWhy = (kind: KindName): string | null =>
+  notHere.has(kind) ? `${storage.catalogue.kind(kind).label} does not run in this Plicea` : null;
+/* the kinds of these that can be added here */
+export const addable = (kinds: readonly KindName[]): readonly KindName[] => kinds.filter(kind => !notHere.has(kind));
+
 /* a kind by its name; a kind the catalogue does not know shows as a plain file, and one whose tool is switched off as
    a text */
 export const KINDS = new Proxy({} as Record<KindName, KindInfo>, {

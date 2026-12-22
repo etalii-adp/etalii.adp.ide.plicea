@@ -245,6 +245,14 @@
 .st-key:focus {
   outline: 2px solid var(--accent);
 }
+/* where a tool can run, beside its name: said by the tool, and no field */
+.st-runs {
+  flex: none;
+  margin-left: auto;
+  padding-right: 8px;
+  color: var(--dim);
+  font-size: 11px;
+}
 .st-from {
   color: var(--dim);
   font-size: 11px;

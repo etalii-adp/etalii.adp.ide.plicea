@@ -8280,6 +8280,26 @@ await test('settings: a tool that is switched off for the project is not used, a
   await page.locator('#doc .km-mind').waitFor();
 });
 
+await test('settings: each tool says where it can run, and one that runs on a computer alone is off in the online version and cannot be switched on or added', async (context, errors) => {
+  const page = await newPage(context, errors);
+  await page.goto(site.url + 'ide/index.html?backend=browser');
+  /* the page takes no key until it is drawn */
+  await page.waitForFunction(() => document.documentElement.classList.contains('drawn'));
+  await page.keyboard.press('Control+Alt+s');
+  await page.locator('.st-page[data-page="Tools"]').click();
+  const said = name => page.locator(`.st-row[data-key="tools.${name}"] .st-runs`).innerText();
+  assert((await said('mindmap')) === 'Web and local', `the mind map says it runs on ${await said('mindmap')}`);
+  assert(await page.locator('[id="st-tools.mindmap"]').isChecked(), 'the mind map is off');
+  for (const name of ['claudeproject', 'overpass']) {
+    assert((await said(name)) === 'Local only', `${name} says it runs on ${await said(name)}`);
+    const toggle = page.locator(`[id="st-tools.${name}"]`);
+    assert(!(await toggle.isChecked()), `${name} is on in the online version`);
+    assert(await toggle.isDisabled(), `${name} can be switched on in the online version`);
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('#settings').waitFor({ state: 'detached' });
+});
+
 await test('settings: the version of each tool is Latest unless a level says otherwise, can be set to Latest preview at the project, and is taken away there again', async (context, errors) => {
   const page = await newPage(context, errors);
   const equal = (actual, expected, what) =>

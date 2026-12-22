@@ -5,7 +5,7 @@
    and stack. It has no kind of its own: it adds the way Tests to those kinds (client/client.ts), and the tests are found
    and run by the service of the solution or project they are in, with the Node.js of the computer the program runs
    on. */
-import type { ToolNeed, ToolShared } from '../../../../core/platform/kind';
+import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const needs = [
   { tool: 'code-nodejs-solution', range: '>=0.0.1 <1.0.0' },
@@ -19,4 +19,7 @@ export const needs = [
   { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
-export const tool = { needs } satisfies ToolShared;
+/* where it runs (src/core/platform/kind.ts, ToolPlace) */
+export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
+
+export const tool = { needs, runsOn } satisfies ToolShared;
