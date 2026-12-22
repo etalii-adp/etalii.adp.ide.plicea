@@ -173,6 +173,18 @@ export const ICONS: Record<string, string> = {
   bookmark: '<path d="M4 1.500h8v13L8 11l-4 3.500z"/>',
   /* a page with a folded corner and a marked line, the PDF document */
   pdf: '<path d="M3.500 1.500h6l3.500 3.500v9.500H3.500zM9.500 1.500V5H13M5.500 12h5.500M5.500 7.300h5.500v2H5.500z"/>',
+  /* a framed picture of hills and a sun, the Image */
+  image: '<path d="M2 3h12v10H2zM2 11l3.500-3.500 3 3 2-2L14 12M10.500 6.500a.8.8 0 100-1.600.8.8 0 000 1.600z"/>',
+  /* turning a picture a quarter to the left and to the right, mirroring it across and up and down, and cropping it */
+  'turn-left': '<path d="M3 2.500v3.500h3.500M3.300 6A5.500 5.500 0 112.600 9.500"/>',
+  'turn-right': '<path d="M13 2.500v3.500H9.500M12.700 6A5.500 5.500 0 1013.400 9.500"/>',
+  mirror: '<path d="M8 2v12M6 4.500L2 12h4zM10 4.500l4 7.500h-4z"/>',
+  'mirror-down': '<path d="M2 8h12M4.500 6L12 2v4zM4.500 10l7.500 4v-4z"/>',
+  crop: '<path d="M4.500 1.500v10h10M1.500 4.500h10v10"/>',
+  /* the outlines drawn on a picture */
+  'shape-box': '<path d="M2.500 4h11v8h-11z"/>',
+  'shape-oval': '<path d="M8 3.500c3.300 0 6 2 6 4.500s-2.700 4.500-6 4.500S2 10.500 2 8s2.700-4.500 6-4.500z"/>',
+  'shape-arrow': '<path d="M3 13L13 3M7 3h6v6"/>',
   /* a circling arrow: load again, the Website bookmark's Reload */
   reload: '<path d="M13 8a5 5 0 11-1.500-3.600M13 2v3h-3"/>',
   /* a box with an arrow leaving it at its top right: open outside Plicea, the Website bookmark's Open in Browser */

@@ -942,6 +942,18 @@ await test('a .speckit.yaml file of a level that does not take a Spec Kit is add
     await row(page, 'architecture-overview.md').click({ button: 'right' });
     equal(await menuItem(page, 'Add as Spec Kit').count(), 0, 'a file of another ending is offered no Spec Kit');
     await page.keyboard.press('Escape');
+    /* a picture is shown by an image, which names it */
+    await row(page, 'release-banner.png').click({ button: 'right' });
+    await menuItem(page, 'Add as Image').click();
+    await onDisk(clone, 'documentation/.adp', now =>
+      /file: release-banner\.image\.json, name: "release-banner", kind: adp\/document-image@0\.0\.1/.test(now),
+    );
+    equal(
+      JSON.parse(await text(clone, 'documentation/release-banner.image.json')).image,
+      'release-banner.png',
+      'image',
+    );
+    await page.locator('#doc .im-room[data-ready]').waitFor();
   } finally {
     await program.stop();
   }

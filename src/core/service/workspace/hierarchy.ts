@@ -419,7 +419,8 @@ export async function convert(
 }
 
 /* A plain file of a level made into an element of a kind that adopts files, as a Spec Kit: the file stays as it is,
-   and its level gets an entry that names it, with the file's name without the kind's ending as the element's. */
+   and its level gets an entry that names it, with the file's name without the kind's ending as the element's. A kind that
+   shows files of other programs (showsFiles) gets a file of its own that names this one. */
 export async function adopt(
   disk: DiskProject,
   parent: Node,
@@ -431,7 +432,8 @@ export async function adopt(
     throw new Refused('unknown-kind', `There is no kind of item called ${kindName}.`);
   }
   levelOf(disk, parent);
-  if (!kind.adopts || !kind.storedSuffix) {
+  const shown = kind.shownEndings.some(ending => file.toLowerCase().endsWith(ending));
+  if ((!kind.adopts && !shown) || !kind.storedSuffix) {
     throw invalid(`A file cannot be added as ${inSentence(kind.label)}.`);
   }
   const holder = disk.kind(parent);
@@ -442,7 +444,7 @@ export async function adopt(
   if (
     !file ||
     /[\\/]/.test(file) ||
-    (whole ? file !== kind.storedSuffix : !file.endsWith(kind.storedSuffix) || file === kind.storedSuffix)
+    (!shown && (whole ? file !== kind.storedSuffix : !file.endsWith(kind.storedSuffix) || file === kind.storedSuffix))
   ) {
     throw invalid(
       `"${file}" is no file of ${inSentence(kind.label)}: its name ${whole ? 'is' : 'ends in'} ${kind.storedSuffix}.`,
@@ -458,12 +460,45 @@ export async function adopt(
   if (sheet.settings.children.some(entry => 'file' in entry && entry.file === file)) {
     throw invalid(`"${file}" is an element already.`);
   }
+  if (shown) {
+    return showing(disk, parent, kind, file, sheet);
+  }
   /* a file of one name (package.json) is named after the folder it is in */
   const name = whole ? parent.found.name : file.slice(0, -kind.storedSuffix.length);
   await nameFree(disk, parent, name);
   const id = newShortGuid();
   sheet.settings.children.push({ id, file, name, kind: kind.type });
   return { label: `Add ${name} as ${inSentence(kind.label)}`, steps: written(sheet), answer: { itemId: id } };
+}
+
+/* A new element of a kind that shows files of other programs, as an image shows a picture: its document is what an empty
+   one starts with, naming the file, and stands beside it. The file itself stays as it is, and one Undo takes the element
+   away again. */
+async function showing(
+  disk: DiskProject,
+  parent: Node,
+  kind: NonNullable<ReturnType<DiskProject['kindNamed']>>,
+  file: string,
+  sheet: Awaited<ReturnType<typeof sheetOf>>,
+): Promise<Worked<{ itemId: string }>> {
+  const siblings = new Set((await disk.children(parent)).map(sibling => sibling.found.name));
+  const stem = file.replace(/\.[^.]+$/, '');
+  let name = stem;
+  for (let count = 2; siblings.has(name); count++) {
+    name = `${stem} ${count}`;
+  }
+  const own = newDiskName(name, kind.storedSuffix, await disk.names(parent.path));
+  const path = join(parent.path, own);
+  disk.writable(path);
+  const starter: unknown = JSON.parse(keptAs(kind.name, starterOf(kind.name, name, true) ?? '') || '{}');
+  const document = JSON.stringify({ ...(starter as object), [kind.shownKey]: file }, null, 2) + '\n';
+  const id = newShortGuid();
+  sheet.settings.children.push({ id, file: own, name, kind: kind.type });
+  return {
+    label: `Add ${name} as ${inSentence(kind.label)}`,
+    steps: [{ do: 'write', path, bytes: text.fresh(document), base: null }, ...written(sheet)],
+    answer: { itemId: id },
+  };
 }
 
 /* a name as it was typed, refused where it is none an element has */

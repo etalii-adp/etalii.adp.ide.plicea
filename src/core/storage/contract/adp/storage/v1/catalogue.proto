@@ -56,6 +56,10 @@ message Kind {
   // The endings of the files a tool of the kind debugs the programs of, as ".cs": the code editor offers breakpoints
   // beside the lines of such a file.
   repeated string debugs = 19;
+  // The endings of the files of other programs an item of the kind can show, as ".png": a plain file of a level with one
+  // of them can be shown by a new item, whose document names it under shown_key and which leaves the file as it is.
+  repeated string shown_endings = 20;
+  string shown_key = 21;
 }
 
 // A key the entry of a file of a kind may carry, with the values it may take where it is one of some.
