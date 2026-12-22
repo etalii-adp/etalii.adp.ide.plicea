@@ -496,5 +496,8 @@
 }
 /* and after the button of its settings panel too */
 .st-has-panel > .st-said {
-  padding-left: calc(24px + var(--st-fold));
+  padding-left: calc(20px + var(--st-fold));
+}
+.st-has-panel:has(> .st-said) + .st-panel .st-label {
+  padding-left: calc(20px + var(--st-fold));
 }

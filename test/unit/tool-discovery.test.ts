@@ -15,7 +15,9 @@ import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-g
 const NAMED = USER_STATEMENTS.named ?? {};
 /* whether Settings > Tools can have a row for a tool: it opens in a tool of its own, has a tag, or has no kind */
 const hasRow = (said: Partial<ToolShared>): boolean =>
-  !said.system && !said.kind?.system && (said.kind ? !!said.tag || (!!said.kind.tool && said.kind.tool !== 'code') : true);
+  !said.system &&
+  !said.kind?.system &&
+  (said.kind ? !!said.tag || (!!said.kind.tool && said.kind.tool !== 'code') : true);
 
 test('every tool with a row on Settings > Tools says what it is for, in one sentence and with keywords', () => {
   const tools = Object.entries(NAMED).filter(([, said]) => hasRow(said));
