@@ -7,7 +7,7 @@ import type { WatchedRoot } from '../../../git/program/status';
 import type { HistorySnapshotSchema } from '../../../storage/gen/adp/storage/v1/history_pb';
 import type { Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { ToolVersionThere } from '../../../loader/loaded';
-import type { ToolNeed, ToolPlace } from '../../../platform/kind';
+import type { ToolDiscovery, ToolNeed, ToolPlace } from '../../../platform/kind';
 import type { Call } from '../../common/core';
 import type { DiskProject } from '../project';
 import type { Changes, Done } from '../write';
@@ -87,6 +87,8 @@ export type RunningVersion = ToolVersionThere & {
   runsOn?: readonly ToolPlace[];
   /* its tag, where the program loaded it or added it and it has one (ToolShared.tag) */
   tag?: string;
+  /* what a person finds it by, where the program loaded it or added it and it says so (ToolShared.discovery) */
+  discovery?: ToolDiscovery;
 };
 /** The versions of tools each project runs (../tool-loading.ts, ProjectTools). */
 export interface ToolsRun {

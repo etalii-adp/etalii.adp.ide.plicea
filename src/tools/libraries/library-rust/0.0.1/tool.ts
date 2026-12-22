@@ -5,7 +5,7 @@
    the program runs on. It knows no file of its own and has no kind: it cannot be placed in the hierarchy (etalii.adp
    spec 113, FR-007). The tools that use it depend on it as on any tool. Its settings panel (Settings > Tools, Rust) holds
    what all of them run with: the cargo program, the toolchain, the profile and the environment variables (settings.ts). */
-import type { ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the icons its bar of actions draws, the faces of the
    page its runs report through, the settings its defaults are read of, and ide-io, which runs cargo */
@@ -24,7 +24,14 @@ export const named = { name: 'cargo', label: 'Rust' } as const satisfies ToolNam
 /* what it runs itself: cargo, to say which one its settings lead to; each tool made of it declares it again */
 export const io = { commands: ['cargo'] } as const satisfies ToolIo;
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'code',
+  about: 'Set where Cargo is, and what the Rust tools start with.',
+  keywords: ['Rust', 'Cargo', 'settings', 'path', 'toolchain'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { named, needs, io, runsOn } satisfies ToolShared;
+export const tool = { named, needs, io, runsOn, discovery } satisfies ToolShared;

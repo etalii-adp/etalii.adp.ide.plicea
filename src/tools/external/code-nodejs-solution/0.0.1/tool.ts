@@ -5,7 +5,7 @@
    stays what npm and Node.js read. Its dependencies are installed, it is built, its tests are run, and its scripts and
    those of its packages are run, from the run configurations of the title bar and the bar of its designer, with the
    Node.js of the computer the program runs on (Peter, 2026-12-21). In the family Code, beside the Node.js Project. */
-import type { ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'nodesln',
@@ -45,8 +45,15 @@ export const needs = [
    the solution, and the inspector of the program it debugs, at a port of the loopback */
 export const io = { commands: ['node', 'npm', 'pnpm', 'yarn'], loopback: true } as const satisfies ToolIo;
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'code',
+  about: 'Manage an npm workspace and the packages in it.',
+  keywords: ['Node.js', 'TypeScript', 'JavaScript', 'npm', 'package.json', 'workspace', 'solution'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, io, runsOn } satisfies ToolShared;
+export const tool = { kind, at, needs, io, runsOn, discovery } satisfies ToolShared;

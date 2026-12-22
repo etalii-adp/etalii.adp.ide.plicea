@@ -63,6 +63,8 @@ message LayersSnapshot {
   // The tag of each tool that has one, by its folder, as the tool says it of itself: a word that says how far it is, as
   // "preview", "beta" or "showcase".
   map<string, string> tool_tags = 17;
+  // What a person finds each tool by that says it, by its folder, as the tool says it of itself.
+  map<string, ToolDiscovery> tool_discoveries = 18;
 }
 
 // Where a tool can run (src/core/platform/kind.ts, ToolPlace).
@@ -71,6 +73,16 @@ message ToolPlaces {
   string tool = 1;
   // "web", the online version of Plicea, and "local", the program: the desktop app or the service.
   repeated string runs_on = 2;
+}
+
+// What a person finds a tool by (src/core/platform/kind.ts, ToolDiscovery).
+message ToolDiscovery {
+  // What it is used for, one of the purposes Settings > Tools groups the tools by; one it does not know is "other".
+  string purpose = 1;
+  // What it does, in one sentence.
+  string about = 2;
+  // The words a person may look for who does not know what it is called.
+  repeated string keywords = 3;
 }
 
 // A tool the project runs none of.

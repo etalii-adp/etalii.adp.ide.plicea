@@ -1,7 +1,7 @@
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared): gathered by tools.mjs. It has no kind of
    its own: it adds the way Visualize to the causal loop diagram (client/client.ts), which it is made of, and it goes
    with it. */
-import type { ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const needs = [
   { tool: 'knowledge-causal-loop', range: '>=0.0.1 <1.0.0' },
@@ -14,7 +14,14 @@ export const needs = [
 /* what Settings > Tools call it */
 export const label = 'Causal loop visualization';
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'think',
+  about: 'Animate a causal loop diagram, to see its loops and bottlenecks at work.',
+  keywords: ['systems thinking', 'simulation', 'animation', 'feedback', 'bottleneck', 'flow'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
-export const tool = { needs, label, runsOn } satisfies ToolShared;
+export const tool = { needs, label, runsOn, discovery } satisfies ToolShared;

@@ -26,7 +26,7 @@ import {
 import { accountOf, type Workspace } from './shared';
 import { textOrder } from '../../../platform/order';
 import { present } from '../../../platform/present';
-import { toolPlaces, toolsNotHere, toolTags } from '../../../loader/set';
+import { toolDiscoveries, toolPlaces, toolsNotHere, toolTags } from '../../../loader/set';
 
 /* the names of the files the levels are kept in */
 export const HOST_SETTINGS = 'host-settings.yaml';
@@ -332,6 +332,17 @@ export function serveLayers(workspace: Workspace): void {
             ),
           ),
         }).filter(([, tag]) => tag),
+      ),
+      /* what a person finds each tool by, a version that was loaded as it says itself */
+      toolDiscoveries: Object.fromEntries(
+        Object.entries({
+          ...toolDiscoveries(),
+          ...Object.fromEntries(
+            (workspace.tools?.versionsOf(project.disk.id) ?? []).flatMap(one =>
+              one.loaded && one.runsOn ? [[one.tool, one.discovery]] : [],
+            ),
+          ),
+        }).flatMap(([tool, said]) => (said ? [[tool, { ...said, keywords: [...said.keywords] }]] : [])),
       ),
     };
   };

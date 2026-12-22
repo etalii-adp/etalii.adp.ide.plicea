@@ -6,7 +6,7 @@
    file stays what Visual Studio, Rider and the dotnet CLI read. What nuget.org knows of a package is asked from the
    computer the program runs on, and the packages are restored there with its dotnet CLI. In the family Code, beside the
    .NET Solution and the .NET Project. */
-import type { ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolIo, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'netpkgs',
@@ -47,8 +47,15 @@ export const io = {
   hosts: ['api.nuget.org', 'azuresearch-usnc.nuget.org', 'azuresearch-ussc.nuget.org'],
 } as const satisfies ToolIo;
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'code',
+  about: 'Keep the NuGet packages of your .NET projects at one version.',
+  keywords: ['.NET', 'C#', 'NuGet', 'dependencies', 'versions', 'updates', 'packages'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, io, runsOn } satisfies ToolShared;
+export const tool = { kind, at, needs, io, runsOn, discovery } satisfies ToolShared;

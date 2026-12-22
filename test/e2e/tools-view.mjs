@@ -1,0 +1,125 @@
+/* The feature "Tools view" of Settings > Features: node test/e2e/tools-view.mjs
+
+   Settings > Tools is one list until Structured is chosen, and then, before OK, the tools in groups by what they are for,
+   found by keywords, kinds and files, each with its switch, its version and its settings; OK keeps the choice, and Standard
+   brings the list back. In the dark and in the light theme. It needs dist/ (npm run build). With SHOT=<folder> it writes
+   pictures there. */
+import { join, resolve } from 'node:path';
+import { chromium } from 'playwright';
+import { errorsTo } from './page.mjs';
+import { serve } from './serve.mjs';
+
+const site = await serve(resolve('dist/pages'));
+const browser = await chromium.launch();
+let failed = 0;
+const assert = (ok, message) => {
+  if (!ok) throw new Error(message);
+};
+
+for (const theme of ['dark', 'light']) {
+  const name = `settings: Features turns the Tools into the Structured view and back, in the ${theme} theme`;
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 1000 },
+    reducedMotion: 'reduce',
+    colorScheme: theme,
+    deviceScaleFactor: process.env.SHOT ? 2 : 1,
+  });
+  const errors = [];
+  const page = await context.newPage();
+  page.setDefaultTimeout(10_000);
+  errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
+  const shot = async what => {
+    if (process.env.SHOT) {
+      await page.locator('.dlg').screenshot({ path: join(process.env.SHOT, `tools-${what}-${theme}.png`) });
+    }
+  };
+  const go = which => page.locator(`.st-page[data-page="${which}"]`).click();
+  const open = async () => {
+    await page.keyboard.press('Control+Alt+s');
+    await page.locator('#settings').waitFor();
+  };
+  const ok = async () => {
+    await page.locator('.dlg button.pri', { hasText: 'OK' }).click();
+    await page.locator('#settings').waitFor({ state: 'detached' });
+  };
+  const view = page.locator('[id="st-features.toolsView"]');
+  const structured = page.locator('.st-structured');
+  const field = page.locator('#st-tools-q');
+  const tool = kind => page.locator(`.st-structured .st-row[data-key="tools.${kind}"]`);
+  try {
+    await page.goto(site.url + 'ide/index.html?backend=browser');
+    await page.waitForFunction(() => document.documentElement.classList.contains('drawn'), null, { timeout: 30_000 });
+    await open();
+    await go('Tools');
+    await page.locator('.st-row[data-key="tools.mindmap"]').waitFor();
+    const listed = await page.locator('.st-rows [data-key^="tools."].st-row').count();
+    assert(!(await structured.count()), 'the Tools are not one list to begin with');
+    assert(!(await page.locator('.st-said').count()), 'the Standard view says more than it did');
+
+    await go('Features');
+    assert((await view.inputValue()) === 'standard', 'the Tools view is not Standard to begin with');
+    assert(await page.locator('.st-levels [data-level="user"].on').count(), 'a feature is not kept for the person');
+    await view.selectOption('structured');
+    await shot('features');
+    await go('Tools');
+    await structured.waitFor();
+    await shot('folded');
+    /* every group opened holds every tool of the list */
+    for (const head of await page.locator('.st-group-head').all()) {
+      await head.click();
+    }
+    const grouped = await page.locator('.st-structured [data-key^="tools."].st-row').count();
+    assert(grouped === listed, `the list has ${listed} tools and the groups ${grouped}`);
+    assert(
+      !(await page.locator('.st-group[data-purpose="other"]').count()),
+      'a tool Plicea comes with does not say what it is for',
+    );
+    await shot('open');
+
+    await field.fill('roadmap');
+    await tool('timeline').waitFor();
+    assert(!(await tool('markdown').count()), 'a tool that is not found shows');
+    await shot('found');
+    /* a click on a word finds the tools that share it */
+    await tool('timeline').locator('.st-chip', { hasText: 'milestones' }).click();
+    assert((await field.inputValue()) === 'milestones', 'a click on a keyword does not find by it');
+    await field.fill('no such tool');
+    await page.locator('.st-structured .hint').waitFor();
+    await page.locator('.st-clear').click();
+    assert((await field.inputValue()) === '', 'Show all leaves what was typed');
+    await page.locator('[data-filter="Editor"]').click();
+    assert(!(await tool('mindmap').count()), 'a diagram shows among the editors');
+    await page.locator('[data-filter="Editor"]').click();
+
+    /* a tool can do what it does in the list */
+    await field.fill('mind map');
+    await page.locator('.st-levels [data-level="user"]').click();
+    await page.locator('[id="st-tools.mindmap"]').uncheck();
+    assert(await page.locator('[id="st-toolVersions.mindmap"]').isDisabled(), 'a tool that is off has a version');
+    await ok();
+
+    await open();
+    await go('Tools');
+    await structured.waitFor();
+    await page.locator('[data-filter="off"]').click();
+    await tool('mindmap').waitFor();
+    assert(!(await page.locator('[id="st-tools.mindmap"]').isChecked()), 'the tool that was switched off is on');
+    await go('Features');
+    await view.selectOption('standard');
+    await go('Tools');
+    await page.locator('.st-row[data-key="tools.mindmap"]').waitFor();
+    assert(!(await structured.count()), 'Standard does not bring the list back');
+    assert(!errors.length, errors.join('\n'));
+    console.log(`ok - ${name}`);
+  } catch (error) {
+    failed++;
+    if (process.env.SHOT) {
+      await page.screenshot({ path: join(process.env.SHOT, `tools-failed-${theme}.png`) });
+    }
+    console.log(`not ok - ${name}\n     ${error.message}\n     ${errors.join('\n     ')}`);
+  }
+  await context.close();
+}
+await browser.close();
+await site.close?.();
+process.exit(failed ? 1 : 0);

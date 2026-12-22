@@ -41,6 +41,8 @@ import {
   PAGES,
   secretsLockedWhy,
   toolPages,
+  TOOLS_VIEW,
+  STRUCTURED,
   setAt,
   settings,
   PAGE_ABOUT,
@@ -213,6 +215,8 @@ function rowsWith(
       }
     }
   }
+  /* the Tools as the feature says they show, the change that waits for OK included */
+  const structured = holds(TOOLS_VIEW).value === STRUCTURED;
   const shown = all
     /* the author of commits is the online version's alone: a page of its own named Git, as the administration portal's, does
        not show it */
@@ -249,6 +253,7 @@ function rowsWith(
         ...(setting.note ? { note: setting.note } : {}),
         ...(setting.tip ? { tip: setting.tip } : {}),
         ...(setting.tag ? { tag: setting.tag } : {}),
+        ...(structured && setting.foundBy ? { foundBy: setting.foundBy } : {}),
         ...(setting.found
           ? {
               found: {
@@ -391,6 +396,7 @@ const shownHere = (): {
       PAGES.keymap,
       PAGES.canvas,
       PAGES.tools,
+      PAGES.features,
       ...toolPages(),
       PAGES.collaboration,
       PAGES.agent,
@@ -436,6 +442,7 @@ const Body = ({
       }),
     [],
   );
+  const rows = rowsOf(staged, level, levels, pages);
   return h(SettingsDialog, {
     shown: {
       pages,
@@ -444,7 +451,8 @@ const Body = ({
       sought,
       levels: levels.map(one => ({ id: one, name: LEVEL_NAMES[one], where: whereOf(one), locked: lockedWhy(one) })),
       level,
-      rows: rowsOf(staged, level, levels, pages),
+      rows,
+      ...(rows.some(row => row.foundBy) ? { structured: PAGES.tools } : {}),
       sections: pages.includes(PAGES.collaboration)
         ? [
             {
@@ -465,6 +473,10 @@ const Body = ({
         /* the tools are the project's: their page keeps its changes there, where the project can be written */
         if (one === PAGES.tools && levels.includes('project') && !lockedWhy('project')) {
           setLevel('project');
+        }
+        /* how a person works with Plicea is theirs, unless they choose to set it for more */
+        if (one === PAGES.features && levels.includes('user')) {
+          setLevel('user');
         }
       },
       seek,

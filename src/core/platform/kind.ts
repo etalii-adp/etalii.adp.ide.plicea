@@ -110,6 +110,33 @@ export interface ToolNeed {
 export type ToolPlace = 'web' | 'local';
 export const EVERY_PLACE: readonly ToolPlace[] = ['web', 'local'];
 
+/* What a person wants to do with a tool, in the order Settings > Tools groups the tools by it in its Structured view: what
+   each is called and what it is about. */
+export const PURPOSES = {
+  think: { name: 'Think and decide', about: 'Explore ideas, causes, plans and choices in a picture.' },
+  specify: { name: 'Specify and plan', about: 'Say what has to be made, and keep track of it.' },
+  write: { name: 'Write and read', about: 'Documents, pages and what you keep to read.' },
+  data: { name: 'Data and knowledge', about: 'Describe, connect, question and show what is known.' },
+  map: { name: 'Maps and places', about: 'Everything that has a place on a map.' },
+  code: { name: 'Code', about: 'Solutions, projects, source files and their tests.' },
+  app: { name: 'Apps and websites', about: 'What people see and use: pages, components and apps.' },
+  ai: { name: 'AI and agents', about: 'Models, prompts and what agents do.' },
+  run: { name: 'Services and releases', about: 'Where a solution runs, and how it gets there.' },
+  science: { name: 'Science and music', about: 'Formulas, molecules, notebooks and scores.' },
+  together: { name: 'Work together', about: 'Share the work with others, and keep its history.' },
+  parts: { name: 'Libraries', about: 'Parts other tools are made of. You do not use them by themselves.' },
+} as const satisfies Readonly<Record<string, { readonly name: string; readonly about: string }>>;
+export type Purpose = keyof typeof PURPOSES;
+
+/* What a tool says so that a person finds it (Peter, 2026-12-22): what it is used for, what it does in one sentence, and
+   the words a person may look for who does not know what it is called: what it is also known as, the work it is for,
+   and the technologies it is about. The Structured view of Settings > Tools groups the tools by it and searches it. */
+export interface ToolDiscovery {
+  readonly purpose: Purpose;
+  readonly about: string;
+  readonly keywords: readonly string[];
+}
+
 /* The tool a kind is of: its type as the files of a project name it (adp/structure-group@0.0.1) without its version.
    Whatever asks what tool a type is of asks here, so a type is read in one way; a type a kind was called before is
    the kind's (typeNow). */
@@ -258,6 +285,9 @@ export interface ToolShared {
   /* a word that says how far the tool is, as 'preview', 'beta' or 'showcase': Settings > Tools shows it as a tag beside
      the tool's name; most tools have none */
   readonly tag?: string;
+  /* what a person finds it by: what it is for, what it does and its keywords (ToolDiscovery); a tool of a package made
+     elsewhere may say none */
+  readonly discovery?: ToolDiscovery;
   /* what a new item of it starts with where a person adds it: a small document that shows what the tool is for */
   readonly newExampleFile?: (name: string) => unknown;
   /* what a new item of it starts with where the agent adds it, to fill it itself: the structure of its document and no

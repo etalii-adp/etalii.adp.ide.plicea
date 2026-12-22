@@ -1,5 +1,5 @@
 /* A web page, as the catalogue has it. */
-import type { ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
+import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
   name: 'page',
@@ -25,8 +25,15 @@ export const needs = [
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
+/* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
+export const discovery = {
+  purpose: 'app',
+  about: 'Design a page of a web application as it will look.',
+  keywords: ['web', 'website', 'UI', 'screen', 'layout', 'wireframe', 'frontend'],
+} as const satisfies ToolDiscovery;
+
 /* where it runs (src/core/platform/kind.ts, ToolPlace) */
 export const runsOn = ['web', 'local'] as const satisfies readonly ToolPlace[];
 
 /* What the tool says of itself to both sides (src/core/platform/kind.ts, ToolShared), its form on disk, what a new item starts with and what it brings the New Project wizard taken from its disk/ folder: gathered by tools.mjs. */
-export const tool = { kind, at, needs, runsOn } satisfies ToolShared;
+export const tool = { kind, at, needs, runsOn, discovery } satisfies ToolShared;

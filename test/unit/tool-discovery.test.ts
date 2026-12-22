@@ -1,0 +1,132 @@
+/* What a person finds a tool by (src/core/platform/kind.ts, ToolDiscovery; Peter, 2026-12-22): what every tool says of itself,
+   and how the Structured view of Settings > Tools groups, finds and filters the tools by it
+   (src/core/client/common/settings/structured.ts). */
+import './tools-given';
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chipsOf, namesOf, toolGroups } from '../../src/core/client/common/settings/structured';
+import { toolFound, type FoundBy } from '../../src/core/client/common/settings/tool-words';
+import type { SettingRow } from '../../src/core/client/common/settings/dialog';
+import { rowFound } from '../../src/core/client/common/settings/dialog';
+import { discoveryOf, givenHere } from '../../src/core/loader/loaded';
+import { PURPOSES, type ToolShared } from '../../src/core/platform/kind';
+import { GIVEN, USER_STATEMENTS } from '../../src/core/service/workspace/tools-given';
+
+const NAMED = USER_STATEMENTS.named ?? {};
+/* whether Settings > Tools can have a row for a tool: it opens in a tool of its own, has a tag, or has no kind */
+const hasRow = (said: Partial<ToolShared>): boolean =>
+  !said.system &&
+  !said.kind?.system &&
+  (said.kind ? !!said.tag || (!!said.kind.tool && said.kind.tool !== 'code') : true);
+
+test('every tool with a row on Settings > Tools says what it is for, in one sentence and with keywords', () => {
+  const tools = Object.entries(NAMED).filter(([, said]) => hasRow(said));
+  assert.ok(tools.length > 80, `${tools.length} tools`);
+  for (const [tool, { discovery }] of tools) {
+    assert.ok(discovery, `${tool} says nothing a person finds it by (discovery of its tool.ts, docs/tools.md)`);
+    assert.ok(Object.hasOwn(PURPOSES, discovery.purpose), `${tool} is for ${discovery.purpose}`);
+    assert.match(discovery.about, /^[A-Z].{10,110}\.$/, `${tool} says what it does in one short sentence`);
+    assert.ok(discovery.keywords.length >= 2 && discovery.keywords.length <= 8, `${tool} has 2 to 8 keywords`);
+    const words = discovery.keywords.map(word => word.toLowerCase());
+    assert.equal(new Set(words).size, words.length, `${tool} says a keyword twice`);
+    /* the pages carry these words, and no page may hold what test/e2e/clone.mjs refuses */
+    assert.doesNotMatch([discovery.about, ...words].join(' '), /mock-?up|example data/i, `${tool} says a refused word`);
+  }
+  for (const purpose of Object.keys(PURPOSES)) {
+    assert.ok(
+      tools.some(([, said]) => said.discovery?.purpose === purpose),
+      `no tool is for ${purpose}`,
+    );
+  }
+});
+
+test('the pages are told what each tool is found by, and a tool of a package that says it wrongly says nothing', () => {
+  const here = givenHere(GIVEN, USER_STATEMENTS, 'local');
+  assert.equal(here.discoveries?.['knowledge-mind-map']?.purpose, 'think');
+  assert.equal(discoveryOf(undefined), undefined);
+  assert.equal(discoveryOf({}), undefined);
+  assert.equal(discoveryOf({ discovery: { purpose: 'think' } as never }), undefined);
+  assert.deepEqual(discoveryOf({ discovery: { purpose: 'cook', about: 'Cooks.', keywords: ['pan', 3] } as never }), {
+    purpose: 'cook',
+    about: 'Cooks.',
+    keywords: ['pan'],
+  });
+});
+
+const row = (label: string, foundBy: Partial<FoundBy>, more: Partial<SettingRow> = {}): SettingRow => ({
+  key: `tools.${label}`,
+  label,
+  kind: 'toggle',
+  value: true,
+  from: 'Default',
+  setHere: false,
+  clashes: [],
+  foundBy: { purpose: '', about: '', keywords: [], ...foundBy },
+  ...more,
+});
+const ROWS = [
+  row('Causal loop diagram', { purpose: 'think', word: 'Diagram', ending: '.cld', keywords: ['feedback'] }),
+  row('Cooking', { purpose: 'cook', about: 'Plans a meal.' }),
+  row('Geo library', { purpose: 'parts', keywords: ['map'] }),
+  row('Map view', { purpose: 'map', word: 'Diagram', about: 'Shows layers.' }, { value: false }),
+  row('Overpass', { purpose: 'map', keywords: ['places on a map'] }, { panel: [row('Endpoints', {})] }),
+  row('Timeline', { purpose: 'think', word: 'Diagram', keywords: ['roadmap'] }),
+];
+const shape = (sought: string, ...filters: string[]): Record<string, string[]> =>
+  Object.fromEntries(
+    toolGroups(ROWS, sought, new Set(filters)).map(group => [group.id, group.rows.map(one => one.label)]),
+  );
+
+test('the tools are grouped by what they are for, one that says nothing Plicea knows with the others, libraries last', () => {
+  assert.deepEqual(
+    toolGroups(ROWS, '').map(({ id, rows, on }) => [id, rows.length, on]),
+    [
+      ['think', 2, 2],
+      ['map', 2, 1],
+      ['other', 1, 1],
+      ['parts', 1, 1],
+    ],
+  );
+});
+
+test('a tool is found by its name, keywords, kind, files, sentence, group and settings, the best fit first', () => {
+  assert.deepEqual(shape('feedback'), { think: ['Causal loop diagram'] });
+  assert.deepEqual(shape('.CLD'), { think: ['Causal loop diagram'] });
+  assert.deepEqual(shape('meal'), { other: ['Cooking'] });
+  assert.deepEqual(shape('endpoints'), { map: ['Overpass'] });
+  assert.deepEqual(shape('decide'), { think: ['Causal loop diagram', 'Timeline'] });
+  assert.deepEqual(shape('diagram roadmap'), { think: ['Timeline'] });
+  assert.deepEqual(shape('nothing like this'), {});
+  /* a name goes before a keyword */
+  const rows = [row('Aaa', { purpose: 'map', keywords: ['zone'] }), row('Zone', { purpose: 'map' })];
+  assert.deepEqual(
+    toolGroups(rows, 'zone')[0]?.rows.map(one => one.label),
+    ['Zone', 'Aaa'],
+  );
+});
+
+test('the filters keep the kinds that are chosen, the tools with settings and those that are off', () => {
+  assert.deepEqual(shape('', 'Diagram'), { think: ['Causal loop diagram', 'Timeline'], map: ['Map view'] });
+  assert.deepEqual(shape('', 'Diagram', 'off'), { map: ['Map view'] });
+  assert.deepEqual(shape('', 'settings'), { map: ['Overpass'] });
+  assert.deepEqual(shape('', 'Editor'), {});
+});
+
+test('a folded group names its first tools, and the words of a tool say which was found', () => {
+  assert.equal(namesOf(ROWS), 'Causal loop diagram, Cooking, Geo library, Map view, Overpass and 1 more');
+  assert.equal(namesOf(ROWS.slice(0, 2)), 'Causal loop diagram, Cooking');
+  assert.deepEqual(chipsOf({ purpose: '', about: '', word: 'Diagram', ending: '.cld', keywords: ['loops'] }, 'LOOP'), [
+    { word: 'Diagram', hit: false },
+    { word: '.cld', hit: false },
+    { word: 'loops', hit: true },
+  ]);
+});
+
+test("the dialog's own field finds a tool by its keywords in the Structured view alone", () => {
+  const structured = row('Timeline', { purpose: 'think', keywords: ['roadmap'] });
+  const { foundBy, ...standard } = structured;
+  assert.ok(foundBy);
+  assert.ok(toolFound('roadmap', structured));
+  assert.ok(rowFound('roadmap', structured));
+  assert.ok(!rowFound('roadmap', standard));
+});
