@@ -32,6 +32,8 @@ jobs:
       version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       # a tag vX.Y.Z is version X.Y.Z; anything else is the version of src/desktop/package.json with the run's number
       - id: version
         run: |
@@ -52,6 +54,8 @@ jobs:
       PLICEA_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -101,6 +105,8 @@ jobs:
         shell: bash
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       # Node.js 25.5 or newer builds a single executable from a module (--build-sea), and the executable carries it
       - uses: actions/setup-node@v7
         with:
@@ -166,6 +172,8 @@ jobs:
               printf 'files<<END\nsrc/desktop/out/Plicea-*.AppImage\nsrc/desktop/out/latest-linux.yml\nsrc/desktop/out/Plicea-*.tar.gz\nEND\n' >> "$GITHUB_OUTPUT" ;;
           esac
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -214,6 +222,8 @@ jobs:
       PLICEA_VERSION: ${{ needs.version.outputs.version }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'

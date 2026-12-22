@@ -46,6 +46,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
@@ -103,6 +105,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           path: plicea
       - name: Leave the tests of this part to the merge queue
         if: env.RUNS != 'true'
@@ -130,6 +133,7 @@ jobs:
       - uses: actions/checkout@v7
         if: env.RUNS == 'true'
         with:
+          persist-credentials: false
           repository: etalii-adp/etalii.adp
           ref: develop
           path: etalii.adp
@@ -192,6 +196,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           path: plicea
       - name: Choose the tools of the light run
         id: select
@@ -221,6 +226,7 @@ jobs:
       - uses: actions/checkout@v7
         if: steps.changed.outputs.run == 'true'
         with:
+          persist-credentials: false
           repository: etalii-adp/etalii.adp
           ref: develop
           path: etalii.adp
@@ -257,6 +263,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: See whether what it measures changed
         id: changed
@@ -300,6 +307,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: See whether what it makes changed
         id: changed
@@ -348,6 +356,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          persist-credentials: false
           fetch-depth: 0
       - name: See whether what it reads changed
         id: changed
@@ -413,6 +422,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
