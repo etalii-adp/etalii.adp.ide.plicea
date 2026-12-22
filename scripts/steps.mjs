@@ -3,13 +3,13 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { runProgram } from './programs.mjs';
 import { stale } from '../src/service/fresh.mjs';
 
 /* What runs the steps of making the program in a folder, each stopping this process with the words and the code of a
    step that fails. Node is started by its full path and never through a command shell: on Windows that path has a
    space in it (C:\Program Files\nodejs), where a shell cuts it in two. npm is a script of Node's: started with npm
-   run, this is told where it is, and else it is asked for by its name, which on Windows only a command shell
-   finds. */
+   run, this is told where it is, and else it is looked for (programs.mjs). */
 export function steps(here) {
   const node = args => {
     const ran = spawnSync(process.execPath, args, { cwd: here, stdio: 'inherit' });
@@ -18,7 +18,8 @@ export function steps(here) {
   const npm = args => {
     const script = process.env.npm_execpath;
     if (script && /\.[cm]?js$/.test(script)) return node([script, ...args]);
-    const ran = spawnSync('npm', args, { cwd: here, stdio: 'inherit', shell: process.platform === 'win32' });
+    const ran = runProgram('npm', args, { cwd: here, stdio: 'inherit' });
+    if (ran.error) console.error(ran.error.message);
     if (ran.status !== 0) process.exit(ran.status ?? 1);
   };
   return { node, npm };
