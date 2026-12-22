@@ -10,7 +10,7 @@
    again when it is older than STALE_MS and a label is drawn, and at once when a link was made or taken away
    (LINKS_CHANGED). */
 import type { VNode } from 'preact';
-import type { Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import { type Item, type ToolHost, pressKeys } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../ide-symbols/0.0.1/client/public';
 import { LINKS_CHANGED } from './elsewhere';
 import { read, redraw, kept, GOES, useItemLabel } from './label';
@@ -29,6 +29,7 @@ export const LinkIcon = ({ title = GOES, go }: { title?: string; go: (from: HTML
   <span
     class="ilk"
     role="button"
+    tabIndex={0}
     data-link-icon=""
     title={title}
     onPointerDown={kept}
@@ -40,6 +41,7 @@ export const LinkIcon = ({ title = GOES, go }: { title?: string; go: (from: HTML
       event.preventDefault();
       go(event.currentTarget as HTMLElement);
     }}
+    onKeyDown={pressKeys(go)}
   >
     {ico('link')}
   </span>

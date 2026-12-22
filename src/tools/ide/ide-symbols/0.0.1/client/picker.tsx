@@ -37,6 +37,7 @@ export const IconPicker = ({
 }: IconPickerProps): VNode => (
   <div
     class="menu ipick"
+    role="presentation"
     onClick={event => {
       const button = hit(event, '[data-ic]');
       const swatch = hit(event, '[data-colour]');

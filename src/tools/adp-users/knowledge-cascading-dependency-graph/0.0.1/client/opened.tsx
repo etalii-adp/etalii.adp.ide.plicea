@@ -143,6 +143,7 @@ export const Cascading = (props: Shown<CascadingDocument> & { together?: Togethe
     >
       <div
         class="tbody"
+        role="presentation"
         onPointerDown={event => {
           if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {
             together?.follow(null);

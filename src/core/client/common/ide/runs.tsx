@@ -5,7 +5,7 @@
 import type { VNode } from 'preact';
 import { useState } from 'preact/hooks';
 import { ico } from '../symbols';
-import type { RunConfiguration } from '../tool/kit';
+import { type RunConfiguration, pressKeys } from '../tool/kit';
 
 export const RunWidget = ({ label, icon }: { label: string; icon: string }): VNode => (
   <>
@@ -27,12 +27,19 @@ const Line = ({
   choose: () => void;
   start: (debug: boolean) => void;
 }): VNode => (
-  <div class={'mi run-line' + (on ? ' primary' : '')} role="menuitem" tabIndex={-1} onClick={choose}>
+  <div
+    class={'mi run-line' + (on ? ' primary' : '')}
+    role="menuitem"
+    tabIndex={0}
+    onClick={choose}
+    onKeyDown={pressKeys(choose)}
+  >
     <span class="lead">{ico(one.icon)}</span>
     <span>{one.label}</span>
     <span class="run-acts">
       <span
         role="button"
+        tabIndex={0}
         class="ib c-green"
         title={`Run ${one.label}`}
         aria-label={`Run ${one.label}`}
@@ -40,12 +47,16 @@ const Line = ({
           event.stopPropagation();
           start(false);
         }}
+        onKeyDown={pressKeys(() => {
+          start(false);
+        })}
       >
         {ico('play')}
       </span>
       {one.debug ? (
         <span
           role="button"
+          tabIndex={0}
           class="ib c-green"
           title={`Debug ${one.label}`}
           aria-label={`Debug ${one.label}`}
@@ -53,6 +64,9 @@ const Line = ({
             event.stopPropagation();
             start(true);
           }}
+          onKeyDown={pressKeys(() => {
+            start(true);
+          })}
         >
           {ico('bug')}
         </span>

@@ -13,6 +13,7 @@ export function ReferenceLookup(props: ReferenceLookupProps) {
     <div
       ref={ref}
       class={REFERENCE_LOOKUP}
+      role="presentation"
       onClick={event => event.stopPropagation()}
       onDblClick={event => event.stopPropagation()}
       onFocusOut={event => {

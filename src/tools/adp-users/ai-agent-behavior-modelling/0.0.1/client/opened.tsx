@@ -33,7 +33,7 @@ import { shapeOf } from './geometry';
 /* the field the notes of a node are typed in, in the dialog Edit Notes opens */
 const NotesField = ({ value }: { value: string }): VNode => (
   <>
-    <label for="abm-notes">Notes</label>
+    <label htmlFor="abm-notes">Notes</label>
     <textarea class="in abm-notes" id="abm-notes" rows={8} value={value} />
   </>
 );
@@ -71,6 +71,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
     >
       <div
         class="tbody"
+        role="presentation"
         onPointerDown={diagram.unfollow}
         onPointerUp={diagram.looked}
         onWheel={diagram.looked}

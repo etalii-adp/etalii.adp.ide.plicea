@@ -22,9 +22,10 @@ test('the fields of Collaboration are found by what they are called', () => {
   assert.equal(found('theme', words), false);
   /* every field the section draws is named among its words */
   const drawn = readFileSync('src/core/client/common/ide/settings.tsx', 'utf8');
-  const labels = [...drawn.matchAll(/<label for="[^"]+">([^<,]+)/g), ...drawn.matchAll(/aria-label="([^"]+)"/g)].map(
-    ([, label]) => label!.trim(),
-  );
+  const labels = [
+    ...drawn.matchAll(/<label htmlFor="[^"]+">([^<,]+)/g),
+    ...drawn.matchAll(/aria-label="([^"]+)"/g),
+  ].map(([, label]) => label!.trim());
   assert.ok(labels.length >= 5, 'the labels of the section are not read');
   for (const label of labels)
     assert.ok(

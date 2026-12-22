@@ -76,6 +76,7 @@ export const ThreadRows = (props: { host: ToolHost; item: Item; reading: Reading
             <div
               key={one.id}
               role="option"
+              tabIndex={-1}
               aria-selected={one.id === reading.chosen}
               class={
                 'cp-thread' + (one.id === reading.chosen ? ' on' : '') + (reading.changed.has(one.id) ? ' changed' : '')

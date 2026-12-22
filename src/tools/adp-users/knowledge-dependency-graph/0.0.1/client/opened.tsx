@@ -147,6 +147,7 @@ export const Dependencies = (props: Shown<DependencyDocument> & { together?: Tog
     >
       <div
         class="tbody"
+        role="presentation"
         onPointerDown={event => {
           /* a page that moves its surface itself follows no one */
           if (shared?.following && !(event.target as Element).closest('.kx,.co-row')) {

@@ -4,7 +4,7 @@
    outputs its last run left. A chosen cell is marked in the accent's colour, the cell typed in has a frame, and a cell
    with a problem a red bar. Everything this draws is worked out in opened.ts (useNotebook). */
 import type { ComponentChildren, VNode } from 'preact';
-import { keyScope, LevelHead } from '../../../../../core/client/common/tool/kit';
+import { keyScope, LevelHead, SURFACE } from '../../../../../core/client/common/tool/kit';
 import { highlight } from '../../../../base/library-designers/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import { headingsOf, Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client/public';
@@ -122,6 +122,7 @@ export const Notebook = (props: NotebookShown): VNode => {
           (f.landing === cell.index ? ' jn-land' : '') +
           (f.landing === notebook.cells.length && cell.index === notebook.cells.length - 1 ? ' jn-land-after' : '')
         }
+        role="presentation"
         data-cell={key}
         data-el={key}
         title={problem}
@@ -288,6 +289,8 @@ export const Notebook = (props: NotebookShown): VNode => {
             ) : null}
             <div
               class="jn-column"
+              role={SURFACE}
+              aria-label="Cells of the notebook"
               ref={f.column}
               tabIndex={0}
               onClick={event => {

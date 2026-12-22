@@ -79,6 +79,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
     <div class="tool" ref={keyScope(keys)}>
       <div
         class="tbody"
+        role="presentation"
         onPointerDown={event => {
           /* a page that moves its surface itself follows no one */
           if (shared?.following && !(event.target as Element).closest('.kx,.km-fold,.co-row')) {

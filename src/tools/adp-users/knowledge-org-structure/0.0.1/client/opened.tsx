@@ -95,6 +95,7 @@ export const OrgChart = (props: Shown<OrgDocument> & { together?: Together }): V
     >
       <div
         class="tbody"
+        role="presentation"
         onPointerDown={chart.unfollow}
         onPointerUp={chart.looked}
         onWheel={chart.looked}

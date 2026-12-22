@@ -68,7 +68,7 @@ const RelationAsked = (props: { shown: TableShown; of?: Property }): VNode => {
 
   return (
     <>
-      <label for="kp-table">Relates to</label>
+      <label htmlFor="kp-table">Relates to</label>
       <select
         class="in"
         id="kp-table"
@@ -100,7 +100,7 @@ const RelationAsked = (props: { shown: TableShown; of?: Property }): VNode => {
           </option>
         )}
       </select>
-      <label for="kp-limit">A cell holds</label>
+      <label htmlFor="kp-limit">A cell holds</label>
       <select class="in" id="kp-limit">
         <option value="" selected={of?.limit !== 'one'}>
           Any number
@@ -109,7 +109,7 @@ const RelationAsked = (props: { shown: TableShown; of?: Property }): VNode => {
           One
         </option>
       </select>
-      <label for="kp-by">Shown by</label>
+      <label htmlFor="kp-by">Shown by</label>
       <select class="in" id="kp-by" disabled={named.kind !== 'rows'}>
         <option value="" selected={!of?.shows}>
           {named.kind === 'rows' ? 'Title' : 'Name'}
@@ -133,7 +133,7 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
 
   return (
     <>
-      <label for="kp-via">Fetches from</label>
+      <label htmlFor="kp-via">Fetches from</label>
       <select
         class="in"
         id="kp-via"
@@ -150,7 +150,7 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
           </option>
         ))}
       </select>
-      <label for="kp-shows">Shows</label>
+      <label htmlFor="kp-shows">Shows</label>
       {shows ? (
         <select
           class="in"
@@ -179,7 +179,7 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
       )}
       {showing === HIERARCHICAL_NAME ? (
         <>
-          <label for="kp-named">Named by</label>
+          <label htmlFor="kp-named">Named by</label>
           <select class="in" id="kp-named">
             {rollupNames(doc, { via }, shown.reach).map(([id, name]) => (
               <option value={id} selected={of?.via === via && (of?.nameFrom ?? '') === id}>
@@ -191,7 +191,7 @@ const RollupAsked = (props: { shown: TableShown; of?: Property }): VNode => {
       ) : (
         ''
       )}
-      <label for="kp-calculate">Calculate</label>
+      <label htmlFor="kp-calculate">Calculate</label>
       <select class="in" id="kp-calculate">
         <option value="" selected={!of?.calculate}>
           Show each
@@ -212,9 +212,9 @@ const NewProperty = (props: { shown: TableShown }): VNode => {
 
   return (
     <>
-      <label for="kp-name">Name</label>
+      <label htmlFor="kp-name">Name</label>
       <input class="in" id="kp-name" autocomplete="off" />
-      <label for="kp-type">Type</label>
+      <label htmlFor="kp-type">Type</label>
       <select
         class="in"
         id="kp-type"
@@ -573,6 +573,7 @@ export const Headers = (
             ) : (
               <span
                 class="km-size"
+                aria-hidden="true"
                 title="Drag to make the column wider or narrower"
                 onPointerDown={event => {
                   resize(event, of, property.id);

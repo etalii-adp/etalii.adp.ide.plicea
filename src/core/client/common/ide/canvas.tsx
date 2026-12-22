@@ -14,6 +14,7 @@ import type { Item, Point, View } from './types';
 import { ZOOM_STEP } from '../tool/shared/zoom';
 import { type CanvasActions, type Arrows, useCard } from './canvas-shared';
 import { present } from '../../../platform/present';
+import { SURFACE } from '../tool/kit';
 
 /* the small picture on the card of an item whose tool is one of the page's own (the tools other tools are made of, and
    the text that every other item without a picture of its own shows); a tool of its own folder gives its own
@@ -135,6 +136,7 @@ export const Canvas = ({
   <>
     <div
       class={'cv' + (panning ? ' pan' : '') + (relating ? ' relating' : '')}
+      role={SURFACE}
       tabindex={0}
       aria-label={`Canvas of ${level.name}`}
       style={{ backgroundSize: `${24 * view.k}px ${24 * view.k}px`, backgroundPosition: `${view.x}px ${view.y}px` }}

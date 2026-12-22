@@ -224,7 +224,7 @@ function KindChoice(props: KindChoiceProps) {
   const { kinds, value, label } = props;
   const { open, setOpen, active, setActive, iconOf, choose, onKeyDown } = useKindChoice(props);
   return (
-    <div class="hs-kind" onKeyDown={onKeyDown}>
+    <div class="hs-kind" role="presentation" onKeyDown={onKeyDown}>
       <button
         type="button"
         role="combobox"

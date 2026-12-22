@@ -18,7 +18,9 @@ export const Away = ({ why, again }: { why: string; again: () => void }): VNode 
         {why} What this page shows is kept there, so there is nothing to show yet.
       </p>
       <div class="acts">
-        <button class="btn pri">Try Again</button>
+        <button type="submit" class="btn pri">
+          Try Again
+        </button>
       </div>
     </form>
   </div>

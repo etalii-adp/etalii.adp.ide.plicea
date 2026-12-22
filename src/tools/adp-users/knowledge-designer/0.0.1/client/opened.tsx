@@ -952,7 +952,7 @@ export const Table = (shown: TableShown): VNode => {
   part.current = drawn;
   /* what stands in the place of the lines that are not drawn, as tall as they are together */
   const gap = (where: string, height: number): VNode => (
-    <tr key={`gap.${where}`} class="km-gap" aria-hidden="true">
+    <tr key={`gap.${where}`} class="km-gap" role="presentation">
       <td colSpan={properties.length} style={{ height: `${height}px` }}></td>
     </tr>
   );

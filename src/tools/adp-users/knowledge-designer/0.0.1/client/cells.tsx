@@ -31,6 +31,7 @@ import {
   ITSELF,
   type Choice,
   opens,
+  toCell,
   cellOf,
   LINK_LOST,
   OFFSET,
@@ -501,6 +502,8 @@ export const Cell = (props: {
         <div
           class="km-many"
           role="button"
+          tabIndex={-1}
+          onFocus={toCell}
           data-c={property.id}
           aria-label={property.name}
           aria-disabled={locked}
@@ -527,6 +530,8 @@ export const Cell = (props: {
         <div
           class="km-many"
           role="button"
+          tabIndex={-1}
+          onFocus={toCell}
           data-c={property.id}
           aria-label={property.name}
           aria-disabled={locked}

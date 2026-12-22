@@ -13,6 +13,7 @@ import {
   SyncCount,
   type SyncWay,
   type Item,
+  pressKeys,
 } from '../../../../../core/client/common/tool/kit';
 import { iconColour, KINDS } from './reach';
 import {
@@ -54,6 +55,12 @@ const Ref = ({ row, on }: { row: RefRow; on: GitActions }): VNode =>
       onClick={() => {
         on.fold(row.name);
       }}
+      role="button"
+      tabIndex={0}
+      aria-expanded={!!row.open}
+      onKeyDown={pressKeys(() => {
+        on.fold(row.name);
+      })}
     >
       <span class={'tw' + (row.open ? ' open' : '')}>{ico('chev')}</span>
       {ico('folder', 'c-muted')}
@@ -67,6 +74,12 @@ const Ref = ({ row, on }: { row: RefRow; on: GitActions }): VNode =>
       onClick={() => {
         on.keepTo(row.name);
       }}
+      role="button"
+      tabIndex={0}
+      aria-pressed={!!row.selected}
+      onKeyDown={pressKeys(() => {
+        on.keepTo(row.name);
+      })}
       onContextMenu={event => {
         event.preventDefault();
         on.refMenu(row, event.clientX, event.clientY);
@@ -142,6 +155,11 @@ export const Git = ({
           onClick={() => {
             on.open(repository.id);
           }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={pressKeys(() => {
+            on.open(repository.id);
+          })}
         >
           <span class="tw"></span>
           {ico('link', 'c-muted')}
@@ -257,6 +275,13 @@ export const Git = ({
                       event.stopPropagation();
                       on.nameRoots();
                     }}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={root.name}
+                    aria-pressed={!!root.named}
+                    onKeyDown={pressKeys(() => {
+                      on.nameRoots();
+                    })}
                   >
                     {root.named ? root.name : ''}
                   </span>
