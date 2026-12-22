@@ -190,8 +190,8 @@ export function penThrough(
 ): Pick<Mark, 'x' | 'y' | 'width' | 'height' | 'points'> {
   const [across, down] = [places.map(place => place.x), places.map(place => place.y)];
   /* reduce rather than Math.min(...): a long line has more places than a call takes */
-  const least = (list: readonly number[]): number => list.reduce((a, b) => Math.min(a, b));
-  const most = (list: readonly number[]): number => list.reduce((a, b) => Math.max(a, b));
+  const least = (list: readonly number[]): number => list.reduce((a, b) => Math.min(a, b), Infinity);
+  const most = (list: readonly number[]): number => list.reduce((a, b) => Math.max(a, b), -Infinity);
   const [left, top] = [least(across), least(down)];
   const [width, height] = [most(across) - left, most(down) - top];
   return {

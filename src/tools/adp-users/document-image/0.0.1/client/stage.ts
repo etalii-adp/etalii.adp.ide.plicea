@@ -713,7 +713,7 @@ export class Stage {
     }
   }
   private written(text: Fabric.Textbox): void {
-    const said = text.text.replace(/\s+$/, '');
+    const said = text.text.trimEnd();
     const fresh = this.fresh === text;
     const id = this.idOf(text);
     text.set({ text: said });

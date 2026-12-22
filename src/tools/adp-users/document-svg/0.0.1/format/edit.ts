@@ -26,6 +26,7 @@ import {
   matrixIn,
   nameOf,
   ownMatrix,
+  prefixOf,
   readSvg,
   saidOf,
   viewOf,
@@ -147,7 +148,7 @@ export function setTitle(text: string, key: string, title: string): string {
   if (!name) {
     return text;
   }
-  const prefix = node.element.name.replace(/[^:]*$/, '');
+  const prefix = prefixOf(node.element.name);
   const { tag, close } = node.element;
   const markup = `<${prefix}title>${escaped(name)}</${prefix}title>`;
   /* a title is the first thing an element holds; within a text it would be a part of its lines, so no white space */
@@ -194,7 +195,10 @@ export function setText(text: string, key: string, said: string): string {
   if (node.local !== 'text') {
     throw new Error(`${nameOf(node)} is no text.`);
   }
-  const lines = said.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n');
+  const lines = said
+    .replace(/\r\n/g, '\n')
+    .replace(/(?<!\n)\n+$/, '')
+    .split('\n');
   const parts = node.children.filter(one => one.local === 'tspan');
   const was = linesOf(node);
   const { tag, close, name } = node.element;
@@ -228,7 +232,7 @@ export function setText(text: string, key: string, said: string): string {
       ]);
     }
   }
-  const prefix = name.replace(/[^:]*$/, '');
+  const prefix = prefixOf(name);
   const x = attribute(node, 'x') ?? attribute(parts[0] ?? node, 'x') ?? '0';
   const title = node.children.filter(one => one.local === 'title').map(one => markupOf(text, one));
   const content =
@@ -471,7 +475,7 @@ export function grouped(text: string, keys: readonly string[]): Edited {
     throw new Error('Only elements that are in the same group are put together in a group.');
   }
   const id = newSvgId();
-  const prefix = present(last.parent, 'last.parent').element.name.replace(/[^:]*$/, '');
+  const prefix = prefixOf(present(last.parent, 'last.parent').element.name);
   const holds = nodes.map(node => `  ${markupOf(text, node).replaceAll('\n', '\n  ')}`).join('\n');
   const lineStart = text.lastIndexOf('\n', last.element.span.start - 1) + 1;
   const indent = present(/^[ \t]*/.exec(text.slice(lineStart)), 'white space')[0];
@@ -832,7 +836,7 @@ export function setView(text: string, view: Box): string {
     ['width', view.width, was.width],
     ['height', view.height, was.height],
   ] as const) {
-    const match = /^\s*([\d.]+)\s*([a-z]*)\s*$/i.exec(attribute(root, name) ?? '');
+    const match = /^([\d.]+)\s*([a-z]*)$/i.exec((attribute(root, name) ?? '').trim());
     if (match) {
       set[name] = `${n((Number(match[1]) * now) / before)}${match[2] ?? ''}`;
     }

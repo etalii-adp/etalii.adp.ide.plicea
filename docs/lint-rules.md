@@ -5,6 +5,9 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | Guide rule | Lint rule | Held as | Findings |
 | --- | --- | --- | --- |
 | (Plicea's own) | `no-console` | error |  |
+| (Plicea's own) | `plicea/linear-regex` | error |  |
+| (Plicea's own) | `plicea/reduce-initial-value` | error |  |
+| (Plicea's own) | `unicorn/no-object-as-default-parameter` | error |  |
 | ADP-API-006 | `typescript/method-signature-style` | error |  |
 | ADP-ASYNC-002 | `typescript/no-floating-promises` | error |  |
 | ADP-ASYNC-003 | `typescript/no-misused-promises` | error |  |
@@ -106,3 +109,24 @@ Each rule of `.oxlintrc.json`, the rule of etalii.adp's [TypeScript guiding prin
 | ADP-VAR-008 | `typescript/restrict-template-expressions` | error |  |
 
 Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says them: ADP-ENUM-001 (no enum) and ADP-DOC-002 (no type in a `@param`).
+
+## What SonarQube finds
+
+Four rules of SonarQube are kept out of the code this way (Peter, 2026-12-22). The two of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. The three lint rules also hold for `scripts/` (`scripts/.oxlintrc.json`); the two of `plicea/` do not hold for tests, whose texts are their own.
+
+| SonarQube | Held by |
+| --- | --- |
+| S8786, and S5852 | `plicea/linear-regex`: a regular expression that takes more than linear time on a long text |
+| S6959 | `plicea/reduce-initial-value`: `reduce()` without the value it starts with |
+| S7737 | `unicorn/no-object-as-default-parameter`: an object literal as the default of a parameter |
+| S2999 | The compiler: `new` on what is no constructor is an error of its own (TS2351, and TS7009 for a function) |
+
+A regular expression is slow where two parts of it can take the same characters, or where a run of characters is looked for from every character of that run. It is written so that each character has one place to go:
+
+| Slow | Instead |
+| --- | --- |
+| `/\s+$/` | `text.trimEnd()` |
+| `/\n+$/` | `/(?<!\n)\n+$/`: a run is matched from its start only |
+| `/\s*,?\s*x/` | `/\s*(?:,\s*)?x/`: the second run is there only after the comma |
+| `/\d+\.?\d*/` | `/\d+(?:\.\d*)?/` |
+| `/[^:]*$/` | `text.slice(text.lastIndexOf(':') + 1)` |

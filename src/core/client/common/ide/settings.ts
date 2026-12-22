@@ -301,7 +301,9 @@ function locationsRow(
   const note = says.find(one => one.note)?.note;
   return {
     value: listOf(held, typeof changing === 'string' ? changing : undefined),
-    from: says.map(one => one.from).reduce((most, one) => (names.indexOf(one) > names.indexOf(most) ? one : most)),
+    from: says
+      .map(one => one.from)
+      .reduce((most, one) => (names.indexOf(one) > names.indexOf(most) ? one : most), says[0]?.from ?? ''),
     setHere: LOCATION_KEYS.some(key => valueWith(staged, level, key) !== undefined),
     ...(locked ? { locked } : {}),
     ...(note ? { note } : {}),
