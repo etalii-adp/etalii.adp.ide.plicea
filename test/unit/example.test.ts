@@ -67,13 +67,13 @@ test('every kind is called a media type with a semantic version, which no other 
   assert.equal(new Set(types.values()).size, KINDS.length, 'two kinds are called the same');
   const called = (...names: string[]): (string | undefined)[] => names.map(name => types.get(name));
   assert.deepEqual(
-    called('group', 'area', 'solution', 'tscomponent', 'csapp', 'pipeline', 'ontology', 'schema', 'release'),
+    called('group', 'area', 'solution', 'tscomponent', 'netproj', 'pipeline', 'ontology', 'schema', 'release'),
     [
       'adp/structure-group@0.0.1',
       'adp/structure-area@0.0.1',
       'adp/structure-solution@0.0.1',
       'adp/component-tscript@0.0.1',
-      'adp/application-console-csharp@0.0.1',
+      'adp/code-net-project@0.0.1',
       'adp/data-pipeline@0.0.1',
       'adp/data-ontology@0.0.1',
       'adp/data-schema@0.0.1',

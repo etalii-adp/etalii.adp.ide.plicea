@@ -1,5 +1,5 @@
 /* The .NET Package Management in a browser on the program: node test/e2e/net-packages.mjs [name]. On the Atlas Platform's
-   .NET code it lists the packages of Directory.Packages.props with what is newer, gives one another version, adds a
+   Grid Loss Explorer it lists the packages of Directory.Packages.props with what is newer, gives one another version, adds a
    package a search found to a project and takes it out again, each one step of Undo over every file it changed, moves
    the versions a project says itself to the file, and restores, after which the packages the others bring along are
    listed and a vulnerable one is in the Problems. A plain Directory.Packages.props is made one from the File System
@@ -18,8 +18,8 @@ import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './p
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-const PROPS = 'code/Atlas.Grid/Directory.Packages.props';
-const TESTS = 'code/Atlas.Grid/tests/Atlas.Grid.Tests/Atlas.Grid.Tests.csproj';
+const PROPS = 'applications/Atlas.Grid/Directory.Packages.props';
+const TESTS = 'applications/Atlas.Grid/tests/Atlas.Grid.Tests/Atlas.Grid.Tests.csproj';
 const ANSWERS = `--import=${pathToFileURL(resolve('test/support/nuget-answers.mjs')).href}`;
 
 /* what a restore of the tests writes: xunit brought xunit.core along */
@@ -63,8 +63,8 @@ async function opened(another, errors, { home, env, changed } = {}) {
   await changed?.(clone);
   const page = await newPage(await another(), errors);
   await inIde(page, program, clone.folder);
-  await expand(page, '.NET code');
-  await expand(page, 'Atlas.Grid');
+  await expand(page, 'Applications');
+  await expand(page, 'Grid Loss Explorer');
   return { program, clone, page };
 }
 const shown = async page => {
@@ -255,8 +255,8 @@ if (process.env.SCREENSHOT)
       }
       if (await page.getByText('HEAD (Current Branch)').isVisible())
         await page.locator('[data-tw="git"]').first().click();
-      await expand(page, '.NET code');
-      await expand(page, 'Atlas.Grid');
+      await expand(page, 'Applications');
+      await expand(page, 'Grid Loss Explorer');
       await shown(page);
       await page.locator('#doc .np-newer').first().waitFor({ timeout: 30000 });
       await page.locator('#doc .np-pick', { hasText: 'xunit.runner.visualstudio' }).first().click();

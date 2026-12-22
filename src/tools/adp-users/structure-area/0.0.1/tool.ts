@@ -29,7 +29,6 @@ export const kind = {
     'theme',
     'component',
     'tscomponent',
-    'csapp',
     'pyproject',
     'release',
     'environment',

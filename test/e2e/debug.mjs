@@ -63,7 +63,7 @@ internal static class Program
 const LINE = REPORT.split('\n').findIndex(line => line.includes('total += watts')) + 1;
 
 async function addReport(folder) {
-  const code = join(folder, 'code', 'Atlas.Grid', 'src');
+  const code = join(folder, 'applications', 'Atlas.Grid', 'src');
   const at = join(code, 'Atlas.Grid.Report');
   await mkdir(at, { recursive: true });
   await writeFile(
@@ -126,7 +126,7 @@ await test('a breakpoint stops a .NET program, which shows its call stack and va
     }
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
-    for (const folder of ['.NET code', 'Atlas.Grid', 'src', 'Atlas.Grid.Report']) {
+    for (const folder of ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid.Report']) {
       await expand(page, folder);
     }
     /* the project shows every file of its folder: its C# file by its name on disk */

@@ -29,7 +29,7 @@ console.log(\`All outages: \${total} customers without power\`);
 const LINE = REPORT.split('\n').findIndex(line => line.includes('total += customers')) + 1;
 
 async function addReport(folder) {
-  const packages = join(folder, 'nodejs', 'packages');
+  const packages = join(folder, 'applications', 'outage-dashboard', 'packages');
   const at = join(packages, 'outage-report');
   /* nothing to install: it uses nothing, and a folder of installed dependencies is there */
   await mkdir(join(at, 'node_modules'), { recursive: true });
@@ -76,7 +76,7 @@ await test('a breakpoint stops a Node.js program, which shows its call stack and
     await page.setViewportSize({ width: 1400, height: 1300 });
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
-    for (const folder of ['Node.js code', 'Packages', 'outage-report']) {
+    for (const folder of ['Applications', 'Outage Dashboard', 'Packages', 'outage-report']) {
       await expand(page, folder);
     }
     await row(page, 'report.ts').dblclick();

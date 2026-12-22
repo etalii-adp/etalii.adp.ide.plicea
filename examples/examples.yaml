@@ -8,7 +8,7 @@ examples:
     folder: atlas-platform
     about: A whole solution on a platform as an energy utility builds it, from data to delivery.
     icon: cloud
-    parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal and applications, Delivery and quality, .NET code, Node.js code, Rust code ]
+    parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal, .NET applications, Node.js applications, Rust applications, Delivery and quality ]
     summary: Platform · 18 areas, 353 items · 4 linked repositories
     branch: develop
   - id: knowledge
