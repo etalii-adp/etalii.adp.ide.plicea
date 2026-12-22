@@ -34,6 +34,10 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 2,
     why: 'no variables to visualize yet (hint), and where it was saved (confirmation)',
   },
+  'src/tools/adp-users/document-image/0.0.1/client/opened.ts': {
+    calls: 1,
+    why: 'the file an image was saved as (confirmation)',
+  },
   'src/tools/adp-users/knowledge-designer/0.0.1/client/opened.ts': {
     calls: 1,
     why: 'an edit of the table refused (one value typed in)',

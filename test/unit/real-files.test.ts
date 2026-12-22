@@ -11,6 +11,7 @@ import { catalogue } from '../../src/core/service/common/catalogue';
 import { CatalogueSnapshotSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
 import { Content } from '../../src/core/storage/gen/adp/storage/v1/content_pb';
 import { Projects } from '../../src/core/storage/gen/adp/storage/v1/projects_pb';
+import { Solution } from '../../src/core/storage/gen/adp/storage/v1/solution_pb';
 import {
   realCatalogue,
   shownFromText as shownFromTextOf,
@@ -428,6 +429,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'geodata in geodata',
       'geomap in geomap',
       'htmldoc in html',
+      'image-document in image-document',
       'jupyter-notebook in jupyter-notebook',
       'knowledgetable in table',
       'mathml in mathml',
@@ -514,6 +516,31 @@ test('a document reads a file of the project it names, finds those with an endin
   assert.equal(await read('guid0000', 'plan 100% 2.pdf'), '%PDF-3');
   assert.equal((await refused(add('../up.pdf'))).code, 'invalid');
   assert.equal(await readFile(join(folder, 'docs', 'Plan 100%.pdf'), 'utf8'), '%PDF-1');
+  page.wire.close();
+  workspace.opened.close();
+});
+
+/* a picture is shown by a new image, whose document names it: the picture stays as it is, and one Undo takes the image
+   away */
+test('a picture of a level is added as an image, which names it', async () => {
+  const folder = join(await tempFolder('shows'), 'shop');
+  await write(folder, { ...FILES, 'docs/Site.JPG': PICTURE, 'docs/plan.svg': '<svg/>' });
+  commit(folder);
+  const { workspace } = await program({ watching: { watcher: SILENT } });
+  const page = await account(workspace, 'Dana Lee', 'dana@example.test');
+  const projectId = (await page.wire.call(Projects.method.add, { folder })).project!.id;
+  await page.wire.call(Projects.method.open, { projectId });
+  const add = (file: string) =>
+    page.wire.call(Solution.method.add, { projectId, parentId: 'docs0000', kind: 'image-document', file });
+  assert.match((await add('Site.JPG')).itemId, /^[0-9a-z]{25}$/);
+  await add('Site.JPG');
+  for (const name of ['site', 'site-2']) {
+    assert.equal(JSON.parse(await readFile(join(folder, 'docs', `${name}.image.json`), 'utf8')).image, 'Site.JPG');
+  }
+  assert.match(await readFile(join(folder, 'docs', '.adp'), 'utf8'), /name: "Site", kind: adp\/document-image@/);
+  assert.deepEqual(new Uint8Array(await readFile(join(folder, 'docs', 'Site.JPG'))), new Uint8Array(PICTURE));
+  assert.equal((await refused(add('plan.svg'))).code, 'invalid');
+  assert.equal((await refused(add('../notes.png'))).code, 'invalid');
   page.wire.close();
   workspace.opened.close();
 });

@@ -30,6 +30,8 @@ export interface KindInfo {
   readonly inherits?: boolean;
   /* a plain file of a level whose name ends in its stored ending can be made an item of it, keeping the file */
   readonly adopts?: boolean;
+  /* the endings of the files of other programs an item of it can show: a new item can be made of one, naming it */
+  readonly shownEndings?: readonly string[];
   /* an item of it can show on its level's canvas as a note whose text is its file, in the place of its card */
   readonly notes?: boolean;
   /* the keys the entry of one of its files may carry, in their order, with the values each may take where it is one

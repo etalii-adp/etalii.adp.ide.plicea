@@ -161,6 +161,39 @@ test('a document arrives after it was asked for, and what is written of it is ta
   );
 });
 
+test('a document that changes while it is first read shows as it is after the change', async () => {
+  const one = await page(await withNotes());
+  const two = await page(one.server);
+  const notes = named(one.project, 'Readings');
+  const theirs = named(two.project, 'Readings');
+  one.project.content.doc(notes);
+  await until(() => !!one.project.content.doc(notes), 'the note was not read');
+
+  /* the answer of the second page's first read, from before the change, comes after the change was told */
+  const { backend } = (two.storage as unknown as { link: { backend: Backend } }).link;
+  const call = backend.call.bind(backend) as (...given: unknown[]) => Promise<unknown>;
+  let answer!: () => void;
+  const held = new Promise<void>(done => (answer = done));
+  let reads = 0;
+  backend.call = (async (...given: unknown[]) => {
+    const { name, parent } = given[0] as { name: string; parent: { name: string } };
+    const said = await call(...given);
+    if (parent.name === 'Content' && name === 'Read' && ++reads === 1) await held;
+    return said;
+  }) as Backend['call'];
+  assert.equal(two.project.content.doc(theirs), undefined);
+  await until(() => reads === 1, 'the note was not asked for');
+
+  const doc = structuredClone(one.project.content.doc<TestNoteDocument>(notes)!) as TestNoteDocument;
+  doc.objects[0] = { id: 'n0', text: 'changed meanwhile' };
+  const before = two.project.content.revision;
+  await one.project.content.write(notes, doc);
+  await until(() => two.project.content.revision > before, 'the second page was not told of the change');
+  answer();
+  await until(() => !!two.project.content.doc(theirs), 'the note was not read on the second page');
+  assert.equal(two.project.content.doc<TestNoteDocument>(theirs)!.objects[0].text, 'changed meanwhile');
+});
+
 test('a second page hears of a change once, and a write on what is no longer there is refused and read again', async () => {
   const one = await page(await withNotes());
   const two = await page(one.server);

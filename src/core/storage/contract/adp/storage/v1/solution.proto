@@ -170,7 +170,8 @@ message AddItemRequest {
   // written in that folder, and the item keeps the folder's name and its files. Only for a kind that inherits.
   string folder = 4;
   // Where it is not empty: a plain file of the parent, by its name, that the new item is made of. It keeps the file,
-  // and its name is the file's without the suffix of its kind. Only for a kind that adopts.
+  // and its name is the file's without the suffix of its kind. Only for a kind that adopts,
+  // or that shows files of other programs: then the item is a new document that names the file.
   string file = 5;
   // The agent adds it, to fill it itself: it starts with the structure of its kind's document and no items in it,
   // rather than with the example a person starts with.

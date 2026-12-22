@@ -329,6 +329,13 @@ const IMAGES = [
     wait: page => page.locator('#doc .pd-link').first().waitFor(),
   },
   {
+    file: 'image.png',
+    tools: ['document-image', 'library-image'],
+    example: 'Atlas Platform',
+    path: ['Documentation', 'Substation inspection'],
+    ready: '#doc .im-room[data-ready]',
+  },
+  {
     file: 'svg-drawing.png',
     tools: ['document-svg'],
     example: 'Atlas Platform',
