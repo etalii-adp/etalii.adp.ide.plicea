@@ -15,7 +15,7 @@ const base64url = (bytes: Uint8Array): string =>
   btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
-    .replace(/=+$/, '');
+    .replace(/(?<!=)=+$/, '');
 /* 128 bits from the source a browser has for secrets (FR-021) */
 export const randomCode = (): string => base64url(crypto.getRandomValues(new Uint8Array(CODE_BYTES)));
 

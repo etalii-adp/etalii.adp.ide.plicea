@@ -287,7 +287,9 @@ export function describe(doc: Doc): string {
         const sign = (kind: string): string => {
           const found = first.find(event => event.kind === kind);
           const tonic = found?.notes?.[0]?.pitch;
-          return found ? (tonic ? pitchSaid(tonic).replace(/-?\d+$/, '') + ' ' : '') + (found.value ?? '') : '';
+          return found
+            ? (tonic ? pitchSaid(tonic).replace(/(?:-|(?<![-\d]))\d+$/, '') + ' ' : '') + (found.value ?? '')
+            : '';
         };
         lines.push(
           `  Staff ${number + 1}: ${staffName(staff)}; clef ${sign('clef') || 'treble'}, key ${sign('key') || 'c major'}, time ${sign('time') || music.bars[0]?.time || '4/4'}; ${staff.voices.length} voice${staff.voices.length === 1 ? '' : 's'}${staff.lyrics.length ? `, ${staff.lyrics.length} verse${staff.lyrics.length === 1 ? '' : 's'} of lyrics` : ''}`,
@@ -687,7 +689,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
             ? inside.slice(0, line.index) + `${line[1]}${line[2]}${written}` + inside.slice(line.index + line[0].length)
             : inside.slice(0, line.index) + inside.slice(line.index + line[0].length)
           : value
-            ? `${inside.replace(/\s*$/, '')}\n  ${written}\n`
+            ? `${inside.trimEnd()}\n  ${written}\n`
             : inside;
         after = doc.slice(0, start) + changed + doc.slice(end);
       }

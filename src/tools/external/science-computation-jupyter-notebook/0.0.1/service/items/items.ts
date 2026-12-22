@@ -16,7 +16,9 @@ import { applied, layoutOf, memberSet, replaced } from '../../format/write';
 import { present } from '../../../../../../core/platform/present';
 
 const ID = /^[a-zA-Z0-9-_]{1,64}$/;
-const HEADING = /^(#{1,6})[ \t]+(.+?)[ \t#]*$/;
+const HEADING = /^(#{1,6})[ \t]+(?![ \t])(.+)$/;
+/* the #s a heading may be closed with */
+const CLOSING = /(?<=[^ \t#])[ \t#]+$/;
 
 /* a Markdown cell's heading, where its first line that says something is one */
 const headingOf = (cell: Cell): { level: number; text: string } | undefined => {
@@ -25,7 +27,9 @@ const headingOf = (cell: Cell): { level: number; text: string } | undefined => {
   }
   const first = cell.source.split('\n').find(line => line.trim());
   const found = first ? HEADING.exec(first.trim()) : null;
-  return found ? { level: present(found[1], 'found[1]').length, text: present(found[2], 'found[2]') } : undefined;
+  return found
+    ? { level: present(found[1], 'found[1]').length, text: present(found[2], 'found[2]').replace(CLOSING, '') }
+    : undefined;
 };
 const nameOf = (cell: Cell): string => {
   const heading = headingOf(cell);

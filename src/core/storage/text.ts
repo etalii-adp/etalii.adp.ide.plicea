@@ -11,8 +11,8 @@ export const escapeHtml = (text: unknown): string => String(text).replace(/[&<>"
 export const markdownText = (text: unknown): string =>
   String(text)
     .replace(/[\\`*_[\]|<>~]/g, character => '\\' + character)
-    .replace(/^(\s*)(\d+)([.)])/gm, '$1$2\\$3')
-    .replace(/^(\s*)([-+#=])/gm, '$1\\$2');
+    .replace(/^([^\S\r\n\u2028\u2029]*)(\d+)([.)])/gm, '$1$2\\$3')
+    .replace(/^([^\S\r\n\u2028\u2029]*)([-+#=])/gm, '$1\\$2');
 
 /* a count with what is counted, as one or as more */
 export const plural = (count: number, one: string, more = one + 's'): string => `${count} ${count === 1 ? one : more}`;

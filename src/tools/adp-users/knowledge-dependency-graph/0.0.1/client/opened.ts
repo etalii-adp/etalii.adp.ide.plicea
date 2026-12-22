@@ -78,7 +78,7 @@ const shownOf = (doc: DeepReadonly<DependencyDocument>): DeepReadonly<Dependency
 /* a number typed in a field: a number this graph can place a node at, or nothing */
 const numberOf = (text: string, whole: boolean): number | undefined => {
   const value = text.trim();
-  if (!(whole ? /^[+-]?[0-9]+$/ : /^[+-]?([0-9]+[.]?[0-9]*|[.][0-9]+)([eE][+-]?[0-9]+)?$/).test(value)) {
+  if (!(whole ? /^[+-]?[0-9]+$/ : /^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$/).test(value)) {
     return undefined;
   }
   const number = Number(value);

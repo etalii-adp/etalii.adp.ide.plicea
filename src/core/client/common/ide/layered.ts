@@ -853,7 +853,7 @@ export function applyLayered(): void {
 }
 
 /* the tool of a kind by its folder, from its type (adp/<tool>@<version>) */
-const toolOf = (type: string): string => type.replace(/^adp\//, '').replace(/@.*$/, '');
+const toolOf = (type: string): string => type.replace(/^adp\//, '').replace(/@.*/, '');
 /* what the page let go of last: the kinds switched off, the tools the program runs none of, and the version of each
    tool that runs in place of the one the page came with; nothing before the first time, when nothing was open yet */
 let wentBefore:

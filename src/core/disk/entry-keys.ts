@@ -18,7 +18,7 @@ export interface EntryKey {
   readonly schema: EntryKeySchema;
 }
 
-const toolOf = (kind: string): string => kind.replace(/@.*$/, '');
+const toolOf = (kind: string): string => kind.replace(/@.*/, '');
 
 /* the settings schemas of the sets of tools that hold now, each set's as one list: the tools give them (src/core/loader/set.ts,
    provideTools), as a project with versions of tools of its own has others */

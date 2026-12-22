@@ -53,7 +53,7 @@ export function shownAddress(address: string): string {
   if (!given || /[\0-\x1f\x7f]/.test(given) || /^[A-Za-z0-9+.-]+::/.test(given)) {
     return '';
   }
-  const way = /^([A-Za-z][A-Za-z0-9+.-]*):\/\/([^/?#]*)(.*)$/.exec(given);
+  const way = /^([A-Za-z][A-Za-z0-9+.-]*):\/\/([^/?#]*)(.*)/.exec(given);
   if (way) {
     const [, scheme, authority, rest] = way;
     if (scheme.toLowerCase() === 'file') {
@@ -64,7 +64,7 @@ export function shownAddress(address: string): string {
     const who = at < 0 ? '' : authority.slice(0, at);
     const ssh = /^(?:ssh|git\+ssh|ssh\+git)$/i.test(scheme);
     const name = ssh && who ? who.split(':')[0] : '';
-    return `${scheme}://${name ? name + '@' : ''}${host}${rest.replace(/[?#].*$/, '')}`;
+    return `${scheme}://${name ? name + '@' : ''}${host}${rest.replace(/[?#].*/, '')}`;
   }
   /* a path of Windows, and a path that names a folder first, are folders */
   if (/^[A-Za-z]:[\\/]/.test(given) || /^[./\\~]/.test(given)) {

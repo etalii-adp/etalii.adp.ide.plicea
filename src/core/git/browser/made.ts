@@ -124,7 +124,7 @@ export async function makeRepository(
         parent: commit.parents.map(parent => oids[parent]),
         author: who,
         committer: who,
-        message: commit.message.replace(/\n*$/, '\n'),
+        message: commit.message.replace(/(?<!\n)\n*$/, '\n'),
       },
     });
   }

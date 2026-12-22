@@ -6,5 +6,5 @@ export const language: Language = {
   endings: ['.gql'],
   words: WORDS,
   anyCase: true,
-  comment: /^(.*?)(\/\/.*)$/,
+  comment: /^((?:[^/]|\/(?!\/))*)(\/\/.*)$/,
 };

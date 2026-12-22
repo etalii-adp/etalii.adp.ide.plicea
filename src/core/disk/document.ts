@@ -57,7 +57,7 @@ function valueOf(source: string, key: string): string | undefined {
   if (found.startsWith("'")) {
     return /^'((?:[^']|'')*)'/.exec(found)?.[1]?.replaceAll("''", "'");
   }
-  return found.replace(/[ \t]+#.*$/, '');
+  return found.replace(/(?<![ \t])[ \t]+#.*/, '');
 }
 /* What a file that names a kind no tool here reads is read as (Peter, 2026-12-20): what identifies it alone, so that
    it is an item under its own name of a kind nobody knows (level.ts, kindError), and never a file that "cannot be

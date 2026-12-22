@@ -97,7 +97,7 @@ const LOCAL_FIRST = `(?:[${BASE}_:0-9]|%[0-9A-Fa-f]{2}|${LOCAL_ESCAPE})`;
 const LOCAL_NAME = new RegExp(`^(?:${LOCAL_FIRST}(?:(?:${LOCAL_CHAR}|\\.)*${LOCAL_CHAR})?)?`, 'u');
 const BLANK_LABEL = new RegExp(`^_:[${BASE}_0-9](?:[${CHARS}.]*[${CHARS}])?`, 'u');
 const LANGUAGE = /^@[a-zA-Z]+(?:-[a-zA-Z0-9]+)*/;
-const NUMBER = /^[+-]?(?:[0-9]+\.?[0-9]*[eE][+-]?[0-9]+|\.[0-9]+[eE][+-]?[0-9]+|[0-9]*\.[0-9]+|[0-9]+)/;
+const NUMBER = /^[+-]?(?:[0-9]+(?:\.[0-9]*[eE][+-]?[0-9]+|\.[0-9]+|[eE][+-]?[0-9]+)?|\.[0-9]+(?:[eE][+-]?[0-9]+)?)/;
 const ESCAPES: Readonly<Record<string, string>> = {
   t: '\t',
   b: '\b',

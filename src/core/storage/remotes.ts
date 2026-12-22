@@ -33,7 +33,7 @@ export function repositoryName(projectName: string): string {
     .replace(/\s+/g, '-')
     .replace(/[^A-Za-z0-9._-]/g, '')
     .replace(/-{2,}/g, '-')
-    .replace(/^[.-]+|-+$/g, '');
+    .replace(/^[.-]+|(?<!-)-+$/g, '');
 }
 
 /* a pattern of a hosting service with every {field} filled in; a field that is not given, or empty, stays as it is */

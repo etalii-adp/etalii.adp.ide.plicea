@@ -70,7 +70,9 @@ export interface Behavior {
   linksLine: number;
 }
 
-const HEADING = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+const HEADING = /^ {0,3}(#{1,6})\s+(?!\s)(.*)/;
+/* the #s a heading may be closed with */
+const CLOSING = /(?<!#)#+$/;
 /* A line of three or more marks of one kind, optionally separated by spaces, is a thematic break and no item. */
 const ITEM = /^([ \t]*)(?!([-*])(?:[ \t]*\2){2,}[ \t]*$)([-*+])([ \t]+)((?![-*_](\s*[-*_]){2,}\s*$)\S.*)$/;
 const BOLD_LEAD = /^\*\*([^*]+?)\*\*(.*)$/;
@@ -198,7 +200,7 @@ export function readBehavior(text: string): Behavior {
   let level = 0;
   for (let at = 0; at < lines.length; at++) {
     const heading = fenced[at] ? null : HEADING.exec(lines[at]);
-    if (heading && isBehavior(heading[2])) {
+    if (heading && isBehavior(heading[2].trimEnd().replace(CLOSING, '').trimEnd())) {
       section = at;
       level = heading[1].length;
       break;
@@ -287,7 +289,7 @@ export function readBehavior(text: string): Behavior {
           .slice(one.notes[0], one.notes[one.notes.length - 1] + 1)
           .map(line => outdented(line, content).trimEnd())
           .join('\n')
-          .replace(/^\n+|\n+$/g, '')
+          .replace(/^\n+|(?<!\n)\n+$/g, '')
       : '';
     return {
       id: ids[at],

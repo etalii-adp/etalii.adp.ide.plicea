@@ -219,9 +219,11 @@ function panicOf(lines: readonly string[]): Pick<TestResult, 'place' | 'message'
     each says at its start how many tests it has. Nothing where the two do not agree, as where a program of tests has no
     harness of Rust's, since a test would be given to the wrong crate. */
 export function blocksOf(output: string, errors: string): Array<{ program: string; output: string }> | null {
-  const programs = [...errors.matchAll(/^\s+Running (?:.*\()?([^()\n]+?)\)?\r?$/gm)].map(one =>
-    programOf(one[1] ?? ''),
-  );
+  const programs = [...errors.matchAll(/^[ \t]+Running (.+)/gm)].map(one => {
+    /* the program stands in the last parentheses, where cargo names what it is built from before them */
+    const said = one[1] ?? '';
+    return programOf(said.slice(said.lastIndexOf('(') + 1).replace(/\)$/, ''));
+  });
   const blocks = output.split(/^(?=running \d+ tests?\r?$)/m).filter(one => one.startsWith('running '));
   return programs.length === blocks.length
     ? blocks.map((block, at) => ({ program: programs[at] ?? '', output: block }))

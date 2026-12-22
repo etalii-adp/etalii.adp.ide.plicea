@@ -44,7 +44,7 @@ export function withoutAttribute(text: string, element: XmlElement, name: string
 /** The text with the text of an element set, in the place of what it held; a self-closing element is opened. */
 export function withText(text: string, element: XmlElement, value: string): string {
   if (!element.close) {
-    const tag = text.slice(element.tag.start, element.tag.end).replace(/\s*\/>$/, '>');
+    const tag = text.slice(element.tag.start, element.tag.end).replace(/(?<!\s)\s*\/>$/, '>');
     return applied(text, [{ ...element.span, text: `${tag}${escaped(value)}</${element.name}>` }]);
   }
   return applied(text, [{ start: element.tag.end, end: element.close.start, text: escaped(value) }]);
@@ -63,7 +63,7 @@ export function addingTo(text: string, parent: XmlElement, markup: string): Spli
   const lines = stepped(markup, indentStepOf(text)).map((line, at) => (at ? inner + line : line));
   const child = lines.join(end);
   if (!parent.close) {
-    const tag = text.slice(parent.tag.start, parent.tag.end).replace(/\s*\/>$/, '>');
+    const tag = text.slice(parent.tag.start, parent.tag.end).replace(/(?<!\s)\s*\/>$/, '>');
     return { ...parent.span, text: `${tag}${end}${inner}${child}${end}${indent}</${parent.name}>` };
   }
   const lineStart = text.lastIndexOf('\n', parent.close.start - 1) + 1;

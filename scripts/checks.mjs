@@ -12,6 +12,7 @@ import { parse } from 'yaml';
 import { exampleData, exampleNamed } from './example.mjs';
 import { versionless, versionOf } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
+import { ofTypes, statementsIn } from './statements.mjs';
 
 const src = 'src/core';
 /* the code of Plicea: its core, its tools, and the program that is started (src/service/) */
@@ -183,7 +184,7 @@ const pattern = names =>
 const DRAWN = /\.(innerHTML|outerHTML|insertAdjacentHTML)\b/g;
 /* A template says what something looks like, and asks for what a click does through what it is handed. It holds no
    state and changes none: not the state of the page, not the storage, not what is open or drawn. */
-const HELD = /^import\s+(?!type\b)[^;]*?from\s+'(?:[^']*\/)?(state|storage|open)'/gm;
+const HELD = /^(?:.*\/)?(state|storage|open)$/;
 
 /* The window's state and the parts that show it (etalii.adp spec 109, contracts/window-state.md): a part is drawn
    again when what it read changed, so nothing names a part to have it drawn, and the state is kept by the one effect
@@ -590,7 +591,7 @@ export function findingsIn(file, source, names) {
           name
             .replace(/^\s*type\s+/, '')
             .trim()
-            .split(/\s+as\s+/)[0],
+            .split(/(?<!\s)\s+as\s+/)[0],
       );
       const wrong = read.find(name => name === 'runGit' || name === 'Ran' || /^parse[A-Z]/.test(name));
       if (wrong)
@@ -632,10 +633,13 @@ export function findingsIn(file, source, names) {
     for (const m of text.matchAll(DRAWN))
       found.push(`${file}:${lineOf(text, m.index)}: a script sets ${m[1]}; what it draws belongs in its template file`);
   if (file.endsWith('.tsx'))
-    for (const m of text.matchAll(HELD))
-      found.push(
-        `${file}:${lineOf(text, m.index)}: a template imports ${m[1]}; it is handed what it shows and what it can ask for`,
-      );
+    for (const one of statementsIn(text)) {
+      const held = one.word === 'import' && !ofTypes(one) && HELD.exec(one.module);
+      if (held)
+        found.push(
+          `${file}:${lineOf(text, one.index)}: a template imports ${held[1]}; it is handed what it shows and what it can ask for`,
+        );
+    }
   found.push(...partFindings(file, text));
   if (names.length && !written.some(dir => file.startsWith(dir)))
     for (const m of text.matchAll(pattern(names)))
@@ -689,8 +693,6 @@ export function declarationsIn(texts) {
    or reached through, and not the page's side of the contract. A part of the kit that held state of the window, or
    reached it past the host, would be a second way between a tool and the page. contract.ts imports no module at all
    but types. */
-/* an import or export from a module, whole, whatever lines it takes; the first group says it is of types alone */
-const STATEMENT = /^\s*(?:import|export)\s+(type\s)?(?:[^;'"]*?\sfrom\s+)?'([^']+)'/gm;
 const WINDOW =
   /^src\/core\/client\/common\/(ide\/(state|storage|repaint|open|model|toolbox|edits|kinds|portal|tool-host|shell|views|document-area|docks)|popups|pages)(\.tsx?)?$|^src\/core\/storage\/index\.ts$/;
 export function toolSideIn(texts) {
@@ -700,10 +702,10 @@ export function toolSideIn(texts) {
     const queue = [start];
     while (queue.length) {
       const file = queue.shift();
-      for (const m of bare(texts[file]).matchAll(STATEMENT)) {
+      for (const one of statementsIn(bare(texts[file]))) {
         {
-          if (m[1]) continue;
-          const named = m[2];
+          if (ofTypes(one)) continue;
+          const named = one.module;
           if (/^src\/core\/client\/common\/tool\/contract\.ts$/.test(start) && file === start)
             found.push(`${start}: imports ${named}; it imports types alone, and the page provides what it stands for`);
           const to = resolvedIn(texts, file, named);
@@ -758,9 +760,9 @@ export async function toolNames(root = '.') {
       const own = file => readFile(posix.join(root, tools, tool.at, version, file), 'utf8').catch(() => undefined);
       const text = await own('tool.ts');
       if (text === undefined) continue;
-      if (/^\s*system: true,/m.test(text)) continue;
-      const name = text.match(/^\s*name: '([^']+)'/m)?.[1];
-      const opens = text.match(/^\s*tool: '([^']+)'/m)?.[1];
+      if (/^[ \t]*system: true,/m.test(text)) continue;
+      const name = text.match(/^[ \t]*name: '([^']+)'/m)?.[1];
+      const opens = text.match(/^[ \t]*tool: '([^']+)'/m)?.[1];
       named.push({
         name,
         folder: tool.name,
@@ -879,8 +881,9 @@ export function layersIn(texts, allowed) {
   for (const [file, text] of Object.entries(texts)) {
     const from = layerOf(file);
     if (!from || !/\.tsx?$/.test(file)) continue;
-    for (const m of bare(text).matchAll(/^\s*(?:import|export)\s+(?:type\s+)?[^'";]*?from\s+'(\.[^']+)'/gm)) {
-      const named = posix.join(posix.dirname(file), m[1]).replace(/\.(tsx?|mjs|js)$/, '');
+    for (const one of statementsIn(bare(text))) {
+      if (!one.takes || !one.module.startsWith('.')) continue;
+      const named = posix.join(posix.dirname(file), one.module).replace(/\.(tsx?|mjs|js)$/, '');
       /* a folder is imported by its index */
       const reached = [named + '.ts', named + '.tsx'].some(one => one in texts) ? named : `${named}/index`;
       const to = layerOf(reached + '.ts');
@@ -889,7 +892,7 @@ export function layersIn(texts, allowed) {
       seen.add(pair);
       if (!listed.has(pair))
         found.push(
-          `${file}:${lineOf(text, m.index)}: ${from[0]} imports ${reached}, of ${to[0]}, a layer above it; the layers go one way (checks.mjs, LAYERS)`,
+          `${file}:${lineOf(text, one.index)}: ${from[0]} imports ${reached}, of ${to[0]}, a layer above it; the layers go one way (checks.mjs, LAYERS)`,
         );
     }
   }
@@ -915,7 +918,7 @@ export function cyclesIn(texts) {
       file,
       [
         ...new Set(
-          [...bare(texts[file]).matchAll(/(?:\bfrom\s+|\bimport\s*\(?\s*)'(\.[^']*)'/g)]
+          [...bare(texts[file]).matchAll(/(?:\bfrom\s+|\bimport\s*(?:\(\s*)?)'(\.[^']*)'/g)]
             .map(m => resolved(file, m[1]))
             .filter(Boolean),
         ),
@@ -1019,12 +1022,13 @@ export function crossingsIn(texts, allowed) {
   for (const [file, text] of Object.entries(texts)) {
     if (!crosses(file)) continue;
     const plain = bare(text);
-    for (const m of plain.matchAll(/^\s*(?:import|export)\s+(?:type\s+)?[^'";]*?from\s+'(\.[^']+)'/gm)) {
-      const named = posix.join(posix.dirname(file), m[1]).replace(/\.(tsx?|mjs|js)$/, '');
+    for (const one of statementsIn(plain)) {
+      if (!one.takes || !one.module.startsWith('.')) continue;
+      const named = posix.join(posix.dirname(file), one.module).replace(/\.(tsx?|mjs|js)$/, '');
       if (!named.startsWith(src + '/') || CONTRACT_MODULES.some(pattern => pattern.test(named))) continue;
       note(
         `${file} -> ${named}`,
-        `${file}:${lineOf(text, m.index)}: a tool imports ${named} of the core; it reaches it through ${faceOf(named)} (etalii.adp spec 116, checks.boundary.json)`,
+        `${file}:${lineOf(text, one.index)}: a tool imports ${named} of the core; it reaches it through ${faceOf(named)} (etalii.adp spec 116, checks.boundary.json)`,
       );
     }
     for (const m of plain.matchAll(RAW_IO))
@@ -1060,14 +1064,15 @@ export function coreReachesIn(texts, allowed) {
   const seen = new Set();
   for (const [file, text] of Object.entries(texts)) {
     if (!file.startsWith(src + '/') || !/\.tsx?$/.test(file)) continue;
-    for (const m of bare(text).matchAll(/^\s*(?:import|export)\s+(?:type\s+)?(?:[^'";]*?from\s+)?'(\.[^']+)'/gm)) {
-      const named = posix.join(posix.dirname(file), m[1]).replace(/\.(tsx?|mjs|js)$/, '');
+    for (const one of statementsIn(bare(text))) {
+      if (!one.module.startsWith('.')) continue;
+      const named = posix.join(posix.dirname(file), one.module).replace(/\.(tsx?|mjs|js)$/, '');
       if (!named.startsWith(tools) || TOOL_CONTRACT.test(named)) continue;
       const pair = `${file} -> ${named}`;
       seen.add(pair);
       if (!listed.has(pair))
         found.push(
-          `${file}:${lineOf(text, m.index)}: the core imports ${named}, of a tool; the core is handed what it needs of a tool where its entry point starts (etalii.adp spec 116, FR-039, checks.boundary.json composition-root)`,
+          `${file}:${lineOf(text, one.index)}: the core imports ${named}, of a tool; the core is handed what it needs of a tool where its entry point starts (etalii.adp spec 116, FR-039, checks.boundary.json composition-root)`,
         );
     }
   }

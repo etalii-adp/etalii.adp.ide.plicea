@@ -16,7 +16,7 @@ export function highlight(source: string, language?: Language): string {
   const plain = !language || !!language.keys;
   const keywords = language?.words ? keywordsOf(language) : undefined;
   const marks = plain
-    ? /(&quot;[^&]*?&quot;|'[^']*')|\b(\d+(?:\.\d+)?)\b|^(\s*-?\s*)([\w.@-]+)(:)(?=\s|$)/g
+    ? /(&quot;[^&]*?&quot;|'[^']*')|\b(\d+(?:\.\d+)?)\b|^(\s*(?:-\s*)?)([\w.@-]+)(:)(?=\s|$)/g
     : /(&quot;(?:(?!&quot;).)*&quot;|'[^']*')|(?<![\w.])(\d+(?:\.\d+)?)\b/g;
   return source
     .split('\n')

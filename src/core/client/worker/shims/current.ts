@@ -49,7 +49,7 @@ export interface Watcher {
   ref: () => Watcher;
 }
 export function watchOf(folder: string, recursive: boolean, listener: Listener): Watcher {
-  const at: Watching = { folder: folder.length > 1 ? folder.replace(/\/+$/, '') : folder, recursive, listener };
+  const at: Watching = { folder: folder.length > 1 ? folder.replace(/(?<!\/)\/+$/, '') : folder, recursive, listener };
   watching.add(at);
   const watcher: Watcher = {
     close: () => void watching.delete(at),

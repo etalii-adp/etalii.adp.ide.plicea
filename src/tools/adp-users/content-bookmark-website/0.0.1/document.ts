@@ -48,7 +48,7 @@ export function withUrl(text: string, url: string): string {
     lines.splice(section + 1, 0, `URL=${value}`);
     return lines.join(ending);
   }
-  const kept = lines.join(ending).replace(/\s+$/, '');
+  const kept = lines.join(ending).trimEnd();
   return (kept ? kept + ending : '') + SECTION + ending + `URL=${value}` + ending;
 }
 

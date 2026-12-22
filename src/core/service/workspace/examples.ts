@@ -23,7 +23,7 @@ export type ExampleSource = () => Promise<Map<string, Uint8Array>>;
 export function examplesInFolder(folder: string): ExampleSource {
   return async () => {
     const files = new Map<string, Uint8Array>();
-    const top = folder.replace(/[\\/]+$/, '');
+    const top = folder.replace(/(?<![\\/])[\\/]+$/, '');
     /* a worker that started on nothing has no examples */
     const entries = await readdir(top, { recursive: true, withFileTypes: true }).catch((error: unknown) => {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
@@ -46,7 +46,7 @@ export function examplesInFolder(folder: string): ExampleSource {
 export function examplesInArchive(archive: Uint8Array, folder: string): ExampleSource {
   return async () => {
     const files = new Map<string, Uint8Array>();
-    const under = folder.replace(/\/+$/, '') + '/';
+    const under = folder.replace(/(?<!\/)\/+$/, '') + '/';
     await unpack(archive, {
       promises: {
         mkdir: () => Promise.resolve(),

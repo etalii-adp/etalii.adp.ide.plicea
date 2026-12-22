@@ -4,7 +4,7 @@
    higher. Nothing here reads a disk. */
 import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import { agentFunction as fn, textArg, withMeta } from '../../../../../../core/platform/service/agent-kit';
-import type { MarkdownDocument } from '../../document';
+import { headingWords, type MarkdownDocument } from '../../document';
 import { meta } from './meta';
 import { present } from '../../../../../../core/platform/present';
 
@@ -23,12 +23,12 @@ function headingsOf(text: string): Heading[] {
     if (/^\s{0,3}(```|~~~)/.test(line)) {
       fenced = !fenced;
     }
-    const heading = fenced ? null : /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    const heading = fenced ? null : /^\s{0,3}(#{1,6})\s+(?!\s)(.*)/.exec(line);
     if (heading) {
       headings.push({
         line: at,
         level: present(heading[1], 'heading[1]').length,
-        words: present(heading[2], 'heading[2]'),
+        words: headingWords(present(heading[2], 'heading[2]')),
       });
     }
   });
@@ -53,7 +53,7 @@ function headingAt(text: string, named: string): Heading {
   );
 }
 /* text as it ends: with one line feed */
-const ended = (text: string): string => text.replace(/\s+$/, '') + '\n';
+const ended = (text: string): string => text.trimEnd() + '\n';
 
 export function describe(doc: Doc): string {
   const outline = headingsOf(doc).map(heading => `${'  '.repeat(heading.level - 1)}- ${heading.words}`);
@@ -98,7 +98,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
         const level = Math.min(6, Math.max(1, typeof args.level === 'number' ? Math.round(args.level) : 2));
         const added = `${'#'.repeat(level)} ${named}\n\n${body}`;
         return {
-          document: ended(before.trim() ? `${before.replace(/\s+$/, '')}\n\n${added}` : added),
+          document: ended(before.trim() ? `${before.trimEnd()}\n\n${added}` : added),
           said: `Added the section "${named}".`,
           label: `Add ${named}`,
         };
@@ -152,7 +152,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
     (before, args) => {
       const text = textArg(args, 'text');
       return {
-        document: ended(before.trim() ? `${before.replace(/\s+$/, '')}\n\n${text}` : text),
+        document: ended(before.trim() ? `${before.trimEnd()}\n\n${text}` : text),
         said: 'Added the text at the end.',
         label: 'Add text',
       };

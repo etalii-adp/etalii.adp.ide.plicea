@@ -737,7 +737,7 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
 /* the declaration of each sort, so that the agent is told how an entity is declared */
 const DECLARED = SORTS.map(
   sort =>
-    `${SORT_NAMES[sort][0].toLowerCase()} (${DECLARES[sort].replace(/.*[#/]/, 'owl:').replace('owl:Datatype', 'rdfs:Datatype')})`,
+    `${SORT_NAMES[sort][0].toLowerCase()} (${DECLARES[sort].replace(/^.*[#/]/, 'owl:').replace('owl:Datatype', 'rdfs:Datatype')})`,
 ).join(', ');
 
 export const agent: AgentForm<Doc> = {

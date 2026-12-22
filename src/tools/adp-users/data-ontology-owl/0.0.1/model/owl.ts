@@ -342,7 +342,7 @@ export function shortName(ontology: Ontology, value: string): string {
     }
   }
   /* an entity of the ontology by its local name; any other IRI, as a licence or an import, whole */
-  return ontology.entities.has(value) ? (/[^#/]+$/.exec(value.replace(/[#/]$/, ''))?.[0] ?? value) : value;
+  return ontology.entities.has(value) ? (/(?<![^#/])[^#/]+$/.exec(value.replace(/[#/]$/, ''))?.[0] ?? value) : value;
 }
 
 /* the sorts of property and of class, which a hierarchy is shown of */

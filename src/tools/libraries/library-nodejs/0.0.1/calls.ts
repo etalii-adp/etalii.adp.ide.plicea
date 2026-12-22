@@ -242,7 +242,7 @@ async function packageIn(io: ToolCallIo, folder: string): Promise<Held | null> {
 async function workspacesOf(io: ToolCallIo, held: Held): Promise<Held[]> {
   const found: Held[] = [];
   for (const workspace of held.read.workspaces) {
-    const path = workspace.path.replace(/^\.\//, '').replace(/\/+$/, '');
+    const path = workspace.path.replace(/^\.\//, '').replace(/(?<!\/)\/+$/, '');
     const parts = path.split('/');
     const fixed = parts.slice(
       0,

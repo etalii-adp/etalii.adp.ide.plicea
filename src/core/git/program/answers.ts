@@ -145,7 +145,7 @@ export function parseCommits(out: string): CommitRead[] {
       at,
       committer: committer ?? '',
       committed: committed ?? '',
-      message: message.join('\x1f').replace(/\n+$/, ''),
+      message: message.join('\x1f').replace(/(?<!\n)\n+$/, ''),
     });
   }
   return commits;

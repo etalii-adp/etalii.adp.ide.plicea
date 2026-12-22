@@ -58,7 +58,7 @@ export function projectFiles(root: string, paths: readonly string[]): string[] {
 /* The folder an item's file names, from the level's folder: its `root`, or the folder of the file itself. A folder
    that leads out of the level is not followed. */
 export function rootOf(text: string): string {
-  const said = /^root:[ \t]*(.*?)[ \t]*(#.*)?$/m.exec(text)?.[1] ?? '';
+  const said = (/^root:([^#\r\n]*)/m.exec(text)?.[1] ?? '').trim();
   const plain = said.replace(/^(['"])(.*)\1$/, '$2');
   const parts: string[] = [];
   for (const part of plain.split('/')) {

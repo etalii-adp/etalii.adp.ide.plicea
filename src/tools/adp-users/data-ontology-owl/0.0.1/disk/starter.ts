@@ -5,7 +5,7 @@ const slugOf = (name: string): string =>
     .trim()
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '') || 'ontology';
+    .replace(/^-+|(?<!-)-+$/g, '') || 'ontology';
 
 export const newExampleFile = (name = 'Ontology'): string => {
   const base = `http://example.org/${slugOf(name)}`;

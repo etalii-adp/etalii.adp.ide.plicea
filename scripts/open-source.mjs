@@ -70,7 +70,7 @@ export const repositoryPage = repository => {
     .replace(/^ssh:\/\/git@/, 'https://')
     .replace(/^git@([^:]+):/, 'https://$1/')
     .replace(/\.git$/, '')
-    .replace(/#.*$/, '');
+    .replace(/#.*/, '');
   /* a package in a folder of a larger repository says so */
   const folder = typeof repository === 'object' && repository.directory ? repository.directory : '';
   const shown = secure(page);

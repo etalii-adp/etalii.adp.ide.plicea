@@ -202,7 +202,7 @@ export function headOf(text: string): SpecHead {
     .exec(text)?.[1]
     .replace(/^Feature Specification:\s*/, '')
     .trim();
-  const status = /^\*\*Status\*\*:\s*(.+)$/m.exec(text)?.[1].trim();
+  const status = /^\*\*Status\*\*:\s*(?!\s)(.+)$/m.exec(text)?.[1].trim();
   const branch = /^\*\*Feature Branch\*\*:\s*`?([^`|\n]+?)`?(\s|$)/m.exec(text)?.[1].trim();
   return { ...(title ? { title } : {}), ...(status ? { status } : {}), ...(branch ? { branch } : {}) };
 }

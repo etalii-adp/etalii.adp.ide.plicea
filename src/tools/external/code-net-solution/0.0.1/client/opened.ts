@@ -236,7 +236,7 @@ export function useNetSolution(shown: NetSolutionShown): NetSolutionView {
     /* the startup project is debugged as itself, by the tool of its kind, which starts its program under its debugger */
     debug: () => {
       const project = rows.find(row => row.project.path === startup)?.item;
-      const type = project ? (host.hierarchy.kind(project.kind)?.type ?? '').replace(/@.*$/, '') : '';
+      const type = project ? (host.hierarchy.kind(project.kind)?.type ?? '').replace(/@.*/, '') : '';
       if (project && type) {
         void debugProject(host, project, type);
       } else if (startup) {

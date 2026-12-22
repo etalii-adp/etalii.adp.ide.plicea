@@ -8,7 +8,7 @@ import Ajv2020, { type ErrorObject, type ValidateFunction } from 'ajv/dist/2020.
 import { allTools, once } from '../../loader/set';
 
 /* the type of a kind without its version, as adp/knowledge-timeline */
-const toolOf = (kind: string): string => kind.replace(/@.*$/, '');
+const toolOf = (kind: string): string => kind.replace(/@.*/, '');
 
 /* The shape a schema gives an id: the reader takes any id an element carries (two that carry the same one are an
    error of their own), so a schema is compiled without it, and an id of another shape is no finding. */

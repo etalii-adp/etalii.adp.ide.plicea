@@ -123,7 +123,7 @@ export const commitRead = (commit: Commit, parents = commit.parents, utc?: 'Z' |
   at: iso(commit.author, utc),
   committer: commit.committer.name,
   committed: iso(commit.committer, utc),
-  message: commit.message.replace(/\n+$/, ''),
+  message: commit.message.replace(/(?<!\n)\n+$/, ''),
 });
 /* The state of a file by its two letters, as git's status has them: what is staged, then what is in the folder. A file
    that is gone is deleted whatever was staged of it; one that git was told of and has no commit of is added. */
