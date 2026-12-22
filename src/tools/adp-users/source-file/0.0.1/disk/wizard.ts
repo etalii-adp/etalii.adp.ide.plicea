@@ -32,15 +32,5 @@ export const wizard = {
       named: word => snake(word) + '.go',
       at: 4,
     },
-    {
-      id: 'rust',
-      label: 'Rust',
-      about: 'Services and tools where speed counts',
-      short: 'Rust',
-      ...plain,
-      main: 'main.rs',
-      named: word => snake(word) + '.rs',
-      at: 5,
-    },
   ],
 } satisfies WizardPart;

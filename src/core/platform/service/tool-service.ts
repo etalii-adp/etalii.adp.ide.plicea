@@ -6,7 +6,7 @@
    own kept in the program's data folder, and the pages to tell of a change. No call answers a key: what a call
    answers goes to a page, and a page never learns a secret. */
 import type { ToolIo } from '../kind';
-import type { AgentParameters } from './agent';
+import type { AgentFunctionMeta, AgentParameters } from './agent';
 
 /** What the program offers a tool's service where it runs (ide-io's offer): whether it runs on a person's own
     computer, the online version in a browser, and whether its tools may run commands and reach the network. */
@@ -93,6 +93,14 @@ export interface ToolCallIo {
     },
   ) => Promise<{ readonly pid: number; stop: () => void; write?: (data: string | Uint8Array) => void }>;
   ask: (address: string, init?: RequestInit) => Promise<Response>;
+  /** speaks over a WebSocket with a program the tool started on this computer, at the loopback alone (ws://127.0.0.1,
+      ws://localhost or ws://[::1]), as a debugger speaks with the inspector of Node.js; for a tool that declares
+      loopback in its io. Answers once it is open, with how to write to it and close it; what it writes is told as text,
+      and its end once */
+  connect: (
+    address: string,
+    told: { message: (text: string) => void; closed: () => void },
+  ) => Promise<{ send: (text: string) => void; close: () => void }>;
 }
 
 /** One call a tool's page may make. */
@@ -102,11 +110,23 @@ export interface ToolCall<A = Record<string, unknown>, R = unknown> {
   /** what it takes, held before it runs as an agent function's arguments are */
   readonly arguments: AgentParameters;
   run: (args: A, host: ToolServiceHost) => Promise<R> | R;
+  /** where the agent a person set may make it too, on an item of the tool's kind, as building, running or debugging a
+      program: what it is told of it, and what it answers in words. Its name is the call's, after the name of the
+      tool's agent form (src/core/service/workspace/agent/tools.ts), so a call the agent makes is named in letters,
+      digits and _ alone. Its meta has a title and an effect, as every function of a tool has (test/unit/agent-meta.test.ts) */
+  readonly agent?: ToolCallAgent<A, R>;
+}
+/** What the agent is told of a call it may make, and how what it answers is said to it. */
+export interface ToolCallAgent<A = Record<string, unknown>, R = unknown> {
+  readonly description: string;
+  readonly meta: AgentFunctionMeta;
+  /** what the call answered, in words a model reads well */
+  said: (answer: R, args: A) => string;
 }
 
 /** A tool's calls, by their names. */
-// oxlint-disable-next-line typescript/no-explicit-any -- each call takes arguments of its own, which its validated arguments check before it runs
-export type ToolCalls = Readonly<Record<string, ToolCall<any, unknown>>>;
+// oxlint-disable-next-line typescript/no-explicit-any -- each call takes arguments and gives an answer of its own, which its validated arguments check before it runs
+export type ToolCalls = Readonly<Record<string, ToolCall<any, any>>>;
 
 /** The names of kept data are plain parts of a path under the tool's own folder: letters, digits, dot, dash and
     underscore, never a part of dots alone. */

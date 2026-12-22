@@ -4,6 +4,8 @@
    its package.json from the item's folder (empty for the item's own) and its name. */
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';
 import { packageNameOf, readPackageJson, workspaceTakes, type PackageJson } from '../package-json';
+import { debugItem } from '../../../../ide/ide-debug/0.0.1/client/public';
+import { NODE_DEBUGS } from '../debugs';
 import { nodeOf, stateOf } from './runner';
 
 /** A script the bar offers to run: its value (the package's path and the script's name), and how it is listed. */
@@ -67,7 +69,8 @@ export const scriptChoices = (packages: readonly OfferedPackage[]): ScriptChoice
   );
 
 /** The run configurations of the scripts of an item's own package.json, as the title bar's run widget offers them:
-    every script but build and test, which Build and the Tests view run. */
+    every script but build and test, which Build and the Tests view run, each run or debugged under the inspector of
+    Node.js in the Debug tool window. */
 export function scriptRuns(host: ToolHost, item: Item, type: string, group: string, icon: string): RunConfiguration[] {
   const text = textOf(host, item);
   const read = text === undefined ? null : readPackageJson(text);
@@ -79,6 +82,7 @@ export function scriptRuns(host: ToolHost, item: Item, type: string, group: stri
       icon,
       group,
       run: () => void nodeOf(host, item, type).run(script.name),
+      debug: () => void debugItem(host, item, type, NODE_DEBUGS, { script: script.name }),
       stop: stateOf(item).running
         ? () => {
             nodeOf(host, item, type).stop();

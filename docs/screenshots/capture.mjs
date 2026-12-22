@@ -94,6 +94,35 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-rust-solution.png',
+    tools: ['code-rust-solution', 'library-rust'],
+    example: 'Atlas Platform',
+    path: ['Rust code', 'atlas-meters'],
+    ready: '#doc .tool.rust .rust-crates .lnk',
+  },
+  {
+    file: 'code-rust-project.png',
+    tools: ['code-rust-project'],
+    example: 'Atlas Platform',
+    path: ['Rust code', 'Crates', 'meter-service'],
+    ready: '#doc .tool.rust .form .fl',
+    act: async page => {
+      await page.locator('#doc .tab', { hasText: 'Dependencies' }).click();
+      await page.locator('#doc .rust-grid').waitFor();
+    },
+  },
+  {
+    file: 'code-rust-tests.png',
+    tools: ['code-rust-tests'],
+    example: 'Atlas Platform',
+    path: ['Rust code', 'atlas-meters'],
+    view: 'tests',
+    ready: '#doc .tool.rt .rt-row.rt-test',
+    act: async page => {
+      await page.locator('#doc .rt-row.rt-test').nth(1).click();
+    },
+  },
+  {
     file: 'prompt-queue.png',
     tools: ['ai-prompt-queue', 'library-markdown', 'library-filter-bar'],
     example: 'Atlas Platform',
@@ -197,6 +226,13 @@ const IMAGES = [
     tools: ['source-python'],
     example: 'Atlas Platform',
     path: ['Applications', 'Reading collector', 'Collector', 'Head-end client'],
+  },
+  {
+    file: 'rust-file.png',
+    tools: ['source-rust'],
+    example: 'Atlas Platform',
+    path: ['Rust code', 'Crates', 'meter-readings', 'src', 'reading.rs'],
+    tab: 'reading',
   },
   {
     file: 'mobile-app.png',
@@ -467,7 +503,9 @@ const IMAGES = [
     view: 'canvas',
     ready: '#doc .card',
   },
-  /* taken on the program by test/e2e/claude-project.mjs (readme.md), and only copied here */
+  /* taken on the program by test/e2e/net-packages.mjs and test/e2e/claude-project.mjs (readme.md), and only copied
+     here */
+  { file: 'code-net-packages.png', tools: ['code-net-packages'], taken: false },
   { file: 'claude-project-viewer.png', tools: ['ai-anthropic-project'], taken: false },
 ];
 

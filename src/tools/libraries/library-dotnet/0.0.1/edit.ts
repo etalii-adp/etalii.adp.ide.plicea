@@ -4,6 +4,8 @@
    line ending of the file, and an element taken away with its line. */
 import {
   applied,
+  attributeOf,
+  elementsOf,
   escaped,
   indentOf,
   indentStepOf,
@@ -88,3 +90,18 @@ export function emptyTag(name: string, attributes: Readonly<Record<string, strin
 /** The lines of markup written with two spaces a step, each step as one of the text's. */
 export const stepped = (markup: string, step: string): string[] =>
   markup.split('\n').map(line => line.replace(/^(?: {2})+/, spaces => step.repeat(spaces.length / 2)));
+
+/** The text with an item of a kind (a PackageReference, a PackageVersion) added to an MSBuild file, by its root: to the
+    first ItemGroup that holds one of them and has no condition, else to a new one at the end. */
+export function withItem(text: string, root: XmlElement, kind: string, markup: string): string {
+  const group = elementsOf(root).find(
+    one =>
+      one.local === 'ItemGroup' && !attributeOf(one, 'Condition') && elementsOf(one).some(item => item.local === kind),
+  );
+  return group ? withChild(text, group, markup) : withChild(text, root, `<ItemGroup>\n  ${markup}\n</ItemGroup>`);
+}
+/** The text without an item of an MSBuild file, and without its ItemGroup where that held nothing else. */
+export function withoutItem(text: string, root: XmlElement, item: XmlElement): string {
+  const group = elementsOf(root).find(one => one.local === 'ItemGroup' && elementsOf(one).includes(item));
+  return withoutElement(text, group && elementsOf(group).length === 1 ? group : item);
+}

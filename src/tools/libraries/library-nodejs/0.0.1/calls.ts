@@ -22,6 +22,21 @@ import type {
 import { diagnosticsOf, resultsOfJunit, runOf, type BuildDiagnostic, type TestRun } from './results';
 import { packageNameOf, readPackageJson, workspaceTakes, type PackageJson } from './package-json';
 import { isTestFile, namePatternOf, testsInSource, type SourceTest } from './tests-source';
+import { NodeInspector, chatterOf } from './inspector';
+import { NODE_DEBUGS } from './debugs';
+import {
+  MOST_RUN_S,
+  RUN_S,
+  builtSaid,
+  debugCalls,
+  ranFor,
+  ranSaid,
+  testedSaid,
+  type DebugLauncher,
+  type Debugger,
+  type DebugTelling,
+  type RanFor,
+} from '../../../ide/ide-debug/0.0.1/public';
 
 /** What an install or a build came to. */
 export interface Built {
@@ -92,6 +107,7 @@ const separatorOf = (path: string): string => (path.includes('\\') && !path.incl
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')));
 const joined = (folder: string, ...parts: string[]): string =>
   [folder, ...parts.flatMap(part => part.split(/[\\/]/)).filter(Boolean)].join(separatorOf(folder));
+const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 const tailOf = (text: string): string => text.split(/\r?\n/).slice(-TAIL_LINES).join('\n').trim();
 const slashed = (path: string): string => path.replaceAll('\\', '/');
 /* a path as a path from the folder of the item, with forward slashes, so that a page finds the item it is about; one
@@ -263,6 +279,112 @@ async function testsOf(io: ToolCallIo, file: string, solution: boolean): Promise
   return withFiles;
 }
 
+/* how long the program is given to wait for its debugger once it started */
+const ATTACH_MS = 30_000;
+
+/* the package.json a script is of: the item's own, or, for a solution, one of a package it names */
+const scriptFileOf = (file: string, solution: boolean, of: string | undefined): string =>
+  solution && of ? joined(folderOf(file), of) : file;
+
+/* Starts a script of a package with every process of Node.js it starts waiting for a debugger (--inspect-wait, at a
+   port of the loopback each), attaches to each as it says where it listens, and answers once the first is attached or
+   the script ended. What the script writes is told as the protocol's output, beside what the inspector says itself. */
+async function inspected(
+  tool: ToolDeclaring,
+  given: { readonly script: string; readonly package?: string },
+  host: ToolServiceHost,
+  telling: DebugTelling,
+  solution: boolean,
+): Promise<{ debugger: Debugger; program: string }> {
+  const { root, file } = placeOf(host);
+  const io = host.io(tool);
+  const target = scriptFileOf(file, solution, given.package);
+  const folder = folderOf(target);
+  const read = readPackageJson(decoded(await io.files.read(target)));
+  if (!read.scripts.some(one => one.name === given.script)) {
+    throw new Error(`${packageNameOf(read, target)} has no script called ${given.script}.`);
+  }
+  await installedFirst(io, root, folder);
+  const inspector = new NodeInspector((address, told) => io.connect(address, told), telling.told);
+  let first!: () => void;
+  const attached = new Promise<void>(done => (first = done));
+  let started: { stop: () => void };
+  try {
+    started = await io.start(
+      'node',
+      ['--run', given.script],
+      { root, cwd: folder, env: { NODE_OPTIONS: '--inspect-wait=127.0.0.1:0' } },
+      {
+        out: (line, err) => {
+          const { chatter, address } = chatterOf(line);
+          if (address) {
+            inspector.attach(address).then(first, (error: unknown) => {
+              telling.told('output', {
+                category: 'stderr',
+                output: `${error instanceof Error ? error.message : String(error)}\n`,
+              });
+              first();
+            });
+          }
+          if (!chatter) {
+            telling.told('output', { category: err ? 'stderr' : 'stdout', output: `${line}\n` });
+          }
+        },
+        exit: code => {
+          telling.told('exited', { exitCode: code });
+          inspector.ended();
+          telling.ended();
+          first();
+        },
+      },
+    );
+  } catch (error) {
+    throw missing(error);
+  }
+  const late = setTimeout(first, ATTACH_MS);
+  await attached;
+  clearTimeout(late);
+  return {
+    debugger: {
+      ask: <T>(command: string, args?: object) => inspector.ask<T>(command, args as Record<string, unknown>),
+      stop: () => {
+        inspector.ended();
+        started.stop();
+      },
+    },
+    program: `node --run ${given.script} (${packageNameOf(read, target)})`,
+  };
+}
+
+/** How a script of a package is debugged: under the inspector of Node.js, every process of Node.js it starts. */
+export function nodeLauncher(tool: ToolDeclaring, options: { readonly solution: boolean }): DebugLauncher {
+  return {
+    what: options.solution ? 'a script of the Node.js solution' : 'a script of the Node.js package',
+    takes: NODE_DEBUGS,
+    arguments: {
+      script: {
+        type: 'string',
+        description:
+          'The script that runs the program, by its name in the scripts of the package.json, as start or dev.',
+        minLength: 1,
+        maxLength: 200,
+      },
+      ...(options.solution ? { package: PACKAGE } : {}),
+    },
+    start: (given, host, telling) =>
+      inspected(tool, given as { script: string; package?: string }, host, telling, options.solution),
+  };
+}
+
+/* the package of a solution a script is of */
+const PACKAGE = {
+  type: 'string',
+  description:
+    "The package whose script it is, by the path of its package.json from the solution's folder; the solution's own where none is given.",
+  minLength: 1,
+  maxLength: 400,
+} as const;
+
 /* the scripts that run, by their ids, to stop one */
 const running = new Map<string, { stop: () => void }>();
 
@@ -297,6 +419,15 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
         diagnostics: relativeIn(folder, folder, diagnosticsOf(output)),
         tail: tailOf(before + output),
       };
+    },
+    agent: {
+      description: `Builds ${what} with its build script, installing its dependencies first where they are not, and says what the TypeScript compiler found wrong, by file and line.`,
+      meta: {
+        title: `Build ${what}`,
+        effect: { does: 'changes' },
+        when: 'Use it after a change to the code, to find out whether it compiles.',
+      },
+      said: built => builtSaid(built, capital(what)),
     },
   };
   const test: ToolCall<{ tests?: string[] }, Tested> = {
@@ -340,6 +471,15 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
         run: resultsOfJunit(xml),
       };
     },
+    agent: {
+      description: `Runs the tests of ${what} with the test runner of Node.js (node --test), all of them or those named, and says how many passed and why each that failed failed.`,
+      meta: {
+        title: `Run the tests of ${what}`,
+        effect: { does: 'changes' },
+        examples: [{ tests: ['outage summary > counts the customers'] }],
+      },
+      said: tested => testedSaid(tested, what),
+    },
   };
   const start: ToolCall<{ script: string; package?: string }, StartedRun> = {
     title: options.solution ? 'Run a script of the solution or of one of its packages' : 'Run a script of the package',
@@ -351,24 +491,14 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
           minLength: 1,
           maxLength: 200,
         },
-        ...(options.solution
-          ? {
-              package: {
-                type: 'string',
-                description:
-                  "The package whose script it is, by the path of its package.json from the solution's folder; the solution's own where none is given.",
-                minLength: 1,
-                maxLength: 400,
-              },
-            }
-          : {}),
+        ...(options.solution ? { package: PACKAGE } : {}),
       },
       ['script'],
     ),
     async run({ script, package: of }, host) {
       const { root, file } = placeOf(host);
       const io = host.io(tool);
-      const target = options.solution && of ? joined(folderOf(file), of) : file;
+      const target = scriptFileOf(file, options.solution, of);
       const folder = folderOf(target);
       const read = readPackageJson(decoded(await io.files.read(target)));
       if (!read.scripts.some(one => one.name === script)) {
@@ -413,6 +543,54 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
       return { stopped: !!one };
     },
   };
+  const run_program: ToolCall<{ script: string; package?: string; seconds?: number }, RanFor> = {
+    title: options.solution
+      ? 'Run a script of the solution for the agent'
+      : 'Run a script of the package for the agent',
+    arguments: args(
+      {
+        script: {
+          type: 'string',
+          description: 'The script to run, by its name in the scripts of the package.json, as start or dev.',
+          minLength: 1,
+          maxLength: 200,
+        },
+        seconds: {
+          type: 'integer',
+          description: `How long it may run before it is stopped, in seconds; ${RUN_S} where none is given.`,
+          minimum: 1,
+          maximum: MOST_RUN_S,
+        },
+        ...(options.solution ? { package: PACKAGE } : {}),
+      },
+      ['script'],
+    ),
+    async run({ script, package: of, seconds = RUN_S }, host) {
+      const { root, file } = placeOf(host);
+      const io = host.io(tool);
+      const target = scriptFileOf(file, options.solution, of);
+      const folder = folderOf(target);
+      const read = readPackageJson(decoded(await io.files.read(target)));
+      if (!read.scripts.some(one => one.name === script)) {
+        throw new Error(`${packageNameOf(read, target)} has no script called ${script}.`);
+      }
+      await installedFirst(io, root, folder);
+      try {
+        return await ranFor(io, 'node', ['--run', script], { root, cwd: folder }, seconds);
+      } catch (error) {
+        throw missing(error);
+      }
+    },
+    agent: {
+      description: `Runs a script of ${what} with node --run until it ends, or until its time is up, when it is stopped, and says what it wrote and how it ended. A server runs until its time is up.`,
+      meta: {
+        title: options.solution ? 'Run a script of the solution' : 'Run a script of the package',
+        effect: { does: 'changes', repeatable: false },
+        examples: [{ script: 'start', seconds: 10 }],
+      },
+      said: (ran, given) => ranSaid(ran, `The script ${given.script}`, given.seconds ?? RUN_S),
+    },
+  };
   const discover: ToolCall<Record<string, never>, Discovered> = {
     title: `Find the tests of ${what}`,
     arguments: args({}),
@@ -435,5 +613,14 @@ export function nodeCalls(tool: ToolDeclaring, options: { readonly solution: boo
       return { packages };
     },
   };
-  return { install: installing, build, test, run: start, stop, discover };
+  return {
+    install: installing,
+    build,
+    test,
+    run: start,
+    stop,
+    discover,
+    run_program,
+    ...debugCalls(tool, nodeLauncher(tool, options)),
+  };
 }

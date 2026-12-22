@@ -801,10 +801,27 @@ export class DiskProject {
       };
     }
   }
+  /* The file an element is written in, which is looked at for what is wrong with it: its own, or, of one that wraps its
+     folder (a .NET, Node.js or Rust project), the document in that folder; none for any other folder. */
+  private writtenIn(node: Node): string | undefined {
+    if (!node.found.folder) {
+      return node.path;
+    }
+    const files = this.kind(node)?.storedFiles ?? [];
+    const [document] = wrapsFolder(files) ? keptNames(files, node.found.disk) : [];
+    return document && (node.path ? `${node.path}/${document}` : document);
+  }
+  /* the element that is written in a file */
+  private writtenAt(path: string): Node | undefined {
+    const own = this.at(path);
+    const node = own ?? this.at(path.slice(0, Math.max(path.lastIndexOf('/'), 0)));
+    return node && this.writtenIn(node) === path ? node : undefined;
+  }
   /* what is wrong with an element's own file: it holds a conflict, or it is not text; and what is wrong with a web
      page, which is the files of its folder */
   private async check(node: Node, folder?: string, again = false): Promise<void> {
-    if (node.found.folder) {
+    const path = this.writtenIn(node);
+    if (path === undefined) {
       return this.checkPage(node);
     }
     if (node.out) {
@@ -813,7 +830,10 @@ export class DiskProject {
     let file: string;
     try {
       /* a file that was listed in a folder of the project and leads nowhere else is where its folder is */
-      file = folder && !/[\\/]/.test(node.found.disk) ? join(folder, node.found.disk) : await this.absolute(node.path);
+      file =
+        folder && !node.found.folder && !/[\\/]/.test(node.found.disk)
+          ? join(folder, node.found.disk)
+          : await this.absolute(path);
     } catch {
       return;
     }
@@ -867,7 +887,7 @@ export class DiskProject {
     node.seen = looked.seen;
     node.wrong = undefined;
     /* what was found in it is found again, where it is still read */
-    this.found.delete(node.path);
+    this.found.delete(path);
     const { read } = looked;
     if (!read) {
       return;
@@ -875,26 +895,26 @@ export class DiskProject {
     if ('notText' in read) {
       node.wrong = {
         code: 'unreadable-document',
-        message: `${node.path} cannot be read. ${read.notText}`,
-        paths: [node.path],
+        message: `${path} cannot be read. ${read.notText}`,
+        paths: [path],
         itemId: node.id,
       };
     } else if (hasConflictMarkers(read.text)) {
-      node.wrong = conflictError(node.path, node.id);
+      node.wrong = conflictError(path, node.id);
     } else {
       const why = this.unreadByTool(node, read.text);
       if (!why) {
-        await this.findingsOf(node.path, node.id, this.kind(node)?.name, {
+        await this.findingsOf(path, node.id, this.kind(node)?.name, {
           text: read.text,
           ...(node.found.keys ? { keys: node.found.keys } : {}),
-          beside: this.besideReader(node.path),
+          beside: this.besideReader(path),
         });
       }
       if (why) {
         node.wrong = {
           code: 'unreadable-document',
-          message: `${node.path} cannot be read by its tool. ${why}`,
-          paths: [node.path],
+          message: `${path} cannot be read by its tool. ${why}`,
+          paths: [path],
           itemId: node.id,
           asText: true,
         };
@@ -1619,8 +1639,8 @@ export class DiskProject {
       if (this.scanned) {
         for (const path of touched) {
           for (const reader of [...(this.readers.get(path) ?? [])]) {
-            const node = this.at(reader);
-            if (node && !node.found.folder && !touched.has(reader)) {
+            const node = this.writtenAt(reader);
+            if (node && !touched.has(reader)) {
               await this.check(node, undefined, true);
             }
           }
@@ -1653,6 +1673,14 @@ export class DiskProject {
           await this.check(child);
           if (seen !== undefined && child.seen !== seen) {
             differences.stale.push(child);
+          }
+        }
+        /* and so is the document of one that wraps the folder */
+        if (this.writtenIn(level) !== undefined) {
+          const seen = level.seen;
+          await this.check(level);
+          if (seen !== undefined && level.seen !== seen && !differences.stale.includes(level)) {
+            differences.stale.push(level);
           }
         }
         const beside = await this.beside(level);

@@ -53,6 +53,41 @@ test('every function a tool without a kind offers the agent has a title, an effe
     }
 });
 
+test("every call of a tool's service the agent may make has a name an API takes, a title, an effect, and examples that are arguments it takes", () => {
+  const offered = Object.entries(userTools().calls ?? {}).flatMap(([type, calls]) => {
+    const family = agentForms().find(([one]) => one === type)?.[1].name ?? type;
+    return Object.entries(calls).flatMap(([name, one]) => (one.agent ? [{ name: `${family}_${name}`, one }] : []));
+  });
+  const names = offered.map(({ name }) => name);
+  for (const expected of [
+    'dotnet_project_build',
+    'dotnet_project_test',
+    'dotnet_project_run_program',
+    'dotnet_project_debug_start',
+    'dotnet_project_debug_variables',
+    'dotnet_solution_build',
+    'nodejs_project_test',
+    'nodejs_project_debug_start',
+    'nodejs_solution_debug_start',
+  ]) {
+    assert.ok(names.includes(expected), `${expected} is offered`);
+  }
+  assert.ok(!names.includes('dotnet_solution_debug_start'), 'a .NET solution debugs through its projects');
+  for (const { name, one } of offered) {
+    const agent = one.agent;
+    assert.ok(agent && /^[A-Za-z0-9_]+$/.test(name), `${name} is no name an API takes`);
+    assert.ok(agent.meta.title.trim(), `${name} has no title`);
+    assert.ok(['reads', 'adds', 'changes', 'removes'].includes(agent.meta.effect.does), `${name} says no effect`);
+    for (const example of agent.meta.examples ?? []) {
+      assert.equal(
+        wrongArgs(withItem(one.arguments), { item: 'x', ...example }),
+        undefined,
+        `${name}: ${JSON.stringify(example)}`,
+      );
+    }
+  }
+});
+
 test('the bounds a parameter tells are bounds a number or a list can have', () => {
   for (const [, form] of agentForms())
     for (const one of form.functions)

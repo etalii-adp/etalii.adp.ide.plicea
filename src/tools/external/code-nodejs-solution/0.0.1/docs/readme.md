@@ -10,9 +10,10 @@ A designer for Node.js solutions: the root `package.json` of an npm workspace, w
 - Add a package of the hierarchy to the workspace, or a folder pattern such as `packages/*`, and take one out again.
 - Set the solution's name, version, description and module type on the Package page, its scripts on the Scripts page, and its dependencies and development dependencies on the Dependencies page.
 - Install, build and run any script of the solution or of one of its packages from the bar at the top or from the run configurations in the title bar, stop what runs, and read what it wrote on the Output page. Installing, building and running need Plicea on your own computer with Node.js installed; a solution whose packages are not installed yet is installed before it is built.
+- Debug any script of the solution or of one of its packages from its line in the run configurations, with breakpoints in TypeScript and JavaScript files, in the Debug window.
 - See what the package.json says wrong, a workspace folder without a package.json, and what a build by tsc finds wrong, in the Problems panel; a build error opens its file.
 - Edit the file as text whenever you like: the designer writes each change as npm itself writes the file, keeping its indentation and line endings.
-- Let the agent read the solution and change its workspaces, scripts and dependencies, and work on a solution together with others through Collaborate.
+- Let the agent read the solution and change its workspaces, scripts and dependencies, build it, run its tests and its scripts, and debug a script with breakpoints as you do, and work on a solution together with others through Collaborate.
 
 ## Where it got its ideas
 

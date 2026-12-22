@@ -21,6 +21,7 @@ import { levelledValueRefused, locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES } fr
 import { provideTools, useToolScope, type GivenTools } from '../../loader/set';
 import {
   chosenVersion,
+  compareVersions,
   COMES_WITH,
   fits,
   needSaid,
@@ -388,12 +389,19 @@ export class ProjectTools implements ToolsRun {
     ]);
     const loadedOf = new Map<string, { found: Found; loaded: LoadedTool }>();
     for (const tool of new Set(found.map(one => one.tool).filter(tool => !comes.has(tool)))) {
-      const { version } = chosenVersion(LATEST, found, tool);
-      if (!version.location) {
+      /* the newest release found: Plicea comes with no version of it, so none of the same number stands in its way, as
+         the version Plicea comes with does in chosenVersion (a tool put back while the program runs that was not there
+         when it started is at the version every tool is at; Peter, 2026-12-21) */
+      const releases = found.filter(one => one.tool === tool && !one.preview && one.location);
+      const version = releases.reduce<Found | undefined>(
+        (best, one) => (!best || compareVersions(one.version, best.version) > 0 ? one : best),
+        undefined,
+      );
+      if (!version) {
         continue;
       }
       try {
-        loadedOf.set(tool, { found: version as Found, loaded: await this.load(version as Found) });
+        loadedOf.set(tool, { found: version, loaded: await this.load(version) });
       } catch (error) {
         problems.push({
           message: `${tool} ${version.version} of ${version.location} could not be added: ${(error as Error).message}`,
@@ -445,9 +453,25 @@ export class ProjectTools implements ToolsRun {
       preview: found.preview,
       loaded: true,
       needs: needsGiven(loaded.package.needs),
+      /* a tool without a kind has its row on Settings > Tools by its label and the name it is called by, as one
+         Plicea comes with: also one that was not there when the program started (Peter, 2026-12-21) */
+      ...(loaded.shared.kind
+        ? {}
+        : {
+            label: loaded.shared.named?.label ?? loaded.shared.label ?? found.tool,
+            name: loaded.shared.named?.name ?? found.tool,
+          }),
       ...(loaded.package.client ? { client: loaded.package.client } : {}),
       ...(loaded.package.style ? { style: loaded.package.style } : {}),
       ...(loaded.package.imports?.client ? { clientImports: JSON.stringify(loaded.package.imports.client) } : {}),
+    }));
+  }
+  /* the tools the program added that can be switched off, each by its folder and the name a level says it by, as
+     chosenBy says those Plicea comes with: a tool put in a place while the program runs is switched off as any is */
+  private addedBy(): Array<{ tool: string; name: string }> {
+    return this.added.map(({ found, loaded }) => ({
+      tool: found.tool,
+      name: loaded.shared.kind?.name ?? loaded.shared.named?.name ?? found.tool,
     }));
   }
 
@@ -541,9 +565,7 @@ export class ProjectTools implements ToolsRun {
       [project, workspace, host].map(level => valueOf(level, OFF_KEY + name)).find(one => one !== undefined) === false;
     const named = this.given.statements.named ?? {};
     const off = new Set<string>(
-      this.chosenBy()
-        .filter(({ name }) => offSaid(name))
-        .map(({ tool }) => tool),
+      [...this.chosenBy(), ...this.addedBy()].filter(({ name }) => offSaid(name)).map(({ tool }) => tool),
     );
     const offWith: ToolProblem[] = [];
     /* a system tool is never off: the IDE's own and the base's, which Plicea cannot run without */
@@ -555,7 +577,7 @@ export class ProjectTools implements ToolsRun {
     }
     for (let more = true; more;) {
       more = false;
-      for (const [tool, needs] of Object.entries(this.bundledNeeds())) {
+      for (const [tool, needs] of Object.entries({ ...this.bundledNeeds(), ...this.addedNeeds() })) {
         if (off.has(tool) || !canBeOff(tool)) {
           continue;
         }
@@ -756,6 +778,10 @@ export class ProjectTools implements ToolsRun {
     return Object.fromEntries(
       Object.entries(this.given.statements.named ?? {}).map(([tool, said]) => [tool, needsGiven(said.needs)]),
     );
+  }
+  /* what every tool the program added needs, by its folder */
+  private addedNeeds(): Record<string, readonly ToolNeed[]> {
+    return Object.fromEntries(this.added.map(({ found, loaded }) => [found.tool, this.needsOfLoaded(loaded)]));
   }
   /* what a loaded version needs: what its package says, or, of a package that says nothing, what its code says */
   private needsOfLoaded(one: LoadedTool): readonly ToolNeed[] {

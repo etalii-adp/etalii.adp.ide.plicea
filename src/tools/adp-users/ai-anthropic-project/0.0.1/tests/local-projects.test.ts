@@ -54,6 +54,9 @@ function computer(files: Record<string, { text: string; changed?: number }>): To
         /* not needed here */
       },
     }),
+    connect: async () => {
+      throw new Error('no program speaks here');
+    },
     ask: async () => new Response('', { status: 404 }),
   };
 }

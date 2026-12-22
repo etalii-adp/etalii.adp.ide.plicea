@@ -6,4 +6,6 @@ export * from './package-json';
 export * from './tests-source';
 export * from './results';
 export * from './calls';
+export * from './debugs';
+export { NodeInspector, chatterOf, fileUrlOf, pathOfUrl, valueOf } from './inspector';
 export { packageFunctions, packageMeta, packageSaid, changed } from './agent';

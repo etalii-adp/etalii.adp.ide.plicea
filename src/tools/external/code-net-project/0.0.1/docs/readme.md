@@ -10,12 +10,12 @@ A designer for .NET projects: the SDK-style project files (`.csproj`) that Visua
 - Set what a project is built as (a class library, a console application or a Windows application), the frameworks it targets, its assembly name and root namespace, and whether it uses Windows Forms or WPF, on the Application page.
 - Turn on nullable reference types and implicit usings, choose the language version, define conditional symbols and decide how warnings are taken, on the Build page.
 - Describe the NuGet package it packs into on the Package page.
-- Add, change and remove NuGet packages and references to other projects of the hierarchy on the References page.
+- Add, change and remove NuGet packages and references to other projects of the hierarchy on the References page. Where a `Directory.Packages.props` above the project says the versions, leave the version of a package empty here: the .NET Package Management tool changes them for every project at once.
 - Build it, run it, run its tests and stop its program from the bar at the top or from the run configurations in the title bar, and read what it wrote on the Output page. Building and running need Plicea on your own computer with the .NET SDK installed.
 - Debug its program: set breakpoints beside the line numbers of its C# files, choose Debug, and step through the program in the Debug window, with its call stack and variables. Debugging uses [netcoredbg](https://github.com/Samsung/netcoredbg/releases), the open debugger of .NET: put it on the PATH, or name its program in Settings > Tools > .NET Project > Debugger.
 - See what the project file says wrong, and what a build finds wrong, in the Problems panel; a build error opens its file.
 - Edit the file as text whenever you like: the designer writes every change into the XML itself, so the file stays exactly what Visual Studio and Rider read.
-- Let the agent read the project and change its properties, packages and references, and work on a project together with others through Collaborate.
+- Let the agent read the project and change its properties, packages and references, build it, run its tests and its program, and debug its program with breakpoints as you do, and work on a project together with others through Collaborate.
 
 ![The run configurations of the title bar, with the project run and debugged from its line](code-net-run-configurations.png)
 

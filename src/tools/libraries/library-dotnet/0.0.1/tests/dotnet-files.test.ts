@@ -4,26 +4,33 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  addCentralPackage,
   addFolder,
   addPackage,
   addProject,
   addProjectReference,
+  centralFindings,
   diagnosticsOf,
   isRunnable,
   moveProject,
   outputTypeOf,
   readCsproj,
+  readPackagesProps,
   readSlnx,
+  removeCentralPackage,
   removeFolder,
   removePackage,
   removeProject,
   removeProjectReference,
   renameFolder,
   resultsOfTrx,
+  setCentralVersion,
   setConfigurations,
+  setManaged,
   setPackageVersion,
   setProperty,
   testsInSource,
+  withoutPackageVersion,
 } from '../public';
 import { present } from '../../../../../core/platform/present';
 
@@ -264,4 +271,61 @@ MSBUILD : error MSB1009: Project file does not exist.`);
   assert.deepEqual([run.passed, run.failed, run.skipped], [1, 1, 1]);
   assert.equal(present(run.results[1], 'run.results[1]').ms, 1500);
   assert.equal(present(run.results[1], 'run.results[1]').message, 'Assert.Equal() Failure');
+});
+
+const CENTRAL = `<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <XunitVersion>2.9.2</XunitVersion>
+  </PropertyGroup>
+  <!-- what the tests need -->
+  <ItemGroup>
+    <PackageVersion Include="xunit" Version="$(XunitVersion)" />
+    <PackageVersion Include="Moq"><Version>4.20.0</Version></PackageVersion>
+    <GlobalPackageReference Include="Nerdbank.GitVersioning" Version="3.7.115" />
+    <PackageVersion Include="System.Text.Json" Version="8.0.5" Condition="'$(TargetFramework)' == 'net8.0'" />
+  </ItemGroup>
+</Project>
+`;
+
+test('a file of central versions says the version of each package as it holds', () => {
+  const props = readPackagesProps(CENTRAL);
+  assert.equal(props.managed, true);
+  assert.deepEqual(props.findings, []);
+  assert.deepEqual(
+    props.packages.map(one => [one.name, one.version, one.property, one.global, !!one.condition]),
+    [
+      ['xunit', '2.9.2', 'XunitVersion', false, false],
+      ['Moq', '4.20.0', undefined, false, false],
+      ['Nerdbank.GitVersioning', '3.7.115', undefined, true, false],
+      ['System.Text.Json', '8.0.5', undefined, false, true],
+    ],
+  );
+});
+
+test('a change of a file of central versions touches only what it is about', () => {
+  assert.equal(setCentralVersion(CENTRAL, 'XUNIT', '2.9.3'), CENTRAL.replace('2.9.2', '2.9.3'));
+  assert.equal(setCentralVersion(CENTRAL, 'Moq', '4.20.72'), CENTRAL.replace('4.20.0', '4.20.72'));
+  const added = addCentralPackage(CENTRAL, 'Serilog', '4.3.0');
+  assert.match(added, /\n {4}<PackageVersion Include="Serilog" Version="4\.3\.0" \/>\n/);
+  assert.equal(removeCentralPackage(added, 'Serilog'), CENTRAL);
+  assert.equal(readPackagesProps(setManaged(CENTRAL, false)).managed, false);
+  assert.throws(() => addCentralPackage(CENTRAL, 'xunit', '2.9.3'), /already/);
+  assert.throws(() => setCentralVersion(CENTRAL, 'System.Text.Json', '9.0.0'), /under the condition/);
+  assert.throws(() => setCentralVersion(CENTRAL, 'Moq', 'newest'), /no version of a NuGet package/);
+});
+
+test('a project beside a file of central versions says no version of its own', () => {
+  const project = (packages: string) => readCsproj(`<Project><ItemGroup>${packages}</ItemGroup></Project>`);
+  const props = readPackagesProps(CENTRAL);
+  const said = (packages: string) => centralFindings(project(packages), props).map(one => one.message.slice(0, 6));
+  assert.deepEqual(said('<PackageReference Include="xunit" />'), []);
+  assert.deepEqual(said('<PackageReference Include="xunit" Version="2.9.3" />'), ['NU1008']);
+  assert.deepEqual(said('<PackageReference Include="Serilog" />'), ['NU1010']);
+  assert.deepEqual(said('<PackageReference Include="xunit" VersionOverride="2.9.3" />'), []);
+  const text = '<Project><ItemGroup><PackageReference Include="xunit" Version="2.9.3" /></ItemGroup></Project>';
+  assert.equal(
+    withoutPackageVersion(text, 'xunit'),
+    '<Project><ItemGroup><PackageReference Include="xunit" /></ItemGroup></Project>',
+  );
 });
