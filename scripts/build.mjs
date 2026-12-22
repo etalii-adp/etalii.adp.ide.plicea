@@ -125,7 +125,7 @@ for (const [served, sets] of Object.entries(toolSets)) {
   await mkdir(`${out}/${served}`, { recursive: true });
   await writeText(
     `${out}/${served}/tools-views.css`,
-    (await Promise.all(styled.map(file => readFile(file, 'utf8')))).join('\n'),
+    (await Promise.all(styled.map(file => readText(file)))).join('\n'),
   );
 }
 
