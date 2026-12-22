@@ -42,6 +42,7 @@ import { join, sep } from 'node:path';
 import { laterText, lendingText, lentModules } from './tool-modules.mjs';
 import { sideEntry } from './tool-package.mjs';
 import { diskPartsOf, needsIn, statementOf, versionOf } from './tool-needs.mjs';
+import { textOrder } from './order.mjs';
 
 /* the sets, each with the folders of its tools, and what a page calls its source of them (src/core/loader/
    client/page-tools.ts) */
@@ -104,7 +105,7 @@ function tools(root, set) {
           /* a folder that is itself a folder of the set holds tools, and is none (src/tools/external/github/) */
           .filter(one => !set.of.includes(`${of}/${one.name}`))
           .map(one => one.name)
-          .sort()
+          .sort(textOrder)
       : []) {
       if (seen.has(folder)) throw new Error(`${seen.get(folder)} and ${of} both have a tool ${folder}`);
       seen.set(folder, of);

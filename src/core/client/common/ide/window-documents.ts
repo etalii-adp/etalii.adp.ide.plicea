@@ -8,9 +8,9 @@ import type { WindowDocument } from '../tool/contract';
 import { effect, untracked } from '@preact/signals-core';
 import { documentsAre, drawStripes, layout, PANELS, panelElements, panelIds } from './docks';
 import { pageParts } from './given-parts';
-import { isWindowTab, retireTab, reviveTab, ROOT, tabItem, WINDOW_TAB } from './model';
+import { isWindowTab, retireTab, reviveTab, rootItem, tabItem, WINDOW_TAB } from './model';
 import { openDoc } from './open';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { changes, settle, state, update } from './state';
 import type { Item, PanelId } from './types';
 
@@ -35,7 +35,7 @@ const documentOf = (id: PanelId): (() => WindowDocument) | undefined =>
   pageParts()
     .flatMap(one => one.drawn ?? [])
     .find(drawn => drawn.window === id)?.document;
-const offered = (id: PanelId): boolean => !portal.guest && !!documentOf(id) && panelIds().includes(id);
+const offered = (id: PanelId): boolean => !pagePortal().guest && !!documentOf(id) && panelIds().includes(id);
 /* what a tool window that shows as a document has where a document has its ways, and beside the breadcrumbs */
 export const buttonsOf = (id: PanelId): WindowDocument => documentOf(id)?.() ?? { ways: [] };
 
@@ -56,7 +56,7 @@ function close(id: PanelId): void {
   changes(() => {
     update('tabs', all => void all.splice(at, 1));
     if (state.document === tab) {
-      openDoc(state.tabs[Math.max(0, at - 1)] ?? ROOT);
+      openDoc(state.tabs[Math.max(0, at - 1)] ?? rootItem());
     }
   });
 }
@@ -85,7 +85,7 @@ function leave(id: PanelId): void {
   const at = state.tabs.indexOf(tab);
   changes(() => {
     if (state.document === tab) {
-      openDoc(state.tabs.filter(other => other !== tab)[Math.max(0, at - 1)] ?? ROOT);
+      openDoc(state.tabs.filter(other => other !== tab)[Math.max(0, at - 1)] ?? rootItem());
     }
     update('windowDocuments', all => void all.splice(all.indexOf(id), 1));
   });

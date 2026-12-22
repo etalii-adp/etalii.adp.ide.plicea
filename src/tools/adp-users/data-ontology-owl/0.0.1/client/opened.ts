@@ -431,7 +431,7 @@ export function useAdder({
   add: (values: readonly string[]) => void;
   close: () => void;
 }) {
-  const [values, set] = useState<string[]>(() => fields.map(field => ('options' in field ? '' : '')));
+  const [values, set] = useState<string[]>(() => fields.map(() => ''));
   const first = useRef<HTMLElement | null>(null);
   useEffect(() => first.current?.focus(), []);
   const listed = fields.map(field =>

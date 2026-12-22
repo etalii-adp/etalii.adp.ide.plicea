@@ -3,15 +3,15 @@
    which document this page shows. A page that shares nothing, or shares one document, has none of it. */
 import type { Collaborator } from '../tool/contract';
 import { byId } from './model';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { sharing, sharingShown } from './sharing';
 import { state } from './state';
 import type { Item } from './types';
 
 /* the collaborations of the page, as its tools are given them (tool-host.ts): the shared view's own, or the host's */
-const together = () => portal.collaborate ?? sharing().collaborate;
+const together = () => pagePortal().collaborate ?? sharing().collaborate;
 /* who looks where in them, and where a page that follows another is led */
-const following = () => (portal.collaborate ? portal.whereabouts : sharing().whereabouts);
+const following = () => (pagePortal().collaborate ? pagePortal().whereabouts : sharing().whereabouts);
 const NOBODY: readonly Collaborator[] = [];
 /* the others by the document each looks at, as last told */
 let places: ReadonlyMap<string, readonly Collaborator[]> | undefined;

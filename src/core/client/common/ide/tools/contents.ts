@@ -5,7 +5,7 @@ import { acceptsOf, addable } from '../kinds';
 import { filesIn } from '../model';
 import { pick } from '../open';
 import { state, toolChanged, update } from '../state';
-import { act, project } from '../storage';
+import { act, openedProject } from '../storage';
 import { toolboxPart } from '../given-parts';
 import type { Item } from '../types';
 import { Contents } from './contents.tsx';
@@ -13,7 +13,7 @@ import { openNow, reveal, type PageTool } from './shared';
 
 /* adds an item of a kind to a container and selects it: its row is marked in the list */
 async function add(area: HTMLElement, item: Item, entry: string): Promise<void> {
-  const made = await act(project.solution.add(item, toolboxPart().kindOf(entry)));
+  const made = await act(openedProject().solution.add(item, toolboxPart().kindOf(entry)));
   if (!made) {
     return;
   }

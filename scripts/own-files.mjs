@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir } from 'node:fs/promises';
 import { dirname, join, relative, sep } from 'node:path';
+import { textOrder } from './order.mjs';
 
 /* The files under a folder that are the repository's, by their paths from there with / between their parts, in the
    order of the paths: what git has and what it would take, and so nothing git ignores. An example is opened and built
@@ -21,11 +22,11 @@ export async function ownFiles(folder) {
     return listed.stdout
       .split('\0')
       .filter(path => path && existsSync(join(folder, path)))
-      .sort();
+      .sort(textOrder);
   return (await readdir(folder, { recursive: true, withFileTypes: true }))
     .filter(entry => entry.isFile())
     .map(entry => relative(folder, join(entry.parentPath, entry.name)).split(sep).join('/'))
-    .sort();
+    .sort(textOrder);
 }
 /* a copy of those files in another folder, as a clone of the repository has them */
 export async function copyOwn(folder, to) {

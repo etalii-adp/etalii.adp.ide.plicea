@@ -8,10 +8,10 @@ import { $maybe, draw, drop, raise, redraw } from '../../dom';
 import { dialog, toast, type MenuEntry } from '../../popups';
 import { Refused, type Conflict, type Done, type FileOf, type Item } from '../../../../storage';
 import { plural } from '../../../../storage/text';
-import { crumbsOf, ROOT, tabItem } from '../model';
+import { crumbsOf, rootItem, tabItem } from '../model';
 import { openDoc } from '../open';
 import { state, toolChanged, update } from '../state';
-import { act, onConflicts, project } from '../storage';
+import { act, onConflicts, openedProject } from '../storage';
 import { Conflicts, Merge } from './merge.tsx';
 import type { ConflictRow, MergeBlock, MergeLine, MergeSide } from './merge-shared';
 import type { PageTool } from './shared';
@@ -26,14 +26,14 @@ const NAMES: Record<string, string> = {
   'Cherry-picking': 'Cherry-Pick',
   Reverting: 'Revert',
 };
-const going = (): string => NAMES[project.git.operation] ?? '';
+const going = (): string => NAMES[openedProject().git.operation] ?? '';
 const keyOf = (file: FileOf): string => file.item.id + '/' + file.file;
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 
 /* "Continue Merge" and the like: what the repository is in the middle of goes on. Where it stops again at a conflict,
    "Conflicts" opens again (storage.ts). */
 function proceed(): void {
-  void act(project.git.continueOperation());
+  void act(openedProject().git.continueOperation());
 }
 /* "Abort Merge" and the like, which gives up what was resolved so far, and so asks first */
 function abort(): void {
@@ -49,14 +49,14 @@ function abort(): void {
       `Everything is as it was before the ${name.toLowerCase()}: what was resolved of it so far is given up.`,
     ),
     `Abort ${name}`,
-    () => void act(project.git.abortOperation()),
+    () => void act(openedProject().git.abortOperation()),
   );
 }
 /* After a file was resolved: the files that are left are asked about, and where none is, what the repository is in the
    middle of can go on. */
 function settled(): void {
   const name = going();
-  if (project.git.conflicts.length) {
+  if (openedProject().git.conflicts.length) {
     askConflicts();
   } else if (name) {
     toast('All conflicts are resolved.', `Continue ${name}`, proceed);
@@ -66,7 +66,7 @@ function settled(): void {
    nothing otherwise. It is not continued while a file is in conflict. */
 export function goingEntries(): MenuEntry[] {
   const name = going();
-  const conflicts = project.git.conflicts.length;
+  const conflicts = openedProject().git.conflicts.length;
   if (!name && !conflicts) {
     return [];
   }
@@ -94,7 +94,7 @@ export const conflictsFollow = (): void => follows?.();
 let asked: HTMLElement | null = null;
 export function askConflicts(): void {
   drop(asked);
-  const git = project.git;
+  const git = openedProject().git;
   /* what each side did to a file, as far as it was read */
   const read = new Map<string, Conflict>();
   /* the files that are being read */
@@ -271,7 +271,7 @@ function close(item: Item): void {
     update('tabs', tabs => void tabs.splice(at, 1));
   }
   if (state.document === item) {
-    openDoc(state.tabs[Math.max(0, at - 1)] || ROOT);
+    openDoc(state.tabs[Math.max(0, at - 1)] || rootItem());
   } else {
     toolChanged();
   }
@@ -342,19 +342,21 @@ export const mergeTool: PageTool = (area, item) => {
   };
   if (!shown.asked) {
     shown.asked = true;
-    project.git.conflict(shown.file).then(
-      found => {
-        shown.found = found;
-        if (!found.notText) {
-          shown.merge = three.merging(found.base ?? '', found.yours ?? '', found.theirs ?? '');
-        }
-        again();
-      },
-      (error: unknown) => {
-        shown.refused = error instanceof Refused ? error.message : 'The file could not be read.';
-        again();
-      },
-    );
+    openedProject()
+      .git.conflict(shown.file)
+      .then(
+        found => {
+          shown.found = found;
+          if (!found.notText) {
+            shown.merge = three.merging(found.base ?? '', found.yours ?? '', found.theirs ?? '');
+          }
+          again();
+        },
+        (error: unknown) => {
+          shown.refused = error instanceof Refused ? error.message : 'The file could not be read.';
+          again();
+        },
+      );
   }
   const { merge, file } = shown;
   /* a command that resolves the file closes its tab, and what is left is asked about */
@@ -432,7 +434,9 @@ export const mergeTool: PageTool = (area, item) => {
           });
         },
         accept: side => {
-          resolved(side === 'yours' ? project.git.acceptYours([file]) : project.git.acceptTheirs([file]));
+          resolved(
+            side === 'yours' ? openedProject().git.acceptYours([file]) : openedProject().git.acceptTheirs([file]),
+          );
         },
         /* nothing is written; what was taken and typed is given up, which is asked first */
         cancel: () => {
@@ -456,7 +460,7 @@ export const mergeTool: PageTool = (area, item) => {
           }
           const { changes, conflicts } = three.waiting(merge);
           const write = (): void => {
-            resolved(project.git.resolve(file, result()));
+            resolved(openedProject().git.resolve(file, result()));
           };
           if (!changes && !conflicts) {
             write();

@@ -27,7 +27,7 @@ for (const theme of ['dark', 'light']) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   try {
     await page.goto(site.url + 'ide/index.html?backend=browser');
-    await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+    await page.waitForFunction(() => document.documentElement.classList.contains('drawn'), null, { timeout: 15_000 });
     const size = async () => {
       const box = await page.locator('.dlg.sizable').boundingBox();
       return { width: Math.round(box.width), height: Math.round(box.height) };

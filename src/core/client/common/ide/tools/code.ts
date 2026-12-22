@@ -10,9 +10,9 @@ import { inFull } from '../../../../storage/text';
 import { debugPart, gitPart } from '../given-parts';
 import { KEYS } from '../../keys';
 import { binary, disk, fileOf, ownerOf, pathIn } from '../model';
-import { portal } from '../portal';
+import { pagePortal } from '../portal';
 import { state as shownNow, toolChanged } from '../state';
-import { project, refused } from '../storage';
+import { openedProject, refused } from '../storage';
 import { Code, CodeEditor } from './code.tsx';
 import type { Blame, BlameLine } from './code-shared';
 import { diffLocal } from './diff';
@@ -23,7 +23,7 @@ import { present } from '../../../../platform/present';
 
 /* a text highlighted as its language, by what the page was handed, or plain where it was handed nothing */
 const highlight = (source: string, language?: Language): string =>
-  portal.highlight ? portal.highlight(source, language) : escapeHtml(source);
+  pagePortal().highlight?.(source, language) ?? escapeHtml(source);
 
 /* a file of settings such as a project file, which is of no tool: it has no keywords, and its comments start with # */
 const SETTINGS: Language = { endings: [], words: '', comment: /^(|.*?\s)(#.*)$/ };
@@ -31,9 +31,11 @@ const SETTINGS: Language = { endings: [], words: '', comment: /^(|.*?\s)(#.*)$/ 
 /* what a file is highlighted as: the language its name ends as, or else as the storage says of the file */
 const languageOf = (name: string, said = ''): Language | undefined => {
   /* the languages come the first time a file is highlighted, and the page is drawn again once they are here */
-  void portal.languagesReady?.()?.catch(() => undefined);
+  void pagePortal()
+    .languagesReady?.()
+    ?.catch(() => undefined);
   return (
-    portal.languages.find(language => language.endings.some(ending => name.endsWith(ending))) ??
+    pagePortal().languages.find(language => language.endings.some(ending => name.endsWith(ending))) ??
     (said === 'settings' ? SETTINGS : undefined)
   );
 };
@@ -79,8 +81,8 @@ function save(item: Item, typed: Typed): Promise<void> {
     return Promise.resolve();
   }
   const text = typed.text;
-  typed.saving = project.content
-    .save(item, text, typed.base, fileAt(item))
+  typed.saving = openedProject()
+    .content.save(item, text, typed.base, fileAt(item))
     .then(
       version => {
         typed.base = version;
@@ -95,7 +97,7 @@ function save(item: Item, typed: Typed): Promise<void> {
           return;
         }
         /* the file is another by now: it is read as it is, and both are kept */
-        const now = await project.content.again(item, fileAt(item));
+        const now = await openedProject().content.again(item, fileAt(item));
         if (now.text === typed.text) {
           [typed.base, typed.saved] = [now.version, now.text];
         } else {
@@ -198,11 +200,11 @@ function blameOf(item: Item, text: string | undefined): Blame | null {
   if (!notes) {
     return null;
   }
-  const asked = String(project.git.revision);
+  const asked = String(openedProject().git.revision);
   if (notes.asked !== asked) {
     notes.asked = asked;
     const file = gitFile(item);
-    Promise.all([project.git.annotate(file), project.git.diff(file)]).then(
+    Promise.all([openedProject().git.annotate(file), openedProject().git.diff(file)]).then(
       ([lines, both]) => {
         if (annotations.get(item.id) !== notes || notes.asked !== asked) {
           return;
@@ -318,10 +320,10 @@ const typedShows = (area: HTMLElement): boolean => !!area.querySelector('textare
 function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined, laid: boolean): void {
   const isBinary = binary(item);
   /* a binary file has no text to ask for; of anything else the text may still be on its way */
-  const file = item.pseudo && !isBinary ? project.content.file(ownerOf(item), fileOf(item)) : undefined;
+  const file = item.pseudo && !isBinary ? openedProject().content.file(ownerOf(item), fileOf(item)) : undefined;
   /* a file that is not text, is too large or could not be read says so, and nothing of it is shown */
-  const state = item.pseudo ? file : project.content.state(item);
-  const kept = isBinary ? '' : item.pseudo ? file?.text : project.content.text(item);
+  const state = item.pseudo ? file : openedProject().content.state(item);
+  const kept = isBinary ? '' : item.pseudo ? file?.text : openedProject().content.text(item);
   const text = laid && kept && !state?.version ? laidOut(kept) : kept;
   const why = isBinary ? '' : state?.notText;
   const language = item.pseudo ? languageOf(item.name, file?.syntax) : (of ?? languageOf(disk(item)));
@@ -502,6 +504,6 @@ function placed(area: HTMLElement, item: Item, text: string): void {
   if (!scroller) {
     return;
   }
-  const height = parseFloat(getComputedStyle(field ?? scroller).lineHeight) || 18;
+  const height = Number.parseFloat(getComputedStyle(field ?? scroller).lineHeight) || 18;
   scroller.scrollTop = Math.max(0, (at.line - 1) * height - scroller.clientHeight / 3);
 }

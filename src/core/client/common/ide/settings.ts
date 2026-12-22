@@ -16,7 +16,7 @@ import { dialog, toast } from '../popups';
 import { entryIdsIn } from '../settings/entries';
 import type { EntryColumn } from '../tool/types';
 import { keyOf } from '../keys';
-import { portal, type OwnSettings } from './portal';
+import { pagePortal, type OwnSettings } from './portal';
 import {
   AGENT_CONNECTION,
   agentSettingOf,
@@ -53,7 +53,7 @@ import { NOT_SET_FROM, withPanels, type SettingRow } from '../settings/dialog';
 import { CollaborationSettings } from './settings.tsx';
 import type { CollaborationShown } from './settings-shared';
 import { failed } from './failed';
-import { storage } from './storage';
+import { pageStorage } from './storage';
 import { present } from '../../../platform/present';
 
 const RELAY = /^wss?:\/\/[^\s,]+$/;
@@ -318,7 +318,7 @@ const shownHere = (): {
   levels: readonly LevelName[];
   sections?: () => readonly OwnSettings[];
 } =>
-  portal.settings ?? {
+  pagePortal().settings ?? {
     /* the author of commits is a page of the online version on a clone alone: elsewhere git's own configuration says it */
     pages: [
       PAGES.appearance,
@@ -450,7 +450,7 @@ const SIZE_KEPT = 'settings-dialog-size';
 /* opens the Settings dialog, at a page where one is named */
 export function openSettings(page: string = PAGES.appearance): void {
   const now = personal.get().collaborate;
-  const deployed = storage.identity.collaborateDefaults;
+  const deployed = pageStorage().identity.collaborateDefaults;
   const staged = new Map<string, Staged>();
   /* the pages of the page's own, made once with the dialog, so that their fields keep what was typed, and what OK
      does with them */

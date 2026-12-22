@@ -351,7 +351,7 @@ function shapesOf(geometry: Their): Shape[] {
 }
 const said = (value: unknown): string | undefined => (typeof value === 'string' && value ? value : undefined);
 const counted = (value: unknown): number | undefined => {
-  const number = typeof value === 'number' ? value : typeof value === 'string' ? Number.parseFloat(value) : NaN;
+  const number = typeof value === 'number' ? value : typeof value === 'string' ? Number.parseFloat(value) : Number.NaN;
   return Number.isFinite(number) ? number : undefined;
 };
 /* a size the library says in points (12pt) or pixels, in pixels */

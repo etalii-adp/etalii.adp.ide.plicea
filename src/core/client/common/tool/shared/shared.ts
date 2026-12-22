@@ -288,8 +288,9 @@ export function useSurface({
     }
     const [box, around] = [plane.getBoundingClientRect(), getComputedStyle(surface)];
     const ruler = surface.querySelector<HTMLElement>('.km-ruler')?.offsetHeight ?? 0;
-    const wide = surface.clientWidth - parseFloat(around.paddingLeft) - parseFloat(around.paddingRight);
-    const high = surface.clientHeight - parseFloat(around.paddingTop) - parseFloat(around.paddingBottom) - ruler;
+    const wide = surface.clientWidth - Number.parseFloat(around.paddingLeft) - Number.parseFloat(around.paddingRight);
+    const high =
+      surface.clientHeight - Number.parseFloat(around.paddingTop) - Number.parseFloat(around.paddingBottom) - ruler;
     const level = Math.min(1, wide / (box.width / zoom), high / (box.height / zoom));
     next.current = 'opens';
     zoomed.set(of, Math.min(ZOOM.most, Math.max(ZOOM.least, Math.floor(level * 100) / 100)));

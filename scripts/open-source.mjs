@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { textOrder } from './order.mjs';
 
 /* the folder of the package a file bundled from node_modules/ belongs to, or nothing for a file of Plicea's own */
 export const packageFolderOf = file => {
@@ -83,7 +84,7 @@ export const websiteOf = manifest =>
 /* the file of a package's own license text, where it has one */
 const LICENSE_FILE = /^(licen[cs]e|copying|unlicense)(\.[\w-]+)?$/i;
 const licenseFileOf = async folder => {
-  const names = (await readdir(folder)).filter(name => LICENSE_FILE.test(name)).sort();
+  const names = (await readdir(folder)).filter(name => LICENSE_FILE.test(name)).sort(textOrder);
   return names.length ? join(folder, names[0]) : null;
 };
 

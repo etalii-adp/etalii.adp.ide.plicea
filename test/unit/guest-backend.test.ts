@@ -39,7 +39,7 @@ async function opened() {
   };
   const worker = await guestServer();
   workers.push(worker);
-  const backend = new GuestBackend(
+  const backend = GuestBackend.open(
     WELCOMED,
     {
       changed: (after, label, from) =>

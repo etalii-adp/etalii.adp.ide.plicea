@@ -61,7 +61,11 @@ async function newPage(context, errors) {
   errorsTo(page, errors, /Failed to load resource|WebSocket connection/);
   return page;
 }
-const ready = page => page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+/* a page is worked with once its scripts have drawn it: it shows itself (ready) before that where drawing takes more
+   than three seconds (boot.ts), and on a busy runner the Git tool window that was not drawn yet was taken for hidden. A storage
+   that is loading is waited for up to ten seconds (boot.ts), so this waits a little longer than that */
+const ready = page =>
+  page.waitForFunction(() => document.documentElement.classList.contains('drawn'), undefined, { timeout: 15_000 });
 const menuItem = (page, text) =>
   page.locator('body > .menu > .mi', { has: page.locator(`:scope > span:text-is("${text}")`) }).first();
 const rename = async (page, from, to) => {
@@ -2249,7 +2253,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
-  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('[data-tw="git"]').click();
+  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('.stripe [data-tw="git"]').click();
   /* the graph as it shows: the dots by their row, and for each line the rows of the dots it starts and ends at */
   const graph = () =>
     page.locator('#g-rows svg').evaluate(svg => {
@@ -2326,7 +2330,7 @@ await test('git: a commit of the log is selected by itself and shows its message
   const page = await newPage(context, errors);
   await page.goto(site.url + 'ide/index.html');
   await ready(page);
-  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('[data-tw="git"]').click();
+  if (await page.locator('[data-panel="git"]').isHidden()) await page.locator('.stripe [data-tw="git"]').click();
   const equal = (actual, expected, what) =>
     assert(
       JSON.stringify(actual) === JSON.stringify(expected),

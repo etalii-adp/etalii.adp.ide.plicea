@@ -4,14 +4,14 @@
    of the program; in the online version nothing is run, and the page says which git answers there. */
 import { h, type ComponentChild } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import type { GitInfo } from '../../storage';
+import type { GitInfo, Storage } from '../../storage';
 import { reason } from '../common/reason';
 import { closeNotice, notice, toast } from '../common/popups';
 import { failed } from '../common/ide/failed';
 import { PAGES } from '../common/ide/layered';
 import type { OwnSettings } from '../common/ide/portal';
 import { openSettings } from '../common/ide/settings';
-import { project, storage } from '../common/ide/storage';
+import { openedProject, pageStorage } from '../common/ide/storage';
 import { GitSettings } from './git-settings.tsx';
 import { GIT_PATH, saying } from './git-settings';
 
@@ -22,13 +22,16 @@ export const GIT_NOTICE = 'git-missing';
 const WORDS = ['git', 'executable', 'path', 'install', 'version', 'download'];
 
 /* what git says of the data folder, read again once another git runs */
-const readAgain = (): void => void project.git.load().catch(() => undefined);
+const readAgain = (): void =>
+  void openedProject()
+    .git.load()
+    .catch(() => undefined);
 
 /* installs git where the program can, and says how it went; the git that runs then */
 async function install(): Promise<GitInfo | undefined> {
   toast('Downloading and installing git…');
   try {
-    const done = await storage.admin.installGit();
+    const done = await pageStorage().admin.installGit();
     toast(done.message);
     if (done.git && !done.git.problem) {
       closeNotice(GIT_NOTICE);
@@ -48,16 +51,18 @@ const GitPage = ({ first }: { first: GitInfo | undefined }): ComponentChild => {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!first) {
-      void storage.admin.readGit().then(setGit, (error: unknown) => {
-        setSaid(reason(error));
-      });
+      void pageStorage()
+        .admin.readGit()
+        .then(setGit, (error: unknown) => {
+          setSaid(reason(error));
+        });
     }
   }, []);
   const test = async (): Promise<void> => {
     setBusy(true);
     try {
       const path = (document.getElementById(GIT_PATH) as HTMLInputElement).value.trim();
-      const tested = await storage.admin.testGit(path);
+      const tested = await pageStorage().admin.testGit(path);
       setSaid(tested.problem ? tested.problem : `Git can be run: ${saying(tested)}`);
     } catch (error) {
       setSaid(reason(error));
@@ -93,21 +98,23 @@ export function gitSettings(): OwnSettings {
       if (!input || input.disabled || input.value.trim() === input.defaultValue.trim()) {
         return;
       }
-      storage.admin.setGitPath(input.value.trim()).then(
-        git => {
-          first = git;
-          if (git.problem) {
-            noticeAdmin(git.problem, git);
-          } else {
-            closeNotice(GIT_NOTICE);
-            toast(`Git: ${saying(git)}`);
-            readAgain();
-          }
-        },
-        (error: unknown) => {
-          failed(`The path of git was not kept: ${reason(error)}`);
-        },
-      );
+      pageStorage()
+        .admin.setGitPath(input.value.trim())
+        .then(
+          git => {
+            first = git;
+            if (git.problem) {
+              noticeAdmin(git.problem, git);
+            } else {
+              closeNotice(GIT_NOTICE);
+              toast(`Git: ${saying(git)}`);
+              readAgain();
+            }
+          },
+          (error: unknown) => {
+            failed(`The path of git was not kept: ${reason(error)}`);
+          },
+        );
     },
   };
 }
@@ -129,16 +136,18 @@ export function noticeAdmin(why: string, git?: GitInfo): void {
   if (git) {
     offer(git);
   } else {
-    storage.admin.readGit().then(offer, () => {
-      offer(undefined);
-    });
+    pageStorage()
+      .admin.readGit()
+      .then(offer, () => {
+        offer(undefined);
+      });
   }
 }
 
 /* told at the start of the portal where the git of the program cannot be run */
 export async function checkGit(): Promise<void> {
   try {
-    const git = await storage.admin.readGit();
+    const git = await pageStorage().admin.readGit();
     if (git.problem) {
       noticeAdmin(git.problem, git);
     }
@@ -151,7 +160,7 @@ export async function checkGit(): Promise<void> {
    run the administrator is told before a step is refused, and offered to install it with the start code of the
    step's form, since nobody is signed in yet. */
 export async function checkGitBefore(
-  admin: Pick<typeof storage.admin, 'readGit' | 'installGit'>,
+  admin: Pick<Storage['admin'], 'readGit' | 'installGit'>,
   code: () => string,
 ): Promise<void> {
   let git: GitInfo;

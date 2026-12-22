@@ -7,7 +7,7 @@ import { AboutBody } from './about.tsx';
 import type { AboutFacts } from './about-shared';
 import { inApp } from './app';
 import { dayOf, runtimeOf } from './runtime';
-import { storage } from './storage';
+import { pageStorage } from './storage';
 
 /* the day and the commit the pages were built from (build.mjs); a build that knows no commit names none */
 declare const PLICEA_BUILT: string | undefined;
@@ -19,7 +19,7 @@ export function aboutFacts(): AboutFacts {
   /* the program serves its pages with the storage they talk to (frame.mjs); the online version's pages carry none */
   const served = document.documentElement.dataset.storage;
   return {
-    version: storage.catalogue.product || 'dev',
+    version: pageStorage().catalogue.product || 'dev',
     built: built + commit,
     runtime: runtimeOf(navigator.userAgent, inApp()),
     storage: served

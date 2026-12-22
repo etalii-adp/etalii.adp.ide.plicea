@@ -10,7 +10,7 @@ import { menu } from '../popups';
 import { Panel, Stripe } from './docks.tsx';
 import type { StripeButton, StripeGroup } from './docks-shared';
 import { pageParts } from './given-parts';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { defaultLayout, moveTo, PLACE_NAMES, PLACES, PLACES_OF } from './places';
 import { state, update } from './state';
 import type { DockId, PanelId, PlaceId } from './types';
@@ -33,7 +33,7 @@ const drawnByTools = (): ReadonlySet<string> =>
   new Set(pageParts().flatMap(one => (one.drawn ?? []).map(drawn => drawn.window)));
 const OF_TOOLS: ReadonlySet<PanelId> = new Set<PanelId>(['git', 'commit', 'problems', 'properties', 'agent', 'debug']);
 export const panelIds = (): PanelId[] =>
-  everyPanel.filter(id => portal.panels.includes(id) && (!OF_TOOLS.has(id) || drawnByTools().has(id)));
+  everyPanel.filter(id => pagePortal().panels.includes(id) && (!OF_TOOLS.has(id) || drawnByTools().has(id)));
 const docks = Object.keys(PLACES_OF) as DockId[];
 /* how large the first group of a side is while both of its groups show, once the splitter between them was dragged;
    until then they share the side in halves */

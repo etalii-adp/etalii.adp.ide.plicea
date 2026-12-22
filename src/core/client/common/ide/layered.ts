@@ -40,9 +40,9 @@ import { applyGestures, DEFAULT_GESTURES } from '../tool/shared/gestures';
 import { keepOut, switchOff, toolKinds } from './kinds';
 import { switchToolsOff } from '../../../loader/client/shown';
 import { closeDocumentsOf } from './documents-closing';
-import { portal } from './portal';
+import { pagePortal } from './portal';
 import { pageChanged, state, toolChanged } from './state';
-import { project, storage } from './storage';
+import { openedProject, pageStorage } from './storage';
 import type { EntryColumn, ToolSetting } from '../tool/types';
 import { present } from '../../../platform/present';
 
@@ -128,7 +128,7 @@ export const TOOLS_RELOAD = 'toolLocations.reload';
 /* does what the button of an action of the dialog does: answers once it is done, and fails with why it could not */
 export async function actOn(key: string): Promise<void> {
   if (key === TOOLS_RELOAD) {
-    await project?.layers.reloadTools();
+    await openedProject()?.layers.reloadTools();
   }
 }
 /* the key of a setting a tool has of its own (ToolSetting), after the kind of the tool: toolSettings.<kind>.<key> */
@@ -438,9 +438,9 @@ export function notHereSaid(name: string, rows: ReturnType<typeof toolRows> = to
 }
 /* whether a tool was taken out of the folder of Plicea's own tools: it is not there, so Tools does not list it */
 const takenOut = (tool: string): boolean =>
-  !!tool && !!project?.layers.toolsOff.some(one => one.tool === tool && one.takenOut);
+  !!tool && !!openedProject()?.layers.toolsOff.some(one => one.tool === tool && one.takenOut);
 /* the tools without a kind that have settings of their own */
-const namedTools = () => portal?.views.namedTools?.() ?? [];
+const namedTools = () => pagePortal()?.views.namedTools?.() ?? [];
 /* The tools Settings > Tools has a row for, each by the name the levels say it by, its label and its folder: each kind
    that opens in a tool of its own, and each tool without a kind, as the program says them (ToolVersion.label and name:
    OSM Overpass by the name it is called, the xUnit tests and the libraries by their folders), or, where the program
@@ -450,7 +450,7 @@ export function toolRows(): ReadonlyArray<{ name: string; label: string; tool: s
   for (const kind of toolKinds()) {
     rows.set(kind.name, { name: kind.name, label: kind.label, tool: toolOf(kind.type ?? '') });
   }
-  for (const one of project?.layers.toolVersions ?? []) {
+  for (const one of openedProject()?.layers.toolVersions ?? []) {
     if (one.name && one.label && !rows.has(one.name)) {
       rows.set(one.name, { name: one.name, label: one.label, tool: one.tool });
     }
@@ -473,7 +473,7 @@ export function neededBy(
   if (!tool) {
     return [];
   }
-  const versions = project?.layers.toolVersions ?? [];
+  const versions = openedProject()?.layers.toolVersions ?? [];
   return rows
     .filter(
       one =>
@@ -524,7 +524,7 @@ const TOOL_PLACES: readonly Setting[] = [
    ToolNeed): the tools it cannot run without, and those it works with where they are there, each with the versions of
    it that fit, where the program says what it runs. */
 function needsNote(tool: string): { note?: string; tip: string } {
-  const versions = project?.layers.toolVersions ?? [];
+  const versions = openedProject()?.layers.toolVersions ?? [];
   /* a version a level chose that is not run says why below the row, as the project's Problems do */
   const refused = versions.find(one => one.tool === tool && one.refused);
   const note = refused ? { note: `Not run: ${refused.version} ${refused.refused}` } : {};
@@ -548,7 +548,7 @@ export function needsTip(needs: ReadonlyArray<{ tool: string; range: string; opt
    and every version there is of the tool, newest first, with where it is. A version a level chose that is no longer
    found is listed as such. */
 function versionOptions(kindName: string, tool: string): ReadonlyArray<readonly [string, string]> {
-  const there = (project?.layers.toolVersions ?? []).filter(one => one.tool === tool);
+  const there = (openedProject()?.layers.toolVersions ?? []).filter(one => one.tool === tool);
   if (!there.length) {
     return TOOL_VERSIONS;
   }
@@ -557,7 +557,7 @@ function versionOptions(kindName: string, tool: string): ReadonlyArray<readonly 
     .sort((one, other) => compareVersions(other.version, one.version))
     .filter(one => !seen.has(one.version) && seen.add(one.version));
   const chosen = (['host', 'workspace', 'project'] as const)
-    .map(level => project?.layers[level].values[TOOL_VERSION_KEY + kindName])
+    .map(level => openedProject()?.layers[level].values[TOOL_VERSION_KEY + kindName])
     .flatMap(text => {
       const value = text === undefined ? undefined : parsed(text);
       return typeof value === 'string' && value !== LATEST && value !== LATEST_PREVIEW && !seen.has(value)
@@ -577,7 +577,7 @@ function versionOptions(kindName: string, tool: string): ReadonlyArray<readonly 
 /* the settings the tools have of their own, each on the page it names, or else in the tool's settings panel: under the
    tool's row of Tools, folded until that row is opened */
 const toolSettings = (): Setting[] => [
-  ...toolKinds().flatMap(kind => settingsOfTool(kind.name, portal?.views.settingsOf?.(kind.name) ?? [])),
+  ...toolKinds().flatMap(kind => settingsOfTool(kind.name, pagePortal()?.views.settingsOf?.(kind.name) ?? [])),
   ...namedTools().flatMap(named => settingsOfTool(named.name, named.settings)),
 ];
 /* the settings of the tool of a kind, or of a tool without a kind by its name, as the dialog shows them */
@@ -672,7 +672,7 @@ export function valueAt(level: LevelName, setting: Setting): string | boolean | 
 }
 /* the secrets a level holds, by their keys alone: the host instance's and the person's, as the program keeps them */
 const secretsAt = (level: LevelName): readonly string[] =>
-  level === 'host' || level === 'user' ? (project?.layers.secrets[level] ?? []) : [];
+  level === 'host' || level === 'user' ? (openedProject()?.layers.secrets[level] ?? []) : [];
 /* what a level's own file or the person's own settings say of a setting, whether or not it holds there */
 export function ownValueAt(level: LevelName, setting: Setting): string | boolean | undefined {
   if (level === 'user') {
@@ -683,14 +683,14 @@ export function ownValueAt(level: LevelName, setting: Setting): string | boolean
     const text = personal.get().values?.[setting.key];
     return text === undefined ? undefined : parsed(text);
   }
-  const text = project?.layers[level].values[setting.key];
+  const text = openedProject()?.layers[level].values[setting.key];
   return text === undefined ? undefined : parsed(text);
 }
 /* what holds of the agent's connection: 'api', 'acp' or nothing */
 export const agentConnection = (): string =>
   String(resolved(present(settingOf(AGENT_CONNECTION), 'settingOf(AGENT_CONNECTION)')).value);
 /* why a secret cannot be written at a level, where it cannot: by a storage that keeps none, as in the online version */
-export const secretsLockedWhy = (): string => project?.layers.secrets.locked ?? 'No project is open.';
+export const secretsLockedWhy = (): string => openedProject()?.layers.secrets.locked ?? 'No project is open.';
 const parsed = (text: string): string | boolean | undefined => {
   try {
     const value = JSON.parse(text) as unknown;
@@ -716,14 +716,14 @@ export function lockedWhy(level: LevelName): string {
   if (level === 'user') {
     return '';
   }
-  return project?.layers[level].locked ?? 'No project is open.';
+  return openedProject()?.layers[level].locked ?? 'No project is open.';
 }
 /* where a level is kept, in words */
 export function whereOf(level: LevelName): string {
   if (level === 'user') {
     return 'your profile, kept with your account where you are signed in, and in this browser';
   }
-  return project?.layers[level].where ?? '';
+  return openedProject()?.layers[level].where ?? '';
 }
 
 /* sets a setting at a level, or takes it away from there where value is undefined */
@@ -736,7 +736,7 @@ export async function setAt(level: LevelName, setting: Setting, value: string | 
     if (level !== 'host' && level !== 'user') {
       throw new Error('A secret is kept for you or for the host instance.');
     }
-    await project.layers.setSecret(level, setting.key, typeof value === 'string' ? value : '');
+    await openedProject().layers.setSecret(level, setting.key, typeof value === 'string' ? value : '');
     return;
   }
   if (level === 'user') {
@@ -754,7 +754,7 @@ export async function setAt(level: LevelName, setting: Setting, value: string | 
     applyLayered();
     return;
   }
-  const kept = project.layers.set(level, setting.key, value);
+  const kept = openedProject().layers.set(level, setting.key, value);
   applyLayered();
   await kept;
 }
@@ -794,17 +794,17 @@ export function applyLayered(): void {
   /* the tools that are switched off, as the levels say and as the program says it runs none of (a tool taken out of
      the folder of Plicea's own tools, or one that cannot run without such a tool); the documents that use one that
      goes now are closed first, and what shows is drawn again where that changed */
-  const toolsOff = new Set((project?.layers.toolsOff ?? []).map(one => one.tool));
+  const toolsOff = new Set((openedProject()?.layers.toolsOff ?? []).map(one => one.tool));
   const off = new Set([
     ...settings()
       .filter(setting => setting.key.startsWith(TOOL_KEY) && resolved(setting).value === false)
       .map(setting => setting.key.slice(TOOL_KEY.length)),
-    ...Object.values(storage.catalogue.kinds)
+    ...Object.values(pageStorage().catalogue.kinds)
       .filter(kind => toolsOff.has(toolOf(kind.type ?? '')))
       .map(kind => kind.name),
   ]);
   /* the versions of tools the project runs that the page did not come with */
-  const running = (project?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
+  const running = (openedProject()?.layers.toolVersions ?? []).filter(one => one.loaded && one.location);
   closeWhatGoes(off, toolsOff, running);
   const notHere = new Set((project?.layers.toolsOff ?? []).filter(one => one.notHere).map(one => one.tool));
   const keptOut = keepOut(
@@ -832,15 +832,19 @@ export function applyLayered(): void {
     toolSettingsWere = toolSettingsAre;
   }
   /* the versions of tools the project runs that the page did not come with: taken in, and what shows drawn again */
-  void portal?.loadTools?.(running).then(async changed => {
-    if (!changed) {
-      return;
-    }
-    /* a tool that was added or taken away while the program runs is a kind more or less: the catalogue is read again */
-    await storage.catalogue.load().catch(() => undefined);
-    toolChanged();
-    pageChanged();
-  });
+  void pagePortal()
+    ?.loadTools?.(running)
+    .then(async changed => {
+      if (!changed) {
+        return;
+      }
+      /* a tool that was added or taken away while the program runs is a kind more or less: the catalogue is read again */
+      await pageStorage()
+        .catalogue.load()
+        .catch(() => undefined);
+      toolChanged();
+      pageChanged();
+    });
   const animate = resolved(present(settingOf('appearance.animate'), "settingOf('appearance.animate')"));
   if (animate.from !== 'default') {
     state.animated = animate.value === true;
@@ -879,10 +883,10 @@ function closeWhatGoes(
     if (item.pseudo) {
       return false;
     }
-    if (goingKinds.has(item.kind) || goingTools.has(toolOf(storage.catalogue.kind(item.kind).type ?? ''))) {
+    if (goingKinds.has(item.kind) || goingTools.has(toolOf(pageStorage().catalogue.kind(item.kind).type ?? ''))) {
       return true;
     }
-    const adder = way ? portal.views.addedByOf?.(item.kind, way, item) : undefined;
+    const adder = way ? pagePortal().views.addedByOf?.(item.kind, way, item) : undefined;
     return !!adder && goingTools.has(adder);
   });
 }
@@ -890,13 +894,13 @@ function closeWhatGoes(
 /* tells listener of every change the storage tells of the levels and the tools of the open project, as Reload of
    Settings > Tools brings (a tool added or taken out while the program runs); answers how to stop */
 export const onLayersChanged = (listener: () => void): (() => void) =>
-  project?.layers.onChanged(listener) ?? (() => undefined);
+  openedProject()?.layers.onChanged(listener) ?? (() => undefined);
 /* from the moment a project is open: what holds is in place, and follows every change of a level */
 let following: (() => void) | null = null;
 export function followLayers(): void {
   wentBefore = undefined;
   following?.();
-  following = project.layers.onChanged(applyLayered);
+  following = openedProject().layers.onChanged(applyLayered);
   if (!followsOwn) {
     personal.onTaken(applyLayered);
   }
