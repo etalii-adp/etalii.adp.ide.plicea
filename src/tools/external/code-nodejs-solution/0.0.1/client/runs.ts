@@ -1,5 +1,5 @@
 /* The run configurations a Node.js solution offers the run widget of the title bar, as WebStorm offers a package.json's:
-   Install, which installs the dependencies of every package of it with npm, Build, which runs its build script, and each
+   Install, which installs the dependencies of every package of it, Build, which runs its build script, and each
    other script of its own package.json (start, dev). Its packages offer their own scripts (the Node.js Project's runs),
    and its tests are run by Node.JS Tests where a person added it. */
 import type { Item, RunConfiguration, ToolHost } from '../../../../../core/client/common/tool/kit';

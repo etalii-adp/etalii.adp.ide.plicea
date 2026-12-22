@@ -11,6 +11,19 @@ What Plicea's Rust tools share: `Cargo.toml` files read and changed in place, th
 - Find the programs of a crate and the tests of its Rust files before anything is run.
 - Build, check, test and run with the cargo of your computer, with the errors of the compiler and the results of the tests read back.
 
+## Settings
+
+Settings > Tools > Rust holds what every Rust tool builds, checks, tests and runs with.
+
+| Setting | What it says |
+| --- | --- |
+| cargo program | Where cargo is, by its path or that of its folder. Left empty, it is looked for on the PATH. The version that is found is shown below the field |
+| Toolchain | The toolchain of rustup, as `stable`, `nightly` or `1.92.0`. It goes before the `rust-toolchain.toml` of a project; left empty, that file or the default of rustup says it |
+| Default profile | `debug` or `release`, until another is chosen in a designer |
+| Environment variables | Added to the environment of every build, test and run |
+
+The program and the variables are set by you or the host instance alone, never by a project or a workspace, and the variables are kept as plain text.
+
 ---
 
 This tool is part of [Plicea](https://plicea.net/), where every context unfolds. The tools of ADP and the hosts they run in are listed at [akmeon.net](https://akmeon.net/tools/?hosts=plicea).

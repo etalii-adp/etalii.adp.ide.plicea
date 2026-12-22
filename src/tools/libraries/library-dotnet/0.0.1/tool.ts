@@ -8,10 +8,12 @@
 import type { ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of XML its files are read with, the icons its
-   bar of actions draws, the faces of the page its runs report through, and ide-io, which runs dotnet */
+   bar of actions draws, the faces of the page its runs report through, the settings its defaults are read of, and ide-io,
+   which runs dotnet */
 export const needs = [
   { tool: 'library-xml', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
