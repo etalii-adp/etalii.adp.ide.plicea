@@ -143,6 +143,7 @@ await test('shapes, texts and paths are drawn, turned, grouped, copied and undon
   await page.keyboard.press('Enter');
   await count(page, shapes(page), before + 3, 'no path is drawn');
   const path = shapes(page).last();
+  assert(((await path.getAttribute('d')) ?? '').match(/[MLC]/g)?.length === 3, 'a place of the path is lost');
   await entry(page, 'Points').click();
   const point = await middle(page.locator('#doc .svg-point').nth(1));
   const was = await path.boundingBox();

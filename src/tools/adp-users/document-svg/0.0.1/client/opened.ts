@@ -411,14 +411,15 @@ export function useSvgDrawing(shown: SvgShown) {
       gone = true;
     };
   }, [item.id]);
-  /* what is being drawn is let go where another way is chosen */
   useEffect(
     () => () => {
       asksPicture.delete(item.id);
     },
     [item.id],
   );
-  useEffect(() => {
+  /* what is being drawn is let go where another way is chosen, before a press can start anew: later than that it would
+     take the first place of a path away again */
+  useLayoutEffect(() => {
     place([]);
     draw(null);
     mark(null);
