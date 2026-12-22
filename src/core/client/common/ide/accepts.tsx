@@ -21,6 +21,7 @@ export const AcceptsPicker = ({
 }): VNode => (
   <div
     class="menu apick"
+    role="presentation"
     onKeyDown={event => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
         return;

@@ -301,7 +301,7 @@ export const SettingRowShown = (props: {
         ) : (
           ''
         )}
-        <label for={'st-' + row.key} title={row.tip}>
+        <label htmlFor={'st-' + row.key} title={row.tip}>
           {row.label}
         </label>
         {row.about ? <InfoTip label={row.label} text={row.about} /> : ''}

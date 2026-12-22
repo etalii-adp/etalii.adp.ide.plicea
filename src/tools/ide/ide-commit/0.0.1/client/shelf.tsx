@@ -49,6 +49,7 @@ export const Shelf = ({
             (line.key === selected ? ' sel' : '')
           }
           role="treeitem"
+          tabIndex={-1}
           aria-selected={line.key === selected}
           aria-expanded={line.file ? undefined : line.open}
           onClick={event => {
@@ -76,6 +77,7 @@ export const Shelf = ({
             <>
               <span
                 class={'tw' + (line.open ? ' open' : '')}
+                aria-hidden="true"
                 onClick={() => {
                   on.toggle(line);
                 }}
@@ -104,7 +106,7 @@ export const Shelf = ({
    one; whether it is the active one from then on; and whether what came back is taken off the shelf. */
 export const UnshelveForm = ({ names, name }: { names: readonly string[]; name: string }): VNode => (
   <>
-    <label for="us-n">Name</label>
+    <label htmlFor="us-n">Name</label>
     <input class="in" id="us-n" list="us-lists" value={name} autocomplete="off" />
     <datalist id="us-lists">
       {names.map(one => (

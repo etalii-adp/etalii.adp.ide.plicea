@@ -11,6 +11,7 @@ import {
   Search,
   Side,
   wayOfKey,
+  pressKeys,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
@@ -138,16 +139,22 @@ export const MapView = (props: MapShown): VNode => {
             zoomed={zoomed}
           >
             <LevelHead up={up} />
-            <div class="gm-layers" id="gm-layers">
+            <div class="gm-layers" id="gm-layers" role="listbox" aria-label="Layers">
               {layers.map(one => (
                 <div
                   key={one.at}
                   class={'gm-layer' + (picked === `l.${one.at}` ? ' on' : '') + (one.layer.hidden ? ' off' : '')}
                   data-el={`l.${one.at}`}
                   data-item={one.layer.id}
+                  role="option"
+                  tabIndex={0}
+                  aria-selected={picked === `l.${one.at}`}
                   onClick={() => {
                     pick(`l.${one.at}`);
                   }}
+                  onKeyDown={pressKeys(() => {
+                    pick(`l.${one.at}`);
+                  })}
                   onContextMenu={event => {
                     /* Link, with an item of another document (ide-links) */
                     const link = host.links.entry(

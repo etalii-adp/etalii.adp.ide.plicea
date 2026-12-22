@@ -82,6 +82,7 @@ const Adder = (props: {
   return (
     <div
       class="owl-adder"
+      role="presentation"
       onKeyDown={event => {
         if (event.key === 'Escape') {
           close();

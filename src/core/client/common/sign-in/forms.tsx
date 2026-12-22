@@ -27,7 +27,7 @@ export const Providers = ({ names, choose }: { names: readonly string[]; choose:
 /* where the start code is, said under the field that asks for it */
 export const CodeField = ({ id }: { id: string }): VNode => (
   <>
-    <label for={id}>Start code</label>
+    <label htmlFor={id}>Start code</label>
     <input class="in mono" id={id} autocomplete="off" placeholder="XXXX-XXXX" aria-describedby={id + '-hint'} />
     <p class="lg-hint" id={id + '-hint'}>
       The start code is in the output of the program you started on this computer.
@@ -63,22 +63,22 @@ export const CreateAccount = ({ first, inBrowser = false }: { first: boolean; in
     ) : (
       ''
     )}
-    <label for="cr-name">Name</label>
+    <label htmlFor="cr-name">Name</label>
     <input class="in" id="cr-name" autocomplete="name" />
-    <label for="cr-email">Email</label>
+    <label htmlFor="cr-email">Email</label>
     <input class="in" id="cr-email" type="email" autocomplete="email" />
-    <label for="cr-pw">Password</label>
+    <label htmlFor="cr-pw">Password</label>
     <input class="in" id="cr-pw" type="password" autocomplete="new-password" />
     {inBrowser ? (
       <>
-        <label for="cr-pw2">Password again</label>
+        <label htmlFor="cr-pw2">Password again</label>
         <input class="in" id="cr-pw2" type="password" autocomplete="new-password" />
       </>
     ) : (
       <CodeField id="cr-code" />
     )}
     <p class="lg-msg" id="cr-msg" role="alert" hidden></p>
-    <label class="ckl" for="cr-keep">
+    <label class="ckl" htmlFor="cr-keep">
       <input type="checkbox" id="cr-keep" checked /> Keep me signed in {inBrowser ? 'here' : 'on this computer'}
     </label>
     <button class="btn pri" type="submit">
@@ -98,14 +98,14 @@ export const CreateAccount = ({ first, inBrowser = false }: { first: boolean; in
 export const ResetPassword = ({ email }: { email: boolean }): VNode => (
   <form class="lg-step" id="resetForm" novalidate hidden>
     <h2>Set a new password</h2>
-    <label for="rs-email">{email ? 'Email' : 'Administrator name'}</label>
+    <label htmlFor="rs-email">{email ? 'Email' : 'Administrator name'}</label>
     {email ? (
       <input class="in" id="rs-email" type="email" autocomplete="email" />
     ) : (
       <input class="in" id="rs-email" autocomplete="username" />
     )}
     <CodeField id="rs-code" />
-    <label for="rs-pw">New password</label>
+    <label htmlFor="rs-pw">New password</label>
     <input class="in" id="rs-pw" type="password" autocomplete="new-password" />
     <p class="lg-msg" id="rs-msg" role="alert" hidden></p>
     <button class="btn pri" type="submit">

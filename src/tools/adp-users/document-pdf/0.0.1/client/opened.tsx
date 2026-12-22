@@ -123,6 +123,8 @@ export const PdfView = (props: Shown<PdfDocument> & { together?: Together }): VN
       <div
         class={'pd-room' + (shown.marking ? ' marking' : '')}
         ref={room}
+        role="document"
+        aria-label={item.name}
         tabIndex={-1}
         onScroll={shown.scrolled}
         onClick={shown.clicked}

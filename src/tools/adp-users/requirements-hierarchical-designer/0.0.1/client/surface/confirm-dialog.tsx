@@ -20,6 +20,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
   return (
     <div
       class="dialog-overlay hs-tokens"
+      role="presentation"
       onMouseDown={event => {
         if (event.target === event.currentTarget) {
           onCancel();

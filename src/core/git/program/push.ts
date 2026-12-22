@@ -81,7 +81,7 @@ export async function outgoing(repository: string, state: RootRead, target: Targ
       .slice(0, COMPARED);
     if (others.length) {
       const left = await Promise.all(others.map(other => commitsOf(repository, other, state.branch)));
-      commits = left.reduce((fewest, one) => (one.length < fewest.length ? one : fewest));
+      commits = left.reduce((fewest, one) => (one.length < fewest.length ? one : fewest), left[0]);
     } else {
       commits = await git().log(repository, MOST, 0, state.branch, '');
     }

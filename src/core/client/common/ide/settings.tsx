@@ -7,16 +7,16 @@ import type { CollaborationShown } from './settings-shared';
 
 export const CollaborationSettings = (shown: CollaborationShown): VNode => (
   <div class="set-section" id="set-collaborate">
-    <label for="set-relays">Signalling relays, one per line</label>
+    <label htmlFor="set-relays">Signalling relays, one per line</label>
     <textarea class="in mono" id="set-relays" rows={3} placeholder={shown.defaults.relays} spellcheck={false}>
       {shown.relays}
     </textarea>
-    <label for="set-stun">STUN servers, one per line</label>
+    <label htmlFor="set-stun">STUN servers, one per line</label>
     <textarea class="in mono" id="set-stun" rows={2} placeholder={shown.defaults.stun} spellcheck={false}>
       {shown.stun}
     </textarea>
     <span class="st-label">
-      <label for="set-turn">TURN server</label>
+      <label htmlFor="set-turn">TURN server</label>
       <InfoTip
         label="TURN server"
         text="Used on networks that allow no direct connection between the pages of a shared drawing."

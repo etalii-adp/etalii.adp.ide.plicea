@@ -551,7 +551,7 @@ function dropAt(x: number, y: number, from: string, item: Item): Drop | null {
     [down, 'down', true, { left: 0, top: 0, width: 1, height: 0.5 }],
     [1 - down, 'down', false, { left: 0, top: 0.5, width: 1, height: 0.5 }],
   ];
-  const [near, side, before, mark] = sides.reduce((one, other) => (other[0] < one[0] ? other : one));
+  const [near, side, before, mark] = sides.reduce((one, other) => (other[0] < one[0] ? other : one), sides[0]);
   const alone = id === from && !groupOf(held(), from)?.tabs.some(tab => tab !== item);
   if (near < EDGE && !alone) {
     return { to: { at: id, side, before }, mark, group: id };

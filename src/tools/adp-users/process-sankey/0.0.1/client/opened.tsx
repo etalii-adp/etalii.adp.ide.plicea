@@ -94,6 +94,7 @@ export const SankeyDiagram = (props: Shown<SankeyDocument> & { together?: Togeth
     >
       <div
         class="tbody"
+        role="presentation"
         onPointerDown={diagram.unfollow}
         onPointerUp={diagram.looked}
         onWheel={diagram.looked}

@@ -46,6 +46,7 @@ export const EntityList = (props: {
           <div
             key={key}
             role="treeitem"
+            tabIndex={-1}
             class={'owl-row clk' + (picked === element ? ' on' : '')}
             style={{ paddingLeft: `${8 + (row.depth + (top ? 1 : 0)) * 16}px` }}
             data-el={element}

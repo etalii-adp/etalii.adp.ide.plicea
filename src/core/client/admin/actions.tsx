@@ -5,11 +5,11 @@ import { many, useDeleteUser } from './actions-shared';
 /* a new user: who it is, the email it signs in with, and its first password */
 export const NewUser = (): VNode => (
   <>
-    <label for="nu-name">Name</label>
+    <label htmlFor="nu-name">Name</label>
     <input class="in" id="nu-name" autocomplete="off" />
-    <label for="nu-email">Email</label>
+    <label htmlFor="nu-email">Email</label>
     <input class="in" id="nu-email" type="email" autocomplete="off" />
-    <label for="nu-pw">Password</label>
+    <label htmlFor="nu-pw">Password</label>
     <input class="in" id="nu-pw" type="password" autocomplete="new-password" />
     <p class="hint">The user signs in at the user portal with this email and password.</p>
   </>
@@ -18,7 +18,7 @@ export const NewUser = (): VNode => (
 /* a new password for a user, whose sign-ins end with the old one */
 export const NewPassword = ({ name }: { name: string }): VNode => (
   <>
-    <label for="sp-pw">New password for {name}</label>
+    <label htmlFor="sp-pw">New password for {name}</label>
     <input class="in" id="sp-pw" type="password" autocomplete="new-password" />
     <p class="hint">Every sign-in of {name} ends. This cannot be taken back with Undo.</p>
   </>

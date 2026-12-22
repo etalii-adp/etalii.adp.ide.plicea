@@ -227,14 +227,15 @@ export function dialog(
 }
 
 export function copy(text: string): void {
-  const done = () => {
+  const written = async (): Promise<void> => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      /* a page without a clipboard, or one that may not write to it, says the text all the same */
+    }
     toast('Copied ' + text);
   };
-  try {
-    navigator.clipboard.writeText(text).then(done, done);
-  } catch {
-    done();
-  }
+  void written();
 }
 
 /* a click outside a popup closes it, and so does Escape */

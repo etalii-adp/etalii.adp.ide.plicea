@@ -199,6 +199,7 @@ export const Commit = (props: {
               <div
                 class={rowClass(line) + (line.key === selected ? ' sel' : '')}
                 role="treeitem"
+                tabIndex={-1}
                 aria-selected={line.key === selected}
                 aria-expanded={line.file ? undefined : line.open}
                 onClick={event => {
@@ -221,6 +222,7 @@ export const Commit = (props: {
                 ) : (
                   <span
                     class={'tw' + (line.open ? ' open' : '')}
+                    aria-hidden="true"
                     onClick={() => {
                       on.toggle(line.row);
                     }}
@@ -312,7 +314,7 @@ export const Commit = (props: {
 /* what the dialog of a changelist asks: its name and, for a new one, whether it is the active one from then on */
 export const ChangelistForm = ({ name, asksActive }: { name: string; asksActive: boolean }): VNode => (
   <>
-    <label for="cl-n">Name</label>
+    <label htmlFor="cl-n">Name</label>
     <input class="in" id="cl-n" value={name} autocomplete="off" />
     {asksActive ? (
       <label class="cm-opt">
@@ -329,7 +331,7 @@ export const ChangelistForm = ({ name, asksActive }: { name: string; asksActive:
    whether it is the active one from then on */
 export const MoveForm = ({ names, name }: { names: readonly string[]; name: string }): VNode => (
   <>
-    <label for="mv-n">Name</label>
+    <label htmlFor="mv-n">Name</label>
     <input class="in" id="mv-n" list="mv-lists" value={name} autocomplete="off" />
     <datalist id="mv-lists">
       {names.map(one => (
@@ -428,7 +430,7 @@ export const ShelveForm = (props: {
     <>
       <TickedChanges lists={lists} ticked={ticked} tick={tick} />
       <p class="cm-count">{ticked.size ? files(ticked.size) : 'No files selected'}</p>
-      <label for="sh-n">Commit Message</label>
+      <label htmlFor="sh-n">Commit Message</label>
       <input class="in" id="sh-n" value={name} autocomplete="off" />
     </>
   );

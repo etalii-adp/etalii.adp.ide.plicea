@@ -75,7 +75,7 @@ export function sparkPath(seed: number): (step: number) => [number, number] {
       }
     }
     const weights = frequencies.map(() => 0.5 + random() * 0.5);
-    const total = weights.reduce((a, b) => a + b);
+    const total = weights.reduce((a, b) => a + b, 0);
     return frequencies.map((frequency, i) => [
       (amplitude * weights[i]) / total,
       frequency * (1 + 0.13 * (Math.sqrt(PRIMES[prime++ % PRIMES.length]) % 1)),
