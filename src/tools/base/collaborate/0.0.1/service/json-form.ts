@@ -1,6 +1,6 @@
-/* A kind whose file is JSON of its document, as a collaboration shares it (spec 102): a guest is welcomed with what
+/* A kind whose file is JSON of its document, or YAML of it (JsonKind.text), as a collaboration shares it (spec 102): a guest is welcomed with what
    identifies the document and its objects, each as its line, so that both hold the same ids and the same order, and a
-   guest's page reads and writes the document as the JSON its file holds. What the objects are, and how the document is
+   guest's page reads and writes the document as the text its file holds. What the objects are, and how the document is
    made of them, the kind says. Nothing here names a kind, reads a disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
 import type { JsonKind, SharedForm } from '../../../../ide/ide-collaboration/0.0.1/public';
@@ -58,10 +58,13 @@ export function jsonForm<D, O extends SharedObject>(kind: JsonKind<D, O>): Share
         return { error: unread };
       }
     },
-    pageText: (_identity, shared) => JSON.stringify(kind.docOf(shared as Shared<O>), null, 2) + '\n',
+    pageText: (identity, shared) => {
+      const doc = kind.docOf(shared as Shared<O>);
+      return kind.text ? kind.text.shared(identity, doc) : JSON.stringify(doc, null, 2) + '\n';
+    },
     pageDoc: text => {
       try {
-        const doc: unknown = JSON.parse(text);
+        const doc: unknown = kind.text ? kind.text.read(text) : JSON.parse(text);
         return kind.isDocument(doc) ? { doc } : { error: kind.wrong };
       } catch {
         return { error: unread };

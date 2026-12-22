@@ -1,128 +1,20 @@
-{
-  "variables": [
-    {
-      "name": "Missing readings",
-      "x": -211,
-      "y": 67,
-      "link": "0bi8o9am0axw43r5kmxiutm9x",
-      "id": "511lpmp5pj8iildl5d1ltnvhl"
-    },
-    {
-      "name": "Forecast error",
-      "x": 355,
-      "y": -132,
-      "link": "6akhq95mtlk7sb266c0ziufi6",
-      "id": "7kgckhxjlbms1vzny8umrbu0f"
-    },
-    {
-      "name": "Trust in the dashboards",
-      "x": 936,
-      "y": 297,
-      "id": "aw8crir965uq2jwo2556eyotc"
-    },
-    {
-      "name": "Use of the platform",
-      "x": 389,
-      "y": 838,
-      "link": "eh1p7tna4nevp2wabvv51d853",
-      "id": "1klfjmscpzi3l9v1kqgbdmtx0"
-    },
-    {
-      "name": "Data quality checks",
-      "x": -301,
-      "y": 642,
-      "link": "envzv3i4b3y1bt0qlpkc0s503",
-      "id": "4xtife850qurk85y87o40ea9j"
-    },
-    {
-      "name": "Manual workarounds",
-      "x": 464,
-      "y": 431,
-      "id": "e92wne149f6vbxsbd5zwfoehd"
-    }
-  ],
-  "links": [
-    {
-      "from": 0,
-      "to": 1,
-      "sign": "+"
-    },
-    {
-      "from": 1,
-      "to": 2,
-      "sign": "-"
-    },
-    {
-      "from": 3,
-      "to": 2,
-      "sign": "+",
-      "delay": true
-    },
-    {
-      "from": 3,
-      "to": 4,
-      "sign": "+",
-      "delay": true
-    },
-    {
-      "from": 4,
-      "to": 0,
-      "sign": "+"
-    },
-    {
-      "from": 2,
-      "to": 5,
-      "sign": "-"
-    },
-    {
-      "from": 5,
-      "to": 0,
-      "sign": "+",
-      "delay": true
-    },
-    {
-      "from": 0,
-      "to": 3,
-      "sign": "+",
-      "flipped": true
-    }
-  ],
-  "loops": [
-    {
-      "name": "Use pays for quality",
-      "type": "B",
-      "x": 461,
-      "y": 561,
-      "members": [
-        "511lpmp5pj8iildl5d1ltnvhl",
-        "1klfjmscpzi3l9v1kqgbdmtx0",
-        "aw8crir965uq2jwo2556eyotc",
-        "e92wne149f6vbxsbd5zwfoehd"
-      ]
-    },
-    {
-      "name": "Workarounds erode the data",
-      "type": "R",
-      "x": 504,
-      "y": 147,
-      "members": [
-        "511lpmp5pj8iildl5d1ltnvhl",
-        "7kgckhxjlbms1vzny8umrbu0f",
-        "aw8crir965uq2jwo2556eyotc",
-        "e92wne149f6vbxsbd5zwfoehd"
-      ]
-    },
-    {
-      "id": "1ycp6rfedv0bojkcuzcphes15",
-      "name": "Reinforcing",
-      "type": "R",
-      "x": 41,
-      "y": 605,
-      "members": [
-        "511lpmp5pj8iildl5d1ltnvhl",
-        "1klfjmscpzi3l9v1kqgbdmtx0",
-        "4xtife850qurk85y87o40ea9j"
-      ]
-    }
-  ]
-}
+variables:
+  - { name: "Missing readings", x: -211, "y": 67, link: 0bi8o9am0axw43r5kmxiutm9x, id: 511lpmp5pj8iildl5d1ltnvhl }
+  - { name: "Forecast error", x: 355, "y": -132, link: 6akhq95mtlk7sb266c0ziufi6, id: 7kgckhxjlbms1vzny8umrbu0f }
+  - { name: "Trust in the dashboards", x: 936, "y": 297, id: aw8crir965uq2jwo2556eyotc }
+  - { name: "Use of the platform", x: 389, "y": 838, link: eh1p7tna4nevp2wabvv51d853, id: 1klfjmscpzi3l9v1kqgbdmtx0 }
+  - { name: "Data quality checks", x: -301, "y": 642, link: envzv3i4b3y1bt0qlpkc0s503, id: 4xtife850qurk85y87o40ea9j }
+  - { name: "Manual workarounds", x: 464, "y": 431, id: e92wne149f6vbxsbd5zwfoehd }
+links:
+  - { from: 0, to: 1, sign: "+" }
+  - { from: 1, to: 2, sign: "-" }
+  - { from: 3, to: 2, sign: "+", delay: true }
+  - { from: 3, to: 4, sign: "+", delay: true }
+  - { from: 4, to: 0, sign: "+" }
+  - { from: 2, to: 5, sign: "-" }
+  - { from: 5, to: 0, sign: "+", delay: true }
+  - { from: 0, to: 3, sign: "+", flipped: true }
+loops:
+  - { name: "Use pays for quality", type: B, x: 461, "y": 561, members: [511lpmp5pj8iildl5d1ltnvhl, 1klfjmscpzi3l9v1kqgbdmtx0, aw8crir965uq2jwo2556eyotc, e92wne149f6vbxsbd5zwfoehd] }
+  - { name: "Workarounds erode the data", type: R, x: 504, "y": 147, members: [511lpmp5pj8iildl5d1ltnvhl, 7kgckhxjlbms1vzny8umrbu0f, aw8crir965uq2jwo2556eyotc, e92wne149f6vbxsbd5zwfoehd] }
+  - { id: 1ycp6rfedv0bojkcuzcphes15, name: Reinforcing, type: R, x: 41, "y": 605, members: [511lpmp5pj8iildl5d1ltnvhl, 1klfjmscpzi3l9v1kqgbdmtx0, 4xtife850qurk85y87o40ea9j] }

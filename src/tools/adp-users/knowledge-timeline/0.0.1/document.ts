@@ -3,7 +3,7 @@
    own choosing, an element without an end being a moment, and the connections from one element to what it leads to,
    by their ids. A time is written as a date (2027-03-01) or a date and a time of day (2027-03-01T14:30:00), at offset
    zero; a month (2027-03) reads as its first day. A row is a whole number a person chooses, gaps and negative rows
-   allowed, and means nothing beside where the element is drawn. The file holds it as JSON in the shape of the
+   allowed, and means nothing beside where the element is drawn. The file holds it as YAML in the shape of the
    timeline's own .tml, so that its keys are those of every host. */
 export interface TimelineElement {
   /* what selects, connects and links to it; a timeline whose elements have none gets them when it is changed */

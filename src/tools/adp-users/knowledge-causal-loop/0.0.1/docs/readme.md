@@ -13,7 +13,7 @@ A diagram of what drives what: variables, the causal links between them with the
 
 ## How it is kept
 
-One `.cld` file.
+One `.cld` file in YAML.
 
 ---
 

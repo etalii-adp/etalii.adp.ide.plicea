@@ -1,114 +1,20 @@
-{
-  "timeline": 1,
-  "elements": [
-    {
-      "id": "cf3l395862lp4p4f86abs9dza",
-      "label": "Decision to build",
-      "begin": "2026-10-01",
-      "row": 0,
-      "link": "8rqsm9adv8eql2koidzgtuwe3"
-    },
-    {
-      "id": "cwbci6m9854r15qu15i2062zb",
-      "label": "Offline planning",
-      "begin": "2026-10-16",
-      "end": "2026-11-15",
-      "row": 1,
-      "link": "7u49mh3g5vjt2q83qxkhbsimd"
-    },
-    {
-      "id": "4razz5kmp26f6zff58daext7f",
-      "label": "Photos before and after",
-      "begin": "2026-11-10",
-      "end": "2027-01-15",
-      "row": 2,
-      "link": "myj7nn4gie2sox4ujckmmi7pl"
-    },
-    {
-      "id": "47qd3704nrwr0xuc12y2g8tbc",
-      "label": "Pilot with the North crews",
-      "begin": "2027-01-18",
-      "end": "2027-03-31",
-      "row": 3,
-      "link": "9dctclyv5dh2ehsimj2nh393n"
-    },
-    {
-      "id": "a4rqtbr5idbo2ebp42jwsnyt8",
-      "label": "Visits to silent meters",
-      "begin": "2027-02-01",
-      "end": "2027-04-30",
-      "row": 1,
-      "link": "7u49mh3g5vjt2q83qxkhbsimd"
-    },
-    {
-      "id": "3sp2isnmq6uzrlnvsawfm553h",
-      "label": "Route planning",
-      "begin": "2027-03-01",
-      "end": "2027-05-31",
-      "row": 2,
-      "link": "gt7gmbrwxl0ks3vtt84ydpyxv"
-    },
-    {
-      "id": "4yvxtfajmf7h8btf0m9hapbu0",
-      "label": "Release 1.0 in the stores",
-      "begin": "2027-06-01",
-      "row": 0,
-      "link": "htu8p0symv4gewl4y6bi7g4km"
-    },
-    {
-      "id": "f0msxz7i9y1uob799z4br840s",
-      "label": "Every crew on the app",
-      "begin": "2027-06-15",
-      "end": "2027-09-30",
-      "row": 3
-    }
-  ],
-  "connections": [
-    {
-      "id": "ehyp7rrs6pd963jf4w0n0xoky",
-      "from": "cf3l395862lp4p4f86abs9dza",
-      "to": "cwbci6m9854r15qu15i2062zb"
-    },
-    {
-      "id": "6uc723vwuqovilsuzrijsyx03",
-      "from": "cwbci6m9854r15qu15i2062zb",
-      "to": "4razz5kmp26f6zff58daext7f"
-    },
-    {
-      "id": "9t4royn9tm3mn8uk4sm3pgq74",
-      "from": "cwbci6m9854r15qu15i2062zb",
-      "to": "47qd3704nrwr0xuc12y2g8tbc"
-    },
-    {
-      "id": "ezzaf0niin4j3wvmta8uf1dhm",
-      "from": "4razz5kmp26f6zff58daext7f",
-      "to": "47qd3704nrwr0xuc12y2g8tbc"
-    },
-    {
-      "id": "1whswrjt1lsxwkszlhsmzwiwt",
-      "from": "47qd3704nrwr0xuc12y2g8tbc",
-      "to": "a4rqtbr5idbo2ebp42jwsnyt8"
-    },
-    {
-      "id": "afv8kpkkbpsaz6hzv3z1jch8h",
-      "from": "47qd3704nrwr0xuc12y2g8tbc",
-      "to": "4yvxtfajmf7h8btf0m9hapbu0",
-      "label": "decides"
-    },
-    {
-      "id": "emcgmyaayocypbgoddiovfxdk",
-      "from": "a4rqtbr5idbo2ebp42jwsnyt8",
-      "to": "4yvxtfajmf7h8btf0m9hapbu0"
-    },
-    {
-      "id": "5kc9galbkl43wd49t03crrvum",
-      "from": "3sp2isnmq6uzrlnvsawfm553h",
-      "to": "4yvxtfajmf7h8btf0m9hapbu0"
-    },
-    {
-      "id": "c7ylf2c280pytyafc42n6qv1w",
-      "from": "4yvxtfajmf7h8btf0m9hapbu0",
-      "to": "f0msxz7i9y1uob799z4br840s"
-    }
-  ]
-}
+timeline: 1
+elements:
+  - { id: cf3l395862lp4p4f86abs9dza, label: "Decision to build", begin: 2026-10-01, row: 0, link: 8rqsm9adv8eql2koidzgtuwe3 }
+  - { id: cwbci6m9854r15qu15i2062zb, label: "Offline planning", begin: 2026-10-16, end: 2026-11-15, row: 1, link: 7u49mh3g5vjt2q83qxkhbsimd }
+  - { id: 4razz5kmp26f6zff58daext7f, label: "Photos before and after", begin: 2026-11-10, end: 2027-01-15, row: 2, link: myj7nn4gie2sox4ujckmmi7pl }
+  - { id: 47qd3704nrwr0xuc12y2g8tbc, label: "Pilot with the North crews", begin: 2027-01-18, end: 2027-03-31, row: 3, link: 9dctclyv5dh2ehsimj2nh393n }
+  - { id: a4rqtbr5idbo2ebp42jwsnyt8, label: "Visits to silent meters", begin: 2027-02-01, end: 2027-04-30, row: 1, link: 7u49mh3g5vjt2q83qxkhbsimd }
+  - { id: 3sp2isnmq6uzrlnvsawfm553h, label: "Route planning", begin: 2027-03-01, end: 2027-05-31, row: 2, link: gt7gmbrwxl0ks3vtt84ydpyxv }
+  - { id: 4yvxtfajmf7h8btf0m9hapbu0, label: "Release 1.0 in the stores", begin: 2027-06-01, row: 0, link: htu8p0symv4gewl4y6bi7g4km }
+  - { id: f0msxz7i9y1uob799z4br840s, label: "Every crew on the app", begin: 2027-06-15, end: 2027-09-30, row: 3 }
+connections:
+  - { id: ehyp7rrs6pd963jf4w0n0xoky, from: cf3l395862lp4p4f86abs9dza, to: cwbci6m9854r15qu15i2062zb }
+  - { id: 6uc723vwuqovilsuzrijsyx03, from: cwbci6m9854r15qu15i2062zb, to: 4razz5kmp26f6zff58daext7f }
+  - { id: 9t4royn9tm3mn8uk4sm3pgq74, from: cwbci6m9854r15qu15i2062zb, to: 47qd3704nrwr0xuc12y2g8tbc }
+  - { id: ezzaf0niin4j3wvmta8uf1dhm, from: 4razz5kmp26f6zff58daext7f, to: 47qd3704nrwr0xuc12y2g8tbc }
+  - { id: 1whswrjt1lsxwkszlhsmzwiwt, from: 47qd3704nrwr0xuc12y2g8tbc, to: a4rqtbr5idbo2ebp42jwsnyt8 }
+  - { id: afv8kpkkbpsaz6hzv3z1jch8h, from: 47qd3704nrwr0xuc12y2g8tbc, to: 4yvxtfajmf7h8btf0m9hapbu0, label: decides }
+  - { id: emcgmyaayocypbgoddiovfxdk, from: a4rqtbr5idbo2ebp42jwsnyt8, to: 4yvxtfajmf7h8btf0m9hapbu0 }
+  - { id: 5kc9galbkl43wd49t03crrvum, from: 3sp2isnmq6uzrlnvsawfm553h, to: 4yvxtfajmf7h8btf0m9hapbu0 }
+  - { id: c7ylf2c280pytyafc42n6qv1w, from: 4yvxtfajmf7h8btf0m9hapbu0, to: f0msxz7i9y1uob799z4br840s }

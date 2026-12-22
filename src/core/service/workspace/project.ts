@@ -31,7 +31,7 @@ import { isPlainFile, readLevel, type Found, type KindOnDisk, type Listed } from
 import { folderReaderOf } from '../../loader/readers';
 import { takenBy } from '../../disk/project';
 import { ATTRIBUTES_FILE, IGNORE_FILE, rootWarnings } from '../../disk/root-files';
-import { readDocument, type DocumentRead } from '../../disk/document';
+import { readDocument, textFormOf, type DocumentRead } from '../../disk/document';
 import {
   isFlow,
   isNote,
@@ -493,6 +493,8 @@ export class DiskProject {
     const settings = node.linked?.settings ?? present(node.found.own, 'node.found.own');
     const errors: DiskError[] = [];
     const entries = await this.listed(node.path);
+    /* the files a kind keeps its folder's document in, as the graph.adp of a knowledge graph, are none of its elements */
+    const own = new Set(keptNames(this.kind(node)?.storedFiles ?? [], node.found.disk));
     const out = new Set(entries.filter(entry => entry.leadsOut).map(entry => entry.name));
     const loose: string[] = [];
     const listing: Listed[] = [];
@@ -507,7 +509,7 @@ export class DiskProject {
       }
       if (!entry.folder) {
         /* a file that is an .adp of its own says what it is itself, as the .adp of a folder does */
-        if (isAdpDocument(entry.name)) {
+        if (isAdpDocument(entry.name) && !own.has(entry.name)) {
           const path = join(node.path, entry.name);
           const document = await this.documentAt(path);
           if (!document) {
@@ -515,6 +517,10 @@ export class DiskProject {
             continue;
           }
           listing.push({ name: entry.name, folder: false, document });
+          /* one whose file is YAML of its tool's document is looked at with the other files (check) */
+          if ('identity' in document && textFormOf(document.identity.kind)) {
+            continue;
+          }
           /* a document its file reads as and its tool does not read whole is an error of its own: it is named by
              what identifies it, and repaired as text */
           const fault =
@@ -543,10 +549,10 @@ export class DiskProject {
         }
         continue;
       }
-      const own = await this.settingsAt(join(node.path, entry.name));
-      listing.push(own ? { name: entry.name, folder: true, own } : { name: entry.name, folder: true });
+      const theirs = await this.settingsAt(join(node.path, entry.name));
+      listing.push(theirs ? { name: entry.name, folder: true, own: theirs } : { name: entry.name, folder: true });
       /* a folder that is no element: its files are files beside the elements of this level */
-      if (!own) {
+      if (!theirs) {
         await this.loose(join(node.path, entry.name), entry.name, loose);
       }
     }
@@ -881,8 +887,9 @@ export class DiskProject {
           try {
             const about = await opened?.stat();
             const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
-            /* what is wrong with a file that is an .adp of its own is said where its level is read */
-            if ((seen === node.seen && !again) || node.found.adp) {
+            /* what is wrong with a file that is an .adp of its own is said where its level is read, but for one that is
+               YAML of its tool's document */
+            if ((seen === node.seen && !again) || (node.found.adp && !textFormOf(node.found.kind))) {
               return unasked(seen);
             }
             if (!opened || !about?.isFile() || (!binary && text.tooLarge(about.size))) {
@@ -971,11 +978,13 @@ export class DiskProject {
     if (!read.trim()) {
       return 'It is empty.';
     }
+    const form = textFormOf(kind.type);
     let document: unknown;
     try {
-      document = JSON.parse(read);
+      document = form ? form.read(read) : JSON.parse(read);
     } catch (error) {
-      return `It is not JSON: ${error instanceof Error ? error.message : String(error)}`;
+      const why = error instanceof Error ? error.message : String(error);
+      return form ? why : `It is not JSON: ${why}`;
     }
     const fault = userTools().reads[kind.name]?.(document);
     return fault ? `It is not what its tool reads: ${fault}.` : undefined;
@@ -1111,7 +1120,8 @@ export class DiskProject {
       let document = file.document;
       if (document === undefined && file.text !== undefined) {
         try {
-          document = JSON.parse(file.text);
+          const form = textFormOf(this.kindNamed(present(kind, 'kind'))?.type ?? '');
+          document = form ? form.read(file.text) : JSON.parse(file.text);
         } catch {
           /* a file that is not JSON is read by the check itself, as its tool reads it */
         }

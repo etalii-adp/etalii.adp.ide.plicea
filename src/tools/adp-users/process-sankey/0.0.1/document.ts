@@ -5,9 +5,9 @@
    nothing else: what a node stands for, and what a value is counted in, is the document's own (its format, as
    "€{value}M" or "{value} TWh").
 
-   The document is the Sankey diagram of the standalone host (.skv, etalii/sankey), with the same keys: a header
-   `sankey: 1`, three keys of the whole diagram, and two lists, nodes and flows. It is written as JSON, which a YAML
-   reader reads as well. Nothing in it is a position: every coordinate is worked out (client/layout.ts), and the one
+   The document is the Sankey diagram of the standalone host (etalii/sankey), with the same keys: a header
+   `sankey: 1`, three keys of the whole diagram, and two lists, nodes and flows. It is written as YAML, in an .adp of
+   its own (disk/disk.ts). Nothing in it is a position: every coordinate is worked out (client/layout.ts), and the one
    thing a person arranges is the order of the nodes within a column, which is their order in the list. Nodes and flows
    are known by their ids, which every one has from where it is made, so that a flow names its two nodes by them and
    the changes of several people are told apart while the diagram is shared (spec 102). */

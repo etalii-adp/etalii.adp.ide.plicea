@@ -1,0 +1,9 @@
+trends:
+  - { name: "Augmented reality on site", at: 8, plateau: "over 10 years", note: "Shows the cable behind the wall. Too heavy for a day in the van." }
+  - { name: "Reading meters by camera", at: 18, plateau: "2 to 5 years", link: 4ku6ccqgm42sq739vgoyqde9o }
+  - { name: "On-device language models", at: 27, plateau: "5 to 10 years", link: dc4younf1msq65doasvy6b1z6 }
+  - { name: "Offline-first sync", at: 46, plateau: "2 to 5 years", link: h6r8j5fg162olifsw4zede0yd }
+  - { name: "Rugged tablets", at: 62, plateau: "under 2 years" }
+  - { name: "Cross-platform app frameworks", at: 74, plateau: "under 2 years", note: "React Native and Flutter both carry the app; we chose React Native.", link: 8rqsm9adv8eql2koidzgtuwe3 }
+  - { name: "Route planning", at: 80, plateau: "under 2 years", link: gt7gmbrwxl0ks3vtt84ydpyxv, id: 3sp2isnmq6uzrlnvsawfm553h }
+  - { name: "Push notifications", at: 92, plateau: "under 2 years" }

@@ -25,6 +25,7 @@ import {
 } from '../../client/operations';
 import { hasClock, readTime } from '../../client/times';
 import { importEach, MOST_IMPORTED, refusedSaid, withMeta } from '../../../../../../core/platform/service/agent-kit';
+import { form } from '../../disk/disk';
 import { meta } from './meta';
 import { present } from '../../../../../../core/platform/present';
 
@@ -537,13 +538,13 @@ export const agent: AgentForm<Doc> = {
   about:
     'A timeline shows what happens when: each element is a period from its begin to its end, or a moment where it has no end, drawn on a row a person chooses (a row is only where it is drawn, not a lane with a meaning), and a connection leads from one element to another. Times are dates (2027-03-01) or dates with a time of day (2027-03-01T14:30:00), at offset zero; both times of one element are in the same form. Read a timeline before you change it, and name an element by its id where you can.',
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { timeline: 1, elements: [], connections: [] };
+    const doc: unknown = source.trim() ? form.text.read(source) : { timeline: 1, elements: [], connections: [] };
     if (!isDocument(doc)) {
       throw new Error('A timeline has elements.');
     }
     return doc;
   },
-  write: doc => JSON.stringify(doc, null, 2) + '\n',
+  write: form.text.write,
   describe,
   functions: withMeta(functions, meta),
 };

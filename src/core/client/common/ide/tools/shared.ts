@@ -192,7 +192,7 @@ export function unread(item: Item, doc: unknown): boolean {
   if (doc === null) {
     return real || !!openedProject().content.text(item)?.trim();
   }
-  if (!real && KINDS[item.kind].stored !== SETTINGS_FILE) {
+  if (!real && !String(KINDS[item.kind].stored).endsWith(SETTINGS_FILE)) {
     return false;
   }
   /* a number or a text is JSON too, and no document of any tool */

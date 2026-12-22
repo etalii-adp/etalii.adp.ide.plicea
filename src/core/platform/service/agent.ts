@@ -115,7 +115,8 @@ export interface AgentForm<D> {
   readonly about: string;
   /* a document from the text of its file, and the text of its file from a document */
   readonly read: (text: string) => D;
-  readonly write: (document: D) => string;
+  /* was: the text the file has, which a file that says itself what its item is keeps that of */
+  readonly write: (document: D, was?: string) => string;
   /* the document as the agent reads it: what it holds, in words and lists a model reads well */
   readonly describe: (document: D) => string;
   readonly functions: ReadonlyArray<AgentFunction<D>>;

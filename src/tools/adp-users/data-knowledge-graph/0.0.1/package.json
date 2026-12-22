@@ -29,6 +29,7 @@
   ],
   "peerDependencies": {
     "@etalii/adp-plicea-tool-ide-shell": ">=0.0.1 <1.0.0",
+    "@etalii/adp-plicea-tool-ide-settings": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-hierarchy": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-properties": ">=0.0.1 <1.0.0",
     "@etalii/adp-plicea-tool-ide-symbols": ">=0.0.1 <1.0.0",

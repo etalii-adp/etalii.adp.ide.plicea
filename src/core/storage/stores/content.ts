@@ -5,7 +5,15 @@
 import { ignored, log } from '../../log';
 import { fromBinary } from '@bufbuild/protobuf';
 import { Refused } from '../backend';
-import { formsReady, readDocument, writeDocument, type AdpDocument, type DocumentIdentity } from '../../disk/document';
+import {
+  formsReady,
+  readDocument,
+  textFormOf,
+  writeDocument,
+  type AdpDocument,
+  type DocumentIdentity,
+} from '../../disk/document';
+import type { TextForm } from '../../platform/disk';
 import { insideFormOf } from '../../loader/service/insides';
 import { Content, ContentChangesSchema, type Document } from '../gen/adp/storage/v1/content_pb';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
@@ -29,8 +37,9 @@ import { present } from '../../platform/present';
 /* How the text of a document is what its tool reads: JSON, the text itself, or the file of a document that is an .adp
    of its own (project-format.md, section 11), whose first lines say what the item is and are not the tool's. */
 /* how a document is held: JSON its tool reads, a text the code editor shows, an .adp of its own, or a text its tool
-   reads as it is (a kind that says `text` of itself) */
-type Form = 'json' | 'text' | 'adp' | 'plain';
+   reads as it is (a kind that says `text` of itself); or, where the file is YAML of what its tool reads, the form that
+   reads and writes that text (src/core/disk/yaml-document.ts) */
+type Form = 'json' | 'text' | 'adp' | 'plain' | TextForm<AdpDocument>;
 interface Held extends FileState {
   revision: number;
   text: string;
@@ -56,6 +65,14 @@ const hold = (doc: { revision: number; text: string } & Partial<FileState>, form
       parsed = JSON.parse(doc.text);
     } catch (error) {
       /* not a document a tool can read: it shows as empty */
+      log.debug('storage/stores/content', 'An error was let go', error);
+    }
+  }
+  if (typeof form === 'object' && doc.text.trim()) {
+    try {
+      parsed = form.read(doc.text);
+    } catch (error) {
+      /* a file that cannot be read whole is no document: nothing of it is shown, and nothing is written over it */
       log.debug('storage/stores/content', 'An error was let go', error);
     }
   }
@@ -360,14 +377,22 @@ export class ContentStore {
     if (typeof doc !== 'string' && (form === 'adp' ? !held?.identity : form === 'text' && !!held?.version)) {
       throw new Refused('unreadable-document', `${item.name} cannot be read as it is. Nothing was written.`);
     }
+    if (typeof form === 'object' && typeof doc !== 'string' && held?.text.trim() && held.parsed === null) {
+      throw new Refused('unreadable-document', `${item.name} cannot be read as it is. Nothing was written.`);
+    }
     const text =
       typeof doc === 'string'
         ? doc
-        : form === 'adp'
-          ? writeDocument(present(present(held, 'held').identity, "present(held, 'held').identity"), doc as AdpDocument)
-          : held?.version
-            ? JSON.stringify(doc, null, 2) + '\n'
-            : JSON.stringify(doc);
+        : typeof form === 'object'
+          ? form.write(doc as AdpDocument, held?.text)
+          : form === 'adp'
+            ? writeDocument(
+                present(present(held, 'held').identity, "present(held, 'held').identity"),
+                doc as AdpDocument,
+              )
+            : held?.version
+              ? JSON.stringify(doc, null, 2) + '\n'
+              : JSON.stringify(doc);
     return { held, form, text };
   }
   /* documents that are no longer what the storage holds are let go and read again, and the page is told when they
@@ -493,7 +518,10 @@ export class ContentStore {
   private form(itemId: string): Form {
     const item = this.solution.byId(itemId);
     const kind = item && this.catalogue.kind(item.kind);
-    return kind?.tool === 'code' ? 'text' : kind?.text ? 'plain' : kind?.stored === SETTINGS_FILE ? 'adp' : 'json';
+    if (kind?.tool === 'code') {
+      return 'text';
+    }
+    return kind?.text ? 'plain' : (textFormOf(kind?.type ?? '') ?? (kind?.stored === SETTINGS_FILE ? 'adp' : 'json'));
   }
   /* What is held of an item's document, read as the form its item has now. An item is of another kind when its file
      says so: a table whose file could not be read is a text, and a table again once the file is put right. What was
@@ -525,7 +553,7 @@ export class ContentStore {
         this.formComing.delete(doc.itemId);
         const held = this.docs.get(doc.itemId);
         if (held) {
-          this.docs.set(doc.itemId, hold(held, held.form));
+          this.docs.set(doc.itemId, hold(held, this.form(doc.itemId)));
         }
         this.show();
         this.link.took('Content');

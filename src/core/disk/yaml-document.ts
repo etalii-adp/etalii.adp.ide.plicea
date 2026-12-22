@@ -1,0 +1,159 @@
+/* The file of a document that is YAML (project-format.md, section 11): what a tool keeps as plain data, as the nodes and
+   flows of a Sankey diagram. A tool states its form with yamlForm, in its disk/ folder, and reads no YAML itself.
+
+   A file is written in one form: a key of the document to a line, and each entry of a list on a line of its own, so that
+   a change differs in the lines of what changed, and git merges two people who each add an entry without a conflict. A
+   file that is an .adp says first what identifies the document (identity.ts); one with an ending of its own, as .tml,
+   holds the document alone, because its level says what it is.
+
+   What was kept as JSON before is read as well, because JSON is YAML. Nothing here reads a disk. */
+import { isMap, isScalar, isSeq, parseDocument } from 'yaml';
+import type { DiskForm, TextForm } from '../platform/disk';
+import { IDENTITY, identityLines, identityOf, type DocumentIdentity } from './identity';
+import { quoted, Unreadable, word } from './settings';
+import type { Node } from 'yaml';
+
+type Values = Record<string, unknown>;
+const isPlain = (value: unknown): value is Values => !!value && typeof value === 'object' && !Array.isArray(value);
+
+/* ---- writing ------------------------------------------------------------------------------------------------- */
+
+/* a value on one line, whatever it holds; what JSON leaves out of a file is left out of this one too */
+function flow(value: unknown): string {
+  if (typeof value === 'string') {
+    return word(value);
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(one => flow(one ?? null)).join(', ')}]`;
+  }
+  if (isPlain(value)) {
+    const members = Object.entries(value).filter(([, held]) => held !== undefined);
+    return members.length ? `{ ${members.map(([key, held]) => `${word(key)}: ${flow(held)}`).join(', ')} }` : '{}';
+  }
+  /* a number, true, false or null, which YAML writes as JSON does; a number that is none is null there */
+  return JSON.stringify(value) ?? 'null';
+}
+/* the lines of a document: a key to a line, an entry of a list and a member of a map to a line under it */
+function linesOf(document: Values): string[] {
+  return Object.entries(document).flatMap(([key, value]) => {
+    if (value === undefined) {
+      return [];
+    }
+    if (Array.isArray(value) && value.length) {
+      return [`${word(key)}:`, ...value.map(one => `  - ${flow(one ?? null)}`)];
+    }
+    if (isPlain(value) && Object.keys(value).length) {
+      return [
+        `${word(key)}:`,
+        ...Object.entries(value).flatMap(([name, held]) =>
+          held === undefined ? [] : [`  ${word(name)}: ${flow(held)}`],
+        ),
+      ];
+    }
+    return [`${word(key)}: ${typeof value === 'string' ? quoted(value) : flow(value)}`];
+  });
+}
+const textOf = (lines: readonly string[]): string => (lines.length ? lines.join('\n') + '\n' : '{}\n');
+const jsonOf = (document: unknown): string => JSON.stringify(document, null, 2) + '\n';
+
+/* ---- reading ------------------------------------------------------------------------------------------------- */
+
+/* what a file holds: what identifies the document, by its keys, and the document */
+interface Held {
+  identity: Map<string, Node | null>;
+  document: Values;
+}
+const looksJson = (source: string): boolean => /^\s*\{/.test(source);
+
+/* Reads a file whole, or throws why it cannot be read. identified: its first keys say what the document is, and are
+   no part of it. */
+function heldIn(source: string, identified: boolean): Held {
+  if (looksJson(source)) {
+    try {
+      const read = JSON.parse(source) as Values;
+      return { identity: new Map(), document: read };
+    } catch {
+      /* no JSON, and a map between braces is YAML all the same: read as that */
+    }
+  }
+  const parsed = parseDocument(source, { uniqueKeys: false, schema: 'core', version: '1.2' });
+  if (parsed.errors.length) {
+    throw new Unreadable(`It is not YAML: ${parsed.errors[0].message.split('\n')[0]}`);
+  }
+  if (!isMap(parsed.contents)) {
+    throw new Unreadable('It is not a document: it holds no key with a value.');
+  }
+  const identity = new Map<string, Node | null>();
+  const document: Values = {};
+  for (const { key, value } of parsed.contents.items) {
+    const name = isScalar(key) ? String(key.value) : '';
+    if (!name || name === '__proto__') {
+      throw new Unreadable('A key of it is not a text.');
+    }
+    if (identified && (IDENTITY as readonly string[]).includes(name)) {
+      if (identity.has(name)) {
+        throw new Unreadable(`"${name}" is in the file twice.`);
+      }
+      identity.set(name, value as Node | null);
+      continue;
+    }
+    const held: unknown = (value as Node | null)?.toJS(parsed) ?? null;
+    const before = document[name];
+    if (before === undefined) {
+      document[name] = held;
+    } else if (Array.isArray(before) && (isSeq(value) || held === null)) {
+      /* a list twice, as a merge of two people's changes can leave it, is read as one */
+      document[name] = [...(before as unknown[]), ...((held as unknown[] | null) ?? [])];
+    } else {
+      throw new Unreadable(`"${name}" is in the file twice.`);
+    }
+  }
+  return { identity, document };
+}
+const identityIn = (held: Held, source: string): DocumentIdentity | undefined =>
+  held.identity.has('id') && held.identity.has('name') && held.identity.has('kind')
+    ? identityOf(held.identity, source)
+    : undefined;
+
+/** The form of a tool's documents whose file is YAML. identified: the file is an .adp, which says itself what the
+    document is; without it, the level the file is in says that. empty is what a document nothing was written of yet
+    holds. */
+export function yamlForm<D extends object>(says: {
+  identified: boolean;
+  empty: () => D;
+}): DiskForm<D> & { text: TextForm<D> } {
+  const { identified, empty } = says;
+  const written = (identity: DocumentIdentity | undefined, document: D): string =>
+    textOf([...(identity ? identityLines(identity) : []), ...linesOf(document as Values)]);
+  return {
+    empty,
+    read: source => {
+      try {
+        const held = heldIn(source, true);
+        const identity = identityIn(held, source);
+        return identity
+          ? { identity, document: held.document as D }
+          : { error: `The file does not say its ${IDENTITY.find(key => !held.identity.has(key))}.` };
+      } catch (error) {
+        if (error instanceof Unreadable) {
+          return { error: error.message };
+        }
+        throw error;
+      }
+    },
+    write: written,
+    text: {
+      read: source => heldIn(source, identified).document,
+      write: (document, was) => {
+        if (!identified) {
+          return written(undefined, document);
+        }
+        /* An .adp keeps what it says of itself. A file with an older ending, which says nothing of itself, stays the
+           JSON it is, as its name says. */
+        const identity = was?.trim() && !looksJson(was) ? identityIn(heldIn(was, true), was) : undefined;
+        return identity ? written(identity, document) : jsonOf(document);
+      },
+      shared: (identity, document) => written(identified ? identity : undefined, document),
+    },
+  };
+}

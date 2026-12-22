@@ -1,4 +1,2 @@
-{
-  "layout": "web",
-  "query": "MATCH (c:Customer)-[:holds]->(p:ServicePoint)-[:measuredBy]->(m:Meter)"
-}
+layout: "web"
+query: "MATCH (c:Customer)-[:holds]->(p:ServicePoint)-[:measuredBy]->(m:Meter)"

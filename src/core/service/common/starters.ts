@@ -4,7 +4,7 @@
    nothing, and its tool says so itself. */
 import { once, userTools } from '../../loader/set';
 import { writeDocument, type AdpDocument } from '../../disk/document';
-import { SETTINGS_FILE } from '../../storage/rules';
+import { isOwnAdp } from '../../storage/rules';
 import { kinds } from './catalogue/kinds';
 import { present } from '../../platform/present';
 
@@ -18,7 +18,7 @@ const OWN_ADP = once(
   () =>
     new Map(
       kinds()
-        .filter(kind => kind.storedSuffix === SETTINGS_FILE)
+        .filter(isOwnAdp)
         .map(kind => [kind.name, kind.type]),
     ),
 );

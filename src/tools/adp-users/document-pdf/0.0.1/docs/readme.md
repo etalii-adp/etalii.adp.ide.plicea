@@ -16,7 +16,7 @@ A viewer for a PDF file of your project, in which sentences and paragraphs are m
 
 ## How it is kept
 
-One `.pdf.json` file, which names the PDF file and holds the passages that are marked, each with what it says and the page it is on. The PDF file itself is never changed. Where a newer PDF file takes its place, each passage is found again by its words, and one that is no longer there is named in the Problems.
+The PDF file, and beside it one `.adp` file in YAML, which names the PDF file and holds the passages that are marked, each with what it says and the page it is on. The PDF file itself is never changed. Where a newer PDF file takes its place, each passage is found again by its words, and one that is no longer there is named in the Problems. An older `.pdf.json` file still opens.
 
 ---
 
