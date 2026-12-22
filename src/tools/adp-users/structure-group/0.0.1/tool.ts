@@ -4,6 +4,9 @@ import type { ToolKind, ToolPlace, ToolShared } from '../../../../core/platform/
 export const kind = {
   name: 'group',
   called: 'structure-group',
+  /* a C# console application was a folder of C# files and groups on a canvas, which a group is too; one that is built
+     is a .NET Project (Peter, 2026-12-22) */
+  formerly: ['application-console-csharp'],
   label: 'Group',
   icon: 'folder',
   colour: 'muted',

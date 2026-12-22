@@ -120,16 +120,12 @@ test('the files beside the elements show in the order they are entered, and the 
     /* and so are the files of what a link leads to */
     assert.deepEqual(filesOf('Live outage map'), ['package.json', 'tsconfig.json', 'vite.config.ts', 'README.md']);
     /* nobody entered these, so they show by name */
-    assert.deepEqual(filesOf('Console client'), [
-      'Atlas.ConsoleClient.csproj',
-      'appsettings.json',
-      'packages.lock.json',
-    ]);
+    assert.deepEqual(filesOf('Atlas.ConsoleClient'), ['appsettings.json']);
     const inFile = (path: string): string[] =>
       [...examples[path].matchAll(/file: "?([^,"]+)"?, name: "[^"]*", kind: adp\/structure-file@/g)].map(
         match => match[1],
       );
-    assert.deepEqual(inFile('atlas-platform/applications/Atlas.ConsoleClient/.adp'), []);
+    assert.deepEqual(inFile('atlas-platform/applications/Atlas.ConsoleClient/src/Atlas.ConsoleClient/.adp'), []);
     assert.deepEqual(inFile('atlas-platform/applications/reading-collector/.adp'), filesOf('Reading collector'));
   } finally {
     await server.close();

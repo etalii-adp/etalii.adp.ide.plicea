@@ -358,19 +358,23 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
     await expand('Applications');
     await context('Applications', 'View As', 'File System');
   });
-  await step('applications: a project', async () => {
+  await step('applications: a solution', async () => {
     await open('Atlas.ConsoleClient');
     await expand('Atlas.ConsoleClient');
   });
-  await step('applications: a source file', () => open('Program.cs'));
-  await step('applications: a project file', () => open('Atlas.ConsoleClient.csproj'));
-  await step('applications: all files', () => context('Atlas.ConsoleClient', 'View As', 'Show All Files'));
+  await step('applications: a project', async () => {
+    await expand('src');
+    await open('Atlas.Platform');
+    await expand('Atlas.Platform');
+  });
+  await step('applications: a source file', () => open('PlatformJson.cs'));
+  await step('applications: all files', () => context('Atlas.Platform', 'View As', 'Show All Files'));
   await step('applications: a folder git ignores', async () => {
     await open('bin');
     await expand('bin');
     await expand('Debug');
     await expand('net10.0');
-    await open('atlas.dll');
+    await open('Atlas.Platform.dll');
   });
   await step('applications: python', () => reach('reading-collector', 'reading_collector', 'settings.py'));
   await step('applications: back to logical', () => context('Applications', 'View As', 'Logical Structure'));
