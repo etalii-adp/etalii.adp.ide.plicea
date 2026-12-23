@@ -264,6 +264,9 @@ export async function start(
   /* the git it runs: the one the administrator set, else the one it finds; what is wrong with it is said below */
   await knowVersionsIn(folders.settings);
   const git = await useGitPath(await readGitPath(folders.settings), true);
+  /* Aikido takes every call named open for one that opens a file. This one makes the set-up of the system's own folders,
+     and what it reads there goes through src/core/files.ts.
+     nosemgrep: AIK_ts_generic_path_traversal */
   const setUp = await SetUp.open(folders, clock, newShortGuid);
   const workspace = await makeWorkspace({
     started,
@@ -379,10 +382,16 @@ export async function start(
   if (parsed.open) {
     const address = setUp.ready ? firstAddress(shown(), startCode.text) : setUpAddress(adminUrl, startCode.text);
     if (with_.open) {
+      /* Aikido takes every call named open for one that opens a file. This one shows the program's own address in the
+         browser.
+         nosemgrep: AIK_ts_generic_path_traversal */
       with_.open(address);
     } else {
       const { command, args } = opener(process.platform, address);
       /* a computer without a browser to open says so, and the address above is opened by hand */
+      /* Aikido warns of a command that is put together for a shell. There is no shell here: opener() names one fixed
+         program for each system, and the address is the program's own and is handed over as one argument.
+         nosemgrep: AIK_js_shell_injection_child_process */
       spawn(command, args, { stdio: 'ignore', detached: true })
         .on('error', () => {
           says('The browser could not be opened. Open the address above yourself.\n');

@@ -86,6 +86,9 @@ export class SetUp {
   static async open(folders: Folders, clock: Clock, newId: () => string, passwordCost?: number): Promise<SetUp> {
     const made = new SetUp(
       join(folders.data, 'admin.yaml'),
+      /* Aikido takes every call named open for one that opens a file. This one makes the accounts of a folder of the
+         system's own, by a name that is fixed here.
+         nosemgrep: AIK_ts_generic_path_traversal */
       await Accounts.open(join(folders.data, 'admin'), clock, ADMIN_NAME, passwordCost),
       join(folders.data, 'data'),
       newId,

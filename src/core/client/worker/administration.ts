@@ -58,6 +58,9 @@ export async function administration(
     await commitOwn(folders.data, message, ADMINISTRATOR, `${ADMINISTRATOR}@example.com`, names);
     await rm(message, { force: true });
   }
+  /* Aikido takes every call named open for one that opens a file. This one makes the set-up of the system's own folders,
+     and what it reads there goes through src/core/files.ts.
+     nosemgrep: AIK_ts_generic_path_traversal */
   const setUp = await SetUp.open(folders.program, clock, newShortGuid, 1024);
   const users = await makeWorkspace({
     folders: folders.users,
