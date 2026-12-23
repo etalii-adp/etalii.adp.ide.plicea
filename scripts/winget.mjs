@@ -12,7 +12,7 @@
    node scripts/winget.mjs <desktop | service> <version> <file> <folder>   writes manifests/e/EtAlii/Adp/Plicea/... */
 import { createHash } from 'node:crypto';
 import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { readBytesNow, writeTextNow } from './files.mjs';
 
 export const PRODUCTS = {
@@ -146,5 +146,5 @@ if (/(^|[\\/])winget\.mjs$/.test(process.argv[1] ?? '')) {
     console.error('node scripts/winget.mjs <desktop | service> <version> <file> <folder>');
     process.exit(2);
   }
-  console.log(write(product, version.replace(/^v/, ''), file, out));
+  console.log(write(product, version.replace(/^v/, ''), resolve(file), resolve(out)));
 }
