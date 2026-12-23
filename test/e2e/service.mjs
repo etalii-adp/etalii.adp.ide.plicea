@@ -63,7 +63,32 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
     }
     return false;
   };
-  const service = { repository, holds, connections: 0, url: '', port: 0, stop: async () => {}, start: async () => {} };
+  /* Over once the service has left its files alone and told no page anything for a moment: what it does on after an
+     answer, as asking git again what changed, takes as long as the computer needs. The service runs in this process, so
+     its reading and writing are this process's. A moment is so many looks one after the other and not a time, as a
+     process that computes looks at nothing meanwhile. */
+  let told = 0;
+  const RESTS = 40;
+  const rested = async (within = 15_000) => {
+    const until = Date.now() + within;
+    for (let still = 0, last = told; still < RESTS && Date.now() < until; still++) {
+      await new Promise(done => setTimeout(done, 10));
+      if (told !== last || process.getActiveResourcesInfo().some(what => what.startsWith('FSReq'))) {
+        last = told;
+        still = -1;
+      }
+    }
+  };
+  const service = {
+    repository,
+    holds,
+    rested,
+    connections: 0,
+    url: '',
+    port: 0,
+    stop: async () => {},
+    start: async () => {},
+  };
   let server = null;
   service.start = () =>
     new Promise(done => {
@@ -85,6 +110,7 @@ export { fromBinary, toBinary } from '@bufbuild/protobuf';`,
           for (const data of early.splice(0)) pass(data);
         };
         socket.onmessage = data => {
+          told++;
           if (ws.readyState === WebSocket.OPEN) ws.send(data);
         };
         socket.onclose = () => ws.close();

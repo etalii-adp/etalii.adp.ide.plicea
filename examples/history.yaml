@@ -146,8 +146,8 @@ changed:
   - path: atlas-platform/ingestion/pipelines/meter-readings-to-bronze/transform.sql
     line: where quality = 'ok'
   - path: atlas-platform/ingestion/sources/smart-meter-readings.source.yaml
-    line: '"Every 15 minutes"'
-    was: '"Every 30 minutes"'
+    line: '- [Schedule, text, "Every 15 minutes"]'
+    was: '- [Schedule, text, "Every 30 minutes"]'
   - path: atlas-platform/ontology/asset-model/model.did
     line: '"ratedCurrent: A"'
     was: '"ratedCurrent: ampere"'

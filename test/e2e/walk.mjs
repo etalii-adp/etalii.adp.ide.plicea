@@ -84,7 +84,7 @@ const read = () => {
   };
 };
 
-export async function walk(page, base, { backend, through, refused = [] } = {}) {
+export async function walk(page, base, { backend, through, refused = [], rested } = {}) {
   const trace = [];
   const problems = [];
   page.setDefaultTimeout(STEP_MS);
@@ -129,12 +129,11 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
         }),
     );
   /* a page of a hosted service is not told that the service works on after an answer, as the worker of a page tells it
-     (data-storage-working): what that work changes, such as what git says has changed, is given the time it takes */
-  const hosted = backend?.startsWith('hosted');
+     (data-storage-working): what that work changes, such as what git says has changed, is waited for at the service */
   const settle = async () => {
     await settled();
-    if (!hosted) return;
-    await page.waitForTimeout(500);
+    if (!rested) return;
+    await rested();
     await settled();
   };
   const typed = text => on.typed(page, text);
@@ -159,7 +158,7 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
           .catch(() => {});
       problems.push(`step "${label}" failed: ${e.message.split('\n')[0]}`);
       trace.push({ label, failed: true });
-      if (process.env.WALK_VERBOSE) console.log('FAILED ' + label);
+      if (process.env.WALK_VERBOSE) console.log('FAILED ' + label, problems.at(-1));
     }
   };
   const row = name => on.row(page, name);

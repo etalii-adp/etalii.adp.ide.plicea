@@ -1,30 +1,7 @@
-{
-  "rows": [
-    [
-      "Happy path",
-      "Passed",
-      "QA"
-    ],
-    [
-      "Late arriving data",
-      "Passed",
-      "QA"
-    ],
-    [
-      "Schema drift",
-      "Passed",
-      "QA"
-    ],
-    [
-      "Empty batch",
-      "Passed",
-      "QA"
-    ],
-    [
-      "Duplicate delivery",
-      "Not run",
-      "QA"
-    ]
-  ],
-  "lastRun": "last run today 09:15 on Staging"
-}
+rows:
+  - ["Happy path", Passed, QA]
+  - ["Late arriving data", Passed, QA]
+  - ["Schema drift", Passed, QA]
+  - ["Empty batch", Passed, QA]
+  - ["Duplicate delivery", "Not run", QA]
+lastRun: "last run today 09:15 on Staging"

@@ -11,7 +11,7 @@ A designer for the cases of a test suite, each with its result.
 
 ## How it is kept
 
-A folder with `suite.yaml` and `cases.jsonl`.
+A folder with `suite.yaml` and `cases.jsonl`. `suite.yaml` holds the cases and the last run, in YAML with each case on a line of its own.
 
 ---
 

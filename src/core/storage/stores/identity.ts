@@ -95,6 +95,9 @@ export class IdentityStore {
   private keepsSettings = false;
   /* how many changes of the settings were sent; only the answer to the last one says that nothing is left unsent */
   private sent = 0;
+  /* true while the last of them is not answered yet, and what the storage told of the settings since */
+  private waiting = false;
+  private told: Settings | undefined;
 
   constructor(private readonly link: Link) {
     /* a sign-in that ended in another window ends here, and settings that were changed there are the ones here */
@@ -103,7 +106,11 @@ export class IdentityStore {
       '',
       event => {
         const changes = fromBinary(IdentityChangesSchema, event.changes);
-        this.took(changes.settings);
+        if (this.waiting) {
+          this.told = changes.settings ?? this.told;
+        } else {
+          this.took(changes.settings);
+        }
         if (changes.signedOut) {
           this.signedIn = false;
           session.end();
@@ -188,8 +195,7 @@ export class IdentityStore {
     this.took(answer.settings);
   }
   /* The settings the storage keeps take the place of the browser's copy. On the page's first reading they do not where
-     a change made on a page before it never reached the storage: that one is sent again. A change the storage tells of
-     while this page waits for an answer is taken, or every send would answer a send. */
+     a change made on a page before it never reached the storage: that one is sent again. */
   private took(settings: Settings | undefined, first = false): void {
     if (!settings) {
       return;
@@ -204,17 +210,29 @@ export class IdentityStore {
     }
     personal.take(personalOf(settings));
   }
-  /* asks the storage to keep the settings; until it has, the browser's copy is the one that counts */
+  /* Asks the storage to keep the settings; until it has, the browser's copy is the one that counts. What the storage
+     tells of meanwhile may be a change this page made before its last one, which would be undone for a moment: a theme
+     chosen right after another went back to the first. A change is told before the answer to it, so what was told last
+     is what the storage holds when the last change is answered, and is taken then. */
   private send(kept: Personal): void {
     const one = ++this.sent;
+    this.waiting = true;
     personal.sending(true);
     void this.link
       .call(Identity.method.setSettings, { settings: settingsOf(kept) })
       .then(() => {
         if (one === this.sent) {
           personal.sending(false);
+          this.waiting = false;
+          this.took(this.told);
         }
       })
-      .catch(ignored('storage/stores/identity'));
+      .catch(ignored('storage/stores/identity'))
+      .finally(() => {
+        if (one === this.sent) {
+          this.waiting = false;
+          this.told = undefined;
+        }
+      });
   }
 }

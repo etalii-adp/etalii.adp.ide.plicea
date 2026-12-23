@@ -125,8 +125,12 @@ async function test(name, run) {
 /* one walk, on a page of its own: every step works but the ones the examples refuse, each with its reason in
    test/golden/examples-refused.json (etalii.adp spec 109, T032) */
 const refusedByExamples = JSON.parse(await readFile('test/golden/examples-refused.json', 'utf8')).map(one => one.step);
-async function walked(context, backend) {
-  const { trace, problems } = await walk(await context.newPage(), site.url, { backend, refused: refusedByExamples });
+async function walked(context, backend, rested) {
+  const { trace, problems } = await walk(await context.newPage(), site.url, {
+    backend,
+    refused: refusedByExamples,
+    rested,
+  });
   const failed = problems.map(problem => problem.match(/^step "(.*)" failed/)?.[1] ?? problem);
   assert(
     JSON.stringify([...failed].sort()) === JSON.stringify([...refusedByExamples].sort()),
@@ -205,7 +209,7 @@ await test('walk: the same against a service behind a real WebSocket', async con
   const service = await startService();
   try {
     const online = await reference(await newContext());
-    const hosted = await walked(context, 'hosted&service=' + encodeURIComponent(service.url));
+    const hosted = await walked(context, 'hosted&service=' + encodeURIComponent(service.url), service.rested);
     same(withoutLocalTools(withoutStartOver(online)), withoutLocalTools(hosted), 'hosted');
     assert(!offersLocalTools(online), 'the online version offers a tool that runs on a computer alone');
     assert(offersLocalTools(hosted), 'a hosted service offers no tool that runs on a computer alone');
@@ -4870,7 +4874,9 @@ await test('examples: the wizard makes a project as a copy of an example, withou
       `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores`,
     'the wizard does not offer its four examples',
   );
-  /* all four fit under the kinds of solution: nothing of the first step has to be scrolled to */
+  /* all four fit under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
+     own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   assert(
     await page.locator('.wz-body').evaluate(body => body.scrollHeight <= body.clientHeight),
     'the first step of the wizard has to be scrolled',
@@ -8342,7 +8348,7 @@ await test('settings: a tool that runs on a computer alone is off in the online 
   /* an example tool has the tag showcase beside its name, whose tooltip says what it is, and another has none; an entity type is kept
      in the file of its ontology and is no kind of its own here, so it has no row */
   const marks = page.locator('#settings .st-tag', { hasText: 'showcase' });
-  assert((await marks.count()) === 17, `${await marks.count()} tools are tagged showcase, and not 17`);
+  assert((await marks.count()) === 20, `${await marks.count()} tools are tagged showcase, and not 20`);
   await page.locator('.st-row[data-key="tools.schema"] .st-tag').hover();
   await page.locator('.st-tip:not([hidden])', { hasText: 'This is an example tool' }).waitFor();
   assert(!(await page.locator('.st-row[data-key="tools.mindmap"] .st-tag').count()), 'the mind map has a tag');

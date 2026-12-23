@@ -11,7 +11,7 @@ A designer for an environment a solution is deployed to: where it runs and how i
 
 ## How it is kept
 
-One `.env.yaml` file.
+One `.env.yaml` file, in YAML with each section on a line of its own.
 
 ---
 
