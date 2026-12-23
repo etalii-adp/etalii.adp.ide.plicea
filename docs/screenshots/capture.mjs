@@ -22,7 +22,8 @@ const VIEWPORT = { width: 1600, height: 1000 };
 /* the docs/ folder of a tool, by the name of its folder */
 const TOOLS = join(ROOT, 'src', 'tools');
 const docsOf = tool => {
-  const set = readdirSync(TOOLS).find(one => versionOf(join(TOOLS, one, tool)));
+  /* external/github/ holds tools of its own, as docs/tools.md says */
+  const set = [...readdirSync(TOOLS), join('external', 'github')].find(one => versionOf(join(TOOLS, one, tool)));
   if (!set) throw new Error(`no tool ${tool} in src/tools`);
   return join(TOOLS, set, tool, versionOf(join(TOOLS, set, tool)), 'docs');
 };

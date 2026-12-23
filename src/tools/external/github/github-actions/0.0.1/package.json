@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-github-actions",
   "version": "0.0.1",
-  "description": "A GitHub Actions workflow on a canvas: what starts it, its jobs and what each waits for, and their steps, in the .yml file GitHub runs.",
+  "description": "A workflow of GitHub Actions on a canvas: what starts it, its jobs in the order they wait for each other, and the steps of each job.",
   "keywords": [
     "plicea",
     "plicea-tool",

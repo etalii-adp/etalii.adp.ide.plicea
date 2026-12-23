@@ -19,7 +19,7 @@ children:
   - { id: btkyl9io84v0nyglyz9nhn5k0, folder: chemistry }
   - { id: navkmi6t1412xxuhamac6oneq, folder: requirements }
   - { id: aszro0d1ceyrdu887b27er6u5, folder: science }
-  - { id: 5hf26kbry65wu00nk6em2wygu, folder: .github }
+  - { id: 5hf26kbry65wu00nk6em2wygu, folder: ".github" }
   - { id: t93cstytzkddalzj14d6nliu0, file: spec-kit.speckit.yaml, name: "Feature specs", kind: adp/github-spec-kit@0.0.1 }
 canvas:
   - { place: 0bi8o9am0axw43r5kmxiutm9x, x: 0, y: 95 }
