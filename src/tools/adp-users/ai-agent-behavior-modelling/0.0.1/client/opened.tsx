@@ -103,7 +103,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
             <svg>
               <Arrow />
               {laid.joints.map(joint => (
-                <path key={'j' + joint.child} class="abm-joint" marker-end="url(#ar)" d={joint.d} />
+                <path key={'j' + diagram.drawnAs(joint.child)} class="abm-joint" marker-end="url(#ar)" d={joint.d} />
               ))}
               {diagram.band ? <path class="band" marker-end="url(#ar-on)" d={diagram.band} /> : ''}
             </svg>
@@ -114,7 +114,7 @@ export const AbmDiagram = (props: AbmShown): VNode => {
               const on = selecting.on(element);
               return (
                 <div
-                  key={node.id}
+                  key={diagram.drawnAs(node.id)}
                   class={
                     'kx abm-node abm-' +
                     node.kind +
