@@ -21,8 +21,8 @@ elements:
   - { id: 11q5x6nh2z3bvdkr7x4ckzu3b, label: "Data quality rules", begin: 2026-11-09, end: 2027-02-08, row: 4, link: 9h8srngt2etb4rxtaj6va0uus }
   - { id: 58lyp3y4g3cpwwykmfoxmkd7s, label: "Audit logging", begin: 2027-02-15, end: 2027-05-17, row: 4, link: 71qssr0v4u2oc34v5yh2oot8j }
   - { id: 0r8c1ezjas3rujhlypgjb361q, label: "NIST SP 800-53 controls", begin: 2027-05-24, end: 2027-08-23, row: 4, link: lecox92e0jxj418tqnpfeco9r }
-  - { id: 5333zf10yq7226alleij27a9y, label: "Staging", begin: 2026-09-07, end: 2026-11-02, row: 5, link: 3vjasbpo6xcocb0jnk9do62sy }
-  - { id: 3dlr28gte8vjupea392muo9pk, label: "Production", begin: 2026-11-09, end: 2027-02-08, row: 5, link: 3vjasbpo6xcocb0jnk9do62sy }
+  - { id: 5333zf10yq7226alleij27a9y, label: Staging, begin: 2026-09-07, end: 2026-11-02, row: 5, link: 3vjasbpo6xcocb0jnk9do62sy }
+  - { id: 3dlr28gte8vjupea392muo9pk, label: Production, begin: 2026-11-09, end: 2027-02-08, row: 5, link: 3vjasbpo6xcocb0jnk9do62sy }
   - { id: 9eym0w4aewndec6seeslzn7ap, label: "Pilot in Utrecht", begin: 2027-02-15, end: 2027-05-17, row: 5 }
   - { id: 2vccw1efozcbtnbookz1doqe5, label: "Every region", begin: 2027-05-24, end: 2027-08-23, row: 5 }
 connections:
