@@ -1,5 +1,6 @@
 /* Lint rules of our own, which Oxlint runs beside its own ones (`jsPlugins` of .oxlintrc.json). Each finds what
    SonarQube reports and no rule of Oxlint does (docs/lint-rules.md). */
+import { RegExpParser } from '@eslint-community/regexpp';
 import { analyse } from 'scslre';
 
 /* The regular expression a node writes: a literal, or RegExp called with texts alone. */
@@ -39,6 +40,43 @@ const linearRegex = {
   },
 };
 
+/* Whether a `^` or `$` holds for one of the alternatives where it reads as if it held for them all: it stands at the
+   very start or end of the expression, and none stands anywhere else around a `|`. `^a|b$`, one at each end of two
+   alternatives, is how the start and the end of a text are found, and is left. */
+export function isAnchorUnclear({ source, flags }) {
+  let alternatives;
+  try {
+    ({ alternatives } = new RegExpParser().parsePattern(source, undefined, undefined, {
+      unicode: flags.includes('u'),
+      unicodeSets: flags.includes('v'),
+    }));
+  } catch {
+    return false; // no regular expression, which the compiler says
+  }
+  if (alternatives.length < 2) return false;
+  const isAnchor = one => one?.type === 'Assertion' && (one.kind === 'start' || one.kind === 'end');
+  const edges = alternatives.flatMap(({ elements }) => [isAnchor(elements[0]), isAnchor(elements.at(-1))]);
+  const [first, last] = [edges[0], edges.at(-1)];
+  if (edges.slice(1, -1).includes(true) || (alternatives.length === 2 && first && last)) return false;
+  return first || last;
+}
+
+/* `/^a|b|c/` looks for `^a`, `b` or `c`, which is seldom what was meant (Sonar's S5850). */
+const clearAnchors = {
+  create(context) {
+    const look = node => {
+      const expression = expressionOf(node);
+      if (expression && isAnchorUnclear(expression)) {
+        context.report({
+          node,
+          message: 'Say with (?:...) what the ^ or $ of this regular expression holds for: one alternative, or all.',
+        });
+      }
+    };
+    return { Literal: look, NewExpression: look, CallExpression: look };
+  },
+};
+
 /* An empty list without a first value throws (Sonar's S6959). */
 const reduceInitialValue = {
   create: context => ({
@@ -54,5 +92,5 @@ const reduceInitialValue = {
 
 export default {
   meta: { name: 'plicea' },
-  rules: { 'linear-regex': linearRegex, 'reduce-initial-value': reduceInitialValue },
+  rules: { 'clear-anchors': clearAnchors, 'linear-regex': linearRegex, 'reduce-initial-value': reduceInitialValue },
 };

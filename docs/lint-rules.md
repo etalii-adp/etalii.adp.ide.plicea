@@ -112,11 +112,12 @@ Two rules are held by `scripts/checks.mjs`, as errors, because no lint rule says
 
 ## What SonarQube finds
 
-Four rules of SonarQube are kept out of the code this way (Peter, 2026-12-22). The two of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. The three lint rules also hold for `scripts/` (`scripts/.oxlintrc.json`); the two of `plicea/` do not hold for tests, whose texts are their own.
+Five rules of SonarQube are kept out of the code this way (Peter, 2026-12-22 and 2026-12-23). The three of `plicea/` are in `scripts/lint-rules.mjs`, which Oxlint loads as a plugin. The four lint rules also hold for `scripts/` (`scripts/.oxlintrc.json`); `plicea/linear-regex` and `plicea/reduce-initial-value` do not hold for tests, whose texts are their own.
 
 | SonarQube | Held by |
 | --- | --- |
 | S8786, and S5852 | `plicea/linear-regex`: a regular expression that takes more than linear time on a long text |
+| S5850 | `plicea/clear-anchors`: a `^` or `$` that holds for one alternative of a regular expression and reads as if it held for all |
 | S6959 | `plicea/reduce-initial-value`: `reduce()` without the value it starts with |
 | S7737 | `unicorn/no-object-as-default-parameter`: an object literal as the default of a parameter |
 | S2999 | The compiler: `new` on what is no constructor is an error of its own (TS2351, and TS7009 for a function) |
@@ -130,6 +131,15 @@ A regular expression is slow where two parts of it can take the same characters,
 | `/\s*,?\s*x/` | `/\s*(?:,\s*)?x/`: the second run is there only after the comma |
 | `/\d+\.?\d*/` | `/\d+(?:\.\d*)?/` |
 | `/[^:]*$/` | `text.slice(text.lastIndexOf(':') + 1)` |
+
+A `^` or `$` belongs to the alternative it stands in, not to the whole expression. A group says which of the two is meant:
+
+| Unclear | Instead |
+| --- | --- |
+| `/^a\|b\|c$/` | `/^(?:a\|b\|c)$/` where it holds for all of them |
+| `/dist\/\|\.d\.ts$/` | `/dist\/\|(?:\.d\.ts$)/` where it holds for the last one only |
+
+`/^a|b$/`, an anchor at each end of two alternatives, finds the start and the end of a text, and is left as it is.
 
 ## What Aikido finds
 

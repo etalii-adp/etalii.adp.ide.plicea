@@ -17,7 +17,7 @@ export const language: StructureLanguage = {
     kinds: ['typescript'],
     endings: ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs'],
     /* what is installed, what a build and a run of the tests make, and what only describes a package without types */
-    made: /(^|\/)(node_modules|dist|build|out|coverage|\.next|\.nuxt|\.turbo)\/|\.d\.[cm]?ts$/i,
+    made: /(^|\/)(node_modules|dist|build|out|coverage|\.next|\.nuxt|\.turbo)\/|(?:\.d\.[cm]?ts$)/i,
   },
   typesIn: typesInSource,
   around: { called: 'Namespace', none: 'None' },
