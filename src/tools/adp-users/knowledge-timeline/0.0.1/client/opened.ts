@@ -286,15 +286,72 @@ export const WAYS = relationWays(
   'Drag from one element to another to connect them; let go on the empty timeline to add an element there, connected',
 );
 
-/* a connection from the end of one element into the begin of another: level where it leaves and arrives, and looping
-   forward out of the one and back into the other where that begins before the first ends */
-export function connectionPath(from: Point, to: Point): string {
-  if (to.x - from.x >= 24) {
-    const bend = (to.x - from.x) / 2;
-    return `M${from.x} ${from.y}C${from.x + bend} ${from.y} ${to.x - bend} ${to.y} ${to.x} ${to.y}`;
+/* how far a connection goes level out of an element and into one, and how round its corners are */
+const STUB = 12;
+const ROUND = 6;
+/* A line through points that are level with or straight above each other, with its corners rounded as far as the
+   stretches on both sides of each leave room for. */
+function cornered(points: readonly Point[]): string {
+  let d = `M${points[0].x} ${points[0].y}`;
+  for (let at = 1; at < points.length - 1; at++) {
+    const [before, corner, after] = [points[at - 1], points[at], points[at + 1]];
+    const [back, on] = [
+      Math.abs(corner.x - before.x) + Math.abs(corner.y - before.y),
+      Math.abs(after.x - corner.x) + Math.abs(after.y - corner.y),
+    ];
+    const round = Math.min(ROUND, back / 2, on / 2);
+    if (round < 0.5) {
+      d += `L${corner.x} ${corner.y}`;
+      continue;
+    }
+    const [from, to] = [
+      { x: corner.x + ((before.x - corner.x) / back) * round, y: corner.y + ((before.y - corner.y) / back) * round },
+      { x: corner.x + ((after.x - corner.x) / on) * round, y: corner.y + ((after.y - corner.y) / on) * round },
+    ];
+    d += `L${from.x} ${from.y}Q${corner.x} ${corner.y} ${to.x} ${to.y}`;
   }
-  const reach = Math.max(40, Math.abs(to.y - from.y) / 2);
-  return `M${from.x} ${from.y}C${from.x + reach} ${from.y} ${to.x - reach} ${to.y} ${to.x} ${to.y}`;
+  const last = present(points.at(-1), 'points.at(-1)');
+  return `${d}L${last.x} ${last.y}`;
+}
+/* The points a connection goes through from the end of one element into the begin of another: level out of the one,
+   up or down just before the other, and level into it. Where the other begins before the one ends, or right at it,
+   it goes around: out of the one, between the rows back to before the other, and into it from there. */
+function route(from: Point, to: Point): Point[] {
+  const ahead = to.x - from.x;
+  if (ahead >= STUB) {
+    if (Math.abs(to.y - from.y) < 1) {
+      return [from, to];
+    }
+    const turn = to.x - Math.min(STUB, ahead / 2);
+    return [from, { x: turn, y: from.y }, { x: turn, y: to.y }, to];
+  }
+  const between = from.y + (to.y < from.y ? -GRID.row / 2 : GRID.row / 2);
+  return [
+    from,
+    { x: from.x + STUB, y: from.y },
+    { x: from.x + STUB, y: between },
+    { x: to.x - STUB, y: between },
+    { x: to.x - STUB, y: to.y },
+    to,
+  ];
+}
+/* a connection from the end of one element into the begin of another, as a line with round corners */
+export const connectionPath = (from: Point, to: Point): string => cornered(route(from, to));
+/* Where a connection says its label: over the middle of its longest stretch where that is level, and beside it where
+   it goes up or down. */
+export function connectionMiddle(from: Point, to: Point): Point & { 'text-anchor': 'middle' | 'start' } {
+  const points = route(from, to);
+  let [best, length] = [0, -1];
+  for (let at = 0; at < points.length - 1; at++) {
+    const here = Math.abs(points[at + 1].x - points[at].x) + Math.abs(points[at + 1].y - points[at].y);
+    if (here > length) {
+      [best, length] = [at, here];
+    }
+  }
+  const [a, b] = [points[best], points[best + 1]];
+  return a.y === b.y
+    ? { x: (a.x + b.x) / 2, y: a.y - 6, 'text-anchor': 'middle' }
+    : { x: a.x + 6, y: (a.y + b.y) / 2 + 4, 'text-anchor': 'start' };
 }
 
 /* where a connection leaves an element and where it arrives at one: the middle of its right and of its left */
@@ -306,6 +363,40 @@ export const into = (box: Placed): Point => ({ x: box.left - (box.moment ? 2 : 0
 export const titleOf = (element: DeepReadonly<TimelineElement>, finding?: Finding): string =>
   finding?.message ??
   `${shownLabel(element)}: ${timeName(element.begin)}${element.end !== undefined ? ` to ${timeName(element.end)}` : ''}`;
+
+/* What is drawn behind a timeline, worked out before it is drawn: the lines at the times its ruler says, as far apart
+   as the ruler has them at this zoom, every other row as a band, a line down from each moment, and where today is,
+   where the timeline shows it. */
+export function useTimeGrid({ laid, doc }: { laid: Laid; doc: DeepReadonly<TimelineDocument> }) {
+  const zoom = useZoom();
+  /* the times the ruler says, and between them the ones it would say with three times the room */
+  const [from, to] = [laid.timeAt(GRID.margin / 2), laid.timeAt(laid.width - GRID.margin / 2)];
+  const said = new Set(ticks(from, to, laid.per * zoom).map(tick => tick.time));
+  const lines = ticks(from, to, laid.per * zoom * 3).map(tick => ({
+    x: laid.x(tick.time),
+    year: tick.year,
+    said: said.has(tick.time),
+  }));
+  const bands: number[] = [];
+  for (let row = laid.top; row <= laid.bottom; row++) {
+    if ((row - laid.top) % 2) {
+      bands.push(laid.y(row));
+    }
+  }
+  const moments = doc.elements.flatMap(element => {
+    const box = placed(laid, element);
+    return box.moment && readTime(element.begin) !== undefined ? [box.left + GRID.diamond / 2] : [];
+  });
+  const now = laid.x(today());
+  return {
+    lines,
+    bands,
+    moments,
+    now: now > GRID.margin / 2 && now < laid.width - GRID.margin / 2 ? now : undefined,
+    width: laid.width,
+    height: laid.height,
+  };
+}
 
 /* what TimeRuler shows and what its events do, worked out before it is drawn */
 export function useTimeRuler({ laid }: { laid: Laid }) {

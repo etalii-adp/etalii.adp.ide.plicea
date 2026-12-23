@@ -1,24 +1,59 @@
 timeline: 1
 elements:
-  - { id: 0u7s0gzedsgqp4wogipavieag, label: "Outage map page", begin: 2026-09-01, end: 2026-12-31, row: 1, link: 38949x0itgc1vihp3jkdw4jlt }
-  - { id: dpq7arwvef46xst6ymg2u2141, label: "Tariff classes", begin: 2026-10-01, end: 2026-12-31, row: 2, link: 3hrboxpt181yl7wr39nh9hhbv }
-  - { id: a5qlmrbqdwl9l1524balpu5b0, label: "Load forecast backtest", begin: 2026-09-01, end: 2026-12-31, row: 3, link: 6akhq95mtlk7sb266c0ziufi6 }
-  - { id: dk3x3d0vgbop2s89e74k0x2lb, label: "Release 0.9", begin: 2026-12-01, row: 0, link: 9k9gy7rmnio59la2z1klawthc }
-  - { id: 8676h8ygr80rheasx5ycwtiyd, label: "Outage reports", begin: 2027-01-01, end: 2027-03-31, row: 1, link: eh1p7tna4nevp2wabvv51d853 }
-  - { id: 2jqv7s176lwd61ngdzegljs8f, label: "Agent sorts reports", begin: 2027-01-01, end: 2027-04-30, row: 2, link: co8kxeyy17un4i68wstw5258f }
-  - { id: ddsv2mhx22qxvt1ubonqp5bty, label: "Release 1.0", begin: 2027-04-01, row: 0, link: 9k9gy7rmnio59la2z1klawthc }
-  - { id: 6fvx3y8zhip6asv1vo5myvsqb, label: "Weather in the forecast", begin: 2027-05-01, end: 2027-09-30, row: 3, link: 0bi8o9am0axw43r5kmxiutm9x }
-  - { id: 9caw541x63nxhhow7kjgllh06, label: "Grid topology from SCADA", begin: 2027-05-01, end: 2027-10-31, row: 4, link: 08moklr1aja7mhonh23n7s0z4 }
-  - { id: 39658dk4ymquhu1vb9k6o3cxs, label: "1.1 released", begin: 2027-10-01, row: 0 }
+  - { id: 868pml8pl8iuxb4fm1g9yu91e, label: "Release 0.8", begin: 2026-11-10, row: 0 }
+  - { id: dk3x3d0vgbop2s89e74k0x2lb, label: "Release 0.9", begin: 2026-12-15, row: 0, link: 9k9gy7rmnio59la2z1klawthc }
+  - { id: ddsv2mhx22qxvt1ubonqp5bty, label: "Release 1.0", begin: 2027-02-16, row: 0, link: 9k9gy7rmnio59la2z1klawthc }
+  - { id: 39658dk4ymquhu1vb9k6o3cxs, label: "Release 1.1", begin: 2027-05-25, row: 0 }
+  - { id: 3no26j6vaoy6okvyyaritg0yc, label: "Release 1.2", begin: 2027-08-31, row: 0 }
+  - { id: 0u7s0gzedsgqp4wogipavieag, label: "Outage map page", begin: 2026-09-07, end: 2026-12-07, row: 1, link: 38949x0itgc1vihp3jkdw4jlt }
+  - { id: 8676h8ygr80rheasx5ycwtiyd, label: "Outage reports", begin: 2026-12-12, end: 2027-02-08, row: 1, link: eh1p7tna4nevp2wabvv51d853 }
+  - { id: 8bk0n99haa8u0x4094efhjpsl, label: "Customer notifications", begin: 2027-02-15, end: 2027-05-17, row: 1, link: 90i08b1mlqitw5rmv3fits1vf }
+  - { id: epyceyn0cohekp13f2az2b16g, label: "Self-service account", begin: 2027-05-24, end: 2027-08-23, row: 1, link: 5fw1l16ikum0nqd2itvmrwqb9 }
+  - { id: dpq7arwvef46xst6ymg2u2141, label: "Tariff classes", begin: 2026-09-28, end: 2026-12-07, row: 2, link: 3hrboxpt181yl7wr39nh9hhbv }
+  - { id: 7zn79972irrjtno3x7e57n9qs, label: "Customer model", begin: 2026-12-12, end: 2027-02-08, row: 2, link: 3r1uqv6daflva816uf0vl3cte }
+  - { id: 9caw541x63nxhhow7kjgllh06, label: "Grid topology from SCADA", begin: 2027-02-15, end: 2027-05-17, row: 2, link: 08moklr1aja7mhonh23n7s0z4 }
+  - { id: cmv58qamf1hh57cibb67x4p98, label: "Grid knowledge graph", begin: 2027-05-24, end: 2027-08-23, row: 2, link: 95dnnc07g9nbg9gw5ekbrn7l9 }
+  - { id: a5qlmrbqdwl9l1524balpu5b0, label: "Load forecast backtest", begin: 2026-09-07, end: 2026-12-07, row: 3, link: 6akhq95mtlk7sb266c0ziufi6 }
+  - { id: 2jqv7s176lwd61ngdzegljs8f, label: "Triage agent", begin: 2026-12-12, end: 2027-02-08, row: 3, link: co8kxeyy17un4i68wstw5258f }
+  - { id: 6fvx3y8zhip6asv1vo5myvsqb, label: "Weather in the forecast", begin: 2027-02-15, end: 2027-05-17, row: 3, link: 0bi8o9am0axw43r5kmxiutm9x }
+  - { id: clge7r0yyxw9nytmd02stj49g, label: "Forecast per feeder", begin: 2027-05-24, end: 2027-08-23, row: 3, link: b0ntvnppfmphebsj5qq30ztqg }
+  - { id: d6crkldtgqmgk92833fi13u7o, label: "Release pipelines", begin: 2026-09-07, end: 2026-11-02, row: 4, link: 4zazcjyn380diwty3eeqs8zvg }
+  - { id: 11q5x6nh2z3bvdkr7x4ckzu3b, label: "Data quality rules", begin: 2026-11-09, end: 2027-02-08, row: 4, link: 9h8srngt2etb4rxtaj6va0uus }
+  - { id: 58lyp3y4g3cpwwykmfoxmkd7s, label: "Audit logging", begin: 2027-02-15, end: 2027-05-17, row: 4, link: 71qssr0v4u2oc34v5yh2oot8j }
+  - { id: 0r8c1ezjas3rujhlypgjb361q, label: "NIST SP 800-53 controls", begin: 2027-05-24, end: 2027-08-23, row: 4, link: lecox92e0jxj418tqnpfeco9r }
+  - { id: 5333zf10yq7226alleij27a9y, label: "Staging", begin: 2026-09-07, end: 2026-11-02, row: 5, link: 3vjasbpo6xcocb0jnk9do62sy }
+  - { id: 3dlr28gte8vjupea392muo9pk, label: "Production", begin: 2026-11-09, end: 2027-02-08, row: 5, link: 3vjasbpo6xcocb0jnk9do62sy }
+  - { id: 9eym0w4aewndec6seeslzn7ap, label: "Pilot in Utrecht", begin: 2027-02-15, end: 2027-05-17, row: 5 }
+  - { id: 2vccw1efozcbtnbookz1doqe5, label: "Every region", begin: 2027-05-24, end: 2027-08-23, row: 5 }
 connections:
+  - { id: 4huiouomfp6e8bbxccg8vbh5w, from: d6crkldtgqmgk92833fi13u7o, to: 868pml8pl8iuxb4fm1g9yu91e }
+  - { id: botrkqmgsy72c8ycud525pj0e, from: 5333zf10yq7226alleij27a9y, to: 868pml8pl8iuxb4fm1g9yu91e }
   - { id: 23upc4ftgrks6fijimzvj34b6, from: 0u7s0gzedsgqp4wogipavieag, to: dk3x3d0vgbop2s89e74k0x2lb }
   - { id: 6smxb6hqzas451lxvna909s49, from: dpq7arwvef46xst6ymg2u2141, to: dk3x3d0vgbop2s89e74k0x2lb }
   - { id: 9ay25snr3os0lx3xvuvjdhflc, from: a5qlmrbqdwl9l1524balpu5b0, to: dk3x3d0vgbop2s89e74k0x2lb }
-  - { id: cpe6jsor48d5t83n8o64ioqaz, from: dk3x3d0vgbop2s89e74k0x2lb, to: 8676h8ygr80rheasx5ycwtiyd }
-  - { id: 8za727se1ws5ifxf89w9ml5xl, from: dk3x3d0vgbop2s89e74k0x2lb, to: 2jqv7s176lwd61ngdzegljs8f }
   - { id: 3br9e64s8bhuha1a40wftx6rg, from: 8676h8ygr80rheasx5ycwtiyd, to: ddsv2mhx22qxvt1ubonqp5bty }
-  - { id: d8gy3bqz44b62ggtprqgs89sm, from: 2jqv7s176lwd61ngdzegljs8f, to: ddsv2mhx22qxvt1ubonqp5bty, label: sorts }
-  - { id: 2itlngixqgu0ar2v5953oszj0, from: ddsv2mhx22qxvt1ubonqp5bty, to: 6fvx3y8zhip6asv1vo5myvsqb }
-  - { id: 8sx2yoxrzm3ffwcj5tae5dy2a, from: ddsv2mhx22qxvt1ubonqp5bty, to: 9caw541x63nxhhow7kjgllh06 }
-  - { id: an2pooqiu90tmc1lcrfzy5jqd, from: 6fvx3y8zhip6asv1vo5myvsqb, to: 39658dk4ymquhu1vb9k6o3cxs }
+  - { id: cj7j0x297l1z97p1hshfpjbt3, from: 7zn79972irrjtno3x7e57n9qs, to: ddsv2mhx22qxvt1ubonqp5bty }
+  - { id: d8gy3bqz44b62ggtprqgs89sm, from: 2jqv7s176lwd61ngdzegljs8f, to: ddsv2mhx22qxvt1ubonqp5bty }
+  - { id: 1li0v1z9ut41ke0iyrap1f3zq, from: 11q5x6nh2z3bvdkr7x4ckzu3b, to: ddsv2mhx22qxvt1ubonqp5bty }
+  - { id: 1bidvdikxw6hp79urimi0ywp7, from: 3dlr28gte8vjupea392muo9pk, to: ddsv2mhx22qxvt1ubonqp5bty }
+  - { id: 4v7w1avqax3wi3ltks1qu4obx, from: 8bk0n99haa8u0x4094efhjpsl, to: 39658dk4ymquhu1vb9k6o3cxs }
   - { id: 4hgms0nqiwvzyvkuktayo1v3z, from: 9caw541x63nxhhow7kjgllh06, to: 39658dk4ymquhu1vb9k6o3cxs }
+  - { id: an2pooqiu90tmc1lcrfzy5jqd, from: 6fvx3y8zhip6asv1vo5myvsqb, to: 39658dk4ymquhu1vb9k6o3cxs }
+  - { id: 15ixhs1ir4hrvn247d0txii3u, from: 58lyp3y4g3cpwwykmfoxmkd7s, to: 39658dk4ymquhu1vb9k6o3cxs }
+  - { id: du1wl0rj47w8mgj98int2ulsb, from: 9eym0w4aewndec6seeslzn7ap, to: 39658dk4ymquhu1vb9k6o3cxs }
+  - { id: ec4kddefq5tnxxtrvjijnglc5, from: epyceyn0cohekp13f2az2b16g, to: 3no26j6vaoy6okvyyaritg0yc }
+  - { id: 8ji72f3ymx2zd83zaowxtuvnl, from: cmv58qamf1hh57cibb67x4p98, to: 3no26j6vaoy6okvyyaritg0yc }
+  - { id: 97y66lv5wrp1bodezwwc7l72p, from: clge7r0yyxw9nytmd02stj49g, to: 3no26j6vaoy6okvyyaritg0yc }
+  - { id: 0settyd04r8its2qer99mfi7v, from: 0r8c1ezjas3rujhlypgjb361q, to: 3no26j6vaoy6okvyyaritg0yc }
+  - { id: 5kxe5jll7omcto24irjdkifq7, from: 2vccw1efozcbtnbookz1doqe5, to: 3no26j6vaoy6okvyyaritg0yc }
+  - { id: 9yk38c45l490u4rk9lumi88il, from: 0u7s0gzedsgqp4wogipavieag, to: 8676h8ygr80rheasx5ycwtiyd }
+  - { id: 1r9p55y2vd4e4n76dtwncn8nn, from: 8676h8ygr80rheasx5ycwtiyd, to: 8bk0n99haa8u0x4094efhjpsl }
+  - { id: 8g6yjvvy4ffvbgf4v4ex0jgut, from: 8bk0n99haa8u0x4094efhjpsl, to: epyceyn0cohekp13f2az2b16g }
+  - { id: 1djdzmqwycv0cn4q2aoi2cjtx, from: dpq7arwvef46xst6ymg2u2141, to: 7zn79972irrjtno3x7e57n9qs }
+  - { id: abi22cjz8ig3wyo1rv3sf147y, from: 7zn79972irrjtno3x7e57n9qs, to: 8bk0n99haa8u0x4094efhjpsl }
+  - { id: 4bhpu8bc3acvp61rv96fowjm8, from: 9caw541x63nxhhow7kjgllh06, to: cmv58qamf1hh57cibb67x4p98 }
+  - { id: 5qimpftvjirgb4epe486fccie, from: 6fvx3y8zhip6asv1vo5myvsqb, to: clge7r0yyxw9nytmd02stj49g }
+  - { id: ayrv1vxjv5m2bav6wxr0ig8fl, from: 58lyp3y4g3cpwwykmfoxmkd7s, to: 0r8c1ezjas3rujhlypgjb361q }
+  - { id: c9t1xhrl18fnec1becsvirutj, from: 5333zf10yq7226alleij27a9y, to: 3dlr28gte8vjupea392muo9pk }
+  - { id: 0w7777poa9w1rptrj6inxhls5, from: 3dlr28gte8vjupea392muo9pk, to: 9eym0w4aewndec6seeslzn7ap }
+  - { id: 730cddgfvtfmpydmlgfkajze1, from: 9eym0w4aewndec6seeslzn7ap, to: 2vccw1efozcbtnbookz1doqe5 }
