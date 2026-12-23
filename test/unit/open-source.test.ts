@@ -1,11 +1,13 @@
 /* The open-source software Plicea is made of (open-source.mjs), and what the About dialog says of where it runs
    (src/core/client/common/ide/runtime.ts). */
 import assert from 'node:assert/strict';
+import { relative, resolve } from 'node:path';
 import { test } from 'node:test';
 import {
   bundledFolders,
   licenseOf,
   packageFolderOf,
+  packageIn,
   repositoryPage,
   shippedOfLock,
   textFileOf,
@@ -20,6 +22,13 @@ test('a bundled file belongs to the innermost package it is in, and a file of Pl
   assert.equal(packageFolderOf('node_modules/a/node_modules/@b/c/index.js'), 'node_modules/a/node_modules/@b/c');
   assert.equal(packageFolderOf('C:\\git\\node_modules\\yaml\\dist\\index.js'), 'C:/git/node_modules/yaml');
   assert.equal(packageFolderOf('src/core/client/ide/main.ts'), null);
+});
+
+test('a package is read where node_modules is a link, and esbuild names it with .. in its path', async () => {
+  const beside = relative(process.cwd(), resolve('node_modules/preact'));
+  const { name, license, text } = await packageIn(`../${resolve('.').split(/[\\/]/).pop()}/${beside}`);
+  assert.deepEqual([name, license], ['preact', 'MIT']);
+  assert.ok(text, 'the text of its license is not read');
 });
 
 test('only what is in an output that is kept counts, and a module shaken out of every output does not', () => {
