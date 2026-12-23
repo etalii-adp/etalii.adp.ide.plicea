@@ -137,6 +137,35 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-python-solution.png',
+    tools: ['code-python-solution', 'library-python'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Load Forecast Studio'],
+    ready: '#doc .python-projects .lnk',
+  },
+  {
+    file: 'code-python-project.png',
+    tools: ['code-python-project'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Load Forecast Studio', 'applications', 'forecast-studio'],
+    ready: '#doc .python-bar',
+    act: async page => {
+      await page.locator('#doc .tab', { hasText: 'Dependencies' }).click();
+      await page.locator('#doc .python-grid').waitFor();
+    },
+  },
+  {
+    file: 'code-python-tests.png',
+    tools: ['code-python-tests'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Load Forecast Studio'],
+    view: 'tests',
+    ready: '#doc .pt-row.pt-test',
+    act: async page => {
+      await page.locator('#doc .pt-row.pt-test').nth(1).click();
+    },
+  },
+  {
     file: 'prompt-queue.png',
     tools: ['ai-prompt-queue', 'library-markdown', 'library-filter-bar'],
     example: 'Atlas Platform',

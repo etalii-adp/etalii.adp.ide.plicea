@@ -67,6 +67,10 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     calls: 1,
     why: 'how a run of the tests came out; each test that failed is in the Problems (confirmation)',
   },
+  'src/tools/external/code-python-tests/0.0.1/client/tests.ts': {
+    calls: 1,
+    why: 'how a run of the tests came out; each test that failed is in the Problems (confirmation)',
+  },
   'src/tools/libraries/library-dotnet/0.0.1/client/runner.ts': {
     calls: 2,
     why: 'a .NET program started, and the exit code it ended with (confirmations)',
@@ -78,6 +82,10 @@ const KEPT: Record<string, { calls: number; why: string }> = {
   'src/tools/libraries/library-rust/0.0.1/client/runner.ts': {
     calls: 2,
     why: 'a Rust program started, and the exit code it ended with (confirmations)',
+  },
+  'src/tools/libraries/library-python/0.0.1/client/runner.ts': {
+    calls: 2,
+    why: 'a Python program started, and the exit code it ended with (confirmations)',
   },
   'src/tools/external/science-math-mathml/0.0.1/client/opened.ts': {
     calls: 1,

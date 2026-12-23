@@ -1,0 +1,30 @@
+{
+  "name": "@etalii/adp-plicea-tool-library-toml",
+  "version": "0.0.1",
+  "description": "What Plicea's tools that keep their files as TOML share: the text read as what it holds, each part with where it is written, and changes made as splices of that text, so that everything a person or another program wrote around them stays as it was.",
+  "keywords": [
+    "plicea",
+    "plicea-tool",
+    "adp",
+    "libraries"
+  ],
+  "homepage": "https://github.com/etalii-adp/etalii.adp.ide.plicea/blob/develop/src/tools/libraries/library-toml/0.0.1/docs/readme.md",
+  "bugs": {
+    "url": "https://github.com/etalii-adp/etalii.adp.ide.plicea/issues"
+  },
+  "license": "Apache-2.0",
+  "author": "Peter Vrenken",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/etalii-adp/etalii.adp.ide.plicea.git",
+    "directory": "src/tools/libraries/library-toml/0.0.1"
+  },
+  "type": "module",
+  "files": [
+    "tool.json",
+    "*.js",
+    "style.css",
+    "settings-schema.json",
+    "docs/"
+  ]
+}

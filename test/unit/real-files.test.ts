@@ -448,6 +448,8 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'page in page',
       'pdf in pdf',
       'promptqueue in queue',
+      'pyproj in pyproj',
+      'pysln in pysln',
       'requirements in reqs',
       'rustproj in rustproj',
       'rustsln in rustsln',
