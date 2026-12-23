@@ -67,7 +67,7 @@ import {
   type Edited,
 } from '../format/edit';
 import { counted, familyOf, KINDS, kindOf, type Family } from '../format/kinds';
-import { arranged, dropOf, NODE, subtreeOf, type Corner } from '../format/layout';
+import { arranged, dropOf, drawnAfter, NODE, subtreeOf, type Corner } from '../format/layout';
 import { readRegistration, registrationPath } from '../format/registration';
 import { newEmptyFile } from '../disk/starter';
 import type { AbmBox } from '../document';
@@ -156,6 +156,11 @@ export function laidOut(
       y: corner.y - top + MARGIN + (offset?.dy ?? 0),
     };
   });
+  return laidOf(boxes);
+}
+
+/* nodes that have their places, with the lines between them and the plane they need */
+function laidOf(boxes: Placed[]): Laid {
   const byId = new Map(boxes.map(box => [box.node.id, box]));
   const joints = boxes.flatMap(box =>
     box.node.parent
@@ -449,6 +454,77 @@ export interface Dragging {
   dy: number;
 }
 
+/* A drop as the files will have it. While a node is dragged it says where the others step aside to, and once the node
+   is let go where everything is drawn until both files say so: the page's text and the registration beside it are two
+   files that need not arrive in one drawing, and the drop gives nodes other ids. So nothing is worked out twice: the
+   nodes are drawn where the files the drop makes draw them, from the first drawing on. */
+export interface Landing {
+  /* the files the node was dragged on */
+  from: { text: string; registration: string | undefined };
+  /* the files the drop makes: the page's text, the same where the order stays, and the registration */
+  text: string;
+  registration: string;
+  stored: ReadonlyMap<string, Corner>;
+  /* where the drop puts every node, from its place before, where it changes the order */
+  places?: ReadonlyMap<string, string>;
+}
+
+/* the drop an edit of the registration makes of the files it was made on */
+export function landingOf(from: Landing['from'], made: Arranged & { refused?: undefined }): Landing {
+  return {
+    from,
+    text: made.body ?? from.text,
+    registration: made.registration,
+    stored: readRegistration(made.registration).layout,
+    places: made.places,
+  };
+}
+
+/* whether a drop is still landing in the files as they are now: each is the one of before or the one the drop makes,
+   and not yet both the drop's; anything else is another edit, which the diagram shows as the files have it */
+export function landingIn(landing: Landing | null, text: string, registration: string | undefined): Landing | null {
+  if (!landing) {
+    return null;
+  }
+  const [body, beside] = [text === landing.text, registration === landing.registration];
+  const known = (body || text === landing.from.text) && (beside || registration === landing.from.registration);
+  return known && !(body && beside) ? landing : null;
+}
+
+/* Every node where a drop puts it. The page's text may still be the one of before, whose nodes have the ids of
+   before: they are drawn where the drop's own text has them. */
+export function laidLanding(behavior: Behavior, text: string, landing: Landing): Laid {
+  if (text === landing.text) {
+    return laidOut(behavior, landing.stored);
+  }
+  const lands = laidOut(readBehavior(landing.text), landing.stored);
+  return laidOf(
+    behavior.nodes.map(node => {
+      const at = present(lands.byId.get(landing.places?.get(node.id) ?? node.id), 'lands.byId.get(node.id)');
+      return { node, x: at.x, y: at.y };
+    }),
+  );
+}
+
+/* How far a drop moves every node from where it is drawn now, which shows where the node would land while it is still
+   dragged. */
+export function offsetsOf(
+  behavior: Behavior,
+  corners: ReadonlyMap<string, Corner>,
+  landing: Landing,
+): Map<string, { dx: number; dy: number }> {
+  const lands = arranged(landing.text === landing.from.text ? behavior : readBehavior(landing.text), landing.stored);
+  return new Map(
+    behavior.nodes.map(node => {
+      const [from, to] = [
+        present(corners.get(node.id), 'corners.get(node.id)'),
+        present(lands.get(landing.places?.get(node.id) ?? node.id), 'lands.get(node.id)'),
+      ];
+      return [node.id, { dx: to.x - from.x, dy: to.y - from.y }];
+    }),
+  );
+}
+
 /* the node an arrow key walks to: up to its parent, down to its first child, left or right to its siblings */
 export function walked(behavior: Behavior, id: string, key: string): string | undefined {
   const node = behavior.byId.get(id);
@@ -507,10 +583,28 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
   const [band, drawBand] = useState<string | null>(null);
   const [dragging, drag] = useState<Dragging | null>(null);
   /* a drop that was let go, drawn where it lands until the files say so */
-  const [settled, settle] = useState<Dragging | null>(null);
+  const [settled, settle] = useState<Landing | null>(null);
+  const landing = landingIn(settled, text, registration.text);
   useEffect(() => {
-    settle(null);
+    if (settled && !landing) {
+      settle(null);
+    }
   }, [text, registration.text]);
+  /* what each node is drawn as, which follows it where a move gives it another id (drawnAfter, format/layout.ts) */
+  const drawn = useRef<{ text: string; behavior: Behavior; names: Map<string, string>; next: number } | null>(null);
+  const drawnAs = useMemo(() => {
+    const was = drawn.current;
+    let next = was?.next ?? 0;
+    const names = drawnAfter(
+      was?.behavior,
+      was?.names ?? new Map<string, string>(),
+      behavior,
+      () => `n${next++}`,
+      settled && was?.text === settled.from.text && text === settled.text ? settled.places : undefined,
+    );
+    drawn.current = { text, behavior, names, next };
+    return names;
+  }, [behavior]);
   const [refused, refuse] = useState<string | null>(null);
   const relating = way === RELATION && !locked;
   const held = useHeldSelect(() => ({
@@ -866,8 +960,13 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     },
   });
   const laid = useMemo(
-    () => laidOut(behavior, stored, dragging?.offsets ?? settled?.offsets),
-    [behavior, stored, dragging, settled],
+    () =>
+      dragging
+        ? laidOut(behavior, stored, dragging.offsets)
+        : landing
+          ? laidLanding(behavior, text, landing)
+          : laidOut(behavior, stored),
+    [behavior, stored, dragging, landing],
   );
   /* Draws a line from a node to the pointer, and once it is let go on another node moves that one, with everything
      beneath it, under the first as its last child. */
@@ -944,7 +1043,12 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
       if (!drop) {
         return;
       }
-      const offsets = new Map(drop.offsets);
+      /* the others step aside to where the drop would put them; where it would change nothing, they stay */
+      const made = drop.nothing ? null : dropNode(text, registration.text, id, { x: own.x + dx, y: own.y + dy });
+      const offsets =
+        made && made.refused === undefined
+          ? offsetsOf(behavior, corners, landingOf({ text, registration: registration.text }, made))
+          : new Map(drop.offsets);
       for (const member of subtreeOf(behavior, id)) {
         offsets.set(member, { dx, dy });
       }
@@ -975,8 +1079,11 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
       if (!drop || drop.nothing) {
         return;
       }
-      settle({ ...was, offsets: drop.offsets });
-      void saveArranged(dropNode(text, registration.text, id, { x: own.x + was.dx, y: own.y + was.dy }), 'Move node');
+      const made = dropNode(text, registration.text, id, { x: own.x + was.dx, y: own.y + was.dy });
+      if (made.refused === undefined) {
+        settle(landingOf({ text, registration: registration.text }, made));
+      }
+      void saveArranged(made, 'Move node');
     };
     addEventListener('pointermove', move, true);
     addEventListener('pointerup', up, true);
@@ -1046,6 +1153,7 @@ export function useAbm(props: AbmShown, NotesField: NotesField) {
     held,
     selecting,
     findingOf,
+    drawnAs: (id: string): string => drawnAs.get(id) ?? id,
     keys,
     menu,
     everything,
