@@ -475,6 +475,14 @@ const IMAGES = [
     fit: true,
   },
   {
+    file: 'github-actions.png',
+    tools: ['github-actions'],
+    example: 'Atlas Platform',
+    path: ['GitHub', 'Workflows', 'Release'],
+    ready: '#doc .gha-job',
+    fit: true,
+  },
+  {
     file: 'timeline.png',
     tools: ['knowledge-timeline'],
     example: 'Smart Charging Strategy',

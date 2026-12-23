@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://plicea.net/tools/adp/github-actions/settings-schema.json",
+  "title": "GitHub Actions",
+  "description": "The settings of a GitHub Actions workflow, as its .adp file keeps them. It is kept as GitHub's own file, *.yml or *.yaml in .github/workflows, so it has no folder of its own and no .adp file is written for it; this is what one would hold.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "../tools-settings-common-schema.json#/$defs/element"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "adp/github-actions@0.0.1"
+    },
+    "file": {
+      "description": "The name of its file, where that is not made from its name. It ends in .yml or .yaml.",
+      "type": "string",
+      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
+      "pattern": "\\.ya?ml$"
+    }
+  },
+  "unevaluatedProperties": false
+}
