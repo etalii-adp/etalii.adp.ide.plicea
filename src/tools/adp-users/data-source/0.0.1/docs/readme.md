@@ -11,7 +11,7 @@ A designer for a source of data of a solution: how it is reached, how often, and
 
 ## How it is kept
 
-One `.source.yaml` file.
+One `.source.yaml` file, in YAML with each section on a line of its own.
 
 ---
 

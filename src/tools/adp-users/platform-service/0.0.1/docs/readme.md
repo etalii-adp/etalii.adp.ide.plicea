@@ -11,7 +11,7 @@ A designer for a service of the platform a solution runs on: its hosting, a mana
 
 ## How it is kept
 
-One `.service.yaml` file.
+One `.service.yaml` file, in YAML with each section on a line of its own.
 
 ---
 

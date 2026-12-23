@@ -12,6 +12,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
+import { parse, stringify } from 'yaml';
 import type { Online } from '../../src/core/client/worker/online';
 import { parts } from '../../src/core/service/example/gen/parts';
 import { noFaults } from '../../src/core/service/backends/loopback/pair';
@@ -213,15 +214,15 @@ test('on the examples a kind that keeps a document opens in its own tool, which 
   const read = () => page.wire.call(Content.method.read, { projectId: atlas.id, itemId: source.id });
   const first = await read();
   assert.equal(first.readOnly, false);
-  const form = JSON.parse(first.text) as { sections: unknown[] };
+  const form = parse(first.text) as { sections: unknown[] };
   assert.ok(form.sections.length > 0);
   await page.wire.call(Content.method.write, {
     projectId: atlas.id,
     itemId: source.id,
     baseVersion: first.version,
-    text: JSON.stringify({ sections: form.sections.slice(0, 1) }),
+    text: stringify({ sections: form.sections.slice(0, 1) }),
   });
-  assert.equal((JSON.parse((await read()).text) as { sections: unknown[] }).sections.length, 1);
+  assert.equal((parse((await read()).text) as { sections: unknown[] }).sections.length, 1);
   await wait(300);
   const state = await page.wire.call(Git.method.read, { projectId: atlas.id });
   assert.ok(

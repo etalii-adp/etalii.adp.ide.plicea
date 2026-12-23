@@ -11,7 +11,7 @@ A designer for a store the data of a solution is kept in, such as a database or 
 
 ## How it is kept
 
-One `.store.yaml` file.
+One `.store.yaml` file, in YAML with each section on a line of its own.
 
 ---
 

@@ -11,7 +11,7 @@ A designer for a channel the services of a solution send messages over, such as 
 
 ## How it is kept
 
-One `.channel.yaml` file.
+One `.channel.yaml` file, in YAML with each section on a line of its own.
 
 ---
 

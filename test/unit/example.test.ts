@@ -3,6 +3,7 @@
    finds one item of the project, and every item's document is one its tool can read. */
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
+import { parse } from 'yaml';
 import { FIRST_WINDOW } from '../../src/core/service/example/gen/window';
 import { parts } from '../../src/core/service/example/gen/parts';
 import { catalogue } from '../../src/core/service/common/catalogue';
@@ -52,7 +53,7 @@ test('the project the examples hold opens, and every item in it has a document i
     read++;
     assert.ok(!/\{\{\w+\}\}/.test(text), `${item.name}: a part of its document was not filled in`);
     assert.doesNotThrow(() => {
-      JSON.parse(text);
+      parse(text);
     }, `${item.name}: its document is not what its tool reads`);
   }
   assert.ok(read > 30, `fewer documents were read than there are: ${read}`);
