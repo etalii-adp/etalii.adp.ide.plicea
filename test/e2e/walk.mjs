@@ -358,25 +358,33 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
     await expand('Applications');
     await context('Applications', 'View As', 'File System');
   });
-  await step('applications: a project', async () => {
+  await step('applications: a solution', async () => {
     await open('Atlas.ConsoleClient');
     await expand('Atlas.ConsoleClient');
   });
-  await step('applications: a source file', () => open('Program.cs'));
-  await step('applications: a project file', () => open('Atlas.ConsoleClient.csproj'));
-  await step('applications: all files', () => context('Atlas.ConsoleClient', 'View As', 'Show All Files'));
+  await step('applications: a project', async () => {
+    await expand('src');
+    await open('Atlas.Platform');
+    await expand('Atlas.Platform');
+  });
+  await step('applications: a source file', () => open('PlatformJson.cs'));
+  await step('applications: all files', () => context('Atlas.Platform', 'View As', 'Show All Files'));
   await step('applications: a folder git ignores', async () => {
     await open('bin');
     await expand('bin');
     await expand('Debug');
     await expand('net10.0');
-    await open('atlas.dll');
+    await open('Atlas.Platform.dll');
   });
   await step('applications: python', () => reach('reading-collector', 'reading_collector', 'settings.py'));
   await step('applications: back to logical', () => context('Applications', 'View As', 'Logical Structure'));
   /* a component of the project: the files of its package, and the page that shows it */
   const shown = () => page.locator('#doc .bk:has(.bl:text-is("Live outage map"))');
-  await step('components: a TypeScript component', () => reach('Components', 'Live outage map'));
+  await step('components: a TypeScript component', async () => {
+    /* the applications have a src of their own, which would be the first row of that name */
+    await row('Applications').locator('.tw.open').click();
+    await reach('Components', 'Live outage map');
+  });
   await step('components: a source file', () => reach('Live outage map', 'src', 'OutageMap.tsx'));
   await step('components: its package', () => open('package.json'));
   await step('components: the page that shows it', async () => {

@@ -324,7 +324,7 @@ test('every kind of the catalogue has a folder with what its tool declares, and 
        document, what each side reads of it, and the tests of the tool alone, which go with it when it is taken away;
        where its file is in a format of its own that both sides read, the reader and writer of that format and the
        schemas it is checked against (format/, as data-gis-nvg's), and the model both sides read it into (model/, as the
-       music engraving designer's) */
+       music engraving designer's; or the reader of the source it shows, as that of a project structure) */
     assert.deepEqual(
       readdirSync(at(folder)).filter(
         one =>
@@ -461,8 +461,12 @@ test('a tool of code several tools share offers its public faces, and holds noth
     const files = readdirSync(at(folder));
     assert.ok(files.includes('public.ts'), `${folder} offers no public face`);
     assert.ok(needed.has(folder), `${folder} is code no tool needs`);
-    for (const one of ['disk', 'service', 'settings-schema.json', 'document.ts'])
+    for (const one of ['service', 'settings-schema.json'])
       assert.ok(!files.includes(one), `${folder} has no kind, so it has no ${one}`);
+    /* it keeps no document of its own; what the disk/ folders of several tools whose documents are alike share, it
+       offers them as another face, with the shape of those documents */
+    if (files.includes('disk')) assert.deepEqual(readdirSync(`${at(folder)}/disk`), ['public.ts'], `${folder}/disk`);
+    else assert.ok(!files.includes('document.ts'), `${folder} has no kind, so it has no document.ts`);
     if (files.includes('client'))
       assert.deepEqual(
         readdirSync(client(folder)).filter(file => file === 'client.ts' || file === 'tool.ts'),
@@ -629,7 +633,7 @@ test('every .adp and .user.adp file of the example is what the schema of its too
   const files = exampleFiles();
   assert.ok(files.length > 40, 'the example keeps fewer folders than it did');
   const tools = new Set(files.map(file => file.tool));
-  for (const needed of ['solution', 'area', 'group', 'link', 'pipeline', 'ontology', 'model', 'page', 'csapp'])
+  for (const needed of ['solution', 'area', 'group', 'link', 'pipeline', 'ontology', 'model', 'page', 'netproj'])
     assert.ok(tools.has(toolNamed(needed)), `the example has no ${needed}`);
   let notes = 0;
   let linked = 0;
@@ -913,8 +917,8 @@ test("what is placed in what is the system's rules among the system tools, and o
   const [solution, area, group, file, link] = ['solution', 'area', 'group', 'file', 'link'].map(toolNamed);
   const holdsFiles = SAID.filter(kind => (kind as ToolKind).holdsFiles).map(kind => `adp/${kind.called}`);
   const holdsGroups = SAID.filter(kind => (kind as ToolKind).holdsGroups).map(kind => `adp/${kind.called}`);
-  assert.equal(holdsFiles.length, 21);
-  assert.equal(holdsGroups.length, 11);
+  assert.equal(holdsFiles.length, 20);
+  assert.equal(holdsGroups.length, 10);
   for (const parent of TOOLS) {
     assert.equal(placedIn(parent, solution), false, `a solution in ${parent}`);
     assert.equal(placedIn(parent, area), parent === solution, `an area in ${parent}`);

@@ -15,7 +15,7 @@ export const wizard = {
       label: 'C# on .NET',
       about: 'Applications and services on .NET',
       short: 'C#',
-      console: 'csapp',
+      console: 'netproj',
       project: 'srcproject',
       file: 'csharp',
       main: 'Program.cs',

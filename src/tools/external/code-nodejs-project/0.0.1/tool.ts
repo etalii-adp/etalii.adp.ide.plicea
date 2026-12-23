@@ -15,7 +15,7 @@ export const kind = {
   /* the folder of its package.json, as WebStorm's and Visual Studio Code's views show a package: the package.json is the
      document, and the TypeScript files and folders it holds are under it */
   stored: ['./package.json'],
-  takes: ['typescript'],
+  takes: ['typescript', 'nodestructure'],
   holdsFiles: true,
   holdsGroups: true,
   tool: 'nodeproj',

@@ -37,21 +37,21 @@ const IMAGES = [
     file: 'code-net-solution.png',
     tools: ['code-net-solution', 'library-dotnet', 'library-xml'],
     example: 'Atlas Platform',
-    path: ['.NET code', 'Atlas.Grid'],
+    path: ['Applications', 'Grid Loss Explorer'],
     ready: '#doc .tool.net .net-grid',
   },
   {
     file: 'code-net-project.png',
     tools: ['code-net-project'],
     example: 'Atlas Platform',
-    path: ['.NET code', 'Atlas.Grid', 'src', 'Atlas.Grid.Viewer'],
+    path: ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid.Viewer'],
     ready: '#doc .tool.net .form .fl',
   },
   {
     file: 'code-net-tests-xunit.png',
     tools: ['code-net-tests-xunit'],
     example: 'Atlas Platform',
-    path: ['.NET code', 'Atlas.Grid'],
+    path: ['Applications', 'Grid Loss Explorer'],
     view: 'tests',
     ready: '#doc .tool.xt .xt-row.xt-test',
     act: async page => {
@@ -62,7 +62,7 @@ const IMAGES = [
     file: 'code-net-project-structure.png',
     tools: ['code-net-project-structure'],
     example: 'Atlas Platform',
-    path: ['.NET code', 'Atlas.Grid', 'src', 'Atlas.Grid'],
+    path: ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid'],
     inner: true,
     view: 'structure',
     ready: '#doc .ns-el .ns-members',
@@ -71,10 +71,34 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-nodejs-project-structure.png',
+    tools: ['code-nodejs-project-structure'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Outage Dashboard', 'Packages', 'outage-library'],
+    inner: true,
+    view: 'structure',
+    ready: '#doc .ns-el .ns-members',
+    act: async page => {
+      await page.locator('#doc .ns-el', { hasText: 'StrictestRule' }).first().click();
+    },
+  },
+  {
+    file: 'code-rust-project-structure.png',
+    tools: ['code-rust-project-structure'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Smart Meter Hub', 'Crates', 'meter-readings'],
+    inner: true,
+    view: 'structure',
+    ready: '#doc .ns-el .ns-members',
+    act: async page => {
+      await page.locator('#doc .ns-el', { hasText: 'UsageWatch' }).first().click();
+    },
+  },
+  {
     file: 'code-net-run-configurations.png',
     tools: ['code-net-project', 'code-net-solution'],
     example: 'Atlas Platform',
-    path: ['.NET code', 'Atlas.Grid', 'src', 'Atlas.Grid.Viewer'],
+    path: ['Applications', 'Grid Loss Explorer', 'src', 'Atlas.Grid.Viewer'],
     ready: '#doc .tool.net .form .fl',
     act: async page => {
       await page.locator('#w-run').click();
@@ -86,21 +110,21 @@ const IMAGES = [
     file: 'code-nodejs-solution.png',
     tools: ['code-nodejs-solution', 'library-nodejs'],
     example: 'Atlas Platform',
-    path: ['Node.js code', 'atlas-outages'],
+    path: ['Applications', 'Outage Dashboard', 'atlas-outages'],
     ready: '#doc .tool.nodejs .node-grid',
   },
   {
     file: 'code-nodejs-project.png',
     tools: ['code-nodejs-project'],
     example: 'Atlas Platform',
-    path: ['Node.js code', 'Packages', 'outage-service'],
+    path: ['Applications', 'Outage Dashboard', 'Packages', 'outage-service'],
     ready: '#doc .tool.nodejs .form .fl',
   },
   {
     file: 'code-nodejs-tests.png',
     tools: ['code-nodejs-tests'],
     example: 'Atlas Platform',
-    path: ['Node.js code', 'atlas-outages'],
+    path: ['Applications', 'Outage Dashboard', 'atlas-outages'],
     view: 'tests',
     ready: '#doc .tool.nt .nt-row.nt-test',
     act: async page => {
@@ -111,14 +135,14 @@ const IMAGES = [
     file: 'code-rust-solution.png',
     tools: ['code-rust-solution', 'library-rust'],
     example: 'Atlas Platform',
-    path: ['Rust code', 'atlas-meters'],
+    path: ['Applications', 'Smart Meter Hub', 'atlas-meters'],
     ready: '#doc .tool.rust .rust-crates .lnk',
   },
   {
     file: 'code-rust-project.png',
     tools: ['code-rust-project'],
     example: 'Atlas Platform',
-    path: ['Rust code', 'Crates', 'meter-service'],
+    path: ['Applications', 'Smart Meter Hub', 'Crates', 'meter-service'],
     ready: '#doc .tool.rust .form .fl',
     act: async page => {
       await page.locator('#doc .tab', { hasText: 'Dependencies' }).click();
@@ -129,7 +153,7 @@ const IMAGES = [
     file: 'code-rust-tests.png',
     tools: ['code-rust-tests'],
     example: 'Atlas Platform',
-    path: ['Rust code', 'atlas-meters'],
+    path: ['Applications', 'Smart Meter Hub', 'atlas-meters'],
     view: 'tests',
     ready: '#doc .tool.rt .rt-row.rt-test',
     act: async page => {
@@ -214,18 +238,11 @@ const IMAGES = [
     path: ['Data analysis', 'Queries', 'Peak load by feeder'],
   },
   {
-    file: 'csharp-console-application.png',
-    tools: ['application-console-csharp'],
-    example: 'Atlas Platform',
-    path: ['Applications', 'Console client'],
-    view: 'canvas',
-    ready: '#doc .card',
-  },
-  {
     file: 'csharp-file.png',
     tools: ['source-csharp'],
     example: 'Atlas Platform',
-    path: ['Applications', 'Console client', 'Program'],
+    path: ['Applications', 'Grid Operator Console', 'src', 'Atlas.ConsoleClient', 'Program.cs'],
+    tab: 'Program',
   },
   {
     file: 'python-project.png',
@@ -245,7 +262,7 @@ const IMAGES = [
     file: 'rust-file.png',
     tools: ['source-rust'],
     example: 'Atlas Platform',
-    path: ['Rust code', 'Crates', 'meter-readings', 'src', 'reading.rs'],
+    path: ['Applications', 'Smart Meter Hub', 'Crates', 'meter-readings', 'src', 'reading.rs'],
     tab: 'reading',
   },
   {

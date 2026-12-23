@@ -24,6 +24,7 @@ export const kind = {
   files: true,
   text: true,
   everywhere: true,
+  areas: ['Applications'],
   /* its items are run, built and tested from the run widget of the title bar (client/runs.ts) */
   run: 'started',
   /* the C# files of a project take breakpoints: its program is debugged with netcoredbg (client/debug.ts) */

@@ -1,11 +1,11 @@
-/* What the canvas of a project's structure offers the agent a person set (service/agent/agent.ts): the canvas in words, and
+/* What the canvas of a project's structure offers the agent a person set (library-project-structure, agent.ts): the canvas in words, and
    the functions that put C# types on it, read from the file that declares each, shapes, patterns, notes and relations,
    change them and take them away, each answering a new document and refusing in words what the tool refuses. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { userTools } from '../../../../../core/loader/set';
-import { agent } from '../service/agent/agent';
-import type { StructureDocument } from '../document';
+import type { StructureDocument } from '../../../../libraries/library-project-structure/0.0.1/public';
+import { agent } from '../service/service';
 
 const READS = userTools().reads;
 const SOURCES: Readonly<Record<string, string>> = {

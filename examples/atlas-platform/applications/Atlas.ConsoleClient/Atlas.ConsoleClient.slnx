@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Atlas.ConsoleClient/Atlas.ConsoleClient.csproj" />
+    <Project Path="src/Atlas.Platform/Atlas.Platform.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Atlas.ConsoleClient.Tests/Atlas.ConsoleClient.Tests.csproj" />
+  </Folder>
+</Solution>

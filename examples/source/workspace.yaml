@@ -95,6 +95,6 @@ examples:
   opens: atlas-platform
   asOf: "2026-12-01"
   ignored:
-    Console client: [ bin/Debug/net10.0/atlas.dll, bin/Debug/net10.0/atlas.pdb, obj/project.assets.json ]
+    Atlas.Platform: [ bin/Debug/net10.0/Atlas.Platform.dll, bin/Debug/net10.0/Atlas.Platform.pdb, obj/project.assets.json ]
     Reading collector: [ .env, .venv/pyvenv.cfg, .pytest_cache/CACHEDIR.TAG ]
     Live outage map: [ dist/index.js, dist/index.d.ts, dist/outage-map.css, node_modules/.package-lock.json ]

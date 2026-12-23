@@ -1,8 +1,22 @@
-/* What the tool says of itself to the service (src/core/platform/service/statement.ts, ToolService): gathered by tools.mjs. */
+/* What the tool says of itself to the service (src/core/platform/service/statement.ts, ToolService), as every project
+   structure does, for its own language: gathered by tools.mjs. */
 import type { ToolService } from '../../../../../core/platform/service/statement';
-import { form as collaborate } from './collaborate/collaborate';
-import { agent } from './agent/agent';
-import { checks } from './checks/checks';
-import { items } from './items/items';
+import {
+  structureAgent,
+  structureChecks,
+  structureItems,
+  structureSharing,
+} from '../../../../libraries/library-project-structure/0.0.1/public';
+import { form } from '../disk/disk';
+import { language } from '../model/language';
 
-export const tool = { collaborate, agent, checks, items } satisfies ToolService;
+export const agent = structureAgent(language, form.text);
+export const checks = structureChecks(language);
+export const items = structureItems(form.text);
+
+export const tool = {
+  collaborate: structureSharing(language, form.text),
+  agent,
+  checks,
+  items,
+} satisfies ToolService;

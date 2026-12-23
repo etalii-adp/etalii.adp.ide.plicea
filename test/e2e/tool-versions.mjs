@@ -277,10 +277,10 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await page.locator('[id="st-tools.code-net-tests-xunit"]').check();
     await ok(page);
     /* the solution shows the Tests the xUnit tool adds to it */
-    await expand(page, '.NET code');
-    await row(page, 'Atlas.Grid').click();
+    await expand(page, 'Applications');
+    await row(page, 'Grid Loss Explorer').click();
     await page.locator('#dm button[data-dm="tests"]').click();
-    await page.locator('#tabs .tab.on', { hasText: 'Atlas.Grid' }).waitFor();
+    await page.locator('#tabs .tab.on', { hasText: 'Grid Loss Explorer' }).waitFor();
     await rm(join(own, 'code-net-tests-xunit@0.0.1'), { recursive: true });
     await settingsOpen(page);
     /* Reload says that it works while it does: the waiting splash over the window, and the wait cursor */
@@ -298,9 +298,9 @@ await test("a tool taken out of the program's own folder of tools while it runs 
     await page.locator('[id="st-tools.code-net-tests-xunit"]').waitFor({ state: 'detached', timeout: 15000 });
     await ok(page);
     /* the solution that showed its Tests was closed first, and opens without them */
-    await page.locator('#tabs .tab', { hasText: 'Atlas.Grid' }).waitFor({ state: 'detached', timeout: 15000 });
-    await row(page, 'Atlas.Grid').click();
-    await page.locator('#tabs .tab.on', { hasText: 'Atlas.Grid' }).waitFor();
+    await page.locator('#tabs .tab', { hasText: 'Grid Loss Explorer' }).waitFor({ state: 'detached', timeout: 15000 });
+    await row(page, 'Grid Loss Explorer').click();
+    await page.locator('#tabs .tab.on', { hasText: 'Grid Loss Explorer' }).waitFor();
     if (await page.locator('#dm button[data-dm="tests"]').count())
       throw new Error('the solution still shows the Tests of the tool that was taken out');
     /* and Tools no longer lists it */
