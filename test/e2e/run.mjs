@@ -4870,7 +4870,9 @@ await test('examples: the wizard makes a project as a copy of an example, withou
       `${opens},Smart Charging Strategy,Field Service App,Orchestral Scores`,
     'the wizard does not offer its four examples',
   );
-  /* all four fit under the kinds of solution: nothing of the first step has to be scrolled to */
+  /* all four fit under the kinds of solution: nothing of the first step has to be scrolled to. That is so in the page's
+     own font: until it is there the page shows in one of the computer's, whose lines may be wider and wrap. */
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   assert(
     await page.locator('.wz-body').evaluate(body => body.scrollHeight <= body.clientHeight),
     'the first step of the wizard has to be scrolled',
