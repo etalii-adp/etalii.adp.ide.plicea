@@ -54,9 +54,10 @@ jobs:
       - name: Check the vocabulary against the glossary
         env:
           SOURCE: https://raw.githubusercontent.com/etalii-adp/etalii.adp/develop
+          REPOSITORY: ${{ github.event.repository.name }}
         run: |
           curl -fsSL "$SOURCE/.github/scripts/terminology-check.py" -o "$RUNNER_TEMP/terminology-check.py"
-          python "$RUNNER_TEMP/terminology-check.py" --name "${{ github.event.repository.name }}" --config "$SOURCE/docs/terminology-check.json"
+          python "$RUNNER_TEMP/terminology-check.py" --name "$REPOSITORY" --config "$SOURCE/docs/terminology-check.json"
 
   # A type error or a circle of imports is refused here, before develop has it. The tests are what npm test runs, cut
   # into eight parts that run at once, each on a runner of its own: one after the other they took sixteen minutes.
@@ -329,8 +330,12 @@ jobs:
           node-version: '24'
       - name: Install LilyPond 2.26.0
         if: steps.changed.outputs.run == 'true'
+        env:
+          # of the archive as LilyPond released it; a new version brings its own
+          SHA256: cd8a097a9f52cb2b9f4e7914774786f203f4fc61fcd299afcbb63c23fa5c6b24
         run: |
           curl -fsSL -o "$RUNNER_TEMP/lilypond.tar.gz" https://gitlab.com/lilypond/lilypond/-/releases/v2.26.0/downloads/lilypond-2.26.0-linux-x86_64.tar.gz
+          echo "$SHA256  $RUNNER_TEMP/lilypond.tar.gz" | sha256sum --check --strict
           tar -xzf "$RUNNER_TEMP/lilypond.tar.gz" -C "$RUNNER_TEMP"
           "$RUNNER_TEMP/lilypond-2.26.0/bin/lilypond" --version | head -1
       - name: Engrave the examples and constructs, and compare with what is committed
