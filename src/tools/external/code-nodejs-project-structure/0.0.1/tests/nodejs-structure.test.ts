@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { userTools } from '../../../../../core/loader/set';
 import { form } from '../disk/disk';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
+import { isSourcePath } from '../../../../libraries/library-project-structure/0.0.1/language';
 import { language } from '../model/language';
 import { agent, checks } from '../service/service';
 import { kind } from '../tool';
@@ -19,6 +20,15 @@ test('the language names the kind of the tool, and a new canvas is one it reads'
   assert.equal(language.fileKind, `adp/${kind.called}@0.0.1`);
   assert.equal(reads(newExampleFile()), undefined);
   assert.equal(reads(newEmptyFile()), undefined);
+});
+
+test('a file is source where nobody installed or built it and it holds more than types alone', () => {
+  for (const path of ['src/store.ts', 'store.d.test.ts', 'builder/a.mjs', 'a.d.ts.ts']) {
+    assert.equal(isSourcePath(language, path), true, path);
+  }
+  for (const path of ['node_modules/a/b.js', 'app/dist/a.js', 'store.d.ts', 'src/store.D.MTS', '.next/a.js']) {
+    assert.equal(isSourcePath(language, path), false, path);
+  }
 });
 
 test('a type the agent adds is read from its file, kept as YAML, and missed once the file does not declare it', async () => {

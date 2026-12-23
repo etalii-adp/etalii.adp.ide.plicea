@@ -12,6 +12,7 @@
     "correctness": "off"
   },
   "rules": {
+    "plicea/clear-anchors": "error",
     "plicea/linear-regex": "error",
     "plicea/reduce-initial-value": "error",
     "unicorn/no-object-as-default-parameter": "error",
