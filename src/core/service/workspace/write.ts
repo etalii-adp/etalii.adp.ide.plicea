@@ -6,9 +6,10 @@
 
    A file is written beside itself and renamed over what was there, so nobody reads half a file. */
 import { ignored, log } from '../../log';
-import { chmod, copyFile, cp, lstat, mkdir, readdir, readFile, rm, rmdir, stat, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, cp, lstat, mkdir, readdir, rm, rmdir, stat } from 'node:fs/promises';
 import { newShortGuid } from '../../storage/ids';
 import { basename, dirname, join } from 'node:path';
+import { inFolder, readBytes, readText, writeTo } from '../../files';
 import { Refused } from '../../storage/backend';
 import { besideOf } from './beside';
 import { partsOf } from './paths';
@@ -69,7 +70,7 @@ export class Stopped extends Error {}
 const exists = async (path: string): Promise<boolean> => !!(await lstat(path).catch(() => null));
 const versionAt = async (path: string): Promise<string | null> => {
   try {
-    return versionOf(await readFile(path));
+    return versionOf(await readBytes(path));
   } catch {
     return null;
   }
@@ -98,7 +99,7 @@ export async function writeWhole(file: string, bytes: Uint8Array): Promise<void>
   const beside = join(dirname(file), besideOf(basename(file), ++writes));
   const mode = (await stat(file).catch(() => null))?.mode;
   try {
-    await writeFile(beside, bytes, { flag: 'wx' });
+    await writeTo(beside, bytes, { flag: 'wx' });
     if (mode !== undefined) {
       await chmod(beside, mode & 0o777);
     }
@@ -275,7 +276,7 @@ export class Changes {
       if (step.base === null) {
         await rm(file);
       } else {
-        await writeWhole(file, await readFile(kept));
+        await writeWhole(file, await readBytes(kept));
       }
       return undefined;
     }
@@ -339,7 +340,7 @@ export class Changes {
   /* Takes back a command that was carried out (FR-022). Refused with `changed` and the file where a file it touched is
      no longer as the command left it; nothing is taken back then. */
   async takeBack(done: Done): Promise<void> {
-    const journal = JSON.parse(await readFile(join(done.journal, 'journal.json'), 'utf8')) as Journal;
+    const journal = JSON.parse(await readText(inFolder(done.journal, 'journal.json'))) as Journal;
     for (const step of journal.steps) {
       const changed = await this.changedSince(step, journal.steps);
       if (changed) {
@@ -383,7 +384,7 @@ export class Changes {
     if (first.do !== 'write' || second.do !== 'write' || first.path !== second.path) {
       return later;
     }
-    const journal = JSON.parse(await readFile(join(later.journal, 'journal.json'), 'utf8')) as Journal;
+    const journal = JSON.parse(await readText(inFolder(later.journal, 'journal.json'))) as Journal;
     const kept = join(later.journal, 'kept-0');
     await rm(kept, { force: true });
     if (first.base !== null) {
@@ -408,7 +409,7 @@ export class Changes {
       const folder = join(this.journals, name);
       let journal: Journal | undefined;
       try {
-        journal = JSON.parse(await readFile(join(folder, 'journal.json'), 'utf8')) as Journal;
+        journal = JSON.parse(await readText(inFolder(folder, 'journal.json'))) as Journal;
       } catch (error) {
         /* a journal that was never written whole: no step of it was carried out */
         log.debug('workspace/write', 'An error was let go', error);
@@ -458,7 +459,7 @@ export async function writeNew(folder: string, files: ReadonlyMap<string, string
         back.push(() => rmdir(within));
       }
       const file = join(folder, ...parts);
-      await writeFile(file, text, { flag: 'wx' });
+      await writeTo(file, text, { flag: 'wx' });
       back.push(() => rm(file));
     }
   } catch (error) {

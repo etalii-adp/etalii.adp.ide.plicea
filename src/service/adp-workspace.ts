@@ -1,8 +1,9 @@
 /* The program as it is started: node adp-workspace.mjs. The pages it serves are built into it (build.mjs). */
 import { packagedTools } from '../core/service/workspace/tools-packaged';
 import { PACKAGE_INDEX, PACKAGES, PAGE_INDEX, takenFrom, type PackageIndex } from '../core/loader/packaged';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { readBytesNow } from '../core/files';
 import { log } from '../core/log';
 import '../core/service/workspace/git-host';
 import pages from 'adp-pages';
@@ -125,7 +126,7 @@ if (toolsFolder) {
       return undefined;
     }
     const type = built.get(path)?.type ?? TYPES[path.slice(path.lastIndexOf('.') + 1)] ?? 'application/octet-stream';
-    return { type, body: readFileSync(file) };
+    return { type, body: readBytesNow(file) };
   };
 }
 /* a file the program serves or runs, by its path from the folder of the start page */

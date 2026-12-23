@@ -130,3 +130,14 @@ A regular expression is slow where two parts of it can take the same characters,
 | `/\s*,?\s*x/` | `/\s*(?:,\s*)?x/`: the second run is there only after the comma |
 | `/\d+\.?\d*/` | `/\d+(?:\.\d*)?/` |
 | `/[^:]*$/` | `text.slice(text.lastIndexOf(':') + 1)` |
+
+## What Aikido finds
+
+A file is read and written by a path that is put together while running through `src/core/files.ts`, and in the scripts through `scripts/files.mjs`: both refuse a path with `..` in it, which is what Aikido's `ts_generic_path_traversal` asks for (Peter, 2026-12-22).
+
+A finding that is wrong is silenced where it is, in a comment right above the line: first the reason, then, as its last line, `nosemgrep:` with the id of the rule. Without the id it would silence every rule, and with a line between it and the code it silences nothing.
+
+```ts
+/* Aikido takes every call named open for one that opens a file. This one shows an address in the browser.
+   nosemgrep: AIK_ts_generic_path_traversal */
+```

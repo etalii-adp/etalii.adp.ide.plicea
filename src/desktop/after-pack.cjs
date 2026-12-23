@@ -33,6 +33,9 @@ function copyTools(resources) {
     cpSync(from, join(into, one.package), { recursive: true });
     copied++;
   }
+  if (into.split(/[\\/]/).includes('..')) {
+    throw new Error(`${into} climbs out of its folder with ..`);
+  }
   writeFileSync(join(into, 'README.txt'), README);
   console.log(`  • ${copied} tools copied into ${into}`);
 }

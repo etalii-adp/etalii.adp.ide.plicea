@@ -10,7 +10,8 @@
    (`connect`, with the port of it), to try again (`again`), and to start over (`startOver`). Nothing here knows which
    file system or which network it runs on: main.ts gives it the browser's, the tests Node's. */
 import { ignored, log } from '../../log';
-import { readFile, rm } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
+import { readText } from '../../files';
 import { create, toJson } from '@bufbuild/protobuf';
 import { stringify } from 'yaml';
 import { attachAdmin } from '../../service/workspace/admin/service';
@@ -367,6 +368,9 @@ export function online(settings: OnlineSettings): Online {
     Promise.all(
       paths.map(path =>
         settings.fs.promises
+          /* Aikido does not see the check of inside(), which refuses a path that leaves the clone; and these files
+             are in the memory of the browser, not on a computer.
+             nosemgrep: AIK_ts_generic_path_traversal */
           .readFile(inside(path), 'utf8')
           .then(read => (typeof read === 'string' ? read : new TextDecoder().decode(read)))
           .catch(() => null),
@@ -469,7 +473,7 @@ async function adopted(
   email: string,
   password: string,
 ): Promise<Account | undefined> {
-  const kept = await readFile(file, 'utf8')
+  const kept = await readText(file)
     .then(text => JSON.parse(String(text)) as { session?: string })
     .catch(ignored('client/worker/online'));
   if (!kept) {

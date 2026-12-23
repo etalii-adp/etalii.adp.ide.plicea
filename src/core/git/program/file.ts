@@ -2,8 +2,9 @@
    that changed it; and for each of its lines the commit that last changed it. Every path is from the repository's
    folder, and git is asked by the rows of the table alone. A file on disk is read where it is, and never behind a
    link in the file system that leads out of the folder that is read (FR-047). */
-import { lstat, readFile, readlink, realpath } from 'node:fs/promises';
+import { lstat, readlink, realpath } from 'node:fs/promises';
 import { dirname, join, sep } from 'node:path';
+import { readBytes } from '../../files';
 import { Refused } from '../../storage/backend';
 import { logPart, type LogRead } from './log';
 import { path as inRepository } from './run';
@@ -82,7 +83,7 @@ export async function onDisk(repository: string, file: string, within = ''): Pro
   if (found.size > MOST) {
     return { text: '', missing: false, notText: TOO_LARGE };
   }
-  return sideOf(await readFile(whole));
+  return sideOf(await readBytes(whole));
 }
 
 export interface DiffRead {
