@@ -11,7 +11,7 @@ A diagram of each technology as a bar over time, through the phases of its hype.
 
 ## How it is kept
 
-One `.ghg` file.
+One `.ghg` file in YAML.
 
 ---
 

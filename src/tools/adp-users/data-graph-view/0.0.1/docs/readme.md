@@ -11,7 +11,7 @@ A diagram that draws part of a knowledge graph, as a query picks it, each kind o
 
 ## How it is kept
 
-One `.gview` file.
+One `.gview` file in YAML.
 
 ---
 

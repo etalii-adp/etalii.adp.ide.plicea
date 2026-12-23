@@ -1,9 +1,10 @@
 /* How a PDF document is shared by a collaboration (spec 102): its passages, each an object of its own (objects.ts), and
-   its file, which is JSON, as what a guest's page reads. The PDF file itself is not sent: a guest sees what is marked.
+   its file, which is YAML, as what a guest's page reads. The PDF file itself is not sent: a guest sees what is marked.
    Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { PdfDocument } from '../../document';
 import { isPdfDocument, PDF_LINES, pdfDocOf, pdfNeedsIds, pdfSharedOf, type PdfObject } from './objects';
+import { form as disk } from '../../disk/disk';
 
 export const form: Sharing = kit =>
   kit.jsonForm<PdfDocument, PdfObject>({
@@ -17,4 +18,5 @@ export const form: Sharing = kit =>
     docOf: pdfDocOf,
     rewrite: pdfNeedsIds,
     wrong: 'A PDF document names a PDF file and holds the passages marked in it.',
+    text: disk.text,
   });

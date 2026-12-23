@@ -78,6 +78,8 @@ interface Opened {
   path: string;
   form: ItemsForm<unknown>;
   version: string;
+  /* the text its file has */
+  text: string;
   document: unknown;
 }
 
@@ -287,7 +289,8 @@ export class ItemIndex {
         `${node.path} cannot be read by its tool. ${error instanceof Error ? error.message : String(error)}`,
       );
     }
-    return { node, path: this.host.documentOf(this.project, node) ?? node.path, form, version: read.version, document };
+    const path = this.host.documentOf(this.project, node) ?? node.path;
+    return { node, path, form, version: read.version, text: read.text, document };
   }
 
   /* The documents that follow messages: each that holds the id of one updates its own document (ItemsForm.update),
@@ -315,7 +318,7 @@ export class ItemIndex {
           `${one.node.found.name} would hold two items that share the id ${twice}: two items of one document cannot be linked. Nothing was changed.`,
         );
       }
-      const written = one.form.write(document);
+      const written = one.form.write(document, one.text);
       changes.push({ node: one.node, path: one.path, version: one.version, text: written });
     }
     return changes;

@@ -18,6 +18,7 @@ import {
   textsArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
+import { form } from '../../disk/disk';
 import { meta } from './meta';
 import type { DependencyDocument, DependencyState } from '../../document';
 import {
@@ -572,13 +573,13 @@ export const agent: AgentForm<Doc> = {
   about:
     'A dependency graph shows what depends on what: named nodes, each placed freely across (x, its left edge) and on a row (a whole number, 0 at the top), and dependencies between them. A dependency from one node to another means the first depends on the second (it needs it first); it is drawn out of the right side of the first into the left side of the second, so what depends on something usually stands to its left. A node may say how far it is (todo, doing, blocked, done) and who looks after it. Read a graph before you change it. Name a node by its id where you can.',
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { elements: [], relations: [] };
+    const doc: unknown = source.trim() ? form.text.read(source) : { elements: [], relations: [] };
     if (!isDocument(doc)) {
       throw new Error('A dependency graph has nodes and the dependencies between them.');
     }
     return current(doc);
   },
-  write: doc => JSON.stringify(doc, null, 2) + '\n',
+  write: form.text.write,
   describe,
   functions: withMeta(functions, meta),
 };

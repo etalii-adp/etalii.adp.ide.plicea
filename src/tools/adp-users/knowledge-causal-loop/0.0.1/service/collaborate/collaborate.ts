@@ -5,6 +5,7 @@ import type { SharedForm } from '../../../../../ide/ide-collaboration/0.0.1/publ
 import type { Lines } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import { LOOPS_LINES, loopsDocOf, loopsNeedIds, loopsSharedOf, type LoopsDocument, type LoopsShared } from './objects';
 import { present } from '../../../../../../core/platform/present';
+import { form as disk } from '../../disk/disk';
 
 const isDocument = (value: unknown): value is LoopsDocument =>
   typeof value === 'object' &&
@@ -14,7 +15,7 @@ const isDocument = (value: unknown): value is LoopsDocument =>
   Array.isArray((value as LoopsDocument).loops);
 const EMPTY: LoopsDocument = { variables: [], links: [], loops: [] };
 
-/* A causal loop diagram's file is JSON of its document, which a guest's page reads as the host's does. A guest is
+/* A causal loop diagram's file is YAML of its document, which a guest's page reads as the host's does. A guest is
    welcomed with its objects, so that both hold the same ids and the same order of the variables. */
 export const form: SharedForm = {
   kind: 'causalloop',
@@ -57,10 +58,10 @@ export const form: SharedForm = {
       return { error: 'The causal loop diagram cannot be read.' };
     }
   },
-  pageText: (_identity, shared) => JSON.stringify(loopsDocOf(shared as LoopsShared), null, 2) + '\n',
+  pageText: (identity, shared) => disk.text.shared(identity, loopsDocOf(shared as LoopsShared)),
   pageDoc: text => {
     try {
-      const doc: unknown = JSON.parse(text);
+      const doc: unknown = disk.text.read(text);
       return isDocument(doc) ? { doc } : { error: 'A causal loop diagram has variables, links and loops.' };
     } catch {
       return { error: 'The causal loop diagram cannot be read.' };

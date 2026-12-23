@@ -19,7 +19,7 @@ A diagram of how the C# code of a .NET project fits together: its classes, inter
 
 ## How it is kept
 
-A `.netstructure` file, in the folder of the project or any folder below it. It holds where everything is on the canvas and how it is linked; the C# files are only read, never changed.
+A `.structure.adp` file in YAML, in the folder of the project or any folder below it. It holds where everything is on the canvas and how it is linked; the C# files are only read, never changed. An older `.netstructure` file still opens.
 
 ## Where it got its ideas
 

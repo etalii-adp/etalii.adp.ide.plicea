@@ -382,7 +382,7 @@ export async function agentTools(
               ...(prepared !== undefined ? { prepared } : {}),
             });
             return {
-              text: done.document === undefined ? undefined : form.write(done.document),
+              text: done.document === undefined ? undefined : form.write(done.document, text),
               label: done.label && `Agent: ${done.label}`,
               answer: {
                 said: done.said,

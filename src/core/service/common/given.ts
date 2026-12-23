@@ -10,7 +10,7 @@ import { newDiskName } from '../../disk/names';
 import type { Folder, Part } from '../../disk/project';
 import { SHARED_HEADER, type Settings } from '../../disk/settings';
 import type { Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
-import { keptName, SETTINGS_FILE } from '../../storage/rules';
+import { isOwnAdp, keptName } from '../../storage/rules';
 import { toolOf as typeOf } from '../../platform/kind';
 import { present } from '../../platform/present';
 
@@ -87,7 +87,7 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
   if (!asFolder(kind)) {
     part.text = keptAs(kind.name, given.document ?? '');
     /* a kind that is kept as an .adp of its own says its id, name, kind and icon in that file */
-    if (kind.storedSuffix === SETTINGS_FILE) {
+    if (isOwnAdp(kind)) {
       part.adp = true;
     }
     return part;

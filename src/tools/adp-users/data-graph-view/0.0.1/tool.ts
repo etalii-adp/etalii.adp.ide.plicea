@@ -20,6 +20,7 @@ export const at = 120;
 export const needs = [
   { tool: 'data-knowledge-graph', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-graph-query', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 

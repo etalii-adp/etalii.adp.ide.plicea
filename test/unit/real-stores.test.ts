@@ -27,6 +27,7 @@ import { FAULTS, FINE, make, repair, type Fault } from '../errors/make.mjs';
 import { fileOf, makeLarge } from '../git/large.mjs';
 import { adp, commit, moments, tempFolder, write } from './on-disk';
 import { account, program, SILENT, type Page } from './program';
+import { parse } from 'yaml';
 import { Refused } from '../../src/core/storage/backend';
 import { hierarchy, refused, soon } from './support';
 
@@ -501,7 +502,7 @@ test('the agent reads and changes a causal loop diagram through its functions (a
     }
     throw new Error('the agent did not answer');
   };
-  const onDisk = async () => JSON.parse(await readFile(join(folder, 'growth.cld'), 'utf8')) as typeof cld;
+  const onDisk = async () => parse(await readFile(join(folder, 'growth.cld'), 'utf8')) as typeof cld;
 
   /* a model that reads the diagram the person has open, adds a variable, and says so */
   const { createServer } = await import('node:http');

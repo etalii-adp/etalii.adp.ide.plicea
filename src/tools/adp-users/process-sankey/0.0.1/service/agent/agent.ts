@@ -17,6 +17,7 @@ import {
   textArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
+import { form } from '../../disk/disk';
 import { meta } from './meta';
 import type { SankeyDocument, SankeyFlow, SankeyNode } from '../../document';
 import {
@@ -660,13 +661,13 @@ export const agent: AgentForm<Doc> = {
   about:
     'A Sankey diagram follows a quantity that is kept as it moves, such as money through an income statement or energy from its sources to its uses, and shows how it divides and combines: nodes, and flows from one node to another, each with a value. A bar is as tall as what passes through its node and a band as thick as its value, on one scale. The diagram lays itself out: a node is one column right of what flows into it unless it states a column, and the one thing to arrange is the order of the nodes within a column. A format such as "€{value}M" says what a value is counted in. Read a diagram before you change it. Name a node by its id where you can.',
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { sankey: VERSION, nodes: [], flows: [] };
+    const doc: unknown = source.trim() ? form.text.read(source) : { sankey: VERSION, nodes: [], flows: [] };
     if (!isDocument(doc)) {
       throw new Error('A Sankey diagram has nodes and the flows between them.');
     }
     return doc as Doc;
   },
-  write: doc => JSON.stringify(doc, null, 2) + '\n',
+  write: form.text.write,
   describe,
   functions: withMeta(functions, meta),
 };

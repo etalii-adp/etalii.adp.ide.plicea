@@ -5,6 +5,7 @@
    (src/tools/base/collaborate/0.0.1/forms.ts), and nothing here names one. Nothing here reads a
    disk, draws, or knows a network. */
 import type { DocumentIdentity } from '../../disk/identity';
+import type { TextForm } from '../../platform/disk';
 import type { Lines, Shared, SharedObject } from './patch';
 
 /* what a text a guest is welcomed with reads as: what identifies the document, and its objects */
@@ -64,6 +65,9 @@ export interface JsonKind<D, O extends SharedObject> {
   /* what a guest's page is told where the text it wrote is no document of the kind */
   wrong: string;
   companions?: (doc: D) => readonly string[];
+  /* how the text of the file of a document is read and written, where that is YAML (src/core/disk/yaml-document.ts): JSON
+     without it */
+  text?: TextForm<D>;
 }
 
 /* What collaborate hands a tool that says how its document is shared (src/tools/base/collaborate/0.0.1/service/forms.ts):

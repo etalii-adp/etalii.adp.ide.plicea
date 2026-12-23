@@ -12,7 +12,7 @@ A designer for the knowledge graph of a solution: its nodes, their types and the
 
 ## How it is kept
 
-A folder with `graph.yaml`.
+A folder with `graph.adp`, in YAML.
 
 ---
 

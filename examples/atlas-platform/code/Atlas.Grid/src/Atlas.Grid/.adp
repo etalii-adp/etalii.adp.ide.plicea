@@ -4,7 +4,7 @@ name: "Atlas.Grid"
 kind: adp/code-net-project@0.0.1
 tools: [adp/code-net-project-structure]
 children:
-  - { id: 0sxy8a4ubx6yohyo5zx7j68in, file: Structure.netstructure, name: "Structure", kind: adp/code-net-project-structure@0.0.1 }
+  - { id: 0sxy8a4ubx6yohyo5zx7j68in, file: Atlas.Grid.structure.adp }
   - { id: datjh1twqu3c6d9mciz7ndyr8, folder: Losses }
   - { id: a49a15llejqa3lcrntumpm93s, folder: Metering }
   - { id: co7f9jng83ucdxyuvoo6i28ng, folder: Monitoring }

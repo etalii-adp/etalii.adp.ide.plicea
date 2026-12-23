@@ -11,7 +11,7 @@ A diagram of how far along the curve of the hype each technology is, each dot co
 
 ## How it is kept
 
-One `.radar.yaml` file.
+One `.radar` file in YAML. An older `.radar.yaml` file still opens.
 
 ---
 

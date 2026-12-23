@@ -12,7 +12,7 @@ children:
   - { id: hvi3bww6vpt11k1fddn2i49yu, file: data-quality-dynamics.cld, name: "Data quality dynamics", kind: adp/knowledge-causal-loop@0.0.1 }
   - { id: 65b0r53a5c968xq9j5cptnxxa, file: smart-grid.url, name: "Smart grid", kind: adp/content-bookmark-website@0.0.1 }
   - { id: 36wyujie6fnwnzp5t6cnxyrdj, file: adp-documentation.url, name: "ADP documentation", kind: adp/content-bookmark-website@0.0.1 }
-  - { id: c3h4uradglho8pxqbgl8adzff, file: data-quality-policy.pdf.json, name: "Data quality policy", kind: adp/document-pdf@0.0.1 }
+  - { id: c3h4uradglho8pxqbgl8adzff, file: data-quality-policy.adp }
   - { id: 8cfffn46scm9sp0e08zrwecg1, file: meter-reading-journey.svg, name: "Journey of a meter reading", kind: adp/document-svg@0.0.1 }
   - { id: 79zdtf8ic6kde3dvgqb9i8g2w, file: substation-inspection.jpg, name: "Substation inspection", kind: adp/document-image@0.0.1 }
   - { id: 03wcmr4u5zzjl45o1o9pqa7wr, file: release-banner.png, name: "Release banner", kind: adp/document-image@0.0.1 }

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/code-net-project-structure/settings-schema.json",
   "title": ".NET C# Project Structure",
-  "description": "The settings of the canvas of a .NET project's structure, as its .adp file keeps them. It is kept as one file, *.netstructure, so it has no folder of its own.",
+  "description": "What the .adp file of the canvas of a .NET project's structure says of the element: its id, name, kind, icon and the colour of its icon. It is kept as one file, <name>.structure.adp, in YAML, which holds the canvas after them (project-format.md, section 19); it has no folder of its own.",
   "type": "object",
   "allOf": [
     {
@@ -13,11 +13,67 @@
     "kind": {
       "const": "adp/code-net-project-structure@0.0.1"
     },
-    "file": {
-      "description": "The name of its file, where that is not made from its name. It ends in .netstructure.",
-      "type": "string",
-      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
-      "pattern": "\\.netstructure$"
+    "elements": {
+      "description": "What is on the canvas, one to a line: a C# type, a figure or a note.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "is",
+          "x",
+          "y",
+          "width",
+          "height"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "is": {
+            "enum": [
+              "type",
+              "figure",
+              "note"
+            ]
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "relations": {
+      "description": "The arrows, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "unevaluatedProperties": false

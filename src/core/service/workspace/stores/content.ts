@@ -243,8 +243,15 @@ export function documentOf(disk: DiskProject, node: Node): string | undefined {
   if (!node.found.folder) {
     return node.path;
   }
-  const first = disk.kind(node)?.storedFiles[0];
-  return first ? join(node.path, keptName(first, node.found.disk)) : undefined;
+  const kind = disk.kind(node);
+  if (!kind?.storedFiles.length) {
+    return undefined;
+  }
+  /* the document of a folder made before its file had another name is read under the name it had (ToolKind.also) */
+  const name = keptName(kind.storedFiles[0], node.found.disk);
+  const there = node.held?.files;
+  const before = there?.includes(name) ? undefined : kind.alsoSuffixes.find(older => there?.includes(older));
+  return join(node.path, before ?? name);
 }
 
 /* the item whose document names a file, and the folder that document is in, from the project's root folder */
@@ -524,6 +531,9 @@ export function serveContent(workspace: Workspace): void {
     async (request, call) => {
       const { disk } = await opened(request, call);
       const node = await nodeOf(disk, request.itemId);
+      if (node.found.folder && disk.kind(node)?.alsoSuffixes.length) {
+        await disk.children(node);
+      }
       const path = documentOf(disk, node);
       if (path === undefined) {
         /* a folder whose own .adp cannot be read is of no kind: it has no document, and says why (FR-017) */

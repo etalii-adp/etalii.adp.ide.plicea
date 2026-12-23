@@ -2,7 +2,7 @@
    disk and was never entered, and what is wrong between the two. It is a function of the settings and the listing: it
    reads no disk and writes nothing. */
 import { shortGuidOf } from '../storage/ids';
-import { isAdpDocument, keptNames, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
+import { isAdpDocument, isOwnAdp, keptNames, PREVIEW_FILE, SETTINGS_FILE, USER_SETTINGS_FILE } from '../storage/rules';
 import { join, kindError, settingsPath, type Carried, type DiskError } from './errors';
 import { foldedName, refusedName } from './names';
 import type { Read, Settings } from './settings';
@@ -167,7 +167,7 @@ export function readLevel(
         ? 'Nothing read it.'
         : 'error' in read
           ? read.error
-          : named && named.storedSuffix !== SETTINGS_FILE
+          : named && !isOwnAdp(named)
             ? `It names the kind ${read.identity.kind}, which is not kept as an ${SETTINGS_FILE} of its own.`
             : undefined;
       if (!read || 'error' in read || why) {

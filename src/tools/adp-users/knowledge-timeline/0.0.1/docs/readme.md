@@ -12,7 +12,7 @@ A diagram of what lasts how long, the moments that matter and what leads to what
 
 ## How it is kept
 
-One `.tml` file.
+One `.tml` file in YAML.
 
 ---
 
