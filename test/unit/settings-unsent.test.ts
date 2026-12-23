@@ -87,3 +87,40 @@ test('a change the storage tells of while the page waits for its answer is not s
   assert.deepEqual(personal.get().collaborate?.relays, SET);
   assert.equal(personal.unsent(), false);
 });
+
+test('two changes right after each other: what the storage tells of the first does not undo the second', async () => {
+  browser.localStorage = store();
+  let told: ((event: { changes: Uint8Array }) => void) | undefined;
+  const answers: Array<() => void> = [];
+  const link = {
+    listen: (_store: string, _project: string, apply: typeof told) => (told = apply),
+    call: (method: { name: string }) =>
+      method.name === 'Read'
+        ? Promise.resolve({ signedIn: true, providers: [], ways: [], accounts: [], settings: OLD })
+        : new Promise<object>(done => answers.push(() => done({}))),
+  } as unknown as Link;
+  const tells = (theme: string): void => {
+    const settings = create(SettingsSchema, { ...OLD, theme });
+    told?.({ changes: toBinary(IdentityChangesSchema, create(IdentityChangesSchema, { settings })) });
+  };
+  const turn = (): Promise<void> => new Promise(resolve => setTimeout(resolve, 0));
+  await new IdentityStore(link).load();
+  personal.set({ theme: 'light' });
+  personal.set({ theme: 'dark' });
+  tells('light');
+  assert.equal(personal.get().theme, 'dark', 'the first theme came back');
+  answers[0]();
+  await turn();
+  assert.equal(personal.get().theme, 'dark');
+  tells('dark');
+  /* a change made in another window after it, told before this page has its answer, is the one that holds */
+  tells('light');
+  assert.equal(personal.get().theme, 'dark');
+  answers[1]();
+  await turn();
+  assert.equal(personal.get().theme, 'light', 'the change of the other window was lost');
+  assert.equal(personal.unsent(), false);
+  /* with nothing on its way, what is told is taken at once */
+  tells('dark');
+  assert.equal(personal.get().theme, 'dark');
+});
