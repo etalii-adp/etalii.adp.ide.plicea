@@ -222,7 +222,7 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   const level = shown.levels.find(one => one.id === shown.level);
   const seeking = !!shown.sought;
   /* the rows whose panel is open: none until one is opened; while the field searches, every panel with a setting it
-     finds */
+     finds, and that of the one row it finds */
   const [opened, open] = useState<ReadonlySet<string>>(new Set());
   const rows = seeking
     ? shown.rows.filter(
@@ -233,7 +233,7 @@ export function useSettingsDialog({ shown, on }: { shown: SettingsShown; on: Set
   const foldOf = (row: SettingRow): Fold =>
     !row.panel?.length
       ? 'none'
-      : opened.has(row.key) || (seeking && row.panel.some(one => rowFound(shown.sought, one)))
+      : opened.has(row.key) || (seeking && (rows.length === 1 || row.panel.some(one => rowFound(shown.sought, one))))
         ? 'open'
         : 'folded';
   const toggle = (key: string): void => {

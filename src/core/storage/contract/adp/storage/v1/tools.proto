@@ -6,7 +6,7 @@ syntax = "proto3";
 package adp.storage.v1;
 
 service Tools {
-  // A call of one tool's service, for an item of the tool's kind.
+  // A call of one tool's service, for an item of the tool's kind, or for one the tool was added to.
   rpc Call(ToolCallRequest) returns (ToolCallAnswer);
   // What a setting of a tool comes to on the computer the program runs on, as the program a path leads to and its
   // version, for the Settings dialog.
@@ -21,6 +21,9 @@ message ToolCallRequest {
   string name = 3;
   // Its arguments, as JSON, checked against what the call declares it takes.
   string arguments = 4;
+  // The tool that answers where that is not the one of the item's kind: a tool without a kind that was added to the
+  // item, by its type, as adp/code-net-analysis-sonar. Empty for the tool of the item's kind.
+  string tool = 5;
 }
 
 message ToolCallAnswer {

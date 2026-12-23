@@ -82,3 +82,34 @@ test('the calls the agent may make are functions on an item of their kind, named
   await assert.rejects(run.run({ item: 'project0000000000000000000', script: 'start' }), /is no Node\.JS Project/);
   await assert.rejects(run.run({ item: 'gone', script: 'start' }), /No item has the id "gone"/);
 });
+
+test('the calls of a tool without a kind are functions on the items it was added to, and refused for another', async () => {
+  const added = {
+    type: 'adp/code-net-analysis-sonar',
+    called: 'code-net-analysis-sonar',
+    name: 'sonar',
+    label: '.NET Sonar analysis',
+    calls: {
+      look: {
+        title: 'Look',
+        arguments: { type: 'object' as const, properties: {} },
+        run: (_: unknown, host: ToolServiceHost) => ({ of: host.item }),
+        agent: {
+          description: 'Looks.',
+          meta: { title: 'Look', effect: { does: 'reads' as const } },
+          said: (answer: unknown) => JSON.stringify(answer),
+        },
+      },
+    },
+    configured: [],
+  };
+  const withTools = {
+    ...disk,
+    toolsOf: (node: Node) => (node.id.startsWith('project') ? [added.type] : []),
+  } as unknown as Parameters<typeof callTools>[0];
+  const look = callTools(withTools, hostOf, undefined, undefined, [added]).find(one => one.name === 'sonar_look');
+  assert.ok(look, 'the agent has the function');
+  const answer = await look.run({ item: 'project0000000000000000000' });
+  assert.match(String((answer as { said: string }).said), /project0/);
+  await assert.rejects(Promise.resolve(look.run({ item: 'package0000000000000000000' })), /is not added to "run"/);
+});

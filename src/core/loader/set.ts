@@ -58,6 +58,9 @@ export interface ToolSet extends SharedTools {
   /* the functions the tools without a kind offer the agent on no document, each with the tool's name and what it
      reaches (src/core/platform/service/functions.ts) */
   readonly functions?: readonly NamedFunctions[];
+  /* what the ways that tools without a kind add to an item (ToolClient.adds) ask their own service, as an analysis of a
+     .NET solution: answered for the items such a tool was added to alone */
+  readonly addedCalls?: readonly AddedCalls[];
   /* what is wrong in the file of a document of a kind beside what keeps its tool from reading it, by the name of its
      kind (src/core/platform/service/statement.ts, DocumentChecks) */
   readonly checks?: Readonly<Record<string, DocumentChecks | FindingChecks>>;
@@ -76,6 +79,16 @@ export interface NamedFunctions {
   readonly named: ToolNamed;
   readonly io?: ToolIo;
   readonly functions: readonly ToolFunction[];
+}
+
+/* the calls of one tool without a kind, for the items it was added to (Item.tools) */
+export interface AddedCalls {
+  /* its folder, as its io names it to ide-io and as an item names it, after adp/ */
+  readonly tool: string;
+  /* the name its settings are kept under and what a person calls it */
+  readonly named: ToolNamed;
+  readonly io?: ToolIo;
+  readonly calls: ToolCalls;
 }
 
 /* what an entry point gives: the set of the user portal, the administration portal's where it serves that, and the
@@ -203,6 +216,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     agents: Object.assign({}, ...all.map(set => set.agents ?? {})),
     calls: Object.assign({}, ...all.map(set => set.calls ?? {})),
     functions: all.flatMap(set => set.functions ?? []),
+    addedCalls: all.flatMap(set => set.addedCalls ?? []),
     checks: Object.assign({}, ...all.map(set => set.checks ?? {})),
     settingsSchemas: all.flatMap(set => set.settingsSchemas ?? []),
   };

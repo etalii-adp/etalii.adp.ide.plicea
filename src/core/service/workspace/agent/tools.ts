@@ -29,6 +29,7 @@ import { LINKS_ABOUT, linkTools } from './links';
 import { namedFunctionTools } from '../tool-functions';
 import { toolServiceHost } from '../tool-host';
 import { toolOf } from '../../../platform/kind';
+import { addedToolsOn } from '../added-tools';
 import { callTools } from './calls';
 import type { AgentTool, AgentToolAnswer } from './function';
 import { documentFunctionFaults, schemaFaults } from './schemas';
@@ -394,12 +395,13 @@ export async function agentTools(
         },
       })),
   );
-  /* the calls of a tool's service the agent may make too, on an item of its kind (calls.ts) */
+  /* the calls of a tool's service the agent may make too, on an item of its kind or one it was added to (calls.ts) */
   const called = callTools(
     opened.disk,
-    (node, kind) => toolServiceHost(workspace, accountOf(workspace, call), opened, node, kind),
+    (node, tool, configured) => toolServiceHost(workspace, accountOf(workspace, call), opened, node, tool, configured),
     focused && toolOf(kindOf(opened, focused)),
     (description, meta) => toldOf(description, meta, true),
+    await addedToolsOn(workspace, accountOf(workspace, call), opened),
   );
   const hierarchy = hierarchyTools(workspace, opened, nextCall, node => !!formOf(opened, node));
   const links = linkTools(workspace, opened.disk.id, nextCall);

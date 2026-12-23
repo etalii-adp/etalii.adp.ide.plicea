@@ -195,6 +195,8 @@ const USED_BY_ONE: Record<string, string> = {
   'shell.viewOf': 'how a plane was left, for any tool with a plane',
   'links.link': 'links items of several documents as one command, for any tool that makes an item as one that exists',
   'shell.shownAs': 'the way an item shows now, which any tool that draws a document itself reads',
+  'shell.openText': 'opens a file as text at a line, for any tool that says where in a file something is',
+  'settings.open': 'opens the settings at those of a tool, for any tool that cannot start without one of them',
   'debug.start': 'debugs a program through a connection to its debugger, for any tool that starts programs',
   'debug.debugging': 'whether a program is debugged now, for any tool that starts programs to be debugged',
 };

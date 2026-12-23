@@ -583,9 +583,10 @@ const IMAGES = [
     view: 'canvas',
     ready: '#doc .card',
   },
-  /* taken on the program by test/e2e/net-packages.mjs and test/e2e/claude-project.mjs (readme.md), and only copied
+  /* taken on the program by test/e2e/net-packages.mjs, test/e2e/net-analysis.mjs and test/e2e/claude-project.mjs (readme.md), and only copied
      here */
   { file: 'code-net-packages.png', tools: ['code-net-packages'], taken: false },
+  { file: 'code-net-analysis-sonar.png', tools: ['code-net-analysis-sonar'], taken: false },
   { file: 'claude-project-viewer.png', tools: ['ai-anthropic-project'], taken: false },
 ];
 

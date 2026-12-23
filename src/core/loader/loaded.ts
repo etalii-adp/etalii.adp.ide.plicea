@@ -466,7 +466,8 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
 }
 
 /* A set with a loaded version of a tool without a kind that is called by a name of its own (ToolNamed), as OSM
-   Overpass, in place of the one it came with: the functions it offers the agent on no document are the version's. */
+   Overpass, in place of the one it came with: the functions it offers the agent on no document, and the calls of the ways
+   it adds, are the version's. */
 function withNamed(set: ToolSet, one: LoadedTool): ToolSet {
   const { named, io } = one.shared;
   if (!named) {
@@ -480,6 +481,10 @@ function withNamed(set: ToolSet, one: LoadedTool): ToolSet {
     functions: [
       ...(set.functions ?? []).filter(each => each.tool !== tool),
       ...(functions.length ? [{ tool, named, ...(io ? { io } : {}), functions }] : []),
+    ],
+    addedCalls: [
+      ...(set.addedCalls ?? []).filter(each => each.tool !== tool),
+      ...(one.service?.calls ? [{ tool, named, ...(io ? { io } : {}), calls: one.service.calls }] : []),
     ],
   };
 }
@@ -513,7 +518,11 @@ export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySe
       checks: without(next.checks ?? {}, kind.name),
     };
   }
-  return { ...next, functions: (next.functions ?? []).filter(one => !off.has(one.tool)) };
+  return {
+    ...next,
+    functions: (next.functions ?? []).filter(one => !off.has(one.tool)),
+    addedCalls: (next.addedCalls ?? []).filter(one => !off.has(one.tool)),
+  };
 }
 
 /* where a loaded tool can run: as its package says, or, of a package that says nothing, as its code says; a tool that
@@ -765,6 +774,18 @@ export function setOfPackages(
               named: one.shared.named,
               ...(one.shared.io ? { io: one.shared.io } : {}),
               functions: one.service.functions,
+            },
+          ]
+        : [],
+    ),
+    addedCalls: tools.flatMap(one =>
+      !one.shared.kind && one.shared.named && one.service?.calls
+        ? [
+            {
+              tool: one.package.tool,
+              named: one.shared.named,
+              ...(one.shared.io ? { io: one.shared.io } : {}),
+              calls: one.service.calls,
             },
           ]
         : [],

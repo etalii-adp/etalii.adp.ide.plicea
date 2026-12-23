@@ -584,6 +584,7 @@ export type DocMode =
   | 'text'
   | 'visualize'
   | 'tests'
+  | 'analysis'
   | 'structure'
   | 'compare'
   | 'resolve';

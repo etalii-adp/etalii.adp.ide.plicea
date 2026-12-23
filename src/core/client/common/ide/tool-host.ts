@@ -20,9 +20,10 @@ import {
   repositoryOf,
   unwritable,
 } from './model';
-import { inspect, openDoc, pick, uninspect } from './open';
+import { inspect, openAsText, openDoc, pick, uninspect } from './open';
 import { pagePortal } from './portal';
-import { toolSetting } from './layered';
+import { PAGES, toolSetting } from './layered';
+import { openSettings } from './settings';
 import { onItsWay, undo } from './undo';
 import { debugPart, linksPart, problemsPart } from './given-parts';
 import { failed } from './failed';
@@ -68,6 +69,7 @@ export const toolHost: ToolHost = {
     animated: () => state.animated,
     animate: toggleAnimated,
     openDoc,
+    openText: openAsText,
     openNow,
     higher,
     editor,
@@ -129,8 +131,8 @@ export const toolHost: ToolHost = {
   },
   properties: { inspected: () => state.inspected, inspect, uninspect, leads },
   problems: {
-    report: (item, found) => {
-      problemsPart().report(item, found);
+    report: (item, found, from) => {
+      problemsPart().report(item, found, from);
     },
     failed: (item, message) => {
       failed(message, undefined, item);
@@ -149,7 +151,12 @@ export const toolHost: ToolHost = {
     itemIcon: item => ico(item.icon || KINDS[item.kind].icon, 'c-' + iconColour(item)),
   },
   /* the settings (ide-settings): what holds of a tool's settings on the levels of the project */
-  settings: { setting: toolSetting },
+  settings: {
+    setting: toolSetting,
+    open: (words, kept) => {
+      openSettings(PAGES.tools, words, kept);
+    },
+  },
   /* linking items of several documents (ide-links): the entry Link of an element's context menu, where the page was
      given the part that links */
   links: {
@@ -160,7 +167,7 @@ export const toolHost: ToolHost = {
   },
   /* what a tool's page asks its own service, and what that service tells it (ide-io) */
   service: {
-    call: (item, name, args) => openedProject().tools.call(item.id, name, args ?? {}),
+    call: (item, name, args, tool) => openedProject().tools.call(item.id, name, args ?? {}, tool),
     on: (kind, topic, run) => openedProject().tools.on(kind, topic, run),
   },
   /* debugging a program a tool starts under its debugger (ide-debug), where the page was given the part that debugs */

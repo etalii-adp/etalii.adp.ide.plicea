@@ -237,7 +237,8 @@ export interface ToolIo {
      ide-io allows those hosts too, for the person whose settings name them */
   readonly configuredHosts?: true;
   /* true where it speaks over a WebSocket with a program it started on this computer, at the loopback alone, as the
-     Node.js tools speak with the inspector of the program they debug (ToolCallIo.connect) */
+     Node.js tools speak with the inspector of the program they debug (ToolCallIo.connect), or asks a server that runs on
+     this computer over http, as a local SonarQube (ToolCallIo.ask) */
   readonly loopback?: true;
 }
 

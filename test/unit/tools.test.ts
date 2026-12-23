@@ -444,11 +444,35 @@ test('a tool without a kind that is called by a name of its own has settings, ag
       ? ((await import(`../../${at(folder)}/client/client.ts`)) as { tool: ToolClient })
       : { tool: undefined };
     if (tool) {
-      assert.deepEqual(Object.keys(tool).sort(), ['named', 'settings'], `${folder} shows nothing but its settings`);
+      /* it may add ways to show the items a person adds it to, which its calls are then answered for */
+      assert.deepEqual(
+        Object.keys(tool).sort(),
+        [...(tool.adds ? ['adds'] : []), 'named', 'settings'],
+        `${folder} shows nothing but its settings and what it adds`,
+      );
+      for (const added of tool.adds ?? []) {
+        const of = byName.get(added.kind);
+        assert.ok(of, `${folder} adds a way to ${added.kind}, which is no kind of the catalogue`);
+        assert.ok(added.added, `${folder} is called by a name of its own, so a person adds its ways`);
+        assert.ok(
+          shared.needs?.some(need => need.tool === folderOf(of) && !need.optional),
+          `${folder} adds a way to ${added.kind} and is not made of it`,
+        );
+      }
+      /* a library or a tool of settings alone keeps the files its work needs; one that shows something keeps to those */
+      assert.deepEqual(
+        tool.adds ? readdirSync(client(folder)).filter(file => !OWN.includes(file)) : [],
+        [],
+        `${folder} holds a file no folder of a tool has`,
+      );
       assert.equal(tool.named, shared.named, `${folder} is called the same on both sides`);
     }
     const functions = userTools().functions?.find(one => one.tool === folder);
-    assert.ok(tool?.settings?.length || functions?.functions.length, `${folder} has neither settings nor functions`);
+    const calls = userTools().addedCalls?.find(one => one.tool === folder);
+    assert.ok(
+      tool?.settings?.length || functions?.functions.length || calls,
+      `${folder} has neither settings nor functions`,
+    );
   }
 });
 

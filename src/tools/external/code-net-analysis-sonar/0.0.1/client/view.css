@@ -1,0 +1,963 @@
+/* What the .NET Sonar analysis draws: one row with its pages and the search, and under it a page that fills all the
+   room there is. The overview is a grid that has no scroll of its own where the document area is large enough, and one
+   column that scrolls where it is narrow. The colours are Plicea's own; a heat map mixes its one hue with the
+   background of the document area, so that both themes have it. */
+.sa {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  container-type: inline-size;
+}
+.sa-ago,
+.sa-dim,
+.sa em {
+  color: var(--muted);
+  font-style: normal;
+}
+.sa-grow {
+  flex: 1;
+  min-width: 0;
+}
+.sa-with {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.crumbs .side .sa-run {
+  height: 22px;
+  padding: 0 8px 0 6px;
+}
+.sa-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding-right: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.sa-page {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.sa-page > * {
+  flex: 1;
+  min-width: 0;
+}
+.sa-none {
+  margin: 0;
+  padding: 12px;
+  color: var(--muted);
+}
+
+/* the steps of an analysis that runs, and what is said of one that failed */
+.sa-steps {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.sa-steps > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+}
+.sa-steps > .now {
+  color: var(--fg);
+}
+.sa-steps > em {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sa-steps > .now .i {
+    animation: sa-turn 1.4s linear infinite;
+  }
+}
+@keyframes sa-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.sa-failed {
+  flex: none;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 8px 8px 12px;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--red) 9%, var(--editor));
+}
+.sa-failed > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sa-failed p {
+  margin: 3px 0 0;
+}
+.sa-failed > .i {
+  margin-top: 1px;
+}
+.sa-note {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+}
+.sa-output {
+  flex: 0 0 34%;
+  display: flex;
+  flex-direction: column;
+  min-height: 120px;
+  border-bottom: 1px solid var(--line);
+}
+.sa-output > * {
+  flex: 1;
+  min-height: 0;
+}
+.sa-chips {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.sa-chips .chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 320px;
+  height: 22px;
+  padding-left: 9px;
+  border-radius: 11px;
+  background: var(--sel);
+}
+.sa-chips .chip > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-chips .chip .ib {
+  width: 20px;
+  height: 20px;
+}
+.sa-chips .chip .i {
+  width: 12px;
+  height: 12px;
+}
+
+/* the overview */
+.sa-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(200px, 1.25fr) minmax(150px, 1fr);
+  grid-template-areas:
+    'stats stats stats'
+    'where todo todo'
+    'where bad rules';
+  gap: 1px;
+  overflow: auto;
+  background: var(--line);
+}
+.sa-overview > * {
+  background: var(--editor);
+}
+.sa-overview:has(.sa-over) {
+  grid-template-rows: auto minmax(170px, 1.2fr) minmax(130px, 1fr) minmax(120px, 0.8fr);
+  grid-template-areas:
+    'stats stats stats'
+    'where todo todo'
+    'where bad rules'
+    'over about rules';
+}
+.sa-overview:not(:has(.sa-over)) {
+  grid-template-rows: auto minmax(170px, 1.2fr) minmax(130px, 1fr) minmax(110px, 0.7fr);
+  grid-template-areas:
+    'stats stats stats'
+    'where todo todo'
+    'where bad rules'
+    'where about rules';
+}
+.sa-stats {
+  grid-area: stats;
+  display: flex;
+  flex-wrap: wrap;
+}
+.sa-where {
+  grid-area: where;
+}
+.sa-todo {
+  grid-area: todo;
+}
+.sa-bad {
+  grid-area: bad;
+}
+.sa-about {
+  grid-area: about;
+}
+.sa-rules {
+  grid-area: rules;
+}
+.sa-over {
+  grid-area: over;
+}
+@container (max-width: 900px) {
+  .sa-overview,
+  .sa-overview:has(.sa-over),
+  .sa-overview:not(:has(.sa-over)) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 300px repeat(3, max-content);
+    grid-template-areas:
+      'stats stats'
+      'where where'
+      'todo todo'
+      'bad about'
+      'rules rules';
+  }
+  .sa-overview:has(.sa-over) {
+    grid-template-rows: auto 300px repeat(3, max-content) 150px;
+    grid-template-areas:
+      'stats stats'
+      'where where'
+      'todo todo'
+      'bad about'
+      'rules rules'
+      'over over';
+  }
+}
+@container (max-width: 520px) {
+  .sa-overview,
+  .sa-overview:has(.sa-over),
+  .sa-overview:not(:has(.sa-over)) {
+    display: flex;
+    flex-direction: column;
+  }
+  .sa-overview > * {
+    flex: none;
+  }
+  .sa-overview > .sa-where {
+    height: 300px;
+  }
+  .sa-overview > .sa-over {
+    height: 150px;
+  }
+}
+.sa-stat {
+  flex: 1 1 116px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 12px;
+  text-align: left;
+}
+.sa-stat + .sa-stat {
+  border-left: 1px solid var(--line);
+}
+.sa-stat:not(:disabled):hover {
+  background: var(--hover);
+}
+.sa-stat:disabled {
+  cursor: default;
+}
+.sa-stat > span {
+  color: var(--muted);
+}
+.sa-stat > b {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.sa-stat > em,
+.sa-stat > span {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.sa-panel > header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  flex: none;
+  padding: 7px 12px 3px;
+  background: var(--editor);
+}
+.sa h3,
+.sa h4 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+.sa-todo ol {
+  margin: 0;
+  padding: 0 4px 4px;
+  list-style: none;
+}
+.sa-todo li button {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  padding: 3px 8px;
+  border-radius: 4px;
+  text-align: left;
+}
+.sa-todo li button:hover {
+  background: var(--hover);
+}
+.sa-todo li button > span:last-child {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+}
+.sa-todo b,
+.sa-todo em {
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-todo b {
+  flex: 0 1 auto;
+}
+.sa-todo em {
+  flex: 1 0 auto;
+  max-width: 45%;
+  text-align: right;
+}
+.sa-sev {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 18px;
+}
+
+/* the heat map */
+.sa-map-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 34px;
+  padding: 3px 12px;
+}
+.sa-map-bar .in {
+  height: 26px;
+}
+.sa-map-bar > .sa-dim {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.sa-path > span {
+  display: inline-flex;
+  align-items: center;
+}
+.sa-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.sa-scale i {
+  width: 72px;
+  height: 8px;
+  border-radius: 2px;
+}
+.sa-map {
+  position: relative;
+  flex: 1;
+  min-height: 120px;
+  margin: 0 12px 10px;
+}
+.sa-block {
+  position: absolute;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--editor);
+  border-radius: 3px;
+  color: var(--fg);
+  font-size: 11px;
+  line-height: 14px;
+  text-align: left;
+}
+.sa-block > span {
+  position: absolute;
+  inset: 1px 4px auto;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-block .i {
+  width: 11px;
+  height: 11px;
+  margin-right: 3px;
+  vertical-align: -1px;
+}
+.sa-block.frame {
+  background: color-mix(in srgb, var(--fg) 7%, var(--editor));
+  color: var(--muted);
+}
+.sa-block:hover,
+.sa-block:focus-visible,
+.sa-block.on {
+  z-index: 1;
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+}
+.sa-block.frame:is(:hover, :focus-visible) {
+  z-index: 0;
+  color: var(--fg);
+}
+.sa-tip {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  max-width: 340px;
+  padding: 7px 10px;
+  border: 1px solid var(--popb);
+  border-radius: 6px;
+  background: var(--pop);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.sa-tip b {
+  margin-bottom: 3px;
+  font-weight: 500;
+}
+.sa-tip span {
+  color: var(--muted);
+}
+.sa-tip strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+/* the pie, the bars and the lines */
+.sa-pie {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 2px 12px 8px;
+}
+.sa-pie > svg {
+  flex: 0 1 108px;
+  min-width: 80px;
+  max-height: 118px;
+}
+.sa-pie-n,
+.sa-pie-of {
+  fill: var(--fg);
+  text-anchor: middle;
+}
+.sa-pie-n {
+  font-size: 7px;
+  font-weight: 600;
+}
+.sa-pie-of {
+  fill: var(--muted);
+  font-size: 3.6px;
+}
+.sa-legend {
+  flex: 1;
+  min-width: 0;
+  max-width: 260px;
+}
+.sa-key {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto 36px;
+  gap: 6px;
+  align-items: center;
+  width: 100%;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 4px;
+  text-align: left;
+}
+.sa-key > span {
+  display: flex;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-key b,
+.sa-key em,
+.sa-bar-r b {
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  text-align: right;
+}
+.sa-bad .sa-key {
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+}
+.sa-bad .sa-key em {
+  display: none;
+}
+.sa-key:is(.hot, button:not(:disabled):hover) {
+  background: var(--hover);
+}
+.sa-key.on {
+  background: var(--sel);
+}
+.sa-key:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+.sa-bars {
+  padding: 0 8px 6px;
+}
+.sa-bar-r {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 4px;
+  text-align: left;
+}
+button.sa-bar-r:hover {
+  background: var(--hover);
+}
+.sa-bar-l {
+  flex: 1 1 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-bar {
+  flex: 1 1 24%;
+  height: 8px;
+}
+.sa-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 0 3px 3px 0;
+  background: var(--accent);
+}
+.sa-bar-r b {
+  flex: 0 0 28px;
+}
+.sa-rate {
+  flex: 0 0 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.sa-trends {
+  flex: 1;
+  display: flex;
+  gap: 20px;
+  min-height: 0;
+  padding: 0 12px 6px;
+}
+.sa-trend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+}
+.sa-trend figcaption {
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sa-trend figcaption em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: auto;
+}
+.sa-trend > div {
+  position: relative;
+  flex: 1;
+  min-height: 46px;
+}
+.sa-trend svg {
+  position: absolute;
+  inset: 0;
+}
+.sa-trend path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+.sa-trend circle {
+  fill: var(--accent);
+  stroke: var(--editor);
+  stroke-width: 2;
+}
+.sa-axis {
+  stroke: var(--line);
+}
+
+/* the findings: the choices, the list and what is chosen of it */
+.sa-findings {
+  display: flex;
+  min-height: 0;
+}
+.sa-choices {
+  flex: 0 0 208px;
+  overflow: auto;
+  padding: 4px 4px 12px;
+  border-right: 1px solid var(--line);
+}
+.sa-choices h4 {
+  padding: 8px 8px 3px;
+}
+.sa-choice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+}
+.sa-choice:hover {
+  background: var(--hover);
+}
+.sa-choice.none {
+  color: var(--muted);
+}
+.sa-choice input {
+  flex: none;
+  margin: 0;
+}
+.sa-choice > span:not(.sa-sev) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-choice em {
+  font-variant-numeric: tabular-nums;
+}
+.sa-halves {
+  flex: 1;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.sa-left {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.sa-right {
+  flex: 0 1 var(--sa-side, 42%);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+}
+@container (max-width: 900px) {
+  .sa-choices {
+    flex-basis: 168px;
+  }
+}
+@container (max-width: 680px) {
+  .sa-head .find {
+    flex: 0 1 150px;
+    width: auto;
+  }
+  .sa-halves {
+    flex-direction: column;
+  }
+  .sa-halves > .sash {
+    display: none;
+  }
+  .sa-right {
+    flex: 1 1 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}
+@container (max-width: 520px) {
+  .sa-choices {
+    display: none;
+  }
+}
+.sa-list-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 3px 6px 3px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.sa-list-bar > span:first-child {
+  flex: 1;
+}
+.sa-list-bar .in {
+  height: 26px;
+}
+.sa-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--row);
+  padding: 0 10px 0 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.sa-row:hover {
+  background: var(--hover);
+}
+.sa-row.on,
+.sa-entry.on > .sa-row {
+  background: var(--sel);
+}
+.sa-msg {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-file {
+  flex: 0 1 auto;
+  max-width: 34%;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sa-num {
+  flex: none;
+  min-width: 52px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.sa-row .pill {
+  flex: none;
+}
+.sa-more {
+  padding: 8px 12px;
+}
+.sa-details {
+  flex: 1;
+  overflow: auto;
+  padding: 10px 14px 16px;
+  overflow-wrap: anywhere;
+}
+.sa h2 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sa-facts {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+.sa-facts > span {
+  display: inline-flex;
+}
+.sa-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.sa-acts .btn {
+  height: 26px;
+  padding: 0 10px;
+}
+.sa a.btn {
+  color: inherit;
+  text-decoration: none;
+}
+.sa .btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.sa-where-at {
+  margin: 10px 0 4px;
+  color: var(--muted);
+}
+.sa pre,
+.sa code {
+  font-family: var(--mono);
+  font-size: 12px;
+}
+.sa-details pre,
+.sa-open pre {
+  margin: 4px 0;
+  padding: 6px 8px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--fg) 3%, var(--editor));
+  line-height: 18px;
+}
+.sa-code > div {
+  width: max-content;
+  min-width: 100%;
+}
+.sa-code > .on {
+  background: color-mix(in srgb, var(--yellow) 20%, transparent);
+}
+.sa-code i {
+  display: inline-block;
+  width: 34px;
+  padding-right: 10px;
+  color: var(--muted);
+  font-style: normal;
+  text-align: right;
+  user-select: none;
+}
+.sa-details h4 {
+  margin: 12px 0 2px;
+}
+.sa-details h4 em {
+  font-weight: 400;
+}
+.sa-details h5 {
+  margin: 8px 0 2px;
+  font-size: 12px;
+}
+.sa-details section p {
+  margin: 4px 0;
+  line-height: 1.45;
+}
+.sa-item {
+  position: relative;
+  padding-left: 14px;
+}
+.sa-item::before {
+  position: absolute;
+  left: 3px;
+  content: '•';
+}
+
+/* the files, the tests and the coverage */
+.sa-open {
+  padding: 4px 12px 10px 36px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.sa-open p {
+  margin: 2px 0 6px;
+}
+.sa-open pre {
+  max-height: 220px;
+}
+.sa-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.sa-right .sa-pie {
+  padding-top: 10px;
+}
+.sa-pair {
+  display: flex;
+  flex-wrap: wrap;
+}
+.sa-pair > * {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+.sa-pair h4 {
+  padding: 10px 12px 4px;
+}
+.sa-out {
+  padding: 24px;
+}
+
+/* what an analysis needs, before the first one */
+.sa-setup {
+  max-width: 680px;
+  padding: 18px 22px;
+}
+.sa-setup p {
+  margin: 4px 0;
+}
+.sa-setup ol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.sa-setup li {
+  display: flex;
+  gap: 8px;
+}
+.sa-setup li > .i {
+  flex: none;
+  margin-top: 1px;
+}
+.sa-setup li b {
+  font-weight: 600;
+}
+.sa-setup li span {
+  color: var(--muted);
+}
+.sa-help {
+  margin-top: 5px;
+}
+.sa-setup .lnk {
+  display: inline;
+}
+.sa-command {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.sa-command code {
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}

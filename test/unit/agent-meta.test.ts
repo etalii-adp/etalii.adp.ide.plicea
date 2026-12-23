@@ -58,6 +58,13 @@ test("every call of a tool's service the agent may make has a name an API takes,
     const family = agentForms().find(([one]) => one === type)?.[1].name ?? type;
     return Object.entries(calls).flatMap(([name, one]) => (one.agent ? [{ name: `${family}_${name}`, one }] : []));
   });
+  for (const { named, calls } of userTools().addedCalls ?? []) {
+    for (const [name, one] of Object.entries(calls)) {
+      if (one.agent) {
+        offered.push({ name: `${named.name}_${name}`, one });
+      }
+    }
+  }
   const names = offered.map(({ name }) => name);
   for (const expected of [
     'dotnet_project_build',
@@ -69,6 +76,8 @@ test("every call of a tool's service the agent may make has a name an API takes,
     'nodejs_project_test',
     'nodejs_project_debug_start',
     'nodejs_solution_debug_start',
+    'sonar_run',
+    'sonar_findings',
   ]) {
     assert.ok(names.includes(expected), `${expected} is offered`);
   }

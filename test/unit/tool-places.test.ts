@@ -43,7 +43,11 @@ test('a tool that cannot run without one that does not run at a place does not r
 test('in the online version the tools that run on a computer alone are off, and in the program none is', () => {
   assert.deepEqual(GIVEN.notHere, []);
   const web = givenHere(GIVEN, USER_STATEMENTS, 'web');
-  assert.deepEqual([...(web.notHere ?? [])].sort(), ['ai-anthropic-project', 'data-gis-osm-overpass']);
+  assert.deepEqual([...(web.notHere ?? [])].sort(), [
+    'ai-anthropic-project',
+    'code-net-analysis-sonar',
+    'data-gis-osm-overpass',
+  ]);
   assert.deepEqual(web.places?.['data-gis-osm-overpass'], ['local']);
   assert.deepEqual(web.places?.['knowledge-mind-map'], ['web', 'local']);
   const VIEWER = 'adp/ai-anthropic-project';

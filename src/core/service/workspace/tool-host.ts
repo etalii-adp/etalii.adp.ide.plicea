@@ -4,7 +4,6 @@ import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
 import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
-import type { ToolKind } from '../../platform/kind';
 import { keptNameRefused, type ToolServiceHost } from '../../platform/service/tool-service';
 import type { Call } from '../common/core';
 import type { Account } from './accounts';
@@ -36,7 +35,13 @@ export function settingIn(settings: Readonly<Record<string, string>>, key: strin
   }
 }
 
-/** What a tool's service is handed for an item of its kind, for the account that asks in a project: its own secrets
+/** The tool a call is of: its folder, and the name its settings are kept under, its kind's or its own (ToolNamed). */
+export interface CalledTool {
+  readonly called: string;
+  readonly name: string;
+}
+
+/** What a tool's service is handed for an item of its kind, or one it was added to, for the account that asks in a project: its own secrets
     and settings as the levels say them, its kept data, the pages to tell of a change, and ide-io's faces. The pages'
     calls are handed it (serveToolCalls), and so are the calls the agent makes (agent/tools.ts). */
 export async function toolServiceHost(
@@ -44,7 +49,9 @@ export async function toolServiceHost(
   account: Account,
   project: Opened,
   node: Node,
-  kind: ToolKind,
+  kind: CalledTool,
+  /* the hosts its own settings name, where it declares configuredHosts */
+  configured: readonly string[] = [],
 ): Promise<ToolServiceHost> {
   const { server } = workspace;
   const type = `adp/${kind.called}`;
@@ -91,6 +98,6 @@ export async function toolServiceHost(
       });
     },
     offered: toolOffer(),
-    io: tool => toolIo(tool),
+    io: tool => toolIo(tool, configured),
   };
 }
