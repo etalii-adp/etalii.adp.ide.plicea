@@ -6,7 +6,7 @@ The Commit window of the IDE: the changes of a project, by item and file, ready 
 
 ## What you can do
 
-- See the changed and unversioned files, grouped by the item they belong to.
+- See the changed and unversioned files, grouped by the item they belong to, and by repository where a linked repository is changed in its own folder.
 - Choose what to commit, write a message, and Commit or Commit and Push.
 - Amend the last commit, roll back a change, and refresh.
 

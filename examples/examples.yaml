@@ -11,7 +11,7 @@ examples:
     about: A whole solution on a platform as an energy utility builds it, from data to delivery.
     icon: cloud
     parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal, .NET applications, Node.js applications, Rust applications, Python applications, Delivery and quality ]
-    summary: Platform · 15 areas, 485 items · 4 linked repositories · 6 applications
+    summary: Platform · 15 areas, 485 items · 10 linked repositories
     branch: develop
     repositories: [ grid-operator-console, grid-loss-explorer, outage-dashboard, smart-meter-hub, load-forecast-studio, reading-collector ]
   - id: knowledge

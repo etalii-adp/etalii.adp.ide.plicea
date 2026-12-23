@@ -359,8 +359,8 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
     await context('Applications', 'View As', 'File System');
   });
   await step('applications: a solution', async () => {
-    await open('Atlas.ConsoleClient');
-    await expand('Atlas.ConsoleClient');
+    await open('grid-operator-console');
+    await expand('grid-operator-console');
   });
   await step('applications: a project', async () => {
     await expand('src');
