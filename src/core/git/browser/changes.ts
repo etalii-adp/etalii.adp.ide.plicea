@@ -185,6 +185,13 @@ export function changes(r: Repository, w: Work): Answering {
     return read;
   };
 
+  /* the files put in the index in one go: a call for each of them reads the index and writes all of it every time */
+  const addAll = async (dir: string, paths: string[]): Promise<void> => {
+    if (paths.length) {
+      await git.add({ ...at(dir), filepath: paths });
+    }
+  };
+
   /* `commit -F <file> [--amend] --only -- <paths>`: what the named files are in the folder is committed, and nothing
      else that is staged; with no file named, what is staged */
   const commitRow = async (
@@ -238,8 +245,7 @@ export function changes(r: Repository, w: Work): Answering {
         if (!there) {
           files.delete(path);
         } else {
-          const { oid } = await git.hashBlob({ object: await contentOf(dir, path) });
-          await git.writeBlob({ ...at(dir), blob: await contentOf(dir, path) });
+          const oid = await git.writeBlob({ ...at(dir), blob: await contentOf(dir, path) });
           files.set(path, { mode: worktreeMode(await fs.promises.lstat(`${dir}/${path}`)), oid });
         }
       }
@@ -252,13 +258,15 @@ export function changes(r: Repository, w: Work): Answering {
     const committer = await person(dir, as);
     const author = amend && !as ? (previous as Commit).author : committer;
     const oid = await makeCommit(dir, tree, parents, message, author, committer);
+    const there: string[] = [];
     for (const path of named) {
       if (await exists(dir, path)) {
-        await git.add({ ...at(dir), filepath: path });
+        there.push(path);
       } else if (index.has(path)) {
         await git.remove({ ...at(dir), filepath: path });
       }
     }
+    await addAll(dir, there);
     await pointHead(dir, branch, oid);
   };
 
@@ -274,14 +282,21 @@ export function changes(r: Repository, w: Work): Answering {
       return found;
     },
     add: async (dir, [paths]) => {
+      const there: string[] = [];
+      const gone: string[] = [];
+      const index = await indexTree(dir);
       for (const path of paths as string[]) {
         if (await exists(dir, path)) {
-          await git.add({ ...at(dir), filepath: path });
-        } else if ((await indexTree(dir)).has(path)) {
-          await git.remove({ ...at(dir), filepath: path });
+          there.push(path);
+        } else if (index.has(path)) {
+          gone.push(path);
         } else {
           refuse(`fatal: pathspec '${path}' did not match any files`);
         }
+      }
+      await addAll(dir, there);
+      for (const path of gone) {
+        await git.remove({ ...at(dir), filepath: path });
       }
     },
     forget: async (dir, [paths]) => {
