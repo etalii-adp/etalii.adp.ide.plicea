@@ -123,8 +123,13 @@ export async function debugItem(
   /* what the debugger tells before the session is known is kept until it is */
   let session: string | undefined;
   const early: DebugTold[] = [];
+  /* how often the program stopped or ended */
+  let halts = 0;
   const tell = (told: DebugTold): void => {
     const event = eventOf(told.event, told.body, known, exit);
+    if (event?.type === 'stopped' || event?.type === 'ended') {
+      halts++;
+    }
     if (event) {
       for (const listener of listeners) {
         listener(event);
@@ -153,11 +158,16 @@ export async function debugItem(
   session = started.session;
   const ask = <T>(command: DebugAsk, args: Record<string, unknown> = {}): Promise<T> =>
     host.service.call<T>(item, 'debugAsk', { session: started.session, command, ...args });
-  /* a step the debugger answers at once and tells of no further: the program runs again until it stops */
+  /* a step the debugger answers at once and tells of no further: the program runs again until it stops,
+     which a short step does before its answer is here: the program stands there then, and is not said to run */
   const going =
     (command: DebugAsk) =>
     async (thread: number): Promise<void> => {
+      const before = halts;
       await ask(command, { thread });
+      if (halts !== before) {
+        return;
+      }
       for (const listener of listeners) {
         listener({ type: 'resumed', thread });
       }
