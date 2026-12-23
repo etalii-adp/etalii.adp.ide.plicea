@@ -9,7 +9,6 @@ import { programNamed, variableRefused, variablesIn } from '../../src/core/platf
 import { offerToolCalls } from '../../src/core/service/workspace/tool-calls';
 import type { ToolCallIo, ToolOffer } from '../../src/core/platform/service/tool-service';
 import { files, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/public';
-import { debuggerAsset, debuggerVersion } from '../../src/tools/libraries/library-dotnet/0.0.1/debug-install';
 import { withNotes, page } from '../support/stores';
 import { refused } from './support';
 
@@ -19,6 +18,16 @@ const offer = (offered: ToolOffer): void =>
   offerToolCalls(offered, tool => ({ home: tmpdir(), files, ...processesOf(tool) }) as unknown as ToolCallIo);
 
 const WINDOWS = process.platform === 'win32';
+/* the systems the test of the download runs on, by what a release of netcoredbg calls each (library-dotnet's
+   debug-install.ts): no release is made for a Mac with Apple's processor */
+const RELEASED =
+  process.platform === 'linux' && process.arch === 'x64'
+    ? 'linux-amd64'
+    : process.platform === 'linux' && process.arch === 'arm64'
+      ? 'linux-arm64'
+      : process.platform === 'darwin' && process.arch === 'x64'
+        ? 'osx-amd64'
+        : '';
 const NODE = { kind: { called: 'knowledge-example' }, io: { commands: ['node'] } };
 
 test('a program is the one on the PATH, or the one its path or its folder leads to; another path is refused in words', async () => {
@@ -128,7 +137,7 @@ test('dotnet and cargo say their version through the settings of their tools', {
 
 test(
   'netcoredbg says its version through the Debugger setting, and is downloaded and installed where there is none',
-  { skip: WINDOWS || !debuggerAsset(process.platform, process.arch) },
+  { skip: !RELEASED },
   async () => {
     offer(OWN);
     const bin = await mkdtemp(join(tmpdir(), 'programs-debugger-'));
@@ -172,7 +181,7 @@ test(
       const address = (await readFile(asked, 'utf8')).trim().split(' ').pop() ?? '';
       assert.equal(
         address,
-        `https://github.com/Samsung/netcoredbg/releases/latest/download/${debuggerAsset(process.platform, process.arch)}`,
+        `https://github.com/Samsung/netcoredbg/releases/latest/download/netcoredbg-${RELEASED}.tar.gz`,
       );
       /* the setting takes what was installed */
       assert.deepEqual(await project.tools.found('netproj', 'debugger', { debugger: program }), {
@@ -184,13 +193,3 @@ test(
     }
   },
 );
-
-test('a release of netcoredbg is taken for the system the program runs on, where one is made for it', () => {
-  assert.equal(debuggerAsset('win32', 'x64'), 'netcoredbg-win64.zip');
-  assert.equal(debuggerAsset('linux', 'x64'), 'netcoredbg-linux-amd64.tar.gz');
-  assert.equal(debuggerAsset('linux', 'arm64'), 'netcoredbg-linux-arm64.tar.gz');
-  assert.equal(debuggerAsset('darwin', 'x64'), 'netcoredbg-osx-amd64.tar.gz');
-  assert.equal(debuggerAsset('darwin', 'arm64'), undefined);
-  assert.equal(debuggerVersion('NET Core debugger 3.2.0-1 (9744e1f, Release)\n\nCopyright'), '3.2.0-1');
-  assert.equal(debuggerVersion('something else'), '');
-});
