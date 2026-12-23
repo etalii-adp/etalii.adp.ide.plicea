@@ -42,7 +42,7 @@ message Kind {
   // True where an item of the kind adds nothing to its folder but holds items, and takes what its level takes: a plain
   // folder of a level can be made into one, and keeps its name and its files.
   bool inherits = 14;
-  // True where a plain file of a level whose name ends in the kind's suffix can be made an item of the kind from its
+  // True where a plain file of a level whose name ends in the kind's suffix, or in one of also_suffixes, can be made an item of the kind from its
   // context menu: it keeps its file, and its name is the file's without the suffix.
   bool adopts = 15;
   // The keys the entry of a file of this kind may carry beside the common ones, in their order.
@@ -56,10 +56,11 @@ message Kind {
   // The endings of the files a tool of the kind debugs the programs of, as ".cs": the code editor offers breakpoints
   // beside the lines of such a file.
   repeated string debugs = 19;
-  // The endings of the files of other programs an item of the kind can show, as ".png": a plain file of a level with one
-  // of them can be shown by a new item, whose document names it under shown_key and which leaves the file as it is.
-  repeated string shown_endings = 20;
-  string shown_key = 21;
+  reserved 20, 21;
+  reserved "shown_endings", "shown_key";
+  // True where the file of an item is no text, as a picture: the document its tool reads and writes is the bytes of the
+  // file as one text in base64 (text is true too).
+  bool binary = 22;
 }
 
 // A key the entry of a file of a kind may carry, with the values it may take where it is one of some.

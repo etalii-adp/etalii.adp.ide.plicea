@@ -1,92 +1,106 @@
-/* What an image offers the agent a person set (src/core/platform/service/agent.ts): which picture file it shows, what is
-   done to it and what is drawn on it, and the functions that turn, mirror, crop and adjust the picture and draw on it,
-   change it and take it away. The agent is told the format and the size of the picture, which it does not see. The
-   picture file is read beside the document and never changed; saving the image as a file is the person's to do, since
-   the page draws it. */
-import type { AgentContext, AgentFiles, AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
+/* What an image offers the agent a person set (src/core/platform/service/agent.ts): its format and size, and the
+   functions that turn, mirror, crop and adjust the picture and draw on it. The agent does not see the picture. What it
+   does is written into the picture file, in its own format, by code that needs no browser (library-image), so that it
+   works wherever the agent runs. A picture that moves is refused, since writing it would leave one picture of it. */
+import type { AgentForm, AgentFunction } from '../../../../../../core/platform/service/agent';
 import {
   agentFunction,
-  copyOf,
   importEach,
   MOST_IMPORTED,
   numberArg,
   refusedSaid,
   textArg,
-  textsArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
-import { FORMAT_LABELS, imageInfo, type ImageInfo } from '../../../../../libraries/library-image/0.0.1/public';
+import { base64Of, bytesOf } from '../../../../../../core/platform/base64';
 import {
-  addMark,
-  arrowBetween,
-  changeMark,
+  colourPixels,
+  croppedPixels,
+  decoded,
+  ellipse,
+  encoded,
+  fill,
+  FORMAT_LABELS,
+  imageInfo,
+  keptOf,
+  lettersMissing,
+  mirroredPixels,
+  stroke,
+  textLines,
+  textOutlines,
+  turnedPixels,
+  withKept,
+  type ImageInfo,
+  type Outline,
+  type Pixels,
+  type Place,
+} from '../../../../../libraries/library-image/0.0.1/public';
+import {
+  ARROW_HEAD,
+  ARROW_SPREAD,
   COLOUR_NAMES,
   COLOURS,
-  colourNamed,
-  crop,
   EFFECT_LABELS,
   isColour,
   LINE_HEIGHT,
   lettersFor,
   lineFor,
-  MARK_LABELS,
-  mirror,
-  penThrough,
-  removeMarks,
-  turnedSize,
-  turnQuarter,
   type ColourName,
   type Size,
 } from '../../client/operations';
-import { EFFECTS, MARK_KINDS, untouched, type Effect, type ImageDocument, type Mark } from '../../document';
-import { isImageDocument } from '../collaborate/objects';
+import { EFFECTS, MARK_KINDS, type Effect } from '../../document';
+import { earlierImage } from '../../format/earlier';
 import { meta } from './meta';
 
-type Doc = ImageDocument;
+/* a picture file, and what it is; an empty file is nothing yet */
+interface Doc {
+  readonly bytes: Uint8Array;
+  readonly info?: ImageInfo;
+}
 type Args = Readonly<Record<string, unknown>>;
 
-/* what the picture file a document names is, read before a function runs */
-async function readFor(path: string, files: AgentFiles): Promise<ImageInfo> {
-  if (!path) {
-    throw new Error('The image shows no picture file yet: set one with set_image.');
-  }
-  const info = imageInfo(await files.bytes(path));
+const saidSize = ({ width, height }: Size): string => `${width} by ${height} pixels`;
+export function describe({ info }: Doc): string {
   if (!info) {
-    throw new Error(`"${path}" is no PNG, JPEG, BMP or GIF picture.`);
+    return 'The file is empty: a person puts a picture in it.';
   }
-  return info;
+  return `It is ${info.moves ? 'a picture that moves, which is only looked at' : 'a picture'}: a ${FORMAT_LABELS[info.format]} file of ${saidSize(info)}.`;
 }
-const infoOf = (context: AgentContext | undefined): ImageInfo => context?.prepared as ImageInfo;
-/* a function that needs the size of the picture */
-const sized = (
+
+/* what a change makes of the picture: other pixels, or the ones it was given, drawn on */
+type Making = (picture: Pixels, args: Args) => { picture: Pixels; said: string; label: string };
+/* a function that changes the picture, which is written in the format it had */
+const changing = (
   name: string,
   description: string,
   properties: Parameters<typeof agentFunction>[2],
   required: readonly string[],
-  run: AgentFunction<Doc>['run'],
-): AgentFunction<Doc> => ({
-  ...agentFunction<Doc>(name, description, properties, required, run),
-  prepares: (doc, _args, files) => readFor(doc.image, files),
-});
-
-const saidSize = ({ width, height }: Size): string => `${width} by ${height} pixels`;
-const saidMark = (mark: Mark): string =>
-  `${MARK_LABELS[mark.kind].toLowerCase()} (id ${mark.id}), ${colourNamed(mark.colour)}, ${mark.kind === 'arrow' ? `${mark.width} long` : `${mark.width} by ${mark.height}`} around ${mark.x}, ${mark.y}${mark.angle ? `, turned ${mark.angle}°` : ''}${mark.text === undefined ? '' : `: ${JSON.stringify(mark.text)}`}`;
-
-export function describe(doc: Doc): string {
-  if (!doc.image) {
-    return 'It shows no picture file yet: set one with set_image.';
-  }
-  const { brightness, contrast, saturation } = doc.adjust;
-  return [
-    `It shows the picture file "${doc.image}". Its format and size are answered by read_image.`,
-    `Turned ${doc.turn}° with the clock${doc.mirrored ? ' and then mirrored left for right' : ''}; ${doc.crop ? `cropped to ${saidSize(doc.crop)} from ${doc.crop.x}, ${doc.crop.y}` : 'not cropped'}.`,
-    `Brightness ${brightness}, contrast ${contrast}, saturation ${saturation}; effect: ${doc.effect}.`,
-    '',
-    `Drawn on it (${doc.marks.length}), from the back to the front:`,
-    ...(doc.marks.length ? doc.marks.map(mark => `- ${saidMark(mark)}`) : ['- nothing yet']),
-  ].join('\n');
-}
+  make: Making,
+): AgentFunction<Doc> =>
+  agentFunction<Doc>(name, description, properties, required, ({ bytes, info }, args) => {
+    if (!info) {
+      throw new Error('The file is empty: a person puts a picture in it first.');
+    }
+    if (info.moves) {
+      throw new Error('This picture moves, and writing it would leave one still picture of it. It is only looked at.');
+    }
+    let before: Pixels;
+    try {
+      before = decoded(bytes);
+    } catch (error) {
+      throw new Error(
+        `The picture cannot be changed: ${error instanceof Error ? error.message : 'it cannot be read'}.`,
+        { cause: error },
+      );
+    }
+    const { picture, said, label } = make(before, args);
+    const after = withKept(encoded(picture, info.format), keptOf(bytes));
+    return { document: { bytes: after, ...infoIn(after) }, said, label };
+  });
+const infoIn = (bytes: Uint8Array): { info?: ImageInfo } => {
+  const info = imageInfo(bytes);
+  return info ? { info } : {};
+};
 
 const COLOUR = {
   type: 'string',
@@ -115,13 +129,8 @@ const LARGEST = 100_000;
 const place = { type: 'number', minimum: -LARGEST, maximum: LARGEST } as const;
 const length = { type: 'number', minimum: 1, maximum: LARGEST } as const;
 
-/* how much room a text takes that is not broken: near enough for its middle, which the page draws it around */
-const textHeight = (text: string, size: number): number => text.split('\n').length * size * LINE_HEIGHT;
-const textWidth = (text: string, size: number): number =>
-  Math.max(...text.split('\n').map(line => line.length)) * size * 0.6 + size;
-
-/* something to draw, from what the agent gave of it */
-function drawnOf(entry: Args, size: Size): Omit<Mark, 'id'> {
+/* the outlines of something to draw, from what the agent gave of it, and its colour */
+function drawnOf(entry: Args, size: Size): { outlines: Outline[]; colour: string } {
   const kind = MARK_KINDS.find(one => one === entry.kind);
   if (!kind) {
     throw new Error(`kind is one of ${MARK_KINDS.join(', ')}`);
@@ -134,79 +143,70 @@ function drawnOf(entry: Args, size: Size): Omit<Mark, 'id'> {
     if (!Array.isArray(points) || points.length < 2) {
       throw new Error(`${what} needs points, two at least`);
     }
-    return { kind, colour, line, ...penThrough(points as Array<{ x: number; y: number }>) };
+    return {
+      colour,
+      outlines: stroke(
+        (points as Array<{ x: number; y: number }>).map(({ x, y }): Place => [x, y]),
+        line,
+      ),
+    };
   }
   const [x, y] = [need(entry, 'x', what), need(entry, 'y', what)];
   if (kind === 'arrow') {
-    const to = { x: need(entry, 'to_x', what), y: need(entry, 'to_y', what) };
-    if (to.x === x && to.y === y) {
+    const to: Place = [need(entry, 'to_x', what), need(entry, 'to_y', what)];
+    const length = Math.hypot(to[0] - x, to[1] - y);
+    if (!length) {
       throw new Error('an arrow ends elsewhere than it starts');
     }
-    return { kind, colour, line, ...arrowBetween({ x, y }, to) };
+    const head = Math.min(line * ARROW_HEAD, length);
+    const [across, down] = [(to[0] - x) / length, (to[1] - y) / length];
+    const barb = (side: number): Place => [
+      to[0] - across * head - down * head * ARROW_SPREAD * side,
+      to[1] - down * head + across * head * ARROW_SPREAD * side,
+    ];
+    return { colour, outlines: [...stroke([[x, y], to], line), ...stroke([barb(1), to, barb(-1)], line)] };
   }
   if (kind === 'text') {
     const text = textArg(entry, 'text');
+    const missing = lettersMissing(text);
+    if (missing.length) {
+      throw new Error(`the text has letters that cannot be drawn: ${missing.join(' ')}`);
+    }
     const letters = numberArg(entry, 'size') ?? lettersFor(size);
-    const width = numberArg(entry, 'width') ?? textWidth(text, letters);
-    const height = textHeight(text, letters);
-    return { kind, colour, x: x + width / 2, y: y + height / 2, width, height, text, size: letters };
+    return {
+      colour,
+      outlines: textLines(text, letters, numberArg(entry, 'width')).flatMap((said, at) =>
+        textOutlines(said, x, y + at * letters * LINE_HEIGHT, letters),
+      ),
+    };
   }
   const [width, height] = [need(entry, 'width', what), need(entry, 'height', what)];
-  return { kind, colour, line, x: x + width / 2, y: y + height / 2, width, height, filled: entry.filled === true };
+  const outline: Outline =
+    kind === 'oval'
+      ? ellipse(x + width / 2, y + height / 2, width / 2, height / 2)
+      : [
+          [x, y],
+          [x + width, y],
+          [x + width, y + height],
+          [x, y + height],
+        ];
+  return { colour, outlines: [...stroke(outline, line, true), ...(entry.filled === true ? [outline] : [])] };
 }
 
-const markNamed = (doc: Doc, id: string): Mark => {
-  const mark = doc.marks.find(one => one.id === id);
-  if (!mark) {
-    throw new Error(`Nothing drawn on the picture has the id "${id}".`);
-  }
-  return mark;
-};
+const ONCE =
+  'It is written into the picture file, which Undo takes back. A JPEG picture loses a little with every change, so ask for all of it at once where you can.';
 
 export const functions: ReadonlyArray<AgentFunction<Doc>> = [
-  {
-    ...agentFunction<Doc>(
-      'set_image',
-      'Sets the picture file the image shows: a PNG, JPEG, BMP or GIF file that the project has already. What was done to the picture before it stays.',
-      {
-        path: {
-          type: 'string',
-          minLength: 5,
-          maxLength: 1024,
-          description:
-            'The path of the picture file from the folder the image is in, as "Site plan.png", or "../photos/Site.jpg" for one in another folder.',
-        },
-      },
-      ['path'],
-      (before, args, context) => {
-        const doc = copyOf(before);
-        doc.image = textArg(args, 'path').replace(/\\/g, '/');
-        const info = infoOf(context);
-        return {
-          document: doc,
-          said: `It shows "${doc.image}", a ${FORMAT_LABELS[info.format]} picture of ${saidSize(info)}.`,
-          label: 'Set picture file',
-        };
-      },
-    ),
-    prepares: (_doc, args, files) => readFor(textArg(args, 'path').replace(/\\/g, '/'), files),
-  },
-  sized(
+  agentFunction<Doc>(
     'read_image',
-    'Answers the format of the picture file and how large the picture is as it stands, turned and before it is cropped, which is what every place is given in. What the picture shows cannot be read.',
+    'Answers the format of the picture and how large it is, which is what every place is given in. What the picture shows cannot be read.',
     {},
     [],
-    (doc, _args, context) => {
-      const info = infoOf(context);
-      const size = turnedSize(info, doc.turn);
-      return {
-        said: `"${doc.image}" is ${info.moves ? 'an animated' : 'a'} ${FORMAT_LABELS[info.format]} picture. As it is turned now it is ${saidSize(size)}${doc.crop ? `, cropped to ${saidSize(doc.crop)} from ${doc.crop.x}, ${doc.crop.y}` : ''}.`,
-      };
-    },
+    doc => ({ said: describe(doc) }),
   ),
-  sized(
+  changing(
     'turn_image',
-    'Turns the picture a quarter or a half, or mirrors it, with what is drawn on it and what it is cropped to.',
+    `Turns the picture a quarter or a half, or mirrors it. ${ONCE}`,
     {
       how: {
         type: 'string',
@@ -216,64 +216,43 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       },
     },
     ['how'],
-    (before, args, context) => {
-      const doc = copyOf(before);
-      const size = turnedSize(infoOf(context), doc.turn);
+    (before, args) => {
       const how = textArg(args, 'how');
-      if (how === 'mirror' || how === 'mirror_down') {
-        mirror(doc, size, how === 'mirror_down');
-      } else {
-        turnQuarter(doc, size, how !== 'left');
-        if (how === 'half') {
-          turnQuarter(doc, turnedSize(infoOf(context), doc.turn), true);
-        }
-      }
+      const picture = how.startsWith('mirror')
+        ? mirroredPixels(before, how === 'mirror_down')
+        : turnedPixels(before, how === 'right' ? 90 : how === 'left' ? 270 : 180);
       return {
-        document: doc,
-        said: `The picture is ${saidSize(turnedSize(infoOf(context), doc.turn))} now.`,
+        picture,
+        said: `The picture is ${saidSize(picture)} now.`,
         label: how.startsWith('mirror') ? 'Mirror image' : 'Turn image',
       };
     },
   ),
-  sized(
+  changing(
     'crop_image',
-    'Crops the picture to a box, in pixels from the top left of the whole picture as it is turned; called with nothing it takes the crop away. What is cropped off is not lost.',
+    `Crops the picture to a box, in pixels from its top left. What is outside of the box is gone from the file. ${ONCE}`,
     {
       x: { ...place, description: 'The left of the box.' },
       y: { ...place, description: 'The top of the box.' },
       width: { ...length, description: 'How wide the box is.' },
       height: { ...length, description: 'How high the box is.' },
     },
-    [],
-    (before, args, context) => {
-      const doc = copyOf(before);
-      const size = turnedSize(infoOf(context), doc.turn);
-      const given = ['x', 'y', 'width', 'height'].filter(name => numberArg(args, name) !== undefined);
-      if (!given.length) {
-        crop(doc, size);
-        return { document: doc, said: `It shows the whole picture, ${saidSize(size)}.`, label: 'Remove crop' };
+    ['x', 'y', 'width', 'height'],
+    (before, args) => {
+      const [x, y] = [need(args, 'x', 'A crop'), need(args, 'y', 'A crop')];
+      const [left, top] = [Math.max(0, Math.round(x)), Math.max(0, Math.round(y))];
+      const right = Math.min(before.width, Math.round(x + need(args, 'width', 'A crop')));
+      const bottom = Math.min(before.height, Math.round(y + need(args, 'height', 'A crop')));
+      if (right <= left || bottom <= top) {
+        throw new Error(`Nothing of the picture is in that box: it is ${saidSize(before)}.`);
       }
-      const box = {
-        x: need(args, 'x', 'A crop'),
-        y: need(args, 'y', 'A crop'),
-        width: need(args, 'width', 'A crop'),
-        height: need(args, 'height', 'A crop'),
-      };
-      if (!crop(doc, size, box)) {
-        throw new Error(`Nothing of the picture is in that box: it is ${saidSize(size)}.`);
-      }
-      return {
-        document: doc,
-        said: doc.crop
-          ? `It is cropped to ${saidSize(doc.crop)} from ${doc.crop.x}, ${doc.crop.y}.`
-          : 'That is the whole picture, so it is not cropped.',
-        label: 'Crop image',
-      };
+      const picture = croppedPixels(before, { x: left, y: top, width: right - left, height: bottom - top });
+      return { picture, said: `The picture is ${saidSize(picture)} now.`, label: 'Crop image' };
     },
   ),
-  agentFunction<Doc>(
+  changing(
     'adjust_image',
-    'Sets the brightness, the contrast, the saturation and the effect of the picture; what is not given stays as it is.',
+    `Changes the brightness, the contrast and the saturation of the picture as it is now, and then gives it an effect; what is not given stays as it is. ${ONCE}`,
     {
       brightness: { type: 'integer', minimum: -100, maximum: 100, description: 'From -100 (dark) to 100; 0 is as is.' },
       contrast: { type: 'integer', minimum: -100, maximum: 100, description: 'From -100 (flat) to 100; 0 is as is.' },
@@ -286,23 +265,24 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       effect: { type: 'string', enum: EFFECTS, description: 'What is done to its colours as a whole.' },
     },
     [],
-    (before, args) => {
-      const doc = copyOf(before);
+    (picture, args) => {
       const names = ['brightness', 'contrast', 'saturation'] as const;
-      for (const name of names) {
-        doc.adjust[name] = numberArg(args, name, true) ?? doc.adjust[name];
+      const [brightness = 0, contrast = 0, saturation = 0] = names.map(name => numberArg(args, name, true));
+      const effect = (textArg(args, 'effect', true) || 'none') as Effect;
+      if (!brightness && !contrast && !saturation && effect === 'none') {
+        throw new Error('Nothing was asked to be changed.');
       }
-      doc.effect = (textArg(args, 'effect', true) || doc.effect) as Effect;
+      colourPixels(picture, { brightness, contrast, saturation, effect });
       return {
-        document: doc,
-        said: `${names.map(name => `${name} ${doc.adjust[name]}`).join(', ')}, effect ${EFFECT_LABELS[doc.effect].toLowerCase()}.`,
+        picture,
+        said: `Changed by brightness ${brightness}, contrast ${contrast}, saturation ${saturation}, effect ${EFFECT_LABELS[effect].toLowerCase()}.`,
         label: 'Adjust image',
       };
     },
   ),
-  sized(
+  changing(
     'draw_on_image',
-    `Draws rectangles, ellipses, arrows, pen lines and texts on the picture, in front of what is there, as one change. Places are in pixels from the top left of the whole picture as it is turned (read_image says how large it is). One that is wrong is refused alone, with its place in the list. ${MOST_IMPORTED} at most in one call.`,
+    `Draws rectangles, ellipses, arrows, pen lines and texts on the picture, as one change. Places are in pixels from its top left (read_image says how large it is). What is drawn is part of the picture then, and only Undo takes it away. One that is wrong is refused alone, with its place in the list. ${MOST_IMPORTED} at most in one call. ${ONCE}`,
     {
       drawings: {
         type: 'array',
@@ -349,90 +329,16 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
       },
     },
     ['drawings'],
-    (before, args, context) => {
-      const doc = copyOf(before);
-      const size = turnedSize(infoOf(context), doc.turn);
-      const ids: string[] = [];
+    (picture, args) => {
       const { taken, refused } = importEach(args, 'drawings', entry => {
-        ids.push(addMark(doc, drawnOf(entry, size)));
+        const { outlines, colour } = drawnOf(entry, picture);
+        fill(picture, outlines, colour);
       });
       return {
-        document: doc,
-        said: [`Drew ${taken}, with the ids ${ids.join(', ')}.`, refusedSaid(refused)].filter(Boolean).join(' '),
+        picture,
+        said: [`Drew ${taken}.`, refusedSaid(refused)].filter(Boolean).join(' '),
         label: taken === 1 ? 'Draw on image' : `Draw ${taken} on image`,
       };
-    },
-  ),
-  agentFunction<Doc>(
-    'change_drawing',
-    'Changes something that is drawn on the picture; what is not given stays as it is.',
-    {
-      id: { type: 'string', minLength: 1, maxLength: 60, description: 'Its id, as the document lists it.' },
-      x: { ...place, description: 'Its middle, across.' },
-      y: { ...place, description: 'Its middle, down.' },
-      width: { ...length, description: 'How wide it is, or how long an arrow is.' },
-      height: { ...length, description: 'How high a box, an oval or a pen line is.' },
-      angle: { type: 'number', minimum: -360, maximum: 360, description: 'How far it is turned with the clock.' },
-      colour: { ...COLOUR, description: `One of ${COLOUR_NAMES.join(', ')}, or a colour as #rrggbb.` },
-      line: { type: 'number', minimum: 0.5, maximum: 1000, description: 'How thick its line is.' },
-      filled: { type: 'boolean', description: 'Whether a box or an oval is filled.' },
-      text: { type: 'string', minLength: 1, maxLength: 5000, description: 'What a text says.' },
-      size: { type: 'number', minimum: 4, maximum: 5000, description: 'How high the letters of a text are.' },
-    },
-    ['id'],
-    (before, args) => {
-      const doc = copyOf(before);
-      const mark = markNamed(doc, textArg(args, 'id'));
-      const only = (name: string, ...kinds: ReadonlyArray<Mark['kind']>): void => {
-        if (args[name] !== undefined && !kinds.includes(mark.kind)) {
-          throw new Error(`${MARK_LABELS[mark.kind]} ${mark.id} has no ${name}.`);
-        }
-      };
-      only('text', 'text');
-      only('size', 'text');
-      only('filled', 'box', 'oval');
-      only('line', 'box', 'oval', 'arrow', 'pen');
-      only('height', 'box', 'oval', 'pen');
-      const to: Partial<Omit<Mark, 'id' | 'kind'>> = {};
-      for (const name of ['x', 'y', 'width', 'height', 'angle', 'line', 'size'] as const) {
-        const value = numberArg(args, name);
-        if (value !== undefined) {
-          to[name] = value;
-        }
-      }
-      const colour = colourArg(args);
-      if (colour) {
-        to.colour = colour;
-      }
-      if (typeof args.filled === 'boolean') {
-        to.filled = args.filled;
-      }
-      if (mark.kind === 'text') {
-        to.text = textArg(args, 'text', true) || (mark.text ?? '');
-        to.height = textHeight(to.text, to.size ?? mark.size ?? 12);
-      }
-      changeMark(doc, mark.id, to);
-      return { document: doc, said: `It is now: ${saidMark(markNamed(doc, mark.id))}.`, label: 'Change drawing' };
-    },
-  ),
-  agentFunction<Doc>(
-    'remove_drawings',
-    'Takes away what is drawn on the picture, by the ids. The picture stays as it is.',
-    {
-      ids: {
-        type: 'array',
-        minItems: 1,
-        maxItems: MOST_IMPORTED,
-        description: 'The ids of what to take away, as the document lists them.',
-        items: { type: 'string' },
-      },
-    },
-    ['ids'],
-    (before, args) => {
-      const doc = copyOf(before);
-      const ids = textsArg(args, 'ids').map(id => markNamed(doc, id).id);
-      removeMarks(doc, ids);
-      return { document: doc, said: `Took ${ids.length} away.`, label: 'Remove drawings' };
     },
   ),
 ];
@@ -440,17 +346,20 @@ export const functions: ReadonlyArray<AgentFunction<Doc>> = [
 export const agent: AgentForm<Doc> = {
   name: 'image',
   about:
-    'An image shows a PNG, JPEG, BMP or GIF picture file of the project, and keeps how it is turned, mirrored, cropped and adjusted and what is drawn on it: rectangles, ellipses, arrows, pen lines and texts, each with an id. The picture file itself is never changed. You cannot see the picture: ask the person where something is, or go by the sizes read_image answers. A person saves the image as a new file with Save Image As.',
+    'An image is a PNG, JPEG, BMP or GIF picture file. What you do to it is written into that file, as in any picture editor. You cannot see the picture: ask the person where something is, or go by the size read_image answers.',
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : untouched();
-    if (!isImageDocument(doc)) {
+    const bytes = bytesOf(source.trim());
+    const doc = { bytes, ...infoIn(bytes) };
+    if (bytes.length && !doc.info) {
       throw new Error(
-        'An image names a picture file, says how it is turned and adjusted, and holds what is drawn on it.',
+        earlierImage(bytes)
+          ? 'This image was made with an earlier version of its tool: a person makes a picture file of it on its page.'
+          : 'This file is no PNG, JPEG, BMP or GIF picture, whatever its name says.',
       );
     }
     return doc;
   },
-  write: doc => JSON.stringify(doc, null, 2) + '\n',
+  write: ({ bytes }) => base64Of(bytes),
   describe,
   functions: withMeta(functions, meta),
 };

@@ -31,6 +31,7 @@ import { rename } from '../hierarchy';
 import { nodeOf } from './node-of';
 import { shownFromText, SHOWN_WORDS } from './catalogue';
 import { AS_TEXT } from './status';
+import { bytesOf, isBase64 } from '../../../platform/base64';
 import { present } from '../../../platform/present';
 
 /* a file as it is answered: its text and its version, or why it is not opened */
@@ -86,8 +87,9 @@ export const lockedBy = (disk: DiskProject, path: string, byTool = false): DiskE
         !(AS_TEXT.has(error.code) && isSettings(path)),
     );
 
-/* the file at a path from the project's root folder */
-async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
+/* the file at a path from the project's root folder: as its text, or as its bytes in base64 where it is the document of a
+   kind whose file is no text (binary) */
+async function fileAt(disk: DiskProject, path: string, binary = false): Promise<Answered> {
   /* what the project is closed to is refused, and not answered as a file that cannot be shown */
   if (disk.as.closed?.(path, false)) {
     throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
@@ -119,12 +121,13 @@ async function fileAt(disk: DiskProject, path: string): Promise<Answered> {
     throw new Refused('invalid', `${path} is a folder.`);
   }
   /* a file that is too large is not read to say so */
-  if (text.tooLarge(about.size, path)) {
-    return { text: '', version: '', notText: text.tooLargeSaid(path), readOnly, editable: false };
+  if (binary ? about.size > text.LARGEST_BINARY : text.tooLarge(about.size, path)) {
+    const notText = binary ? text.TOO_LARGE_BINARY : text.tooLargeSaid(path);
+    return { text: '', version: '', notText, readOnly, editable: false };
   }
   /* a file that is being written is read once it is filled (filled.ts) */
   const bytes = await disk.readFilled(file);
-  const read = text.read(bytes, path);
+  const read = binary ? text.readBinary(bytes) : text.read(bytes, path);
   const version = text.versionOf(bytes);
   if ('notText' in read) {
     return { text: '', version, notText: read.notText, readOnly, editable: false };
@@ -292,6 +295,8 @@ export async function saving(
   byTool = false,
   /* true for a file beside the elements, which its first save makes where it is not there */
   beside = false,
+  /* true where what is written is the bytes of the file in base64 (ToolKind.binary) */
+  binary = false,
 ): Promise<{ version: string; step?: Step }> {
   const { disk } = opened;
   await disk.ready();
@@ -334,6 +339,17 @@ export async function saving(
   const version = text.versionOf(bytes);
   if (version !== base) {
     throw new Refused(CONFLICT, `${path} changed on disk since it was opened here. Nothing was written.`);
+  }
+  if (binary) {
+    if (!written || !isBase64(written)) {
+      throw new Refused('invalid', `${path} is not saved: what was written is no file.`);
+    }
+    const now = bytesOf(written);
+    if (now.length > text.LARGEST_BINARY) {
+      throw new Refused('invalid', `${path} is not saved. ${text.TOO_LARGE_BINARY}`);
+    }
+    const next = text.versionOf(now);
+    return next === version ? { version } : { version: next, step: { do: 'write', path, bytes: now, base: version } };
   }
   const read = text.read(bytes, path);
   if ('notText' in read) {
@@ -406,15 +422,16 @@ async function save(
   written: string,
   byTool = false,
   collaborated = false,
+  binary = false,
 ): Promise<{ version: string }> {
-  const { version, step } = await saving(opened, path, base, written, byTool);
+  const { version, step } = await saving(opened, path, base, written, byTool, false, binary);
   if (step) {
     await carryOut(
       workspace,
       opened,
       call,
       `Edit ${path.split('/').pop()}`,
-      [step, ...(await followed(workspace, opened, path, written))],
+      [step, ...(binary ? [] : await followed(workspace, opened, path, written))],
       /* what a person types is one command with what was typed before it; what a tool writes is a command each time */
       !byTool,
       !collaborated,
@@ -480,8 +497,9 @@ async function saveFolder(
   return { version: (await folderAt(disk, node, kind, form, true)).version };
 }
 
-/* where the document of an item is written by its tool, and whether it is written as a tool writes */
-function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boolean } {
+/* where the document of an item is written by its tool, whether it is written as a tool writes, and whether it is the bytes
+   of its file */
+function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boolean; binary: boolean } {
   const path = documentOf(disk, node);
   if (path === undefined) {
     throw new Refused('invalid', `${node.found.name} is a level, and has no document.`);
@@ -492,7 +510,7 @@ function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boole
   if (kind && folderOf(kind)) {
     throw new Refused(READ_ONLY, shownWords(kind));
   }
-  return { path, byTool: !!kind?.files && !!kind.tool && kind.tool !== 'code' };
+  return { path, byTool: !!kind?.files && !!kind.tool && kind.tool !== 'code', binary: !!kind?.binary };
 }
 
 export function serveContent(workspace: Workspace): void {
@@ -529,7 +547,7 @@ export function serveContent(workspace: Workspace): void {
       if (kind && fromText(workspace, kind)) {
         return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)), notWritten: SHOWN_WORDS };
       }
-      return { itemId: node.id, revision: 1, ...(await fileAt(disk, path)) };
+      return { itemId: node.id, revision: 1, ...(await fileAt(disk, path, !!kind?.binary)) };
     },
     true,
   );
@@ -668,7 +686,7 @@ export function serveContent(workspace: Workspace): void {
     if (form && workspace.parts?.ownTools && !request.typed) {
       return inTurn(project, () => saveFolder(workspace, project, call, node, form, request.baseVersion, request.text));
     }
-    const { path, byTool } = writtenTo(project.disk, node);
+    const { path, byTool, binary } = writtenTo(project.disk, node);
     /* the tool of a kind that is shown from its text writes nothing: only what a person typed in its text is saved */
     const kind = project.disk.kind(node);
     if (kind && fromText(workspace, kind) && !request.typed) {
@@ -684,6 +702,7 @@ export function serveContent(workspace: Workspace): void {
         request.text,
         byTool && !request.typed,
         request.collaborated,
+        binary,
       ),
     );
   });
@@ -711,6 +730,7 @@ export function serveContent(workspace: Workspace): void {
         return {
           path: join(owner.path, document.path),
           byTool: false,
+          binary: false,
           beside: true,
           name: document.path.split('/').pop() ?? '',
         };
@@ -721,14 +741,14 @@ export function serveContent(workspace: Workspace): void {
     }
     return inTurn(project, async () => {
       const saved: Array<Awaited<ReturnType<typeof saving>>> = [];
-      for (const [at, { path, byTool, beside }] of files.entries()) {
+      for (const [at, { path, byTool, beside, binary }] of files.entries()) {
         const { baseVersion, text: now } = request.documents[at];
-        saved.push(await saving(project, path, baseVersion, now, byTool, beside));
+        saved.push(await saving(project, path, baseVersion, now, byTool, beside, binary));
       }
       const steps = saved.flatMap(one => (one.step ? [one.step] : []));
       const paths = files.map(one => one.path);
       for (const [at, { path }] of files.entries()) {
-        if (saved[at].step) {
+        if (saved[at].step && !files[at].binary) {
           steps.push(...(await followed(workspace, project, path, request.documents[at].text, paths)));
         }
       }
@@ -761,8 +781,8 @@ export async function documentForAgent(
 ): Promise<{ node: Node; text: string; version: string; editable: boolean }> {
   const { disk } = opened;
   const node = await nodeOf(disk, itemId);
-  const { path } = writtenTo(disk, node);
-  const file = await fileAt(disk, path);
+  const { path, binary } = writtenTo(disk, node);
+  const file = await fileAt(disk, path, binary);
   if (file.notText) {
     throw new Refused('invalid', `${node.found.name} is not opened. ${file.notText}`);
   }
@@ -785,16 +805,16 @@ export function changeForAgent<T>(
     if (!editable) {
       throw new Refused(READ_ONLY, `${node.found.name} cannot be changed here.`);
     }
-    const { path } = writtenTo(opened.disk, node);
+    const { path, binary } = writtenTo(opened.disk, node);
     const changed = change(was);
     if (changed.text === undefined || changed.text === was) {
       return changed.answer;
     }
-    const { step } = await saving(opened, path, version, changed.text, true);
+    const { step } = await saving(opened, path, version, changed.text, true, false, binary);
     if (step) {
       await carryOut(workspace, opened, call, changed.label ?? `Edit ${node.found.name}`, [
         step,
-        ...(await followed(workspace, opened, path, changed.text)),
+        ...(binary ? [] : await followed(workspace, opened, path, changed.text)),
       ]);
     }
     return changed.answer;
