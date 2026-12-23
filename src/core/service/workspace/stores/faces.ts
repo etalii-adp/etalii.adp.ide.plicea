@@ -19,6 +19,9 @@ export interface Opened {
   revisions: { solution: number; content: number; levels: number; status: number; history: number; git: number };
   /* what git says of the repository its root folder is in */
   git: WatchedRoot;
+  /* what git says of the folders its links read as they are checked out, each a root of its own, by the id of the
+     link */
+  roots: Map<string, WatchedRoot>;
   /* what changes its files, and the commands that did so in this session */
   changes: Changes;
   commands: CommandHistory;

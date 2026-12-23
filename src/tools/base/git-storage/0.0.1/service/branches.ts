@@ -45,7 +45,7 @@ export function serveBranches(context: GitContext): void {
     const state = await git.settled();
     const touched = new Set(beside);
     if (from && state.head && from !== state.head) {
-      for (const file of await filesBetween(git.repository, from, state.head, git.root).catch(() => [])) {
+      for (const file of await filesBetween(git.repository, from, state.head, git.within).catch(() => [])) {
         for (const path of pathsOf(file)) {
           touched.add(path);
         }
@@ -107,7 +107,7 @@ export function serveBranches(context: GitContext): void {
       if (to.branch && to.branch === before.branch) {
         return { message: `${to.label} is checked out already` };
       }
-      const way = await byGit(() => inTheWay(git.repository, before, to.at, git.root));
+      const way = await byGit(() => inTheWay(git.repository, before, to.at, git.within));
       if (way.length && !request.smart && !request.force) {
         throw new Refused(
           IN_THE_WAY,
@@ -128,7 +128,7 @@ export function serveBranches(context: GitContext): void {
           ...before.changed.filter(change => change.state !== ChangeState.UNVERSIONED),
           ...way.filter(change => change.state === ChangeState.UNVERSIONED),
         ];
-        await byGit(() => giveUp(git.repository, git.root, given));
+        await byGit(() => giveUp(git.repository, git.within, given));
         for (const change of given) {
           for (const path of pathsOf(change)) {
             touched.add(path);
@@ -245,7 +245,7 @@ export function serveBranches(context: GitContext): void {
           if (!(error instanceof Refused)) {
             throw error;
           }
-          for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => [])) {
+          for (const file of await filesBetween(git.repository, before.head, theirs.full, git.within).catch(() => [])) {
             for (const path of pathsOf(file)) {
               touched.add(path);
             }
@@ -261,7 +261,7 @@ export function serveBranches(context: GitContext): void {
           return { message: stoppedAt(how, branch, other, state, names) };
         }
         const after = await git.settled();
-        for (const file of await filesBetween(git.repository, before.head, after.head, git.root).catch(() => [])) {
+        for (const file of await filesBetween(git.repository, before.head, after.head, git.within).catch(() => [])) {
           for (const path of pathsOf(file)) {
             touched.add(path);
           }
@@ -282,7 +282,7 @@ export function serveBranches(context: GitContext): void {
     await own(opened, request.root);
     const { disk, git } = opened;
     const state = await seen(opened);
-    const found = await byGit(() => compare(git.repository, state, request.ref.trim(), git.root));
+    const found = await byGit(() => compare(git.repository, state, request.ref.trim(), git.within));
     await disk.levelsRead();
     return {
       theirs: found.theirs.map(commit => commitOf(commit)),

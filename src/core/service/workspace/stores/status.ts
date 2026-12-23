@@ -4,6 +4,7 @@
    program on a computer has none. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { ignored } from '../../../log';
+import { textOrder } from '../../../platform/order';
 import { Refused } from '../../../storage/backend';
 import type { Call } from '../../common/core';
 import type { DiskError, ErrorCode } from '../../../disk/errors';
@@ -136,7 +137,9 @@ export function serveStatus(workspace: Workspace): void {
       await disk.ready();
       /* Which files are in conflict is git's to say, which takes a second or more where the project was just opened: a
          page that opens it is told what else is wrong, and of the conflicts, where there are any, once git said so. */
-      const conflicts = project.git.state().then(conflictedIn, (): string[] => []);
+      const conflicts = Promise.all(
+        [project.git, ...project.roots.values()].map(root => root.state().then(conflictedIn, (): string[] => [])),
+      ).then(found => found.flat().sort(textOrder));
       if (project.conflictsKnown) {
         project.conflicted = await conflicts;
       } else {

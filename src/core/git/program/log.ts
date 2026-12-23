@@ -10,6 +10,7 @@ import { changing } from './run';
 import { filesBetween, type CommitRead, type FileRead } from './update';
 import { git } from './answers';
 import { present } from '../../platform/present';
+import { inProject, rootIn, type Within } from './within';
 
 /* how many commits a part has where none is asked for, and at most */
 export const PART = 100;
@@ -346,27 +347,27 @@ const commitsRead = new Map<string, Pick<CommitDetailsRead, 'commit' | 'files'>>
 async function commitWithFiles(
   repository: string,
   hash: string,
-  root: string,
+  root: Within,
 ): Promise<Pick<CommitDetailsRead, 'commit' | 'files'> | null> {
-  const shown = await git().show(repository, hash, root);
+  const shown = await git().show(repository, hash, rootIn(root));
   const { commit } = shown;
   if (!commit) {
     return null;
   }
-  const inside = root ? root + '/' : '';
+  const named = inProject(root);
   const files = commit.parents.length
     ? await filesBetween(repository, commit.parents[0], commit.hash, root)
     : /* git was asked for the files of the root alone */
-      shown.files.map((file): FileRead => ({
-        path: file.path.slice(inside.length),
-        state: file.state,
-      }));
+      shown.files.flatMap((file): FileRead[] => {
+        const path = named(file.path);
+        return path === undefined ? [] : [{ path, state: file.state }];
+      });
   return { commit, files };
 }
 /* The files of a commit are what it changed beside its first parent, which for a merge is what the merge brought in;
    the first commit of a repository added every file it has. */
-export async function readCommit(repository: string, hash: string, root: string): Promise<CommitDetailsRead | null> {
-  const key = [repository, root, hash].join('\0');
+export async function readCommit(repository: string, hash: string, root: Within): Promise<CommitDetailsRead | null> {
+  const key = JSON.stringify([repository, root, hash]);
   const read = commitsRead.get(key) ?? (await commitWithFiles(repository, hash, root));
   if (!read) {
     return null;

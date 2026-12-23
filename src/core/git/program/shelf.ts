@@ -14,6 +14,7 @@ import { changing, GitRefused } from './run';
 import type { Changed } from './status';
 import { git } from './answers';
 import { untracked } from './commit';
+import { inRepository, type Within } from './within';
 
 export interface ShelvedFile {
   /* from the project's root folder */
@@ -30,6 +31,8 @@ export interface Shelved {
   /* when it was shelved, as RFC 3339 */
   at: string;
   deleted: boolean;
+  /* the link whose folder the files are of, where they are of one and not of the project's own repository */
+  root?: string;
   files: ShelvedFile[];
 }
 export interface Shelf {
@@ -74,6 +77,7 @@ export function shelfOf(kept: string | null): Shelf {
       name: one.name.trim(),
       at: text(one.at) ? one.at : '',
       deleted: one.deleted === true,
+      ...(text(one.root) ? { root: one.root } : {}),
       files,
     });
   }
@@ -145,19 +149,13 @@ export class KeptShelf {
 
 /* ---- on the repository --------------------------------------------------------------------------------------------- */
 
-/* a path of the project's root folder as the repository names it */
-const inRepository =
-  (root: string) =>
-  (path: string): string =>
-    root ? `${root}/${path}` : path;
-
 /* Sets the changes that are named aside: a patch of each is written into `folder`, which is the program's own, and
    the files are as the last commit has them. A file git does not track is added first, so that its patch holds it,
    and is no file any more afterwards; it comes back as an added one. What is staged or changed beside the named
    files stays as it is. */
 export async function shelve(
   repository: string,
-  root: string,
+  root: Within,
   files: readonly Changed[],
   folder: string,
 ): Promise<ShelvedFile[]> {

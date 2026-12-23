@@ -155,7 +155,7 @@ export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<
         throw error;
       }
       /* what may be another in the files by now is everything between the two branches */
-      for (const file of await filesBetween(git.repository, before.head, theirs.full, git.root).catch(() => [])) {
+      for (const file of await filesBetween(git.repository, before.head, theirs.full, git.within).catch(() => [])) {
         for (const path of pathsOf(file)) {
           touched.add(path);
         }
@@ -175,7 +175,7 @@ export function updateSteps(context: GitBase, { changesAside }: Pick<ReturnType<
     }
 
     const after = await git.settled();
-    const files = await byGit(() => filesBetween(git.repository, before.head, after.head, git.root));
+    const files = await byGit(() => filesBetween(git.repository, before.head, after.head, git.within));
     for (const file of files) {
       for (const path of pathsOf(file)) {
         touched.add(path);

@@ -29,7 +29,7 @@ export function serveCommit(context: GitContext): void {
         throw new Refused('invalid', 'Select at least one file to commit.');
       }
       await byGit(() =>
-        commit(git.repository, git.root, files, message, request.amend, join(workspace.folders.data, 'scratch'), by),
+        commit(git.repository, git.within, files, message, request.amend, join(workspace.folders.data, 'scratch'), by),
       );
       await listsOf(disk.id).change(account.id, kept => {
         committedWith(kept, message);
@@ -68,7 +68,7 @@ export function serveCommit(context: GitContext): void {
       if (!files.length) {
         throw new Refused('invalid', 'Select at least one file that git does not track.');
       }
-      await byGit(() => addToGit(git.repository, git.root, files));
+      await byGit(() => addToGit(git.repository, git.within, files));
       await git.settled();
       await tell(opened, call);
       return { message: `Added ${plural(files.length, 'file')} to git` };
@@ -90,7 +90,7 @@ export function serveCommit(context: GitContext): void {
         throw new Refused('invalid', `${untracked.path} is not tracked by git: there is nothing to roll back.`);
       }
       const owners = new Set(files.map(file => ownerOf(disk, file.path)));
-      await byGit(() => rollback(git.repository, git.root, files, request.deleteAdded));
+      await byGit(() => rollback(git.repository, git.within, files, request.deleteAdded));
       /* the files are as the last commit has them: every window is told what that changed in the project */
       await workspace.opened.changed(
         disk.id,

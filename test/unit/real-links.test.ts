@@ -1,6 +1,7 @@
 /* A link in a real workspace (FR-026, FR-038 to FR-040; research R12): it shows as the element the .adp in its root
    folder is, with what that holds under it; every item under it says the link it is read through, and every write
-   there is refused with read-only; a link that cannot be followed is an error with nothing under it, which leaves
+   there is refused with read-only where the link follows a branch or a tag (one that is read as it is checked out is
+   changed where it is: beside-links.test.ts); a link that cannot be followed is an error with nothing under it, which leaves
    when it is repaired; and Link, a new branch or tag, and Update. In what git says a repository a link reads from a
    clone the program keeps is a root of its own (FR-041): with its branch, its log, its commits and their differences,
    and Update, and with nothing else. */
@@ -201,13 +202,14 @@ test('a link shows as the element it leads to, with what that holds under it, an
     [[['wnot0000', 10, 20]], [['n1', 'Of the part', 'Priya Nair']]],
   );
 
-  /* a document under a link is read from where the link leads, and is not edited */
+  /* a document under a link is read from where the link leads: it is edited there where the folder is read as it is
+     checked out, and not where it is of a branch */
   const notes = await call(Content.method.read, { projectId, itemId: 'wnot0000' });
-  assert.deepEqual([notes.text, notes.readOnly, notes.editable], ['# Notes of the widget\n', true, false]);
+  assert.deepEqual([notes.text, notes.readOnly, notes.editable], ['# Notes of the widget\n', false, true]);
   const manual = await call(Content.method.read, { projectId, itemId: 'gman0000' });
   assert.deepEqual([manual.text, manual.readOnly, manual.editable], ['# Manual\n', true, false]);
   const beside = await call(Content.method.readFile, { projectId, ownerId: 'lwid0000', path: 'readme.txt' });
-  assert.deepEqual([beside.text, beside.readOnly, beside.editable], ['Beside the elements.\n', true, false]);
+  assert.deepEqual([beside.text, beside.readOnly, beside.editable], ['Beside the elements.\n', false, true]);
   /* the link's own file is the project's: it says that it is a link, and is edited as any settings file */
   const own = await call(Content.method.readFile, { projectId, ownerId: 'lwid0000', path: '.adp' });
   assert.deepEqual([own.text, own.readOnly, own.editable, own.syntax], [WIDGET, false, true, 'settings']);
@@ -220,8 +222,19 @@ test('a link shows as the element it leads to, with what that holds under it, an
   assert.equal(git('worktree', 'list').trim().split('\n').length, 1);
 });
 
-test("every write under a link is refused as read-only, and the link itself is the project's own", async () => {
-  const { repository, folder, git, call, projectId, items, page } = await shop();
+test("every write under a link that follows a branch is refused as read-only, and the link itself is the project's own", async () => {
+  const { repository, folder, git, call, projectId, items, page } = await shop({
+    ...FILES,
+    'parts/gadget/.adp': FILES['parts/gadget/.adp'].replace(
+      'items:\n',
+      'items:\n  - { id: ginn0000, folder: inner }\n',
+    ),
+    'parts/gadget/readme.txt': 'Beside the elements.\n',
+    'parts/gadget/inner/.adp': adp('ginn0000', 'Inner', 'structure-group', [
+      `id: gdee0000, file: deep.md, name: "Deep", ${MD}`,
+    ]),
+    'parts/gadget/inner/deep.md': '# Deep\n',
+  });
   const before = await moments(join(repository, 'parts'));
   const no = async (run: Promise<unknown>, from: string, what: string): Promise<void> => {
     const answer = await refused(run);
@@ -229,10 +242,8 @@ test("every write under a link is refused as read-only, and the link itself is t
   };
   const version = async (itemId: string): Promise<string> =>
     (await call(Content.method.read, { projectId, itemId })).version;
-  for (const [link, child, level, from] of [
-    ['lwid0000', 'wnot0000', 'winn0000', 'Widget'],
-    ['lgad0000', 'gman0000', '', 'Gadget @ main'],
-  ]) {
+  /* the part has a level under it too */
+  for (const [link, child, level, from] of [['lgad0000', 'gman0000', 'ginn0000', 'Gadget @ main']]) {
     await no(call(Solution.method.add, { projectId, parentId: link, kind: 'doc' }), from, 'adding to the link');
     await no(call(Solution.method.rename, { projectId, itemId: child, name: 'Other' }), from, 'renaming');
     await no(
@@ -290,14 +301,13 @@ test("every write under a link is refused as read-only, and the link itself is t
       from,
       'a ref of an item under it',
     );
-    if (!level) continue;
     await no(
       call(Solution.method.add, { projectId, parentId: level, kind: 'doc' }),
       from,
       'adding to a level under it',
     );
     await no(
-      call(Levels.method.setLayout, { projectId, itemId: level, places: [{ itemId: 'wdee0000', x: 1, y: 2 }] }),
+      call(Levels.method.setLayout, { projectId, itemId: level, places: [{ itemId: 'gdee0000', x: 1, y: 2 }] }),
       from,
       'a layout under it',
     );
@@ -317,14 +327,14 @@ test("every write under a link is refused as read-only, and the link itself is t
   const into = await refused(
     call(Solution.method.link, {
       projectId,
-      parentId: 'lwid0000',
+      parentId: 'lgad0000',
       repository: '.',
       name: 'In',
       ref: '',
-      root: 'parts/gadget',
+      root: 'parts/widget',
     }),
   );
-  assert.deepEqual([into.code, into.message], ['invalid', 'A repository cannot be linked into Widget.']);
+  assert.deepEqual([into.code, into.message], ['invalid', 'A repository cannot be linked into Gadget.']);
   /* nothing where a link leads was touched, in the folder as in the clone the program keeps */
   assert.deepEqual(await moments(join(repository, 'parts')), before);
   assert.equal(git('status', '--porcelain'), '');
@@ -378,11 +388,11 @@ test("every write under a link is refused as read-only, and the link itself is t
   assert.equal((await items()).filter(one => one.includes('widget')).length, 4);
 });
 
-test('a path under a link is none the project writes, whoever asks, and the files of the link itself are', async () => {
+test('a path under a link that follows a branch is none the project writes, whoever asks, and the files of the link itself are', async () => {
   const { folder, workspace } = await shop();
   const disk = await DiskProject.open('p', folder, workspace.catalogue, workspace.links);
   await disk.ready();
-  for (const path of ['widget/notes.md', 'widget/inner', 'widget/inner/.adp', 'widget/new.md', 'gadget/manual.md']) {
+  for (const path of ['gadget/manual.md', 'gadget/new.md', 'gadget/inner/.adp', 'gadget/./.adp']) {
     assert.throws(
       () => disk.writable(path),
       (error: unknown) => error instanceof Refused && error.code === 'read-only',
@@ -390,9 +400,13 @@ test('a path under a link is none the project writes, whoever asks, and the file
     );
   }
   for (const path of ['widget', 'widget/.adp', 'widget/.user.adp', 'docs/guide.md', '.adp']) disk.writable(path);
+  /* what is under a link that is read as it is checked out is written where it is */
+  for (const path of ['widget/notes.md', 'widget/inner', 'widget/inner/.adp', 'widget/new.md', 'widget/./.adp'])
+    disk.writable(path);
   /* where a path under a link is read from: the folder the link leads to, and the link's own files where it is */
   assert.equal(await disk.absolute('widget/notes.md'), join(folder, '..', 'parts', 'widget', 'notes.md'));
   assert.equal(await disk.absolute('widget/.adp'), join(folder, 'widget', '.adp'));
+  assert.equal(await disk.absolute('widget/./.adp'), join(folder, '..', 'parts', 'widget', '.adp'));
 });
 
 test('a link that cannot be followed is an error with nothing under it, and leaves when it is repaired', async () => {
@@ -734,12 +748,13 @@ test('a linked repository is a root of its own in what git says: its branch, its
     throw new Error(what);
   };
 
-  /* the project's own repository is the first, and the link that follows a branch is one beside it; a link that is
-     read as it is checked out is of the project's own repository, and no root */
+  /* the project's own repository is the first, and the link that follows a branch is one beside it, which is only
+     read; the folder a link reads as it is checked out is one too, and is changed here */
   const [own, ...beside] = await roots();
   assert.deepEqual([own.id, own.at, own.readOnly], ['', 'main', false]);
   assert.deepEqual(beside, [
     { id: root, name: 'Gadget', at: 'main', readOnly: true, refs: [`main ${first.slice(0, 7)}`] },
+    { id: 'lwid0000', name: 'Widget', at: 'main', readOnly: false, refs: [`main ${first.slice(0, 7)}`] },
   ]);
 
   /* the repository goes on: a tag where it was, and a commit that gives the gadget another document */
@@ -831,7 +846,7 @@ test('a linked repository is a root of its own in what git says: its branch, its
   assert.equal(await no(call(Git.method.createBranch, { projectId, root, name: 'mine' })), readOnly);
   assert.equal(await no(call(Git.method.push, { projectId, root })), readOnly);
   assert.equal(await no(call(Git.method.reset, { projectId, root, hash: first })), readOnly);
-  for (const none of ['lwid0000', 'docs0000', 'nothing'])
+  for (const none of ['docs0000', 'nothing'])
     assert.equal(
       await no(call(Git.method.log, { projectId, root: none })),
       'unknown: That repository is not one of this project.',
@@ -875,7 +890,7 @@ test('a linked repository is a root of its own in what git says: its branch, its
     root: 'parts/gadget',
   });
   await until(
-    async () => (await roots()).map(one => one.name).join() === ',Manuals,Gadget',
+    async () => (await roots()).map(one => one.name).join() === ',Manuals,Gadget,Widget',
     'A link that was made is no root in what git says.',
   );
   const before = page.events.length;
@@ -883,7 +898,7 @@ test('a linked repository is a root of its own in what git says: its branch, its
   await until(() => told(page.events.slice(before), 'Git').length > 0, 'No window was told that a root is gone.');
   assert.deepEqual(
     (await roots()).map(one => one.name),
-    ['', 'Gadget'],
+    ['', 'Gadget', 'Widget'],
   );
 
   /* another repository is a root as well, and every window is told where it is once it was updated: also where
@@ -898,7 +913,7 @@ test('a linked repository is a root of its own in what git says: its branch, its
     ref: 'main',
     root: 'parts/widget',
   });
-  await until(async () => (await roots()).length === 3, 'A link to another repository is no root.');
+  await until(async () => (await roots()).length === 4, 'A link to another repository is no root.');
   const theirs = async () => (await roots()).find(one => one.id === other.itemId)!;
   assert.deepEqual(
     [(await theirs()).name, (await theirs()).at, (await theirs()).refs],
@@ -984,6 +999,8 @@ test('the log of every root is one list: the commits of the project and of each 
     `own ${guide} A guide that says more | 0 [0]`,
     `own ${first} As it was written | 0 []`,
     `${root} ${first} As it was written | 1 []`,
+    /* the folder the other link reads as it is checked out, which nobody changed since */
+    `lwid0000 ${first} As it was written | 0 []`,
   ];
   assert.deepEqual(await part(), { commits: whole, next: '' });
   /* a part at a time is the same list */
@@ -1031,6 +1048,7 @@ test('the log of every root is one list: the commits of the project and of each 
     `${root} ${more} More of the gadget`,
     `own ${first} As it was written`,
     `${root} ${first} As it was written`,
+    `lwid0000 ${first} As it was written`,
   ]);
   /* the log of one linked repository says the root of its commits too */
   assert.deepEqual(
@@ -1047,7 +1065,16 @@ test('the log of every root is one list: the commits of the project and of each 
     return `${answer.code}: ${answer.message}`;
   };
   const not = 'invalid: That is not where a part of this log ends.';
-  for (const after of ['2', 'r1,1', `${root}/2`, `${root}/r1`, `${root}/r1,1,1`, `${root}/r1,1;--all`, `other000/r1,1`])
+  for (const after of [
+    '2',
+    'r1,1',
+    `${root}.lwid0000/2`,
+    `${root}.lwid0000/r1`,
+    `${root}.lwid0000/r1,1`,
+    `${root}.lwid0000/r1,1,1,1`,
+    `${root}.lwid0000/r1,1,1;--all`,
+    `other000/r1,1`,
+  ])
     assert.equal(await no(after), not, after);
   const link = await call(Solution.method.link, {
     projectId,
@@ -1057,7 +1084,7 @@ test('the log of every root is one list: the commits of the project and of each 
     ref: 'main',
     root: 'parts/gadget',
   });
-  for (let tries = 0; tries < 400 && (await call(Git.method.read, { projectId })).roots.length < 3; tries++)
+  for (let tries = 0; tries < 400 && (await call(Git.method.read, { projectId })).roots.length < 4; tries++)
     await wait(5);
   assert.equal(await no(then), not);
   /* a folder that is named has the linked repositories in it with it */
@@ -1068,7 +1095,7 @@ test('the log of every root is one list: the commits of the project and of each 
   /* as many roots as before, and another one among them: what a part of the log of the ones before said is not
      where a part of this log ends */
   const { next: ofThree } = await part({ limit: 2 });
-  assert.ok(ofThree.startsWith(`${link.itemId}.${root}/r`), ofThree);
+  assert.ok(ofThree.startsWith(`${link.itemId}.${root}.lwid0000/r`), ofThree);
   await call(Solution.method.delete, { projectId, itemId: link.itemId });
   const other = await call(Solution.method.link, {
     projectId,
@@ -1080,7 +1107,7 @@ test('the log of every root is one list: the commits of the project and of each 
   });
   for (let tries = 0; tries < 400; tries++) {
     const ids = (await call(Git.method.read, { projectId })).roots.map(one => one.id);
-    if (ids.length === 3 && ids.includes(other.itemId)) break;
+    if (ids.length === 4 && ids.includes(other.itemId)) break;
     await wait(5);
   }
   assert.equal(await no(ofThree), not);
@@ -1118,7 +1145,7 @@ test('a linked repository says where it is and where it goes: nowhere, until its
     ref: 'main',
     root: 'parts/widget',
   });
-  await until(async () => (await roots()).length === 3, 'A link to another repository is no root.');
+  await until(async () => (await roots()).length === 4, 'A link to another repository is no root.');
   const theirs = async () => (await roots()).find(one => one.id === other.itemId)!;
   const real = await realpath(elsewhere);
   assert.deepEqual(await theirs(), { id: other.itemId, repository: real, remotes: [] });

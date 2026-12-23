@@ -20,6 +20,7 @@ import { git } from './answers';
 import { withMoves } from './moves';
 import type { Changed, GitRoot, RefRead, RemoteRead, RootRead } from '../port';
 import { textOrder } from '../../platform/order';
+import { inProject, rootIn, type Under, type Within } from './within';
 
 /* ---- which git --------------------------------------------------------------------------------------------------- */
 
@@ -248,7 +249,7 @@ export async function remotesKept(repository: string, kept: Kept): Promise<Remot
 /* The state of the root a project's folder is: `root` is that folder from the repository's, with / between its
    folders, and empty where the two are one. A repository that cannot be asked says why, and has no state. Handed what
    was kept of the read before, it asks git only for what may be another by now, and says the same. */
-export async function readRoot(repository: string, root: string, now = new Date(), kept?: Kept): Promise<RootRead> {
+export async function readRoot(repository: string, root: Within, now = new Date(), kept?: Kept): Promise<RootRead> {
   const missing = await gitMissing();
   if (missing) {
     return { ...unavailable(missing), gitMissing: missing };
@@ -269,7 +270,7 @@ export async function readRoot(repository: string, root: string, now = new Date(
     }
     /* one run says what changed and what is ignored: an entry of the one is no entry of the other */
     const [status, refs, remotes, operation, fetched] = await Promise.all([
-      git().status(repository, root),
+      git().status(repository, rootIn(root)),
       refsOf(repository, kept, refsMark),
       remotesOf(repository, kept, folders),
       operationOf(folders.own),
@@ -286,9 +287,7 @@ export async function readRoot(repository: string, root: string, now = new Date(
         Object.assign(kept, { head: status.head, lastMessage });
       }
     }
-    const inside = root ? root + '/' : '';
-    const within = (path: string | undefined): string | undefined =>
-      path?.startsWith(inside) ? path.slice(inside.length) : undefined;
+    const within = inProject(root);
     const said = status.changed.flatMap((change): Changed[] => {
       const path = within(change.path);
       if (path === undefined) {
@@ -368,7 +367,14 @@ export class WatchedRoot implements GitRoot {
     private readonly told: () => void,
     private readonly timing: GitTiming = gitHost().timing,
     private readonly watcher?: GitWatcher,
+    /* where that folder is from the project's root folder: at the link that leads to it, for one of another
+       repository */
+    readonly at = '',
   ) {}
+
+  get within(): Under {
+    return { root: this.root, at: this.at };
+  }
 
   /* the state as it was last read, or as it is read at this moment: something said it may be another, and what was
      read before that is not told as the state any more; read now where it never was */
@@ -441,7 +447,7 @@ export class WatchedRoot implements GitRoot {
       const writes = gitWrites();
       this.beganAfter = writes.going ? undefined : writes.begun;
       const at = changesOf(this.repository);
-      const read = await readRoot(this.repository, this.root, new Date(), this.kept);
+      const read = await readRoot(this.repository, this.within, new Date(), this.kept);
       this.readAt.set(read, at);
       const now = JSON.stringify(read);
       const differs = this.last !== undefined && now !== this.last;

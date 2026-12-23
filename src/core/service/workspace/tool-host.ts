@@ -58,14 +58,12 @@ export async function toolServiceHost(
   };
   const settingOf = async (name: string, key: string): Promise<string | boolean | undefined> =>
     settingIn(await toolSettingsFor(workspace, account, project, name), key);
-  /* where the project and the item's file are, where the program runs on the folders of a computer */
+  /* where the project and the item's file are, where the program runs on the folders of a computer: the folder a link
+     leads to for what is under one that is read as it is checked out, where its programs run */
   const where = toolOffer().online
     ? undefined
-    : await Promise.all([
-        project.disk.absolute(''),
-        project.disk.absolute(documentOf(project.disk, node) ?? node.path),
-      ]).then(
-        ([root, file]) => ({ root, file }),
+    : await project.disk.absolute(documentOf(project.disk, node) ?? node.path).then(
+        file => ({ ...project.disk.homeOf(node), file }),
         () => undefined,
       );
   return {

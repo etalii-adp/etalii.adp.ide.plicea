@@ -9,7 +9,7 @@ import type { OpenedProject, StoreHost, StoreLinks, StoreNode, StoreServer } fro
 import { userTools } from '../../loader/set';
 import type { ItemsForm } from '../../platform/service/items';
 import type { Node } from './nodes';
-import { readOnly } from './nodes';
+import { readOnly, readThrough } from './nodes';
 import { versionOf } from './text';
 import { localPathOf } from './where';
 import type { Opened } from './stores/opened';
@@ -27,7 +27,7 @@ const own = (opened: OpenedProject): Opened => opened as unknown as Opened;
 /* the form of the items of an element's document, where its tool lists items and the document is a file of the
    project that can be written */
 function itemsFormOf(opened: Opened, node: Node): ItemsForm<unknown> | undefined {
-  if (node.out || node.via || opened.disk.linkAt(node.path) || !documentOf(opened.disk, node)) {
+  if (node.out || readThrough(node.via) || opened.disk.linkAt(node.path) || !documentOf(opened.disk, node)) {
     return undefined;
   }
   const kind = opened.disk.kind(node);
@@ -46,7 +46,7 @@ function linksHost(workspace: Workspace): StoreLinks {
     elements: opened =>
       own(opened)
         .disk.all()
-        .filter(one => one.parent && !one.out && !one.via && !own(opened).disk.linkAt(one.path)),
+        .filter(one => one.parent && !one.out && !readThrough(one.via) && !own(opened).disk.linkAt(one.path)),
     formOf: (opened, link) => itemsFormOf(own(opened), node(link)),
     documentOf: (opened, link) => documentOf(own(opened).disk, node(link)),
     kindOf: (opened, link) => own(opened).disk.kind(node(link))?.name ?? '',

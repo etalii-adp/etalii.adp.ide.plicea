@@ -127,7 +127,8 @@ export function exampleAgent(words: AgentWords): AgentPart {
       const parentOf = (item: Item): Item | undefined => byId.get(item.parentId ?? '');
       const childrenOf = (item: Item): Item[] => all.filter(child => child.parentId === item.id);
       const subtree = (item: Item): Item[] => [item, ...childrenOf(item).flatMap(subtree)];
-      const state = await project.git.state();
+      const states = await Promise.all([project.git, ...project.roots.values()].map(root => root.state()));
+      const state = { ...states[0], changed: states.flatMap(one => one.changed) };
       const problems = (await statusOf(workspace, project)).problems
         .filter(problem => byId.has(problem.itemId ?? ''))
         .sort((a, b) => (a.severity ?? 0) - (b.severity ?? 0));

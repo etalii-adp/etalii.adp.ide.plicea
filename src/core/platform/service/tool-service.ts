@@ -40,8 +40,11 @@ export interface ToolServiceHost {
   push: (topic: string, body: unknown) => void;
   readonly offered: ToolOffer;
   /** where the project and the file of the item are on the computer the program runs on, as absolute paths; none
-      where the project is no folder there, as in the online version */
-  readonly where?: { readonly root: string; readonly file: string };
+      where the project is no folder there, as in the online version. For an item under a link to a repository that is
+      checked out on that computer the root is the folder the link leads to, and `at` is where the link is from the
+      project's root folder, with / between its folders: a file of that folder is `<at>/<path from the root>` in the
+      project. Elsewhere `at` is empty */
+  readonly where?: { readonly root: string; readonly file: string; readonly at?: string };
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;

@@ -9,6 +9,7 @@ import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { changing } from './run';
 import type { Changed } from './status';
 import { git } from './answers';
+import { inRepository, type Within } from './within';
 
 let written = 0;
 
@@ -20,12 +21,6 @@ export const untracked = (files: readonly Changed[]): string[] =>
     .filter(file => file.state === ChangeState.UNVERSIONED || file.state === ChangeState.RENAMED)
     .map(file => file.path);
 
-/* a path of the project's root folder as the repository names it */
-const inRepository =
-  (root: string) =>
-  (path: string): string =>
-    root ? `${root}/${path}` : path;
-
 /* Commits the changes that are named. A file git does not track is added first, which is how ticking one takes it
    with the commit; a file that has another name takes the name it had with it, so that the commit holds the move. The
    message goes to git in a file of the program's own, which is `scratch`, and never as an argument. An amended
@@ -33,7 +28,7 @@ const inRepository =
    says who its commits are by (spec 101, FR-048); every other commit is by who git says the person is. */
 export async function commit(
   repository: string,
-  root: string,
+  root: Within,
   files: readonly Changed[],
   message: string,
   amend: boolean,
@@ -65,7 +60,7 @@ export async function commit(
 
 /* "Add to VCS": the files that are named, which git does not track, are added to it. Each is a change from then on:
    it is committed with the others, and a rollback makes it a file git does not track again. */
-export async function add(repository: string, root: string, files: readonly Changed[]): Promise<void> {
+export async function add(repository: string, root: Within, files: readonly Changed[]): Promise<void> {
   const named = inRepository(root);
   await changing(repository, async () => {
     await git().add(
@@ -82,7 +77,7 @@ export async function add(repository: string, root: string, files: readonly Chan
    the Commit part's "Delete" of a new file, and is then deleted as well. */
 export async function rollback(
   repository: string,
-  root: string,
+  root: Within,
   files: readonly Changed[],
   deleteAdded = false,
 ): Promise<void> {

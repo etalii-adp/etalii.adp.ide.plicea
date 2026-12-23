@@ -11,6 +11,7 @@ import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { linesOf, similarity, type Lines } from '../diff/similar';
 import type { Changed } from '../port';
 import { git } from './answers';
+import { inRepository, type Within } from './within';
 
 /* how large a file is looked at at most; how many files that are gone, and that are new, are paired at most, as each
    gone one is asked of git once for every commit it is gone from; and how far into a file what is no text is looked
@@ -103,7 +104,7 @@ function pairsOf(gone: readonly Side[], come: readonly Side[]): Pair[] {
    paths from the root folder, which is `root` from the repository's; `head` is the commit that is checked out. */
 export async function withMoves(
   repository: string,
-  root: string,
+  root: Within,
   head: string,
   changed: readonly Changed[],
 ): Promise<Changed[]> {
@@ -112,10 +113,10 @@ export async function withMoves(
   if (!head || !gone.length || !come.length || gone.length > MOST_GONE || come.length > MOST_NEW) {
     return [...changed];
   }
-  const inside = root ? root + '/' : '';
+  const named = inRepository(root);
   const [goneSides, comeSides] = await Promise.all([
-    Promise.all(gone.map(async change => sideOf(change, await committedOf(repository, head, inside + change.path)))),
-    Promise.all(come.map(async change => sideOf(change, await onDisk(repository, inside + change.path)))),
+    Promise.all(gone.map(async change => sideOf(change, await committedOf(repository, head, named(change.path))))),
+    Promise.all(come.map(async change => sideOf(change, await onDisk(repository, named(change.path))))),
   ]);
   const pairs = pairsOf(
     goneSides.filter(side => !!side),

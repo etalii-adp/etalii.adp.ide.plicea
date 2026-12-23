@@ -11,6 +11,7 @@ import { changing } from './run';
 import type { Changed, RootRead } from './status';
 import { commitsOf, filesBetween, type CommitRead, type FileRead } from './update';
 import { git } from './answers';
+import { inRepository, type Within } from './within';
 
 /* where a checkout goes */
 export interface Destination {
@@ -40,7 +41,7 @@ export function destinationOf(state: RootRead, ref: string): Destination {
 
 /* The changes that are not committed and that a checkout would write over: the changed files of the project's root
    folder, and the files git does not track there, that are another at the commit it goes to. */
-export async function inTheWay(repository: string, state: RootRead, at: string, root: string): Promise<Changed[]> {
+export async function inTheWay(repository: string, state: RootRead, at: string, root: Within): Promise<Changed[]> {
   if (!state.head) {
     return [];
   }
@@ -66,16 +67,15 @@ export function checkout(repository: string, to: Destination): Promise<void> {
 
 /* Gives changes up before a checkout that is forced: a changed file is as the commit has it again, a file that was
    added is none of git's and gone, and a file git does not track is deleted. */
-export async function giveUp(repository: string, root: string, way: readonly Changed[]): Promise<void> {
+export async function giveUp(repository: string, root: Within, way: readonly Changed[]): Promise<void> {
   await rollback(
     repository,
     root,
     way.filter(change => change.state !== ChangeState.UNVERSIONED),
     true,
   );
-  const loose = way
-    .filter(change => change.state === ChangeState.UNVERSIONED)
-    .map(change => (root ? root + '/' : '') + change.path);
+  const named = inRepository(root);
+  const loose = way.filter(change => change.state === ChangeState.UNVERSIONED).map(change => named(change.path));
   if (loose.length) {
     await changing(repository, async () => {
       await git().clean(repository, loose);
@@ -130,7 +130,7 @@ export interface Compared {
   /* the files of the project's root folder that are another there, each by its path from that folder */
   files: FileRead[];
 }
-export async function compare(repository: string, state: RootRead, other: string, root: string): Promise<Compared> {
+export async function compare(repository: string, state: RootRead, other: string, root: Within): Promise<Compared> {
   const here = state.branch || state.head;
   const [theirs, ours, files] = await Promise.all([
     commitsOf(repository, here, other),

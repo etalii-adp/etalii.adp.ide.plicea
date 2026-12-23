@@ -15,7 +15,7 @@ export function servePush(context: GitContext): void {
     const { disk, git } = opened;
     const state = await seen(opened);
     const target = pushing(state);
-    const going = await byGit(() => outgoing(git.repository, state, target, git.root));
+    const going = await byGit(() => outgoing(git.repository, state, target, git.within));
     await disk.levelsRead();
     return {
       branch: state.branch,

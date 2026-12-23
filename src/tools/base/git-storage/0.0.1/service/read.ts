@@ -3,20 +3,32 @@ import type { MessageInitShape, MessageShape } from '@bufbuild/protobuf';
 import { Refused } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
 import { Git, type LogRequestSchema, type LogPartSchema } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
 import { logOfRoots, logPart, readCommit } from '../../../../ide/ide-git/0.0.1/service/public';
-import { commitOf, CLONED_FROM, fileOf } from './context';
+import { commitOf, CLONED_FROM, fileOf, inRoot, type LinkedRoot } from './context';
 import type { GitContext } from './steps';
 import { accountOf, type Opened } from './host';
 
 export function serveRead(context: GitContext): void {
-  const { workspace, server, snapshot, project, linkedBy, fileUnder, inLinked, seen, byGit, namedBy, commitAt } =
-    context;
+  const {
+    workspace,
+    server,
+    snapshot,
+    project,
+    linkedBy,
+    fileUnder,
+    inLinked,
+    seen,
+    byGit,
+    namedBy,
+    commitAt,
+    statesOf,
+  } = context;
   /* What is read is asked of git at that moment, which is what "Refresh" asks for: a change no watcher told of shows,
      and every window that has the project open is told of it. */
   server.on(
     Git.method.read,
     async (request, call) => {
       const opened = await project(request, call);
-      await opened.git.refresh();
+      await Promise.all([opened.git, ...opened.roots.values()].map(root => root.refresh()));
       return snapshot(opened, accountOf(workspace, call));
     },
     true,
@@ -35,7 +47,11 @@ export function serveRead(context: GitContext): void {
     const { disk, git } = opened;
     await disk.levelsRead();
     const state = await git.state();
-    const linked = disk.linkedRoots();
+    /* the roots beside the project's own: the clones the program keeps, and the folders that are checked out */
+    const own = disk.ownRoots();
+    const states = await statesOf(opened);
+    const linked = [...disk.linkedRoots(), ...own];
+    const readable = (one: LinkedRoot): boolean => !own.includes(one) || !!states.get(one.link.id)?.head;
     const of = linked.map(one => one.link.id).join('.') + '/';
     if (request.after && !request.after.startsWith(of)) {
       throw new Refused('invalid', 'That is not where a part of this log ends.');
@@ -50,9 +66,10 @@ export function serveRead(context: GitContext): void {
             : {
                 repository: git.repository,
                 from: request.branch.trim(),
-                within: [git.root, file].filter(Boolean).join('/'),
+                within: inRoot(opened, file),
               },
           ...linked.map(one =>
+            readable(one) &&
             (under ? one === under : !file || one.link.path === file || one.link.path.startsWith(file + '/'))
               ? { repository: one.followed.tree, from: 'HEAD', within: inLinked(one, under ? file : '') }
               : null,
@@ -106,7 +123,7 @@ export function serveRead(context: GitContext): void {
       const part = await byGit(() =>
         logPart(linked ? linked.followed.tree : git.repository, {
           from: linked ? 'HEAD' : request.branch.trim(),
-          within: linked ? inLinked(linked, file) : [git.root, file].filter(Boolean).join('/'),
+          within: linked ? inLinked(linked, file) : inRoot(opened, file),
           author: request.author,
           text: request.text,
           since: request.since,

@@ -15,3 +15,4 @@ export * from '../../../../../core/git/program/run';
 export * from '../../../../../core/git/program/shelf';
 export * from '../../../../../core/git/program/status';
 export * from '../../../../../core/git/program/update';
+export { inRepository } from '../../../../../core/git/program/within';

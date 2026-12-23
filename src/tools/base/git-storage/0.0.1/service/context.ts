@@ -38,6 +38,7 @@ import {
   type Kept,
   type RootRead,
   remotesOf,
+  inRepository,
   type CommitRead,
   type FileRead,
   type Taking,
@@ -52,6 +53,8 @@ import {
   type Opened,
   type Workspace,
 } from './host';
+import type { GitRoot } from '../../../../../core/git/port';
+import { textOrder } from '../../../../../core/platform/order';
 import { present } from '../../../../../core/platform/present';
 
 export type Snapshot = MessageInitShape<typeof GitSnapshotSchema>;
@@ -161,6 +164,11 @@ export const sentences = (said: readonly string[]): string =>
 export const listed = (names: readonly string[]): string =>
   names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] ?? '');
 
+/* the link that makes an element read-only: the one that brings it, unless that reads a folder as it is checked out */
+export const readBy = (node: Node): Node | undefined => {
+  const link = node.linked ? node : node.via;
+  return link && !link.linked?.followed?.editable ? link : undefined;
+};
 /* the element a path is, or the nearest one it is in, as far as the levels were read */
 export function ownerOf(disk: DiskProject, path: string): Node {
   for (let at = path; at; at = at.includes('/') ? at.slice(0, at.lastIndexOf('/')) : '') {
@@ -171,6 +179,9 @@ export function ownerOf(disk: DiskProject, path: string): Node {
   }
   return disk.root;
 }
+/* the changed files of a root that git tracks */
+export const tracked = (state: RootRead): string[] =>
+  state.changed.filter(change => change.state !== ChangeState.UNVERSIONED).map(change => change.path);
 export const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 /* a file a commit changed as a page is told it: by its path from the project's root folder, with the item it is of */
 export const fileOf = (disk: DiskProject, file: FileRead): CommitFileInit => ({
@@ -196,12 +207,21 @@ export function ignoredOf(disk: DiskProject, state: RootRead): IgnoredInit[] {
       continue;
     }
     const owner = ownerOf(disk, path);
-    if (owner.path === path || owner.linked || owner.via) {
+    if (owner.path === path || readBy(owner)) {
       continue;
     }
     said.push({ ownerId: owner.id, path: inOwner(owner, path), ignored: true });
   }
   return said;
+}
+/* A file or a folder of the project as the repository of a root names it, or the folder of that root for none. One
+   that is not under the link of the root is refused. */
+export function inRoot({ git }: Opened, path: string): string {
+  const { at } = git.within;
+  if (at && path && path !== at && !path.startsWith(at + '/')) {
+    throw new Refused('invalid', `${path} is not a file of that repository.`);
+  }
+  return inRepository(git.within)(path);
 }
 /* the path of the project's root folder a page names by an element and a path there */
 export function pathOf(disk: DiskProject, file: FileRef): string {
@@ -274,19 +294,23 @@ export function gitContext(workspace: Workspace) {
     opened: Opened,
     account: Account,
     kept: Lists,
-    state: RootRead,
+    states: ReadonlyMap<string, RootRead>,
     linked: LinkedRemotes = new Map(),
   ): Snapshot => {
     const { disk } = opened;
+    const state = present(states.get(''), "states.get('')");
+    const all = [...states.values()];
     /* a file that is no longer changed is in no changelist; a state that was read before the program changed the
        repository does not say so, as what it brought back since is changed again and has its changelist */
-    if (opened.git.isNow(state)) {
-      prune(kept, new Set(state.changed.filter(file => file.state !== ChangeState.UNVERSIONED).map(file => file.path)));
+    if ([...states].every(([id, one]) => rootOf(opened, id)?.isNow(one))) {
+      prune(kept, new Set(all.flatMap(tracked)));
     }
-    const groups = new Map<Node, FileInit[]>();
+    /* the changes of each root, by the item each is of */
+    const grouped = new Map([...states.keys()].map(id => [id, new Map<Node, FileInit[]>()]));
     const items = new Map<string, ChangeState>();
-    for (const change of state.changed) {
+    for (const [id, change] of [...states].flatMap(([one, { changed }]) => changed.map(file => [one, file] as const))) {
       const owner = ownerOf(disk, change.path);
+      const groups = present(grouped.get(id), 'grouped.get(id)');
       const files = groups.get(owner) ?? [];
       groups.set(owner, files);
       files.push({
@@ -297,10 +321,41 @@ export function gitContext(workspace: Workspace) {
       });
       /* what the Explorer says of an item is the state of its own file: an element that is a file, and the settings
          of one that is a folder */
-      if (owner.path === change.path || change.path === (owner.path ? `${owner.path}/` : '') + SETTINGS_FILE) {
+      const own = inOwner(owner, change.path);
+      if (owner.path === change.path || own === SETTINGS_FILE || own === `./${SETTINGS_FILE}`) {
         items.set(owner.id, change.state);
       }
     }
+    const toldRoot = (id: string, state: RootRead) => ({
+      branch: state.branch,
+      detached: state.detached,
+      upstream: state.upstream,
+      ahead: state.ahead,
+      behind: state.behind,
+      operation: state.operation,
+      fetched: state.fetched,
+      unavailable: state.unavailable,
+      lastMessage: state.lastMessage,
+      remotes: remotesOf(state),
+      refs: state.refs.map(ref => ({
+        name: ref.name,
+        label: ref.label,
+        kind: ref.kind,
+        hash: ref.hash,
+        upstream: ref.upstream,
+        ahead: ref.ahead,
+        behind: ref.behind,
+      })),
+      recent: kept.branches
+        .filter(
+          branch =>
+            branch !== state.branch && state.refs.some(ref => ref.kind === RefKind.LOCAL && ref.name === branch),
+        )
+        .slice(0, RECENT_BRANCHES),
+      changes: [...(grouped.get(id) ?? [])]
+        .sort(([a], [b]) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
+        .map(([owner, files]) => ({ itemId: owner.id, files })),
+    });
     return {
       revision: opened.revisions.git,
       people: [account.name],
@@ -308,38 +363,9 @@ export function gitContext(workspace: Workspace) {
       recentMessages: kept.messages,
       gitMissing: state.gitMissing ?? '',
       items: [...items].map(([itemId, itemState]) => ({ itemId, state: itemState })),
-      ignored: ignoredOf(disk, state),
+      ignored: all.flatMap(one => ignoredOf(disk, one)),
       roots: [
-        {
-          branch: state.branch,
-          detached: state.detached,
-          upstream: state.upstream,
-          ahead: state.ahead,
-          behind: state.behind,
-          operation: state.operation,
-          fetched: state.fetched,
-          unavailable: state.unavailable,
-          lastMessage: state.lastMessage,
-          remotes: remotesOf(state),
-          refs: state.refs.map(ref => ({
-            name: ref.name,
-            label: ref.label,
-            kind: ref.kind,
-            hash: ref.hash,
-            upstream: ref.upstream,
-            ahead: ref.ahead,
-            behind: ref.behind,
-          })),
-          recent: kept.branches
-            .filter(
-              branch =>
-                branch !== state.branch && state.refs.some(ref => ref.kind === RefKind.LOCAL && ref.name === branch),
-            )
-            .slice(0, RECENT_BRANCHES),
-          changes: [...groups]
-            .sort(([a], [b]) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0))
-            .map(([owner, files]) => ({ itemId: owner.id, files })),
-        },
+        toldRoot('', state),
         /* each repository a link reads from a clone the program keeps is a root of its own, at the branch or the tag
            the link follows, and read-only (FR-041) */
         ...disk.linkedRoots().map(({ link, followed }) => ({
@@ -357,6 +383,20 @@ export function gitContext(workspace: Workspace) {
             hash: head.hash,
           })),
         })),
+        /* and so is the one of a folder a link reads as it is checked out, which is changed and committed here */
+        ...disk.ownRoots().flatMap(({ link, followed }) => {
+          const one = states.get(link.id);
+          return one
+            ? [
+                {
+                  id: link.id,
+                  name: link.found.name,
+                  repository: followed.tree === opened.git.repository ? '' : followed.tree,
+                  ...toldRoot(link.id, one),
+                },
+              ]
+            : [];
+        }),
       ],
     };
   };
@@ -368,17 +408,25 @@ export function gitContext(workspace: Workspace) {
      stays changed: a file of an element that is kept as a folder is no item at any time. One at a time for a
      project: whoever asks while a folder is read again for a file waits for that, and does not take the file, which
      is asked for already, for one the levels know. */
+  /* what git says of a root: the project's own, by an empty id, or that of a link that is changed here */
+  const rootOf = (opened: Opened, id: string): GitRoot | undefined => (id ? opened.roots.get(id) : opened.git);
+  /* the state of every root whose files are changed here, by its id */
+  const statesOf = async (opened: Opened): Promise<Map<string, RootRead>> => {
+    const ids = ['', ...opened.disk.ownRoots().map(({ link }) => link.id)];
+    const read = await Promise.all(ids.map(async id => [id, await rootOf(opened, id)?.state()] as const));
+    return new Map(read.flatMap(([id, state]) => (state ? [[id, state] as const] : [])));
+  };
   const known = (opened: Opened): Promise<void> =>
     (opened.knowing = opened.knowing.catch(ignored('git/stores/context')).then(() => learnt(opened)));
   const learnt = async (opened: Opened): Promise<void> => {
     const { disk } = opened;
     await disk.levelsRead();
-    const state = await opened.git.state();
+    const changed = [...(await statesOf(opened)).values()].flatMap(state => state.changed);
     const before = opened.asked;
-    const unknown = state.changed
+    const unknown = changed
       .filter(change => (change.state === ChangeState.DELETED) === !!disk.at(change.path) && !before.has(change.path))
       .map(change => change.path);
-    opened.asked = new Set([...state.changed.map(change => change.path).filter(path => before.has(path)), ...unknown]);
+    opened.asked = new Set([...changed.map(change => change.path).filter(path => before.has(path)), ...unknown]);
     if (unknown.length) {
       await workspace.opened.changed(disk.id, unknown, NOBODY, true);
     }
@@ -391,12 +439,13 @@ export function gitContext(workspace: Workspace) {
       known(opened),
       linkedRemotes(opened),
     ]);
-    return built(opened, account, kept, await opened.git.state(), linked);
+    return built(opened, account, kept, await statesOf(opened), linked);
   };
   /* Tells every window that has the project open what git says now, each as its account is told it. Two that tell at
      the same time tell in the order of what they tell: the revision goes up at the moment the state is taken, and
      what is told is built and sent without waiting for anything after it. */
-  const tell = async (opened: Opened, call: Call = NOBODY): Promise<void> => {
+  const tell = async (one: Opened, call: Call = NOBODY): Promise<void> => {
+    const opened = one.whole ?? one;
     const { disk } = opened;
     const ids = new Set<string>();
     server.connections(connection => {
@@ -411,19 +460,19 @@ export function gitContext(workspace: Workspace) {
     }
     await known(opened);
     const linked = await linkedRemotes(opened);
-    const state = await opened.git.state();
+    const states = await statesOf(opened);
     opened.revisions.git++;
     const told = new Map(
       accounts.map(account => [
         account.id,
-        built(opened, account, present(kept.get(account.id), 'kept.get(account.id)'), state, linked),
+        built(opened, account, present(kept.get(account.id), 'kept.get(account.id)'), states, linked),
       ]),
     );
     server.emit('Git', disk.id, opened.revisions.git, call, GitSnapshotSchema, connection =>
       connection.holds(disk.id, disk.root.id) ? (told.get(connection.account) ?? null) : null,
     );
     /* a file git has in conflict is an error of the project's files until git has it as resolved (FR-026) */
-    const conflicted = conflictedIn(state);
+    const conflicted = [...states.values()].flatMap(conflictedIn).sort(textOrder);
     if (conflicted.join('\n') !== opened.conflicted.join('\n')) {
       opened.conflicted = conflicted;
       await workspace.opened.tellStatus(opened, call);
@@ -434,8 +483,20 @@ export function gitContext(workspace: Workspace) {
      levels read for them then would tell the windows of a hierarchy that never was. */
   workspace.opened.gitChanged = opened => void inTurn(opened, () => tell(opened)).catch(ignored('git/stores/context'));
 
-  const project = (request: { projectId: string }, call: Call): Promise<Opened> =>
-    workspace.opened.of(call, request.projectId);
+  /* The project a call is for, with what git says of the root it names: the project's own, or that of a folder a link
+     reads as it is checked out, which is changed as the project's own is. */
+  const project = async (request: { projectId: string; root?: string }, call: Call): Promise<Opened> => {
+    const opened = await workspace.opened.of(call, request.projectId);
+    if (!request.root) {
+      return opened;
+    }
+    await opened.disk.levelsRead();
+    return viewOf(opened, request.root) ?? opened;
+  };
+  const viewOf = (whole: Opened, id: string): Opened | undefined => {
+    const git = whole.roots.get(id);
+    return git && { ...whole, git, whole, rootId: id };
+  };
   /* the repository a link reads from the clone the program keeps, by the id of the link */
   const linkedRoot = async (opened: Opened, root: string): Promise<LinkedRoot> => {
     await opened.disk.levelsRead();
@@ -445,13 +506,13 @@ export function gitContext(workspace: Workspace) {
     }
     return found;
   };
-  /* the linked repository a call names, and none where it names the project's own */
+  /* the linked repository a call names that is only read, and none where it names one that is changed here */
   const linkedBy = (opened: Opened, root: string): Promise<LinkedRoot | undefined> =>
-    root ? linkedRoot(opened, root) : Promise.resolve(undefined);
-  /* A call that changes a repository names the project's own: a linked one is read, and nothing in it is changed
-     from here (FR-040, FR-041). */
+    root && root !== opened.rootId ? linkedRoot(opened, root) : Promise.resolve(undefined);
+  /* A call that changes a repository names the project's own, or one of a folder that is checked out: a clone the
+     program keeps is read, and nothing in it is changed from here (FR-040, FR-041). */
   const own = async (opened: Opened, root: string): Promise<void> => {
-    if (root) {
+    if (root && root !== opened.rootId) {
       throw workspace.readOnly((await linkedRoot(opened, root)).link);
     }
   };
@@ -526,9 +587,6 @@ export function gitContext(workspace: Workspace) {
     }
     return inLinked(linked, named);
   };
-  const tracked = (state: RootRead): string[] =>
-    state.changed.filter(change => change.state !== ChangeState.UNVERSIONED).map(change => change.path);
-
   return {
     workspace,
     server,
@@ -537,6 +595,8 @@ export function gitContext(workspace: Workspace) {
     shelves,
     shelfOf,
     built,
+    statesOf,
+    viewOf,
     known,
     learnt,
     snapshot,

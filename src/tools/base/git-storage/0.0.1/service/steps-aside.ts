@@ -17,7 +17,7 @@ import { pathsOf, type GitBase } from './context';
 import type { Account, Call, Opened } from './host';
 
 export function asideSteps(context: GitBase) {
-  const { workspace, listsOf, shelfOf, tell, byGit } = context;
+  const { workspace, listsOf, shelfOf, tell, byGit, viewOf } = context;
   /* Sets changes aside under a name: null where there was nothing in them. Whoever calls it tells what that changed
      in the project. */
   const setAside = async (
@@ -29,39 +29,56 @@ export function asideSteps(context: GitBase) {
     const { disk, git } = opened;
     const kept = shelfOf(disk.id);
     const id = newShortGuid();
-    const shelved = await byGit(() => shelve(git.repository, git.root, files, kept.patches(account.id, id)));
+    const shelved = await byGit(() => shelve(git.repository, git.within, files, kept.patches(account.id, id)));
     if (!shelved.length) {
       return null;
     }
-    const one: Shelved = { id, name, at: new Date().toISOString(), deleted: false, files: shelved };
+    const one: Shelved = {
+      id,
+      name,
+      at: new Date().toISOString(),
+      deleted: false,
+      files: shelved,
+      ...(opened.rootId ? { root: opened.rootId } : {}),
+    };
     await kept.change(account.id, shelf => {
       shelf.shelved.unshift(one);
     });
     return one;
   };
+  /* the project as the repository a shelved change is of */
+  const shelvedIn = (opened: Opened, one: Shelved): Opened => {
+    const whole = opened.whole ?? opened;
+    const found = one.root ? viewOf(whole, one.root) : whole;
+    if (!found) {
+      throw new Refused('gone', 'The link these changes were shelved from is not there any more.');
+    }
+    return found;
+  };
   /* Brings files of a shelved change back, all of them where none is named, into a changelist where one is named.
      With `off`, what came back is taken off the shelf: a shelved change that came back whole is listed as deleted,
      with its files, so that it can be restored. Whoever calls it tells what that changed in the project. */
   const bringBack = async (
-    opened: Opened,
+    asked: Opened,
     account: Account,
     id: string,
     paths: readonly string[],
     changelist: string,
     off: boolean,
   ): Promise<Unshelved> => {
-    const { disk, git } = opened;
+    const { disk } = asked;
     const kept = shelfOf(disk.id);
     const one = shelvedOf(await kept.of(account.id), id);
-    const asked = paths.length ? one.files.filter(file => paths.includes(file.path)) : one.files;
-    if (!asked.length) {
+    const { git } = shelvedIn(asked, one);
+    const files = paths.length ? one.files.filter(file => paths.includes(file.path)) : one.files;
+    if (!files.length) {
       throw new Refused('invalid', 'Select at least one file to unshelve.');
     }
     const lists = await listsOf(disk.id).of(account.id);
     if (changelist && !lists.changelists.some(list => list.id === changelist)) {
       throw new Refused('unknown', 'That changelist is not there any more.');
     }
-    const done = await byGit(() => unshelve(git.repository, kept.patches(account.id, one.id), asked));
+    const done = await byGit(() => unshelve(git.repository, kept.patches(account.id, one.id), files));
     if (!done.applied.length) {
       return done;
     }
@@ -165,5 +182,5 @@ export function asideSteps(context: GitBase) {
     };
     return { names: aside.map(one => one.shelved.name), touched, back, told };
   }
-  return { setAside, bringBack, cameBack, changesAside };
+  return { setAside, shelvedIn, bringBack, cameBack, changesAside };
 }

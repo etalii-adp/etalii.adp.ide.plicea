@@ -17,6 +17,7 @@ import { changing } from './run';
 import type { RootRead } from './status';
 import { commitsOf, filesBetween, type CommitRead, type FileRead } from './update';
 import { git } from './answers';
+import type { Within } from './within';
 
 /* the tree with no file in it, as every git has it: what a commit without a parent is compared with */
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
@@ -70,7 +71,7 @@ export interface Going {
    one has not. To a branch it does not have yet, they are what the branch has and no branch of the remote has, as
    far as those are compared: the fewest that one of them leaves; and every commit of the branch where the remote has
    no branch at all. */
-export async function outgoing(repository: string, state: RootRead, target: Target, root: string): Promise<Going[]> {
+export async function outgoing(repository: string, state: RootRead, target: Target, root: Within): Promise<Going[]> {
   let commits: CommitRead[];
   if (target.exists) {
     commits = await commitsOf(repository, target.tracking, state.branch);

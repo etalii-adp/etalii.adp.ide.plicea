@@ -26,7 +26,7 @@ import { Levels, ViewMode } from '../../../storage/gen/adp/storage/v1/levels_pb'
 import { newShortGuid } from '../../../storage/ids';
 import { bytesAt, sheetOf, untouched, written, type Sheet } from '../hierarchy';
 import type { DiskProject } from '../project';
-import { readOnly, type Node } from '../nodes';
+import { leadsToOwn, readOnly, readThrough, type Node } from '../nodes';
 import * as text from '../text';
 import type { Step } from '../write';
 import { carryOut, inTurn } from './history';
@@ -76,6 +76,14 @@ function withSettings(node: Node): Node {
   }
   return node;
 }
+/* refused where the canvas of a level is in files that are only read: of a link that follows a branch or a tag, and of
+   what it brings */
+function canvasOwn(disk: DiskProject, node: Node): void {
+  const link = readThrough(node.via) ?? (disk.isLink(node) && !leadsToOwn(node) ? node : undefined);
+  if (link) {
+    throw readOnly(link);
+  }
+}
 /* how a level shows by what everybody gets, and by what the levels above it show as */
 function shownWithoutOwn(shared: View | undefined, node: Node): View {
   if (shared) {
@@ -119,8 +127,9 @@ export function serveLevels(workspace: Workspace): void {
         const node = withSettings(await nodeOf(disk, request.itemId));
         /* a level a link brings keeps what a person set for it where it is read from; the link itself keeps it
            beside its own file, in the project */
-        if (node.via) {
-          throw readOnly(node.via);
+        const link = readThrough(node.via);
+        if (link) {
+          throw readOnly(link);
         }
         const kept = await ownOf(disk, node);
         const message = await set(kept.settings, request, node, disk);
@@ -205,9 +214,7 @@ export function serveLevels(workspace: Workspace): void {
           throw new Refused('invalid', `${node.found.name} has no canvas.`);
         }
         /* the canvas of what a link brings is in the files it is read from */
-        if (node.via || disk.isLink(node)) {
-          throw readOnly(node.via ?? node);
-        }
+        canvasOwn(disk, node);
         const sheet = await sheetOf(disk, node);
         const { label, answer, steps: beside = [] } = await change(sheet, request, call, disk);
         const steps = [...written(sheet), ...beside];
@@ -228,9 +235,7 @@ export function serveLevels(workspace: Workspace): void {
       if (node.found.folder) {
         untouched(disk, settingsPath(node.path));
       }
-      if (node.via || disk.isLink(node)) {
-        throw readOnly(node.via ?? node);
-      }
+      canvasOwn(disk, node);
       const kept = await ownOf(disk, node);
       const places = kept.settings.canvas;
       if (!places.length) {
@@ -269,9 +274,7 @@ export function serveLevels(workspace: Workspace): void {
       if (!disk.isLevel(node)) {
         throw new Refused('invalid', `${node.found.name} has no canvas.`);
       }
-      if (node.via || disk.isLink(node)) {
-        throw readOnly(node.via ?? node);
-      }
+      canvasOwn(disk, node);
       const sheet = await sheetOf(disk, node);
       const children = sheet.settings.children.map(entry => entry.id);
       const names = new Map<string, string>();
