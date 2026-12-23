@@ -3245,14 +3245,17 @@ await test('toolbox: the canvas offers a note and the items its level takes, add
   /* a double click adds one where the layout has it, selects it, and the canvas shows every card */
   await entry(page, 'kind:group').dblclick();
   /* the card that was dropped is still the selected one until the new item is made and picked: it is the last card */
-  await page.waitForFunction(() => {
-    const cards = document.querySelectorAll('#doc .card');
-    return (
-      cards.length === 20 &&
-      cards[19].classList.contains('on') &&
-      document.querySelectorAll('#doc .card.on').length === 1
-    );
-  });
+  await page.waitForFunction(
+    count => {
+      const cards = document.querySelectorAll('#doc .card');
+      return (
+        cards.length === count &&
+        cards[count - 1].classList.contains('on') &&
+        document.querySelectorAll('#doc .card.on').length === 1
+      );
+    },
+    Object.keys(was).length + 2,
+  );
   const all = await page.locator('#doc .card').evaluateAll(list =>
     list.map(c => {
       const r = c.getBoundingClientRect();
