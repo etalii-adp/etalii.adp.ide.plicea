@@ -55,7 +55,7 @@ async function fetched(io: ToolCallIo, folder: string, asset: string): Promise<s
   );
   if (got.code !== 0) {
     throw new Error(
-      /ENOENT/.test(got.err)
+      got.err.includes('ENOENT')
         ? `netcoredbg could not be downloaded: this computer has no curl. Download ${asset} from ${DEBUGGER_RELEASES}, unpack it, and name its folder here.`
         : `netcoredbg could not be downloaded: ${said(got)}`,
     );
