@@ -1,7 +1,7 @@
 /* Which program a tool runs where a person named one in its settings, and the environment variables its settings add
    (platform/programs.ts), as ide-io starts them; and what Settings > Tools is told a setting comes to. */
 import assert from 'node:assert/strict';
-import { chmod, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
@@ -9,6 +9,7 @@ import { programNamed, variableRefused, variablesIn } from '../../src/core/platf
 import { offerToolCalls } from '../../src/core/service/workspace/tool-calls';
 import type { ToolCallIo, ToolOffer } from '../../src/core/platform/service/tool-service';
 import { files, processesOf } from '../../src/tools/ide/ide-io/0.0.1/service/public';
+import { debuggerAsset, debuggerVersion } from '../../src/tools/libraries/library-dotnet/0.0.1/debug-install';
 import { withNotes, page } from '../support/stores';
 import { refused } from './support';
 
@@ -123,4 +124,73 @@ test('dotnet and cargo say their version through the settings of their tools', {
   const path = await project.tools.found('cargo', 'program', { program: bin, toolchain: '/tmp/evil' });
   assert.equal(path.ok, false);
   assert.match(path.said, /no name of a Rust toolchain/);
+});
+
+test(
+  'netcoredbg says its version through the Debugger setting, and is downloaded and installed where there is none',
+  { skip: WINDOWS || !debuggerAsset(process.platform, process.arch) },
+  async () => {
+    offer(OWN);
+    const bin = await mkdtemp(join(tmpdir(), 'programs-debugger-'));
+    const fake = async (name: string, says: string): Promise<void> => {
+      await writeFile(join(bin, name), `#!/bin/sh\n${says}\n`);
+      await chmod(join(bin, name), 0o755);
+    };
+    const { project } = await page(await withNotes());
+
+    /* one a person named, by its folder */
+    await fake('netcoredbg', 'echo "NET Core debugger 3.1.2-1054 (b0bfc48, Release)"');
+    assert.deepEqual(await project.tools.found('netproj', 'debugger', { debugger: bin }), {
+      said: `netcoredbg 3.1.2-1054, ${join(bin, 'netcoredbg')}`,
+      ok: true,
+    });
+
+    /* none on the PATH: it is said, with what the tool offers to do */
+    const none = await project.tools.found('netproj', 'debugger', {});
+    assert.equal(none.ok, false);
+    assert.match(none.said, /netcoredbg is not on the PATH/);
+    assert.equal(none.fetches, 'Download and install');
+    const wrong = await project.tools.found('netproj', 'debugger', { debugger: join(bin, 'nowhere') });
+    assert.equal(wrong.fetches, 'Download and install', wrong.said);
+
+    /* the download and the unpacking, with a curl and a tar that write what the real ones would: the release's file
+     for this system, and the folder netcoredbg it holds */
+    const tools = await mkdtemp(join(tmpdir(), 'programs-fetch-'));
+    const asked = join(tools, 'asked');
+    await writeFile(join(tools, 'curl'), `#!/bin/sh\necho "$@" > "${asked}"\necho archive > "$6"\n`);
+    await writeFile(
+      join(tools, 'tar'),
+      `#!/bin/sh\nmkdir -p netcoredbg\nprintf '#!/bin/sh\\necho "NET Core debugger 9.9.9-1 (fake)"\\n' > netcoredbg/netcoredbg\nchmod +x netcoredbg/netcoredbg\n`,
+    );
+    await chmod(join(tools, 'curl'), 0o755);
+    await chmod(join(tools, 'tar'), 0o755);
+    const path = process.env.PATH;
+    process.env.PATH = `${tools}:${path ?? ''}`;
+    try {
+      const program = await project.tools.fetch('netproj', 'debugger', {});
+      assert.match(program, /tools[\\/]netproj[\\/]programs[\\/]netcoredbg[\\/]netcoredbg$/);
+      const address = (await readFile(asked, 'utf8')).trim().split(' ').pop() ?? '';
+      assert.equal(
+        address,
+        `https://github.com/Samsung/netcoredbg/releases/latest/download/${debuggerAsset(process.platform, process.arch)}`,
+      );
+      /* the setting takes what was installed */
+      assert.deepEqual(await project.tools.found('netproj', 'debugger', { debugger: program }), {
+        said: `netcoredbg 9.9.9-1, ${program}`,
+        ok: true,
+      });
+    } finally {
+      process.env.PATH = path;
+    }
+  },
+);
+
+test('a release of netcoredbg is taken for the system the program runs on, where one is made for it', () => {
+  assert.equal(debuggerAsset('win32', 'x64'), 'netcoredbg-win64.zip');
+  assert.equal(debuggerAsset('linux', 'x64'), 'netcoredbg-linux-amd64.tar.gz');
+  assert.equal(debuggerAsset('linux', 'arm64'), 'netcoredbg-linux-arm64.tar.gz');
+  assert.equal(debuggerAsset('darwin', 'x64'), 'netcoredbg-osx-amd64.tar.gz');
+  assert.equal(debuggerAsset('darwin', 'arm64'), undefined);
+  assert.equal(debuggerVersion('NET Core debugger 3.2.0-1 (9744e1f, Release)\n\nCopyright'), '3.2.0-1');
+  assert.equal(debuggerVersion('something else'), '');
 });

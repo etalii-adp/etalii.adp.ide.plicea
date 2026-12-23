@@ -19,6 +19,7 @@ import {
   type Fold,
   type FoundAsked,
   useActionButton,
+  useFetch,
   useFound,
   useLevelPicker,
   useSettingsDialog,
@@ -125,12 +126,28 @@ const ActionButton = ({ row, on, off }: { row: SettingRow; on: SettingsActions; 
 };
 
 /* what a setting comes to where the program runs, as the program it leads to and its version, below its field */
-const Found = (props: { asked: FoundAsked; on: SettingsActions }): VNode | null => {
+const Found = (props: { row: SettingRow; asked: FoundAsked; on: SettingsActions; off: boolean }): VNode | null => {
   const answer = useFound(props);
+  const fetch = useFetch(props);
 
   return answer?.said ? (
     <small class={'st-note st-found' + (answer.ok ? '' : ' st-wrong')} role="status">
-      {answer.said}
+      {fetch.failed || answer.said}
+      {/* what the tool offers to do about it, as IntelliJ offers to download and install Git */}
+      {answer.fetches ? (
+        <button
+          type="button"
+          class={'btn st-fetch' + (fetch.busy ? ' st-busy' : '')}
+          disabled={props.off || fetch.busy}
+          aria-busy={fetch.busy}
+          onClick={fetch.press}
+        >
+          {fetch.busy ? <WaitingSplash label={`${answer.fetches}: working`} /> : ''}
+          {answer.fetches}
+        </button>
+      ) : (
+        ''
+      )}
     </small>
   ) : null;
 };
@@ -366,7 +383,7 @@ export const SettingRowShown = (props: {
       {row.kind === 'entries' ? <Entries row={row} on={on} off={off} /> : ''}
       {row.clashes.length ? <small class="st-clash">{`Also the key of ${row.clashes.join(', ')}`}</small> : ''}
       {row.locked && !quiet && row.kind !== 'toggle' ? <small class="st-note st-locked">{row.locked}</small> : ''}
-      {row.found ? <Found asked={row.found} on={on} /> : ''}
+      {row.found ? <Found row={row} asked={row.found} on={on} off={off} /> : ''}
       {row.note ? <small class="st-note">{row.note}</small> : ''}
       {row.below ? (
         <div class="st-below" data-key={row.below.key}>

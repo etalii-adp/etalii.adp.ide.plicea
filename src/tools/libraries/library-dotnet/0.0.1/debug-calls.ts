@@ -8,6 +8,7 @@
    in, netcoredbg on the PATH where it names none. The online version runs no programs. */
 import type { ToolCalls, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
 import { programNamed } from '../../../../core/platform/programs';
+import { DEBUGGER_RELEASES } from './debug-install';
 import { sdkOf, type Sdk } from './settings';
 import { DapClient } from '../../../ide/ide-debug/0.0.1/public';
 import { debugCalls, type DebugLauncher, type DebugTelling } from '../../../ide/ide-debug/0.0.1/public';
@@ -17,8 +18,7 @@ const TOLD = new Set(['stopped', 'continued', 'output', 'exited', 'terminated', 
 /* how long the debugger is given to say it is ready */
 const READY_MS = 60_000;
 
-const NO_DEBUGGER =
-  'netcoredbg cannot be found: download it from https://github.com/Samsung/netcoredbg/releases, and name its program or its folder in Settings > Tools > .NET Project > Debugger, or put it on the PATH.';
+const NO_DEBUGGER = `netcoredbg cannot be found: choose Download and install in Settings > Tools > .NET Project > Debugger, or get it from ${DEBUGGER_RELEASES} and name its program or its folder there, or put it on the PATH.`;
 
 /* the folder of a path */
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')));
