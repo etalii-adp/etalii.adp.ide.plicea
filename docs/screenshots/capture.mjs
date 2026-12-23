@@ -250,18 +250,11 @@ const IMAGES = [
     tab: 'Program',
   },
   {
-    file: 'python-project.png',
-    tools: ['application-project-python'],
-    example: 'Atlas Platform',
-    path: ['Applications', 'Reading collector'],
-    view: 'canvas',
-    ready: '#doc .card',
-  },
-  {
     file: 'python-file.png',
     tools: ['source-python'],
     example: 'Atlas Platform',
-    path: ['Applications', 'Reading collector', 'Collector', 'Head-end client'],
+    path: ['Applications', 'Reading collector', 'reading_collector', 'head_end.py'],
+    tab: 'Head-end client',
   },
   {
     file: 'rust-file.png',

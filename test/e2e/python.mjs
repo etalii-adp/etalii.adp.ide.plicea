@@ -135,4 +135,55 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
   }
 });
 
+await test('a Python project of its own is installed, compiled, run and tested', async ({ another, errors }) => {
+  const program = await startProgram();
+  try {
+    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const page = await newPage(await another(), errors);
+    await page.setViewportSize({ width: 1500, height: 1000 });
+    page.setDefaultTimeout(20000);
+    await inIde(page, program, clone.folder);
+    await expand(page, 'Applications');
+    await row(page, 'Reading collector').dblclick();
+    const bar = page.locator('#doc .python-bar');
+    const output = page.locator('#doc .python-output');
+    const idle = () =>
+      page.waitForFunction(() => !document.querySelector('#doc .python-install')?.disabled, null, LONG);
+    await bar.waitFor();
+    await shot(page, 'collector-1');
+    await page.locator('#doc [role="tab"]', { hasText: 'Output' }).click();
+    await bar.locator('.python-install').click();
+    await output
+      .getByText(/pydantic-settings/)
+      .first()
+      .waitFor(LONG);
+    await idle();
+    await bar.locator('.python-compile').click();
+    await output.getByText(/Compiled \d+ Python files/).waitFor(LONG);
+    await idle();
+    await shot(page, 'collector-2-compiled');
+
+    /* run as it is, it collects a day from the head-end system it simulates */
+    await bar.locator('.python-run').click();
+    await output.getByText('The files are in collected/demo/landing.').waitFor(LONG);
+    await idle();
+    await shot(page, 'collector-3-run');
+
+    await page.locator('button:has-text("Tests")').first().click();
+    await page.locator('#doc .pt-row.pt-test').first().waitFor(LONG);
+    await page.getByRole('button', { name: 'Run All' }).click();
+    const counts = page.locator('#doc .pt-counts');
+    await counts.filter({ hasText: /46 passed/ }).waitFor(LONG);
+    assert(/0 failed/.test(await counts.innerText()), 'no test failed');
+    await shot(page, 'collector-4-tested');
+    equal(clone.git('status', '--porcelain'), '', 'what installing and running write is ignored');
+  } catch (error) {
+    if (process.env.SHOT)
+      for (const one of browser.contexts()) for (const page of one.pages()) await shot(page, 'collector-failed');
+    throw error;
+  } finally {
+    await program.stop();
+  }
+});
+
 process.exit(done('tests of the Python tools'));

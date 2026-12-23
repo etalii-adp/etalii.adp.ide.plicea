@@ -685,7 +685,7 @@ flowchart LR
   anyfile(["File: any file in a folder"])
 
   level --> lStruct["Solution · Area · Group"]
-  level --> lApp["C# console application · Python project · Web application ·<br/>Mobile app · Service · Source project · TypeScript component"]
+  level --> lApp["Web application ·<br/>Mobile app · Service · Source project · TypeScript component"]
   level --> lData["Ontology model · Knowledge graph"]
 
   leaf --> fData["Data pipeline"]
@@ -745,7 +745,7 @@ flowchart TB
 
   area --> group
   area --> link
-  area --> apps["Web application · Mobile app · Service · Source project ·<br/>C# console application · Python project · TypeScript component"]
+  area --> apps["Web application · Mobile app · Service · Source project ·<br/>TypeScript component"]
   area --> onto["Ontology model"]
   area --> kg["Knowledge graph"]
   area --> leafs["every leaf-folder and one-file kind:<br/>data, analysis, AI, web, component, deployment,<br/>quality, knowledge, platform, document"]
@@ -756,7 +756,7 @@ flowchart TB
   kg --> gquery["Graph query"]
 
   apps --> appKids["Group · Link · their sources<br/>(C# file, Python file, TypeScript file, Source file),<br/>pages, components and themes, schemas"]
-  service["Service"] --> svcKids["Group · Link · Schema ·<br/>Source project · Python project"]
+  service["Service"] --> svcKids["Group · Link · Schema ·<br/>Source project"]
   apps -.- service
 ```
 

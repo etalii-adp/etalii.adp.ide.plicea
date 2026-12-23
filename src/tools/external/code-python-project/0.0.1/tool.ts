@@ -23,6 +23,7 @@ export const kind = {
   files: true,
   text: true,
   everywhere: true,
+  areas: ['Applications'],
   /* its programs are run from the run widget of the title bar (client/runs.ts) */
   run: 'started',
   /* the files a breakpoint of its programs stands in, debugged with debugpy (library-python, debug.ts) */

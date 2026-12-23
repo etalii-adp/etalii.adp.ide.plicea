@@ -297,7 +297,7 @@ test('only what is offered for the answers is made, and no recipe gives a hierar
   });
   const project = await opened(storage, made.id);
   assert.deepEqual(names(project.solution.root), ['Applications', 'Project brief']);
-  assert.equal(child(project.solution.root, 'Applications').children![0].kind, 'pyproject');
+  assert.equal(child(project.solution.root, 'Applications').children![0].kind, 'pyproj');
 
   const bare = await storage.projects.create({ name: 'Bare', sizeId: 'service', optionIds: [], recipeIds: [] });
   const none = await opened(storage, bare.id);

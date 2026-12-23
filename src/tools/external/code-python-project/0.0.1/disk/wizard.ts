@@ -3,9 +3,9 @@
 import type { WizardPart } from '../../../../../core/platform/kind';
 
 export const wizard = {
-  recipes: ({ languages, code, source, sources }) =>
+  recipes: ({ languages, level, source, sources }) =>
     languages
-      .filter(language => language.console === 'pyproject')
+      .filter(language => language.console === 'pyproj')
       .map(language => ({
         id: 'console-' + language.id,
         name: `${language.short} console application`,
@@ -14,11 +14,17 @@ export const wizard = {
         needs: [language.id],
         about: 'One application that runs from the command line, with its commands apart from where it starts.',
         elements: [
-          code(language, 'Console application', language.console, [
-            source(language, 'Main', language.main),
-            sources(language, 'Commands', ['Command', 'Help command']),
-            sources(language, 'Tests', ['Command tests']),
-          ]),
+          /* it takes what a Python project takes, and groups */
+          level(
+            'Console application',
+            language.console,
+            [language.file, 'group'],
+            [
+              source(language, 'Main', language.main),
+              sources(language, 'Commands', ['Command', 'Help command']),
+              sources(language, 'Tests', ['Command tests']),
+            ],
+          ),
         ],
         at: languages.indexOf(language) * 3,
       })),

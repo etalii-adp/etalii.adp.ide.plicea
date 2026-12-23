@@ -3,7 +3,7 @@ id: 7j45j3gs9zkakps1c0mttrkbg
 name: "Applications"
 kind: adp/structure-area@0.0.1
 icon: monitor
-accepts: [adp/code-net-solution, adp/code-net-project, adp/code-net-packages, adp/code-nodejs-solution, adp/code-nodejs-project, adp/code-rust-solution, adp/code-rust-project, adp/code-python-solution, adp/code-python-project, adp/application-project-python, adp/structure-group]
+accepts: [adp/code-net-solution, adp/code-net-project, adp/code-net-packages, adp/code-nodejs-solution, adp/code-nodejs-project, adp/code-rust-solution, adp/code-rust-project, adp/code-python-solution, adp/code-python-project, adp/structure-group]
 children:
   - { id: 03g21y6y2sp0bluui70be0633, folder: Atlas.ConsoleClient }
   - { id: 9qzh3rt1gjq5twle67qy2mqbs, folder: Atlas.Grid }

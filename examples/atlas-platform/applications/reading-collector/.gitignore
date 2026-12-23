@@ -1,0 +1,9 @@
+# What installing and running write, and the settings of one computer: never committed.
+.venv/
+.env
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+collected/

@@ -1,31 +1,62 @@
 """Keeps out what the Meter reading schema refuses anyway, so that one bad meter does not hold up a whole file."""
-import re
+
 from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import datetime
+from typing import Any
 
-from reading_collector.head_end import Reading
+from pydantic import ValidationError
 
-METER_ID = re.compile(r"^M[0-9]{8}$")
-UNITS = {"kWh", "kW", "V"}
+from reading_collector.readings import Reading, start_of_interval
+
+# more than this in a quarter of an hour takes a heavier connection than a meter of this kind has
+LARGEST_KWH = 25.0
+
+PROBLEMS = {
+    "meter_id": "the meter id is not M and eight digits",
+    "read_at": "the moment is not a date and time with its time zone",
+    "value": "the value is not a number of zero or more",
+    "unit": "the unit is not kWh, kW or V",
+    "quality": "the quality is not known",
+}
 
 
-def problem_of(reading: Reading) -> str | None:
-    """Why a reading is refused, or None when it is fine."""
-    if not METER_ID.match(reading.meter_id):
-        return "meter id is not M and eight digits"
-    if reading.value < 0:
-        return "value is below zero"
-    if reading.unit not in UNITS:
-        return f"unit {reading.unit} is not known"
-    return None
+@dataclass(frozen=True)
+class Refused:
+    """What was refused, as it was said, and why."""
+
+    meter_id: str
+    read_at: str
+    value: str
+    problem: str
 
 
-def split_valid(readings: Iterable[Reading]) -> tuple[list[Reading], list[tuple[Reading, str]]]:
+def checked(item: Any, now: datetime) -> Reading | Refused:
+    said = item if isinstance(item, dict) else {}
+    try:
+        reading = Reading.model_validate(said)
+    except ValidationError as error:
+        return refused(said, PROBLEMS[str(error.errors()[0]["loc"][0])])
+    if reading.read_at != start_of_interval(reading.read_at):
+        return refused(said, "the moment is not the start of a quarter of an hour")
+    if reading.read_at > now:
+        return refused(said, "the moment is in the future")
+    if reading.unit == "kWh" and reading.value > LARGEST_KWH:
+        return refused(said, f"the value is above {LARGEST_KWH:g} kWh in a quarter of an hour")
+    return reading
+
+
+def refused(said: dict[str, Any], problem: str) -> Refused:
+    return Refused(str(said.get("meter_id", "")), str(said.get("read_at", "")), str(said.get("value", "")), problem)
+
+
+def split_valid(items: Iterable[Any], now: datetime) -> tuple[list[Reading], list[Refused]]:
     valid: list[Reading] = []
-    rejected: list[tuple[Reading, str]] = []
-    for reading in readings:
-        problem = problem_of(reading)
-        if problem is None:
-            valid.append(reading)
+    kept_out: list[Refused] = []
+    for item in items:
+        outcome = checked(item, now)
+        if isinstance(outcome, Reading):
+            valid.append(outcome)
         else:
-            rejected.append((reading, problem))
-    return valid, rejected
+            kept_out.append(outcome)
+    return valid, kept_out
