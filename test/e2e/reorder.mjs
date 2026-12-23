@@ -86,6 +86,30 @@ await test('Move Up and Move Down give an item another place in its level, and t
   await inOrder(page, [b, c, a, ...first.slice(3)], 'after the page opened again');
 });
 
+await test('an item clicked while another one is moved stays selected once the move is answered', async page => {
+  const [a, b, c] = await topLevel(page);
+  await row(page, c).click({ button: 'right' });
+  /* the click comes in the moment the tree shows the move, which is before the move is answered */
+  await page.evaluate(name => {
+    const named = () =>
+      [...document.querySelectorAll('#tree .row')].find(one => one.querySelector('.nm')?.textContent === name);
+    const order = () => [...document.querySelectorAll('#tree .row .nm')].map(one => one.textContent).join();
+    const before = order();
+    const seen = new MutationObserver(() => {
+      if (order() === before) return;
+      seen.disconnect();
+      named().click();
+    });
+    seen.observe(document.querySelector('#tree'), { childList: true, subtree: true, characterData: true });
+  }, a);
+  await menuItem(page, 'Move Up').click();
+  await page.waitForTimeout(1500);
+  const now = await topLevel(page);
+  assert(now[1] === c && now[2] === b, `the order is ${now.join(', ')}`);
+  const selected = await page.locator('#tree .row.sel .nm').allTextContents();
+  assert(selected.join() === a, `${selected.join()} is selected, not ${a}`);
+});
+
 await test('a row dragged to the top of another goes before it, with a line where it will go', async page => {
   const first = await topLevel(page);
   const [a, b, c] = first;
