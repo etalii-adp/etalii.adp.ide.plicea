@@ -37,12 +37,12 @@ interface Detail {
 }
 let library: Promise<Libxml> | undefined;
 /* the files of every set that was loaded, by the name libxml2 asks for them: xsd/<id>/<file> */
-const buffers: Record<string, Uint8Array> = {};
+const buffers = new Map<string, Uint8Array>();
 const loaded = (): Promise<Libxml> =>
   (library ??= Promise.resolve(libxml).then(found => {
     found.xmlRegisterInputProvider({
-      match: name => nameOf(name) in buffers,
-      open: name => found.openBuffer(present(buffers[nameOf(name)], 'buffers[nameOf(name)]')),
+      match: name => buffers.has(nameOf(name)),
+      open: name => found.openBuffer(present(buffers.get(nameOf(name)), 'buffers.get(nameOf(name))')),
       read: (fd, buffer) => found.readBuffer(fd, buffer),
       close: fd => {
         found.closeBuffer(fd);
@@ -101,13 +101,7 @@ async function validatorOf(set: SchemaSet): Promise<InstanceType<Libxml['XsdVali
   }
   const encoder = new TextEncoder();
   for (const [file, text] of Object.entries(set.files)) {
-    const name = nameOf(addressOf(set, file));
-    /* never a key that leads to the prototype of an object, checked right before the write as Aikido asks for it
-       (js_prototype_pollution_recursive_func_call; Peter, 2026-12-23) */
-    if (['__proto__', 'constructor', 'prototype'].includes(name)) {
-      throw new Error(`The schema file ${file} of ${set.id} has a name that JavaScript keeps for itself.`);
-    }
-    buffers[name] = encoder.encode(text);
+    buffers.set(nameOf(addressOf(set, file)), encoder.encode(text));
   }
   let schema: InstanceType<Libxml['XmlDocument']> | undefined;
   try {
