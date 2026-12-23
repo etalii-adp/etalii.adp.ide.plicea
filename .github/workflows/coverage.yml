@@ -1,0 +1,87 @@
+# Measures which lines of Plicea its unit tests and its browser tests run (test/coverage/run.mjs). Started by hand only
+# (or with `gh workflow run coverage.yml`), on any branch: it takes much longer than the tests alone, says nothing of
+# whether a change is right, and is never a required check (Peter, 2026-12-23). The first of its parts is the unit tests
+# and the others share the browser tests; the report job puts what they found together. The summary of the run says how
+# much is covered, by folder, and names the commands that failed. The artifact `coverage` holds that summary and
+# lcov.info, which a SonarQube scan reads with sonar.javascript.lcov.reportPaths, with the same of the unit tests
+# (unit.info) and of the browser tests (browser.info) alone.
+name: Coverage
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    name: measure (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/8', '2/8', '3/8', '4/8', '5/8', '6/8', '7/8', '8/8']
+    defaults:
+      run:
+        working-directory: plicea
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          path: plicea
+      # the documents two unit tests read (test/unit/etalii-adp.ts), as ../etalii.adp, as the Build workflow has them
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          repository: etalii-adp/etalii.adp
+          ref: develop
+          path: etalii.adp
+          sparse-checkout: |
+            definitions/designers
+            specs/102-hosted-scribbles-collaborate
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('plicea/package-lock.json') }}
+      - name: Install the browser the tests drive
+        timeout-minutes: 18
+        run: bash .github/install-browser.sh
+      - name: Build Plicea and run the tests of this part
+        env:
+          PART: ${{ matrix.part }}
+        run: node test/coverage/run.mjs --part "$PART"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage-part-${{ strategy.job-index }}
+          path: plicea/test/out/coverage/parts
+          if-no-files-found: error
+
+  report:
+    needs: measure
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-part-*
+          path: ${{ runner.temp }}/parts
+      - name: Put together what the parts found
+        env:
+          FOUND: ${{ runner.temp }}/parts
+        run: node test/coverage/run.mjs --merge "$FOUND" && cat test/out/coverage/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: test/out/coverage
+          if-no-files-found: error

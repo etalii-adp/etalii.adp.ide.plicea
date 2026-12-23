@@ -45,7 +45,14 @@ const SETS = [
 const SIDES = new Set(['library-designers']);
 /* what is copied of the repository: what the type check reads */
 /* what the tests of test/unit/ read of the other folders of test/ */
-const TEST_READS = ['test/errors', 'test/git', 'test/support', 'test/git-settings.mjs', 'test/temp-folder.mjs'];
+const TEST_READS = [
+  'test/coverage',
+  'test/errors',
+  'test/git',
+  'test/support',
+  'test/git-settings.mjs',
+  'test/temp-folder.mjs',
+];
 const COPIED = [
   'src',
   /* the scripts: own-files.mjs, and what a test of the versions of tools makes packages with
