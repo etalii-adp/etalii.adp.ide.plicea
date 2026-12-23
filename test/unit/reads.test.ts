@@ -14,11 +14,13 @@ import type { LooseJson } from './support';
 const { kinds: KINDS, reads: READS, starters: STARTERS } = userTools();
 /* The kinds whose tool reads real files that are JSON, and is not the text editor nor reads its file's text as it is. A document that is an .adp of its
    own, as a knowledge table, is YAML that the form on disk reads (table-file.test.ts), and is none of these; nor is a
-   web page, which is the files of a folder that the program reads as one (real-page.test.ts). */
+   web page, which is the files of a folder that the program reads as one (real-page.test.ts), nor a kind whose file is
+   no text, as a picture is none. */
 const REAL = (KINDS as readonly ToolKind[]).filter(
   kind =>
     kind.files &&
     !kind.text &&
+    !kind.binary &&
     kind.tool &&
     kind.tool !== 'code' &&
     typeof kind.stored === 'string' &&
@@ -55,9 +57,9 @@ test('every file of the examples that such a tool reads is read by it, and is la
     }
   }
   /* the ten documents the specification counts, the mind map of the Atlas Platform, the two causal loop diagrams, the
-     two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the image, the project structure of the Atlas Grid, and the nine of
+     two dependency graphs, the two timelines, the organization structure and the three Sankey diagrams, the PDF document, the project structure of the Atlas Grid, and the nine of
      the Field Service App */
-  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 33);
+  assert.equal(files.filter(file => REAL.some(kind => file.endsWith(kind.stored as string))).length, 32);
 });
 
 test('what a new document of such a kind starts with is read by its tool, the example and the empty one alike', () => {

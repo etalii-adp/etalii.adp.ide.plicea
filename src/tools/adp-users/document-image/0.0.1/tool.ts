@@ -1,6 +1,6 @@
-/* An image, as the catalogue has it: a picture file of the project (PNG, JPEG, BMP or GIF) shown as it is turned, cropped
-   and adjusted here, with what a person or the agent drew on it. The picture file is never changed: the image is saved
-   as another file. */
+/* An image, as the catalogue has it: a picture file (PNG, JPEG, BMP or GIF), which is the document itself. What a person or
+   the agent does to it, turning, cropping, adjusting it and drawing on it, is written into that file, in its own
+   format. */
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
@@ -9,12 +9,15 @@ export const kind = {
   label: 'Image',
   icon: 'image',
   colour: 'green',
-  stored: '.image.json',
+  stored: '.png',
+  /* a name is told apart by its letters, so the endings a camera writes are here too */
+  also: ['.jpg', '.jpeg', '.bmp', '.gif', '.PNG', '.JPG', '.JPEG', '.BMP', '.GIF'],
   tool: 'image-document',
   word: 'Designer',
   files: true,
+  binary: true,
+  adopts: true,
   everywhere: true,
-  showsFiles: { endings: ['.png', '.jpg', '.jpeg', '.bmp', '.gif'], key: 'image' },
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: after the PDF document */
@@ -35,7 +38,7 @@ export const needs = [
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */
 export const discovery = {
   purpose: 'write',
-  about: 'Look at a picture, crop and adjust it, and draw on it.',
+  about: 'Look at a picture file, crop and adjust it, and draw on it.',
   keywords: ['picture', 'photo', 'PNG', 'JPEG', 'crop', 'annotate', 'drawing'],
 } as const satisfies ToolDiscovery;
 

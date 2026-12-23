@@ -954,54 +954,18 @@ A PDF document (`adp/document-pdf`) is one file ending in `.pdf.json`, an elemen
 
 A passage has no place on the page in the file: it is found by what it says, on its page first and then on every other, whatever spaces, line ends and hyphens at a line end are between its words. So a newer edition of the PDF file can take the place of the old one, and each passage is where its words are now. One whose words are gone is kept, and is a row in the Problems, as is a PDF file that is not there, is none, or is locked with a password.
 
-## 20. An image: a JSON file that names a picture file
+## 20. An image: a picture file as it is
 
-An image (`adp/document-image`) is one file ending in `.image.json`, an element of its level. It names a PNG, JPEG, BMP or GIF file of the project and holds what is done to it and drawn on it. The picture file itself is a file like any other, which Plicea never changes:
+An image (`adp/document-image`) is one picture file, an element of its level: `.png` for a new one, and `.jpg`, `.jpeg`, `.bmp` or `.gif` where a file has one of those endings. Plicea keeps nothing of its own in it or beside it:
 
-```json
-{
-  "image": "substation-inspection.jpg",
-  "turn": 0,
-  "mirrored": false,
-  "crop": { "x": 40, "y": 90, "width": 1200, "height": 700 },
-  "adjust": { "brightness": 4, "contrast": 8, "saturation": 0 },
-  "effect": "none",
-  "marks": [
-    {
-      "id": "1dntig90nth3xuwy5grrpbw0j",
-      "kind": "box",
-      "x": 1000,
-      "y": 530,
-      "width": 392,
-      "height": 280,
-      "colour": "#e5322d",
-      "line": 5
-    }
-  ]
-}
-```
+- What is done to the picture, turning, mirroring, cropping and adjusting it and drawing on it, is written into its pixels, in the format the file has. What the file holds decides that, not its ending. A picture of another format that is put in its place is written in the file's own.
+- A file that was only looked at is not written, and Undo puts back the bytes that were there.
+- A PNG file keeps how large its pixels are (`pHYs`), and a JPEG file its Exif data, such as when, where and with which camera it was taken, but for the small preview in it, which would show the old picture. Turning a photo turns its pixels, so its Exif orientation becomes the normal one. A colour profile is left out, since the pixels are written in sRGB.
+- A GIF or PNG file that holds an animation is only shown, because writing it would leave one still picture.
 
-| Key | What it holds |
-| --- | --- |
-| `image` | The picture file by its path from the folder the document is in, with `/` between its parts and `..` for a folder up; empty until one is chosen |
-| `turn` | How far the picture is turned with the clock: `0`, `90`, `180` or `270` |
-| `mirrored` | Whether it is then mirrored, left for right |
-| `crop` | What is left of it where it is cropped; absent where it is not |
-| `adjust` | Its `brightness`, `contrast` and `saturation`, each from -100 to 100, where 0 is as the file has it |
-| `effect` | `none`, `greyscale`, `sepia` or `negative` |
-| `marks[]` | What is drawn on it, from the back to the front |
-| `marks[].id` | Its id, 25 characters long |
-| `marks[].kind` | `box`, `oval`, `arrow`, `pen` or `text` |
-| `marks[].x`, `marks[].y` | Its middle |
-| `marks[].width`, `marks[].height` | How large it is before it is turned. An arrow points along its width and has no height; a text is broken into lines at its width |
-| `marks[].angle` | How far it is turned about its middle with the clock, in degrees; absent where it is not |
-| `marks[].colour` | Its colour, as `#rrggbb` |
-| `marks[].line` | How thick its line is; a text has none |
-| `marks[].filled` | `true` for a box or an oval that is filled with its colour |
-| `marks[].text`, `marks[].size` | What a text says, and how high its letters are |
-| `marks[].points` | The line of a pen: across and down by turns, each a share (0 to 1) of its width and height |
+A file ending in one of these that holds no picture of these formats is an error in the Problems; an empty one asks for a picture. So that a picture goes through everything a text goes through, a tool reads and writes it as the base64 of its bytes; the file itself holds the bytes. It may be at most 64 MB.
 
-Places and sizes are in pixels of the picture as it stands once it is turned and mirrored, from its top left, whatever is cropped of it. A picture file that is not there or is no picture, a crop that reaches out of the picture, and a drawing that cannot be shown are rows in the Problems.
+An image of an earlier version of Plicea is a file ending in `.image.json`, which names a picture file and holds what was done to it. It is a warning in the Problems, and its page makes a picture file of it with everything that was drawn.
 
 ## 21. An SVG drawing: an SVG file as it is
 
