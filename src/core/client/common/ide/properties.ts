@@ -37,6 +37,11 @@ const STATUS: Record<Vcs, string> = {
 
 const present = <T>(list: Array<T | Falsy>): T[] => list.filter(Boolean) as T[];
 
+/* the branch a level's files are of: the one its link follows or its folder is checked out on, or else the project's */
+const branchOf = (level: Item | null | undefined): string => {
+  const { git } = openedProject();
+  return level?.link?.ref || (git.linked.find(one => one.id === level?.id)?.at ?? git.branch);
+};
 /* the sheet of an item: what it is, what its tool says of its kind alone, how it is stored, where it comes from, and
    what git and validation say of it */
 export function sheetOf(item: Item): PropSheet {
@@ -140,7 +145,7 @@ export function sheetOf(item: Item): PropSheet {
     'Git',
     [
       ['Status', item.vcs ? STATUS[item.vcs] : openedProject().git.known ? 'Unchanged' : ''],
-      ['Branch', level?.link ? level.link.ref || openedProject().git.branch : openedProject().git.branch],
+      ['Branch', branchOf(level)],
       ['Last change', item.lastChange ?? ''],
     ],
   ];

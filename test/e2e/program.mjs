@@ -157,6 +157,13 @@ export function committed(folder) {
   git('commit', '--quiet', '-m', 'As it was written');
   return git;
 }
+/* takes the links to the applications beside Atlas Platform out of a copy of it */
+export async function withoutApplications(folder, applications) {
+  const level = join(folder, 'applications', '.adp');
+  const text = await readFile(level, 'utf8');
+  await writeFile(level, text.slice(0, text.indexOf('children:')));
+  for (const one of applications) await rm(join(folder, 'applications', one), { recursive: true });
+}
 /* A copy of one of the examples of the repository, as a clone of its own. The repositories the example has beside it,
    as Atlas Platform's applications, are each a clone beside it, and its links lead there, as the New Project wizard
    makes them; `beside` is their git by their folder's name. With `alone`, for a test of one repository, the clone has
@@ -168,11 +175,8 @@ export async function cloneOfExample(home, name, { alone = false } = {}) {
   const { examples } = parse(await readFile('examples/examples.yaml', 'utf8'));
   const beside = {};
   const repositories = examples.find(example => example.folder === name)?.repositories ?? [];
-  if (alone && repositories.length) {
-    const level = join(folder, 'applications', '.adp');
-    const text = await readFile(level, 'utf8');
-    await writeFile(level, text.slice(0, text.indexOf('children:')));
-    for (const one of repositories) await rm(join(folder, 'applications', one), { recursive: true });
+  if (alone) {
+    if (repositories.length) await withoutApplications(folder, repositories);
     return { folder, git: committed(folder), beside };
   }
   for (const one of repositories) {

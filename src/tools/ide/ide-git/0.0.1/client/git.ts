@@ -770,6 +770,7 @@ export function renderGit(): void {
         remote: refRows('remote'),
         tags: refRows('tag', 'tagi'),
         linked: linkedRepos(),
+        at: new Map(git.linked.map(one => [one.id, one.at])),
         filters: {
           ...(git.linked.length ? { repository: linked ? linked.name : every ? ALL : OWN } : {}),
           branch: linked ? linked.at : log.branch || 'All',

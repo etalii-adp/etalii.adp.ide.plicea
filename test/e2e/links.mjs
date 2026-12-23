@@ -12,7 +12,17 @@ import { chromium } from 'playwright';
 import { parse } from 'yaml';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { expand, row } from './page.mjs';
-import { assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';
+import {
+  assert,
+  committed,
+  equal,
+  inIde,
+  moments,
+  newPage,
+  runner,
+  startProgram,
+  withoutApplications,
+} from './program.mjs';
 import { serve } from './serve.mjs';
 import { kindsOf, openEveryRow, rowsOf, settled } from './tree.mjs';
 
@@ -49,11 +59,12 @@ const properties = page => page.locator('[data-panel="properties"]');
 const problems = page => page.locator('[data-panel="problems"] .prb > button');
 
 /* a program of its own, with the example open in a repository that holds the components beside it */
-async function atlas(another, errors) {
+async function atlas(another, errors, { applications = true } = {}) {
   const program = await startProgram();
   const repository = join(program.home, 'adp');
   for (const name of ['atlas-platform', 'components', ...APPLICATIONS])
     await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
+  if (!applications) await withoutApplications(join(repository, PROJECT), APPLICATIONS);
   const git = committed(repository);
   git('branch', BRANCH);
   const page = await newPage(await another(), errors);
@@ -314,7 +325,7 @@ await test('each linked repository is a root of its own in the git views: it is 
   another,
   errors,
 }) => {
-  const { program, repository, git, page } = await atlas(another, errors);
+  const { program, repository, git, page } = await atlas(another, errors, { applications: false });
   try {
     /* in the order the links are in the project's folder */
     const NAMES = ['Audit logging', 'Design system', 'Identity and access', 'Live outage map'];
