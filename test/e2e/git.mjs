@@ -28,7 +28,7 @@ const NOTE = 'documentation/release-notes.md';
    commits, as the git of a person does. before is what was done in the clone before the IDE opened it. */
 async function atlas(another, errors, before = async () => undefined) {
   const program = await startProgram();
-  const clone = await cloneOfExample(program.home, 'atlas-platform');
+  const clone = await cloneOfExample(program.home, 'atlas-platform', { alone: true });
   clone.git('config', 'user.name', 'Dana Lee');
   clone.git('config', 'user.email', 'dana@example.test');
   await before(clone);

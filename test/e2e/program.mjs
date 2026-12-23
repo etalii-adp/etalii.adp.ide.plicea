@@ -8,11 +8,12 @@ import { toolSources } from '../../scripts/tools.mjs';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WebSocket } from 'ws';
+import { parse } from 'yaml';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { errorsTo } from './page.mjs';
 
@@ -158,14 +159,23 @@ export function committed(folder) {
 }
 /* A copy of one of the examples of the repository, as a clone of its own. The repositories the example has beside it,
    as Atlas Platform's applications, are each a clone beside it, and its links lead there, as the New Project wizard
-   makes them; `beside` is their git by their folder's name. */
-export async function cloneOfExample(home, name) {
+   makes them; `beside` is their git by their folder's name. With `alone`, for a test of one repository, the clone has
+   none beside it and no link to one. */
+export async function cloneOfExample(home, name, { alone = false } = {}) {
   const folder = join(home, name);
   /* the files the repository has of it, and not what opening or building it where it lies left beside them */
   await copyOwn(join('examples', name), folder);
   const { examples } = parse(await readFile('examples/examples.yaml', 'utf8'));
   const beside = {};
-  for (const one of examples.find(example => example.folder === name)?.repositories ?? []) {
+  const repositories = examples.find(example => example.folder === name)?.repositories ?? [];
+  if (alone && repositories.length) {
+    const level = join(folder, 'applications', '.adp');
+    const text = await readFile(level, 'utf8');
+    await writeFile(level, text.slice(0, text.indexOf('children:')));
+    for (const one of repositories) await rm(join(folder, 'applications', one), { recursive: true });
+    return { folder, git: committed(folder), beside };
+  }
+  for (const one of repositories) {
     await copyOwn(join('examples', one), join(home, one));
     beside[one] = committed(join(home, one));
     const link = join(folder, 'applications', one, '.adp');

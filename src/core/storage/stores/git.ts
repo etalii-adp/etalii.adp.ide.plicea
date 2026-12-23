@@ -151,6 +151,8 @@ export class GitStore {
   };
   private next = '';
   private asked = 0;
+  /* the last reading of the log from its start */
+  private newest: Promise<void> = Promise.resolve();
   private further: Promise<void> | null = null;
 
   private readonly call: ProjectCall;
@@ -687,12 +689,16 @@ export class GitStore {
     const since = days ? new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1).toISOString() : '';
     return { root: every ? '' : root, everyRoot: every, branch, author, text, since, after };
   }
-  /* reads the log from its start; a log that cannot be read, as of a branch that is no longer there, is empty */
-  private async readLog(): Promise<void> {
+  /* Reads the log from its start; a log that cannot be read, as of a branch that is no longer there, is empty. Where it
+     is asked for anew meanwhile, it is here once that later reading is. */
+  private readLog(): Promise<void> {
+    return (this.newest = this.readFromStart());
+  }
+  private async readFromStart(): Promise<void> {
     const asked = ++this.asked;
     const part = await this.reading(Git.method.log, this.part()).catch(() => ({ commits: [], next: '' }));
     if (asked !== this.asked) {
-      return;
+      return this.newest;
     }
     this.log = part.commits;
     this.next = part.next;

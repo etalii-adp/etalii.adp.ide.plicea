@@ -9,6 +9,7 @@ import '../git-settings.mjs';
 import { appendFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
+import { parse } from 'yaml';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { expand, row } from './page.mjs';
 import { assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';
@@ -36,6 +37,10 @@ const INSIDE = ['Entity type'];
 /* within how long a change in a terminal shows (SC-006) */
 const SOON = 2000;
 
+/* the applications of the example, each a folder beside it that a link leads to as it is checked out */
+const APPLICATIONS = parse(await readFile('examples/examples.yaml', 'utf8')).examples.find(
+  example => example.folder === 'atlas-platform',
+).repositories;
 /* an item as it is compared: how deep it is, its name, its kind, its icon in its colour, and the branch of a link */
 const line = (item, kind) => `${item.depth} ${item.name} | ${kind} | ${item.colour} ${item.icon} | ${item.link}`;
 const menuItem = (page, name) =>
@@ -47,7 +52,7 @@ const problems = page => page.locator('[data-panel="problems"] .prb > button');
 async function atlas(another, errors) {
   const program = await startProgram();
   const repository = join(program.home, 'adp');
-  for (const name of ['atlas-platform', 'components'])
+  for (const name of ['atlas-platform', 'components', ...APPLICATIONS])
     await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
   const git = committed(repository);
   git('branch', BRANCH);
@@ -56,7 +61,7 @@ async function atlas(another, errors) {
   return { program, repository, folder: join(repository, PROJECT), git, page };
 }
 
-await test('the four links of the example show what they lead to, as the online version has it, and nothing is written', async ({
+await test('the links of the example show what they lead to, as the online version has it, and nothing is written', async ({
   another,
   errors,
 }) => {
