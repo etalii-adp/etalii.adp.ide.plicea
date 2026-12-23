@@ -2,7 +2,9 @@
    every folder below it are offered in the Toolbox, beside the shapes of UML and of flowcharts, the design patterns and
    notes; a person puts them on the canvas and links them. A canvas is a file of its own, in the folder of a .csproj or
    any folder below it, and the .NET Project it was added to with Add Tool shows it with its button Canvas
-   (client/client.ts). The types are read from the source by library-dotnet, and nothing here changes a C# file. */
+   (client/client.ts). The canvas is that of library-project-structure, which the structures of Node.js and Rust projects are
+   made of too (Peter, 2026-12-23); what is of C# is model/language.ts and the reader of its source, model/source.ts. Nothing here
+   changes a C# file. */
 import type { ToolDiscovery, ToolKind, ToolNeed, ToolPlace, ToolShared } from '../../../../core/platform/kind';
 
 export const kind = {
@@ -22,18 +24,12 @@ export const kind = {
 /* where it stands in the catalogue, among the kinds of its set: beside the .NET project */
 export const at = 474;
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the project it adds Canvas to, the reader of C# source,
-   Scribbles, whose described shapes it draws, and the system tools it reaches */
+   the library whose canvas it is, and the system tools it reaches */
 export const needs = [
   { tool: 'code-net-project', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-dotnet', range: '>=0.0.1 <1.0.0' },
-  { tool: 'knowledge-scribbles', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'library-project-structure', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },
-  { tool: 'ide-collaboration', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];

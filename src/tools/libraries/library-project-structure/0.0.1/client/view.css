@@ -1,0 +1,296 @@
+/* What the canvas of a project's structure draws inside the document area beside what every diagram shares
+   (ide/css/document.css) and a note on a canvas (ide/css/notes.css): an element is its figure with what it says over
+   it, in the colour of its sort, and its anchors show where the pointer is on it. */
+.ns {
+  --ns: var(--blue);
+}
+.ns-el {
+  --ns: var(--muted);
+  position: absolute;
+  color: var(--fg);
+  touch-action: none;
+  user-select: none;
+  cursor: default;
+}
+.ns-g-uml {
+  --ns: var(--blue);
+}
+.ns-g-pattern {
+  --ns: var(--purple);
+}
+.ns-f-class {
+  --ns: var(--blue);
+}
+.ns-f-record {
+  --ns: var(--teal);
+}
+.ns-f-struct {
+  --ns: var(--orange);
+}
+.ns-f-interface {
+  --ns: var(--green);
+}
+.ns-f-enum {
+  --ns: var(--yellow);
+}
+.ns-f-delegate {
+  --ns: var(--purple);
+}
+.ns-f-trait {
+  --ns: var(--green);
+}
+.ns-f-union {
+  --ns: var(--red);
+}
+.ns-f-type {
+  --ns: var(--teal);
+}
+.ns-f-function {
+  --ns: var(--purple);
+}
+.ns-f-module {
+  --ns: var(--muted);
+}
+.ns-figure {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.ns .ns-figure > * {
+  stroke: var(--ns);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.ns .ns-figure > .ns-fill {
+  fill: color-mix(in srgb, var(--ns) 9%, var(--bg));
+}
+.ns .ns-figure > .ns-line {
+  fill: var(--ns);
+}
+.ns .ns-figure > .ns-none {
+  fill: none;
+}
+.ns-el.on .ns-figure > * {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.ns-el.km-warning .ns-figure > * {
+  stroke: var(--yellow);
+  stroke-dasharray: 5 4;
+}
+/* what a figure says, in the part of it that is for that */
+.ns-text {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  overflow: hidden;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.25;
+}
+.ns-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
+}
+/* a type as UML draws one: the word of its sort and its name, over its members */
+.ns-head {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  overflow: hidden;
+  line-height: 1.25;
+}
+.ns-head em {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}
+.ns-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ns-name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ns-name.abstract {
+  font-style: italic;
+}
+.ns-members {
+  position: absolute;
+  inset: 42px 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 5px 9px;
+  border-top: 1px solid color-mix(in srgb, var(--ns) 55%, transparent);
+  overflow: hidden;
+  color: var(--muted);
+  font: 11px/17px var(--mono);
+}
+.ns-members > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: none;
+}
+.ns-members > .more {
+  font-family: var(--ui);
+  font-style: italic;
+}
+/* the letter of a sort of type, in the Toolbox and in a figure that stands for a type */
+.ns-badge {
+  --ns: var(--blue);
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ns) 22%, transparent);
+  color: var(--ns);
+  font: 700 10px/1 var(--ui);
+}
+.ns-badge.ns-f-record {
+  --ns: var(--teal);
+}
+.ns-badge.ns-f-struct {
+  --ns: var(--orange);
+}
+.ns-badge.ns-f-interface {
+  --ns: var(--green);
+}
+.ns-badge.ns-f-enum {
+  --ns: var(--yellow);
+}
+.ns-badge.ns-f-delegate {
+  --ns: var(--purple);
+}
+.ns-badge.ns-f-trait {
+  --ns: var(--green);
+}
+.ns-badge.ns-f-union {
+  --ns: var(--red);
+}
+.ns-badge.ns-f-type {
+  --ns: var(--teal);
+}
+.ns-badge.ns-f-function {
+  --ns: var(--purple);
+}
+.ns-badge.ns-f-module {
+  --ns: var(--muted);
+}
+/* a figure in the Toolbox */
+.ns-sketch {
+  flex: none;
+  overflow: visible;
+}
+.ns-sketch g > * {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+.ns-sketch g > .ns-line {
+  fill: currentColor;
+}
+/* the anchors of an element, which an arrow is drawn from and to: they show where the pointer is on it, on the one that
+   is selected, and on every element while an arrow is drawn */
+.ns-over {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+.ns-anchor {
+  position: absolute;
+  z-index: 2;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+  cursor: crosshair;
+  touch-action: none;
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.ns-el:hover > .ns-anchor,
+.ns-el.on > .ns-anchor,
+.ns-over.on > .ns-anchor,
+.ns-over:hover > .ns-anchor,
+.ns .nheld:hover + .ns-over > .ns-anchor,
+.ns.relating .ns-anchor,
+.ns.linking .ns-anchor {
+  opacity: 1;
+}
+.ns-anchor:hover {
+  background: var(--accent);
+}
+.ns.relating [data-node] {
+  cursor: crosshair;
+}
+.ns path.ns-arrow.km-warning {
+  stroke: var(--yellow);
+  stroke-dasharray: 5 4;
+}
+.ns > svg.ns-band {
+  z-index: 4;
+}
+/* the label of a figure or an arrow, typed in place */
+.ns .ns-edit {
+  width: 100%;
+  min-width: 0;
+  height: 24px;
+  padding: 0 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+  outline: 0;
+}
+.ns-label {
+  position: absolute;
+  z-index: 3;
+  width: 140px;
+}
+.ns-empty {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+/* a project without a canvas */
+.ns-start {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--muted);
+}
+/* what the others do while the canvas is shared (spec 102): above the elements, and in the way of no pointer */
+.ns > svg.km-others {
+  z-index: 4;
+}

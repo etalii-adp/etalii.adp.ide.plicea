@@ -5,6 +5,7 @@
 export * from './cargo-toml';
 export * from './targets';
 export * from './tests-source';
+export { blanked } from './source-text';
 export * from './results';
 export * from './calls';
 export {

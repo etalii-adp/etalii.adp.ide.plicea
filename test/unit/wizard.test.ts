@@ -264,9 +264,9 @@ test('a made project is composed further as any other, and Undo leaves it what i
   const root = project.solution.root;
   assert.deepEqual(names(root), ['Applications', 'Project brief']);
   const app = child(root, 'Applications').children![0];
-  assert.equal(app.kind, 'csapp');
+  assert.equal(app.kind, 'netproj');
   /* the area takes more of what the recipe put there, and the root takes another area */
-  const second = await project.solution.add(child(root, 'Applications'), 'csapp');
+  const second = await project.solution.add(child(root, 'Applications'), 'netproj');
   assert.equal(second.item.parent, child(root, 'Applications'));
   const area = await project.solution.add(root, 'area');
   assert.equal(area.item.parent, root);

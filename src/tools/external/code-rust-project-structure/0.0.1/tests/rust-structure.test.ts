@@ -1,0 +1,43 @@
+/* What the tool states to the library of the project structures (model/language.ts), as the page and the service have it: a new
+   canvas and what the agent puts on it from a Rust file is one the tool reads, its file is YAML that says what it is,
+   and the check of a file holds it to the source. */
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { userTools } from '../../../../../core/loader/set';
+import { form } from '../disk/disk';
+import { newEmptyFile, newExampleFile } from '../disk/starter';
+import { language } from '../model/language';
+import { agent, checks } from '../service/service';
+import { kind } from '../tool';
+
+const reads = userTools().reads.ruststructure;
+const SOURCE = 'pub struct Hub { pub name: String }\n';
+const files = { bytes: () => Promise.resolve(new TextEncoder().encode(SOURCE)) };
+
+test('the language names the kind of the tool, and a new canvas is one it reads', () => {
+  assert.equal(language.kind, kind.name);
+  assert.equal(language.fileKind, `adp/${kind.called}@0.0.1`);
+  assert.equal(reads(newExampleFile()), undefined);
+  assert.equal(reads(newEmptyFile()), undefined);
+});
+
+test('a type the agent adds is read from its file, kept as YAML, and missed once the file does not declare it', async () => {
+  const add = agent.functions.find(fn => fn.name === 'add_types');
+  assert.ok(add?.prepares);
+  const args = { types: [{ type: 'Hub', file: 'src/lib.rs' }] };
+  const done = add.run(newEmptyFile(), args, { prepared: await add.prepares(newEmptyFile(), args, files) });
+  const doc = done.document;
+  const one = doc?.elements[0];
+  assert.ok(doc && one?.is === 'type');
+  assert.deepEqual([one.type, one.form, one.file], ['Hub', 'struct', 'src/lib.rs']);
+  const text = form.write(
+    { header: [], id: 'x', name: 'Structure', kind: language.fileKind } as Parameters<typeof form.write>[0],
+    doc,
+  );
+  assert.match(text, /^id: x\nname: "Structure"\nkind: adp\//);
+  assert.deepEqual(agent.read(text), doc);
+  const checked = (source: string) =>
+    checks({ text, document: doc, beside: () => Promise.resolve(source) } as Parameters<typeof checks>[0]);
+  assert.deepEqual(await checked(SOURCE), []);
+  assert.equal((await checked('')).length, 1);
+});

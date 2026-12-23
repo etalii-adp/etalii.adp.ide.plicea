@@ -442,6 +442,7 @@ test('the kinds of a real workspace open as text, but for the kinds whose tool r
       'netstructure in netstructure',
       'nodeproj in nodeproj',
       'nodesln in nodesln',
+      'nodestructure in nodestructure',
       'nvg in nvg',
       'openmath-sheet in openmath-sheet',
       'orgchart in orgchart',

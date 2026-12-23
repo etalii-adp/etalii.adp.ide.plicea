@@ -1,5 +1,5 @@
 /* The structure of a .NET C# project in a browser on the program: node test/e2e/net-structure.mjs [name]. On the Atlas
-   Platform's .NET code the button Canvas of a project shows its canvas, on which a C# type is dragged from the Toolbox,
+   Platform's Grid Loss Explorer the button Canvas of a project shows its canvas, on which a C# type is dragged from the Toolbox,
    found with its search, linked from an anchor to another element and shown as a design pattern in the Properties, a
    note is added and typed in, and each is one step of Undo; a type its file does not declare any more is in the
    Problems, and a project without a canvas is given one. It needs dist/ (npm run build). */
@@ -13,7 +13,7 @@ import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './p
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-const PROJECT = 'code/Atlas.Grid/src/Atlas.Grid/';
+const PROJECT = 'applications/Atlas.Grid/src/Atlas.Grid/';
 const FILE = PROJECT + 'Atlas.Grid.structure.adp';
 
 const canvas = async (clone, file = FILE) => parse(await readFile(join(clone.folder, file), 'utf8'));
@@ -35,7 +35,7 @@ async function opened(another, errors, changed) {
   await changed?.(clone);
   const page = await newPage(await another(), errors);
   await inIde(page, program, clone.folder);
-  for (const name of ['.NET code', 'Atlas.Grid', 'src']) await expand(page, name);
+  for (const name of ['Applications', 'Grid Loss Explorer', 'src']) await expand(page, name);
   return { program, clone, page };
 }
 async function shown(page, name = 'Atlas.Grid') {
@@ -194,7 +194,7 @@ await test('a note is typed in on the canvas, and a type its file no longer decl
 
 await test('a project without a canvas is given one, which starts with how it works', async ({ another, errors }) => {
   const { program, clone, page } = await opened(another, errors, async clone => {
-    const at = join(clone.folder, 'code/Atlas.Grid/src/Atlas.Grid.Desktop/.adp');
+    const at = join(clone.folder, 'applications/Atlas.Grid/src/Atlas.Grid.Desktop/.adp');
     await writeFile(
       at,
       (await readFile(at, 'utf8')).replace('\nchildren:', '\ntools: [adp/code-net-project-structure]\nchildren:'),
