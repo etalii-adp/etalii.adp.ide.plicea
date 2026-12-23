@@ -4,6 +4,8 @@ import * as on from './page.mjs';
 
 /* how long a step may wait for what it acts on, and a step the backend is known to refuse */
 const STEP_MS = 3000;
+/* how long a page that is opened may take to be there, and to have what it asked for */
+const PAGE_MS = 15_000;
 /* how long an update of the project may take */
 const UPDATE_MS = 15_000;
 const REFUSED_MS = 500;
@@ -98,9 +100,9 @@ export async function walk(page, base, { backend, through, refused = [], rested 
 
   /* a step is over when the page has drawn and nothing in it has changed for a moment: an answer of the storage may
      come a little later than the click that asked for it */
-  const settled = () =>
+  const settled = (within = 2500) =>
     page.evaluate(
-      () =>
+      longest =>
         new Promise(done => {
           let timer;
           const from = Date.now();
@@ -113,7 +115,7 @@ export async function walk(page, base, { backend, through, refused = [], rested 
               const root = document.documentElement;
               if (root.hasAttribute('data-tools-loading') || root.hasAttribute('data-tools-coming')) return quiet();
               const works = root.hasAttribute('data-storage-waiting') || root.hasAttribute('data-storage-working');
-              if (works && Date.now() - from < 2500) return quiet();
+              if (works && Date.now() - from < longest) return quiet();
               watch.disconnect();
               done();
             }, 40);
@@ -127,14 +129,15 @@ export async function walk(page, base, { backend, through, refused = [], rested 
           });
           setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(quiet)), 0);
         }),
+      within,
     );
   /* a page of a hosted service is not told that the service works on after an answer, as the worker of a page tells it
      (data-storage-working): what that work changes, such as what git says has changed, is waited for at the service */
-  const settle = async () => {
-    await settled();
+  const settle = async within => {
+    await settled(within);
     if (!rested) return;
     await rested();
-    await settled();
+    await settled(within);
   };
   const typed = text => on.typed(page, text);
   const step = async (label, fn) => {
@@ -143,10 +146,12 @@ export async function walk(page, base, { backend, through, refused = [], rested 
        when it fails. A refused step that works is still seen as one that works. */
     const expected = refused.includes(label);
     if (expected) page.setDefaultTimeout(REFUSED_MS);
+    const was = page.url();
     try {
       await fn();
       if (expected) page.setDefaultTimeout(STEP_MS);
-      await settle();
+      /* a page that was just opened asks for all it shows, which a busy computer takes longer over than a step */
+      await settle(page.url() === was ? undefined : PAGE_MS);
       trace.push({ label, ...(await page.evaluate(read)) });
     } catch (e) {
       page.setDefaultTimeout(STEP_MS);
@@ -203,9 +208,11 @@ export async function walk(page, base, { backend, through, refused = [], rested 
      page goes straight on to the IDE; the walk signs in on it at its end, after it signed out */
   const signIn = async () => {
     await step('login: goes on as the person of the examples', async () => {
-      await page.goto(base + 'login/index.html' + (backend ? '?backend=' + backend : ''));
-      await page.waitForURL(/\/ide\//);
-      await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+      await page.goto(base + 'login/index.html' + (backend ? '?backend=' + backend : ''), { timeout: PAGE_MS });
+      await page.waitForURL(/\/ide\//, { timeout: PAGE_MS });
+      await page.waitForFunction(() => document.documentElement.classList.contains('ready'), null, {
+        timeout: PAGE_MS,
+      });
     });
     await visit('projects', 'projects/index.html');
   };
