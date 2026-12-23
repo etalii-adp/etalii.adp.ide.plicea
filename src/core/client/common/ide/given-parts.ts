@@ -10,13 +10,33 @@ import type {
   PageToolbox,
   HostDebug,
 } from '../tool/contract';
+import { toolSwitchedOff } from '../../../loader/client/shown';
 import { pagePortal } from './portal';
+import type { KindInfo } from './types';
 
-/* the parts this page was given, but one that uses what no part serves, as the Git and Commit tool windows without git
-   storage */
-export const pageParts = (): readonly PagePart[] => {
+/* whether the tool of a part is on: a tool without a kind is switched off by its folder */
+const isOn = ({ tool }: PagePart): boolean => !tool || !toolSwitchedOff(tool);
+/* the kinds whose tools are on, as the shell hands them once the storage said which there are (kinds.ts, kindsOn); none
+   before that */
+let kindsOn: () => readonly KindInfo[] = () => [];
+export const kindsAre = (given: () => readonly KindInfo[]): void => void (kindsOn = given);
+/* the parts this page was given, whether the tools they are for are on or off now, but one that uses what no part serves:
+   those the page starts, so that one whose tools are switched on later is ready the moment it shows */
+export const givenParts = (): readonly PagePart[] => {
   const given = pagePortal().parts ?? [];
   return given.filter(one => !one.uses || given.some(other => other.serves === one.uses));
+};
+/* The parts this page was given that have something to show now (Peter, 2026-12-23): not one that uses what no part of a
+   tool that is on serves, as the Git and Commit tool windows without git storage, nor one that is for the tools of
+   kinds of which none is on, as the Debug tool window without a tool that debugs. Tools come and go while the page is
+   open, so it is asked anew each time; the shell follows it (shell.ts, followParts). */
+export const pageParts = (): readonly PagePart[] => {
+  const given = givenParts();
+  return given.filter(
+    one =>
+      (!one.uses || given.some(other => other.serves === one.uses && isOn(other))) &&
+      (!one.forKinds || kindsOn().some(one.forKinds)),
+  );
 };
 /* the parts that hold git's window and the Commit tool window, where there are */
 export const gitPart = (): (PageGit & PageCommit) | undefined => {

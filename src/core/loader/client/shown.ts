@@ -24,6 +24,8 @@ export function switchToolsOff(tools: ReadonlySet<string>): boolean {
   toolsOff = tools;
   return !same;
 }
+/* whether the project that is open runs none of a tool, by its folder */
+export const toolSwitchedOff = (tool: string): boolean => toolsOff.has(tool);
 
 export class ShownTools {
   /* what the page reads: by the name of a kind, the tool it is shown with now */

@@ -8,9 +8,8 @@ import { lastLayout, personal } from '../../../storage';
 import { $, $$, $maybe, draw, elementOf } from '../dom';
 import { Stripe } from './docks.tsx';
 import type { StripeGroup } from './docks-shared';
-import { PANELS } from './docks';
+import { PANELS, panelIds } from './docks';
 import { defaultLayout, layoutFrom, PLACE_NAMES, PLACES, PLACES_OF } from './places';
-import { pagePortal } from './portal';
 import {
   SkeletonCrumbs,
   SkeletonDocument,
@@ -32,9 +31,11 @@ const put = (selector: string, what: ComponentChild): void => void $maybe(select
 function waitingLayout(): [Record<PanelId, PlaceId>, Record<PlaceId, PanelId | null>] {
   const kept = lastLayout.get();
   const [docked, shown] = kept ? layoutFrom(kept.docks, kept.active) : defaultLayout();
+  /* one that is for the tools of a kind, as the Debug, is not known to be there yet, and comes with the project */
+  const have = panelIds();
   for (const place of PLACES) {
     const id = shown[place];
-    if (id && !pagePortal().panels.includes(id)) {
+    if (id && !have.includes(id)) {
       shown[place] = null;
     }
   }
@@ -91,8 +92,8 @@ export function showSkeleton(): void {
   const group = (place: PlaceId): StripeGroup => ({
     place,
     title: PLACE_NAMES[place],
-    buttons: pagePortal()
-      .panels.filter(id => docked[id] === place)
+    buttons: panelIds()
+      .filter(id => docked[id] === place)
       .map(id => ({ id, title: PANELS[id][0], icon: PANELS[id][1], on: shown[place] === id })),
   });
   const stripe = (top: PlaceId, split: PlaceId, bottom: PlaceId): ComponentChild =>
