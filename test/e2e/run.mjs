@@ -6482,9 +6482,10 @@ await test('views: one row at the top right of the document area says how an ite
     (await views(page)) === 'text,table*,canvas',
     `the buttons change places with what shows: ${await views(page)}`,
   );
-  /* every row of the Explorer open, so that an item is found by its name */
+  /* every row of the Explorer open, so that an item is found by its name, but for the source of the applications: with
+     more than 500 rows only those around what is in view are drawn */
   for (let opened = 0; opened < 600; opened++) {
-    const closed = page.locator('#tree .row .tw:not(.open):not(:empty)');
+    const closed = page.locator('#tree .row:not(:has(.nm:text-is("Applications"))) .tw:not(.open):not(:empty)');
     if (!(await closed.count())) break;
     await closed.first().click();
   }
