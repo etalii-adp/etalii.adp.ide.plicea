@@ -5,18 +5,18 @@ kind: adp/structure-area@0.0.1
 icon: monitor
 accepts: [adp/code-net-solution, adp/code-net-project, adp/code-net-packages, adp/code-nodejs-solution, adp/code-nodejs-project, adp/code-rust-solution, adp/code-rust-project, adp/code-python-solution, adp/code-python-project, adp/structure-group]
 children:
-  - { id: 03g21y6y2sp0bluui70be0633, folder: Atlas.ConsoleClient }
-  - { id: 9qzh3rt1gjq5twle67qy2mqbs, folder: Atlas.Grid }
-  - { id: d20wftd2bwk4akiko70vgme8y, folder: outage-dashboard }
-  - { id: b8my2aljerw5ijq9ad5u1y0as, folder: smart-meter-hub }
-  - { id: b6j48d9xl8cbwqd4iq2u5ooy0, folder: load-forecast-studio }
-  - { id: 1h44j3gisyodh5ynivvchtoyi, folder: reading-collector }
+  - { id: 7uc1p6dy7rbri694qbtq4zc72, folder: grid-operator-console }
+  - { id: b54v88xchl1skjn36p3c7o4s5, folder: grid-loss-explorer }
+  - { id: 9g9yojlv5c1wkw4utajh4wged, folder: outage-dashboard }
+  - { id: cmg18j3ltu47gpg4hivaysvna, folder: smart-meter-hub }
+  - { id: b0ntvnppfmphebsj5qq30ztqg, folder: load-forecast-studio }
+  - { id: ewzopkzrqvtap8wtpf2cmxldk, folder: reading-collector }
 canvas:
-  - { place: 03g21y6y2sp0bluui70be0633, x: 0, y: 0 }
-  - { place: d20wftd2bwk4akiko70vgme8y, x: 255, y: 0 }
-  - { place: b8my2aljerw5ijq9ad5u1y0as, x: 255, y: 190 }
-  - { place: 9qzh3rt1gjq5twle67qy2mqbs, x: 510, y: 0 }
-  - { place: b6j48d9xl8cbwqd4iq2u5ooy0, x: 0, y: 190 }
-  - { place: 1h44j3gisyodh5ynivvchtoyi, x: 510, y: 190 }
-  - { from: 03g21y6y2sp0bluui70be0633, to: d20wftd2bwk4akiko70vgme8y }
-  - { from: 03g21y6y2sp0bluui70be0633, to: b8my2aljerw5ijq9ad5u1y0as }
+  - { place: 7uc1p6dy7rbri694qbtq4zc72, x: 0, y: 0 }
+  - { place: 9g9yojlv5c1wkw4utajh4wged, x: 255, y: 0 }
+  - { place: cmg18j3ltu47gpg4hivaysvna, x: 255, y: 190 }
+  - { place: b54v88xchl1skjn36p3c7o4s5, x: 510, y: 0 }
+  - { place: b0ntvnppfmphebsj5qq30ztqg, x: 0, y: 190 }
+  - { place: ewzopkzrqvtap8wtpf2cmxldk, x: 510, y: 190 }
+  - { from: 7uc1p6dy7rbri694qbtq4zc72, to: 9g9yojlv5c1wkw4utajh4wged }
+  - { from: 7uc1p6dy7rbri694qbtq4zc72, to: cmg18j3ltu47gpg4hivaysvna }

@@ -26,6 +26,7 @@ import {
   type History,
 } from '../../src/core/service/examples-history';
 import { exampleCopy, exampleOffers, examplesInArchive, useExamples } from '../../src/core/service/workspace/examples';
+import { present } from '../../src/core/platform/present';
 import { installLocks } from './locks';
 
 process.env.TZ = 'UTC';
@@ -240,7 +241,34 @@ test('the New Project wizard’s examples are the working tree the archive holds
     ([path, text]) => path.endsWith('/.adp') && typeof text === 'string' && /repository: "?\.\"?/.test(text),
   );
   assert.ok(linked.length > 0);
-  for (const [path, text] of linked) assert.match(String(text), /root: "?work\/components\//, path);
+  /* made in a repository that is there already, the applications are in that one too, as the components are */
+  assert.deepEqual(atlas.beside, []);
+  for (const [path, text] of linked)
+    assert.match(
+      String(text),
+      path.includes('/applications/') ? /root: "?work\/[a-z-]+"?\n/ : /root: "?work\/components\//,
+      path,
+    );
+  /* made by itself, it has each application as a repository beside it, whose folder the caller names, and links to it by
+     the way there */
+  const alone = await exampleCopy('atlas', 'Our Platform', '', async folder => folder + '-2');
+  assert.deepEqual(alone.beside.map(one => one.folder).sort(), [
+    'grid-loss-explorer-2',
+    'grid-operator-console-2',
+    'load-forecast-studio-2',
+    'outage-dashboard-2',
+    'reading-collector-2',
+    'smart-meter-hub-2',
+  ]);
+  const hub = present(
+    alone.beside.find(one => one.folder === 'smart-meter-hub-2'),
+    'the smart meter hub',
+  );
+  assert.ok(hub.files.has('.adp') && hub.files.has('.gitignore') && hub.files.has('crates/.adp'));
+  assert.ok(![...alone.files.keys()].some(path => path.startsWith('smart-meter-hub/')));
+  const toHub = String(alone.files.get('our-platform/applications/smart-meter-hub/.adp'));
+  assert.match(toHub, /repository: "?\.\.\/smart-meter-hub-2"?/);
+  assert.doesNotMatch(toHub, /\b(root|ref):/);
   /* one without such links is the folder itself */
   const knowledge = await exampleCopy('knowledge', 'Charging', '');
   assert.equal(knowledge.root, '');

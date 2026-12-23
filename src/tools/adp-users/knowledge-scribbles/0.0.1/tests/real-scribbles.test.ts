@@ -203,7 +203,7 @@ test('a drawing that changed on disk shows the change, a write on the drawing as
   );
 });
 
-test('a drawing whose file is read-only on disk, and a drawing that a link brought, are read, and what their tool writes is refused with the reason', async () => {
+test('a drawing whose file is read-only on disk is read, and what its tool writes is refused with the reason; a drawing under a link that follows no branch is written where it is', async () => {
   const { folder, git, project, item, doc, onDisk } = await shop();
   const PATH = 'knowledge/plan.adp';
   /* the file is read-only before the drawing is opened, so a program that has read it hears nothing of it */
@@ -252,10 +252,10 @@ test('a drawing whose file is read-only on disk, and a drawing that a link broug
   const brought = await linked.doc(whiteboard);
   assert.equal(brought.objects.length, 2);
   brought.objects.pop();
-  const refusal = await refused(linked.project.content.write(whiteboard, structuredClone(brought)));
-  assert.equal(refusal.code, 'read-only');
-  assert.equal(await readFile(join(root, 'parts/whiteboard.adp'), 'utf8'), drawing0('whit0000', 'Whiteboard'));
-  assert.equal(linked.git('status', '--porcelain'), '');
+  /* the link follows no branch, so what it leads to is written where it is */
+  await linked.project.content.write(whiteboard, structuredClone(brought));
+  assert.notEqual(await readFile(join(root, 'parts/whiteboard.adp'), 'utf8'), drawing0('whit0000', 'Whiteboard'));
+  assert.equal(linked.git('status', '--porcelain').trim(), 'M parts/whiteboard.adp');
 });
 
 test('Add makes one new file that says what the document is, with no objects, and one new line of its level, and no second file; Undo takes both back', async () => {

@@ -53,10 +53,11 @@ import {
   type Opened,
   type Workspace,
 } from './host';
-import type { GitRoot } from '../../../../../core/git/port';
 import { textOrder } from '../../../../../core/platform/order';
 import { present } from '../../../../../core/platform/present';
 
+/* a repository of a project: its own, or the one an editable link leads to */
+type GitRoot = NonNullable<Opened['git']>;
 export type Snapshot = MessageInitShape<typeof GitSnapshotSchema>;
 /* where each linked repository is, and its remotes, by the id of its link */
 type LinkedRemotes = Map<string, { repository: string; remotes: Array<{ name: string; address: string }> }>;

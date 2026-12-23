@@ -193,7 +193,8 @@ export function solutionContract(open: () => Promise<Subject>): Expectation[] {
           links.itemIds,
           all.filter(item => item.link).map(item => item.id),
         );
-        assert.equal(links.itemIds.length, 4);
+        /* four components and six applications */
+        assert.equal(links.itemIds.length, 10);
         /* and with nothing asked, every item */
         assert.equal((await call(Solution.method.find, { projectId })).itemIds.length, all.length);
         close();

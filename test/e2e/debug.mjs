@@ -63,7 +63,7 @@ internal static class Program
 const LINE = REPORT.split('\n').findIndex(line => line.includes('total += watts')) + 1;
 
 async function addReport(folder) {
-  const code = join(folder, 'applications', 'Atlas.Grid', 'src');
+  const code = join(folder, '..', 'grid-loss-explorer', 'src');
   const at = join(code, 'Atlas.Grid.Report');
   await mkdir(at, { recursive: true });
   await writeFile(

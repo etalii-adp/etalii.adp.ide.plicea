@@ -343,6 +343,7 @@
         "type": "object",
         "properties": {
           "repository": {
+            "type": "string",
             "pattern": "^(\\.$|\\.{1,2}/)"
           }
         }

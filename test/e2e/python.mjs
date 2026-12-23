@@ -16,7 +16,7 @@ import { expand, row } from './page.mjs';
 const LONG = { timeout: 30000 };
 const PORT = 8763;
 const STUDIO = ['Applications', 'Load Forecast Studio'];
-const COMMANDS = 'applications/load-forecast-studio/applications/forecast-cli/src/atlas_forecast_cli/commands.py';
+const COMMANDS = '../load-forecast-studio/applications/forecast-cli/src/atlas_forecast_cli/commands.py';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);

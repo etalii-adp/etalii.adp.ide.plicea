@@ -156,12 +156,25 @@ export function committed(folder) {
   git('commit', '--quiet', '-m', 'As it was written');
   return git;
 }
-/* a copy of one of the examples of the repository, as a clone of its own */
+/* A copy of one of the examples of the repository, as a clone of its own. The repositories the example has beside it,
+   as Atlas Platform's applications, are each a clone beside it, and its links lead there, as the New Project wizard
+   makes them; `beside` is their git by their folder's name. */
 export async function cloneOfExample(home, name) {
   const folder = join(home, name);
   /* the files the repository has of it, and not what opening or building it where it lies left beside them */
   await copyOwn(join('examples', name), folder);
-  return { folder, git: committed(folder) };
+  const { examples } = parse(await readFile('examples/examples.yaml', 'utf8'));
+  const beside = {};
+  for (const one of examples.find(example => example.folder === name)?.repositories ?? []) {
+    await copyOwn(join('examples', one), join(home, one));
+    beside[one] = committed(join(home, one));
+    const link = join(folder, 'applications', one, '.adp');
+    await writeFile(
+      link,
+      (await readFile(link, 'utf8')).replace(`repository: "."\n  root: examples/${one}`, `repository: "../${one}"`),
+    );
+  }
+  return { folder, git: committed(folder), beside };
 }
 /* every file and folder under a folder with the moment it was last changed, by its path */
 export async function moments(folder, under = '') {

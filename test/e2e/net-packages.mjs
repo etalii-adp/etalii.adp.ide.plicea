@@ -18,8 +18,8 @@ import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './p
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-const PROPS = 'applications/Atlas.Grid/Directory.Packages.props';
-const TESTS = 'applications/Atlas.Grid/tests/Atlas.Grid.Tests/Atlas.Grid.Tests.csproj';
+const PROPS = '../grid-loss-explorer/Directory.Packages.props';
+const TESTS = '../grid-loss-explorer/tests/Atlas.Grid.Tests/Atlas.Grid.Tests.csproj';
 const ANSWERS = `--import=${pathToFileURL(resolve('test/support/nuget-answers.mjs')).href}`;
 
 /* what a restore of the tests writes: xunit brought xunit.core along */

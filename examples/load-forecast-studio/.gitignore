@@ -4,3 +4,6 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+# What Plicea keeps for one person alone.
+.user.adp
+preview.cache

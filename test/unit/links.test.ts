@@ -244,8 +244,8 @@ test('a link that cannot be followed says why', async () => {
   );
   /* a folder written from where somebody stands is no address: it would be read from the data folder */
   assert.equal(
-    await follow({ repository: '../clone', ref: 'main', root: 'parts/widget' }),
-    '"../clone" is not the address of a repository: it is written as git clones it in a terminal, or as "." for the repository the link is in.',
+    await follow({ repository: 'clone', ref: 'main', root: 'parts/widget' }),
+    '"clone" is not the address of a repository: it is written as git clones it in a terminal, as ../name for a repository beside this one, or as "." for the repository the link is in.',
   );
   /* an address git does not take, and one with a password in it, which is said without it */
   assert.match(await follow({ repository: 'ext::sh -c id', ref: 'main' }), /not an address/);
