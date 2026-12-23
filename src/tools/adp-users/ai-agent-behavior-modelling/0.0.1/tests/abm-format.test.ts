@@ -7,9 +7,10 @@ import { test } from 'node:test';
 import { findingsOf, readBehavior } from '../format/body';
 import { addNode, moveAmong, moveNode, removeNode, setKind, setLabel, setNotes, withLinks } from '../format/edit';
 import { readRegistration, writeRegistration } from '../format/registration';
-import { arranged, computed } from '../format/layout';
+import { arranged, computed, drawnAfter } from '../format/layout';
 import { arrange, dropNode } from '../format/arrange';
 import { newEmptyFile, newExampleFile } from '../disk/starter';
+import { laidLanding, laidOut, landingIn, landingOf, offsetsOf } from '../client/opened';
 import { BUG_FIXER, RESEARCH_ASSISTANT, RESEARCH_REGISTRATION } from './abm-example';
 import { present } from '../../../../../core/platform/present';
 
@@ -149,6 +150,120 @@ test('a dragged node is stored at its new height, and moves among its siblings p
   const third = present(corners.get('1.3'), "corners.get('1.3')");
   const past = dropNode(BUG_FIXER, undefined, '1.2', { x: third.x + 120, y: second.y });
   assert.equal(past.refused === undefined && past.id, '1.3');
+});
+
+/* three steps that say the same, the first and the last with a step beneath them */
+const TWINS = [
+  '# Twins',
+  '',
+  '## Behavior',
+  '',
+  '- **Do in order:** Work',
+  '  - **Do:** Step',
+  '    - **Do:** Under the first',
+  '  - **Do:** Step',
+  '  - **Do:** Other',
+  '',
+].join('\n');
+
+test('what is drawn of a node follows it to the place a move gives it', () => {
+  const before = readBehavior(BUG_FIXER);
+  let next = 0;
+  const fresh = (): string => `n${next++}`;
+  const names = drawnAfter(undefined, new Map(), before, fresh);
+  assert.equal(new Set(names.values()).size, before.nodes.length);
+  const named = (behavior: ReturnType<typeof readBehavior>, drawn: ReadonlyMap<string, string>): Map<string, string> =>
+    new Map(behavior.nodes.map(node => [present(drawn.get(node.id), 'drawn.get(node.id)'), node.label]));
+  /* the first child, with what is beneath it, moved behind the second: every node keeps what it is drawn as */
+  const moved = readBehavior(text(moveNode(BUG_FIXER, '1.1', '1', 2)));
+  assert.notEqual(moved.byId.get('1.1')?.label, before.byId.get('1.1')?.label);
+  assert.deepEqual(named(moved, drawnAfter(before, names, moved, fresh)), named(before, names));
+  /* a label typed over stays the node it was, a node that is added is a new one, and one taken away frees nothing */
+  const typed = readBehavior(text(setLabel(BUG_FIXER, '1.2', 'Another label')));
+  assert.equal(drawnAfter(before, names, typed, fresh).get('1.2'), names.get('1.2'));
+  const added = readBehavior(text(addNode(BUG_FIXER, '1', 0, 'action', 'New')));
+  const after = drawnAfter(before, names, added, fresh);
+  assert.ok(![...names.values()].includes(present(after.get('1.1'), "after.get('1.1')")));
+  assert.equal(after.get('1.2'), names.get('1.1'));
+  const removed = readBehavior(text(removeNode(BUG_FIXER, '1.1')));
+  assert.equal(drawnAfter(before, names, removed, fresh).get('1.1'), names.get('1.2'));
+});
+
+test('two nodes that say the same are told apart by where the drop says it put them', () => {
+  const before = readBehavior(TWINS);
+  let next = 0;
+  const names = drawnAfter(undefined, new Map(), before, () => `n${next++}`);
+  const corners = computed(before);
+  const [first, second] = [
+    present(corners.get('1.1'), "corners.get('1.1')"),
+    present(corners.get('1.2'), "corners.get('1.2')"),
+  ];
+  const drop = dropNode(TWINS, undefined, '1.1', { x: second.x + 20, y: first.y });
+  assert.equal(drop.refused, undefined);
+  const made = drop.refused === undefined ? drop : assert.fail();
+  assert.deepEqual(
+    [...present(made.places, 'made.places')].filter(([from, to]) => from !== to),
+    [
+      ['1.1', '1.2'],
+      ['1.1.1', '1.2.1'],
+      ['1.2', '1.1'],
+    ],
+  );
+  const after = readBehavior(present(made.body, 'made.body'));
+  const drawn = drawnAfter(before, names, after, () => `n${next++}`, made.places);
+  assert.deepEqual(
+    [drawn.get('1.2'), drawn.get('1.2.1'), drawn.get('1.1'), drawn.get('1.3')],
+    [names.get('1.1'), names.get('1.1.1'), names.get('1.2'), names.get('1.3')],
+  );
+});
+
+test('a node that is let go is drawn where its files draw it, whichever of the two has arrived', () => {
+  for (const [source, registration] of [
+    [RESEARCH_ASSISTANT, RESEARCH_REGISTRATION],
+    [BUG_FIXER, undefined],
+    [TWINS, undefined],
+  ] as const) {
+    const before = readBehavior(source);
+    const stored = readRegistration(registration).layout;
+    const corners = arranged(before, stored);
+    const row = present(before.byId.get('1'), "before.byId.get('1')").children;
+    const [first, last] = [
+      present(corners.get(row[0]), 'corners.get(row[0])'),
+      present(corners.get(row[row.length - 1]), 'corners.get(last)'),
+    ];
+    /* the first of the row dropped behind the last, a little lower */
+    const drop = dropNode(source, registration, row[0], { x: last.x + 20, y: first.y + 25 });
+    const made = drop.refused === undefined ? drop : assert.fail(drop.refused);
+    const landing = landingOf({ text: source, registration }, made);
+    const body = present(made.body, 'made.body');
+    const at = (laid: ReturnType<typeof laidOut>, places?: ReadonlyMap<string, string>): Map<string, string> =>
+      new Map(
+        laid.boxes.map(box => [places?.get(box.node.id) ?? box.node.id, `${box.x.toFixed(1)},${box.y.toFixed(1)}`]),
+      );
+    const saved = at(laidOut(readBehavior(body), landing.stored));
+    /* neither file has arrived, the nodes still have the ids of before; then the page's text alone */
+    assert.equal(landingIn(landing, source, registration), landing);
+    assert.deepEqual(at(laidLanding(before, source, landing), made.places), saved);
+    assert.equal(landingIn(landing, body, registration), landing);
+    assert.deepEqual(at(laidLanding(readBehavior(body), body, landing)), saved);
+    /* the registration alone */
+    assert.equal(landingIn(landing, source, made.registration), landing);
+    /* both, or an edit of somebody else in between: the files are drawn as they are */
+    assert.equal(landingIn(landing, body, made.registration), null);
+    assert.equal(landingIn(landing, source + '\n', registration), null);
+    assert.equal(landingIn(null, source, registration), null);
+    /* while the node is dragged, the others step aside to the same places */
+    const offsets = offsetsOf(before, corners, landing);
+    const lands = arranged(readBehavior(body), landing.stored);
+    for (const node of before.nodes) {
+      const [from, offset, to] = [
+        present(corners.get(node.id), 'corners.get(node.id)'),
+        present(offsets.get(node.id), 'offsets.get(node.id)'),
+        present(lands.get(made.places?.get(node.id) ?? node.id), 'lands.get(node.id)'),
+      ];
+      assert.deepEqual({ x: from.x + offset.dx, y: from.y + offset.dy }, to);
+    }
+  }
 });
 
 test('a new model starts from the example or empty, and both read without a finding', () => {

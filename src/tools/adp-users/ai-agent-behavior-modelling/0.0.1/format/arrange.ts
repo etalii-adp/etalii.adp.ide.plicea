@@ -14,7 +14,16 @@ import { readRegistration, writeRegistration } from './registration';
 import { present } from '../../../../../core/platform/present';
 
 /* what an edit of the registration made: the texts it changed, and the node it is about; or why it was refused */
-export type Arranged = { body?: string; registration: string; id: string; refused?: undefined } | { refused: string };
+export type Arranged =
+  | {
+      body?: string;
+      registration: string;
+      id: string;
+      /* where the edit put every node it gave another place, from its place before */
+      places?: Map<string, string>;
+      refused?: undefined;
+    }
+  | { refused: string };
 
 /* the place of the child at an index of a parent, or of a root */
 const placeOf = (parent: string | undefined, index: number): string =>
@@ -42,6 +51,7 @@ export function dropNode(body: string, registration: string | undefined, id: str
   let model = behavior;
   let stored = new Map(read.layout);
   let landed = id;
+  let places: Map<string, string> | undefined;
   if (drop.from !== drop.to) {
     const moved = moveNode(body, id, node.parent, drop.to <= drop.from ? drop.to : drop.to + 1);
     if (moved.refused !== undefined) {
@@ -53,19 +63,17 @@ export function dropNode(body: string, registration: string | undefined, id: str
     /* the stored positions of the row and beneath it follow their nodes to their new places */
     const order = [...Array(count).keys()].filter(index => index !== drop.from);
     order.splice(drop.to, 0, drop.from);
-    const renamed = new Map<string, Corner>();
-    for (const [key, at] of stored) {
-      let now = key;
+    const placed = (key: string): string => {
       for (let index = 0; index < order.length; index++) {
         const old = placeOf(node.parent, order[index]);
         if (within(key, old)) {
-          now = placeOf(node.parent, index) + key.slice(old.length);
-          break;
+          return placeOf(node.parent, index) + key.slice(old.length);
         }
       }
-      renamed.set(now, at);
-    }
-    stored = renamed;
+      return key;
+    };
+    stored = new Map([...stored].map(([key, at]) => [placed(key), at]));
+    places = new Map(behavior.nodes.map(one => [one.id, placed(one.id)]));
   }
   /* every node of the row and beneath it, where it is drawn now and moved with the row */
   const now = arranged(model, stored);
@@ -78,7 +86,7 @@ export function dropNode(body: string, registration: string | undefined, id: str
       stored.set(one.id, { x: at.x, y: at.y + drop.dy });
     }
   }
-  return { body: text, registration: writeRegistration(read, stored), id: landed };
+  return { body: text, registration: writeRegistration(read, stored), id: landed, places };
 }
 
 /* Arrange: every stored position forgotten, so that the tree is drawn as it is computed */
