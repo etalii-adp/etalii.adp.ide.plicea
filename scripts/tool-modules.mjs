@@ -3,8 +3,9 @@
    plicea:lent/client and plicea:lent/service (src/core/loader/sources.d.ts), and tool-package.mjs writes each import of such a module in a package as a
    module Plicea lends. A module is named by its path from the root of the repository without its ending
    (src/core/client/common/tool/kit), and a package of npm by its name (preact). */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { dirname, join, posix, relative, resolve, sep } from 'node:path';
+import { readTextNow } from './files.mjs';
 import { versioned, versionless, versionOf } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
 import { ofTypes, statementsIn } from './statements.mjs';
@@ -104,7 +105,7 @@ function needsNode(path, seen = new Set()) {
   if (nodeNeeded.has(path)) return nodeNeeded.get(path);
   if (seen.has(path)) return false;
   seen.add(path);
-  const needs = importsOf(readFileSync(path, 'utf8')).some(named => {
+  const needs = importsOf(readTextNow(path)).some(named => {
     if (named.startsWith('node:')) return true;
     if (!named.startsWith('.')) return false;
     const reached = resolved(path, named);
@@ -125,7 +126,7 @@ export function heldByPlicea(root) {
   const names = new Set();
   const toolsAt = join(root, 'src', 'tools') + sep;
   const take = (path, within) => {
-    for (const named of importsOf(readFileSync(path, 'utf8'))) {
+    for (const named of importsOf(readTextNow(path))) {
       if (!named.startsWith('.')) continue;
       const reached = resolved(path, named);
       if (!reached || !reached.startsWith(toolsAt)) continue;
@@ -182,7 +183,7 @@ export function outsideOf(root, folder, side) {
   const visit = (path, offered = false) => {
     if (files.includes(path)) return;
     files.push(path);
-    for (const named of importsOf(readFileSync(path, 'utf8'))) {
+    for (const named of importsOf(readTextNow(path))) {
       if (!named.startsWith('.')) {
         if (!offered) packages.add(named);
         continue;

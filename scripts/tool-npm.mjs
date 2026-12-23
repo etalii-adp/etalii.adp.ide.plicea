@@ -10,8 +10,9 @@
    Nothing is written by hand in a package.json of a tool: change the tool's readme or its needs, and run this. With
    --check it writes nothing, and exits with 1 naming each package.json that differs from what it would write
    (test/unit/tool-npm.test.ts runs the same check). */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { readTextNow } from './files.mjs';
 import { needsIn, statementOf, versionOf } from './tool-needs.mjs';
 
 export const SCOPE = '@etalii';
@@ -24,7 +25,7 @@ export const packageName = tool => `${SCOPE}/${PREFIX}${tool}`;
 
 /* the version every tool Plicea comes with is at, as src/core/loader/loaded.ts says it */
 export function comesWith(root = resolve('.')) {
-  const text = readFileSync(join(root, 'src/core/loader/loaded.ts'), 'utf8');
+  const text = readTextNow(join(root, 'src/core/loader/loaded.ts'));
   const version = /^export const COMES_WITH = '([^']+)';$/m.exec(text)?.[1];
   if (!version) throw new Error('src/core/loader/loaded.ts says no COMES_WITH');
   return version;
@@ -78,7 +79,7 @@ export function firstSentence(markdown) {
 export function packageOf({ set, tool, folder, version }, root = resolve('.')) {
   const readme = join(root, folder, 'docs', 'readme.md');
   if (!existsSync(readme)) throw new Error(`${folder} has no docs/readme.md`);
-  const description = firstSentence(readFileSync(readme, 'utf8'));
+  const description = firstSentence(readTextNow(readme));
   if (!description) throw new Error(`${folder}/docs/readme.md has no paragraph to describe the tool with`);
   const needs = needsIn(statementOf(join(root, folder)));
   const optional = needs.filter(one => one.optional);
@@ -114,7 +115,7 @@ if (process.argv[1]?.endsWith('tool-npm.mjs')) {
   for (const one of toolFolders(root)) {
     const path = join(root, one.folder, 'package.json');
     const text = packageText(one, root);
-    const was = existsSync(path) ? readFileSync(path, 'utf8') : undefined;
+    const was = existsSync(path) ? readTextNow(path) : undefined;
     if (was === text) continue;
     if (check) differ.push(`${one.folder}/package.json`);
     else writeFileSync(path, text);

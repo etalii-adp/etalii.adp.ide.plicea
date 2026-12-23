@@ -1,8 +1,9 @@
 /* Conflicts on the real repository (FR-035): the sides of a file git could not merge, the file resolved by a text or
    by one of its sides, and what the repository is in the middle of continued or aborted. Every path is from the
    repository's folder and is one git itself names as in conflict; git is asked by the rows of the table alone. */
-import { lstat, mkdir, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, rm } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { writeTo } from '../../files';
 import { Refused } from '../../storage/backend';
 import { Operation } from '../../storage/gen/adp/storage/v1/git_pb';
 import { NONE, onDisk, placed, sideOf, type Side } from './file';
@@ -49,7 +50,7 @@ export async function resolve(repository: string, file: string, text: string): P
   }
   await changing(repository, async () => {
     await mkdir(dirname(at), { recursive: true });
-    await writeFile(at, text);
+    await writeTo(at, text);
     await git().add(repository, [file]);
   });
 }

@@ -10,8 +10,9 @@
    Each need names a tool by its folder, the versions of it that fit as an npm semantic version range (range,
    https://docs.npmjs.com/cli/v6/using-npm/semver), and whether the tool runs without it (optional). Code that several tools share is a
    tool of its own too, without a kind (library-geo, library-graph-query), which they need as any other. */
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
+import { readTextNow } from './files.mjs';
 
 /* the text of a list that a file exports under a name, from its [ to its matching ] */
 function listText(text, name) {
@@ -100,7 +101,7 @@ export const isTool = toolFolder => versionsOf(toolFolder).length > 0;
 
 /* what a tool's folder says of itself: its tool.ts; empty where it has none */
 export function statementOf(folder) {
-  return existsSync(join(folder, 'tool.ts')) ? readFileSync(join(folder, 'tool.ts'), 'utf8') : '';
+  return existsSync(join(folder, 'tool.ts')) ? readTextNow(join(folder, 'tool.ts')) : '';
 }
 
 /* What a tool's disk/ folder adds to what its tool.ts says (src/core/platform/kind.ts, ToolShared): what a new item starts
@@ -120,8 +121,6 @@ export const DISK_PARTS = [
 export function diskPartsOf(folder) {
   return DISK_PARTS.filter(([name, file]) => {
     const path = join(folder, `${file}.ts`);
-    return (
-      existsSync(path) && new RegExp(`^export (const|function|let) ${name}\\b`, 'm').test(readFileSync(path, 'utf8'))
-    );
+    return existsSync(path) && new RegExp(`^export (const|function|let) ${name}\\b`, 'm').test(readTextNow(path));
   });
 }

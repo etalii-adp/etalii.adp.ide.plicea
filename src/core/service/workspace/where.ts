@@ -1,14 +1,15 @@
 /* Where a project is (FR-006): the clone a folder is in, the branch or tag that is checked out there, and the root
    folder in it, read from the files git keeps without starting git. */
-import { readFile, realpath, stat } from 'node:fs/promises';
+import { realpath, stat } from 'node:fs/promises';
 import { dirname, join as onDisk, relative, resolve, sep } from 'node:path';
 import { inflateSync } from 'node:zlib';
+import { inFolder, readBytes, readText } from '../../files';
 import { Roots } from './paths';
 
 /* a file as text, or nothing where it cannot be read */
 export const textOf = async (file: string): Promise<string | null> => {
   try {
-    return await readFile(file, 'utf8');
+    return await readText(file);
   } catch {
     return null;
   }
@@ -35,7 +36,7 @@ async function gitFolderOf(repository: string): Promise<string> {
 /* the commit an object that is a tag with a message names; nothing where the object is no such tag, or is packed */
 async function peeled(git: string, hash: string): Promise<string | undefined> {
   try {
-    const object = inflateSync(await readFile(onDisk(git, 'objects', hash.slice(0, 2), hash.slice(2)))).toString();
+    const object = inflateSync(await readBytes(inFolder(git, 'objects', hash.slice(0, 2), hash.slice(2)))).toString();
     return /^tag \d+\0object ([0-9a-f]{40,64})\n/.exec(object)?.[1];
   } catch {
     return undefined;
