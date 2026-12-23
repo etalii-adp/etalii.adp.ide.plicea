@@ -1,9 +1,8 @@
 /* What an image looks like: the picture on a plane that is moved and zoomed as every canvas is, with what is drawn on it,
-   which a canvas of Fabric.js shows over the room (stage.ts). The row of the breadcrumbs turns and mirrors it and saves
-   it as a file; the Toolbox crops it and draws on it. An image that shows no picture file yet asks for one: of the
-   project, or from the computer. While the document is shared with others, what they selected and where their pointers
-   are shows in their colours; a guest, whose page has no picture file, sees what is drawn on a white sheet. Everything
-   this draws is worked out in opened.ts. */
+   which a canvas of Fabric.js shows over the room (stage.ts). The row of the breadcrumbs turns and mirrors it, puts
+   another picture in its place and saves a copy of it; the Toolbox crops it and draws on it. While the document is shared
+   with others, what they selected and where their pointers are shows in their colours. Everything this draws is worked
+   out in opened.ts. */
 import type { VNode } from 'preact';
 import {
   keyScope,
@@ -14,37 +13,41 @@ import {
   Side,
   ZOOM_STEP,
   ZoomBar,
-  type Item,
-  type Shown,
-  type ToolHost,
 } from '../../../../../core/client/common/tool/kit';
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
-import type { ImageDocument } from '../document';
-import { useChooser, useImage, viewWith, type Together } from './opened';
+import { useImage, viewWith, type ImageShown } from './opened';
+import type { NoPicture } from './sessions';
 import { CROP, LEAST, MOST } from './stage';
 
-export const ImageView = (props: Shown<ImageDocument> & { together?: Together }): VNode => {
-  const { host, item, locked } = props;
+export const ImageView = (props: ImageShown): VNode => {
+  const { item } = props;
   const shown = useImage(props);
   const { stage, view, box, shared, no } = shown;
-  if (shown.choosing && !locked) {
-    return (
-      <div class="tool">
-        <LevelHead up={shown.up} />
-        <Chooser host={host} item={item} set={shown.setImage} leave={shown.leaveChoosing} />
-      </div>
-    );
-  }
+  const input = (
+    <input
+      class="im-file"
+      ref={shown.file}
+      type="file"
+      accept=".png,.jpg,.jpeg,.bmp,.gif,image/png,image/jpeg,image/bmp,image/gif"
+      aria-label="Replace picture"
+      tabIndex={-1}
+      onChange={shown.given}
+    />
+  );
   if (!shown.ready) {
     return (
-      <div class="tool">
+      <div class="tool" onDragOver={shown.dragged} onDragLeave={shown.away} onDrop={shown.dropped}>
         <LevelHead up={shown.up} />
-        <div class="hint">{shown.choosing ? 'No picture file is chosen yet' : 'Opening the picture file'}</div>
+        {input}
+        <div class="hint im-none">
+          {shown.none ? NONE[shown.none.is] : 'Opening the picture'}
+          <NoneDoes none={shown.none} shown={shown} />
+        </div>
       </div>
     );
   }
   const does = (title: string, icon: string, run: () => void): VNode => (
-    <button class="ib" title={shown.noTurn ?? title} disabled={!!shown.noTurn} onClick={run}>
+    <button class="ib" title={shown.no ?? title} disabled={!!shown.no} onClick={run}>
       {ico(icon)}
     </button>
   );
@@ -52,10 +55,7 @@ export const ImageView = (props: Shown<ImageDocument> & { together?: Together })
     <div class="tool im" ref={keyScope(shown.keys)}>
       <Side>
         <span class="im-bar whole">
-          <span
-            class="im-says"
-            title={shown.format ? `How large it is, in pixels; the picture file is a ${shown.format} file` : undefined}
-          >
+          <span class="im-says" title={`How large it is, in pixels; it is a ${shown.format} file`}>
             {shown.says}
           </span>
           {shown.cropped || shown.way === CROP ? (
@@ -78,8 +78,16 @@ export const ImageView = (props: Shown<ImageDocument> & { together?: Together })
             shown.flip(true);
           })}
           <button
+            class="btn"
+            title={shown.noReplace ?? 'Put a picture from this computer in the place of this one'}
+            disabled={!!shown.noReplace}
+            onClick={shown.ask}
+          >
+            Replace Picture
+          </button>
+          <button
             class="btn im-save"
-            title={shown.noSave ?? 'Save the image as a new PNG, JPEG, BMP or GIF file beside this document'}
+            title={shown.noSave ?? 'Save a copy as a new PNG, JPEG, BMP or GIF file beside this one'}
             disabled={!!shown.noSave}
             onClick={shown.saveMenu}
           >
@@ -87,8 +95,9 @@ export const ImageView = (props: Shown<ImageDocument> & { together?: Together })
           </button>
         </span>
       </Side>
+      {input}
       <div
-        class="im-room"
+        class={'im-room' + (shown.over ? ' over' : '')}
         ref={shown.room}
         role="application"
         aria-label={item.name}
@@ -96,9 +105,12 @@ export const ImageView = (props: Shown<ImageDocument> & { together?: Together })
         data-zoom={view.k}
         data-ready={stage ? 'true' : undefined}
         onContextMenu={shown.menu}
+        onDragOver={shown.dragged}
+        onDragLeave={shown.away}
+        onDrop={shown.dropped}
       >
         <div
-          class={'im-paper' + (shown.failed ? ' blank' : '')}
+          class="im-paper"
           style={`left:${view.x + box.x * view.k}px;top:${view.y + box.y * view.k}px;width:${box.width * view.k}px;height:${box.height * view.k}px`}
         >
           {shown.moving ? <img src={shown.moving} alt="" draggable={false} /> : ''}
@@ -122,7 +134,7 @@ export const ImageView = (props: Shown<ImageDocument> & { together?: Together })
           ''
         )}
         <LevelHead up={shown.up} />
-        {shown.failed ? <p class="im-note">The picture file is not shown here, only what is drawn on it.</p> : ''}
+        {shown.note ? <p class="im-note">{shown.note}</p> : ''}
       </div>
       <ZoomBar
         id="im-zoom"
@@ -151,69 +163,40 @@ export const ImageView = (props: Shown<ImageDocument> & { together?: Together })
   );
 };
 
-/* asks which picture file the image shows: one of the project, or one from the computer, chosen or dropped here */
-const Chooser = ({
-  host,
-  item,
-  set,
-  leave,
+/* what the page says of a file it cannot show as a picture */
+const NONE: Readonly<Record<NoPicture['is'], string>> = {
+  empty: 'This file is empty. Drop a picture here, or choose one from this computer.',
+  unknown: 'This file is no PNG, JPEG, BMP or GIF picture, whatever its name says.',
+  broken: 'This picture is damaged, and cannot be shown.',
+  earlier:
+    'This image was made with an earlier version of this tool, which kept what was drawn beside the picture. Make a picture file of it to go on working on it.',
+};
+/* what can be done about it */
+const NoneDoes = ({
+  none,
+  shown,
 }: {
-  host: ToolHost;
-  item: Item;
-  set: (path: string) => void;
-  leave?: () => void;
-}): VNode => {
-  const { files, busy, over, add, dragged, away, dropped } = useChooser(host, item, set);
-  return (
-    <div class={'im-choose' + (over ? ' over' : '')} onDragOver={dragged} onDragLeave={away} onDrop={dropped}>
-      <div class="im-choose-in">
-        <h2>Choose an image</h2>
-        <p>
-          Add a PNG, JPEG, BMP or GIF file from this computer, or drop it here. It is copied into the folder of this
-          document, and stays as it is whatever you do to the image.
-        </p>
-        <label class={'btn pri im-add' + (busy ? ' busy' : '')}>
-          {busy ? 'Adding the image' : 'Add From This Computer'}
-          <input
-            type="file"
-            accept=".png,.jpg,.jpeg,.bmp,.gif,image/png,image/jpeg,image/bmp,image/gif"
-            disabled={busy}
-            onChange={event => void add(event.currentTarget.files?.[0])}
-          />
-        </label>
-        {files?.length ? (
-          <>
-            <p>Or show one the project has already:</p>
-            <ul class="im-files">
-              {files.map(path => (
-                <li key={path}>
-                  <button
-                    class="btn"
-                    title={path}
-                    onClick={() => {
-                      set(path);
-                    }}
-                  >
-                    {ico('image')}
-                    <span>{path}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          ''
-        )}
-        {leave ? (
-          <button class="btn" onClick={leave}>
-            Cancel
-          </button>
-        ) : (
-          ''
-        )}
-      </div>
-    </div>
-  );
+  none: NoPicture | undefined;
+  shown: ReturnType<typeof useImage>;
+}): VNode | null => {
+  if (none?.is === 'earlier') {
+    return (
+      <button
+        class="btn pri"
+        disabled={!!shown.noSave}
+        onClick={() => {
+          shown.makePicture(none.image);
+        }}
+      >
+        Make a Picture File
+      </button>
+    );
+  }
+  return none && !shown.noReplace ? (
+    <button class="btn pri" onClick={shown.ask}>
+      Choose a Picture
+    </button>
+  ) : null;
 };
 
 /* the tool, drawn with this template */

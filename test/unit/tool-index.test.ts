@@ -36,6 +36,10 @@ test('every tool of the user portal is a package at the version Plicea comes wit
       /* what Plicea lends; the public faces of other tools come from their packages (lendFaces) */
       const lent = Object.entries(said.imports?.service ?? {}).filter(([name]) => !faceOwner(name));
       assert.deepEqual(importsMissing(Object.fromEntries(lent), SERVICE_MODULES), [], one.tool);
+      /* the online version runs the same service side in a worker of the browser, which knows no module of Node */
+      const service = join(out, one.package, 'service.js');
+      if (existsSync(service))
+        assert.doesNotMatch(await readFile(service, 'utf8'), /^import\b[^;\n]*?["'](?:node:)?module["'];?$/m, one.tool);
       if (one.settingsSchema) assert.ok(existsSync(join(out, one.settingsSchema)), one.tool);
     }
     assert.ok(existsSync(join(out, 'index.json')));

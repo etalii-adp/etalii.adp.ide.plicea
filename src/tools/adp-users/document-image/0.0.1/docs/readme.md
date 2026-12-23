@@ -6,19 +6,24 @@ A viewer and an editor for a picture of your project: a PNG, JPEG, BMP or GIF fi
 
 ## What you can do
 
-- Add a picture from your computer by choosing or dropping it, show one the project has already, or right-click a picture in the File System view and choose Add as Image.
-- Move around in it and zoom, as on every canvas. An animated GIF plays until you change the picture.
+- Open a picture of the project, or right-click a picture in the File System view and choose Add as Image. A new image is a white sheet, on which you draw or in whose place you put a picture from your computer.
+- Move around in it and zoom, as on every canvas.
 - Crop it, turn it, mirror it, and change its brightness, contrast and saturation, or make it greyscale, sepia or a negative.
-- Draw on it: point something out with a frame, an arrow or a text, or cover something with a filled rectangle. Everything you draw stays an object of its own, which you move, scale, turn, recolour and remove later.
-- Save the result as a new PNG, JPEG, BMP or GIF file with Save Image As.
+- Draw on it: point something out with a frame, an arrow or a text, or cover something with a filled rectangle. While the page is open you can still select what you drew, and move, scale, turn, recolour or remove it.
+- Take every change back with Undo, which puts the file back exactly as it was.
+- Save a copy as a new PNG, JPEG, BMP or GIF file with Save Image As.
 - Ask the agent to crop, turn or adjust it, or to draw on it.
 - Draw on it together with others while you share it.
 
 ## How it is kept
 
-One `.image.json` file, which names the picture file and holds what you did to it. The picture file itself is never changed, so every step can be taken back, also weeks later. Save Image As adds a new file beside the document and leaves the original where it is.
+The picture file is the document. What you do is written into that file, in its own format, so every other program sees it too. A file you only look at is not touched.
 
-A GIF file is saved as a still picture in at most 256 colours. A JPEG or BMP file keeps nothing transparent: that is white in it. The agent does not see the picture; it knows its format and its size, and it cannot save the image as a file. Someone you share the image with sees what is drawn, on a white sheet, since the picture file stays with you.
+What you draw becomes part of the picture, as in every picture editor: once you leave the page and come back, it is pixels like the rest. As long as the page is open, a JPEG file is always written from the picture as it was opened, so it does not get worse with each change.
+
+A GIF file holds at most 256 colours, and a JPEG or BMP file nothing transparent: that is white in it. A picture that moves, an animated GIF or PNG, is only shown, because writing it would leave one still picture of it. Save it as another file to work on that.
+
+Someone you share the image with sees the picture and draws on it. A picture that is too large to send whole reaches them as a smaller copy, which they only look at.
 
 ---
 

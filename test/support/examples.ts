@@ -27,8 +27,8 @@ export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL] = [
   folderOf('orchestral'),
 ];
 /* the text of every file of an example by its path from the folder of the examples: the files the repository has or
-   would take, without the pictures and the PDF files, the data folder of the administration, what says how the examples are kept and
-   what is said around them (source/) */
+   would take, without the PDF files, the data folder of the administration, what says how the examples are kept and
+   what is said around them (source/). A picture is the base64 of its bytes, as its document is */
 export const examples: Record<string, string> = Object.fromEntries(
   ((await ownFiles('examples')) as string[])
     .filter(
@@ -36,10 +36,12 @@ export const examples: Record<string, string> = Object.fromEntries(
         path.includes('/') &&
         !path.startsWith('administration/') &&
         !path.startsWith('source/') &&
-        !path.endsWith('.pdf') &&
-        !pictureType(readFileSync('examples/' + path)),
+        !path.endsWith('.pdf'),
     )
-    .map(path => [path, readFileSync('examples/' + path, 'utf8').replace(/\r\n/g, '\n')]),
+    .map(path => {
+      const bytes = readFileSync('examples/' + path);
+      return [path, pictureType(bytes) ? bytes.toString('base64') : bytes.toString('utf8').replace(/\r\n/g, '\n')];
+    }),
 );
 
 /* the files of one folder of the examples, by their path from that folder */

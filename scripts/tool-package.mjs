@@ -213,6 +213,9 @@ export async function packageTool(
             },
           }
         : {}),
+      /* The worker of the online version runs the service side as the program does, so the package must not take the
+         build of fflate that asks Node for its modules. */
+      alias: { fflate: 'fflate/browser' },
       logLevel: 'silent',
     };
     /* what the code takes of what Plicea lends, read from the code bundled with the lent modules left as imports */
