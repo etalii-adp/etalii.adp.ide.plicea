@@ -322,12 +322,12 @@
       "type": "object",
       "properties": {
         "repository": {
-          "description": "The address of a git repository, as git clone takes it, . for the repository the project is in, or the way from that repository to another one on the same computer, as ../name.",
+          "description": "The address of a git repository, as git clone takes it, . for the repository the project is in, or ../name for the repository in the folder of that name beside it on the same computer.",
           "type": "string",
           "minLength": 1
         },
         "ref": {
-          "description": "A branch or a tag of the repository. For the project's own repository, and for one beside it, it may be left out: the folder is then read as it is checked out, and is changed here.",
+          "description": "A branch or a tag of the repository. For the project's own repository it may be left out, and for one beside it it is: the folder is then read as it is checked out, and is changed here.",
           "type": "string",
           "minLength": 1
         },

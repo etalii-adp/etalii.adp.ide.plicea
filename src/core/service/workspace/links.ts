@@ -3,9 +3,9 @@
 
    - "." is the repository the link's own file is in. With no branch or tag, the folder is read as it is checked out
      there, and nothing is cloned.
-   - An address that starts with "./" or "../" is another repository on this computer, from the folder of the
-     repository the link's own file is in: ../grid-loss-explorer is the one beside it. It is read as it is checked out
-     there too. What a link reads as it is checked out is the person's own files, and is changed under the link as the
+   - "../" and one name is the repository in the folder of that name beside the one the link's own file is in, on this
+     computer, as ../grid-loss-explorer. It is read as it is checked out there too, and names no branch or tag. No other
+     way to a folder is followed, so that a project somebody else wrote reaches no further than what is beside it. What a link reads as it is checked out is the person's own files, and is changed under the link as the
      rest of the project is (Peter, 2026-12-23).
    - A branch or a tag, of that repository or of another, is read from a clone the program keeps in the data folder of
      the system: one clone for an address, with one work tree for each branch or tag that is linked. A work tree stays
@@ -30,8 +30,8 @@ import { localPathOf } from './where';
 
 /* the repository a link's own file is in, as a link names it */
 export const OWN = '.';
-/* whether a link names another repository by the way to it from the one the link's own file is in */
-export const isBeside = (repository: string): boolean => /^\.{1,2}\//.test(repository);
+/* whether a link names the repository in a folder beside the one the link's own file is in */
+export const isBeside = (repository: string): boolean => /^\.\.\/(?!\.{1,2}$)[^/\\]+$/.test(repository);
 /* how many links a link is read through at most */
 const DEEPEST = 8;
 /* how long a clone that failed is not tried again: a level is read again whenever a file in it changes */
@@ -282,14 +282,18 @@ export class Links {
     });
   }
 
-  /* The repository a link names by the way to it from the folder of the repository its own file is in, as it really
-     is; refused in words where none is there. A link that is read from a branch or a tag has no folder of a person's
+  /* The repository in a folder beside the one a link's own file is in, as it really is; refused in words where none is
+     there, and where it is not to be read before anything says whether it is there. A link that is read from a branch or a tag has no folder of a person's
      to start from. */
-  private async beside(named: string, from: Place): Promise<string> {
+  private async beside(named: string, from: Place, project: string): Promise<string> {
     if (from.commit) {
       throw new NotFollowed(
         `"${named}" is written from the folder of a repository on this computer, and this link is read from a branch or a tag.`,
       );
+    }
+    const why = this.confine?.(resolve(from.tree, named), project);
+    if (why) {
+      throw new NotFollowed(why);
     }
     const folder = await realpath(resolve(from.tree, named)).catch(() => '');
     if (!folder) {
@@ -312,7 +316,16 @@ export class Links {
     const ref = link.ref ?? '';
     const own = link.repository === OWN;
     const beside = isBeside(link.repository);
-    const repository = own ? from.repository : beside ? await this.beside(link.repository, from) : link.repository;
+    if (beside && ref) {
+      throw new NotFollowed(
+        `"${link.repository}" is read as it is checked out there: a link to it names no branch or tag.`,
+      );
+    }
+    const repository = own
+      ? from.repository
+      : beside
+        ? await this.beside(link.repository, from, through[0].repository)
+        : link.repository;
     /* the project's own repository, which is told in words as that, wherever the link is read from */
     const ours = repository === through[0].repository;
     const local = !own && this.confine ? await localPathOf(repository, through[0].repository) : null;
@@ -321,9 +334,9 @@ export class Links {
       throw new NotFollowed(why);
     }
     let at: Read;
-    if (beside && !ref) {
-      const refs = await refsOf(repository).catch((): RefRead[] => []);
-      at = { tree: repository, commit: '', before: '', refs: followable(refs, RefKind.LOCAL), tag: false, heads: [] };
+    if (beside) {
+      /* no branch or tag is offered to follow instead */
+      at = { tree: repository, commit: '', before: '', refs: [], tag: false, heads: [] };
     } else if (own && !ref) {
       const refs = await refsOf(from.tree).catch((): RefRead[] => []);
       at = {
