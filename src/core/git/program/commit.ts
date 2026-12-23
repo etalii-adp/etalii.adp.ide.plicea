@@ -2,8 +2,9 @@
    each is a file of the project's root folder, named by its path from there, and what is staged or changed beside
    them, in the project or outside it, is left as it is. A commit runs the hooks git runs for one, as in a terminal;
    where a hook or git itself refuses, its own words are what is thrown. */
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { writeTo } from '../../files';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { changing } from './run';
 import type { Changed } from './status';
@@ -45,7 +46,7 @@ export async function commit(
   const paths = files.flatMap(file => [file.path, ...(file.previous ? [file.previous] : [])]).map(named);
   await mkdir(scratch, { recursive: true, mode: 0o700 });
   const file = join(scratch, `commit-${process.pid}-${++written}.txt`);
-  await writeFile(file, message + '\n', { mode: 0o600 });
+  await writeTo(file, message + '\n', { mode: 0o600 });
   try {
     await changing(repository, async () => {
       if (unversioned.length) {

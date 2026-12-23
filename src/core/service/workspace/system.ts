@@ -2,8 +2,9 @@
    (research R16). Data holds the accounts, the sign-ins that are kept and each account's list of projects; settings
    holds each account's settings that belong to no project. A file is written beside itself and renamed, so one that is
    read is whole, and only the user reads it where the system has such a right. */
-import { chmod, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, rm } from 'node:fs/promises';
 import { dirname, join, win32, posix } from 'node:path';
+import { readText, writeTo } from '../../files';
 import { renameSoon } from './rename';
 
 export interface Folders {
@@ -48,7 +49,7 @@ export function foldersOf({ platform, home, env }: System): Folders {
 /* the text of a file that is kept, or nothing where there is none */
 export async function readKept(file: string): Promise<string | null> {
   try {
-    return await readFile(file, 'utf8');
+    return await readText(file);
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
       return null;
@@ -64,7 +65,7 @@ export async function writeKept(file: string, text: string): Promise<void> {
   await mkdir(dirname(file), { recursive: true, mode: 0o700 });
   const beside = join(dirname(file), `.${process.pid}-${++writes}.tmp`);
   try {
-    await writeFile(beside, text, { mode: 0o600, flag: 'wx' });
+    await writeTo(beside, text, { mode: 0o600, flag: 'wx' });
     /* a mask of the process can take rights away and never gives one, so the file is the user's alone either way; where
        a system knows no such rights this changes nothing */
     await chmod(beside, 0o600);

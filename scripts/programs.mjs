@@ -5,8 +5,9 @@
    folder a script runs in, or in one the PATH names without its root, is taken for it. npm is a script of Node's, and
    is run by the node that runs this. */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { realpathSync, statSync } from 'node:fs';
 import { posix, win32 } from 'node:path';
+import { readTextNow } from './files.mjs';
 
 /* where a program is on every computer of a system that has it there: looked at before the PATH */
 const fixedOf = (name, { platform, env }) => {
@@ -36,7 +37,7 @@ const isFile = (file, windows) => {
 const npmIn = modules => {
   try {
     const { join } = modules.includes('\\') ? win32 : posix;
-    const { bin } = JSON.parse(readFileSync(join(modules, 'npm', 'package.json'), 'utf8'));
+    const { bin } = JSON.parse(readTextNow(join(modules, 'npm', 'package.json')));
     return join(modules, 'npm', typeof bin === 'string' ? bin : bin.npm);
   } catch {
     return undefined;

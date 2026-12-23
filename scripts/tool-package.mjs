@@ -9,10 +9,11 @@
    that the package runs with the page and the service that load it. A package of npm that Plicea does not lend is
    copied in. */
 import { build } from 'esbuild';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readTextNow, writeTextNow } from './files.mjs';
 import { lentModules, lentName, offeredFaces, reachedAs, resolved } from './tool-modules.mjs';
 import { diskPartsOf, needsIn, runsOnIn, statementOf, toolSource } from './tool-needs.mjs';
 import { textOrder } from './order.mjs';
@@ -254,7 +255,7 @@ export async function packageTool(
         .map(path => basename(path))
         .sort(textOrder);
       for (const chunk of chunks)
-        if (readFileSync(join(into, chunk), 'utf8').includes(basename(entry)))
+        if (readTextNow(join(into, chunk)).includes(basename(entry)))
           throw new Error(`${tool}: the chunk ${chunk} imports the entry of the package`);
       if (chunks.length) files.chunks = chunks;
     }
@@ -265,17 +266,17 @@ export async function packageTool(
       ? readdirSync(join(folder, 'client'))
           .filter(one => one.endsWith('.css'))
           .sort(textOrder)
-          .map(one => readFileSync(join(folder, 'client', one), 'utf8'))
+          .map(one => readTextNow(join(folder, 'client', one)))
       : [];
   if (styles.length) {
-    writeFileSync(join(into, 'style.css'), styles.join('\n'));
+    writeTextNow(join(into, 'style.css'), styles.join('\n'));
     files.style = 'style.css';
   }
   /* the tools it depends on, as its tool.ts says, which Plicea holds to the versions it runs before it runs this one */
   const needs = needsIn(statementOf(folder));
   /* where it can run, which it alone says */
   const runsOn = runsOnIn(statementOf(folder));
-  writeFileSync(
+  writeTextNow(
     join(into, 'tool.json'),
     JSON.stringify(
       { tool, version, plicea, ...files, ...(needs.length ? { needs } : {}), ...(runsOn ? { runsOn } : {}), imports },
@@ -284,14 +285,14 @@ export async function packageTool(
     ) + '\n',
   );
   if (npm) {
-    const manifest = JSON.parse(readFileSync(join(folder, 'package.json'), 'utf8'));
-    writeFileSync(join(into, 'package.json'), JSON.stringify({ ...manifest, version }, null, 2) + '\n');
+    const manifest = JSON.parse(readTextNow(join(folder, 'package.json')));
+    writeTextNow(join(into, 'package.json'), JSON.stringify({ ...manifest, version }, null, 2) + '\n');
     for (const one of ['settings-schema.json', 'docs'])
       if (existsSync(join(folder, one))) cpSync(join(folder, one), join(into, one), { recursive: true });
     /* npm shows the README.md at the root of a package: the tool's readme, its images where the package has them */
     const readme = join(folder, 'docs', 'readme.md');
     if (existsSync(readme))
-      writeFileSync(
+      writeTextNow(
         join(into, 'README.md'),
         readFileSync(readme, 'utf8').replace(/(!\[[^\]]*\]\()(?![a-z]+:|\/)([^)]+\))/g, '$1docs/$2'),
       );

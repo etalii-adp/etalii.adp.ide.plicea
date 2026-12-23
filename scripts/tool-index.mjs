@@ -7,10 +7,10 @@
    page.js says them with their set (src/core/client/common/page-tools-given.ts). node scripts/tool-index.mjs
    [--out <folder>] [--plicea <version>] */
 import { build } from 'esbuild';
-import { existsSync, readFileSync } from 'node:fs';
-import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { copyFile, mkdir, readFile, rename, rm } from 'node:fs/promises';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
-
+import { readText, readTextNow, writeText } from './files.mjs';
 import { packageTool } from './tool-package.mjs';
 import { LOADABLE, packagedTools } from './tool-modules.mjs';
 import { diskPartsOf } from './tool-needs.mjs';
@@ -35,7 +35,7 @@ async function kindOf(folder) {
 
 /* the members a statement of a tool's side says (export const tool = { ... }), as text */
 const membersOf = file =>
-  existsSync(file) ? (/export const tool = \{([^}]*)\}/.exec(readFileSync(file, 'utf8'))?.[1] ?? '') : '';
+  existsSync(file) ? (/export const tool = \{([^}]*)\}/.exec(readTextNow(file))?.[1] ?? '') : '';
 
 /* the language a tool's files are highlighted as, read by running its client/language.ts, which holds data alone: its
    comment as the source and flags of its pattern, as JSON holds it (src/core/loader/client/page-packages.ts, languageOf) */
@@ -107,7 +107,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     await rename(made, into);
     const schema = join(folder, 'settings-schema.json');
     if (existsSync(schema)) await copyFile(schema, join(into, 'settings-schema.json'));
-    const told = JSON.parse(await readFile(join(into, 'tool.json'), 'utf8'));
+    const told = JSON.parse(await readText(join(into, 'tool.json')));
     tools.push({
       tool,
       ...(kind ? { type: `adp/${kind.name}`, name: kind.name, called: kind.called } : {}),
@@ -138,15 +138,15 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     commonSchemas.push(name);
   }
   const index = { plicea, tools, ...(commonSchemas.length ? { commonSchemas } : {}) };
-  await writeFile(join(out, 'index.json'), JSON.stringify(index, null, 2) + '\n');
+  await writeText(join(out, 'index.json'), JSON.stringify(index, null, 2) + '\n');
   /* the same as a module, with what each package's tool.json and the settings schemas say, which the program, the
      online version's worker and the shared view load the packages by (src/core/loader/packaged.ts) */
   const said = {};
-  for (const one of tools) said[one.package] = JSON.parse(await readFile(join(out, one.package, 'tool.json'), 'utf8'));
+  for (const one of tools) said[one.package] = JSON.parse(await readText(join(out, one.package, 'tool.json')));
   const schemas = {};
   for (const path of [...commonSchemas, ...tools.flatMap(one => (one.settingsSchema ? [one.settingsSchema] : []))])
-    schemas[path] = JSON.parse(await readFile(join(out, path), 'utf8'));
-  await writeFile(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
+    schemas[path] = JSON.parse(await readText(join(out, path)));
+  await writeText(join(out, 'index.js'), `export default ${JSON.stringify({ ...index, said, schemas })};\n`);
   /* what a page reads of them before it loads any (src/core/loader/client/page-packages.ts), as a module of its own, so that
      a page takes in neither the tool.json of each nor the settings schemas */
   const page = tools.map(({ tool, version, name, called, set, package: at, page: said }) => ({
@@ -157,7 +157,7 @@ export async function writeToolIndex(root, out, { plicea = 'dev', metafiles } = 
     package: at,
     ...(said ? { page: said } : {}),
   }));
-  await writeFile(join(out, 'page.js'), `export default ${JSON.stringify({ tools: page })};\n`);
+  await writeText(join(out, 'page.js'), `export default ${JSON.stringify({ tools: page })};\n`);
   return index;
 }
 

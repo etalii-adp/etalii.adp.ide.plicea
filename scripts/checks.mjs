@@ -5,9 +5,10 @@
    or a copy of one, a tool that reaches into the page past its interface, and a declaration of a tool that the
    storage reads and that imports something of a page, the relay to GitHub that imports anything of Plicea's, and the
    worker of a clone that imports something of the IDE's window. */
-import { existsSync, readFileSync } from 'node:fs';
+
 import { readdir, readFile } from 'node:fs/promises';
 import { posix } from 'node:path';
+import { readText } from './files.mjs';
 import { parse } from 'yaml';
 import { exampleData, exampleNamed } from './example.mjs';
 import { versionless, versionOf } from './tool-needs.mjs';
@@ -757,7 +758,7 @@ export async function toolNames(root = '.') {
       /* a tool without a kind (etalii.adp spec 113, FR-009) is named by its folder alone, and says on its tool.ts
          whether it is a system tool */
       const version = versionOf(posix.join(root, tools, tool.at)) ?? '';
-      const own = file => readFile(posix.join(root, tools, tool.at, version, file), 'utf8').catch(() => undefined);
+      const own = file => readText(posix.join(root, tools, tool.at, version, file)).catch(() => undefined);
       const text = await own('tool.ts');
       if (text === undefined) continue;
       if (/^[ \t]*system: true,/m.test(text)) continue;
@@ -836,10 +837,11 @@ const LAYERS = [
   ['contract', /^src\/core\/storage\/gen\//, 0],
   /* and what the symbols of the IDE hand the core (src/core/symbols.ts, etalii.adp spec 116), and the making of every
      id (src/core/platform/ids.ts), which the tools import and the storage hands on, and the check that a value is there
-     (src/core/platform/present.ts), which every part may use */
+     (src/core/platform/present.ts), which every part may use, and the reading and writing of files by a path that
+     does not climb (src/core/files.ts) */
   [
     'shared',
-    /^src\/core\/(symbols\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/(ids|present)\.)/,
+    /^src\/core\/(symbols\.|files\.|storage\/(rules|text|merge-text|ids|views|documents|remotes|changes|backend|listeners)\.|platform\/(ids|present)\.)/,
     1,
   ],
   ['git-base', /^src\/core\/git\/(port\.|diff\/)/, 2],
@@ -1174,7 +1176,7 @@ export async function checkBoundary() {
     ...(await files(RELAY.slice(0, -1))),
     ...(await files(SERVICE.slice(0, -1))),
   ])
-    read[file] = await readFile(file, 'utf8');
+    read[file] = await readText(file);
   const { texts, real } = versionlessTexts(read);
   /* a finding starts with the file it is about, which is said where it really is */
   const really = finding => {

@@ -3,8 +3,9 @@
    the data folder of the system as a patch per file, and in no repository. A shelved change that was unshelved or
    deleted is listed as deleted until it is restored or deleted for good. */
 import { log } from '../../log';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
+import { inFolder, writeTo } from '../../files';
 import { parse, stringify } from 'yaml';
 import { Refused } from '../../storage/backend';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
@@ -175,7 +176,7 @@ export async function shelve(
         continue;
       }
       const patch = `${shelved.length + 1}.patch`;
-      await writeFile(join(folder, patch), bytes, { mode: 0o600 });
+      await writeTo(inFolder(folder, patch), bytes, { mode: 0o600 });
       shelved.push({
         path: file.path,
         ...(file.previous ? { previous: file.previous } : {}),
