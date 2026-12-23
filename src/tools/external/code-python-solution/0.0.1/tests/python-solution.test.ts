@@ -62,7 +62,7 @@ test('the checks say what is wrong, where, and a member without a pyproject.toml
   assert.deepEqual(await checks({ text: newExampleFile('forecast') }), []);
   assert.deepEqual(await checks({ text: newEmptyFile('forecast') }), []);
   const project = await checks({ text: '[project]\nname = "one"\nversion = "1.0"\n' });
-  assert.deepEqual([project[0]?.severity, /of one project/.test(project[0]?.message ?? '')], ['warning', true]);
+  assert.deepEqual([project[0]?.severity, project[0]?.message.includes('of one project')], ['warning', true]);
   const named = run(newEmptyFile('forecast'), 'add_member', { folder: 'packages/readings' });
   const missing = await checks({ text: named, beside: async () => undefined });
   assert.deepEqual(

@@ -38,5 +38,5 @@ test('what is wrong in the pyproject.toml of a project is said of it, and again 
   await typed('packages/readings/pyproject.toml', newExampleFile('readings'));
   await until('The dependency that is there now', () => !said().some(one => one.includes(MISSING)));
   await typed('packages/service/pyproject.toml', '[project]\nname = "service"\nversion = "one"\n');
-  await until('The version that is none', () => said().some(one => /version/.test(one)));
+  await until('The version that is none', () => said().some(one => one.includes('version')));
 });

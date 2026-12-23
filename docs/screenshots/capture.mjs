@@ -109,7 +109,7 @@ const IMAGES = [
   },
   {
     file: 'code-rust-solution.png',
-    tools: ['code-rust-solution', 'library-rust'],
+    tools: ['code-rust-solution', 'library-rust', 'library-toml'],
     example: 'Atlas Platform',
     path: ['Applications', 'Smart Meter Hub', 'atlas-meters'],
     ready: '#doc .tool.rust .rust-crates .lnk',
@@ -247,6 +247,7 @@ const IMAGES = [
     tools: ['source-csharp'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Operator Console', 'src', 'Atlas.ConsoleClient', 'Program.cs'],
+    tab: 'Program',
   },
   {
     file: 'python-project.png',

@@ -48,7 +48,10 @@ test('a change is written where the value is, and the rest stays as it was', () 
 
 test('a text that is no TOML says on which line, and is not changed', () => {
   const broken = '[project]\nname = \n';
-  const read = readToml(broken);
-  assert.ok(JSON.stringify(read).includes('"line":2') || placeIn(broken, broken.indexOf('name')).line === 2);
+  const { faults } = readToml(broken);
+  assert.deepEqual(
+    faults.map(one => placeIn(broken, one.offset).line),
+    [2],
+  );
   assert.throws(() => withValue(broken, ['project', 'version'], tomlText('1.0')));
 });

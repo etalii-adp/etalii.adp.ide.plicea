@@ -14,11 +14,11 @@ export const wizard = {
         needs: [language.id],
         about: 'One application that runs from the command line, with its commands apart from where it starts.',
         elements: [
-          /* it takes what a .NET project takes */
+          /* it takes what a .NET project takes, and groups */
           level(
             'Console application',
             language.console,
-            [],
+            [language.file, 'netstructure', 'group'],
             [
               source(language, 'Main', language.main),
               sources(language, 'Commands', ['Command', 'Help command']),
