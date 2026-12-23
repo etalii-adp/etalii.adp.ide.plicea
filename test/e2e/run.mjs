@@ -125,8 +125,12 @@ async function test(name, run) {
 /* one walk, on a page of its own: every step works but the ones the examples refuse, each with its reason in
    test/golden/examples-refused.json (etalii.adp spec 109, T032) */
 const refusedByExamples = JSON.parse(await readFile('test/golden/examples-refused.json', 'utf8')).map(one => one.step);
-async function walked(context, backend) {
-  const { trace, problems } = await walk(await context.newPage(), site.url, { backend, refused: refusedByExamples });
+async function walked(context, backend, rested) {
+  const { trace, problems } = await walk(await context.newPage(), site.url, {
+    backend,
+    refused: refusedByExamples,
+    rested,
+  });
   const failed = problems.map(problem => problem.match(/^step "(.*)" failed/)?.[1] ?? problem);
   assert(
     JSON.stringify([...failed].sort()) === JSON.stringify([...refusedByExamples].sort()),
@@ -205,7 +209,7 @@ await test('walk: the same against a service behind a real WebSocket', async con
   const service = await startService();
   try {
     const online = await reference(await newContext());
-    const hosted = await walked(context, 'hosted&service=' + encodeURIComponent(service.url));
+    const hosted = await walked(context, 'hosted&service=' + encodeURIComponent(service.url), service.rested);
     same(withoutLocalTools(withoutStartOver(online)), withoutLocalTools(hosted), 'hosted');
     assert(!offersLocalTools(online), 'the online version offers a tool that runs on a computer alone');
     assert(offersLocalTools(hosted), 'a hosted service offers no tool that runs on a computer alone');
