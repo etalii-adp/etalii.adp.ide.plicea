@@ -3,7 +3,7 @@
    long list are drawn, and the context menu of a thread, none of whose entries ends in an ellipsis. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { leadsOf } from '../client/links';
+import { leadsOf, pageOf } from '../client/links';
 import { ROW, rowsDrawn, threadMenu, threadsShown } from '../client/rows';
 import type { Thread } from '../format/read';
 
@@ -25,6 +25,20 @@ test('a link leads to the web, to a file of the project, to a thread, or nowhere
   assert.deepEqual(leadsOf('./src/checkout.ts:12', THREADS), { to: 'file', path: 'src/checkout.ts' });
   assert.deepEqual(leadsOf('javascript:alert(1)', THREADS), { to: 'nowhere' });
   assert.deepEqual(leadsOf('#top', THREADS), { to: 'nowhere' });
+});
+
+test('the page of a thread is opened where it is https, and no other address its source names', () => {
+  assert.equal(pageOf({ href: 'https://claude.ai/chat/a' }), 'https://claude.ai/chat/a');
+  for (const href of [
+    undefined,
+    '',
+    'http://claude.ai/chat/a',
+    'javascript:alert(1)',
+    ' https://claude.ai',
+    '//x.org',
+  ]) {
+    assert.equal(pageOf(href === undefined ? {} : { href }), undefined, href);
+  }
 });
 
 test('a search and a state narrow the threads, newest first', () => {

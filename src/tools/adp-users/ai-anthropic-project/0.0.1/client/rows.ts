@@ -2,6 +2,7 @@
    holds only what is drawn. */
 import type { ThreadState, Thread } from '../format/read';
 import type { ToolHost, Item, MenuEntry } from '../../../../../core/client/common/tool/kit';
+import { pageOf } from './links';
 import { type Reading, forgetKept } from './live';
 import { useState, useRef, useMemo } from 'preact/hooks';
 
@@ -48,12 +49,13 @@ export function rowsDrawn(count: number, top: number, height: number): { first: 
 
 /** The context menu of a thread: no entry ends in an ellipsis. */
 export function threadMenu(host: ToolHost, item: Item, reading: Reading, thread: Thread): MenuEntry[] {
+  const page = pageOf(thread);
   return [
     {
       label: 'Open in Claude',
       icon: 'globe',
-      disabled: thread.href ? false : 'This source has no page of the thread to open',
-      action: () => thread.href && window.open(thread.href, '_blank', 'noopener'),
+      disabled: page ? false : 'This source has no page of the thread to open',
+      action: () => page && window.open(page, '_blank', 'noopener'),
     },
     '-',
     { label: 'Forget Kept Data', icon: 'trash', action: () => void forgetKept(host, item, reading) },

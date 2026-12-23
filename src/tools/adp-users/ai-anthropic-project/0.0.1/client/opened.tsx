@@ -9,6 +9,7 @@ import { Markdown, treeOf } from '../../../../base/library-markdown/0.0.1/client
 import { ico } from '../../../../ide/ide-symbols/0.0.1/client/public';
 import type { ChosenProject } from '../document';
 import type { Message, Part } from '../format/read';
+import { pageOf } from './links';
 import { forgetKept, type Reading } from './live';
 import { STATES, whenOf } from './rows';
 import { ThreadRows } from './rows.tsx';
@@ -115,8 +116,8 @@ const Conversation = (props: { host: ToolHost; item: Item; reading: Reading }): 
         <div class="cp-talk-head">
           <span class="cp-title">{thread.title}</span>
           <span class={'cp-state ' + thread.state}>{STATES[thread.state]}</span>
-          {thread.href ? (
-            <a class="cp-open" href={thread.href} target="_blank" rel="noopener">
+          {pageOf(thread) ? (
+            <a class="cp-open" href={pageOf(thread)} target="_blank" rel="noopener">
               Open in Claude
             </a>
           ) : null}
