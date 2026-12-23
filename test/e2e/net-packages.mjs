@@ -194,7 +194,11 @@ await test('a Directory.Packages.props in a folder of files is made one, and is 
     await entry('Rename').waitFor();
     equal(await entry('Add as .NET Package Management').count(), 0, 'what a file of another name is offered');
     await page.keyboard.press('Escape');
-    await row(page, 'Directory.Packages.props').click({ button: 'right' });
+    /* the one of the documentation, below that of the solution in Applications */
+    await page
+      .locator('#tree .row', { has: page.locator('.nm:text-is("Directory.Packages.props")') })
+      .last()
+      .click({ button: 'right' });
     await entry('Add as .NET Package Management').click();
     await onDisk(
       clone,
