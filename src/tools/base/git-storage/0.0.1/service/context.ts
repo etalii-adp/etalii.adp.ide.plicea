@@ -417,6 +417,18 @@ export function gitContext(workspace: Workspace) {
     const read = await Promise.all(ids.map(async id => [id, await rootOf(opened, id)?.state()] as const));
     return new Map(read.flatMap(([id, state]) => (state ? [[id, state] as const] : [])));
   };
+  /* A command reads the root it was for again, and the other roots in that repository, as the folders beside a project
+     that its links lead to, are another by it as well: they are read before anything is told, so that one telling says
+     it of all of them, where a page would otherwise be told twice and read the log as often. */
+  const upToDate = async (opened: Opened): Promise<void> => {
+    await Promise.all(
+      [opened.git, ...opened.roots.values()].map(async root => {
+        if (!root.isNow(await root.state())) {
+          await root.refresh(false);
+        }
+      }),
+    );
+  };
   const known = (opened: Opened): Promise<void> =>
     (opened.knowing = opened.knowing.catch(ignored('git/stores/context')).then(() => learnt(opened)));
   const learnt = async (opened: Opened): Promise<void> => {
@@ -459,6 +471,7 @@ export function gitContext(workspace: Workspace) {
     for (const account of accounts) {
       kept.set(account.id, await listsOf(disk.id).of(account.id));
     }
+    await upToDate(opened);
     await known(opened);
     const linked = await linkedRemotes(opened);
     const states = await statesOf(opened);

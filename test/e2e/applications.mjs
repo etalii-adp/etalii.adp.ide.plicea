@@ -112,20 +112,15 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
     await typed(page, 'Changed under the link. ');
     await changed(gitOf('reading-collector'), [' M README.md'], 'what is changed in the application');
     equal(atlas('status', '--porcelain'), '', 'what is changed in the project');
-    await row(page, 'Smart Meter Hub').click();
-    await page.keyboard.press('F2');
-    await shot(page, '2-rename');
-    await page.keyboard.press('Escape');
 
     if (!(await page.locator('[data-panel="commit"]').isVisible()))
       await page.locator('[data-tw="commit"]').first().click();
     const panel = page.locator('[data-panel="commit"]');
     await panel.locator('.cm-f', { hasText: 'README.md' }).waitFor();
-    await shot(page, '3-commit');
-    console.log(await panel.innerText());
+    await shot(page, '2-commit');
     await panel.locator('textarea').first().fill('Say more of the collector');
     await panel.locator('.cm-f', { hasText: 'README.md' }).locator('input').check();
-    await shot(page, '4-message');
+    await shot(page, '3-message');
     await panel.getByRole('button', { name: 'Commit', exact: true }).click();
     await changed(gitOf('reading-collector'), [], 'what is left to commit in the application');
     equal(
@@ -137,11 +132,10 @@ await test('a copy of Atlas has its applications as repositories beside it, and 
     equal(
       (await readFile(join(folder, '../reading-collector/README.md'), 'utf8')).includes('Changed under'),
       true,
-      'x',
+      'what was written in the file of the application',
     );
     await page.locator('[data-tw="git"]').first().click();
-    await page.waitForTimeout(1500);
-    await shot(page, '5-git');
+    await shot(page, '4-git');
   } catch (error) {
     for (const context of browser.contexts()) for (const page of context.pages()) await shot(page, 'failed');
     throw error;
