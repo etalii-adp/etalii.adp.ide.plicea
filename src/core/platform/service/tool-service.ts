@@ -1,5 +1,6 @@
 /* What a tool's page asks its own service, and what its service may reach to answer (etalii.adp spec 119, part A,
-   contracts/tool-calls.md). A tool declares its calls in its service/service.ts (`calls`), each with the arguments it
+   contracts/tool-calls.md). A tool without a kind that a person adds to an item answers calls for the items it was
+   added to. A tool declares its calls in its service/service.ts (`calls`), each with the arguments it
    takes as an agent function's parameters say them, so that the program checks them before the call runs; a page
    reaches them through `host.service` (src/core/client/common/tool/contract.ts), for an item of the tool's kind. The
    program hands each call a ToolServiceHost: the tool's own secrets and settings for the person who asks, data of its
@@ -15,6 +16,34 @@ export interface ToolOffer {
   readonly online: boolean;
   readonly processes: boolean;
   readonly network: boolean;
+}
+
+/** The history of a Git repository, as a tool reads it (ToolServiceHost.repository). It is read, never changed; where
+    the project is a folder of the repository, or a link leads to one, it is the history of that folder, and the paths
+    are from there. Every commit is one that is no merge. */
+export interface ToolRepository {
+  /** the commit it stands at, whose history it is */
+  readonly head: string;
+  /** the folder of the repository it is the history of, with / between its folders; empty for all of it */
+  readonly within: string;
+  /** every commit with the moment it was committed, in seconds since 1970, the oldest first */
+  commits: () => Promise<ReadonlyArray<{ readonly hash: string; readonly at: number }>>;
+  /** what commits changed, in the order they are asked */
+  changes: (hashes: readonly string[]) => Promise<readonly ToolRepositoryChange[]>;
+  /** every file there was at a moment, in seconds since 1970, or there is now, with its size in bytes, 0 where the clone
+      has not the file */
+  files: (moment?: number) => Promise<ReadonlyArray<{ readonly path: string; readonly size: number }>>;
+}
+/** A commit with who wrote it and the files it made, changed or took away, each with its size from then on. */
+export interface ToolRepositoryChange {
+  readonly hash: string;
+  readonly author: string;
+  readonly subject: string;
+  readonly files: ReadonlyArray<{
+    readonly path: string;
+    readonly change: 'added' | 'modified' | 'deleted';
+    readonly size: number;
+  }>;
 }
 
 /** What a call is handed beside its arguments. */
@@ -45,6 +74,9 @@ export interface ToolServiceHost {
       project's root folder, with / between its folders: a file of that folder is `<at>/<path from the root>` in the
       project. Elsewhere `at` is empty */
   readonly where?: { readonly root: string; readonly file: string; readonly at?: string };
+  /** The history of the repository the item is, or is in: the project's, or the one the nearest link leads to. It is
+      read on a person's computer and in the online version alike. Refused where there is no commit yet */
+  readonly repository?: () => Promise<ToolRepository>;
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;

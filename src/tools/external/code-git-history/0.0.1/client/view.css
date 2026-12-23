@@ -1,0 +1,197 @@
+/* What the History view of a repository draws inside the document area: the canvas of the picture, what stands over it
+   (the types of the files, the day and the last commit), and the bar below it with the timeline and the ways to look. */
+.tool.gh {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--editor);
+}
+.gh-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.gh-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.gh-canvas.moving {
+  cursor: grabbing;
+}
+.gh-canvas:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -1px;
+}
+.gh-types {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  margin: 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+}
+.gh-types li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 0;
+}
+.gh-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+.gh-type {
+  max-width: 130px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gh-count {
+  margin-left: auto;
+  padding-left: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.gh-now {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  display: flex;
+  gap: 14px;
+  max-width: calc(100% - 24px);
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--editor) 88%, transparent);
+  pointer-events: none;
+}
+.gh-files {
+  color: var(--muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.gh-commit {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gh-reading {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  margin: 0;
+  color: var(--muted);
+}
+.gh-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+.gh-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.gh-ways {
+  flex-wrap: wrap;
+}
+.gh-play {
+  min-width: 84px;
+}
+.gh-time {
+  position: relative;
+  flex: 1;
+  min-width: 80px;
+  height: 34px;
+}
+.gh-busy {
+  position: absolute;
+  inset: 0 0 12px;
+  width: 100%;
+  height: 22px;
+}
+.gh-busy rect {
+  fill: var(--ctl);
+}
+.gh-busy rect.past {
+  fill: var(--accent);
+}
+.gh-time input {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+/* what is behind the moment in the accent's colour, and what comes yet in that of a control */
+.gh-time input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--gh-place), var(--ctl) var(--gh-place));
+}
+.gh-time input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--gh-place), var(--ctl) var(--gh-place));
+}
+.gh-time input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.gh-time input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.gh-time input:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+.gh-day {
+  min-width: 88px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.gh-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.gh-modes .btn {
+  padding: 0 10px;
+}
+.gh-modes .btn.on {
+  background: var(--sel);
+  border-color: var(--accent);
+}
+.gh-speed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  color: var(--muted);
+}
