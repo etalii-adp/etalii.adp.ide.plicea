@@ -32,3 +32,18 @@ test('a C# console application of before is a group with what it holds and what 
     OLD.replace('kind: adp/application-console-csharp', 'kind: adp/structure-group'),
   );
 });
+
+/* a Python project was one too: the same folder of Python files, which has a tool of its own now for those that are built */
+test('a Python project of before is a group with what it holds', () => {
+  assert.ok(!kinds().some(kind => kind.type?.startsWith('adp/application-project-python')));
+  const old = OLD.replace('application-console-csharp', 'application-project-python').replace(
+    'accepts: [adp/source-csharp',
+    'accepts: [adp/source-python',
+  );
+  const read = readSettings(old);
+  if ('error' in read) {
+    assert.fail(read.error);
+  }
+  assert.equal(read.settings.kind, 'adp/structure-group@0.0.1');
+  assert.equal(read.settings.children.length, 2);
+});

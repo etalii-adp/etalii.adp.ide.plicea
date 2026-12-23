@@ -181,3 +181,30 @@ test('it is told while the files are worked on, and once they were left alone fo
   await new Promise(after => setTimeout(after, 400));
   assert.deepEqual(told, [true, false, true, false], 'a call that fails is over too');
 });
+
+test('a new file is numbered without looking at every file there is, and no two have one number', async () => {
+  // @ts-expect-error lightning-fs has no types for its parts
+  const { default: CacheFS } = (await import('@isomorphic-git/lightning-fs/src/CacheFS.js')) as unknown as {
+    default: { prototype: { autoinc: () => number } };
+  };
+  const { autoinc } = CacheFS.prototype;
+  let walks = 0;
+  CacheFS.prototype.autoinc = function (this: unknown) {
+    walks++;
+    return autoinc.call(this as never);
+  };
+  try {
+    const fs = fresh();
+    await fs.mkdir('/r');
+    for (let n = 0; n < 50; n++) {
+      await fs.writeFile(`/r/${n}`, 'a');
+    }
+    await fs.unlink('/r/49');
+    await fs.writeFile('/r/new', 'b');
+    const numbers = await Promise.all((await fs.readdir('/r')).map(async name => (await fs.stat(`/r/${name}`)).ino));
+    assert.equal(new Set(numbers).size, 50);
+    assert.equal(walks, 1);
+  } finally {
+    CacheFS.prototype.autoinc = autoinc;
+  }
+});

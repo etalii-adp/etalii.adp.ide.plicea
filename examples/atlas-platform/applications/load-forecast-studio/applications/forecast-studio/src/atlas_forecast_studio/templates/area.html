@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "status.html" import status %}
+{% block title %}{{ one.area.name }} - Load Forecast Studio{% endblock %}
+{% block main %}
+<div class="heading">
+  <h1>{{ one.area.name }}</h1>
+  {{ status(one) }}
+</div>
+<p class="lead">{{ one.area.about }}</p>
+
+<form class="choices" data-sends>
+  <label>Ahead
+    <select name="hours">
+      {% for hours in offered.hours %}<option value="{{ hours }}"{% if hours == choice.hours %} selected{% endif %}>{{ hours // 24 }} day{{ '' if hours == 24 else 's' }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Model
+    <select name="model">
+      {% for id, name in offered.models.items() %}<option value="{{ id }}"{% if id == choice.model %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Charging that can wait
+    <select name="flexible">
+      {% for share in offered.flexible %}<option value="{{ share }}"{% if share == choice.flexible %} selected{% endif %}>{{ 'None' if share == 0 else share ~ ' %' }}</option>{% endfor %}
+    </select>
+  </label>
+  <button>Forecast</button>
+</form>
+
+<dl class="tiles">
+  <div><dt>Highest hour</dt><dd>{{ '%.1f'|format(one.highest) }} <small>MW</small></dd><dd class="note">{{ one.highest_at }}</dd></div>
+  <div><dt>Capacity</dt><dd>{{ '%.1f'|format(one.plan.capacity) }} <small>MW</small></dd><dd class="note">{{ one.said }}</dd></div>
+  <div><dt>Charging that waits</dt><dd>{{ '%.1f'|format(one.plan.moved_mwh) }} <small>MWh</small></dd><dd class="note">{% if one.plan.moved_mwh %}{{ one.plan.over_before|length - one.plan.over_after|length }} of {{ one.plan.over_before|length }} hours brought under{% elif one.plan.over_before %}Let some of it wait to stay under{% else %}Nothing needs to{% endif %}</dd></div>
+</dl>
+
+<figure>
+  <figcaption>
+    <h2>Load by the hour, in MW</h2>
+    <ul class="legend">
+      <li><i class="measured"></i>Measured (simulated)</li>
+      <li><i class="expected"></i>Expected</li>
+      {% if one.plan.moved_mwh %}<li><i class="unmoved"></i>Where no charging waits</li>{% endif %}
+      <li><i class="band"></i>Nine out of ten times</li>
+      <li><i class="capacity"></i>Capacity</li>
+    </ul>
+  </figcaption>
+  <div class="plot">{{ chart }}<div class="tip" role="status" hidden></div></div>
+</figure>
+
+<p class="about">{{ offered.about }} <a href="{{ url_for('models', area=one.area.id) }}">How far each model was off in {{ one.area.name }}</a></p>
+
+<details>
+  <summary>The hours in a table</summary>
+  <table>
+    <thead><tr><th>Hour</th><th>Expected MW</th><th>From</th><th>To</th></tr></thead>
+    <tbody>
+      {% for time, value in one.plan.after %}
+      <tr{% if time in one.plan.over_after %} class="over"{% endif %}><td>{{ local(time).strftime('%a %d %b %H:%M') }}</td><td>{{ '%.1f'|format(value) }}{% if time in one.plan.over_after %} <span class="status over">▲ over</span>{% endif %}</td><td>{{ '%.1f'|format(one.forecast.low.values[loop.index0]) }}</td><td>{{ '%.1f'|format(one.forecast.high.values[loop.index0]) }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</details>
+{% endblock %}

@@ -112,6 +112,31 @@ export interface BrowserFs {
   };
 }
 
+/* what gives a new file its number inside lightning-fs, which its types do not say */
+interface Numbers {
+  autoinc: () => number;
+  activate: (superblock?: unknown) => void;
+}
+/* lightning-fs walks every file there is to number a new one, so a repository of n files is written in n² steps: a
+   second of the start of the examples. The highest number is remembered here instead, and looked for again only once
+   the files are read anew. A lightning-fs that is built otherwise is left as it is. */
+async function numberedOnce(lightning: object): Promise<void> {
+  /* the cache is made while it starts, and the first call waits for that same promise after this one does */
+  await (lightning as { ['_initPromise']?: Promise<void> })['_initPromise'];
+  const { _backend: backend } = lightning as { ['_backend']?: { ['_cache']?: Partial<Numbers> } };
+  const numbers = backend?.['_cache'];
+  if (!numbers?.autoinc || !numbers.activate) {
+    return;
+  }
+  const [next, activate] = [numbers.autoinc.bind(numbers), numbers.activate.bind(numbers)];
+  let last: number | undefined;
+  numbers.activate = superblock => {
+    last = undefined;
+    activate(superblock);
+  };
+  numbers.autoinc = () => (last = last === undefined ? next() : last + 1);
+}
+
 /** Told when the file system starts to be worked on, and when it has been left alone for a moment. */
 export type Working = (now: boolean) => void;
 /* how long nothing is asked of the files before they count as left alone: after a change, longer than a change takes to
@@ -133,6 +158,8 @@ export function browserFs(
   /* the browser's database, in the store lightning-fs names itself, with writes that can be gathered */
   const kept: Gathering | undefined = db ? undefined : gathering(idbBackend(name, `${name}_files`));
   const lightning = new LightningFS(name, { db: db ?? kept } as LightningFS.Options).promises;
+  /* a start that fails is told by the first call */
+  numberedOnce(lightning).catch(() => undefined);
   const told = (path: string, gone = false) => written?.(path, gone);
   const exists = (path: string) =>
     lightning.lstat(path).then(

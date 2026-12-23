@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Models in {{ area.name }} - Load Forecast Studio{% endblock %}
+{% block main %}
+<h1>The models in {{ area.name }}</h1>
+<p class="lead">Each model forecast two days from each of the last {{ scores[0].forecasts }} days, knowing only what was known then. <a href="{{ url_for('area', area=area.id) }}">Back to the forecast</a></p>
+<figure>
+  <figcaption><h2>How far each hour was off, in MW, on simulated load</h2></figcaption>
+  {{ chart }}
+</figure>
+<table>
+  <thead><tr><th>Model</th><th>Off by</th><th>Off by</th><th>Leans</th><th>Highest hour off</th><th>First day</th><th>Second day</th></tr></thead>
+  <tbody>
+    {% for one in scores %}
+    <tr><td>{{ one.model }}<small>{{ about[one.model] }}</small></td><td>{{ '%.2f'|format(one.mean_off) }} MW</td><td>{{ '%.1f'|format(one.percent_off) }} %</td><td>{{ '%+.2f'|format(one.leans) }} MW</td><td>{{ '%.2f'|format(one.peak_off) }} MW</td>{% for day in one.by_day_ahead %}<td>{{ '%.2f'|format(day) }} MW</td>{% endfor %}</tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

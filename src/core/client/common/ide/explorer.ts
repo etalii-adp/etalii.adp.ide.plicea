@@ -379,13 +379,18 @@ async function moveTo(item: Item, to: Item): Promise<void> {
   }
 }
 /* moves an item to a level, before one of its items or last, and selects it there; the order is that of the entries
-   of the level's .adp, so it is kept, and every window and collaborator sees it */
+   of the level's .adp, so it is kept, and every window and collaborator sees it. What the person selected while the
+   move was on its way stays selected: the tree shows the move before it is answered, and a key pressed then is for
+   that item. */
 async function placeAt(item: Item, to: Item, before?: Item): Promise<void> {
+  const { selected } = state;
   if (!(await act(openedProject().solution.move(item, to, before)))) {
     return;
   }
   settle();
-  pick(item);
+  if (state.selected === selected) {
+    pick(item);
+  }
 }
 /* the items of a level that have a place in its order: not the files beside them */
 const placeable = (level: Item): Item[] => (level.children ?? []).filter(child => !child.pseudo);

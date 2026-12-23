@@ -37,6 +37,8 @@ process.env.TZ = 'UTC';
 installLocks();
 const ADDRESS = 'https://github.com/etalii-adp/etalii.adp.ide.plicea.git';
 const PATIENT: Partial<WireOptions> = { limitMs: 60_000, retryMs: [5, 5, 5], pingMs: 0 };
+/* a call whose page has gone may still be writing its last file when its folder is removed: that is tried again */
+const GONE = { recursive: true, force: true, maxRetries: 5, retryDelay: 200 } as const;
 /** Who a page of the examples is. */
 export const PERSON = listed.person;
 
@@ -203,7 +205,7 @@ export async function exampleServer(start: 'examples' | 'nothing' = 'examples', 
     async close(): Promise<void> {
       for (const one of pages) one.close();
       await shown.close();
-      await rm(folder, { recursive: true, force: true });
+      await rm(folder, GONE);
     },
   };
 }
@@ -220,7 +222,7 @@ export async function guestServer() {
     async close() {
       page.close();
       await shown.close();
-      await rm(folder, { recursive: true, force: true });
+      await rm(folder, GONE);
     },
   };
 }

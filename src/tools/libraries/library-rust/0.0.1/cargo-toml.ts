@@ -1,7 +1,7 @@
 /* A Cargo.toml as cargo reads it (https://doc.rust-lang.org/cargo/reference/manifest.html), read with where each part is
    written, so that what is wrong is said on its line: the package, the workspace with the folders of its crates and what
    they inherit of it, the dependencies of every use, the features and the targets it declares. It is changed as
-   cargo add and a person change it, by splices of toml.ts, so that nothing but the change shows in a diff. */
+   cargo add and a person change it, by splices of library-toml, so that nothing but the change shows in a diff. */
 import {
   booleanOf,
   nodeOf,
@@ -16,7 +16,7 @@ import {
   withoutText,
   withValue,
   type TomlNode,
-} from './toml';
+} from '../../library-toml/0.0.1/public';
 
 /** The document of a Cargo.toml as the Rust tools read it: the text of the file. */
 export interface CargoBox {

@@ -116,7 +116,7 @@ test('the files beside the elements show in the order they are entered, and the 
       under.name === name ? under : (under.children ?? []).map(child => found(child, name)).find(Boolean);
     const filesOf = (name: string): string[] => [...(found(project.solution.root, name)!.files ?? [])];
     /* entered, in an order that is not the one of their names */
-    assert.deepEqual(filesOf('Reading collector'), ['pyproject.toml', 'uv.lock', '.python-version']);
+    assert.deepEqual(filesOf('Reading collector'), ['README.md', 'uv.lock', '.python-version']);
     /* and so are the files of what a link leads to */
     assert.deepEqual(filesOf('Live outage map'), ['package.json', 'tsconfig.json', 'vite.config.ts', 'README.md']);
     /* nobody entered these, so they show by name */

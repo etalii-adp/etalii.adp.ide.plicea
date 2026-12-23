@@ -4,6 +4,10 @@
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { REMOTE_LIMIT_MS } from '../../src/core/storage/backend';
+import { Tools } from '../../src/core/storage/gen/adp/storage/v1/tools_pb';
+import type { Link } from '../../src/core/storage/link';
+import { ToolsStore } from '../../src/core/storage/stores/tools';
 import { keptNameRefused } from '../../src/core/platform/service/tool-service';
 import { named, refused } from './support';
 import { page, until, withNotes } from '../support/stores';
@@ -45,4 +49,19 @@ test('kept data is named by plain parts of a path, never one that leads out', ()
   assert.equal(keptNameRefused('project-1/kept_2.json'), undefined);
   for (const name of ['', '../x', 'a/../b', '/abs', 'a//b', 'a\\b', '.', 'a/..'])
     assert.ok(keptNameRefused(name), `${JSON.stringify(name)} was taken`);
+});
+
+test('a call that builds or tests for minutes is waited for, not given up after a few seconds', async () => {
+  const limits: Array<{ method: string; limitMs: number | undefined }> = [];
+  const link = {
+    listen: () => {},
+    of:
+      (_projectId: string, _reading = false, limitMs?: number) =>
+      async (method: { name: string }) => {
+        limits.push({ method: method.name, limitMs });
+        return { answer: '{}' };
+      },
+  } as unknown as Link;
+  await new ToolsStore(link, 'project').call('item', 'build', {});
+  assert.deepEqual(limits, [{ method: Tools.method.call.name, limitMs: REMOTE_LIMIT_MS }]);
 });

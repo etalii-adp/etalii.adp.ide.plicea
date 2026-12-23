@@ -133,7 +133,7 @@ const IMAGES = [
   },
   {
     file: 'code-rust-solution.png',
-    tools: ['code-rust-solution', 'library-rust'],
+    tools: ['code-rust-solution', 'library-rust', 'library-toml'],
     example: 'Atlas Platform',
     path: ['Applications', 'Smart Meter Hub', 'atlas-meters'],
     ready: '#doc .tool.rust .rust-crates .lnk',
@@ -158,6 +158,35 @@ const IMAGES = [
     ready: '#doc .tool.rt .rt-row.rt-test',
     act: async page => {
       await page.locator('#doc .rt-row.rt-test').nth(1).click();
+    },
+  },
+  {
+    file: 'code-python-solution.png',
+    tools: ['code-python-solution', 'library-python'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Load Forecast Studio'],
+    ready: '#doc .python-projects .lnk',
+  },
+  {
+    file: 'code-python-project.png',
+    tools: ['code-python-project'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Load Forecast Studio', 'applications', 'forecast-studio'],
+    ready: '#doc .python-bar',
+    act: async page => {
+      await page.locator('#doc .tab', { hasText: 'Dependencies' }).click();
+      await page.locator('#doc .python-grid').waitFor();
+    },
+  },
+  {
+    file: 'code-python-tests.png',
+    tools: ['code-python-tests'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Load Forecast Studio'],
+    view: 'tests',
+    ready: '#doc .pt-row.pt-test',
+    act: async page => {
+      await page.locator('#doc .pt-row.pt-test').nth(1).click();
     },
   },
   {
@@ -245,18 +274,11 @@ const IMAGES = [
     tab: 'Program',
   },
   {
-    file: 'python-project.png',
-    tools: ['application-project-python'],
-    example: 'Atlas Platform',
-    path: ['Applications', 'Reading collector'],
-    view: 'canvas',
-    ready: '#doc .card',
-  },
-  {
     file: 'python-file.png',
     tools: ['source-python'],
     example: 'Atlas Platform',
-    path: ['Applications', 'Reading collector', 'Collector', 'Head-end client'],
+    path: ['Applications', 'Reading collector', 'reading_collector', 'head_end.py'],
+    tab: 'Head-end client',
   },
   {
     file: 'rust-file.png',

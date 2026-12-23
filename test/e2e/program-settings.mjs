@@ -1,4 +1,5 @@
-/* The settings of the programs the tools of code run (library-dotnet, library-nodejs, library-rust): each has a row on
+/* The settings of the programs the tools of code run (library-dotnet, library-nodejs, library-rust,
+   library-python): each has a row on
    Settings > Tools whose panel says below the path of the program which one it leads to and its version, or why it leads
    nowhere, before OK; and the environment variables that are added there are kept. It needs Node.js alone: run it after
    npm run build, as node test/e2e/program-settings.mjs. With SHOT=<folder> it writes a picture of each panel there. */
@@ -40,11 +41,11 @@ await test('the panel of Node.js says which node its path leads to before OK, an
     page.setDefaultTimeout(20000);
     await inIde(page, program, clone.folder);
     await settingsOpen(page);
-    for (const name of ['dotnet', 'nodejs', 'cargo']) {
+    for (const name of ['dotnet', 'nodejs', 'cargo', 'pythonenv']) {
       await page.locator(`[id="st-tools.${name}"]`).waitFor();
     }
     if (process.env.SHOT) {
-      for (const name of ['dotnet', 'nodejs', 'cargo']) {
+      for (const name of ['dotnet', 'nodejs', 'cargo', 'pythonenv']) {
         await panelOpen(page, name);
         await page.locator(`.st-row[data-key="toolOwn.${name}.program"] .st-found`).waitFor();
         await page.locator(`.st-row[data-key="tools.${name}"]`).evaluate(row => row.scrollIntoView());

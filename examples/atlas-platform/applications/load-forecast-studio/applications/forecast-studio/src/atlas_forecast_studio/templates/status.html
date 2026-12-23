@@ -1,0 +1,3 @@
+{% macro status(one) -%}
+<span class="status {{ one.status }}"><span aria-hidden="true">{{ {'over': '▲', 'tight': '◆', 'fits': '●'}[one.status] }}</span> {{ {'over': 'Over capacity', 'tight': 'Tight', 'fits': 'Fits'}[one.status] }}</span>
+{%- endmacro %}

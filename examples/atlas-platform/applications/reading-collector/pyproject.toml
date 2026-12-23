@@ -1,7 +1,8 @@
 [project]
 name = "reading-collector"
-version = "0.4.0"
+version = "1.0.0"
 description = "Collects smart meter readings from the head-end system for the ingestion of the Atlas Platform"
+readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "httpx>=0.28",
@@ -10,17 +11,19 @@ dependencies = [
 ]
 
 [project.scripts]
-reading-collector = "reading_collector.__main__:main"
+reading-collector = "reading_collector.cli:main"
 
 [dependency-groups]
-dev = [
-    "pytest>=8.3",
-    "ruff>=0.9",
-]
+dev = ["pytest>=8.3", "mypy>=1.13", "ruff>=0.9"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.mypy]
+strict = true
+files = ["reading_collector", "tests"]
+plugins = ["pydantic.mypy"]
 
 [tool.ruff]
 line-length = 120

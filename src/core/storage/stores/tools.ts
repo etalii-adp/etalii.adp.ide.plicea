@@ -3,6 +3,7 @@
    is told of by the kind and topic it listens for. Nothing is kept here: each tool keeps what it was answered. */
 import { fromBinary } from '@bufbuild/protobuf';
 import { ToolChangesSchema, Tools } from '../gen/adp/storage/v1/tools_pb';
+import { REMOTE_LIMIT_MS } from '../backend';
 import type { Event } from '../gen/adp/storage/v1/envelope_pb';
 import type { Link, ProjectCall } from '../link';
 import { Listeners } from '../listeners';
@@ -19,8 +20,9 @@ export class ToolsStore {
   private readonly heard = new Map<string, Listeners<[unknown]>>();
 
   constructor(link: Link, projectId: string) {
-    /* a tool's call changes nothing of the project: it waits for no other store */
-    this.calls = link.of(projectId, true);
+    /* a tool's call changes nothing of the project: it waits for no other store. One may build, test or
+       install for minutes: it is answered once that is done, not given up after the few seconds any other call may take */
+    this.calls = link.of(projectId, true, REMOTE_LIMIT_MS);
     link.listen(
       'Tools',
       projectId,

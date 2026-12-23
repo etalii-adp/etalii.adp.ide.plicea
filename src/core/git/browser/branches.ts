@@ -109,8 +109,13 @@ export function branches(r: Repository, w: Work): Answering {
         await moveFiles(dir, head, oid, true);
       } else if (how === 'mixed') {
         const after = await treeFiles(dir, oid);
-        for (const path of new Set([...(await indexTree(dir)).keys(), ...after.keys()])) {
-          await git.resetIndex({ ...at(dir), filepath: path, ref: oid });
+        const index = await indexTree(dir);
+        /* only what the index has otherwise: each call of resetIndex reads and writes the whole index */
+        for (const path of new Set([...index.keys(), ...after.keys()])) {
+          const [has, gets] = [index.get(path), after.get(path)];
+          if (has?.oid !== gets?.oid || has?.mode !== gets?.mode) {
+            await git.resetIndex({ ...at(dir), filepath: path, ref: oid });
+          }
         }
       }
       if (head) {
