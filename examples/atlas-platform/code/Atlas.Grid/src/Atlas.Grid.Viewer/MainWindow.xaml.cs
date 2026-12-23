@@ -1,6 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using Atlas.Grid.Network;
+using Atlas.Grid.Viewer.Rows;
+using Atlas.Grid.Viewer.Samples;
+using Atlas.Grid.Viewer.Verdicts;
 
 namespace Atlas.Grid.Viewer;
 
@@ -28,10 +32,8 @@ public partial class MainWindow : Window
         var amps = Amps.Value;
         Segments.ItemsSource = feeder.Segments.Select(segment => SegmentRow.Of(segment, amps)).ToList();
         Totals.Text = $"{feeder.LengthKm:0.00} km, {feeder.Resistance:0.000} Ω, {feeder.LossWatts(amps):0} W lost at {amps:0} A";
-        var overloaded = feeder.IsOverloaded(amps);
-        Verdict.Text = overloaded
-            ? $"Overloaded: {feeder.Weakest?.Name} is rated for {feeder.Weakest?.RatedAmps:0} A"
-            : $"Within rating: {feeder.Headroom(amps):0} A to spare";
-        Verdict.Foreground = (Brush)FindResource(overloaded ? "Overloaded" : "Healthy");
+        var verdict = FeederVerdict.Of(feeder, amps);
+        Verdict.Text = verdict.Text;
+        Verdict.Foreground = (Brush)FindResource(verdict.Health.ToString());
     }
 }

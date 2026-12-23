@@ -34,7 +34,10 @@ const SHOT = !!process.env.SHOT;
 
 /* a console program beside the example's projects, which runs on every computer (the example's desktop program is
    one of Windows): it adds up the losses of the harbour feeder, segment by segment */
-const REPORT = `namespace Atlas.Grid.Report;
+const REPORT = `using Atlas.Grid.Losses;
+using Atlas.Grid.Network;
+
+namespace Atlas.Grid.Report;
 
 internal static class Program
 {

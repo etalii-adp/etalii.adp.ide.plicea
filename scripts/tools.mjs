@@ -134,6 +134,8 @@ function tools(root, set) {
             throw new Error(`${at}/client/client.ts says ${name}, which its ${file}.ts does not export`);
           return name;
         }),
+        /* whether it adds ways to the kinds of other tools beside a kind of its own */
+        adds: /export const tool = \{[^}]*\badds\b/.test(read(join(root, `${at}/client/client.ts`)) ?? ''),
         service: has(root, `${at}/service/service.ts`),
         /* how its documents are shared and hold items of their own, where its service/service.ts takes them from the
            files of those capabilities, which a page then imports without the rest of the service */
@@ -238,6 +240,7 @@ function pageToolsText(root) {
         ...(one.kind ? [`kind: ${JSON.stringify(one.named)}`] : []),
         ...(one.unnamed ? ['unnamed: true'] : []),
         ...(one.says.includes('language') ? [`language: language_${id}`] : []),
+        ...(one.kind && one.adds ? ['adds: true'] : []),
         ...(one.client ? [`client: async () => (await import(${at(one, 'client/client')})).tool`] : []),
         ...(one.disk.some(([part]) => part === 'form')
           ? [`form: async () => (await import(${at(one, 'disk/disk')})).form`]

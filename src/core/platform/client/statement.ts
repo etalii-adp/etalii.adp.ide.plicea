@@ -16,7 +16,7 @@ import type {
 import type { Language } from './language';
 import type { ToolNamed } from '../kind';
 
-/* A way of showing an item of another tool's kind, which a tool without a kind of its own adds to that kind: its button
+/* A way of showing an item of another tool's kind, which a tool adds to that kind: its button
    stands right of the ways the kind's own tool shows, and the item opens in one of those all the same. */
 export interface AddedWay {
   /* the name of the kind it shows items of */
@@ -69,7 +69,8 @@ export interface ToolClient {
   readonly language?: Language;
   /* what the context menu of an item of it offers beside what every item has */
   readonly menu?: (item: Item, host: ToolHost) => readonly MenuEntry[];
-  /* the ways it adds to the kinds of other tools, where it has no kind of its own */
+  /* the ways it adds to the kinds of other tools: all a tool without a kind of its own does, and what one with a kind
+     may do beside it, as the canvas of a project's structure shows on the project it is of */
   readonly adds?: readonly AddedWay[];
   /* the run configurations its items offer the run widget of the title bar: a program started, run to be debugged and
      stopped, tests run; the items are those of its kind in the project */

@@ -10,9 +10,9 @@
    of them follows where that one looks. */
 import { h, type VNode } from 'preact';
 import type { MindMapDocument } from '../document';
-import { DrawnNotes } from './notes.tsx';
-import { colourCss, toggleFold } from './operations';
+import { colourCss, NOTE_COLOURS, toggleFold } from './operations';
 import {
+  StickyNotes,
   Leads,
   LevelHead,
   Nothing,
@@ -98,7 +98,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
           }}
           opens={centred}
           menu={event => {
-            if ((event.target as Element).closest('.kx,.km-fold,.km-note')) {
+            if ((event.target as Element).closest('.kx,.km-fold,.nheld')) {
               return;
             }
             const at = plane.current && onPlane(plane.current, { x: event.clientX, y: event.clientY });
@@ -237,7 +237,7 @@ export const MindMap = (props: Shown<MindMapDocument> & { together?: Together })
                 ''
               ),
             )}
-            <DrawnNotes notes={placedNotes} of={notes} />
+            <StickyNotes notes={placedNotes} of={notes} colours={NOTE_COLOURS} />
             {shared ? (
               <svg class="km-others" id="co-others">
                 {others.map(who => {

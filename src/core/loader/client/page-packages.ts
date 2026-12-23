@@ -143,6 +143,7 @@ export function packagedPageTools(
       tool: entry.tool,
       ...(entry.version ? { version: entry.version } : {}),
       ...(kind ? { kind } : {}),
+      ...(kind && page.adds ? { adds: true } : {}),
       ...(page.unnamed ? { unnamed: true } : {}),
       ...(page.language ? { language: languageOf(page.language) } : {}),
       ...(page.views || page.adds ? { client } : {}),
