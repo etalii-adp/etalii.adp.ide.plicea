@@ -4,6 +4,7 @@
    goes only to that address, as the API takes it, and never into an answer: what a server says back is cut short and
    has the key taken out. The functions of Plicea (tools.ts) are offered where they are given: an experiment beyond
    FR-017. */
+import { timingSafeEqual } from 'node:crypto';
 import { Author, type Conversation } from '../../../storage/gen/adp/storage/v1/agent_pb';
 import type { Answer } from './conversations';
 import type { AgentParameters } from '../../../platform/service/agent';
@@ -264,6 +265,13 @@ export function requestOf(
   }
 }
 
+/* Whether an answer is in the form of an API. The names are no secret, but Aikido asks for a comparison whose time tells
+   nothing wherever a key may be near (ts_node_timing_attack; Peter, 2026-12-23). */
+function isDialect(api: Dialect, name: Dialect): boolean {
+  const [given, wanted] = [Buffer.from(api), Buffer.from(name)];
+  return given.length === wanted.length && timingSafeEqual(given, wanted);
+}
+
 /* the text of what a model answered, in the form its API answers in */
 export function textOf(api: Dialect, answered: unknown): string {
   const kept = answered as {
@@ -272,18 +280,18 @@ export function textOf(api: Dialect, answered: unknown): string {
     choices?: Array<{ message?: { content?: string | null } }>;
     candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
   };
-  if (api === 'anthropic') {
+  if (isDialect(api, 'anthropic')) {
     return (kept.content ?? [])
       .filter(part => part.type === 'text' && typeof part.text === 'string')
       .map(part => present(part.text, 'part.text'))
       .join('');
   }
-  if (api === 'gemini') {
+  if (isDialect(api, 'gemini')) {
     return (kept.candidates?.[0]?.content?.parts ?? [])
       .map(part => (typeof part.text === 'string' ? part.text : ''))
       .join('');
   }
-  if (api === 'responses') {
+  if (isDialect(api, 'responses')) {
     return (kept.output ?? [])
       .filter(item => item.type === 'message')
       .flatMap(item => item.content ?? [])
@@ -325,7 +333,7 @@ export function deltaOf(api: Dialect, event: unknown): string {
   if (kept.error) {
     throw new Error(kept.error.message ?? 'The model reported an error.');
   }
-  if (api === 'responses') {
+  if (isDialect(api, 'responses')) {
     /* the Responses API streams events of its own, an error among them */
     if (kept.type === 'error') {
       throw new Error(kept.message ?? 'The model reported an error.');
@@ -338,10 +346,10 @@ export function deltaOf(api: Dialect, event: unknown): string {
   if (typeof kept.delta === 'string') {
     return '';
   }
-  if (api === 'anthropic') {
+  if (isDialect(api, 'anthropic')) {
     return kept.type === 'content_block_delta' && kept.delta?.type === 'text_delta' ? (kept.delta.text ?? '') : '';
   }
-  if (api === 'gemini') {
+  if (isDialect(api, 'gemini')) {
     return textOf(api, event);
   }
   const content = kept.choices?.[0]?.delta?.content;

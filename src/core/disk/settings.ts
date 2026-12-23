@@ -171,7 +171,10 @@ export const headerOf = (text: string): string[] => {
   return lines;
 };
 
-/* the pairs of a map, in the order they are written; a key that is there twice is in it twice */
+/* the keys that lead to the prototype of an object, through which a file could change what every object holds */
+const RESERVED = ['__proto__', 'constructor', 'prototype'];
+/* the pairs of a map, in the order they are written; a key that is there twice is in it twice.
+   Every key of a file is read here, and is refused where it is one of those: told, and not passed over in silence */
 export function pairsOf(node: unknown, what: string): Array<[key: string, value: Node | null]> {
   if (node == null) {
     return [];
@@ -183,9 +186,22 @@ export function pairsOf(node: unknown, what: string): Array<[key: string, value:
     if (!isScalar(pair.key) || typeof pair.key.value !== 'string') {
       return fail(`${what} has a key that is not a word.`);
     }
+    if (RESERVED.includes(pair.key.value)) {
+      return fail(`${what} has the key "${pair.key.value}", which JavaScript keeps for itself.`);
+    }
     return [pair.key.value, pair.value as Node | null];
   });
 }
+/* the texts among these keys of a map that it has: an object is made of its keys at once and never written by a key that
+   is worked out, as Aikido asks for it (js_prototype_pollution_recursive_func_call; Peter, 2026-12-23) */
+const textsOf = <K extends string>(
+  found: Map<string, Node | null>,
+  what: string,
+  keys: readonly K[],
+): Partial<Record<K, string>> =>
+  Object.fromEntries(
+    keys.filter(key => found.has(key)).map(key => [key, text(found.get(key), `${what}, ${key}`)]),
+  ) as Partial<Record<K, string>>;
 /* the keys of a map that may each be there once */
 export function once(
   pairs: Array<[string, Node | null]>,
@@ -255,12 +271,10 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
     ? []
     : keys.map(([key]) => key).filter(key => !(ENTRY as readonly string[]).includes(key));
   const found = once(keys, what, [...ENTRY, ...own.map(one => one.key), ...kept]);
-  const entry: Entry = { id: text(found.get('id'), `${what}, id`) };
-  for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const) {
-    if (found.has(key)) {
-      entry[key] = text(found.get(key), `${what}, ${key}`);
-    }
-  }
+  const entry: Entry = {
+    id: text(found.get('id'), `${what}, id`),
+    ...textsOf(found, what, ['folder', 'file', 'name', 'kind', 'icon']),
+  };
   /* a kind named as it was called before is read as it is called now, and written so (ToolKind.formerly) */
   if (entry.kind) {
     entry.kind = typeNow(entry.kind);
@@ -271,6 +285,7 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
   if (found.has('tools')) {
     entry.tools = toolsOf(found.get('tools'), `${what}, tools`);
   }
+  const values = new Map<string, string>();
   for (const { key, schema } of own) {
     if (!found.has(key)) {
       continue;
@@ -280,10 +295,13 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
     if (fault) {
       fail(`${what}, ${key} ${fault}.`);
     }
-    (entry.keys ??= {})[key] = value;
+    values.set(key, value);
   }
   for (const key of kept) {
-    (entry.keys ??= {})[key] = text(found.get(key), `${what}, ${key}`);
+    values.set(key, text(found.get(key), `${what}, ${key}`));
+  }
+  if (values.size) {
+    entry.keys = Object.fromEntries(values);
   }
   if (!!entry.folder === !!entry.file) {
     fail(`${what} names neither one folder nor one file.`);
@@ -354,11 +372,7 @@ function sectionOf(keys: Array<[string, Node | null]>, what: string): SectionLin
     }
     section.type = type as SectionType;
   }
-  for (const key of ['component', 'binding', 'refresh'] as const) {
-    if (found.has(key)) {
-      section[key] = text(found.get(key), `${what}, ${key}`);
-    }
-  }
+  Object.assign(section, textsOf(found, what, ['component', 'binding', 'refresh']));
   if (found.has('unbound') && flag(found.get('unbound'), `${what}, unbound`)) {
     section.unbound = true;
   }
@@ -397,7 +411,7 @@ function linesOf(
         if (earlier < 0) {
           canvas.push(line);
         } else {
-          canvas[earlier] = line;
+          canvas.splice(earlier, 1, line);
         }
       } else if (user) {
         fail(`${what} is not the place of an element, and a .user.adp lists nothing else.`);
@@ -478,18 +492,18 @@ function accountOf(node: Node | null | undefined): AccountLine {
   return { email, state: state as AccountState, created };
 }
 function keptSettingsOf(node: Node | null | undefined): KeptSettings {
-  const kept: KeptSettings = {};
+  const kept = new Map<string, string | boolean | number>();
   for (const [key, value] of pairsOf(node, 'settings')) {
-    if (Object.hasOwn(kept, key)) {
+    if (kept.has(key)) {
       fail(`settings has the key "${key}" twice.`);
     }
     const said = scalar(value, `settings, ${key}`);
     if (typeof said !== 'string' && typeof said !== 'boolean' && typeof said !== 'number') {
       fail(`settings, ${key} is not a text, a number or true or false.`);
     }
-    kept[key] = said as string | boolean | number;
+    kept.set(key, said as string | boolean | number);
   }
-  return kept;
+  return Object.fromEntries(kept);
 }
 
 /* An .adp as Plicea writes it, read without the YAML library: lines of `key: value`, a key whose list follows on lines
