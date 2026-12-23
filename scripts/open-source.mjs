@@ -90,7 +90,9 @@ const licenseFileOf = async folder => {
 };
 
 /* what is listed of a package in the folder given */
-export const packageIn = async folder => {
+export const packageIn = async named => {
+  /* esbuild names a package from the folder of the build, with .. where node_modules is a link to another folder */
+  const folder = resolve(named);
   const manifest = JSON.parse(await readText(join(folder, 'package.json')));
   const file = await licenseFileOf(folder);
   return {
