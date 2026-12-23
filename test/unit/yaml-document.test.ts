@@ -66,3 +66,35 @@ test('a file that is no document says why', () => {
   const read = own.read('id: a\nname: b\nnodes: []\n');
   assert.deepEqual(read, { error: 'The file does not say its kind.' });
 });
+
+test('a section of a form has each of its settings on a line of its own, so that two people can each change one', () => {
+  const form = yamlForm<{ sections: unknown[] }>({ identified: false, empty: () => ({ sections: [] }) });
+  const doc = {
+    sections: [
+      [
+        'Connection',
+        [
+          ['Type', 'sel', 'SFTP batch'],
+          ['Uses', 'chips', ['a', 'b']],
+          ['On', 'tog', false],
+        ],
+      ],
+      ['Empty', []],
+    ],
+  };
+  const text = form.text.write(doc);
+  assert.equal(
+    text,
+    [
+      'sections:',
+      '  - - Connection',
+      '    - - [Type, sel, "SFTP batch"]',
+      '      - [Uses, chips, [a, b]]',
+      '      - ["On", tog, false]',
+      '  - [Empty, []]',
+      '',
+    ].join('\n'),
+  );
+  assert.deepEqual(form.text.read(text), doc);
+  assert.deepEqual(form.text.read(JSON.stringify(doc, null, 2)), doc, 'what was JSON before is still read');
+});

@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { readFile, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { parse } from 'yaml';
 import { clone } from '@bufbuild/protobuf';
 import { catalogue } from '../../src/core/service/common/catalogue';
 import { CatalogueSnapshotSchema } from '../../src/core/storage/gen/adp/storage/v1/catalogue_pb';
@@ -344,7 +345,7 @@ test('a kind that is kept as the files of a folder answers the first of them, an
     const item = all.find(one => one.name === name)!;
     const read = await page.wire.call(Content.method.read, { projectId, itemId: item.id });
     assert.equal(read.notWritten, SHOWN_WORDS, name);
-    assert.ok(JSON.parse(read.text), name);
+    assert.ok(parse(read.text), name);
   }
   /* A web page is the files of its folder too. Its document is what its tool reads of the three of them, which is no
      file (real-page.test.ts), shown and not written; each of its two files is answered as its text. */

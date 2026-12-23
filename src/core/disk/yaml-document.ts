@@ -36,6 +36,17 @@ function flow(value: unknown): string {
   /* a number, true, false or null, which YAML writes as JSON does; a number that is none is null there */
   return JSON.stringify(value) ?? 'null';
 }
+/* The lines of a list, an entry to a line. An entry that is itself a list with a list of lists in it, as the section of a
+   form with its settings, has each of those on a line of its own as well. */
+const isList = (value: unknown): value is unknown[] => Array.isArray(value);
+const isListOfLists = (value: unknown): boolean => isList(value) && value.length > 0 && value.every(isList);
+const isSpread = (value: unknown): value is unknown[] =>
+  isListOfLists(value) || (isList(value) && value.some(isListOfLists));
+function entriesOf(list: readonly unknown[]): string[] {
+  return list.flatMap(one =>
+    isSpread(one) ? entriesOf(one).map((line, at) => (at ? '  ' : '- ') + line) : [`- ${flow(one ?? null)}`],
+  );
+}
 /* the lines of a document: a key to a line, an entry of a list and a member of a map to a line under it */
 function linesOf(document: Values): string[] {
   return Object.entries(document).flatMap(([key, value]) => {
@@ -43,7 +54,7 @@ function linesOf(document: Values): string[] {
       return [];
     }
     if (Array.isArray(value) && value.length) {
-      return [`${keyOf(key)}:`, ...value.map(one => `  - ${flow(one ?? null)}`)];
+      return [`${keyOf(key)}:`, ...entriesOf(value).map(line => `  ${line}`)];
     }
     if (isPlain(value) && Object.keys(value).length) {
       return [

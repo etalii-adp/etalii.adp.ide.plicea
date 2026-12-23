@@ -929,7 +929,7 @@ A tool whose document is plain data, as the nodes and flows of a Sankey diagram,
 - Its ending is `.adp`, unless the kind has an ending of its own. The file is then a document that is an `.adp` of its own (section 11): the keys that identify it come first, then the document's own.
 - A file that says something about another file has that file's name and the ending `.adp`: what is marked in `policy.pdf` is in `policy.adp`.
 - A file about a folder that is about one thing of it says that thing before the ending: `<name>.structure.adp`.
-- A key of the document is a line. A list has each of its entries on a line of its own, between braces, so that two people who each add one merge without a conflict. A list that is in the file twice, as a merge can leave it, is read as one.
+- A key of the document is a line. A list has each of its entries on a line of its own, between braces, so that two people who each add one merge without a conflict. An entry that is a list with a list of lists in it, as the section of a form with its settings, has each of those on a line of its own too. A list that is in the file twice, as a merge can leave it, is read as one.
 
 ```yaml
 id: 44y9ifknh0entujdu0az09346
@@ -955,6 +955,8 @@ flows: []
 | Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
 | Graph view | `<name>.gview` | The same file with JSON in it |
 | Knowledge graph | `graph.adp` in its folder, whose own `.adp` says what it is | `graph.yaml` in its folder, with JSON in it |
+| Data source, Environment, Data store, Message channel, Platform service | `<name>.source.yaml`, `.env.yaml`, `.store.yaml`, `.channel.yaml` and `.service.yaml` | The same file with JSON in it |
+| Test suite | `suite.yaml` in its folder, whose own `.adp` says what it is | The same file with JSON in it |
 
 A file with an older ending keeps its name, and one ending in `.skv`, `.org.json`, `.pdf.json` or `.netstructure` stays JSON; any other is written as YAML with its first change.
 

@@ -126,7 +126,7 @@ test('git reads what the archive holds as the history says it', async () => {
       .split('\n')
       .slice(-2)
       .join('\n'),
-    '-          "Every 30 minutes"\n+          "Every 15 minutes"',
+    '-      - [Schedule, text, "Every 30 minutes"]\n+      - [Schedule, text, "Every 15 minutes"]',
   );
 
   /* the remote's commits come in without a conflict, over what is not committed */
