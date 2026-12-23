@@ -10,8 +10,9 @@
    - Used to build and test Plicea: the packages package.json and src/desktop/package.json name for that, but not their
      own dependencies. */
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { readText, writeText } from './files.mjs';
 import { textOrder } from './order.mjs';
 import { runProgram } from './programs.mjs';
 
@@ -89,8 +90,10 @@ const licenseFileOf = async folder => {
 };
 
 /* what is listed of a package in the folder given */
-export const packageIn = async folder => {
-  const manifest = JSON.parse(await readFile(join(folder, 'package.json'), 'utf8'));
+export const packageIn = async named => {
+  /* esbuild names a package from the folder of the build, with .. where node_modules is a link to another folder */
+  const folder = resolve(named);
+  const manifest = JSON.parse(await readText(join(folder, 'package.json')));
   const file = await licenseFileOf(folder);
   return {
     name: manifest.name,
@@ -98,7 +101,7 @@ export const packageIn = async folder => {
     description: (manifest.description ?? '').trim(),
     website: websiteOf(manifest),
     license: licenseOf(manifest),
-    text: file ? await readFile(file, 'utf8') : '',
+    text: file ? await readText(file) : '',
   };
 };
 
@@ -157,7 +160,7 @@ const once = list => [...new Map(list.map(one => [`${one.name}@${one.version}`, 
 export async function openSource(bundled, root = '.') {
   const cache = join(root, 'node_modules', '.cache', 'plicea-open-source');
   const inPlicea = once(await Promise.all(bundled.map(folder => packageIn(folder))));
-  const read = file => readFile(join(root, file), 'utf8').then(JSON.parse);
+  const read = file => readText(join(root, file)).then(JSON.parse);
   const desktop = await read('src/desktop/package.json');
   const lock = await read('src/desktop/package-lock.json');
   /* Electron is how the app is made, and the app carries it: it is the app's runtime, though npm counts it as a tool */
@@ -221,7 +224,7 @@ export async function writeOpenSource(out, lists, version, vendored) {
   const folder = join(out, 'docs', 'open-source');
   await mkdir(join(folder, 'licenses'), { recursive: true });
   const all = [...lists.inPlicea, ...lists.inApp, ...lists.tools, ...vendored];
-  for (const one of all) if (one.text) await writeFile(join(folder, 'licenses', textFileOf(one)), one.text);
+  for (const one of all) if (one.text) await writeText(join(folder, 'licenses', textFileOf(one)), one.text);
   const page = `<!doctype html>
 <html lang="en" data-page="open-source">
 <head>
@@ -248,6 +251,6 @@ ${table('tools', 'Used to build and test', 'These packages build and test Plicea
 </body>
 </html>
 `;
-  await writeFile(join(folder, 'index.html'), page);
+  await writeText(join(folder, 'index.html'), page);
   return all.length;
 }

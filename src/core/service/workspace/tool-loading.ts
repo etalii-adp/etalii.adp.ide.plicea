@@ -11,11 +11,12 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, watch, type FSWatcher } from 'node:fs';
-import { mkdir, readdir, readFile, stat } from 'node:fs/promises';
+import { existsSync, watch, type FSWatcher } from 'node:fs';
+import { mkdir, readdir, stat } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { basename, join, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { inFolder, readBytes, readBytesNow, readText } from '../../files';
 import { git } from '../../git/port';
 import { levelledValueRefused, locationsIn, TOOL_FOLDERS, TOOL_REPOSITORIES } from '../../storage/rules';
 import { provideTools, useToolScope, type GivenTools } from '../../loader/set';
@@ -126,7 +127,7 @@ async function hashOf(folder: string): Promise<string> {
   const entries = await readdir(folder, { withFileTypes: true }).catch(() => []);
   for (const entry of entries.filter(one => one.isFile()).sort((one, other) => (one.name < other.name ? -1 : 1))) {
     hash.update(entry.name + '\0');
-    hash.update(await readFile(join(folder, entry.name)).catch(() => ''));
+    hash.update(await readBytes(inFolder(folder, entry.name)).catch(() => ''));
   }
   return hash.digest('hex').slice(0, 16);
 }
@@ -234,7 +235,7 @@ export class ProjectTools implements ToolsRun {
       return undefined;
     }
     try {
-      return readFileSync(join(loaded.folder, file));
+      return readBytesNow(inFolder(loaded.folder, file));
     } catch {
       return undefined;
     }
@@ -914,7 +915,7 @@ export class ProjectTools implements ToolsRun {
   private async packageIn(folder: string): Promise<ToolPackage | string> {
     let said: unknown;
     try {
-      said = JSON.parse(await readFile(join(folder, PACKAGE_FILE), 'utf8')) as unknown;
+      said = JSON.parse(await readText(inFolder(folder, PACKAGE_FILE))) as unknown;
     } catch {
       return 'It is no JSON.';
     }

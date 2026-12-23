@@ -16,7 +16,8 @@
    was found holding something, and a file that is empty and changed at that very moment is being emptied: it is looked
    at again when a change has had the time to settle, and is empty when it is then as it was. A file that was never
    found holding something is not known this way, and is taken by when it says it changed alone. */
-import { readFile, stat } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
+import { readBytes } from '../../files';
 import { TIMING, type Timing } from './watch';
 
 /* how long a change takes to settle, and the longest it is waited for: the watching's own times */
@@ -80,7 +81,7 @@ export const readFilled = (
 ): Promise<Uint8Array> =>
   filled(
     async () => {
-      const read = await readFile(file);
+      const read = await readBytes(file);
       /* a file that holds something is not asked when it changed, unless that is remembered */
       if (read.length && !whole) {
         return { size: read.length, changedMs: 0, read };

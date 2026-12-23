@@ -1,0 +1,64 @@
+/* Reading and writing files of the computer by a path that is put together while the program runs. Each call refuses a
+   path that climbs: one with .. between its folders, which would lead out of the folder it is meant for (Peter,
+   2026-12-22; Aikido's ts_generic_path_traversal). The check stands in every function itself, as Aikido's scanner sees
+   it only there. What a path may lead to is the caller's: a file of a project is held in its folders by Roots
+   (src/core/service/workspace/paths.ts), links included. */
+import { readFileSync } from 'node:fs';
+import { access, open, readFile, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const STEPS = /[\\/]/;
+const climbs = (path: string): Error => new Error(`${path} climbs out of its folder with .., and is not opened.`);
+
+/** A path in a folder, from the names below it. A name that climbs is refused here, as joining would take the .. away
+    and hide it. */
+export function inFolder(folder: string, ...names: string[]): string {
+  const climbing = names.find(name => name.split(STEPS).includes('..'));
+  if (climbing !== undefined) {
+    throw climbs(climbing);
+  }
+  return join(folder, ...names);
+}
+
+export async function readBytes(path: string): Promise<Buffer> {
+  if (path.split(/[\\/]/).includes('..')) {
+    throw climbs(path);
+  }
+  return readFile(path);
+}
+export async function readText(path: string): Promise<string> {
+  if (path.split(/[\\/]/).includes('..')) {
+    throw climbs(path);
+  }
+  return readFile(path, 'utf8');
+}
+export function readBytesNow(path: string): Buffer {
+  if (path.split(/[\\/]/).includes('..')) {
+    throw climbs(path);
+  }
+  return readFileSync(path);
+}
+export async function writeTo(
+  path: string,
+  data: string | Uint8Array,
+  options?: { readonly mode?: number; readonly flag?: string },
+): Promise<void> {
+  if (path.split(/[\\/]/).includes('..')) {
+    throw climbs(path);
+  }
+  await writeFile(path, data, options);
+}
+/** A file opened to be read. */
+export async function openToRead(path: string): ReturnType<typeof open> {
+  if (path.split(/[\\/]/).includes('..')) {
+    throw climbs(path);
+  }
+  return open(path, 'r');
+}
+/** Resolves where the program may do with a file what is asked, in the constants of node:fs. */
+export async function mayUse(path: string, mode: number): Promise<void> {
+  if (path.split(/[\\/]/).includes('..')) {
+    throw climbs(path);
+  }
+  await access(path, mode);
+}

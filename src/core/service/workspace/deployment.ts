@@ -5,7 +5,7 @@
    data in the folders the system has for a program. A proxy in front of it, as when it runs in a container of one
    person's, names the address it is reached at and the origin its pages come from. */
 import { createHmac } from 'node:crypto';
-import { isAbsolute } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
 import { isIP } from 'node:net';
 import type { Folders } from './system';
 
@@ -123,7 +123,7 @@ export function deploymentOf(env: Record<string, string | undefined>): Deploymen
     if (!isAbsolute(folder)) {
       return { error: `${VARIABLES[name]} is "${folder}", which is no whole path.` };
     }
-    folders[name] = folder;
+    folders[name] = resolve(folder);
   }
   const collaborate = collaboratingOf(env);
   if ('error' in collaborate) {

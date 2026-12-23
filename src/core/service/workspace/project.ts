@@ -11,9 +11,9 @@
 import { settingsFindings } from './settings-checks';
 import { ignored } from '../../log';
 import type { Stats } from 'node:fs';
-import { open, readFile, stat } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
 import { join as onDisk } from 'node:path';
-
+import { openToRead, readBytes, readText } from '../../files';
 import { Refused } from '../../storage/backend';
 import { folderOf } from '../common/project';
 import { quiet, type GivingWay } from '../common/activity';
@@ -45,7 +45,6 @@ import {
 } from '../../disk/settings';
 import type { CatalogueSnapshot, Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
 import { ViewMode } from '../../storage/gen/adp/storage/v1/levels_pb';
-
 import { shortGuidOf } from '../../storage/ids';
 import {
   diskOf,
@@ -879,7 +878,7 @@ export class DiskProject {
       looked = await filled<Looked>(
         async () => {
           let gone = false;
-          const opened = await open(file).catch((error: unknown) => {
+          const opened = await openToRead(file).catch((error: unknown) => {
             gone = (error as NodeJS.ErrnoException).code === 'ENOENT';
             return null;
           });
@@ -1057,7 +1056,7 @@ export class DiskProject {
   private async lacks(): Promise<void> {
     const read = async (name: string): Promise<string | undefined> => {
       try {
-        return await readFile(await this.absolute(name), 'utf8');
+        return await readText(await this.absolute(name));
       } catch {
         return undefined;
       }
@@ -1189,7 +1188,7 @@ export class DiskProject {
       }
       present(this.readers.get(path), 'this.readers.get(path)').add(itemPath);
       try {
-        return await readFile(await this.absolute(path));
+        return await readBytes(await this.absolute(path));
       } catch {
         return undefined;
       }

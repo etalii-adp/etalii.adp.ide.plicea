@@ -5,8 +5,8 @@
    commit. Each pair is one change
    from then on, the new name with the old one beside it, and committing it commits the move. Nothing is written: git
    is asked only what the last commit has of a file, and the files are read where they are. */
-import { lstat, readFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { lstat } from 'node:fs/promises';
+import { inFolder, readBytes } from '../../files';
 import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { linesOf, similarity, type Lines } from '../diff/similar';
 import type { Changed } from '../port';
@@ -66,12 +66,12 @@ function sideOf(change: Changed, bytes: Buffer | null): Side | null {
   return { change, bytes, ...(text ? { lines: linesOf(bytes.toString('utf8')) } : {}) };
 }
 async function onDisk(repository: string, path: string): Promise<Buffer | null> {
-  const file = join(repository, ...path.split('/'));
+  const file = inFolder(repository, ...path.split('/'));
   const about = await lstat(file).catch(() => null);
   if (!about?.isFile() || !about.size || about.size > MOST_BYTES) {
     return null;
   }
-  return readFile(file).catch(() => null);
+  return readBytes(file).catch(() => null);
 }
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
 

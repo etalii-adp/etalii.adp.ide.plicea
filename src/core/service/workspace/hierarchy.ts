@@ -14,7 +14,8 @@
    - A file an error touches is not written, moved or removed (FR-025).
 
    Nothing here changes a file: what is worked out is carried out as a whole or not at all. */
-import { readFile, stat } from 'node:fs/promises';
+import { stat } from 'node:fs/promises';
+import { readBytes } from '../../files';
 import { Refused } from '../../storage/backend';
 import { inherits } from '../common/catalogue/kinds';
 import { starterOf } from '../common/starters';
@@ -93,7 +94,7 @@ const filesOf = (node: Node): string[] =>
 
 export async function bytesAt(disk: DiskProject, path: string): Promise<Uint8Array | null> {
   try {
-    return await readFile(await disk.absolute(path));
+    return await readBytes(await disk.absolute(path));
   } catch (error) {
     if (error instanceof Refused) {
       throw error;
