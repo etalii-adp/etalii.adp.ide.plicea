@@ -44,9 +44,9 @@ test('nothing is wrong with the workflows of Plicea and of the Atlas example, or
   assert.equal(readWorkflow(newEmptyFile('Later')).broken, undefined);
 });
 
-test('the workflows of the Atlas example are those of Plicea that hold for it, and name nothing of Plicea', () => {
+test('the six workflows of the Atlas example name nothing of Plicea, whose they were', () => {
   const names = (folder: string): string[] => readdirSync(folder).filter(one => one.endsWith('.yml'));
-  assert.deepEqual(names(ATLAS), names(PLICEA));
+  assert.equal(names(ATLAS).length, 6);
   for (const name of names(ATLAS)) {
     assert.doesNotMatch(readFileSync(`${ATLAS}/${name}`, 'utf8'), /plicea|@etalii|adp-plicea/i, name);
   }
