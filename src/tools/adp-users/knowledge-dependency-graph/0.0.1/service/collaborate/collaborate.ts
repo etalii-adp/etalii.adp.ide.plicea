@@ -1,5 +1,5 @@
 /* How a dependency graph is shared by a collaboration (spec 102): its nodes and dependencies, each an object of its own
-   (objects.ts), and its file, which is JSON, as what a guest's page reads. Nothing here reads a disk, draws, or knows a
+   (objects.ts), and its file, which is YAML, as what a guest's page reads. Nothing here reads a disk, draws, or knows a
    network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { DependencyDocument } from '../../document';
@@ -11,6 +11,7 @@ import {
   isDependencyDocument,
   type DependencyObject,
 } from './objects';
+import { form as disk } from '../../disk/disk';
 
 export const form: Sharing = kit =>
   kit.jsonForm<DependencyDocument, DependencyObject>({
@@ -24,4 +25,5 @@ export const form: Sharing = kit =>
     docOf: dependencyDocOf,
     rewrite: dependenciesNeedIds,
     wrong: 'A dependency graph has nodes and the dependencies between them.',
+    text: disk.text,
   });

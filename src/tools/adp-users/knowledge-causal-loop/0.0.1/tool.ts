@@ -28,6 +28,7 @@ export const offered = 9;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/process-sankey/settings-schema.json",
   "title": "Sankey diagram",
-  "description": "The settings of a Sankey diagram, as its .adp file keeps them. It is kept as one file, *.skv, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+  "description": "What the .adp file of a Sankey diagram says of the element: its id, name, kind, icon and the colour of its icon. A Sankey diagram is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
   "type": "object",
   "allOf": [
     {
@@ -13,11 +13,64 @@
     "kind": {
       "const": "adp/process-sankey@0.0.1"
     },
-    "file": {
-      "description": "The name of its file, where that is not made from its name. It ends in .skv.",
-      "type": "string",
-      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
-      "pattern": "\\.skv$"
+    "sankey": {
+      "description": "The version of the form, 1.",
+      "type": "integer"
+    },
+    "format": {
+      "description": "How a value is written: {value} stands for the number.",
+      "type": "string"
+    },
+    "flow-color": {
+      "description": "The node a flow takes its colour of.",
+      "type": "string"
+    },
+    "thickness": {
+      "description": "How thick every bar and band is drawn, as a multiple.",
+      "type": "number"
+    },
+    "nodes": {
+      "description": "The nodes, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "flows": {
+      "description": "The flows, one to a line: from one node to another.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        }
+      }
     }
   },
   "unevaluatedProperties": false

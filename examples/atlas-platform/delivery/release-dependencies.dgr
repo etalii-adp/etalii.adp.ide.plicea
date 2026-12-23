@@ -1,139 +1,22 @@
-{
-  "elements": [
-    {
-      "id": "3r14zyb5mn7g0ywatzz14z8cp",
-      "label": "Meter readings in Bronze",
-      "x": 720,
-      "row": 0,
-      "link": "0bi8o9am0axw43r5kmxiutm9x",
-      "state": "done",
-      "owner": "Jonas Weber"
-    },
-    {
-      "id": "59nozh2zxi36k46hgoevvuvnd",
-      "label": "Release pipelines",
-      "x": 720,
-      "row": 1,
-      "link": "4zazcjyn380diwty3eeqs8zvg",
-      "state": "done",
-      "owner": "Sam Rivera"
-    },
-    {
-      "id": "0u7s0gzedsgqp4wogipavieag",
-      "label": "Outage map page",
-      "x": 480,
-      "row": 0,
-      "link": "38949x0itgc1vihp3jkdw4jlt",
-      "state": "doing",
-      "owner": "Priya Nair"
-    },
-    {
-      "id": "dpq7arwvef46xst6ymg2u2141",
-      "label": "Tariff classes",
-      "x": 480,
-      "row": 1,
-      "link": "3hrboxpt181yl7wr39nh9hhbv",
-      "state": "doing",
-      "owner": "Jonas Weber"
-    },
-    {
-      "id": "a1s5v96fyoox1d2ykgbkztio5",
-      "label": "2025 readings for the backtest",
-      "x": 720,
-      "row": 2,
-      "state": "blocked",
-      "owner": "Priya Nair"
-    },
-    {
-      "id": "a5qlmrbqdwl9l1524balpu5b0",
-      "label": "Load forecast backtest",
-      "x": 480,
-      "row": 2,
-      "link": "6akhq95mtlk7sb266c0ziufi6",
-      "state": "todo",
-      "owner": "Priya Nair"
-    },
-    {
-      "id": "dk3x3d0vgbop2s89e74k0x2lb",
-      "label": "Release 0.9",
-      "x": 240,
-      "row": 0,
-      "link": "9k9gy7rmnio59la2z1klawthc",
-      "state": "todo",
-      "owner": "Sam Rivera"
-    },
-    {
-      "id": "8676h8ygr80rheasx5ycwtiyd",
-      "label": "Outage reports",
-      "x": 240,
-      "row": 1,
-      "link": "eh1p7tna4nevp2wabvv51d853",
-      "state": "todo"
-    },
-    {
-      "id": "ddsv2mhx22qxvt1ubonqp5bty",
-      "label": "Release 1.0",
-      "x": 0,
-      "row": 1,
-      "state": "todo",
-      "owner": "Sam Rivera"
-    }
-  ],
-  "relations": [
-    {
-      "id": "ek6re46gv0d3dgw5rzaousjfa",
-      "from": "0u7s0gzedsgqp4wogipavieag",
-      "to": "3r14zyb5mn7g0ywatzz14z8cp"
-    },
-    {
-      "id": "8hvewlacltymy1o4licgj4trm",
-      "from": "dpq7arwvef46xst6ymg2u2141",
-      "to": "3r14zyb5mn7g0ywatzz14z8cp"
-    },
-    {
-      "id": "9v2v50czp8hu79luc73l8bnmc",
-      "from": "a5qlmrbqdwl9l1524balpu5b0",
-      "to": "a1s5v96fyoox1d2ykgbkztio5"
-    },
-    {
-      "id": "e9t67un9usf3mg2wwe6dk58u7",
-      "from": "a5qlmrbqdwl9l1524balpu5b0",
-      "to": "3r14zyb5mn7g0ywatzz14z8cp"
-    },
-    {
-      "id": "dpcciccuehil7whfq86egpv3y",
-      "from": "dk3x3d0vgbop2s89e74k0x2lb",
-      "to": "59nozh2zxi36k46hgoevvuvnd"
-    },
-    {
-      "id": "di8ldm1vsu4kzc7k5xrbew00z",
-      "from": "dk3x3d0vgbop2s89e74k0x2lb",
-      "to": "0u7s0gzedsgqp4wogipavieag"
-    },
-    {
-      "id": "3fckgy3ijo38bzohzhulvbwex",
-      "from": "dk3x3d0vgbop2s89e74k0x2lb",
-      "to": "dpq7arwvef46xst6ymg2u2141"
-    },
-    {
-      "id": "0u30qn0f1or6llcbs0akczbtz",
-      "from": "dk3x3d0vgbop2s89e74k0x2lb",
-      "to": "a5qlmrbqdwl9l1524balpu5b0"
-    },
-    {
-      "id": "9wfsyanhcz7z8imdobfjambs5",
-      "from": "8676h8ygr80rheasx5ycwtiyd",
-      "to": "0u7s0gzedsgqp4wogipavieag"
-    },
-    {
-      "id": "7s6zzjacy7vj1616lvmo7fy4a",
-      "from": "ddsv2mhx22qxvt1ubonqp5bty",
-      "to": "dk3x3d0vgbop2s89e74k0x2lb"
-    },
-    {
-      "id": "119lqo1u2c745ftmmbre0mqpj",
-      "from": "ddsv2mhx22qxvt1ubonqp5bty",
-      "to": "8676h8ygr80rheasx5ycwtiyd"
-    }
-  ]
-}
+elements:
+  - { id: 3r14zyb5mn7g0ywatzz14z8cp, label: "Meter readings in Bronze", x: 720, row: 0, link: 0bi8o9am0axw43r5kmxiutm9x, state: done, owner: "Jonas Weber" }
+  - { id: 59nozh2zxi36k46hgoevvuvnd, label: "Release pipelines", x: 720, row: 1, link: 4zazcjyn380diwty3eeqs8zvg, state: done, owner: "Sam Rivera" }
+  - { id: 0u7s0gzedsgqp4wogipavieag, label: "Outage map page", x: 480, row: 0, link: 38949x0itgc1vihp3jkdw4jlt, state: doing, owner: "Priya Nair" }
+  - { id: dpq7arwvef46xst6ymg2u2141, label: "Tariff classes", x: 480, row: 1, link: 3hrboxpt181yl7wr39nh9hhbv, state: doing, owner: "Jonas Weber" }
+  - { id: a1s5v96fyoox1d2ykgbkztio5, label: "2025 readings for the backtest", x: 720, row: 2, state: blocked, owner: "Priya Nair" }
+  - { id: a5qlmrbqdwl9l1524balpu5b0, label: "Load forecast backtest", x: 480, row: 2, link: 6akhq95mtlk7sb266c0ziufi6, state: todo, owner: "Priya Nair" }
+  - { id: dk3x3d0vgbop2s89e74k0x2lb, label: "Release 0.9", x: 240, row: 0, link: 9k9gy7rmnio59la2z1klawthc, state: todo, owner: "Sam Rivera" }
+  - { id: 8676h8ygr80rheasx5ycwtiyd, label: "Outage reports", x: 240, row: 1, link: eh1p7tna4nevp2wabvv51d853, state: todo }
+  - { id: ddsv2mhx22qxvt1ubonqp5bty, label: "Release 1.0", x: 0, row: 1, state: todo, owner: "Sam Rivera" }
+relations:
+  - { id: ek6re46gv0d3dgw5rzaousjfa, from: 0u7s0gzedsgqp4wogipavieag, to: 3r14zyb5mn7g0ywatzz14z8cp }
+  - { id: 8hvewlacltymy1o4licgj4trm, from: dpq7arwvef46xst6ymg2u2141, to: 3r14zyb5mn7g0ywatzz14z8cp }
+  - { id: 9v2v50czp8hu79luc73l8bnmc, from: a5qlmrbqdwl9l1524balpu5b0, to: a1s5v96fyoox1d2ykgbkztio5 }
+  - { id: e9t67un9usf3mg2wwe6dk58u7, from: a5qlmrbqdwl9l1524balpu5b0, to: 3r14zyb5mn7g0ywatzz14z8cp }
+  - { id: dpcciccuehil7whfq86egpv3y, from: dk3x3d0vgbop2s89e74k0x2lb, to: 59nozh2zxi36k46hgoevvuvnd }
+  - { id: di8ldm1vsu4kzc7k5xrbew00z, from: dk3x3d0vgbop2s89e74k0x2lb, to: 0u7s0gzedsgqp4wogipavieag }
+  - { id: 3fckgy3ijo38bzohzhulvbwex, from: dk3x3d0vgbop2s89e74k0x2lb, to: dpq7arwvef46xst6ymg2u2141 }
+  - { id: 0u30qn0f1or6llcbs0akczbtz, from: dk3x3d0vgbop2s89e74k0x2lb, to: a5qlmrbqdwl9l1524balpu5b0 }
+  - { id: 9wfsyanhcz7z8imdobfjambs5, from: 8676h8ygr80rheasx5ycwtiyd, to: 0u7s0gzedsgqp4wogipavieag }
+  - { id: 7s6zzjacy7vj1616lvmo7fy4a, from: ddsv2mhx22qxvt1ubonqp5bty, to: dk3x3d0vgbop2s89e74k0x2lb }
+  - { id: 119lqo1u2c745ftmmbre0mqpj, from: ddsv2mhx22qxvt1ubonqp5bty, to: 8676h8ygr80rheasx5ycwtiyd }

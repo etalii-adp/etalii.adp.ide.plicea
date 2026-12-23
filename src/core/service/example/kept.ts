@@ -1,8 +1,10 @@
 /* A document as its file in an example holds it, and as its tool reads it. A file is text that ends in a line end. What
-   a tool reads as JSON is written over several lines, so a change to it is a change of a few lines; a text document is
-   its text and not an object around it; and a document that holds items of its own (an ontology model its entity
-   types) names them in its file, as the form of its kind says (src/core/platform/service/inside.ts). */
-import { SETTINGS_FILE } from '../../storage/rules';
+   a tool reads as JSON is written over several lines, so a change to it is a change of a few lines, or as YAML where its
+   form on disk says so (src/core/disk/yaml-document.ts); a text document is its text and not an object around it; and a
+   document that holds items of its own (an ontology model its entity types) names them in its file, as the form of its
+   kind says (src/core/platform/service/inside.ts). */
+import { textFormOf } from '../../disk/document';
+import { isOwnAdp } from '../../storage/rules';
 import type { HeldItem } from '../../platform/service/inside';
 import { insideFormOf } from '../../loader/service/insides';
 
@@ -26,11 +28,15 @@ const written = (value: unknown): string => fileOf(JSON.stringify(value, null, 2
    of its own, read and written in the form of its file (src/core/disk/document.ts), is its file as it is, to the
    line end it ends in. */
 export function keptOf(kind: KeptKind, text: string, nameOf: (id: string) => string): string {
-  if (kind.storedSuffix === SETTINGS_FILE) {
+  if (isOwnAdp(kind)) {
     return text;
   }
   if (!text || isText(kind)) {
     return fileOf(text);
+  }
+  const form = kind.type ? textFormOf(kind.type) : undefined;
+  if (form) {
+    return form.write(JSON.parse(text) as object);
   }
   const inside = insideFormOf(kind.type);
   return written(inside ? inside.kept(JSON.parse(text), nameOf) : JSON.parse(text));
@@ -38,12 +44,16 @@ export function keptOf(kind: KeptKind, text: string, nameOf: (id: string) => str
 
 /* the text a tool reads, from the file of its document */
 export function readOf(kind: KeptKind, file: string): string {
-  if (kind.storedSuffix === SETTINGS_FILE) {
+  if (isOwnAdp(kind)) {
     return file;
   }
   const text = textOf(file);
   if (!text || isText(kind)) {
     return text;
+  }
+  const form = kind.type ? textFormOf(kind.type) : undefined;
+  if (form) {
+    return JSON.stringify(form.read(text));
   }
   const inside = insideFormOf(kind.type);
   return JSON.stringify(inside ? inside.read(JSON.parse(text)) : JSON.parse(text));

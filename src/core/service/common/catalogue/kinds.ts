@@ -50,7 +50,7 @@ export const kindOf = ({
   storedSuffix: typeof stored === 'string' && stored !== '@' ? stored : '',
   storedFiles: typeof stored === 'object' ? [...stored] : [],
   storedInside: stored === '@',
-  alsoSuffixes: typeof stored === 'string' && stored !== '@' ? [...also] : [],
+  alsoSuffixes: stored && stored !== '@' ? [...also] : [],
   files: !!files,
   text: !!text || !!binary,
   binary: !!binary,

@@ -23,7 +23,8 @@ export interface ToolKind {
      wraps the folder: what else it holds is under it, as a .NET project is the folder of its Atlas.Grid.csproj */
   stored?: string | readonly string[];
   /* the other endings a file of an item of the kind may have, where stored is one ending: a file with one of them
-     under a level that takes the kind is an item of it too, as .ily beside .ly (etalii.adp spec 120) */
+     under a level that takes the kind is an item of it too, as .ily beside .ly (etalii.adp spec 120). Where stored is
+     the files of a folder, the names the first of them had before: one is read where the file of now is not there */
   also?: readonly string[];
   /* what an item of the kind opens in, and what that is; a kind without one shows what it holds */
   tool?: string;

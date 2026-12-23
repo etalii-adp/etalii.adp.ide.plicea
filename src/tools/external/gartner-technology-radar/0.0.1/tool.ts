@@ -8,7 +8,8 @@ export const kind = {
   label: 'Gartner Technology radar',
   icon: 'hypecycle',
   colour: 'orange',
-  stored: '.radar.yaml',
+  stored: '.radar',
+  also: ['.radar.yaml'],
   tool: 'hype',
   word: 'Diagram',
   areas: ['Knowledge management'],
@@ -28,6 +29,7 @@ export const offered = 7;
 /* the system tools of the IDE it reaches (src/core/loader/system.ts) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-links', range: '>=0.0.1 <1.0.0' },

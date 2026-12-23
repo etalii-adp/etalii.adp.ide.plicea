@@ -37,6 +37,7 @@ import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
 import {
   inSentence,
+  isOwnAdp,
   keptName,
   keptNames,
   PREVIEW_FILE,
@@ -349,7 +350,7 @@ export async function add(
       steps.push({ do: 'write', path: join(path, keptName(file, disked)), bytes: text.fresh(starts), base: null });
     }
     sheet.settings.children.push({ id, folder: disked });
-  } else if (kind.storedSuffix === SETTINGS_FILE) {
+  } else if (isOwnAdp(kind)) {
     /* one new file that says what it is, and one new line that names it */
     const own = stampDocument(starter, { id, name, kind: kind.type });
     steps.push({ do: 'write', path, bytes: text.fresh(own), base: null });

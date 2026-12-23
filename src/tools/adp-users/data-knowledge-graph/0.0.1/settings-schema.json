@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/data-knowledge-graph/settings-schema.json",
   "title": "Knowledge graph",
-  "description": "The settings of a knowledge graph, as its .adp file keeps them. It is kept as a folder with graph.yaml, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
+  "description": "The settings of a knowledge graph, as its .adp file keeps them. It is kept as a folder with graph.adp, and this file is the .adp in that folder. The .user.adp beside it is checked with #/$defs/userSettings.",
   "type": "object",
   "allOf": [
     {

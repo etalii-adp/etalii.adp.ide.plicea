@@ -18,7 +18,7 @@ import { items } from '../service/items/items';
 const FOLDER = 'examples/atlas-platform/documentation';
 const bytes = (path: string): Promise<Uint8Array> => readFile(`${FOLDER}/${path}`);
 const example = async (): Promise<PdfDocument> =>
-  agent.read(await readFile(`${FOLDER}/data-quality-policy.pdf.json`, 'utf8'));
+  agent.read(await readFile(`${FOLDER}/data-quality-policy.adp`, 'utf8'));
 const besideBytes = (path: string): Promise<Uint8Array | undefined> => bytes(path).catch(() => undefined);
 const found = async (document: PdfDocument): Promise<readonly Finding[]> =>
   (await checks({ text: '', document, besideBytes })) as readonly Finding[];

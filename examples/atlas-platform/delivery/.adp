@@ -11,8 +11,8 @@ children:
   - { id: 6ej31ceniiduu9oi9gk35lgvy, file: release-work.adp }
   - { id: k2wmtdojl1sp7i94kd0twq1tq, file: platform-roadmap.tml, name: "Platform roadmap", kind: adp/knowledge-timeline@0.0.1 }
   - { id: kyw2mnnpmogrnv8bo90dqvh1a, file: release-dependencies.dgr, name: "Release dependencies", kind: adp/knowledge-dependency-graph@0.0.1 }
-  - { id: 5rq0wkv8n3hda1yt7ue2mgo6j, file: teams.org.json, name: "Teams", kind: adp/knowledge-org-structure@0.0.1 }
-  - { id: 44y9ifknh0entujdu0az09346, file: platform-budget.skv, name: "Platform budget", kind: adp/process-sankey@0.0.1 }
+  - { id: 5rq0wkv8n3hda1yt7ue2mgo6j, file: teams.adp }
+  - { id: 44y9ifknh0entujdu0az09346, file: platform-budget.adp }
 canvas:
   - { from: kyw2mnnpmogrnv8bo90dqvh1a, to: k2wmtdojl1sp7i94kd0twq1tq }
   - { from: 4zazcjyn380diwty3eeqs8zvg, to: 3vjasbpo6xcocb0jnk9do62sy }

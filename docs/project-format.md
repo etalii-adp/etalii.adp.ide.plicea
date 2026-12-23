@@ -229,7 +229,7 @@ The six web pages of the examples, Home, Outage map, My usage, Report an outage 
 
 ## 11. A knowledge table: a document that is an `.adp` of its own
 
-A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. Two kinds are kept this way, a knowledge table (this section) and a Scribbles document (section 13). Which of them a file is, is said by the `kind` its file names: `src/core/disk/document.ts` reads what identifies a document, which is the same for both, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
+A document that is an `.adp` of its own is one file, `<name>.adp`, in the folder of its level, beside the other documents: it holds what identifies the document (its `id`, `name`, `kind`, `icon` and `colour`, as the `.adp` of a folder does) and everything in it. A knowledge table (this section), a Scribbles document (section 13), a cascading dependency graph (section 17) and the kinds section 19 lists are kept this way. Which of them a file is, is said by the `kind` its file names: `src/core/disk/document.ts` reads what identifies a document, which is the same for all, and reads and writes the rest by the form of that kind. A file that names another kind is the error of 11.8.
 
 A document that is an `.adp` of its own is read by its tool, and no person reads it as text first: it is read up to 16 MB, where a file that opens as text is read up to 2 MB. A larger one is the error of 11.8 and of 13.8, and says so: `It is larger than 16 MB, which is the most that is read as a document.` The `.adp` of a folder and `.user.adp` are text as every text is.
 
@@ -921,25 +921,53 @@ Plicea keeps one thing in the document that the definition does not name: where 
 
 A document of the tool this one replaced, `adp/knowledge-requirements@0.0.1`, a JSON file of goals and requirements, is still read: it is shown as the items and requirements it holds, and written in this form with its first change.
 
-## 19. A PDF document: a JSON file that names a PDF file
+## 19. A document whose file is YAML
 
-A PDF document (`adp/document-pdf`) is one file ending in `.pdf.json`, an element of its level. It names a PDF file of the project and holds the passages of it that are marked. The PDF file itself is a file like any other, which Plicea never changes:
+A tool whose document is plain data, as the nodes and flows of a Sankey diagram, keeps it in a file of YAML 1.2 (`src/core/disk/yaml-document.ts`). These rules say how such a file is named and written, for every tool that comes:
 
-```json
-{
-  "pdf": "data-quality-policy.pdf",
-  "passages": [
-    {
-      "id": "511lpmp5pj8iildl5d1ltnvhl",
-      "name": "Missing readings",
-      "page": 1,
-      "quote": "When more than two percent of the readings of a day are missing, the demand forecast of the next day is no longer reliable.",
-      "before": "A gap in the meter readings does not stay where it began. ",
-      "after": " The forecast error then grows",
-      "kind": "sentence"
-    }
-  ]
-}
+- The file is YAML, unless something else was decided for the kind.
+- Its ending is `.adp`, unless the kind has an ending of its own. The file is then a document that is an `.adp` of its own (section 11): the keys that identify it come first, then the document's own.
+- A file that says something about another file has that file's name and the ending `.adp`: what is marked in `policy.pdf` is in `policy.adp`.
+- A file about a folder that is about one thing of it says that thing before the ending: `<name>.structure.adp`.
+- A key of the document is a line. A list has each of its entries on a line of its own, between braces, so that two people who each add one merge without a conflict. A list that is in the file twice, as a merge can leave it, is read as one.
+
+```yaml
+id: 44y9ifknh0entujdu0az09346
+name: "Platform budget"
+kind: adp/process-sankey@0.0.1
+sankey: 1
+nodes:
+  - { id: 5wnllhsalcjrv9qjy8ctll02a, name: Grants, color: green }
+flows: []
+```
+
+| Kind | Its file | What was read before, and still is |
+| --- | --- | --- |
+| Sankey diagram | `<name>.adp` | `<name>.skv`, JSON |
+| Organization structure | `<name>.adp` | `<name>.org.json`, JSON |
+| PDF document | `<name>.adp`, beside its PDF file | `<name>.pdf.json`, JSON |
+| .NET C# Project Structure | `<name>.structure.adp` | `<name>.netstructure`, JSON |
+| Timeline | `<name>.tml` | The same file with JSON in it |
+| Dependency graph | `<name>.dgr` | The same file with JSON in it |
+| Causal loop diagram | `<name>.cld` | The same file with JSON in it |
+| Gartner Technology radar | `<name>.radar` | `<name>.radar.yaml`, with JSON in it |
+| Gartner hype cycle graph | `<name>.ghg` | The same file with JSON in it |
+| Graph view | `<name>.gview` | The same file with JSON in it |
+| Knowledge graph | `graph.adp` in its folder, whose own `.adp` says what it is | `graph.yaml` in its folder, with JSON in it |
+
+A file with an older ending keeps its name, and one ending in `.skv`, `.org.json`, `.pdf.json` or `.netstructure` stays JSON; any other is written as YAML with its first change.
+
+### 19.1 A PDF document: a file about a PDF file
+
+A PDF document (`adp/document-pdf`) names a PDF file of the project and holds the passages of it that are marked. The PDF file itself is a file like any other, which Plicea never changes:
+
+```yaml
+id: c3h4uradglho8pxqbgl8adzff
+name: "Data quality policy"
+kind: adp/document-pdf@0.0.1
+pdf: "data-quality-policy.pdf"
+passages:
+  - { id: 511lpmp5pj8iildl5d1ltnvhl, name: "Missing readings", page: 1, quote: "When more than two percent of the readings of a day are missing, the demand forecast of the next day is no longer reliable.", before: "A gap in the meter readings does not stay where it began. ", after: " The forecast error then grows", kind: sentence }
 ```
 
 | Key | What it holds |

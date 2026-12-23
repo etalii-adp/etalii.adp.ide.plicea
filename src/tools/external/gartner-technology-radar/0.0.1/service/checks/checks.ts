@@ -1,4 +1,4 @@
-/* What is wrong in a technology radar's .radar.yaml: its trends, each with a name, how far along the curve it is (0 to
+/* What is wrong in a technology radar's .radar: its trends, each with a name, how far along the curve it is (0 to
    100) and how long it has to go to the plateau. */
 import type { DocumentChecks } from '../../../../../../core/platform/service/statement';
 import {

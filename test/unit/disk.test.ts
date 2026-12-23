@@ -1244,9 +1244,9 @@ test('a kind kept as the files of a folder has those files for itself, and of th
   /* its own files stay its own whatever the level is said to take */
   assert.deepEqual(unentered(pipeline, inFlow, ['adp/analysis-query']), ['other.sql']);
   const graph = settingsFor(A, 'Graph', kindNamed('kgraph').type);
-  const inGraph = files('.adp', 'graph.yaml', `a${kindNamed('graphview').storedSuffix}`, 'c.sql', 'd.md');
+  const inGraph = files('.adp', 'graph.adp', `a${kindNamed('graphview').storedSuffix}`, 'c.sql', 'd.md');
   assert.deepEqual(unentered(graph, inGraph), [`a${kindNamed('graphview').storedSuffix}`]);
-  assert.deepEqual(readLevel('', graph, inGraph, CATALOGUE).files, ['.adp', 'c.sql', 'd.md', 'graph.yaml']);
+  assert.deepEqual(readLevel('', graph, inGraph, CATALOGUE).files, ['.adp', 'c.sql', 'd.md', 'graph.adp']);
   /* a group takes any kind when nobody says what it takes */
   assert.deepEqual(unentered(group(A, 'Data'), files('.adp', 'c.sql', 'd.md')), ['c.sql', 'd.md']);
 });

@@ -33,7 +33,8 @@ export interface ItemsForm<D = unknown> {
   /* a document from the text of its file, and the text of its file from a document: the tool's own, as its agent form
      reads and writes it */
   readonly read: (text: string) => D;
-  readonly write: (document: D) => string;
+  /* was: the text the file has, which a file that says itself what its item is keeps that of */
+  readonly write: (document: D, was?: string) => string;
   /* the items of a document that can be linked, in the order a person reads them */
   items: (document: D) => readonly LinkableItem[];
   /* the document with an item updated, and every reference to its id in it, where it holds the item; undefined where it

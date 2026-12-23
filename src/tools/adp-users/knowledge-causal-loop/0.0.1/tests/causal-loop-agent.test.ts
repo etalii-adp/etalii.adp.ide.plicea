@@ -80,7 +80,7 @@ test('a variable taken away takes its arrows; what cannot be done is said, and n
 
 test('a document is read from its file and written as the tool writes it', () => {
   assert.deepEqual(agent.read(agent.write(START)), START);
-  assert.equal(agent.write(START), JSON.stringify(START, null, 2) + '\n');
+  assert.deepEqual(agent.read(JSON.stringify(START, null, 2) + '\n'), START, 'an older file, in JSON');
   assert.throws(() => agent.read('{"variables": []}'), /variables, links and loops/);
 });
 

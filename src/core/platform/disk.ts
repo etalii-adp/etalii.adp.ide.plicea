@@ -16,6 +16,20 @@ export interface DiskForm<D> {
   /* the document with what it names of items that are gone left out, where it names items of the project (a copy of
      an example holds only some of them); a document that names none is as it was */
   without?: (document: D, held: (id: string) => boolean) => D;
+  /* how the text of a file is what the tool reads, where the tool does not read the file itself: its document is plain
+     data, and its file is YAML (src/core/disk/yaml-document.ts, yamlForm) */
+  text?: TextForm<D>;
+}
+
+/* the text of a document's file, read and written without the name of its item: what the storage, the agent, the checks,
+   the links and a collaboration read a file with */
+export interface TextForm<D> {
+  /* what the file holds of the document; throws why, in words for a person, where it cannot be read */
+  read: (source: string) => unknown;
+  /* the text of the file from a document, where was is the text it had: what that says of the item stays as it is */
+  write: (document: D, was?: string) => string;
+  /* the text of the file of a document that is shared, by what the host says of it */
+  shared: (identity: DocumentIdentity, document: D) => string;
 }
 
 /* What a tool provides whose document is the files of a folder beside the folder's .adp (project-format.md, section

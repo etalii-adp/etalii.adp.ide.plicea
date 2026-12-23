@@ -29,7 +29,7 @@ This file lists the 82 kinds of the catalogue (the `tool.ts` of each folder unde
 | Ontology model | `adp/data-ontology@0.0.1` | A folder with `model.did`, `shapes.ttl` | Diagram | Entity type |
 | OWL Ontology | `adp/data-ontology-owl@0.0.1` | One file, `*.ttl` | Designer |  |
 | Vocabulary | `adp/data-vocabulary@0.0.1` | One file, `*.skos.ttl` | Editor |  |
-| Knowledge graph | `adp/data-knowledge-graph@0.0.1` | A folder with `graph.yaml` | Designer | Graph view, Graph query |
+| Knowledge graph | `adp/data-knowledge-graph@0.0.1` | A folder with `graph.adp` | Designer | Graph view, Graph query |
 | Graph view | `adp/data-graph-view@0.0.1` | One file, `*.gview` | Diagram |  |
 | Graph query | `adp/data-graph-query@0.0.1` | One file, `*.gql` | Editor |  |
 | GeoJSON data | `adp/data-gis-geojson@0.0.1` | One file, `*.geojson` | Designer |  |
@@ -105,13 +105,13 @@ This file lists the 82 kinds of the catalogue (the `tool.ts` of each folder unde
 | Scribbles | `adp/knowledge-scribbles@0.0.1` | One file, `*.adp` | Diagram |  |
 | Wardley map | `adp/knowledge-wardley-map@0.0.1` | One file, `*.owm` | Diagram |  |
 | Causal loop diagram | `adp/knowledge-causal-loop@0.0.1` | One file, `*.cld` | Diagram |  |
-| Organization structure | `adp/knowledge-org-structure@0.0.1` | One file, `*.org.json` | Diagram |  |
+| Organization structure | `adp/knowledge-org-structure@0.0.1` | One file, `*.adp` | Diagram |  |
 
 ## Gartner
 
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
-| Gartner Technology radar | `adp/gartner-technology-radar@0.0.1` | One file, `*.radar.yaml` | Diagram |  |
+| Gartner Technology radar | `adp/gartner-technology-radar@0.0.1` | One file, `*.radar` | Diagram |  |
 | Gartner hype cycle graph | `adp/gartner-hype-cycle-graph@0.0.1` | One file, `*.ghg` | Diagram |  |
 
 ## Requirements
@@ -136,7 +136,7 @@ This file lists the 82 kinds of the catalogue (the `tool.ts` of each folder unde
 
 | Kind | Type | Kept as | Opens in | Takes |
 | --- | --- | --- | --- | --- |
-| Sankey diagram | `adp/process-sankey@0.0.1` | One file, `*.skv` | Diagram |  |
+| Sankey diagram | `adp/process-sankey@0.0.1` | One file, `*.adp` | Diagram |  |
 
 ## Science
 
@@ -152,7 +152,7 @@ This file lists the 82 kinds of the catalogue (the `tool.ts` of each folder unde
 | --- | --- | --- | --- | --- |
 | Markdown document | `adp/document-markdown@0.0.1` | One file, `*.md` | Editor |  |
 | SVG drawing | `adp/document-svg@0.0.1` | One file, `*.svg` | Designer |  |
-| PDF document | `adp/document-pdf@0.0.1` | One file, `*.pdf.json` | Designer |  |
+| PDF document | `adp/document-pdf@0.0.1` | One file, `*.adp` | Designer |  |
 | Image | `adp/document-image@0.0.1` | One file, `*.png` | Designer |  |
 | HTML document | `adp/document-html@0.0.1` | One file, `*.html` | Editor |  |
 
@@ -170,7 +170,7 @@ This file lists the 82 kinds of the catalogue (the `tool.ts` of each folder unde
 | .NET Project | `adp/code-net-project@0.0.1` | A folder with `*.csproj` | Designer | C# file, .NET C# Project Structure |
 | .NET Package Management | `adp/code-net-packages@0.0.1` | One file, `Directory.Packages.props` | Designer |  |
 | Node.JS Solution | `adp/code-nodejs-solution@0.0.1` | One file, `package.json` | Designer |  |
-| .NET C# Project Structure | `adp/code-net-project-structure@0.0.1` | One file, `*.netstructure` | Diagram |  |
+| .NET C# Project Structure | `adp/code-net-project-structure@0.0.1` | One file, `*.structure.adp` | Diagram |  |
 | Node.JS Project | `adp/code-nodejs-project@0.0.1` | A folder with `./package.json` | Designer | TypeScript file |
 | Rust Solution | `adp/code-rust-solution@0.0.1` | One file, `Cargo.toml` | Designer |  |
 | Rust Project | `adp/code-rust-project@0.0.1` | A folder with `./Cargo.toml` | Designer | Rust file |

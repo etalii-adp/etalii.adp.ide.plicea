@@ -16,6 +16,7 @@ import {
   textArg,
   withMeta,
 } from '../../../../../../core/platform/service/agent-kit';
+import { form } from '../../disk/disk';
 import { meta } from './meta';
 import type { LineType, OrgDocument, UnitType } from '../../document';
 import {
@@ -555,13 +556,13 @@ export const agent: AgentForm<Doc> = {
   about:
     'An organization structure is an org chart: units, each under the unit it belongs to, so that together they make one hierarchy or several. A unit is of the structure (organization, division, department, team), of the people (position, person) or logical (function, committee, project), which groups people and units across the structure. Beside the hierarchy, lines join units: a dotted line of reporting, a membership of a logical unit, or working together. The chart lays itself out; there are no places to set. Read a chart before you change it. Name a unit by its id where you can.',
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { units: [], lines: [] };
+    const doc: unknown = source.trim() ? form.text.read(source) : { units: [], lines: [] };
     if (!isDocument(doc)) {
       throw new Error('An organization structure has units and the lines between them.');
     }
     return doc as Doc;
   },
-  write: doc => JSON.stringify(doc, null, 2) + '\n',
+  write: form.text.write,
   describe,
   functions: withMeta(functions, meta),
 };

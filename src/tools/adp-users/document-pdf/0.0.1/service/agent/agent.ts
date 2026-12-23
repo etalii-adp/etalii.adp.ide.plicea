@@ -25,6 +25,7 @@ import {
 import { KIND_LABELS, markPassage, removePassages } from '../../client/operations';
 import type { PassageKind, PdfDocument } from '../../document';
 import { isPdfDocument } from '../collaborate/objects';
+import { form } from '../../disk/disk';
 import { meta } from './meta';
 
 type Doc = PdfDocument;
@@ -275,13 +276,13 @@ export const agent: AgentForm<Doc> = {
   about:
     'A PDF document shows a PDF file of the project and keeps the passages marked in it: sentences, paragraphs and other words, each with an id and a name. The PDF file itself is never changed. Read what the file says with read_pages or find_text, mark what matters with mark_passages, and link a marked passage with items of other documents by link_items, so that a person goes from the item to the very sentence.',
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { pdf: '', passages: [] };
+    const doc: unknown = source.trim() ? form.text.read(source) : { pdf: '', passages: [] };
     if (!isPdfDocument(doc)) {
       throw new Error('A PDF document names a PDF file and holds the passages marked in it.');
     }
     return doc;
   },
-  write: doc => JSON.stringify(doc, null, 2) + '\n',
+  write: form.text.write,
   describe,
   functions: withMeta(functions, meta),
 };
