@@ -878,8 +878,17 @@ export class DiskProject {
     try {
       looked = await filled<Looked>(
         async () => {
-          const opened = await open(file).catch(() => null);
+          let gone = false;
+          const opened = await open(file).catch((error: unknown) => {
+            gone = (error as NodeJS.ErrnoException).code === 'ENOENT';
+            return null;
+          });
           try {
+            /* A file that was taken away after its folder was listed is no other file: that it is gone is told once, by
+               the next reading of the folder. */
+            if (gone && node.seen !== undefined && !again) {
+              return unasked(node.seen);
+            }
             const about = await opened?.stat();
             const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
             /* what is wrong with a file that is an .adp of its own is said where its level is read */
