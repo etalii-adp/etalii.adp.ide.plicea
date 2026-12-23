@@ -136,4 +136,6 @@ jobs:
           path: ${{ runner.temp }}/diagnose/logs
           if-no-files-found: ignore
       - name: Say whether a run failed
-        run: test "${failed:-1}" = 0 || { echo "::error::$failed of ${{ inputs.runs }} runs failed"; exit 1; }
+        env:
+          RUNS: ${{ inputs.runs }}
+        run: test "${failed:-1}" = 0 || { echo "::error::$failed of $RUNS runs failed"; exit 1; }
