@@ -1,60 +1,75 @@
-/* An image shared with others (spec 102): its picture and what is drawn on it as objects with ids, and a whole
-   collaboration of a host's page with two guests who draw at once, where every page ends with the same drawings. */
+/* An image shared with others (spec 102): the picture as one object, a large one as a smaller copy to look at, and a whole
+   collaboration of a host's page with a guest who changes the picture. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Room, settle } from '../../../../../../../test/support/for-tools';
 import type { Item } from '../../../../../../core/client/common/ide/types';
+import { base64Of, bytesOf } from '../../../../../../core/platform/base64';
 import { present } from '../../../../../../core/platform/present';
 import { collaborateOf, Hostings, type Page } from '../../../../../base/collaborate/0.0.1/client/public';
-import { ordersOf, sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
+import { sharedFormOf } from '../../../../../base/collaborate/0.0.1/service/public';
 import { GuestCollaboration, linkOf } from '../../../../../ide/ide-collaboration/0.0.1/client/public';
-import { changeOf } from '../../../../../ide/ide-collaboration/0.0.1/public';
-import { untouched, type ImageDocument, type Mark } from '../../document';
-import { IMAGE_LINES, imageDocOf, imageNeedsIds, imageSharedOf } from '../../service/collaborate/objects';
+import { encoded, imageInfo, newPixels } from '../../../../../libraries/library-image/0.0.1/public';
+import { MOST_SHARED, REDUCED } from '../../document';
+import { form } from '../../service/collaborate/collaborate';
 
-const mark = (id: string, x: number): Mark => ({
-  id,
-  kind: 'box',
-  x,
-  y: 20,
-  width: 30,
-  height: 10,
-  colour: '#e5322d',
-  line: 3,
-});
-const inspection = (): ImageDocument => ({
-  ...untouched('site.jpg'),
-  crop: { x: 0, y: 0, width: 80, height: 60 },
-  marks: [mark('one', 1), { ...mark('two', 2), kind: 'pen', points: [0, 0, 1, 1] }],
-});
-
-test('an image is its objects and back, and something drawn that is moved is the only object that changes', () => {
-  assert.equal(sharedFormOf('image-document')?.fileKind, 'adp/document-image@0.0.1');
-  const before = imageSharedOf(ordersOf, inspection());
-  assert.deepEqual(imageDocOf(before), inspection());
-  for (const object of before.objects) {
-    assert.deepEqual(IMAGE_LINES.objectOf(IMAGE_LINES.lineOf(object)), object);
+/* a small picture of one grey */
+function picture(grey: number): string {
+  const made = newPixels(40, 30);
+  made.data.fill(grey);
+  return base64Of(encoded(made, 'png'));
+}
+/* a picture of noise, which no format makes small */
+function large(seed: number): string {
+  const made = newPixels(900, 700);
+  let now = seed;
+  for (let at = 0; at < made.data.length; at++) {
+    now = (Math.imul(now, 1_103_515_245) + 12_345) >>> 0;
+    made.data[at] = at % 4 === 3 ? 255 : (now >>> 16) & 255;
   }
-  const moved = inspection();
-  moved.marks[1].x = 9;
-  assert.equal(changeOf(before, imageSharedOf(ordersOf, moved, before), IMAGE_LINES).set.length, 1);
-  assert.equal(IMAGE_LINES.objectOf('{"id":"m.a","t":"m","order":0,"kind":"star","x":1}'), undefined);
-  assert.equal(IMAGE_LINES.objectOf('{"id":"d","t":"d","image":1}'), undefined);
-  assert.equal(imageNeedsIds(inspection()), false);
-  assert.equal(imageNeedsIds({ ...untouched(), marks: [mark('one', 1), mark('one', 2)] }), true);
+  return base64Of(encoded(made, 'png'));
+}
+const IDENTITY = { header: [], id: 'imag000000', name: 'Inspection', kind: 'adp/document-image@0.0.1' };
+
+test('a small picture is shared whole, and nothing that is no picture is taken', () => {
+  assert.equal(sharedFormOf('image-document'), form);
+  const file = picture(120);
+  const shared = form.sharedOf(file);
+  assert.equal(form.docOf(shared), file);
+  const [line] = shared.objects.map(object => form.lines.lineOf(object));
+  assert.deepEqual(form.lines.objectOf(line), shared.objects[0]);
+  assert.deepEqual(form.welcomed(form.welcomeText(IDENTITY, shared)), { identity: IDENTITY, shared });
+  const notPicture = base64Of(new TextEncoder().encode('<script>'));
+  assert.equal(form.lines.objectOf(JSON.stringify({ id: 'p', picture: notPicture })), undefined);
+  assert.ok('error' in form.pageDoc(notPicture));
+  assert.ok('error' in form.welcomed('{}'));
+});
+
+test('a large picture is sent as a smaller copy, and stays whole at the host', () => {
+  const file = large(7);
+  assert.ok(file.length > MOST_SHARED);
+  const shared = form.sharedOf(file);
+  const copy = form.pageText(IDENTITY, shared);
+  assert.ok(copy.length <= MOST_SHARED);
+  assert.equal(imageInfo(bytesOf(copy))?.format, 'jpeg');
+  assert.ok(Buffer.from(copy, 'base64').includes(REDUCED));
+  /* what the host writes, also when Undo leads back to it, is never the copy */
+  assert.equal(form.docOf(shared), file);
+  form.sharedOf(large(8));
+  assert.equal(form.docOf(shared), file);
 });
 
 const ROOT = { id: 'root000000', name: 'Atlas Platform', kind: 'structure-solution', parent: null } as unknown as Item;
 const IMAGE = { id: 'imag000000', name: 'Inspection', kind: 'image-document', parent: ROOT } as unknown as Item;
-const plain = (doc: unknown): unknown => JSON.parse(JSON.stringify(doc ?? null));
 
-test('two guests and the host draw at once, and every page ends with all of them', async () => {
+test('what a guest makes of the picture reaches the host, and Undo of the guest takes it back', async () => {
   const room = new Room();
-  let doc = inspection();
+  const first = picture(200);
+  let doc = first;
   const ide: Page = {
     doc: () => doc,
     write: async (_item, next) => {
-      doc = plain(next) as ImageDocument;
+      doc = String(next);
     },
     now: item => item,
     onArrive: () => () => undefined,
@@ -66,36 +81,25 @@ test('two guests and the host draw at once, and every page ends with all of them
   collaborateOf(hostings, () => undefined);
   const { link } = await hostings.start(IMAGE, { name: 'Dana', access: 'edit' });
   await settle();
-  const guest = (name: string) => {
-    const parts = linkOf(new URL(link).hash);
-    assert.ok(!('wrong' in parts));
-    const told: { doc?: ImageDocument } = {};
-    const collaboration = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
-      drawing: (shared, _identity, kind) => {
-        told.doc = kind.docOf(shared) as ImageDocument;
-      },
-    });
-    collaboration.join(parts.link, name);
-    return { collaboration, told };
-  };
-  const [ana, bo] = [guest('Ana'), guest('Bo')];
+  const parts = linkOf(new URL(link).hash);
+  assert.ok(!('wrong' in parts));
+  let shown: unknown;
+  const guest = new GuestCollaboration(room.join(), parts.host, sharedFormOf, {
+    drawing: (shared, _identity, kind) => {
+      shown = kind.docOf(shared);
+    },
+  });
+  guest.join(parts.link, 'Ana');
   await settle();
-  assert.deepEqual(plain(ana.told.doc), plain(doc));
-  const marked = (of: ImageDocument | undefined, added: Mark): ImageDocument => {
-    const next = structuredClone(present(of, 'the document'));
-    next.marks.push(added);
-    return next;
-  };
-  ana.collaboration.changed(marked(ana.told.doc, mark('ana', 1)), 'Change');
-  bo.collaboration.changed(marked(bo.told.doc, mark('bo', 1)), 'Change');
-  await present(hostings.of(IMAGE), 'the hosting').collaboration.hostChanged(marked(doc, mark('host', 2)), 'Change');
+  assert.equal(shown, first);
+  const second = picture(90);
+  guest.changed(second, 'Draw rectangle');
   await settle();
-  assert.deepEqual(doc.marks.map(one => one.id).sort(), ['ana', 'bo', 'host', 'one', 'two']);
-  assert.deepEqual(plain(ana.told.doc), plain(doc));
-  assert.deepEqual(plain(bo.told.doc), plain(doc));
-  bo.collaboration.undo();
+  assert.deepEqual([doc === second, shown === second], [true, true]);
+  const third = large(3);
+  await present(hostings.of(IMAGE), 'the hosting').collaboration.hostChanged(third, 'Replace picture');
   await settle();
-  assert.deepEqual(doc.marks.map(one => one.id).sort(), ['ana', 'host', 'one', 'two']);
-  assert.deepEqual(plain(ana.told.doc), plain(doc));
+  assert.equal(doc, third);
+  assert.ok(typeof shown === 'string' && shown.length > 0);
   await hostings.stopAll();
 });

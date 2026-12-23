@@ -10,7 +10,7 @@ import { newDiskName } from '../../disk/names';
 import type { Folder, Part } from '../../disk/project';
 import { SHARED_HEADER, type Settings } from '../../disk/settings';
 import type { Kind } from '../../storage/gen/adp/storage/v1/catalogue_pb';
-import { keptName, SETTINGS_FILE } from '../../storage/rules';
+import { isOwnAdp, keptName } from '../../storage/rules';
 import { toolOf as typeOf } from '../../platform/kind';
 import { present } from '../../platform/present';
 
@@ -23,9 +23,11 @@ let tools: Map<string, Kind> | undefined;
 const toolKind = (kindName: string): Kind | undefined =>
   (tools ??= new Map(catalogue().kinds.map(kind => [kind.name, kind]))).get(kindName);
 /* The file a document is kept as, by the kind it is of: text that ends in a line end, and what a tool reads as JSON
-   over several lines, so that a change to it is a change of a few lines. */
+   over several lines, so that a change to it is a change of a few lines. A file that is no text (Kind.binary) is not
+   written as one: it is empty until its bytes are. */
 export function keptAs(kindName: string, document: string): string {
-  return keptOf(toolKind(kindName) ?? { tool: '', storedSuffix: '' }, document, () => '');
+  const kind = toolKind(kindName);
+  return kind?.binary ? '' : keptOf(kind ?? { tool: '', storedSuffix: '' }, document, () => '');
 }
 
 /* what a new element that is kept as the files of a folder starts with: its files, and what its .adp says of it
@@ -85,7 +87,7 @@ export function partOf(given: Given, disk: string, kinds: ReadonlyMap<string, Ki
   if (!asFolder(kind)) {
     part.text = keptAs(kind.name, given.document ?? '');
     /* a kind that is kept as an .adp of its own says its id, name, kind and icon in that file */
-    if (kind.storedSuffix === SETTINGS_FILE) {
+    if (isOwnAdp(kind)) {
       part.adp = true;
     }
     return part;

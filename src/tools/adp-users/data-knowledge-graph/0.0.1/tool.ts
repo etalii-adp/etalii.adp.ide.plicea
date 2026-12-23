@@ -7,7 +7,8 @@ export const kind = {
   label: 'Knowledge graph',
   icon: 'network',
   colour: 'purple',
-  stored: ['graph.yaml'],
+  stored: ['graph.adp'],
+  also: ['graph.yaml'],
   tool: 'kgraph',
   word: 'Designer',
   takes: ['graphview', 'graphquery'],
@@ -21,6 +22,7 @@ export const at = 110;
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-settings', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-hierarchy', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },

@@ -14,6 +14,9 @@ export const PREVIEW_FILE = 'preview.cache';
    and .user.adp what a person set for themselves. */
 export const isAdpDocument = (name: string): boolean =>
   name.endsWith(SETTINGS_FILE) && name !== SETTINGS_FILE && name !== USER_SETTINGS_FILE;
+/* true for a kind whose file is such a document: its ending is .adp, or ends in it, as .structure.adp */
+export const isOwnAdp = (kind: { readonly storedSuffix?: string }): boolean =>
+  !!kind.storedSuffix?.endsWith(SETTINGS_FILE);
 /* A registration (etalii.adp FBL, the .adp registration): a file with that ending too, beside the file of another format
    that a tool reads and writes, whose first line names the tool type alone, as etalii/hierarchical-requirement. It is
    no document of its own and no settings of Plicea: a file beside the elements, which its tool reads with its

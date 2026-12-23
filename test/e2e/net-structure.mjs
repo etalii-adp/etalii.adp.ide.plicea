@@ -6,6 +6,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
+import { parse } from 'yaml';
 import { expand, row } from './page.mjs';
 import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './program.mjs';
 
@@ -13,9 +14,9 @@ const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
 const PROJECT = 'applications/Atlas.Grid/src/Atlas.Grid/';
-const FILE = PROJECT + 'Structure.netstructure';
+const FILE = PROJECT + 'Atlas.Grid.structure.adp';
 
-const canvas = async (clone, file = FILE) => JSON.parse(await readFile(join(clone.folder, file), 'utf8'));
+const canvas = async (clone, file = FILE) => parse(await readFile(join(clone.folder, file), 'utf8'));
 /* a canvas on disk once it is what is asked of it: a change is written a moment after it is made */
 async function onDisk(clone, is, what, file) {
   let now;

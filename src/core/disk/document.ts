@@ -5,7 +5,7 @@
    tool set names for it (a knowledge table, which is what every such file was before a second kind was kept this
    way), and says what is wrong with it in that form's words. Nothing here reads a disk. */
 import { allShared, once, toolsReady } from '../loader/set';
-import type { DiskForm, FormRead } from '../platform/disk';
+import type { DiskForm, FormRead, TextForm } from '../platform/disk';
 import type { DocumentIdentity } from './identity';
 import { kindKnown } from './entry-keys';
 import { toolOf } from '../platform/kind';
@@ -101,6 +101,12 @@ const formOf = (kind: string): Form => {
    read (etalii.adp spec 116, part I), with the form a file that names no kind is read as; nothing where they are here
    already, as everywhere but such a page. */
 export const formsReady = (kinds: readonly string[]): Promise<void> | undefined => toolsReady(kinds.map(toolOf));
+/* how the text of a file of a kind is read and written where that file is YAML (yaml-document.ts); nothing for a kind
+   whose tool reads its file another way, and on a page before the tool's form is there (formsReady) */
+export const textFormOf = (kind: string): TextForm<AdpDocument> | undefined => {
+  const type = toolOf(kind);
+  return Object.hasOwn(FORMS(), type) ? FORMS()[type].text : undefined;
+};
 /* what a document's file holds, from its text */
 export const readDocument = (source: string): DocumentRead => formOf(KIND.exec(source)?.[1] ?? '').read(source);
 /* the text of a document's file: what identifies it, and what it holds in the form of its kind */

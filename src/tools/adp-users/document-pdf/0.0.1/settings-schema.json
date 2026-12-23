@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://plicea.net/tools/adp/document-pdf/settings-schema.json",
   "title": "PDF document",
-  "description": "The settings of a PDF document, as its .adp file keeps them. It is kept as one file, *.pdf.json, beside the PDF file it shows, so it has no folder of its own. The experiment writes no .adp file for it; this is what one would hold.",
+  "description": "What the .adp file of a PDF document says of the element: its id, name, kind, icon and the colour of its icon. A PDF document is kept as one file, <name>.adp, in YAML, which holds the document after them (project-format.md, section 19); it has no folder of its own.",
   "type": "object",
   "allOf": [
     {
@@ -13,11 +13,46 @@
     "kind": {
       "const": "adp/document-pdf@0.0.1"
     },
-    "file": {
-      "description": "The name of its file, where that is not made from its name. It ends in .pdf.json.",
-      "type": "string",
-      "$ref": "../tools-settings-common-schema.json#/$defs/fileName",
-      "pattern": "\\.pdf\\.json$"
+    "pdf": {
+      "description": "The PDF file, by its path from the folder this file is in.",
+      "type": "string"
+    },
+    "passages": {
+      "description": "The passages that are marked, one to a line.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "page",
+          "quote"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "quote": {
+            "type": "string"
+          },
+          "before": {
+            "type": "string"
+          },
+          "after": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          }
+        }
+      }
     }
   },
   "unevaluatedProperties": false

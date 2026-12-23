@@ -627,7 +627,7 @@ const listing: Listed[] = [
   { name: 'assets', folder: true },
   { name: 'plan.md', folder: false },
   { name: 'ask.prompt.md', folder: false },
-  { name: 'picture.png', folder: false },
+  { name: 'picture.webp', folder: false },
 ];
 
 test('a level is what its .adp enters, then the folders and the files nobody entered', () => {
@@ -650,7 +650,7 @@ test('a level is what its .adp enters, then the folders and the files nobody ent
   assert.notEqual(read.items[4].id, readLevel('other', level, listing, CATALOGUE).items[4].id);
   assert.match(read.items[4].id, /^[0-9a-z]{25}$/);
   /* a folder without an .adp, a file of no kind and the folder's own files are beside the elements */
-  assert.deepEqual(read.files, ['.adp', '.user.adp', 'picture.png']);
+  assert.deepEqual(read.files, ['.adp', '.user.adp', 'picture.webp']);
   assert.deepEqual(
     read.carried.map(one => [one.id, one.settings, one.path]),
     [
@@ -1013,7 +1013,7 @@ test('two readings of a level differ by what was created, renamed, entered, dele
   );
   assert.deepEqual(turned.upserted, []);
   assert.deepEqual(turned.order?.slice(0, 2), [B, A]);
-  assert.deepEqual(turned.files, ['.adp', '.user.adp', 'notes.txt', 'picture.png']);
+  assert.deepEqual(turned.files, ['.adp', '.user.adp', 'notes.txt', 'picture.webp']);
 });
 
 test('a new project ignores what one person set for themselves and merges its settings by keeping both sides', () => {
@@ -1244,9 +1244,9 @@ test('a kind kept as the files of a folder has those files for itself, and of th
   /* its own files stay its own whatever the level is said to take */
   assert.deepEqual(unentered(pipeline, inFlow, ['adp/analysis-query']), ['other.sql']);
   const graph = settingsFor(A, 'Graph', kindNamed('kgraph').type);
-  const inGraph = files('.adp', 'graph.yaml', `a${kindNamed('graphview').storedSuffix}`, 'c.sql', 'd.md');
+  const inGraph = files('.adp', 'graph.adp', `a${kindNamed('graphview').storedSuffix}`, 'c.sql', 'd.md');
   assert.deepEqual(unentered(graph, inGraph), [`a${kindNamed('graphview').storedSuffix}`]);
-  assert.deepEqual(readLevel('', graph, inGraph, CATALOGUE).files, ['.adp', 'c.sql', 'd.md', 'graph.yaml']);
+  assert.deepEqual(readLevel('', graph, inGraph, CATALOGUE).files, ['.adp', 'c.sql', 'd.md', 'graph.adp']);
   /* a group takes any kind when nobody says what it takes */
   assert.deepEqual(unentered(group(A, 'Data'), files('.adp', 'c.sql', 'd.md')), ['c.sql', 'd.md']);
 });

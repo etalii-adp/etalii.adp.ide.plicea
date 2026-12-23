@@ -7,7 +7,7 @@ accepts: [adp/knowledge-mind-map, adp/gartner-technology-radar, adp/gartner-hype
 children:
   - { id: 1wmsgfsbbhtks529ck3iaylv3, file: congestion-dynamics.cld, name: "Congestion dynamics", kind: adp/knowledge-causal-loop@0.0.1 }
   - { id: 4b45yc0pbvy1clhrchswqvaky, file: technology-hype-cycle.ghg, name: "Technology hype cycle", kind: adp/gartner-hype-cycle-graph@0.0.1 }
-  - { id: 8f9inpyzzp7zkb8kfb305phvn, file: global-technology-radar.radar.yaml, name: "Global technology radar", kind: adp/gartner-technology-radar@0.0.1 }
+  - { id: 8f9inpyzzp7zkb8kfb305phvn, file: global-technology-radar.radar, name: "Global technology radar", kind: adp/gartner-technology-radar@0.0.1 }
   - { id: 32j9m7wcwxkj930yi065jviin, file: charging-options.mm, name: "Charging options", kind: adp/knowledge-mind-map@0.0.1 }
   - { id: 5t0r8w3j6y1f9g2a7l4e0u5i3, file: charging-day.adp }
 canvas:

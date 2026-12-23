@@ -18,7 +18,7 @@ A Sankey diagram follows a quantity that is kept as it moves, such as money thro
 
 ## How it is kept
 
-One `.skv` file, with the keys of the Sankey diagram of the other ADP hosts.
+One `.adp` file in YAML, with the keys of the Sankey diagram of the other ADP hosts. An older `.skv` file still opens.
 
 ---
 

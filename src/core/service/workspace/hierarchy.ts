@@ -37,6 +37,7 @@ import { readDocument, stampDocument } from '../../disk/document';
 import { newShortGuid } from '../../storage/ids';
 import {
   inSentence,
+  isOwnAdp,
   keptName,
   keptNames,
   PREVIEW_FILE,
@@ -53,6 +54,7 @@ import type { DiskProject } from './project';
 import { LINK, readOnly, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
+import { bytesOf } from '../../platform/base64';
 import { toolOf as typeOf } from '../../platform/kind';
 import { LINK as LINK_KIND, SYSTEM_TYPES } from '../../loader/system';
 import { present } from '../../platform/present';
@@ -321,7 +323,8 @@ export async function add(
   const path = join(parent.path, disked);
   const id = newShortGuid();
   /* what its tool starts a new one with, as its file keeps it: empty where the agent adds it, to fill it itself */
-  const starter = folder ? '' : keptAs(kind.name, starterOf(kind.name, name, empty) ?? '');
+  const starts = folder ? '' : (starterOf(kind.name, name, empty) ?? '');
+  const starter = kind.binary ? '' : keptAs(kind.name, starts);
   const steps: Step[] = [];
   if (folder) {
     /* the document of a kind that is kept as the files of a folder is the first of them, and a web page is its three */
@@ -347,13 +350,13 @@ export async function add(
       steps.push({ do: 'write', path: join(path, keptName(file, disked)), bytes: text.fresh(starts), base: null });
     }
     sheet.settings.children.push({ id, folder: disked });
-  } else if (kind.storedSuffix === SETTINGS_FILE) {
+  } else if (isOwnAdp(kind)) {
     /* one new file that says what it is, and one new line that names it */
     const own = stampDocument(starter, { id, name, kind: kind.type });
     steps.push({ do: 'write', path, bytes: text.fresh(own), base: null });
     sheet.settings.children.push({ id, file: disked });
   } else {
-    steps.push({ do: 'write', path, bytes: text.fresh(starter), base: null });
+    steps.push({ do: 'write', path, bytes: kind.binary ? bytesOf(starts) : text.fresh(starter), base: null });
     sheet.settings.children.push({ id, file: disked, name, kind: kind.type });
   }
   steps.push(...written(sheet));
@@ -420,8 +423,7 @@ export async function convert(
 }
 
 /* A plain file of a level made into an element of a kind that adopts files, as a Spec Kit: the file stays as it is,
-   and its level gets an entry that names it, with the file's name without the kind's ending as the element's. A kind that
-   shows files of other programs (showsFiles) gets a file of its own that names this one. */
+   and its level gets an entry that names it, with the file's name without the kind's ending as the element's. */
 export async function adopt(
   disk: DiskProject,
   parent: Node,
@@ -433,8 +435,7 @@ export async function adopt(
     throw new Refused('unknown-kind', `There is no kind of item called ${kindName}.`);
   }
   levelOf(disk, parent);
-  const shown = kind.shownEndings.some(ending => file.toLowerCase().endsWith(ending));
-  if ((!kind.adopts && !shown) || !kind.storedSuffix) {
+  if (!kind.adopts || !kind.storedSuffix) {
     throw invalid(`A file cannot be added as ${inSentence(kind.label)}.`);
   }
   const holder = disk.kind(parent);
@@ -442,13 +443,10 @@ export async function adopt(
     throw invalid(`${inSentence(kind.label)} cannot be placed in ${inSentence(holder.label)}.`);
   }
   const whole = wholeName(kind.storedSuffix);
-  if (
-    !file ||
-    /[\\/]/.test(file) ||
-    (!shown && (whole ? file !== kind.storedSuffix : !file.endsWith(kind.storedSuffix) || file === kind.storedSuffix))
-  ) {
+  const ending = whole ? '' : endingOf(file, kind);
+  if (!file || /[\\/]/.test(file) || (whole ? file !== kind.storedSuffix : !ending)) {
     throw invalid(
-      `"${file}" is no file of ${inSentence(kind.label)}: its name ${whole ? 'is' : 'ends in'} ${kind.storedSuffix}.`,
+      `"${file}" is no file of ${inSentence(kind.label)}: its name ${whole ? 'is' : 'ends in'} ${[kind.storedSuffix, ...kind.alsoSuffixes].join(' or ')}.`,
     );
   }
   const path = join(parent.path, file);
@@ -461,45 +459,12 @@ export async function adopt(
   if (sheet.settings.children.some(entry => 'file' in entry && entry.file === file)) {
     throw invalid(`"${file}" is an element already.`);
   }
-  if (shown) {
-    return showing(disk, parent, kind, file, sheet);
-  }
   /* a file of one name (package.json) is named after the folder it is in */
-  const name = whole ? parent.found.name : file.slice(0, -kind.storedSuffix.length);
+  const name = whole ? parent.found.name : file.slice(0, -ending.length);
   await nameFree(disk, parent, name);
   const id = newShortGuid();
   sheet.settings.children.push({ id, file, name, kind: kind.type });
   return { label: `Add ${name} as ${inSentence(kind.label)}`, steps: written(sheet), answer: { itemId: id } };
-}
-
-/* A new element of a kind that shows files of other programs, as an image shows a picture: its document is what an empty
-   one starts with, naming the file, and stands beside it. The file itself stays as it is, and one Undo takes the element
-   away again. */
-async function showing(
-  disk: DiskProject,
-  parent: Node,
-  kind: NonNullable<ReturnType<DiskProject['kindNamed']>>,
-  file: string,
-  sheet: Awaited<ReturnType<typeof sheetOf>>,
-): Promise<Worked<{ itemId: string }>> {
-  const siblings = new Set((await disk.children(parent)).map(sibling => sibling.found.name));
-  const stem = file.replace(/\.[^.]+$/, '');
-  let name = stem;
-  for (let count = 2; siblings.has(name); count++) {
-    name = `${stem} ${count}`;
-  }
-  const own = newDiskName(name, kind.storedSuffix, await disk.names(parent.path));
-  const path = join(parent.path, own);
-  disk.writable(path);
-  const starter: unknown = JSON.parse(keptAs(kind.name, starterOf(kind.name, name, true) ?? '') || '{}');
-  const document = JSON.stringify({ ...(starter as object), [kind.shownKey]: file }, null, 2) + '\n';
-  const id = newShortGuid();
-  sheet.settings.children.push({ id, file: own, name, kind: kind.type });
-  return {
-    label: `Add ${name} as ${inSentence(kind.label)}`,
-    steps: [{ do: 'write', path, bytes: text.fresh(document), base: null }, ...written(sheet)],
-    answer: { itemId: id },
-  };
 }
 
 /* a name as it was typed, refused where it is none an element has */
@@ -763,7 +728,7 @@ export async function addFile(
    with its new name: it was given the name it was made with only until it was named. */
 async function restarted(disk: DiskProject, node: Node, was: string, name: string, path: string): Promise<Step[]> {
   const kind = disk.kind(node);
-  if (!kind || starterOf(kind.name, was) === undefined) {
+  if (!kind || kind.binary || starterOf(kind.name, was) === undefined) {
     return [];
   }
   const bytes = await bytesAt(disk, node.path);

@@ -43,6 +43,7 @@ import {
   type End,
 } from '../../client/operations';
 import { isStructureDocument } from '../collaborate/objects';
+import { form } from '../../disk/disk';
 import { meta } from './meta';
 
 type Doc = StructureDocument;
@@ -638,13 +639,13 @@ export const agent: AgentForm<Doc> = {
   about:
     'A .NET C# project structure is a canvas that shows how the C# types of a project fit together: the types of the folder it is in and every folder below, each as a box of UML or as another visual, with shapes of UML and flowcharts, design patterns and notes beside them, and arrows between them. It changes no C# file. Read the C# files of the folder to know their types before you add them. An arrow leads from one element to another and may be attached to a named anchor of each; an anchor of a design pattern says which role the type at it has. Name an element by its id where you can.',
   read: source => {
-    const doc: unknown = source.trim() ? JSON.parse(source) : { elements: [], relations: [] };
+    const doc: unknown = source.trim() ? form.text.read(source) : { elements: [], relations: [] };
     if (!isStructureDocument(doc)) {
       throw new Error('A project structure has elements and the relations between them.');
     }
     return doc;
   },
-  write: doc => JSON.stringify(doc, null, 2) + '\n',
+  write: form.text.write,
   describe,
   functions: withMeta(functions, meta),
 };

@@ -23,6 +23,8 @@ import type { ToolFunction } from './functions';
    same Problems: a key no level sets is not given, and the files of the kind are checked again when one changes. */
 export type DocumentChecks = (file: {
   readonly text: string;
+  /* of a kind whose file is no text (ToolKind.binary), the start of the file, 1 MB at most, and no text */
+  readonly start?: Uint8Array;
   /* the name of the file, as score.ly, where the service checks one */
   readonly name?: string;
   readonly document?: unknown;
@@ -38,6 +40,8 @@ export type DocumentChecks = (file: {
    schema of its own: the same as DocumentChecks otherwise. */
 export type FindingChecks = (file: {
   readonly text: string;
+  /* of a kind whose file is no text (ToolKind.binary), the start of the file, 1 MB at most, and no text */
+  readonly start?: Uint8Array;
   /* the name of the file, as score.ly, where the service checks one */
   readonly name?: string;
   readonly document?: unknown;

@@ -12,7 +12,7 @@ A diagram of what has to be there before what: steps or parts and the dependenci
 
 ## How it is kept
 
-One `.dgr` file.
+One `.dgr` file in YAML.
 
 ---
 

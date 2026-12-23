@@ -1,7 +1,13 @@
-/* An image: which picture file of the project it shows, how that is turned, cropped and adjusted, and what is drawn on it.
-   The picture file itself is never changed: what is done to it is kept here, so that all of it can be changed or taken
-   back at any time, and is put into a file when the image is saved as one. Places and sizes are in pixels of the picture
-   as it stands once it is turned and mirrored, from its top left, whatever is cropped of it. */
+/* An image is a picture file and nothing beside it. While it is worked on, the tool holds the picture as it was read, and
+   what is done to it since: how it is turned, cropped and adjusted, and what is drawn on it. Every change is put into the
+   file at once, made from the picture as it was read, so that a change can be changed again without the picture losing
+   anything; once the page is left, what was drawn is part of the picture, as in every picture file. Places and sizes are
+   in pixels of the picture as it stands once it is turned and mirrored, from its top left, whatever is cropped of it. */
+
+/** The longest text in base64 a picture is shared as with a guest, which a message of a collaboration carries. */
+export const MOST_SHARED = 900_000;
+/** The note in a JPEG file that is a small copy of a larger picture, made for a guest, who only looks at it. */
+export const REDUCED = 'plicea: a smaller copy, to look at';
 
 export type MarkKind = 'box' | 'oval' | 'arrow' | 'pen' | 'text';
 export const MARK_KINDS: readonly MarkKind[] = ['box', 'oval', 'arrow', 'pen', 'text'];
@@ -50,8 +56,6 @@ export interface Adjusted {
 }
 
 export interface ImageDocument {
-  /* the picture file by its path from the folder this document is in; empty until one is chosen */
-  image: string;
   /* how far the picture is turned with the clock, and whether it is then mirrored, left for right */
   turn: Turn;
   mirrored: boolean;
@@ -63,8 +67,7 @@ export interface ImageDocument {
   marks: Mark[];
 }
 
-export const untouched = (image = ''): ImageDocument => ({
-  image,
+export const untouched = (): ImageDocument => ({
   turn: 0,
   mirrored: false,
   adjust: { brightness: 0, contrast: 0, saturation: 0 },

@@ -16,7 +16,7 @@ An org chart: how an organization is composed, from the organization through its
 
 ## How it is kept
 
-One `.org.json` file.
+One `.adp` file in YAML. An older `.org.json` file still opens.
 
 ---
 

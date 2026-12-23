@@ -1,5 +1,5 @@
 /* How a Sankey diagram is shared by a collaboration (spec 102): its nodes and flows, each an object of its own, and the
-   keys of the whole diagram, one object more (objects.ts), and its file, which is JSON, as what a guest's page reads.
+   keys of the whole diagram, one object more (objects.ts), and its file, which is YAML, as what a guest's page reads.
    Nothing here reads a disk, draws, or knows a network. */
 import type { Sharing } from '../../../../../ide/ide-collaboration/0.0.1/public';
 import type { SankeyDocument } from '../../document';
@@ -11,6 +11,7 @@ import {
   sankeySharedOf,
   type SankeyObject,
 } from './objects';
+import { form as disk } from '../../disk/disk';
 
 export const form: Sharing = kit =>
   kit.jsonForm<SankeyDocument, SankeyObject>({
@@ -24,4 +25,5 @@ export const form: Sharing = kit =>
     docOf: sankeyDocOf,
     rewrite: sankeyNeedsIds,
     wrong: 'A Sankey diagram has nodes and the flows between them.',
+    text: disk.text,
   });
