@@ -39,7 +39,14 @@ import {
 } from '../../../ide-git/0.0.1/client/public';
 import { CHANGES } from '../../../../../core/storage/changes';
 import { ChangelistForm, Commit, CommitTabs, DeleteNew, MoveForm, RollbackForm } from './commit.tsx';
-import { fileKey, type CommitLine, type CommitList, type CommitRow, type CommitTab } from './commit-shared';
+import {
+  byRepository,
+  fileKey,
+  type CommitLine,
+  type CommitList,
+  type CommitRow,
+  type CommitTab,
+} from './commit-shared';
 import { askShelve, shelfView, shelveSilently } from './shelf';
 import { present } from '../../../../../core/platform/present';
 
@@ -69,7 +76,8 @@ let amend = false;
 let typed = '';
 
 /* The changelists with their files, and the files git does not track below them: those of the project's own repository,
-   and then those of each repository a link reads as it is checked out, since each is committed by itself. */
+   and then those of each repository a link reads as it is checked out, since each is committed by itself. Where there
+   is more than one, each says its repository, which is the row they are under. */
 function listed(): CommitList[] {
   const git = project.git;
   const beside = git.linked.filter(
@@ -117,44 +125,67 @@ function listedOf(root: string, repository?: string): CommitList[] {
 
 const ticked = (itemId: string, file: string): boolean => chosen.get(fileKey(itemId, file)) ?? false;
 
-/* the rows that show: a changelist, the items under it where it is open, and the files of an item that is */
+/* the rows that show: where there is more than one repository, each repository and under it, where it is open, its
+   changelists; a changelist, the items under it where it is open, and the files of an item that is */
 function shownOf(lists: readonly CommitList[]): CommitLine[] {
   const lines: CommitLine[] = [];
-  lists.forEach((list, l) => {
-    const at = `${list.root}:${list.id}`;
-    const key = 'l:' + at;
-    const open = !closed.has(key);
-    const ticks = list.groups.flatMap(group => group.files.map(file => ticked(group.item.id, file.file)));
-    lines.push({ key, row: { list: l }, list, open, ticks });
-    if (!open) {
-      return;
-    }
-    list.groups.forEach((group, g) => {
-      const of = `g:${at}:${group.item.id}`;
-      const shows = !closed.has(of);
-      const inGroup = group.files.map(file => ticked(group.item.id, file.file));
-      lines.push({ key: of, row: { list: l, group: g }, list, group, open: shows, ticks: inGroup });
-      if (shows) {
-        group.files.forEach((file, f) =>
-          lines.push({
-            key: `f:${at}:${fileKey(group.item.id, file.file)}`,
-            row: { list: l, group: g, file: f },
-            list,
-            group,
-            file,
-            open: false,
-            ticks: [inGroup[f]],
-          }),
-        );
+  for (const part of byRepository(lists)) {
+    const under = part.repository !== undefined;
+    if (under) {
+      const key = 'r:' + part.root;
+      const open = !closed.has(key);
+      const first = part.lists[0];
+      const ticks = part.lists.flatMap(one =>
+        one.list.groups.flatMap(group => group.files.map(file => ticked(group.item.id, file.file))),
+      );
+      lines.push({ key, row: { list: first.at, repository: true }, list: first.list, repository: true, open, ticks });
+      if (!open) {
+        continue;
       }
-    });
-  });
+    }
+    for (const one of part.lists) {
+      listLines(lines, one.list, one.at, under);
+    }
+  }
   return lines;
 }
+function listLines(lines: CommitLine[], list: CommitList, l: number, under: boolean): void {
+  const at = `${list.root}:${list.id}`;
+  const key = 'l:' + at;
+  const open = !closed.has(key);
+  const ticks = list.groups.flatMap(group => group.files.map(file => ticked(group.item.id, file.file)));
+  lines.push({ key, row: { list: l }, list, under, open, ticks });
+  if (!open) {
+    return;
+  }
+  list.groups.forEach((group, g) => {
+    const of = `g:${at}:${group.item.id}`;
+    const shows = !closed.has(of);
+    const inGroup = group.files.map(file => ticked(group.item.id, file.file));
+    lines.push({ key: of, row: { list: l, group: g }, list, under, group, open: shows, ticks: inGroup });
+    if (shows) {
+      group.files.forEach((file, f) =>
+        lines.push({
+          key: `f:${at}:${fileKey(group.item.id, file.file)}`,
+          row: { list: l, group: g, file: f },
+          list,
+          under,
+          group,
+          file,
+          open: false,
+          ticks: [inGroup[f]],
+        }),
+      );
+    }
+  });
+}
 
-/* the files of a row: of a changelist, of an item in it, or the one file */
+/* the files of a row: of a repository, of a changelist, of an item in it, or the one file */
 function filesOf(lists: readonly CommitList[], row: CommitRow): Rolled[] {
   const list = lists[row.list];
+  if (row.repository) {
+    return lists.flatMap((one, l) => (one.root === list.root ? filesOf(lists, { list: l }) : []));
+  }
   const groups = row.group === undefined ? list.groups : [list.groups[row.group]];
   return groups.flatMap(group =>
     (row.file === undefined ? group.files : [group.files[row.file]]).map(file => ({
@@ -164,6 +195,10 @@ function filesOf(lists: readonly CommitList[], row: CommitRow): Rolled[] {
     })),
   );
 }
+
+/* the files of a repository that git tracks: one it does not track has no change to take back */
+const trackedOf = (lists: readonly CommitList[], root: string): Rolled[] =>
+  lists.flatMap((one, l) => (one.root === root && !one.unversioned ? filesOf(lists, { list: l }) : []));
 
 /* shows the tool window again, and everything else that reads what git says */
 function shown(): void {
@@ -230,9 +265,9 @@ const everyChange = (): Rolled[] =>
 export function rollbackSelected(): void {
   const lists = listed();
   const line = body('commit').contains(document.activeElement)
-    ? shownOf(lists).find(one => one.key === selected && !one.list.unversioned)
+    ? shownOf(lists).find(one => one.key === selected && (one.repository || !one.list.unversioned))
     : undefined;
-  rollback(line ? filesOf(lists, line.row) : everyChange());
+  rollback(line ? (line.repository ? trackedOf(lists, line.list.root) : filesOf(lists, line.row)) : everyChange());
 }
 
 /* whether the files of a row are all new: added to git and never committed, or not tracked by it at all. Only such
@@ -362,6 +397,9 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
   const files = filesOf(lists, row);
   const git = project.git;
   const none = files.length ? null : 'No local changes';
+  if (line.repository) {
+    return repositoryEntries(lists, list, files, none);
+  }
   const entries: MenuEntry[] = [
     /* a file git does not track is added to it: it is a change of the active changelist from then on */
     list.unversioned && {
@@ -497,6 +535,50 @@ function rowEntries(lists: readonly CommitList[], line: CommitLine): MenuEntry[]
   return entries;
 }
 
+/* the menu of a repository: what is done with every change of it. A file git does not track has no change to take
+   back, so a rollback is of the others. */
+function repositoryEntries(
+  lists: readonly CommitList[],
+  first: CommitList,
+  files: readonly Rolled[],
+  none: string | null,
+): MenuEntry[] {
+  const tracked = trackedOf(lists, first.root);
+  return [
+    {
+      label: 'Commit',
+      icon: 'commit',
+      disabled: none,
+      action: () => {
+        askCommit(files);
+      },
+    },
+    {
+      label: 'Rollback',
+      shortcut: KEYS.rollback,
+      icon: 'rollback',
+      disabled: tracked.length ? null : 'No local changes',
+      action: () => {
+        rollback(tracked);
+      },
+    },
+    {
+      label: 'Shelve Changes',
+      icon: 'shelve',
+      disabled: none,
+      action: () => {
+        askShelve(
+          lists.filter(one => one.groups.length),
+          files,
+          lists.find(one => one.active)?.name ?? '',
+        );
+      },
+    },
+    '-',
+    { label: 'Refresh', icon: 'fetch', action: refresh },
+  ];
+}
+
 /* the first line of a message, short enough for a menu */
 const firstLine = (message: string): string => {
   const line = message.split('\n')[0];
@@ -547,7 +629,13 @@ export function renderCommit(): void {
   const lines = shownOf(lists);
   const lineOf = (row: CommitRow): CommitLine =>
     present(
-      lines.find(line => line.row.list === row.list && line.row.group === row.group && line.row.file === row.file),
+      lines.find(
+        line =>
+          line.row.list === row.list &&
+          !line.row.repository === !row.repository &&
+          line.row.group === row.group &&
+          line.row.file === row.file,
+      ),
       'lines.find(line => line.row.list === row.list && line.row...',
     );
   const message = (): HTMLTextAreaElement => $<HTMLTextAreaElement>('#cm-msg', panel);
@@ -612,7 +700,8 @@ export function renderCommit(): void {
     if (!line) {
       return;
     }
-    const name = line.list.unversioned ? (lists.find(one => one.active)?.name ?? '') : line.list.name;
+    const name =
+      line.list.unversioned || line.repository ? (lists.find(one => one.active)?.name ?? '') : line.list.name;
     shelveSilently(filesOf(lists, line.row), name);
   };
   draw(
