@@ -57,6 +57,11 @@ async function house(more: Record<string, string> = {}) {
   await write(garage, GARAGE);
   const ofHouse = commit(folder);
   const ofGarage = commit(garage);
+  /* the program commits as each repository says: a computer may have no name of its own for git */
+  for (const git of [ofHouse, ofGarage]) {
+    git('config', 'user.name', 'Dana Lee');
+    git('config', 'user.email', 'dana@example.test');
+  }
   const { workspace } = await program({
     watching: { watcher: SILENT, timing: { settleMs: 1, longestMs: 5, againMs: 50 } },
   });
