@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "status.html" import status %}
+{% block main %}
+<h1>The next two days</h1>
+<p class="lead">{% if over %}{{ over }} of {{ outlooks|length }} supply areas {{ 'goes' if over == 1 else 'go' }} over capacity where nothing is done.{% else %}Every supply area stays within its capacity.{% endif %}</p>
+<div class="cards">
+  {% for one in outlooks %}
+  <a class="card" href="{{ url_for('area', area=one.area.id) }}">
+    <h2>{{ one.area.name }}</h2>
+    {{ status(one) }}
+    {{ spark(one) }}
+    <p class="figure"><strong>{{ '%.1f'|format(one.highest) }}</strong> of {{ '%.1f'|format(one.plan.capacity) }} MW on {{ one.highest_at }}</p>
+    <p class="about">{{ one.area.about }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

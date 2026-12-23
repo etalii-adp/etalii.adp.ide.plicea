@@ -5,23 +5,8 @@ import { debugItem } from '../../../../ide/ide-debug/0.0.1/client/public';
 import { PYTHON_DEBUGS } from '../debugs';
 import type { GivenProgram } from '../programs';
 import { programOf, type ProgramChoice } from './programs';
+import { lookedAt, nameOf, wordsOf, type Look } from './looked';
 import { usePython, type PythonRuns } from './runner';
-
-interface Look {
-  readonly page?: string;
-  readonly program?: string;
-  /* what a program is given on its command line as it is typed, by the value it is chosen by */
-  readonly parameters?: Readonly<Record<string, string>>;
-}
-const nameOf = (item: Item): string => `python:${item.id}`;
-const lookedAt = (host: ToolHost, item: Item): Look => (host.shell.looked(nameOf(item)) as Look | undefined) ?? {};
-
-/** The words of a command line as a person types it: parted by spaces, but for those between quotes. */
-export const wordsOf = (typed: string): string[] =>
-  [...typed.matchAll(/(?:"([^"]*)"|'([^']*)'|[^\s"'])+/g)].map(one => one[0].replace(/"([^"]*)"|'([^']*)'/g, '$1$2'));
-/** The parameters a person gave a program of the item's own project. */
-export const argumentsOf = (host: ToolHost, item: Item, program: string): string[] =>
-  wordsOf(lookedAt(host, item).parameters?.[`::${program}`] ?? '');
 
 /** What the bar of actions of a workspace or a project shows and does. */
 export interface PythonActions {

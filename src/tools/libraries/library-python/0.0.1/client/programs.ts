@@ -9,7 +9,7 @@ import { PYTHON_DEBUGS } from '../debugs';
 import type { GivenProgram } from '../programs';
 import { projectNameOf, projectPathOf, readPyproject, workspaceHolds, type Pyproject } from '../pyproject';
 import { programsOf, type PythonProgram } from '../targets';
-import { argumentsOf } from './look';
+import { argumentsOf } from './looked';
 import { pythonOf, stateOf } from './runner';
 
 /** The kind of a Python file of the hierarchy. */

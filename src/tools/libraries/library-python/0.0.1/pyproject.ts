@@ -104,7 +104,15 @@ const WINDOWED = 'gui-scripts';
 /* a version (PEP 440), as 1.2.0, 2026.1rc1 or 1.0.dev3+local */
 const VERSION =
   /^v?(?:\d+!)?\d+(?:\.\d+)*(?:[-_.]?(?:a|b|c|rc|alpha|beta|pre|preview)[-_.]?\d*)?(?:-\d+|[-_.]?(?:post|rev|r)[-_.]?\d*)?(?:[-_.]?dev[-_.]?\d*)?(?:\+[a-z0-9]+(?:[-_.][a-z0-9]+)*)?$/i;
-/* the function a script calls, as package.module:function, with extras after it as they once could be */
+/* a function with no space around its colon */
+const parted = (target: string): string =>
+  target
+    .split(':')
+    .map(part => part.trim())
+    .join(':');
+/** The function a script calls, as package.module:function, without the extras that once could be after it. */
+export const calledBy = (target: string): string =>
+  parted(target.endsWith(']') && target.includes('[') ? target.slice(0, target.indexOf('[')) : target);
 const TARGET =
   /^[\p{XID_Start}_][\p{XID_Continue}]*(?:\.[\p{XID_Start}_][\p{XID_Continue}]*)*(?::[\p{XID_Start}_][\p{XID_Continue}.]*)?$/u;
 
@@ -315,7 +323,7 @@ class Reading {
   private scripts(table: TomlNode | undefined, windowed: boolean): PythonScript[] {
     return [...(table?.children ?? [])].map(([name, node]) => {
       const target = stringOf(node) ?? '';
-      if (!TARGET.test(target.replace(/\s*\[.*\]$/, '').replace(/\s*:\s*/, ':'))) {
+      if (!TARGET.test(calledBy(target))) {
         this.say('error', `The program ${name} calls no function, as atlas.cli:main.`, node);
       }
       return { name, target, windowed, line: this.placeOf(node).line };
@@ -562,7 +570,7 @@ export function setScript(text: string, name: string, target: string, windowed =
   if (!/^[\w.-]+$/.test(script)) {
     throw new Error(`There is no program called ${script}: a name holds letters, digits, -, _ and dots.`);
   }
-  const called = given(target, 'The function it calls').replace(/\s*:\s*/, ':');
+  const called = parted(given(target, 'The function it calls'));
   if (!TARGET.test(called) || !called.includes(':')) {
     throw new Error(`${called} is no function of a module, as atlas.cli:main.`);
   }

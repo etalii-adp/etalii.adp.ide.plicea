@@ -205,7 +205,8 @@ export function pythonCalls(tool: ToolDeclaring, options: { readonly solution: b
       const python = await pythonFor(host, tool, root, folder);
       const { io, command, within } = python;
       const ran = await io.run(command, ['-c', COMPILE], { root, cwd: folder, timeoutMs: LONG_MS, ...within });
-      const { told, rest } = toldIn<{ files: number; diagnostics: CodeDiagnostic[] }>(ran.out);
+      const { told: answer, rest } = toldIn(ran.out);
+      const told = answer as { files: number; diagnostics: CodeDiagnostic[] } | undefined;
       if (!told) {
         throw new Error(`Python did not compile the code: ${tailOf(`${ran.out}\n${ran.err}`)}`);
       }
@@ -284,7 +285,8 @@ export function pythonCalls(tool: ToolDeclaring, options: { readonly solution: b
           ['-c', TEST, '--rootdir', held.folder, '--color=no', ...words],
           { root, cwd: held.folder, timeoutMs: LONG_MS, ...python.within },
         );
-        const { told, rest } = toldIn<ToldTests>(ran.out);
+        const { told: answer, rest } = toldIn(ran.out);
+        const told = answer as ToldTests | undefined;
         said.push(rest.trim(), ran.err.trim());
         const fileOf = (path: string): string => fromFolder(folder, path);
         const names = new Set(tests);

@@ -1,0 +1,24 @@
+[project]
+name = "atlas-forecast-studio"
+version = "1.0.0"
+description = "Shows the load to come of every supply area, and plans the charging of cars around it"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["atlas-load", "jinja2>=3.1", "starlette>=0.41", "uvicorn>=0.32"]
+
+[project.scripts]
+atlas-forecast-studio = "atlas_forecast_studio.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.uv.sources]
+atlas-load = { workspace = true }
+
+[tool.mypy]
+strict = true
+files = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

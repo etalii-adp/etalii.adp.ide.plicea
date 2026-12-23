@@ -62,7 +62,7 @@ export function readRequirement(text: string): Requirement | undefined {
     const [address = '', ...marker] = rest
       .slice(1)
       .trim()
-      .split(/\s+;\s*/);
+      .split(/(?<!\s)\s+;\s*/);
     return address ? { name, extras, versions: '', address, marker: marker.join(' ; ') } : undefined;
   }
   const semicolon = rest.indexOf(';');

@@ -1,0 +1,6 @@
+# The workspace of the Load Forecast Studio: a library with the forecasting, and the two applications made of it.
+[tool.uv.workspace]
+members = ["packages/*", "applications/*"]
+
+[dependency-groups]
+dev = ["pytest>=8.3", "mypy>=1.13", "httpx2>=2.0"]

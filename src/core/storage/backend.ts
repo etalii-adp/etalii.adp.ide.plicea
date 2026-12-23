@@ -34,8 +34,9 @@ export interface CallOptions {
   /* how long the call may take, where that is longer than a call takes otherwise */
   limitMs?: number;
 }
-/* How long a call may take that has git talk to another computer: a clone, a fetch, an update, a push. git itself
-   gives up where nothing answers; this is for a storage that went away meanwhile. */
+/* How long a call may take that has git talk to another computer (a clone, a fetch, an update, a push) or a tool's
+   service at work (a build, an install, a run of tests). git and the tools themselves give up where nothing answers; this
+   is for a storage that went away meanwhile. */
 export const REMOTE_LIMIT_MS = 30 * 60_000;
 
 export interface Backend {

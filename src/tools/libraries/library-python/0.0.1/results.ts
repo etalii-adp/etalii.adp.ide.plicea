@@ -47,7 +47,7 @@ export const runOf = (results: readonly TestResult[]): TestRun => ({
 });
 
 /** What a script told after its mark, and what else was written; nothing told where it ended before it could. */
-export function toldIn<T>(output: string): { readonly told: T | undefined; readonly rest: string } {
+export function toldIn(output: string): { readonly told: unknown; readonly rest: string } {
   const at = output.lastIndexOf(MARK);
   if (at < 0) {
     return { told: undefined, rest: output };
@@ -56,7 +56,7 @@ export function toldIn<T>(output: string): { readonly told: T | undefined; reado
   const line = output.slice(at + MARK.length, end < 0 ? output.length : end);
   const rest = output.slice(0, at) + (end < 0 ? '' : output.slice(end + 1));
   try {
-    return { told: JSON.parse(line) as T, rest };
+    return { told: JSON.parse(line) as unknown, rest };
   } catch {
     return { told: undefined, rest: output };
   }

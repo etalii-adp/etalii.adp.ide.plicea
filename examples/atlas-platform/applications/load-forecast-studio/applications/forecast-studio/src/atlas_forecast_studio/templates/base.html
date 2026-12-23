@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>{% block title %}Load Forecast Studio{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='studio.css') }}">
+    <script src="{{ url_for('static', path='studio.js') }}" defer></script>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="{{ url_for('overview') }}">Load Forecast Studio</a>
+      <nav aria-label="Supply areas">
+        {% for area in areas %}
+        <a href="{{ url_for('area', area=area.id) }}"{% if request.path_params.area == area.id %} aria-current="page"{% endif %}>{{ area.name }}</a>
+        {% endfor %}
+      </nav>
+    </header>
+    <main>{% block main %}{% endblock %}</main>
+    <footer>The areas are made up, and their load and weather are simulated.</footer>
+  </body>
+</html>

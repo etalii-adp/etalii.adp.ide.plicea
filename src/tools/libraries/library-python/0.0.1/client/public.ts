@@ -15,7 +15,8 @@ export {
   workspaceProjects,
 } from './programs';
 export type { HeldProject, ProgramChoice } from './programs';
-export { useDesigner, wordsOf } from './look';
+export { useDesigner } from './look';
+export { wordsOf } from './looked';
 export type { PythonDesigner } from './look';
 export { useManifest } from './manifest';
 export type { ManifestView } from './manifest';

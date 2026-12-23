@@ -2,7 +2,7 @@
    (project.scripts and project.gui-scripts), each package with a __main__.py, which `python -m` runs, and a main.py
    beside the pyproject.toml. Worked out from the pyproject.toml and the names of the files alone, so that a page does it
    as well as the service; how each is started is said here once, for running it and for debugging it. */
-import type { Pyproject } from './pyproject';
+import { calledBy, type Pyproject } from './pyproject';
 
 /** A program of a project: the name it is chosen by, and what starts it: a function (script), a package (module) or a
     file. */
@@ -19,7 +19,7 @@ const TESTS = /^tests?\//;
 export function programsOf(read: Pick<Pyproject, 'scripts'>, files: readonly string[]): PythonProgram[] {
   const found: PythonProgram[] = read.scripts
     .filter(one => one.target.includes(':'))
-    .map(one => ({ name: one.name, kind: 'script', target: one.target.replace(/\s*\[.*\]$/, '') }));
+    .map(one => ({ name: one.name, kind: 'script', target: calledBy(one.target) }));
   const add = (one: PythonProgram): void => {
     if (!found.some(other => other.name === one.name)) {
       found.push(one);
