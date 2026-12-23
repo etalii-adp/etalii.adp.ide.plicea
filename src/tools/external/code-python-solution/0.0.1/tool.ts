@@ -30,7 +30,7 @@ export const kind = {
 } as const satisfies ToolKind;
 
 /* where it stands in the catalogue, among the kinds of its set: before the Python Project it holds */
-export const at = 481;
+export const at = 482;
 /* the tools it depends on, each with the versions that fit and whether it runs without it
    (src/core/platform/kind.ts, ToolNeed; test/tools/removable.mjs) */
 export const needs = [

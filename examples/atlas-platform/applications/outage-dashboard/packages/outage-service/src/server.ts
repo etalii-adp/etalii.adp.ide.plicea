@@ -1,7 +1,16 @@
 import { createServer, type Server } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
-import { longerThan, summarize, type Outage } from '@atlas/outage-library';
+import {
+  ControlRoom,
+  CustomerRule,
+  DurationRule,
+  longerThan,
+  StrictestRule,
+  summarize,
+  type Notice,
+  type Outage,
+} from '@atlas/outage-library';
 
 /** What the service serves: the outages, the customers the grid serves, and the folder of the web page. */
 export interface Served {
@@ -16,7 +25,17 @@ const TYPES: Readonly<Record<string, string>> = {
   '.js': 'text/javascript; charset=utf-8',
 };
 
-/** The service: GET /api/outages, /api/summary and /api/long?minutes=60 as JSON, and the web page beside them. */
+/* what the control room tells of the outages, each judged by its customers and by how long it lasted */
+function noticesOf(outages: readonly Outage[]): Notice[] {
+  const notices: Notice[] = [];
+  const room = new ControlRoom(new StrictestRule(new CustomerRule(), new DurationRule()));
+  room.listen(notice => notices.push(notice));
+  outages.forEach(outage => room.report(outage));
+  return notices;
+}
+
+/** The service: GET /api/outages, /api/summary, /api/notices and /api/long?minutes=60 as JSON, and the web page beside
+    them. */
 export function outageServer(served: Served): Server {
   return createServer(async (request, response) => {
     const url = new URL(request.url ?? '/', 'http://localhost');
@@ -29,6 +48,9 @@ export function outageServer(served: Served): Server {
     }
     if (url.pathname === '/api/summary') {
       return json(200, summarize(served.outages, served.customersServed));
+    }
+    if (url.pathname === '/api/notices') {
+      return json(200, noticesOf(served.outages));
     }
     if (url.pathname === '/api/long') {
       const minutes = Number(url.searchParams.get('minutes') ?? '60');

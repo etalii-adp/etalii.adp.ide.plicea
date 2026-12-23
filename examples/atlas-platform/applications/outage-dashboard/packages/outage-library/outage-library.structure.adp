@@ -1,0 +1,64 @@
+id: egpn3i92p14lb0naojceo13ck
+name: "Structure"
+kind: adp/code-nodejs-project-structure@0.0.1
+elements:
+  - { id: 8tmpxdj2dkagye3gz7h4evgdd, x: 0, y: 0, is: note, text: "# From outage to notice\nThe **control room** judges every outage with a rule, and tells its listeners of those that are more than minor.", colour: yellow, width: 280, height: 150 }
+  - { id: 4pz5mdqfkw73vd035v8zrdjyw, x: 0, y: 230, is: type, type: Outage, form: interface, file: src/outage.ts, width: 200, height: 179 }
+  - { id: aghp005ngjd9fiwpx6eipgs1a, x: 360, y: 250, is: type, type: ControlRoom, form: class, file: src/notices/control-room.ts, width: 200, height: 94 }
+  - { id: bbwl10qso4p8pcl4zbxicrvvs, x: 645, y: 235, is: figure, figure: pattern/strategy, label: Strategy, width: 150, height: 110 }
+  - { id: 2zdpqa2ozo37avlnl7y3nbmj6, x: 620, y: 40, is: type, type: SeverityRule, form: interface, file: src/rules/severity-rule.ts, width: 200, height: 94 }
+  - { id: 45m88cgmmyw7miucybiqapw30, x: 900, y: 10, is: type, type: CustomerRule, form: class, file: src/rules/customer-rule.ts, width: 200, height: 94 }
+  - { id: bg0jzrqtuiyzk59y7em39cg20, x: 900, y: 160, is: type, type: DurationRule, form: class, file: src/rules/duration-rule.ts, width: 200, height: 94 }
+  - { id: 4dk9n1tpd3iz4n28i8tdkp213, x: 900, y: 320, is: type, type: StrictestRule, form: class, file: src/rules/strictest-rule.ts, width: 200, height: 111 }
+  - { id: 69fytft86m0p0h974xe89f55n, x: 645, y: 470, is: figure, figure: pattern/composite, label: Composite, width: 150, height: 110 }
+  - { id: 03s2lgew0zlcmmpye2uatq43v, x: 1190, y: 160, is: type, type: Severity, form: type, file: src/rules/severity.ts, width: 200, height: 111 }
+  - { id: 5cnokh5et28kom4rbmp2fp03i, x: 1190, y: 330, is: type, type: worseOf, form: function, file: src/rules/severity.ts, width: 200, height: 94 }
+  - { id: 1hua0r15ukrdvsuphm5wdm7xt, x: 385, y: 470, is: figure, figure: pattern/observer, label: Observer, width: 150, height: 110 }
+  - { id: 5o6bglisqhfw0arpunp4tv5xr, x: 620, y: 660, is: type, type: NoticeListener, form: type, file: src/notices/notice.ts, width: 200, height: 50 }
+  - { id: 3lfgxfgnqyq5btxop0wgj5sgw, x: 900, y: 640, is: type, type: Notice, form: interface, file: src/notices/notice.ts, width: 200, height: 111 }
+  - { id: 88mj55ryut8tycy4j75n65ql4, x: -275, y: 60, is: type, type: OutageStore, form: interface, file: src/stores/outage-store.ts, width: 200, height: 94 }
+  - { id: 0hp9z4g8edt902nx1qpc9izp1, x: -570, y: 0, is: type, type: MemoryOutageStore, form: class, file: src/stores/memory-outage-store.ts, width: 200, height: 111 }
+  - { id: 2xvh5agrsfpgheacgxxsbxzpe, x: -570, y: 160, is: type, type: RegionOutageStore, form: class, file: src/stores/region-outage-store.ts, width: 200, height: 111 }
+  - { id: f0qgc1893tyq3y6kpvdcrgf4t, x: -830, y: 150, is: figure, figure: pattern/decorator, label: Decorator, width: 150, height: 110 }
+  - { id: 6fxfrk8aattz16t8pkwmuvj1n, x: -250, y: 250, is: figure, figure: pattern/repository, label: Repository, width: 150, height: 110 }
+  - { id: 5tar23hndvw4n9m35izv8onai, x: -535, y: 330, is: figure, figure: uml/component, label: "Outage service", width: 130, height: 70 }
+  - { id: 4q8t7ka5mbxhsvwr6t4morbuv, x: -550, y: 480, is: type, type: "./src/index", form: module, file: src/index.ts, width: 160, height: 100, figure: uml/package }
+  - { id: b19zqxjvv91gltlftjukfmeqr, x: -275, y: 480, is: type, type: summarize, form: function, file: src/summary.ts, width: 200, height: 94 }
+  - { id: 4jjqquycmnb3d1yu7flpo6u8o, x: -275, y: 640, is: type, type: Summary, form: interface, file: src/summary.ts, width: 200, height: 145 }
+  - { id: 5dyiumum7npj9z9ehcp5238fg, x: 0, y: 500, is: type, type: customerMinutesOf, form: function, file: src/outage.ts, width: 200, height: 77 }
+  - { id: bgrb890v24y6izetup5n8fmxs, x: 0, y: 880, is: figure, figure: flowchart/terminator, label: "An outage is reported", width: 120, height: 50 }
+  - { id: 7brks26o5wxqwxzrp2dnysjt0, x: 185, y: 870, is: figure, figure: flowchart/predefined-process, label: "Judge it with every rule", width: 130, height: 70 }
+  - { id: 8nt4wwsji8sghey82gkv3deuo, x: 385, y: 860, is: figure, figure: flowchart/decision, label: "More than minor?", width: 120, height: 90 }
+  - { id: apgy8wvgkj9y65havy1gc5wg5, x: 585, y: 870, is: figure, figure: flowchart/process, label: "Tell the listeners", width: 120, height: 70 }
+  - { id: brrf4um3tj2750zx99ae1h0py, x: 785, y: 880, is: figure, figure: flowchart/terminator, label: Done, width: 120, height: 50 }
+  - { id: 4g52i2ls4blm64uqtre4seyhw, x: -300, y: 850, is: note, text: "What `report()` does with an outage, step by step.", colour: blue, width: 230, height: 110 }
+relations:
+  - { id: ashmn7ybmn7slacptxmrhitiz, from: aghp005ngjd9fiwpx6eipgs1a, to: 4pz5mdqfkw73vd035v8zrdjyw, label: takes }
+  - { id: bbg7y0z1yrqj867a87fj3ltx0, from: aghp005ngjd9fiwpx6eipgs1a, to: bbwl10qso4p8pcl4zbxicrvvs, fromAnchor: right, toAnchor: left, label: context }
+  - { id: d4rcwwx06o76zj0gwdw9makc3, from: 2zdpqa2ozo37avlnl7y3nbmj6, to: bbwl10qso4p8pcl4zbxicrvvs, fromAnchor: bottom, toAnchor: top, label: strategy }
+  - { id: 6offsvzcmjzlfwnd72iagvs7f, from: bbwl10qso4p8pcl4zbxicrvvs, to: 45m88cgmmyw7miucybiqapw30, fromAnchor: strategy-1, toAnchor: left }
+  - { id: bjjbuhtr4wva3e0mfa38yk6cj, from: bbwl10qso4p8pcl4zbxicrvvs, to: bg0jzrqtuiyzk59y7em39cg20, fromAnchor: strategy-2, toAnchor: left }
+  - { id: 0wvwfvljmjm208harpibrdlxv, from: bbwl10qso4p8pcl4zbxicrvvs, to: 4dk9n1tpd3iz4n28i8tdkp213, fromAnchor: strategy-3, toAnchor: left }
+  - { id: 99ysv5bftkswter70jhgg3e39, from: 4dk9n1tpd3iz4n28i8tdkp213, to: 69fytft86m0p0h974xe89f55n, fromAnchor: bottom, toAnchor: right, label: composite }
+  - { id: cwcbljpkac7doj0lbp5s90vim, from: 4dk9n1tpd3iz4n28i8tdkp213, to: 5cnokh5et28kom4rbmp2fp03i, label: uses }
+  - { id: ci59zduqyoqqolamsjq2h31ps, from: 5cnokh5et28kom4rbmp2fp03i, to: 03s2lgew0zlcmmpye2uatq43v, label: "the worse of two" }
+  - { id: 3lrszofe8rnjloywa2tfphq9c, from: bg0jzrqtuiyzk59y7em39cg20, to: 03s2lgew0zlcmmpye2uatq43v, label: answers }
+  - { id: 43qiqbhg9jufhzxe7p1xsa07f, from: aghp005ngjd9fiwpx6eipgs1a, to: 1hua0r15ukrdvsuphm5wdm7xt, fromAnchor: left, toAnchor: left, label: subject }
+  - { id: 8n4ipz2gbdm583m29r3rz1yu0, from: 1hua0r15ukrdvsuphm5wdm7xt, to: 5o6bglisqhfw0arpunp4tv5xr, fromAnchor: observer-3, toAnchor: left, label: observer }
+  - { id: enyx6bzcdzn3480vmref2n3r6, from: 5o6bglisqhfw0arpunp4tv5xr, to: 3lfgxfgnqyq5btxop0wgj5sgw, label: "called with" }
+  - { id: e3zpxdl68gl9gnz0f2l13wsbd, from: 0hp9z4g8edt902nx1qpc9izp1, to: 88mj55ryut8tycy4j75n65ql4, label: implements }
+  - { id: dzdj0xqpfvo31s1fk4vfipq13, from: 2xvh5agrsfpgheacgxxsbxzpe, to: 88mj55ryut8tycy4j75n65ql4, label: implements }
+  - { id: 61pbas0fr4i6guw7rru0iv4zx, from: 2xvh5agrsfpgheacgxxsbxzpe, to: f0qgc1893tyq3y6kpvdcrgf4t, fromAnchor: left, toAnchor: right, label: decorator }
+  - { id: 7v6lnavw0fw4zbf0l4eqorng5, from: 88mj55ryut8tycy4j75n65ql4, to: 6fxfrk8aattz16t8pkwmuvj1n, fromAnchor: bottom, toAnchor: top }
+  - { id: 25ipz1sn02ine8uoesfjwq6np, from: 5tar23hndvw4n9m35izv8onai, to: 6fxfrk8aattz16t8pkwmuvj1n, fromAnchor: right, toAnchor: left, label: client }
+  - { id: 5awxqwkyhu0x5fi28fvdmkzsw, from: 6fxfrk8aattz16t8pkwmuvj1n, to: 4pz5mdqfkw73vd035v8zrdjyw, fromAnchor: bottom, toAnchor: left, label: entities }
+  - { id: e9sqxtgt6xljypw0d8e1ina5v, from: 5tar23hndvw4n9m35izv8onai, to: 4q8t7ka5mbxhsvwr6t4morbuv, label: "takes from" }
+  - { id: 1kue6hkii8r06zvslgshn8154, from: 4q8t7ka5mbxhsvwr6t4morbuv, to: b19zqxjvv91gltlftjukfmeqr, label: exports }
+  - { id: 824u6br7em8mzqnghz36ea5ns, from: b19zqxjvv91gltlftjukfmeqr, to: 4jjqquycmnb3d1yu7flpo6u8o, label: answers }
+  - { id: bqz9bhga1rp1916dqwvumcpdm, from: b19zqxjvv91gltlftjukfmeqr, to: 5dyiumum7npj9z9ehcp5238fg, label: "adds up" }
+  - { id: bmglkbuqxrut3uvplcpfxylg7, from: 5dyiumum7npj9z9ehcp5238fg, to: 4pz5mdqfkw73vd035v8zrdjyw, label: "of one" }
+  - { id: 77rfu6tt9g7owbddqia0dqs7d, from: bgrb890v24y6izetup5n8fmxs, to: 7brks26o5wxqwxzrp2dnysjt0, fromAnchor: right, toAnchor: left }
+  - { id: 7towd5wawppylmxhuydv1pfxl, from: 7brks26o5wxqwxzrp2dnysjt0, to: 8nt4wwsji8sghey82gkv3deuo, fromAnchor: right, toAnchor: left }
+  - { id: dwcy6v0lcb1lq938y4tcupkt7, from: 8nt4wwsji8sghey82gkv3deuo, to: apgy8wvgkj9y65havy1gc5wg5, fromAnchor: right, toAnchor: left, label: "yes" }
+  - { id: bt4ags6l1sxh0ip3cgp6xvd95, from: apgy8wvgkj9y65havy1gc5wg5, to: brrf4um3tj2750zx99ae1h0py, fromAnchor: right, toAnchor: left }
+  - { id: 3bir08uclgh4j7z6fbodx80u5, from: 8nt4wwsji8sghey82gkv3deuo, to: brrf4um3tj2750zx99ae1h0py, fromAnchor: bottom, toAnchor: bottom, label: "no" }

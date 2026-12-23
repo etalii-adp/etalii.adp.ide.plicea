@@ -380,7 +380,11 @@ export async function walk(page, base, { backend, through, refused = [] } = {}) 
   await step('applications: back to logical', () => context('Applications', 'View As', 'Logical Structure'));
   /* a component of the project: the files of its package, and the page that shows it */
   const shown = () => page.locator('#doc .bk:has(.bl:text-is("Live outage map"))');
-  await step('components: a TypeScript component', () => reach('Components', 'Live outage map'));
+  await step('components: a TypeScript component', async () => {
+    /* the applications have a src of their own, which would be the first row of that name */
+    await row('Applications').locator('.tw.open').click();
+    await reach('Components', 'Live outage map');
+  });
   await step('components: a source file', () => reach('Live outage map', 'src', 'OutageMap.tsx'));
   await step('components: its package', () => open('package.json'));
   await step('components: the page that shows it', async () => {

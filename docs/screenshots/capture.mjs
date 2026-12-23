@@ -71,6 +71,30 @@ const IMAGES = [
     },
   },
   {
+    file: 'code-nodejs-project-structure.png',
+    tools: ['code-nodejs-project-structure'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Outage Dashboard', 'Packages', 'outage-library'],
+    inner: true,
+    view: 'structure',
+    ready: '#doc .ns-el .ns-members',
+    act: async page => {
+      await page.locator('#doc .ns-el', { hasText: 'StrictestRule' }).first().click();
+    },
+  },
+  {
+    file: 'code-rust-project-structure.png',
+    tools: ['code-rust-project-structure'],
+    example: 'Atlas Platform',
+    path: ['Applications', 'Smart Meter Hub', 'Crates', 'meter-readings'],
+    inner: true,
+    view: 'structure',
+    ready: '#doc .ns-el .ns-members',
+    act: async page => {
+      await page.locator('#doc .ns-el', { hasText: 'UsageWatch' }).first().click();
+    },
+  },
+  {
     file: 'code-net-run-configurations.png',
     tools: ['code-net-project', 'code-net-solution'],
     example: 'Atlas Platform',

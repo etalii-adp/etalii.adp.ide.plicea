@@ -947,6 +947,7 @@ flows: []
 | Organization structure | `<name>.adp` | `<name>.org.json`, JSON |
 | PDF document | `<name>.adp`, beside its PDF file | `<name>.pdf.json`, JSON |
 | .NET C# Project Structure | `<name>.structure.adp` | `<name>.netstructure`, JSON |
+| Node.JS Project Structure, Rust Project Structure | `<name>.structure.adp`, whose `kind` says which of the three it is | |
 | Timeline | `<name>.tml` | The same file with JSON in it |
 | Dependency graph | `<name>.dgr` | The same file with JSON in it |
 | Causal loop diagram | `<name>.cld` | The same file with JSON in it |

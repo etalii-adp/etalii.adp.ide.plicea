@@ -1,2 +1,12 @@
+export { ControlRoom } from './notices/control-room.ts';
+export type { Notice, NoticeListener } from './notices/notice.ts';
 export { customerMinutesOf, minutesOf, type Outage } from './outage.ts';
+export { CustomerRule } from './rules/customer-rule.ts';
+export { DurationRule } from './rules/duration-rule.ts';
+export type { SeverityRule } from './rules/severity-rule.ts';
+export { worseOf, type Severity } from './rules/severity.ts';
+export { StrictestRule } from './rules/strictest-rule.ts';
+export { MemoryOutageStore } from './stores/memory-outage-store.ts';
+export type { OutageStore } from './stores/outage-store.ts';
+export { RegionOutageStore } from './stores/region-outage-store.ts';
 export { longerThan, summarize, type Summary } from './summary.ts';

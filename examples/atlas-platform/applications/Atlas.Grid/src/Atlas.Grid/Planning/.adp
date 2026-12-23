@@ -11,3 +11,4 @@ children:
   - { id: 7xzghdqry60c8ctf4h2jjiycj, file: Season.cs, name: "Season", kind: adp/source-csharp@0.0.1 }
   - { id: 1mztvnz9wpqmhsd7svjk21elz, file: UpgradePlan.cs, name: "UpgradePlan", kind: adp/source-csharp@0.0.1 }
   - { id: 90lzusg9yi4cm7e54inw5j9b1, file: UpgradePlanner.cs, name: "UpgradePlanner", kind: adp/source-csharp@0.0.1 }
+  - { id: cm443j52z1wwdrsb1lwycs8ah, file: upgrade-planning.structure.adp }

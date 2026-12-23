@@ -44,6 +44,12 @@ describe('the outage service', () => {
     assert.equal(summary.saidi, 18);
   });
 
+  it('serves what the control room tells of them', async () => {
+    assert.deepEqual(await (await fetch(`${base}/api/notices`)).json(), [
+      { outage: 'OUT-1', severity: 'major', text: 'Lage Weide 4: 200 customers without power for 90 minutes.' },
+    ]);
+  });
+
   it('refuses a number of minutes that is none', async () => {
     assert.equal((await fetch(`${base}/api/long?minutes=soon`)).status, 400);
   });

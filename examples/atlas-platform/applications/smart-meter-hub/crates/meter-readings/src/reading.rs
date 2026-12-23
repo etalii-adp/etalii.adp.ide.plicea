@@ -13,6 +13,13 @@ pub struct Reading {
     pub watt_hours: u32,
 }
 
+impl Reading {
+    /// The hour of the day it was measured in; none where its time has no hour.
+    pub fn hour(&self) -> Option<u8> {
+        self.at.split_once('T')?.1.split(':').next()?.parse().ok()
+    }
+}
+
 /// Why a line is no reading.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseError {

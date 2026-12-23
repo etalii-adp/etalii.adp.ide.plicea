@@ -6,6 +6,8 @@ accepts: [adp/source-tscript, adp/structure-group]
 children:
   - { id: 6kaq9lh2g6l6ho4qwfncirnac, file: service.test.ts, name: "service.test", kind: adp/source-tscript@0.0.1 }
   - { id: am417ujhwk431g4gffneyt2ux, file: summary.test.ts, name: "summary.test", kind: adp/source-tscript@0.0.1 }
+  - { id: 6cbi2ogrx4f2xmr3he6wcx8ny, file: severity.test.ts, name: "severity.test", kind: adp/source-tscript@0.0.1 }
 canvas:
   - { place: 6kaq9lh2g6l6ho4qwfncirnac, x: 0, y: 0 }
   - { place: am417ujhwk431g4gffneyt2ux, x: 255, y: 0 }
+  - { place: 6cbi2ogrx4f2xmr3he6wcx8ny, x: 510, y: 0 }
