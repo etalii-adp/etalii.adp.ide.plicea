@@ -154,11 +154,19 @@ test('a call that says how long it may take is waited for that long, where anoth
   const waited = await wire.call(Projects.method.clone, {}, { limitMs: 6000 }).catch((e: unknown) => e);
   assert.ok(waited instanceof Refused && waited.code === 'not-here', String(waited));
   /* which a page does for what has git talk to another computer: a clone, a fetch, an update and a push */
-  const storage = new Storage(world.page(undefined, quick).wire);
+  const short = world.page(undefined, quick).wire;
+  const call = short.call.bind(short);
+  /* what is read to get there has the time it takes on a busy runner; the calls that are tested have the time of the wire */
+  let reading = true;
+  short.call = (method, request, options) => call(method, request, reading ? { limitMs: 20_000, ...options } : options);
+  const storage = new Storage(short);
   await storage.projects.load();
+  reading = false;
   const cloned = await storage.projects.clone('https://git.example.com/shop.git').catch((e: unknown) => e);
   assert.ok(cloned instanceof Refused && cloned.code === 'not-here', String(cloned));
+  reading = true;
   const project = await whole(storage, storage.projects.lastOpenedId);
+  reading = false;
   const slow = async (): Promise<never> => {
     await wait(2500);
     throw new Refused('not-here', 'It took its time.');
