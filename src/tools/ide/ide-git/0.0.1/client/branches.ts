@@ -135,7 +135,13 @@ function actionsOf(ref: GitRef): MenuEntry[] {
     },
     local && '-',
     local && { label: 'Update', disabled: first, action: updateProject },
-    local && { label: 'Push', disabled: first, action: askPush },
+    local && {
+      label: 'Push',
+      disabled: first,
+      action: () => {
+        askPush();
+      },
+    },
     local && '-',
     local && {
       label: 'Rename',
@@ -178,8 +184,8 @@ function groupsOf(query: string): BranchGroup[] {
     { heading: 'Local', lines: tree('local', of('local')) },
     { heading: 'Remote', lines: tree('remote', of('remote')) },
     { heading: 'Tags', lines: tree('tags', of('tag')) },
-    /* each repository a link reads is one of its own, at the branch or the tag its link follows; it is read, so it is
-       updated and looked at, and nothing else */
+    /* each repository a link reads is one of its own, at the branch or the tag its link follows, or at the one that is
+       checked out; one that is only read is updated and looked at, and nothing else */
     {
       heading: 'Linked repositories',
       lines: git.linked
@@ -192,6 +198,13 @@ function groupsOf(query: string): BranchGroup[] {
           hint: one.at,
           actions: [
             { label: 'Update', action: () => void updateLinked(one.id) },
+            /* what is changed under the link is committed in that repository, and goes where that one goes */
+            one.editable && {
+              label: 'Push',
+              action: () => {
+                askPush(one.id);
+              },
+            },
             {
               label: 'Show in Log',
               action: () => {

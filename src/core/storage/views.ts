@@ -63,6 +63,10 @@ export interface RepoLink {
   readonly refs: readonly string[];
   readonly resolved: string;
   readonly root?: string;
+  /** true where the folder is read as it is checked out: what is under the link is changed there */
+  readonly editable?: boolean;
+  /** the name the files of what it leads to go by, where they are named after their folder */
+  readonly called?: string;
 }
 
 export type Relation = readonly [from: Item, to: Item, label: string];
@@ -315,18 +319,22 @@ export interface GitRemote {
 }
 /* A linked repository as git has it beside the project's own: by the id of its link and the name the link shows by,
    with the branch or the tag the link follows, which is all that is read of it, and the branches and tags it has. It
-   is read-only here. */
+   is read-only here, unless its link reads it as it is checked out: editable says that what is changed there is
+   committed here, in that repository. */
 export interface LinkedRepository {
   readonly id: string;
   readonly name: string;
   readonly at: string;
   /* true where what the link follows is a tag */
   readonly tag: boolean;
+  readonly editable: boolean;
+  /* the message of the commit that is checked out there */
+  readonly lastMessage: string;
   readonly refs: readonly GitRef[];
   /* where it is, as its link names it: an address, or a folder of this computer (spec 106, FR-010) */
   readonly repository: string;
   /* where it goes: the address its link names, or the remotes of that folder's repository; none where it goes nowhere */
-  readonly remotes: ReadonlyArray<{ readonly name: string; readonly address: string }>;
+  readonly remotes: readonly GitRemote[];
 }
 /* a file that is not committed: its path in the folder of its item, the changelist it is in, and where it was before
    it was renamed */
@@ -337,6 +345,8 @@ export interface ChangedFile {
   readonly was: string;
 }
 export interface Change {
+  /* the repository it is of: the project's own, by an empty text, or that of a link, by the id of the link */
+  readonly root: string;
   readonly item: Item;
   readonly files: readonly ChangedFile[];
 }

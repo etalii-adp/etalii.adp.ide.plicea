@@ -638,6 +638,8 @@ export class SolutionStore {
             refs: item.link.refs,
             resolved: item.link.resolved,
             root: item.link.root || undefined,
+            editable: item.link.editable || undefined,
+            called: item.link.called || undefined,
           }
         : undefined;
       live.file = item.file || undefined;

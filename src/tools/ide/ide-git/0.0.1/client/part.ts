@@ -31,7 +31,9 @@ export const part: PagePart = {
   git: {
     update: updateProject,
     askUpdate,
-    push: askPush,
+    push: () => {
+      askPush();
+    },
     manageRemotes: root => void askManageRemotes(root),
     noRemote: noRemoteWarning,
     newBranch: () => {

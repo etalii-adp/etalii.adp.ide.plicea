@@ -82,6 +82,17 @@ export function wayTo(from: string, to: string): string {
   }
   return [...a.slice(same).map(() => '..'), ...b.slice(same)].join('/') || '.';
 }
+/* a path without the steps that lead nowhere: "." and a folder that is left again at once */
+export const tidied = (path: string): string =>
+  path
+    .split('/')
+    .reduce<string[]>((parts, part) => {
+      if (part === '..' && parts.length && !['', '..'].includes(parts[parts.length - 1])) {
+        return parts.slice(0, -1);
+      }
+      return part === '.' ? parts : [...parts, part];
+    }, [])
+    .join('/');
 /* The name of a file a kind is kept as, in the folder of an element of it: a '*' at its start stands for the name of
    that folder, as a .NET project is the folder Atlas.Grid around its project file Atlas.Grid/Atlas.Grid.csproj; a './'
    at its start names a file of one name that the element wraps the folder of, as a Node.js project is the folder of its

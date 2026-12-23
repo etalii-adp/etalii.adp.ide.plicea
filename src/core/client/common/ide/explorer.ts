@@ -35,6 +35,7 @@ import {
   inside,
   isBox,
   linkOf,
+  onDisk,
   shownChildren,
   unwritable,
   modeOf,
@@ -342,6 +343,9 @@ export function rename(item: Item): void {
   mine.changed();
 }
 
+/* why nothing goes in a level, in words, or nothing where something can */
+const readBy = (level: Item): string | null =>
+  level.link && !level.link.editable ? 'Read-only, from a linked repository' : lockedWhy(level);
 /* an item that can go to another level: not the root, not a file beside the items, not what a linked repository
    brought */
 export const movable = (item: Item): boolean => !item.pseudo && !!item.parent && !lockedWhy(item);
@@ -656,7 +660,7 @@ const keptName = (item: Item): string | null =>
 const openInOf = (item: Item): MenuEntry[] =>
   tabOf(item)
     ? []
-    : openIn(path(item), why => {
+    : openIn(onDisk(item), why => {
         failed(why, undefined, item);
       });
 
@@ -742,7 +746,7 @@ function noteEntries(item: Item): MenuEntry[] {
   if (!level?.children || level.pseudo || !KINDS[item.kind]?.notes || item.pseudo) {
     return [];
   }
-  const why = level.link ? 'Read-only, from a linked repository' : lockedWhy(level);
+  const why = readBy(level);
   return noteFor(level, item)
     ? [
         {
@@ -817,9 +821,7 @@ function convertEntries(folder: Item): MenuEntry[] {
       ? 'Convert the folder it is in first'
       : !level.children
         ? 'The files of this folder belong to its item'
-        : level.link
-          ? 'Read-only, from a linked repository'
-          : lockedWhy(level);
+        : readBy(level);
   return Object.values(pageStorage().catalogue.kinds)
     .filter(kind => kind.inherits)
     .map(kind => ({
@@ -872,9 +874,7 @@ function adoptEntries(file: Item): MenuEntry[] {
       ? 'Convert the folder it is in first'
       : !level.children
         ? 'The files of this folder belong to its item'
-        : level.link
-          ? 'Read-only, from a linked repository'
-          : lockedWhy(level);
+        : readBy(level);
   return kinds.map(kind => ({
     label: 'Add as ' + kind.label,
     icon: kind.icon,
@@ -984,7 +984,7 @@ function shellMenu(item: Item): MenuEntry[] {
       {
         label: 'Copy Path',
         action: () => {
-          copy(path(item));
+          copy(onDisk(item));
         },
       },
       ...saveAsEntry(item),
@@ -1211,7 +1211,7 @@ function shellMenu(item: Item): MenuEntry[] {
         {
           label: 'Path on Disk',
           action: () => {
-            copy(path(item));
+            copy(onDisk(item));
           },
         },
         {

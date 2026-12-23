@@ -28,10 +28,10 @@ export const ManageRemotes = (props: {
   adding: boolean;
   /* the remotes are shown and nothing of them is changed */
   readOnly?: boolean;
-  add: (name: string, address: string) => Promise<boolean>;
-  rename: (from: string, to: string) => Promise<boolean>;
-  setAddress: (name: string, address: string) => Promise<boolean>;
-  remove: (name: string) => Promise<boolean>;
+  add: (name: string, address: string, root: string) => Promise<boolean>;
+  rename: (from: string, to: string, root: string) => Promise<boolean>;
+  setAddress: (name: string, address: string, root: string) => Promise<boolean>;
+  remove: (name: string, root: string) => Promise<boolean>;
 }): VNode => {
   const {
     repositories,

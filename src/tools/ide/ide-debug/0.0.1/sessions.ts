@@ -54,7 +54,9 @@ export interface DebugLauncher {
 interface Session {
   readonly id: string;
   readonly item: string;
+  /* the folder its program is in, and where that is from the project's root: empty for the project's own */
   readonly root: string;
+  readonly at: string;
   readonly by: 'page' | 'agent';
   readonly debugger: Debugger;
   readonly program: string;
@@ -100,9 +102,27 @@ export const pathIn = (root: string, address: string): string => {
   }
   return [root.replace(/[\\/]$/, ''), ...parts].join(separatorOf(root));
 };
-/* a source the debugger names, with its address from the root beside its path */
-const withAddress = (root: string, source: { path?: string } | undefined) =>
-  source?.path ? { ...source, address: addressIn(root, source.path) } : source;
+/** the folder a program is in, and where that is in the project: at the link that leads to it, or empty for the
+    project's own folder */
+interface Home {
+  readonly root: string;
+  readonly at: string;
+}
+/** an address from the project's root as a path of this computer; undefined for one that is not in the folder */
+export const pathOf = ({ root, at }: Home, address: string): string | undefined => {
+  if (at && !address.startsWith(at + '/')) {
+    return undefined;
+  }
+  return pathIn(root, at ? address.slice(at.length + 1) : address);
+};
+/* a source the debugger names, with its address from the project's root beside its path */
+export const withAddress = ({ root, at }: Home, source: { path?: string } | undefined) => {
+  if (!source?.path) {
+    return source;
+  }
+  const address = addressIn(root, source.path);
+  return { ...source, address: at && address ? `${at}/${address}` : address };
+};
 
 const args = (properties: AgentParameters['properties'], required: readonly string[] = []): AgentParameters => ({
   type: 'object',
@@ -210,9 +230,9 @@ function heard(session: Session, event: string, body: unknown): void {
     event,
     body:
       event === 'breakpoint' && said.breakpoint
-        ? { ...said, breakpoint: { ...said.breakpoint, source: withAddress(session.root, said.breakpoint.source) } }
+        ? { ...said, breakpoint: { ...said.breakpoint, source: withAddress(session, said.breakpoint.source) } }
         : event === 'output'
-          ? { ...said, source: withAddress(session.root, said.source) }
+          ? { ...said, source: withAddress(session, said.source) }
           : body,
   } satisfies DebugTold);
   woken(session);
@@ -246,6 +266,7 @@ async function started(
     id,
     item: host.item,
     root: where.root,
+    at: where.at ?? '',
     by,
     debugger: launched.debugger,
     program: launched.program,
@@ -287,19 +308,27 @@ async function asked(
     expression?: string;
   },
 ): Promise<unknown> {
-  const { debugger: dap, root } = session;
+  const { debugger: dap } = session;
   const { thread, frame, reference, address, lines, expression } = given;
   switch (command) {
     case 'setBreakpoints': {
       if (!address) {
         throw new Error('Breakpoints are set in a file, by its address.');
       }
+      const path = pathOf(session, address);
+      if (path === undefined) {
+        /* a file of another folder than the one its program is in is none of the program's */
+        return { breakpoints: (lines ?? []).map(line => ({ line, verified: false })) };
+      }
       const answer = await dap.ask<{ breakpoints?: Array<{ source?: { path?: string } }> }>('setBreakpoints', {
-        source: { path: pathIn(root, address) },
+        source: { path },
         breakpoints: (lines ?? []).map(line => ({ line })),
       });
       return {
-        breakpoints: (answer.breakpoints ?? []).map(point => ({ ...point, source: withAddress(root, point.source) })),
+        breakpoints: (answer.breakpoints ?? []).map(point => ({
+          ...point,
+          source: withAddress(session, point.source),
+        })),
       };
     }
     case 'stackTrace': {
@@ -309,7 +338,7 @@ async function asked(
         levels: 200,
       });
       return {
-        stackFrames: (answer.stackFrames ?? []).map(one => ({ ...one, source: withAddress(root, one.source) })),
+        stackFrames: (answer.stackFrames ?? []).map(one => ({ ...one, source: withAddress(session, one.source) })),
       };
     }
     case 'configurationDone':

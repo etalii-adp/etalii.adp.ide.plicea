@@ -46,6 +46,7 @@ import type {
 } from '../views';
 import type { SolutionStore } from './solution';
 import { present } from '../../platform/present';
+import { SETTINGS_FILE, USER_SETTINGS_FILE } from '../rules';
 
 const VCS: Partial<Record<ChangeState, Vcs>> = {
   [ChangeState.MODIFIED]: 'M',
@@ -78,6 +79,8 @@ const OPERATIONS: Partial<Record<Operation, string>> = {
   [Operation.REVERT]: 'Reverting',
 };
 
+/* what the project's own repository is called beside those of its links */
+const OWN_NAME = 'This repository';
 /* what shows in place of what git says until it said it */
 const READING = 'Reading what git says of the project';
 
@@ -93,8 +96,10 @@ export class GitStore {
   /* commits not pushed, and not pulled */
   ahead = 0;
   behind = 0;
-  /* what the repository is in the middle of, in a word, or nothing */
+  /* what the repository is in the middle of, in a word, or nothing; and which one it is, where it is one of a link
+     that is changed here */
   operation = '';
+  private operationRoot = '';
   /* when the remotes were last asked, in a few words */
   fetched = '';
   /* why git cannot be asked, where it cannot, and that it is being asked until it answered first */
@@ -216,11 +221,46 @@ export class GitStore {
   }
 
   commit(message: string, files: readonly FileOf[], push: boolean, amend = false): Promise<Done> {
-    return this.call(Git.method.commit, { message, files: files.map(named), push, amend });
+    return this.each(files, (root, own) => this.call(Git.method.commit, { root, message, files: own, push, amend }));
+  }
+  /* The repository a file is of: the project's own, by an empty text, or that of the link it is under, where the link
+     reads a folder as it is checked out. The file that says where a link leads is in the level that holds the link. */
+  rootOf(file: FileNamed): string {
+    if (!('item' in file)) {
+      return '';
+    }
+    let at: Item | null = file.item;
+    if (at.link?.editable && (file.file === SETTINGS_FILE || file.file === USER_SETTINGS_FILE)) {
+      at = at.parent;
+    }
+    while (at && !at.link?.editable) {
+      at = at.parent;
+    }
+    return at?.id ?? '';
+  }
+  /* carries a command out in each repository the files are of, with the files of that one, one after another: a file
+     is committed, set aside or rolled back in its own repository, and what each answers is said */
+  private async each(
+    files: readonly FileOf[],
+    run: (root: string, files: Array<ReturnType<typeof named>>) => Promise<Done>,
+  ): Promise<Done> {
+    const roots = [...new Set(files.map(file => this.rootOf(file)))];
+    const said: string[] = [];
+    for (const root of roots.length ? roots : ['']) {
+      const { message } = await run(root, files.filter(file => this.rootOf(file) === root).map(named));
+      if (message) {
+        said.push(roots.length > 1 ? `${this.nameOf(root)}: ${message}` : message);
+      }
+    }
+    return { message: said.join('. ') };
+  }
+  /* what a repository is called: that of a link by the name of the link */
+  private nameOf(root: string): string {
+    return this.linked.find(one => one.id === root)?.name ?? OWN_NAME;
   }
   /* what a push would send, read before it goes */
-  async outgoing(): Promise<Outgoing> {
-    const out = await this.reading(Git.method.outgoing, {});
+  async outgoing(root = ''): Promise<Outgoing> {
+    const out = await this.reading(Git.method.outgoing, { root });
     return {
       branch: out.branch,
       remote: out.remote,
@@ -232,22 +272,22 @@ export class GitStore {
   }
   /* Makes a branch at a branch, a tag or a commit, or at what is checked out where none is named, and checks it out
      where that is asked. A branch that was deleted is restored so, at the commit it was at. */
-  /* the remotes of the project's repository (spec 106) */
-  addRemote(name: string, address: string): Promise<Done> {
-    return this.call(Git.method.addRemote, { name, address });
+  /* the remotes of the project's repository (spec 106), or of a linked one that is changed here */
+  addRemote(name: string, address: string, root = ''): Promise<Done> {
+    return this.call(Git.method.addRemote, { root, name, address });
   }
-  renameRemote(from: string, to: string): Promise<Done> {
-    return this.call(Git.method.renameRemote, { from, to });
+  renameRemote(from: string, to: string, root = ''): Promise<Done> {
+    return this.call(Git.method.renameRemote, { root, from, to });
   }
-  setRemoteAddress(name: string, address: string): Promise<Done> {
-    return this.call(Git.method.setRemoteAddress, { name, address });
+  setRemoteAddress(name: string, address: string, root = ''): Promise<Done> {
+    return this.call(Git.method.setRemoteAddress, { root, name, address });
   }
   /* the tokens the online version remembers for pushes, all of them */
   forgetCredentials(): Promise<Done> {
     return this.call(Git.method.forgetCredentials, {});
   }
-  removeRemote(name: string): Promise<Done> {
-    return this.call(Git.method.removeRemote, { name });
+  removeRemote(name: string, root = ''): Promise<Done> {
+    return this.call(Git.method.removeRemote, { root, name });
   }
   createBranch(name: string, at = '', checkout = false): Promise<Done> {
     return this.call(Git.method.createBranch, { name, at, checkout });
@@ -332,7 +372,7 @@ export class GitStore {
   /* both texts of a file, between two commits or between a commit and the file as it is on disk */
   async diff(file: FileNamed, between: Between = {}): Promise<FileDifference> {
     const found = await this.reading(Git.method.diff, {
-      root: between.root ?? '',
+      root: between.root ?? this.rootOf(file),
       file: fileRef(file),
       from: between.from ?? '',
       to: between.to ?? '',
@@ -347,12 +387,12 @@ export class GitStore {
   /* the commits of what is checked out that changed a file, the newest first, a part at a time: `next` asks for the
      part after this one, and is empty where there is none */
   async fileHistory(file: FileNamed, after = ''): Promise<{ commits: Commit[]; next: string }> {
-    const part = await this.reading(Git.method.fileHistory, { file: fileRef(file), after });
+    const part = await this.reading(Git.method.fileHistory, { root: this.rootOf(file), file: fileRef(file), after });
     return { commits: part.commits.map(commit => this.listed(commit)), next: part.next };
   }
   /* each line of a file as it was committed last, with the commit that last changed it */
   async annotate(file: FileNamed): Promise<LineBy[]> {
-    const found = await this.reading(Git.method.annotate, { file: fileRef(file) });
+    const found = await this.reading(Git.method.annotate, { root: this.rootOf(file), file: fileRef(file) });
     return found.lines.map(line => ({
       hash: line.hash,
       author: line.author,
@@ -384,8 +424,10 @@ export class GitStore {
     force = false,
     define?: { name: string; address: string },
     credential?: { token: string; remember: boolean },
+    root = '',
   ): Promise<Done> {
     return this.remote(Git.method.push, {
+      root,
       forceWithLease: force,
       define,
       credential: credential?.token ?? '',
@@ -425,7 +467,7 @@ export class GitStore {
   /* takes the changes of the named files back; deleteAdded says that a file that was added and never committed is
      deleted, where it otherwise stays as a file git does not track */
   rollback(files: readonly FileOf[], deleteAdded = false): Promise<Done> {
-    return this.call(Git.method.rollback, { files: files.map(named), deleteAdded });
+    return this.each(files, (root, own) => this.call(Git.method.rollback, { root, files: own, deleteAdded }));
   }
   /* reads the shelf again; where git cannot be asked, or the shelf is not offered, there is none */
   async loadShelf(): Promise<void> {
@@ -452,7 +494,7 @@ export class GitStore {
   }
   /* sets the changes of the named files aside under a name, and takes them out of the files */
   shelve(files: readonly FileOf[], name: string): Promise<Done> {
-    return this.shelved(this.call(Git.method.shelve, { files: files.map(named), name }));
+    return this.shelved(this.each(files, (root, own) => this.call(Git.method.shelve, { root, files: own, name })));
   }
   /* Brings a shelved change back: all of its files, or the ones of the paths that are named, into a changelist, or
      into the active one where none is named. remove takes the files that came back off the shelf. */
@@ -474,7 +516,7 @@ export class GitStore {
   }
   /* the sides of a file in conflict */
   async conflict(file: FileNamed): Promise<Conflict> {
-    const found = await this.reading(Git.method.conflict, { file: fileRef(file) });
+    const found = await this.reading(Git.method.conflict, { root: this.rootOf(file), file: fileRef(file) });
     return {
       yours: found.yoursMissing ? null : found.yours,
       base: found.baseMissing ? null : found.base,
@@ -485,22 +527,22 @@ export class GitStore {
   }
   /* writes the text a file in conflict is resolved to, and has git know it as resolved */
   resolve(file: FileNamed, text: string): Promise<Done> {
-    return this.call(Git.method.resolve, { file: fileRef(file), text });
+    return this.call(Git.method.resolve, { root: this.rootOf(file), file: fileRef(file), text });
   }
   /* resolves files in conflict as one side has them: the person's own, or the other */
   acceptYours(files: readonly FileOf[]): Promise<Done> {
-    return this.call(Git.method.acceptYours, { files: files.map(named) });
+    return this.each(files, (root, own) => this.call(Git.method.acceptYours, { root, files: own }));
   }
   acceptTheirs(files: readonly FileOf[]): Promise<Done> {
-    return this.call(Git.method.acceptTheirs, { files: files.map(named) });
+    return this.each(files, (root, own) => this.call(Git.method.acceptTheirs, { root, files: own }));
   }
   /* What the repository is in the middle of goes on, which it does not while a file is in conflict, or is given up,
      which leaves everything as it was before it. */
   continueOperation(): Promise<Done> {
-    return this.call(Git.method.continue, {});
+    return this.call(Git.method.continue, { root: this.operationRoot });
   }
   abortOperation(): Promise<Done> {
-    return this.call(Git.method.abort, {});
+    return this.call(Git.method.abort, { root: this.operationRoot });
   }
   setIgnored(owner: Item, path: string, ignored: boolean): Promise<Done> {
     return this.call(Git.method.setIgnored, { ownerId: owner.id, path, ignored });
@@ -519,7 +561,7 @@ export class GitStore {
   }
   /* "Add to VCS": files git does not track are added to it, and are changes of the active changelist from then on */
   add(files: readonly FileOf[]): Promise<Done> {
-    return this.call(Git.method.add, { files: files.map(named) });
+    return this.each(files, (root, own) => this.call(Git.method.add, { root, files: own }));
   }
   moveToChangelist(files: readonly FileOf[], changelist: string): Promise<Done> {
     return this.call(Git.method.moveToChangelist, { files: files.map(named), changelist });
@@ -538,7 +580,9 @@ export class GitStore {
     this.upstream = root?.upstream ?? '';
     this.ahead = root?.ahead ?? 0;
     this.behind = root?.behind ?? 0;
-    this.operation = OPERATIONS[root?.operation ?? Operation.UNSPECIFIED] ?? '';
+    const busy = snapshot.roots.find(one => !one.readOnly && OPERATIONS[one.operation]);
+    this.operation = busy ? (OPERATIONS[busy.operation] ?? '') : '';
+    this.operationRoot = busy?.id ?? '';
     this.fetched = root?.fetched ?? '';
     this.unavailable = root?.unavailable ?? '';
     this.lastMessage = root?.lastMessage ?? '';
@@ -558,19 +602,16 @@ export class GitStore {
       behind: ref.behind,
     }));
     this.recent = root?.recent ?? [];
-    this.remotes = (root?.remotes ?? []).map(remote => ({
-      name: remote.name,
-      address: remote.address,
-      pushAddress: remote.pushAddress,
-      followedBy: remote.followedBy,
-    }));
+    this.remotes = (root?.remotes ?? []).map(remoteOf);
     this.linked = snapshot.roots.slice(1).map(one => ({
       id: one.id,
       name: one.name,
       at: one.branch || one.detached,
       tag: !one.branch,
       repository: one.repository,
-      remotes: one.remotes.map(({ name, address }) => ({ name, address })),
+      editable: !one.readOnly,
+      lastMessage: one.lastMessage,
+      remotes: one.remotes.map(remoteOf),
       refs: one.refs.map(ref => ({
         name: ref.name,
         label: ref.label,
@@ -582,18 +623,20 @@ export class GitStore {
       })),
     }));
     const groups = (unversioned: boolean): Change[] =>
-      (root?.changes ?? []).flatMap(group => {
-        const found = item(group.itemId);
-        const files = group.files
-          .filter(file => (file.state === ChangeState.UNVERSIONED) === unversioned)
-          .map(file => ({
-            file: file.path,
-            vcs: vcs(file.state) ?? 'M',
-            changelist: file.changelist,
-            was: file.previousPath,
-          }));
-        return found && files.length ? [{ item: found, files }] : [];
-      });
+      snapshot.roots
+        .flatMap(one => one.changes.map(group => ({ of: one.id, group })))
+        .flatMap(({ of, group }) => {
+          const found = item(group.itemId);
+          const files = group.files
+            .filter(file => (file.state === ChangeState.UNVERSIONED) === unversioned)
+            .map(file => ({
+              file: file.path,
+              vcs: vcs(file.state) ?? 'M',
+              changelist: file.changelist,
+              was: file.previousPath,
+            }));
+          return found && files.length ? [{ root: of, item: found, files }] : [];
+        });
     this.changes = groups(false);
     this.unversioned = groups(true);
     this.ignored = new Map(snapshot.ignored.map(file => [file.ownerId + '/' + file.path, file.ignored]));
@@ -699,6 +742,12 @@ export class GitStore {
     };
   }
 }
+const remoteOf = ({ name, address, pushAddress, followedBy }: GitSnapshot['roots'][number]['remotes'][number]) => ({
+  name,
+  address,
+  pushAddress,
+  followedBy,
+});
 /* a file as the storage is asked for it: of an item, or by its path from the project's root folder */
 const fileRef = (file: FileNamed): { itemId: string; path: string } =>
   'item' in file ? named(file) : { itemId: '', path: file.path };

@@ -237,7 +237,7 @@ test('a link beside the project that leads nowhere says so in words', async () =
   /* the link is followed anew when its own file is another */
   const again = async (): Promise<void> => {
     const file = join(folder, 'garage', '.adp');
-    await writeFile(file, (await readFile(file, 'utf8')) + '\n');
+    await writeFile(file, (await readFile(file, 'utf8')).replace(/^name: "(.*)"$/m, 'name: "$1 again"'));
     await workspace.opened.changed(projectId, ['garage/.adp']);
   };
   await again();

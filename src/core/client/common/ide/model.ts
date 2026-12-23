@@ -95,7 +95,8 @@ const storedFiles = (item: Item): readonly string[] => {
   return typeof stored === 'object' ? stored : [];
 };
 /* by their names in its folder: a .NET project is kept as the project file named after its folder */
-export const filesOf = (item: Item): readonly string[] => rules.keptNames(storedFiles(item), disk(item));
+export const filesOf = (item: Item): readonly string[] =>
+  rules.keptNames(storedFiles(item), item.link?.called ?? disk(item));
 /* true for an item that wraps the folder of its document: the folder is the item, and what else it holds is under it;
    an item of such a kind entered as a file of its level, as a project kept it before its kind wrapped the folder, is
    that file */
@@ -121,7 +122,8 @@ const elementOf = (item: Item): rules.Element => ({
   file: item.file,
   folder: !!item.children,
   kept: { suffix: embedded(item) ? '' : suffixOf(item), files: storedFiles(item), inside: embedded(item) },
-  repository: item.link?.repo,
+  /* what a link reads as it is checked out is named by where the link is, as every file of the project is */
+  repository: item.link?.editable ? undefined : item.link?.repo,
   root: item.link?.root,
 });
 const parentOf = (item: Item): Item | null => item.parent;
@@ -141,7 +143,10 @@ export const refsOf = (item: Item): string[] => {
 /* a link by its name and the branch or the tag it follows, as what is read through it says where it is from */
 export const fromLink = (link: Item): string => link.name + (link.link?.ref ? ' @ ' + link.link.ref : '');
 /* the linked repository an item is, or is in */
-export const linkOf = (item: Item | null): Item | null => rules.linkOf(item, parentOf, one => !!one.link) ?? null;
+export const linkedIn = (item: Item | null): Item | null => rules.linkOf(item, parentOf, one => !!one.link) ?? null;
+/* the linked repository an item is, or is in, whose items are only read: one that follows a branch or a tag */
+export const linkOf = (item: Item | null): Item | null =>
+  rules.linkOf(item, parentOf, one => !!one.link && !one.link.editable) ?? null;
 /* the linked repository that makes an item read-only: one it is in, not one it is itself */
 export const readOnlyBy = (item: Item): Item | null => linkOf(item.parent);
 /* where an item is on disk; a file of the File System view is in the folder of what it is under */
@@ -154,6 +159,28 @@ export const path = (item: Item): string =>
         root: () => openedProject().solution.path,
         rootIn: () => openedProject().solution.folder,
       });
+/* the folder of the repository the files of an item are in: the project's own, or that of a link that is read as it is
+   checked out */
+const repositoryAt = (item: Item | null): string => {
+  const link = checkedOutAt(item);
+  if (link?.link) {
+    return rules.tidied(repositoryAt(link.parent) + '/' + link.link.repo);
+  }
+  const { path: whole, folder } = openedProject().solution;
+  return folder && whole.endsWith('/' + folder) ? whole.slice(0, -folder.length - 1) : whole;
+};
+const checkedOutAt = (item: Item | null): Item | null =>
+  rules.linkOf(item, parentOf, one => !!one.link?.editable) ?? null;
+/* Where the file or the folder of an item really is, to be told and to be opened elsewhere. Under a link that is read
+   as it is checked out that is the folder the link leads to; everything else is where its path says. */
+export const onDisk = (item: Item): string => {
+  const link = checkedOutAt(item);
+  if (!link?.link) {
+    return path(item);
+  }
+  const { root } = link.link;
+  return rules.tidied(repositoryAt(link) + (root ? '/' + root : '')) + path(item).slice(path(link).length);
+};
 /* where an item, or a file of the File System view, is from the project's root folder; nothing for the root itself */
 export const pathIn = (item: Item): string => {
   const [whole, root] = [path(item), path(rootItem())];
@@ -174,7 +201,7 @@ export const disabledBy = (item: Item): Problem | undefined => {
   }
   const at = pathIn(item);
   const under = (name: string): string => (at ? at + '/' + name : name);
-  /* a link is where it leads, and its own file is in the level that holds the link */
+  /* a link that is only read is where it leads, and its own file is in the level that holds the link */
   const own = item.link ? [linkAt(item) + '/' + rules.SETTINGS_FILE] : [];
   return openedProject().status.disabling(
     item.pseudo ? [at] : [at, under(rules.SETTINGS_FILE), ...filesOf(item).map(under), ...own],

@@ -68,6 +68,10 @@ export function serveUpdate(context: GitContext): void {
     if (!how) {
       throw new Refused('invalid', 'Choose whether to merge or to rebase.');
     }
+    /* one that is checked out beside the project, updated alone as the project's own is */
+    if (opened.whole) {
+      return inTurn(opened, () => updateOwn(opened, account, how, call));
+    }
     return inTurn(opened, async () => {
       /* "Update Project" updates every repository of the project: the linked ones first, which nothing stops, and
          then its own. Where its own has nothing to update from, what the linked ones brought is the answer. */

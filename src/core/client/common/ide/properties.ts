@@ -7,10 +7,10 @@ import {
   fileOf,
   filesOf,
   AS_CHECKED_OUT,
-  linkOf,
+  linkedIn,
+  onDisk,
   storedAsFiles,
   ownerOf,
-  path,
   lockedWhy,
   repositoryOf,
   tabOf,
@@ -63,7 +63,7 @@ export function sheetOf(item: Item): PropSheet {
           what,
           [
             ['Name', item.name],
-            ['Path on disk', path(item)],
+            ['Path on disk', onDisk(item)],
             ['Ignored by git', item.ignored ? 'Yes' : 'No'],
             ['Belongs to', owner.name],
           ],
@@ -81,7 +81,7 @@ export function sheetOf(item: Item): PropSheet {
       ],
     };
   }
-  const level = linkOf(item);
+  const level = linkedIn(item);
   const box = !!item.children;
   const lockedBy = lockedWhy(item);
   /* what the tool of the item says of it; a key of its entry it shows in a row of its own, by the same title, is not
@@ -101,7 +101,7 @@ export function sheetOf(item: Item): PropSheet {
   const storage: PropGroup = [
     'Storage',
     present<PropRow>([
-      ['Path on disk', path(item)],
+      ['Path on disk', onDisk(item)],
       [
         'Stored as',
         embedded(item) && item.parent
@@ -132,7 +132,7 @@ export function sheetOf(item: Item): PropSheet {
             ...(level.link.root ? [['Folder', level.link.root] satisfies PropRow] : []),
             ['Branch or tag', level.link.ref || AS_CHECKED_OUT],
             ...(level.link.resolved ? [['Resolved commit', level.link.resolved] satisfies PropRow] : []),
-            ['Access', 'Read-only, from ' + level.name],
+            ['Access', level.link.editable ? 'Changed here, in its own folder' : 'Read-only, from ' + level.name],
           ],
         ];
   /* only where a tool holds git (page-parts.ts) */

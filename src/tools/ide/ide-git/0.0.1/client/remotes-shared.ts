@@ -44,10 +44,10 @@ export function useManageRemotes({
   adding: boolean;
   /* the remotes are shown and nothing of them is changed */
   readOnly?: boolean;
-  add: (name: string, address: string) => Promise<boolean>;
-  rename: (from: string, to: string) => Promise<boolean>;
-  setAddress: (name: string, address: string) => Promise<boolean>;
-  remove: (name: string) => Promise<boolean>;
+  add: (name: string, address: string, root: string) => Promise<boolean>;
+  rename: (from: string, to: string, root: string) => Promise<boolean>;
+  setAddress: (name: string, address: string, root: string) => Promise<boolean>;
+  remove: (name: string, root: string) => Promise<boolean>;
 }) {
   const newSetup = (): RemoteSetup => new RemoteSetup(services, projectName, services[0]?.id ?? 'other');
   const [root, setRoot] = useState(first);
@@ -81,19 +81,19 @@ export function useManageRemotes({
       if (part.setup.check()) {
         return void redraw(n => n + 1);
       }
-      void run(() => add(name.trim(), part.setup.address()));
+      void run(() => add(name.trim(), part.setup.address(), root));
     } else if (part.is === 'edit') {
       const from = part.remote;
       void run(async () => {
         const to = name.trim();
-        if (to !== from.name && !(await rename(from.name, to))) {
+        if (to !== from.name && !(await rename(from.name, to, root))) {
           return false;
         }
-        return address.trim() === from.address || setAddress(to, address.trim());
+        return address.trim() === from.address || setAddress(to, address.trim(), root);
       });
     } else if (part.is === 'remove') {
       const named = part.remote.name;
-      void run(() => remove(named));
+      void run(() => remove(named, root));
     }
   };
   const keys = (event: KeyboardEvent): void => {
