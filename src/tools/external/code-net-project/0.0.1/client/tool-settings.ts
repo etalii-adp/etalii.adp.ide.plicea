@@ -8,7 +8,7 @@ export const settings: readonly ToolSetting[] = [
     key: 'debugger',
     label: 'Debugger',
     about:
-      'The netcoredbg program a project is debugged with, by its path. Left empty, netcoredbg is looked for on the PATH. Download it from https://github.com/Samsung/netcoredbg/releases.',
+      'The netcoredbg program a project is debugged with, by its path or the folder it is in. Left empty, netcoredbg is looked for on the PATH. Download it from https://github.com/Samsung/netcoredbg/releases.',
     kind: 'text',
     own: true,
     placeholder: 'netcoredbg',

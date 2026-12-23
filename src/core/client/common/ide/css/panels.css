@@ -267,6 +267,12 @@
   border-bottom: 1px solid var(--line);
   align-items: flex-start;
 }
+/* what a problem says takes the room beside its mark and is broken where a word is longer than that, as an address */
+.prb button > span:not(.act) {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 /* the files a problem touches, and what repairs it */
 .prb .files {
   display: block;

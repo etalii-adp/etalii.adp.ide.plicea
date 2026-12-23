@@ -2,8 +2,15 @@
    tool window is not told that it runs, which would clear its call stack and its variables for good. */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DebugConnection, DebugEvent, Item, ToolHost } from '../../../../../core/client/common/tool/kit';
+import type {
+  DebugConnection,
+  DebugEvent,
+  Item,
+  PageReach,
+  ToolHost,
+} from '../../../../../core/client/common/tool/kit';
 import { debugItem } from '../client/public';
+import { reachOf } from '../client/reach';
 
 const item = { id: 'cli', name: 'cli', kind: 'pyproj', parent: null } as unknown as Item;
 
@@ -52,4 +59,24 @@ test('a step that ends before its answer leaves the program stopped', async () =
 });
 test('a step that takes a while runs until it stops', async () => {
   assert.deepEqual(await toldOfStep(false), ['resumed', 'stopped']);
+});
+
+test('a program that cannot be debugged says why in the Problems, which are shown', async () => {
+  const said: string[] = [];
+  const shown: string[] = [];
+  reachOf({
+    own: () => ({ read: () => undefined, changed: () => undefined }),
+    windows: { offered: (id: string) => id === 'problems', show: (id: string) => void shown.push(id) },
+  } as unknown as PageReach);
+  const host = {
+    problems: { failed: (_: Item, why: string) => void said.push(why) },
+    debug: { debugging: () => false, start: () => assert.fail('nothing is debugged') },
+    service: {
+      on: () => () => undefined,
+      call: () => Promise.reject(new Error('netcoredbg cannot be found')),
+    },
+  } as unknown as ToolHost;
+  await debugItem(host, item, 'adp/code-net-project', ['.cs']);
+  assert.deepEqual(said, ['netcoredbg cannot be found']);
+  assert.deepEqual(shown, ['problems']);
 });

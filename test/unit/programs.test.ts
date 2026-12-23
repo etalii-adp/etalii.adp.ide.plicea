@@ -30,7 +30,8 @@ test('a program is the one on the PATH, or the one its path or its folder leads 
   const io = { home, files };
   for (const none of [undefined, '', '  ', 'dotnet'])
     assert.deepEqual(await programNamed(io, none, 'dotnet'), { command: 'dotnet', path: [] });
-  for (const said of [program, bin, `${bin}/`, '~/sdk', '~/sdk/dotnet']) {
+  /* also in the quotes Windows copies a path with */
+  for (const said of [program, bin, `${bin}/`, '~/sdk', '~/sdk/dotnet', `"${program}"`, ` "${bin}" `]) {
     const named = await programNamed(io, said, 'dotnet');
     assert.equal(await files.real(named.command), await files.real(program), said);
     assert.equal(await files.real(named.path[0] ?? ''), await files.real(bin), said);

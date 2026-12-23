@@ -4,9 +4,10 @@
    sessions, the calls the page debugs with and those the agent debugs with are ide-debug's; what is said here is
    which debugger runs, how it is started and how the program is launched under it.
 
-   Which debugger runs is the person's: the setting debugger of the .NET Project names its program, netcoredbg on the
-   PATH where it names none. The online version runs no programs. */
+   Which debugger runs is the person's: the setting debugger of the .NET Project names its program or the folder it is
+   in, netcoredbg on the PATH where it names none. The online version runs no programs. */
 import type { ToolCalls, ToolDeclaring, ToolServiceHost } from '../../../../core/platform/service/tool-service';
+import { programNamed } from '../../../../core/platform/programs';
 import { sdkOf, type Sdk } from './settings';
 import { DapClient } from '../../../ide/ide-debug/0.0.1/public';
 import { debugCalls, type DebugLauncher, type DebugTelling } from '../../../ide/ide-debug/0.0.1/public';
@@ -17,7 +18,7 @@ const TOLD = new Set(['stopped', 'continued', 'output', 'exited', 'terminated', 
 const READY_MS = 60_000;
 
 const NO_DEBUGGER =
-  'netcoredbg cannot be found: download it from https://github.com/Samsung/netcoredbg/releases, and name its program in Settings > Tools > .NET Project > Debugger, or put it on the PATH.';
+  'netcoredbg cannot be found: download it from https://github.com/Samsung/netcoredbg/releases, and name its program or its folder in Settings > Tools > .NET Project > Debugger, or put it on the PATH.';
 
 /* the folder of a path */
 const folderOf = (path: string): string => path.slice(0, Math.max(path.lastIndexOf('/'), path.lastIndexOf('\\')));
@@ -64,8 +65,8 @@ async function netcoredbg(
   const io = host.io(tool);
   const sdk = await sdkOf(host, tool);
   const program = await targetOf(sdk, root, file);
-  const named = await host.setting('debugger');
-  const command = typeof named === 'string' && named.trim() ? named.trim() : 'netcoredbg';
+  /* the program the setting names, or the folder it is in, as the settings of dotnet itself name theirs */
+  const { command, path } = await programNamed(io, await host.setting('debugger'), 'netcoredbg');
   let ready!: () => void;
   const initialized = new Promise<void>(done => (ready = done));
   let write: ((data: Uint8Array) => void) | undefined;
@@ -86,7 +87,7 @@ async function netcoredbg(
       command,
       ['--interpreter=vscode'],
       /* the debugger starts the program with the dotnet it finds on its PATH */
-      { root, cwd: folderOf(file), input: true, ...sdk.within },
+      { root, cwd: folderOf(file), input: true, ...sdk.within, path: [...(sdk.within.path ?? []), ...path] },
       {
         bytes: chunk => dap.heard(chunk),
         out: (line, err) => telling.told('output', { category: err ? 'stderr' : 'console', output: `${line}\n` }),
