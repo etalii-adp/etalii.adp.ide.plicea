@@ -7,6 +7,7 @@ An editor for a Markdown document, edited as rich text in place, or as its Markd
 ## What you can do
 
 - Write headings, paragraphs, lists, tables and code from the formatting bar, or as Markdown.
+- Move through the whole document with the arrow keys. Enter starts a new paragraph, the next item of a list, a line of code or the next row of a table, whichever you are in.
 - Jump to a section from the Properties.
 - Show a document as a note on a canvas.
 - Let the agent write it, a section or a passage of it, and work on it together with others through Collaborate.
