@@ -9,10 +9,10 @@ import '../git-settings.mjs';
 import { appendFile, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
-import { parse } from 'yaml';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { expand, row } from './page.mjs';
 import {
+  APPLICATIONS,
   assert,
   committed,
   equal,
@@ -47,10 +47,6 @@ const INSIDE = ['Entity type'];
 /* within how long a change in a terminal shows (SC-006) */
 const SOON = 2000;
 
-/* the applications of the example, each a folder beside it that a link leads to as it is checked out */
-const APPLICATIONS = parse(await readFile('examples/examples.yaml', 'utf8')).examples.find(
-  example => example.folder === 'atlas-platform',
-).repositories;
 /* an item as it is compared: how deep it is, its name, its kind, its icon in its colour, and the branch of a link */
 const line = (item, kind) => `${item.depth} ${item.name} | ${kind} | ${item.colour} ${item.icon} | ${item.link}`;
 const menuItem = (page, name) =>

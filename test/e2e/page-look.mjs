@@ -22,7 +22,7 @@ import { join, resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { errorsTo, expand, row } from './page.mjs';
-import { committed, inIde, startProgram } from './program.mjs';
+import { APPLICATIONS, committed, inIde, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
 const RECORD = resolve('test/golden/page-look.json');
@@ -253,7 +253,7 @@ async function ofClone() {
   const program = await startProgram();
   try {
     const repository = join(program.home, 'adp');
-    for (const name of ['atlas-platform', 'components'])
+    for (const name of ['atlas-platform', 'components', ...APPLICATIONS])
       await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
     committed(repository)('branch', 'develop');
     const { page, errors } = await newWindow();

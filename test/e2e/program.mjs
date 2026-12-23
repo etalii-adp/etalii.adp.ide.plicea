@@ -157,6 +157,10 @@ export function committed(folder) {
   git('commit', '--quiet', '-m', 'As it was written');
   return git;
 }
+/* the applications of Atlas Platform, each a folder beside it that a link of it leads to as it is checked out */
+export const APPLICATIONS = parse(await readFile('examples/examples.yaml', 'utf8')).examples.find(
+  example => example.folder === 'atlas-platform',
+).repositories;
 /* takes the links to the applications beside Atlas Platform out of a copy of it */
 export async function withoutApplications(folder, applications) {
   const level = join(folder, 'applications', '.adp');
