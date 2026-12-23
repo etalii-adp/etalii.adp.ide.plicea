@@ -1,7 +1,7 @@
 {
   "name": "@etalii/adp-plicea-tool-structure-link",
   "version": "0.0.1",
-  "description": "A link to another repository: a component or library that lives elsewhere, shown in the solution at the branch or tag it is linked at.",
+  "description": "A link to another repository: a component or library that lives elsewhere, shown in the solution at the branch or tag it is linked at, or as it is in a folder beside it.",
   "keywords": [
     "plicea",
     "plicea-tool",
