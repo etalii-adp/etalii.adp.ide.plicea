@@ -171,6 +171,12 @@ export const headerOf = (text: string): string[] => {
   return lines;
 };
 
+/* A key that comes from a file is never one of the three that lead to the prototype of an object, through which a file
+   could change what every object holds. Each write by a key refuses them right before it, spelled out there, as Aikido
+   does not see a check in a function of its own (js_prototype_pollution_recursive_func_call; Peter, 2026-12-23). */
+const reserved = (what: string, key: string): never =>
+  fail(`${what} has the key "${key}", which JavaScript keeps for itself.`);
+
 /* the pairs of a map, in the order they are written; a key that is there twice is in it twice */
 export function pairsOf(node: unknown, what: string): Array<[key: string, value: Node | null]> {
   if (node == null) {
@@ -258,6 +264,9 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
   const entry: Entry = { id: text(found.get('id'), `${what}, id`) };
   for (const key of ['folder', 'file', 'name', 'kind', 'icon'] as const) {
     if (found.has(key)) {
+      if (['__proto__', 'constructor', 'prototype'].includes(key)) {
+        reserved(what, key);
+      }
       entry[key] = text(found.get(key), `${what}, ${key}`);
     }
   }
@@ -280,9 +289,15 @@ function entryOf(keys: Array<[string, Node | null]>, what: string): Entry {
     if (fault) {
       fail(`${what}, ${key} ${fault}.`);
     }
+    if (['__proto__', 'constructor', 'prototype'].includes(key)) {
+      reserved(what, key);
+    }
     (entry.keys ??= {})[key] = value;
   }
   for (const key of kept) {
+    if (['__proto__', 'constructor', 'prototype'].includes(key)) {
+      reserved(what, key);
+    }
     (entry.keys ??= {})[key] = text(found.get(key), `${what}, ${key}`);
   }
   if (!!entry.folder === !!entry.file) {
@@ -356,6 +371,9 @@ function sectionOf(keys: Array<[string, Node | null]>, what: string): SectionLin
   }
   for (const key of ['component', 'binding', 'refresh'] as const) {
     if (found.has(key)) {
+      if (['__proto__', 'constructor', 'prototype'].includes(key)) {
+        reserved(what, key);
+      }
       section[key] = text(found.get(key), `${what}, ${key}`);
     }
   }
@@ -397,6 +415,9 @@ function linesOf(
         if (earlier < 0) {
           canvas.push(line);
         } else {
+          if (['__proto__', 'constructor', 'prototype'].includes(line.place)) {
+            fail(`${what} is the place of "${line.place}", a name that JavaScript keeps for itself.`);
+          }
           canvas[earlier] = line;
         }
       } else if (user) {
@@ -486,6 +507,9 @@ function keptSettingsOf(node: Node | null | undefined): KeptSettings {
     const said = scalar(value, `settings, ${key}`);
     if (typeof said !== 'string' && typeof said !== 'boolean' && typeof said !== 'number') {
       fail(`settings, ${key} is not a text, a number or true or false.`);
+    }
+    if (['__proto__', 'constructor', 'prototype'].includes(key)) {
+      reserved('settings', key);
     }
     kept[key] = said as string | boolean | number;
   }

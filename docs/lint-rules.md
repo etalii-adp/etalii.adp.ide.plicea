@@ -145,6 +145,8 @@ A `^` or `$` belongs to the alternative it stands in, not to the whole expressio
 
 A file is read and written by a path that is put together while running through `src/core/files.ts`, and in the scripts through `scripts/files.mjs`: both refuse a path with `..` in it, which is what Aikido's `ts_generic_path_traversal` asks for (Peter, 2026-12-22).
 
+A key that is not written in the code itself is refused right before an object is written by it where it is `__proto__`, `constructor` or `prototype`, spelled out at that line, as `js_prototype_pollution_recursive_func_call` asks for it: `if (['__proto__', 'constructor', 'prototype'].includes(key))`. The one who reads a file is told of the key, which is never passed over in silence. A hash, or what else `ts_node_timing_attack` points at, is compared with `timingSafeEqual` of `node:crypto` in the program, and with `sameText` of `src/core/platform/same-text.ts` in a page, which has no `node:crypto` (Peter, 2026-12-23).
+
 A finding that is wrong is silenced where it is, in a comment right above the line: first the reason, then, as its last line, `nosemgrep:` with the id of the rule. Without the id it would silence every rule, and with a line between it and the code it silences nothing.
 
 ```ts

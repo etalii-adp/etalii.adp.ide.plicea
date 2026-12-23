@@ -101,7 +101,13 @@ async function validatorOf(set: SchemaSet): Promise<InstanceType<Libxml['XsdVali
   }
   const encoder = new TextEncoder();
   for (const [file, text] of Object.entries(set.files)) {
-    buffers[nameOf(addressOf(set, file))] = encoder.encode(text);
+    const name = nameOf(addressOf(set, file));
+    /* never a key that leads to the prototype of an object, checked right before the write as Aikido asks for it
+       (js_prototype_pollution_recursive_func_call; Peter, 2026-12-23) */
+    if (['__proto__', 'constructor', 'prototype'].includes(name)) {
+      throw new Error(`The schema file ${file} of ${set.id} has a name that JavaScript keeps for itself.`);
+    }
+    buffers[name] = encoder.encode(text);
   }
   let schema: InstanceType<Libxml['XmlDocument']> | undefined;
   try {
