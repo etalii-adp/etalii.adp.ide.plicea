@@ -218,6 +218,7 @@ const IMAGES = [
     tools: ['source-csharp'],
     example: 'Atlas Platform',
     path: ['Applications', 'Grid Operator Console', 'src', 'Atlas.ConsoleClient', 'Program.cs'],
+    tab: 'Program',
   },
   {
     file: 'python-project.png',

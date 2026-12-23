@@ -17,7 +17,7 @@ Console.CancelKeyPress += (_, pressed) =>
     stopping.Cancel();
 };
 
-using var sources = Sources.From(settings, live: args.Contains("--live"));
+using var sources = DataSources.From(settings, live: args.Contains("--live"));
 var runner = new CommandRunner(
     [
         new OverviewCommand(sources.Outages, sources.Usage, sources.Forecast),

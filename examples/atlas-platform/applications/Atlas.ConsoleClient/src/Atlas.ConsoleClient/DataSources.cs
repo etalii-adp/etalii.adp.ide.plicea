@@ -6,11 +6,11 @@ using Microsoft.Extensions.Configuration;
 namespace Atlas.ConsoleClient;
 
 /// <summary>What the commands read: the sample, or the running services whose addresses the settings say.</summary>
-public sealed class Sources : IDisposable
+public sealed class DataSources : IDisposable
 {
     private readonly IReadOnlyList<HttpClient> _clients;
 
-    private Sources(IOutageSource outages, IUsageSource usage, params IReadOnlyList<HttpClient> clients)
+    private DataSources(IOutageSource outages, IUsageSource usage, params IReadOnlyList<HttpClient> clients)
     {
         Outages = outages;
         Usage = usage;
@@ -21,16 +21,16 @@ public sealed class Sources : IDisposable
     public IUsageSource Usage { get; }
     public LoadForecast Forecast { get; } = new(SampleLoad.Week);
 
-    public static Sources From(IConfiguration settings, bool live)
+    public static DataSources From(IConfiguration settings, bool live)
     {
         if (!live)
         {
-            return new Sources(new SampleOutageSource(), new SampleUsageSource());
+            return new DataSources(new SampleOutageSource(), new SampleUsageSource());
         }
 
         var outages = ClientOf(settings, "Outages");
         var meters = ClientOf(settings, "Meters");
-        return new Sources(new HttpOutageSource(outages), new HttpUsageSource(meters), outages, meters);
+        return new DataSources(new HttpOutageSource(outages), new HttpUsageSource(meters), outages, meters);
     }
 
     public void Dispose()
