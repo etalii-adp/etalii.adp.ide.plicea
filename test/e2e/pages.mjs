@@ -12,7 +12,7 @@ import { chromium } from 'playwright';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { filesOf, harmfulPage, withSections } from './harm.mjs';
 import { expand, fromEdit, row, shownText } from './page.mjs';
-import { assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';
+import { APPLICATIONS, assert, committed, equal, inIde, moments, newPage, runner, startProgram } from './program.mjs';
 import { serve } from './serve.mjs';
 
 const browser = await chromium.launch();
@@ -49,12 +49,12 @@ const HOME = 'portal/pages/home';
 /* the hero section of the home page, by its id: a ShortGuid, as every id (src/core/platform/ids.ts) */
 const HERO = '<section id="e8cprahihibawgc0u4ve50gny">';
 
-/* A program of its own, with the example open in a repository that holds the components beside it. change is what a
+/* A program of its own, with the example open in a repository that holds the components and the applications beside it. change is what a
    test does to the files before they are committed. */
 async function atlas(another, errors, change = async () => undefined) {
   const program = await startProgram();
   const repository = join(program.home, 'adp');
-  for (const name of ['atlas-platform', 'components'])
+  for (const name of ['atlas-platform', 'components', ...APPLICATIONS])
     await copyOwn(join('examples', name), join(repository, EXAMPLES, name));
   const folder = join(repository, PROJECT);
   await change(folder);

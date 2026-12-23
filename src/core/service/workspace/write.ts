@@ -137,15 +137,18 @@ export class Changes {
     private readonly run: string = RUN,
     /* throws for a path that is never written, whatever its folder is: one that is read through a link */
     private readonly refuse?: (path: string) => void,
+    /* the folder an entry is in, where that is not what its folder's own path is: a path directly under a link is in
+       the folder the link leads to, and the link has a folder of its own */
+    private readonly holding: (path: string) => Promise<string> = path => resolve(parentOf(path)),
   ) {}
 
   /* where an entry of a folder is: the folder as it really is, and the entry itself, which is not followed where it is
      a link in the file system */
   private async entry(path: string): Promise<string> {
-    if (!partsOf(path).length) {
+    if (!partsOf(path.replace('/./', '/')).length) {
       throw new Refused('invalid', 'The root folder of a project stays as it is.');
     }
-    return join(await this.resolve(parentOf(path)), basename(path));
+    return join(await this.holding(path), basename(path));
   }
 
   /* Checks every step against the disk as it is, before anything is changed. Refused with `conflict` where a file is
@@ -403,7 +406,7 @@ export class Changes {
   /* Looks for what an earlier run of the program left behind: a journal that is not finished is taken back, and one
      that is finished is of a session that is over. Answers the commands that were taken back, by what they are
      called. A journal of a program that still runs is left alone. */
-  async recover(): Promise<string[]> {
+  async recover(first?: () => Promise<unknown>): Promise<string[]> {
     const taken: string[] = [];
     for (const name of await readdir(this.journals).catch(() => [] as string[])) {
       const folder = join(this.journals, name);
@@ -418,6 +421,9 @@ export class Changes {
         continue;
       }
       if (journal?.state === 'doing') {
+        if (!taken.length) {
+          await first?.();
+        }
         for (let back = journal.steps.length - 1; back >= 0; back--) {
           await this.revert(journal.steps[back], join(folder, `kept-${back}`)).catch(ignored('workspace/write'));
         }

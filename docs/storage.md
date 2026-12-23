@@ -66,11 +66,12 @@ The examples are projects on disk, in the form every project has ([project-forma
 
 | Folder | Holds |
 | --- | --- |
-| `examples/atlas-platform/` | The project that opens: every level a folder with its `.adp`, every document the file its kind names, and the files beside them, such as the sources of the two applications |
+| `examples/atlas-platform/` | The project that opens: every level a folder with its `.adp`, every document the file its kind names, and the files beside them, such as its data files |
+| `examples/grid-operator-console/`, `grid-loss-explorer/`, `outage-dashboard/`, `smart-meter-hub/`, `load-forecast-studio/`, `reading-collector/` | The applications of the first one, each a project with its sources. Atlas Platform links them as they are checked out, and a copy of it has each as a repository of its own beside it (`repositories` in `examples/examples.yaml`) |
 | `examples/smart-charging-strategy/` | A second project, about knowledge management, which the New Project wizard offers as an example beside the one that opens |
 | `examples/field-service-app/` | A third project, the mobile app field technicians work their day in: its knowledge tables, its exploration, its plan, its screens, its maps, its quality and its feature specs, with items linked across documents. It links two of the components the first one links, and the New Project wizard offers it as an example too |
 | `examples/administration/` | The example data folder of the administration portal: a data folder as its contract has it ([data-folder.md](https://github.com/etalii-adp/etalii.adp/blob/develop/specs/101-hosted-admin-portal/contracts/data-folder.md)), with five users, their workspaces and a file for each repository, and no clone. It is no project of the user portal: the worker of the administration portal copies it into a data folder of its own, and `test/unit/admin-examples.test.ts` holds it to the contract |
-| `examples/components/<name>/` | A project per component the first one links: its four links name this repository, the branch `develop` and one of these folders |
+| `examples/components/<name>/` | A project per component the first one links: those links name this repository, the branch `develop` and one of these folders |
 
 A document's file holds what its tool reads: what is read as JSON is written over several lines, or as YAML with an entry to a line where the tool's form says so (`src/core/disk/yaml-document.ts`), a text document is its HTML, and the file of an ontology model also names its entity types (`src/core/service/example/kept.ts`). A kind that is kept as the files of a folder keeps its document in the first of them. A change to an example is a change to its files, by hand or by a program that writes the form; `examples/.gitattributes` keeps them the same bytes in every clone.
 

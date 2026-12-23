@@ -7,10 +7,10 @@ import {
   fileOf,
   filesOf,
   AS_CHECKED_OUT,
-  linkOf,
+  linkedIn,
+  onDisk,
   storedAsFiles,
   ownerOf,
-  path,
   lockedWhy,
   repositoryOf,
   tabOf,
@@ -37,6 +37,11 @@ const STATUS: Record<Vcs, string> = {
 
 const present = <T>(list: Array<T | Falsy>): T[] => list.filter(Boolean) as T[];
 
+/* the branch a level's files are of: the one its link follows or its folder is checked out on, or else the project's */
+const branchOf = (level: Item | null | undefined): string => {
+  const { git } = openedProject();
+  return level?.link?.ref || (git.linked.find(one => one.id === level?.id)?.at ?? git.branch);
+};
 /* the sheet of an item: what it is, what its tool says of its kind alone, how it is stored, where it comes from, and
    what git and validation say of it */
 export function sheetOf(item: Item): PropSheet {
@@ -63,7 +68,7 @@ export function sheetOf(item: Item): PropSheet {
           what,
           [
             ['Name', item.name],
-            ['Path on disk', path(item)],
+            ['Path on disk', onDisk(item)],
             ['Ignored by git', item.ignored ? 'Yes' : 'No'],
             ['Belongs to', owner.name],
           ],
@@ -81,7 +86,7 @@ export function sheetOf(item: Item): PropSheet {
       ],
     };
   }
-  const level = linkOf(item);
+  const level = linkedIn(item);
   const box = !!item.children;
   const lockedBy = lockedWhy(item);
   /* what the tool of the item says of it; a key of its entry it shows in a row of its own, by the same title, is not
@@ -101,7 +106,7 @@ export function sheetOf(item: Item): PropSheet {
   const storage: PropGroup = [
     'Storage',
     present<PropRow>([
-      ['Path on disk', path(item)],
+      ['Path on disk', onDisk(item)],
       [
         'Stored as',
         embedded(item) && item.parent
@@ -132,7 +137,7 @@ export function sheetOf(item: Item): PropSheet {
             ...(level.link.root ? [['Folder', level.link.root] satisfies PropRow] : []),
             ['Branch or tag', level.link.ref || AS_CHECKED_OUT],
             ...(level.link.resolved ? [['Resolved commit', level.link.resolved] satisfies PropRow] : []),
-            ['Access', 'Read-only, from ' + level.name],
+            ['Access', level.link.editable ? 'Changed here, in its own folder' : 'Read-only, from ' + level.name],
           ],
         ];
   /* only where a tool holds git (page-parts.ts) */
@@ -140,7 +145,7 @@ export function sheetOf(item: Item): PropSheet {
     'Git',
     [
       ['Status', item.vcs ? STATUS[item.vcs] : openedProject().git.known ? 'Unchanged' : ''],
-      ['Branch', level?.link ? level.link.ref || openedProject().git.branch : openedProject().git.branch],
+      ['Branch', branchOf(level)],
       ['Last change', item.lastChange ?? ''],
     ],
   ];

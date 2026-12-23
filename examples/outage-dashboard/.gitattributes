@@ -1,0 +1,2 @@
+* text=auto eol=lf
+*.adp text eol=lf merge=union

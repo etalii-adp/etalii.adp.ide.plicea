@@ -2,7 +2,7 @@
 import { Refused } from '../../../../ide/ide-hierarchy/0.0.1/service/public';
 import { Git, type FileRef } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
 import { annotate, diffOf, historyOf, type DiffRead } from '../../../../ide/ide-git/0.0.1/service/public';
-import { SHORT, commitOf, pathOf } from './context';
+import { SHORT, commitOf, inRoot, pathOf } from './context';
 import type { GitContext } from './steps';
 import type { Opened } from './host';
 
@@ -15,11 +15,11 @@ export function serveFile(context: GitContext): void {
     if (file?.itemId) {
       await opened.disk.levelsRead();
     }
-    const inRoot = file?.itemId ? pathOf(opened.disk, file).replace(/\/$/, '') : (file?.path ?? '');
-    if (!inRoot) {
+    const path = file?.itemId ? pathOf(opened.disk, file).replace(/\/$/, '') : (file?.path ?? '');
+    if (!path) {
       throw new Refused('invalid', 'No file was named.');
     }
-    return [opened.git.root, inRoot].filter(Boolean).join('/');
+    return inRoot(opened, path);
   };
   server.on(
     Git.method.diff,
@@ -39,7 +39,7 @@ export function serveFile(context: GitContext): void {
         }
         const state = await seen(opened);
         const file = await fileIn(opened, request.file);
-        const previous = request.previousPath ? [git.root, request.previousPath].filter(Boolean).join('/') : '';
+        const previous = request.previousPath ? inRoot(opened, request.previousPath) : '';
         return byGit(() =>
           diffOf(git.repository, file, request.from.trim(), request.to.trim(), previous, state.head, git.root),
         );

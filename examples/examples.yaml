@@ -2,6 +2,8 @@
 # name its project has. `about`, `icon` and `parts` are what the wizard shows of it, `summary` is what the list of
 # projects says of a copy, and `branch` is the branch a copy is on. A link of an example that leads into the
 # repository it is in names its root from `inRepository`, this folder in that repository.
+# `repositories` names the folders here that a copy has as repositories of their own, beside the project: each is made
+# with its files as a first commit and no remote, and the links of the example into it lead there.
 inRepository: examples
 examples:
   - id: atlas
@@ -9,8 +11,9 @@ examples:
     about: A whole solution on a platform as an energy utility builds it, from data to delivery.
     icon: cloud
     parts: [ Ingestion and schemas, Ontology, AI, Data analysis, Portal, .NET applications, Node.js applications, Rust applications, Python applications, Delivery and quality ]
-    summary: Platform · 15 areas, 485 items · 4 linked repositories
+    summary: Platform · 15 areas, 485 items · 10 linked repositories
     branch: develop
+    repositories: [ grid-operator-console, grid-loss-explorer, outage-dashboard, smart-meter-hub, load-forecast-studio, reading-collector ]
   - id: knowledge
     folder: smart-charging-strategy
     about: A grid operator thinks through smart charging, in nine linked tools.

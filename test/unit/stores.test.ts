@@ -473,7 +473,7 @@ test('the log is kept to what is asked, and a commit is read, cherry-picked and 
   );
   assert.deepEqual(
     git.commits.map(commit => !!commit.root),
-    [...whole.map(() => false), true, true, true, true],
+    [...whole.map(() => false), ...Array.from({ length: 10 }, () => true)],
   );
   assert.equal(git.keepLogTo({ every: true, branch: '', author: '', text: '', days: 0 }), null);
   const back = git.keepLogTo({ branch: '', author: '', text: '', days: 0 });

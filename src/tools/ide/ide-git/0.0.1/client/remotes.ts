@@ -40,10 +40,7 @@ export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Prom
   dialog(
     'Manage Remotes',
     h(ManageRemotes, {
-      remotes: (id: string) =>
-        id
-          ? (linked(id)?.remotes ?? []).map(remote => ({ ...remote, pushAddress: '', followedBy: [] }))
-          : project.git.remotes,
+      remotes: (id: string) => (id ? (linked(id)?.remotes ?? []) : project.git.remotes),
       repositories: project.git.linked.length
         ? [
             { id: '', name: project.info.name, nowhere: nowhere.has('') },
@@ -53,7 +50,7 @@ export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Prom
       root,
       linkedWhy: (id: string) => {
         const one = id ? linked(id) : undefined;
-        if (!one) {
+        if (!one || (one.editable && one.repository)) {
           return '';
         }
         if (!one.repository) {
@@ -67,10 +64,11 @@ export async function askManageRemotes(root = goingNowhere()[0]?.id ?? ''): Prom
       adding: !root && !project.git.remotes.length,
       /* the online version's copy of the examples keeps where it comes from (FR-019) */
       readOnly: visitsClone() && project.git.remotes.some(remote => remote.address === PLICEA_REPOSITORY),
-      add: (name: string, address: string) => change(project.git.addRemote(name, address)),
-      rename: (from: string, to: string) => change(project.git.renameRemote(from, to)),
-      setAddress: (name: string, address: string) => change(project.git.setRemoteAddress(name, address)),
-      remove: (name: string) => change(project.git.removeRemote(name)),
+      add: (name: string, address: string, to: string) => change(project.git.addRemote(name, address, to)),
+      rename: (from: string, to: string, of: string) => change(project.git.renameRemote(from, to, of)),
+      setAddress: (name: string, address: string, of: string) =>
+        change(project.git.setRemoteAddress(name, address, of)),
+      remove: (name: string, of: string) => change(project.git.removeRemote(name, of)),
     }),
     'Close',
     () => {

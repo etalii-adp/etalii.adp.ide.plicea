@@ -648,9 +648,9 @@ classDiagram
   class Linked {
     <<$defs/link>>
     repository
-    ref: branch or tag
+    ref: branch, tag or none
     root folder
-    read-only here
+    read-only at a ref
   }
   class AnyFile {
     <<adp/structure-file>>

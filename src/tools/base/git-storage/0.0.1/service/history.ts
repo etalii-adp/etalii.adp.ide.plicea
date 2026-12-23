@@ -108,7 +108,7 @@ export function serveHistory(context: GitContext): void {
             touched.add(path);
           }
         }
-        for (const file of await byGit(() => filesBetween(git.repository, before.head, commit.hash, git.root))) {
+        for (const file of await byGit(() => filesBetween(git.repository, before.head, commit.hash, git.within))) {
           for (const path of pathsOf(file)) {
             touched.add(path);
           }

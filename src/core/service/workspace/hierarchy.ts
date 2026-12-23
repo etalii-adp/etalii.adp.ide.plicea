@@ -51,7 +51,7 @@ import { placedIn } from '../../loader/relations';
 import { asFolder, keptAs, startedAs } from './create';
 import { rootOf, NotFollowed, OWN } from './links';
 import type { DiskProject } from './project';
-import { LINK, readOnly, SOLUTION, type Node } from './nodes';
+import { leadsToOwn, levelPath, LINK, readOnly, readThrough, SOLUTION, type Node } from './nodes';
 import * as text from './text';
 import type { Step } from './write';
 import { bytesOf } from '../../platform/base64';
@@ -137,9 +137,14 @@ function entryFor(node: Node, disk = node.found.disk): Entry {
 const entryOf = (sheet: Sheet, node: Node): Entry | undefined =>
   sheet.settings.children.find(entry => onDisk(entry) === node.found.disk);
 /* The .adp of a folder element, read from disk for a command. The elements of its level nobody entered are entered
-   after the others, in the order they show in; one the command takes out of the level is not. */
-export async function sheetOf(disk: DiskProject, node: Node, leaving?: Node): Promise<Sheet> {
-  const path = settingsPath(node.path);
+   after the others, in the order they show in; one the command takes out of the level is not. Of a link that is read
+   as it is checked out it is the .adp of the folder the link leads to. */
+export function sheetOf(disk: DiskProject, node: Node, leaving?: Node): Promise<Sheet> {
+  return sheetAt(disk, node, levelPath(node), leaving);
+}
+/* The .adp a folder element says its own name, icon and colour in, which of a link is that of the link itself. */
+const ownSheetOf = (disk: DiskProject, node: Node): Promise<Sheet> => sheetAt(disk, node, settingsPath(node.path));
+async function sheetAt(disk: DiskProject, node: Node, path: string, leaving?: Node): Promise<Sheet> {
   untouched(disk, path);
   const bytes = await bytesAt(disk, path);
   if (!bytes) {
@@ -150,8 +155,8 @@ export async function sheetOf(disk: DiskProject, node: Node, leaving?: Node): Pr
     throw new Refused('disabled', `${path} cannot be read. ${read.error}`);
   }
   const sheet: Sheet = { node, path, bytes, before: '', settings: read.settings };
-  /* a link enters nothing: what is under it is entered where it leads */
-  if (!disk.isLink(node)) {
+  /* a link itself enters nothing: what is under it is entered where it leads */
+  if (!disk.isLink(node) || path !== settingsPath(node.path)) {
     for (const child of await disk.children(node)) {
       if (child !== leaving && !entryOf(sheet, child)) {
         sheet.settings.children.push(entryFor(child));
@@ -241,10 +246,11 @@ async function ownPlaceLeft(disk: DiskProject, level: Node, node: Node): Promise
     },
   ];
 }
-/* an element of the project's own, refused for one that is read through a link (FR-040) */
+/* an element a person changes here, refused for one that is read through a link to a branch or a tag (FR-040) */
 function own(node: Node): Node {
-  if (node.via) {
-    throw readOnly(node.via);
+  const link = readThrough(node.via);
+  if (link) {
+    throw readOnly(link);
   }
   return node;
 }
@@ -254,7 +260,7 @@ function levelOf(disk: DiskProject, node: Node): Node {
   if (!disk.isLevel(node)) {
     throw invalid(`${node.found.name} does not hold items.`);
   }
-  if (disk.isLink(node)) {
+  if (disk.isLink(node) && !leadsToOwn(node)) {
     throw readOnly(node);
   }
   return node;
@@ -525,7 +531,7 @@ export async function rename(
   }
   if (found.own) {
     /* a folder says its name in its own .adp */
-    const own = await sheetOf(disk, node);
+    const own = await ownSheetOf(disk, node);
     own.settings.name = name;
     steps.push(...written(own, settingsPath(path)));
   }
@@ -553,7 +559,8 @@ export async function rename(
 /* the files a folder that was renamed holds and is kept as, where they are named after it (a .NET project's project
    file): renamed with it, so that it is still kept as them */
 function wrappedRenamed(disk: DiskProject, node: Node, path: string, now: string): Step[] {
-  const files = node.found.folder ? (disk.kind(node)?.storedFiles ?? []) : [];
+  /* what a link leads to keeps its files' names, whatever the link is called */
+  const files = node.found.folder && !disk.isLink(node) ? (disk.kind(node)?.storedFiles ?? []) : [];
   return files
     .filter(file => file.startsWith('*'))
     .map(file => ({
@@ -655,7 +662,7 @@ async function renamePlain(
   if (KEPT_FILES.has(was)) {
     throw invalid(`${was} is kept by Plicea, and keeps its name.`);
   }
-  if (!folder && keptNames(disk.kind(owner)?.storedFiles ?? [], owner.found.disk).includes(was)) {
+  if (!folder && keptNames(disk.kind(owner)?.storedFiles ?? [], disk.calledOf(owner)).includes(was)) {
     throw invalid(`${was} is a file ${owner.found.name} is kept as, and keeps its name.`);
   }
   if (!folder && (await disk.children(owner)).some(child => child.found.disk === was)) {
@@ -699,7 +706,7 @@ export async function addFile(
   if (!owner.found.folder) {
     throw invalid(`${owner.found.name} is a file, and holds none.`);
   }
-  if (disk.isLink(owner)) {
+  if (disk.isLink(owner) && !leadsToOwn(owner)) {
     throw readOnly(owner);
   }
   if (KEPT_FILES.has(name)) {
@@ -847,7 +854,7 @@ export async function setIcon(disk: DiskProject, node: Node, icon: string): Prom
   untouched(disk, ...filesOf(node));
   const label = `Change the icon of ${found.name}`;
   if (found.own || !parent) {
-    const sheet = await sheetOf(disk, node);
+    const sheet = await ownSheetOf(disk, node);
     if (icon) {
       sheet.settings.icon = icon;
     } else {
@@ -883,7 +890,7 @@ export async function setColour(disk: DiskProject, node: Node, colour: string): 
   untouched(disk, ...filesOf(node));
   const label = `Change the colour of ${found.name}`;
   if (found.own || !parent) {
-    const sheet = await sheetOf(disk, node);
+    const sheet = await ownSheetOf(disk, node);
     if (colour) {
       sheet.settings.colour = colour;
     } else {
@@ -1028,7 +1035,7 @@ export async function link(
   parent: Node,
   given: { repository: string; ref: string; root: string; name: string },
 ): Promise<Worked<{ itemId: string; message: string }>> {
-  if (disk.isLink(parent)) {
+  if (disk.isLink(parent) && !leadsToOwn(parent)) {
     throw invalid(`A repository cannot be linked into ${parent.found.name}.`);
   }
   levelOf(disk, parent);
@@ -1052,7 +1059,7 @@ export async function link(
     throw error instanceof NotFollowed ? invalid(error.message) : error;
   }
   /* it is made of what can be followed; with no name of its own it is called as the project it leads to is */
-  const led = await disk.leads(to);
+  const led = await disk.leads(to, leadsToOwn(parent) ? parent : parent.via);
   const name = named(given.name || led.name);
   await nameFree(disk, parent, name);
 
@@ -1095,8 +1102,8 @@ export async function setRef(
   } else {
     delete to.ref;
   }
-  await disk.leads(to);
-  const sheet = await sheetOf(disk, node);
+  await disk.leads(to, node.via);
+  const sheet = await ownSheetOf(disk, node);
   sheet.settings.link = to;
   return {
     label: ref ? `Let ${found.name} follow ${ref}` : `Read ${found.name} as it is checked out`,

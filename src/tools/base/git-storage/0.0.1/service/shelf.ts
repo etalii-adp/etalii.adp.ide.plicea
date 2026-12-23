@@ -7,7 +7,8 @@ import type { GitContext } from './steps';
 import { accountOf, inTurn } from './host';
 
 export function serveShelf(context: GitContext): void {
-  const { workspace, server, shelfOf, tell, project, own, now, named, setAside, bringBack, cameBack } = context;
+  const { workspace, server, shelfOf, tell, project, own, now, named, setAside, shelvedIn, bringBack, cameBack } =
+    context;
   server.on(
     Git.method.readShelf,
     async (request, call) => {
@@ -54,8 +55,9 @@ export function serveShelf(context: GitContext): void {
   });
   server.on(Git.method.unshelve, async (request, call) => {
     const account = accountOf(workspace, call);
-    const opened = await project(request, call);
-    return inTurn(opened, async () => {
+    const whole = await project(request, call);
+    return inTurn(whole, async () => {
+      const opened = shelvedIn(whole, shelvedOf(await shelfOf(whole.disk.id).of(account.id), request.id));
       const { disk, git } = opened;
       await now(opened);
       const done = await bringBack(opened, account, request.id, request.paths, request.changelist, request.remove);

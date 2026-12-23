@@ -13,7 +13,7 @@ import { cloneOfExample, equal, inIde, newPage, runner, startProgram } from './p
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
 
-const PROJECT = 'applications/Atlas.Grid/src/Atlas.Grid/';
+const PROJECT = '../grid-loss-explorer/src/Atlas.Grid/';
 const FILE = PROJECT + 'Atlas.Grid.structure.adp';
 
 const canvas = async (clone, file = FILE) => parse(await readFile(join(clone.folder, file), 'utf8'));
@@ -194,7 +194,7 @@ await test('a note is typed in on the canvas, and a type its file no longer decl
 
 await test('a project without a canvas is given one, which starts with how it works', async ({ another, errors }) => {
   const { program, clone, page } = await opened(another, errors, async clone => {
-    const at = join(clone.folder, 'applications/Atlas.Grid/src/Atlas.Grid.Desktop/.adp');
+    const at = join(clone.folder, '../grid-loss-explorer/src/Atlas.Grid.Desktop/.adp');
     await writeFile(
       at,
       (await readFile(at, 'utf8')).replace('\nchildren:', '\ntools: [adp/code-net-project-structure]\nchildren:'),

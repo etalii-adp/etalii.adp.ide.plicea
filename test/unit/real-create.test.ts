@@ -4,8 +4,9 @@
 // tag: real git
 import '../support/with-test-tools';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { test } from 'node:test';
 import { create } from '@bufbuild/protobuf';
 import { projectWizard } from '../../src/core/service/common/catalogue';
@@ -234,11 +235,45 @@ test('the examples are offered in a real workspace, and a copy of each is its fi
         `${example.name}: the link ${link.name} shows nothing`,
       );
     }
+    /* the applications of the Atlas example are each a repository of their own beside the project, with everything in
+       it committed and no remote; the project holds none of their files, and its links lead there */
+    const beside = links.filter(link => link.link!.repository.startsWith('../'));
+    assert.equal(beside.length, example.id === 'atlas' ? 6 : 0, example.name);
+    for (const link of beside) {
+      const own = gitIn(join(folder, link.link!.repository));
+      assert.equal(link.link!.repository, `../${basename(link.link!.repository)}`);
+      assert.equal(own('rev-parse', '--show-toplevel').trim(), join(base, basename(link.link!.repository)));
+      assert.equal(own('symbolic-ref', '--short', 'HEAD').trim(), example.branch);
+      assert.equal(own('status', '--porcelain', '--ignored'), '');
+      assert.equal(own('rev-list', '--count', 'HEAD').trim(), '1');
+      assert.equal(own('remote'), '');
+      assert.deepEqual([link.link!.ref, link.link!.root], ['', '']);
+      assert.ok(!existsSync(join(folder, basename(link.link!.repository))));
+    }
     if (links.length) linking = example.id;
     if (links.length) assert.notEqual(project!.root, '', `${example.name} has links and is the folder itself`);
     else assert.equal(project!.root, '', `${example.name} has no links and is not the folder itself`);
   }
   assert.deepEqual(says, []);
+  /* a second copy beside the first one gets repositories of its own, with a number after their names */
+  const again = await page.wire.call(Projects.method.create, {
+    name: 'Copy again',
+    path: join(base, 'copy-again'),
+    exampleId: 'atlas',
+  });
+  assert.deepEqual(
+    (await hierarchy(page.wire, again.project!.id)).items
+      .flatMap(item => (item.link?.repository.startsWith('../') ? [item.link.repository] : []))
+      .sort(),
+    [
+      '../grid-loss-explorer-2',
+      '../grid-operator-console-2',
+      '../load-forecast-studio-2',
+      '../outage-dashboard-2',
+      '../reading-collector-2',
+      '../smart-meter-hub-2',
+    ],
+  );
   assert.ok(linking, 'no example links what is beside it');
 
   /* in a folder of a repository, a link leads to what is beside the copy from the root of that repository */

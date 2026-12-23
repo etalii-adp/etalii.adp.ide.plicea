@@ -29,7 +29,7 @@ console.log(\`All outages: \${total} customers without power\`);
 const LINE = REPORT.split('\n').findIndex(line => line.includes('total += customers')) + 1;
 
 async function addReport(folder) {
-  const packages = join(folder, 'applications', 'outage-dashboard', 'packages');
+  const packages = join(folder, '..', 'outage-dashboard', 'packages');
   const at = join(packages, 'outage-report');
   /* nothing to install: it uses nothing, and a folder of installed dependencies is there */
   await mkdir(join(at, 'node_modules'), { recursive: true });

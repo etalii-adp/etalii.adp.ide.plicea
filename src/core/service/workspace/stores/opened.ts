@@ -12,6 +12,7 @@ import { LevelsSnapshotSchema } from '../../../storage/gen/adp/storage/v1/levels
 import { SolutionChangesSchema } from '../../../storage/gen/adp/storage/v1/solution_pb';
 import { StatusSnapshotSchema } from '../../../storage/gen/adp/storage/v1/status_pb';
 import { WatchedRoot } from '../../../git/program/status';
+import { underLink } from '../../../git/program/within';
 import { DiskProject } from '../project';
 import type { ItemInit, Node } from '../nodes';
 import { watch } from '../watch';
@@ -24,12 +25,17 @@ import type { Opened, OpenedProjects } from './faces';
 export type { Opened };
 import { problemsOf, statusOf } from './status';
 
-/* the repositories the links of a project read from clones the program keeps, as far as git says something of them */
+/* the repositories the links of a project read, as far as git says something of them */
 const linkedOf = (disk: DiskProject): string =>
   JSON.stringify(
-    disk
-      .linkedRoots()
-      .map(({ link, followed }) => [link.id, link.found.name, followed.ref, followed.commit, followed.heads]),
+    [...disk.linkedRoots(), ...disk.ownRoots()].map(({ link, followed }) => [
+      link.id,
+      link.found.name,
+      followed.ref,
+      followed.commit,
+      followed.heads,
+      followed.folder,
+    ]),
   );
 
 /* what is told that no call caused: a change somebody made in the folder */
@@ -92,14 +98,16 @@ export class OpenProjects implements OpenedProjects {
     return tools.within(projectId, () => this.started(projectId, folder));
   }
   private async started(projectId: string, folder: string): Promise<Opened> {
-    const disk = await DiskProject.open(
-      projectId,
-      folder,
-      this.workspace.catalogue,
-      this.workspace.links,
-      this.workspace.watching?.timing,
-      this.workspace.form,
-    );
+    const read = (): Promise<DiskProject> =>
+      DiskProject.open(
+        projectId,
+        folder,
+        this.workspace.catalogue,
+        this.workspace.links,
+        this.workspace.watching?.timing,
+        this.workspace.form,
+      );
+    let disk = await read();
     const changes = new Changes(
       join(this.workspace.folders.data, 'journal', projectId),
       path => disk.absolute(path),
@@ -108,9 +116,15 @@ export class OpenProjects implements OpenedProjects {
       path => {
         disk.writable(path);
       },
+      path => disk.holds(path),
     );
-    /* a command an earlier run of the program stopped in the middle of is taken back before anything is read */
-    for (const label of await changes.recover()) {
+    /* A command an earlier run of the program stopped in the middle of is taken back before anything is read. Where a
+       file of it is under a link is known once the links are followed, and the project is read anew after it. */
+    const back = await changes.recover(() => disk.levelsRead());
+    if (back.length) {
+      disk = await read();
+    }
+    for (const label of back) {
       disk.notices.push(
         `The program stopped in the middle of a change the last time: ${label}. The change was taken back, and the files are as they were before it.`,
       );
@@ -130,6 +144,7 @@ export class OpenProjects implements OpenedProjects {
         this.workspace.watching?.timing,
         this.workspace.watching?.watcher,
       ),
+      roots: new Map(),
       levels: '',
       conflicted: [],
       conflictsKnown: false,
@@ -178,7 +193,9 @@ export class OpenProjects implements OpenedProjects {
         stop();
       }
       opened.linked.clear();
-      opened.git.stop();
+      for (const root of [opened.git, ...opened.roots.values()]) {
+        root.stop();
+      }
     };
     return opened;
   }
@@ -186,6 +203,7 @@ export class OpenProjects implements OpenedProjects {
      there is a change under the link (research R11). A folder no link leads to any more is let go. */
   private watchLinks(opened: Opened): void {
     const { disk } = opened;
+    this.rootLinks(opened);
     const wanted = new Map(disk.checkedOut().map(link => [`${link.path}\n${link.folder}`, link]));
     for (const [key, stop] of opened.linked) {
       if (!wanted.has(key)) {
@@ -204,7 +222,7 @@ export class OpenProjects implements OpenedProjects {
                 afterTurn(opened, () =>
                   this.changed(
                     disk.id,
-                    paths.map(path => `${link.path}/${path}`),
+                    paths.map(path => underLink(link.path, path)),
                   ),
                 ),
               /* where the system cannot watch it: the levels under the link that somebody holds open */
@@ -220,6 +238,38 @@ export class OpenProjects implements OpenedProjects {
             },
             this.workspace.watching?.timing,
             this.workspace.watching?.watcher,
+          ),
+        );
+      }
+    }
+  }
+  /* What git says of each folder a link reads as it is checked out: a root of its own, of the repository that folder
+     is in, which may be the project's. One whose link is gone, or leads elsewhere, is let go. */
+  private rootLinks(opened: Opened): void {
+    if (opened.stopped) {
+      return;
+    }
+    const wanted = new Map(opened.disk.ownRoots().map(one => [one.link.id, one]));
+    for (const [id, root] of opened.roots) {
+      const now = wanted.get(id);
+      if (now?.followed.tree !== root.repository || now.followed.root !== root.root || now.link.path !== root.at) {
+        root.stop();
+        opened.roots.delete(id);
+      }
+    }
+    for (const [id, { link, followed }] of wanted) {
+      if (!opened.roots.has(id)) {
+        opened.roots.set(
+          id,
+          new WatchedRoot(
+            followed.tree,
+            followed.root,
+            () => {
+              this.gitChanged(opened);
+            },
+            this.workspace.watching?.timing,
+            this.workspace.watching?.watcher,
+            link.path,
           ),
         );
       }
@@ -284,7 +334,12 @@ export class OpenProjects implements OpenedProjects {
     /* a file that changed is a change git may say something else of; paths git itself named were read from its
        state a moment ago */
     if (!forGit) {
-      void opened.git.refresh().catch(ignored('workspace/stores/opened'));
+      paths = [...paths];
+      const under = (at: string): boolean => [...paths].some(path => path.startsWith(at + '/'));
+      const own = [...opened.roots.values()].filter(root => under(root.at));
+      for (const root of [opened.git, ...own]) {
+        void root.refresh().catch(ignored('workspace/stores/opened'));
+      }
     }
     const differs = await disk.refresh(paths);
     this.watchLinks(opened);

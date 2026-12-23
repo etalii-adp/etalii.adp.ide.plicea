@@ -6,13 +6,15 @@
    file is a command (write.ts).
 
    A link is followed when its level is asked for (links.ts): what shows under it is the project in the folder it
-   leads to, read as the project itself is and never written (FR-039, FR-040). A path under a link is a path from the
-   project's root all the same, and is read from the folder the link leads to. */
+   leads to, read as the project itself is (FR-039). What is read from a branch or a tag is never written (FR-040);
+   what is read as it is checked out, in the project's own repository or in one beside it, is the person's own, and is
+   changed as the project is. A path under a link is a path from the project's root all the same, and is read from the
+   folder the link leads to. */
 import { settingsFindings } from './settings-checks';
 import { ignored } from '../../log';
 import type { Stats } from 'node:fs';
-import { stat } from 'node:fs/promises';
-import { join as onDisk } from 'node:path';
+import { readdir, stat } from 'node:fs/promises';
+import { basename, join as onDisk } from 'node:path';
 import { openToRead, readBytes, readText } from '../../files';
 import { Refused } from '../../storage/backend';
 import { folderOf } from '../common/project';
@@ -64,8 +66,10 @@ import { Roots, type Entry } from './paths';
 import * as text from './text';
 import { textOf, whereOf, type Where } from './where';
 import {
+  leadsToOwn,
   LINK,
   readOnly,
+  readThrough,
   SOLUTION,
   type Differences,
   type Held,
@@ -221,7 +225,8 @@ export class DiskProject {
       const link = this.mounts.get(path.slice(0, cut));
       const rest = path.slice(cut + 1);
       if (link?.linked?.followed && rest !== SETTINGS_FILE && rest !== USER_SETTINGS_FILE) {
-        return { folder: link.linked.followed.folder, rest, link };
+        /* the settings files of that folder itself are named <link>/./.adp (nodes.ts, levelPath) */
+        return { folder: link.linked.followed.folder, rest: rest.replace(/^\.(\/|$)/, ''), link };
       }
     }
     return { folder: this.folder, rest: path };
@@ -235,9 +240,14 @@ export class DiskProject {
     const { folder, rest } = this.placed(path);
     return this.roots.resolve(folder, rest);
   }
-  /* refused for a path under a link: what a link brings is read, and never written (FR-040) */
+  /* the folder a path is an entry of, as it really is: of one directly under a link, the folder the link leads to */
+  holds(path: string): Promise<string> {
+    const { folder, rest } = this.placed(path);
+    return this.roots.resolve(folder, rest.includes('/') ? rest.slice(0, rest.lastIndexOf('/')) : '');
+  }
+  /* refused for a path under a link that follows a branch or a tag: what it brings is read, and never written (FR-040) */
   writable(path: string): void {
-    const { link } = this.placed(path);
+    const link = this.linkAt(path);
     if (link) {
       throw readOnly(link);
     }
@@ -260,9 +270,28 @@ export class DiskProject {
       })
       .sort((a, b) => (a.link.path < b.link.path ? -1 : a.link.path > b.link.path ? 1 : 0));
   }
-  /* the link a path is read through, where it is under one */
+  /* the links that lead to a folder as it is checked out, which are changed here: each is a root of its own in what
+     git says, of the repository the folder is in */
+  ownRoots(): Array<{ link: Node; followed: Followed }> {
+    return [...this.mounts.values()]
+      .flatMap(link => {
+        const followed = link.linked?.followed;
+        return followed?.editable ? [{ link, followed }] : [];
+      })
+      .sort((a, b) => (a.link.path < b.link.path ? -1 : a.link.path > b.link.path ? 1 : 0));
+  }
+  /* the link that makes a path read-only, where it is under one */
   linkAt(path: string): Node | undefined {
-    return this.placed(path).link;
+    return readThrough(this.placed(path).link);
+  }
+  /* The folder an element is in as a program is to know it: the project's root folder, or the one the nearest link
+     leads to that is read as it is checked out, with where that is from the project's root folder. A link is in the
+     folder it leads to. */
+  homeOf(node: Node): { root: string; at: string } {
+    const link = leadsToOwn(node) ? node : node.via;
+    return link?.linked?.followed?.editable
+      ? { root: link.linked.followed.folder, at: link.path }
+      : { root: this.folder, at: '' };
   }
   /* where what a folder of the project holds is: for a link, the folder it leads to */
   private holding(path: string): Promise<string> {
@@ -297,7 +326,7 @@ export class DiskProject {
     link: KeptLink | undefined,
     via: Node | undefined,
     update = false,
-  ): Promise<{ followed: Followed & { before: string }; settings: Settings }> {
+  ): Promise<{ followed: Followed & { before: string }; settings: Settings; called?: string }> {
     if (!this.links) {
       throw new NotFollowed('Nothing here follows a link.');
     }
@@ -317,13 +346,31 @@ export class DiskProject {
     if (typeOf(read.settings.kind) === LINK) {
       throw new NotFollowed(`${to} is a link itself, and a link leads to a project.`);
     }
-    return { followed, settings: read.settings };
+    return { followed, settings: read.settings, called: await this.calledIn(followed.folder, read.settings.kind) };
+  }
+  /* the name of the file a kind that names it after its folder ('*') is kept as in a folder a link leads to: that of
+     the folder where there is one, or else of the first that is there */
+  private async calledIn(folder: string, kind: string): Promise<string | undefined> {
+    const [first] = this.byType.get(typeOf(kind))?.storedFiles ?? [];
+    if (!first?.startsWith('*')) {
+      return undefined;
+    }
+    const ending = first.slice(1);
+    const names = (await readdir(folder).catch((): string[] => []))
+      .filter(name => name.endsWith(ending) && name !== ending)
+      .map(name => name.slice(0, -ending.length))
+      .sort(textOrder);
+    return names.find(name => name === basename(folder)) ?? names[0];
+  }
+  /* the name the files an element is kept as go by, where they are named after their folder */
+  calledOf(node: Node): string {
+    return node.linked?.called ?? node.found.disk;
   }
   /* where a link of the project's own would lead, and what the project there is called, before anything is written
      of it: refused in the words of a link that cannot be followed */
-  async leads(link: KeptLink): Promise<Followed & { name: string }> {
+  async leads(link: KeptLink, via?: Node): Promise<Followed & { name: string }> {
     try {
-      const { followed, settings } = await this.led(link, undefined);
+      const { followed, settings } = await this.led(link, via);
       return { ...followed, name: settings.name };
     } catch (error) {
       if (error instanceof NotFollowed) {
@@ -494,7 +541,7 @@ export class DiskProject {
     const errors: DiskError[] = [];
     const entries = await this.listed(node.path);
     /* the files a kind keeps its folder's document in, as the graph.adp of a knowledge graph, are none of its elements */
-    const own = new Set(keptNames(this.kind(node)?.storedFiles ?? [], node.found.disk));
+    const own = new Set(keptNames(this.kind(node)?.storedFiles ?? [], this.calledOf(node)));
     const out = new Set(entries.filter(entry => entry.leadsOut).map(entry => entry.name));
     const loose: string[] = [];
     const listing: Listed[] = [];
@@ -556,7 +603,14 @@ export class DiskProject {
         await this.loose(join(node.path, entry.name), entry.name, loose);
       }
     }
-    const level = readLevel(node.path, settings, listing, this.kinds, takenBy(settings, this.kinds, this.defaults));
+    const level = readLevel(
+      node.path,
+      settings,
+      listing,
+      this.kinds,
+      takenBy(settings, this.kinds, this.defaults),
+      this.calledOf(node),
+    );
     errors.push(...level.errors);
 
     let user: UserSettings | undefined;
@@ -841,7 +895,7 @@ export class DiskProject {
       return node.path;
     }
     const files = this.kind(node)?.storedFiles ?? [];
-    const [document] = wrapsFolder(files) ? keptNames(files, node.found.disk) : [];
+    const [document] = wrapsFolder(files) ? keptNames(files, this.calledOf(node)) : [];
     return document && (node.path ? `${node.path}/${document}` : document);
   }
   /* the element that is written in a file */
@@ -1299,7 +1353,7 @@ export class DiskProject {
       kept: { suffix: kind?.storedSuffix ?? '', files: kind?.storedFiles ?? [], inside: false },
     };
     /* the files it is kept as, by their names in its folder */
-    const kept = keptNames(kind?.storedFiles ?? [], found.disk);
+    const kept = keptNames(kind?.storedFiles ?? [], this.calledOf(node));
     const item: ItemInit = {
       id: node.id,
       name: found.name,
@@ -1314,8 +1368,8 @@ export class DiskProject {
       colour: found.colour ?? led?.colour ?? '',
       /* the keys its kind lets its entry carry, as the version of NVG a NATO Vector Graphics file is read as */
       ...(found.keys ? { entryKeys: { ...found.keys } } : {}),
-      /* the tools added to it: a file's in its entry, a folder's in its own .adp */
-      tools: [...((found.folder ? found.own?.tools : found.tools) ?? [])],
+      /* the tools added to it: a file's in its entry, a folder's in its own .adp, and those of what a link leads to */
+      tools: [...new Set([...(led?.tools ?? []), ...((found.folder ? found.own?.tools : found.tools) ?? [])])],
       accepts: ((led ?? found.own)?.accepts ?? []).flatMap(type => this.byType.get(typeOf(type))?.name ?? []),
       file: !node.parent || found.disk === diskOf(element) ? '' : found.disk,
       files: (held?.files ?? []).filter(
@@ -1333,6 +1387,8 @@ export class DiskProject {
         root: link.root ?? '',
         refs: followed?.refs ?? node.linked?.refs ?? [],
         resolved: followed?.commit.slice(0, SHORT) ?? '',
+        editable: leadsToOwn(node),
+        called: node.linked?.called ?? '',
       };
     }
     if (node.via) {
@@ -1696,7 +1752,10 @@ export class DiskProject {
           /* a kind that is kept as the files of a folder has its document in one of them */
           const cut = path.lastIndexOf('/');
           const owner = this.at(cut < 0 ? '' : path.slice(0, cut));
-          if (owner && keptNames(this.kind(owner)?.storedFiles ?? [], owner.found.disk).includes(path.slice(cut + 1))) {
+          if (
+            owner &&
+            keptNames(this.kind(owner)?.storedFiles ?? [], this.calledOf(owner)).includes(path.slice(cut + 1))
+          ) {
             differences.stale.push(owner);
             /* and what is wrong with it may be another: a web page is its files */
             if (this.scanned) {

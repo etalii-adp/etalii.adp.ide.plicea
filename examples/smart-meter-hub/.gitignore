@@ -1,0 +1,5 @@
+# What a build writes: never committed.
+target/
+# What Plicea keeps for one person alone.
+.user.adp
+preview.cache

@@ -2281,7 +2281,7 @@ await test('git: the graph keeps its lines when the log is kept to a branch, fro
     page.waitForFunction(n => document.querySelectorAll('#g-rows .g-row').length === n, count).catch(() => undefined);
   const whole = await graph();
   assert(
-    whole.rows === 17 && whole.dots === 17 && whole.ends.length === 14 && whole.lanes === 3,
+    whole.rows === 23 && whole.dots === 23 && whole.ends.length === 14 && whole.lanes === 3,
     `the whole log shows ${JSON.stringify(whole)}`,
   );
   /* a branch in the list: the commits it has behind it, each with a line to every parent, which all show */
@@ -2439,7 +2439,7 @@ await test('git: a commit of the log is selected by itself and shows its message
   await rowsAre(5);
   await shows({ ...bound, on: [] }, 'the details where the log is kept to a branch that does not have the commit');
   await page.locator('#g-br [data-b="features/load-forecast"]').click();
-  await rowsAre(17);
+  await rowsAre(23);
   await shows(bound, 'the details where the log is whole again');
 
   /* what a commit offers, in a JetBrains IDE's words */
@@ -2460,7 +2460,7 @@ await test('git: a commit of the log is selected by itself and shows its message
   /* "Cherry-Pick": a commit more on what is checked out, by who made the other one; the other one stays selected */
   await menuItem(page, 'Cherry-Pick').click();
   await said(`Cherry-pick successful: ${bind} Bind outage table to the Grid topology ontology`);
-  await rowsAre(18);
+  await rowsAre(24);
   equal(
     [await first(), await develop(), (await shown()).on],
     [
@@ -2473,7 +2473,7 @@ await test('git: a commit of the log is selected by itself and shows its message
   /* "Revert Commit": a commit that takes the change back */
   await from(dedupe, 'Revert Commit');
   await said(`Revert successful: ${dedupe} ${DEDUPE}`);
-  await rowsAre(19);
+  await rowsAre(25);
   equal(
     [await first(), await develop()],
     [[['HEAD → develop'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑3'],
@@ -2507,7 +2507,7 @@ await test('git: a commit of the log is selected by itself and shows its message
   await page.locator(`#g-rows .g-row[data-h="${dedupe}"] .lbl`, { hasText: 'HEAD → develop' }).waitFor();
   equal(
     [await page.locator('#g-rows .g-row').count(), await first(), await develop()],
-    [19, [['spike'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑1'],
+    [25, [['spike'], 'Revert "Add dedupe step to the meter readings pipeline"', 'Sam Rivera', ''], '↓3 ↑1'],
     'the log after a reset',
   );
   /* a commit that is selected and is gone with its branch is selected no more: the newest one shows; the revert took
@@ -2530,7 +2530,7 @@ await test('git: a commit of the log is selected by itself and shows its message
   await spike.hover();
   await spike.locator(':scope > .menu > .mi', { has: page.locator(':scope > span:text-is("Delete")') }).click();
   await said('Deleted branch spike, with 2 commits that were not merged');
-  await rowsAre(17);
+  await rowsAre(23);
   await shows({ ...newest, items: ['Pipelines'], files: FILES }, 'the details once the selected commit is gone');
 });
 

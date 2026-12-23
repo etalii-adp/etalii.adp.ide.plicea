@@ -318,16 +318,16 @@
       ]
     },
     "link": {
-      "description": "Where the content of an element comes from: a repository, a branch or a tag of it, and a folder in it. What comes from a link is read-only here.",
+      "description": "Where the content of an element comes from: a repository, a branch or a tag of it, and a folder in it. What comes from a branch or a tag is read-only here; a folder that is read as it is checked out is changed where it is.",
       "type": "object",
       "properties": {
         "repository": {
-          "description": "The address of a git repository, as git clone takes it, or . for the repository the project is in.",
+          "description": "The address of a git repository, as git clone takes it, . for the repository the project is in, or ../name for the repository in the folder of that name beside it on the same computer.",
           "type": "string",
           "minLength": 1
         },
         "ref": {
-          "description": "A branch or a tag of the repository. For the project's own repository it may be left out: the folder is then read as it is checked out.",
+          "description": "A branch or a tag of the repository. For the project's own repository it may be left out, and for one beside it it is: the folder is then read as it is checked out, and is changed here.",
           "type": "string",
           "minLength": 1
         },
@@ -343,7 +343,8 @@
         "type": "object",
         "properties": {
           "repository": {
-            "const": "."
+            "type": "string",
+            "pattern": "^(\\.$|\\.{1,2}/)"
           }
         }
       },

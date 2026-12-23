@@ -2,3 +2,6 @@
 bin/
 obj/
 TestResults/
+# What Plicea keeps for one person alone.
+.user.adp
+preview.cache

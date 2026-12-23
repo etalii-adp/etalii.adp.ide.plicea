@@ -31,7 +31,6 @@ import {
   type OutgoingFolder,
   usePushForm,
 } from './git-shared';
-import { present } from '../../../../../core/platform/present';
 
 /* the commits a branch has to take in or to push, where it has any: the title bar's arrow in its colour, and how many */
 const syncMark = (way: SyncWay, count = 0): VNode | '' =>
@@ -110,6 +109,7 @@ export const Git = ({
   remote,
   tags,
   linked,
+  at,
   filters,
   sizes,
   rows,
@@ -123,6 +123,8 @@ export const Git = ({
   remote: readonly RefRow[];
   tags: readonly RefRow[];
   linked: readonly Item[];
+  /* the branch or the tag each linked repository is at, by the id of its link */
+  at: ReadonlyMap<string, string>;
   filters: { repository?: string; branch: string; user: string; date: string };
   sizes: { branches: number; details: number };
   rows: readonly LogRow[];
@@ -164,7 +166,7 @@ export const Git = ({
           <span class="tw"></span>
           {ico('link', 'c-muted')}
           <span class="nm">{repository.name}</span>
-          <span class="ref">{present(repository.link, 'repository.link').ref}</span>
+          <span class="ref">{at.get(repository.id) ?? repository.link?.ref}</span>
         </div>
       ))}
     </div>

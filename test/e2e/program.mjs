@@ -8,11 +8,12 @@ import { toolSources } from '../../scripts/tools.mjs';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { WebSocket } from 'ws';
+import { parse } from 'yaml';
 import { copyOwn } from '../../scripts/own-files.mjs';
 import { errorsTo } from './page.mjs';
 
@@ -156,12 +157,42 @@ export function committed(folder) {
   git('commit', '--quiet', '-m', 'As it was written');
   return git;
 }
-/* a copy of one of the examples of the repository, as a clone of its own */
-export async function cloneOfExample(home, name) {
+/* the applications of Atlas Platform, each a folder beside it that a link of it leads to as it is checked out */
+export const APPLICATIONS = parse(await readFile('examples/examples.yaml', 'utf8')).examples.find(
+  example => example.folder === 'atlas-platform',
+).repositories;
+/* takes the links to the applications beside Atlas Platform out of a copy of it */
+export async function withoutApplications(folder, applications) {
+  const level = join(folder, 'applications', '.adp');
+  const text = await readFile(level, 'utf8');
+  await writeFile(level, text.slice(0, text.indexOf('children:')));
+  for (const one of applications) await rm(join(folder, 'applications', one), { recursive: true });
+}
+/* A copy of one of the examples of the repository, as a clone of its own. The repositories the example has beside it,
+   as Atlas Platform's applications, are each a clone beside it, and its links lead there, as the New Project wizard
+   makes them; `beside` is their git by their folder's name. With `alone`, for a test of one repository, the clone has
+   none beside it and no link to one. */
+export async function cloneOfExample(home, name, { alone = false } = {}) {
   const folder = join(home, name);
   /* the files the repository has of it, and not what opening or building it where it lies left beside them */
   await copyOwn(join('examples', name), folder);
-  return { folder, git: committed(folder) };
+  const { examples } = parse(await readFile('examples/examples.yaml', 'utf8'));
+  const beside = {};
+  const repositories = examples.find(example => example.folder === name)?.repositories ?? [];
+  if (alone) {
+    if (repositories.length) await withoutApplications(folder, repositories);
+    return { folder, git: committed(folder), beside };
+  }
+  for (const one of repositories) {
+    await copyOwn(join('examples', one), join(home, one));
+    beside[one] = committed(join(home, one));
+    const link = join(folder, 'applications', one, '.adp');
+    await writeFile(
+      link,
+      (await readFile(link, 'utf8')).replace(`repository: "."\n  root: examples/${one}`, `repository: "../${one}"`),
+    );
+  }
+  return { folder, git: committed(folder), beside };
 }
 /* every file and folder under a folder with the moment it was last changed, by its path */
 export async function moments(folder, under = '') {

@@ -4,8 +4,11 @@
 import { ignored } from '../../../../../core/log';
 import type { OpenedProject, StoreCall, StoreHost } from '../../../../../core/platform/service/store-host';
 
+/* A project that is open, as one of its repositories: its own, or, where `whole` is there, that of a folder a link
+   reads as it is checked out, whose git is the one a call is for. Its paths are those of the project all the same
+   (src/core/git/program/within.ts). */
+export type Opened = OpenedProject & { readonly whole?: OpenedProject; readonly rootId?: string };
 export type {
-  OpenedProject as Opened,
   StoreAccount as Account,
   StoreCall as Call,
   StoreDisk as DiskProject,
@@ -16,7 +19,8 @@ export type {
 /* the account a call is made for */
 export const accountOf = (host: StoreHost, call: StoreCall) => host.accountOf(call);
 /* One command on a project's files at a time: each is worked out from the files as the one before it left them. */
-export function inTurn<T>(opened: OpenedProject, run: () => Promise<T>): Promise<T> {
+export function inTurn<T>(one: Opened, run: () => Promise<T>): Promise<T> {
+  const opened = one.whole ?? one;
   const next = opened.turn.then(run, run);
   opened.turn = next.catch(ignored('git-storage/host'));
   return next;

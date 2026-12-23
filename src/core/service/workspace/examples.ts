@@ -88,6 +88,7 @@ interface Listed {
     parts: string[];
     summary: string;
     branch: string;
+    repositories?: string[];
   }>;
 }
 const LIST = 'examples.yaml';
@@ -158,13 +159,16 @@ function withLeads(files: Map<string, Uint8Array>, folder: string, inRepository:
   return folders;
 }
 
+/* the bytes of a picture and of any other file that is no text, and every other file's text, each by its path */
+type Files = Map<string, string | Uint8Array>;
 /* what a copy of an example is: its files, by their path from the folder it is written into, and the project's root
-   folder among them, where that is not the folder itself; and the branch the example is on */
+   folder among them, where that is not the folder itself; the branch the example is on; and the repositories that are
+   made beside it, each a folder of its own with its files */
 export interface Copy {
-  /* the bytes of a picture and of any other file that is no text, and every other file's text */
-  files: Map<string, string | Uint8Array>;
+  files: Files;
   root: string;
   branch: string;
+  beside: Array<{ folder: string; files: Files }>;
 }
 
 /* An .adp of a copy with what it says changed: the name of the root, and each link into the repository the example is
@@ -173,7 +177,7 @@ export interface Copy {
 function adapted(
   text: string,
   named: string | undefined,
-  linkRoot: (root: string) => string,
+  linkTo: (root: string) => { repository: string; root?: string },
   inRepository: string,
 ): string {
   const read = readSettings(text);
@@ -190,10 +194,7 @@ function adapted(
     settings.name = named;
   }
   if (link && linked) {
-    settings.link = {
-      repository: link.repository,
-      root: linkRoot(present(link.root, 'link.root').slice(inRepository.length + 1)),
-    };
+    settings.link = linkTo(present(link.root, 'link.root').slice(inRepository.length + 1));
   }
   return writeSettings(settings);
 }
@@ -204,8 +205,18 @@ function adapted(
    An example that links folders of its own repository, as Atlas Platform links the components it uses, is written with
    them: the folder holds the project in a folder of the project's name, and beside it the folders its links lead to,
    as the examples are beside each other. A link may not lead into the project's own root folder, so they cannot be in
-   it. An example without such links is the folder itself. */
-export async function exampleCopy(exampleId: string, name: string, inRepository: string): Promise<Copy> {
+   it. An example without such links is the folder itself.
+
+   The folders examples.yaml names as repositories of the example, as the applications of Atlas Platform, are each a
+   repository of its own beside the project's, which its link names by the way there (Peter, 2026-12-23): `placed` says
+   which folder each gets there. Where the project is made in a repository that is there already, and so nothing is
+   placed, they are in that one, as what else its links lead to. */
+export async function exampleCopy(
+  exampleId: string,
+  name: string,
+  inRepository: string,
+  placed?: (folder: string) => Promise<string>,
+): Promise<Copy> {
   const { files: every, list } = await listed();
   const example = list.examples.find(one => one.id === exampleId);
   if (!example || !every.has(`${example.folder}/${SETTINGS_FILE}`)) {
@@ -213,28 +224,40 @@ export async function exampleCopy(exampleId: string, name: string, inRepository:
   }
   const folders = withLeads(every, example.folder, list.inRepository);
   const own = example.folder + '/';
-  const linksOut = folders.size > 1;
+  const apart = new Map<string, { folder: string; files: Files }>();
+  for (const one of placed ? (example.repositories ?? []) : []) {
+    if (folders.has(one)) {
+      apart.set(one, { folder: await present(placed, 'placed')(one), files: new Map() });
+    }
+  }
+  const linksOut = folders.size - apart.size > 1;
   const root = linksOut ? slug(name) || example.folder : '';
   const under = (path: string): string => (root ? root + '/' + path : path);
-  const linkRoot = (path: string): string => (inRepository ? inRepository + '/' : '') + path;
-  const copy = new Map<string, string | Uint8Array>();
+  const linkTo = (path: string): { repository: string; root?: string } => {
+    const [first, ...rest] = path.split('/');
+    const beside = apart.get(first);
+    return beside
+      ? { repository: `../${beside.folder}`, ...(rest.length ? { root: rest.join('/') } : {}) }
+      : { repository: '.', root: (inRepository ? inRepository + '/' : '') + path };
+  };
+  const copy: Files = new Map();
   for (const [path, bytes] of every) {
     if (!folders.has(path.split('/')[0]) || !path.includes('/')) {
       continue;
     }
-    const at = path.startsWith(own) ? under(path.slice(own.length)) : path;
+    const beside = apart.get(path.split('/')[0]);
+    const into = beside?.files ?? copy;
+    const at = beside ? path.slice(path.indexOf('/') + 1) : path.startsWith(own) ? under(path.slice(own.length)) : path;
     /* a picture of the example is written as the bytes it is (spec 107), and so is every other file that is no text:
        a PDF file read as text and written again opens with blank pages */
     if (pictureType(bytes) || 'notText' in read(bytes, path)) {
-      copy.set(at, bytes);
+      into.set(at, bytes);
       continue;
     }
     const text = textOf(bytes);
     const isSettings = at.split('/').pop() === SETTINGS_FILE;
-    copy.set(
-      at,
-      isSettings ? adapted(text, at === under(SETTINGS_FILE) ? name : undefined, linkRoot, list.inRepository) : text,
-    );
+    const isRoot = !beside && at === under(SETTINGS_FILE);
+    into.set(at, isSettings ? adapted(text, isRoot ? name : undefined, linkTo, list.inRepository) : text);
   }
-  return { files: copy, root, branch: example.branch || 'main' };
+  return { files: copy, root, branch: example.branch || 'main', beside: [...apart.values()] };
 }

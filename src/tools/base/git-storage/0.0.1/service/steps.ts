@@ -27,7 +27,7 @@ export function gitSteps(context: GitBase) {
     opened: Opened,
     hash: string,
   ): Promise<NonNullable<Awaited<ReturnType<typeof readCommit>>>> => {
-    const found = await byGit(() => readCommit(opened.git.repository, hash.trim(), opened.git.root));
+    const found = await byGit(() => readCommit(opened.git.repository, hash.trim(), opened.git.within));
     if (!found) {
       throw new Refused('unknown', `There is no commit ${hash} here.`);
     }

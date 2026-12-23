@@ -17,7 +17,7 @@ export const TAKEN = CATALOGUE.defaultAccepts.map(name =>
 /* what examples/examples.yaml says of them: the folder they are in their repository, and the folder of each */
 export const SAID = parse(readFileSync('examples/examples.yaml', 'utf8')) as {
   inRepository: string;
-  examples: { id: string; folder: string; branch: string }[];
+  examples: { id: string; folder: string; branch: string; repositories?: string[] }[];
 };
 export const folderOf = (id: string): string => SAID.examples.find(one => one.id === id)!.folder;
 export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL] = [
@@ -26,6 +26,8 @@ export const [OPENS, KNOWLEDGE, FIELD_SERVICE, ORCHESTRAL] = [
   folderOf('field-service'),
   folderOf('orchestral'),
 ];
+/* the folders of the examples that are Atlas Platform's applications: a copy of it has each as its own repository */
+export const APPLICATIONS = SAID.examples.find(one => one.id === 'atlas')!.repositories!;
 /* the text of every file of an example by its path from the folder of the examples: the files the repository has or
    would take, without the PDF files, the data folder of the administration, what says how the examples are kept and
    what is said around them (source/). A picture is the base64 of its bytes, as its document is */

@@ -16,7 +16,7 @@ import { expand, row } from './page.mjs';
 const LONG = { timeout: 30000 };
 const PORT = 8763;
 const STUDIO = ['Applications', 'Load Forecast Studio'];
-const COMMANDS = 'applications/load-forecast-studio/applications/forecast-cli/src/atlas_forecast_cli/commands.py';
+const COMMANDS = '../load-forecast-studio/applications/forecast-cli/src/atlas_forecast_cli/commands.py';
 
 const browser = await chromium.launch();
 const { test, done } = runner(browser);
@@ -114,14 +114,14 @@ await test('a Python workspace is installed, compiled, tested, run and debugged'
     await page.locator('.dbg-frames .dbg-frame').first().waitFor();
     await page.locator('.dbg-variables .dbg-var', { hasText: 'history' }).first().waitFor();
     await shot(page, '7-stopped');
-    assert(processesOf(clone.folder).length > 0, 'the debugged program runs');
+    assert(processesOf(program.home).length > 0, 'the debugged program runs');
     await page.locator('.dbg-bar [data-step="stepOver"]').click();
     await page.locator('.dbg-variables .dbg-var', { hasText: 'plan' }).first().waitFor();
     await page.locator('.dbg-bar [title="Stop"]').click();
     await page.locator('.dbg-state', { hasText: 'ended' }).waitFor(LONG);
     let left = [];
     for (let tries = 0; tries < 30; tries++) {
-      left = processesOf(clone.folder);
+      left = processesOf(program.home);
       if (!left.length) break;
       await new Promise(settled => setTimeout(settled, 200));
     }

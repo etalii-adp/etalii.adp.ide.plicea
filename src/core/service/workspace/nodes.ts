@@ -2,11 +2,12 @@
    to, what differs after folders were read again, and the words a change under a link is refused in. */
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { Refused } from '../../storage/backend';
-import type { Carried, DiskError } from '../../disk/errors';
+import { settingsPath, type Carried, type DiskError } from '../../disk/errors';
 import type { Found } from '../../disk/level';
 import type { Settings, UserSettings } from '../../disk/settings';
 import type { LevelSchema } from '../../storage/gen/adp/storage/v1/levels_pb';
 import type { ItemSchema } from '../../storage/gen/adp/storage/v1/solution_pb';
+import { SETTINGS_FILE } from '../../storage/rules';
 import type { Followed } from './links';
 
 export type ItemInit = MessageInitShape<typeof ItemSchema>;
@@ -28,7 +29,7 @@ export interface ProjectForm {
      it is: other things on the computer name that folder */
   managed?: boolean;
 }
-/* what is under a link is read, and never written */
+/* what is under a link to a branch or a tag is read, and never written */
 export const READ_ONLY = 'read-only';
 
 /* what a folder element holds, as its files give it */
@@ -51,6 +52,9 @@ export interface Linked {
   /* where it leads, and the .adp of that folder: the element the link shows as */
   followed?: Followed;
   settings?: Settings;
+  /* the name the files its element is kept as go by where they are named after their folder ('*' in ToolKind.stored):
+     that of the file that is there, since a clone has whatever name a person gave its folder */
+  called?: string;
   /* why it cannot be followed, and the branches and tags of its repository where they were read all the same */
   error?: DiskError;
   refs?: string[];
@@ -93,6 +97,17 @@ export interface Differences {
   errors: boolean;
 }
 
+/* The link that makes an element, or what a link holds, read-only: the one it is read through, unless that reads a
+   folder as it is checked out, which is the person's own to change (links.ts). A link that is read from a branch or a
+   tag has none under it that is. */
+export const readThrough = (link: Node | undefined): Node | undefined =>
+  link && !link.linked?.followed?.editable ? link : undefined;
+/* true for a link whose level is that of the folder it leads to, and is changed there */
+export const leadsToOwn = (node: Node): boolean => !!node.linked?.followed?.editable;
+/* The path of the .adp that holds the level of an element. A link and the folder it leads to have one each: that of
+   the link is at the link, as every element's is, and that of the folder is named through it, <link>/./.adp. */
+export const levelPath = (node: Node): string =>
+  leadsToOwn(node) ? `${node.path}/./${SETTINGS_FILE}` : settingsPath(node.path);
 /* the refusal of a change to what is read through a link, in the words the Properties have for it */
 export const readOnly = (link: Node): Refused => {
   const ref = link.found.own?.link?.ref;

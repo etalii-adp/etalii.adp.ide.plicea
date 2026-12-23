@@ -68,26 +68,49 @@ let amend = false;
 
 let typed = '';
 
-/* the changelists with their files, and the files git does not track below them */
+/* The changelists with their files, and the files git does not track below them: those of the project's own repository,
+   and then those of each repository a link reads as it is checked out, since each is committed by itself. */
 function listed(): CommitList[] {
   const git = project.git;
+  const beside = git.linked.filter(
+    one => one.editable && [...git.changes, ...git.unversioned].some(change => change.root === one.id),
+  );
+  return [
+    ...listedOf('', beside.length ? project.info.name : undefined),
+    ...beside.flatMap(one => listedOf(one.id, one.name).filter(list => list.groups.length)),
+  ];
+}
+function listedOf(root: string, repository?: string): CommitList[] {
+  const git = project.git;
+  const changes = git.changes.filter(change => change.root === root);
+  const unversioned = git.unversioned.filter(change => change.root === root);
   const known: readonly Changelist[] = git.changelists.length ? git.changelists : [{ ...CHANGES, active: true }];
   const active = known.find(list => list.active) ?? known[0];
   const lists: CommitList[] = known.map(list => ({
     id: list.id,
+    root,
+    repository,
     name: list.name,
     active: list === active,
     unversioned: false,
     /* a file that names a changelist that is not there is in the active one */
-    groups: git.changes.flatMap(change => {
+    groups: changes.flatMap(change => {
       const files = change.files.filter(
         file => (known.some(one => one.id === file.changelist) ? file.changelist : active.id) === list.id,
       );
       return files.length ? [{ item: change.item, files }] : [];
     }),
   }));
-  if (git.unversioned.length) {
-    lists.push({ id: '', name: 'Unversioned Files', active: false, unversioned: true, groups: git.unversioned });
+  if (unversioned.length) {
+    lists.push({
+      id: '',
+      root,
+      repository,
+      name: 'Unversioned Files',
+      active: false,
+      unversioned: true,
+      groups: unversioned,
+    });
   }
   return lists;
 }
@@ -98,7 +121,8 @@ const ticked = (itemId: string, file: string): boolean => chosen.get(fileKey(ite
 function shownOf(lists: readonly CommitList[]): CommitLine[] {
   const lines: CommitLine[] = [];
   lists.forEach((list, l) => {
-    const key = 'l:' + list.id;
+    const at = `${list.root}:${list.id}`;
+    const key = 'l:' + at;
     const open = !closed.has(key);
     const ticks = list.groups.flatMap(group => group.files.map(file => ticked(group.item.id, file.file)));
     lines.push({ key, row: { list: l }, list, open, ticks });
@@ -106,14 +130,14 @@ function shownOf(lists: readonly CommitList[]): CommitLine[] {
       return;
     }
     list.groups.forEach((group, g) => {
-      const of = `g:${list.id}:${group.item.id}`;
+      const of = `g:${at}:${group.item.id}`;
       const shows = !closed.has(of);
       const inGroup = group.files.map(file => ticked(group.item.id, file.file));
       lines.push({ key: of, row: { list: l, group: g }, list, group, open: shows, ticks: inGroup });
       if (shows) {
         group.files.forEach((file, f) =>
           lines.push({
-            key: `f:${list.id}:${fileKey(group.item.id, file.file)}`,
+            key: `f:${at}:${fileKey(group.item.id, file.file)}`,
             row: { list: l, group: g, file: f },
             list,
             group,
@@ -230,7 +254,7 @@ function deleteNew(files: readonly Rolled[]): void {
 
 /* the changelist of a name, as it is listed */
 const named = (name: string): CommitList | undefined =>
-  listed().find(list => !list.unversioned && list.name.toLowerCase() === name.trim().toLowerCase());
+  listed().find(list => !list.unversioned && !list.root && list.name.toLowerCase() === name.trim().toLowerCase());
 
 function newChangelist(): void {
   dialog('New Changelist', h(ChangelistForm, { name: '', asksActive: true }), 'OK', form => {
@@ -248,7 +272,7 @@ function editChangelist(list: CommitList): void {
 
 /* "Move to Another Changelist": to one that is there, or to a new one of the name that is typed */
 function moveToAnother(from: CommitList, files: readonly FileOf[]): void {
-  const lists = listed().filter(list => !list.unversioned);
+  const lists = listed().filter(list => !list.unversioned && !list.root);
   const first = lists.find(list => list.id !== from.id);
   dialog(
     'Move to Another Changelist',
@@ -517,6 +541,9 @@ export function renderCommit(): void {
         .map(file => ({ item: group.item, file: file.file, vcs: file.vcs })),
     ),
   );
+  /* what the last commit of a repository says */
+  const lastOf = (root: string | undefined): string =>
+    git.linked.find(one => one.id === root)?.lastMessage ?? git.lastMessage;
   const lines = shownOf(lists);
   const lineOf = (row: CommitRow): CommitLine =>
     present(
@@ -528,6 +555,8 @@ export function renderCommit(): void {
     state.commitMessage = text;
     mine.changed();
   };
+  /* the repositories that are committed in: those of the files that are ticked */
+  const roots = [...new Set(picked.map(file => git.rootOf(file)))];
   const commit = async (push: boolean): Promise<void> => {
     const field = message();
     if (!field.value.trim()) {
@@ -540,9 +569,10 @@ export function renderCommit(): void {
     amend = false;
     typed = '';
     shown();
-    /* "Commit and Push": the commit is made, and what goes out shows before it goes */
+    /* "Commit and Push": the commit is made, and what goes out shows before it goes; of more than one repository the
+       first is shown */
     if (push) {
-      askPush();
+      askPush(roots[0]);
     }
   };
   /* ticks files in or out of the commit, and shows what that leaves */
@@ -704,7 +734,7 @@ export function renderCommit(): void {
             if (on) {
               typed = message().value;
             }
-            says(on ? git.lastMessage || typed : typed);
+            says(on ? lastOf(roots[0]) || typed : typed);
           },
           commit: push => void commit(push),
           rollback: rollbackSelected,

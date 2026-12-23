@@ -11,7 +11,7 @@ import {
   type RootRead,
   filesBetween,
 } from '../../../../ide/ide-git/0.0.1/service/public';
-import { NAMED, pathsOf, pathOf } from './context';
+import { NAMED, inRoot, pathsOf, pathOf } from './context';
 import type { GitContext } from './steps';
 import { conflictedIn, inTurn, type Call, type Opened } from './host';
 
@@ -39,7 +39,6 @@ export function serveConflicts(context: GitContext): void {
     });
     return [...new Set(paths)];
   };
-  const inRepository = (opened: Opened, path: string): string => [opened.git.root, path].filter(Boolean).join('/');
   /* the sides of a file in conflict, and the file as it is on disk */
   server.on(
     Git.method.conflict,
@@ -48,7 +47,7 @@ export function serveConflicts(context: GitContext): void {
       await own(opened, request.root);
       const state = await now(opened);
       const [path] = await inConflict(opened, state, [request.file]);
-      const read = await byGit(() => conflictOf(opened.git.repository, inRepository(opened, path), state.operation));
+      const read = await byGit(() => conflictOf(opened.git.repository, inRoot(opened, path), state.operation));
       /* where one of them is not shown as text, none is */
       const notText = read.yours.notText || read.base.notText || read.theirs.notText || read.result.notText;
       const text = (side: Side): string => (notText ? '' : side.text);
@@ -77,7 +76,7 @@ export function serveConflicts(context: GitContext): void {
     return inTurn(opened, async () => {
       const state = await now(opened);
       const [path] = await inConflict(opened, state, [request.file]);
-      await byGit(() => resolve(opened.git.repository, inRepository(opened, path), request.text));
+      await byGit(() => resolve(opened.git.repository, inRoot(opened, path), request.text));
       await resolved(opened, [path], call);
       return { message: `Resolved ${path}` };
     });
@@ -100,7 +99,7 @@ export function serveConflicts(context: GitContext): void {
         await byGit(() =>
           accept(
             opened.git.repository,
-            paths.map(path => inRepository(opened, path)),
+            paths.map(path => inRoot(opened, path)),
             side,
           ),
         );
@@ -135,7 +134,7 @@ export function serveConflicts(context: GitContext): void {
         const touched = new Set(before.changed.flatMap(pathsOf));
         const told = async (): Promise<RootRead> => {
           const state = await git.settled();
-          for (const file of await filesBetween(git.repository, before.head, state.head, git.root).catch(() => [])) {
+          for (const file of await filesBetween(git.repository, before.head, state.head, git.within).catch(() => [])) {
             for (const path of pathsOf(file)) {
               touched.add(path);
             }

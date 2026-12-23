@@ -378,7 +378,7 @@ test('two tables written as one are a line each in their own file and one comman
   assert.equal(project.history.undoLabel, '');
 });
 
-test('a table whose file is read-only on disk, and a table that a link brought, are read, and what their tool writes is refused with the reason', async () => {
+test('a table whose file is read-only on disk is read, and what its tool writes is refused with the reason; a table under a link that follows no branch is written where it is', async () => {
   const { folder, git, project, item, doc, onDisk } = await shop();
   const PATH = 'knowledge/milestones.adp';
   /* the file is read-only before the table is opened, so a program that has read it hears nothing of it */
@@ -427,10 +427,10 @@ test('a table whose file is read-only on disk, and a table that a link brought, 
   const brought = await linked.doc(glossary);
   assert.equal(brought.rows?.length, 2);
   present(brought.rows, 'brought.rows').pop();
-  const refusal = await refused(linked.project.content.write(glossary, structuredClone(brought)));
-  assert.equal(refusal.code, 'read-only');
-  assert.equal(await readFile(join(root, 'parts/glossary.adp'), 'utf8'), table0('glos0000', 'Glossary'));
-  assert.equal(linked.git('status', '--porcelain'), '');
+  /* the link follows no branch, so what it leads to is written where it is */
+  await linked.project.content.write(glossary, structuredClone(brought));
+  assert.notEqual(await readFile(join(root, 'parts/glossary.adp'), 'utf8'), table0('glos0000', 'Glossary'));
+  assert.equal(linked.git('status', '--porcelain').trim(), 'M parts/glossary.adp');
 });
 
 test('Add makes one new file that says what the table is and one new line of its level, and Undo takes both back', async () => {

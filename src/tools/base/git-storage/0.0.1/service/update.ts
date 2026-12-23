@@ -7,8 +7,21 @@ import type { GitContext } from './steps';
 import { accountOf, inTurn } from './host';
 
 export function serveUpdate(context: GitContext): void {
-  const { workspace, server, tell, project, linkedBy, own, now, byGit, hasRemote, upToDate, updateLinked, updateOwn } =
-    context;
+  const {
+    workspace,
+    server,
+    tell,
+    project,
+    linkedBy,
+    own,
+    now,
+    byGit,
+    hasRemote,
+    upToDate,
+    updateLinked,
+    updateOwn,
+    viewOf,
+  } = context;
   /* "Fetch": the remotes are asked, and nothing is taken in */
   server.on(Git.method.fetch, async (request, call) => {
     const opened = await project(request, call);
@@ -55,12 +68,37 @@ export function serveUpdate(context: GitContext): void {
     if (!how) {
       throw new Refused('invalid', 'Choose whether to merge or to rebase.');
     }
+    /* one that is checked out beside the project, updated alone as the project's own is */
+    if (opened.whole) {
+      return inTurn(opened, () => updateOwn(opened, account, how, call));
+    }
     return inTurn(opened, async () => {
       /* "Update Project" updates every repository of the project: the linked ones first, which nothing stops, and
          then its own. Where its own has nothing to update from, what the linked ones brought is the answer. */
       await opened.disk.levelsRead();
       const brought = await updateLinked(opened, opened.disk.linkedRoots(), call);
       const said = [...brought.words, ...brought.refused.map(refusal => refusal.message)];
+      /* and the ones that are checked out beside it, where their branch follows one of a remote */
+      for (const { link } of opened.disk.ownRoots()) {
+        const one = viewOf(opened, link.id);
+        if (!one || one.git.repository === opened.git.repository || !(await one.git.state()).upstream) {
+          continue;
+        }
+        try {
+          const done = await updateOwn(one, account, how, call);
+          brought.files.push(...(done.files ?? []));
+          brought.commits.push(...(done.commits ?? []));
+          said.push(`${link.found.name}: ${done.message ?? ''}`);
+          if (done.commits?.length) {
+            brought.words.push(done.message ?? '');
+          }
+        } catch (error) {
+          if (!(error instanceof Refused)) {
+            throw error;
+          }
+          said.push(`${link.found.name}: ${error.message}`);
+        }
+      }
       try {
         const done = await updateOwn(opened, account, how, call);
         return {

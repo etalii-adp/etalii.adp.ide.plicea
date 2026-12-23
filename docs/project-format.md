@@ -188,11 +188,11 @@ link:
 
 | Key | Holds |
 | --- | --- |
-| `repository` | The address of a git repository, as `git clone` takes it, or `.` for the repository the project is in |
-| `ref` | A branch or a tag of it. For `.` it **MAY** be left out: the folder is then read as it is checked out |
+| `repository` | The address of a git repository, as `git clone` takes it, `.` for the repository the project is in, or `../<folder>` for the repository in a folder beside that one on the same computer: `../grid-loss-explorer`. No longer path is followed |
+| `ref` | A branch or a tag of it. For `.` this **MAY** be left out, and for a repository beside it it **MUST** be: the folder is then read as it is checked out |
 | `root` | A folder in that repository, from its root, with `/` between its parts; left out for the repository's root |
 
-What shows under a link is what the `.adp` in that root folder holds, as a project is read. It is read-only. In the hierarchy a link shows as the element that `.adp` is: of its kind, taking what it takes, with its elements, its files and its canvas. The id and the name it shows under are the link's own, and so is its icon where one was chosen for the link. A link **MUST NOT** lead to a folder that holds, or is held by, the project's own root folder at the same commit, directly or through another link.
+What shows under a link is what the `.adp` in that root folder holds, as a project is read. Where the link names a `ref` it is read-only. Where it names none, what shows is the folder itself, and it is changed there as the project's own files are: each change is one of the repository the folder is in, which commits it. In the hierarchy a link shows as the element that `.adp` is: of its kind, taking what it takes, with its elements, its files and its canvas. The id and the name it shows under are the link's own, and so is its icon where one was chosen for the link. A link **MUST NOT** lead to a folder that holds, or is held by, the project's own root folder at the same commit, directly or through another link.
 
 ## 9. Errors
 

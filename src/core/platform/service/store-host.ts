@@ -31,7 +31,7 @@ export interface StoreNode {
   path: string;
   found: { name: string; folder: boolean };
   /* of a link: where it leads, once it was followed */
-  linked?: unknown;
+  linked?: { followed?: { editable: boolean } };
   /* the link an element is read through, for one that is in a linked project */
   via?: StoreNode;
 }
@@ -44,6 +44,8 @@ export interface StoreFollowed {
   tree: string;
   ref: string;
   tag: boolean;
+  /* true where the folder is read as it is checked out, and is changed under the link */
+  editable: boolean;
   heads: Array<{ name: string; tag: boolean; hash: string }>;
 }
 /* a project's folders on disk, as the program reads them */
@@ -51,7 +53,10 @@ export interface StoreDisk {
   readonly id: string;
   root: StoreNode;
   absolute: (path: string) => Promise<string>;
+  /* the links that are read from a clone the program keeps, and those that are read as they are checked out, whose
+     files are changed here */
   linkedRoots: () => Array<{ link: StoreNode; followed: StoreFollowed }>;
+  ownRoots: () => Array<{ link: StoreNode; followed: StoreFollowed }>;
   updating: <T>(run: () => Promise<T>) => Promise<T>;
   update: (node: StoreNode) => Promise<{ before: string; after: string; ref: string; paths: string[] }>;
   levelsRead: () => Promise<void>;
@@ -64,6 +69,8 @@ export interface OpenedProject {
   revisions: { status: number; git: number };
   /* what git says of the repository its root folder is in */
   git: GitRoot;
+  /* what git says of the folders its links read as they are checked out, by the id of the link */
+  roots: ReadonlyMap<string, GitRoot>;
   /* done when the command that is being carried out is: the next one is worked out from the files as it left them */
   turn: Promise<unknown>;
   conflicted: string[];

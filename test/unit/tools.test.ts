@@ -31,6 +31,7 @@ import type { ToolClient } from '../../src/core/platform/client/statement';
 import { SYSTEM_TYPES } from '../../src/core/loader/system';
 import { placedIn } from '../../src/core/loader/relations';
 import type { Item } from '../../src/core/storage';
+import { APPLICATIONS } from '../support/examples';
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened, type LooseJson } from './support';
 
@@ -626,7 +627,10 @@ function keptUnder(folder: string, into: Kept[] = []): Kept[] {
 }
 
 /* the files the example keeps for what it keeps as a folder */
-const exampleFiles = (): Kept[] => keptUnder('examples/atlas-platform');
+const exampleFiles = (): Kept[] => [
+  ...keptUnder('examples/atlas-platform'),
+  ...APPLICATIONS.flatMap(folder => keptUnder('examples/' + folder)),
+];
 
 test('every .adp and .user.adp file of the example is what the schema of its tool allows', () => {
   const together = new Ajv2020({ allErrors: true, strictTypes: true }).compile(JSON.parse(allSchemas()));

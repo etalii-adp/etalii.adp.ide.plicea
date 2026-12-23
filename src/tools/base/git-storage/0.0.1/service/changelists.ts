@@ -2,11 +2,12 @@
 import { ChangeState, Git } from '../../../../../core/storage/gen/adp/storage/v1/git_pb';
 import type { prune } from '../../../../ide/ide-git/0.0.1/service/public';
 import { add, move, remove, rename, setActive, type RootRead } from '../../../../ide/ide-git/0.0.1/service/public';
+import { tracked } from './context';
 import type { GitContext } from './steps';
 import { accountOf, type Call, type DiskProject } from './host';
 
 export function serveChangelists(context: GitContext): void {
-  const { workspace, server, listsOf, tell, project, named, tracked } = context;
+  const { workspace, server, listsOf, tell, project, named, statesOf } = context;
   const changeLists = async <T>(
     request: { projectId: string },
     call: Call,
@@ -14,7 +15,9 @@ export function serveChangelists(context: GitContext): void {
   ): Promise<T> => {
     const account = accountOf(workspace, call);
     const opened = await project(request, call);
-    const state = await opened.git.state();
+    /* a changelist holds changes of whichever repository of the project they are of */
+    const states = [...(await statesOf(opened)).values()];
+    const state = { ...states[0], changed: states.flatMap(one => one.changed) };
     const done = await listsOf(opened.disk.id).change(account.id, kept => change(kept, state, opened.disk));
     await tell(opened, call);
     return done;

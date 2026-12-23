@@ -18,7 +18,7 @@ const LANGUAGES = [
     of: 'a Node.js project',
     path: ['Applications', 'Outage Dashboard', 'Packages'],
     project: 'outage-library',
-    folder: 'applications/outage-dashboard/packages/outage-library/',
+    folder: '../outage-dashboard/packages/outage-library/',
     /* a type that is on the canvas, with a line of what it holds */
     on: ['ControlRoom', 'listen()'],
     seek: 'longer',
@@ -29,7 +29,7 @@ const LANGUAGES = [
     of: 'a Rust project',
     path: ['Applications', 'Smart Meter Hub', 'Crates'],
     project: 'meter-readings',
-    folder: 'applications/smart-meter-hub/crates/meter-readings/',
+    folder: '../smart-meter-hub/crates/meter-readings/',
     on: ['UsageWatch', 'follow()'],
     seek: 'usage_by',
     added: ['usage_by_household', 'function', 'src/usage.rs'],

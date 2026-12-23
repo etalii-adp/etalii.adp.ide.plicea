@@ -1,7 +1,8 @@
 /* Projects, as the program answers it: each account's own list of the folders it opened as projects, kept in the data
    folder of the system and in no repository (FR-042 to FR-044). A project of the list is a folder in a clone: its
    repository, the branch or tag that is checked out there, and its root folder in it. */
-import { readdir, realpath, stat } from 'node:fs/promises';
+import { readdir, realpath, rm, stat } from 'node:fs/promises';
+import { ignored } from '../../../log';
 import type { MessageInitShape } from '@bufbuild/protobuf';
 import { homedir } from 'node:os';
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path';
@@ -35,7 +36,9 @@ import {
   remoteAddresses,
   remoteNames,
 } from '../../../git/program/repository';
+import { commit } from '../../../git/program/commit';
 import { GitRefused } from '../../../git/program/run';
+import { ChangeState } from '../../../storage/gen/adp/storage/v1/git_pb';
 import { readRoot, type RootRead } from '../../../git/program/status';
 import { isWithin, localPathOf, refOf, repositoryOf } from '../where';
 import { SOLUTION } from '../nodes';
@@ -516,6 +519,46 @@ export function serveProjects(workspace: Workspace): void {
     }
     return path;
   };
+  /* A folder beside another that is not there yet, of a name or of that name with a number after it. */
+  const freeBeside = async (folder: string, name: string, taken: Set<string>): Promise<string> => {
+    for (let count = 1; ; count++) {
+      const free = count === 1 ? name : `${name}-${count}`;
+      const at = join(dirname(folder), free);
+      if (!taken.has(at) && !(await stat(at).catch(() => null))) {
+        taken.add(at);
+        return free;
+      }
+    }
+  };
+  /* Makes a repository of a folder an example brought beside a project, with everything in it as its first commit. It
+     has no remote. The commit is by who git says the person is, and by the name of their account where git knows no
+     one. What git does not do is said, and the files stay. */
+  const committedOnce = async (
+    account: Account,
+    folder: string,
+    branch: string,
+    files: readonly string[],
+  ): Promise<void> => {
+    const every = files.map(path => ({ path, state: ChangeState.UNVERSIONED }));
+    const scratch = join(workspace.folders.data, 'scratch');
+    const by = await workspace.commitsAs?.(account);
+    try {
+      await init(folder, branch);
+      try {
+        await commit(folder, '', every, 'First commit', false, scratch, by);
+      } catch (error) {
+        if (by || !account.name || !account.email) {
+          throw error;
+        }
+        await commit(folder, '', every, 'First commit', false, scratch, { name: account.name, email: account.email });
+      }
+    } catch (error) {
+      if (!(error instanceof GitRefused)) {
+        throw error;
+      }
+      workspace.says(`git made no first commit in ${folder}: ${error.words}`);
+    }
+  };
   /* Makes a project of what the wizard was told (FR-017, FR-023): its hierarchy as folders and files in an empty
      folder, with the .gitignore and .gitattributes of its root, and a repository of its own where the folder is in
      none. Nothing is committed: the files are the person's first change, as in a JetBrains IDE. */
@@ -534,8 +577,14 @@ export function serveProjects(workspace: Workspace): void {
        a repository of its own, although the data folder around it is one too */
     const repository = holding(place, folder) ? null : await repositoryOf(folder);
     /* a copy of an example is the example's files, and what its links lead to beside it (examples.ts) */
+    const taken = new Set([folder]);
     const copy = request.exampleId
-      ? await exampleCopy(request.exampleId, name, repository ? relative(repository, folder).split(sep).join('/') : '')
+      ? await exampleCopy(
+          request.exampleId,
+          name,
+          repository ? relative(repository, folder).split(sep).join('/') : '',
+          repository ? undefined : one => freeBeside(folder, one, taken),
+        )
       : null;
     const files = copy?.files ?? newProject(wizard, workspace.catalogue, name, request).files;
     const branch = request.branch.trim() || copy?.branch || 'main';
@@ -548,7 +597,30 @@ export function serveProjects(workspace: Workspace): void {
     if (refusal) {
       throw new Refused('invalid', refusal);
     }
-    await writeNew(folder, files);
+    /* the repositories an example links to are made first, beside the project: what is written of them is taken away
+       again where the project cannot be */
+    for (const one of copy?.beside ?? []) {
+      await confined(account, join(dirname(folder), one.folder), 'A project is made in one of them.');
+    }
+    const beside: string[] = [];
+    try {
+      for (const one of copy?.beside ?? []) {
+        const at = join(dirname(folder), one.folder);
+        await writeNew(at, one.files);
+        beside.push(at);
+      }
+      await writeNew(folder, files);
+    } catch (error) {
+      for (const at of beside) {
+        await rm(at, { recursive: true, force: true }).catch(ignored('workspace/stores/projects'));
+      }
+      throw error;
+    }
+    for (const one of copy?.beside ?? []) {
+      const at = join(dirname(folder), one.folder);
+      await committedOnce(account, at, branch, [...one.files.keys()]);
+      await entered(account, at);
+    }
     const made =
       !repository &&
       (await init(folder, branch).then(

@@ -348,6 +348,9 @@ export interface GitRoot {
   /** the repository's folder, and the project's root folder from it with / between its folders */
   readonly repository: string;
   readonly root: string;
+  /** that folder, with where it is in the project: at the project's root folder, or at the link that leads to it
+      (program/within.ts) */
+  readonly within: { readonly root: string; readonly at: string };
   state: () => Promise<RootRead>;
   seen: () => Promise<RootRead>;
   settled: () => Promise<RootRead>;

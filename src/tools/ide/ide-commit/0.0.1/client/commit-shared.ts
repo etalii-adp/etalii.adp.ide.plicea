@@ -13,6 +13,10 @@ export interface CommitGroup {
 /* a changelist as the tool window lists it, or the files git does not track */
 export interface CommitList {
   readonly id: string;
+  /* the repository its files are of: nothing for the project's own, and that of a link by the id of the link; and what
+     it is called, where there is more than one to tell apart */
+  readonly root: string;
+  readonly repository?: string;
   readonly name: string;
   readonly active: boolean;
   readonly unversioned: boolean;

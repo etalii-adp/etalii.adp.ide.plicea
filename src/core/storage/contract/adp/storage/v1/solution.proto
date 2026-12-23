@@ -50,8 +50,14 @@ message Link {
   // The commit the ref stands at.
   string resolved = 4;
   // The folder in that repository whose project is linked, from the repository's root; empty for the root itself.
-  // A repository of "." is the repository the project is in.
+  // A repository of "." is the repository the project is in, and one that starts with "./" or "../" is another one on
+  // the same computer, from the folder of that repository.
   string root = 5;
+  // True where the folder is read as it is checked out: what is under the link is changed there. Everything under
+  // any other link is read-only.
+  bool editable = 6;
+  // The name the files the item is kept as go by, where its kind names them after their folder; empty otherwise.
+  string called = 7;
 }
 
 // A flow between two children of a level, drawn as an arrow on its canvas.

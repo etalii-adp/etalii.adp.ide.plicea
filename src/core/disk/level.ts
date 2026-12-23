@@ -119,6 +119,8 @@ export function readLevel(
   listing: readonly Listed[],
   kinds: readonly KindOnDisk[],
   takes?: readonly string[],
+  /* the name the files its kind keeps it as go by, where they are named after the folder: the folder's own */
+  called = folder.slice(folder.lastIndexOf('/') + 1),
 ): Level {
   const items: Found[] = [];
   const errors: DiskError[] = [];
@@ -135,7 +137,7 @@ export function readLevel(
   const onDisk = (name: string): Listed | undefined => named.get(name);
   const self = kinds.find(kind => typeOf(kind.type) === typeOf(settings.kind));
   /* the files of a kind kept as the files of a folder, named after the folder where its kind says so */
-  const kept = new Set(keptNames(self?.storedFiles ?? [], folder.slice(folder.lastIndexOf('/') + 1)));
+  const kept = new Set(keptNames(self?.storedFiles ?? [], called));
   const taken =
     takes ??
     (self?.storedFiles.length

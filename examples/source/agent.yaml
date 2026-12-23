@@ -132,6 +132,6 @@ conversations:
         text: |-
           Each linked repository follows one branch or tag, which is set in the Properties of the item it is linked in at. Design system, Audit logging and Identity and access follow the branch develop and move with every fetch. A link that follows a tag changes only when somebody picks another tag.
 
-          The newest tag is v0.8.0. What is inside a linked repository is read-only here: a change is made in its own project and arrives with the next tag.
+          The newest tag is v0.8.0. What is inside one that follows a branch or a tag is read-only here: a change is made in its own project and arrives with the next tag.
         items: [ Design system, Audit logging, Identity and access ]
         steps: [ Read the linked repositories and what they follow ]

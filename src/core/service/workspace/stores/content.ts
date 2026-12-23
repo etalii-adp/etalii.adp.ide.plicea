@@ -95,7 +95,7 @@ async function fileAt(disk: DiskProject, path: string, binary = false): Promise<
   if (disk.as.closed?.(path, false)) {
     throw new Refused(OUTSIDE, disk.as.closedWords ?? '');
   }
-  /* what a link brings is read, and never written */
+  /* what a link to a branch or a tag brings is read, and never written */
   const linked = !!disk.linkAt(path);
   const readOnly = linked || !!disables(disk.errors(), path);
   let file: string;
@@ -248,7 +248,7 @@ export function documentOf(disk: DiskProject, node: Node): string | undefined {
     return undefined;
   }
   /* the document of a folder made before its file had another name is read under the name it had (ToolKind.also) */
-  const name = keptName(kind.storedFiles[0], node.found.disk);
+  const name = keptName(kind.storedFiles[0], disk.calledOf(node));
   const there = node.held?.files;
   const before = there?.includes(name) ? undefined : kind.alsoSuffixes.find(older => there?.includes(older));
   return join(node.path, before ?? name);

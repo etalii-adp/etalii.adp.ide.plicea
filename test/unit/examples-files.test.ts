@@ -12,6 +12,7 @@ import { AREA_TYPE, GROUP_TYPE, LINK_TYPE, SOLUTION_TYPE } from '../../src/core/
 import { allSchemas } from './all-schemas';
 import { exampleServer, opened } from './support';
 import {
+  APPLICATIONS,
   everyPart,
   examples,
   FIELD_SERVICE,
@@ -31,16 +32,20 @@ function same(written: Files, kept: Files, of: string): void {
   for (const [path, text] of kept) assert.equal(written.get(path), text, `${of}: ${path}`);
 }
 test('every example is a project that reads without an error, with the files a root has and none that git ignores', () => {
-  assert.deepEqual(ROOTS.sort(), [
-    OPENS,
-    'components/audit-logging',
-    'components/design-system',
-    'components/identity-access',
-    'components/outage-map',
-    FIELD_SERVICE,
-    ORCHESTRAL,
-    KNOWLEDGE,
-  ]);
+  assert.deepEqual(
+    ROOTS.sort(),
+    [
+      OPENS,
+      'components/audit-logging',
+      'components/design-system',
+      'components/identity-access',
+      'components/outage-map',
+      FIELD_SERVICE,
+      ORCHESTRAL,
+      ...APPLICATIONS,
+      KNOWLEDGE,
+    ].sort(),
+  );
   for (const folder of ROOTS) {
     const files = under(folder);
     const root = read(folder);
@@ -95,13 +100,16 @@ test('a link of the example says where it leads and nothing of what is there, an
     .map(path => readSettings(examples[path]))
     .filter(own => 'settings' in own && own.settings.link?.root)
     .map(own => ('settings' in own ? own.settings : undefined)!);
-  assert.equal(links.length, 4);
+  /* the components it shares follow a branch; its own applications are read as they are there, so they can be changed */
+  const led = links.map(own => own.link!.root!.slice(SAID.inRepository.length + 1));
+  assert.deepEqual(led.filter(root => !root.startsWith('components/')).sort(), [...APPLICATIONS].sort());
+  assert.equal(led.filter(root => root.startsWith('components/')).length, 4);
   for (const own of links) {
     const link = own.link!;
     assert.equal(link.repository, '.');
-    assert.ok(link.root!.startsWith(SAID.inRepository + '/components/'), own.name);
-    assert.equal(link.ref, SAID.examples[0].branch, `${own.name} follows ${link.ref}`);
-    const target = read(link.root!.slice(SAID.inRepository.length + 1));
+    const root = link.root!.slice(SAID.inRepository.length + 1);
+    assert.equal(link.ref, APPLICATIONS.includes(root) ? undefined : SAID.examples[0].branch, `${own.name}: its ref`);
+    const target = read(root);
     assert.notEqual(own.id, target.id);
     assert.deepEqual([own.kind, own.children, own.canvas], ['adp/structure-link@0.0.1', [], []]);
   }
@@ -125,8 +133,8 @@ test('the files beside the elements show in the order they are entered, and the 
       [...examples[path].matchAll(/file: "?([^,"]+)"?, name: "[^"]*", kind: adp\/structure-file@/g)].map(
         match => match[1],
       );
-    assert.deepEqual(inFile('atlas-platform/applications/Atlas.ConsoleClient/src/Atlas.ConsoleClient/.adp'), []);
-    assert.deepEqual(inFile('atlas-platform/applications/reading-collector/.adp'), filesOf('Reading collector'));
+    assert.deepEqual(inFile('grid-operator-console/src/Atlas.ConsoleClient/.adp'), []);
+    assert.deepEqual(inFile('reading-collector/.adp'), filesOf('Reading collector'));
   } finally {
     await server.close();
   }

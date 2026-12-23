@@ -52,7 +52,7 @@ await test('the status bar warns while the repository has no remote, follows a t
 }) => {
   const program = await startProgram();
   try {
-    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const clone = await cloneOfExample(program.home, 'atlas-platform', { alone: true });
     equal(clone.git('remote').trim(), '', 'the remotes of a new clone of the example');
     const page = await newPage(await another(), errors);
     await inIde(page, program, clone.folder);
@@ -116,7 +116,7 @@ await test('a linked repository that goes nowhere is warned of too, and Manage R
     inParts('init', '-q', '-b', 'develop');
     inParts('add', '.');
     inParts('-c', 'user.name=Dana', '-c', 'user.email=dana@example.test', 'commit', '-q', '-m', 'Parts');
-    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const clone = await cloneOfExample(program.home, 'atlas-platform', { alone: true });
     const link = join(clone.folder, 'components', 'outage-map', '.adp');
     await writeFile(link, (await readFile(link, 'utf8')).replace('repository: "."', `repository: "${parts}"`));
     clone.git('commit', '-q', '-am', 'The outage map from the parts');
@@ -298,7 +298,7 @@ await test('Manage Remotes adds, renames, changes the address of and removes a r
 }) => {
   const program = await startProgram();
   try {
-    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const clone = await cloneOfExample(program.home, 'atlas-platform', { alone: true });
     const [first, second] = [await bare(), await bare()];
     /* the server has a branch of its own before the remote is known here */
     clone.git('push', '-q', first, 'HEAD:refs/heads/shared');

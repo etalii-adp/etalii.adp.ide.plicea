@@ -11,6 +11,7 @@ import { ChangeState } from '../../storage/gen/adp/storage/v1/git_pb';
 import { changing } from './run';
 import { git } from './answers';
 import type { CommitRead, FileRead } from '../port';
+import { inProject, rootIn, type Within } from './within';
 
 export type { CommitRead, FileRead } from '../port';
 
@@ -26,13 +27,11 @@ export async function commitsOf(repository: string, without: string, branch: str
   return git().outgoing(repository, without, branch);
 }
 
-/* The files of a folder of the repository that are another between two commits, each by its path from that folder.
+/* The files of a folder of the repository that are another between two commits, each by its path in the project.
    `root` is the folder from the repository's, with / between its folders, and empty for the repository's own. */
-export async function filesBetween(repository: string, from: string, to: string, root: string): Promise<FileRead[]> {
-  const inside = root ? root + '/' : '';
-  const within = (path: string | undefined): string | undefined =>
-    path?.startsWith(inside) ? path.slice(inside.length) : undefined;
-  return (await git().diff(repository, from, to, root)).flatMap((file): FileRead[] => {
+export async function filesBetween(repository: string, from: string, to: string, root: Within): Promise<FileRead[]> {
+  const within = inProject(root);
+  return (await git().diff(repository, from, to, rootIn(root))).flatMap((file): FileRead[] => {
     const path = within(file.path);
     if (path === undefined) {
       return [];

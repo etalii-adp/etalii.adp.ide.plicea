@@ -112,6 +112,7 @@ const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; fi
   ) : (
     <>
       <span>{list.name}</span>
+      {list.repository ? <RowNote boxed>{list.repository}</RowNote> : null}
       <RowNote>{files(list.groups.reduce((sum, one) => sum + one.files.length, 0))}</RowNote>
     </>
   );
@@ -232,7 +233,11 @@ export const Commit = (props: {
                 )}
                 <Tick
                   of={line.ticks}
-                  label={line.file?.file ?? line.group?.item.name ?? line.list.name}
+                  label={
+                    line.file?.file ??
+                    line.group?.item.name ??
+                    line.list.name + (line.list.repository ? ` of ${line.list.repository}` : '')
+                  }
                   change={ticked => {
                     on.tick(line.row, ticked);
                   }}
