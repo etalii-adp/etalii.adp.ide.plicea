@@ -1,9 +1,9 @@
 /* The image (src/tools/adp-users/document-image): node test/e2e/image.mjs
 
-   The inspection of a substation of the Atlas Platform is drawn on, moved, cropped, turned and saved as a file of each
-   format, each of which is then shown as it was saved; an animated GIF moves until something is done to it; a new image
-   takes a picture file from the computer; and a guest, whose page has no picture file, sees what is drawn and draws on
-   it. It needs dist/ (npm run build). */
+   The inspection of a substation of the Atlas Platform, a JPEG file, is drawn on, moved, cropped and turned, which is
+   written into that file and stays after the page was left; Undo leads back to what was drawn; it is saved as a file of
+   each format, each of which is then shown as it was saved; another picture takes the place of a new one; and a guest
+   sees the picture and draws on it. It needs dist/ (npm run build). */
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { errorsTo, expand, KEYS, quiet, row } from './page.mjs';
@@ -19,6 +19,7 @@ const assert = (ok, message) => {
 };
 
 async function test(name, body) {
+  if (process.env.ONLY && !name.includes(process.env.ONLY)) return;
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
   const errors = [];
   const page = await context.newPage();
@@ -90,15 +91,15 @@ const until = async (page, holds, what) => {
   }
 };
 const RED = [229, 50, 45];
-const newImage = async (page, file) => {
+const newImage = async page => {
   await row(page, 'Documentation').click({ button: 'right' });
   await menuItem(page, 'New').hover();
   await page.locator('.menu .menu .mi', { hasText: /^\s*Image\s*$/ }).click();
   await page.locator('#tabs .on', { hasText: 'New Image' }).waitFor();
   await page.keyboard.press('Enter');
-  await page.locator('#doc .im-add input').setInputFiles(file);
   await ready(page);
 };
+const replace = (page, file) => page.locator('#doc .im-file').setInputFiles(file);
 
 await test('a rectangle is drawn, filled, moved with the pointer and the keys, and taken away', async page => {
   await open(page);
@@ -115,6 +116,25 @@ await test('a rectangle is drawn, filled, moved with the pointer and the keys, a
   await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'Undo did not take the move back');
   await page.keyboard.press('Delete');
   await until(page, async () => !near(await colourAt(page, 0.43, 0.22), RED), 'the rectangle is still there');
+});
+
+await test('what is drawn is in the picture file, and there once the page is opened again', async page => {
+  await open(page);
+  await way(page, 'r');
+  await drag(page, [0.4, 0.1], [0.5, 0.3]);
+  await subject(page, 'Rectangle');
+  await page.locator('[data-panel="properties"] input[type=checkbox]').first().click();
+  await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'the rectangle is not filled');
+  /* the change is in the storage a moment after it shows */
+  await page.waitForTimeout(1500);
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await ready(page);
+  await until(page, async () => near(await colourAt(page, 0.43, 0.22), RED), 'the picture file is as it was');
+  /* it is part of the picture now, as in every picture file */
+  await drag(page, [0.42, 0.2], [0.22, 0.2]);
+  await page.waitForTimeout(300);
+  assert(near(await colourAt(page, 0.43, 0.22), RED), 'what is in the file is still an object of its own');
 });
 
 await test('a text is typed on the picture, and typed in again', async page => {
@@ -136,13 +156,23 @@ await test('it is cropped, turned and mirrored, and Remove Crop shows all of it 
   await way(page, 'c');
   await says(page, '1200 × 700');
   await drag(page, [0.25, 0.25], [0.75, 0.75]);
-  await says(page, /^(63|64)\d × (39|40)\d$/);
+  await says(page, /^(59|60)\d × (34|35)\d$/);
   await page.getByTitle('Turn right').click();
-  await says(page, /^(39|40)\d × (63|64)\d$/);
+  await says(page, /^(34|35)\d × (59|60)\d$/);
   await page.getByTitle('Mirror left and right').click();
   await page.getByRole('button', { name: 'Remove Crop' }).click();
-  await says(page, '800 × 1280');
+  await says(page, '700 × 1200');
+  for (let undone = 0; undone < 4; undone++) {
+    await page.keyboard.press(`${KEYS.mod}+z`);
+  }
+  await says(page, '1200 × 700');
 });
+
+/* a GIF file of two pictures of 8 by 8, red and blue, one after the other */
+const MOVING = Buffer.from(
+  'R0lGODlhCAAIAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAACAAIAAAIDwABCBxIsKDBgwgTKkwYEAAh+QQBMgABACwAAAAACAAIAIEAAP8AAAAAAAAAAAAIDwABCBxIsKDBgwgTKkwYEAA7',
+  'base64',
+);
 
 await test('it is saved as a file of each format, which is shown as it was saved', async page => {
   await open(page);
@@ -157,58 +187,46 @@ await test('it is saved as a file of each format, which is shown as it was saved
     await menuItem(page, format).click();
     await page.locator('.toast', { hasText: `Saved as ${name}` }).waitFor();
   }
-  await page.locator('#doc .im-room').click({ button: 'right', position: { x: 60, y: 200 } });
-  await menuItem(page, 'Choose Another Image').click();
-  for (const ending of ['png', 'jpg', 'bmp', 'gif']) {
-    await page.locator('#doc .im-files button', { hasText: `Substation inspection.${ending}` }).waitFor();
-  }
-  /* the image itself is cropped: a saved file is shown by a new one */
-  await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').hover();
-  await page.locator('.menu .menu .mi', { hasText: /^\s*Image\s*$/ }).click();
-  await page.locator('#tabs .on', { hasText: 'New Image' }).waitFor();
-  await page.keyboard.press('Enter');
-  for (const ending of ['png', 'jpg', 'bmp', 'gif']) {
-    await page.locator('#doc .im-files button', { hasText: `Substation inspection.${ending}` }).click();
+  /* each is an image of its own beside it, which shows what was saved */
+  const saved = page.locator('#tree .row', { has: page.locator('.nm:text-is("Substation inspection")') });
+  await until(page, async () => (await saved.count()) === 5, 'the saved files are no images');
+  const formats = [];
+  for (let n = 1; n < 5; n++) {
+    await saved.nth(n).dblclick();
+    await page.waitForTimeout(400);
     await ready(page);
     await says(page, '1200 × 700');
-    await until(
-      page,
-      async () => near(await colourAt(page, 0.02, 0.4), there),
-      `the ${ending} file does not look as the image did`,
-    );
-    await page.locator('#doc .im-room').click({ button: 'right', position: { x: 60, y: 200 } });
-    await menuItem(page, 'Choose Another Image').click();
+    await until(page, async () => near(await colourAt(page, 0.02, 0.4), there), 'it is not as it was saved');
+    formats.push(/a (\w+) file/.exec(await page.locator('.im-says').getAttribute('title'))?.[1]);
   }
+  assert(formats.sort().join() === 'BMP,GIF,JPEG,PNG', `the files are ${formats.join()}`);
 });
 
-/* a GIF file of two pictures of 8 by 8, red and blue, one after the other */
-const MOVING = Buffer.from(
-  'R0lGODlhCAAIAIEAAP8AAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh+QQAMgAAACwAAAAACAAIAAAIDwABCBxIsKDBgwgTKkwYEAAh+QQBMgABACwAAAAACAAIAIEAAP8AAAAAAAAAAAAIDwABCBxIsKDBgwgTKkwYEAA7',
-  'base64',
-);
-
-await test('an animated GIF moves until something is done to it', async page => {
-  await newImage(page, { name: 'moving.gif', mimeType: 'image/gif', buffer: MOVING });
+await test('another picture takes the place of a new one, in the format of its file', async page => {
+  await newImage(page);
+  await says(page, '1280 × 800');
+  await replace(page, { name: 'moving.gif', mimeType: 'image/gif', buffer: MOVING });
   await says(page, '8 × 8');
-  await page.locator('#doc .im-paper img').waitFor();
+  await until(page, async () => near(await colourAt(page, 0.5, 0.5), [255, 0, 0]), 'the picture is not shown');
+  assert((await page.locator('.im-says').getAttribute('title')).includes('PNG'), 'the file is no PNG file any more');
+  /* it is one still picture there, which is worked with as any other */
   await page.getByTitle('Turn right').click();
-  await page.locator('#doc .im-paper img').waitFor({ state: 'detached' });
+  await page.waitForTimeout(1000);
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.classList.contains('ready'));
+  await says(page, '8 × 8');
+  assert((await page.locator('.im-says').getAttribute('title')).includes('PNG'), 'a change made it another format');
+  assert(!(await page.getByTitle('Turn right').isDisabled()), 'it cannot be changed');
 });
 
 await test('a file that is no picture is refused in the Problems', async page => {
-  await row(page, 'Documentation').click({ button: 'right' });
-  await menuItem(page, 'New').hover();
-  await page.locator('.menu .menu .mi', { hasText: /^\s*Image\s*$/ }).click();
-  await page.locator('#tabs .on', { hasText: 'New Image' }).waitFor();
-  await page.keyboard.press('Enter');
-  await page
-    .locator('#doc .im-add input')
-    .setInputFiles({ name: 'letter.png', mimeType: 'image/png', buffer: Buffer.from('Dear all') });
+  await newImage(page);
+  await replace(page, { name: 'letter.png', mimeType: 'image/png', buffer: Buffer.from('Dear all') });
   await page.getByText('letter.png is no PNG, JPEG, BMP or GIF picture').first().waitFor({ state: 'attached' });
+  await says(page, '1280 × 800');
 });
 
-await test('a guest sees what is drawn, without the picture, and what the guest draws reaches the host', async page => {
+await test('a guest sees the picture, and what the guest draws on it reaches the host', async page => {
   await open(page);
   await page.locator('#doc .im-room').click({ button: 'right', position: { x: 60, y: 200 } });
   await menuItem(page, 'Collaborate').click();
@@ -222,7 +240,7 @@ await test('a guest sees what is drawn, without the picture, and what the guest 
   await guest.locator('#co-name').fill('Ana');
   await guest.locator('#joinForm button.pri').click();
   await ready(guest);
-  await guest.locator('.im-note').waitFor();
+  await says(guest, '1200 × 700');
   await way(guest, 'r');
   await drag(guest, [0.1, 0.5], [0.2, 0.7]);
   await subject(guest, 'Rectangle');

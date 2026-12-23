@@ -100,7 +100,11 @@ const OWN = new Set([SETTINGS_FILE, USER_SETTINGS_FILE, PREVIEW_FILE]);
 interface Looked {
   seen: string;
   read?: ReturnType<typeof text.read>;
+  /* the start of a file that is no text by its kind (ToolKind.binary) */
+  start?: Uint8Array;
 }
+/* how much of such a file is looked at: a picture says what it is and how large well within it */
+const LOOKED_AT = 1024 * 1024;
 
 /* the folders filesEnding does not look in, and the most files it answers */
 const UNSEARCHED = new Set(['.git', 'node_modules']);
@@ -868,23 +872,35 @@ export class DiskProject {
       changedMs: 0,
       read: { seen },
     });
+    /* a file that is no text is looked at by its start alone, which says what it is */
+    const binary = !!this.kind(node)?.binary;
     let looked: Looked;
     try {
       looked = await filled<Looked>(
         async () => {
-          const opened = await open(file).catch(() => null);
+          let gone = false;
+          const opened = await open(file).catch((error: unknown) => {
+            gone = (error as NodeJS.ErrnoException).code === 'ENOENT';
+            return null;
+          });
           try {
+            /* A file that was taken away after its folder was listed is no other file: that it is gone is told once, by
+               the next reading of the folder. */
+            if (gone && node.seen !== undefined && !again) {
+              return unasked(node.seen);
+            }
             const about = await opened?.stat();
             const seen = about?.isFile() ? `${about.size}/${about.mtimeMs}` : '';
             /* what is wrong with a file that is an .adp of its own is said where its level is read */
             if ((seen === node.seen && !again) || node.found.adp) {
               return unasked(seen);
             }
-            if (!opened || !about?.isFile() || text.tooLarge(about.size)) {
+            if (!opened || !about?.isFile() || (!binary && text.tooLarge(about.size))) {
               return unasked(seen);
             }
-            const bytes = new Uint8Array(about.size);
-            const { bytesRead } = await opened.read(bytes, 0, about.size, 0);
+            const most = binary ? Math.min(about.size, LOOKED_AT) : about.size;
+            const bytes = new Uint8Array(most);
+            const { bytesRead } = await opened.read(bytes, 0, most, 0);
             /* a file the system said holds something, and that is empty when it is read, is being emptied */
             if (about.size && !bytesRead) {
               this.heldAt.set(file, about.mtimeMs);
@@ -892,7 +908,9 @@ export class DiskProject {
             return {
               size: bytesRead,
               changedMs: about.mtimeMs,
-              read: { seen, read: text.read(bytes.subarray(0, bytesRead)) },
+              read: binary
+                ? { seen, start: bytes.subarray(0, bytesRead) }
+                : { seen, read: text.read(bytes.subarray(0, bytesRead)) },
             };
           } finally {
             await opened?.close();
@@ -912,7 +930,13 @@ export class DiskProject {
     node.wrong = undefined;
     /* what was found in it is found again, where it is still read */
     this.found.delete(path);
-    const { read } = looked;
+    const { read, start } = looked;
+    if (start) {
+      await this.findingsOf(path, node.id, this.kind(node)?.name, {
+        start,
+        ...(node.found.keys ? { keys: node.found.keys } : {}),
+      });
+    }
     if (!read) {
       return;
     }
@@ -1079,6 +1103,7 @@ export class DiskProject {
     kind: string | undefined,
     file: {
       text?: string;
+      start?: Uint8Array;
       document?: unknown;
       keys?: Readonly<Record<string, string>>;
       beside?: (path: string) => Promise<string | undefined>;
@@ -1087,7 +1112,7 @@ export class DiskProject {
   ): Promise<void> {
     const checks = kind ? userTools().checks?.[kind] : undefined;
     /* an empty file is a document nothing was written of yet, which its tool reads as it starts */
-    if (!checks || (file.document === undefined && !file.text?.trim())) {
+    if (!checks || (file.document === undefined && !file.start && !file.text?.trim())) {
       this.found.delete(path);
       return;
     }
@@ -1103,6 +1128,7 @@ export class DiskProject {
       }
       messages = await checks({
         text: file.text ?? '',
+        ...(file.start ? { start: file.start } : {}),
         name: path.split('/').pop() ?? path,
         ...(document !== undefined ? { document } : {}),
         ...(file.keys ? { keys: file.keys } : {}),

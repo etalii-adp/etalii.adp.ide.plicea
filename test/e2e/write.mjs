@@ -901,6 +901,16 @@ await test('in a folder of a thousand files an add, a rename, a move and a delet
   }
 });
 
+/* shows the files of a level in the Explorer */
+const viewFiles = async (page, level) => {
+  await row(page, level).click({ button: 'right' });
+  await menuItem(page, 'View As').click();
+  await menuItem(page, 'View As')
+    .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("File System")') })
+    .first()
+    .click();
+};
+
 await test('a .speckit.yaml file of a level that does not take a Spec Kit is added as one from its context menu, and keeps its file (spec 112)', async ({
   another,
   errors,
@@ -911,12 +921,7 @@ await test('a .speckit.yaml file of a level that does not take a Spec Kit is add
     const kept = '# Plans\nroot: ..\n';
     await put(clone, file, kept);
     await expand(page, 'Atlas Platform');
-    await row(page, 'Documentation').click({ button: 'right' });
-    await menuItem(page, 'View As').click();
-    await menuItem(page, 'View As')
-      .locator('.menu > .mi', { has: page.locator(':scope > span:text-is("File System")') })
-      .first()
-      .click();
+    await viewFiles(page, 'Documentation');
     /* the File System view shows the files of Documentation, the new one among them once the program has seen it */
     /* switching the view opens Documentation by itself, after a moment; where it does not, it is opened */
     const shown = () =>
@@ -942,16 +947,20 @@ await test('a .speckit.yaml file of a level that does not take a Spec Kit is add
     await row(page, 'architecture-overview.md').click({ button: 'right' });
     equal(await menuItem(page, 'Add as Spec Kit').count(), 0, 'a file of another ending is offered no Spec Kit');
     await page.keyboard.press('Escape');
-    /* a picture is shown by an image, which names it */
-    await row(page, 'release-banner.png').click({ button: 'right' });
+    /* a picture is the document of an image itself, and is left as it is */
+    const banner = await readFile(join(clone.folder, 'documentation/release-banner.png'));
+    await put(clone, 'ingestion/site.png', banner);
+    await viewFiles(page, 'Ingestion');
+    if (!(await row(page, 'site.png').isVisible())) await expand(page, 'Ingestion');
+    await row(page, 'site.png').click({ button: 'right' });
     await menuItem(page, 'Add as Image').click();
-    await onDisk(clone, 'documentation/.adp', now =>
-      /file: release-banner\.image\.json, name: "release-banner", kind: adp\/document-image@0\.0\.1/.test(now),
+    await onDisk(clone, 'ingestion/.adp', now =>
+      /file: site\.png, name: "site", kind: adp\/document-image@0\.0\.1/.test(now),
     );
     equal(
-      JSON.parse(await text(clone, 'documentation/release-banner.image.json')).image,
-      'release-banner.png',
-      'image',
+      (await readFile(join(clone.folder, 'ingestion/site.png'))).equals(banner),
+      true,
+      'the picture stays as it was',
     );
     await page.locator('#doc .im-room[data-ready]').waitFor();
   } finally {

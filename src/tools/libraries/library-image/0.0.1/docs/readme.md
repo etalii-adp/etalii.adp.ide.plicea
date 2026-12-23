@@ -7,7 +7,8 @@ What a tool shows and edits a picture with: a canvas on which a picture and what
 ## What you can do
 
 - View and edit pictures inside Plicea, sharp at every zoom.
-- Save them as PNG, JPEG, BMP or GIF files.
+- Write them back into their own file, or save them as another PNG, JPEG, BMP or GIF file.
+- Let the agent read and change a picture, wherever it runs.
 - Work online and in the desktop program alike, with nothing to install; the library loads the first time you open an image.
 
 ---

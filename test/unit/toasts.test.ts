@@ -35,8 +35,8 @@ const KEPT: Record<string, { calls: number; why: string }> = {
     why: 'no variables to visualize yet (hint), and where it was saved (confirmation)',
   },
   'src/tools/adp-users/document-image/0.0.1/client/opened.ts': {
-    calls: 1,
-    why: 'the file an image was saved as (confirmation)',
+    calls: 2,
+    why: 'the file an image was saved as, and the picture file made of an image of the first version (confirmations)',
   },
   'src/tools/adp-users/knowledge-designer/0.0.1/client/opened.ts': {
     calls: 1,

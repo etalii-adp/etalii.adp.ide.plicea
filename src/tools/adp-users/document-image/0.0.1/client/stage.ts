@@ -742,7 +742,10 @@ export class Stage {
       return;
     }
     if (id) {
-      this.says.wrote(id, now);
+      /* what is told draws the text again, and Fabric still says a thing or two of the one that was typed in */
+      queueMicrotask(() => {
+        this.says.wrote(id, now);
+      });
     }
   }
 }

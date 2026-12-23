@@ -153,7 +153,7 @@ This file lists the 82 kinds of the catalogue (the `tool.ts` of each folder unde
 | Markdown document | `adp/document-markdown@0.0.1` | One file, `*.md` | Editor |  |
 | SVG drawing | `adp/document-svg@0.0.1` | One file, `*.svg` | Designer |  |
 | PDF document | `adp/document-pdf@0.0.1` | One file, `*.pdf.json` | Designer |  |
-| Image | `adp/document-image@0.0.1` | One file, `*.image.json` | Designer |  |
+| Image | `adp/document-image@0.0.1` | One file, `*.png` | Designer |  |
 | HTML document | `adp/document-html@0.0.1` | One file, `*.html` | Editor |  |
 
 ## Content

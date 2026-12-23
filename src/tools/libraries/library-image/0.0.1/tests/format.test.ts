@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
-import { bmpOf, imageInfo, isImageName } from '../format';
+import { bmpOf } from '../bmp';
+import { imageInfo, isImageName } from '../format';
 
 const of = (base64: string): Uint8Array => new Uint8Array(Buffer.from(base64, 'base64'));
 /* GIF files of 8 by 8 pixels, of one picture and of two */
@@ -23,8 +24,8 @@ function onItsSide(): Uint8Array {
 test('a picture says its format and its size', async () => {
   assert.deepEqual(imageInfo(await readFile(`${FOLDER}/substation-inspection.jpg`)), {
     format: 'jpeg',
-    width: 1280,
-    height: 800,
+    width: 1200,
+    height: 700,
     moves: false,
   });
   assert.equal(imageInfo(await readFile(`${FOLDER}/release-banner.png`))?.format, 'png');

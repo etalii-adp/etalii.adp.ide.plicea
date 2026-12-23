@@ -188,7 +188,6 @@ const USED_BY_ONE: Record<string, string> = {
   'hierarchy.state': 'what is known of the file of a document, for any tool that shows it',
   'shell.closePopup': 'the popups of the page, which any tool opens',
   'shell.popup': 'the popups of the page, which any tool opens',
-  'shell.document': 'the item the document area shows, which any tool reads',
   'shell.animated': 'whether moving is animated, for any tool that shows the button that says so beside its zoom',
   'shell.animate': 'turns animated moving on or off, for any tool that shows that button beside its zoom',
   'hierarchy.expand': 'shows an item expanded in the Explorer, for any tool that adds one',
