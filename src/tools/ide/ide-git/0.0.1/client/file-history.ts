@@ -10,6 +10,7 @@ import { own } from './reach';
 import { project } from './reach';
 import { inFull, whenOf } from '../../../../../core/storage/text';
 import { diffOfCommit } from './reach';
+import { sameText } from '../../../../../core/platform/same-text';
 
 /* the file whose history shows: what was read of it, for which state of the repository, and the commit that is
    selected */
@@ -114,7 +115,7 @@ export function history(now: Date): ComponentChild {
   const pick = (hash: string): Commit | undefined => {
     of.selected = hash;
     mine.changed();
-    return of.commits.find(commit => commit.hash === hash);
+    return of.commits.find(commit => sameText(commit.hash, hash));
   };
   return h(History, {
     name: of.name,

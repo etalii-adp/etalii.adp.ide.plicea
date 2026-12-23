@@ -1,5 +1,6 @@
 /* What the Commit tool window looks like, as a JetBrains IDE has it: a toolbar, the changelists with their changed files
-   under the item each is of and the files git does not track below them, as a tree whose rows open and close, are
+   under the item each is of and the files git does not track below them, under the repository they are of where there
+   is more than one, as a tree whose rows open and close, are
    selected by a click and have a tick each for whether they go into the commit, and the message with its buttons.
    Over it, where something is shelved, the tabs "Commit" and "Shelf". Beside it, what its dialogs ask. */
 import type { VNode } from 'preact';
@@ -31,6 +32,8 @@ import {
   useCommit,
   useShelveForm,
   useRollbackForm,
+  byRepository,
+  countOf,
 } from './commit-shared';
 
 /* a button of a toolbar: an icon that says what it does where the pointer rests on it */
@@ -76,7 +79,8 @@ const Tick = ({
 }): VNode => (
   <input
     type="checkbox"
-    data-l={at?.list}
+    data-r={at?.repository ? at.list : undefined}
+    data-l={at?.repository ? undefined : at?.list}
     data-g={at?.group}
     data-f={at?.file}
     checked={of.length > 0 && of.every(Boolean)}
@@ -87,6 +91,15 @@ const Tick = ({
       change(event.currentTarget.checked);
     }}
   />
+);
+
+/* what the row of a repository says after its tick: its name, and how many files are changed in it */
+const SaidOfRepository = ({ name, count }: { name: string; count: number }): VNode => (
+  <>
+    {ico('branch', 'c-muted')}
+    <span>{name}</span>
+    <RowNote>{files(count)}</RowNote>
+  </>
 );
 
 /* what a row says after its tick: a changelist its name, an item its icon and name, each with how many files it
@@ -112,8 +125,7 @@ const Said = ({ list, group, file }: { list: CommitList; group?: CommitGroup; fi
   ) : (
     <>
       <span>{list.name}</span>
-      {list.repository ? <RowNote boxed>{list.repository}</RowNote> : null}
-      <RowNote>{files(list.groups.reduce((sum, one) => sum + one.files.length, 0))}</RowNote>
+      <RowNote>{files(countOf([list]))}</RowNote>
     </>
   );
 
@@ -234,16 +246,22 @@ export const Commit = (props: {
                 <Tick
                   of={line.ticks}
                   label={
-                    line.file?.file ??
-                    line.group?.item.name ??
-                    line.list.name + (line.list.repository ? ` of ${line.list.repository}` : '')
+                    line.repository
+                      ? (line.list.repository ?? '')
+                      : (line.file?.file ??
+                        line.group?.item.name ??
+                        line.list.name + (line.list.repository ? ` of ${line.list.repository}` : ''))
                   }
                   change={ticked => {
                     on.tick(line.row, ticked);
                   }}
                   at={line.row}
                 />
-                <Said list={line.list} group={line.group} file={line.file} />
+                {line.repository ? (
+                  <SaidOfRepository name={line.list.repository ?? ''} count={line.ticks.length} />
+                ) : (
+                  <Said list={line.list} group={line.group} file={line.file} />
+                )}
               </div>
             ))}
             {lines.length ? '' : <div class="hint">{`Nothing to commit. Your working tree matches ${branch}.`}</div>}
@@ -367,7 +385,7 @@ export const DeleteNew = ({ files }: { files: readonly string[] }): VNode => (
 );
 
 /* Changes as the tree the Commit tool window has, in a dialog, with a tick each for whether what the dialog does is
-   done to it; the tick of a changelist and of an item is that of its files. */
+   done to it; the tick of a repository, of a changelist and of an item is that of its files. */
 const TickedChanges = ({
   lists,
   ticked,
@@ -378,48 +396,83 @@ const TickedChanges = ({
   tick: (keys: readonly string[], on: boolean) => void;
 }): VNode => (
   <div class="cm-rb">
-    {lists.map(list => (
-      <>
-        <label class={rowClass({ list })}>
-          <Tick
-            of={keysOf(list.groups).map(key => ticked.has(key))}
-            label={list.name}
-            change={on => {
-              tick(keysOf(list.groups), on);
-            }}
-          />
-          <Said list={list} />
-        </label>
-        {list.groups.map(group => (
-          <>
-            <label class="cm-g">
+    {byRepository(lists).map(part => {
+      const under = part.repository !== undefined;
+      const keys = part.lists.flatMap(one => keysOf(one.list.groups));
+      return (
+        <>
+          {under ? (
+            <label class="cm-r">
               <Tick
-                of={keysOf([group]).map(key => ticked.has(key))}
-                label={group.item.name}
+                of={keys.map(key => ticked.has(key))}
+                label={part.repository ?? ''}
                 change={on => {
-                  tick(keysOf([group]), on);
+                  tick(keys, on);
                 }}
               />
-              <Said list={list} group={group} />
+              <SaidOfRepository name={part.repository ?? ''} count={keys.length} />
             </label>
-            {group.files.map(file => (
-              <label class="cm-f">
-                <input
-                  type="checkbox"
-                  data-k={fileKey(group.item.id, file.file)}
-                  checked={ticked.has(fileKey(group.item.id, file.file))}
-                  onChange={event => {
-                    tick([fileKey(group.item.id, file.file)], event.currentTarget.checked);
-                  }}
-                />
-                <Said list={list} group={group} file={file} />
-              </label>
-            ))}
-          </>
+          ) : null}
+          {part.lists.map(({ list }) => (
+            <TickedList list={list} under={under} ticked={ticked} tick={tick} />
+          ))}
+        </>
+      );
+    })}
+  </div>
+);
+
+/* a changelist of that tree, with its items and their files */
+const TickedList = ({
+  list,
+  under,
+  ticked,
+  tick,
+}: {
+  list: CommitList;
+  under: boolean;
+  ticked: ReadonlySet<string>;
+  tick: (keys: readonly string[], on: boolean) => void;
+}): VNode => (
+  <>
+    <label class={rowClass({ list, under })}>
+      <Tick
+        of={keysOf(list.groups).map(key => ticked.has(key))}
+        label={list.name + (list.repository ? ` of ${list.repository}` : '')}
+        change={on => {
+          tick(keysOf(list.groups), on);
+        }}
+      />
+      <Said list={list} />
+    </label>
+    {list.groups.map(group => (
+      <>
+        <label class={rowClass({ list, group, under })}>
+          <Tick
+            of={keysOf([group]).map(key => ticked.has(key))}
+            label={group.item.name}
+            change={on => {
+              tick(keysOf([group]), on);
+            }}
+          />
+          <Said list={list} group={group} />
+        </label>
+        {group.files.map(file => (
+          <label class={rowClass({ list, group, file, under })}>
+            <input
+              type="checkbox"
+              data-k={fileKey(group.item.id, file.file)}
+              checked={ticked.has(fileKey(group.item.id, file.file))}
+              onChange={event => {
+                tick([fileKey(group.item.id, file.file)], event.currentTarget.checked);
+              }}
+            />
+            <Said list={list} group={group} file={file} />
+          </label>
         ))}
       </>
     ))}
-  </div>
+  </>
 );
 
 /* What "Shelve Changes" asks: every change, of which the ones that were asked for are ticked, and the name they are
