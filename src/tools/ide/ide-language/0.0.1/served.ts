@@ -2,7 +2,12 @@
    where its language service comes from. Everything that is of one language is said here by its tool; the IDE's part
    keeps the sessions, speaks the protocol and offers the same calls for every language. */
 import type { ProgramNamed } from '../../../../core/platform/programs';
-import type { ToolCallIo, ToolDeclaring, ToolOffer } from '../../../../core/platform/service/tool-service';
+import type {
+  ToolCallIo,
+  ToolDeclaring,
+  ToolOffer,
+  ToolServiceHost,
+} from '../../../../core/platform/service/tool-service';
 
 /** What a language tool is handed to find its program: its own settings, what the program offers, and ide-io's faces
     for the tool that declares the command. A call's host and a setting's host both fit. */
@@ -31,6 +36,34 @@ export interface LanguageProgram {
   readonly runsCode?: true;
 }
 
+/** What a language tool is handed to say what the worker is asked of a file: its own settings, and the schemas of
+    the settings of the tools the project runs. */
+export type LanguageAsking = Pick<ToolServiceHost, 'setting' | 'settingsSchemas'>;
+
+/** A place in a text as the protocol counts it: lines and characters from 0. */
+export interface LanguagePosition {
+  readonly line: number;
+  readonly character: number;
+}
+
+/** A language service that is part of Plicea: work of a tool's worker (src/core/platform/service/tool-work.ts), which
+    runs wherever Plicea does. */
+export interface LanguageBuiltIn {
+  /** the tool whose worker answers, by its folder: the language tool itself, or one it needs */
+  readonly tool: string;
+  /** what it answers of a place, beside what is wrong in a file */
+  readonly offers: readonly LanguageOffer[];
+  /** What the worker is asked: what is wrong in the text of a file ('check'), or what `offers` names, at a place. The
+      worker answers as a language service of the protocol answers the same: a list of diagnostics, the items of a
+      completion, a hover, locations. Undefined where the file gets no help. */
+  asked: (
+    what: 'check' | LanguageOffer,
+    file: { readonly address: string; readonly text: string },
+    position: LanguagePosition | undefined,
+    host: LanguageAsking,
+  ) => unknown;
+}
+
 /** A language, as its tool says it. Exactly one of program and builtIn is there. */
 export interface LanguageSaid {
   /** what a person reads, and who the Problems say found a finding */
@@ -41,7 +74,7 @@ export interface LanguageSaid {
   id: (file: string) => string;
   readonly program?: LanguageProgram;
   /** a language service that is part of Plicea: the tool whose worker answers, and what it is asked as */
-  readonly builtIn?: { readonly tool: string; readonly as: string };
+  readonly builtIn?: LanguageBuiltIn;
 }
 
 /** How far the language service of a project is. */

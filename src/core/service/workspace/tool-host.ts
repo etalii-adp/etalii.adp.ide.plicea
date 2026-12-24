@@ -3,6 +3,7 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Refused } from '../../storage/backend';
+import { allTools } from '../../loader/set';
 import { ToolChangesSchema } from '../../storage/gen/adp/storage/v1/tools_pb';
 import type { ToolKind } from '../../platform/kind';
 import { keptNameRefused, type ToolServiceHost } from '../../platform/service/tool-service';
@@ -138,6 +139,7 @@ export async function toolServiceHost(
           },
         }),
     worker: workersFor(kind.called, project.disk.id),
+    settingsSchemas: () => allTools().flatMap(set => set.settingsSchemas ?? []),
     /* with the hosts its own settings name, where it declares configuredHosts */
     io: tool => toolIo(tool, hostsNamedIn(levels.own)),
   };

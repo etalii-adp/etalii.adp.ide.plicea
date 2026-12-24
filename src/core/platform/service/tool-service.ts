@@ -120,6 +120,10 @@ export interface ToolServiceHost {
       (src/core/platform/service/tool-work.ts): there wherever a call is answered; only a test that makes a host by hand
       leaves it out */
   readonly worker?: ToolWorkers;
+  /** the JSON Schemas of the settings the .adp of an element of each kind keeps, of the tools the project runs, with
+      those they are made of (each tool's settings-schema.json): what a tool that checks or completes such files holds
+      them to */
+  readonly settingsSchemas?: () => readonly object[];
   /** what the tool may reach on the computer the program runs on, as ide-io offers it to the tool that declares it
       (its tool.ts io); where the program offers none, as the online version, every face of it refuses */
   io: (tool: ToolDeclaring) => ToolCallIo;
