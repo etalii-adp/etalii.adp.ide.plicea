@@ -2,5 +2,6 @@
 import type { ToolService } from '../../../../../core/platform/service/statement';
 import { checks } from './checks/checks';
 import { items } from './items/items';
+import { agent } from './agent/agent';
 
-export const tool = { checks, items } satisfies ToolService;
+export const tool = { agent, checks, items } satisfies ToolService;

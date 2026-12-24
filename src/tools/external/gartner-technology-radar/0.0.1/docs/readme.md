@@ -8,6 +8,7 @@ A diagram of how far along the curve of the hype each technology is, each dot co
 
 - Place technologies on the curve, from the innovation trigger to the plateau of productivity.
 - Say how long each takes to reach its plateau.
+- Let the agent read the radar, and add, change and remove its trends.
 
 ## How it is kept
 

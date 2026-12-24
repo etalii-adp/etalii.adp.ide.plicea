@@ -9,7 +9,8 @@ import type { ToolDiscovery, ToolIo, ToolNamed, ToolNeed, ToolPlace, ToolShared 
 
 /* the tools it depends on (src/core/platform/kind.ts, ToolNeed): the reader of TOML its
    Cargo.toml files are read with, the icons its bar of actions draws, the faces of the
-   page its runs report through, the settings its defaults are read of, and ide-io, which runs cargo */
+   page its runs report through, the settings its defaults are read of, ide-io, which runs cargo, and ide-debug, whose
+   words tell the agent what a build, a run of tests and a program came to */
 export const needs = [
   { tool: 'library-toml', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-shell', range: '>=0.0.1 <1.0.0' },
@@ -18,6 +19,7 @@ export const needs = [
   { tool: 'ide-problems', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-io', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-debug', range: '>=0.0.1 <1.0.0' },
 ] as const satisfies readonly ToolNeed[];
 
 /* what its settings are kept under (rust is the kind of a Rust file), and what Settings > Tools call it */

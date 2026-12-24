@@ -27,6 +27,7 @@ export const needs = [
   { tool: 'ide-properties', range: '>=0.0.1 <1.0.0' },
   { tool: 'ide-symbols', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-graph-query', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

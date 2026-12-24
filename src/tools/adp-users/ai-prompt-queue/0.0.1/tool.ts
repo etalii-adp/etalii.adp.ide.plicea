@@ -28,6 +28,7 @@ export const needs = [
   { tool: 'collaborate', range: '>=0.0.1 <1.0.0', optional: true },
   { tool: 'library-markdown', range: '>=0.0.1 <1.0.0' },
   { tool: 'library-filter-bar', range: '>=0.0.1 <1.0.0' },
+  { tool: 'ide-agent', range: '>=0.0.1 <1.0.0', optional: true },
 ] as const satisfies readonly ToolNeed[];
 
 /* what a person finds it by (src/core/platform/kind.ts, ToolDiscovery) */

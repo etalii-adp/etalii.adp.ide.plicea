@@ -90,6 +90,9 @@ export interface AgentContext {
     the folder it is in, as its bytes; refused, in words for the agent, where it is not there. */
 export interface AgentFiles {
   readonly bytes: (path: string) => Promise<Uint8Array>;
+  /** the files under a folder beside the document, by their paths from the folder the document is in; none where the
+      folder is not there. Only a test that makes this by hand leaves it out */
+  readonly under?: (folder: string) => Promise<readonly string[]>;
   /** the workers of the tool and of the tools it needs (src/core/platform/service/tool-work.ts); only a test that
       makes this by hand leaves it out */
   readonly worker?: ToolWorkers;

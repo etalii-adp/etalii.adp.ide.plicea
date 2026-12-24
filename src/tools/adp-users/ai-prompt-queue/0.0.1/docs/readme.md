@@ -9,6 +9,7 @@ A designer for the prompts still to be sent to an AI, kept in order, each with i
 - Add prompts, write them in Markdown and see them as they read.
 - Mark each prompt prepared, being processed or processed, and filter the queue by state with the tabs that count them.
 - Reorder the queue, and work on it together with others through Collaborate.
+- Let the agent read the queue, add prompts, change, move and remove them, and mark what is done.
 
 ## How it is kept
 

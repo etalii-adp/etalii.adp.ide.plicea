@@ -280,6 +280,11 @@ export async function bytesBeside(disk: DiskProject, folder: string, address: st
   }
   return disk.readFilled(file);
 }
+/** The files under a folder beside a document, at any depth, by their paths from the folder the document is in. */
+export async function filesBeside(disk: DiskProject, folder: string, under: string): Promise<string[]> {
+  const from = besidePath(folder, under);
+  return (await disk.filesUnder(from)).map(file => join(under, file.path));
+}
 /* a name no file of a folder has: the one given, or that with a number before its ending */
 function freeName(name: string, others: readonly string[]): string {
   const taken = new Set(others.map(other => other.toLowerCase()));
@@ -835,5 +840,43 @@ export function changeForAgent<T>(
       ]);
     }
     return changed.answer;
+  });
+}
+
+/** A file of the project as its text, for the agent a person set: that of an item, by the path of its document, or one
+    beside the items; with whether its text can be saved. */
+export async function fileForAgent(
+  opened: Opened,
+  path: string,
+): Promise<{ text: string; version: string; editable: boolean }> {
+  const file = await fileAt(opened.disk, path);
+  if (file.notText) {
+    throw new Refused('invalid', `${path} is not opened. ${file.notText}`);
+  }
+  return { text: file.text, version: file.version, editable: file.editable && !file.readOnly };
+}
+
+/** Changes the text of a file of the project for the agent a person set, as a person who types in it does: worked out
+    from the file as it is when its turn comes, and written as one command under a label of its own. A change that
+    leaves the text as it was writes nothing. Answers whether anything was written. */
+export function changeFileForAgent(
+  workspace: Workspace,
+  opened: Opened,
+  call: Call,
+  path: string,
+  label: string,
+  change: (text: string) => string,
+): Promise<boolean> {
+  return inTurn(opened, async () => {
+    const { text: was, version, editable } = await fileForAgent(opened, path);
+    if (!editable) {
+      throw new Refused(READ_ONLY, `${path} cannot be changed here.`);
+    }
+    const now = change(was);
+    const { step } = await saving(opened, path, version, now);
+    if (step) {
+      await carryOut(workspace, opened, call, label, [step, ...(await followed(workspace, opened, path, now))]);
+    }
+    return !!step;
   });
 }

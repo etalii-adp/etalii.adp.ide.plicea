@@ -9,6 +9,7 @@ A designer for the knowledge graph of a solution: its nodes, their types and the
 - See the nodes of the graph as a table, a tab per type.
 - See how many relations each node has, and add and change nodes.
 - Keep the queries and views of the graph under it.
+- Let the agent ask the graph questions, and add, change and remove its types, relations and nodes.
 
 ## How it is kept
 

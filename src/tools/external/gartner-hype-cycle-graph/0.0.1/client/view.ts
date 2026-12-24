@@ -18,9 +18,9 @@ import {
 import type { VNode } from 'preact';
 import type { HypeGraphDocument } from '../document';
 import { useState } from 'preact/hooks';
+import { without } from './operations';
 import { isMonth, monthName, monthOf, monthText } from './months';
 import { textOrder } from '../../../../../core/platform/order';
-import { present } from '../../../../../core/platform/present';
 
 export type Trend = HypeGraphDocument['trends'][number];
 
@@ -79,20 +79,6 @@ const influences = (
         : []),
     ],
   ];
-};
-
-/* what is left of the influences once a trend or a trigger is gone: none that named it, and the others by the places
-   that are left */
-const without = (list: Influence[], what: 'trend' | 'trigger', at: number): Influence[] => {
-  const up = (place: number | undefined): number | undefined =>
-    place === undefined ? undefined : place - (place > at ? 1 : 0);
-  return list
-    .filter(influence => influence[what] !== at && !(what === 'trend' && influence.to === at))
-    .map(influence =>
-      what === 'trend'
-        ? { ...influence, trend: up(influence.trend), to: present(up(influence.to), 'up(influence.to)') }
-        : { ...influence, trigger: up(influence.trigger) },
-    );
 };
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */

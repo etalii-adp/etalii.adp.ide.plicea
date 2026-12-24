@@ -13,22 +13,14 @@ import {
 } from '../../../../../core/client/common/tool/kit';
 import type { VNode } from 'preact';
 import type { WardleyDocument } from '../document';
+import { removeComponent, STAGES, stageOf } from './operations';
 
-/* the stages of evolution, each a quarter of the way */
-export const STAGES = ['Genesis', 'Custom built', 'Product and rental', 'Commodity and utility'];
+export { STAGES, stageOf };
 
 /* the middle of each stage of evolution, which a component that is given a stage goes to */
 const MIDDLES: Choice[] = STAGES.map((stage, i) => [String(i / 4 + 0.125), stage]);
 
 const middleOf = (evolution: number): string => String(Math.min(3, Math.max(0, Math.floor(evolution * 4))) / 4 + 0.125);
-
-/* takes a component away, with what it needs and what needs it; the places of the others after it move up */
-function removeComponent(doc: WardleyDocument, at: number): void {
-  doc.components.splice(at, 1);
-  doc.needs = doc.needs
-    .filter(need => need[0] !== at && need[1] !== at)
-    .map(need => [need[0] - (need[0] > at ? 1 : 0), need[1] - (need[1] > at ? 1 : 0)]);
-}
 
 /* the tool, drawn with the components of its template (view.tsx), which hands them in */
 export const viewWith = ({ Wardley }: { Wardley: (props: Shown<WardleyDocument>) => VNode }): Tool =>
@@ -177,8 +169,6 @@ export const shows = ['text', 'diagram'] as const;
 
 /* the plane the map is drawn on */
 export const PLANE = { width: 740, height: 470, left: 60, right: 680, top: 30, bottom: 410 } as const;
-
-export const stageOf = (evolution: number): string => STAGES[Math.min(3, Math.max(0, Math.floor(evolution * 4)))];
 
 export const x = (evolution: number): number => PLANE.left + evolution * (PLANE.right - PLANE.left);
 
