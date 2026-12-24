@@ -50,7 +50,7 @@ A Plicea that may not reach the network, or runs on a system rust-analyzer is no
 
 ## Where it runs
 
-Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so Rust files are not checked there.
+Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so Rust files are not checked there: the status bar says that the language needs Plicea on your own computer.
 
 ---
 

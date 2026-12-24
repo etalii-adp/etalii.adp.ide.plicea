@@ -53,7 +53,7 @@ A Plicea that may not reach the network, or runs on a system the Roslyn language
 
 ## Where it runs
 
-Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so C# files are not checked there.
+Only where Plicea runs as a program on a computer. The online version of Plicea starts no programs, so C# files are not checked there: the status bar says that the language needs Plicea on your own computer.
 
 ---
 
