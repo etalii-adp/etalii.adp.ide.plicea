@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import './no-page';
-import { gitPart, kindsAre, pageParts } from '../../src/core/client/common/ide/given-parts';
+import { gitPart, kindsAre, pageParts, partWith } from '../../src/core/client/common/ide/given-parts';
 import { says, type Portal } from '../../src/core/client/common/ide/portal';
 import { switchToolsOff } from '../../src/core/loader/client/shown';
 import type { PagePart } from '../../src/core/client/common/tool/kit';
@@ -44,4 +44,23 @@ test('the Debug tool window is there only while the tool of a kind that debugs i
   assert.deepEqual(windows(), [], 'where none debugs');
   kinds = [kind('mindmap'), kind('netproj', ['.cs'])];
   assert.deepEqual(windows(), ['debug']);
+});
+
+test('looking a part up for an item goes through the kinds only where the part is for some', () => {
+  let asked = 0;
+  kindsAre(() => {
+    asked++;
+    return [kind('netproj', ['.cs'])];
+  });
+  const git = { uses: 'git', git: {} } as unknown as PagePart;
+  const commit = { uses: 'git', commit: {} } as unknown as PagePart;
+  says({ parts: [debug, { serves: 'git' }, git, commit, { sharing: {} }] } as unknown as Portal);
+  assert.ok(partWith(one => one.sharing));
+  assert.ok(gitPart());
+  assert.equal(asked, 0, 'a project of ten thousand items asks this for each of them');
+  assert.equal(
+    partWith(one => one.debug),
+    debug,
+  );
+  assert.equal(asked, 1);
 });
