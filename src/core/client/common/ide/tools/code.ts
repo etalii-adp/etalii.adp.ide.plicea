@@ -7,7 +7,7 @@ import type { Language } from '../../../../platform/client/language';
 import { menu } from '../../popups';
 import { Refused, type FileNamed, type FileState, type Item, type LineBy } from '../../../../storage';
 import { inFull } from '../../../../storage/text';
-import { debugPart, gitPart } from '../given-parts';
+import { debugPart, gitPart, languagePart } from '../given-parts';
 import { KEYS } from '../../keys';
 import { binary, disk, fileOf, ownerOf, pathIn } from '../model';
 import { pagePortal } from '../portal';
@@ -406,6 +406,7 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
       field.setSelectionRange(at, at);
     }
     breakpointsIn(area, item);
+    languageOfShown(item, typed.text);
     placed(area, item, typed.text);
     return;
   }
@@ -427,7 +428,17 @@ function show(area: HTMLElement, item: Item, as: Item, of: Language | undefined,
   );
   breakpointsIn(area, item);
   if (text !== undefined && !isBinary && !why) {
+    languageOfShown(item, text);
     placed(area, item, text);
+  }
+}
+
+/* Tells the part for languages (ide-language) the text of a file as it shows, where the page was given the part: a
+   language tool that serves the file's ending has its language service look at it. */
+function languageOfShown(item: Item, text: string): void {
+  const address = pathIn(item);
+  if (address) {
+    languagePart()?.shown(item, address, text);
   }
 }
 

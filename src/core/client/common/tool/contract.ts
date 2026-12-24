@@ -708,6 +708,9 @@ export interface PageReach {
   open: (item: Item, mode?: DocMode) => void;
   /* draws the document that shows again, as after what a part marks in it changed (the breakpoints of ide-debug) */
   redrawDocument: () => void;
+  /* the tools that serve files by their endings, as the page was given them, and the Settings at the tools */
+  serving: () => readonly ServingTool[];
+  openToolSettings: () => void;
   /* opens a file of the project, by its path from the project's root folder, as text, at a line and column of it where
      one is given (etalii.adp spec 117, FR-013) */
   openAsText: (path: string, at?: { readonly line: number; readonly column?: number }) => Promise<void>;
@@ -877,6 +880,37 @@ export interface WindowButton {
   readonly on?: boolean;
   run: () => void;
 }
+/* a tool without a kind that serves the files of a project by their endings (ToolNamed.serves): its type, as its
+   service is asked by, and what it is called */
+export interface ServingTool {
+  readonly tool: string;
+  readonly name: string;
+  readonly label: string;
+  readonly serves: readonly string[];
+}
+/* What the page asks of the part for languages (ide-language, etalii.adp spec 126, contracts/page-language.md): the
+   code editor tells it the text of a file as it shows, and the status bar says how the language of the shown file is.
+   Files are named by their address from the project's root. A page given none shows the editor as before. */
+export interface PageLanguage {
+  /* the language a file is of, where a tool serves its ending, and how its language service is, as far as is known */
+  serves: (
+    address: string,
+  ) => { readonly name: string; readonly state: string; readonly offers: readonly string[] } | undefined;
+  /* the text of a file as it shows, at each change of it; it is told on a little later, and not on the key's own turn */
+  shown: (item: Item, address: string, text: string) => void;
+  /* what the language service found in a file, with where each finding ends: what the editor underlines */
+  marks: (address: string) => ReadonlyArray<{
+    readonly line: number;
+    readonly column: number;
+    readonly endLine: number;
+    readonly endColumn: number;
+    readonly severity: 'error' | 'warning' | 'remark';
+    readonly message: string;
+  }>;
+  /* what the status bar says of the language of a file, where it is served: a few words, what they mean, and the menu
+     its button opens (its state, version and memory, Restart, and the way to its settings) */
+  status: (address: string) => { readonly text: string; readonly title: string; menu: () => MenuEntry[] } | undefined;
+}
 /* What a tool adds to the page: started once the page shows its project, its windows drawn as the page draws them */
 export interface PagePart {
   /* what the part serves the IDE (git storage serves 'git'), and what a part shows of what another serves: a part that
@@ -900,6 +934,7 @@ export interface PagePart {
   readonly toolbox?: PageToolbox;
   readonly links?: PageLinks;
   readonly debug?: PageDebug & { readonly host: HostDebug };
+  readonly language?: PageLanguage;
   /* the presence the shared view of a guest draws, of the guest's collaboration */
   guest?: (collaboration: GuestCollaboration) => GuestPresenceOf;
   /* how each kind of item is shared, as the tools this page is given say it, made with what the part hands them */
@@ -996,6 +1031,8 @@ export interface ToolViews {
   /* the tools without a kind that have settings of their own, as OSM Overpass, each with what it is called and its
      settings, as far as they came; a page whose tools have none says nothing */
   namedTools?: () => readonly NamedSettings[];
+  /* the tools without a kind that serve files by their endings, as the language tools, as far as they came */
+  servingTools?: () => readonly ServingTool[];
   /* what the context menu of an item of a kind offers beside what every item has, where its tool offers more */
   menuOf?: (kind: string) => (item: Item, host: ToolHost) => readonly MenuEntry[];
   /* the run configurations the items of a kind offer the title bar, where its tool offers any */

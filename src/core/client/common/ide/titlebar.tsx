@@ -60,6 +60,7 @@ export const Status = ({
   risen,
   view,
   code,
+  language,
   linked,
   environments,
   git,
@@ -81,6 +82,8 @@ export const Status = ({
   risen: number;
   view: string;
   code: boolean;
+  /* how the language service of the shown file's language is, where a language tool serves the file (ide-language) */
+  language: { readonly text: string; readonly title: string; open: (button: HTMLElement) => void } | null;
   linked: number;
   environments: readonly string[];
   /* whether a tool holds git's window (page-parts.ts): without one, the status bar says nothing of git */
@@ -118,6 +121,20 @@ export const Status = ({
     {/* what the tool that shows says of its document (StatusNote of the tool kit draws it here) */}
     <span class="st hide-s" id="status-tool" role="status"></span>
     {code ? <span class="st hide-s">Ln 1, Col 1 · LF · UTF-8</span> : ''}
+    {language ? (
+      <button
+        class="st hide-s"
+        id="st-language"
+        title={language.title}
+        onClick={event => {
+          language.open(event.currentTarget);
+        }}
+      >
+        {language.text}
+      </button>
+    ) : (
+      ''
+    )}
     <span class="st hide-s">
       {ico('link')}
       {`${linked} linked repositories`}

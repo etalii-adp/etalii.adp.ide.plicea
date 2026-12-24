@@ -3,6 +3,7 @@
 import type {
   PageCommit,
   PageDebug,
+  PageLanguage,
   PageGit,
   PageLinks,
   PagePart,
@@ -67,3 +68,6 @@ export const linksPart = (): PageLinks | undefined => partWith(one => one.links)
    the code editor, and what a tool hands it of its debugger */
 export const debugPart = (): (PageDebug & { readonly host: HostDebug }) | undefined =>
   partWith(one => one.debug)?.debug;
+/* the part for languages (ide-language, a system tool), where the page was given it: what a language service finds in
+   the file the code editor shows, and how it is */
+export const languagePart = (): PageLanguage | undefined => partWith(one => one.language)?.language;

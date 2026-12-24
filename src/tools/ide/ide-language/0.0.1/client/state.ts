@@ -1,0 +1,231 @@
+/* What the page knows of the languages of the open project (etalii.adp spec 126, contracts/page-language.md): which
+   tool serves a file, how each language service is, what it found in the files that show, and the text it was told.
+   The code editor tells the text of a file as it shows; it is told on to the language's service a little later, never
+   on the key's own turn, and at most every TOLD_MS. What the service tells under the topic `language` is kept here and
+   draws the status bar and the editor again. */
+import type { Item, MenuEntry, PageLanguage, PageReach, ServingTool } from '../../../../../core/client/common/tool/kit';
+import { LANGUAGE, type LanguageMark, type LanguageStateOf, type LanguageTold } from '../served';
+import { changed, marked, onStart, page, read } from './reach';
+
+/* how long the text of a file waits before it is told on, so that typing tells it once */
+export const TOLD_MS = 150;
+/* the most text of one file that is told: a larger file gets no help */
+const MOST_TEXT = 2_000_000;
+/* how long a file that no longer shows is kept open for its language service */
+const KEPT_MS = 5 * 60_000;
+
+interface Shown {
+  readonly item: Item;
+  readonly by: ServingTool;
+  text: string;
+  version: number;
+  /* the count of the text the service was told, 0 before it was told any */
+  told: number;
+  timer?: ReturnType<typeof setTimeout>;
+  seen: number;
+}
+const shown = new Map<string, Shown>();
+const marks = new Map<string, readonly LanguageMark[]>();
+/* how each language's service is, by the type of its tool, as far as it was asked or told */
+const states = new Map<string, LanguageStateOf>();
+const followed = new Set<string>();
+
+/** The tool that serves a file, by the file's address: the one with the longest ending the address ends in. */
+export function servedBy(serving: readonly ServingTool[], address: string): ServingTool | undefined {
+  const name = address.toLowerCase();
+  let best: { tool: ServingTool; length: number } | undefined;
+  for (const tool of serving) {
+    for (const ending of tool.serves) {
+      if (name.endsWith(ending.toLowerCase()) && (!best || ending.length > best.length)) {
+        best = { tool, length: ending.length };
+      }
+    }
+  }
+  return best?.tool;
+}
+const serverOf = (address: string): ServingTool | undefined => {
+  const reach = page();
+  return reach ? servedBy(reach.serving(), address) : undefined;
+};
+
+/* asks a language tool's service, for the project: nothing where it refuses, as when the tool is switched off */
+async function ask<R>(
+  reach: PageReach,
+  by: ServingTool,
+  name: string,
+  args: Record<string, unknown>,
+): Promise<R | undefined> {
+  try {
+    return await reach.project().tools.call<R>(reach.model.root().id, name, args, by.tool);
+  } catch {
+    return undefined;
+  }
+}
+
+/* follows what a language's service tells, once for each language */
+function follow(reach: PageReach, by: ServingTool): void {
+  if (followed.has(by.tool)) {
+    return;
+  }
+  followed.add(by.tool);
+  reach.project().tools.on(by.tool, LANGUAGE, body => {
+    const told = body as LanguageTold;
+    const was = states.get(by.tool);
+    if (was?.state !== told.state) {
+      /* its version, memory and what it offers are asked when its state changed */
+      states.set(by.tool, { name: by.label, offers: [], ...was, state: told.state });
+      void stateOf(reach, by);
+    }
+    if (told.file !== undefined) {
+      if (told.marks?.length) {
+        marks.set(told.file, told.marks);
+      } else {
+        marks.delete(told.file);
+      }
+      marked();
+    } else {
+      changed();
+    }
+  });
+}
+
+async function stateOf(reach: PageReach, by: ServingTool): Promise<void> {
+  const state = await ask<LanguageStateOf>(reach, by, 'state', {});
+  if (state) {
+    states.set(by.tool, state);
+    changed();
+  }
+}
+
+/* tells the service the text of a file, where it changed since it was told */
+async function tell(address: string): Promise<void> {
+  const reach = page();
+  const one = shown.get(address);
+  if (!reach || !one || one.told === one.version) {
+    return;
+  }
+  const version = one.version;
+  const first = !one.told;
+  one.told = version;
+  await ask(reach, one.by, first ? 'opened' : 'typed', { file: address, text: one.text, version });
+  if (first) {
+    await stateOf(reach, one.by);
+  }
+}
+
+/* tells the files that have not shown for a while as closed */
+function sweep(reach: PageReach): void {
+  const now = Date.now();
+  for (const [address, one] of shown) {
+    if (now - one.seen > KEPT_MS && !one.timer) {
+      shown.delete(address);
+      void ask(reach, one.by, 'closed', { file: address });
+    }
+  }
+}
+
+function shows(item: Item, address: string, text: string): void {
+  const reach = page();
+  const by = serverOf(address);
+  if (!reach || !by || text.length > MOST_TEXT) {
+    return;
+  }
+  follow(reach, by);
+  const one = shown.get(address) ?? { item, by, text: '', version: 0, told: 0, seen: 0 };
+  shown.set(address, one);
+  one.seen = Date.now();
+  if (one.version && one.text === text) {
+    return;
+  }
+  one.text = text;
+  one.version++;
+  clearTimeout(one.timer);
+  one.timer = setTimeout(() => {
+    one.timer = undefined;
+    void tell(address);
+    sweep(reach);
+  }, TOLD_MS);
+}
+
+const WORDS: Readonly<Record<LanguageStateOf['state'], string>> = {
+  'not-installed': 'not installed',
+  off: 'off',
+  untrusted: 'not trusted',
+  starting: 'starting',
+  running: '',
+  resting: '',
+  stopped: 'stopped',
+};
+const megabytes = (bytes: number): string => `${Math.max(1, Math.round(bytes / (1024 * 1024)))} MB`;
+
+/** What the status bar says of a language, and the lines of its menu. */
+export function statusOf(
+  by: ServingTool,
+  state: LanguageStateOf | undefined,
+  does: { restart: () => void; settings: () => void },
+): { text: string; title: string; menu: () => MenuEntry[] } {
+  const word = state ? WORDS[state.state] : '';
+  const how = state
+    ? state.state === 'running'
+      ? 'Its language service runs.'
+      : state.state === 'resting'
+        ? 'Its language service starts when it is needed.'
+        : (state.why ?? `Its language service is ${word}.`)
+    : 'Its language service was not asked yet.';
+  return {
+    text: word ? `${by.label}: ${word}` : by.label,
+    title: `${by.label}. ${how}`,
+    menu: () => [
+      { label: how, disabled: true },
+      ...(state?.version ? [{ label: `Version ${state.version}`, disabled: true }] : []),
+      ...(state?.memory ? [{ label: `Uses ${megabytes(state.memory)} of memory`, disabled: true }] : []),
+      { label: 'Restart', icon: 'refresh', disabled: !state || state.state === 'off', action: does.restart },
+      { label: 'Tool Settings', icon: 'settings', action: does.settings },
+    ],
+  };
+}
+
+/** What the page asks of the part (PageLanguage). */
+export const language: PageLanguage = {
+  serves: address => {
+    read();
+    const by = serverOf(address);
+    if (!by) {
+      return undefined;
+    }
+    const state = states.get(by.tool);
+    return { name: by.label, state: state?.state ?? 'resting', offers: state?.offers ?? [] };
+  },
+  shown: shows,
+  marks: address => {
+    read();
+    return marks.get(address) ?? [];
+  },
+  status: address => {
+    read();
+    const reach = page();
+    const by = serverOf(address);
+    if (!reach || !by) {
+      return undefined;
+    }
+    return statusOf(by, states.get(by.tool), {
+      restart: () => {
+        void ask(reach, by, 'restart', {}).then(() => stateOf(reach, by));
+      },
+      settings: () => {
+        reach.openToolSettings();
+      },
+    });
+  },
+};
+
+/* a project opened anew has languages of its own: nothing of the one before is kept */
+onStart(() => {
+  for (const one of shown.values()) {
+    clearTimeout(one.timer);
+  }
+  shown.clear();
+  marks.clear();
+  states.clear();
+  followed.clear();
+});
