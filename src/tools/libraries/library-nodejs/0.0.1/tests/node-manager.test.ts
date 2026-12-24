@@ -79,6 +79,7 @@ const hostOf = (folder: string, settings: Readonly<Record<string, string>>): Too
     settingOf: async (name: string, key: string) => (name === 'nodejs' ? settings[key] : undefined),
     where: { root, file: join(folder, 'package.json') },
     offered: { ownComputer: true, online: false, processes: true, network: true },
+    push: () => undefined,
     io: () => io,
   }) as unknown as ToolServiceHost;
 const install = async (folder: string, settings: Readonly<Record<string, string>>): Promise<unknown> => {
