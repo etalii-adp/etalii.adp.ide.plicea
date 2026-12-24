@@ -51,6 +51,15 @@ const ASKED: Asked[] = [
   ['log', 50, 0, '', 'side.md'],
   ['logAll', 50, 0, ''],
   ['logAll', 50, 0, 'docs'],
+  ['timeline', 'HEAD', ''],
+  ['timeline', 'HEAD', 'docs'],
+  ['changes', ['#second', '#first', '#merge'], ''],
+  ['changes', ['#first', '#second'], 'docs'],
+  ['stoodAt', 'HEAD', 4000000000],
+  ['stoodAt', 'HEAD', 5],
+  ['tree', 'HEAD', ''],
+  ['tree', 'v1', 'docs'],
+  ['sizes', ['0123456789012345678901234567890123456789']],
   ['containing', '#first'],
   ['containing', '#merge'],
   ['show', '#first', ''],
@@ -117,8 +126,13 @@ const REFUSED: Asked[] = [
    (browser-git-writes.test.ts). */
 const APART: GitRow[] = ['checkIgnore', 'version', 'conflictSide'];
 
-const valuesOf = (values: unknown[]): unknown[] =>
-  values.map(value => (typeof value === 'string' && value.startsWith('#') ? example.ids[value.slice(1)] : value));
+const valueOf = (value: unknown): unknown => {
+  if (Array.isArray(value)) {
+    return value.map(valueOf);
+  }
+  return typeof value === 'string' && value.startsWith('#') ? example.ids[value.slice(1)] : value;
+};
+const valuesOf = (values: unknown[]): unknown[] => values.map(valueOf);
 
 /* an answer, or the refusal in its place; bytes as the text they are, so that a difference can be read */
 type Said = { answer: unknown } | { refused: true };
@@ -151,6 +165,13 @@ test('every question that reads is answered alike by both gits', async () => {
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('how large files are is said alike by both gits, in the order asked', async () => {
+  const blobs = (await programGit.tree(example.repo, 'HEAD', '')).map(file => file.blob).reverse();
+  const sizes = await programGit.sizes(example.repo, blobs);
+  assert.ok(blobs.length > 2 && sizes.some(size => size > 0));
+  assert.deepEqual(await browser.sizes(example.repo, blobs), sizes);
 });
 
 test('every question is compared, acts or is refused', () => {

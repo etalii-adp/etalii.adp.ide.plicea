@@ -15,6 +15,8 @@ The Debug window of the IDE: breakpoints beside the lines of a file, and the pro
 - Keep your breakpoints for each project in this browser: they are yours, never written into the project's files.
 - Let the agent debug too. The agent you set in Settings > Agent starts a program with breakpoints of its own, waits for it to stop, reads the line, the call stack and the variables there, evaluates expressions, steps, continues and stops it, as you do in this window. It also builds a project, runs its tests and runs its program, and is told what each came to. Its sessions are its own: they do not take over this window.
 
+The window and its button are there while a tool that debugs programs is on, such as the .NET, Node.js or Python project tools. Switch the last of them off in Settings > Tools and the window goes; switch one on and it is back.
+
 ## Where it got its ideas
 
 The window follows the Debug tool window of JetBrains IDEs, and the breakpoints beside the line numbers follow their editors' gutter.

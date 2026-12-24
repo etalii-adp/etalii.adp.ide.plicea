@@ -52,6 +52,9 @@ export interface ToolSet extends SharedTools {
   readonly agents?: Readonly<Record<string, AgentForm<unknown>>>;
   /* what the pages of a kind ask its service, by the type of its kind (src/core/platform/service/tool-service.ts) */
   readonly calls?: Readonly<Record<string, ToolCalls>>;
+  /* the tools without a kind whose service answers calls, for the items they were added to (Item.tools), by their type
+     as adp/<folder>: what each is called */
+  readonly added?: Readonly<Record<string, ToolNamed>>;
   /* what the settings of a tool come to where the program runs, by the name they are kept under: its kind's, or its own
      where it has none (src/core/platform/service/tool-service.ts, ToolFound) */
   readonly found?: Readonly<Record<string, Readonly<Record<string, ToolFound>>>>;
@@ -202,6 +205,7 @@ export function merged(...all: readonly ToolSet[]): ToolSet {
     insides: Object.assign({}, ...all.map(set => set.insides)),
     agents: Object.assign({}, ...all.map(set => set.agents ?? {})),
     calls: Object.assign({}, ...all.map(set => set.calls ?? {})),
+    added: Object.assign({}, ...all.map(set => set.added ?? {})),
     functions: all.flatMap(set => set.functions ?? []),
     checks: Object.assign({}, ...all.map(set => set.checks ?? {})),
     settingsSchemas: all.flatMap(set => set.settingsSchemas ?? []),

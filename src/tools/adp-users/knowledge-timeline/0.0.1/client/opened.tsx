@@ -1,8 +1,10 @@
 /* What a timeline looks like and how it is worked, as ADP's timeline diagram is on every host (etalii.adp's
    timeline.md): time runs across, fitted to the timeline when it is first drawn and kept while it is changed, with a
    ruler at the bottom that says round times as often as there is room for; an element is a box from its begin to its
-   end on its row, a moment a diamond with its label beside it, and a connection a curve from the end of one element
-   into the begin of what it leads to, which loops forward where that begins earlier.
+   end on its row, in the colour of that row, a moment a diamond with its label over it, and a connection a line
+   from the end of one element into the begin of what it leads to, level and upright with round corners, which goes
+   around between the rows where that begins earlier. Behind them is a sheet, every other row a shade darker; no
+   line is drawn for a time, which the ruler says.
 
    It is selected in and moved as every canvas is (common/tool/shared/select.ts): a click selects an element or a
    connection, Shift or Ctrl adds it, a frame drawn from the empty surface selects what it touches, and a drag moves
@@ -19,7 +21,7 @@
 import type { VNode } from 'preact';
 import type { TimelineDocument } from '../document';
 import { connectionKey, elementKey, placeOfId, shownLabel } from './operations';
-import { GRID, stretch, type Laid } from './layout';
+import { GRID, stretch, toneOf, type Laid } from './layout';
 import { DAY } from './times';
 import {
   Arrow,
@@ -36,7 +38,18 @@ import {
   keyScope,
 } from '../../../../../core/client/common/tool/kit';
 import { ItemLabel } from '../../../../ide/ide-links/0.0.1/client/public';
-import { viewWith, type Together, connectionPath, outOf, into, titleOf, useTimeRuler, useTimeline } from './opened';
+import {
+  viewWith,
+  type Together,
+  connectionMiddle,
+  connectionPath,
+  outOf,
+  into,
+  titleOf,
+  useTimeGrid,
+  useTimeRuler,
+  useTimeline,
+} from './opened';
 
 /* The ruler at the bottom of the room: as wide as the diagram is zoomed, saying round times as often as there is room
    for each, a year more strongly. It is drawn on a layer of its own over the document area (Steady), out of what a
@@ -61,6 +74,21 @@ const TimeRuler = (props: { laid: Laid }): VNode => {
         </div>
       </Steady>
     </>
+  );
+};
+
+/* What lies behind the elements: the sheet the timeline is drawn on, every other row a shade darker. It draws no line
+   for a time: the ruler says the times (Peter, 2026-12-01: no year lines in a timeline). */
+const TimeGrid = (props: { laid: Laid }): VNode => {
+  const { bands, width, height } = useTimeGrid(props);
+  const [left, across] = [GRID.margin / 2, width - GRID.margin];
+  return (
+    <svg class="km-grid" aria-hidden="true">
+      <rect class="km-sheet" x={left} y={GRID.margin / 2} width={across} height={height - GRID.margin} rx="10" />
+      {bands.map(y => (
+        <rect key={'b' + y} class="km-band" x={left} y={y} width={across} height={GRID.row} />
+      ))}
+    </svg>
   );
 };
 
@@ -232,6 +260,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
               }
             }}
           >
+            <TimeGrid laid={laid} />
             <svg>
               <Arrow />
               {connections.map((one, i) => {
@@ -249,13 +278,7 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                       marker-end={on ? 'url(#ar-on)' : 'url(#ar)'}
                       d={connectionPath(a, b)}
                     />
-                    {one.label ? (
-                      <text x={(a.x + b.x) / 2} y={(a.y + b.y) / 2 - 6} text-anchor="middle">
-                        {one.label}
-                      </text>
-                    ) : (
-                      ''
-                    )}
+                    {one.label ? <text {...connectionMiddle(a, b)}>{one.label}</text> : ''}
                   </>
                 );
               })}
@@ -293,18 +316,22 @@ export const Timeline = (props: Shown<TimelineDocument> & { together?: Together 
                   data-move={key}
                   data-elm={i}
                   data-item={element.id}
-                  style={`left:${box.left}px;top:${box.middle - GRID.box / 2}px;height:${GRID.box}px;${box.moment ? '' : `width:${box.right - box.left}px`}`}
+                  style={`left:${box.left}px;top:${box.middle - GRID.box / 2}px;height:${GRID.box}px;${box.moment ? '' : `width:${box.right - box.left}px;--tone:${toneOf(element.row)}`}`}
                   onPointerDown={pressElement(i)}
                 >
                   {box.moment ? <i class="km-diamond"></i> : ''}
-                  {renaming === key ? (
-                    field(key, element.label)
-                  ) : (
-                    <button class={'kn' + (on ? ' on' : '')} data-el={key} onDblClick={() => !locked && rename(key)}>
-                      <ItemLabel host={host} item={item} linkKey={element.id} name={shownLabel(element)} />
-                    </button>
-                  )}
-                  <Leads host={host} to={named(element.link)} open={open} short />
+                  {/* what a moment says is over its diamond, so that its connections leave and arrive at the
+                      diamond alone; what a period says is in its box */}
+                  <span class={box.moment ? 'km-cap' : 'km-in'}>
+                    {renaming === key ? (
+                      field(key, element.label)
+                    ) : (
+                      <button class={'kn' + (on ? ' on' : '')} data-el={key} onDblClick={() => !locked && rename(key)}>
+                        <ItemLabel host={host} item={item} linkKey={element.id} name={shownLabel(element)} />
+                      </button>
+                    )}
+                    <Leads host={host} to={named(element.link)} open={open} short />
+                  </span>
                   {locked ? (
                     ''
                   ) : (

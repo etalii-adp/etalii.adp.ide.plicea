@@ -5,25 +5,31 @@
 import type { VNode } from 'preact';
 import type { Item, PropGroup, Tool, ToolHost } from '../../client/common/tool/kit';
 import type { PageTools } from './page-tools';
-import type { ToolClient } from '../../platform/client/statement';
+import { REPOSITORY, type AddedWay, type ToolClient } from '../../platform/client/statement';
 import { present } from '../../platform/present';
+
+/* whether an item is a Git repository: the project, whose root it is, or a link, which leads to one */
+const isRepository = (item: Item): boolean => !item.pseudo && (!item.parent || !!item.link);
 
 /* what draws the items of each kind of a source, and what its tools add to the kinds of others */
 export function viewsOf(tools: PageTools) {
   const shown = tools.shown;
   const of = (kind: string): ToolClient | undefined => shown.of(kind);
-  /* the ways the tools without a kind add to the kinds of others, of kinds that have a tool here or that the page draws
-     itself (a group, an area), as far as they came */
-  const addedToKind = (kind: string) =>
-    shown.shown.has(kind) || shown.ownless(kind)
-      ? shown
-          .addingNow()
-          .flatMap(tool => tool.adds ?? [])
-          .filter(added => added.kind === kind)
-      : [];
+  /* the ways the tools without a kind add, as far as they came */
+  const adds = (): readonly AddedWay[] => shown.addingNow().flatMap(tool => tool.adds ?? []);
+  /* those to a kind, of kinds that have a tool here or that the page draws itself (a group, an area); and to an item
+     that is a repository, those to every repository */
+  const addedToKind = (kind: string, item?: Item): readonly AddedWay[] => {
+    const here = shown.shown.has(kind) || shown.ownless(kind);
+    return adds().filter(added =>
+      added.kind === REPOSITORY ? !!item && isRepository(item) : here && added.kind === kind,
+    );
+  };
   /* of those, the ones an item shows: a way that shows only where its tool was added, where it was added to the item */
   const addedTo = (kind: string, item?: Item) =>
-    addedToKind(kind).filter(added => !added.added || (!!item && !!added.tool && !!item.tools?.includes(added.tool)));
+    addedToKind(kind, item).filter(
+      added => !added.added || (!!item && !!added.tool && !!item.tools?.includes(added.tool)),
+    );
   return {
     /* the view of a kind; a kind that opens in no tool has none */
     viewOf: (kind: string): Tool | undefined => of(kind)?.view,
@@ -48,7 +54,7 @@ export function viewsOf(tools: PageTools) {
     /* the tools a person can add to an item: those whose ways show only where they were added, to its kind */
     addableTo: (item: Item): Array<{ tool: string; label: string }> => [
       ...new Map(
-        addedToKind(item.kind).flatMap(added =>
+        addedToKind(item.kind, item).flatMap(added =>
           added.added && added.tool ? [[added.tool, { tool: added.tool, label: added.added }] as const] : [],
         ),
       ).values(),

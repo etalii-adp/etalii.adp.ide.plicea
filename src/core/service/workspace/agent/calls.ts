@@ -5,11 +5,12 @@
    the person the agent works for, as a call of its page is (tool-host.ts). */
 import { agentFormOf } from '../../../loader/service/agents';
 import { userTools } from '../../../loader/set';
-import { toolOf, type ToolKind } from '../../../platform/kind';
+import { toolOf } from '../../../platform/kind';
 import type { ToolCalls, ToolServiceHost } from '../../../platform/service/tool-service';
 import { Refused } from '../../../storage/backend';
-import type { Node } from '../nodes';
+import { toolsAdded, type Node } from '../nodes';
 import type { Opened } from '../stores/opened';
+import type { CalledTool } from '../tool-host';
 import type { AgentTool } from './function';
 import { documentFunctionFaults } from './schemas';
 
@@ -26,7 +27,7 @@ type Disk = Pick<Opened['disk'], 'node' | 'levelsRead' | 'kind'>;
     tool may reach for an item, and focused is the type of the item in focus, whose tool's functions are always shown. */
 export function callTools(
   disk: Disk,
-  hostOf: (node: Node, kind: ToolKind) => Promise<ToolServiceHost>,
+  hostOf: (node: Node, kind: CalledTool) => Promise<ToolServiceHost>,
   focused?: string,
   /* the agent's words for a function's description, as tools.ts says what calling it does (toldOf) */
   told: (description: string, meta: NonNullable<ToolCalls[string]['agent']>['meta']) => string = description =>
@@ -35,11 +36,15 @@ export function callTools(
   const typeOf = (node: Node): string => toolOf(disk.kind(node)?.type ?? '');
   return (Object.entries(userTools().calls ?? {}) as Array<[string, ToolCalls]>).flatMap(([type, calls]) => {
     const kind = userTools().kinds.find(one => `adp/${one.called}` === type);
-    if (!kind) {
+    /* a tool without a kind answers for the items it was added to (Item.tools), and is named after what it is called */
+    const added = kind ? undefined : userTools().added?.[type];
+    const tool = kind ?? (added && { called: type.replace(/^adp\//, ''), name: added.name });
+    if (!tool) {
       return [];
     }
-    const family = agentFormOf(type)?.name ?? kind.name;
-    const label = kind.label ?? kind.name;
+    const family = agentFormOf(type)?.name ?? tool.name;
+    const label = kind?.label ?? added?.label ?? tool.name;
+    const answers = (node: Node): boolean => (added ? toolsAdded(node).includes(type) : typeOf(node) === type);
     return Object.entries(calls).flatMap(([callName, one]): AgentTool[] => {
       const agent = one.agent;
       if (!agent || !/^[A-Za-z0-9_]+$/.test(callName) || documentFunctionFaults(one.arguments).length) {
@@ -64,11 +69,16 @@ export function callTools(
             if (!node) {
               throw new Refused('gone', `No item has the id "${itemId}". list_items gives the ids.`);
             }
-            if (typeOf(node) !== type) {
-              throw new Refused('invalid', `"${node.found.name}" is no ${label}: ${family}_${callName} works on one.`);
+            if (!answers(node)) {
+              throw new Refused(
+                'invalid',
+                added
+                  ? `${label} is not added to "${node.found.name}": ${family}_${callName} works on an item it is added to.`
+                  : `"${node.found.name}" is no ${label}: ${family}_${callName} works on one.`,
+              );
             }
             const { item: _, ...rest } = args;
-            const answer: unknown = await one.run(rest, await hostOf(node, kind));
+            const answer: unknown = await one.run(rest, await hostOf(node, tool));
             return { said: agent.said(answer, rest), step: `${agent.meta.title}: ${node.found.name}` };
           },
         },

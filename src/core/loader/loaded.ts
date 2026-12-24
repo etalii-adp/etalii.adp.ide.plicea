@@ -466,7 +466,8 @@ export function setWithLoaded(set: ToolSet, statements: Statements, loaded: read
 }
 
 /* A set with a loaded version of a tool without a kind that is called by a name of its own (ToolNamed), as OSM
-   Overpass, in place of the one it came with: the functions it offers the agent on no document are the version's. */
+   Overpass, in place of the one it came with: the functions it offers the agent on no document
+   and the calls it answers for the items it was added to are the version's. */
 function withNamed(set: ToolSet, one: LoadedTool): ToolSet {
   const { named, io } = one.shared;
   if (!named) {
@@ -474,8 +475,11 @@ function withNamed(set: ToolSet, one: LoadedTool): ToolSet {
   }
   const tool = one.package.tool;
   const functions = one.service?.functions ?? [];
+  const calls = one.service?.calls;
   return {
     ...set,
+    calls: withOwn(set.calls ?? {}, `adp/${tool}`, calls),
+    added: withOwn(set.added ?? {}, `adp/${tool}`, calls && named),
     found: withOwn(set.found ?? {}, named.name, one.service?.found),
     functions: [
       ...(set.functions ?? []).filter(each => each.tool !== tool),
@@ -512,6 +516,9 @@ export function setWithout(set: ToolSet, statements: Statements, off: ReadonlySe
       found: without(next.found ?? {}, kind.name),
       checks: without(next.checks ?? {}, kind.name),
     };
+  }
+  for (const type of Object.keys(next.added ?? {}).filter(one => off.has(one.replace(/^adp\//, '')))) {
+    next = { ...next, calls: without(next.calls ?? {}, type), added: without(next.added ?? {}, type) };
   }
   return { ...next, functions: (next.functions ?? []).filter(one => !off.has(one.tool)) };
 }
@@ -726,6 +733,10 @@ export function setOfPackages(
         return got === undefined ? [] : [[kind.name, got] as const];
       }),
     );
+  /* the tools without a kind that answer calls, for the items they were added to */
+  const answering = tools.flatMap(({ package: { tool }, shared: { kind, named }, service }) =>
+    !kind && named && service?.calls ? [{ type: `adp/${tool}`, named, calls: service.calls }] : [],
+  );
   const unnamed = kinded.filter(({ one }) => one.shared.unnamed);
   if (unnamed.length > 1) {
     throw new Error(`${unnamed.map(({ kind }) => kind.called).join(' and ')} both read unnamed files`);
@@ -750,7 +761,8 @@ export function setOfPackages(
     collaborate: tools.flatMap(one => sharings(one.service)),
     insides: byType(one => one.service?.inside),
     agents: byType(one => one.service?.agent),
-    calls: byType(one => one.service?.calls),
+    calls: { ...byType(one => one.service?.calls), ...Object.fromEntries(answering.map(one => [one.type, one.calls])) },
+    added: Object.fromEntries(answering.map(one => [one.type, one.named])),
     found: Object.fromEntries(
       tools.flatMap(one => {
         const name = one.shared.kind?.name ?? one.shared.named?.name;

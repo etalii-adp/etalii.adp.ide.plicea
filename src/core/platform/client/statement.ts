@@ -16,10 +16,14 @@ import type {
 import type { Language } from './language';
 import type { ToolNamed } from '../kind';
 
+/* What an added way names in the place of a kind where it shows every item that is a Git repository, whatever its kind
+   (Peter, 2026-12-23): the project itself, and a link to another repository. */
+export const REPOSITORY = 'git:repository';
+
 /* A way of showing an item of another tool's kind, which a tool adds to that kind: its button
    stands right of the ways the kind's own tool shows, and the item opens in one of those all the same. */
 export interface AddedWay {
-  /* the name of the kind it shows items of */
+  /* the name of the kind it shows items of, or REPOSITORY */
   readonly kind: string;
   /* its button */
   readonly way: Exclude<DocMode, 'editor'>;

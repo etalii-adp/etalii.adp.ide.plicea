@@ -329,4 +329,96 @@ await test("a tool taken out of the program's own folder of tools while it runs 
   }
 });
 
+await test('the Git, Commit and Debug tool windows are there only while a tool they are for is on, and come and go with it without a reload', async ({
+  another,
+  errors,
+}) => {
+  const program = await startProgram();
+  try {
+    const clone = await cloneOfExample(program.home, 'atlas-platform');
+    const page = await newPage(await another(), errors);
+    await inIde(page, program, clone.folder);
+    const button = id => page.locator(`.stripe [data-tw="${id}"]`);
+    /* switches tools off or on in Settings > Tools: one that another needs is locked until that one is off */
+    const turn = async (names, on) => {
+      await settingsOpen(page);
+      await page.locator('[id="st-tools.git-storage"]').waitFor();
+      const rows = names.map(name => page.locator(`[id="st-tools.${name}"]`));
+      for (let left = rows; left.length;) {
+        const locked = [];
+        for (const box of left) {
+          (await box.isEnabled()) ? await box.setChecked(on) : locked.push(box);
+        }
+        if (locked.length === left.length) {
+          throw new Error(`${left.length} tools of ${names} stay locked`);
+        }
+        left = locked;
+      }
+      await ok(page);
+    };
+    /* the tools that debug, with those that cannot run without them */
+    const NEEDING = [
+      'netstructure',
+      'nodestructure',
+      'netpkgs',
+      'code-net-tests-xunit',
+      'code-nodejs-tests',
+      'code-python-tests',
+    ];
+    const DEBUGS = ['netsln', 'netproj', 'nodesln', 'nodeproj', 'pysln', 'pyproj'];
+    const menus = () => page.locator('#menus button').allInnerTexts();
+
+    for (const id of ['git', 'commit', 'debug']) {
+      await button(id).waitFor();
+    }
+    if (!(await menus()).includes('Git')) {
+      throw new Error('there is no Git menu while git is on');
+    }
+    await button('commit').click();
+    await button('debug').click();
+    await page.locator('[data-panel="debug"]').waitFor();
+
+    /* one of the tools that debug is enough */
+    await turn(['git-storage', ...NEEDING, ...DEBUGS.slice(0, -2)], false);
+    for (const id of ['git', 'commit']) {
+      await button(id).waitFor({ state: 'detached', timeout: 15000 });
+    }
+    equal(await button('debug').count(), 1, 'the Debug buttons while Python is still debugged');
+    equal((await menus()).includes('Git'), false, 'whether there is a Git menu without git');
+    for (const id of ['#w-branch', '#w-pull', '#w-push', '#w-fetch']) {
+      await page.locator(id).waitFor({ state: 'hidden' });
+    }
+    equal(await page.locator('[data-panel="git"], [data-panel="commit"]').count(), 0, 'the windows of git');
+    /* the Commit shared its place with the Explorer, which shows in it now */
+    await page.locator('[data-panel="explorer"]').waitFor();
+
+    await turn(DEBUGS.slice(-2), false);
+    await button('debug').waitFor({ state: 'detached', timeout: 15000 });
+    await page.locator('#dock-bottom').waitFor({ state: 'hidden' });
+
+    /* and a page that is opened so has none of them from the start */
+    await page.reload();
+    await page.locator('#doc .card').first().waitFor();
+    equal(
+      await page.locator('.stripe [data-tw]').evaluateAll(all => all.map(one => one.dataset.tw)),
+      ['explorer', 'toolbox', 'problems', 'agent', 'properties'],
+      'the tool windows of a page without git and debugging',
+    );
+
+    /* switched on again they are back where they were, with what they show */
+    await turn(['git-storage', ...DEBUGS, ...NEEDING], true);
+    for (const id of ['git', 'commit', 'debug']) {
+      await button(id).waitFor({ timeout: 15000 });
+    }
+    await page.locator('[data-panel="debug"]').waitFor();
+    await page.locator('[data-panel="git"] #g-rows').waitFor();
+    await page.locator('#w-branch').waitFor();
+    if (!(await menus()).includes('Git')) {
+      throw new Error('the Git menu is not back');
+    }
+  } finally {
+    await program.stop();
+  }
+});
+
 process.exit(done('tests of the versions of tools'));

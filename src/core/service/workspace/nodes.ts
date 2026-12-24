@@ -104,6 +104,11 @@ export const readThrough = (link: Node | undefined): Node | undefined =>
   link && !link.linked?.followed?.editable ? link : undefined;
 /* true for a link whose level is that of the folder it leads to, and is changed there */
 export const leadsToOwn = (node: Node): boolean => !!node.linked?.followed?.editable;
+/* The tools a person added to an element, by their types: a file's are in its entry, a folder's in its own .adp, and a
+   link has those of what it leads to beside its own. */
+export const toolsAdded = ({ found, linked }: Node): string[] => [
+  ...new Set([...(linked?.settings?.tools ?? []), ...((found.folder ? found.own?.tools : found.tools) ?? [])]),
+];
 /* The path of the .adp that holds the level of an element. A link and the folder it leads to have one each: that of
    the link is at the link, as every element's is, and that of the folder is named through it, <link>/./.adp. */
 export const levelPath = (node: Node): string =>

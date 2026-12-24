@@ -61,6 +61,33 @@ export interface CommitRead {
   message: string;
 }
 
+/* a commit of a history that is played (timeline): its hash, and when it was committed, in seconds since 1970 */
+export interface MomentRead {
+  hash: string;
+  at: number;
+}
+/* a file a commit made, changed or took away, by its path from the repository's folder, with the object that holds what
+   it is from then on; a file that has another name is one taken away and one made */
+export interface ChangeRead {
+  path: string;
+  state: ChangeState;
+  /* empty for a file that was taken away */
+  blob: string;
+}
+/* a commit with who wrote it and what it changed */
+export interface ChangesRead {
+  hash: string;
+  author: string;
+  /* the first line of its message */
+  subject: string;
+  files: ChangeRead[];
+}
+/* a file of a commit, with the object that holds it */
+export interface TreeFileRead {
+  path: string;
+  blob: string;
+}
+
 /* a file that is another between two commits, by its path from the repository's folder */
 export interface FileRead {
   path: string;
@@ -132,6 +159,14 @@ export interface Answers {
   refs: RefRead[];
   log: CommitRead[];
   logAll: CommitRead[];
+  /* every commit but the merges, the newest first, and what a part of them changed */
+  timeline: MomentRead[];
+  changes: ChangesRead[];
+  /* the commit a branch stood at at a moment, by its first parents; empty where it was not there yet */
+  stoodAt: string;
+  /* every file of a commit, and how many bytes objects are, in the order they were asked; 0 for one that is not here */
+  tree: TreeFileRead[];
+  sizes: number[];
   /* the branches that have the commit behind them, a remote's as remote/branch */
   containing: string[];
   show: ShownRead;
@@ -199,6 +234,11 @@ export interface GitRows {
   refs: [];
   log: [limit: number, skip: number, from: string, within: string];
   logAll: [limit: number, skip: number, within: string];
+  timeline: [from: string, within: string];
+  changes: [commits: readonly string[], within: string];
+  stoodAt: [from: string, moment: number];
+  tree: [at: string, within: string];
+  sizes: [blobs: readonly string[]];
   containing: [commit: string];
   show: [commit: string, root: string];
   fileAt: [at: string, file: string];

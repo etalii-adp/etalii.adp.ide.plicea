@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { test } from 'node:test';
 import '../support/page-tools';
 import { ShownTools, switchToolsOff } from '../../src/core/loader/client/shown';
-import type { ToolClient } from '../../src/core/platform/client/statement';
+import { REPOSITORY, type ToolClient } from '../../src/core/platform/client/statement';
 import { PAGE_TOOLS, PageTools } from '../../src/core/loader/client/page-tools';
 import { loadKindsOf } from '../../src/core/loader/client/page-views';
 
@@ -202,4 +202,29 @@ test('a tool of a kind may add ways to the kinds of others: the ways alone come 
     tools.shown.adding.map(one => [one.view, one.adds?.map(way => [way.kind, way.way, way.tool])]),
     [[undefined, [['netproj', 'structure', 'adp/code-net-project-structure']]]],
   );
+});
+
+test('a way a tool adds to every Git repository shows on the project and on a link a person added it to, whatever their kinds, and is offered on no other item', async () => {
+  const { viewsOf } = await import('../../src/core/loader/client/page-views');
+  const view = (): void => {};
+  const history = {
+    adds: [{ kind: REPOSITORY, way: 'history' as const, view, added: 'Git History', tool: 'adp/code-git-history' }],
+  } as unknown as ToolClient;
+  const shown = new ShownTools([], new Map(), () => Promise.resolve([history]));
+  /* the tools without a kind come for a project that holds nothing but its root as well */
+  assert.equal(await shown.want(['solution']), true);
+  const views = viewsOf({ shown } as never);
+  const root = { id: 'root', name: 'root', kind: 'solution', parent: null };
+  const on = (item: object) => ({ ...item, tools: ['adp/code-git-history'] }) as never;
+  const link = { id: 'link', name: 'link', kind: 'link', parent: root, link: { project: 'other' } };
+  const group = { id: 'group', name: 'group', kind: 'group', parent: root };
+  const offered = [{ tool: 'adp/code-git-history', label: 'Git History' }];
+  assert.deepEqual(views.addableTo(root as never), offered);
+  assert.deepEqual(views.addableTo(link as never), offered);
+  assert.deepEqual(views.addableTo(group as never), []);
+  assert.deepEqual(views.showsOf('solution', root as never), []);
+  assert.deepEqual(views.showsOf('solution', on(root)), ['history']);
+  assert.deepEqual(views.showsOf('link', on(link)), ['history']);
+  assert.deepEqual(views.showsOf('group', on(group)), []);
+  assert.equal(views.addedOf('solution', 'history', on(root)), view);
 });
