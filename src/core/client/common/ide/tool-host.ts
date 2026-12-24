@@ -137,6 +137,16 @@ export const toolHost: ToolHost = {
     failed: (item, message) => {
       failed(message, undefined, item);
     },
+    checked: item => problemsPart().checked(item),
+    show: () => problemsPart().show(),
+    onChecked: run => {
+      run();
+      return pageStorage().onApplied(store => {
+        if (store === 'Status') {
+          run();
+        }
+      });
+    },
   },
   /* the Toolbox's own part (ide-toolbox) */
   get toolbox() {

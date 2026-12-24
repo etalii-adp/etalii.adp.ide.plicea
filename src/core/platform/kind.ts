@@ -270,6 +270,24 @@ export const starterIn = (shared: ToolShared): Starter | undefined => {
   return example && empty ? { newExampleFile: example, newEmptyFile: empty } : undefined;
 };
 
+/* What a new item of a kind that is a level starts with in its folder (a tool's disk/starter.ts, newFolder): its files,
+   each by its path in the folder, and the items it holds. Made of the name it is given, so that an item that is named
+   for the first time starts with its new name. */
+export interface NewFolder {
+  readonly files: Readonly<Record<string, string>>;
+  readonly items?: readonly NewFolderItem[];
+}
+/* An item it holds: a document with its text, or a group with the items in it. A project without a tool of its kind
+   gets the file alone. */
+export interface NewFolderItem {
+  /* its kind, by its name, and its name on disk */
+  readonly kind: string;
+  readonly name: string;
+  readonly disk: string;
+  readonly text?: string;
+  readonly items?: readonly NewFolderItem[];
+}
+
 export interface ToolShared {
   /* the kind of item it is; a tool without one cannot be placed in the hierarchy (etalii.adp spec 113, FR-007): it
      offers code to other tools, the page or the service, and the catalogue, the wizard, the Toolbox, New, Accepted
@@ -299,6 +317,8 @@ export interface ToolShared {
   /* what a new item of it starts with where the agent adds it, to fill it itself: the structure of its document and no
      items in it */
   readonly newEmptyFile?: (name: string) => unknown;
+  /* what the folder of a new item of it starts with, where the kind is a level, whether a person or the agent adds it */
+  readonly newFolder?: (name: string, by: 'person' | 'agent') => NewFolder;
   /* what it brings to the New Project wizard */
   readonly wizard?: WizardPart;
   /* how a document that is an .adp of its own is read and written (src/core/platform/disk.ts) */

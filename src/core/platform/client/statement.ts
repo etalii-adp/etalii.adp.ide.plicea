@@ -61,6 +61,9 @@ export interface ToolClient {
   readonly textFile?: string;
   /* the small picture on the card of an item of it on a canvas, where it draws one of its own */
   readonly thumb?: () => VNode;
+  /* what it shows at the right of the breadcrumbs while an item of it shows on the canvas of a level, which the page
+     draws itself: the state of what its tool does for it, and its buttons, in a component as high as the breadcrumbs */
+  readonly beside?: (props: { item: Item; host: ToolHost }) => VNode | null;
   /* the settings of its own, which the Settings dialog shows */
   readonly settings?: readonly ToolSetting[];
   /* what a tool without a kind is called, where it has settings of its own: its tool.ts named (ToolNamed) */

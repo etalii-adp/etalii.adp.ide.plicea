@@ -320,7 +320,7 @@ const CAPABILITIES: Record<string, string[]> = {
     'reflection.ts',
   ],
   /* what is wrong in the file of one of its documents (src/core/platform/service/statement.ts, DocumentChecks) */
-  checks: ['checks.ts'],
+  checks: ['checks.ts', 'folder.ts'],
   /* the items of its documents that Link lists, joins under one id and keeps alike (src/core/platform/service/items.ts) */
   items: ['items.ts'],
 };
@@ -611,10 +611,10 @@ test('what a folder says of its tool is what is gathered: its kind, its starter 
   }
   /* a starter is of the kind of its folder, and so is a language */
   const folderNamed = new Map(SAID.map(said => [said.name as string, said.called as string]));
+  /* a kind that is a folder with files in it starts with those (newFolder), and has no document to start with */
+  const startsFolder = FROM_FOLDERS.flatMap(({ side }) => (side.tool?.newFolder ? [side.tool.kind!.called] : []));
   assert.deepEqual(
-    Object.keys(STARTERS)
-      .map(name => folderNamed.get(name))
-      .sort(),
+    [...Object.keys(STARTERS).map(name => folderNamed.get(name)), ...startsFolder].sort(),
     having('starter.ts'),
   );
   /* the languages come the first time a file is highlighted */

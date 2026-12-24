@@ -3,7 +3,7 @@
    problems (PageProblems). The page starts it with what it reaches of the page (reach.ts). */
 import type { PagePart } from '../../../../../core/client/common/tool/kit';
 import { reachOf } from './reach';
-import { failed, problemsNow, report } from './reported';
+import { checked, failed, problemsNow, report, show } from './reported';
 import { renderProblems } from './window';
 
 export const part: PagePart = {
@@ -11,5 +11,5 @@ export const part: PagePart = {
   /* the Problems name what is wrong in the hierarchy and its documents, and what the service's checks found (Status),
      which of a large project comes a while after the page showed, once its files were looked at */
   drawn: [{ window: 'problems', stores: ['Solution', 'Content', 'Git', 'Status'], draw: renderProblems }],
-  problems: { report, now: problemsNow, failed },
+  problems: { report, now: problemsNow, checked, show, failed },
 };

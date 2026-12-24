@@ -1,12 +1,12 @@
 /* What a canvas looks like: a card per child item on a plane, the arrows between them, and the controls in its
    corners. */
-import type { VNode } from 'preact';
+import type { ComponentChildren, VNode } from 'preact';
 import { ico } from '../symbols';
 import { keyScope } from '../keys';
 import { iconColour, KINDS } from './kinds';
 import { NoteCard } from './notes.tsx';
 import type { NoteActions, NoteView } from './notes';
-import { Arrow, LevelHead, Steady, ZoomBar } from '../tool/shared/shared.tsx';
+import { Arrow, LevelHead, Side, Steady, ZoomBar } from '../tool/shared/shared.tsx';
 import type { Presence } from '../tool/contract';
 import { PresenceRow } from '../tool/presence.tsx';
 import { pagePortal } from './portal';
@@ -114,6 +114,7 @@ export const Canvas = ({
   noteOn,
   animated,
   together,
+  beside,
   on,
 }: {
   level: Item;
@@ -131,6 +132,8 @@ export const Canvas = ({
   animated: boolean;
   /* who takes part where the level is shared with others, and null where it is not */
   together: Presence | null;
+  /* what the tool of the level shows at the right of the breadcrumbs, and null where it shows nothing there */
+  beside: ComponentChildren;
   on: CanvasActions;
 }): VNode => (
   <>
@@ -224,6 +227,7 @@ export const Canvas = ({
       )}
     </div>
     <LevelHead up={level.parent ? on.up : undefined} />
+    {beside ? <Side>{beside}</Side> : ''}
     {together ? <PresenceRow presence={together} lift={level.own ? 34 : 0} /> : ''}
     {/* nothing is said of a layout that is the shared one: the note is there only with the way back to it */}
     <Steady>

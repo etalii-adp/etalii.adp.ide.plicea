@@ -105,6 +105,7 @@ export async function toolServiceHost(
     checkAgain: () => {
       project.checks.checkAgain(node.id);
     },
+    checked: waitMs => project.checks.checked(node.id, waitMs),
     offered: toolOffer(),
     worker: workersFor(kind.called, project.disk.id),
     /* with the hosts its own settings name, where it declares configuredHosts */

@@ -35,9 +35,9 @@ const EXAMPLES = 'examples';
 const PROJECT = `${EXAMPLES}/atlas-platform`;
 /* the branch the links of the example follow */
 const BRANCH = 'develop';
-/* the links of the example, each with the folder it leads to */
+/* the links of the example that follow it, each with the folder it leads to; the Live outage map is read as it is
+   checked out, so that a person can change it (etalii.adp spec 124) */
 const LINKS = {
-  'Live outage map': 'outage-map',
   'Design system': 'design-system',
   'Identity and access': 'identity-access',
   'Audit logging': 'audit-logging',
@@ -63,6 +63,9 @@ async function atlas(another, errors, { applications = true } = {}) {
   }
   if (!applications) {
     await withoutApplications(join(repository, PROJECT), APPLICATIONS);
+    /* the git views are looked at with every link at the branch */
+    const link = join(repository, PROJECT, 'components/outage-map/.adp');
+    await writeFile(link, (await readFile(link, 'utf8')).replace('\n  root:', `\n  ref: ${BRANCH}\n  root:`));
   }
   const git = committed(repository);
   git('branch', BRANCH);

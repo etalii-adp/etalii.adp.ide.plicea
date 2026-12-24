@@ -4,5 +4,4 @@ name: "Live outage map"
 kind: adp/structure-link@0.0.1
 link:
   repository: "."
-  ref: develop
   root: examples/components/outage-map

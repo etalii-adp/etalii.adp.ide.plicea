@@ -29,6 +29,7 @@ import { act, openedProject, refused } from './storage';
 import { toolboxPart } from './given-parts';
 import type { ToolboxGroup } from './types';
 import { curve, curveLeft } from './tools/shared';
+import { pagePortal } from './portal';
 import { layoutOf } from './card-places';
 import { toolHost } from './tool-host';
 import type { Item, KindName, Point, View } from './types';
@@ -456,6 +457,7 @@ function paint(): void {
       canvas.places[note.place] = { x: note.box.x, y: note.box.y };
     }
   }
+  const Beside = pagePortal().views.besideOf?.(canvas.level.kind);
   const show = (): void => {
     draw(
       canvas.area,
@@ -474,6 +476,7 @@ function paint(): void {
         noteOn: noteActions,
         animated: state.animated,
         together: toolHost.collaboration.presence(canvas.level),
+        beside: Beside ? h(Beside, { key: canvas.level.id, item: canvas.level, host: toolHost }) : null,
         on,
       }),
     );

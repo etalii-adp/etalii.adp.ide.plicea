@@ -20,9 +20,6 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
-  "dependencies": {
-    "@atlas/design-system": "^3.2.0"
-  },
   "devDependencies": {
     "@storybook/react-vite": "^9.1.0",
     "@testing-library/jest-dom": "^6.6.0",

@@ -54,6 +54,7 @@ export type {
   Edits,
   Offer,
   Severity,
+  ItemChecked,
   ShownProblem,
   FailedStep,
   ToolboxEntry,
