@@ -48,9 +48,10 @@ export interface LanguageProgram {
 
 /** What a language tool is handed to say what the worker is asked of a file: its own settings, the schemas of the
     settings of the tools the project runs, the text of a file of the project, ide-io's faces with what the program
-    offers where it runs, and the workers of the tool and of those it needs, for what it loads only when asked. */
+    offers where it runs, the workers of the tool and of those it needs, for what it loads only when asked, and what a
+    folder of the project holds. */
 export type LanguageAsking = Pick<ToolServiceHost, 'setting' | 'settingsSchemas' | 'text'> &
-  Partial<Pick<ToolServiceHost, 'io' | 'offered' | 'worker'>>;
+  Partial<Pick<ToolServiceHost, 'io' | 'offered' | 'worker' | 'names'>>;
 
 /** A place in a text as the protocol counts it: lines and characters from 0. */
 export interface LanguagePosition {
@@ -67,12 +68,15 @@ export interface LanguageBuiltIn {
   readonly offers: readonly LanguageOffer[];
   /** What the worker is asked: what is wrong in the text of a file ('check'), or what `offers` names, at a place. The
       worker answers as a language service of the protocol answers the same: a list of diagnostics, the items of a
-      completion, a hover, locations. Undefined where the file gets no help. */
+      completion, a hover, locations, the changes of a rename. Undefined where the file gets no help. A file is named
+      by its address and by what the protocol calls it (`uri`), which the places of an answer are named by; `more` is
+      what the protocol's request says beside the file and the place, as the new name of a rename. */
   asked: (
     what: 'check' | LanguageOffer,
-    file: { readonly address: string; readonly text: string },
+    file: { readonly address: string; readonly text: string; readonly uri: string },
     position: LanguagePosition | undefined,
     host: LanguageAsking,
+    more?: Readonly<Record<string, unknown>>,
   ) => unknown;
 }
 

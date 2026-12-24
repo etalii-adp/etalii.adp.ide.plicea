@@ -55,12 +55,13 @@ export function builtInService(made: BuiltInWith): { heard: (message: BuiltInMes
     uri: string,
     text: string,
     position?: LanguagePosition,
+    more?: Readonly<Record<string, unknown>>,
   ): Promise<unknown> => {
     const address = made.addressOf(uri);
     if (address === undefined) {
       return null;
     }
-    const request = await builtIn.asked(what, { address, text }, position, made.host());
+    const request = await builtIn.asked(what, { address, text, uri }, position, made.host(), more);
     return request === undefined ? null : worker.ask(builtIn.tool, request);
   };
 
@@ -144,15 +145,15 @@ export function builtInService(made: BuiltInWith): { heard: (message: BuiltInMes
     if (!what || !builtIn.offers.includes(what)) {
       throw new Error(`It does not answer ${method}.`);
     }
-    const { textDocument, position } = (params ?? {}) as {
+    const { textDocument, position, ...more } = (params ?? {}) as {
       textDocument?: { uri?: string };
       position?: LanguagePosition;
-    };
+    } & Record<string, unknown>;
     const kept = typeof textDocument?.uri === 'string' ? texts.get(textDocument.uri) : undefined;
     if (!kept || typeof textDocument?.uri !== 'string' || !position) {
       return null;
     }
-    return ask(what, textDocument.uri, kept.text, position);
+    return ask(what, textDocument.uri, kept.text, position, more);
   };
 
   return {

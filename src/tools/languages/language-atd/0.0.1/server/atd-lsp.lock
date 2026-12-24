@@ -1,0 +1,6 @@
+{
+  "release": "atd-v0.3.0",
+  "repository": "etalii-adp/etalii.adp.ide.desktop",
+  "file": "atd-lsp-wasm.zip",
+  "sha256": "a76484d447a727bf4945cfa4d0d50da0ebb1ab8356fc82f92778f781bd4f3535"
+}

@@ -23,7 +23,7 @@
 import '../git-settings.mjs';
 import { build } from 'esbuild';
 import { versionOf } from '../../scripts/tool-needs.mjs';
-import { toolSources } from '../../scripts/tools.mjs';
+import { bytesFromDisk, toolSources } from '../../scripts/tools.mjs';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { basename, dirname } from 'node:path';
@@ -100,7 +100,7 @@ for (let at = 0; at < tests.length; at += BUNDLED) {
     entryPoints: Object.fromEntries(tests.slice(at, at + BUNDLED).map(one => [one.name, one.file])),
     outdir: out,
     bundle: true,
-    plugins: [toolSources()],
+    plugins: [toolSources(), bytesFromDisk()],
     resolveExtensions: ['.ts', '.tsx', '.mjs', '.js', '.json'],
     packages: 'external',
     platform: 'node',

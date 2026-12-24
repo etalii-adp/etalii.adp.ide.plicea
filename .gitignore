@@ -28,3 +28,9 @@ preview.cache
 
 # LilyPond's own regression inputs, GPL, fetched for the tests of the Music Engraving Designer and never kept here
 src/tools/external/arts-music-engraving/*/tests/reference/regression/
+
+# the language service of the ADP tool language, fetched by server/fetch.mjs from the release its atd-lsp.lock names
+src/tools/languages/language-atd/*/server/adp_atd_lsp_bg.wasm
+src/tools/languages/language-atd/*/server/glue.js
+src/tools/languages/language-atd/*/server/LICENSE
+src/tools/languages/language-atd/*/server/.release
