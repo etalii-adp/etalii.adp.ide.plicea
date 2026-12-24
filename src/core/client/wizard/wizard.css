@@ -168,6 +168,65 @@
 .wz-now [data-now='made'] {
   white-space: normal;
 }
+/* a wizard that was left, to go on with; the choices of the last project of a kind; what is forgotten in one act */
+.wz-left {
+  margin: 16px 8px 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 0;
+}
+.wz-left b {
+  color: var(--fg);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wz-acts {
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.wz-acts .btn {
+  height: 24px;
+  padding: 0 10px;
+}
+.wz-acts button:not(.btn),
+.wz-last,
+.wz-forget {
+  color: var(--link);
+  font-size: 12px;
+  text-align: left;
+}
+.wz-acts button:not(.btn):hover,
+.wz-last:hover,
+.wz-forget:hover {
+  text-decoration: underline;
+}
+.wz-last {
+  align-self: flex-start;
+  margin-top: 2px;
+}
+.wz-gone {
+  margin-top: 4px;
+  color: var(--fg);
+}
+.wz-steps {
+  display: flex;
+  flex-direction: column;
+}
+.wz-forget {
+  margin: auto 8px 0;
+  padding-top: 12px;
+  color: var(--muted);
+}
 .wz-stop {
   margin-top: 4px;
   display: flex;

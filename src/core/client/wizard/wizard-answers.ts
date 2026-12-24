@@ -33,8 +33,10 @@ export interface Answers {
   sizeId: string;
   exampleId: string;
   empty: boolean;
-  /* the choices that are made */
+  /* the choices that are made, and those of them and of the others that a person switched themselves, in either
+     direction: what was only usual goes with its kind of solution, what a person switched stays */
   options: Set<string>;
+  touched: Set<string>;
   /* every recipe that is offered is kept, but the ones that were put aside */
   aside: Set<string>;
   /* the workspace it is made in where no location is typed */
@@ -50,6 +52,7 @@ export const noAnswers = (workspace = ''): Answers => ({
   exampleId: '',
   empty: false,
   options: new Set(),
+  touched: new Set(),
   aside: new Set(),
   workspace,
   path: '',
@@ -61,9 +64,15 @@ export const started = (answers: Answers): boolean => !!answers.sizeId || !!answ
 /* whether the steps on technology, delivery and recipes ask nothing: of a copy of an example and of an empty project */
 export const asksNoRecipes = (answers: Answers): boolean => !!answers.exampleId || answers.empty;
 
-/* Another kind of solution starts from what is usual for it, and is no copy of an example. A name the wizard gave
-   after an example goes with the example. */
-export function startWithSize(answers: Answers, size: AnswerSize): void {
+/* Another kind of solution starts from what is usual for it, and is no copy of an example. What a person switched
+   themselves stays as they left it where the new kind is asked about it (asked), and a recipe they put aside stays
+   aside where it is still offered. A name the wizard gave after an example goes with the example. */
+export function startWithSize(
+  answers: Answers,
+  size: AnswerSize,
+  asked: ReadonlySet<string> = new Set(),
+  recipes: readonly AnswerRecipe[] = [],
+): void {
   answers.sizeId = size.id;
   answers.exampleId = '';
   answers.empty = false;
@@ -71,25 +80,43 @@ export function startWithSize(answers: Answers, size: AnswerSize): void {
     answers.name = '';
     answers.named = 'typed';
   }
+  const was = answers.options;
   answers.options = new Set(size.suggests);
-  answers.aside = new Set();
+  answers.touched = new Set([...answers.touched].filter(option => asked.has(option)));
+  for (const option of answers.touched) {
+    if (was.has(option)) {
+      answers.options.add(option);
+    } else {
+      answers.options.delete(option);
+    }
+  }
+  const offered = new Set(offeredOf(answers, recipes).map(recipe => recipe.id));
+  answers.aside = new Set([...answers.aside].filter(recipe => offered.has(recipe)));
+}
+
+/* A choice is switched by a person: in or out of what is chosen, and theirs from then on. */
+export function switchOption(answers: Answers, option: string): void {
+  if (!answers.options.delete(option)) {
+    answers.options.add(option);
+  }
+  answers.touched.add(option);
 }
 
 /* An example in place of a kind of solution: the project is a copy of it, under a name of its own unless a person
-   typed one. free gives a name no project has yet. */
+   typed one. free gives a name no project has yet. The choices say nothing of a copy, and stay for the kind of solution
+   that may be chosen after all. */
 export function startWithExample(answers: Answers, example: AnswerExample, free: (wanted: string) => string): void {
   answers.exampleId = example.id;
   answers.sizeId = '';
   answers.empty = false;
-  answers.options = new Set();
-  answers.aside = new Set();
   if (!answers.name.trim() || answers.named === 'suggested') {
     answers.name = free(example.name);
     answers.named = 'suggested';
   }
 }
 
-/* A project with nothing in it, in place of a kind or an example: the solution alone. */
+/* A project with nothing in it, in place of a kind or an example: the solution alone. The choices stay as for an
+   example. */
 export function startEmpty(answers: Answers): void {
   answers.empty = true;
   answers.sizeId = '';
@@ -98,8 +125,6 @@ export function startEmpty(answers: Answers): void {
     answers.name = '';
     answers.named = 'typed';
   }
-  answers.options = new Set();
-  answers.aside = new Set();
 }
 
 /* the recipes the answers are offered, and those of them that are kept, in the order the wizard lists them */
@@ -131,7 +156,7 @@ export const requestOf = (
   branch: answers.branch,
   workspaceId: answers.workspace,
   sizeId: answers.sizeId,
-  optionIds: [...answers.options],
+  optionIds: answers.sizeId ? [...answers.options] : [],
   recipeIds: keptOf(answers, recipes).map(recipe => recipe.id),
   exampleId: answers.exampleId,
   remote,
@@ -277,3 +302,313 @@ export function keepArea(answers: Answers, offered: readonly ListedRecipe[], are
     }
   }
 }
+
+/* What the browser keeps of the wizard for a person (etalii.adp spec 125, contracts/kept-answers.md): the answers of a
+   wizard that was left, and what the last project that was made remembers for the next. Here they are plain values and
+   the rules they are read and written by; wizard-kept.ts keeps them. No address is in them, since an address can hold a
+   user name, a password or a token. */
+export const KEPT_VERSION = 1;
+const KEPT_DAYS = 30;
+/* where a repository goes: a hosting service by its id with the parts of its address, or another address, of which
+   only that is kept */
+export interface KeptRemote {
+  host: string;
+  fields: Record<string, string>;
+}
+export type KeptStart = { size: string } | { example: string } | { empty: true };
+export interface Left {
+  at: string;
+  step: number;
+  name: string;
+  named: 'typed' | 'suggested';
+  start: KeptStart;
+  chosen: string[];
+  touched: string[];
+  aside: string[];
+  workspace: string;
+  path: string;
+  branch: string;
+  remote?: KeptRemote;
+}
+export interface LastOfKind {
+  chosen: string[];
+  aside: string[];
+}
+export interface Last {
+  remote?: KeptRemote;
+  workspace: string;
+  branch: string;
+  kinds: Record<string, LastOfKind>;
+}
+export interface KeptEntry {
+  version: typeof KEPT_VERSION;
+  left?: Left;
+  last?: Last;
+}
+
+/* a part of an address as a hosting service asks it, an owner or a project: letters, digits, spaces and . _ - /, and
+   so nothing with the : or @ that a user name, a password or a token is written with */
+const isPart = (value: unknown): value is string => typeof value === 'string' && /^[\w.\-/ ]{0,200}$/.test(value);
+const isText = (value: unknown): value is string => typeof value === 'string' && value.length <= 1000;
+const isTexts = (value: unknown): value is string[] => Array.isArray(value) && value.every(isText);
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const only = (value: Record<string, unknown>, ...names: string[]): boolean =>
+  Object.keys(value).every(name => names.includes(name));
+
+/* Where a repository goes, as it is kept: nothing for no remote; for another address only that it was chosen; for a
+   hosting service the parts it asks, without the name of the repository, which is the project's, and without a part
+   that is no plain part of an address. */
+export function keptRemote(host: string, fields: Readonly<Record<string, string>>): KeptRemote | undefined {
+  if (host === 'none' || !host) {
+    return undefined;
+  }
+  if (host === 'other') {
+    return { host, fields: {} };
+  }
+  return {
+    host,
+    fields: Object.fromEntries(Object.entries(fields).filter(([name, value]) => name !== 'name' && isPart(value))),
+  };
+}
+const isRemote = (value: unknown): value is KeptRemote =>
+  isRecord(value) &&
+  only(value, 'host', 'fields') &&
+  isPart(value.host) &&
+  isRecord(value.fields) &&
+  Object.values(value.fields).every(isPart) &&
+  (value.host !== 'other' || !Object.keys(value.fields).length);
+const isStart = (value: unknown): value is KeptStart =>
+  isRecord(value) &&
+  Object.keys(value).length === 1 &&
+  ((isText(value.size) && !!value.size) || (isText(value.example) && !!value.example) || value.empty === true);
+const isLeft = (value: unknown): value is Left =>
+  isRecord(value) &&
+  only(
+    value,
+    'at',
+    'step',
+    'name',
+    'named',
+    'start',
+    'chosen',
+    'touched',
+    'aside',
+    'workspace',
+    'path',
+    'branch',
+    'remote',
+  ) &&
+  isText(value.at) &&
+  !Number.isNaN(Date.parse(value.at)) &&
+  Number.isInteger(value.step) &&
+  isText(value.name) &&
+  (value.named === 'typed' || value.named === 'suggested') &&
+  isStart(value.start) &&
+  isTexts(value.chosen) &&
+  isTexts(value.touched) &&
+  isTexts(value.aside) &&
+  isText(value.workspace) &&
+  isText(value.path) &&
+  isText(value.branch) &&
+  (value.remote === undefined || isRemote(value.remote));
+const isLast = (value: unknown): value is Last =>
+  isRecord(value) &&
+  only(value, 'remote', 'workspace', 'branch', 'kinds') &&
+  (value.remote === undefined || isRemote(value.remote)) &&
+  isText(value.workspace) &&
+  isText(value.branch) &&
+  isRecord(value.kinds) &&
+  Object.values(value.kinds).every(
+    kind => isRecord(kind) && only(kind, 'chosen', 'aside') && isTexts(kind.chosen) && isTexts(kind.aside),
+  );
+
+/* What is kept, read with suspicion: nothing where it is no JSON, of another version or of another shape, which is
+   where anything that is not of the contract is, an address among it. Answers that were left more than 30 days before
+   now are not in it. */
+export function entryOf(text: string, now: Date): KeptEntry | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (
+    !isRecord(value) ||
+    value.version !== KEPT_VERSION ||
+    !only(value, 'version', 'left', 'last') ||
+    (value.left !== undefined && !isLeft(value.left)) ||
+    (value.last !== undefined && !isLast(value.last))
+  ) {
+    return undefined;
+  }
+  const entry: KeptEntry = { version: KEPT_VERSION };
+  const age = value.left ? now.getTime() - Date.parse(value.left.at) : 0;
+  if (value.left && age <= KEPT_DAYS * 24 * 60 * 60 * 1000) {
+    entry.left = value.left;
+  }
+  if (value.last) {
+    entry.last = value.last;
+  }
+  return entry;
+}
+
+/* The answers of a wizard that is left, at the step it was at: nothing where it was not said what is being built. */
+export function leftOf(answers: Answers, step: number, remote: KeptRemote | undefined, at: Date): Left | undefined {
+  if (!started(answers)) {
+    return undefined;
+  }
+  let start: KeptStart = { empty: true };
+  if (answers.sizeId) {
+    start = { size: answers.sizeId };
+  } else if (answers.exampleId) {
+    start = { example: answers.exampleId };
+  }
+  return {
+    at: at.toISOString(),
+    step,
+    name: answers.name,
+    named: answers.named,
+    start,
+    chosen: [...answers.options],
+    touched: [...answers.touched],
+    aside: [...answers.aside],
+    workspace: answers.workspace,
+    path: answers.path,
+    branch: answers.branch,
+    ...(remote ? { remote } : {}),
+  };
+}
+
+/* what is offered now, which what was kept is held against */
+export interface Offer {
+  readonly sizes: readonly AnswerSize[];
+  readonly examples: readonly AnswerExample[];
+  /* the choices a kind of solution is asked about */
+  readonly asked: (sizeId: string) => ReadonlySet<string>;
+  readonly recipes: readonly AnswerRecipe[];
+  readonly workspaces: readonly string[];
+  readonly services: readonly string[];
+  /* how many steps the wizard has */
+  readonly steps: number;
+}
+export interface Restored {
+  answers: Answers;
+  step: number;
+  remote: KeptRemote | undefined;
+  /* how many things that were kept are no longer offered, and were left out */
+  gone: number;
+}
+
+const remoteNow = (remote: KeptRemote | undefined, offer: Offer): { remote: KeptRemote | undefined; gone: number } => {
+  if (!remote || remote.host === 'other' || offer.services.includes(remote.host)) {
+    return { remote, gone: 0 };
+  }
+  return { remote: undefined, gone: 1 };
+};
+
+/* The answers that were left, as they can be gone on with now. A choice, a recipe, a workspace or a hosting service
+   that is no longer offered is left out and counted. Nothing where the kind of solution or the example itself is gone:
+   there is nothing to go on with. */
+export function restored(left: Left, offer: Offer): Restored | undefined {
+  const size =
+    'size' in left.start ? offer.sizes.find(one => 'size' in left.start && one.id === left.start.size) : undefined;
+  const example =
+    'example' in left.start
+      ? offer.examples.find(one => 'example' in left.start && one.id === left.start.example)
+      : undefined;
+  if (('size' in left.start && !size) || ('example' in left.start && !example)) {
+    return undefined;
+  }
+  let gone = 0;
+  const here = offer.workspaces.includes(left.workspace);
+  if (!here && left.workspace) {
+    gone++;
+  }
+  const answers = noAnswers(here ? left.workspace : (offer.workspaces[0] ?? ''));
+  answers.name = left.name;
+  answers.named = left.named;
+  answers.path = left.path;
+  answers.branch = left.branch || 'main';
+  answers.empty = 'empty' in left.start;
+  answers.exampleId = example?.id ?? '';
+  if (size) {
+    answers.sizeId = size.id;
+    const asked = offer.asked(size.id);
+    answers.options = new Set(left.chosen.filter(option => asked.has(option)));
+    answers.touched = new Set(left.touched.filter(option => asked.has(option)));
+    gone += left.chosen.length - answers.options.size;
+    const known = new Set(offer.recipes.map(recipe => recipe.id));
+    const offered = new Set(offeredOf(answers, offer.recipes).map(recipe => recipe.id));
+    answers.aside = new Set(left.aside.filter(recipe => offered.has(recipe)));
+    gone += left.aside.filter(recipe => !known.has(recipe)).length;
+  }
+  const remote = remoteNow(left.remote, offer);
+  return {
+    answers,
+    step: Math.min(Math.max(left.step, 0), offer.steps - 1),
+    remote: remote.remote,
+    gone: gone + remote.gone,
+  };
+}
+
+/* What a project that was made remembers for the next: where its repository went when that is a hosting service, its
+   workspace and branch, and for a kind of solution its choices and the recipes put aside. A copy of an example and an
+   empty project remember no choices. */
+export function remembered(
+  last: Last | undefined,
+  answers: Answers,
+  recipes: readonly AnswerRecipe[],
+  remote: KeptRemote | undefined,
+): Last {
+  const kinds = { ...last?.kinds };
+  if (answers.sizeId) {
+    const offered = new Set(offeredOf(answers, recipes).map(recipe => recipe.id));
+    kinds[answers.sizeId] = {
+      chosen: [...answers.options],
+      aside: [...answers.aside].filter(recipe => offered.has(recipe)),
+    };
+  }
+  return {
+    ...(remote && remote.host !== 'other' ? { remote } : {}),
+    workspace: answers.workspace,
+    branch: answers.branch,
+    kinds,
+  };
+}
+
+/* What is remembered and still offered, to fill in for the next project. */
+export function rememberedNow(
+  last: Last,
+  offer: Offer,
+): { workspace: string; branch: string; remote: KeptRemote | undefined } {
+  return {
+    workspace: offer.workspaces.includes(last.workspace) ? last.workspace : '',
+    branch: last.branch,
+    remote: remoteNow(last.remote, offer).remote,
+  };
+}
+
+/* The choices of the last project of the kind that is chosen, in place of the usual ones ("As last time"): those of
+   them the kind is still asked about, each a person's own from then on where it is not what is usual. Says how many
+   are no longer offered. */
+export function asLastTime(
+  answers: Answers,
+  kind: LastOfKind,
+  size: AnswerSize,
+  asked: ReadonlySet<string>,
+  recipes: readonly AnswerRecipe[],
+): number {
+  const usual = new Set(size.suggests);
+  answers.options = new Set(kind.chosen.filter(option => asked.has(option)));
+  answers.touched = new Set([...asked].filter(option => answers.options.has(option) !== usual.has(option)));
+  const known = new Set(recipes.map(recipe => recipe.id));
+  const offered = new Set(offeredOf(answers, recipes).map(recipe => recipe.id));
+  answers.aside = new Set(kind.aside.filter(recipe => offered.has(recipe)));
+  return kind.chosen.length - answers.options.size + kind.aside.filter(recipe => !known.has(recipe)).length;
+}
+/* whether the answers are those of the last project of their kind */
+export const isAsLastTime = (answers: Answers, kind: LastOfKind, asked: ReadonlySet<string>): boolean => {
+  const then = kind.chosen.filter(option => asked.has(option));
+  return then.length === answers.options.size && then.every(option => answers.options.has(option));
+};

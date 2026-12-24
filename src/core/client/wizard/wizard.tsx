@@ -61,6 +61,8 @@ export const Wizard = ({
   creates,
   named,
   summary,
+  left,
+  forget,
   title,
   about,
   at,
@@ -80,6 +82,10 @@ export const Wizard = ({
   named: ComponentChild;
   /* what would be made now, under the steps */
   summary: ComponentChild;
+  /* the offer to go on with a wizard that was left, and the act that forgets what the wizard remembers, where there
+     is something */
+  left: ComponentChild;
+  forget: (() => void) | null;
   title: string;
   about: string;
   at: string;
@@ -102,7 +108,13 @@ export const Wizard = ({
       <ol>
         <Steps labels={labels} step={step} reached={reached} sized={sized} skipped={skipped} go={on.step} />
       </ol>
+      {left}
       {summary}
+      {forget && (
+        <button type="button" class="wz-forget" data-forget="" onClick={forget}>
+          Forget what the wizard remembers
+        </button>
+      )}
     </aside>
     <div class="wz-main">
       <div class="wz-page">
@@ -151,6 +163,33 @@ export const Wizard = ({
   </form>
 );
 
+/* A wizard that was left: what was being made, at which step and when, to go on with or to start again from. It is
+   an offer, and nothing of it is applied until it is taken. */
+export const Left = ({
+  what,
+  where,
+  goOn,
+  again,
+}: {
+  what: string;
+  where: string;
+  goOn: () => void;
+  again: () => void;
+}): VNode => (
+  <section class="wz-left" aria-label="A project you were making">
+    <b>{what}</b>
+    <span>{where}</span>
+    <span class="wz-acts">
+      <button type="button" class="btn" data-go-on="" onClick={goOn}>
+        Go on
+      </button>
+      <button type="button" data-again="" onClick={again}>
+        Start again
+      </button>
+    </span>
+  </section>
+);
+
 /* the name of the project, asked on the first step beside what is being built; refused says why it cannot be used,
    while it is typed */
 export const Named = ({
@@ -194,6 +233,9 @@ export const Summary = ({
   repository,
   stops,
   go,
+  last,
+  asLast,
+  gone,
 }: {
   name: string;
   made: string;
@@ -201,6 +243,11 @@ export const Summary = ({
   repository: string;
   stops: ReadonlyArray<{ step: 'size' | 'name' | 'repository'; why: string }>;
   go: (stop: { step: 'size' | 'name' | 'repository'; why: string }) => void;
+  /* whether the choices of the last project of this kind can be started from, or are what is chosen, or neither */
+  last: 'offered' | 'taken' | '';
+  asLast: (take: boolean) => void;
+  /* how many things that were kept are no longer offered and were left out */
+  gone: number;
 }): VNode | null =>
   made || stops.length ? (
     <section class="wz-now" aria-label="What is made" aria-live="polite">
@@ -213,6 +260,24 @@ export const Summary = ({
           </span>
           <span data-now="repository">{repository}</span>
         </>
+      )}
+      {last && (
+        <button
+          type="button"
+          class="wz-last"
+          data-last={last}
+          onClick={() => {
+            asLast(last === 'offered');
+          }}
+        >
+          {last === 'offered' ? 'As last time' : 'The usual choices'}
+        </button>
+      )}
+      {gone > 0 && (
+        <span class="wz-gone" data-gone="" role="status">
+          {gone === 1 ? 'One thing' : `${gone} things`} chosen then {gone === 1 ? 'is' : 'are'} no longer offered and{' '}
+          {gone === 1 ? 'was' : 'were'} left out.
+        </span>
       )}
       {stops.map(stop => (
         <button
