@@ -13,6 +13,7 @@ import {
   valueOf,
 } from '../../../../../libraries/library-network-client/0.0.1/public';
 import type { HttpAsked } from '../../../../../../core/platform/service/tool-service';
+import { newShortGuid } from '../../../../../../core/platform/ids';
 import { protocol } from '../../model/protocol';
 import { tool } from '../../tool';
 
@@ -73,7 +74,7 @@ export function askedOf(request: NetRequest, online: boolean): HttpAsked {
   if (kind === 'form') {
     body = new URLSearchParams(sent(request.form).map(one => [one.name, one.value])).toString();
   } else if (kind === 'multipart') {
-    const mark = `----plicea${crypto.randomUUID().replaceAll('-', '')}`;
+    const mark = `----plicea${newShortGuid()}`;
     type = `multipart/form-data; boundary=${mark}`;
     body =
       sent(request.form)
