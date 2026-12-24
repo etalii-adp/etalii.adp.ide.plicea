@@ -5,6 +5,7 @@ import { refuse, NOT_HERE, SENDS_NOTHING, type Answering, type Repository } from
 import { localRemote } from './local-remote';
 import git from 'isomorphic-git';
 
+/* How the browser's git answers the rows about remotes: add and remove them, fetch, pull and push. */
 export function remotes(r: Repository): Answering {
   const { settings, fs, cache, at, shallowOf, commitNamed } = r;
 

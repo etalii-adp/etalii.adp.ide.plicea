@@ -87,6 +87,7 @@ async function remove(ref: GitRef): Promise<void> {
     refused(error);
   }
 }
+/* Shows how the branch that is checked out and another differ. */
 export async function compare(ref: string): Promise<void> {
   try {
     showCompared(ref, await project.git.compare(ref));

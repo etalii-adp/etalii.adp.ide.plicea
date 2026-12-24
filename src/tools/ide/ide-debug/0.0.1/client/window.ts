@@ -20,6 +20,7 @@ import type { Shown } from './window-shared';
 /* the tab that shows: the console where nothing stopped yet and the program wrote something */
 let shown: Shown = 'debugger';
 
+/* Draws the Debug window: the threads, the stack and the variables of the program that is debugged. */
 export function renderDebug(): void {
   const reach = page();
   if (!reach) {

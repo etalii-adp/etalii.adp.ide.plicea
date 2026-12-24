@@ -66,6 +66,7 @@ const SLOW = 45;
 /* a time without commits is skipped where it would take longer than this, in seconds, but for its end */
 const QUIET = 1.2;
 
+/* Plays the history: moves the scene from commit to commit as time passes, and skips the quiet times. */
 export class Player {
   readonly scene = new Scene();
   readonly types = new Types();

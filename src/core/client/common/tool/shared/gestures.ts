@@ -159,6 +159,7 @@ export type WheelTurn =
 /* how many pixels a line and a page of the wheel are, where the browser counts in those */
 const LINE = 16;
 const PAGE = 400;
+/* What a turn of the wheel does on a canvas, as the gestures of Settings say: zoom, scroll, or the tool's own. */
 export function wheelTurn(event: WheelEvent, own = false): WheelTurn {
   const control = event.ctrlKey || event.metaKey;
   if (GESTURES.wheel === 'zoom') {

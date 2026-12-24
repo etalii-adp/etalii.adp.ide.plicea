@@ -48,6 +48,7 @@ export interface Tile {
    drawn larger or smaller; a tile is drawn a pixel over its neighbours, so that no gap shows between them. Across the
    earth goes round; over the poles there is nothing. level is the level of tiles to draw, where it is not the nearest. */
 export const levelOf = (zoom: number): number => Math.max(0, Math.min(ZOOM.tiles, Math.round(zoom)));
+/* The map tiles that cover a view of a size around a place at a zoom, each with where it is drawn. */
 export function tilesFor(
   at: Place,
   zoom: number,
@@ -160,6 +161,7 @@ export interface Box {
   east: number;
   north: number;
 }
+/* The box of longitudes and latitudes that holds every place of the features, or nothing where they have none. */
 export function boxOf(features: readonly Feature[]): Box | null {
   const places = features.flatMap(feature => placesOf(feature.geometry));
   if (!places.length) {

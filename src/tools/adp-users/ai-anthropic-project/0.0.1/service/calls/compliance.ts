@@ -67,6 +67,7 @@ export function complianceMessageOf(said: Read): Message | null {
   };
 }
 
+/* The Claude projects and conversations of an organization, as its compliance API gives them. */
 export class ComplianceSource implements Source {
   readonly id = 'compliance' as const;
   readonly sends = false;

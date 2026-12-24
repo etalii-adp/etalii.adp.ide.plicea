@@ -99,6 +99,7 @@ function linksHost(workspace: Workspace): StoreLinks {
   };
 }
 
+/* What the stores of the tools are given of a workspace: its server, links and opened projects. */
 export function storeHost(workspace: Workspace): StoreHost {
   return {
     server: workspace.server as unknown as StoreServer,
@@ -135,6 +136,7 @@ export function storeHost(workspace: Workspace): StoreHost {
 /* the tools of the sets that answer a service of the storage contract (each tool's service/serve.ts): an entry
    point that runs the service gives them, beside its sets (tools-given.ts) */
 let given: ReadonlyArray<(host: StoreHost) => void> = [];
+/* Sets the services the tools give, which serveStores has answer for each workspace. */
 export function provideStores(serves: ReadonlyArray<(host: StoreHost) => void>): void {
   given = serves;
 }

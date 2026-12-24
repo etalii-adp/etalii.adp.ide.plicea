@@ -86,6 +86,7 @@ const read = () => {
   };
 };
 
+/* Walks the IDE through every tool on a page, and says what failed on the way. */
 export async function walk(page, base, { backend, through, refused = [], rested } = {}) {
   const trace = [];
   const problems = [];

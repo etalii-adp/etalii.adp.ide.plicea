@@ -86,6 +86,7 @@ export function findingsOf(text: string): Finding[] {
   return findingsOfNotebook(readNotebook(text));
 }
 
+/* The findings of a notebook: where it is not JSON, and what it has that nbformat does not allow. */
 export function findingsOfNotebook(notebook: Notebook): Finding[] {
   const text = notebook.text;
   if (notebook.fault) {

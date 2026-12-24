@@ -77,6 +77,7 @@ export interface Scene {
   readonly colour: string;
 }
 
+/* The canvas of an image tool: the picture, its marks, and the view of them. */
 export class Stage {
   readonly canvas: Fabric.Canvas;
   view: PlaneView = { k: 1, x: 0, y: 0 };

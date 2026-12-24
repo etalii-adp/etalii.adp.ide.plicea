@@ -4,6 +4,7 @@
 import { Forces, packed, planted, radiusOf, type Placed } from './layout';
 import { typeOfFile, type Change, type Commit, type SizedFile, type Touched } from './history';
 
+/* A folder of the repository as it is drawn: where it stands, how it moves, and the folders and files in it. */
 export class Folder implements Placed {
   x = 0;
   y = 0;
@@ -26,6 +27,7 @@ export class Folder implements Placed {
     return this.path.slice(this.path.lastIndexOf('/') + 1);
   }
 }
+/* A file of the repository as it is drawn: a dot beside the others of its folder, and where it is going. */
 export class File {
   /* where it is from the middle of its folder, and where it is to be */
   dx = 0;
@@ -65,6 +67,7 @@ export class File {
     return this.folder.y + this.dy;
   }
 }
+/* A person who made commits, flying to the files they touch. */
 export class Person {
   x = 0;
   y = 0;
@@ -112,6 +115,7 @@ const PEOPLE_AT_ONCE = 80;
 /* how long the folders may be moved at once before they are shown, where the whole picture is another, in ms */
 const SETTLE = 350;
 
+/* Everything that is drawn at one moment of the history: the folders, files, people and the strokes between them. */
 export class Scene {
   readonly root = new Folder('', undefined);
   readonly folders = new Map<string, Folder>([['', this.root]]);

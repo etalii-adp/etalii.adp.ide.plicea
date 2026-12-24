@@ -11,6 +11,7 @@ import { act, project, storage } from './reach';
 
 /* the hosting services the quick set-up offers, read once: none where the storage has no list of them */
 let hosting: readonly HostingServiceInfo[] | null = null;
+/* The hosting services a remote can be on, read once. */
 export async function services(): Promise<readonly HostingServiceInfo[]> {
   if (hosting) {
     return hosting;

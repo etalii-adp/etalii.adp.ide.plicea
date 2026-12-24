@@ -67,6 +67,7 @@ export interface Leaf {
 /* the tree with no file in it, as every git knows it without keeping it: what a commit without a parent is compared with */
 export const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 
+/* The files of a commit's tree, by path, below a folder of it. */
 export async function filesOf(fs: RunnerFs, dir: string, oid: string, within = ''): Promise<Map<string, Leaf>> {
   const files = new Map<string, Leaf>();
   const walk = async (tree: string, prefix: string): Promise<void> => {
@@ -145,6 +146,8 @@ export type Answering = { [N in GitRow]?: (dir: string, values: readonly unknown
 /* ---- what every question reads of a repository ---------------------------------------------------------- */
 
 export type Repository = ReturnType<typeof repository>;
+/* What the browser's git needs of a repository on the file system: its commits, refs, branches and history, read the
+   way git reads them. */
 export function repository(settings: BrowserGitSettings) {
   const { fs } = settings;
   const now = settings.now ?? (() => new Date());

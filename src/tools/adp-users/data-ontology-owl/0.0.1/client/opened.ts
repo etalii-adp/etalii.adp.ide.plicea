@@ -368,6 +368,8 @@ export function restrictionFields(ontology: Ontology): Field[] {
   ];
 }
 
+/* Adds a restriction to a class of an ontology, from the values a person chose, as an equivalent class or a
+   subclass. */
 export function addRestrictionOf(
   editing: Editing,
   value: string,

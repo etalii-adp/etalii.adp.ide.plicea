@@ -78,6 +78,7 @@ export function refused(error: unknown): void {
 let turns: Promise<unknown> = Promise.resolve();
 /* how many of them have not had their turn to its end yet */
 let waiting = 0;
+/* Runs a change after the ones before it, so that the changes of the storage reach it in the order they were made. */
 export function inTurn<T>(run: () => Promise<T>): Promise<T> {
   waiting++;
   const done = turns.then(run).finally(() => waiting--);

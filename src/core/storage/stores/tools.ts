@@ -16,6 +16,7 @@ export interface FoundSetting {
   readonly fetches?: string;
 }
 
+/* The calls to the services of a project's tools, and what the tools tell the page. */
 export class ToolsStore {
   private revision = 0;
   private readonly calls: ProjectCall;

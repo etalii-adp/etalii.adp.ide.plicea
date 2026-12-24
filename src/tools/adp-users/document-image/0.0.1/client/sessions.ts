@@ -65,6 +65,8 @@ function remember(text: string, worked: Worked): void {
   }
 }
 
+/* What an image tool keeps of one open picture: what shows, the changes on their way into the file, and the most a
+   guest may write. */
 export class Session {
   /* what shows, with the changes that are on their way into the file */
   worked: Worked | undefined;

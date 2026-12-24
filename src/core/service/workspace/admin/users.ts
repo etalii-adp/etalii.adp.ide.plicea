@@ -89,6 +89,7 @@ const saying = (settings: Record<string, unknown>): KeptSettings =>
     ),
   ) as KeptSettings;
 
+/* The users of an administration, as its data folder holds them, with why an account does not sign in. */
 export class Users {
   /* why an account does not sign in, by its id */
   private readonly refused = new Map<string, string>();

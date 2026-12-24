@@ -63,6 +63,7 @@ const SMALL = new Set(
   ),
 );
 
+/* The agent of the examples, which answers from the items of the project as an agent would. */
 export function exampleAgent(words: AgentWords): AgentPart {
   return (workspace: Workspace): Answerer => {
     const itemsOf = async (project: Opened): Promise<Item[]> => {

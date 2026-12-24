@@ -12,6 +12,7 @@ export interface Said {
   /* what was answered, or the words of the refusal */
   answer: unknown;
 }
+/* What git said to something asked of it: its answer, or that it refused with its code and words. */
 export async function said(asking: () => Promise<unknown>): Promise<Said> {
   try {
     return { refused: false, code: 0, answer: await asking() };

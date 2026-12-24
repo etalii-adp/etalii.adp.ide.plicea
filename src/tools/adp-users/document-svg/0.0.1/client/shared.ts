@@ -14,6 +14,8 @@ export interface ReadSvg {
   readonly findings: readonly SvgFinding[];
 }
 let last: { text: string; read: ReadSvg } | undefined;
+/* An SVG text read: its document, the tree that is safe to draw, and its findings; read again only when the text
+   changed. */
 export function readOf(text: string): ReadSvg {
   if (last?.text !== text) {
     const document = readSvg(text);
@@ -25,6 +27,7 @@ export const saidOf = (error: unknown): string => (error instanceof Error ? erro
 
 /* where the page measured the elements of the text it drew last */
 let measured: { text: string; placed: (key: string) => Placed | undefined } | undefined;
+/* Sets how the elements of the text that shows were measured on the page, which boxNow reads. */
 export function measuredBy(text: string, placed: (key: string) => Placed | undefined): void {
   measured = { text, placed };
 }

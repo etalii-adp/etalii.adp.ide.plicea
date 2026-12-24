@@ -208,6 +208,7 @@ const topKeys = (document: SvgDocument): string[] =>
    enough to have in sight */
 const LEAST = 640;
 const MOST = 2400;
+/* The size of the page an SVG drawing is shown on, from its view box, and how much the view box is scaled for it. */
 export function pageOf(view: Box): { width: number; height: number; k: number } {
   const side = Math.max(view.width, view.height);
   const k = Math.min(MOST, Math.max(LEAST, side)) / side;

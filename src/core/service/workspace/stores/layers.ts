@@ -302,6 +302,8 @@ const filesOf = (workspace: Workspace, project: Opened) => ({
   project: join(project.disk.folder, PROJECT_SETTINGS),
 });
 
+/* Has the workspace's server answer the calls of Layers: the settings of the host, the workspace, the project and
+   the person, layer by layer. */
 export function serveLayers(workspace: Workspace): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>

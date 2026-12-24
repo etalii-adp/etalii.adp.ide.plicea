@@ -17,6 +17,7 @@ export interface Line {
   eol: string;
 }
 
+/* The lines of a text, each with the line break that ends it. */
 export function linesOf(text: string): Line[] {
   const lines: Line[] = [];
   const pattern = /(?<![^\r\n])([^\r\n]*)(\r\n|\n|\r|$)/g;

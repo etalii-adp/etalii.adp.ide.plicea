@@ -9,6 +9,8 @@ import { pushSteps } from './steps-push';
 import { updateSteps } from './steps-update';
 import type { Opened } from './host';
 
+/* The steps of git that several calls share, with nothing moving a branch while the repository is in the middle of
+   something. */
 export function gitSteps(context: GitBase) {
   const { byGit } = context;
   const aside = asideSteps(context);

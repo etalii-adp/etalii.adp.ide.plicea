@@ -155,6 +155,7 @@ let way: (item: Item) => DocMode | undefined = () => undefined;
 /* The pictures the documents show that are files of the project (spec 107), as blob: addresses, by the item and the
    address in its document: each is read once while the page is open, and none where it is refused. */
 const pictures = new WeakMap<object, Map<string, Promise<string | undefined>>>();
+/* The picture at an address of an item's document, as a link the page can show, read once for each project. */
 export function picture(item: Item, address: string): Promise<string | undefined> {
   let ofProject = pictures.get(openedProject().content);
   if (!ofProject) {
@@ -176,6 +177,7 @@ export function picture(item: Item, address: string): Promise<string | undefined
   return read;
 }
 
+/* Sets how an item is shown, which the tools and the IDE read through shownAs. */
 export function showsBy(of: (item: Item) => DocMode | undefined): void {
   way = of;
 }

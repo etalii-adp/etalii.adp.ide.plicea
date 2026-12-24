@@ -129,6 +129,7 @@ const DIRECTIONS: readonly Choice[] = [
   ['down', 'Below'],
 ];
 
+/* The property sheet of what is picked in the score, one sign or several, or nothing where nothing is. */
 export function signSheet(doc: DeepReadonly<Doc>, element: string, sheets: Sheets<Doc>): PropSheet | null {
   const froms = selectedFroms(element);
   if (froms.length > 1) {

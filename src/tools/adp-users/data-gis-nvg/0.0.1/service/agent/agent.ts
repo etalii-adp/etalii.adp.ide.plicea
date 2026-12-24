@@ -126,6 +126,7 @@ function added(before: Doc, xml: string, args: Args, what: string): { document: 
   };
 }
 
+/* What the agent is told of the document: every element of the NVG drawing, with its type, label and place. */
 export function describe(text: Doc): string {
   const document = readNvg(text);
   const lines = allOf(document.elements).map(element => {

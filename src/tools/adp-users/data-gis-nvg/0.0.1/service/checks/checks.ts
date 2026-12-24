@@ -38,6 +38,7 @@ function symbolWrong(element: NvgElement): string | undefined {
   return undefined;
 }
 
+/* The findings of an NVG file, as the service checks it whenever it changes. */
 export async function checks(file: {
   readonly text: string;
   readonly keys?: Readonly<Record<string, string>>;

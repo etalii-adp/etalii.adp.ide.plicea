@@ -226,6 +226,7 @@ function paint(): void {
   drawn = true;
 }
 
+/* Puts the agent's window on the page, drawn again when the agent says more. */
 export function mountAgent(): void {
   paint();
   /* an answer, and what was said in a conversation that was asked for, are shown when they are there */
@@ -328,6 +329,7 @@ export function agentFollowsSelection(): void {
   }
 }
 
+/* Draws the agent's window: the conversation that shows and what can be said next. */
 export function renderAgent(): void {
   mine().read();
   const agent = project().agent;

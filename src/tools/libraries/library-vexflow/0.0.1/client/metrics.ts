@@ -36,6 +36,7 @@ export interface Bravura {
   charOf: (glyph: string) => string | undefined;
 }
 
+/* The metrics of the Bravura font, by the names of its glyphs, as VexFlow reads them. */
 export function bravuraOf(metadata: BravuraMetadata, chars: Readonly<Record<string, string>>): Bravura {
   const names = new Map<string, string>();
   for (const [name, char] of Object.entries(chars)) {

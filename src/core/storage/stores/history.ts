@@ -3,6 +3,7 @@ import { History, HistorySnapshotSchema, type HistorySnapshot } from '../gen/adp
 import type { Link, ProjectCall } from '../link';
 import type { Done } from '../views';
 
+/* What Undo and Redo of a project would do, and the calls that do it. */
 export class HistoryStore {
   revision = 0;
   /* what Undo would take back and Redo would do again, in a few words; empty when there is nothing */

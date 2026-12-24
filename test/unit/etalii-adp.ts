@@ -6,6 +6,7 @@ import { join } from 'node:path';
 
 export const ETALII_ADP = process.env.ETALII_ADP ?? join('..', 'etalii.adp');
 
+/* A file of the clone of etalii.adp beside this one, or ETALII_ADP's, with how to get one where it cannot be read. */
 export function fromEtaliiAdp(path: string): string {
   try {
     return readFileSync(join(ETALII_ADP, ...path.split('/')), 'utf8');

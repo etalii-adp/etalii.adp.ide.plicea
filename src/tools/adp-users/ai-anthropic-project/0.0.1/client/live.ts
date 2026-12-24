@@ -208,6 +208,7 @@ async function start(host: ToolHost, item: Item, reading: Reading): Promise<void
 /* what a source says where it knows no project of the id the file names */
 const MISSING = /(knows|keeps) no project|is no local project/;
 
+/* Reads the threads of the Claude project an item shows, into what is being read of it. */
 export async function readThreads(host: ToolHost, item: Item, reading: Reading): Promise<void> {
   let answer: (Sourced & { threads: Thread[] }) | undefined;
   try {
@@ -236,6 +237,7 @@ export async function readThreads(host: ToolHost, item: Item, reading: Reading):
   host.shell.redraw();
 }
 
+/* Reads the messages of a thread of the Claude project an item shows, after those already read. */
 export async function readMessages(host: ToolHost, item: Item, reading: Reading, thread: string): Promise<void> {
   const known = reading.messages.get(thread);
   const answer = await ask<Sourced & { items: Message[]; cursor: string; fresh: boolean }>(

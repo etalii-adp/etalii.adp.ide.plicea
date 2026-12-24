@@ -27,6 +27,7 @@ export const addressed = (address: string): string => {
   return trimmed;
 };
 
+/* Has the server answer the calls of git about remotes: add, rename, readdress and remove them, and fetch. */
 export function serveRemotes(context: GitContext): void {
   const { server, project, own, now, byGit, tell } = context;
   /* does what git is asked for in the project's turn, and tells every window what git says after it */

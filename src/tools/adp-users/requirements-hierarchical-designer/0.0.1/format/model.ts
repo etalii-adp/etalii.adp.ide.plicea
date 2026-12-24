@@ -106,6 +106,7 @@ function referencesOf(text: string, offset: number, ids: ReadonlyMap<string, str
 export const linkOf = (body: Body, entry: Entry): string =>
   entry.id === entry.number ? (body.links.get(entry.number) ?? '') : '';
 
+/* The surface of a requirements designer: the hierarchy from the body, laid out as the registration says. */
 export function surfaceOf(body: Body, registration: Registration, name: string, cause = 'open'): SurfaceModel {
   const ids = new Map<string, string>();
   for (const entry of body.entries) {

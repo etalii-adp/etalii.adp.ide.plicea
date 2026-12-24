@@ -224,6 +224,7 @@ const withCode = (text: string): ComponentChildren =>
       part.startsWith('`') && part.endsWith('`') && part.length > 1 ? <code key={at}>{part.slice(1, -1)}</code> : part,
     );
 
+/* What the Spec Kit tool shows of a project's specifications: the list of features and the one that is selected. */
 export function SpecKitView(props: { page: SpecKitPage }): VNode {
   const {
     page,

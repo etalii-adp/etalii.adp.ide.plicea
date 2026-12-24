@@ -11,6 +11,7 @@ export interface Lines {
   counts: Map<string, number>;
   size: number;
 }
+/* The lines of a text with how often each occurs, as the similarity of two texts is measured. */
 export function linesOf(text: string): Lines {
   const counts = new Map<string, number>();
   let size = 0;

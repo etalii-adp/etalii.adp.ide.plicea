@@ -10,6 +10,7 @@ const encodingOf = (options: Options): string | undefined =>
 
 export const constants = { F_OK: 0, R_OK: 4, W_OK: 2, X_OK: 1, COPYFILE_EXCL: 1 };
 
+/* Reads a file of the online version's file system, as text or as bytes, as node:fs/promises does. */
 export async function readFile(path: string, options?: Options): Promise<string | Buffer> {
   const encoding = encodingOf(options);
   if (encoding) {
@@ -20,6 +21,7 @@ export async function readFile(path: string, options?: Options): Promise<string 
   }
   return Buffer.from((await current().promises.readFile(path)) as Uint8Array);
 }
+/* Writes a file of the online version's file system, as node:fs/promises does. */
 export async function writeFile(path: string, data: string | Uint8Array, options?: Options | { mode?: number }) {
   const encoding = encodingOf(options as Options);
   const bytes =
@@ -32,6 +34,7 @@ export async function writeFile(path: string, data: string | Uint8Array, options
 }
 export const appendFile = (path: string, data: string): Promise<void> => current().promises.appendFile(path, data);
 export const unlink = (path: string): Promise<void> => current().promises.unlink(path);
+/* The names or the entries of a folder of the online version's file system, as node:fs/promises does. */
 export function readdir(path: string, options: { withFileTypes: true; recursive?: boolean }): Promise<Entry[]>;
 export function readdir(
   path: string,
@@ -64,6 +67,7 @@ export async function readdir(
   const from = (path.replace(/(?<!\/)\/+$/, '') || '/').length + 1;
   return all.map(entry => `${entry.parentPath}/${entry.name}`.slice(from));
 }
+/* Makes a folder of the online version's file system, as node:fs/promises does. */
 export async function mkdir(
   path: string,
   options?: { recursive?: boolean; mode?: number },
@@ -85,6 +89,7 @@ export const copyFile = (from: string, to: string): Promise<void> => current().p
 export const cp = (from: string, to: string, options?: { recursive?: boolean; force?: boolean }): Promise<void> =>
   current().promises.cp(from, to, options);
 export const chmod = (path: string, mode: number): Promise<void> => current().promises.chmod(path, mode);
+/* Makes a folder with a new name that starts with prefix, as node:fs/promises does. */
 export async function mkdtemp(prefix: string): Promise<string> {
   const path = prefix + Math.random().toString(36).slice(2, 8);
   await current().promises.mkdir(path, { recursive: true });
@@ -103,6 +108,7 @@ export interface FileHandle {
   readFile: (options?: Options) => Promise<string | Buffer>;
   close: () => Promise<void>;
 }
+/* Opens a file of the online version's file system to be read, as node:fs/promises does. */
 export async function open(path: string, _flags = 'r'): Promise<FileHandle> {
   await current().promises.stat(path);
   let bytes: Uint8Array | undefined;

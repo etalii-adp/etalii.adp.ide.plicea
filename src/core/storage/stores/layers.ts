@@ -25,6 +25,7 @@ export const SECRETS_LOCKED = 'This storage keeps no secrets: they are kept by t
 /* why the host instance cannot be written, by a storage that says so (layers.proto, host_locked) */
 export const HOST_LOCKED = 'The host instance is set by its administrator, at the administration portal.';
 
+/* The settings of each layer, from the host to the person's own, with where each is kept and why one is locked. */
 export class LayersStore {
   host: LayerValues = { values: {}, where: '', locked: HOST_LOCKED };
   workspace: LayerValues = { values: {}, where: '', locked: 'This storage keeps no settings of a workspace.' };

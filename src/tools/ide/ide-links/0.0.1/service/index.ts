@@ -83,6 +83,7 @@ interface Opened {
   document: unknown;
 }
 
+/* The items of a project that can be linked, as documents and their elements, kept up to date as files change. */
 export class ItemIndex {
   private readonly documents = new Map<string, Indexed>();
   /* the elements that can be linked as documents, by their ids, as they were at the last refresh */

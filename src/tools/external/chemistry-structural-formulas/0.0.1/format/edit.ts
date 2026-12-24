@@ -72,6 +72,7 @@ export function atomOf(molecule: Molecule, id: string): Atom {
   }
   return atom;
 }
+/* The bond of a molecule with an id, refusing one it does not have. */
 export function bondOf(molecule: Molecule, id: string): Bond {
   const bond = molecule.bonds.find(one => one.id === id);
   if (!bond) {

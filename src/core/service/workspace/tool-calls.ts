@@ -41,6 +41,7 @@ function addedCall(node: Node, name: string): { call: ToolCall; tool: CalledTool
   return undefined;
 }
 
+/* Has the workspace's server answer the calls of the tools' own services, each for the account that calls. */
 export function serveToolCalls(workspace: Workspace): void {
   const { server } = workspace;
 

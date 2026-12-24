@@ -37,6 +37,7 @@ export function normalize(path: string): string {
 
 export const join = (...paths: string[]): string => normalize(paths.filter(path => path !== '').join('/'));
 
+/* The absolute path that the paths give, read from right to left, as node:path does. */
 export function resolve(...paths: string[]): string {
   let resolved = '';
   for (let i = paths.length - 1; i >= 0 && !isAbsolute(resolved); i--) {
@@ -48,6 +49,7 @@ export function resolve(...paths: string[]): string {
   return normal.length > 1 && normal.endsWith('/') ? normal.slice(0, -1) : normal;
 }
 
+/* The folder of a path, as node:path does. */
 export function dirname(path: string): string {
   if (path === '') {
     return '.';
@@ -63,18 +65,21 @@ export function dirname(path: string): string {
   return trimmed.slice(0, at);
 }
 
+/* The last part of a path, without ext where it ends in it, as node:path does. */
 export function basename(path: string, ext?: string): string {
   const trimmed = path.length > 1 ? path.replace(/(?<!\/)\/+$/, '') : path;
   const name = trimmed.slice(trimmed.lastIndexOf('/') + 1);
   return ext && name.endsWith(ext) && name !== ext ? name.slice(0, -ext.length) : name;
 }
 
+/* The extension of a path's last part, from its last dot, as node:path does. */
 export function extname(path: string): string {
   const name = basename(path);
   const at = name.lastIndexOf('.');
   return at <= 0 || name === '..' ? '' : name.slice(at);
 }
 
+/* The path that leads from one path to another, as node:path does. */
 export function relative(from: string, to: string): string {
   const a = resolve(from).split('/').filter(Boolean);
   const b = resolve(to).split('/').filter(Boolean);
@@ -92,6 +97,7 @@ export interface Parsed {
   ext: string;
   name: string;
 }
+/* The parts of a path, as node:path does. */
 export function parse(path: string): Parsed {
   const base = basename(path);
   const ext = extname(path);

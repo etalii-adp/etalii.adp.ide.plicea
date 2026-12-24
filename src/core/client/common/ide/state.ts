@@ -155,6 +155,7 @@ export interface Own {
   read: () => void;
   changed: () => void;
 }
+/* A counter that a part reads to draw and bumps to be drawn again. */
 export function own(): Own {
   const counter = signal(0);
   return {
@@ -260,6 +261,7 @@ export function fillState(start: State, keeps = true): void {
 
 /* the state as the workbench store keeps it; a file of the File System view is kept as the item it belongs to */
 const kept = (item: Item): string => nearest(item.pseudo ? present(item.parent, 'item.parent') : item).id;
+/* What the window shows, kept by id: the selection, the document, the tabs and the layout of the document area. */
 export function windowState(): WindowState {
   return {
     selectedId: kept(state.selected),

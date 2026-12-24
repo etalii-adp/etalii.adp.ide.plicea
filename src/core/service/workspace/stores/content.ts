@@ -521,6 +521,7 @@ function writtenTo(disk: DiskProject, node: Node): { path: string; byTool: boole
   return { path, byTool: !!kind?.files && !!kind.tool && kind.tool !== 'code', binary: !!kind?.binary };
 }
 
+/* Has the workspace's server answer the calls of Content: what the items of a project hold. */
 export function serveContent(workspace: Workspace): void {
   const { server } = workspace;
   const opened = (request: { projectId: string }, call: Call): Promise<Opened> =>

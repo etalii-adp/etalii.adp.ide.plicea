@@ -38,6 +38,7 @@ export const PASSWORD_COST = 2 ** 10;
 /* a watcher that says nothing: a test that names what changed itself is told of it once */
 export const SILENT: Watcher = () => () => undefined;
 
+/* A program for a test, with its workspace and the folders it keeps. */
 export async function program(
   given: {
     watching?: Workspace['watching'];
@@ -79,6 +80,7 @@ export interface Page {
   events: Event[];
   token: string;
 }
+/* A page on a program's workspace, connected over a wire in memory, with the events it heard. */
 export function page(workspace: Workspace, token = ''): Page {
   const made: Page = { wire: undefined as never, events: [], token };
   made.wire = new Wire(

@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+/* How git writes UTC in its dates on this computer. */
 export function utcOfGit(): 'Z' | '+00:00' {
   const folder = mkdtempSync(join(tmpdir(), 'git-utc-'));
   try {

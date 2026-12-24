@@ -114,6 +114,8 @@ export const MOST_IMPORTED = 500;
     a whole, and so is a list of which every entry was refused, so that a call that took nothing changes nothing. */
 const isObject = (entry: unknown): entry is Args =>
   typeof entry === 'object' && entry !== null && !Array.isArray(entry);
+/* Takes each entry of a list argument of an agent function, up to the most there may be, and says how many were
+   taken. */
 export function importEach<E = Args>(
   args: Args,
   name: string,

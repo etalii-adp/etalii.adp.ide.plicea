@@ -622,6 +622,8 @@ function quickNode(said: string, at: number): Node | undefined {
   }
   return quickValue(said, at);
 }
+/* The root of a settings file read quickly, line by line, where it is in the shape Plicea writes; nothing where it
+   is not. */
 export function quickRootOf(source: string, lines: LineCounter): Node | undefined {
   const root = new YAMLMap();
   const starts: number[] = [];
@@ -881,6 +883,7 @@ export function plainOf(settings: Settings): Record<string, unknown> {
   }
   return plain;
 }
+/* The plain object a person's settings are written as, without what is left to the default. */
 export function plainOfUser(settings: UserSettings): Record<string, unknown> {
   const plain: Record<string, unknown> = {};
   if (settings.view !== undefined) {

@@ -19,6 +19,7 @@ export const levelOf = (item: Item): Item =>
     : item.children
       ? item
       : present(item.parent, 'item.parent');
+/* Expands every level above an item, so that it shows in the Explorer. */
 export function reveal(item: Item): void {
   for (let ancestor = item.parent; ancestor; ancestor = ancestor.parent) {
     update('expanded', set => void set.add(ancestor.id));

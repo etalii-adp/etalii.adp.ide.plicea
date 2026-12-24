@@ -154,6 +154,8 @@ const CLONE: MadeIn = {
 const branchNamed = (name: string): Promise<boolean> =>
   branchNameTaken(homedir(), name).catch((error: unknown) => error instanceof GitRefused && error.missing);
 
+/* Has the workspace's server answer the calls of Projects: the projects of each account, made, cloned, renamed and
+   removed. */
 export function serveProjects(workspace: Workspace): void {
   const { server } = workspace;
   let revision = 0;

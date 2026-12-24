@@ -592,6 +592,7 @@ export const packageAddress = (tool: string, version: string, file: string): str
 export const HOST_MODULES = '__pliceaModules';
 /* the modules a side lends, each the namespace of one module, by the name a package asks for it by */
 export type LentModules = Readonly<Record<string, object>>;
+/* Lends modules of this side to the tools' packages, which import them by their name. */
 export function lendModules(modules: LentModules): void {
   const global = globalThis as unknown as Record<string, LentModules | undefined>;
   global[HOST_MODULES] = { ...global[HOST_MODULES], ...modules };
@@ -604,6 +605,7 @@ export const lentNow = (): LentModules =>
    no code of a tool until it shows one. */
 export type LentLater = Readonly<Record<string, () => Promise<object>>>;
 let later: LentLater = {};
+/* Lends modules that are loaded only when a tool first asks for them. */
 export function lendLater(modules: LentLater): void {
   later = { ...later, ...modules };
 }
@@ -645,6 +647,7 @@ export async function lendFor(taken: LentImports | undefined): Promise<void> {
    the face by its name, or nothing where that tool does not run. */
 export type FaceSource = (name: string) => Promise<object | undefined> | undefined;
 const faceSources: FaceSource[] = [];
+/* Adds a place from which the public faces of tools are lent to the tools that need them. */
 export function lendFaces(source: FaceSource): void {
   faceSources.push(source);
 }

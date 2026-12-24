@@ -65,6 +65,7 @@ export function addRight(doc: CascadingDocument, at: number): string {
   const element = doc.elements[at];
   return element ? addElement(doc, element.x + STEP.x, element.y) : addElement(doc, 0, 0);
 }
+/* Adds an element under the one at a place, or at the start where there is none, and says its id. */
 export function addBelow(doc: CascadingDocument, at: number): string {
   const element = doc.elements[at];
   return element ? addElement(doc, element.x, element.y + STEP.y) : addElement(doc, 0, 0);
@@ -186,6 +187,7 @@ export function setWarning(doc: CascadingDocument, at: number, value: number | n
     element.warning = percent(value);
   }
 }
+/* Marks the element at a place as critical, or not. */
 export function setCritical(doc: CascadingDocument, at: number, critical: boolean): void {
   const element = doc.elements[at];
   if (!element) {
@@ -231,6 +233,7 @@ export function idOfElement(doc: DeepReadonly<CascadingDocument>, element: strin
       ? doc.dependencies[Number(place)]?.id
       : undefined;
 }
+/* The element of the drawing an id is of, an element or a dependency, or nothing where there is none. */
 export function elementOfId(doc: DeepReadonly<CascadingDocument>, id: string): string | undefined {
   const element = elementAt(doc, id);
   if (element >= 0) {
@@ -249,6 +252,7 @@ export interface Finding {
   element: string;
   message: string;
 }
+/* The findings of a cascading dependency graph: ids that are missing or twice, and dependencies that lead nowhere. */
 export function findingsOf(doc: DeepReadonly<CascadingDocument>): Finding[] {
   const findings: Finding[] = [];
   const seen = new Set<string>();

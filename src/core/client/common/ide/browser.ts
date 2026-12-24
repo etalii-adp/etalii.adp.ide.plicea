@@ -81,6 +81,7 @@ export function fullScreen(): void {
 }
 export const isFullScreen = (): boolean => !!document.fullscreenElement;
 
+/* Takes the browser's own keys that would leave or change the page, so that they are the IDE's commands instead. */
 export function ownTheBrowser(): void {
   /* in the capture phase on the window, so no handler of the IDE has to remember it */
   addEventListener(

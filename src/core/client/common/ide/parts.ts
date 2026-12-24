@@ -81,6 +81,7 @@ const storeSignal = (name: string): Signal<number> => {
   }
   return found;
 };
+/* Has what draws read the stores of these names, so that it is drawn again when one of them changes. */
 export function readsStore(...names: string[]): void {
   for (const name of names) {
     void storeSignal(name).value;
@@ -88,6 +89,8 @@ export function readsStore(...names: string[]): void {
 }
 /* the stores that changed at one time draw what read them once, together */
 const changedStores = new Set<string>();
+/* Says that a store changed: what read it is drawn again, together with what read the other stores that changed at
+   the same time. */
 export function storeChanged(name: string): void {
   if (!changedStores.size) {
     queueMicrotask(() => {

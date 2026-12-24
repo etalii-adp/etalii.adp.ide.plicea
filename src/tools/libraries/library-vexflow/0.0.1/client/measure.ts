@@ -42,6 +42,7 @@ const pageContext = (): Context2D | undefined => {
   return context && typeof (context as Context2D).measureText === 'function' ? (context as Context2D) : undefined;
 };
 
+/* A canvas that only measures text in VexFlow's music font, for a page or a program that has no canvas of its own. */
 export function measuringCanvas(bravura: Bravura): { getContext: (kind: string) => Context2D } {
   let page: Context2D | undefined | null = null;
   const context: Context2D = {

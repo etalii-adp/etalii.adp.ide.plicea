@@ -209,6 +209,8 @@ export interface Drop {
   offsets: Map<string, { dx: number; dy: number }>;
 }
 
+/* Where a node that is dragged to a corner of another would go in the behavior tree, or nothing where it cannot go
+   there. */
 export function dropOf(
   behavior: Behavior,
   corners: ReadonlyMap<string, Corner>,

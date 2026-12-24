@@ -13,6 +13,7 @@ import { nameOf, readBy } from './context';
 import type { GitContext } from './steps';
 import { carryOut, inTurn } from './host';
 
+/* Has the server answer "Add to .gitignore" and "Remove from .gitignore", as commands that Undo takes back. */
 export function serveIgnore(context: GitContext): void {
   const { workspace, server, tell, project, now, viewOf } = context;
   /* "Add to .gitignore" and "Remove from .gitignore" of a file beside the elements. What is written is the .gitignore

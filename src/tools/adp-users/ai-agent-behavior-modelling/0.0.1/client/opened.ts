@@ -543,6 +543,8 @@ export function walked(behavior: Behavior, id: string, key: string): string | un
   return siblings[siblings.indexOf(id) + (key === 'ArrowLeft' ? -1 : 1)];
 }
 
+/* What the behavior tree of an agent's model shows and does: the tree read from its file, its layout, and the
+   changes of each gesture. */
 export function useAbm(props: AbmShown, NotesField: NotesField) {
   const { host, item, doc, picked, pick, locked, change, way, choose, together } = props;
   const text = doc?.text ?? '';

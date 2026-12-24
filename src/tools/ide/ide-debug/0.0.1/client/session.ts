@@ -276,6 +276,7 @@ export const allBreakpoints = (): ReadonlyArray<readonly [string, readonly numbe
   read();
   return breakpoints()?.all() ?? [];
 };
+/* Takes a breakpoint away from a line of a file. */
 export function removeBreakpoint(address: string, line: number): void {
   breakpoints()?.remove(address, line);
   marked();
@@ -291,6 +292,7 @@ export function step(what: 'resume' | 'pause' | 'stepOver' | 'stepInto' | 'stepO
   const thread = one.shown.thread ?? one.shown.threads[0]?.id ?? 0;
   void one.connection[what](thread).catch(failed);
 }
+/* Stops the program that is debugged. */
 export function stop(): void {
   const one = session;
   if (!one || one.shown.state === 'ended') {

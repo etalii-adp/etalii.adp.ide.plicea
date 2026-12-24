@@ -19,6 +19,7 @@ export interface Remembered {
 }
 export type Known = Readonly<Record<string, Remembered>>;
 
+/* What was kept of the packages from a file of its own, or nothing where it holds nothing that can be read. */
 export function knownIn(text: string | null | undefined): Known {
   if (!text) {
     return {};

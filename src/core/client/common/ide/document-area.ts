@@ -263,6 +263,7 @@ export function renderDisabledLine(): void {
   renderDisabled(shows === 'canvas' ? levelOf(item) : item);
 }
 
+/* Draws the item of the document area in the way it is shown, in each group of the area that shows it. */
 export function renderEditor(): void {
   void state.redrawn.view;
   const item = state.document;

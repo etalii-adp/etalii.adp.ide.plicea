@@ -84,6 +84,7 @@ export function addView(doc: KnowledgeTableDocument, name?: string): Outcome {
   leaveIn(doc, id);
   return { made: id };
 }
+/* Renames a view, refusing an empty name. */
 export function renameView(doc: KnowledgeTableDocument, id: string, name: string): Outcome {
   const view = viewIn(doc, id);
   if (!view) {
@@ -158,6 +159,7 @@ export function addSort(
   (view.sorts ??= []).push(direction === 'descending' ? { property, direction } : { property });
   return DONE;
 }
+/* Sets whether a sort of a view goes up or down. */
 export function setSortDirection(
   doc: KnowledgeTableDocument,
   id: string,
@@ -186,6 +188,7 @@ export function moveSort(doc: KnowledgeTableDocument, id: string, at: number, af
   }
   return DONE;
 }
+/* Takes a sort away from a view. */
 export function removeSort(doc: KnowledgeTableDocument, id: string, at: number): Outcome {
   const view = viewIn(doc, id);
   if (!view?.sorts?.[at]) {
@@ -341,6 +344,7 @@ function forgetGroups(view: TableView): void {
     delete view[slot];
   }
 }
+/* Groups the rows of a view by a property. */
 export function groupBy(doc: KnowledgeTableDocument, id: string, property: string): Outcome {
   const view = viewIn(doc, id);
   if (!view || !has(doc, property)) {
@@ -350,6 +354,7 @@ export function groupBy(doc: KnowledgeTableDocument, id: string, property: strin
   view.groupBy = property;
   return DONE;
 }
+/* Takes away the grouping of a view. */
 export function ungroup(doc: KnowledgeTableDocument, id: string): Outcome {
   const view = viewIn(doc, id);
   if (!view) {
@@ -360,6 +365,7 @@ export function ungroup(doc: KnowledgeTableDocument, id: string): Outcome {
   delete view.hideEmptyGroups;
   return DONE;
 }
+/* Sets whether a view hides its groups that hold no rows. */
 export function hideEmptyGroups(doc: KnowledgeTableDocument, id: string, hide: boolean): Outcome {
   const view = viewIn(doc, id);
   if (!view) {
@@ -545,6 +551,7 @@ export function freeze(doc: KnowledgeTableDocument, id: string, property: string
   view.freeze = property;
   return DONE;
 }
+/* Takes away the frozen columns of a view. */
 export function unfreeze(doc: KnowledgeTableDocument, id: string): Outcome {
   const view = viewIn(doc, id);
   if (!view) {
@@ -792,6 +799,7 @@ export function renameOption(doc: KnowledgeTableDocument, property: string, id: 
   at.found.name = name.trim();
   return DONE;
 }
+/* Gives an option of a property another colour, or none. */
 export function recolourOption(doc: KnowledgeTableDocument, property: string, id: string, colour: string): Outcome {
   const at = optionIn(doc, property, id);
   if (!at) {
@@ -1182,6 +1190,7 @@ export function moveRow(doc: KnowledgeTableDocument, view: string, id: string, a
 export function setText(doc: KnowledgeTableDocument, rows: readonly string[], property: string, text: string): Outcome {
   return put(doc, rows, property, ['text'], () => (text ? { text } : null));
 }
+/* Sets a number property of rows, refusing what is not a number. */
 export function setNumber(
   doc: KnowledgeTableDocument,
   rows: readonly string[],
@@ -1209,6 +1218,7 @@ export function setDate(doc: KnowledgeTableDocument, rows: readonly string[], pr
   }
   return put(doc, rows, property, ['date'], () => (date ? { date } : null));
 }
+/* Sets a date and time property of rows, refusing what is not a moment. */
 export function setDateTime(
   doc: KnowledgeTableDocument,
   rows: readonly string[],
@@ -1221,6 +1231,7 @@ export function setDateTime(
   }
   return put(doc, rows, property, ['dateTime'], () => (dateTime ? { dateTime } : null));
 }
+/* Sets a time property of rows, refusing what is not a time. */
 export function setTime(doc: KnowledgeTableDocument, rows: readonly string[], property: string, time: string): Outcome {
   if (time && !TIME.test(time)) {
     return { refused: 'That is not a time.' };

@@ -27,6 +27,7 @@ export function switchToolsOff(tools: ReadonlySet<string>): boolean {
 /* whether the project that is open runs none of a tool, by its folder */
 export const toolSwitchedOff = (tool: string): boolean => toolsOff.has(tool);
 
+/* Which tool each kind is shown with now, among the tools Plicea comes with and those that were loaded. */
 export class ShownTools {
   /* what the page reads: by the name of a kind, the tool it is shown with now */
   readonly shown = new Map<string, ToolClient>();

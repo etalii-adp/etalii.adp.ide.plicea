@@ -4,6 +4,7 @@ import type { From, Wire } from '../../src/core/storage/collaborate/channel';
 
 type Handler<T extends unknown[]> = (...args: T) => void;
 
+/* A room in memory where the wires of pages hear each other, as collaboration does over a relay. */
 export class Room {
   private readonly wires = new Map<string, MemoryWire>();
   private next = 0;
@@ -30,6 +31,7 @@ export class Room {
   }
 }
 
+/* A page's wire in a room in memory, which keeps every message it sent for a test to look at. */
 export class MemoryWire implements Wire {
   /* every message this page sent, for a test to look at */
   readonly sent: { message: unknown; to?: string }[] = [];

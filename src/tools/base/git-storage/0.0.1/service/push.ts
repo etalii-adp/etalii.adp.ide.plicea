@@ -6,6 +6,7 @@ import { commitOf, fileOf } from './context';
 import type { GitContext } from './steps';
 import { inTurn } from './host';
 
+/* Has the server answer the calls of git about pushing: what a push would send, and the push itself. */
 export function servePush(context: GitContext): void {
   const { server, project, own, seen, now, byGit, pushing, send } = context;
   /* "Push Commits": what a push would send, commit by commit with the files of the project each changed */

@@ -33,6 +33,7 @@ export interface HierarchyIndex {
   children: ReadonlyMap<string, readonly SurfaceNode[]>;
 }
 
+/* The nodes of a requirements hierarchy by id and by parent, as they are laid out. */
 export function indexOf(model: SurfaceModel): HierarchyIndex {
   const byId = new Map<string, SurfaceNode>();
   const children = new Map<string, SurfaceNode[]>();
