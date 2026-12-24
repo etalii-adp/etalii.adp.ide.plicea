@@ -4,7 +4,15 @@
 export * from './served';
 export * from './calls';
 export { stateSaid, foundSaid } from './functions';
-export { languageDisposed, languageSessions, trustBy, clock, IDLE_MS, MOST_RESTARTS } from './sessions';
+export {
+  languageDisposed,
+  languageSessions,
+  trustBy,
+  trustAsAnswered,
+  clock,
+  IDLE_MS,
+  MOST_RESTARTS,
+} from './sessions';
 export { LspClient, Unanswered } from './lsp';
 export * from './install';
 export * from './program';

@@ -20,6 +20,15 @@ export interface ToolOffer {
   readonly network: boolean;
 }
 
+/** The trust of a project (ToolServiceHost.trust): what the person who asks answered when they were asked whether
+    the project may run its own code, undefined where they were not asked yet; and, only in a call a page of that
+    person makes, never in one of the agent, a way to answer: true trusts it, false does not, undefined forgets the
+    answer. It is kept for that person on this computer, and never in the project. */
+export interface ToolTrust {
+  answered: () => Promise<boolean | undefined>;
+  readonly answer?: (trusted: boolean | undefined) => Promise<void>;
+}
+
 /** The history of a Git repository, as a tool reads it (ToolServiceHost.repository). It is read, never changed; where
     the project is a folder of the repository, or a link leads to one, it is the history of that folder, and the paths
     are from there. Every commit is one that is no merge. */
@@ -120,6 +129,10 @@ export interface ToolServiceHost {
       (src/core/platform/service/tool-work.ts): there wherever a call is answered; only a test that makes a host by hand
       leaves it out */
   readonly worker?: ToolWorkers;
+  /** whether the person who asks trusts the project to run its own code on this computer (etalii.adp spec 126,
+      FR-029): there where the program runs on the folders of a computer; none in the online version, which runs no
+      programs */
+  readonly trust?: ToolTrust;
   /** the JSON Schemas of the settings the .adp of an element of each kind keeps, of the tools the project runs, with
       those they are made of (each tool's settings-schema.json): what a tool that checks or completes such files holds
       them to */

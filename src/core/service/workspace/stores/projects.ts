@@ -44,6 +44,7 @@ import { isWithin, localPathOf, refOf, repositoryOf } from '../where';
 import { SOLUTION } from '../nodes';
 import { readKept, writeKept } from '../system';
 import { writeNew } from '../write';
+import { trustKept } from '../trust';
 import { accountOf, type Listed, type Placed, type Workspace } from './shared';
 import { present } from '../../../platform/present';
 
@@ -620,6 +621,11 @@ export function serveProjects(workspace: Workspace): void {
         beside.push(at);
       }
       await writeNew(folder, files);
+      /* a project the wizard made here holds nothing but what this person chose, so they trust it to run its code
+         (etalii.adp spec 126, FR-030); a copy of an example is asked about as any project that came from elsewhere */
+      if (!copy) {
+        await trustKept(workspace.folders.data, account.id, folder, true);
+      }
     } catch (error) {
       for (const at of beside) {
         await rm(at, { recursive: true, force: true }).catch(ignored('workspace/stores/projects'));

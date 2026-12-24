@@ -316,3 +316,32 @@ test('an archive is read as what it holds', () => {
   const plain = unpacked(zip([{ path: 'p.exe', text: 'MZ' }]), 'zip', 'p.exe');
   assert.equal(plain[0]?.runs, true);
 });
+
+test('a download whose publisher states a SHA-512 and no size is held to that, and to the most it may be', async () => {
+  const bytes = ARCHIVES['good.tar.gz'] as Uint8Array;
+  const sha512 = createHash('sha512').update(bytes).digest('hex');
+  const unsized = (more: Partial<InstallFile>): InstallFile => {
+    const { bytes: _stated, sha256: _sum, ...file } = fileOf('good.tar.gz', 'tar.gz');
+    return { ...file, ...more };
+  };
+  const good = unsized({ sha512: sha512.toUpperCase(), most: bytes.length });
+  const { told, telling } = tellingOf();
+  const program = await installed(io, installableOf('sample-512', good), good, programs, telling);
+  assert.equal(readFileSync(program, 'utf8'), '#!/bin/sh\necho sample 1.2.3\n');
+  assert.deepEqual(told.at(-1), [bytes.length, bytes.length]);
+
+  const wrong = unsized({ sha512: '00', most: bytes.length });
+  await assert.rejects(
+    installed(io, installableOf('wrong-512', wrong), wrong, programs, tellingOf().telling),
+    /is not the file its publisher made: its SHA-512 is [0-9a-f]{128}, and 00 was expected\. Nothing was installed\.$/,
+  );
+  const large = unsized({ sha512, most: bytes.length - 1 });
+  await assert.rejects(
+    installed(io, installableOf('large-512', large), large, programs, tellingOf().telling),
+    /could not be downloaded: The download is larger than 1 KB, the most it may be\./,
+  );
+  assert.deepEqual(
+    left().filter(name => /wrong-512|large-512/.test(name)),
+    [],
+  );
+});

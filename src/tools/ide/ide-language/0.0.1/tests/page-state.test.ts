@@ -111,7 +111,7 @@ test('what the service tells is kept for the editor, and draws again', async () 
 });
 
 test('the status bar says the language, how its service is, and offers Restart and its settings', () => {
-  const does = { restart: () => undefined, settings: () => undefined };
+  const does = { restart: () => undefined, settings: () => undefined, trust: () => undefined };
   const running = statusOf(
     TL,
     { name: 'Tl', state: 'running', version: '1.2.3', memory: 150 * 1024 * 1024, offers: [] },

@@ -15,6 +15,7 @@ import {
   languageRestart,
   languageState,
   languageText,
+  languageTrust,
 } from './sessions';
 
 const FILE = {
@@ -340,6 +341,22 @@ export function languageCalls(said: LanguageSaid): ToolCalls {
         description: `Lists the errors, warnings and remarks the ${label} language service found in a file or under a folder of the project, as the Problems show them. It starts the language service where it rests. A file is looked at for the answer where nobody has it open; under a folder, what the language service has not looked at yet is not listed.`,
         meta: { title: `Findings of ${label}`, effect: { does: 'reads', repeatable: true } },
         said: foundSaid,
+      },
+    },
+    /* a person's answer alone: it is no function of the agent, and the host of a call the agent makes has no way to
+       answer (FR-043) */
+    trust: {
+      title: `Say whether the project is trusted to run its code for the ${label} language service`,
+      arguments: {
+        type: 'object',
+        properties: {
+          trusted: { type: 'boolean', description: 'Whether the person trusts the project to run its own code.' },
+        },
+        required: ['trusted'],
+      },
+      run: async ({ trusted }: { trusted: boolean }, host) => {
+        await languageTrust(said, host, trusted);
+        return null;
       },
     },
     restart: {
