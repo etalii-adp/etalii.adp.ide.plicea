@@ -93,6 +93,7 @@ export type Element =
   | { what: 'job'; id: string }
   | { what: 'step'; job: string; at: number }
   | { what: 'need'; job: string; need: string };
+/* Reads an element id of the canvas back into what it stands for, or undefined when it names nothing. */
 export function elementOf(element: string): Element | undefined {
   if (element === WORKFLOW) {
     return { what: 'workflow' };
